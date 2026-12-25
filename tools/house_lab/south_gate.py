@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import math
+import sys
 from itertools import pairwise
+from pathlib import Path
 
 import numpy as np
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.inputs import hand_gatehouse
 from tools.house_lab.city_stone import main, tone_of

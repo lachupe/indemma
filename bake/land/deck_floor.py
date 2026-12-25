@@ -1,6 +1,7 @@
 import numpy as np
 
 from bake.land.settle import MODEL_CLEAR, MODEL_KEPT, MODEL_SEAT, model_floor, passage_floor
+from bake.shared import keyed_table
 from bake.shared.common import COMPASS, f16_at_least
 
 UNDER_CLEAR = 2.0
@@ -85,8 +86,7 @@ def model_hang(bridges_file, pieces_file):
     import json
     with open(bridges_file, encoding="utf-8") as handle:
         rooms = json.load(handle).get("rooms") or {}
-    with open(pieces_file, encoding="utf-8") as handle:
-        pieces = json.load(handle).get("pieces") or {}
+    pieces = keyed_table.load(pieces_file).get("pieces") or {}
     out = {}
     for row in rooms.values():
         walk = (pieces.get(row.get("model")) or {}).get("walk") or {}

@@ -15,7 +15,7 @@ from bake.land.fine import fine_field, stamped_rooms
 from bake.shared.grid import CLIFF_WORDS, cell_texels, rect_texels
 from bake.land.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
 from bake.land.settle import HORIZONTAL, deck_held, settle_surface, settling_of
-from bake.shared import hand_layer_files
+from bake.shared import hand_layer_files, keyed_table
 from bake.shared import vocab
 
 # terrain_kinds.json: the water a room holds a fixed height of (with UNDERWATER), and the water that keeps its level
@@ -188,7 +188,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                         under_of.setdefault(bid, []).append(s_["f"])
             clock.lap("decks_under")
             floor_of = {i: s_["f"] for i, s_ in spec_of.items()}
-            hung_of = below_of(extra["fixed"], down_of(rooms), {**floor_of, **reach_levels}, model_hang(os.path.join(_root, "data/props/bridges.json"), os.path.join(_root, "data/props/imported_pieces.json")))
+            hung_of = below_of(extra["fixed"], down_of(rooms), {**floor_of, **reach_levels}, model_hang(os.path.join(_root, "data/props/bridges.json"), keyed_table.path_of(keyed_table.PIECES)))
             raised = rim_decks(extra["fixed"], rooms, floor_of, under_of, deck_water(extra["fixed"], reach_levels, floor_of, settling.afloat), hung_of)
             clock.lap("rim_decks")
             for bid, (_was, now) in raised.items():

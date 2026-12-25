@@ -22,7 +22,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.shared import count_bands
+from bake.shared import count_bands, keyed_table
 from bake.shared import reads, surface_resume
 from bake.shared.common import PROJECT, is_deck, log
 from bake.land import aloft_deck, landform_field
@@ -1162,7 +1162,7 @@ def verify_deck_headroom(heights, rooms, expect, hang_of=None):
     """headroom_faults() as a rule check: each fixed bridge drawn as a model whose underside leaves under MODEL_CLEAR over the room
     below it is a defect (FIX.1686)."""
     if hang_of is None:
-        hang_of = model_hang(os.path.join(PROJECT, "data", "props", "bridges.json"), os.path.join(PROJECT, "data", "props", "imported_pieces.json"))
+        hang_of = model_hang(os.path.join(PROJECT, "data", "props", "bridges.json"), keyed_table.path_of(keyed_table.PIECES))
     below = down_of({str(r.id): {"exits": [(e.dir, e.to, e.flags) for e in r.exits]} for r in rooms})
     floor_of = {rid: float(row["floor"]) for rid, row in (heights.get("rooms") or {}).items() if "floor" in row}
     faults = headroom_faults(heights.get("fixed") or {}, below, floor_of, hang_of)

@@ -146,7 +146,7 @@ class Files(unittest.TestCase):
             model_hang(os.path.join(ROOT, "no_such_bridges.json"), os.path.join(ROOT, "data/props/imported_pieces.json"))
 
     def test_a_broken_file_raises(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises((ValueError, LookupError)):
             model_hang(os.path.join(ROOT, "data/props/imported_pieces.json"), os.path.join(ROOT, "data/props/bridges.json"))
 
 

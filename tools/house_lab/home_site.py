@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import math
-import zlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -10,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.inputs import open_air
+from bake.shared import world_io
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.side_pieces import side_pieces_file
 from tools import see_through
@@ -151,7 +151,7 @@ def read(folder: Path, spaces: dict[str, dict]) -> World:
     see_through.W.update(see_through.load_world(str(folder)))
     paint = json.loads((folder / "world.json").read_text(encoding="utf-8"))["surface"]["paint"]
     ways, (west, _, _, north) = paint["ways"], paint["cells"]
-    routes = np.frombuffer(zlib.decompress((folder / ways["file"]).read_bytes()), np.uint8).reshape(ways["height"], ways["width"], 4)
+    routes = world_io.read_raster(str(folder), ways, depth=4)
     head, rows = side_pieces_file.read(str(folder / "side_pieces.bin"))
     at = side_pieces_file.placed(head, rows)
 

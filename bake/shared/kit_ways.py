@@ -2,15 +2,16 @@
 {edge key: {"kit", "why", "words"}}, an exception to the open world's rule, ADR 0135). `kit` is the city's wall kit the way's two faces wear."""
 from __future__ import annotations
 
-import functools
 import json
 import os
+
+from bake.shared import code_ran
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FILE = os.path.join(HERE, "tools", "place_by_hand", "house_exceptions.json")
 
 
-@functools.lru_cache(maxsize=4)
+@code_ran.memo(maxsize=4)
 def _read(path, stamp):
     with open(path, encoding="utf-8") as handle:
         return {key: str(row.get("kit", "")) for key, row in (json.load(handle).get("kit_ways") or {}).items()}

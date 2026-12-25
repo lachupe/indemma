@@ -45,6 +45,7 @@ HELD_ELSEWHERE = {
     "rooms/field_foliage.gd": "specular 2 with vertex colours, held at formats 15, 23 and 31",
     "rooms/growth_stems.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
     "rooms/low_wall_run.gd": "SurfaceTool mesh drawn in WallPieces.material; format to be read on a run",
+    "rooms/map_room_view.gd": "the shade sheet: a plain two-sided StandardMaterial3D on a ShapeLibrary plane (format 23), held by the plain rows",
     "rooms/model_windows.gd": "the window shader, declared by RoomWindows.warm_drawn",
     "rooms/prop_slots.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "rooms/soil_skirt.gd": "vertex colours on the skirt mesh (format 15), held",

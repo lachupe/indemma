@@ -2996,7 +2996,17 @@
 			"what": "ruined catacomb entrance: a broken stone portal over steps going down, its door (+Z) dark",
 			"way_head": true,
 			"ground_line": 0.3,
-			"mouth": {"at": [0.535, 0.515], "size": [0.35, 0.27], "rim": 0.47}
+			"mouth": {
+				"at": [
+					0.535,
+					0.515
+				],
+				"size": [
+					0.35,
+					0.27
+				],
+				"rim": 0.47
+			}
 		},
 		"rustic_banner_post": {
 			"path": "res://assets/props/meshy-rustic/Rustic_Banner_Post.glb",
@@ -6899,26 +6909,7 @@
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a three-way junction of a solid dwarven causeway: level paving with a low worn kerb, dust and rubble at its edges, sheer masonry sides that go black 14 below; the way along X from -8 to 8, the arm to z 8, origin on the deck's middle",
-			"walk": {
-				"width": 6.64,
-				"across": -2.25,
-				"top": 14.0,
-				"level": [
-					-7.92,
-					7.92
-				],
-				"profile": [
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0
-				]
-			}
+			"walk": {"width": 6.64, "across": -2.25, "top": 14.0, "under": 0.03, "level": [-7.92, 7.92], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]}
 		},
 		"dwarven_causeway_bend": {
 			"path": "res://assets/house_parts/dwarven/causeway-bend.glb",
@@ -6932,26 +6923,7 @@
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a bend of the solid dwarven causeway: the long arm from x -8, the short arm to z 8, origin on the deck's middle",
-			"walk": {
-				"width": 11.12,
-				"across": -0.01,
-				"top": 14.0,
-				"level": [
-					-5.693,
-					5.693
-				],
-				"profile": [
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.0,
-					14.019
-				]
-			}
+			"walk": {"width": 11.12, "across": -0.01, "top": 14.0, "under": 0.03, "level": [-5.693, 5.693], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.019]}
 		},
 		"white_rock_blade": {
 			"path": "res://assets/house_parts/dwarven/white-rock.glb",
@@ -6959,7 +6931,7 @@
 				"res://assets/house_parts/dwarven/white-rock_LOD1.glb",
 				"res://assets/house_parts/dwarven/white-rock_LOD2.glb"
 			],
-			"width": 3.780,
+			"width": 3.78,
 			"depth": 4.508,
 			"height": 3.794,
 			"centre": false,
@@ -7186,7 +7158,17 @@
 			"kit": "mapedit-models-1115",
 			"item": 9,
 			"what": "a Stoor hobbit village 12 m across, above-ground round-door cottages, chief house, boat house, stream",
-			"gem": {"size": [11.49, 10.15], "floor": 0.0, "sink": 0.0, "told": 11.49, "doors": [], "measured": "2026-12-24: 11.49 x 10.15 x 2.10 m from the installed piece's record"}
+			"gem": {
+				"size": [
+					11.49,
+					10.15
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 11.49,
+				"doors": [],
+				"measured": "2026-12-24: 11.49 x 10.15 x 2.10 m from the installed piece's record"
+			}
 		},
 		"mapedit_models_tree_lookout_platform_woodsman": {
 			"path": "res://assets/props/meshy-mapedit-models/Tree_Lookout_Platform_Woodsman.glb",

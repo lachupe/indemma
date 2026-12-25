@@ -89,6 +89,8 @@
     "res://assets/house_parts/door-frame.glb": ["door_leaf",[-1.3,-1.5,-0.3],[2.6,3.32,0.54],"39a6877c0d09b6f5"],
     "res://assets/house_parts/door-leaf-left.glb": ["door_leaf",[-0.604,-1.3,-0.062],[1.202,2.6,0.121],"991d65ee5626c9e1"],
     "res://assets/house_parts/door-leaf-right.glb": ["door_leaf",[-0.598,-1.3,-0.062],[1.202,2.6,0.121],"bb5c4d5c92c66822"],
+    "res://assets/house_parts/door-leaf-ruined-left.glb": ["door_leaf",[-0.604,-1.3,-0.0761],[1.202,2.6,0.1726],"7f757ecadd9cfb74"],
+    "res://assets/house_parts/door-leaf-ruined-right.glb": ["door_leaf",[-0.598,-1.3,-0.0761],[1.202,2.6,0.1726],"5f74030df66a7108"],
     "res://assets/house_parts/door-leaf-wide-left.glb": ["door_leaf",[-1.304,-1.6,-0.062],[2.602,3.2,0.121],"5fc4c36b8f581039"],
     "res://assets/house_parts/door-leaf-wide-right.glb": ["door_leaf",[-1.298,-1.6,-0.062],[2.602,3.2,0.121],"56c0519f70b64e24"],
     "res://assets/house_parts/dwarven/causeway-bend.glb": ["house",[-8.0,-14.0,-3.5],[11.5,14.348,11.5],"5b7d7d16a21ef8de"],
