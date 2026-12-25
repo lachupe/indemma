@@ -95,14 +95,21 @@ static func town_crowns(space: StringName) -> Dictionary:
 	return {}
 
 
-static func town_plans(map_data: MapCatalogue, space: StringName) -> Dictionary:
-	var plans := town_crowns(space).duplicate()
+static func small_listed(map_data: MapCatalogue, space: StringName) -> Array[Dictionary]:
+	var key := "small_listed " + space
+	var kept: Variant = map_data.derived_get(BuildingIndex.PLANS, key)
+	if kept is Array:
+		var known: Array[Dictionary] = []
+		known.assign(kept)
+		return known
 	var owned: Dictionary[String, bool] = {}
-	for anchor: String in plans:
-		for room: Variant in TypedRead.arr(TypedRead.dict(plans, anchor), "rooms"):
+	var crowns := town_crowns(space)
+	for anchor: String in crowns:
+		for room: Variant in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
 			owned[TypedRead.text_of(room)] = true
 	var layout := map_data.layout
 	var forms := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SMALL_PLOTS_PATH)), "designs")
+	var found: Array[Dictionary] = []
 	for row: Variant in BakedEdges.plots_on(map_data):
 		var plot := TypedRead.dict_of(row)
 		var rooms := TypedRead.arr(plot, "rooms")
@@ -111,13 +118,27 @@ static func town_plans(map_data: MapCatalogue, space: StringName) -> Dictionary:
 		if not SpaceRead.within(layout, layout.frame_of(TypedRead.text_of(rooms[0])), space):
 			continue
 		var design := TypedRead.text(plot, "design")
-		if TypedRead.dict(forms, design).is_empty():
+		var small := TypedRead.dict(forms, design)
+		if small.is_empty():
 			continue
-		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + design + ".json")))
+		found.append({"rooms": rooms, "design": design, "small": small})
+	map_data.derived_set(BuildingIndex.PLANS, key, found)
+	return found
+
+
+static func town_plans_of(listed: Array[Dictionary], space: StringName) -> Dictionary:
+	var plans := town_crowns(space).duplicate()
+	for entry: Dictionary in listed:
+		var rooms := TypedRead.arr(entry, "rooms")
+		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(entry, "design") + ".json")))
 		if not plan.is_empty():
-			plan["small"] = forms[design]
+			plan["small"] = entry["small"]
 			plans[TypedRead.text_of(rooms[0])] = plan
 	return plans
+
+
+static func town_plans(map_data: MapCatalogue, space: StringName) -> Dictionary:
+	return town_plans_of(small_listed(map_data, space), space)
 
 
 # Authored widths in metres at each end and the centre. An unspecified
