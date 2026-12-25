@@ -1595,7 +1595,7 @@
     "res://assets/props/meshy-ways/Way_Cave_Cleft_Tall.glb": ["block",[-2.0,0.0,-1.0],[4.0,8.75,1.0],"8dec3d5a89407f2d"],
     "res://assets/props/meshy-ways/Way_Cave_Mouth_Narrow.glb": ["block",[-2.0,0.0,-1.0],[4.0,4.15,1.0],"d0e7db772d753b4f"],
     "res://assets/props/meshy-ways/Way_Cave_Mouth_Wide.glb": ["block",[-2.0,0.0,-1.0],[4.0,4.15,1.0],"3f69e00f3f5b5083"],
-    "res://assets/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb": ["block",[-0.9,0.0,-0.8],[1.8,3.0,1.6],"013da727125bc1b5"],
+    "res://assets/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb": ["block",[-0.9,0.0,-0.8],[1.8,3.0,1.6],"572c7a914953817b"],
     "res://assets/props/meshy-ways/Way_Mine_Timber_Opening.glb": ["block",[-2.2,0.0,-0.7],[4.4,4.4,1.4],"30be291774322efb"],
     "res://assets/props/meshy-ways/Way_Rock_Cut_Steps.glb": ["deck",[-0.9,0.0,-2.5],[1.8,3.5,5.0],"e5fcfafc80a453de"],
     "res://assets/props/meshy-ways/Way_Rock_Lintel.glb": ["rock",[-2.0,0.0,-1.0],[4.0,1.2,1.0],"91baae515b47498e"],
