@@ -620,6 +620,8 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 	var mine: Vector2 = layout.rect_of(id).get_center()
 	var theirs: Vector2 = layout.rect_of(across).get_center()
 	var shift: float = (theirs.x - mine.x) * Grid.SIZE if side % 2 == 1 else -(theirs.y - mine.y) * Grid.SIZE
+	var gate: Dictionary = gate_against(layout, id, side)
+	var gated: bool = not gate.is_empty() and str(gate["room"]) == across
 	for pair: Variant in WayRecords.sides_of(catalogue, across):
 		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
 		var faces: Dictionary = TypedRead.dict(row, "faces")
@@ -638,9 +640,14 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 		if ends_here:
 			continue
 		var at: Array = window["at"]
-		var centre: float = shift + (float(at[0]) if side % 2 == 1 else -float(at[1]))
+		var centre: float = opening_centre(shift, at, side, gated)
 		found.append(Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0))))
 	return found
+
+static func opening_centre(shift: float, at: Array, side: int, gated: bool) -> float:
+	if gated:
+		return shift
+	return shift + (float(at[0]) if side % 2 == 1 else -float(at[1]))
 
 static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary) -> Vector3:
 	var across: String = gate["room"]
