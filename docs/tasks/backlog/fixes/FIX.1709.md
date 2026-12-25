@@ -5,13 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The named band fields and counters are gone and nothing reads them"}
 topic_plan: "self"
 fast_check: "search for the removed names"
 deep_check: "quick gate"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "24ee017a15", "verdict": "land", "remaining": "native and GDScript band code; docs/current/world-streaming.md:283", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1742-plant-colour-test-1225"
+worktree: "mume3d-bf-1742"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1742", "branch": "fix/1742-plant-colour-test-1225", "started": "2026-12-25T18:17:17Z"}
 ---
 
 # FIX.1709 — Band code left after FIX.1703: the native twin and its parity test, and four counters nothing writes
