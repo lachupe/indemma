@@ -8,7 +8,7 @@ a culled view shows a slit in.
 
     python3 -m unittest tests.test_wall_kit_culling
 """
-# guards: assets/wallkits/mannish/wall.glb assets/wallkits/mannish/wall-half.glb assets/wallkits/mannish/wall-buttress.glb tools/meshy_kit/turn_blocks.py
+# guards: assets/wallkits/mannish/wall.glb assets/wallkits/mannish/wall-half.glb assets/wallkits/mannish/wall-buttress.glb assets/wallkits/mannish/wall-course.glb assets/wallkits/mannish/wall-half-course.glb assets/texture_variants/meshy/low/wallkits/mannish/wall.glb assets/texture_variants/meshy/low/wallkits/mannish/wall-half.glb assets/texture_variants/meshy/low/wallkits/mannish/wall-buttress.glb tools/meshy_kit/turn_blocks.py
 import math
 import os
 import sys
@@ -21,7 +21,10 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "meshy_kit"))
 
 import split  # noqa: E402
 
-PANELS = ["mannish/wall", "mannish/wall-half", "mannish/wall-buttress", "mannish/wall-course", "mannish/wall-half-course"]
+KITS = "wallkits/mannish/"
+LOW = "texture_variants/meshy/low/wallkits/mannish/"
+PANELS = [KITS + n for n in ("wall", "wall-half", "wall-buttress", "wall-course", "wall-half-course")]
+PANELS += [LOW + n for n in ("wall", "wall-half", "wall-buttress")]
 ANGLES = range(-50, 51, 10)
 HEIGHTS = (0.15, 0.4, 0.6, 0.85)
 STEP = 0.05
@@ -82,10 +85,10 @@ def slits(path):
 class WallKitCulling(unittest.TestCase):
     def test_panels_are_shut_with_back_faces_culled(self):
         for name in PANELS:
-            path = os.path.join(ROOT, "assets", "wallkits", name + ".glb")
-            if not os.path.exists(path):
-                self.skipTest(path + " is not installed here")
+            path = os.path.join(ROOT, "assets", name + ".glb")
             with self.subTest(panel=name):
+                if not os.path.exists(path):
+                    self.skipTest(name + " is not installed here")
                 found = slits(path)
                 self.assertEqual(found, [], "%s shows a slit when back faces are culled, at x %s..%s" % (name, found[:1], found[-1:]))
 
