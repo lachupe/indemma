@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 37392 north and 37927 north the opening is clear: no door slab fills half of it (a37392-side-north.png, a37927-side-north.png).
+- At 9204 east no black slit stands in the wall beside the arch (a9204-side-east.png).
+
+Capture rooms: 37392 37927 9204
 
 ## Validation
 
