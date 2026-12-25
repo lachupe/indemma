@@ -443,7 +443,7 @@ func fights_on_ledges() -> void:
 	RoomArea.keep(view, whole_floor())
 
 func lines_beside_a_well() -> void:
-	var outline: Array[Vector2] = [Vector2(-3.5, -7.0), Vector2(3.5, -7.0), Vector2(3.5, 1.0), Vector2(-3.5, 1.0)]
+	var outline: Array[Vector2] = [Vector2(-3.5, -1.0), Vector2(3.5, -1.0), Vector2(3.5, 7.0), Vector2(-3.5, 7.0)]
 	RoomArea.keep(view, zone_of(outline))
 	occupants.line.sides = func(id: int) -> FriendRules.Whose: return FriendRules.Whose.OURS if id < 200 else FriendRules.Whose.ENEMYS
 	for eyes: bool in [false, true]:
