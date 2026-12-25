@@ -1,4 +1,4 @@
-# tier: fast
+# tier: map
 extends "res://tests/test_support.gd"
 
 const Census = preload("res://tools/warm_kinds_census.gd")
@@ -13,6 +13,8 @@ func _initialize() -> void:
 
 func run() -> void:
 	fixture = test_path("warm_kinds_fixture")
+	var baked: String = BakeFolder.folder().path_join(SidePieces.FILE)
+	check(FileAccess.file_exists(baked), "the side pieces whose kinds the side kits answer are baked: %s" % baked)
 	var census := Census.new()
 	var text: String = census.held_set(root, Census.shipped_of(Census.WALK), Census.walks_shipped())
 	check(FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) == text,
