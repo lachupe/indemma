@@ -276,7 +276,8 @@ def place(name):
                 lit = glsl.draw(g, display_lit, dict(here, **far_off, **contract_look.LIGHT, bake_near_levels=near_tex, bake_rect=[(-units / 2, -units / 2, units, tex), (0, 0, 0, 0), (0, 0, 0, 0)], bake_layer=(0, 0, 0),
                                                      bake_row=(0, 0, 0), bake_chunks=(1, 1, 1), bake_held=[1] * 96, split_on=1, ring0_step=0.5, orthographic=0), (-view / 2, -view / 2, view), n, eye=eye)[0]
                 png("%s_%g_oldlit" % (name, s), lit)
-                png("%s_%g_newhalflit" % (name, s), contract.draw(laid["newhalf"], (-view / 2, -view / 2, view), n, eye, far_off, lit=True))
+                lit_of = "newhalf" if "newhalf" in laid else next(iter(laid))
+                png("%s_%g_%slit" % (name, s, lit_of), contract.draw(laid[lit_of], (-view / 2, -view / 2, view), n, eye, far_off, lit=True))
             g.free(near_tex)
             png("%s_%g_old%s" % (name, s, "" if way else "_noway"), old)
             for v in VARIANTS + list(laid):
