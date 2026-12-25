@@ -10,13 +10,13 @@ verification: {"test": "pk_switch_smoke: PK switch toggles by hand and on player
 topic_plan: "self"
 fast_check: "tests/pk_switch_smoke.gd"
 deep_check: "tests/quick_strip_smoke.gd"
-stage: "in-progress"
-branch: "feat/490-pk-switch-1225"
-worktree: "mume3d-pk-switch-490"
-stage_note: "Dedicated worker for FEAT.490"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-pk-switch-490", "branch": "feat/490-pk-switch-1225", "started": "2026-12-25T22:27:11Z"}
-implementers: ["Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "03b0543bdd0a", "verdict": "land", "check": ["pk_switch_smoke", "rescue_call_smoke"], "source": "storage/small-fixes-1225/review-490.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "feat/490-pk-switch-1225@03b0543bdd0a0e6dff79227850e1ae1c7a9f9ec9"
+worktree: "mume3d-pk-switch-490"
+stage_note: "reviewed LAND, quick_gate --landing PASSED (4/4 + rescue_call_smoke + 11 Python modules)"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-pk-switch-490", "branch": "feat/490-pk-switch-1225@03b0543bdd0a0e6dff79227850e1ae1c7a9f9ec9", "started": "2026-12-25T23:01:19Z"}
 ---
 
 # FEAT.490 — PK switch: in a fight with players, turn off client-computed actions (Save's pick, heard-call rescue, pursue helpers) per MUME's rules
