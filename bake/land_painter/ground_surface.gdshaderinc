@@ -62,6 +62,14 @@ float gs_flat_light(vec3 grass_palette, CoverMix cm, vec2 xz) {
 
 #ifdef GROUND_SURFACE
 
+float gs_cover_mix(CoverMix cm, float share, float under, float over) {
+	float t = gs_height_mix(share, under, over);
+#ifdef LAND_TONE
+	t = mix(t, share, clamp((dot(cm.crop_a, vec4(1.0)) + cm.crop_e) / max(cm.hold, 1e-4), 0.0, 1.0));
+#endif
+	return t;
+}
+
 vec3 gs_grass_palette(float swath, vec4 zone, vec4 spot, vec4 near, vec4 far, float lush) {
 	float broad = smoothstep(0.28, 0.72, swath + (zone.g - 0.5) * 0.16 + (far.b - 0.5) * 0.08);
 	float fine = clamp(near.r * 0.52 + spot.r * 0.28 + far.g * 0.20, 0.0, 1.0);
@@ -149,7 +157,7 @@ GroundPoint ground_point(vec2 xz, vec2 dx, vec2 dy, vec3 grass_palette, float wo
 		if (cm.layers.y >= 0 && cm.weights.y > 0.01) {
 			vec2 s1;
 			vec4 g1 = gs_ground(fine_hex, broad_hex, cm.layers.y, fine, broad, s1);
-			float t = gs_height_mix(cm.weights.y / (done + cm.weights.y), h, g1.a);
+			float t = gs_cover_mix(cm, cm.weights.y / (done + cm.weights.y), h, g1.a);
 			c = mix(c, cover_layer_base(cm.layers.y) * cm.tint1 * g1.rgb, t);
 			h = mix(h, g1.a, t);
 			s = mix(s, s1, t);
@@ -158,7 +166,7 @@ GroundPoint ground_point(vec2 xz, vec2 dx, vec2 dy, vec3 grass_palette, float wo
 		if (cm.layers.z >= 0 && cm.weights.z > 0.01) {
 			vec2 s2;
 			vec4 g2 = gs_ground(fine_hex, broad_hex, cm.layers.z, fine, broad, s2);
-			float t = gs_height_mix(cm.weights.z / (done + cm.weights.z), h, g2.a);
+			float t = gs_cover_mix(cm, cm.weights.z / (done + cm.weights.z), h, g2.a);
 			c = mix(c, cover_layer_base(cm.layers.z) * cm.tint2 * g2.rgb, t);
 			h = mix(h, g2.a, t);
 			s = mix(s, s2, t);
