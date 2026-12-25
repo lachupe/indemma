@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1535.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Cause and fix 2026-12-25
+
+The half size rock door was laid in the cliff, but the side row named drawer model:space:the-old-orc-caves: the portal still named entrance model cave_door although the hand's look none stands no model, so nothing drew the door on 15279's face. portal_of now names no entrance model for such a way (bake and found mirror). Wakes bake step 3 and its downstream (7s among them). Changes: edges.json.gz portal and side rows of 15279:east and 8896:north (the razed village's secret door, covered, now drawn by WayObject too); every other row equal. Unproven until a landing bake; ticket stays open for that look.
