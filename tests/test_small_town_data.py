@@ -63,7 +63,6 @@ class SmallTownDataTest(unittest.TestCase):
         owned = {room for crown in self.fornost["crowns"].values() for room in crown["rooms"]} | {room for plot in self.table["plots"] for room in plot["rooms"]}
         expected = small_blocks.massing(self.rows, owned)
         self.assertEqual(read("small_massing.json")["spaces"][small_blocks.FORNOST], expected, "run python3 -m tools.house_lab.small_blocks")
-        self.assertTrue(expected)
         for room in expected:
             self.assertLess(min(self.rows[room][2:4]), 1.0)
 

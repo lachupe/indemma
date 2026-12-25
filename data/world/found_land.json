@@ -1,0 +1,17083 @@
+{
+ "format": 1,
+ "land": "f20f443e4202",
+ "placements": "180f998bcf08",
+ "spaces": {
+  "space:a-bear-s-cave-in-the-ridge": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      483,
+      -62,
+      1
+     ],
+     [
+      483,
+      -62,
+      1
+     ]
+    ],
+    "front": [
+     485,
+     -62,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:a-breezy-treehouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    5
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      -27,
+      -121,
+      0
+     ],
+     [
+      -24,
+      -117,
+      1
+     ]
+    ],
+    "front": [
+     -27,
+     -116,
+     0
+    ],
+    "rooms": 4,
+    "side": 3
+   }
+  },
+  "space:a-burial-crypt": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      290,
+      -83,
+      0
+     ],
+     [
+      290,
+      -83,
+      0
+     ]
+    ],
+    "front": [
+     290,
+     -79,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:a-burnt-down-house": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      508,
+      -73,
+      0
+     ],
+     [
+      510,
+      -72,
+      0
+     ]
+    ],
+    "front": [
+     491,
+     -72,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:a-cold-wet-grotto": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      503,
+      -65,
+      0
+     ],
+     [
+      503,
+      -65,
+      0
+     ]
+    ],
+    "front": [
+     495,
+     -65,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:a-cramped-earth-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      552,
+      -78,
+      0
+     ],
+     [
+      552,
+      -77,
+      0
+     ]
+    ],
+    "front": [
+     549,
+     -82,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:a-damp-and-musty-secret-room": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      198,
+      -72,
+      0
+     ],
+     [
+      198,
+      -72,
+      0
+     ]
+    ],
+    "front": [
+     197,
+     -73,
+     -1
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:a-damp-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      55,
+      -82,
+      0
+     ],
+     [
+      56,
+      -82,
+      0
+     ]
+    ],
+    "front": [
+     54,
+     -83,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:a-dank-grotto": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      380,
+      -153,
+      -1
+     ],
+     [
+      381,
+      -153,
+      0
+     ]
+    ],
+    "front": [
+     382,
+     -153,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:a-dark-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      402,
+      -79,
+      0
+     ],
+     [
+      402,
+      -79,
+      0
+     ]
+    ],
+    "front": [
+     401,
+     -79,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:a-dark-forest-chapel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      513,
+      -32,
+      0
+     ],
+     [
+      514,
+      -32,
+      0
+     ]
+    ],
+    "front": [
+     510,
+     -31,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:a-dark-hall": {
+   "by": "fit",
+   "fit": [
+    4,
+    3,
+    7,
+    7
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      322,
+      -166,
+      -3
+     ],
+     [
+      329,
+      -160,
+      0
+     ]
+    ],
+    "front": [
+     325,
+     -165,
+     0
+    ],
+    "rooms": 26,
+    "side": 1
+   }
+  },
+  "space:a-dark-tunnel": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      218,
+      -199,
+      0
+     ],
+     [
+      218,
+      -199,
+      0
+     ]
+    ],
+    "front": [
+     213,
+     -192,
+     -1
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:a-dark-tunnel-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    3
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      367,
+      -62,
+      -1
+     ],
+     [
+      370,
+      -59,
+      0
+     ]
+    ],
+    "front": [
+     370,
+     -67,
+     0
+    ],
+    "rooms": 12,
+    "side": 0
+   }
+  },
+  "space:a-decaying-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      312,
+      -180,
+      0
+     ],
+     [
+      312,
+      -180,
+      0
+     ]
+    ],
+    "front": [
+     315,
+     -180,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:a-deteriorating-farmhouse": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      516,
+      -86,
+      0
+     ],
+     [
+      516,
+      -86,
+      0
+     ]
+    ],
+    "front": [
+     516,
+     -84,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:a-dimly-lit-livingroom": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      187,
+      -62,
+      0
+     ],
+     [
+      188,
+      -61,
+      0
+     ]
+    ],
+    "front": [
+     185,
+     -63,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:a-dirt-path": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      157,
+      -94,
+      0
+     ],
+     [
+      158,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     160,
+     -85,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:a-dirty-livingroom": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      345,
+      -65,
+      0
+     ],
+     [
+      346,
+      -65,
+      4
+     ]
+    ],
+    "front": [
+     347,
+     -65,
+     0
+    ],
+    "rooms": 6,
+    "side": 0
+   }
+  },
+  "space:a-dry-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      361,
+      -94,
+      0
+     ],
+     [
+      361,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     365,
+     -94,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:a-dry-cave-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      383,
+      -139,
+      0
+     ],
+     [
+      383,
+      -139,
+      0
+     ]
+    ],
+    "front": [
+     376,
+     -144,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:a-farmer-s-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      489,
+      -81,
+      1
+     ],
+     [
+      489,
+      -81,
+      1
+     ]
+    ],
+    "front": [
+     489,
+     -79,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:a-flooded-escape-tunnel": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.2,
+   "was": {
+    "box": [
+     [
+      478,
+      -54,
+      -1
+     ],
+     [
+      482,
+      -50,
+      1
+     ]
+    ],
+    "front": [
+     479,
+     -58,
+     0
+    ],
+    "rooms": 12,
+    "side": 2
+   }
+  },
+  "space:a-flooded-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      57,
+      -67,
+      -1
+     ],
+     [
+      58,
+      -67,
+      0
+     ]
+    ],
+    "front": [
+     69,
+     -76,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:a-green-pasture": {
+   "by": "fit",
+   "fit": [
+    0,
+    2,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      64,
+      -82,
+      0
+     ],
+     [
+      68,
+      -81,
+      1
+     ]
+    ],
+    "front": [
+     66,
+     -81,
+     0
+    ],
+    "rooms": 6,
+    "side": 3
+   }
+  },
+  "space:a-gutted-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      354,
+      -88,
+      0
+     ],
+     [
+      356,
+      -84,
+      0
+     ]
+    ],
+    "front": [
+     362,
+     -75,
+     0
+    ],
+    "rooms": 14,
+    "side": 3
+   }
+  },
+  "space:a-hillside-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      489,
+      -52,
+      -1
+     ],
+     [
+      492,
+      -50,
+      0
+     ]
+    ],
+    "front": [
+     495,
+     -51,
+     0
+    ],
+    "rooms": 7,
+    "side": 0
+   }
+  },
+  "space:a-hillside-cave-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      352,
+      -153,
+      0
+     ],
+     [
+      352,
+      -150,
+      0
+     ]
+    ],
+    "front": [
+     352,
+     -154,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:a-hobbit-hole": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      178,
+      -69,
+      0
+     ],
+     [
+      179,
+      -69,
+      0
+     ]
+    ],
+    "front": [
+     179,
+     -70,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:a-hobbit-hole-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      180,
+      -70,
+      0
+     ],
+     [
+      180,
+      -70,
+      0
+     ]
+    ],
+    "front": [
+     179,
+     -70,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:a-hollow-ridge": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      293,
+      -82,
+      0
+     ],
+     [
+      298,
+      -80,
+      1
+     ]
+    ],
+    "front": [
+     296,
+     -80,
+     0
+    ],
+    "rooms": 10,
+    "side": 3
+   }
+  },
+  "space:a-large-foyer-3": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      340,
+      -159,
+      -1
+     ],
+     [
+      341,
+      -156,
+      0
+     ]
+    ],
+    "front": [
+     344,
+     -157,
+     0
+    ],
+    "rooms": 7,
+    "side": 2
+   }
+  },
+  "space:a-limestone-passage": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      348,
+      -87,
+      0
+     ],
+     [
+      350,
+      -85,
+      1
+     ]
+    ],
+    "front": [
+     347,
+     -77,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:a-lonely-hill": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      401,
+      -77,
+      0
+     ],
+     [
+      402,
+      -77,
+      0
+     ]
+    ],
+    "front": [
+     400,
+     -77,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:a-lonely-mallorn-tree": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      424,
+      -158,
+      0
+     ],
+     [
+      424,
+      -158,
+      1
+     ]
+    ],
+    "front": [
+     424,
+     -159,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:a-modest-temple": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      395,
+      -24,
+      0
+     ],
+     [
+      395,
+      -24,
+      0
+     ]
+    ],
+    "front": [
+     391,
+     -27,
+     -2
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:a-muddy-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      293,
+      -78,
+      0
+     ],
+     [
+      293,
+      -78,
+      0
+     ]
+    ],
+    "front": [
+     293,
+     -77,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:a-musty-old-room": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      344,
+      -85,
+      -1
+     ],
+     [
+      345,
+      -83,
+      0
+     ]
+    ],
+    "front": [
+     344,
+     -82,
+     0
+    ],
+    "rooms": 6,
+    "side": 3
+   }
+  },
+  "space:a-natural-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      422,
+      -154,
+      0
+     ],
+     [
+      422,
+      -154,
+      0
+     ]
+    ],
+    "front": [
+     423,
+     -156,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:a-natural-cavern-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      472,
+      -71,
+      0
+     ],
+     [
+      472,
+      -71,
+      0
+     ]
+    ],
+    "front": [
+     474,
+     -69,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:a-partly-roofless-room": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      470,
+      -92,
+      0
+     ],
+     [
+      471,
+      -92,
+      0
+     ]
+    ],
+    "front": [
+     474,
+     -93,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:a-path-starting-at-the-foot-of-the-carrock": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      493,
+      -62,
+      0
+     ],
+     [
+      493,
+      -61,
+      0
+     ]
+    ],
+    "front": [
+     494,
+     -62,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:a-prison-cell": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    5
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      220,
+      -147,
+      -1
+     ],
+     [
+      222,
+      -143,
+      0
+     ]
+    ],
+    "front": [
+     220,
+     -145,
+     0
+    ],
+    "rooms": 11,
+    "side": 1
+   }
+  },
+  "space:a-restored-hobbit-hole": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      484,
+      -89,
+      0
+     ],
+     [
+      484,
+      -89,
+      0
+     ]
+    ],
+    "front": [
+     480,
+     -88,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:a-ruined-cottage": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      137,
+      -92,
+      0
+     ],
+     [
+      137,
+      -92,
+      0
+     ]
+    ],
+    "front": [
+     136,
+     -90,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:a-rushing-underground-stream": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      466,
+      -166,
+      0
+     ],
+     [
+      470,
+      -165,
+      0
+     ]
+    ],
+    "front": [
+     454,
+     -165,
+     0
+    ],
+    "rooms": 7,
+    "side": 2
+   }
+  },
+  "space:a-shabby-stone-well": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      378,
+      -181,
+      0
+     ],
+     [
+      381,
+      -180,
+      0
+     ]
+    ],
+    "front": [
+     387,
+     -181,
+     0
+    ],
+    "rooms": 7,
+    "side": 0
+   }
+  },
+  "space:a-shadowed-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      477,
+      -66,
+      -1
+     ],
+     [
+      477,
+      -66,
+      -1
+     ]
+    ],
+    "front": [
+     479,
+     -66,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:a-shadowy-lair": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      493,
+      -65,
+      -1
+     ],
+     [
+      493,
+      -65,
+      -1
+     ]
+    ],
+    "front": [
+     495,
+     -65,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:a-shallow-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      312,
+      -188,
+      0
+     ],
+     [
+      312,
+      -188,
+      0
+     ]
+    ],
+    "front": [
+     314,
+     -189,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:a-small-barn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      324,
+      -240,
+      0
+     ],
+     [
+      324,
+      -239,
+      0
+     ]
+    ],
+    "front": [
+     321,
+     -240,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:a-small-cave-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      322,
+      -182,
+      0
+     ],
+     [
+      322,
+      -182,
+      0
+     ]
+    ],
+    "front": [
+     325,
+     -180,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:a-small-earth-chamber": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      360,
+      -97,
+      0
+     ],
+     [
+      361,
+      -96,
+      0
+     ]
+    ],
+    "front": [
+     369,
+     -96,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:a-small-encampment": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      308,
+      -192,
+      0
+     ],
+     [
+      309,
+      -190,
+      0
+     ]
+    ],
+    "front": [
+     317,
+     -181,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:a-small-farmhouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      46,
+      -52,
+      0
+     ],
+     [
+      47,
+      -52,
+      0
+     ]
+    ],
+    "front": [
+     46,
+     -51,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:a-small-house-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      474,
+      -141,
+      0
+     ],
+     [
+      475,
+      -139,
+      0
+     ]
+    ],
+    "front": [
+     471,
+     -138,
+     0
+    ],
+    "rooms": 4,
+    "side": 3
+   }
+  },
+  "space:a-small-hut-in-the-plains": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      455,
+      -141,
+      1
+     ],
+     [
+      455,
+      -141,
+      1
+     ]
+    ],
+    "front": [
+     457,
+     -142,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:a-small-mathom-house": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      294,
+      -88,
+      -1
+     ],
+     [
+      294,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     293,
+     -88,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:a-small-rotten-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      508,
+      -57,
+      -1
+     ],
+     [
+      508,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     508,
+     -54,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:a-small-stall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      63,
+      -80,
+      -1
+     ],
+     [
+      63,
+      -80,
+      -1
+     ]
+    ],
+    "front": [
+     65,
+     -81,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:a-small-stone-building": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      447,
+      -144,
+      -1
+     ],
+     [
+      448,
+      -144,
+      0
+     ]
+    ],
+    "front": [
+     449,
+     -149,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:a-solitary-large-tree": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      456,
+      -145,
+      0
+     ],
+     [
+      456,
+      -145,
+      1
+     ]
+    ],
+    "front": [
+     456,
+     -146,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:a-steep-slope": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      437,
+      -69,
+      0
+     ],
+     [
+      443,
+      -64,
+      0
+     ]
+    ],
+    "front": [
+     435,
+     -53,
+     0
+    ],
+    "rooms": 21,
+    "side": 0
+   }
+  },
+  "space:a-stone-farmhouse": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      141,
+      -93,
+      0
+     ],
+     [
+      141,
+      -93,
+      0
+     ]
+    ],
+    "front": [
+     139,
+     -87,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:a-tunnel-in-the-hills": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.2,
+   "was": {
+    "box": [
+     [
+      184,
+      -71,
+      0
+     ],
+     [
+      188,
+      -67,
+      1
+     ]
+    ],
+    "front": [
+     189,
+     -67,
+     0
+    ],
+    "rooms": 12,
+    "side": 0
+   }
+  },
+  "space:a-very-tall-tree": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      422,
+      -173,
+      0
+     ],
+     [
+      422,
+      -173,
+      1
+     ]
+    ],
+    "front": [
+     422,
+     -174,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:a-wholesome-cave-inside-the-carrock": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      494,
+      -58,
+      1
+     ],
+     [
+      494,
+      -58,
+      1
+     ]
+    ],
+    "front": [
+     493,
+     -62,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:a-widening-ingress": {
+   "by": "fit",
+   "fit": [
+    2,
+    3,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      326,
+      -243,
+      0
+     ],
+     [
+      331,
+      -241,
+      0
+     ]
+    ],
+    "front": [
+     334,
+     -237,
+     0
+    ],
+    "rooms": 10,
+    "side": 1
+   }
+  },
+  "space:a-wooden-barn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      140,
+      -94,
+      0
+     ],
+     [
+      140,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     139,
+     -87,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:abandoned-barn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      473,
+      -138,
+      0
+     ],
+     [
+      473,
+      -138,
+      0
+     ]
+    ],
+    "front": [
+     472,
+     -136,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:abandoned-bear-den": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      223,
+      -104,
+      0
+     ],
+     [
+      223,
+      -104,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -105,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:abandoned-farmhouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      70,
+      -66,
+      0
+     ],
+     [
+      70,
+      -66,
+      1
+     ]
+    ],
+    "front": [
+     69,
+     -66,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:abandoned-hobbit-hole": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      187,
+      -70,
+      0
+     ],
+     [
+      187,
+      -70,
+      0
+     ]
+    ],
+    "front": [
+     185,
+     -71,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:abandoned-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      219,
+      -48,
+      0
+     ],
+     [
+      219,
+      -48,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -47,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:abandoned-mine-shaft": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      44,
+      -45,
+      0
+     ],
+     [
+      45,
+      -45,
+      0
+     ]
+    ],
+    "front": [
+     43,
+     -45,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:abandoned-mine-workings": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      356,
+      -107,
+      -2
+     ],
+     [
+      359,
+      -102,
+      0
+     ]
+    ],
+    "front": [
+     363,
+     -110,
+     0
+    ],
+    "rooms": 14,
+    "side": 3
+   }
+  },
+  "space:abandoned-mining-tunnel": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      223,
+      -25,
+      0
+     ],
+     [
+      224,
+      -25,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -25,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:abandoned-mountain-cabin": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      460,
+      -44,
+      -1
+     ],
+     [
+      462,
+      -43,
+      0
+     ]
+    ],
+    "front": [
+     461,
+     -43,
+     0
+    ],
+    "rooms": 5,
+    "side": 2
+   }
+  },
+  "space:abandoned-storage-room": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      475,
+      -125,
+      -1
+     ],
+     [
+      475,
+      -125,
+      -1
+     ]
+    ],
+    "front": [
+     474,
+     -127,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:abandoned-tavern": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      218,
+      -119,
+      0
+     ],
+     [
+      219,
+      -119,
+      0
+     ]
+    ],
+    "front": [
+     217,
+     -119,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:airy-house": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      57,
+      -81,
+      0
+     ],
+     [
+      57,
+      -81,
+      0
+     ]
+    ],
+    "front": [
+     60,
+     -85,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:alley": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    5,
+    5
+   ],
+   "scale": 0.714,
+   "was": {
+    "box": [
+     [
+      414,
+      -73,
+      0
+     ],
+     [
+      420,
+      -70,
+      2
+     ]
+    ],
+    "front": [
+     415,
+     -58,
+     0
+    ],
+    "rooms": 16,
+    "side": 2
+   }
+  },
+  "space:an-abandoned-ent-home": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      379,
+      -204,
+      0
+     ],
+     [
+      379,
+      -204,
+      0
+     ]
+    ],
+    "front": [
+     378,
+     -211,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:an-abandoned-hut": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      427,
+      -57,
+      -1
+     ],
+     [
+      427,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     426,
+     -56,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:an-abandoned-hut-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      483,
+      -125,
+      0
+     ],
+     [
+      483,
+      -125,
+      0
+     ]
+    ],
+    "front": [
+     480,
+     -127,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:an-abandoned-mountain-cabin": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      447,
+      -62,
+      -1
+     ],
+     [
+      447,
+      -61,
+      0
+     ]
+    ],
+    "front": [
+     446,
+     -62,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:an-abandoned-sheepfold": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      352,
+      -83,
+      0
+     ],
+     [
+      352,
+      -83,
+      0
+     ]
+    ],
+    "front": [
+     352,
+     -82,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:an-animal-paddock": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      492,
+      -89,
+      0
+     ],
+     [
+      493,
+      -89,
+      0
+     ]
+    ],
+    "front": [
+     491,
+     -78,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:an-elegant-kitchen": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      183,
+      -80,
+      -2
+     ],
+     [
+      184,
+      -80,
+      -1
+     ]
+    ],
+    "front": [
+     185,
+     -79,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:an-enchanting-glade": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      402,
+      -159,
+      0
+     ],
+     [
+      402,
+      -156,
+      0
+     ]
+    ],
+    "front": [
+     402,
+     -160,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:an-oaken-trunk": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      553,
+      -75,
+      0
+     ],
+     [
+      554,
+      -75,
+      0
+     ]
+    ],
+    "front": [
+     553,
+     -79,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:an-old-barn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      362,
+      -100,
+      0
+     ],
+     [
+      362,
+      -100,
+      0
+     ]
+    ],
+    "front": [
+     363,
+     -101,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:an-old-decaying-farmhouse": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      457,
+      -131,
+      -1
+     ],
+     [
+      457,
+      -130,
+      1
+     ]
+    ],
+    "front": [
+     460,
+     -131,
+     0
+    ],
+    "rooms": 4,
+    "side": 0
+   }
+  },
+  "space:an-old-farmhouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      225,
+      -149,
+      -1
+     ],
+     [
+      226,
+      -148,
+      2
+     ]
+    ],
+    "front": [
+     220,
+     -151,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:an-old-guarding-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      350,
+      -170,
+      -1
+     ],
+     [
+      350,
+      -170,
+      0
+     ]
+    ],
+    "front": [
+     350,
+     -170,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:an-old-mill": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      226,
+      -158,
+      -1
+     ],
+     [
+      226,
+      -158,
+      1
+     ]
+    ],
+    "front": [
+     227,
+     -158,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:an-overgrown-courtyard": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      484,
+      -121,
+      0
+     ],
+     [
+      486,
+      -121,
+      0
+     ]
+    ],
+    "front": [
+     476,
+     -127,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:an-underground-beach": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      357,
+      -164,
+      0
+     ],
+     [
+      358,
+      -164,
+      0
+     ]
+    ],
+    "front": [
+     358,
+     -158,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:an-underground-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      354,
+      -167,
+      -1
+     ],
+     [
+      356,
+      -166,
+      0
+     ]
+    ],
+    "front": [
+     349,
+     -166,
+     0
+    ],
+    "rooms": 6,
+    "side": 3
+   }
+  },
+  "space:an-untidy-kitchen": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      503,
+      -57,
+      0
+     ],
+     [
+      504,
+      -57,
+      1
+     ]
+    ],
+    "front": [
+     500,
+     -57,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:animal-burrow": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      481,
+      -149,
+      0
+     ],
+     [
+      481,
+      -149,
+      0
+     ]
+    ],
+    "front": [
+     486,
+     -149,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:anton-s-green-tower": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      132,
+      -86,
+      0
+     ],
+     [
+      132,
+      -86,
+      2
+     ]
+    ],
+    "front": [
+     132,
+     -87,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:arched-tunnel": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      237,
+      -120,
+      -1
+     ],
+     [
+      238,
+      -118,
+      1
+     ]
+    ],
+    "front": [
+     239,
+     -119,
+     0
+    ],
+    "rooms": 7,
+    "side": 0
+   }
+  },
+  "space:armoury": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      515,
+      -170,
+      0
+     ],
+     [
+      515,
+      -169,
+      0
+     ]
+    ],
+    "front": [
+     514,
+     -170,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:at-a-cliff": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      454,
+      -161,
+      0
+     ],
+     [
+      454,
+      -160,
+      0
+     ]
+    ],
+    "front": [
+     453,
+     -161,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:at-a-huge-dead-tree": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      339,
+      -229,
+      0
+     ],
+     [
+      339,
+      -229,
+      1
+     ]
+    ],
+    "front": [
+     340,
+     -229,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:at-a-large-mighty-oak": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      207,
+      -78,
+      0
+     ],
+     [
+      207,
+      -78,
+      1
+     ]
+    ],
+    "front": [
+     207,
+     -77,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:at-the-last-pavilion": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      386,
+      -7,
+      0
+     ],
+     [
+      386,
+      -7,
+      0
+     ]
+    ],
+    "front": [
+     385,
+     -7,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:bag-end": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      155,
+      -53,
+      0
+     ],
+     [
+      157,
+      -50,
+      0
+     ]
+    ],
+    "front": [
+     159,
+     -57,
+     0
+    ],
+    "rooms": 11,
+    "side": 1
+   }
+  },
+  "space:bandit-s-hideout": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      217,
+      -84,
+      -1
+     ],
+     [
+      217,
+      -84,
+      -1
+     ]
+    ],
+    "front": [
+     218,
+     -84,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:barn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      59,
+      -85,
+      -1
+     ],
+     [
+      59,
+      -85,
+      -1
+     ]
+    ],
+    "front": [
+     61,
+     -85,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:barn-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      182,
+      -96,
+      -1
+     ],
+     [
+      182,
+      -95,
+      0
+     ]
+    ],
+    "front": [
+     181,
+     -96,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:barn-3": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      92,
+      -86,
+      0
+     ],
+     [
+      92,
+      -86,
+      0
+     ]
+    ],
+    "front": [
+     91,
+     -85,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:barnyard": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      203,
+      -54,
+      0
+     ],
+     [
+      205,
+      -50,
+      1
+     ]
+    ],
+    "front": [
+     211,
+     -64,
+     0
+    ],
+    "rooms": 12,
+    "side": 0
+   }
+  },
+  "space:barracks": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      413,
+      -51,
+      -1
+     ],
+     [
+      415,
+      -49,
+      1
+     ]
+    ],
+    "front": [
+     422,
+     -53,
+     0
+    ],
+    "rooms": 7,
+    "side": 1
+   }
+  },
+  "space:base-of-a-decaying-tower": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      230,
+      -52,
+      0
+     ],
+     [
+      230,
+      -52,
+      1
+     ]
+    ],
+    "front": [
+     230,
+     -51,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:base-of-an-enormous-yew": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      220,
+      -76,
+      0
+     ],
+     [
+      220,
+      -76,
+      1
+     ]
+    ],
+    "front": [
+     220,
+     -77,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:bear-den-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      219,
+      -63,
+      -1
+     ],
+     [
+      219,
+      -63,
+      -1
+     ]
+    ],
+    "front": [
+     218,
+     -63,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:bear-den-3": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      206,
+      -83,
+      0
+     ],
+     [
+      206,
+      -83,
+      0
+     ]
+    ],
+    "front": [
+     206,
+     -81,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:bear-s-den": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      53,
+      -60,
+      0
+     ],
+     [
+      54,
+      -58,
+      1
+     ]
+    ],
+    "front": [
+     49,
+     -55,
+     0
+    ],
+    "rooms": 6,
+    "side": 0
+   }
+  },
+  "space:bear-s-den-in-the-hills": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      223,
+      -101,
+      0
+     ],
+     [
+      223,
+      -101,
+      0
+     ]
+    ],
+    "front": [
+     221,
+     -101,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:bears-den": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      68,
+      -95,
+      0
+     ],
+     [
+      68,
+      -95,
+      0
+     ]
+    ],
+    "front": [
+     68,
+     -91,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:before-the-top-of-the-hill": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      268,
+      -181,
+      0
+     ],
+     [
+      269,
+      -181,
+      0
+     ]
+    ],
+    "front": [
+     270,
+     -181,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:behind-a-waterfall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      225,
+      -37,
+      -1
+     ],
+     [
+      227,
+      -32,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -38,
+     0
+    ],
+    "rooms": 10,
+    "side": 1
+   }
+  },
+  "space:below-an-overhang": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      86,
+      -70,
+      1
+     ],
+     [
+      86,
+      -70,
+      1
+     ]
+    ],
+    "front": [
+     88,
+     -69,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:below-the-cliff-wall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      450,
+      -178,
+      -1
+     ],
+     [
+      451,
+      -177,
+      0
+     ]
+    ],
+    "front": [
+     449,
+     -166,
+     0
+    ],
+    "rooms": 6,
+    "side": 2
+   }
+  },
+  "space:beneath-a-big-oak-tree": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      499,
+      -54,
+      0
+     ],
+     [
+      499,
+      -53,
+      0
+     ]
+    ],
+    "front": [
+     499,
+     -55,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:beneath-a-tall-pine-tree": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      455,
+      -172,
+      0
+     ],
+     [
+      455,
+      -172,
+      1
+     ]
+    ],
+    "front": [
+     454,
+     -172,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:beneath-an-overhang": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      544,
+      -75,
+      0
+     ],
+     [
+      546,
+      -72,
+      0
+     ]
+    ],
+    "front": [
+     545,
+     -77,
+     0
+    ],
+    "rooms": 8,
+    "side": 0
+   }
+  },
+  "space:between-the-gates": {
+   "by": "fit",
+   "fit": [
+    2,
+    2,
+    5,
+    5
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      311,
+      -249,
+      0
+     ],
+     [
+      315,
+      -245,
+      1
+     ]
+    ],
+    "front": [
+     316,
+     -247,
+     0
+    ],
+    "rooms": 22,
+    "side": 0
+   }
+  },
+  "space:black-forest": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    8
+   ],
+   "scale": 0.167,
+   "was": {
+    "box": [
+     [
+      105,
+      -97,
+      -2
+     ],
+     [
+      110,
+      -90,
+      1
+     ]
+    ],
+    "front": [
+     110,
+     -91,
+     0
+    ],
+    "rooms": 22,
+    "side": 3
+   }
+  },
+  "space:black-hill-village": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      96,
+      -52,
+      0
+     ],
+     [
+      96,
+      -52,
+      0
+     ]
+    ],
+    "front": [
+     111,
+     -52,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:black-stone-corridor": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      456,
+      -179,
+      -1
+     ],
+     [
+      459,
+      -179,
+      2
+     ]
+    ],
+    "front": [
+     454,
+     -170,
+     0
+    ],
+    "rooms": 7,
+    "side": 1
+   }
+  },
+  "space:blackened-outpost": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.2,
+   "was": {
+    "box": [
+     [
+      581,
+      -61,
+      0
+     ],
+     [
+      585,
+      -58,
+      0
+     ]
+    ],
+    "front": [
+     589,
+     -70,
+     0
+    ],
+    "rooms": 12,
+    "side": 2
+   }
+  },
+  "space:blackened-walls": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      484,
+      -120,
+      0
+     ],
+     [
+      485,
+      -120,
+      0
+     ]
+    ],
+    "front": [
+     476,
+     -126,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:blacksmith-s-home": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      515,
+      -62,
+      0
+     ],
+     [
+      516,
+      -62,
+      0
+     ]
+    ],
+    "front": [
+     515,
+     -65,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:blacktoe-s-beautiful-retreat": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      133,
+      -92,
+      0
+     ],
+     [
+      133,
+      -92,
+      0
+     ]
+    ],
+    "front": [
+     133,
+     -88,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:bottom-of-an-ancient-oak": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      459,
+      -157,
+      0
+     ],
+     [
+      459,
+      -157,
+      1
+     ]
+    ],
+    "front": [
+     459,
+     -156,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:boulder-strewn-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      213,
+      -132,
+      0
+     ],
+     [
+      213,
+      -131,
+      0
+     ]
+    ],
+    "front": [
+     212,
+     -132,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:branching-tunnels": {
+   "by": "fit",
+   "fit": [
+    2,
+    2,
+    5,
+    5
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      328,
+      -221,
+      -1
+     ],
+     [
+      332,
+      -217,
+      1
+     ]
+    ],
+    "front": [
+     331,
+     -217,
+     0
+    ],
+    "rooms": 24,
+    "side": 2
+   }
+  },
+  "space:bree": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.048,
+   "was": {
+    "box": [
+     [
+      233,
+      -119,
+      -1
+     ],
+     [
+      250,
+      -99,
+      0
+     ]
+    ],
+    "front": [
+     214,
+     -78,
+     0
+    ],
+    "rooms": 145,
+    "side": 0
+   }
+  },
+  "space:broad-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      57,
+      -89,
+      -1
+     ],
+     [
+      58,
+      -89,
+      -1
+     ]
+    ],
+    "front": [
+     58,
+     -89,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:broken-hilltop": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      83,
+      -96,
+      0
+     ],
+     [
+      85,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     82,
+     -76,
+     0
+    ],
+    "rooms": 8,
+    "side": 3
+   }
+  },
+  "space:broken-windmill": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      207,
+      -94,
+      0
+     ],
+     [
+      207,
+      -94,
+      1
+     ]
+    ],
+    "front": [
+     206,
+     -94,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:burnt-trees": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      450,
+      -174,
+      0
+     ],
+     [
+      451,
+      -174,
+      0
+     ]
+    ],
+    "front": [
+     451,
+     -175,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:butchery": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      513,
+      -169,
+      0
+     ],
+     [
+      513,
+      -168,
+      0
+     ]
+    ],
+    "front": [
+     514,
+     -169,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:cafe-francais": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    3,
+    3
+   ],
+   "scale": 0.75,
+   "was": {
+    "box": [
+     [
+      -23,
+      -111,
+      -1
+     ],
+     [
+      -22,
+      -108,
+      0
+     ]
+    ],
+    "front": [
+     -23,
+     -112,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:carved-grotto": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      224,
+      -102,
+      0
+     ],
+     [
+      226,
+      -102,
+      0
+     ]
+    ],
+    "front": [
+     217,
+     -100,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:carved-hollow": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      616,
+      -77,
+      0
+     ],
+     [
+      616,
+      -77,
+      0
+     ]
+    ],
+    "front": [
+     617,
+     -78,
+     -1
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    5,
+    5
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      468,
+      -65,
+      0
+     ],
+     [
+      472,
+      -64,
+      0
+     ]
+    ],
+    "front": [
+     471,
+     -65,
+     0
+    ],
+    "rooms": 6,
+    "side": 0
+   }
+  },
+  "space:cave-4": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      412,
+      -67,
+      0
+     ],
+     [
+      412,
+      -67,
+      0
+     ]
+    ],
+    "front": [
+     412,
+     -66,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:cave-5": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      424,
+      -43,
+      0
+     ],
+     [
+      424,
+      -43,
+      0
+     ]
+    ],
+    "front": [
+     424,
+     -44,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:cave-6": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      396,
+      -60,
+      0
+     ],
+     [
+      396,
+      -60,
+      0
+     ]
+    ],
+    "front": [
+     395,
+     -59,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:cave-entrance": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      484,
+      -102,
+      0
+     ],
+     [
+      486,
+      -100,
+      0
+     ]
+    ],
+    "front": [
+     480,
+     -101,
+     0
+    ],
+    "rooms": 5,
+    "side": 2
+   }
+  },
+  "space:cave-entrance-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      473,
+      -136,
+      0
+     ],
+     [
+      474,
+      -136,
+      0
+     ]
+    ],
+    "front": [
+     470,
+     -135,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:cave-in-the-mountainside": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      333,
+      -234,
+      0
+     ],
+     [
+      333,
+      -234,
+      0
+     ]
+    ],
+    "front": [
+     334,
+     -234,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:cave-inside-a-hill": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      393,
+      -71,
+      0
+     ],
+     [
+      393,
+      -71,
+      0
+     ]
+    ],
+    "front": [
+     393,
+     -70,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:cave-under-the-bridge": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      407,
+      -74,
+      -1
+     ],
+     [
+      407,
+      -74,
+      -1
+     ]
+    ],
+    "front": [
+     407,
+     -73,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:cave-under-the-forest": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      397,
+      -163,
+      1
+     ],
+     [
+      397,
+      -163,
+      1
+     ]
+    ],
+    "front": [
+     399,
+     -164,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:cavern-entrance-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      80,
+      -73,
+      -1
+     ],
+     [
+      80,
+      -72,
+      -1
+     ]
+    ],
+    "front": [
+     82,
+     -69,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:cavern-in-the-grey-mountains": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      423,
+      -52,
+      0
+     ],
+     [
+      423,
+      -52,
+      0
+     ]
+    ],
+    "front": [
+     423,
+     -53,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:cobblestone-road": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      247,
+      -61,
+      0
+     ],
+     [
+      248,
+      -59,
+      0
+     ]
+    ],
+    "front": [
+     244,
+     -71,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:cobblestone-street": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      49,
+      -97,
+      0
+     ],
+     [
+      52,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     52,
+     -87,
+     0
+    ],
+    "rooms": 6,
+    "side": 3
+   }
+  },
+  "space:cold-cellar": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      79,
+      -61,
+      0
+     ],
+     [
+      80,
+      -61,
+      0
+     ]
+    ],
+    "front": [
+     79,
+     -67,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:corridor-through-dense-trees-by-a-wooden-gate": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      62,
+      -97,
+      0
+     ],
+     [
+      65,
+      -94,
+      1
+     ]
+    ],
+    "front": [
+     63,
+     -90,
+     0
+    ],
+    "rooms": 11,
+    "side": 3
+   }
+  },
+  "space:cosy-inn": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      103,
+      -49,
+      0
+     ],
+     [
+      103,
+      -48,
+      0
+     ]
+    ],
+    "front": [
+     104,
+     -48,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:cosy-smial": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      236,
+      -92,
+      -1
+     ],
+     [
+      236,
+      -92,
+      0
+     ]
+    ],
+    "front": [
+     214,
+     -75,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:country-courtyard": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      516,
+      -41,
+      0
+     ],
+     [
+      517,
+      -40,
+      0
+     ]
+    ],
+    "front": [
+     506,
+     -40,
+     0
+    ],
+    "rooms": 4,
+    "side": 2
+   }
+  },
+  "space:crack-in-the-mountain-wall": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      439,
+      -38,
+      -1
+     ],
+     [
+      440,
+      -36,
+      0
+     ]
+    ],
+    "front": [
+     440,
+     -43,
+     0
+    ],
+    "rooms": 5,
+    "side": 1
+   }
+  },
+  "space:crop-storage": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      247,
+      -94,
+      0
+     ],
+     [
+      248,
+      -94,
+      1
+     ]
+    ],
+    "front": [
+     216,
+     -76,
+     0
+    ],
+    "rooms": 4,
+    "side": 3
+   }
+  },
+  "space:crude-chamber": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      60,
+      -82,
+      0
+     ],
+     [
+      60,
+      -82,
+      0
+     ]
+    ],
+    "front": [
+     58,
+     -84,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:crude-shelter": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      218,
+      -75,
+      -1
+     ],
+     [
+      218,
+      -75,
+      -1
+     ]
+    ],
+    "front": [
+     219,
+     -75,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:crumbling-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      580,
+      -66,
+      0
+     ],
+     [
+      580,
+      -66,
+      0
+     ]
+    ],
+    "front": [
+     585,
+     -72,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:crystal-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      210,
+      -46,
+      -1
+     ],
+     [
+      210,
+      -46,
+      0
+     ]
+    ],
+    "front": [
+     213,
+     -47,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:damp-cave-3": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      324,
+      -168,
+      0
+     ],
+     [
+      324,
+      -168,
+      0
+     ]
+    ],
+    "front": [
+     327,
+     -173,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:damp-cave-4": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      87,
+      -64,
+      -1
+     ],
+     [
+      87,
+      -64,
+      -1
+     ]
+    ],
+    "front": [
+     89,
+     -63,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:damp-tunnel": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      599,
+      -50,
+      0
+     ],
+     [
+      600,
+      -50,
+      0
+     ]
+    ],
+    "front": [
+     600,
+     -51,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:dank-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      322,
+      -225,
+      0
+     ],
+     [
+      322,
+      -225,
+      0
+     ]
+    ],
+    "front": [
+     322,
+     -224,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:dank-den": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      221,
+      -22,
+      0
+     ],
+     [
+      221,
+      -22,
+      0
+     ]
+    ],
+    "front": [
+     221,
+     -23,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:dark-alcove": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      60,
+      -45,
+      0
+     ],
+     [
+      60,
+      -45,
+      0
+     ]
+    ],
+    "front": [
+     60,
+     -44,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:dark-cave-2": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    4,
+    4
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      455,
+      -65,
+      0
+     ],
+     [
+      457,
+      -62,
+      0
+     ]
+    ],
+    "front": [
+     457,
+     -61,
+     0
+    ],
+    "rooms": 10,
+    "side": 3
+   }
+  },
+  "space:dark-cave-4": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      363,
+      -137,
+      -1
+     ],
+     [
+      363,
+      -137,
+      0
+     ]
+    ],
+    "front": [
+     359,
+     -141,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:dark-cave-5": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      452,
+      -48,
+      0
+     ],
+     [
+      452,
+      -48,
+      0
+     ]
+    ],
+    "front": [
+     452,
+     -49,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:dark-cave-6": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      481,
+      -152,
+      0
+     ],
+     [
+      481,
+      -152,
+      0
+     ]
+    ],
+    "front": [
+     486,
+     -151,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:dark-cave-7": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      62,
+      -52,
+      0
+     ],
+     [
+      62,
+      -52,
+      0
+     ]
+    ],
+    "front": [
+     62,
+     -51,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:dark-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      390,
+      -104,
+      -1
+     ],
+     [
+      394,
+      -99,
+      1
+     ]
+    ],
+    "front": [
+     370,
+     -108,
+     0
+    ],
+    "rooms": 21,
+    "side": 2
+   }
+  },
+  "space:dark-den": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      363,
+      -135,
+      0
+     ],
+     [
+      363,
+      -135,
+      0
+     ]
+    ],
+    "front": [
+     357,
+     -136,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:dark-entryway": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.2,
+   "was": {
+    "box": [
+     [
+      208,
+      -40,
+      -1
+     ],
+     [
+      212,
+      -36,
+      1
+     ]
+    ],
+    "front": [
+     213,
+     -38,
+     0
+    ],
+    "rooms": 16,
+    "side": 1
+   }
+  },
+  "space:dark-musty-lair": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      350,
+      -136,
+      0
+     ],
+     [
+      350,
+      -136,
+      0
+     ]
+    ],
+    "front": [
+     356,
+     -134,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:dark-narrow-tunnel": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      566,
+      -74,
+      0
+     ],
+     [
+      567,
+      -73,
+      0
+     ]
+    ],
+    "front": [
+     567,
+     -75,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:dark-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      213,
+      -132,
+      -2
+     ],
+     [
+      215,
+      -123,
+      0
+     ]
+    ],
+    "front": [
+     209,
+     -125,
+     0
+    ],
+    "rooms": 27,
+    "side": 1
+   }
+  },
+  "space:dead-end": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      537,
+      -73,
+      0
+     ],
+     [
+      542,
+      -71,
+      1
+     ]
+    ],
+    "front": [
+     543,
+     -76,
+     0
+    ],
+    "rooms": 14,
+    "side": 0
+   }
+  },
+  "space:dead-end-in-the-darkness": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      514,
+      -75,
+      0
+     ],
+     [
+      514,
+      -75,
+      0
+     ]
+    ],
+    "front": [
+     515,
+     -75,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:decaying-barn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      365,
+      -238,
+      -1
+     ],
+     [
+      365,
+      -238,
+      0
+     ]
+    ],
+    "front": [
+     354,
+     -239,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:decaying-building": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      259,
+      -175,
+      1
+     ],
+     [
+      259,
+      -175,
+      2
+     ]
+    ],
+    "front": [
+     262,
+     -174,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:decaying-waystation-near-the-gates-of-fornost": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      216,
+      -28,
+      0
+     ],
+     [
+      217,
+      -28,
+      0
+     ]
+    ],
+    "front": [
+     216,
+     -30,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:decrepit-hut": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      345,
+      -114,
+      -1
+     ],
+     [
+      345,
+      -114,
+      0
+     ]
+    ],
+    "front": [
+     344,
+     -114,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:decrepit-stable": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      361,
+      -108,
+      0
+     ],
+     [
+      362,
+      -108,
+      0
+     ]
+    ],
+    "front": [
+     370,
+     -108,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:deep-corridor-within-the-mine": {
+   "by": "fit",
+   "fit": [
+    1,
+    2,
+    4,
+    4
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      338,
+      -202,
+      -2
+     ],
+     [
+      341,
+      -199,
+      0
+     ]
+    ],
+    "front": [
+     332,
+     -198,
+     0
+    ],
+    "rooms": 18,
+    "side": 2
+   }
+  },
+  "space:demolished-gate-in-a-rockwall": {
+   "by": "fit",
+   "fit": [
+    1,
+    4,
+    8,
+    8
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      426,
+      -74,
+      -1
+     ],
+     [
+      431,
+      -67,
+      0
+     ]
+    ],
+    "front": [
+     427,
+     -66,
+     0
+    ],
+    "rooms": 26,
+    "side": 3
+   }
+  },
+  "space:den-of-spiders": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      522,
+      -96,
+      0
+     ],
+     [
+      522,
+      -96,
+      0
+     ]
+    ],
+    "front": [
+     522,
+     -92,
+     2
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:dense-forest": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      40,
+      -40,
+      0
+     ],
+     [
+      42,
+      -38,
+      0
+     ]
+    ],
+    "front": [
+     36,
+     -46,
+     0
+    ],
+    "rooms": 5,
+    "side": 2
+   }
+  },
+  "space:dense-forest-near-a-tower": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      458,
+      -180,
+      0
+     ],
+     [
+      459,
+      -180,
+      0
+     ]
+    ],
+    "front": [
+     454,
+     -171,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:deserted-smial": {
+   "by": "fit",
+   "fit": [
+    2,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      160,
+      -93,
+      -1
+     ],
+     [
+      163,
+      -91,
+      0
+     ]
+    ],
+    "front": [
+     161,
+     -90,
+     0
+    ],
+    "rooms": 8,
+    "side": 3
+   }
+  },
+  "space:dilapidated-hut": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      461,
+      -124,
+      -1
+     ],
+     [
+      463,
+      -122,
+      0
+     ]
+    ],
+    "front": [
+     463,
+     -124,
+     0
+    ],
+    "rooms": 7,
+    "side": 0
+   }
+  },
+  "space:dilapitated-outhouse": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      373,
+      -121,
+      0
+     ],
+     [
+      373,
+      -121,
+      0
+     ]
+    ],
+    "front": [
+     368,
+     -121,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:dim-cave-in-the-hills": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      223,
+      -31,
+      0
+     ],
+     [
+      223,
+      -31,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -31,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:dip-in-the-mountains": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      338,
+      -226,
+      0
+     ],
+     [
+      338,
+      -226,
+      0
+     ]
+    ],
+    "front": [
+     338,
+     -227,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:dirt-road": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.2,
+   "was": {
+    "box": [
+     [
+      234,
+      -93,
+      0
+     ],
+     [
+      238,
+      -90,
+      0
+     ]
+    ],
+    "front": [
+     213,
+     -75,
+     0
+    ],
+    "rooms": 14,
+    "side": 2
+   }
+  },
+  "space:dirty-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      381,
+      -177,
+      -1
+     ],
+     [
+      381,
+      -177,
+      0
+     ]
+    ],
+    "front": [
+     384,
+     -179,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:dismal-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      575,
+      -75,
+      0
+     ],
+     [
+      575,
+      -75,
+      0
+     ]
+    ],
+    "front": [
+     575,
+     -77,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:disturbed-stone-laden-hallway": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      506,
+      -143,
+      0
+     ],
+     [
+      508,
+      -140,
+      0
+     ]
+    ],
+    "front": [
+     508,
+     -147,
+     0
+    ],
+    "rooms": 6,
+    "side": 3
+   }
+  },
+  "space:dol-guldur": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      491,
+      -193,
+      -2
+     ],
+     [
+      513,
+      -169,
+      7
+     ]
+    ],
+    "front": [
+     509,
+     -154,
+     0
+    ],
+    "rooms": 277,
+    "side": 1
+   }
+  },
+  "space:down-a-wet-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      350,
+      -133,
+      -2
+     ],
+     [
+      351,
+      -129,
+      0
+     ]
+    ],
+    "front": [
+     359,
+     -127,
+     0
+    ],
+    "rooms": 9,
+    "side": 2
+   }
+  },
+  "space:dried-up-stream": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      367,
+      -204,
+      0
+     ],
+     [
+      368,
+      -204,
+      0
+     ]
+    ],
+    "front": [
+     367,
+     -206,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:dry-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      603,
+      -69,
+      0
+     ],
+     [
+      604,
+      -68,
+      0
+     ]
+    ],
+    "front": [
+     601,
+     -69,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:dry-cave-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      433,
+      -61,
+      0
+     ],
+     [
+      434,
+      -60,
+      0
+     ]
+    ],
+    "front": [
+     433,
+     -59,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:dry-cave-3": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      361,
+      -103,
+      0
+     ],
+     [
+      362,
+      -103,
+      0
+     ]
+    ],
+    "front": [
+     369,
+     -105,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:dry-cave-4": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      82,
+      -73,
+      -1
+     ],
+     [
+      82,
+      -73,
+      -1
+     ]
+    ],
+    "front": [
+     84,
+     -73,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:dry-chamber": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      426,
+      -157,
+      0
+     ],
+     [
+      426,
+      -157,
+      1
+     ]
+    ],
+    "front": [
+     426,
+     -158,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:dry-gulch": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      86,
+      -69,
+      0
+     ],
+     [
+      87,
+      -69,
+      0
+     ]
+    ],
+    "front": [
+     87,
+     -68,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:dry-sandy-cavern": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      99,
+      -52,
+      0
+     ],
+     [
+      99,
+      -52,
+      0
+     ]
+    ],
+    "front": [
+     99,
+     -53,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:dunland": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      345,
+      -196,
+      -13
+     ],
+     [
+      358,
+      -186,
+      1
+     ]
+    ],
+    "front": [
+     328,
+     -193,
+     0
+    ],
+    "rooms": 98,
+    "side": 3
+   }
+  },
+  "space:dunlending-hut": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      338,
+      -187,
+      0
+     ],
+     [
+      341,
+      -185,
+      0
+     ]
+    ],
+    "front": [
+     328,
+     -178,
+     0
+    ],
+    "rooms": 11,
+    "side": 3
+   }
+  },
+  "space:dusty-barn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      211,
+      -56,
+      0
+     ],
+     [
+      211,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     214,
+     -56,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:dusty-inlet": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      352,
+      -124,
+      0
+     ],
+     [
+      352,
+      -124,
+      0
+     ]
+    ],
+    "front": [
+     353,
+     -124,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:dusty-old-cabin": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      351,
+      -120,
+      0
+     ],
+     [
+      351,
+      -120,
+      0
+     ]
+    ],
+    "front": [
+     355,
+     -120,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:earthen-barrow": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      202,
+      -115,
+      0
+     ],
+     [
+      202,
+      -114,
+      0
+     ]
+    ],
+    "front": [
+     206,
+     -112,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:earthy-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      89,
+      -69,
+      -1
+     ],
+     [
+      89,
+      -69,
+      -1
+     ]
+    ],
+    "front": [
+     91,
+     -68,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:elven-chief-s-house": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      93,
+      -78,
+      -1
+     ],
+     [
+      93,
+      -77,
+      0
+     ]
+    ],
+    "front": [
+     94,
+     -78,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:elven-village-2": {
+   "by": "fit",
+   "fit": [
+    2,
+    5,
+    4,
+    5
+   ],
+   "scale": 0.8,
+   "was": {
+    "box": [
+     [
+      97,
+      -85,
+      -1
+     ],
+     [
+      106,
+      -81,
+      0
+     ]
+    ],
+    "front": [
+     102,
+     -85,
+     0
+    ],
+    "rooms": 30,
+    "side": 1
+   }
+  },
+  "space:elysian-sanctum": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      245,
+      -104,
+      -1
+     ],
+     [
+      245,
+      -104,
+      1
+     ]
+    ],
+    "front": [
+     245,
+     -104,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:emyn-nu-fuin-2": {
+   "by": "fit",
+   "fit": [
+    1,
+    8,
+    7,
+    7
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      604,
+      -68,
+      -1
+     ],
+     [
+      613,
+      -62,
+      0
+     ]
+    ],
+    "front": [
+     604,
+     -63,
+     0
+    ],
+    "rooms": 26,
+    "side": 3
+   }
+  },
+  "space:end-of-a-narrow-shaft": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      576,
+      -68,
+      0
+     ],
+     [
+      576,
+      -68,
+      0
+     ]
+    ],
+    "front": [
+     575,
+     -70,
+     1
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:entangled-bushes": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      490,
+      -122,
+      0
+     ],
+     [
+      491,
+      -120,
+      0
+     ]
+    ],
+    "front": [
+     482,
+     -123,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:entangled-trees": {
+   "by": "fit",
+   "fit": [
+    2,
+    0,
+    6,
+    6
+   ],
+   "scale": 0.6,
+   "was": {
+    "box": [
+     [
+      589,
+      -77,
+      0
+     ],
+     [
+      598,
+      -73,
+      1
+     ]
+    ],
+    "front": [
+     588,
+     -75,
+     0
+    ],
+    "rooms": 19,
+    "side": 2
+   }
+  },
+  "space:entering-a-damp-chamber": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      470,
+      -81,
+      0
+     ],
+     [
+      470,
+      -80,
+      1
+     ]
+    ],
+    "front": [
+     481,
+     -81,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:entrance-hall": {
+   "by": "fit",
+   "fit": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      235,
+      -107,
+      0
+     ],
+     [
+      236,
+      -105,
+      1
+     ]
+    ],
+    "front": [
+     238,
+     -104,
+     0
+    ],
+    "rooms": 6,
+    "side": 0
+   }
+  },
+  "space:entrance-hall-of-a-small-tower": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      224,
+      -29,
+      -1
+     ],
+     [
+      225,
+      -28,
+      3
+     ]
+    ],
+    "front": [
+     220,
+     -28,
+     0
+    ],
+    "rooms": 7,
+    "side": 2
+   }
+  },
+  "space:entrance-to-a-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      460,
+      -55,
+      0
+     ],
+     [
+      461,
+      -54,
+      0
+     ]
+    ],
+    "front": [
+     459,
+     -53,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:entrance-to-a-guardhouse": {
+   "by": "fit",
+   "fit": [
+    2,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      511,
+      -171,
+      0
+     ],
+     [
+      513,
+      -171,
+      0
+     ]
+    ],
+    "front": [
+     513,
+     -170,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:entrance-to-a-tunnel": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      515,
+      -73,
+      -2
+     ],
+     [
+      517,
+      -71,
+      0
+     ]
+    ],
+    "front": [
+     516,
+     -77,
+     0
+    ],
+    "rooms": 8,
+    "side": 0
+   }
+  },
+  "space:entrance-to-an-angmar-burial-mound": {
+   "by": "fit",
+   "fit": [
+    2,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      395,
+      -52,
+      -2
+     ],
+     [
+      398,
+      -51,
+      0
+     ]
+    ],
+    "front": [
+     397,
+     -54,
+     0
+    ],
+    "rooms": 9,
+    "side": 1
+   }
+  },
+  "space:entrance-to-the-ruins": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.2,
+   "was": {
+    "box": [
+     [
+      215,
+      -121,
+      -1
+     ],
+     [
+      218,
+      -117,
+      0
+     ]
+    ],
+    "front": [
+     214,
+     -106,
+     0
+    ],
+    "rooms": 16,
+    "side": 3
+   }
+  },
+  "space:entranceway-inside-a-farmhouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      54,
+      -78,
+      0
+     ],
+     [
+      55,
+      -75,
+      0
+     ]
+    ],
+    "front": [
+     64,
+     -81,
+     0
+    ],
+    "rooms": 6,
+    "side": 0
+   }
+  },
+  "space:escape-passage": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      561,
+      -91,
+      -1
+     ],
+     [
+      564,
+      -87,
+      0
+     ]
+    ],
+    "front": [
+     561,
+     -84,
+     0
+    ],
+    "rooms": 10,
+    "side": 1
+   }
+  },
+  "space:exposed-roots": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      514,
+      -42,
+      0
+     ],
+     [
+      514,
+      -42,
+      0
+     ]
+    ],
+    "front": [
+     509,
+     -40,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:faine-s-lair": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      520,
+      -67,
+      0
+     ],
+     [
+      520,
+      -67,
+      0
+     ]
+    ],
+    "front": [
+     518,
+     -66,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:farm-stables": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      212,
+      -32,
+      0
+     ],
+     [
+      212,
+      -32,
+      0
+     ]
+    ],
+    "front": [
+     216,
+     -32,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:farm-track": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      226,
+      -59,
+      0
+     ],
+     [
+      229,
+      -57,
+      0
+     ]
+    ],
+    "front": [
+     216,
+     -64,
+     0
+    ],
+    "rooms": 9,
+    "side": 2
+   }
+  },
+  "space:field-of-pipe-weed": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      240,
+      -93,
+      0
+     ],
+     [
+      243,
+      -90,
+      0
+     ]
+    ],
+    "front": [
+     214,
+     -76,
+     0
+    ],
+    "rooms": 15,
+    "side": 3
+   }
+  },
+  "space:fields-of-combe": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.167,
+   "was": {
+    "box": [
+     [
+      245,
+      -94,
+      0
+     ],
+     [
+      249,
+      -89,
+      0
+     ]
+    ],
+    "front": [
+     215,
+     -76,
+     0
+    ],
+    "rooms": 23,
+    "side": 2
+   }
+  },
+  "space:filthy-cave-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      454,
+      -57,
+      -1
+     ],
+     [
+      456,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     454,
+     -57,
+     0
+    ],
+    "rooms": 5,
+    "side": 2
+   }
+  },
+  "space:filthy-entrance": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      160,
+      -53,
+      0
+     ],
+     [
+      161,
+      -52,
+      0
+     ]
+    ],
+    "front": [
+     160,
+     -55,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:fishing-supplies-store": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      186,
+      -65,
+      0
+     ],
+     [
+      187,
+      -65,
+      0
+     ]
+    ],
+    "front": [
+     186,
+     -64,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:flimsy-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      482,
+      -66,
+      -2
+     ],
+     [
+      482,
+      -66,
+      -1
+     ]
+    ],
+    "front": [
+     481,
+     -68,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:foot-of-the-hill": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      267,
+      -178,
+      0
+     ],
+     [
+      268,
+      -178,
+      0
+     ]
+    ],
+    "front": [
+     268,
+     -177,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:forest-bear-den": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      85,
+      -89,
+      0
+     ],
+     [
+      85,
+      -89,
+      0
+     ]
+    ],
+    "front": [
+     86,
+     -89,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:forest-shelter": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      211,
+      -49,
+      0
+     ],
+     [
+      211,
+      -49,
+      0
+     ]
+    ],
+    "front": [
+     214,
+     -49,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:forgotten-mineshaft": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      603,
+      -81,
+      0
+     ],
+     [
+      603,
+      -81,
+      0
+     ]
+    ],
+    "front": [
+     602,
+     -79,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:forsaken-inn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      219,
+      -80,
+      0
+     ],
+     [
+      219,
+      -80,
+      0
+     ]
+    ],
+    "front": [
+     220,
+     -78,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:fortified-tent": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      231,
+      -50,
+      -1
+     ],
+     [
+      231,
+      -50,
+      0
+     ]
+    ],
+    "front": [
+     231,
+     -49,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:fortress": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      364,
+      -62,
+      -1
+     ],
+     [
+      364,
+      -62,
+      1
+     ]
+    ],
+    "front": [
+     364,
+     -63,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:foul-cavern": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      497,
+      -157,
+      -3
+     ],
+     [
+      498,
+      -156,
+      0
+     ]
+    ],
+    "front": [
+     497,
+     -156,
+     0
+    ],
+    "rooms": 6,
+    "side": 3
+   }
+  },
+  "space:foyer": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      129,
+      -92,
+      -1
+     ],
+     [
+      129,
+      -91,
+      0
+     ]
+    ],
+    "front": [
+     129,
+     -90,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:freebooters-society": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      243,
+      -116,
+      -1
+     ],
+     [
+      243,
+      -116,
+      1
+     ]
+    ],
+    "front": [
+     241,
+     -114,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:front-hall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      327,
+      -237,
+      -1
+     ],
+     [
+      328,
+      -236,
+      1
+     ]
+    ],
+    "front": [
+     321,
+     -239,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:gaping-mountain-chamber": {
+   "by": "fit",
+   "fit": [
+    1,
+    0,
+    1,
+    2
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      323,
+      -228,
+      0
+     ],
+     [
+      324,
+      -225,
+      1
+     ]
+    ],
+    "front": [
+     319,
+     -227,
+     0
+    ],
+    "rooms": 6,
+    "side": 2
+   }
+  },
+  "space:gates-of-a-ruined-farm": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      347,
+      -124,
+      0
+     ],
+     [
+      349,
+      -122,
+      0
+     ]
+    ],
+    "front": [
+     362,
+     -121,
+     0
+    ],
+    "rooms": 5,
+    "side": 3
+   }
+  },
+  "space:giant-beehive": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      92,
+      -81,
+      0
+     ],
+     [
+      92,
+      -81,
+      0
+     ]
+    ],
+    "front": [
+     92,
+     -82,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:glacier-ice-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      379,
+      -141,
+      0
+     ],
+     [
+      379,
+      -138,
+      0
+     ]
+    ],
+    "front": [
+     377,
+     -141,
+     0
+    ],
+    "rooms": 4,
+    "side": 2
+   }
+  },
+  "space:gloomy-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      41,
+      -53,
+      -1
+     ],
+     [
+      41,
+      -53,
+      0
+     ]
+    ],
+    "front": [
+     42,
+     -53,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:goatherd-s-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      77,
+      -68,
+      -1
+     ],
+     [
+      77,
+      -68,
+      -1
+     ]
+    ],
+    "front": [
+     79,
+     -67,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:goblin-town": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "scale": 0.061,
+   "was": {
+    "box": [
+     [
+      435,
+      -98,
+      -5
+     ],
+     [
+      467,
+      -81,
+      1
+     ]
+    ],
+    "front": [
+     462,
+     -53,
+     0
+    ],
+    "rooms": 280,
+    "side": 0
+   }
+  },
+  "space:golden-wood": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      429,
+      -162,
+      0
+     ],
+     [
+      429,
+      -162,
+      1
+     ]
+    ],
+    "front": [
+     429,
+     -163,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:grand-hall-of-eriador": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      241,
+      -104,
+      0
+     ],
+     [
+      241,
+      -103,
+      0
+     ]
+    ],
+    "front": [
+     241,
+     -105,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:green-street": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      118,
+      -98,
+      0
+     ],
+     [
+      121,
+      -95,
+      0
+     ]
+    ],
+    "front": [
+     113,
+     -90,
+     0
+    ],
+    "rooms": 10,
+    "side": 3
+   }
+  },
+  "space:ground-floor-of-a-ruined-tower": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      361,
+      -91,
+      -1
+     ],
+     [
+      361,
+      -91,
+      1
+     ]
+    ],
+    "front": [
+     371,
+     -87,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:ground-floor-of-a-tower": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      224,
+      -43,
+      0
+     ],
+     [
+      224,
+      -43,
+      2
+     ]
+    ],
+    "front": [
+     219,
+     -44,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:guard-house": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      437,
+      -124,
+      -1
+     ],
+     [
+      437,
+      -124,
+      0
+     ]
+    ],
+    "front": [
+     436,
+     -124,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:guardpost-along-the-wall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      342,
+      -222,
+      0
+     ],
+     [
+      343,
+      -222,
+      1
+     ]
+    ],
+    "front": [
+     339,
+     -228,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:guardroom": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      514,
+      -64,
+      0
+     ],
+     [
+      514,
+      -64,
+      1
+     ]
+    ],
+    "front": [
+     514,
+     -65,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:guards-post": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      151,
+      -81,
+      0
+     ],
+     [
+      151,
+      -81,
+      0
+     ]
+    ],
+    "front": [
+     155,
+     -82,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:hall-of-celebration": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      330,
+      -163,
+      -2
+     ],
+     [
+      336,
+      -154,
+      0
+     ]
+    ],
+    "front": [
+     333,
+     -167,
+     0
+    ],
+    "rooms": 24,
+    "side": 1
+   }
+  },
+  "space:hall-of-heroes-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      31,
+      -41,
+      -1
+     ],
+     [
+      33,
+      -39,
+      1
+     ]
+    ],
+    "front": [
+     33,
+     -45,
+     0
+    ],
+    "rooms": 8,
+    "side": 2
+   }
+  },
+  "space:hall-of-swords": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      404,
+      -29,
+      0
+     ],
+     [
+      404,
+      -28,
+      1
+     ]
+    ],
+    "front": [
+     401,
+     -29,
+     -2
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:herder-s-lodge": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      496,
+      -80,
+      -1
+     ],
+     [
+      496,
+      -80,
+      -1
+     ]
+    ],
+    "front": [
+     496,
+     -78,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:hidden-camp": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      383,
+      -89,
+      0
+     ],
+     [
+      383,
+      -89,
+      1
+     ]
+    ],
+    "front": [
+     374,
+     -87,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:hidden-cavern": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      412,
+      -77,
+      0
+     ],
+     [
+      412,
+      -77,
+      0
+     ]
+    ],
+    "front": [
+     411,
+     -77,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:hidden-glade": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      439,
+      -148,
+      0
+     ],
+     [
+      439,
+      -148,
+      1
+     ]
+    ],
+    "front": [
+     438,
+     -148,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:hidden-islet": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      235,
+      -60,
+      0
+     ],
+     [
+      235,
+      -60,
+      0
+     ]
+    ],
+    "front": [
+     226,
+     -71,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:hidden-orkish-outpost": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      478,
+      -158,
+      0
+     ],
+     [
+      481,
+      -154,
+      1
+     ]
+    ],
+    "front": [
+     483,
+     -155,
+     0
+    ],
+    "rooms": 17,
+    "side": 1
+   }
+  },
+  "space:hidden-path": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      57,
+      -38,
+      -2
+     ],
+     [
+      64,
+      -34,
+      0
+     ]
+    ],
+    "front": [
+     54,
+     -43,
+     0
+    ],
+    "rooms": 20,
+    "side": 3
+   }
+  },
+  "space:hidden-path-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      513,
+      -88,
+      0
+     ],
+     [
+      513,
+      -87,
+      0
+     ]
+    ],
+    "front": [
+     511,
+     -80,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:hidden-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      370,
+      -154,
+      0
+     ],
+     [
+      371,
+      -153,
+      0
+     ]
+    ],
+    "front": [
+     370,
+     -148,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:hidden-tunnel-2": {
+   "by": "fit",
+   "fit": [
+    3,
+    2,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      68,
+      -72,
+      0
+     ],
+     [
+      68,
+      -67,
+      0
+     ]
+    ],
+    "front": [
+     69,
+     -69,
+     0
+    ],
+    "rooms": 6,
+    "side": 0
+   }
+  },
+  "space:hidden-valley": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      240,
+      -61,
+      0
+     ],
+     [
+      243,
+      -58,
+      1
+     ]
+    ],
+    "front": [
+     236,
+     -74,
+     0
+    ],
+    "rooms": 11,
+    "side": 0
+   }
+  },
+  "space:hideous-den": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      583,
+      -71,
+      -1
+     ],
+     [
+      583,
+      -71,
+      -1
+     ]
+    ],
+    "front": [
+     581,
+     -76,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:high-in-a-tree": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      204,
+      -79,
+      1
+     ],
+     [
+      204,
+      -79,
+      2
+     ]
+    ],
+    "front": [
+     205,
+     -79,
+     1
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:hollow-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      30,
+      -57,
+      0
+     ],
+     [
+      30,
+      -57,
+      0
+     ]
+    ],
+    "front": [
+     31,
+     -57,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:hollow-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      271,
+      -179,
+      -1
+     ],
+     [
+      271,
+      -179,
+      0
+     ]
+    ],
+    "front": [
+     270,
+     -179,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:hollow-in-the-ridge": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      87,
+      -54,
+      -1
+     ],
+     [
+      89,
+      -53,
+      0
+     ]
+    ],
+    "front": [
+     88,
+     -60,
+     0
+    ],
+    "rooms": 5,
+    "side": 1
+   }
+  },
+  "space:home-of-a-woodman": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      513,
+      -37,
+      0
+     ],
+     [
+      513,
+      -37,
+      0
+     ]
+    ],
+    "front": [
+     509,
+     -40,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:homestead-road": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.167,
+   "was": {
+    "box": [
+     [
+      514,
+      -67,
+      0
+     ],
+     [
+      519,
+      -63,
+      1
+     ]
+    ],
+    "front": [
+     498,
+     -75,
+     0
+    ],
+    "rooms": 21,
+    "side": 2
+   }
+  },
+  "space:humble-home": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      501,
+      -73,
+      -1
+     ],
+     [
+      501,
+      -73,
+      -1
+     ]
+    ],
+    "front": [
+     499,
+     -73,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:hunter-s-cot": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      406,
+      -177,
+      0
+     ],
+     [
+      406,
+      -177,
+      0
+     ]
+    ],
+    "front": [
+     404,
+     -174,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:hunter-s-lodge": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      379,
+      -182,
+      0
+     ],
+     [
+      379,
+      -182,
+      1
+     ]
+    ],
+    "front": [
+     379,
+     -181,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:hythe-on-the-celebrant": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      444,
+      -160,
+      -1
+     ],
+     [
+      444,
+      -160,
+      -1
+     ]
+    ],
+    "front": [
+     444,
+     -161,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:in-a-cave-behind-the-waterfall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      381,
+      -162,
+      0
+     ],
+     [
+      381,
+      -162,
+      0
+     ]
+    ],
+    "front": [
+     388,
+     -165,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:in-a-cramped-tunnel": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      389,
+      -160,
+      0
+     ],
+     [
+      389,
+      -159,
+      0
+     ]
+    ],
+    "front": [
+     389,
+     -161,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:in-a-culvert": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      273,
+      -170,
+      -1
+     ],
+     [
+      273,
+      -169,
+      -1
+     ]
+    ],
+    "front": [
+     275,
+     -171,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:in-a-hobbit-hole": {
+   "by": "fit",
+   "fit": [
+    3,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      145,
+      -84,
+      0
+     ],
+     [
+      148,
+      -84,
+      0
+     ]
+    ],
+    "front": [
+     148,
+     -85,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:in-a-low-roofed-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      384,
+      -156,
+      0
+     ],
+     [
+      386,
+      -156,
+      1
+     ]
+    ],
+    "front": [
+     383,
+     -155,
+     0
+    ],
+    "rooms": 4,
+    "side": 2
+   }
+  },
+  "space:in-a-muddy-hole": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      222,
+      -152,
+      0
+     ],
+     [
+      222,
+      -152,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -151,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:in-a-natural-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      383,
+      -108,
+      0
+     ],
+     [
+      384,
+      -106,
+      0
+     ]
+    ],
+    "front": [
+     377,
+     -107,
+     0
+    ],
+    "rooms": 4,
+    "side": 0
+   }
+  },
+  "space:in-a-small-dry-den": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      288,
+      -83,
+      0
+     ],
+     [
+      288,
+      -83,
+      0
+     ]
+    ],
+    "front": [
+     288,
+     -82,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:in-a-small-encampment": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      309,
+      -211,
+      0
+     ],
+     [
+      311,
+      -210,
+      0
+     ]
+    ],
+    "front": [
+     318,
+     -210,
+     0
+    ],
+    "rooms": 4,
+    "side": 3
+   }
+  },
+  "space:in-a-small-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      312,
+      -185,
+      0
+     ],
+     [
+      312,
+      -185,
+      0
+     ]
+    ],
+    "front": [
+     313,
+     -183,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:in-a-small-village": {
+   "by": "fit",
+   "fit": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      328,
+      -213,
+      0
+     ],
+     [
+      330,
+      -210,
+      0
+     ]
+    ],
+    "front": [
+     324,
+     -216,
+     0
+    ],
+    "rooms": 8,
+    "side": 2
+   }
+  },
+  "space:in-a-stinking-murky-pool": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      553,
+      -69,
+      -1
+     ],
+     [
+      553,
+      -69,
+      0
+     ]
+    ],
+    "front": [
+     552,
+     -71,
+     -2
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:in-front-of-a-small-lonely-house": {
+   "by": "fit",
+   "fit": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      194,
+      -74,
+      -1
+     ],
+     [
+      197,
+      -73,
+      0
+     ]
+    ],
+    "front": [
+     195,
+     -74,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:in-the-home-of-a-rotund-couple": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      515,
+      -66,
+      0
+     ],
+     [
+      516,
+      -66,
+      0
+     ]
+    ],
+    "front": [
+     515,
+     -65,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:in-the-rushing-torrent": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      276,
+      -161,
+      0
+     ],
+     [
+      277,
+      -161,
+      1
+     ]
+    ],
+    "front": [
+     271,
+     -171,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:in-the-small-cottage": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      253,
+      -162,
+      0
+     ],
+     [
+      253,
+      -161,
+      0
+     ]
+    ],
+    "front": [
+     250,
+     -167,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:inhabited-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      36,
+      -52,
+      0
+     ],
+     [
+      36,
+      -52,
+      0
+     ]
+    ],
+    "front": [
+     35,
+     -52,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:inner-caves": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      432,
+      -70,
+      0
+     ],
+     [
+      436,
+      -66,
+      2
+     ]
+    ],
+    "front": [
+     434,
+     -58,
+     0
+    ],
+    "rooms": 17,
+    "side": 1
+   }
+  },
+  "space:inside-a-cabin": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      453,
+      -164,
+      1
+     ],
+     [
+      453,
+      -164,
+      1
+     ]
+    ],
+    "front": [
+     453,
+     -166,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:inside-a-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      312,
+      -198,
+      0
+     ],
+     [
+      312,
+      -198,
+      0
+     ]
+    ],
+    "front": [
+     316,
+     -200,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:inside-a-cottage": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      491,
+      -82,
+      -1
+     ],
+     [
+      491,
+      -82,
+      -1
+     ]
+    ],
+    "front": [
+     493,
+     -82,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:inside-a-dark-and-damp-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      374,
+      -220,
+      0
+     ],
+     [
+      375,
+      -219,
+      0
+     ]
+    ],
+    "front": [
+     366,
+     -220,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:inside-a-decaying-building": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      202,
+      -142,
+      0
+     ],
+     [
+      202,
+      -142,
+      0
+     ]
+    ],
+    "front": [
+     205,
+     -139,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:inside-a-dim-hobbit-hole": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      171,
+      -73,
+      -1
+     ],
+     [
+      171,
+      -72,
+      0
+     ]
+    ],
+    "front": [
+     171,
+     -74,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:inside-a-dobac-hold": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      324,
+      -259,
+      0
+     ],
+     [
+      325,
+      -257,
+      0
+     ]
+    ],
+    "front": [
+     323,
+     -254,
+     0
+    ],
+    "rooms": 5,
+    "side": 2
+   }
+  },
+  "space:inside-a-fallen-tree": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      384,
+      -209,
+      -1
+     ],
+     [
+      384,
+      -209,
+      -1
+     ]
+    ],
+    "front": [
+     384,
+     -210,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:inside-a-farm-house": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      324,
+      -212,
+      0
+     ],
+     [
+      324,
+      -212,
+      0
+     ]
+    ],
+    "front": [
+     325,
+     -214,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:inside-a-farmhouse": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      59,
+      -84,
+      -2
+     ],
+     [
+      59,
+      -84,
+      -1
+     ]
+    ],
+    "front": [
+     62,
+     -85,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:inside-a-house": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      490,
+      -39,
+      -1
+     ],
+     [
+      490,
+      -39,
+      0
+     ]
+    ],
+    "front": [
+     499,
+     -39,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:inside-a-hunter-s-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      71,
+      -86,
+      0
+     ],
+     [
+      71,
+      -86,
+      0
+     ]
+    ],
+    "front": [
+     69,
+     -86,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:inside-a-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      412,
+      -177,
+      0
+     ],
+     [
+      412,
+      -177,
+      0
+     ]
+    ],
+    "front": [
+     414,
+     -173,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:inside-a-rough-shelter": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      310,
+      -191,
+      0
+     ],
+     [
+      311,
+      -191,
+      0
+     ]
+    ],
+    "front": [
+     309,
+     -191,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:inside-a-ruined-tower": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      289,
+      -71,
+      -2
+     ],
+     [
+      289,
+      -71,
+      4
+     ]
+    ],
+    "front": [
+     289,
+     -77,
+     0
+    ],
+    "rooms": 7,
+    "side": 1
+   }
+  },
+  "space:inside-a-run-down-mill": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      206,
+      -57,
+      -1
+     ],
+     [
+      206,
+      -57,
+      1
+     ]
+    ],
+    "front": [
+     210,
+     -60,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:inside-a-run-down-rejected-barn": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      198,
+      -74,
+      0
+     ],
+     [
+      198,
+      -74,
+      1
+     ]
+    ],
+    "front": [
+     197,
+     -74,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:inside-a-small-barn": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      233,
+      -151,
+      0
+     ],
+     [
+      234,
+      -150,
+      0
+     ]
+    ],
+    "front": [
+     234,
+     -157,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:inside-a-small-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      76,
+      -70,
+      0
+     ],
+     [
+      78,
+      -68,
+      0
+     ]
+    ],
+    "front": [
+     77,
+     -71,
+     0
+    ],
+    "rooms": 5,
+    "side": 1
+   }
+  },
+  "space:inside-a-small-hobbit-hole": {
+   "by": "fit",
+   "fit": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      143,
+      -88,
+      0
+     ],
+     [
+      144,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     144,
+     -89,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:inside-a-small-stone-dwelling": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      310,
+      -190,
+      0
+     ],
+     [
+      310,
+      -190,
+      0
+     ]
+    ],
+    "front": [
+     317,
+     -179,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:inside-a-small-village": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      505,
+      -73,
+      0
+     ],
+     [
+      506,
+      -72,
+      0
+     ]
+    ],
+    "front": [
+     491,
+     -72,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:inside-a-stone-watchtower": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      324,
+      -234,
+      -1
+     ],
+     [
+      325,
+      -233,
+      1
+     ]
+    ],
+    "front": [
+     321,
+     -233,
+     0
+    ],
+    "rooms": 5,
+    "side": 1
+   }
+  },
+  "space:inside-a-tent": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      383,
+      -102,
+      0
+     ],
+     [
+      383,
+      -102,
+      0
+     ]
+    ],
+    "front": [
+     382,
+     -103,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:inside-a-woodman-s-hut": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      516,
+      -39,
+      -1
+     ],
+     [
+      516,
+      -39,
+      0
+     ]
+    ],
+    "front": [
+     516,
+     -40,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:inside-an-earthen-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      521,
+      -82,
+      0
+     ],
+     [
+      521,
+      -82,
+      0
+     ]
+    ],
+    "front": [
+     521,
+     -83,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:inside-brandy-hall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      183,
+      -90,
+      0
+     ],
+     [
+      184,
+      -89,
+      0
+     ]
+    ],
+    "front": [
+     186,
+     -83,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:inside-the-anduin-lighthouse-tavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      498,
+      -57,
+      -1
+     ],
+     [
+      498,
+      -57,
+      -1
+     ]
+    ],
+    "front": [
+     499,
+     -58,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:inside-the-belly-of-an-old-tree": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      480,
+      -64,
+      1
+     ],
+     [
+      480,
+      -64,
+      2
+     ]
+    ],
+    "front": [
+     480,
+     -64,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:inside-the-cairn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      470,
+      -146,
+      0
+     ],
+     [
+      471,
+      -146,
+      0
+     ]
+    ],
+    "front": [
+     469,
+     -143,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:inside-the-catacombs": {
+   "by": "fit",
+   "fit": [
+    1,
+    0,
+    2,
+    2
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      301,
+      -75,
+      0
+     ],
+     [
+      308,
+      -70,
+      1
+     ]
+    ],
+    "front": [
+     307,
+     -72,
+     0
+    ],
+    "rooms": 28,
+    "side": 3
+   }
+  },
+  "space:inside-the-church-of-stock": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      192,
+      -90,
+      0
+     ],
+     [
+      192,
+      -89,
+      0
+     ]
+    ],
+    "front": [
+     192,
+     -88,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:inside-the-hill": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      223,
+      -100,
+      0
+     ],
+     [
+      223,
+      -100,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -100,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:inside-the-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      1,
+      1,
+      0
+     ]
+    ],
+    "front": [
+     462,
+     -57,
+     0
+    ],
+    "rooms": 4,
+    "side": 0
+   }
+  },
+  "space:inside-the-lighthouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      35,
+      -88,
+      -1
+     ],
+     [
+      35,
+      -88,
+      1
+     ]
+    ],
+    "front": [
+     35,
+     -89,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:inside-the-mindon": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      17,
+      -99,
+      0
+     ],
+     [
+      17,
+      -99,
+      2
+     ]
+    ],
+    "front": [
+     15,
+     -98,
+     1
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:inside-the-mountain": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      453,
+      -61,
+      0
+     ],
+     [
+      453,
+      -59,
+      0
+     ]
+    ],
+    "front": [
+     454,
+     -60,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:inside-the-musty-lodge": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      464,
+      -153,
+      0
+     ],
+     [
+      464,
+      -153,
+      0
+     ]
+    ],
+    "front": [
+     455,
+     -154,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:inside-the-old-hobbit-mill": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      503,
+      -59,
+      -1
+     ],
+     [
+      503,
+      -59,
+      0
+     ]
+    ],
+    "front": [
+     502,
+     -59,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:inside-the-old-lodge": {
+   "by": "fit",
+   "fit": [
+    2,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      65,
+      -43,
+      -1
+     ],
+     [
+      67,
+      -43,
+      0
+     ]
+    ],
+    "front": [
+     65,
+     -44,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:inside-the-orc-barracks": {
+   "by": "fit",
+   "fit": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      509,
+      -169,
+      0
+     ],
+     [
+      509,
+      -168,
+      0
+     ]
+    ],
+    "front": [
+     510,
+     -168,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:inside-the-rock": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      556,
+      -76,
+      0
+     ],
+     [
+      556,
+      -76,
+      0
+     ]
+    ],
+    "front": [
+     557,
+     -76,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:inside-the-shanty": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      236,
+      -60,
+      -1
+     ],
+     [
+      237,
+      -60,
+      0
+     ]
+    ],
+    "front": [
+     235,
+     -60,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:inside-the-tree-trunk": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      248,
+      -161,
+      -1
+     ],
+     [
+      248,
+      -161,
+      0
+     ]
+    ],
+    "front": [
+     248,
+     -165,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:inside-the-watchtower": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      343,
+      -234,
+      0
+     ],
+     [
+      344,
+      -233,
+      1
+     ]
+    ],
+    "front": [
+     340,
+     -237,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:intersection-between-fields": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      224,
+      -57,
+      -1
+     ],
+     [
+      226,
+      -55,
+      0
+     ]
+    ],
+    "front": [
+     216,
+     -56,
+     0
+    ],
+    "rooms": 7,
+    "side": 2
+   }
+  },
+  "space:intertwined-paths-in-the-forest": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      471,
+      -158,
+      0
+     ],
+     [
+      473,
+      -156,
+      0
+     ]
+    ],
+    "front": [
+     456,
+     -157,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:isolated-house": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      54,
+      -86,
+      -1
+     ],
+     [
+      54,
+      -86,
+      -1
+     ]
+    ],
+    "front": [
+     56,
+     -86,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:jasper-s-tavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      244,
+      -162,
+      0
+     ],
+     [
+      245,
+      -159,
+      1
+     ]
+    ],
+    "front": [
+     237,
+     -160,
+     0
+    ],
+    "rooms": 6,
+    "side": 2
+   }
+  },
+  "space:kitchen": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      342,
+      -117,
+      0
+     ],
+     [
+      343,
+      -115,
+      0
+     ]
+    ],
+    "front": [
+     343,
+     -116,
+     0
+    ],
+    "rooms": 4,
+    "side": 0
+   }
+  },
+  "space:lair-of-the-hill-trolls": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      523,
+      -148,
+      0
+     ],
+     [
+      523,
+      -148,
+      0
+     ]
+    ],
+    "front": [
+     522,
+     -147,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:landing-in-the-forest": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      441,
+      -160,
+      0
+     ],
+     [
+      441,
+      -160,
+      1
+     ]
+    ],
+    "front": [
+     440,
+     -160,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:large-barn": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      225,
+      -105,
+      0
+     ],
+     [
+      226,
+      -105,
+      0
+     ]
+    ],
+    "front": [
+     224,
+     -105,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:large-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      495,
+      -89,
+      0
+     ],
+     [
+      496,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     496,
+     -81,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:large-cave-in-a-hillside": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      312,
+      -183,
+      0
+     ],
+     [
+      312,
+      -182,
+      0
+     ]
+    ],
+    "front": [
+     313,
+     -182,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:large-farmhouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      224,
+      -91,
+      -1
+     ],
+     [
+      226,
+      -89,
+      1
+     ]
+    ],
+    "front": [
+     220,
+     -88,
+     0
+    ],
+    "rooms": 10,
+    "side": 3
+   }
+  },
+  "space:large-tent": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      344,
+      -251,
+      0
+     ],
+     [
+      344,
+      -251,
+      0
+     ]
+    ],
+    "front": [
+     339,
+     -251,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:large-tent-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      343,
+      -250,
+      0
+     ],
+     [
+      343,
+      -250,
+      0
+     ]
+    ],
+    "front": [
+     339,
+     -251,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:layered-alcove": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      618,
+      -72,
+      0
+     ],
+     [
+      618,
+      -72,
+      0
+     ]
+    ],
+    "front": [
+     618,
+     -72,
+     -1
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:leaning-hovel": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      204,
+      -96,
+      0
+     ],
+     [
+      204,
+      -96,
+      1
+     ]
+    ],
+    "front": [
+     204,
+     -95,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:left-wing-of-a-dunadan-mansion": {
+   "by": "fit",
+   "fit": [
+    2,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      233,
+      -72,
+      0
+     ],
+     [
+      235,
+      -72,
+      0
+     ]
+    ],
+    "front": [
+     235,
+     -73,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:lhu-s-humble-home": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      237,
+      -116,
+      0
+     ],
+     [
+      237,
+      -116,
+      0
+     ]
+    ],
+    "front": [
+     240,
+     -116,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:lightly-wooded-hills": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      87,
+      -73,
+      0
+     ],
+     [
+      87,
+      -73,
+      1
+     ]
+    ],
+    "front": [
+     86,
+     -73,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:living-room": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      166,
+      -70,
+      0
+     ],
+     [
+      166,
+      -69,
+      0
+     ]
+    ],
+    "front": [
+     166,
+     -71,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:living-room-in-the-greenhands": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      120,
+      -98,
+      0
+     ],
+     [
+      120,
+      -98,
+      1
+     ]
+    ],
+    "front": [
+     120,
+     -97,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:log-jam-in-the-anduin-river": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      459,
+      -116,
+      0
+     ],
+     [
+      461,
+      -116,
+      0
+     ]
+    ],
+    "front": [
+     471,
+     -121,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:lorien": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      419,
+      -147,
+      -1
+     ],
+     [
+      428,
+      -138,
+      2
+     ]
+    ],
+    "front": [
+     440,
+     -158,
+     0
+    ],
+    "rooms": 79,
+    "side": 1
+   }
+  },
+  "space:lost-in-a-blizzard": {
+   "by": "fit",
+   "fit": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      460,
+      -38,
+      0
+     ],
+     [
+      464,
+      -36,
+      0
+     ]
+    ],
+    "front": [
+     444,
+     -49,
+     0
+    ],
+    "rooms": 9,
+    "side": 1
+   }
+  },
+  "space:lumberjack-s-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      506,
+      -77,
+      -1
+     ],
+     [
+      506,
+      -77,
+      -1
+     ]
+    ],
+    "front": [
+     507,
+     -77,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:lumberjack-s-hut-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      215,
+      -78,
+      -1
+     ],
+     [
+      215,
+      -78,
+      -1
+     ]
+    ],
+    "front": [
+     217,
+     -79,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:maggot-s-farm": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      181,
+      -96,
+      0
+     ],
+     [
+      181,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     180,
+     -86,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:main-hall": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      504,
+      -73,
+      0
+     ],
+     [
+      504,
+      -72,
+      0
+     ]
+    ],
+    "front": [
+     505,
+     -73,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:majestic-trees": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      35,
+      -56,
+      0
+     ],
+     [
+      35,
+      -56,
+      1
+     ]
+    ],
+    "front": [
+     35,
+     -55,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:marte-s-bed-room": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      -24,
+      -116,
+      0
+     ],
+     [
+      -22,
+      -116,
+      0
+     ]
+    ],
+    "front": [
+     -11,
+     -115,
+     -2
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:mayor-s-front-office": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      240,
+      -107,
+      0
+     ],
+     [
+      240,
+      -106,
+      0
+     ]
+    ],
+    "front": [
+     240,
+     -108,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:mess-hall": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      235,
+      -49,
+      0
+     ],
+     [
+      235,
+      -48,
+      0
+     ]
+    ],
+    "front": [
+     234,
+     -49,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:mess-tent": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      344,
+      -178,
+      0
+     ],
+     [
+      345,
+      -178,
+      0
+     ]
+    ],
+    "front": [
+     346,
+     -178,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:mine-entrance": {
+   "by": "fit",
+   "fit": [
+    0,
+    3,
+    4,
+    4
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      440,
+      -59,
+      0
+     ],
+     [
+      443,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     438,
+     -59,
+     0
+    ],
+    "rooms": 10,
+    "side": 2
+   }
+  },
+  "space:mirkwood-forest": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 0.667,
+   "was": {
+    "box": [
+     [
+      516,
+      -88,
+      0
+     ],
+     [
+      518,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     521,
+     -81,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:miserable-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      426,
+      -67,
+      0
+     ],
+     [
+      426,
+      -67,
+      0
+     ]
+    ],
+    "front": [
+     427,
+     -64,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:moist-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      67,
+      -72,
+      0
+     ],
+     [
+      67,
+      -70,
+      0
+     ]
+    ],
+    "front": [
+     67,
+     -69,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:moria": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      85,
+      -224,
+      -9
+     ],
+     [
+      138,
+      -188,
+      15
+     ]
+    ],
+    "front": [
+     362,
+     -160,
+     0
+    ],
+    "rooms": 1366,
+    "side": 2
+   }
+  },
+  "space:mossy-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      223,
+      -33,
+      0
+     ],
+     [
+      223,
+      -33,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -34,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:mossy-cavern": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      351,
+      -123,
+      0
+     ],
+     [
+      352,
+      -123,
+      0
+     ]
+    ],
+    "front": [
+     353,
+     -123,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:mound-above-the-forest": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      363,
+      -73,
+      0
+     ],
+     [
+      364,
+      -73,
+      0
+     ]
+    ],
+    "front": [
+     362,
+     -73,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:muddy-bear-den": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      212,
+      -91,
+      0
+     ],
+     [
+      212,
+      -91,
+      0
+     ]
+    ],
+    "front": [
+     217,
+     -96,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:muddy-pool-within-the-cavern": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      38,
+      -62,
+      0
+     ],
+     [
+      38,
+      -62,
+      0
+     ]
+    ],
+    "front": [
+     39,
+     -62,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:murky-cave-beneath-the-mountain": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      351,
+      -246,
+      0
+     ],
+     [
+      351,
+      -246,
+      0
+     ]
+    ],
+    "front": [
+     351,
+     -245,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:musky-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      223,
+      -95,
+      0
+     ],
+     [
+      223,
+      -95,
+      0
+     ]
+    ],
+    "front": [
+     221,
+     -96,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:mustering-grounds": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      334,
+      -258,
+      -1
+     ],
+     [
+      336,
+      -257,
+      2
+     ]
+    ],
+    "front": [
+     335,
+     -259,
+     0
+    ],
+    "rooms": 8,
+    "side": 1
+   }
+  },
+  "space:musty-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      93,
+      -64,
+      -1
+     ],
+     [
+      93,
+      -64,
+      -1
+     ]
+    ],
+    "front": [
+     95,
+     -65,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:narrow-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      103,
+      -78,
+      0
+     ],
+     [
+      104,
+      -76,
+      0
+     ]
+    ],
+    "front": [
+     88,
+     -75,
+     0
+    ],
+    "rooms": 5,
+    "side": 0
+   }
+  },
+  "space:narrow-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      212,
+      -86,
+      0
+     ],
+     [
+      212,
+      -86,
+      0
+     ]
+    ],
+    "front": [
+     215,
+     -87,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:narrow-chamber-within-a-hill": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      202,
+      -105,
+      0
+     ],
+     [
+      202,
+      -105,
+      0
+     ]
+    ],
+    "front": [
+     207,
+     -107,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:narrow-goat-trail": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      94,
+      -63,
+      0
+     ],
+     [
+      95,
+      -63,
+      0
+     ]
+    ],
+    "front": [
+     95,
+     -64,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:narrow-tunnel-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      450,
+      -144,
+      -1
+     ],
+     [
+      452,
+      -144,
+      0
+     ]
+    ],
+    "front": [
+     449,
+     -147,
+     0
+    ],
+    "rooms": 4,
+    "side": 2
+   }
+  },
+  "space:narrow-tunnel-3": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      504,
+      -88,
+      -1
+     ],
+     [
+      507,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     507,
+     -85,
+     0
+    ],
+    "rooms": 5,
+    "side": 2
+   }
+  },
+  "space:narrow-tunnel-4": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      571,
+      -75,
+      0
+     ],
+     [
+      572,
+      -75,
+      0
+     ]
+    ],
+    "front": [
+     571,
+     -77,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:natural-cavern-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      336,
+      -192,
+      -2
+     ],
+     [
+      339,
+      -190,
+      -1
+     ]
+    ],
+    "front": [
+     326,
+     -191,
+     0
+    ],
+    "rooms": 9,
+    "side": 3
+   }
+  },
+  "space:natural-entryway": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      340,
+      -169,
+      -1
+     ],
+     [
+      340,
+      -169,
+      0
+     ]
+    ],
+    "front": [
+     339,
+     -169,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:northern-entrance-of-the-last-homely-home": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    5,
+    5
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      395,
+      -5,
+      0
+     ],
+     [
+      399,
+      -3,
+      1
+     ]
+    ],
+    "front": [
+     399,
+     -19,
+     0
+    ],
+    "rooms": 15,
+    "side": 0
+   }
+  },
+  "space:old-druid-s-house": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      202,
+      -73,
+      0
+     ],
+     [
+      202,
+      -73,
+      1
+     ]
+    ],
+    "front": [
+     204,
+     -74,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:old-guardpost": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      235,
+      -172,
+      0
+     ],
+     [
+      235,
+      -172,
+      1
+     ]
+    ],
+    "front": [
+     235,
+     -171,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:old-mine": {
+   "by": "fit",
+   "fit": [
+    6,
+    7,
+    12,
+    12
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      -22,
+      -72,
+      -3
+     ],
+     [
+      -11,
+      -59,
+      0
+     ]
+    ],
+    "front": [
+     28,
+     -54,
+     -1
+    ],
+    "rooms": 126,
+    "side": 0
+   }
+  },
+  "space:old-mine-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      101,
+      -58,
+      0
+     ],
+     [
+      102,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     98,
+     -59,
+     0
+    ],
+    "rooms": 5,
+    "side": 1
+   }
+  },
+  "space:old-ruins": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      348,
+      -131,
+      -1
+     ],
+     [
+      348,
+      -131,
+      1
+     ]
+    ],
+    "front": [
+     348,
+     -129,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:old-stone-building": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      345,
+      -116,
+      0
+     ],
+     [
+      345,
+      -115,
+      0
+     ]
+    ],
+    "front": [
+     344,
+     -116,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:on-a-balcony-over-the-bruinen": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      388,
+      -9,
+      -1
+     ],
+     [
+      388,
+      -9,
+      0
+     ]
+    ],
+    "front": [
+     388,
+     -8,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:on-a-descending-staircase": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      241,
+      -116,
+      -1
+     ],
+     [
+      241,
+      -116,
+      0
+     ]
+    ],
+    "front": [
+     240,
+     -116,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:on-a-graceful-bridge": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      389,
+      -8,
+      0
+     ],
+     [
+      391,
+      -8,
+      0
+     ]
+    ],
+    "front": [
+     388,
+     -8,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:on-high-branches": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      361,
+      -213,
+      0
+     ],
+     [
+      361,
+      -213,
+      0
+     ]
+    ],
+    "front": [
+     364,
+     -211,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:orkish-camp": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      601,
+      -77,
+      0
+     ],
+     [
+      601,
+      -77,
+      0
+     ]
+    ],
+    "front": [
+     602,
+     -75,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:orkish-outpost": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.2,
+   "was": {
+    "box": [
+     [
+      572,
+      -93,
+      -1
+     ],
+     [
+      576,
+      -90,
+      1
+     ]
+    ],
+    "front": [
+     578,
+     -81,
+     0
+    ],
+    "rooms": 13,
+    "side": 0
+   }
+  },
+  "space:ost-in-edhil": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      280,
+      -205,
+      -2
+     ],
+     [
+      301,
+      -191,
+      3
+     ]
+    ],
+    "front": [
+     307,
+     -178,
+     0
+    ],
+    "rooms": 128,
+    "side": 3
+   }
+  },
+  "space:outpost": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      249,
+      -178,
+      -1
+     ],
+     [
+      249,
+      -178,
+      -1
+     ]
+    ],
+    "front": [
+     251,
+     -177,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:outpost-under-the-hills": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      500,
+      -158,
+      0
+     ],
+     [
+      501,
+      -157,
+      0
+     ]
+    ],
+    "front": [
+     499,
+     -153,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:overgrown-cart-path": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      202,
+      -98,
+      -1
+     ],
+     [
+      207,
+      -94,
+      1
+     ]
+    ],
+    "front": [
+     210,
+     -101,
+     0
+    ],
+    "rooms": 22,
+    "side": 3
+   }
+  },
+  "space:overgrown-farmyard": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      364,
+      -238,
+      0
+     ],
+     [
+      364,
+      -237,
+      0
+     ]
+    ],
+    "front": [
+     354,
+     -239,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:parlour": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      379,
+      -183,
+      0
+     ],
+     [
+      380,
+      -183,
+      1
+     ]
+    ],
+    "front": [
+     380,
+     -181,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:passage": {
+   "by": "fit",
+   "fit": [
+    2,
+    2,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      445,
+      -126,
+      0
+     ],
+     [
+      447,
+      -122,
+      1
+     ]
+    ],
+    "front": [
+     443,
+     -126,
+     1
+    ],
+    "rooms": 13,
+    "side": 0
+   }
+  },
+  "space:passage-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      444,
+      -126,
+      0
+     ],
+     [
+      444,
+      -125,
+      0
+     ]
+    ],
+    "front": [
+     444,
+     -124,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:path-in-the-mallorn-forest": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      437,
+      -166,
+      0
+     ],
+     [
+      438,
+      -166,
+      0
+     ]
+    ],
+    "front": [
+     437,
+     -166,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:path-on-the-slope-of-the-misty-mountains": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      329,
+      -217,
+      0
+     ],
+     [
+      331,
+      -216,
+      0
+     ]
+    ],
+    "front": [
+     330,
+     -215,
+     0
+    ],
+    "rooms": 5,
+    "side": 3
+   }
+  },
+  "space:path-to-the-bandit-camp": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      342,
+      -117,
+      0
+     ],
+     [
+      345,
+      -112,
+      0
+     ]
+    ],
+    "front": [
+     366,
+     -118,
+     0
+    ],
+    "rooms": 12,
+    "side": 3
+   }
+  },
+  "space:pet-shop": {
+   "by": "fit",
+   "fit": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      38,
+      -88,
+      0
+     ],
+     [
+      39,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     39,
+     -89,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:ranger-outpost": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      130,
+      -88,
+      0
+     ],
+     [
+      130,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     130,
+     -89,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:rich-tent": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      460,
+      -140,
+      -1
+     ],
+     [
+      460,
+      -140,
+      -1
+     ]
+    ],
+    "front": [
+     462,
+     -140,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:rickety-residence": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      200,
+      -66,
+      -1
+     ],
+     [
+      201,
+      -65,
+      0
+     ]
+    ],
+    "front": [
+     211,
+     -69,
+     0
+    ],
+    "rooms": 4,
+    "side": 2
+   }
+  },
+  "space:rimy-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      369,
+      -162,
+      0
+     ],
+     [
+      370,
+      -162,
+      0
+     ]
+    ],
+    "front": [
+     364,
+     -162,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:rising-ridge": {
+   "by": "fit",
+   "fit": [
+    1,
+    2,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      490,
+      -129,
+      0
+     ],
+     [
+      492,
+      -126,
+      0
+     ]
+    ],
+    "front": [
+     489,
+     -126,
+     0
+    ],
+    "rooms": 11,
+    "side": 2
+   }
+  },
+  "space:rivendell-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      387,
+      -32,
+      -3
+     ],
+     [
+      403,
+      -19,
+      0
+     ]
+    ],
+    "front": [
+     386,
+     -78,
+     0
+    ],
+    "rooms": 94,
+    "side": 1
+   }
+  },
+  "space:river-inn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      177,
+      -90,
+      0
+     ],
+     [
+      178,
+      -90,
+      1
+     ]
+    ],
+    "front": [
+     179,
+     -88,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:roadside-alehouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      50,
+      -58,
+      0
+     ],
+     [
+      51,
+      -58,
+      0
+     ]
+    ],
+    "front": [
+     49,
+     -58,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:root-lined-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      579,
+      -69,
+      0
+     ],
+     [
+      579,
+      -69,
+      0
+     ]
+    ],
+    "front": [
+     583,
+     -69,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:rough-cavern": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.167,
+   "was": {
+    "box": [
+     [
+      517,
+      -163,
+      -1
+     ],
+     [
+      518,
+      -158,
+      4
+     ]
+    ],
+    "front": [
+     516,
+     -152,
+     0
+    ],
+    "rooms": 16,
+    "side": 2
+   }
+  },
+  "space:ruined-mill": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      438,
+      -178,
+      -1
+     ],
+     [
+      438,
+      -177,
+      1
+     ]
+    ],
+    "front": [
+     439,
+     -173,
+     0
+    ],
+    "rooms": 4,
+    "side": 2
+   }
+  },
+  "space:ruined-tower-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      312,
+      -214,
+      -1
+     ],
+     [
+      312,
+      -214,
+      1
+     ]
+    ],
+    "front": [
+     314,
+     -215,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:ruins-of-a-building": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      484,
+      -124,
+      -1
+     ],
+     [
+      484,
+      -123,
+      0
+     ]
+    ],
+    "front": [
+     479,
+     -124,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:ruins-of-a-house": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      484,
+      -53,
+      0
+     ],
+     [
+      486,
+      -52,
+      0
+     ]
+    ],
+    "front": [
+     478,
+     -61,
+     0
+    ],
+    "rooms": 6,
+    "side": 2
+   }
+  },
+  "space:ruins-of-a-keep": {
+   "by": "fit",
+   "fit": [
+    2,
+    3,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      384,
+      -95,
+      -1
+     ],
+     [
+      389,
+      -93,
+      3
+     ]
+    ],
+    "front": [
+     389,
+     -96,
+     0
+    ],
+    "rooms": 11,
+    "side": 1
+   }
+  },
+  "space:ruins-on-a-cliff": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      334,
+      -187,
+      0
+     ],
+     [
+      334,
+      -187,
+      0
+     ]
+    ],
+    "front": [
+     325,
+     -185,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:rundown-entryway": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      403,
+      -156,
+      0
+     ],
+     [
+      404,
+      -154,
+      0
+     ]
+    ],
+    "front": [
+     396,
+     -157,
+     0
+    ],
+    "rooms": 4,
+    "side": 3
+   }
+  },
+  "space:rushey": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      177,
+      -89,
+      0
+     ],
+     [
+      178,
+      -87,
+      0
+     ]
+    ],
+    "front": [
+     180,
+     -88,
+     0
+    ],
+    "rooms": 5,
+    "side": 0
+   }
+  },
+  "space:sandy-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      223,
+      -84,
+      0
+     ],
+     [
+      223,
+      -83,
+      0
+     ]
+    ],
+    "front": [
+     223,
+     -85,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:savage-garden": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.167,
+   "was": {
+    "box": [
+     [
+      384,
+      -97,
+      0
+     ],
+     [
+      389,
+      -93,
+      0
+     ]
+    ],
+    "front": [
+     376,
+     -97,
+     0
+    ],
+    "rooms": 5,
+    "side": 1
+   }
+  },
+  "space:seedy-hideout": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      224,
+      -49,
+      -2
+     ],
+     [
+      225,
+      -47,
+      0
+     ]
+    ],
+    "front": [
+     218,
+     -47,
+     0
+    ],
+    "rooms": 9,
+    "side": 3
+   }
+  },
+  "space:shabby-building": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      511,
+      -169,
+      0
+     ],
+     [
+      511,
+      -168,
+      0
+     ]
+    ],
+    "front": [
+     510,
+     -169,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:shaded-dry-gulch": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      81,
+      -59,
+      0
+     ],
+     [
+      81,
+      -59,
+      0
+     ]
+    ],
+    "front": [
+     87,
+     -68,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:shady-rocky-cavern": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      533,
+      -74,
+      0
+     ],
+     [
+      533,
+      -74,
+      0
+     ]
+    ],
+    "front": [
+     540,
+     -82,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:shallow-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      575,
+      -67,
+      0
+     ],
+     [
+      575,
+      -67,
+      0
+     ]
+    ],
+    "front": [
+     576,
+     -69,
+     1
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:shallow-cave-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      313,
+      -78,
+      0
+     ],
+     [
+      313,
+      -78,
+      0
+     ]
+    ],
+    "front": [
+     314,
+     -78,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:shallow-cave-3": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      326,
+      -74,
+      -1
+     ],
+     [
+      326,
+      -74,
+      -1
+     ]
+    ],
+    "front": [
+     327,
+     -74,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:shepherd-s-home": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      68,
+      -94,
+      0
+     ],
+     [
+      68,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     67,
+     -89,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:shepherdess-home": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "scale": 0.2,
+   "was": {
+    "box": [
+     [
+      30,
+      -57,
+      0
+     ],
+     [
+      34,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     34,
+     -56,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:sleeping-chambers": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      326,
+      -230,
+      0
+     ],
+     [
+      332,
+      -228,
+      1
+     ]
+    ],
+    "front": [
+     316,
+     -227,
+     0
+    ],
+    "rooms": 14,
+    "side": 2
+   }
+  },
+  "space:sleeping-quarters": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      561,
+      -73,
+      -1
+     ],
+     [
+      562,
+      -73,
+      0
+     ]
+    ],
+    "front": [
+     559,
+     -81,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:sloping-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      227,
+      -84,
+      0
+     ],
+     [
+      228,
+      -83,
+      0
+     ]
+    ],
+    "front": [
+     226,
+     -84,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:small-cave-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      224,
+      -98,
+      0
+     ],
+     [
+      225,
+      -97,
+      0
+     ]
+    ],
+    "front": [
+     220,
+     -99,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:small-cave-4": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      355,
+      -215,
+      0
+     ],
+     [
+      355,
+      -215,
+      0
+     ]
+    ],
+    "front": [
+     355,
+     -214,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:small-cave-6": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      222,
+      -113,
+      0
+     ],
+     [
+      222,
+      -113,
+      0
+     ]
+    ],
+    "front": [
+     220,
+     -112,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:small-cave-7": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      403,
+      -76,
+      0
+     ],
+     [
+      403,
+      -76,
+      0
+     ]
+    ],
+    "front": [
+     403,
+     -77,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:small-cottage": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      215,
+      -82,
+      -1
+     ],
+     [
+      215,
+      -82,
+      -1
+     ]
+    ],
+    "front": [
+     217,
+     -83,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:small-den": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      99,
+      -73,
+      0
+     ],
+     [
+      99,
+      -73,
+      0
+     ]
+    ],
+    "front": [
+     99,
+     -72,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:small-enclosed-shed": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      211,
+      -34,
+      0
+     ],
+     [
+      211,
+      -34,
+      0
+     ]
+    ],
+    "front": [
+     215,
+     -36,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:small-farmhouse": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      56,
+      -94,
+      0
+     ],
+     [
+      58,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     55,
+     -88,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:small-hut": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      321,
+      -182,
+      0
+     ],
+     [
+      321,
+      -182,
+      0
+     ]
+    ],
+    "front": [
+     320,
+     -179,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:small-rocky-niche": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      80,
+      -59,
+      0
+     ],
+     [
+      80,
+      -58,
+      0
+     ]
+    ],
+    "front": [
+     86,
+     -68,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:smelly-cave-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    2,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      434,
+      -48,
+      0
+     ],
+     [
+      434,
+      -46,
+      0
+     ]
+    ],
+    "front": [
+     435,
+     -48,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:smelly-cave-4": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      481,
+      -147,
+      0
+     ],
+     [
+      482,
+      -146,
+      0
+     ]
+    ],
+    "front": [
+     483,
+     -147,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:smelly-chamber": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      464,
+      -169,
+      0
+     ],
+     [
+      465,
+      -168,
+      0
+     ]
+    ],
+    "front": [
+     459,
+     -167,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:smugglers-burrow": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      356,
+      -93,
+      0
+     ],
+     [
+      359,
+      -90,
+      0
+     ]
+    ],
+    "front": [
+     364,
+     -74,
+     0
+    ],
+    "rooms": 9,
+    "side": 1
+   }
+  },
+  "space:smugglers-hiding-place": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      228,
+      -163,
+      0
+     ],
+     [
+      229,
+      -163,
+      0
+     ]
+    ],
+    "front": [
+     228,
+     -161,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:snake-lair": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      65,
+      -62,
+      0
+     ],
+     [
+      65,
+      -62,
+      0
+     ]
+    ],
+    "front": [
+     66,
+     -62,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:sorcerer-s-stone-tower": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      239,
+      -109,
+      0
+     ],
+     [
+      239,
+      -109,
+      1
+     ]
+    ],
+    "front": [
+     240,
+     -109,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:south-end-of-stock": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      191,
+      -88,
+      0
+     ],
+     [
+      193,
+      -87,
+      0
+     ]
+    ],
+    "front": [
+     183,
+     -82,
+     0
+    ],
+    "rooms": 4,
+    "side": 3
+   }
+  },
+  "space:south-fort-courtyard": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      334,
+      -261,
+      0
+     ],
+     [
+      336,
+      -260,
+      2
+     ]
+    ],
+    "front": [
+     335,
+     -259,
+     0
+    ],
+    "rooms": 6,
+    "side": 3
+   }
+  },
+  "space:spacious-tent": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    2,
+    2
+   ],
+   "scale": 0.667,
+   "was": {
+    "box": [
+     [
+      347,
+      -180,
+      0
+     ],
+     [
+      348,
+      -178,
+      0
+     ]
+    ],
+    "front": [
+     346,
+     -180,
+     0
+    ],
+    "rooms": 5,
+    "side": 2
+   }
+  },
+  "space:staer-s-big-bowl-of-porridge": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      -17,
+      -114,
+      0
+     ],
+     [
+      -17,
+      -113,
+      1
+     ]
+    ],
+    "front": [
+     -16,
+     -113,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:stale-pit": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      356,
+      -125,
+      -1
+     ],
+     [
+      356,
+      -125,
+      -1
+     ]
+    ],
+    "front": [
+     359,
+     -125,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:sticky-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      206,
+      -60,
+      0
+     ],
+     [
+      206,
+      -60,
+      0
+     ]
+    ],
+    "front": [
+     209,
+     -60,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:stone-cottage": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      82,
+      -57,
+      -1
+     ],
+     [
+      83,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     84,
+     -70,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:stone-guard-house": {
+   "by": "fit",
+   "fit": [
+    0,
+    2,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      511,
+      -166,
+      0
+     ],
+     [
+      513,
+      -166,
+      1
+     ]
+    ],
+    "front": [
+     511,
+     -167,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:stone-hallway": {
+   "by": "fit",
+   "fit": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      404,
+      -41,
+      0
+     ],
+     [
+      407,
+      -40,
+      0
+     ]
+    ],
+    "front": [
+     406,
+     -44,
+     0
+    ],
+    "rooms": 7,
+    "side": 1
+   }
+  },
+  "space:stone-walled-corridor": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      97,
+      -78,
+      0
+     ],
+     [
+      99,
+      -75,
+      0
+     ]
+    ],
+    "front": [
+     92,
+     -68,
+     0
+    ],
+    "rooms": 7,
+    "side": 2
+   }
+  },
+  "space:stone-walled-corridor-2": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      98,
+      -75,
+      -1
+     ],
+     [
+      100,
+      -75,
+      2
+     ]
+    ],
+    "front": [
+     93,
+     -69,
+     0
+    ],
+    "rooms": 7,
+    "side": 1
+   }
+  },
+  "space:strange-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      353,
+      -172,
+      0
+     ],
+     [
+      353,
+      -172,
+      0
+     ]
+    ],
+    "front": [
+     351,
+     -172,
+     -1
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:sturdy-stable": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      513,
+      -173,
+      0
+     ],
+     [
+      514,
+      -173,
+      0
+     ]
+    ],
+    "front": [
+     513,
+     -172,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:telolet-s-war-room": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      243,
+      -101,
+      0
+     ],
+     [
+      243,
+      -101,
+      1
+     ]
+    ],
+    "front": [
+     244,
+     -102,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:temple-ruins": {
+   "by": "fit",
+   "fit": [
+    1,
+    2,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      121,
+      -92,
+      -2
+     ],
+     [
+      124,
+      -90,
+      0
+     ]
+    ],
+    "front": [
+     121,
+     -91,
+     0
+    ],
+    "rooms": 13,
+    "side": 3
+   }
+  },
+  "space:tharbad": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 0.059,
+   "was": {
+    "box": [
+     [
+      209,
+      -198,
+      -3
+     ],
+     [
+      235,
+      -182,
+      3
+     ]
+    ],
+    "front": [
+     247,
+     -172,
+     0
+    ],
+    "rooms": 95,
+    "side": 3
+   }
+  },
+  "space:thatched-roof-cottage": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      235,
+      -90,
+      0
+     ],
+     [
+      236,
+      -90,
+      0
+     ]
+    ],
+    "front": [
+     214,
+     -75,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:thatched-workshop": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      432,
+      -155,
+      0
+     ],
+     [
+      432,
+      -155,
+      0
+     ]
+    ],
+    "front": [
+     435,
+     -156,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:the-abandoned-building": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      120,
+      -95,
+      -1
+     ],
+     [
+      120,
+      -95,
+      0
+     ]
+    ],
+    "front": [
+     119,
+     -95,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:the-ancient-broken-road-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      338,
+      -146,
+      -4
+     ],
+     [
+      351,
+      -138,
+      0
+     ]
+    ],
+    "front": [
+     355,
+     -140,
+     0
+    ],
+    "rooms": 62,
+    "side": 3
+   }
+  },
+  "space:the-brockenbores": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      174,
+      -62,
+      0
+     ],
+     [
+      178,
+      -59,
+      0
+     ]
+    ],
+    "front": [
+     176,
+     -69,
+     0
+    ],
+    "rooms": 11,
+    "side": 1
+   }
+  },
+  "space:the-catacombs": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.067,
+   "was": {
+    "box": [
+     [
+      181,
+      -140,
+      -4
+     ],
+     [
+      192,
+      -126,
+      1
+     ]
+    ],
+    "front": [
+     209,
+     -98,
+     0
+    ],
+    "rooms": 65,
+    "side": 3
+   }
+  },
+  "space:the-circular-temple": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      223,
+      -1,
+      0
+     ],
+     [
+      225,
+      -1,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -5,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:the-coastal-path": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      26,
+      -90,
+      0
+     ],
+     [
+      32,
+      -87,
+      3
+     ]
+    ],
+    "front": [
+     34,
+     -85,
+     0
+    ],
+    "rooms": 12,
+    "side": 1
+   }
+  },
+  "space:the-crypt": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      457,
+      -195,
+      0
+     ],
+     [
+      457,
+      -195,
+      0
+     ]
+    ],
+    "front": [
+     456,
+     -195,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:the-dark-hall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      243,
+      -77,
+      -1
+     ],
+     [
+      247,
+      -75,
+      0
+     ]
+    ],
+    "front": [
+     248,
+     -73,
+     0
+    ],
+    "rooms": 10,
+    "side": 3
+   }
+  },
+  "space:the-dungeons-of-tharbad": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.071,
+   "was": {
+    "box": [
+     [
+      221,
+      -198,
+      -1
+     ],
+     [
+      231,
+      -185,
+      3
+     ]
+    ],
+    "front": [
+     215,
+     -190,
+     0
+    ],
+    "rooms": 117,
+    "side": 1
+   }
+  },
+  "space:the-entrance": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      209,
+      -192,
+      0
+     ],
+     [
+      209,
+      -191,
+      1
+     ]
+    ],
+    "front": [
+     210,
+     -190,
+     0
+    ],
+    "rooms": 4,
+    "side": 3
+   }
+  },
+  "space:the-entrance-hall": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      404,
+      -33,
+      0
+     ],
+     [
+      404,
+      -32,
+      1
+     ]
+    ],
+    "front": [
+     400,
+     -28,
+     -2
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:the-entrance-hall-3": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      231,
+      -175,
+      -1
+     ],
+     [
+      234,
+      -173,
+      3
+     ]
+    ],
+    "front": [
+     235,
+     -171,
+     0
+    ],
+    "rooms": 19,
+    "side": 1
+   }
+  },
+  "space:the-fishnet-inn": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      26,
+      -76,
+      0
+     ],
+     [
+      26,
+      -76,
+      1
+     ]
+    ],
+    "front": [
+     26,
+     -77,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:the-golden-perch": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      189,
+      -88,
+      0
+     ],
+     [
+      189,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     183,
+     -82,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:the-grey-havens": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    12
+   ],
+   "scale": 0.056,
+   "was": {
+    "box": [
+     [
+      21,
+      -91,
+      0
+     ],
+     [
+      47,
+      -74,
+      1
+     ]
+    ],
+    "front": [
+     62,
+     -76,
+     0
+    ],
+    "rooms": 151,
+    "side": 0
+   }
+  },
+  "space:the-grey-tiled-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      335,
+      -221,
+      -1
+     ],
+     [
+      339,
+      -217,
+      0
+     ]
+    ],
+    "front": [
+     328,
+     -215,
+     0
+    ],
+    "rooms": 16,
+    "side": 2
+   }
+  },
+  "space:the-hall-of-quests": {
+   "by": "fit",
+   "fit": [
+    2,
+    0,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      -18,
+      -109,
+      0
+     ],
+     [
+      -16,
+      -107,
+      0
+     ]
+    ],
+    "front": [
+     -17,
+     -110,
+     0
+    ],
+    "rooms": 7,
+    "side": 1
+   }
+  },
+  "space:the-hunter-s-lodge": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      403,
+      -83,
+      0
+     ],
+     [
+      403,
+      -83,
+      0
+     ]
+    ],
+    "front": [
+     400,
+     -76,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:the-last-bridge-fortress": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.077,
+   "was": {
+    "box": [
+     [
+      319,
+      -73,
+      -3
+     ],
+     [
+      331,
+      -65,
+      2
+     ]
+    ],
+    "front": [
+     324,
+     -74,
+     0
+    ],
+    "rooms": 69,
+    "side": 2
+   }
+  },
+  "space:the-living-room": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      117,
+      -96,
+      0
+     ],
+     [
+      117,
+      -94,
+      0
+     ]
+    ],
+    "front": [
+     118,
+     -95,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:the-lorien-surroundings": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      386,
+      -162,
+      0
+     ],
+     [
+      389,
+      -161,
+      2
+     ]
+    ],
+    "front": [
+     386,
+     -163,
+     0
+    ],
+    "rooms": 7,
+    "side": 1
+   }
+  },
+  "space:the-old-grange": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      157,
+      -59,
+      0
+     ],
+     [
+      157,
+      -59,
+      0
+     ]
+    ],
+    "front": [
+     159,
+     -59,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:the-old-orc-caves": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.1,
+   "was": {
+    "box": [
+     [
+      374,
+      -150,
+      -1
+     ],
+     [
+      383,
+      -143,
+      2
+     ]
+    ],
+    "front": [
+     377,
+     -150,
+     0
+    ],
+    "rooms": 51,
+    "side": 2
+   }
+  },
+  "space:the-overgrown-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      459,
+      -163,
+      1
+     ],
+     [
+      459,
+      -163,
+      1
+     ]
+    ],
+    "front": [
+     460,
+     -161,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:the-pool-of-remembrance": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      458,
+      -197,
+      0
+     ],
+     [
+      458,
+      -197,
+      0
+     ]
+    ],
+    "front": [
+     457,
+     -197,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:the-red-deer-cemetery": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      503,
+      -64,
+      0
+     ],
+     [
+      503,
+      -64,
+      0
+     ]
+    ],
+    "front": [
+     500,
+     -64,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:the-remains-of-an-inn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      324,
+      -244,
+      0
+     ],
+     [
+      324,
+      -244,
+      1
+     ]
+    ],
+    "front": [
+     318,
+     -241,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:the-rests-of-argonbar": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      308,
+      -176,
+      0
+     ],
+     [
+      308,
+      -176,
+      0
+     ]
+    ],
+    "front": [
+     309,
+     -176,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:the-road-to-grey-havens": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      57,
+      -74,
+      0
+     ],
+     [
+      58,
+      -71,
+      0
+     ]
+    ],
+    "front": [
+     69,
+     -78,
+     0
+    ],
+    "rooms": 5,
+    "side": 3
+   }
+  },
+  "space:the-seven-stars-inn": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      116,
+      -97,
+      0
+     ],
+     [
+      116,
+      -97,
+      0
+     ]
+    ],
+    "front": [
+     118,
+     -97,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:the-shire": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 0.4,
+   "was": {
+    "box": [
+     [
+      174,
+      -98,
+      0
+     ],
+     [
+      175,
+      -94,
+      1
+     ]
+    ],
+    "front": [
+     175,
+     -95,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:the-toad-and-whistle-inn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      309,
+      -245,
+      0
+     ],
+     [
+      309,
+      -245,
+      0
+     ]
+    ],
+    "front": [
+     314,
+     -246,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:the-troll-warrens": {
+   "by": "fit",
+   "fit": [
+    0,
+    2,
+    1,
+    1
+   ],
+   "scale": 0.063,
+   "was": {
+    "box": [
+     [
+      346,
+      -54,
+      -6
+     ],
+     [
+      361,
+      -18,
+      2
+     ]
+    ],
+    "front": [
+     359,
+     -53,
+     0
+    ],
+    "rooms": 322,
+    "side": 2
+   }
+  },
+  "space:the-weapons-and-armour-shop": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      156,
+      -92,
+      0
+     ],
+     [
+      156,
+      -92,
+      0
+     ]
+    ],
+    "front": [
+     156,
+     -87,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:the-zarboff-smial": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      186,
+      -81,
+      -2
+     ],
+     [
+      186,
+      -80,
+      -1
+     ]
+    ],
+    "front": [
+     189,
+     -80,
+     0
+    ],
+    "rooms": 3,
+    "side": 0
+   }
+  },
+  "space:threshold-to-a-shelter": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      468,
+      -171,
+      0
+     ],
+     [
+      468,
+      -169,
+      1
+     ]
+    ],
+    "front": [
+     459,
+     -171,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:tol-eressea-wharf-inn": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      28,
+      -90,
+      0
+     ],
+     [
+      28,
+      -90,
+      1
+     ]
+    ],
+    "front": [
+     27,
+     -90,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:towering-pines": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      374,
+      -76,
+      0
+     ],
+     [
+      374,
+      -76,
+      1
+     ]
+    ],
+    "front": [
+     373,
+     -76,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:trail-in-the-camp": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.048,
+   "was": {
+    "box": [
+     [
+      509,
+      -173,
+      0
+     ],
+     [
+      515,
+      -153,
+      1
+     ]
+    ],
+    "front": [
+     511,
+     -156,
+     0
+    ],
+    "rooms": 54,
+    "side": 1
+   }
+  },
+  "space:trail-to-a-farm": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.333,
+   "was": {
+    "box": [
+     [
+      510,
+      -60,
+      0
+     ],
+     [
+      512,
+      -58,
+      0
+     ]
+    ],
+    "front": [
+     500,
+     -57,
+     0
+    ],
+    "rooms": 9,
+    "side": 3
+   }
+  },
+  "space:trapper-s-lodge": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      505,
+      -67,
+      -1
+     ],
+     [
+      505,
+      -67,
+      0
+     ]
+    ],
+    "front": [
+     501,
+     -67,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:troll-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      453,
+      -48,
+      0
+     ],
+     [
+      453,
+      -48,
+      0
+     ]
+    ],
+    "front": [
+     453,
+     -47,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:troll-lair": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      456,
+      -41,
+      0
+     ],
+     [
+      457,
+      -41,
+      0
+     ]
+    ],
+    "front": [
+     458,
+     -42,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:trollhome": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      369,
+      -141,
+      0
+     ],
+     [
+      369,
+      -141,
+      0
+     ]
+    ],
+    "front": [
+     359,
+     -142,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:trolls-sleeping-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      367,
+      -155,
+      -1
+     ],
+     [
+      368,
+      -154,
+      0
+     ]
+    ],
+    "front": [
+     368,
+     -146,
+     0
+    ],
+    "rooms": 4,
+    "side": 1
+   }
+  },
+  "space:tunnel-below-the-jagged-boulders": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      456,
+      -126,
+      0
+     ],
+     [
+      457,
+      -125,
+      1
+     ]
+    ],
+    "front": [
+     467,
+     -133,
+     0
+    ],
+    "rooms": 5,
+    "side": 0
+   }
+  },
+  "space:tunnel-entrance": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      83,
+      -61,
+      0
+     ],
+     [
+      86,
+      -57,
+      0
+     ]
+    ],
+    "front": [
+     83,
+     -63,
+     0
+    ],
+    "rooms": 10,
+    "side": 3
+   }
+  },
+  "space:tunnel-of-sticky-webs": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      209,
+      -30,
+      -1
+     ],
+     [
+      211,
+      -29,
+      0
+     ]
+    ],
+    "front": [
+     213,
+     -28,
+     0
+    ],
+    "rooms": 5,
+    "side": 3
+   }
+  },
+  "space:tunnel-of-the-hill-trolls": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      521,
+      -148,
+      -1
+     ],
+     [
+      523,
+      -147,
+      0
+     ]
+    ],
+    "front": [
+     522,
+     -147,
+     0
+    ],
+    "rooms": 5,
+    "side": 2
+   }
+  },
+  "space:tunnel-under-the-wall": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      389,
+      -80,
+      -1
+     ],
+     [
+      390,
+      -80,
+      -1
+     ]
+    ],
+    "front": [
+     390,
+     -79,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:under-an-archway": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      167,
+      -84,
+      -2
+     ],
+     [
+      168,
+      -82,
+      0
+     ]
+    ],
+    "front": [
+     167,
+     -85,
+     0
+    ],
+    "rooms": 6,
+    "side": 1
+   }
+  },
+  "space:under-the-dike": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      253,
+      -71,
+      0
+     ],
+     [
+      253,
+      -71,
+      0
+     ]
+    ],
+    "front": [
+     254,
+     -75,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:under-the-hill": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      462,
+      -119,
+      0
+     ],
+     [
+      462,
+      -119,
+      0
+     ]
+    ],
+    "front": [
+     463,
+     -120,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:under-the-mountain": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      451,
+      -51,
+      0
+     ],
+     [
+      451,
+      -51,
+      0
+     ]
+    ],
+    "front": [
+     450,
+     -51,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:underground-camp-site": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      484,
+      -118,
+      0
+     ],
+     [
+      484,
+      -118,
+      2
+     ]
+    ],
+    "front": [
+     481,
+     -119,
+     0
+    ],
+    "rooms": 3,
+    "side": 2
+   }
+  },
+  "space:underground-entrance": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      464,
+      -147,
+      0
+     ],
+     [
+      465,
+      -146,
+      0
+     ]
+    ],
+    "front": [
+     462,
+     -143,
+     0
+    ],
+    "rooms": 3,
+    "side": 3
+   }
+  },
+  "space:underground-lake-3": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      482,
+      -153,
+      0
+     ],
+     [
+      482,
+      -153,
+      0
+     ]
+    ],
+    "front": [
+     483,
+     -153,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:underground-stream": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      425,
+      -148,
+      0
+     ],
+     [
+      426,
+      -148,
+      0
+     ]
+    ],
+    "front": [
+     425,
+     -146,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:underground-stream-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      493,
+      -140,
+      -1
+     ],
+     [
+      496,
+      -136,
+      0
+     ]
+    ],
+    "front": [
+     487,
+     -136,
+     0
+    ],
+    "rooms": 12,
+    "side": 1
+   }
+  },
+  "space:underground-stream-3": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      494,
+      -129,
+      -2
+     ],
+     [
+      497,
+      -126,
+      0
+     ]
+    ],
+    "front": [
+     488,
+     -133,
+     0
+    ],
+    "rooms": 22,
+    "side": 0
+   }
+  },
+  "space:underground-stream-4": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      213,
+      -158,
+      -1
+     ],
+     [
+      215,
+      -156,
+      0
+     ]
+    ],
+    "front": [
+     213,
+     -157,
+     0
+    ],
+    "rooms": 7,
+    "side": 3
+   }
+  },
+  "space:underwater-cavern": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      177,
+      -95,
+      0
+     ],
+     [
+      177,
+      -95,
+      0
+     ]
+    ],
+    "front": [
+     176,
+     -95,
+     0
+    ],
+    "rooms": 1,
+    "side": 2
+   }
+  },
+  "space:valley-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      354,
+      -154,
+      0
+     ],
+     [
+      354,
+      -153,
+      0
+     ]
+    ],
+    "front": [
+     353,
+     -154,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:vile-tunnel": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      513,
+      -144,
+      0
+     ],
+     [
+      515,
+      -142,
+      0
+     ]
+    ],
+    "front": [
+     516,
+     -151,
+     0
+    ],
+    "rooms": 8,
+    "side": 0
+   }
+  },
+  "space:warehouse": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      219,
+      -201,
+      0
+     ],
+     [
+      219,
+      -201,
+      1
+     ]
+    ],
+    "front": [
+     214,
+     -192,
+     -1
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:warm-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      412,
+      -53,
+      0
+     ],
+     [
+      412,
+      -53,
+      0
+     ]
+    ],
+    "front": [
+     412,
+     -54,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:watery-brown-cave": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      351,
+      -125,
+      0
+     ],
+     [
+      352,
+      -125,
+      0
+     ]
+    ],
+    "front": [
+     353,
+     -125,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:watery-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      80,
+      -75,
+      -2
+     ],
+     [
+      80,
+      -75,
+      -1
+     ]
+    ],
+    "front": [
+     83,
+     -75,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:watery-cave-3": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      360,
+      -88,
+      0
+     ],
+     [
+      361,
+      -88,
+      0
+     ]
+    ],
+    "front": [
+     369,
+     -87,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:watery-chamber": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      288,
+      -185,
+      0
+     ],
+     [
+      291,
+      -184,
+      0
+     ]
+    ],
+    "front": [
+     288,
+     -180,
+     0
+    ],
+    "rooms": 7,
+    "side": 3
+   }
+  },
+  "space:way-station-of-tower-hills": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      79,
+      -67,
+      -1
+     ],
+     [
+      80,
+      -66,
+      -1
+     ]
+    ],
+    "front": [
+     83,
+     -66,
+     0
+    ],
+    "rooms": 3,
+    "side": 1
+   }
+  },
+  "space:weapon-shop-and-metalworker-s-forge": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      242,
+      -115,
+      0
+     ],
+     [
+      243,
+      -115,
+      0
+     ]
+    ],
+    "front": [
+     244,
+     -115,
+     0
+    ],
+    "rooms": 2,
+    "side": 0
+   }
+  },
+  "space:web-draped-grotto": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      356,
+      -141,
+      0
+     ],
+     [
+      356,
+      -141,
+      0
+     ]
+    ],
+    "front": [
+     358,
+     -139,
+     0
+    ],
+    "rooms": 1,
+    "side": 3
+   }
+  },
+  "space:webbed-tunnel": {
+   "by": "fit",
+   "fit": [
+    1,
+    1,
+    3,
+    3
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      480,
+      -142,
+      0
+     ],
+     [
+      482,
+      -140,
+      0
+     ]
+    ],
+    "front": [
+     483,
+     -142,
+     0
+    ],
+    "rooms": 5,
+    "side": 0
+   }
+  },
+  "space:well-kept-barn": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      504,
+      -78,
+      -1
+     ],
+     [
+      505,
+      -78,
+      -1
+     ]
+    ],
+    "front": [
+     504,
+     -79,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:well-kept-kitchen": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      208,
+      -56,
+      0
+     ],
+     [
+      209,
+      -56,
+      0
+     ]
+    ],
+    "front": [
+     214,
+     -58,
+     0
+    ],
+    "rooms": 2,
+    "side": 3
+   }
+  },
+  "space:western-zones": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.25,
+   "was": {
+    "box": [
+     [
+      -14,
+      -109,
+      0
+     ],
+     [
+      -11,
+      -106,
+      1
+     ]
+    ],
+    "front": [
+     -12,
+     -108,
+     0
+    ],
+    "rooms": 7,
+    "side": 3
+   }
+  },
+  "space:wet-cave-behind-the-waterfall": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      342,
+      -226,
+      0
+     ],
+     [
+      342,
+      -226,
+      0
+     ]
+    ],
+    "front": [
+     342,
+     -227,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:whitewashed-kitchen": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 0.5,
+   "was": {
+    "box": [
+     [
+      62,
+      -89,
+      0
+     ],
+     [
+      63,
+      -89,
+      0
+     ]
+    ],
+    "front": [
+     62,
+     -89,
+     0
+    ],
+    "rooms": 2,
+    "side": 2
+   }
+  },
+  "space:wide-cave-entrance": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      347,
+      -119,
+      -1
+     ],
+     [
+      349,
+      -119,
+      0
+     ]
+    ],
+    "front": [
+     362,
+     -119,
+     0
+    ],
+    "rooms": 4,
+    "side": 0
+   }
+  },
+  "space:wide-crack-in-the-cliff": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      386,
+      -80,
+      -1
+     ],
+     [
+      386,
+      -80,
+      -1
+     ]
+    ],
+    "front": [
+     386,
+     -81,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:wide-fissure": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      208,
+      -99,
+      0
+     ],
+     [
+      208,
+      -99,
+      0
+     ]
+    ],
+    "front": [
+     211,
+     -105,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:wolf-den-2": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      97,
+      -66,
+      -1
+     ],
+     [
+      97,
+      -66,
+      -1
+     ]
+    ],
+    "front": [
+     99,
+     -68,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:wolf-glade": {
+   "by": "fit",
+   "fit": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      473,
+      -62,
+      0
+     ],
+     [
+      473,
+      -62,
+      1
+     ]
+    ],
+    "front": [
+     473,
+     -63,
+     0
+    ],
+    "rooms": 2,
+    "side": 1
+   }
+  },
+  "space:wolves-den": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      222,
+      -39,
+      0
+     ],
+     [
+      222,
+      -39,
+      0
+     ]
+    ],
+    "front": [
+     222,
+     -39,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  },
+  "space:wooden-barn": {
+   "by": "fit",
+   "fit": [
+    2,
+    0,
+    1,
+    1
+   ],
+   "scale": 1,
+   "was": {
+    "box": [
+     [
+      204,
+      -54,
+      0
+     ],
+     [
+      204,
+      -52,
+      1
+     ]
+    ],
+    "front": [
+     203,
+     -52,
+     0
+    ],
+    "rooms": 4,
+    "side": 2
+   }
+  },
+  "space:wooden-shelter": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      65,
+      -86,
+      -1
+     ],
+     [
+      65,
+      -86,
+      -1
+     ]
+    ],
+    "front": [
+     67,
+     -87,
+     0
+    ],
+    "rooms": 1,
+    "side": 1
+   }
+  },
+  "space:worked-cave": {
+   "by": "fit",
+   "fit": [],
+   "was": {
+    "box": [
+     [
+      361,
+      -86,
+      0
+     ],
+     [
+      361,
+      -86,
+      0
+     ]
+    ],
+    "front": [
+     367,
+     -85,
+     0
+    ],
+    "rooms": 1,
+    "side": 0
+   }
+  }
+ }
+}
