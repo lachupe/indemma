@@ -63,7 +63,7 @@ func run() -> void:
 		check_bank()
 		check_hedge()
 		course.free()
-	check_road(loaded)
+	check_road()
 	check_rocks()
 	check_roofs()
 	for line: String in notes:
@@ -461,7 +461,7 @@ func open_foot(rise: PackedByteArray, columns := Vector2i(9, 161)) -> float:
 		widest = maxi(widest, run)
 	return widest * 0.1
 
-func check_road(loaded: BakedMapLoad.Loaded) -> void:
+func check_road() -> void:
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(BANK_ROOM)
 	var table: GroundTable = GroundTable.of(catalogue, layout)
