@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "the next laptop session: no mural in models_late, no disk wait in the first cave frame"
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
-stage: "in-progress"
-branch: "fix/pictures-before-play-1225"
+stage: "handed-over"
+branch: "fix/pictures-before-play-1225@1c505d1265"
 worktree: "mume3d-pictures1684"
-assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-pictures1684", "branch": "fix/pictures-before-play-1225", "started": "2026-12-25T00:56:26Z"}
+stage_note: "PLEASE LAND, no bake; reviewed LAND"
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-pictures1684", "branch": "fix/pictures-before-play-1225@1c505d1265", "started": "2026-12-25T01:04:38Z"}
 ---
 
 # FIX.1684 — Mural rock pictures are read after the Loading step: missing from the preload list
