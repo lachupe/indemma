@@ -500,6 +500,50 @@ func long_walk() -> void:
 	check(plans.finished_at_once == at_once, "and no room was finished on the main thread for want of its plan (%d)" % (plans.finished_at_once - at_once))
 	print("  the longest frame between the steps: %.1f ms (%s)" % [longest, longest_whose])
 
+func record_planned(into: Dictionary[int, MapRoomView]) -> bool:
+	for id: String in window.views:
+		var view: MapRoomView = window.views[id]
+		if view.plan_pending:
+			into[view.get_instance_id()] = view
+	for id: String in window.resting_pool.resting:
+		var view: MapRoomView = window.resting_pool.resting[id]
+		if view.plan_pending:
+			into[view.get_instance_id()] = view
+	return window.settled() and window.reach_preload.reach_settled() and not window.horizon.building
+
+func compare_planned(planned: Dictionary[int, MapRoomView]) -> void:
+	var layout: MapLayout = app.catalogue.layout
+	var compared: int = 0
+	var banded: int = 0
+	var shaped: int = 0
+	var differing: PackedStringArray = []
+	for key: int in planned:
+		var kept: MapRoomView = planned[key]
+		if not is_instance_valid(kept) or kept.plan_pending or window.resting_pool.resting.get(kept.id) != kept:
+			continue
+		var theirs: Array[String] = Fingerprint.fingerprint(kept)
+		var fresh: MapRoomView = window.ladder.build_now(kept.id, layout.frame_of(kept.id))
+		var mine: Array[String] = Fingerprint.fingerprint(fresh)
+		window.remove_child(fresh)
+		fresh.free()
+		compared += 1
+		var bands: bool = false
+		var floor: bool = false
+		for line: String in theirs:
+			bands = bands or line.contains("/Band")
+			if line.begins_with("/Ground/TerrainSurface") and kept.ground_facts.has_relief():
+				floor = floor or line.contains("[1 surfaces")
+		banded += int(bands)
+		shaped += int(floor)
+		if theirs != mine:
+			differing.append(kept.id)
+			for index: int in range(mini(theirs.size(), mine.size())):
+				if theirs[index] != mine[index]:
+					print("  room %s line %d\n    from a plan: %s\n    at once:     %s" % [kept.id, index, theirs[index].left(300), mine[index].left(300)])
+					break
+	check(compared >= 1 and differing.is_empty(), "a room laid from a worker's plan is the room built at once: %d of %d seen waiting compared, %d with bands, %d with a shaped floor, %d differ %s" % [
+		compared, planned.size(), banded, shaped, differing.size(), differing.slice(0, 6)])
+
 func relaid() -> void:
 	print("The layout laid out again under the plans")
 	var plans: RoomPlans = window.plans
@@ -527,7 +571,8 @@ func relaid() -> void:
 	for entry: Dictionary in plans.waiting.values():
 		stale += int(old.has((entry["view"] as Object).get_instance_id()) if is_instance_valid(entry["view"]) else 1)
 	check(stale == 0, "no plan asked before waits for a room that went (%d)" % stale)
-	if not await settle_reach("the reach filling again after the relayout"):
+	var planned: Dictionary[int, MapRoomView] = {}
+	if not await await_until(func() -> bool: return record_planned(planned), 300.0, "the reach filling again after the relayout"):
 		return
 	var pending: int = 0
 	for id: String in window.resting_pool.resting:
@@ -535,6 +580,7 @@ func relaid() -> void:
 	check(plans.pending() == 0 and pending == 0 and plans.laid > laid and window.resting_pool.resting.size() > 100,
 		"the reach fills again: %d rooms at rest, each laid (%d plans laid since, %d results dropped in all)" % [window.resting_pool.resting.size(),
 		plans.laid - laid, plans.dropped])
+	compare_planned(planned)
 
 func spaces_at_rest() -> void:
 	print("The spaces' roots at rest and built ahead")
