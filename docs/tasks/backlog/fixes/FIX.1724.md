@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4692b33a64b5", "verdict": "land", "check": ["test_way_placement.py"], "remaining": "eight slopes whose far room lies beyond SHELL_REACH still rise away", "source": "storage/topics/bugfixing-1224b/review-independent-1724.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+verification: {"visual": "115782 and 121126: a cave room's slope rises towards the room it leads to"}
+topic_plan: "self"
+fast_check: "the cave slope tests"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1724 — A slope moved to another corner of a cave room can rise away from the room it leads to (115782 to 115783; after the next bake 109516 to 109517)
