@@ -180,7 +180,7 @@ one() {
   local trace=() budget=() retried=""
   [[ "$(tier_of "$1")" == map ]] && budget=("INDEMMA_ROOM_BUDGET_GB=${INDEMMA_ROOM_BUDGET_GB:-$TEST_ROOM_BUDGET_GB}")
   if (( record == 1 )) || grep -qxF -- "$1" "$out/traced.txt"; then
-    trace=("INDEMMA_ENGINE_WRAP=strace -f -q -y --kill-on-exit -e trace=%file,fchdir,connect,sendto -e signal=none -o $out/$1.strace")
+    trace=("INDEMMA_ENGINE_WRAP=strace -f --seccomp-bpf -q -y --kill-on-exit -e trace=%file,fchdir,connect,sendto -e signal=none -o $out/$1.strace")
   fi
   if (( cold )); then
     passes=(cold warm)
