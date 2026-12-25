@@ -30,6 +30,7 @@ func run() -> void:
 	await small_floor()
 	await tight_floors()
 	await whole_deck()
+	await side_rock_obstacles()
 	await what_lies_there()
 	await faced_any_way()
 	await kind_areas()
@@ -698,6 +699,85 @@ func whole_deck() -> void:
 	deck.queue_free()
 	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
 	check(not FigureFloor.allows(view, far, 0.6, none, none), "with no deck the outdoor circle holds")
+	view.queue_free()
+	await process_frame
+
+func pack_side_piece(x: float, y: float, z: float, w: float, h: float, edge_idx: int, mesh_idx: int) -> PackedByteArray:
+	var rec := PackedByteArray()
+	rec.resize(SidePieces.RECORD)
+	rec[0] = 0
+	rec[1] = 0x80
+	rec.encode_u16(2, clampi(int(roundf(x / SidePieces.TILE * 65535.0)), 0, 65535))
+	rec.encode_u16(4, clampi(int(roundf(y / SidePieces.TILE * 65535.0)), 0, 65535))
+	rec.encode_s16(6, int(roundf(z * 100.0)))
+	rec.encode_u16(8, 0)
+	rec.encode_u16(10, int(roundf(w * 100.0)))
+	rec.encode_u16(12, int(roundf(h * 100.0)))
+	rec[14] = 128
+	rec[15] = 128
+	rec[16] = 128
+	rec.encode_u32(17, edge_idx)
+	rec.encode_u16(SidePieces.MESH_AT, mesh_idx)
+	return rec
+
+func side_rock_obstacles() -> void:
+	var layout_order := preload("res://tests/layout_order_smoke.gd")
+	var map := MapCatalogue.new()
+	layout_order.add_room(map, "0", Vector3i(1, 1, 0), "FIELD", {})
+	var meshes: Array[String] = ["rock", "tuft", "crown", "kit:wallkits/mannish/wall", "field_wall"]
+	var records := PackedByteArray()
+	records.append_array(pack_side_piece(18.0, 16.0, 0.0, 2.0, 1.8, 0, 0))
+	records.append_array(pack_side_piece(14.0, 16.0, 0.0, 1.0, 0.8, 0, 1))
+	records.append_array(pack_side_piece(16.0, 18.0, 0.0, 2.0, 2.0, 0, 2))
+	records.append_array(pack_side_piece(16.0, 14.0, 0.0, 4.0, 3.0, 0, 3))
+	records.append_array(pack_side_piece(16.0, 15.0, 0.0, 4.0, 1.5, 0, 4))
+	records.append_array(pack_side_piece(15.0, 16.0, 6.0, 2.0, 1.8, 0, 0))
+	var header: Dictionary = {
+		"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": meshes, "roles": ["core"],
+		"edges": ["0:east|"], "frames": [""], "tile": SidePieces.TILE,
+		"side_index": {"flags": [SidePieces.CLOSED], "role_flags": [0], "tile_edges": [[0]], "walls": [-1], "layouts": [], "shapes": []},
+		"count": 6, "tiles": [[0, 0, 0, 6]],
+	}
+	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("SIDP".to_ascii_buffer())
+	raw.resize(8)
+	raw.encode_u32(4, text.size())
+	raw.append_array(text)
+	raw.append_array(records)
+	var pieces := SidePieces.new()
+	check(pieces.from_raw(raw), "synthetic side pieces read: " + pieces.reason)
+	BakedEdges.of(map).bake_pieces = pieces
+	var view := MapRoomView.new()
+	view.id = "0"
+	view._catalogue = map
+	view.position = Vector3(16.0, 0.0, -16.0)
+	root.add_child(view)
+	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
+	var taken_local: Array[Vector3] = FigureFloor.taken(view, view)
+	check(taken_local.size() == 1, "only the solid round side rock is an obstacle (%d)" % taken_local.size())
+	if taken_local.size() == 1:
+		check(Vector2(taken_local[0].x - 2.0, taken_local[0].y).length() < 0.05, "side rock local position matches (%s)" % taken_local[0])
+		check(absf(taken_local[0].z - 1.0) < 0.02, "side rock radius matches (%.2f)" % taken_local[0].z)
+	var taken_world: Array[Vector3] = FigureFloor.taken(view)
+	check(taken_world.size() == 1 and Vector2(taken_world[0].x - 18.0, taken_world[0].y + 16.0).length() < 0.05,
+		"side rock world position matches (%s)" % str(taken_world))
+	var none: Array[Vector3] = []
+	check(not FigureFloor.allows(view, Vector3(2.0, 0.0, 0.0), 0.6, taken_local, none), "figure cannot stand inside the side rock")
+	check(FigureFloor.allows(view, Vector3(-2.0, 0.0, 0.0), 0.6, taken_local, none), "figure may stand where only a tuft sits")
+	var occupants: RoomOccupants = RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(room_of(NAMES))
+	occupants.ground_view = view
+	occupants.set_viewer(Vector3(16.0, 0.0, -16.0), Vector3(1.0, 0.0, 0.0), true, Rect2(8.0, -24.0, 16.0, 16.0), taken_world)
+	occupants.rebuild()
+	await process_frame
+	check(occupants.views.size() == NAMES.size(), "crowd stands around the side rock (%d)" % occupants.views.size())
+	var rock_clear: float = 1.0 + RoomOccupants.PROP_CLEARANCE - SLACK
+	for id: int in occupants.views:
+		var at: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
+		check(Vector2(at.x - 18.0, at.z + 16.0).length() >= rock_clear, "occupant %d stands clear of the side rock (%s)" % [id, at])
+	await close(occupants)
 	view.queue_free()
 	await process_frame
 

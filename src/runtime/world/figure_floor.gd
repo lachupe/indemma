@@ -19,12 +19,11 @@ const KEEPER_ANCHORS: Dictionary = {
 	"innkeeper": ["counter"],
 	"guildmaster": ["altar", "shelf", "weapon_rack", "table", "guild_banner", "banner_small", "target"],
 }
-## How high over its foot a piece along a room's side must stand to keep a figure off, and how wide: lower or narrower
-## pieces -- a cobble, a tuft -- are stepped among; and the widest it keeps one off (a tree's crown spreads far wider than
-## its trunk).
-const BAND_PIECE_HEIGHT: float = 0.35
-const BAND_PIECE_RADIUS: float = 0.2
-const BAND_PIECE_WIDEST: float = 1.5
+const SIDE_PIECE_HEIGHT: float = 0.35
+const SIDE_PIECE_RADIUS: float = 0.2
+const SIDE_PIECE_WIDEST: float = 1.5
+const SIDE_PIECE_VERTICAL: float = 2.5
+const SIDE_PIECE_SKIP: PackedStringArray = ["crown", "limb", "tuft", "reed", "step", "cobble", "mouth", "lintel"]
 ## How far a figure's middle keeps from the middle of a way in (FIX.364: the armourer of the King's Armoury stood in
 ## the only doorway, where the player came in).
 const DOOR_CLEARANCE: float = 1.5
@@ -101,7 +100,7 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 	var room: Transform3D = relative(view, frame)
 	for spot: Vector3 in PropSlots.occupied(view):
 		result.append(circle(room, spot))
-	result.append_array(band_pieces(view, frame))
+	result.append_array(side_pieces(view, frame))
 	var props := view.get_node_or_null("Props") as Node3D
 	if props == null:
 		return result
@@ -121,32 +120,79 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 			result.append(circle(through, spot))
 	return result
 
-## The pieces RoomBands lays along a room's sides -- rocks, boulders, hedges, trees -- as (x, z, radius) in `frame`'s
-## own (the world with none), each its own mesh's footprint as it is placed. PropSlots.occupied() reads the room's own
-## scatter only, and 15 of 160 places of a crowd in steep and field rooms stood in a band's piece. Nothing while the
-## room is out of the tree: the pieces are laid in the window's edge layer (EdgeLayer.held_by(), FEAT.132).
-static func band_pieces(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
+static func side_pieces(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 	var result: Array[Vector3] = []
-	if view == null or not view.is_inside_tree():
+	if view == null or view.id.is_empty():
 		return result
-	var inverse: Transform3D = frame.global_transform.affine_inverse() if frame != null else Transform3D.IDENTITY
-	var found_all: Array[Node] = []
-	for root: Node in EdgeLayer.held_by(view):
-		found_all.append_array(root.find_children("Band*", "MultiMeshInstance3D", true, false))
-	for found: Node in found_all:
-		var batch := found as MultiMeshInstance3D
-		if not batch.has_meta("band") or batch.multimesh == null or batch.multimesh.mesh == null:
-			continue
-		var box: AABB = batch.multimesh.mesh.get_aabb()
-		var local: Transform3D = inverse * batch.global_transform
-		for pose: Transform3D in BatchPoses.of(batch):
-			var placed: AABB = (local * pose) * box
-			var foot: Vector3 = local * pose.origin
-			var radius: float = minf(maxf(placed.size.x, placed.size.z) * 0.5, BAND_PIECE_WIDEST)
-			if placed.end.y - foot.y < BAND_PIECE_HEIGHT or radius < BAND_PIECE_RADIUS:
+	var catalogue: MapCatalogue = view.catalogue_of()
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(view.id):
+		return result
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = null
+	if ways != null:
+		pieces = ways.bake_pieces as SidePieces if ways.bake_pieces is SidePieces else (SidePieces.of(ways) if ways.loaded() else null)
+	if pieces == null or not pieces.loaded:
+		return result
+	var layout: MapLayout = catalogue.layout
+	var frame_idx: int = pieces.frames.find(str(layout.frame_of(view.id)))
+	if frame_idx < 0:
+		return result
+	var storey: int = layout.storey_of(view.id)
+	var rect: Rect2 = layout.rect_of(view.id)
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return result
+	var room: Transform3D = relative(view, frame)
+	var centre := Vector2(rect.get_center().x, rect.get_center().y) * Grid.SIZE
+	var min_x: float = rect.position.x * Grid.SIZE - SIDE_PIECE_WIDEST
+	var max_x: float = rect.end.x * Grid.SIZE + SIDE_PIECE_WIDEST
+	var min_y: float = rect.position.y * Grid.SIZE - SIDE_PIECE_WIDEST
+	var max_y: float = rect.end.y * Grid.SIZE + SIDE_PIECE_WIDEST
+	var floor_y: float = layout.ground.stand_height(view.id) if layout.ground != null else float(storey) * Grid.LEVEL_HEIGHT
+	var storey_y: float = float(storey) * Grid.LEVEL_HEIGHT
+	var tx0: int = int(floorf(min_x / SidePieces.TILE))
+	var tx1: int = int(floorf(max_x / SidePieces.TILE))
+	var ty0: int = int(floorf(min_y / SidePieces.TILE))
+	var ty1: int = int(floorf(max_y / SidePieces.TILE))
+	var data: PackedByteArray = pieces.data
+	for tx: int in range(tx0, tx1 + 1):
+		for ty: int in range(ty0, ty1 + 1):
+			var span: Vector2i = pieces.span_of_tile(Vector4i(frame_idx, storey, tx, ty))
+			if span.y <= 0:
 				continue
-			var middle: Vector3 = placed.get_center()
-			result.append(Vector3(middle.x, middle.z, radius))
+			var tile_x: float = float(tx) * SidePieces.TILE
+			var tile_y: float = float(ty) * SidePieces.TILE
+			for row: int in range(span.x, span.x + span.y):
+				var offset: int = row * SidePieces.RECORD
+				var px: float = tile_x + data.decode_u16(offset + 2) / 65535.0 * SidePieces.TILE
+				if px < min_x or px > max_x:
+					continue
+				var py: float = tile_y + data.decode_u16(offset + 4) / 65535.0 * SidePieces.TILE
+				if py < min_y or py > max_y:
+					continue
+				var h: float = data.decode_u16(offset + 12) / 100.0
+				var radius: float = minf(data.decode_u16(offset + 10) / 200.0, SIDE_PIECE_WIDEST)
+				if h < SIDE_PIECE_HEIGHT or radius < SIDE_PIECE_RADIUS:
+					continue
+				var base: float = storey_y + data.decode_s16(offset + 6) / 100.0
+				if base > floor_y + SIDE_PIECE_VERTICAL or base + h < floor_y - SIDE_PIECE_VERTICAL + SIDE_PIECE_HEIGHT:
+					continue
+				var edge_idx: int = data.decode_u32(offset + 17)
+				if edge_idx >= pieces.closed.size() or pieces.closed[edge_idx] != 1:
+					continue
+				var mesh_idx: int = data.decode_u16(offset + SidePieces.MESH_AT)
+				if mesh_idx >= pieces.meshes.size():
+					continue
+				var mesh_name: String = pieces.meshes[mesh_idx]
+				if mesh_name.begins_with("kit:") or mesh_name in SIDE_PIECE_SKIP or SideDraw.linear(mesh_name):
+					continue
+				var edge_key: String = pieces.edges[edge_idx]
+				if pieces.inside_only.has(edge_key):
+					var covered: PackedStringArray = pieces.covered_rooms(catalogue, edge_key)
+					if not covered.is_empty() and not (view.id in covered):
+						continue
+				var local_x: float = (px - centre.x) / rect.size.x
+				var local_z: float = -(py - centre.y) / rect.size.y
+				result.append(circle(room, Vector3(local_x, local_z, radius / rect.size.x)))
 	return result
 
 ## The room's pieces a role belongs at (KEEPER_ANCHORS), best first, as RoomSpots.counter_spot() and keeper_spot() take
