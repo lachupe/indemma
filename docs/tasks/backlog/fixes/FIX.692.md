@@ -65,3 +65,7 @@ what the puddle cover shows. Then decide the basin builder with the Blue Mountai
 ## Look 2026-12-25
 
 Still there: room 66 is flat cracked paving with a path, no basin and no water. Nothing builds a pool in a dry room. Pictures in storage/topics/bugfixing-1224b/look-findings.md.
+
+## Design 2026-12-25 (not built)
+
+Root cause: the reading of room 66 says water.kind pool ("a wide clear pool"), but pool_shape() (bake/room_rules/room_facts/water.py:48) answers only for water and shallow rooms, so in a dry room only a flat puddle patch is left. Counted by rule, not each read by hand: 271 dry rooms name one pool, pond, basin or tarn; 72 of them show nothing, 72 only a patch, 127 a prop. Design: pool_shape() answers for dry rooms too; a basin clear of ways, doors and pads, size by the words, low stone rim, the existing water surface; prop and patch go there. Open: how a dry room's floor gets the dip (the largest part). Whole text: storage/topics/bugfixing-1224b/692-findings.md. Held: a feature that changes 271 rooms; needs the user's yes. First slice recommended: room 66 and the large named pools only.
