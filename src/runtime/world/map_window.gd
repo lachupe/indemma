@@ -57,7 +57,6 @@ var grid_enabled: bool:
 var transparent_walls: bool = true
 var created_count: int = 0
 var room_phases: RoomPhases
-var plans := RoomPlans.new()
 var edges := EdgeLayer.new()
 var warmer := KitWarmer.new()
 var barrier_preload := BarrierPreload.new()
@@ -1282,7 +1281,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 	if entry.stale or held * 4 > views.size():
 		resting_pool.flush_resting()
 		for id: String in views:
-			_stale[id] = true
+			mark_stale(id)
 		for key: String in roofing.roofs:
 			roofing.stale_roofs[key] = true
 		for root: LocalSpaceRoot in local_spaces.space_roots.values():
@@ -1296,7 +1295,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 	else:
 		for id: String in again:
 			if views.has(id):
-				_stale[id] = true
+				mark_stale(id)
 	if bool(was.get("relaid", false)):
 		for id: String in views.keys():
 			if not catalogue.drawn(id) or not views[id].transform.is_equal_approx(placement(id)):
@@ -1607,9 +1606,11 @@ func wants_build(id: String) -> bool:
 	if resting_pool.resting.has(id):
 		return false
 	if _side_stale.has(id) and not still_wants_side(id):
+		var alone: bool = _side_stale[id]
 		_side_stale.erase(id)
-		_stale.erase(id)
-		return false
+		if alone:
+			_stale.erase(id)
+			return false
 	return true
 
 func rest_made(view: MapRoomView) -> void:
@@ -1681,7 +1682,7 @@ func renew_stand_ins(node: Node) -> bool:
 		return true
 	var view: MapRoomView = node as MapRoomView
 	if views.get(view.id) == view:
-		_stale[view.id] = true
+		mark_stale(view.id)
 		if not view.id in pending:
 			pending.append(view.id)
 		return true
@@ -1739,7 +1740,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 	if gradual and frame == active_frame:
 		for id: String in views.keys():
 			if catalogue.drawn(id) and views[id].transform.is_equal_approx(placement(id)):
-				_stale[id] = true
+				mark_stale(id)
 			else:
 				retire(views[id])
 				erase_view(id)
@@ -2009,10 +2010,15 @@ var rebuilt_for_sides: int = 0
 var rebuilt_for_sides_rooms: Dictionary[String, int] = {}
 var _side_stale: Dictionary[String, bool] = {}
 
+func mark_stale(id: String) -> void:
+	if _side_stale.has(id):
+		_side_stale[id] = false
+	_stale[id] = true
+
 func side_stale(id: String) -> void:
 	if _side_stale.has(id):
 		return
-	_side_stale[id] = true
+	_side_stale[id] = not _stale.has(id)
 	_stale[id] = true
 	if not id in pending:
 		pending.append(id)

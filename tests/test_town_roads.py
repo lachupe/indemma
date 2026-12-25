@@ -187,6 +187,23 @@ class Town(OnTheBox):
         self.assertAlmostEqual(after["2"]["at"][1], 0.125, places=4)
         self.reaches(C, after["2"])
 
+    def test_a_way_the_hand_marks_a_road_runs_in_as_a_marked_one_and_no_other_unmarked_way_does(self):
+        def marked(socket, _row):
+            next(e for e in socket["exits"] if e["room"] == "2")["road"] = True
+        rooms = country(flags=("EXIT",), terrain="CITY")
+        C, _row, roads = self.build(rooms=rooms)
+        self.assertNotIn("2", roads)
+        C, _row, roads = self.build(rooms=country(flags=("EXIT",), terrain="CITY"), edit=marked)
+        self.assertIn("2", roads)
+        self.assertEqual(roads["2"]["way"], "road")
+        self.reaches(C, roads["2"])
+
+    def test_the_hands_road_mark_on_an_exit_is_true_or_false(self):
+        from bake.inputs import hand_layers
+        entry = {"key": "2 east", "side": "W", "way": "gate", "size": "large", "leaf": "none"}
+        self.assertEqual(hand_layers.exits_fault([dict(entry, road=True)]), "")
+        self.assertIn("road is not true or false", hand_layers.exits_fault([dict(entry, road="yes")]))
+
     def test_a_ditch_with_no_gap_ends_the_road_at_its_outer_lip(self):
         C, row, roads = self.build(ditch={"side": ["west", "south", "east"], "width": 1.2, "depth": 2.2, "gaps": [["west", -3.0, 3.0]]})
         self.reaches(C, roads["2"])

@@ -299,6 +299,7 @@ python3 tools/task_index.py list --kind=mapedit --priority=P0  # filtered, tab s
 python3 tools/task_index.py find "Bree"                        # id, status, path: ids, former ids, titles, bodies
 python3 tools/task_index.py new --kind=mapedit --title="Bree gate, closer to the road"   # WRITES a record; reserves the ID on origin
 python3 tools/task_index.py set FIX.12 needs-verification      # status (clears the owner of a finished record); `done` is refused with what is missing (ADR 0521)
+python3 tools/task_index.py assign FIX.12 --track="House kit"  # the track that owns the ticket; `--clear` removes it; the assigned category is derived
 python3 tools/task_index.py close FIX.12 --quote="WORDS" --day=2026-12-21 --source="chat"   # the user's own word closes it, never a session's opinion
 python3 tools/ticket_review.py closing                         # read only: every landed ticket still open, `closes` or what is missing
 python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` (written on the records branch at once); a ticket with a `## Cases to check` table opens at any stage and lists its rooms
@@ -329,6 +330,7 @@ python3 tools/task_index.py check                              # "Records checke
   it (exit 5, before the merge; `--sha` and text-only landings too) and land_package.sh drops it before merging it. Fix it
   with the trailer, or move the record back to `fixing` when the branch does not finish the ticket.
 - A task's remaining scope and status say what is left; set `needs-verification` for finished work; it closes by the rule of ADR 0521.
+- `assigned` is a derived category: an `open` ticket with no pipeline stage and a track (the `track` field, a goals or bake-track listing, or owner/assignment). Never write `status: "assigned"` into a record; old checkouts reject unknown statuses. `assign ID [ID...] --track=NAME` writes the optional `track` field, which old checkouts ignore.
 
 ## Screenshot check
 

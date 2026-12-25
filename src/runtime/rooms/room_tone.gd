@@ -23,16 +23,17 @@ static func of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String, pa
 	tone.saturation = float(colours[1])
 	return tone
 
-static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturation: float) -> ShaderMaterial:
+static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturation: float, region: String = "") -> ShaderMaterial:
 	var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
 	if not WallKits.stone_of(CaveKit.kit_of(mesh)).is_empty():
 		return MapRoomView.in_stone(mesh, surface, WallKits.tint_of(CaveKit.kit_of(mesh)) if own else kit_tint, 1.0 if own else kit_saturation)
 	if own:
-		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
-	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, kit_tint, kit_saturation)
+		return WallSurfaces.dressed(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
+	var source := mesh.surface_get_material(surface) as StandardMaterial3D
+	return Palette.shade(source, PlantColours.lean(source, kit_tint, RegionTint.of(region)), kit_saturation)
 
 func surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
-	return kit_surface(mesh, surface, tint, saturation)
+	return kit_surface(mesh, surface, tint, saturation, region)
 
 func material(mesh: Mesh) -> ShaderMaterial:
 	return surface_material(mesh, 0)

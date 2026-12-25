@@ -79,6 +79,7 @@ data/mapedit_requests/
 /data/world/far_levels.1.bin
 /data/world/far_levels.2.bin
 /data/world/far_levels.3.bin
+/data/world/floor_pictures.bin
 /data/world/frame_land.bin
 /data/world/front_stairs.var
 /data/world/ground.bin
@@ -167,6 +168,12 @@ data/mapedit_requests/
 /assets/ground/ground_albedo_height.webp.import
 /assets/ground/ground_normals.webp
 /assets/ground/ground_normals.webp.import
+/assets/floors/floor_albedo_height.webp
+/assets/floors/floor_albedo_height.webp.import
+/assets/floors/floor_normals.webp
+/assets/floors/floor_normals.webp.import
+/assets/floors/floor_stain.webp
+/assets/floors/floor_stain.webp.import
 /assets/house_materials/house_albedo_height.webp
 /assets/house_materials/house_albedo_height.webp.import
 /assets/house_materials/house_normal_rough.webp

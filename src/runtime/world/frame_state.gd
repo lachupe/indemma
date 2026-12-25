@@ -25,7 +25,7 @@ var masses: Dictionary[Vector3i, Node3D] = {}
 ## The rooms and lids a reload left standing until those built again replace them (MapWindow._stale, WindowRoofs.stale_roofs).
 var stale: Dictionary[String, bool] = {}
 var stale_roofs: Dictionary[String, bool] = {}
-## Among `stale`, the rooms waiting only for a side they freed and now show (MapWindow._side_stale): kept with the frame, so
+## Among `stale`, the rooms waiting for a side they freed and now show, true where that is the only reason (MapWindow._side_stale): kept with the frame, so
 ## that a room whose side is no longer shown when the frame comes back is not built again for nothing (still_wants_side()).
 var side_stale: Dictionary[String, bool] = {}
 ## The rooms whose walls, and the lids, that still wait to be looked at (MapWindow._owners_dirty, WindowRoofs.roofs_dirty).

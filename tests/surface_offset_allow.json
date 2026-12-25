@@ -10,7 +10,6 @@
  "src/runtime/bodies/object_bridges.gd UNDER_WALK": "walking clearance under a bridge, a height test, not a drawn surface",
  "src/runtime/bodies/social_billboard.gd COMBAT_LIFT_SECONDS": "label: a billboard's rise time in combat",
  "src/runtime/bodies/social_billboard.gd LIFT_SECONDS": "label: a billboard's rise time",
- "src/runtime/editor/selection_marker.gd LIFT": "marker: the editor's selection",
  "src/runtime/features/container_view.gd RING_LIFT": "marker: a container's pick ring",
  "src/runtime/houses/small_town.gd LIFT": "a town's small model seen from the land: its own turf on its levelled socket, nobody walks on it (going in changes the place)",
  "src/runtime/hud/action_notice.gd LIFT": "HUD: screen pixels",

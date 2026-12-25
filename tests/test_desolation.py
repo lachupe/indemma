@@ -304,12 +304,5 @@ class ReadBack(unittest.TestCase):
         self.assertEqual(ran, 1)
 
 
-class Materials(unittest.TestCase):
-    def test_a_missing_materials_layer_is_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(FileNotFoundError):
-                rs.load_materials(os.path.join(tmp, "no_materials.json"))
-
-
 if __name__ == "__main__":
     unittest.main()

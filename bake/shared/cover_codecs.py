@@ -260,7 +260,7 @@ ROAD_ROWS = {
     "mud": ("mud", (0.92, 0.92, 0.92), 0.4, 0.5, 0.0, 2.6, 1.0, 2, 0.0, 0.0),
     "flagstones": ("flagstones", (0.99, 0.99, 1.0), 0.12, 0.08, 0.0, 3.4, 1.6, 0, 0.0, 0.0),
     "setts": ("cobbles", (0.98, 0.98, 0.99), 0.12, 0.08, 0.0, 1.8, 1.8, 0, 0.0, 0.0),
-    # FEAT.313: the dwarves' street, large squared cut stone, dark grey (the game's floor, CultureFloors / terrain_body.gdshaderinc dwarven_tiles)
+    # FEAT.313: the dwarves' street, large squared cut stone, dark grey (the game's floor, CultureFloors dwarven_tiles)
     "dwarven_tiles": ("flagstones", (0.92, 0.93, 0.96), 0.12, 0.08, 0.0, 3.4, 1.0, 0, 0.0, 0.0),
 }
 ROAD_PAVED = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "dwarven_tiles")     # a hard edge: no worn verge into the land

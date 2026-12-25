@@ -237,7 +237,7 @@ class Base:
 			grounds[at * 4] = tint.r8
 			grounds[at * 4 + 1] = tint.g8
 			grounds[at * 4 + 2] = tint.b8
-			grounds[at * 4 + 3] = ROOM_KIND_STEP * (kind + 1)
+			grounds[at * 4 + 3] = GroundRaster.kind_byte(kind)
 			dirty_cell(GROUNDS, i, j)
 		var road_rank: int = road_owner.get(at, 0)
 		if widths != Color(0, 0, 0, 0) and priority >= road_rank:
@@ -436,6 +436,9 @@ static func cover_bits(rect: Rect2, texel: Rect2) -> int:
 				bits |= 1 << (b * 4 + a)
 	return bits
 
+static func kind_byte(code: int) -> int:
+	return ROOM_KIND_STEP * ((code & GroundTable.KIND_MASK) + 1) + (code >> GroundTable.KIND_BITS)
+
 static func texel_value(room_bits: int, foot: int) -> int:
 	if room_bits == COVER_ALL:
 		return 255
@@ -540,7 +543,7 @@ static func build(input: BaseInput) -> Dictionary:
 			grounds[at * 4] = tint.r8
 			grounds[at * 4 + 1] = tint.g8
 			grounds[at * 4 + 2] = tint.b8
-			grounds[at * 4 + 3] = ROOM_KIND_STEP * (kinds[row] + 1)
+			grounds[at * 4 + 3] = kind_byte(kinds[row])
 		var widths: Color = widths_of[row]
 		if widths != none:
 			base.paint_offsets(id, Vector2i(int(x), int(y)), widths, priority)

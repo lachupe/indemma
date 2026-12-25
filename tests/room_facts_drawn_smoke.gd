@@ -26,7 +26,7 @@ func run() -> void:
 	BakedFixture.rooms(map, overlay)
 	var meadow: MapRoomView = built(map, overlay, "1")
 	check(not meadow.indoor and meadow.sky == BakedRooms.OPEN, "A meadow the bake calls open is drawn open")
-	check(DiscoveryPolicy.secret_of(map, "1", "east") and KnownExits.door_name(map, "1", "east") == "slab",
+	check(KnownWays.secret_of(map, "1", "east") and KnownExits.door_name(map, "1", "east") == "slab",
 		"The bake writes the secret door and its name")
 	var told: Dictionary = BakedRooms.of(map).rows.row(BakedRooms.TABLE, "1").duplicate(true)
 	told["indoor"] = true

@@ -130,7 +130,7 @@ static func batch(holder: Node3D, label: String, boxes: Array[AABB], kind: Strin
 	var mesh := MeshInstance3D.new()
 	mesh.name = label
 	mesh.mesh = GpuReadback.made(tool)
-	mesh.material_override = HouseKitCrown.material_for(kind, tint)
+	mesh.material_override = HouseScans.material_for(kind, tint)
 	holder.add_child(mesh)
 
 static func block(x: float, y: float, z: float, w: float, h: float, d: float) -> AABB:

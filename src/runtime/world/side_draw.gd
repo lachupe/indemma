@@ -3,12 +3,13 @@ extends WindowHook
 
 const KIND_OF: Dictionary[String, String] = {
 	"rock": "rock", "stone": "rock", "rubble": "rock", "log": "log", "wall": "wall", "fence": "fence_post_rail", "mound": "mound",
-	"tuft": "mound", "reed": "reed", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
+	"tuft": "mound", "reed": "", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
 	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
 const FAMILIES: JSON = preload("res://data/props/side_families.json")
 const VARIANT: String = "#"
+const REGION: String = "~"
 const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
 const LEAFY: PackedStringArray = ["thicket"]
 const TREES: Array[String] = ["tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
@@ -19,6 +20,7 @@ const UNDERGROWTH_VALUE: float = 0.46
 const UNDERGROWTH_SATURATION: float = 0.32
 const THIN: Dictionary[String, float] = {"lintel": 0.35, "limb": 0.38}
 const CANOPY_PIECES: PackedStringArray = ["crown", "limb"]
+const LEAF_PLANTS: PackedStringArray = ["crown", "tuft", "thicket"]
 const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, "ruin_run_numenorean": 1.4, "ice": 0.6, "fence": 1.6}
 const LOW_LOOK: Dictionary[String, Dictionary] = {"ice": {1: Color(0.5, 0.56, 0.64)}}
 const LOW_SATURATION: float = 0.65
@@ -46,6 +48,7 @@ const FRAME_HOLDER: String = "WayFrame_"
 var shown: bool = true
 var detail: String = ""
 var pieces: SidePieces = null
+var region_patches: Dictionary = {}
 var built: Dictionary[Vector4i, Node3D] = {}
 var instances: int = 0
 var layers: int = 0
@@ -259,7 +262,7 @@ func take_filled() -> void:
 	_ring_dirty = true
 
 func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
-	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
+	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, region_leans(), keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)
@@ -739,7 +742,7 @@ func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictiona
 	piece_multi.instance_count = int(row[1])
 	piece_multi.buffer = masked(row[0], row[4], masks[tile], stride)
 	var layer: MultiMeshInstance3D = DrawReach.batch(piece_multi, TypedRead.num_of(row[2]))
-	layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v")
+	layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v").replace(REGION, "_r_")
 	layer.set_meta(META_ROW, row)
 	layer.set_meta(META_STRIDE, stride)
 	var plan: Rect2 = row[3]
@@ -864,11 +867,71 @@ func learn(names: PackedStringArray) -> void:
 			var shape: Mesh = mesh_of(fact)
 			var base: String = base_of(fact)
 			var own: bool = NatureKit.is_tree(base) or modelled(fact)
-			_facts[fact] = {"shape": shape != null, "foot": shape.get_aabb().position.y if shape != null else 0.0,
-				"fit": fit_of(base, shape) if shape != null else Vector2.ONE, "own": own,
-				"palette": shape != null and DialRanks.palette_drawn(shape, null)}
+			var raw: Mesh = shape
+			if NatureKit.is_tree(base):
+				raw = TerrainDressing.mesh_for(base)
+			elif modelled(fact):
+				raw = model_mesh(fact)
+			var buried: float = NatureKit.base_of(model_of(fact)) if modelled(fact) else 0.0
+			var foot: float = shape.get_aabb().position.y if shape != null else 0.0
+			var fit: Vector2 = fit_of(base, shape) if shape != null else Vector2.ONE
+			if buried > 0.0:
+				foot = buried
+				fit.y = 1.0 / NatureKit.height_of(model_of(fact))
+			_facts[fact] = {"shape": shape != null, "foot": foot, "fit": fit, "own": own,
+				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": (not own and base in LEAF_PLANTS) or PlantColours.natural_mesh(raw)}
+
+static func region_in(regions: PackedStringArray, edge: int) -> String:
+	return regions[edge] if edge >= 0 and edge < regions.size() else ""
+
+static func room_of_edge(known: RoomTable, key: String, first: String, second: String) -> String:
+	for half: String in SidePieces.way_key(key).split("|"):
+		for part: String in half.split(":"):
+			if known.has(part):
+				return part
+	for room: String in [first, second]:
+		if known.has(room):
+			return room
+	return ""
+
+func region_leans() -> Dictionary:
+	var leans: Dictionary = {"regions": PackedStringArray(), "tints": {}}
+	var window: MapWindow = attached
+	if pieces == null or catalogue == null or window == null or window.overlay == null:
+		return leans
+	var regions := PackedStringArray()
+	var tints: Dictionary = {}
+	var by_room: Dictionary[String, String] = {}
+	var named: Dictionary[String, String] = {}
+	var patches: Dictionary = {}
+	var all: Dictionary = window.overlay.regions()
+	regions.resize(pieces.room_a.size())
+	for at: int in pieces.room_a.size():
+		var room: String = room_of_edge(catalogue.room_table, pieces.edges[at], pieces.room_a[at], pieces.room_b[at])
+		if room.is_empty():
+			continue
+		if not by_room.has(room):
+			var region: String = window.overlay.region_of(catalogue, room)
+			var patch: Dictionary = all.get(region, {})
+			var sameness: String = RegionTint.sameness(patch, region)
+			if sameness.is_empty():
+				by_room[room] = ""
+			else:
+				if not named.has(sameness):
+					named[sameness] = region
+					patches[region] = patch
+					tints[region] = RegionTint.factor(patch, region)
+				by_room[room] = named[sameness]
+		regions[at] = by_room[room]
+	region_patches = patches
+	leans["regions"] = regions
+	tints.make_read_only()
+	leans["tints"] = tints
+	return leans
 
 static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary, dial: Dictionary) -> Dictionary:
+	var regions: PackedStringArray = decoded.get("regions", PackedStringArray())
+	var tints: Dictionary = decoded.get("tints", {})
 	var names: PackedStringArray = decoded["names"]
 	var edge_names: PackedStringArray = decoded["edges"]
 	var game_edges: PackedInt32Array = decoded["game_edges"]
@@ -890,6 +953,8 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 		var local: Vector3 = one["position"]
 		var colour: Color = one["rgb"]
 		var basis: Basis
+		var fact: Dictionary = facts.get(drawn, {})
+		var edge: int = one["edge"]
 		if flags & SideChunks.TREE_ROW:
 			mesh_name = drawn
 			var tree: Dictionary = facts.get(FACT_TREE + drawn, {})
@@ -910,14 +975,20 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 				colour = lifted_colour(colour)
 		var closes: bool = bool(flags & SideChunks.CLOSES) and (mesh_name in SMALL or mesh_name in LEAFY)
 		var pose := Transform3D(basis, local)
-		var edge: int = one["edge"]
+		var region: String = region_in(regions, edge)
+		var standing: String = drawn
+		if not region.is_empty() and bool(fact.get("plant", false)):
+			if bool(fact.get("own", false)):
+				standing = drawn + REGION + region
+			else:
+				colour *= tints.get(region, Color.WHITE) as Color
 		var role: String = names[int(one["role"])]
 		var custom: Color = SideDial.custom_of(dial, mesh_name, role, pose, float(one["land"]), across[edge], float(one["nearest"]))
-		var key: String = drawn + CLOSING if closes else drawn
+		var key: String = standing + CLOSING if closes else standing
 		if table != null and role in WAY_FRAME_ROLES:
 			var edge_key: String = str(edge_names[edge])
 			if table.concealed_frames.has(edge_key):
-				key = drawn + WAY_FRAME + str(edge) + (CLOSING if closes else "")
+				key = standing + WAY_FRAME + str(edge) + (CLOSING if closes else "")
 				frame_edges[key] = edge_key
 		if not poses.has(key):
 			poses[key] = []
@@ -932,7 +1003,7 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 	for key: String in poses:
 		var plain: String = str(key.get_slice(WAY_FRAME, 0))
 		made[key] = layer_of(key, poses[key] as Array, colours[key] as Array, customs[key] as Array, PackedInt32Array(edges[key]),
-			facts.get(plain.trim_suffix(CLOSING), {}) as Dictionary)
+			facts.get(plain.trim_suffix(CLOSING).get_slice(REGION, 0), {}) as Dictionary)
 		if frame_edges.has(key):
 			made[key]["frame_edge"] = frame_edges[key]
 	var banks: Array = []
@@ -1087,7 +1158,7 @@ static func ranged(key: String) -> bool:
 	return base_of(key) in SMALL and not key.ends_with(CLOSING)
 
 static func base_of(key: String) -> String:
-	return key.trim_suffix(CLOSING).get_slice(WAY_FRAME, 0).get_slice(VARIANT, 0)
+	return key.trim_suffix(CLOSING).get_slice(WAY_FRAME, 0).get_slice(REGION, 0).get_slice(VARIANT, 0)
 
 static func drawn_of(mesh_name: String, variant: int) -> String:
 	return mesh_name + VARIANT + str(variant) if models_of(mesh_name).size() > 1 else mesh_name
@@ -1125,25 +1196,30 @@ func canopy_material(shape: Mesh) -> Material:
 		if leaf != null and leaf.albedo_texture != null:
 			source = leaf.duplicate() as StandardMaterial3D
 			source.albedo_color = Color.WHITE
-		shape.set_meta(&"side_canopy_material", Palette.foliage(Palette.shade(source, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)))
+		var look: Array = Palette.own_look(source)
+		shape.set_meta(&"side_canopy_material", Palette.foliage(Palette.shade(source, look[0], float(look[1]), 0.0, Palette.DETAIL_NONE)))
 	return shape.get_meta(&"side_canopy_material")
 
 func mesh_of(mesh_name: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name), _forget_fact)
+	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name, region_patches), _forget_fact)
 
-static func piece_mesh(key: String) -> Mesh:
-	var mesh_name: String = key.trim_suffix(CLOSING)
+static func piece_mesh(key: String, patches: Dictionary = {}) -> Mesh:
+	var named: String = key.trim_suffix(CLOSING)
+	var mesh_name: String = named.get_slice(REGION, 0)
+	var region: String = named.get_slice(REGION, 1) if named.contains(REGION) else ""
+	var patch: Dictionary = patches.get(region, {})
 	var made: Mesh = null
 	if mesh_name == BankMesh.MESH:
 		made = null
 	elif NatureKit.is_tree(mesh_name):
-		made = tree_mesh(mesh_name)
+		made = tree_mesh(mesh_name, region, patch)
 	elif modelled(mesh_name):
-		made = NatureMeshes.mesh(model_of(mesh_name))
+		made = model_mesh(mesh_name)
 		if made != null and base_of(mesh_name) in LEAFY:
-			made = leaves(made, key.ends_with(CLOSING))
-		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty()):
-			made = in_palette(made, low_tone(mesh_name))
+			made = leaves(made, key.ends_with(CLOSING), region, patch)
+		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty() \
+				or PlantColours.natural_mesh(made)):
+			made = in_palette(made, low_tone(mesh_name), region, patch)
 	elif mesh_name == "crown":
 		made = TreeLeaves.crown(0)
 	elif mesh_name == "limb":
@@ -1172,8 +1248,11 @@ static func model_of(key: String) -> String:
 	var at: int = variant_in(key)
 	return str(models[at]) if at < models.size() else ""
 
+static func model_mesh(key: String) -> Mesh:
+	return NatureMeshes.mesh(model_of(key), bool(family(base_of(key)).get("reduced", false)))
+
 static func variant_in(key: String) -> int:
-	var drawn: String = key.trim_suffix(CLOSING)
+	var drawn: String = key.trim_suffix(CLOSING).get_slice(REGION, 0)
 	return int(drawn.get_slice(VARIANT, 1)) if drawn.contains(VARIANT) else 0
 
 static func family(mesh_name: String) -> Dictionary:
@@ -1208,13 +1287,12 @@ static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
 	var length: float = (facts["extent"] as Vector3).x if linear(mesh_name) else 2.0 * float(facts["radius"])
 	return Vector2(1.0 / maxf(length, 0.001), 1.0 / maxf(float(facts["height"]), 0.001))
 
-static func leaves(source: Mesh, closes: bool = false) -> Mesh:
-	var colours: Array = Palette.for_room({})
+static func leaves(source: Mesh, closes: bool = false, region: String = "", patch: Dictionary = {}) -> Mesh:
 	var copy: Mesh = GpuReadback.copy(source)
 	for surface: int in range(copy.get_surface_count()):
 		var own: Material = source.surface_get_material(surface)
 		if own is StandardMaterial3D:
-			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own as StandardMaterial3D, colours[0], float(colours[1])), closes), source, surface))
+			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(RegionTint.shade_for(own as StandardMaterial3D, patch, region), closes), source, surface))
 		elif own is ShaderMaterial:
 			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(own as ShaderMaterial, closes), source, surface))
 	return copy
@@ -1227,19 +1305,22 @@ static func shape_of(key: String) -> String:
 		return plain
 	return key if base_of(key) in LEAFY else key.trim_suffix(CLOSING)
 
-static func in_palette(source: Mesh, tone: Array = []) -> Mesh:
+static func in_palette(source: Mesh, tone: Array = [], region: String = "", patch: Dictionary = {}) -> Mesh:
 	var copy: Mesh = GpuReadback.copy(source)
-	var tint: Color = tone[0] if not tone.is_empty() else Color.WHITE
 	for surface: int in range(copy.get_surface_count()):
 		var own: Material = source.surface_get_material(surface)
 		if own is StandardMaterial3D:
-			copy.surface_set_material(surface, Palette.shade(own as StandardMaterial3D, tint, LOW_SATURATION if not tone.is_empty() else 1.0))
+			if tone.is_empty() and not region.is_empty() and PlantColours.natural(own as StandardMaterial3D):
+				copy.surface_set_material(surface, RegionTint.shade_for(own as StandardMaterial3D, patch, region))
+				continue
+			var look: Array = [tone[0], LOW_SATURATION] if not tone.is_empty() else Palette.own_look(own as StandardMaterial3D)
+			copy.surface_set_material(surface, Palette.shade(own as StandardMaterial3D, PlantColours.lean(own as StandardMaterial3D, look[0], RegionTint.of(region)), float(look[1])))
 		elif own != null:
 			copy.surface_set_material(surface, own)
 	return copy
 
-static func tree_mesh(kind: String) -> Mesh:
-	return leaves(TerrainDressing.mesh_for(kind))
+static func tree_mesh(kind: String, region: String = "", patch: Dictionary = {}) -> Mesh:
+	return leaves(TerrainDressing.mesh_for(kind), false, region, patch)
 
 static func tree_of(x: float, y: float) -> String:
 	var n: int = int(floor(x * 8.0)) * 73856093 ^ int(floor(y * 8.0)) * 19349663
