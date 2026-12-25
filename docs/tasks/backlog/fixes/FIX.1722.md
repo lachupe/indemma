@@ -27,7 +27,7 @@ Fact and owner: none
 
 ## Validation
 
-- check: a Python test with a stand-in engine that records its arguments, for each acceptance line
+- tests/test_headless_gpu_run.py (a stand-in engine records its arguments, one case for each acceptance line)
 
 ## Decisions and evidence
 
