@@ -8,7 +8,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import mesh, outline, untangle  # noqa: E402
 from bake.cave_shell import rooms as R, ways  # noqa: E402
-from bake.cave_shell.field import RIB_HALF, StoreyField, nearest, rect_rows  # noqa: E402
+from bake.cave_shell.field import RIB_HALF, SWELL, StoreyField, nearest, rect_rows  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 from tests.test_cave_shell_ways import cave as one_way  # noqa: E402
@@ -110,6 +110,21 @@ class Throats(unittest.TestCase):
         opening = nearest(rect_rows, f.shapes.collars, x, y) <= 0.0
         self.assertTrue(opening.any())
         self.assertEqual(float(np.max(f.neck_swell(x[opening], y[opening]))), 0.0)
+
+    def test_a_way_is_seated_by_its_rooms_hollow_not_by_the_necks_swell(self):
+        seats = []
+        for size in (SWELL, 3.0 * SWELL):
+            p = one_way("down", "hole", at=(5.0, 4.0))
+            p.rooms["5"] = room(5, 11, 10)
+            p.links.append(("1", "5", "open", R.walking_path(p.rooms["1"], p.rooms["5"])))
+            p.windows = [("1", "east", WINDOW, "5"), ("5", "west", dict(WINDOW, at=[-8.0, 0.0]), "1")]
+            with mock.patch("bake.cave_shell.field.SWELL", size):
+                ways.seat({0: StoreyField(p, 0)}, p)
+                cx, cy = p.rooms["1"].centre
+                line = np.linspace(cy - 7.0, cy + 7.0, 57)
+                self.assertGreater(float(np.max(StoreyField(p, 0).neck_swell(np.full(57, cx + 8.0), line))), 0.2)
+            seats.append(p.way_spots[("1", "down")]["at"])
+        self.assertEqual(seats[0], seats[1])
 
     def test_a_figure_walks_through_every_opening(self):
         for window in (WINDOW, dict(WINDOW, width=2.8), None):

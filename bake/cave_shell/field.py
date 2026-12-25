@@ -866,6 +866,7 @@ class StoreyField:
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         self.necks = necks(place, storey)
+        self.ways_seated = all(anchor.get("seated") for (k, _d), anchor in getattr(place, "way_spots", {}).items() if k in ids)
         self.crowns = crowns(place, storey)
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
         self.prepared += [stretch for side, windows, _half in self.necks for stretch in framed_stretches(side, windows)]
@@ -1057,8 +1058,9 @@ class StoreyField:
     def neck_swell(self, x, y):
         """How much thicker a neck's band stands than its frame asks, as uneven as its rooms' rock wanders (Finish.wander: a cut hall's runs
         straight): nothing round its openings, round the openings of the seated ways (collars()) and off the walking lines, all of it SWELL_TO
-        units past them. ways.seat() keeps a way off the band as its frame asks it (off_necks()), which the swell never closes."""
-        if not len(self.necks):
+        units past them. ways.seat() keeps a way off the band as its frame asks it (off_necks()), which the swell never closes. The field
+        seat() reads has none: a way is seated by the hollow its rooms open, and the swell then stands off it."""
+        if not len(self.necks) or not self.ways_seated:
             return 0.0
         clear = np.minimum(nearest(rect_rows, self.shapes.windows, x, y), nearest(segment_rows, self.shapes.lines, x, y) - WALK_CLEAR)
         clear = np.minimum(clear, nearest(rect_rows, self.shapes.collars, x, y))
