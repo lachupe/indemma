@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #   - a shop (the map's SHOP flag) open onto it, and a room behind a door: their own ceilings;
 #   - a room of other walls (masonry) open onto it, and one saying its own height: their own;
 #   - a room open onto the joined room only: not reached (one step);
-#   - a hall with a rise: a room open onto it takes the rise;
+#   - a hall with a rise: a room open onto it takes the rise.
 #
 #   ./run.sh --headless --script tests/ceiling_halls_smoke.gd
 
