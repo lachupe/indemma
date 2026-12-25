@@ -215,6 +215,8 @@ func drawn_eaves(catalogue: MapCatalogue, room: String, cell: Vector3i,
 			for other: String in catalogue.layout.beside(room, side):
 				if not other in rooms and BakedRooms.flag(catalogue, other, "stops_eave"):
 					free = false
+			if free and catalogue.layout.stands_over_reach(room, side, EAVE * catalogue.layout.scale_of(room) / Grid.SIZE, rooms):
+				free = false
 		reach.append(free)
 	return reach
 

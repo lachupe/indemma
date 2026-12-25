@@ -307,6 +307,21 @@ func beside(id: String, side: int) -> Array:
 	BuildClock.leave(&"layout.beside", clock_at)
 	return result
 
+const ABOVE_STOREYS: int = 2
+
+func stands_over_reach(id: String, side: int, depth: float, except: Array) -> bool:
+	var index: Dictionary = index_of(frame_of(id))
+	if index.is_empty():
+		return false
+	var region: Rect2 = RectIndex.reach_strip(rect_of(id), side, depth)
+	var storey: int = storey_of(id)
+	for up: int in range(1, ABOVE_STOREYS + 1):
+		for cell: Vector3i in RectIndex.rect_cells(region, storey + up):
+			for room: String in index.get(cell, NOBODY):
+				if room != id and not except.has(room) and RectIndex.rects_overlap(region, rect_of(room)):
+					return true
+	return false
+
 func _beside_body(id: String, side: int) -> Array:
 	if frames.frame_of.is_empty() and places.local.is_empty() and rects.sizes.is_empty() and rects.centres.is_empty():
 		return room_table.rooms_at(room_table.coordinate(id) + Grid.OFFSETS[side])

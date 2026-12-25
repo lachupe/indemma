@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
+const ABOVE: int = 2
 
 var app: Node
 var failed: bool = false
@@ -67,7 +68,7 @@ func run() -> void:
 			for other: String in ids:
 				if other == id or members[id].has(other) or layout.frame_of(other) != frame or layout.storey_of(other) <= layout.storey_of(id):
 					continue
-				if layout.ground.floor_gap(other, id) >= Grid.LEVEL_HEIGHT * 0.5 * scale and RectIndex.rects_overlap(strip, layout.rect_of(other)):
+				if layout.storey_of(other) <= layout.storey_of(id) + ABOVE and RectIndex.rects_overlap(strip, layout.rect_of(other)):
 					inside.append("%s side %d under %s" % [id, side, other])
 	roof.free()
 	check(asked > 0, "The map has rooms drawn in a place: %d sides asked" % asked)

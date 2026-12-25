@@ -158,7 +158,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		if lower[side] >= 0.0:
 			skirts.append(snappedf(lower[side] - 0.05, 0.05))
 		else:
-			var most: float = INF if float(outline.get("lift", 0.0)) > 0.0 else MAX_SKIRT
+			var most: float = INF if float(outline.get("lift", 0.0)) > 0.0 or family == "worked" else MAX_SKIRT
 			skirts.append(snappedf(maxf(top - 0.05, meets - most), 0.05) if top > 0.0 and top < meets - 0.1 else -1.0)
 	var dark_aprons: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	if bool(outline.get("unseen", false)):

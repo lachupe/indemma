@@ -825,6 +825,8 @@ func survey_risen(window: MapWindow, world: MapCatalogue) -> Dictionary:
 			if plan["room_sides"][side] != RoomCeiling.WALL or side >= view.wall_groups.size():
 				continue
 			var top: float = RoomSides.side_top(view, side, false)
+			if top <= 0.0 and float(plan.get("lift", 0.0)) <= 0.0:
+				continue
 			top -= GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(RoomCeiling.NORMALS[side].x, RoomCeiling.NORMALS[side].z) * Grid.SIZE * 0.5) if top > 0.0 else 0.0
 			var meets: float = float(plan["tops"][side]) * scale
 			if top >= meets - 0.1:

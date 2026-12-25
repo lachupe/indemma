@@ -88,6 +88,16 @@ static func side_strip(rect: Rect2, side: int) -> Rect2:
 			return Rect2(rect.end.x, rect.position.y, MapLayout.BESIDE_GAP, rect.size.y)
 	return Rect2(rect.position.x, rect.position.y - MapLayout.BESIDE_GAP, rect.size.x, MapLayout.BESIDE_GAP)
 
+static func reach_strip(rect: Rect2, side: int, depth: float) -> Rect2:
+	match side:
+		0:
+			return Rect2(rect.position.x - depth, rect.position.y - depth, depth, rect.size.y + 2.0 * depth)
+		1:
+			return Rect2(rect.position.x - depth, rect.end.y, rect.size.x + 2.0 * depth, depth)
+		2:
+			return Rect2(rect.end.x, rect.position.y - depth, depth, rect.size.y + 2.0 * depth)
+	return Rect2(rect.position.x - depth, rect.position.y - depth, rect.size.x + 2.0 * depth, depth)
+
 static func overlap_along(rect: Rect2, other: Rect2, side: int) -> Vector2:
 	if side % 2 == 0:
 		return Vector2(maxf(rect.position.y, other.position.y), minf(rect.end.y, other.end.y))
