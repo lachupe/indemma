@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +28,7 @@ class HobbitParts(unittest.TestCase):
             self.assertEqual(part_mesh.turned_away(mesh), 0, name)
             for each in mesh:
                 self.assertTrue(np.allclose(np.linalg.norm(each["normals"], axis=1), 1.0, atol=1e-3), name)
-        for name, solids in hobbit_parts.parts(TABLE).items():
+        for solids in hobbit_parts.parts(TABLE).values():
             for solid in solids:
                 solid.settled()
 
@@ -99,7 +100,7 @@ class HobbitParts(unittest.TestCase):
                     spans = sorted((at - TABLE["openings"][name]["half"], at + TABLE["openings"][name]["half"]) for name, at, _ in block.get(side, []))
                     for low, high in spans:
                         self.assertLessEqual(max(-low, high) + hobbit_parts.MARGIN, reach, (house, side))
-                    for (_, end), (start, _) in zip(spans, spans[1:], strict=False):
+                    for (_, end), (start, _) in pairwise(spans):
                         self.assertGreater(start - end, 2 * hobbit_parts.MARGIN, (house, side))
 
 

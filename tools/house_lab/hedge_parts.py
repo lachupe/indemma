@@ -223,7 +223,7 @@ class LowHedge(Hedge):
             for i in range(12):
                 x = -LONG / 2 + (i + rng.random()) * LONG / 12
                 self.spray(np.array((x, rng.uniform(-0.08, 0.05), side * rng.uniform(0.4, 0.62))), (rng.uniform(-0.5, 0.5), 1.0, side * rng.uniform(0.1, 0.5)), (0.0, 0.3, side), rng.uniform(*self.leaf_size), self.tone((x, 0.2, 0.0)) * 0.75)
-        for i in range(16):
+        for _ in range(16):
             root, out = self.spot((self.count - 1) / 2 + rng.uniform(-1.6, 1.6), rng.uniform(0.3, self.points.shape[1] - 1.4))
             self.spray(root, (rng.uniform(-0.5, 0.5), 1.0, rng.uniform(-0.3, 0.3)), (rng.uniform(-0.4, 0.4), 0.2, rng.choice((-1.0, 1.0))), rng.uniform(*self.leaf_size), self.tone(root) * rng.uniform(1.0, 1.15))
 
