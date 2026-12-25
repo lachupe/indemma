@@ -37,8 +37,10 @@ class Model:
 	static func covers(pieces: Array, from: Vector3, feet: Vector3, scale: float = 1.0) -> bool:
 		var aim: Vector3 = middle(feet, scale)
 		for piece: Variant in pieces:
-			var view := piece as MeshInstance3D
-			if view == null or view.mesh == null or view.mesh.get_surface_count() == 0:
+			if not piece is MeshInstance3D:
+				continue
+			var view: MeshInstance3D = piece
+			if view.mesh == null or view.mesh.get_surface_count() == 0:
 				continue
 			var shape: TriangleMesh = GpuReadback.triangles(view.mesh)
 			var local: Transform3D = view.global_transform.affine_inverse()
