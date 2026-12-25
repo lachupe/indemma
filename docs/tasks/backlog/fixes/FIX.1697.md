@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"scenario": "Every wall bay foot of sentry house 93651 reaches the ground with no water or sky showing under south wall west end"}
+topic_plan: "self"
+fast_check: "foot height check on 93651 bays"
+deep_check: "rented picture of 93651 from user camera"
 ---
 
 # FIX.1697 — Sentry house 93651: the south wall's west bay has a short foot and water shows under it
