@@ -34,15 +34,17 @@ Deeper: a full run before and after, compared room by room.
 Function profile of 300 rooms, 2026-12-25: half of the time read the land's height under each plant (33 points each, 1.9 million points through four small functions), a sixth looked up the same plant kinds 800,000 times, a tenth prepared the trees' facts, twice per room.
 First part: heights of a batch from one window of the land, each kind looked up once per process, one prepared site for both kits, shards that claim blocks of 128 rooms, at most 5 in place of 3.
 Full run on the rented machine, 3 shards each: 1056 processor seconds before, 368 after; 29,864 rooms equal in every field.
+Second full run, on the step's final code, 5 shards against 3 old ones, on a loaded machine: 187 s in place of 400 s; every room, the feet and the dial equal. Two of the five shards got a slot only when no block was left, and ended at once.
 Second part, open: a changed table row or world file makes only the families that read it.
 
 ## Handoff / resume
 
 Updated: 2026-12-25 (Europe/Berlin)
-Commit: perf/190-room-tiles-1225 @ 45fa3c6076
+Commit: perf/190-room-tiles-1225 @ 8aa3603c73e941db358e1cb9bf59b6d82bbe78c7
 Implemented: the first part
-Validation: Python tests of the step; the full comparison above; Godot smokes and the review run
-Next action: review, then hand over
+Validation: Python tests of the step; both full comparisons; land_hang_measure_smoke and room_tiles_smoke on this commit
+Review: independent, 2026-12-25, land after fixes; fixed. Open and low: no Godot test of the blocks the shards claim, only the full runs
+Next action: the coordinator lands it with a bake; then the second part, after BAKE.184
 Blockers / unverified: not baked; the time with 5 shards on arch is not measured
 
 ## Note 2026-12-25
