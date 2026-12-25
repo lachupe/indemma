@@ -20580,9 +20580,10 @@
 		},
 		"space:the-old-tower": {
 			"display": "miniature",
-			"evidence": "FIX.52 V (a tower to the lifted-house recipe, the user's answer 4): The Old Tower (11491, 217,-188) east of the Old Tower Street, with Up in the Tower (MMapper: 217,-187) straight over it and Under the Tower (MMapper: 217,-189) straight under it, in its own cell at full size as the Fishnet Reception (1768) over its inn; it was a tower drawn as a door off the street (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)",
+			"evidence": "FIX.52 V (a tower to the lifted-house recipe, the user's answer 4): The Old Tower (11491, 217,-188) east of the Old Tower Street, with Up in the Tower (MMapper: 217,-187) straight over it and Under the Tower (MMapper: 217,-189) straight under it, in its own cell at full size as the Fishnet Reception (1768) over its inn; it was a tower drawn as a door off the street (the user, 2026-10-03) (tools/place_by_hand.py, tharbad). Its model, the one round tower of brick over stone (FEAT.692, tools/house_lab/old_tower.py), stands over its rooms and comes off while the body is inside; the roof 11586 walks on its cone",
 			"family": "stack",
 			"front": "mume:6205280 east",
+			"model": "res://data/house_kit/shells/tharbad-old-tower.json",
 			"name": "The Old Tower",
 			"number": 1398,
 			"origin": "hand",

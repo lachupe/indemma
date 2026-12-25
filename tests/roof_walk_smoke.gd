@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const OLD_TOWER := "res://data/house_kit/shells/tharbad-old-tower.json"
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -15,7 +17,7 @@ func plans() -> Dictionary[String, RoofWalk]:
 
 func highest(view: Node3D, at: Vector2) -> float:
 	var best := -INF
-	for label: String in [RoofWalk.NODE, "Bricks"]:
+	for label: String in [RoofWalk.NODE]:
 		var part := view.get_node_or_null(label) as MeshInstance3D
 		if part == null:
 			continue
@@ -25,6 +27,27 @@ func highest(view: Node3D, at: Vector2) -> float:
 			if hit is Vector3:
 				var point: Vector3 = hit
 				best = maxf(best, point.y + part.position.y)
+	return best
+
+func shell_height(at: Vector2) -> float:
+	var best := -INF
+	var plan := JsonFile.fixed(OLD_TOWER)
+	for row_v: Variant in TypedRead.arr(plan, "placements"):
+		var row := TypedRead.dict_of(row_v)
+		if TypedRead.text(row, "part") != "tower_roof":
+			continue
+		var origin := Vector3(TypedRead.num_of(TypedRead.arr(row, "origin")[0]), TypedRead.num_of(TypedRead.arr(row, "origin")[1]), TypedRead.num_of(TypedRead.arr(row, "origin")[2]))
+		var points: Array[Vector3] = []
+		for point_v: Variant in TypedRead.arr(row, "points"):
+			var point := TypedRead.arr_of(point_v)
+			points.append(origin + Vector3(TypedRead.num_of(point[0]), TypedRead.num_of(point[1]), TypedRead.num_of(point[2])))
+		for face_v: Variant in TypedRead.arr(row, "faces"):
+			var face := TypedRead.arr_of(face_v)
+			for k: int in range(1, face.size() - 1):
+				var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(at.x, 40.0, at.y), Vector3.DOWN, points[TypedRead.int_val(face[0])], points[TypedRead.int_val(face[k])], points[TypedRead.int_val(face[k + 1])])
+				if hit is Vector3:
+					var found: Vector3 = hit
+					best = maxf(best, found.y)
 	return best
 
 func corners(view: Node3D) -> int:
@@ -55,9 +78,12 @@ func check_roof(room: String, walk: RoofWalk) -> void:
 				check(field.level_room(point) != view, "a fall off the edge " + room)
 				continue
 			var y := walk.height(point)
+			if walk.form == RoofWalk.CAP and at.length() > RoofWalk.CAP_RADIUS:
+				check(absf(shell_height(at) - (y + 3.0 * Grid.LEVEL_HEIGHT)) < 0.12, "the shell's cone under the feet %s %s: %.3f, stands %.3f" % [room, at, shell_height(at), y + 3.0 * Grid.LEVEL_HEIGHT])
 			var sample := field.surface(at.x, at.y, y, false)
 			check(is_equal_approx(TypedRead.num(sample, "ground_y"), y) and TypedRead.text(sample, "room") == room, "footing %s %s" % [room, at])
-			check(absf(highest(view, at) - y) < 0.12, "drawn under the feet %s %s: %.3f, stands %.3f" % [room, at, highest(view, at), y])
+			if walk.form != RoofWalk.CAP or at.length() <= RoofWalk.CAP_RADIUS:
+				check(absf(highest(view, at) - y) < 0.12, "drawn under the feet %s %s: %.3f, stands %.3f" % [room, at, highest(view, at), y])
 	if walk.beams != Vector3.ZERO:
 		check(field.level_room(walk.beams * Grid.SIZE) == view, "the crossing holds")
 		check(field.level_room(walk.beams * Grid.SIZE + Vector3(0.0, 0.0, 1.0)) == null, "the street is open beside the beams")

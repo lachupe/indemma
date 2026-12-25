@@ -240,7 +240,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
-outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The one plan is Bree's East Gate tower:
+outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc; no far form: Tharbad has no small-town row, its gem is a composed icon). Bree's East Gate tower:
 `tools/house_lab/bree_crowns.py` writes it with the crowns, `gate_tower.py` lays the round tower (stones, iron bands, slits, sacks, open top with a
 railing at 117647's floor) and `guardhouse()` the low house of 117641, 117642 and 117643. The tower stands in the south-west corner of its cell, set into
 both house walls; a spur of its own stone, 6 m high, runs from it to the town wall on the cell's east side.
