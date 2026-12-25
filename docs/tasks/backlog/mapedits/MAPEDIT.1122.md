@@ -10,11 +10,12 @@ request_id: "6dd11dce85a627f9a40adbf6583e20f5"
 requested_at: "2026-11-20T00:23:09Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/refix-d-1224"
 worktree: "mume3d-refix-d"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "mapedit/refix-d-1224", "started": "2026-12-24T16:06:04Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "391b3f11f5", "verdict": "land", "remaining": "bake; pictures 21921, 21446, boats", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.1122 — this should be elven place
@@ -119,3 +120,14 @@ Checked twice (reviewer and verification session) on main 8cbc59f499. Already ri
 ## Note 2026-12-24
 
 Re-fix on mapedit/refix-d-1224 @ 391b3f11f5: hand materials line for 21921 (elven, dressed stone, pale timber roof, plank floor) and suppress column, in data/overlays/layout_hand.json. Unchecked: no tests, bake or picture run. Waits on model: item:narrow-grey-boat (moored boats). Still needed: 21921 inside picture and 21446 looking east at the boathouse.
+
+## Independent review 2026-12-25 · 391b3f11f5 · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: 391b3f11f5
+- verdict: land
+- remaining: bake; pictures 21921, 21446, boats
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
