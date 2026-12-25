@@ -104,7 +104,7 @@ func run() -> void:
 
 	hud.grounds.refresh()
 	var names: Array = hud.grounds.shown.map(func(ground: Dictionary) -> StringName: return ground["name"])
-	check(&"top_left" in names and &"command" in names and &"lower_right" in names and &"clock" in names,
+	check(&"top_left" in names and &"command" in names and &"figures" in names and &"clock" in names,
 		"the corner blocks stand on the HUD's corner grounds: %s" % [names])
 	console.set_expanded(true)
 	check(not console.get_theme_stylebox("panel") is HudFade and (console.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a >= 0.8,

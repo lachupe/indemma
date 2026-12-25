@@ -116,8 +116,9 @@ calls over the bar), and the mood letters in the mode row (`tests/fight_prompt_s
 Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
 layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a
 seam), the log's written lines (0.55, the Log background setting, saved as `log_ground`; the lines stand on the command
-row) and the command row with C·R·S·W (bottom left, 0.85), the lower-right block (0.85) and the top strip (top right,
-0.85). Each is darkest in its screen corner, runs on to the screen's edges there and eases out toward the scene; the
+row) and the command row with C·R·S·W (bottom left, 0.85), the figures and mode words (right side, 0.85;
+`StatusCorner.figures_rect()`: it eases out above and below, and the system buttons under them stand on their own plates) and the top strip
+(top right, 0.85). Each other one is darkest in its screen corner, runs on to the screen's edges there and eases out toward the scene; the
 scene's centre stays clear ([style guide](ui-style.md), `tests/hud_corners_smoke.gd`).
 
 Three canvas layers keep the order: the HUD, then the game menu, then the minimap, so neither a menu nor the

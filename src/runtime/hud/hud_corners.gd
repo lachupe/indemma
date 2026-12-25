@@ -11,6 +11,8 @@ const CORNER_TAIL: float = 24.0
 const KEPT_ACROSS: float = 0.7
 const KEPT_DOWN: float = 0.9
 const FRAME_PAD: float = 6.0
+const FIGURES_HEAD: float = 8.0
+const RIGHT_SIDE := Vector2(1.0, 0.5)
 const LOG_TOP: float = 6.0
 const SEAM_HOLD: float = 0.6
 const CLOCK_TAIL: Vector2 = Vector2(18.0, 8.0)
@@ -43,7 +45,7 @@ func process_frame_work(_delta: float) -> void:
 		now.append(block.get_global_rect() if block.is_visible_in_tree() else Rect2())
 	now.append(hud.minimap.get_global_rect() if hud.minimap.is_visible_in_tree() and not hud.map_large else Rect2())
 	now.append(hud.info.words_rect())
-	now.append(hud.status_corner.words_rect())
+	now.append(hud.status_corner.figures_rect())
 	if now != _seen:
 		_seen = now
 		refresh()
@@ -90,13 +92,13 @@ func grounds() -> Array[Dictionary]:
 				across, -1.0, false, LOG_TOP)
 		add(list, &"command", Rect2(0.0, row_top, reach, area.end.y - row_top), Vector2(0.0, 1.0), HudFade.CORNER_GROUND_ALPHA,
 			across, console.log_alpha / HudFade.CORNER_GROUND_ALPHA if log_on else -1.0, true)
-	var words: Rect2 = hud.status_corner.words_rect()
-	if words.has_area():
-		var block := Rect2(words.position.x, words.position.y - 8.0, area.end.x - words.position.x, area.end.y - words.position.y + 8.0)
+	var figures: Rect2 = hud.status_corner.figures_rect()
+	if figures.has_area():
+		var block := Rect2(figures.position.x, figures.position.y - FIGURES_HEAD, area.end.x - figures.position.x, figures.size.y + FIGURES_HEAD)
 		var across: float = HudFade.hold_keeping(block.size.x / (block.size.x + CORNER_TAIL), KEPT_ACROSS)
-		var box: HudFade = HudStyle.corner_ground(self, Vector2.ONE, 0.0, HudFade.CORNER_GROUND_ALPHA,
-			Vector2(across, HudFade.hold_keeping(block.size.y / (block.size.y + TAIL_DOWN), KEPT_DOWN)), Vector2(CORNER_TAIL, TAIL_DOWN))
-		list.append({"name": &"lower_right", "corner": Vector2.ONE, "block": block, "rect": box.ground_rect(block, area), "box": box})
+		var box: HudFade = HudStyle.corner_ground(self, RIGHT_SIDE, 0.0, HudFade.CORNER_GROUND_ALPHA,
+			Vector2(across, HudFade.hold_keeping(block.size.y / (block.size.y + TAIL_DOWN * 2.0), KEPT_DOWN)), Vector2(CORNER_TAIL, TAIL_DOWN))
+		list.append({"name": &"figures", "corner": RIGHT_SIDE, "block": block, "rect": box.ground_rect(block, area), "box": box})
 	if hud.top_strip.status.is_visible_in_tree():
 		var strip: Rect2 = hud.top_strip.get_global_rect()
 		var parts: Array[Dictionary] = [top_right_part(strip.position.x, strip.end.y, CLOCK_TAIL)]
