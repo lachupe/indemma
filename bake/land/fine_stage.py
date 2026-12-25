@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import collections
 import math
+import os
 import re
 
 import numpy as np
@@ -169,7 +170,8 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         if flows and levelled:
             settled["flow_floors_lowered_after_water"] = flows_let_down(specs, flows)
         if settle:
-            from bake.land.deck_floor import deck_water, rim_decks
+            from bake.land.deck_floor import below_of, deck_water, down_of, model_hang, rim_decks
+            from bake.shared.paths import ROOT as _root
             spec_of = {spec["id"]: spec for spec in specs}
             from bake.inputs.rect_points import rect_of as _rect_of
             under_of = {}
@@ -186,7 +188,8 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                         under_of.setdefault(bid, []).append(s_["f"])
             clock.lap("decks_under")
             floor_of = {i: s_["f"] for i, s_ in spec_of.items()}
-            raised = rim_decks(extra["fixed"], rooms, floor_of, under_of, deck_water(extra["fixed"], reach_levels, floor_of, settling.afloat))
+            hung_of = below_of(extra["fixed"], down_of(rooms), {**floor_of, **reach_levels}, model_hang(os.path.join(_root, "data/props/bridges.json"), os.path.join(_root, "data/props/imported_pieces.json")))
+            raised = rim_decks(extra["fixed"], rooms, floor_of, under_of, deck_water(extra["fixed"], reach_levels, floor_of, settling.afloat), hung_of)
             clock.lap("rim_decks")
             for bid, (_was, now) in raised.items():
                 extra["fixed"][bid]["floor"] = now

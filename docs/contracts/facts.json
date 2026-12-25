@@ -1321,16 +1321,23 @@
   },
   {
    "id": "bridge.passage",
-   "sees": "how high a deck over water stands over it: its underside (DECK_UNDERSIDE under its top) clears the water stage's level of its water (its river's reach; for a deck that is its river's own cell, the highest reach it leads to) by BRIDGE_CLEARANCE_MIN, so that a swimmer or a boat passes under it. A deck its banks rise to is raised level to it on the floor stage's reach levels (deck_floor.deck_floor(), the banks' ramps follow); a held deck reaches it with its arch (bridge.arch). No guess of the water before it is levelled lifts a deck (the settle's lift is gone, FIX.462)",
+   "sees": "how high a deck over water stands over it: its underside (DECK_UNDERSIDE under its top) clears the water stage's level of its water (its river's reach; for a deck that is its river's own cell, the highest reach it leads to) by BRIDGE_CLEARANCE_MIN, so that a swimmer or a boat passes under it. A deck its banks rise to is raised level to it on the floor stage's reach levels (deck_floor.deck_floor(), the banks' ramps follow); a held deck reaches it with its arch (bridge.arch). No guess of the water before it is levelled lifts a deck (the settle's lift is gone, FIX.462). A deck drawn as a model (data/props/bridges.json `model`) also stands MODEL_CLEAR over the rooms below it, the model's hang under its roadway counted (walk.under, tools/meshy_kit/bridge_walk.py) and the game's seat of the model under its roadway (MODEL_SEAT, BridgeModel.SINK): settle.model_floor(), raised by deck_floor.deck_floor() (FIX.1686); a bridge of settle.MODEL_KEPT (11216, the room says it is built low) keeps its deck, counted and named by the check",
    "stage": "3 bake Python",
    "owner": "bake/land/settle.py:passage_floor",
    "record": "heights.json `fixed[deck].floor` (with `river`/`held`, or `over` for a deck in its river's own cell) and `arch`",
    "readers": [
     "bake/land/deck_floor.py",
     "bake/land/fine_stage.py",
-    "bake/verification/checks.py"
+    "bake/verification/checks.py",
+    "tools/meshy_kit/bridge_walk.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/land/settle.py",
+     "of": "src/runtime/rooms/bridge_model.gd",
+     "parity": "tests/test_bridge_headroom.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "BRIDGE_CLEARANCE_MIN",
@@ -1343,10 +1350,11 @@
    ],
    "guards": [
     "tests/test_arch_verdicts.py",
-    "tests/test_bake_rules.py"
+    "tests/test_bake_rules.py",
+    "tests/test_bridge_headroom.py"
    ],
-   "drawn_check": "bake/verification/checks.py verify_deck_passage (deck_passage_faults(): every deck over water in the shipped heights.json, held or not, arched or not, its crown read against water.json's level of its water; rule check deck_passage)",
-   "ticket": "FIX.462",
+   "drawn_check": "bake/verification/checks.py verify_deck_passage (deck_passage_faults(): every deck over water in the shipped heights.json, held or not, arched or not, its crown read against water.json's level of its water; rule check deck_passage) and verify_deck_headroom (deck_floor.headroom_faults(): every bridge drawn as a model, its roadway less the model's hang over the highest floor of the rooms below it by MODEL_CLEAR; rule check deck_headroom)",
+   "ticket": "FIX.462, FIX.1686",
    "state": "settled"
   },
   {

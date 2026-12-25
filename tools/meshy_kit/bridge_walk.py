@@ -17,6 +17,8 @@ The record, in the model's installed frame and units, its long side `along`:
   top      the roadway's height at the middle station over the bottom of the box
   level    where along the roadway stands within LEVEL of `top`, from and to, from the middle of the box: the part of an
            arch the people stand on at the walk's one height
+  under    how far the model hangs under its roadway at the middle: `top` less the lowest point of any triangle whose box comes
+           within FIGURE_HALF of the roadway's middle, from the middle of the box (a person on the room below stands there)
   profile  the roadway's height over the bottom of the box at STATIONS stations evenly from end to end (an arch's curve)
 """
 import argparse, json, os, sys
@@ -25,6 +27,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bake.land.settle import FIGURE_HALF  # noqa: E402
 from bake.shared.paths import ROOT  # noqa: E402
 from split import read_glb  # noqa: E402
 
@@ -108,6 +111,15 @@ def measure(path):
     return measure_mesh(*triangles_of(path))
 
 
+def _within(P, F, middle, along, across, offset):
+    corners = P[F]
+    gap = []
+    for axis, centre in ((along, middle[along]), (across, middle[across] + offset)):
+        low, high = corners[:, :, axis].min(1), corners[:, :, axis].max(1)
+        gap.append(np.maximum(np.maximum(low - centre, centre - high), 0.0))
+    return (gap[0] < FIGURE_HALF) & (gap[1] < FIGURE_HALF)
+
+
 def measure_mesh(P, F):
     lo, hi = P.min(0), P.max(0)
     along = 2 if hi[2] - lo[2] > hi[0] - lo[0] else 0
@@ -141,8 +153,11 @@ def measure_mesh(P, F):
         last += 1
     half = (stations[1] - stations[0]) / 2
     level = [max(stations[first] - half, lo[along]) - middle[along], min(stations[last] + half, hi[along]) - middle[along]]
+    near = np.nonzero(_within(P, F, middle, along, across, float(np.median(mids))))[0]
+    low = float(P[F[near]][:, :, 1].min()) if len(near) else float(lo[1])
     return {'width': round(float(np.median(widths)), 3), 'across': round(float(np.median(mids)), 3),
             'top': round(float(profile[STATIONS // 2] - lo[1]), 3),
+            'under': round(float(profile[STATIONS // 2] - low), 3),
             'level': [round(float(x), 3) for x in level],
             'profile': [round(float(y - lo[1]), 3) for y in profile]}
 
