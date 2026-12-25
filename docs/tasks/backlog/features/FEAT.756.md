@@ -1,22 +1,20 @@
 ---
 id: "FEAT.756"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
+owner: "unassigned"
 verification: {"test": "13 against 13 and three sides on made-up floors: halves, front line only who is hit, a rescue swaps, nobody walks for hitting"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke, fight_wells_smoke, combat_smoke"
 deep_check: "bridge_deck_crowd_smoke"
-review: {"reviewer": "independent review agent of session Combat, 2026-12-25", "model": "opus", "day": "2026-12-25", "sha": "4d8a607b165f", "verdict": "land", "check": ["crowd_smoke", "bridge_deck_crowd_smoke", "fight_wells_smoke", "combat_smoke"], "source": "storage/topics/crowd-review-1224/review-756-final.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Playing area", "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-stage: "baking"
-branch: "feat/756-battle-line"
-worktree: "mume3d-combat3"
-stage_note: "package nl1515"
-assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat3", "branch": "feat/756-battle-line", "started": "2026-12-25T12:07:35Z"}
+landed: "dfdfecb05e13 2026-12-25"
+landed_work: "dfdfecb05e13"
+review: {"reviewer": "independent review agent of session Combat, 2026-12-25", "model": "opus", "day": "2026-12-25", "sha": "4d8a607b165f", "verdict": "land", "check": ["crowd_smoke", "bridge_deck_crowd_smoke", "fight_wells_smoke", "combat_smoke"], "source": "storage/topics/crowd-review-1224/review-756-final.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "landed": "dfdfecb05e13 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.756 — Battle line: sides, tanks in front, casters, shooters and assisters behind, the rescued thrown back
