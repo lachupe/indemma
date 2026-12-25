@@ -123,6 +123,7 @@ func _init() -> void:
 	add_heading("Scenery")
 	add_row("props", "Small-prop detail")
 	add_row("trees", "Trees")
+	add_row("house_detail", "House detail")
 	add_heading("Terrain & water")
 	add_row("water", "Water")
 	add_row("features", "Land features")
@@ -290,6 +291,9 @@ func refresh() -> void:
 	notes["fine"].text = NOTE_FINE
 	notes["land"].text = NOTE_LAND
 	fill("water", GraphicsSettings.WATER_CHOICES, ["Plain", "Low", "High"], GraphicsSettings.water_in(path))
+	fill("house_detail", GraphicsSettings.HOUSE_DETAIL_CHOICES, ["Low", "Medium", "High"],
+		GraphicsSettings.house_detail_in(path))
+	notes["house_detail"].text = "Low skips parallax relief for speed; Medium adds surface relief; High adds roof moss, damp footings and chimney soot."
 	fill_lighting()
 	for key: String in notes:
 		notes[key].visible = not notes[key].text.is_empty()
@@ -492,11 +496,16 @@ func picked(key: String, index: int) -> void:
 			said.emit("Water: %s" % pickers[key].get_item_text(index))
 			lighting_chosen.emit()
 			show_feature_notes()
+		"house_detail":
+			GraphicsSettings.write_house_detail(str(value), path)
+			GraphicsSettings.apply_house_detail(str(value))
+			said.emit("House detail: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 	refresh()
 
 func choose_preset(name: String) -> void:
 	var preset: Dictionary = GraphicsSettings.PRESETS[name]
 	GraphicsSettings.store_preset(name, path)
+	GraphicsSettings.apply_house_detail(str(preset["house_detail"]))
 	Engine.max_fps = int(preset["fps"])
 	RenderScale.choose(get_viewport(), float(preset["scale"]))
 	var owner: RenderScale = RenderScale.owner_of(get_viewport())

@@ -838,6 +838,16 @@ func check_menu() -> void:
 		"a row changed after the preset: Custom")
 	check(app.lighting.sun.shadow_enabled and GraphicsSettings.shadows_in(PATH), "shadows on again, stored and on the sun")
 	dialog.picked("preset", (dialog.values["preset"] as Array).find("balanced"))
+	check(dialog.selected("house_detail") == "medium" and GraphicsSettings.house_detail_in(PATH) == "medium",
+		"Balanced preset selects Medium house detail")
+	dialog.picked("house_detail", (dialog.values["house_detail"] as Array).find("high"))
+	check(dialog.selected("house_detail") == "high" and GraphicsSettings.house_detail_in(PATH) == "high"
+		and dialog.selected("preset") == "custom", "House detail High stored and marks preset Custom")
+	check(RenderingServer.global_shader_parameter_get("house_detail") == 2, "House detail High updates global shader uniform to 2")
+	dialog.picked("preset", (dialog.values["preset"] as Array).find("laptop"))
+	check(dialog.selected("house_detail") == "low" and RenderingServer.global_shader_parameter_get("house_detail") == 0,
+		"Laptop preset switches House detail to Low (0)")
+	dialog.picked("preset", (dialog.values["preset"] as Array).find("balanced"))
 	dialog.picked("tree_shadows", (dialog.values["tree_shadows"] as Array).find("all"))
 	check(GraphicsSettings.tree_shadows_in(PATH) == "all" and dialog.selected("preset") == "custom"
 		and dialog.notes["tree_shadows"].text == GraphicsDialog.NOTE_TREE_SHADOWS, "Tree shadows All stored after Balanced: Custom")
