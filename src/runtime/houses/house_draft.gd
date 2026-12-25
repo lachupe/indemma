@@ -12,6 +12,7 @@ var panes: HouseKitCrown.Panes
 var laid: bool = false
 var task: int = -1
 var lay_scale: float = 1.0
+var meshes_ahead: bool = false
 
 
 func _init(name: String, plans: Array[Dictionary], shown: bool, at_hand: bool = false) -> void:
@@ -82,6 +83,9 @@ func lay() -> void:
 		HouseKitCrown._append_plan(TypedRead.dict(entry, "crown"), shift, pour, pour, panes, null, stock)
 	if stock.complete():
 		pour.press()
+		if meshes_ahead:
+			for key: String in pour.kinds:
+				pour.mesh_of(key)
 
 
 func ready() -> bool:

@@ -1342,48 +1342,66 @@ static func gem_draft(kept: Dictionary, space_id: String) -> HouseDraft:
 			return null
 		var made := HouseDraft.new(space_id, plan_walls(src), false)
 		made.lay_scale = GEM_LOD
+		made.meshes_ahead = true
 		kept[space_id] = made
 	return kept[space_id]
 
 
-## The drafts of the plans drawn as gems, made a slice at a time (the parts on the loader's workers, the meshes in `until` slices on the
-## main thread): true when every one is ready, so that stand_gem() only hangs the kept meshes.
+## The drafts of the plans drawn as gems, made a slice at a time (the parts on the loader's workers, the laying and the meshes on a worker,
+## the materials in `until` slices on the main thread): true when every one is ready.
 static func warm_gems(kept: Dictionary, until: int) -> bool:
+	var ready := true
 	for space_id: String in gem_ids():
 		var draft := gem_draft(kept, space_id)
 		if draft != null and not draft.step(until):
-			return false
-	return true
+			ready = false
+	return ready
 
 
 static func gem_ids() -> Array[String]:
 	var found: Array[String] = []
-	for key: String in portal_ids():
-		if not key.contains("|") and not gem_plan(key).is_empty():
-			found.append(key)
+	for path: String in OUTER_FILES:
+		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
+		for key: String in spaces:
+			if not key.contains("|") and TypedRead.flag(TypedRead.dict(spaces, key), "gem"):
+				found.append(key)
 	return found
+
+
+## What stands for a gem plan: an empty node that hangs the plan's kept draft the frame it is ready, never waiting for it.
+class Hang:
+	extends Node3D
+
+	const SLICE_USEC: int = 1000
+	var draft: HouseDraft
+	var aged: bool = false
+
+	func start(held: HouseDraft, old: bool) -> void:
+		draft = held
+		aged = old
+		set_process(not _hung())
+
+	func _process(_delta: float) -> void:
+		if _hung():
+			set_process(false)
+
+	func _hung() -> bool:
+		if not draft.step(Time.get_ticks_usec() + SLICE_USEC):
+			return false
+		for node: MeshInstance3D in draft.pour.nodes():
+			if aged:
+				node.set_instance_shader_parameter("house_age", HouseKitCrown.OLD)
+			add_child(node)
+		return true
 
 
 static func stand_gem(kept: Dictionary, space_id: String) -> Node3D:
 	var src := gem_plan(space_id)
 	if src.is_empty():
 		return null
-	var holder := Node3D.new()
+	var holder := Hang.new()
 	holder.name = "Fort"
-	var draft := gem_draft(kept, space_id)
-	if not draft.ready():
-		if draft.task >= 0:
-			draft.finish_task()
-		draft = HouseDraft.new(space_id, plan_walls(src), false, true)
-		draft.lay_scale = GEM_LOD
-		draft.lay()
-		draft.laid = true
-		if not draft.pour.kinds.is_empty():
-			kept[space_id] = draft
-	for node: MeshInstance3D in draft.pour.nodes():
-		if TypedRead.flag(src, "old"):
-			node.set_instance_shader_parameter("house_age", OLD)
-		holder.add_child(node)
+	holder.start(gem_draft(kept, space_id), TypedRead.flag(src, "old"))
 	return holder
 
 

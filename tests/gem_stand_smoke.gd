@@ -51,6 +51,7 @@ func run() -> void:
 	for file: String in DirAccess.get_files_at("res://data/house_kit/outer"):
 		check(HouseKitCrown.OUTER_FILES.has("res://data/house_kit/outer/" + file), "the game reads every file of outside plans: %s" % file)
 	_plan_foot()
+	await _gem_warm()
 	_floor_model(surface)
 	_old_drawing(row)
 	_front()
@@ -63,6 +64,33 @@ func run() -> void:
 	_hedge_ring()
 	_lift()
 	end_test(1 if failed else 0)
+
+## The castle's draft is made ahead (gem_ids() names it; stepping makes it ready on workers), and the stand hangs what was kept: no second draft,
+## nothing built by the stand itself.
+func _gem_warm() -> void:
+	var id: String = "space:the-old-castle-of-the-lone-lands"
+	check(HouseKitCrown.gem_ids().has(id), "the gem plans are listed: %s" % [HouseKitCrown.gem_ids()])
+	var kept: Dictionary = {}
+	var steps: int = 0
+	while not HouseKitCrown.warm_gems(kept, Time.get_ticks_usec() + 1000) and steps < 6000:
+		steps += 1
+		await process_frame
+	var draft: HouseDraft = kept.get(id)
+	check(draft != null and draft.ready(), "the castle's draft is ready after %d slices" % steps)
+	var fort: Node3D = HouseKitCrown.stand_gem(kept, id)
+	check(kept.get(id) == draft, "the stand keeps the draft it was given")
+	check(fort != null and fort.get_child_count() > 0, "a ready draft hangs at once: %d nodes" % (fort.get_child_count() if fort != null else -1))
+	if fort != null:
+		fort.free()
+	var early: Dictionary = {}
+	var empty: Node3D = HouseKitCrown.stand_gem(early, id)
+	check(empty != null and empty.get_child_count() == 0 and early.has(id), "an entry before the draft is ready waits for it without blocking: %d nodes" % (empty.get_child_count() if empty != null else -1))
+	if empty != null:
+		empty.free()
+	var held: HouseDraft = early.get(id)
+	if held != null and held.task >= 0:
+		held.finish_task()
+
 
 class Entering:
 	extends Node3D
