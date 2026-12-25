@@ -223,10 +223,11 @@ words of `data/house_kit/ceilings.json`:
 What the vault of blocks and ribs may be is then decided once more, by the place (`RoomCeiling.placed_look`), unless the room's words, a reading of
 its roof, a hall, a painted or domed ceiling or a castle crown already say stone. `people_looks` gives elven and silvan rooms pale boards
 on pale beams, hobbit rooms wood panels on dark beams, orc and troll rooms rough rock. Rooms of Men that are underground, or whose own name is a
-`no_house` word (cellar, sewer, tunnel, passage, prison), and whose name is not a `stone_over` word, get `men_look`: a flat ceiling of joined
-stones (`plain`: 1.6 m stones, 0.07 m joints, no ribs, no rise) in the stone of their own walls. A cellar or basement (`under_house`) of Men
-whose words name a house above it, or whose way up leads to a roofed room, gets the house's boards on joists instead. `looks` names each: its kind, its family, the house material of its boards and the colours of boards and beams. Dwarven
-halls keep the vault of blocks and ribs (ADR 0186, 0190).
+`no_house` word (cellar, sewer, tunnel, passage, prison), and whose name is not a `stone_over` word, get `men_look`: the plain vault of their own walls: flat (rise 0), no ribs, no drawn joints. A cellar or basement (`under_house`) of Men
+whose words name a house above it, or whose way up leads to a roofed room, gets the house's boards on joists instead. `looks` names each: its kind, its family, the house material of its boards and the colours of boards and beams. A vault of Men that is not painted or domed (plain masonry, or a stone vault kept by the room's words: `stone_picture.peoples`) keeps its shape and
+ribs but is drawn with a small-stone picture, not modelled blocks: the boards' shader (`ceiling_boards`, one variant) maps the house atlas layer
+`stone` (cut or block walls) or `rubble` (`rubble_walls` readings, `rubble_kits` such as ruined) by world position at the material's own metres,
+with its rough and bump, tinted like the room's walls. Dwarven halls and dwarven-made places keep the vault of blocks and ribs (ADR 0186, 0190).
 
 ## Looks
 
