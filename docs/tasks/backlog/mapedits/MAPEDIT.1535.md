@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "565685b0ad130ee7c63cc5f6d4a410df"
 requested_at: "2026-12-25T00:23:55Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "The rock door stands in the cliff on the east side of 15279 and nothing else in the room changed"}
+topic_plan: "self"
+fast_check: "tests/test_edges_portals.py"
+deep_check: "user looks at the landed bake"
 ---
 
 # MAPEDIT.1535 — Entrance to the east is still missing
