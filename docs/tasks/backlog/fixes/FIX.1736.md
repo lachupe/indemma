@@ -74,3 +74,7 @@ Capture rooms: 113746, 38004
 - remaining: pictures of 113746 and 38004: the figure's head stays under the lintel
 - source: storage/topics/bugfixing-1224b/review-independent-1736.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Bugfixing 2026-12-25
+
+Pictures: the floor of 113746 is whole on both sides of the figure. Left: grass blades stand through it, because the grass rule (cover_clutter.roofed_floor) covers only rooms with sky roofed and 113746 is open. Goes on as fix/1736b-grass-on-model-floor-1225 on top of ready-1225i.
