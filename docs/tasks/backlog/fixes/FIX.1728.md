@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause, from the review of FEAT.756, 2026-12-25
+
+S1 and S2, read in the code. room_occupants_line.gd settle() asks by_facts() before the sides people already have. An ungrouped ally's charmed troll fights an orc; the player bashes the orc and stops: after 10 s nobody of the company is in that group of blows, the sides are worked out again and the troll changes sides; the next bash brings it back. With the player only watching, the friendly troll can stand in the enemy's line. Way out: sides worked out with the company stay while the fight lasts, and an ally's own blow settles both.
