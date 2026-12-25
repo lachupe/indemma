@@ -13,7 +13,7 @@ LAND_LIST = "tests/land_tests.txt"
 VALID_SCOPES = frozenset({
     "any", "gd", "data", "overlay", "props", "assets",
     "py", "bake", "workflows", "rules", "overlay_merge",
-    "slot", "landing", "gates", "hand", "readings", "made",
+    "slot", "landing", "gates", "hand", "readings", "made", "shader",
 })
 # What the text hash is made of (room_reading.text_hash): the readings test wakes when one of them changes.
 READINGS_CODE = ("bake/inputs/room_reading.py", "bake/shared/exit_rule.py", "bake/shared/mapxml.py")
@@ -104,6 +104,8 @@ def scopes_of(changed: list[str], root: Path = ROOT) -> set[str]:
         active.add("any")
         if path.endswith(".gd") or path == "project.godot":
             active.add("gd")
+        if path.endswith((".gdshader", ".gdshaderinc")):
+            active.add("shader")
         if path.endswith(".json") and path.startswith(("data/", "tests/")):
             active.add("data")
         if path.startswith("data/overlays/"):

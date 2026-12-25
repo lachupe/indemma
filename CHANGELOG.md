@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Release notes for 0.4.0.
+
+## 2026-12-25 — The newcomer guide now uses six chapters with the data question last and corrected text.
+
+## 2026-12-25 — A house you step behind opens again without risking the graphics limit in a crowded street
+
+## 2026-12-25 — Grass no longer comes up through the floors of houses.
+
+## 2026-12-25 — A ruined house opened toward the camera no longer shows a black floor with grass growing out of it; the ground shows instead.
+
+## 2026-12-25 — A ruined house opened toward the camera no longer shows a black floor with grass growing out of it; the ground shows instead.
+
+## 2026-12-25 — A ruined house opened toward the camera no longer shows a black floor with grass growing out of it; the ground shows instead.
+
+## 2026-12-25 — The floor of the webbed tunnels is woven of branches and web at your own size, instead of one enlarged piece of bark.
+
 ## 2026-12-25 — On bridges people use the whole deck in and out of a fight.
 
 ## 2026-12-25 — On bridges people use the whole deck in and out of a fight.
@@ -280,19 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
 
 ## 2026-12-24 — In a crowded room everyone gets a figure as soon as there is room, the room card says how many more there are, and a look in a fight no longer moves anyone.
-
-## 2026-12-24 — Client Settings shows key names in full in small windows.
-
-## 2026-12-24 — Trees, bushes, flowers, straw and dead wood show their own colours instead of a grey-brown wash; Mirkwood and Lórien still lean them their own way.
-
-## 2026-12-24 — The earthquake wave no longer draws a stray dark dot at its centre.
-
-## 2026-12-24 — The earthquake wave no longer draws a stray dark dot at its centre.
-
-## 2026-12-24 — Changing the graphics preset while playing also renews the bushes and ground plants already on the screen.
-
-## 2026-12-24 — On the Laptop and Minimum settings, bushes and tall grass no longer turn into a few huge leaves a short way off.
-
-## 2026-12-24 — On the Laptop and Minimum settings, hazel, juniper, bilberry and heather are drawn with lighter models near the character.
-
-## 2026-12-24 — On the Laptop and Minimum settings, trees and shrubs keep their finer models until they are small on the screen.
