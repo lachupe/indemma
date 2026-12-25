@@ -161,6 +161,8 @@ func link_clicks(hud: Hud) -> void:
 		"the tooltip says the words, then what a click does: %s" % link.tooltip_text)
 
 func offers_disconnect(link: LinkStatus, state: String) -> void:
+	link.menu.hide()
+	await settle(2)
 	var before: int = presses[0]
 	click_on(link)
 	await settle(2)
