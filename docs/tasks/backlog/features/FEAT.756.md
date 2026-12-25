@@ -91,3 +91,7 @@ Verbatim: "From what I see the zooming needs to be more aggressive, and spacing 
 ## State 2026-12-25, 05:30
 
 Built at 392466c27b, gate passed, not reviewed since the HOLD at 547600db23, not landed. Waits for the user's look. Open: bridge 3184 leaves much of its deck empty while both sides pack. Session Combat paused; hand-over: storage/topics/crowd-review-1224/HANDOVER.md
+
+## State 2026-12-25, 12:50
+
+The user on the pictures: "Looks better, implement like that, we will test" (the whole deck is floor, the heap counts only while something lies there: ADR 0557). Main merged. Brandywine Bridge 13 on 13: 328 places for 141, spacing 0.80 to 0.90 for 0.60. The lines pass the player only near a deck's end, and everybody gets smaller before a line is given up. Smokes pass at 4d8a607b16. Next: independent review, landing gate, PLEASE LAND.
