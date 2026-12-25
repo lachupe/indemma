@@ -2,9 +2,13 @@
 that meets the panel with back faces counted must meet it with them culled, else the stone shows a slit at a slant that it
 does not show square on (FIX.1681: the blocks and sheets of the mannish panels wound inside out).
 
+Left out on purpose: hewn/wall-half is a 67-triangle sloping slab two metres deep that is meant to be seen from both sides,
+and elven_house_ruined/wall-ruined is a ruin whose holes are open square on as well as at a slant; neither is a panel that
+a culled view shows a slit in.
+
     python3 -m unittest tests.test_wall_kit_culling
 """
-# guards: assets/wallkits/mannish/wall.glb assets/wallkits/mannish/wall-half.glb tools/meshy_kit/turn_blocks.py
+# guards: assets/wallkits/mannish/wall.glb assets/wallkits/mannish/wall-half.glb assets/wallkits/mannish/wall-buttress.glb tools/meshy_kit/turn_blocks.py
 import math
 import os
 import sys
@@ -17,7 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "meshy_kit"))
 
 import split  # noqa: E402
 
-PANELS = ["mannish/wall", "mannish/wall-half", "mannish/wall-course", "mannish/wall-half-course"]
+PANELS = ["mannish/wall", "mannish/wall-half", "mannish/wall-buttress", "mannish/wall-course", "mannish/wall-half-course"]
 ANGLES = range(-50, 51, 10)
 HEIGHTS = (0.15, 0.4, 0.6, 0.85)
 STEP = 0.05
@@ -26,9 +30,11 @@ EDGE = 0.05    # metres kept clear of the panel's end, where a slanting ray leav
 
 def triangles(path):
     doc, _, accessor = split.read_glb(path)
-    primitive = doc["meshes"][0]["primitives"][0]
-    points = accessor(primitive["attributes"]["POSITION"]).astype(float)
-    return points[accessor(primitive["indices"]).astype(int).reshape(-1, 3)]
+    parts = []
+    for primitive in doc["meshes"][0]["primitives"]:
+        points = accessor(primitive["attributes"]["POSITION"]).astype(float)
+        parts.append(points[accessor(primitive["indices"]).astype(int).reshape(-1, 3)])
+    return np.concatenate(parts)
 
 
 def met(corner, origin, way, culled):
