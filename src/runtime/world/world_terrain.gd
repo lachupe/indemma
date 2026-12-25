@@ -528,6 +528,7 @@ var _holes_key: Array = []
 var _holes_seen: Array = []
 var _floors_seen: Array = []
 var _floors_drawn: String = ""
+var _floor_cuts_key: String = ""
 var _window: WeakRef = null
 
 func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
@@ -584,6 +585,10 @@ func follow_way_holes() -> void:
 		push_cuts()
 		return
 	_holes_seen = seen
+	var drawn: String = held_floors_drawn()
+	if drawn != _floor_cuts_key:
+		_floor_cuts_key = drawn
+		set_cuts(&"floors", floor_cuts(held_rooms(), window.floor_drawn, window.catalogue.layout.rect_of))
 	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
 	if key != _holes_key:
 		_holes_key = key
@@ -593,6 +598,13 @@ func follow_way_holes() -> void:
 		set_cuts(&"ways", plan, true)
 	else:
 		push_cuts()
+
+static func floor_cuts(held: Dictionary[String, bool], drawn: Callable, rect_of: Callable) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for id: String in held:
+		if bool(drawn.call(id)):
+			rects.append(rect_of.call(id))
+	return rects
 
 func held_rooms() -> Dictionary[String, bool]:
 	if land_inputs == null:

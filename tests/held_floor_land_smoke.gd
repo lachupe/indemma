@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 func run() -> void:
 	floor_follows_the_surface()
 	held_room_left_to_land_until_its_floor_draws()
+	held_room_cut_exactly_once_its_floor_draws()
 	one_storey_land_lies_under_a_hidden_floor()
 	land_inputs_of_another_version_refused()
 	land_inputs_name_the_held_rooms()
@@ -37,6 +38,16 @@ func held_room_left_to_land_until_its_floor_draws() -> void:
 	check(not GroundTextures.left_to_land(false, held, "7", all), "A held room whose floor draws is cut from the land")
 	check(not GroundTextures.left_to_land(false, held, "8", none), "A room not held is cut whether or not its floor draws")
 	check(GroundTextures.left_to_land(true, held, "8", all), "A room the land draws is the land's")
+
+func held_room_cut_exactly_once_its_floor_draws() -> void:
+	var held: Dictionary[String, bool] = {"7": true, "8": true}
+	var rects: Dictionary = {"7": Rect2(247.5, -172.25, 0.625, 0.5), "8": Rect2(10.0, 20.0, 0.25, 0.25)}
+	var rect_of: Callable = func(id: String) -> Rect2: return rects[id]
+	var none: Callable = func(_id: String) -> bool: return false
+	var seven: Callable = func(id: String) -> bool: return id == "7"
+	check(WorldTerrain.floor_cuts(held, none, rect_of).is_empty(), "No held room is cut from the land while no floor draws")
+	var cuts: Array[Rect2] = WorldTerrain.floor_cuts(held, seven, rect_of)
+	check(cuts.size() == 1 and cuts[0] == rects["7"], "A held room whose floor draws is cut from the land by its own rectangle, not by whole texels: %s" % [cuts])
 
 func one_storey_land() -> FrameLandFile:
 	var land := FrameLandFile.new()
