@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-25
+
+Left on purpose by FIX.1703 (the script-side band builder is gone). 1. The native twin band_body with NativeBands, BandGrowth, SideKindBands, BandKit, NativeBandConfig, BandBodies, RoomPlans.native, PlanJob.native_body and tests/native_bands_smoke.gd: nothing in the game asks for a band any more; removing them needs a native library build. 2. RoomPlans.missed_bands and bands_at_once are always 0; readers: tests/reach_preload_smoke.gd, tools/reach_probe.gd, tools/room_fingerprint.gd. Drop after FIX.1497 has landed. 3. MapRoomView.band_depths and band_ends are never written; readers: room_fingerprint and terrain_smoke. Check every reader again first. Source: <storage>/topics/bugfixing-1224b/1703-findings.md and review-independent-1703.md
