@@ -1,7 +1,7 @@
 ---
 id: "FIX.1470"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"visual": "Relief panels west of 33 and north of 5616 show no spe
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "texture_imports.py check that murals have mipmaps"
 deep_check: "Pictures of 33 and 5616 after the pack lands"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "House kit"]
 landed: "ea09d152e90c 2026-12-25"
 landed_work: "e43032b3dde1"
-review: {"reviewer": "independent reviewer (not named)", "model": "unknown", "day": "2026-12-24", "sha": "6932954db8", "verdict": "land", "check": ["test_texture_imports.py"], "source": "FIX.1470 note 2026-12-24: LAND AFTER the murals pack; the pack is now on the branch", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "landed": "ea09d152e90c 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 6932954db8)"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "House kit"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "sonnet", "day": "2026-12-25", "sha": "e43032b3dd", "verdict": "land", "check": ["test_texture_imports.py"], "source": "storage/topics/sheet-speckle-1467/review-1470-landed.md", "landed": "ea09d152e90c 2026-12-25", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"}
+closed: "2026-12-25"
 ---
 
 # FIX.1470 — Relief wall panels show black-and-white speckle: the hall wall west of 33 and the north wall of 5616
@@ -107,3 +106,14 @@ north wall of room 31 (king-relief). A picture of 31 north is ordered. Still mis
 
 31 north pictured near and from size 60 on main (storage/rented/results/main-1225-031637-3200969/pics): the king relief is clean stone, no
 speckle at either distance. Both pictures of the acceptance are done. Missing to close: a review of c17dd48e95 (the .import files and the pack).
+
+## Independent review 2026-12-25 · e43032b3dd · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: sonnet
+- day: 2026-12-25
+- sha: e43032b3dd
+- verdict: land
+- check: test_texture_imports.py
+- source: storage/topics/sheet-speckle-1467/review-1470-landed.md
+- recorded_by: 1c9c0a5b-a3d6-5222-8cf4-0f91579be282
