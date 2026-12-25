@@ -44,3 +44,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the board session "Bake worker" builds it
 Blockers / unverified: none
+
+## Note 2026-12-25
+
+Branch perf/bake-202-1225 @ ced5edad6864a11139d10291a45b1bb0ad99cbcf (built on perf/bake-201-1225 with 9b38cc4e24 merged cleanly). Profile tables & proofs: <storage>/bake-review-1221/bake-202-profile.md. Commits: 28a2e344f8 (step 8: precomputed blend_ground, reused map_elevation.controls, piece_runner.parts('layout_grounds') floor 500 MB, overlay._clone, precompiled storey_rule._sorted); 880dc4fc23 (step 7: godot_bytes/json_parsed fast path, piece_runner.imap step='game_rows' floor 400 MB, in-memory table to side_compose.extras); step 6e profiled (land_answers.faces 1.5%, rest spread across solve.land_step/dirty.done/store.all) and left untouched (29.24s -> 24.35s via shared overlay/storey_rule). 1-core nice medians (3 runs under 0.4.0 load): step 8 before 109.50s/83.91s -> after 116.48s/91.60s (52.3% ground_records now pooled); step 7 before 78.89s/58.58s -> after 48.36s/46.44s (45.1% rows_payload also pooled); step 6e 29.24s -> 24.35s. Whole-map 1-core byte-for-byte parity: step 8 61,821 pieces + overlay.var (0 diffs); step 7 world_edges + edges.json.gz/edges.var/sides.json (0 diffs); step 6e 101,226 pieces (0 diffs). 1 vs 4 worker determinism tested; 4/12 worker full-map wall timings deferred.
