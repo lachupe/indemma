@@ -704,6 +704,8 @@ func models_listed_and_loaded() -> void:
 	check(CaveShellDraw.pictures().size() == 2 and RockMass.pictures().size() >= 2 and CaveWallArt.pictures().size() > 2, "caves, rocks and murals on rock name their pictures")
 	var missed_rock: Array = Array(rock_pictures).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(missed_rock.is_empty(), "every cave, rock and mural picture is preloaded before play (%d missed, first %s)" % [missed_rock.size(), missed_rock.slice(0, 3)])
+	var land_pictures: Array = Array(LandMaterials.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(not LandMaterials.pictures().is_empty() and land_pictures.is_empty(), "the land's material arrays are preloaded before play (%d missed)" % land_pictures.size())
 	var placed: PackedStringArray = ModelPreload.listed_placed()
 	check(not listed.is_empty(), "the Loading step has models to load")
 	check(placed.is_empty() or listed.slice(0, 1) == placed.slice(0, 1), "the placed models come first")

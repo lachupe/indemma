@@ -79,7 +79,7 @@ class PaintStage(unittest.TestCase):
             sys.addaudithook(hook)
             with open(os.path.join(root, "inputs.pkl"), "rb") as handle:
                 inputs = pickle.load(handle)
-            report = paint_stage.run(root, inputs, say=lambda m: None, workers=2)
+            report = paint_stage.run(root, inputs, {}, say=lambda m: None, workers=2)
             self.assertEqual(sorted(opened), ["corridors.bin", "paint.bin", "paint_ways.bin", "world.json"], "each file opened for writing once")
             self.assertEqual(report["plates_moved"], 1)
             world = WorldFolder(root)
@@ -112,8 +112,8 @@ class PaintStage(unittest.TestCase):
             with open(os.path.join(here, "inputs.pkl"), "rb") as handle:
                 inputs = pickle.load(handle)
             before = {name: open(os.path.join(there, name), "rb").read() for name in os.listdir(there)}
-            report = paint_stage.run(there, inputs, say=lambda m: None, workers=2, out=out)
-            paint_stage.run(here, inputs, say=lambda m: None, workers=2)
+            report = paint_stage.run(there, inputs, {}, say=lambda m: None, workers=2, out=out)
+            paint_stage.run(here, inputs, {}, say=lambda m: None, workers=2)
             self.assertEqual({name: open(os.path.join(there, name), "rb").read() for name in os.listdir(there)}, before)
             self.assertEqual(sorted(os.listdir(out)), ["corridors.bin", "paint.bin", "paint_ways.bin"])
             for name in os.listdir(out):
@@ -135,7 +135,7 @@ class PaintStage(unittest.TestCase):
                     paint_files.site_roads(before, None)
                 with mock.patch.object(site_roads, "roads_into", return_value={frozenset((bed, "2")): road}), \
                         mock.patch("bake.paint.surface_paint.paint_layers", layers):
-                    report = paint_stage.run(root, pickle.loads(pickle.dumps(self.inputs)), say=lambda m: None, workers=2)
+                    report = paint_stage.run(root, pickle.loads(pickle.dumps(self.inputs)), {}, say=lambda m: None, workers=2)
                 self.assertEqual(paint_files.site_roads(before, report["entry"]), [row])
                 self.assertEqual(paint_files.site_roads(WorldFolder(root).meta, None), [row])
                 self.assertRaises(KeyError, paint_files.site_roads, before, {})

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-abandoned-hut-15947050",
  "space": "space:an-abandoned-hut",
- "bundle_hash": "222ec7bd6aec",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A rotting wooden hut in worn foothills with more under it than it shows. A hidden trap in its floor leads down to an old wine cellar under the hut's beams, and behind a hidden panel in the cellar's south wall is a newly made room of polished stone carved with runes, where trolls wait.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "It is made of a hard wood"
+   "quote": "It is made of a hard wood",
+   "text_hash": "c693248554c3"
   },
   {
    "key": "mume:14268158",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "the floor of the hut above you"
+   "quote": "the floor of the hut above you",
+   "text_hash": "e3927cc59d68"
   },
   {
    "key": "mume:7505017",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Smelly Cellar"
+   "quote": "near:Smelly Cellar",
+   "text_hash": "12b42330bc95"
   }
  ],
  "ways": [

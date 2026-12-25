@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "north-farthing-lane-8034640",
  "space": "space:north-farthing-lane",
- "bundle_hash": "a80fdb8e0b9e",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "North Farthing Lane is the east end of Hobbiton and its lanes: a village of streets, shops and hobbit smials on the flat, with Farthing Lane and the roads round The Hill rising gently through hobbit holes set into the hillsides. A walker goes in from the East Road or the fields, passes the market square, then climbs by North Farthing Lane or the Hill road to Bag End's garden and the hill-top; all of it lies under the open sky except the shops and smials, which are roofed rooms.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A small coppice of chestnut trees"
+   "quote": "A small coppice of chestnut trees",
+   "text_hash": "06f725c467b2"
   },
   {
    "key": "mume:3511474",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A lonely inn, in an old wooden house"
+   "quote": "A lonely inn, in an old wooden house",
+   "text_hash": "0f8d3c2f1244"
   },
   {
    "key": "mume:2137388",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "made of earth as hard as stone"
+   "quote": "made of earth as hard as stone",
+   "text_hash": "e61e8ea276af"
   },
   {
    "key": "mume:16283541",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The streets are bordered by lots"
+   "quote": "The streets are bordered by lots",
+   "text_hash": "bbf6564f6fba"
   },
   {
    "key": "mume:5070791",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "divided in stalls separated by wooden walls"
+   "quote": "divided in stalls separated by wooden walls",
+   "text_hash": "d29d93792c5f"
   },
   {
    "key": "mume:7234746",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "busy mill yard"
+   "quote": "busy mill yard",
+   "text_hash": "8918633f1599"
   },
   {
    "key": "mume:14154821",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This field, uncultivated, is a grazing field"
+   "quote": "This field, uncultivated, is a grazing field",
+   "text_hash": "1f2dda5ea6fa"
   },
   {
    "key": "mume:2325856",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the eastern border of Hobbiton"
+   "quote": "the eastern border of Hobbiton",
+   "text_hash": "e46999a3a530"
   },
   {
    "key": "mume:1610603",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Lush fields stand between the East Road"
+   "quote": "Lush fields stand between the East Road",
+   "text_hash": "84bdbbf20354"
   },
   {
    "key": "mume:4657997",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "inside a comfortable hobbit hole"
+   "quote": "inside a comfortable hobbit hole",
+   "text_hash": "054bdcbb5454"
   },
   {
    "key": "mume:16689405",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The street progresses east and west"
+   "quote": "The street progresses east and west",
+   "text_hash": "74cf9790079b"
   },
   {
    "key": "mume:4824327",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the village of Hobbiton"
+   "quote": "This is the village of Hobbiton",
+   "text_hash": "3c6ab111a865"
   },
   {
    "key": "mume:9917856",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Small round windows set into the front"
+   "quote": "Small round windows set into the front",
+   "text_hash": "36c479a12067"
   },
   {
    "key": "mume:10825691",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A sign hangs above the entrance"
+   "quote": "A sign hangs above the entrance",
+   "text_hash": "3d370dcf514f"
   },
   {
    "key": "mume:8135276",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This street crosses east-west through the"
+   "quote": "This street crosses east-west through the",
+   "text_hash": "ef2f87404548"
   },
   {
    "key": "mume:13574054",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "this square is often used as a gathering place"
+   "quote": "this square is often used as a gathering place",
+   "text_hash": "e407c723e9bc"
   },
   {
    "key": "mume:3476445",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "In this large well equipped store"
+   "quote": "In this large well equipped store",
+   "text_hash": "b17f27ae4c6b"
   },
   {
    "key": "mume:8480258",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Farthing Lane winds gently westward into Hobbiton"
+   "quote": "Farthing Lane winds gently westward into Hobbiton",
+   "text_hash": "e7c60c038812"
   },
   {
    "key": "mume:8384325",
@@ -177,7 +194,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is a modest shop of animals"
+   "quote": "This is a modest shop of animals",
+   "text_hash": "67ce29f1387c"
   },
   {
    "key": "mume:11988921",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "leaves the village of Hobbiton towards the lands north"
+   "quote": "leaves the village of Hobbiton towards the lands north",
+   "text_hash": "29ffeb4d25d7"
   },
   {
    "key": "mume:9849985",
@@ -195,7 +214,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This street goes east and west through Hobbiton"
+   "quote": "This street goes east and west through Hobbiton",
+   "text_hash": "b7171f2073d8"
   },
   {
    "key": "mume:3814744",
@@ -204,7 +224,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Built into a hill near the riverbank"
+   "quote": "Built into a hill near the riverbank",
+   "text_hash": "47ad1ef7ddb2"
   },
   {
    "key": "mume:11967208",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "alongside Farthing Lane"
+   "quote": "alongside Farthing Lane",
+   "text_hash": "a65cab496dcb"
   },
   {
    "key": "mume:6190488",
@@ -222,7 +244,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A bridge made of solid wood"
+   "quote": "A bridge made of solid wood",
+   "text_hash": "e678ce3387c2"
   },
   {
    "key": "mume:2064268",
@@ -231,7 +254,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the wood of the docks"
+   "quote": "the wood of the docks",
+   "text_hash": "76d762e201ac"
   },
   {
    "key": "mume:11173232",
@@ -240,7 +264,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Small trees grow on the sides of the square"
+   "quote": "Small trees grow on the sides of the square",
+   "text_hash": "a64f338aad65"
   },
   {
    "key": "mume:6098649",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Farthing Lane splits ahead"
+   "quote": "Farthing Lane splits ahead",
+   "text_hash": "0064f527af9f"
   },
   {
    "key": "mume:1424457",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "wide and its sides are covered by flowers"
+   "quote": "wide and its sides are covered by flowers",
+   "text_hash": "b58943e6ea41"
   },
   {
    "key": "mume:6081244",
@@ -267,7 +294,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "large and comfortable smial"
+   "quote": "large and comfortable smial",
+   "text_hash": "1a66d19a25ac"
   },
   {
    "key": "mume:1456144",
@@ -276,7 +304,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the local post office of the Shire"
+   "quote": "the local post office of the Shire",
+   "text_hash": "2a6d38e8b053"
   },
   {
    "key": "mume:14409966",
@@ -285,7 +314,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "nestled into the slopes along its edges"
+   "quote": "nestled into the slopes along its edges",
+   "text_hash": "9d83959c14a6"
   },
   {
    "key": "mume:10615818",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "grassy verges and the occasional hobbit hole"
+   "quote": "grassy verges and the occasional hobbit hole",
+   "text_hash": "0a58d5b98615"
   },
   {
    "key": "mume:10779128",
@@ -303,7 +334,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "begins to climb the tall green hill"
+   "quote": "begins to climb the tall green hill",
+   "text_hash": "051d84c350ad"
   },
   {
    "key": "mume:14498643",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "As the lane rises gently"
+   "quote": "As the lane rises gently",
+   "text_hash": "85a6c296894f"
   },
   {
    "key": "mume:197358",
@@ -321,7 +354,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "tall hedges and wildflowers"
+   "quote": "tall hedges and wildflowers",
+   "text_hash": "01b8077714ae"
   },
   {
    "key": "mume:5851365",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The road winds up The Hill"
+   "quote": "The road winds up The Hill",
+   "text_hash": "9e0b8dfc7949"
   },
   {
    "key": "mume:957132",
@@ -339,7 +374,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A huge glowing fire stands in the middle"
+   "quote": "A huge glowing fire stands in the middle",
+   "text_hash": "28801173cc03"
   },
   {
    "key": "mume:11458390",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The slope of the hill above it"
+   "quote": "The slope of the hill above it",
+   "text_hash": "0a70bc5bd406"
   },
   {
    "key": "mume:12042013",
@@ -357,7 +394,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "follows the gentle rise of the land"
+   "quote": "follows the gentle rise of the land",
+   "text_hash": "5de89cb92f5a"
   },
   {
    "key": "mume:9724161",
@@ -366,7 +404,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "winding through quiet fields"
+   "quote": "winding through quiet fields",
+   "text_hash": "712cfe8847d9"
   },
   {
    "key": "mume:4374302",
@@ -375,7 +414,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "You are in the entrance garden of Bag End"
+   "quote": "You are in the entrance garden of Bag End",
+   "text_hash": "205511afc50b"
   },
   {
    "key": "mume:11860748",
@@ -384,7 +424,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "bends around the Hill"
+   "quote": "bends around the Hill",
+   "text_hash": "13a7e2ceff7d"
   },
   {
    "key": "mume:12117014",
@@ -393,7 +434,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "extends east and west along the southern flank"
+   "quote": "extends east and west along the southern flank",
+   "text_hash": "d38e9cebf55b"
   },
   {
    "key": "mume:14255401",
@@ -402,7 +444,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the well tended garden of Bag End"
+   "quote": "the well tended garden of Bag End",
+   "text_hash": "c3fcdba34c4b"
   },
   {
    "key": "mume:11294977",
@@ -411,7 +454,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A huge old tree stands in the middle"
+   "quote": "A huge old tree stands in the middle",
+   "text_hash": "3c52e917cf90"
   },
   {
    "key": "mume:4023136",
@@ -420,7 +464,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "wraps around the hill towards the small village"
+   "quote": "wraps around the hill towards the small village",
+   "text_hash": "5e647c96069f"
   },
   {
    "key": "mume:11477454",
@@ -429,7 +474,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "flowers have been tramped into the mud"
+   "quote": "flowers have been tramped into the mud",
+   "text_hash": "9a723859e545"
   },
   {
    "key": "mume:4011649",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The rows of vegetables are straight"
+   "quote": "The rows of vegetables are straight",
+   "text_hash": "8656a0a06a3a"
   },
   {
    "key": "mume:3184262",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the western end of Bagshot Row"
+   "quote": "the western end of Bagshot Row",
+   "text_hash": "6aabe61d0983"
   },
   {
    "key": "mume:198208",
@@ -456,7 +504,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "You have finally reached the village"
+   "quote": "You have finally reached the village",
+   "text_hash": "55cc1b58062d"
   },
   {
    "key": "mume:10822577",
@@ -465,7 +514,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "formerly a goat pen"
+   "quote": "formerly a goat pen",
+   "text_hash": "515c791f4c70"
   },
   {
    "key": "mm:2454",
@@ -474,7 +524,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the thick dust and the cobwebs"
+   "quote": "the thick dust and the cobwebs",
+   "text_hash": "986082da76f4"
   },
   {
    "key": "mume:9558621",
@@ -483,7 +534,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a typical low-class hobbit house"
+   "quote": "a typical low-class hobbit house",
+   "text_hash": "755bec6f8643"
   },
   {
    "key": "mume:11020430",
@@ -492,7 +544,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the garden of Bagshot Row"
+   "quote": "the garden of Bagshot Row",
+   "text_hash": "55d60be08a5e"
   },
   {
    "key": "mume:15223154",
@@ -501,7 +554,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The floor is made of rich old wood"
+   "quote": "The floor is made of rich old wood",
+   "text_hash": "5d3b3e014fda"
   },
   {
    "key": "mume:6440781",
@@ -510,7 +564,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a small group of houses that form this tiny"
+   "quote": "a small group of houses that form this tiny",
+   "text_hash": "ac69d6cd24ce"
   },
   {
    "key": "mume:14304629",
@@ -519,7 +574,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the house of the family Gamgee"
+   "quote": "This is the house of the family Gamgee",
+   "text_hash": "ef80e227c3a2"
   },
   {
    "key": "mume:1622461",
@@ -528,7 +584,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the highest point for leagues in any direction"
+   "quote": "the highest point for leagues in any direction",
+   "text_hash": "3c085df33293"
   },
   {
    "key": "mume:14378775",
@@ -537,7 +594,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This smial doesn't look very sturdy"
+   "quote": "This smial doesn't look very sturdy",
+   "text_hash": "f28f8aa458fe"
   }
  ],
  "ways": [],

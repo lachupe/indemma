@@ -85,7 +85,7 @@
 	"map_presentation.CART_TRACK_WORDS": "\\b(?:ruts?|rutted)\\b|\\b(?:carts?|wagons?|wheel\\w*|carriages?|coaches)\\b[^.;]{0,40}\\btracks?\\b|\\btracks?\\b[^.;]{0,60}\\b(?:carts?|wagons?|wheel\\w*|carriages?|coaches)\\b",
 	"map_presentation.CLOTH_DOOR": "tapestr|curtain|drape|carpet|rug(?!ged)|hanging|banner|veil|cloth|blanket|picture|painting|(?:^|straw)mats?$|hide$|fur$|web",
 	"map_presentation.FENCE_WORDS": "\\b(?:gates?|fences?|fence-?posts?|wickets?|stiles?|hurdles?|palisades?|stockades?|palings?|pickets?)\\b",
-	"map_presentation.FURNITURE_DOOR": "bookcase|bookshel|shel(?:f|ves)|cabinet|cupboard|wardrobe|closet|dresser|(?:^|wine|weapon)racks?$|barrel|cask|firkin|keg$|crate|chest$|coffin|sarcophag|tomb|altar|desk|table$|statu|sculpt|idol|effigy|pillar|column|fireplace|hearth",
+	"map_presentation.FURNITURE_DOOR": "bookcase|bookshel|shel(?:f|ves)|cabinet|cupboard|wardrobe|closet|dresser|(?:wine|weapon)racks?$|barrel|cask|firkin|keg$|crate|chest$|coffin|sarcophag|tomb|altar|desk|table$|statu|sculpt|idol|effigy|pillar|column|fireplace|hearth",
 	"map_presentation.GATE_NAME": "(?i)\\b(?:gates?|gateway|gatehouse)\\b",
 	"map_presentation.GROWTH_DOOR": "hedge|bush|brush|branch|root|trunk|tree|stump|bark|foliage|vegetation|undergrowth|tangle|bramble|thorn|shrub|thicket|vine|ivy|leaf|leaves|reed|moss|fern|creeper|grass|weed|hawthorn|heather|gorse|bracken|willow|briar|twig|sapling|holly|rushes|sedge|lichen|tendril|forest|birch|hemlock|greenery|boscage|scrub|plant|fung|stalk|stems|bole|bough|deadwood|rotting ?wood|algae|oaks?$|spines|camouflage",
 	"map_presentation.GROWTH_STAND": "(?:hedges?|brush|thickets?|bush(?:es)?|vegetation|undergrowth|tangle|brambles?|thorns?|growth|scrub|shrubs?)",

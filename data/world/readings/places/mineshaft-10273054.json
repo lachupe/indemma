@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "mineshaft-10273054",
  "space": "space:mineshaft",
- "bundle_hash": "a1b0343a2cfd",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An abandoned dwarven dwelling and mine under a small hill on the plains: a door under the bushes of Tiny Hill leads down into an enlarged cave, with a forge north of it and a timbered mineshaft that slopes gently down to a hoist over a hole. A ladder goes down the hole, but its rotten rungs give no way back, and the lower shaft bends east to a collapse. East of the cave, behind a hidden earthwall, a snake-filled cavern ends in an unstable alcove over a foul burial chamber, from which a hasty tunnel runs south to a cave-in.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "this was once a natural cave"
+   "quote": "this was once a natural cave",
+   "text_hash": "682dfc763c99"
   },
   {
    "key": "mm:119485",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "vanishing up through the ceiling"
+   "quote": "vanishing up through the ceiling",
+   "text_hash": "46ffc3e8bd8e"
   },
   {
    "key": "mume:370796",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "holes can be seen in the walls"
+   "quote": "holes can be seen in the walls",
+   "text_hash": "abf2d4e30ed3"
   },
   {
    "key": "mm:119486",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The mine-shaft is barely six feet"
+   "quote": "The mine-shaft is barely six feet",
+   "text_hash": "3ee36efc5c23"
   },
   {
    "key": "mm:11139",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The shaft takes a sudden stop here."
+   "quote": "The shaft takes a sudden stop here.",
+   "text_hash": "59952e89ab6b"
   },
   {
    "key": "mm:11138",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "The shaft leads north, its ceiling hanging"
+   "quote": "The shaft leads north, its ceiling hanging",
+   "text_hash": "ac8f706e3748"
   },
   {
    "key": "mm:11137",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "the ceiling is still where it ought"
+   "quote": "the ceiling is still where it ought",
+   "text_hash": "263a2ca02cb9"
   },
   {
    "key": "mm:11136",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The shaft seems to have collapsed here,"
+   "quote": "The shaft seems to have collapsed here,",
+   "text_hash": "a79f42d05297"
   },
   {
    "key": "mume:16446662",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The ground in this small burial chamber"
+   "quote": "The ground in this small burial chamber",
+   "text_hash": "6bf05dd684f9"
   },
   {
    "key": "mume:8566166",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "as if hewn in great haste"
+   "quote": "as if hewn in great haste",
+   "text_hash": "7fb03c1deeb6"
   }
  ],
  "ways": [
