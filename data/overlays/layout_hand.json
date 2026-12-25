@@ -18863,9 +18863,9 @@
 			"state": "rejected"
 		},
 		"space:northern-entrance-of-the-last-homely-home": {
-			"add": ["mume:13321097"],
+			"add": ["mume:13321097", "mume:11839563", "mume:10239726"],
 			"display": "miniature",
-			"evidence": "the Chamber of Lightning opens only off the Winding Building of the Northern Entrance of the Last Homely Home: a room of that miniature, by hand (TODO 1.18); the Northern Entrance's player homes stay the miniature the rules found, whose way south to the Hunter's Guild would otherwise join the house to the valley on one storey and undo its stacking over its Entrance; FEAT.92 (the user, 2026-10-23): it stays a miniature under the rooms rule, though a storey falls back; The northern part stays where it stands: its garden path 105227 now reaches four cells south of it. Undo: drop this line (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
+			"evidence": "the Chamber of Lightning opens only off the Winding Building of the Northern Entrance of the Last Homely Home: a room of that miniature, by hand (TODO 1.18); the Northern Entrance's player homes stay the miniature the rules found, whose way south to the Hunter's Guild would otherwise join the house to the valley on one storey and undo its stacking over its Entrance; FEAT.92 (the user, 2026-10-23): it stays a miniature under the rooms rule, though a storey falls back; The northern part stays where it stands: its garden path 105227 now reaches four cells south of it; the path is under the open sky (readings.json), so it and the workshop 105252 beside it are named here as rooms of this miniature. Undo: drop this line (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"family": "keep",
 			"origin": "hand",
 			"portals": {"mume:11263752 west": {"at": [393.0, -23.0]}}
