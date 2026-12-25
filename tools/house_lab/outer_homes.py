@@ -25,6 +25,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:humble-home", "cottage", {"wall": "log"}),
     ("space:abandoned-farmhouse", "farmhouse", {}),
     ("space:house-18769", "farmhouse", {}),
+    ("space:house-113072", "cabin", {}),
 )
 
 OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
@@ -41,6 +42,9 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-11331", "cabin", {}),
     ("space:shepherdess-home", "cabin", {}),
     ("space:house-7360", "hut", {}),
+    ("space:seedy-hideout", "cottage", {}),
+    ("space:house-15920", "hut", {}),
+    ("space:house-4644", "hut", {}),
 )
 
 

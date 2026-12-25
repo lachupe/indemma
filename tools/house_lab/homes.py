@@ -19,7 +19,7 @@ COMPASS = ("south", "east", "north", "west")
 LOCAL_SIDES = ("front", "right", "back", "left")
 FOOT = 0.44
 FOOT_DEEP = 1.4
-SKIN = {"log": 0.1, "board": 0.05, "lap": 0.05, "mud": 0.05, "patch": 0.06}
+SKIN = {"log": 0.1, "board": 0.05, "lap": 0.05, "mud": 0.05, "patch": 0.06, "stone": 0.06}
 RUN = 2.0
 INNER = 1.0
 WINDOW = (1.0, 1.95)
@@ -114,12 +114,18 @@ def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = 
     window_sides: tuple[str, ...] | None = None
     wear = _wear_of(low)
 
-    if "mud" in low and ("timber" in low or "frame" in low):
+    if "white stone" in low:
+        wall = "stone"
+        paint = "dcd8ce"
+    elif any(w in low for w in ("built from stone", "stone walls", "made out of stone", "made of stone")):
+        wall = "stone"
+        paint = "b8b4aa"
+    elif "mud" in low and ("timber" in low or "frame" in low):
         wall = "mud"
         paint = "b9a482"
-    elif "pieces of wood in different stages of decay" in low or ("tiny shack" in low and "holes in the wall" in low):
+    elif any(w in low for w in ("pieces of wood in different stages of decay", "rotting and decaying wood", "burned out hut")) or ("tiny shack" in low and "holes in the wall" in low):
         wall = "patch"
-        paint = "8a7a62"
+        paint = "2d2824" if "burned" in low else "8a7a62"
         footing = False
         shutters = False
     elif "weather-beaten grey" in low or "weather- beaten grey" in low or "walls look grey" in low:
@@ -147,7 +153,7 @@ def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = 
         window_sides = (compass_to_local(m_pair.group(1), facing), compass_to_local(m_pair.group(2), facing))
 
     smoke = choose("chimney", spec["chimney"])
-    if ("very primitive" in low or "tiny shack" in low or "made of dirt" in low or "poorly constructed" in low) and not any(w in low for w in ("fireplace", "hearth", "stove", "chimney")):
+    if ("very primitive" in low or "tiny shack" in low or "made of dirt" in low or "poorly constructed" in low or "burned out hut" in low or "rotting and decaying wood" in low) and not any(w in low for w in ("fireplace", "hearth", "stove", "chimney")):
         smoke = ""
     sides = [side for side in ("left", "right") if side in open_sides and (window_sides is None or side not in window_sides)] or ["left", "right"]
     if smoke == "end":
@@ -207,6 +213,9 @@ class Build:
         look = self.look
         base_y = (FOOT - 0.08) if look.footing else 0.0
         high = look.high - base_y
+        if look.wall == "stone":
+            self.lay(f"wall/{side}/{lo:.1f}/stone", "home_stone_wall", self.on(side, (lo + hi) / 2, base_y + high / 2, -0.02), SIDES[side], (hi - lo, high, 0.22), "ashlar", look.paint, shape="box")
+            return
         if look.wall == "mud":
             self.lay(f"wall/{side}/{lo:.1f}/mud", "home_mud", self.on(side, (lo + hi) / 2, base_y + high / 2, -0.02), SIDES[side], (hi - lo, high, 0.18), "clay", look.paint, shape="box")
             self.beam(f"sill/{lo:.1f}", side, (lo, base_y + 0.1), (hi, base_y + 0.1), 0.22, 0.2, 0.04)
@@ -379,6 +388,9 @@ class Build:
             x, z = sx * look.length / 2, sz * look.depth / 2
             if look.footing:
                 self.lay(f"corner/{sx}{sz}/foot", "home_foot_corner", (x, 0.0, z), yaw + 180.0, material="home_stone")
+            if look.wall == "stone":
+                self.lay(f"corner/{sx}{sz}", "home_stone_corner", (x - sx * 0.04, base_y + tall / 2, z - sz * 0.04), yaw, (0.32, tall, 0.32), "ashlar", look.paint, shape="box")
+                continue
             if look.wall == "log":
                 self.lay(f"corner/{sx}{sz}", "home_log_corner", (x - sx * 0.02, base_y + tall / 2, z - sz * 0.02), yaw, (0.0, tall, 0.0), "home_log")
                 continue
@@ -390,14 +402,14 @@ class Build:
     def gables(self) -> None:
         look = self.look
         around = {"zp": {"xn": "left", "xp": "right"}, "xp": {"xn": "back", "xp": "front"}}[self.front]
-        gwall = "board" if look.wall in ("mud", "patch") else look.wall
-        gmat = "clay" if look.wall == "mud" else ("home_log" if look.wall == "log" else "home_board")
+        gwall = "board" if look.wall in ("mud", "patch", "stone") else look.wall
+        gmat = "ashlar" if look.wall == "stone" else ("clay" if look.wall == "mud" else ("home_log" if look.wall == "log" else "home_board"))
         for side, end in (("xn", look.ends[0]), ("xp", look.ends[1])):
             self.lay(f"gable/{side}", f"home_{gwall}_gable{'_half' if end == 'half' else ''}", self.on(side, 0.0, look.high), SIDES[side], (look.depth, self.rise * 2.0, 0.0),
                      gmat, look.paint)
-            if look.wall != "log":
+            if look.wall not in ("log", "stone"):
                 self.beam("tie", side, (-look.depth / 2 - 0.05, look.high), (look.depth / 2 + 0.05, look.high), 0.24, 0.2)
-            if (table()["types"][look.kind].get("frame") or look.wall == "mud") and look.wall != "log":
+            if (table()["types"][look.kind].get("frame") or look.wall == "mud") and look.wall not in ("log", "stone"):
                 self.frame(side)
             word = around[side]
             has_hatch = bool(table()["types"][look.kind].get("hatch")) and side == self.front
