@@ -77,3 +77,7 @@ Room 8048 east (FIX.1496 closing review, black bar over the wall): same kind, a 
 ## Closing review 2026-12-25
 
 Room 8048 east: a solid black bar the full width of the east wall, between the wall top and the ceiling. Same fault as this ticket, not a roof. Picture: storage/topics/feat-633/review-43/claude-1221/after-bake-1225/pics/a4-8048-east.png. The cure 95192b7a58 is only on feat/rivendell-look-bake-1224, not on main.
+
+## Note 2026-12-25
+
+Tip of feat/rivendell-one-look-1224 is 1484d40829 (supersedes b29c93e723); rented tests 11 of 11 passed there: structure_dial, elven_roof, wall_kits, side_draw, town_sides, architecture, scripts_compile, kit_stair, ceilings, house_parts, far_ways
