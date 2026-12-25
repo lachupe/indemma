@@ -983,6 +983,36 @@ func busy_hooks() -> PackedStringArray:
 func building() -> bool:
 	return not settled() or surround.building or horizon.building or hooks_building()
 
+func busy_reasons() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if not pending.is_empty():
+		out.append("pending")
+	if not ladder.window_whole():
+		out.append("ladder")
+	if not resting_pool.waking.is_empty():
+		out.append("waking")
+	if not roofing.ceilings_pending.is_empty():
+		out.append("ceilings")
+	if not local_spaces.spaces_waiting.is_empty():
+		out.append("spaces")
+	if not retiring.is_empty():
+		out.append("retiring")
+	if roofing.lids_waiting():
+		out.append("lids")
+	if not _owners_dirty.is_empty():
+		out.append("owners")
+	if horizon.making_any():
+		out.append("horizon_job")
+	if _far_stale:
+		out.append("far")
+	if surround.building:
+		out.append("surround")
+	if horizon.building:
+		out.append("horizon")
+	for hook: String in busy_hooks():
+		out.append("hook:" + hook)
+	return out
+
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
 	house_fronts.clear()
