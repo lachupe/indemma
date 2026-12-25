@@ -126,6 +126,16 @@ class Fixture(FactRegistry, unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertIn("native/band_body/src/body.cpp copies it", found[0])
 
+    def test_an_instance_uniform_in_a_palette_shader_is_red(self):
+        rules = next(entry for entry in facts.load(ROOT)["rows"] if entry["id"] == "window.storey_rendering")["forbid"]
+        rule = next(entry for entry in rules if "uniform" in entry["pattern"])
+        planted = ["src/runtime/world/shaders/palette_both.gdshader", "src/runtime/world/shaders/palette.gdshaderinc"]
+        for path in planted:
+            self.put(path, "shader_type spatial;\ninstance uniform float plate_top;\n")
+        found = facts.problems(self.root, self.registry(row(forbid=[rule])))
+        for path in planted:
+            self.assertTrue(any(path + " copies it at line 2" in line for line in found), found)
+
     def test_a_known_copy_deleted_must_leave_the_list(self):
         self.put("bake/frame.py", "from bake.shared.grid import LEVEL_HEIGHT\n")
         found = facts.problems(self.root, self.registry(row(forbid=[self.storey])))
