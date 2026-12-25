@@ -116,7 +116,7 @@ func check_over_dike() -> void:
 			var corner := corners[row * 9 + column]
 			check(row in [3, 4, 5] or not is_nan(corner), "Each bank under the bridge is one slope")
 
-func hill_file(tag: int, high: int = 300) -> PackedByteArray:
+func hill_file(tag: int, high: int = 300, storey: int = 0) -> PackedByteArray:
 	var frames: Dictionary = {"f": {"west": 0, "north": 0, "wide": 2, "deep": 1, "offset": 0, "count": 8, "base": 0.0, "storeys": [0, 0], "bodies": []}}
 	var head: PackedByteArray = JSON.stringify({"schema": FrameLandFile.SCHEMA, "per": 2, "level_height": 4.6,
 		"families": ["rock", "clay", "sandstone", "ice", "bank", "chalk"], "frames": frames}).to_utf8_buffer()
@@ -135,7 +135,7 @@ func hill_file(tag: int, high: int = 300) -> PackedByteArray:
 	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
 	raw.append_array(PackedByteArray([tag, tag, tag, tag, tag, tag, tag, tag]))
 	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
-	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
+	raw.append_array(PackedByteArray([storey, storey, storey, storey, storey, storey, storey, storey]))
 	return raw
 
 func cut_face_colour(tag: int) -> Color:
@@ -161,7 +161,7 @@ func check_cut_into_hill() -> void:
 
 func check_column_before_figure() -> void:
 	var land := FrameLandFile.new()
-	check(land.from_raw(hill_file(1, 600)), "the raised hill decodes (%s)" % land.reason)
+	check(land.from_raw(hill_file(1, 600, 1)), "the raised hill decodes (%s)" % land.reason)
 	var floors: Array = [{"rect": Rect2(8.0, -8.0, 16.0, 16.0), "floor": 0.0}]
 	var made: Dictionary = FrameLand.meshes_of(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, floors, [], true))
 	check((made["ground"] as ArrayMesh).has_meta(GpuReadback.TRIANGLES), "the raised land has its triangles before the sight first reads it")
