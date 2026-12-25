@@ -45,6 +45,15 @@
 				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [5.6, -4.6], "facing": 300.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"Guthblug the Foreman is here\": a table for the foreman and his guard, dressing, not named. Undo: drop this line"}
 			]
 		},
+		"mume:12999802": {"suppress": ["archway"], "curated": true, "note": "FEAT.776: A Cavern (9360), \"Massive natural archways lead into underground lairs\": the shape of the rock, which the cave shell draws; no placed archway in a cave (ADR 0083). Undo: drop this line"},
+		"mume:2836685": {"suppress": ["torch"], "curated": true, "note": "FEAT.776: A Tunnel (9392), \"even a brightly lit torch would fail to peel much darkness\": a figure of speech, no torch hangs here. Undo: drop this line"},
+		"mume:12875973": {
+			"hand": [
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-2.6, 6.4], "facing": 15.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Hidden Room (9465): \"In the far northwestern corner, sticks, fur, and other soft debris purposely merge together to form some sort of bed.\": the bed's furs, by the north-west corner and clear of the way down. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["single_driftwood_bough"], "anchor": "floor", "at": [-4.6, 6.8], "facing": 70.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Hidden Room (9465): \"In the far northwestern corner, sticks, fur, and other soft debris purposely merge together to form some sort of bed.\": sticks at the bed. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [4.6, -3.8], "facing": 200.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Hidden Room (9465): \"Scraps of rotten meat, and what looks to be decaying flesh, add to the unpleasant aroma\": gnawed scraps. Undo: drop this line"}
+			]
+		},
 		"mume:16649802": {
 			"hand": [
 				{"prop": "rubble", "pieces": ["decor_ore_lumps_a"], "anchor": "floor", "at": [5.5, 5.5], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"Open pits where the slaves dig ore from the ground line the walkway\": dug ore beside the walkway. Undo: drop this line"},
