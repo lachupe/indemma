@@ -238,6 +238,25 @@ class PerfTourProof(unittest.TestCase):
         self.assertIn("every-place proof: RED", done.stdout)
 
 
+class PerfTourNoSlot(unittest.TestCase):
+    def test_a_refused_slot_is_neither_pass_nor_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            tools = os.path.join(folder, "tools")
+            os.makedirs(tools)
+            for name in ("perf_tour.sh", "perf_tour.py"):
+                shutil.copy(os.path.join(ROOT, "tools", name), tools)
+            stubs = {"job.sh": "exit 0", "game_renderer.sh": "echo mobile", "class_cache.sh": "exit 0", "godot_slot.sh": "exit 75",
+                     "store_paths.py": "#!/usr/bin/env python3\nimport os\nprint(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'store'))"}
+            for name, body in stubs.items():
+                with open(os.path.join(tools, name), "w") as file:
+                    file.write(body if body.startswith("#!") else "#!/bin/bash\n" + body + "\n")
+                os.chmod(os.path.join(tools, name), 0o755)
+            for words in (["--mode=headless"], ["--mode=headless", "--every-place"], ["--mode=gpu"]):
+                done = subprocess.run(["bash", os.path.join(tools, "perf_tour.sh"), *words], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+                self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+                self.assertIn("NO SLOT", done.stderr)
+
+
 class PerfTourCutRun(unittest.TestCase):
     def test_a_run_cut_before_its_total_still_reports_its_legs(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

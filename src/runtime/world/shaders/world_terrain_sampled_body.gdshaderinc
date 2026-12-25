@@ -72,7 +72,7 @@ float far_use(int level, vec2 field, float pixel, out vec3 at, out float lod) {
 	return max(last, smoothstep(0.0, 0.04, min(edge.x, edge.y)) * (1.0 - smoothstep(1.5, 3.0, pixel / shape.x)));
 }
 
-void land_baked(vec2 xz, vec2 class_wander, out vec3 colour, out vec3 bump, out float water, out vec3 cover, out float marsh, out float country) {
+void land_baked(vec2 xz, vec2 class_wander, out vec3 colour, out vec3 bump, out float water, out vec4 cover, out float marsh, out float country) {
 	float pixel = length(fwidth(xz));
 	vec4 sums[3] = vec4[3](vec4(0.0), vec4(0.0), vec4(0.0));
 	float left = 1.0;
@@ -99,14 +99,14 @@ void land_baked(vec2 xz, vec2 class_wander, out vec3 colour, out vec3 bump, out 
 	}
 	sums[0] += vec4(srgb_in(water_color), 0.0) * left;
 	sums[1] += vec4(0.5, 0.5, 1.0, 0.0) * left;
-	sums[2] += vec4(1.0, 0.0, 1.0, 0.0) * left;
+	sums[2] += vec4(1.0, 0.0, 1.0, 1.0) * left;
 	colour = sums[0].rgb;
 	marsh = sums[0].a;
 	country = sums[1].a;
 	vec2 n = sums[1].rg * 2.0 - 1.0;
 	bump = vec3(n.x, sqrt(max(1.0 - dot(n, n), 0.0)), n.y);
 	water = sums[1].b;
-	cover = sums[2].rgb;
+	cover = sums[2];
 #ifdef LAND_SHARES_FROM_MAPS
 	marsh = smoothstep(0.2, 0.6, texture(world_classes, world_uv(xz + class_wander)).g);
 	country = country_on ? land_country(world_uv(xz)) : 0.0;
@@ -207,27 +207,11 @@ vec3 land_near_detail(vec2 xz, float road, float marsh, vec3 normal, float eye_a
 }
 #endif
 
-float atlas_fine(vec2 field, float pixel) {
-	vec3 at;
-	float lod;
-	return far_use(0, field, pixel, at, lod);
-}
-
-float atlas_marshland(vec2 field) {
-	vec3 at;
-	float lod;
-	float use = far_use(FAR_LEVELS - 1, field, 0.0, at, lod);
-	return use > 0.0 ? textureLod(far_levels, at, far_lod_last).a * use : 0.0;
-}
-
-vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atlas_water, float atlas_marsh, float marshland, float fine) {
+vec3 atlas_colour(vec3 atlas_base, vec3 atlas_slope, float atlas_road, float atlas_water, float atlas_open, float atlas_marsh) {
 	float lightness = dot(atlas_base, COVER_LUMA);
 	float yellow = atlas_base.g - atlas_base.b;
 	float ruddy = atlas_base.r - atlas_base.g;
-	float blueness = (2.0 * atlas_base.b - atlas_base.r - atlas_base.g) / max(lightness, 0.05) + 0.2 * (1.0 - atlas_water);
-	float thin = 1.0 - smoothstep(0.5, 0.6, atlas_water);
-	float marshy = fine * (0.03 + (0.1 + 0.6 * atlas_marsh) * thin);
-	float open_water = 1.0 - (1.0 - smoothstep(-0.42, -0.28, blueness - marshy)) * smoothstep(0.05, 0.2, marshland);
+	float open_water = smoothstep(0.4, 0.8, atlas_open / max(atlas_water, 0.001));
 	float covered = smoothstep(0.015, 0.6, atlas_water);
 	float wet = covered * (1.0 - open_water);
 	atlas_marsh = max(atlas_marsh * (1.0 - smoothstep(0.33, 0.43, lightness)), wet);
@@ -259,7 +243,7 @@ void fragment() {
 	vec3 color;
 	vec3 lit_bump;
 	float sea;
-	vec3 baked_cover;
+	vec4 baked_cover;
 	float marsh_here;
 	float country;
 	land_baked(world_xz, class_wander, color, lit_bump, sea, baked_cover, marsh_here, country);
@@ -298,9 +282,7 @@ void fragment() {
 	}
 #endif
 	if (atlas_amount > 0.0) {
-		vec2 field = vec2(world_xz.x + world_origin.x * 16.0, world_xz.y - world_origin.y * 16.0);
-		float fine = atlas_fine(field, length(fwidth(world_xz)));
-		color = mix(color, atlas_colour(color, normal, road_here, max(sea, river), marsh_here, atlas_marshland(field), fine), atlas_amount);
+		color = mix(color, atlas_colour(color, normal, road_here, max(sea, river), baked_cover.a, marsh_here), atlas_amount);
 		lit_bump = normalize(mix(lit_bump, normal, 0.88 * atlas_amount));
 	}
 	LandWeather weather;

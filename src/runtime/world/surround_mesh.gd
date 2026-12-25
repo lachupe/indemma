@@ -213,7 +213,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 						if field.has_sea and wet[a] + wet[b] + wet[c] >= 1.5:
 							sea_faces.triangle(Vector3(points[a].x, field.sea_y, points[a].z), Vector3(points[b].x, field.sea_y, points[b].z),
 								Vector3(points[c].x, field.sea_y, points[c].z), GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, Vector3.UP, Vector3.UP, Vector3.UP)
-						var stony: bool = rocky[a] + rocky[b] + rocky[c] >= 1.5
+						var stony: bool = rocky[a] + rocky[b] + rocky[c] >= 1.5 or field.over_land_gap(points[a], points[b], points[c])
 						var shade: float = grain if stony else 1.0
 						(rock_faces if stony else ground_faces).triangle(points[a], points[b], points[c],
 							tints[a] * shade, tints[b] * shade, tints[c] * shade, normals[a], normals[b], normals[c])

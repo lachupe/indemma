@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const MONITOR = preload("res://src/runtime/core/gpu_telemetry.gd")
 const LINK_QUALITY: String = "res://src/runtime/session/link_quality.gd"
-const CLICK: String = "forks the whole game (Godot's process start is fork()): only on a player's click, until one spawn helper in the GDExtension replaces it"
+const LAUNCHER_ONLY: String = "the game starts no process and opens no folder or file (ADR 0546): only the launcher, a small process of its own"
 const RULES: Array[Dictionary] = [
 	{"call": "StreamPeerTCP.new(", "only": ["res://src/runtime/session/tcp_dialer.gd", LINK_QUALITY],
 		"why": "StreamPeerTCP.connect_to_host looks a host name up on the main thread: TcpDialer looks it up on the resolver's thread (LinkQuality dials on a worker)"},
@@ -11,9 +11,8 @@ const RULES: Array[Dictionary] = [
 	{"call": "execute_with_pipe(", "only": ["res://src/runtime/core/gpu_telemetry.gd"], "why": "forks the whole game, every call: the audio underruns and the frame stalls (PERF.63, FIX.1010)"},
 	{"call": "OS.execute(", "only": ["res://src/runtime/launcher/launcher_installer.gd"],
 		"why": "forks and waits: only the launcher, a small process of its own, never the game"},
-	{"call": "OS.create_process(", "only": ["res://src/runtime/features/demo_entry.gd", "res://src/runtime/launcher/launcher_run.gd"], "why": CLICK},
-	{"call": "OS.shell_open(", "only": ["res://src/runtime/hud/log_settings_dialog.gd", "res://src/runtime/hud/live_capture.gd",
-		"res://src/runtime/app/command_runner.gd", "res://src/runtime/launcher/launcher_window.gd", "res://src/runtime/hud/sound_page.gd"], "why": CLICK},
+	{"call": "OS.create_process(", "only": ["res://src/runtime/launcher/launcher_run.gd"], "why": LAUNCHER_ONLY},
+	{"call": "OS.shell_open(", "only": ["res://src/runtime/launcher/launcher_window.gd"], "why": LAUNCHER_ONLY},
 ]
 
 var failed: bool = false

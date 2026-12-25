@@ -31,7 +31,9 @@ its kind and verdict (bake/props/amounts.py reread_decision), its closed fields 
 did not answer keeps Y.4b's guard (`decided:unverified`) and the catch-alls' `decided:reread`.
 """
 import collections
+import json
 import math
+import os
 import re
 import sys
 
@@ -574,6 +576,14 @@ class Room:
                      and (side is None or it['prop'].split('@')[-1] == side)), None)
 
 
+def no_trees_pattern():
+    with open(os.path.join(rr.ROOT, 'data', 'props', 'named_trees.json')) as f:
+        return re.compile(json.load(f)['states']['none'], re.I)
+
+
+NO_TREES = no_trees_pattern()
+
+
 def row_value(f):
     v = f[2]
     return ' '.join(str(x) for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else [v]))
@@ -745,6 +755,9 @@ class Baker:
         r.kinds[at] = kind
         if not kind:
             decide('skip')
+            return
+        if category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip()):
+            decide('none')
             return
         builder = end['builder']
         spec = self.kinds[kind]

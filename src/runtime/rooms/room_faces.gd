@@ -39,7 +39,7 @@ static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> 
 	var kind := "stone" if sockets.has(lower) and full_wall(baked, false) else retaining_finish(baked, BuildingIndex.resolved(view.catalogue_of(), "finishes"), lower, higher)
 	if kind.is_empty():
 		return null
-	return HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
+	return HouseScans.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
 
 static func retaining_line(baked: Dictionary, fenced: bool) -> float:
 	if fenced or baked.has("storey_top"):
@@ -120,7 +120,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var normal: Vector3 = FaceInput.NORMALS[0]
 	var rise: float = RoomCliffs.CLIFF_LOOK_LEAST * 0.5
 	var drawn: Array[Dictionary] = []
-	for lining: Material in [HouseKitCrown.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]:
+	for lining: Material in [HouseScans.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]:
 		for rocky: bool in [false, true]:
 			var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
 			if rows.drawn():

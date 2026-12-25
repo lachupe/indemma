@@ -29,11 +29,13 @@ STEP_MOST = 0.5
 STROKE_MOST = 0.8
 UI_MOST = 0.6
 MOB_MOST = 1.0
+SPECIAL_MOST = 3.6
+SPLASH_MOST = 2.4
 CALL_MOST = 2.2
 ITEM_MOST = 0.9
 LEAF_MOST = 3.0
 CLAP_MOST = 6.0
-LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST, 'call': CALL_MOST, 'item': ITEM_MOST, 'door': LEAF_MOST, 'weather': CLAP_MOST}
+LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST, 'call': CALL_MOST, 'item': ITEM_MOST, 'door': LEAF_MOST, 'weather': CLAP_MOST, 'mob/special_': SPECIAL_MOST, 'step/splash_': SPLASH_MOST}
 ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'
@@ -523,6 +525,71 @@ RECIPES['fight/death_you_1.ogg'] = point(**layered(2.6, [
     (SCREAM_FALL, 0.1, 0.0, 'atrim=11.05:12.55,asetpts=PTS-STARTPTS,afade=t=out:st=1.2:d=0.3'),
     (LANDING, 1.5, -2.0, 'atrim=0.3:1.3,asetpts=PTS-STARTPTS')], blend=0.1))
 
+def exact(folder, stem, takes, fade=0.1):
+    made = {}
+    for i, (name, start, end, *own) in enumerate(takes):
+        length = round(end - start, 3)
+        made['%s/%s_%d.ogg' % (folder, stem, i + 1)] = point(**{'from': name, 'whole': True, 'start': start, 'length': length,
+                                                                 'filter': 'atrim=0:%s,' % length + TAIL % (own[0] if own else fade)})
+    return made
+
+
+RECIPES.update(exact('mob', 'special_shriek', [(FS % '479610-craigsmith', 7.5, 9.0, 0.25), (FS % '616995-TRP', 3.5, 4.6, 0.2)]))
+RECIPES.update(exact('mob', 'special_roar', [(FS % '69570-Bidone', 11.3, 13.1), (FS % '69570-Bidone', 8.4, 10.4)]))
+RECIPES.update(exact('mob', 'special_howl', [(FS % '500646-betchkal', 1.6, 5.2, 0.3), (FS % '500646-betchkal', 28.9, 32.5, 0.3)]))
+RECIPES.update(exact('fight', 'arrow_miss', [(FS % '675822-craigsmith', 0.3, 0.9)]))
+RECIPES['mob/special_tail_1.ogg'] = point(**{'from': MODEL % 'tail_5', 'whole': True})
+RECIPES.update({'fight/kick_%d.ogg' % (i + 1): point(**{'from': MODEL % name, 'whole': True}) for i, name in enumerate(['kick_1', 'kick_2'])})
+RECIPES['fight/kick_1.ogg']['filter'] = 'volume=3dB,alimiter=limit=0.56:level=0'
+
+
+def once(length, layers, shape='', fade=0.1, down=0.0):
+    recipe = layered(length + ONCE_LEAD, [(name, round(at + ONCE_LEAD, 3), gain - down, filt) for name, at, gain, filt in layers], blend=0.01)
+    recipe.update({'mono': True, 'once': True, 'filter': shape + ONCE_LIMIT + 'afade=t=out:st=%s:d=%s' % (round(length + ONCE_LEAD - fade, 3), fade)})
+    return recipe
+
+
+def trimmed(start, end, shape='anull', fade_in=0.005, fade_out=0.05):
+    return 'aresample=%s,atrim=%s:%s,asetpts=PTS-STARTPTS,afade=t=in:d=%s,areverse,afade=t=in:d=%s,areverse,asetpts=N/SR/TB,%s' % (
+        RATE, start, end, fade_in, fade_out, shape)
+
+
+def slowed(factor):
+    return 'asetrate=%d,aresample=%s' % (round(int(RATE) * factor), RATE)
+
+
+ONCE_LEAD = 0.03
+ONCE_LIMIT = 'alimiter=limit=0.8:attack=2:release=80:level=0,'
+HALL_ECHO = 'aecho=0.9:0.8:140|290|460|710:0.35|0.28|0.2|0.13,'
+WHIP_SOURCE = FS % '817032-modusmogulus'
+WHIP_SWOOSH = (OGA + 'air-whoosh/whoosh2_0.wav', 0.02, -8.0, trimmed(0.9, 1.33, slowed(0.85) + ',lowpass=f=1500'))
+WHIP_CRACK = (WHIP_SOURCE, 0.38, 3.0, trimmed(42.43, 43.5, 'highpass=f=80'))
+WHIP_DEEP = (WHIP_SOURCE, 0.34, 4.0, trimmed(42.43, 43.4, slowed(0.6) + ',lowpass=f=1800,bass=g=8:f=120'))
+WHOLE = 'anull'
+SOFT_MEDIUM = KENNEY + 'impact-sounds/Audio/impactSoft_medium_001.ogg'
+SOFT_HEAVY = KENNEY + 'impact-sounds/Audio/impactSoft_heavy_000.ogg'
+LEATHER = KENNEY + 'rpg-audio/Audio/handleSmallLeather%s.ogg'
+GRASS = KENNEY + 'impact-sounds/Audio/footstep_grass_00%d.ogg'
+CONCRETE = KENNEY + 'impact-sounds/Audio/footstep_concrete_00%d.ogg'
+METAL = OGA + 'metal-impact-sounds/%s.wav'
+CHAIN = OGA + '80-cc0-rpg-sfx/unpacked/chain_0%d.ogg'
+ARROW_WOOD = (FS % '675822-craigsmith', 0.0, -6.0, trimmed(0.56, 0.8, 'lowpass=f=2500'))
+SADDLE = FS % '481831-craigsmith'
+RECIPES['mob/special_whip_1.ogg'] = once(1.9, [WHIP_SWOOSH, WHIP_CRACK, WHIP_DEEP], '', 0.5, 11.0)
+RECIPES['fight/arrow_mail_1.ogg'] = once(0.4, [(METAL % 'clink2', 0.0, -3.0, WHOLE), (CHAIN % 2, 0.01, -12.0, WHOLE), ARROW_WOOD,
+                                               (SOFT_MEDIUM, 0.0, -3.0, WHOLE)])
+RECIPES['fight/arrow_mail_2.ogg'] = once(0.4, [(METAL % 'clink3', 0.0, -2.0, WHOLE), (CHAIN % 1, 0.0, -16.0, WHOLE),
+                                               (SOFT_HEAVY, 0.0, -5.0, WHOLE)])
+RECIPES['step/mount_1.ogg'] = once(0.6, [(SADDLE, 0.0, -2.0, trimmed(1.42, 1.85)), (SOFT_MEDIUM, 0.33, -8.0, WHOLE)], '', 0.12)
+RECIPES['step/dismount_1.ogg'] = once(0.75, [(LEATHER % '', 0.0, -14.0, WHOLE), (GRASS % 1, 0.25, 3.0, WHOLE),
+                                             (SOFT_HEAVY, 0.25, -10.0, 'atrim=0:0.2'), (GRASS % 3, 0.4, 0.0, WHOLE)])
+RECIPES['step/climb_1.ogg'] = once(0.8, [(GRASS % 0, 0.0, -2.0, WHOLE), (LEATHER % '2', 0.25, -2.0, WHOLE), (CONCRETE % 3, 0.45, -3.0, WHOLE)])
+RECIPES.update(exact('step', 'splash', [(FS % '585744-Nox_Sound', 9.4, 11.8, 0.5)]))
+RECIPES.update(exact('mob', 'special_web', [(FS % '577798-paulfabb', 0.5, 2.1, 0.2)]))
+RECIPES['mob/special_web_1.ogg']['quieter'] = 5.5
+RECIPES['mob/special_web_2.ogg'] = point(**{'from': MODEL % 'web_5', 'whole': True})
+RECIPES.update(exact('mob', 'special_wind', [(FS % '730959-SoundBiterSFX', 6.65, 8.85, 0.4)]))
+
 
 def sources(recipe):
     if 'layers' in recipe:
@@ -551,7 +618,7 @@ def layered_command(library, recipe, head, shape, tail):
                                                   f'adelay={int(layer["at"] * 1000)}:all=1') + f'[l{i}];')
     mixed = ''.join(f'[l{i}]' for i in range(len(recipe['layers'])))
     graph += (f'{mixed}amix=inputs={len(recipe["layers"])}:normalize=0:duration=longest,apad=whole_dur={whole},'
-              f'atrim=0:{whole},{shape},' + seamed(0.0, recipe['length'], recipe['blend']))
+              f'atrim=0:{whole},{shape},' + (f'atrim=0:{recipe["length"]}[loop]' if recipe.get('once') else seamed(0.0, recipe['length'], recipe['blend'])))
     return head + ['-filter_complex', graph, '-map', '[loop]'] + tail
 
 
@@ -602,10 +669,16 @@ def length(path):
                                 capture_output=True, text=True, check=True).stdout)
 
 
+def longest(name):
+    kinds = [kind for kind in LONGEST if name.startswith(kind if '/' in kind else kind + '/')]
+    return LONGEST[max(kinds, key=len)] if kinds else None
+
+
 def level(raw, name, target):
     measured, peak = loudness(raw)
     folder = name.split('/')[0]
     gain = PEAKS[folder] - peak if folder in PEAKS else min(LOUDNESS[folder] - measured, PEAK - peak)
+    gain -= RECIPES[name].get('quieter', 0.0)
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-af', 'volume=%.2fdB' % gain,
                     '-c:a', 'libvorbis', '-q:a', QUALITY, '-map_metadata', '-1', '-f', 'ogg', target], check=True)
     return measured, gain

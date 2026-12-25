@@ -3,7 +3,6 @@ render_mode cull_back, diffuse_burley;
 
 #define PALETTE_CROWN
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
-#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 #include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
@@ -18,12 +17,6 @@ const float OPEN_FAR = 0.45;
 const float OPEN_PLANE = 6.0;
 const float FLATTEST_RAY = 0.2;
 
-const float LEAF_CELL = 0.3;
-const float LEAF_GROWTH = 2.5;
-const float LEAF_FINE = 0.35;
-const float LEAF_PIXEL = 0.05;
-const float LEAF_SPREAD = 0.47;
-
 float open_amount(vec3 world) {
 	if (!from_above || canopy_open <= 0.001) {
 		return 0.0;
@@ -36,44 +29,6 @@ float open_amount(vec3 world) {
 
 vec2 opening_point(vec3 world, vec3 ray) {
 	return world.xz + ray.xz * ((world.y - focus_point.y - OPEN_PLANE) / max(-ray.y, FLATTEST_RAY));
-}
-
-vec2 lens_point(vec3 point, vec3 figure, bool level) {
-	return (level ? point.xy : point.xy * (figure.z / min(point.z, -0.001))) - figure.xy;
-}
-
-float pixel_width(vec2 at) {
-	return max(length(dFdx(at)), length(dFdy(at)));
-}
-
-float leaf_noise(vec2 at, float octave) {
-	float turn = 0.65 + 2.4 * octave;
-	vec2 across = vec2(cos(turn), sin(turn));
-	vec2 p = vec2(across.x * at.x - across.y * at.y, across.y * at.x + across.x * at.y)
-		/ (LEAF_CELL * pow(LEAF_GROWTH, octave)) + 17.3 * (octave + 1.0);
-	vec2 cell = floor(p);
-	vec2 f = p - cell;
-	f = f * f * (3.0 - 2.0 * f);
-	vec4 h = lattice_hash(ivec2(cell));
-	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y) - 0.5;
-}
-
-bool leaves_out(float amount, vec2 at, float pixel) {
-	if (amount <= 0.0) {
-		return false;
-	}
-	if (amount >= 1.0) {
-		return true;
-	}
-	float coarser = log2(max(pixel / LEAF_PIXEL, 1.0)) / log2(LEAF_GROWTH);
-	float octave = floor(coarser);
-	float next = coarser - octave;
-	vec3 share = vec3(LEAF_FINE * (1.0 - next), mix(1.0 - LEAF_FINE, LEAF_FINE, next), (1.0 - LEAF_FINE) * next);
-	float noise = leaf_noise(at, octave - 1.0) * share.x + leaf_noise(at, octave) * share.y;
-	if (share.z > 0.0) {
-		noise += leaf_noise(at, octave + 1.0) * share.z;
-	}
-	return amount > smoothstep(-LEAF_SPREAD, LEAF_SPREAD, noise / length(share));
 }
 
 void fragment() {
