@@ -10,11 +10,12 @@ request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/1152-rule-refix-1224"
 worktree: "mume3d-refix-g"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "mapedit/1152-rule-refix-1224", "started": "2026-12-24T18:00:02Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "557ccbd3b8", "verdict": "hold", "remaining": "SW hill shape unchanged", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.1152 — why is this a hill?
@@ -140,3 +141,15 @@ No data change. Cause, measured on the baked fine height grid: the floors of 175
 ## Note 2026-12-24
 
 Rule refix 2026-12-24, branch mapedit/1152-rule-refix-1224 @ 557ccbd3b8, pushed, not landed. Cause checked on the baked grid: roomless land in the corners of the patch's cell (up to 39.4) over floors 31.86; the planes stage writes that grid last, so a surface bake rule would have been overwritten. Change: bake/planes/patch_cap.py, run after the join and before the contract: patch miniature, one footprint cell, all rooms level land rooms, land over 4 above the floor within 8 fine points: eased to floor+1 at the cores, unchanged at 8; only lowers, no core moves. Reach by an offline copy of the formula on today's grid: 5 places qualify, only space:dense-forest has a mound and changes (97 points, at most about 4.6 down). The threshold of 4 keeps the other four as they are (their rises are 3.6 at most). UNRUN: tests/test_patch_cap.py, tests/test_bake_folders.py, gate, bake, screenshots; effect on cliff edges (cuts.bin) near the patch unchecked. A picture must show (17535 play north and south, 17535 close) level or gently sloping ground east/south-east and south-west of the player, no dome or hump with contour bands; canyon and river unchanged.
+
+## Independent review 2026-12-25 · 557ccbd3b8 · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: 557ccbd3b8
+- verdict: hold
+- remaining: SW hill shape unchanged
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- holders: verify-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
