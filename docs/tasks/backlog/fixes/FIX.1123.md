@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4aa2aa1a0b", "verdict": "hold", "check": ["test_readings_shipped_plain_run.py"], "remaining": "readings_ground.json is stale for 99390 (drips withheld under the open sky): land after FIX.1664 and write the ground layer again; found refresh, bake, pictures of 99388 and 99390", "source": "storage/topics/bugfixing-1224b/review-independent-1123-2.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e26cdc2cd5", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "remaining": "land after FIX.1664; found refresh, bake, pictures of 99388 and 99390; the open rooms 116024, 21985, 119741, 1635", "source": "storage/topics/bugfixing-1224b/review-independent-1123-2.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
@@ -293,4 +293,17 @@ Skies, 2026-12-25 (Bugfixing). 99390 (a stone-vaulted culvert under the East Roa
 - remaining: readings_ground.json is stale for 99390 (drips withheld under the open sky): land after FIX.1664 and write the ground layer again; found refresh, bake, pictures of 99388 and 99390
 - source: storage/topics/bugfixing-1224b/review-independent-1123-2.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · e26cdc2cd5 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: e26cdc2cd5
+- verdict: land
+- check: test_readings_shipped_plain_run.py
+- remaining: land after FIX.1664; found refresh, bake, pictures of 99388 and 99390; the open rooms 116024, 21985, 119741, 1635
+- source: storage/topics/bugfixing-1224b/review-independent-1123-2.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
