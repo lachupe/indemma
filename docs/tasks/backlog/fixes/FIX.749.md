@@ -70,3 +70,7 @@ Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/picture
 ## Look 2026-12-25
 
 The black square at 14677 is gone (a cleft with a small seated door stands there) and nothing floats over 14679's walk. Still wrong, seen by Bugfixing in storage/rented/results/tmp-look-1225-1225-103229-3585921/pics/r14677-orbit.png: pale egg-shaped boulders stick to the steep cliff behind 14677 (about x 380 y 80, x 925 y 40, x 890 y 200). Goes on with FIX.1352's worker.
+
+## Boulders on the cliff, 2026-12-25
+
+The pale boulders behind 14677 are side pieces (14677 north, 14679 south, 14676, 14678 east) on land of 45 to 75 degrees. bake/side_pieces/piece_footing.py footing() has no slope limit; it sinks a piece until its ring is buried. The class is large: of 146,744 stones on the map 29,969 lie on land steeper than 45 degrees, 8,246 steeper than 65. Refusing them would thin the cliffs everywhere, so it is a choice of look for the user (recommended: seat tall stones flat into faces over 45 degrees, tried on one place first). Not started. Findings: storage/topics/bugfixing-1224b/1352-findings.md
