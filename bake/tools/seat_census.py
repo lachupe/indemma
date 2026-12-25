@@ -155,30 +155,13 @@ def reuse_rows(uses, spaces):
     return out
 
 
-def census(folder, loaded=None):
-    """Every row for the world folder `folder` (see the module text); also {"unmeasured": n} of frames or fronts with no points."""
-    from bake.planes import building_fronts, mouth_frames, mouth_land as ml
-    from bake.tools import ground_census as gc
+def census_of(folder, seats, meta, plates, fine, wet_all, decks, edges):
+    """Every row for decoded world data; also {"unmeasured": n} of frames or fronts with no points."""
+    from bake.planes import building_fronts, mouth_frames
+    from bake.planes import mouth_land as ml
     from bake.shared.grid import east_cells, north_cells
     from bake.shared.world_io import as_folder, read_raster
     world = as_folder(folder)
-    if loaded is not None:
-        seats = loaded["seats"]
-        meta = loaded["world"]
-        plates = loaded["surface"]["plates"]
-        fine = loaded["fine"]
-        wet_all = loaded["wet_all"]
-        decks = loaded["water"].get("decks") or {}
-        edges = loaded["edges"].get("edges") or []
-    else:
-        seats = world.load("mouth_seats.json")
-        meta = world.load("world.json")
-        plates = world.load(meta["surface"]["document"])["plates"]
-        fine = world.fine
-        wet_all = gc.read_wet(folder, fine)
-        decks = (world.load("water.json").get("decks") or {}) if world.exists("water.json") else {}
-        with gzip.open(os.path.join(folder, "edges.json.gz")) as handle:
-            edges = json.load(handle).get("edges") or []
     box = meta["box"]
     spec = meta.get("classes")
     class_all = building_fronts.class_wet(read_raster(world, spec, depth=4), fine.shape) if spec and world.exists(spec["file"]) else None
@@ -242,6 +225,22 @@ def census(folder, loaded=None):
             rows.append(row("unseated", key, m.get("value", ""), 1, True, "mouth %s: no seat, no frame, no reason: the game stands a stand-in" % m.get("value")))
     rows += reuse_rows(uses, spaces)
     return rows, unmeasured
+
+
+def census(folder):
+    """Every row for the world folder `folder` (see the module text); also {"unmeasured": n} of frames or fronts with no points."""
+    from bake.shared.world_io import as_folder
+    from bake.tools import ground_census as gc
+    world = as_folder(folder)
+    seats = world.load("mouth_seats.json")
+    meta = world.load("world.json")
+    plates = world.load(meta["surface"]["document"])["plates"]
+    fine = world.fine
+    wet_all = gc.read_wet(folder, fine)
+    decks = (world.load("water.json").get("decks") or {}) if world.exists("water.json") else {}
+    with gzip.open(os.path.join(folder, "edges.json.gz")) as handle:
+        edges = json.load(handle).get("edges") or []
+    return census_of(folder, seats, meta, plates, fine, wet_all, decks, edges)
 
 
 def counts(rows):

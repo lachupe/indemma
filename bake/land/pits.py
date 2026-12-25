@@ -374,44 +374,14 @@ def straight_banks(fine, box, plates, per_cell=8):
     return under, total
 
 
-def world_rows(folder, fine, reach=NEAR_REACH, loaded=None):
-    """judged() of both rules on a baked world folder (surface.json's plates, heights.json's cores, water.bin, side_probes.json) and its
-    fine grid; None without a surface."""
-    if loaded is not None:
-        world = loaded["world"]
-        surface = world.get("surface")
-        if not surface:
-            return None
-        surface_doc = loaded["surface"]
-        fine = np.asarray(fine)
-        wet = loaded["wet"]
-        heights_doc = loaded["heights"]
-        cores = [r["core"] for r in heights_doc["rooms"].values() if r.get("core")] if heights_doc else []
-        facts = loaded["facts"]
-        bodies = loaded["bodies"]
-    else:
-        with open(os.path.join(folder, "world.json")) as handle:
-            world = json.load(handle)
-        surface = world.get("surface")
-        if not surface:
-            return None
-        with open(os.path.join(folder, surface["document"])) as handle:
-            surface_doc = json.load(handle)
-        fine = np.asarray(fine)
-        runs = read_runs(folder)
-        wet = None if runs is None else runs_mask(runs, fine.shape)
-        cores = []
-        if os.path.exists(os.path.join(folder, "heights.json")):
-            with open(os.path.join(folder, "heights.json")) as handle:
-                cores = [r["core"] for r in json.load(handle)["rooms"].values() if r.get("core")]
-        facts = []
-        if os.path.exists(os.path.join(folder, "side_probes.json")):
-            with open(os.path.join(folder, "side_probes.json")) as handle:
-                facts = json.load(handle).get("facts", [])
-        from bake.land import landform_field
-        bodies = landform_field.load(folder)
+def rows_of(fine, world, surface_doc, wet, heights_doc, facts, bodies, reach=NEAR_REACH):
+    """judged() of both rules on decoded world inputs; None without a surface."""
+    if not world.get("surface"):
+        return None
     plates = surface_doc["plates"]
     plates = {k: p for k, p in plates.items() if p.get("kind") != "bridge" and not is_deck(p) and not p.get("afloat")}
+    fine = np.asarray(fine)
+    cores = [r["core"] for r in heights_doc["rooms"].values() if r.get("core")] if heights_doc else []
     cells = {(int(round(p["c"][0])), int(round(p["c"][1]))) for p in plates.values()}
     held = held_mask(fine.shape, world["box"], plates, cores, wet)
     land = {k: p for k, p in plates.items() if "water" not in p}
@@ -421,6 +391,31 @@ def world_rows(folder, fine, reach=NEAR_REACH, loaded=None):
     gorges = [(t["gorge"]["deck"], *decks[str(t["gorge"]["deck"])]["c"]) for t in bodies.canyons
               if t.get("gorge") and str(t["gorge"]["deck"]) in decks]
     return basins(judged(hollows(fine, world["box"], cells, held), ringed(fine, world["box"], land), plates, facts, reach, canyon, gorges), fine, world["box"])
+
+
+def world_rows(folder, fine, reach=NEAR_REACH):
+    """judged() of both rules on a baked world folder (surface.json's plates, heights.json's cores, water.bin, side_probes.json) and its
+    fine grid; None without a surface."""
+    with open(os.path.join(folder, "world.json")) as handle:
+        world = json.load(handle)
+    surface = world.get("surface")
+    if not surface:
+        return None
+    with open(os.path.join(folder, surface["document"])) as handle:
+        surface_doc = json.load(handle)
+    fine = np.asarray(fine)
+    runs = read_runs(folder)
+    wet = None if runs is None else runs_mask(runs, fine.shape)
+    heights_doc = None
+    if os.path.exists(os.path.join(folder, "heights.json")):
+        with open(os.path.join(folder, "heights.json")) as handle:
+            heights_doc = json.load(handle)
+    facts = []
+    if os.path.exists(os.path.join(folder, "side_probes.json")):
+        with open(os.path.join(folder, "side_probes.json")) as handle:
+            facts = json.load(handle).get("facts", [])
+    from bake.land import landform_field
+    return rows_of(fine, world, surface_doc, wet, heights_doc, facts, landform_field.load(folder), reach)
 
 
 def main(argv):

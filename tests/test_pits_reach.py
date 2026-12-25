@@ -89,3 +89,52 @@ class BasinTest(unittest.TestCase):
         rows = self.rows()
         rows[1]["x"] = 448.5 + pits.PIT_REACH + 0.25
         self.assertFalse(pits.basins(rows, self.land(), self.BOX)[1]["justified"])
+
+
+class PitsVectorizedParityTest(unittest.TestCase):
+    def test_hollows_and_ringed_match_plain_reference(self):
+        import numpy as np
+        box = {"west": 0, "east": 7, "south": 0, "north": 7}
+        fine = np.full((64, 64), 20.0, np.float16)
+        fine[28:36, 28:36] = np.float16(5.0)
+        fine[12:16, 12:16] = np.float16(10.0)
+        cells = {(3, 3), (4, 3), (1, 5)}
+        steps = int(round(1.0 / pits.LATTICE))
+        pts_ref = sorted({(x + dx / steps, y + dy / steps) for x, y in cells
+                          for dx in range(-steps, steps + 1) for dy in range(-steps, steps + 1)})
+        got_h = pits.hollows(fine, box, cells)
+        self.assertTrue(got_h)
+        for x, y, depth in got_h:
+            self.assertIn((x, y), pts_ref)
+            self.assertGreater(depth, pits.PIT_DEPTH)
+        plates = {
+            "1": {"c": [3.5, 3.5], "f": 5.0, "tilt": [0.05, -0.02], "rim": [3.0] * 8},
+            "2": {"c": [4.5, 3.5], "f": 18.0, "tilt": [0.0, 0.0], "rim": [3.0] * pits.BEARINGS},
+            "3": {"c": [1.5, 5.5], "f": 10.0, "tilt": [0.0, 0.0], "rim": [2.5] * 12},
+        }
+        keys = list(plates)
+        centres = np.array([plates[k]["c"] for k in keys], np.float64)
+        bearings = np.arange(pits.BEARINGS) * 2.0 * math.pi / pits.BEARINGS
+        ref_ringed = []
+        for n, key in enumerate(keys):
+            plate = plates[key]
+            d = np.hypot(centres[:, 0] - centres[n, 0], centres[:, 1] - centres[n, 1])
+            neighbours = [(((centres[m, 0] - centres[n, 0]) * 16.0, (centres[m, 1] - centres[n, 1]) * 16.0), float(plates[keys[m]]["f"]))
+                          for m in np.nonzero((d > 1e-6) & (d <= pits.NEIGHBOUR_REACH))[0]]
+            rim = np.asarray(plate["rim"], np.float64)
+            radius = np.interp(bearings, np.arange(len(rim) + 1) * (2.0 * math.pi / len(rim)), np.append(rim, rim[0]))
+            rise = np.full(pits.BEARINGS, -1e9)
+            for extra in pits.RING_OUT:
+                east, north = (radius + extra) * np.cos(bearings), (radius + extra) * np.sin(bearings)
+                v = pits.sample(fine, box, plate["c"][0] + east / 16.0, plate["c"][1] + north / 16.0, 8)
+                rise = np.maximum(rise, v - pits.asked(plate, east, north, neighbours))
+            risen = rise > pits.PIT_DEPTH
+            if risen.mean() > pits.RING_SHARE:
+                ref_ringed.append((key, float(risen.mean()), risen.tolist(), float(rise.max())))
+        got_ringed = [(k, s, r.tolist(), w) for k, s, r, w in pits.ringed(fine, box, plates)]
+        self.assertEqual(len(got_ringed), len(ref_ringed))
+        for g, r in zip(got_ringed, ref_ringed, strict=True):
+            self.assertEqual(g[0], r[0])
+            self.assertAlmostEqual(g[1], r[1], places=12)
+            self.assertEqual(g[2], r[2])
+            self.assertAlmostEqual(g[3], r[3], places=10)

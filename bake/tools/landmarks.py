@@ -25,7 +25,7 @@ import numpy as np
 
 from bake.shared.grid import FINE
 from bake.water import water_model
-from bake.shared.world_io import read_fine_grid, read_runs, runs_labels
+from bake.shared.world_io import read_runs, runs_labels
 
 SUMMIT_CROWN_SLACK = 0.05      # units: the crown may sit this far under the ring's highest point
 SHORT = 0.05                   # units: a fact is broken where the land is more than this short of it
@@ -212,14 +212,11 @@ def measure(fact, ctx):
 
 class World:
     """A baked world folder, each file read once and only when a fact needs it."""
-    def __init__(self, folder, loaded=None):
-        self.folder = folder
-        self._loaded = loaded
-        if loaded is not None:
-            self.world = loaded.world()
-        else:
-            with open(os.path.join(folder, "world.json")) as handle:
-                self.world = json.load(handle)
+    def __init__(self, folder):
+        from bake.verification.checks import _World
+        self._w = folder if isinstance(folder, _World) else _World(folder)
+        self.folder = self._w.folder
+        self.world = self._w.world()
         self.box = self.world["box"]
         self._memo = {}
 
@@ -228,12 +225,8 @@ class World:
             self._memo[name] = make()
         return self._memo[name]
 
-    def _json(self, name):
-        with open(os.path.join(self.folder, name)) as handle:
-            return json.load(handle)
-
     def heights(self):
-        return self._loaded.heights() if self._loaded is not None else self._once("heights", lambda: self._json("heights.json"))
+        return self._w.heights()
 
     def floors(self):
         def make():
@@ -247,38 +240,37 @@ class World:
         return self.heights().get("fixed") or {}
 
     def plates(self):
-        return self._loaded.surface()["plates"] if self._loaded is not None else self._once("plates", lambda: self._json(self.world["surface"]["document"])["plates"])
+        return self._w.surface(self.world["surface"]["document"])["plates"]
 
     def water(self):
-        return self._loaded.water() if self._loaded is not None else self._once("water", lambda: self._json("water.json"))
+        return self._w.water()
 
     def levels(self):
         return self._once("levels", lambda: {int(r["id"]): float(r["level"]) for r in self.water().get("reaches") or []})
 
     def fine(self):
-        if self._loaded is not None:
-            return self._loaded.fine()
-        return self._once("fine", lambda: read_fine_grid(self.folder, self.world))
+        return self._w.fine()
 
     def labels(self):
-        if self._loaded is not None:
-            return self._loaded.labels()
-        return self._once("labels", lambda: water_labels(self.folder, self.fine().shape))
+        labels = self._w.labels()
+        if labels is None:
+            raise FileNotFoundError(os.path.join(self.folder, "water.bin"))
+        return labels
 
     def statements(self):
         def make():
             from bake.tools.verify import statement_faults
-            bad, held = statement_faults(self.folder, loaded=self._loaded)
+            bad, held = statement_faults(self._w)
             return held, bad
         return self._once("statements", make)
 
 
-def world_verdicts(folder, registry=None, loaded=None):
+def world_verdicts(folder, registry=None):
     """The report (module docstring of the spec): one row per landmark of the registry, each fact measured on `folder`."""
     from bake.inputs import hand_layers
     from bake.shared import hand_layer_files
     entries = hand_layers.landmarks(registry)
-    ctx = World(folder, loaded=loaded)
+    ctx = World(folder)
     rows = []
     for entry in entries:
         facts = []
@@ -286,7 +278,7 @@ def world_verdicts(folder, registry=None, loaded=None):
             one = measure(fact, ctx)
             facts.append(dict(one, kind=fact["kind"]))
         rows.append({"id": entry["id"], "status": entry["status"], "verdict": landmark_verdict(facts), "facts": facts})
-    return {"schema": 1, "world": folder, "registry": registry or hand_layer_files.path_of("landmarks"), "counts": counts(rows), "landmarks": rows}
+    return {"schema": 1, "world": ctx.folder, "registry": registry or hand_layer_files.path_of("landmarks"), "counts": counts(rows), "landmarks": rows}
 
 
 def line(row):
