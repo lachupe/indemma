@@ -2146,6 +2146,20 @@
 				}
 			]
 		},
+		"wall_blade_rock": {
+			"_comment": "A long rock that juts from a wall: 118675 \"a great white rock, pale and almost luminous, juts out from the wall like a sword\" (MAPEDIT.1236). `seated`: its root goes into the wall and under the floor's level, so it counts as hung on the wall over a bridge's air.",
+			"place": "wall",
+			"footprint": 0.9,
+			"seated": true,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "white_rock_blade",
+					"height": 3.794,
+					"dy": -1.031
+				}
+			]
+		},
 		"wall_lantern": {
 			"_comment": "A lantern on a wall bracket, hung at head height: 4 Weavers \"brightly lit by several wall-lanterns\". (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)). By hand lines; the words' rule later.",
 			"place": "wall",

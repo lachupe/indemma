@@ -179,7 +179,7 @@ func armed_sides(given: Dictionary) -> Array:
 	return armed
 
 func catalogued_key(wanted: Dictionary) -> String:
-	var catalogue: Dictionary = JsonFile.read(RoomFloor.BRIDGES)
+	var catalogue: Dictionary = JsonFile.read(BridgeCatalogue.PATH)
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		if RoomKey.kind_of(key) == RoomKey.Kind.SERVER and wanted.keys().all(func(name: String) -> bool: return rooms[key].get(name) == wanted[name]):
@@ -347,6 +347,8 @@ func check_corner_model() -> void:
 		"the mirrored corner is made once, the unturned one is the model itself")
 	for deck: Node3D in [right, left, again]:
 		deck.free()
+	for junction: String in BridgeModel.JUNCTION_PIECES:
+		check_junction_model(BridgeModel.LOOK + junction)
 
 func lit_share(node: MeshInstance3D) -> float:
 	var lit: int = 0
@@ -365,6 +367,22 @@ func lit_share(node: MeshInstance3D) -> float:
 			if face.dot(node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])) < 0.0:
 				lit += 1
 	return float(lit) / float(maxi(total, 1))
+
+func check_junction_model(look: String) -> void:
+	var half: float = WayShape.deck_width() / 2.0
+	check(not BridgeModel.stands(look, {"openings": []}), "%s is no deck for a room without a side arm" % look)
+	for reach: float in [-Grid.SIZE / 2.0, Grid.SIZE / 2.0]:
+		var openings: Array = [Vector3(-half, half, reach)]
+		check(BridgeModel.stands(look, {"openings": openings}), "%s is the deck of a room with one side arm" % look)
+		check(not BridgeModel.stands(look, {"openings": openings, "turn": 1}), "%s is no deck for a turning room" % look)
+		var holder := Node3D.new()
+		var deck: Node3D = BridgeModel.stand(look, holder, 0, {"openings": openings})
+		var drawn := deck.get_child(0) as MeshInstance3D
+		var box: AABB = drawn.transform * drawn.mesh.get_aabb()
+		check(absf((box.end.z if reach > 0.0 else -box.position.z) - Grid.SIZE / 2.0) < 0.01, "%s: its arm reaches the side the way leaves by: %s" % [look, box])
+		check(absf(box.position.x + Grid.SIZE / 2.0) < 0.01 and absf(box.end.x - Grid.SIZE / 2.0) < 0.01, "%s: it crosses the whole room: %s" % [look, box])
+		deck.free()
+		holder.free()
 
 func check_model_walks() -> void:
 	var walks: Dictionary = ImportedPieces.column(BridgeModel.WALK)
@@ -392,14 +410,14 @@ func check_model_walks() -> void:
 
 ## The catalogue's kinds pick their stand-ins by the room's key; the looks that are builds of their own stay.
 func check_picks() -> void:
-	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(RoomFloor.BRIDGES))
+	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(BridgeCatalogue.PATH))
 	check(catalogue is Dictionary, "the bridge catalogue reads")
 	if not catalogue is Dictionary:
 		return
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		var model: String = PropLooks.bridge_model(key)
-		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES,
+		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
 			"%s's model %s has a look for its arms" % [rooms[key]["name"], model])
 	var by_kind: Dictionary = {}
 	for key: String in rooms:
