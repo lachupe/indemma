@@ -260,7 +260,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     sheets = water_verdict.WindowSheets(land_pieces.StepPieces(store + ".join_window") if store else None)
     sheet = water_verdict.sheet_grid(final, doc, sheets)
     pit_report = pits_.fill(fine, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], final > 0, pit_facts,
-                            sheet=sheet, keep=faces.pit_keep())
+                            sheet=sheet, keep=faces.pit_keep())      # (a canyon's bed, a fall's chasm too, is the hollow its words ask for: held, never filled)
     faces.settle(fine)                          # (a crest's flank held where the fill left it)
     lap("pits.fill")
     snapshots.probe("planes.pits", fine, "the pits filled, before the doors are held")
@@ -272,7 +272,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # (the plates are final, water track 4b: no point a plate stands on is raised, so a plate's floor reads at its centre on the shipped land)
     plate_keep = pits_.held_mask(fine.shape, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], None, pf.FINE)
     from bake.water import fall_cliff
-    plate_keep = plate_keep | fall_cliff.air_cells(fine.shape, meta["box"], inputs)
+    plate_keep = plate_keep | fall_cliff.air_cells(fine.shape, meta["box"], inputs)     # a fall is air: no summit or horn raises land in its cell
     hand_horns = horns_.read_hand_horns()
     held_tops = hold_summits(fine, meta["box"], read_hand_summits(), pf.FINE, keep=plate_keep)
     print("planes and faces: hand summits' tops held: %d points" % held_tops, flush=True)
