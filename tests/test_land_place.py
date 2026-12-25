@@ -114,7 +114,7 @@ class Edges(unittest.TestCase):
         window = (line - 9, 50)
         rank = np.ones((12, 18), np.uint8)
         pairs = [(PAIR, window, np.random.default_rng(8).integers(0, 256, (12, 18, 8), np.uint8), rank)]
-        figures = {}
+        figures, faults = {}, {}
         for laid in ((), ("space:a", PAIR)):
             for codec in (1, 2):
                 doc, pictures = composed(Land(), minis, pairs, laid=laid, codec=codec)
@@ -122,11 +122,13 @@ class Edges(unittest.TestCase):
                     one, two = doc.tiles[here], doc.tiles[there]
                     first = land_place_check.line_of(one.grounds, one.spots, pictures[here], side)
                     second = land_place_check.line_of(two.grounds, two.spots, pictures[there], land_place_check.OPPOSITE[side])
-                    self.assertEqual(land_place_check.line_parts(first, second, codec == 2), {}, (here, side, laid, codec))
+                    faults[here, side, laid, codec] = land_place_check.line_parts(first, second, codec == 2)
                     for name, a, b in zip(land_place_check.TONES, first[3], second[3], strict=True):
                         figures.setdefault((codec, name), []).append(land_place_check.tone_figures(a, b))
         for (codec, name), rows in sorted(figures.items()):
-            print("EDGE FIGURES codec %d %s: mean %.3f, within 4 %.5f, most %d" % (codec, name, max(r["mean"] for r in rows), min(r["within"] for r in rows), max(r["most"] for r in rows)))
+            print("EDGE FIGURES codec %d %s: mean %.3f (by the worst channel %.3f), within 4 %.5f, most %d" % (codec, name, max(r["mean"] for r in rows),
+                max(r["worst mean"] for r in rows), min(r["within"] for r in rows), max(r["most"] for r in rows)))
+        self.assertEqual({at: found for at, found in faults.items() if found}, {})
         for (codec, _name), rows in figures.items():
             if codec == 1:
                 self.assertTrue(all(row["most"] <= 1 for row in rows))

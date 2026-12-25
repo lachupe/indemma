@@ -40,8 +40,9 @@ def line_of(grounds, spots, layers, side):
 
 
 def tone_figures(a, b):
-    apart = np.abs(a - b).max(-1)
-    return {"mean": float(apart.mean()), "within": float((apart <= WITHIN).mean()), "most": int(apart.max())}
+    every = np.abs(a - b)
+    apart = every.max(-1)
+    return {"mean": float(every.mean()), "worst mean": float(apart.mean()), "within": float((apart <= WITHIN).mean()), "most": int(apart.max())}
 
 
 def line_parts(here, there, lossy=False):
