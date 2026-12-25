@@ -362,7 +362,9 @@ func nearest_drawn(from: Vector3, meshes: Array[MeshInstance3D], trees: Dictiona
 		if not world.grow(reach).has_point(from):
 			continue
 		if not trees.has(mesh.mesh):
-			trees[mesh.mesh] = mesh.mesh.generate_triangle_mesh()
+			var built := TriangleMesh.new()
+			var faces: PackedVector3Array = mesh.mesh.get_faces()
+			trees[mesh.mesh] = built if not faces.is_empty() and built.create_from_faces(faces) else null
 		var tree: TriangleMesh = trees[mesh.mesh]
 		if tree == null:
 			continue
