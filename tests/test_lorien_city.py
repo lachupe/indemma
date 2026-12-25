@@ -238,6 +238,27 @@ class TheFiles(unittest.TestCase):
         for built in ("21954", "21955", "22043", "22044", "22046"):
             self.assertEqual(laid[built]["terrain"], rooms[built]["terrain"], built)
 
+    def test_the_landing_is_an_abutment_in_the_bank_and_does_not_reach_the_fosse_floor(self):
+        made = parts.landing("gate-landing")
+        low = min(row[1] for row in made.rows)
+        self.assertGreater(low, parts.WATER_LEVEL + 2.5)
+
+    def test_the_lintel_and_posts_of_the_gate_stand_in_the_bank(self):
+        skin = parts.rampart("rampart-a", passage=True).surface
+        middle = (skin.shape[0] - 1) // 2 + parts.PASS_SHIFT
+        step = parts.WALL_LONG / 52
+        mouths = [float(np.interp(parts.PASS_HIGH, [q[1] for q in parts.PROFILE[3:8]], [q[0] for q in parts.PROFILE[3:8]])), float(np.interp(parts.PASS_HIGH, [q[1] for q in parts.PROFILE[19:13:-1]], [q[0] for q in parts.PROFILE[19:13:-1]]))]
+        for z, inward in ((mouths[0], 1.0), (mouths[1], -1.0)):
+            row = int(np.argmin(abs(skin[middle, :, 2] - (z + inward * 1.2))))
+            for side in (-1, 1):
+                column = middle + side * int(round((parts.PASS_HALF + 0.9) / step))
+                self.assertGreater(float(skin[column, row, 1]), parts.PASS_HIGH + 0.55, (z, side))
+
+    def test_the_old_bank_and_fosse_of_the_hand_are_gone_from_the_city(self):
+        with open(os.path.join(ROOT, "data/overlays/layout_hand.json"), encoding="utf-8") as handle:
+            held = json.load(handle)["spaces"]["space:lorien"]
+        self.assertNotIn("earthworks", held)
+
     def test_a_flet_stands_in_a_frame_of_the_table(self):
         table = scene("mallorn_frames.json")
         for key, row in table["flets"].items():

@@ -395,8 +395,6 @@ def rampart(name, columns=52, step=0.8, passage=False):
                 continue
             a, b, c, d = ids[i, j], ids[i + 1, j], ids[i + 1, j + 1], ids[i, j + 1]
             made.faces += [(a, c, b), (a, d, c)] if (i + j) % 2 else [(a, d, b), (b, d, c)]
-    if passage:
-        passage_floor(made, line, columns)
     made.surface = grid
     return made
 
@@ -409,16 +407,6 @@ def in_passage(i, j, columns, grid):
     z = (grid[i, j, 2] + grid[i + 1, j + 1, 2]) / 2
     y = (grid[i, j, 1] + grid[i + 1, j + 1, 1]) / 2
     return PASS_FROM < z < PASS_TO and y < PASS_HIGH
-
-
-def passage_floor(made, line, columns):
-    """The road in the passage: level, from the inner foot to the outer one, between its two walls."""
-    rows = np.linspace(PASS_FROM, PASS_TO, 25)
-    ids = [[made.vertex((PASS_AT - PASS_HALF + 2 * PASS_HALF * i / 6, min(0.0, float(np.interp(z, [q[0] for q in PROFILE], [q[1] for q in PROFILE]))), z), (0.0, 1.0, 0.0), (1.0, 0.35, 0.0), BASE, 0.0) for z in rows] for i in range(7)]
-    for i in range(6):
-        for j in range(len(rows) - 1):
-            a, b, c, d = ids[i][j], ids[i + 1][j], ids[i + 1][j + 1], ids[i][j + 1]
-            made.faces += [(a, d, b), (b, d, c)]
 
 
 def far_rampart(name):
@@ -784,34 +772,73 @@ def gate(name):
     made.turned([ceiling[0], ceiling[1], ceiling[3], ceiling[2]], np.array((0.0, -1.0, 0.0)))
     for z in np.arange(mouths[0] + 0.4, mouths[1], 0.9):
         made.stick((PASS_AT - half - 0.12, high - 0.12, z), (PASS_AT + half + 0.12, high - 0.12, z), 0.12, 0.1, pale(rng, 0.9, 0.04), TURNED, rng.uniform(0, 9))
-    for z in (mouths[0], mouths[1]):
+    for z, inward in ((mouths[0], 1.0), (mouths[1], -1.0)):
+        deep = z + inward * 0.95
         for way in (-1, 1):
             at = PASS_AT + way * (half + 0.1)
-            made.stick((at, floor_at(z) - 0.4, z), (at, high + 0.55, z), 0.2, 0.2, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), caps=True)
+            made.stick((at, floor_at(z) - 0.4, deep), (at, high + 0.55, deep), 0.2, 0.2, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), caps=True)
             for y in (0.4, 1.9, 3.1):
-                made.stick((at, y, z), (at, y + 0.1, z), 0.25, 0.25, silver(rng), OUTER, 0.4, caps=True)
-        made.stick((PASS_AT - half - 0.4, high + 0.3, z), (PASS_AT + half + 0.4, high + 0.3, z), 0.3, 0.25, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), caps=True)
-        made.stick((PASS_AT - half - 0.4, high + 0.06, z), (PASS_AT + half + 0.4, high + 0.06, z), 0.31, 0.012, silver(rng), OUTER, 0.4)
+                made.stick((at, y, deep - inward * 0.2), (at, y + 0.1, deep - inward * 0.2), 0.25, 0.25, silver(rng), OUTER, 0.4, caps=True)
+        made.stick((PASS_AT - half - 0.9, high + 0.3, deep), (PASS_AT + half + 0.9, high + 0.3, deep), 0.8, 0.25, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), caps=True)
+        made.stick((PASS_AT - half - 0.4, high + 0.06, deep), (PASS_AT + half + 0.4, high + 0.06, deep), 0.31, 0.012, silver(rng), OUTER, 0.4)
     return made
 
 
-LANDING_FROM, LANDING_TO, LANDING_NEAR, LANDING_FAR, LANDING_DEEP = -7.4, PASS_AT + 2.3, 10.35, 15.9, -6.4
+LANDING_FROM, LANDING_TO, LANDING_NEAR, LANDING_FAR, LANDING_THICK = -7.4, PASS_AT + 2.3, 10.35, 15.9, 0.9
+LANE_FROM, LANE_TO = PASS_FROM, LANDING_NEAR + 0.05
+SLATE = (0.55, 0.57, 0.6)
+
+
+def ground_at(d):
+    return float(np.interp(d, [q[0] for q in PROFILE], [q[1] for q in PROFILE]))
+
+
+def laid(made, rng, x0, x1, z0, z1, pattern):
+    """Flagstones laid level at y 0 over the box, in staggered courses with a seam between each, and a dark bed under them so that no gap shows the ground."""
+    up = np.array((0.0, 1.0, 0.0))
+    made.turned([made.vertex(p, up, (0.52, 0.52, 0.5), BASE, 1.0) for p in ((x0, -0.05, z0), (x1, -0.05, z0), (x1, -0.05, z1), (x0, -0.05, z1))], up)
+    for row, (c, d) in enumerate(pairwise(np.arange(z0, z1 + 0.9, 0.9).clip(max=z1))):
+        if d - c < 0.05:
+            continue
+        cuts = np.linspace(x0, x1, round((x1 - x0) / 1.3) + 1)
+        cuts = np.concatenate(([x0], cuts[1:-1] + (0.0 if row % 2 else 0.35), [x1]))
+        for col, (a, b) in enumerate(pairwise(cuts)):
+            tone = pattern(row, col, (a + b) / 2, (c + d) / 2) or pale(rng, 0.95, 0.03)
+            made.turned([made.vertex(p, up, tone, BASE, 1.0) for p in ((a + 0.012, 0.0, c + 0.01), (b - 0.012, 0.0, c + 0.01), (b - 0.012, 0.0, d - 0.01), (a + 0.012, 0.0, d - 0.01))], up)
+
+
+def lane_pattern(row, col, x, z):
+    """Dark and pale stones of the lane, a diamond turning down its length."""
+    across = abs(x - PASS_AT) / PASS_HALF
+    if across > 0.78:
+        return None
+    return SLATE if (int(z // 1.8) + int(across * 3.0)) % 2 == 0 else None
 
 
 def landing(name):
-    """The white stone landing before the gate's door, east of the bridge's arm: its top level with the passage floor, solid down into the fosse, a low carved rail on the sides over the water. Its frame is the gate piece's (X along the wall, Z outward)."""
+    """The white stone landing before the gate's door, east of the bridge's arm, and the paved lane through the passage. The landing's top is level with the passage floor; it is the bridge's own abutment: a slab with a fascia on three sides over a stone footing whose faces follow the bank into the ground and never reach the fosse's floor, a low carved rail on the sides over the water. Its frame is the gate piece's (X along the wall, Z outward)."""
     made = Fine(name)
     rng = made.rng
     stone = lambda light=0.96: pale(rng, light, 0.03)
     x0, x1, z0, z1 = LANDING_FROM, LANDING_TO, LANDING_NEAR, LANDING_FAR
-    cuts = list(np.arange(x0, x1, 1.3)) + [x1]
-    for a, b in pairwise(cuts):
-        for c, d in pairwise(np.linspace(z0, z1, 5) + (0.0 if round(a * 3) % 2 else 0.3) * np.array((0, 1, 1, 1, 0))):
-            up = np.array((0.0, 1.0, 0.0))
-            made.turned([made.vertex(p, up, stone(0.95), BASE, 1.0) for p in ((a + 0.012, 0.0, c + 0.01), (b - 0.012, 0.0, c + 0.01), (b - 0.012, 0.0, d - 0.01), (a + 0.012, 0.0, d - 0.01))], up)
-    for out, corners in ((np.array((0.0, 0.0, 1.0)), ((x0, 0.0, z1), (x1, 0.0, z1), (x1, LANDING_DEEP, z1), (x0, LANDING_DEEP, z1))), (np.array((1.0, 0.0, 0.0)), ((x1, 0.0, z0), (x1, 0.0, z1), (x1, LANDING_DEEP, z1), (x1, LANDING_DEEP, z0))),
-                         (np.array((-1.0, 0.0, 0.0)), ((x0, 0.0, z0), (x0, 0.0, z1), (x0, LANDING_DEEP, z1), (x0, LANDING_DEEP, z0)))):
-        made.turned([made.vertex(p, out, stone(0.9), BASE, 2.0) for p in corners], out)
+    laid(made, rng, x0, x1, z0, z1, lambda *_: None)
+    laid(made, rng, PASS_AT - PASS_HALF, PASS_AT + PASS_HALF, LANE_FROM, LANE_TO, lane_pattern)
+    for way in (-1, 1):
+        made.stick((PASS_AT + way * (PASS_HALF - 0.45), 0.012, LANE_FROM), (PASS_AT + way * (PASS_HALF - 0.45), 0.012, LANE_TO), 0.02, 0.004, silver(rng), OUTER, 0.4)
+    bottom = -LANDING_THICK
+    hold = next((float(d) for d in np.arange(z1, z0, -0.05) if ground_at(d) >= bottom + (d - z1)), z0)
+    under = bottom + (hold - z1)
+    outline = [(z0, 0.0), (z1, 0.0), (z1, bottom), (hold, under), *[(float(d), ground_at(d)) for d in np.arange(hold - 0.25, z0, -0.5) if ground_at(d) < 0.0]]
+    for out, x in ((np.array((1.0, 0.0, 0.0)), x1), (np.array((-1.0, 0.0, 0.0)), x0)):
+        heart = np.mean(outline, axis=0)
+        around = [made.vertex((x, y, d), out, stone(0.9), BASE, 2.0) for d, y in outline]
+        middle = made.vertex((x, heart[1], heart[0]), out, stone(0.9), BASE, 2.0)
+        for a, b in pairwise([*around, around[0]]):
+            made.turned([middle, a, b] if out[0] < 0 else [middle, b, a], out)
+    front = np.array((0.0, 0.0, 1.0))
+    made.turned([made.vertex(p, front, stone(0.9), BASE, 2.0) for p in ((x0, 0.0, z1), (x1, 0.0, z1), (x1, bottom, z1), (x0, bottom, z1))], front)
+    soffit = unit(np.array((0.0, -1.0, 1.0)))
+    made.turned([made.vertex(p, soffit, stone(0.78), BASE, 2.0) for p in ((x0, bottom, z1), (x1, bottom, z1), (x1, under, hold), (x0, under, hold))], soffit)
     for a, b in (((x0 + 0.1, z1 - 0.12), (x1 - 0.12, z1 - 0.12)), ((x1 - 0.12, z1 - 0.12), (x1 - 0.12, z0 + 0.4))):
         made.stick((a[0], 0.06, a[1]), (b[0], 0.06, b[1]), 0.17, 0.1, stone(), BASE, 3.0)
         made.stick((a[0], 0.92, a[1]), (b[0], 0.92, b[1]), 0.11, 0.055, stone(1.0), BASE, 3.0)

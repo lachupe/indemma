@@ -15128,16 +15128,16 @@
 		"lorien_gate_landing": {
 			"path": "res://assets/house_parts/lorien/gate-landing.glb",
 			"width": 10.743,
-			"depth": 5.618,
-			"height": 7.740,
+			"depth": 24.567,
+			"height": 4.540,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 60,
-			"what": "the white stone landing before the gate's door of Caras Galadhon, solid down into the fosse, a low carved rail on its sides"
+			"what": "the white stone landing before the gate's door of Caras Galadhon, laid on the bank and carried out over the fosse as the bridge's own abutment, with the paved lane through the passage, a low carved rail on its sides"
 		},
 		"lorien_gate_frame": {
 			"path": "res://assets/house_parts/lorien/gate-frame.glb",
-			"width": 5.108,
+			"width": 6.108,
 			"depth": 19.277,
 			"height": 4.898,
 			"centre": false,
