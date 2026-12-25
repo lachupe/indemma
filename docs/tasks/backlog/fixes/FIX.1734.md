@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"visual": "96294 north: a built stone doorway stands there, not a cave mouth"}
+topic_plan: "self"
+fast_check: "the made-up case and the whole-map check"
+deep_check: "picture after the bake"
 ---
 
 # FIX.1734 — A doorway in a granite building is drawn as a cave mouth of rock (96294 Top of a Small Hill, north)
