@@ -1,0 +1,12 @@
+{
+ "name": "hand-mapedit.1537-mighty-oak",
+ "who": "the user, 2026-12-25",
+ "rooms": [],
+ "spaces": {
+  "space:at-a-large-mighty-oak": {
+   "model": "res://assets/props/meshy-tree-platform/Tree_Platform_Eriador.glb",
+   "evidence": "MAPEDIT.1537 (the user, 2026-12-25, at Old East Road 1950: \"This oak to the south is not correct, it should be an actual tree, with a platfor\"): At a Large, Mighty Oak 118029 with its Tree Top 118067 is drawn from outside as the living oak with a platform in its branches (building:tree-platform-eriador) in place of the pooled trunk. Undo: drop this line (tools/place_by_hand/hand_mapedit.1537_mighty_oak.json)"
+  }
+ },
+ "watch": [1950, 118029, 118067]
+}

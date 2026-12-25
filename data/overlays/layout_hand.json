@@ -12919,6 +12919,11 @@
 			"origin": "hand",
 			"state": "rejected"
 		},
+		"space:at-a-large-mighty-oak": {
+			"evidence": "MAPEDIT.1537 (the user, 2026-12-25, at Old East Road 1950: \"This oak to the south is not correct, it should be an actual tree, with a platfor\"): At a Large, Mighty Oak 118029 with its Tree Top 118067 is drawn from outside as the living oak with a platform in its branches (building:tree-platform-eriador) in place of the pooled trunk. Undo: drop this line (tools/place_by_hand/hand_mapedit.1537_mighty_oak.json) (the user, 2026-12-25) (tools/place_by_hand.py, hand-mapedit.1537-mighty-oak)",
+			"model": "res://assets/props/meshy-tree-platform/Tree_Platform_Eriador.glb",
+			"origin": "hand"
+		},
 		"space:at-a-roasting-pit": {
 			"evidence": "MAPEDIT.88 (\"98326 should not be an instance in the first place\"; \"98326 and 98338 are located north south from each other, connected by up & down\"; \"there is a timber outpost in the 98338\"): At a Roasting Pit (98326) and Outlook in the Plains (98338) stand in their own cells, the pit's stairs up to the outlook; the tower rule's instance of them and the outlook post made their six field exits ways into a tower: rejected (the user, 2026-10-22) (tools/place_by_hand.py, mapedit88-roasting-pit)",
 			"family": "tower",
