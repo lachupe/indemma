@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.295"
 owner: "Bugfixing"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/295-water-outline-1225"
 worktree: "mume3d-bf-295"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-295", "branch": "fix/295-water-outline-1225", "started": "2026-12-25T13:23:28Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ef7b86aa1beb", "verdict": "hold", "check": ["test_shores.py"], "remaining": "folders.json, a water check before the bake", "source": "storage/topics/bugfixing-1224b/review-independent-295.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.295 — Curve in the River 110836: the water's outlines wander like a shore, no cell corners or stacked flat rectangles
@@ -91,3 +92,16 @@ Still there on the bake of 10:15: flat straight-edged plates at the falls of 110
 ## Bugfixing 2026-12-25
 
 Cause: planes_faces.carve_and_fill measured each channel from the straight line between two room centres. The centre line bends now (bake/planes/channel_meander.py, fix/295-water-outline-1225 @ ef7b86aa1b); 19.3 per cent of the map's water outline runs straight for over a cell today. Bakes from step 5; on its own branch, in review. The falls' flat plates are not touched: a question of look (ragged edge and bent lip recommended).
+
+## Independent review 2026-12-25 · ef7b86aa1beb · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: ef7b86aa1beb
+- verdict: hold
+- check: test_shores.py
+- remaining: folders.json, a water check before the bake
+- source: storage/topics/bugfixing-1224b/review-independent-295.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
