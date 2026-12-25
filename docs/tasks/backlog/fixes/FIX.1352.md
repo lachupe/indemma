@@ -10,11 +10,12 @@ verification: {"visual": "116749 east: the leaf opens, and no rock or slab float
 topic_plan: "self"
 fast_check: "a made-up side with a mouth pocket and a door"
 deep_check: "landing gate and the picture or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1352-loose-rocks-1225"
 worktree: "mume3d-bf-1352"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1352", "branch": "fix/1352-loose-rocks-1225", "started": "2026-12-25T13:23:36Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d00b5fc5cbc3", "verdict": "land", "check": ["stones_buried_smoke"], "remaining": "bake 8t; the shadow before the gate at 116749; a few casters on the south wall; buried stumps, logs and bushes", "source": "storage/topics/bugfixing-1224b/review-independent-1352.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1352 — One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side
@@ -90,3 +91,15 @@ The leaf opens (one arch, one leaf). Still wrong: pale rocks with flat bottoms b
 ## Bugfixing 2026-12-25
 
 0 of 223 sides with a mouth pocket also have a kit gate on the same side (the count of the acceptance). The leaf opens. Left: what the pale rocks beside the door of 116749 and the round floor shadows are; a run with layers hidden is ordered (storage/topics/bugfixing-1224b/laptop-1352).
+
+## Independent review 2026-12-25 · d00b5fc5cbc3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: d00b5fc5cbc3
+- verdict: land
+- check: stones_buried_smoke
+- remaining: bake 8t; the shadow before the gate at 116749; a few casters on the south wall; buried stumps, logs and bushes
+- source: storage/topics/bugfixing-1224b/review-independent-1352.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
