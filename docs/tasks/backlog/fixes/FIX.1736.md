@@ -16,7 +16,7 @@ branch: "fix/1736-model-floor-1225"
 worktree: "mume3d-bf-1736"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1736", "branch": "fix/1736-model-floor-1225", "started": "2026-12-25T13:08:02Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "a8e4785fa129", "verdict": "land", "check": ["house_floor_map_smoke"], "remaining": "pictures of 113746 and 38004: the figure's head stays under the lintel", "source": "storage/topics/bugfixing-1224b/review-independent-1736.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e9192d0f409c", "verdict": "land", "check": ["cover_house_floor_smoke"], "remaining": "pictures of 113746 and 38004: the figure's head stays under the lintel", "source": "storage/topics/bugfixing-1224b/review-independent-1736.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1736 — In an opened house the model's own floor ends in a straight line at the figure's feet and grass shows in front of it (113746 Ruined Farmhouse)
@@ -78,3 +78,15 @@ Capture rooms: 113746, 38004
 ## Bugfixing 2026-12-25
 
 Pictures: the floor of 113746 is whole on both sides of the figure. Left: grass blades stand through it, because the grass rule (cover_clutter.roofed_floor) covers only rooms with sky roofed and 113746 is open. Goes on as fix/1736b-grass-on-model-floor-1225 on top of ready-1225i.
+
+## Independent review 2026-12-25 · e9192d0f409c · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: e9192d0f409c
+- verdict: land
+- check: cover_house_floor_smoke
+- remaining: pictures of 113746 and 38004: the figure's head stays under the lintel
+- source: storage/topics/bugfixing-1224b/review-independent-1736.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
