@@ -43,6 +43,7 @@ from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import edge_way, grid, meet, side_key, wood_city
+from bake.room_rules import aloft_tree
 from bake.room_rules.side_records import split_way
 from bake.side_pieces import side_city
 from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
@@ -54,6 +55,8 @@ from bake.side_pieces import side_small
 from bake.planes import building_size
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import side_bodies as sb
+from bake.side_pieces import crown_cells
+from bake.side_pieces import side_canopy
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.side_pieces import battlements, closer_band, side_rim
@@ -635,7 +638,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     for key, (_ps, _span, look) in planks.items():
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
     result["land"] = []
-    kept_holds = {k: v for k, v in result["held"].items() if v in ("model", sp.HOUSE_HELD, sp.stretches.HELD, hold_proofs.TOWN_OPEN)}
+    kept_holds = {k: v for k, v in result["held"].items() if v in ("model", sp.HOUSE_HELD, sp.stretches.HELD, crown_cells.HELD, hold_proofs.TOWN_OPEN)}
     result["held"] = {**kept_holds, **sp.stretches.twin_holds(world, doc["sides"], {e["key"]: e for e in chosen if e.get("kind") in COURSE_KINDS},
                                                               set(result["interface"]), result["pieces"], None, kept_holds, result.get("ceded"))}
     result["failures"]["T0"] = [f for f in result["failures"]["T0"] if not str(f[1]).startswith("held ")] + sp.unproven_holds(result, world, chosen)
@@ -654,7 +657,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if key in drops | walled:
             result["held"][key] = result.setdefault("open_by", {})[key] = DROP if key in drops else COURSE_WALL
             continue
-        if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.HOUSE_HELD, sp.stretches.HELD):
+        if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.HOUSE_HELD, sp.stretches.HELD, crown_cells.HELD):
             continue
         if key in ((result.get("ring") or {}).get("tower_sides") or ()):
             state_tower(result, key, edge_of.get(key))
@@ -671,6 +674,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         elif rec.get("reason") in hold_proofs.HOLD_PROOFS:
             result["held"].setdefault(key, rec["reason"])
             continue
+        elif rec.get("blocker") == side_canopy.CANOPY and side_canopy.drawn_by_city(world, sc.faces_of(world, e)):
+            result["held"][key] = aloft_tree.FLET
         elif sp.stretches.covered(here, owned_by, result["pieces"], key, closer_band.COVER_MOST, corridors, (), result.get("joined")):
             result["held"][key] = sp.stretches.HELD
         else:

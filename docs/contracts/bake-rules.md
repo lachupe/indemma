@@ -318,13 +318,18 @@ A room whose name says gate, bridge, tower, platform, hall, talan or flet stays 
 *From* 0505, FEAT.751.
 
 **5.21 A flet of the city's kit gets no canopy.** The side step lays no leaves and no limb at the sides of a room listed under `flets` in `data/house_kit/mallorn_frames.json`: the game draws its deck, arms and rail.
-*Held by* `tests/test_aloft_tree.py`.
+The side files name such a side as held, reason `flet`; a room up a tree that is not listed and has no canopy still stops the bake.
+*Held by* `tests/test_aloft_tree.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
 *From* 0505, FEAT.751.
 
 **5.22 A room that a dressed city draws itself gets no side pieces.** The side step lays nothing on the sides of a room listed under `laid` in `data/house_kit/mallorn_frames.json` (a gate's lane through the city's wall, the bridge before it): floor, walls, gate and rails are parts of the city.
 The ground listed under `clear` there (the strip of the room behind the gate that the lane's inner end takes) carries no tree, bush or prop: the room's dressing and its props keep off it as off a stairwell (`KeptClear.of`).
 *Held by* `tests/test_aloft_tree.py`, `tests/test_lorien_city.py`, `tests/mallorn_city_smoke.gd`.
 *From* 0505, FEAT.751.
+
+**5.23 A side that faces an outer crown's cell is the crown's.** A closed side of a room with nobody across, whose line lies along the cell a crown fills (`bake/side_pieces/crown_cells.py`), gets no pieces, on the open land and in a town's or city's frame alike: the crown walls its cell itself. The side files name it as held, reason `crown`.
+*Held by* `tests/test_side_pieces.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
+*From* FEAT.692, the Tharbad streets of 2026-12-24.
 
 ## 6. Edits made by hand
 
