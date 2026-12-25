@@ -11,6 +11,7 @@ var pour: HouseKitCrown.Pour
 var panes: HouseKitCrown.Panes
 var laid: bool = false
 var task: int = -1
+var lay_scale: float = 1.0
 
 
 func _init(name: String, plans: Array[Dictionary], shown: bool, at_hand: bool = false) -> void:
@@ -72,6 +73,7 @@ func lay() -> void:
 	if targets.is_empty() and not fitted.is_empty():
 		targets = used_as(HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(fitted))), use)
 	pour = HouseKitCrown.Pour.new(only_shown)
+	pour.lod_scale = lay_scale
 	panes = HouseKitCrown.Panes.new(anchor, false)
 	for entry: Dictionary in targets:
 		var shift: Vector3 = entry["shift"]

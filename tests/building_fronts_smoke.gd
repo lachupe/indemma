@@ -94,7 +94,7 @@ func towns_alone(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(towns > 0, "the map has towns drawn as their model to measure")
 
 func kit_homes(catalogue: MapCatalogue, overlay: MapOverlay, rows: Array) -> void:
-	var held: Array[String] = HouseKitCrown.portal_ids()
+	var held: Array[String] = HouseKitCrown.way_ids()
 	for row: Dictionary in rows:
 		if row["space"] in held:
 			home_stands(row, str(row["space"]))

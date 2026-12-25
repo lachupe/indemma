@@ -12,6 +12,7 @@ const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
+const PLAN_FOOT_META: StringName = &"house_kit_plan_foot"
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const PROUD: float = 0.46
 const OLD: float = 0.55
@@ -159,8 +160,16 @@ static func portal_ids() -> Array[String]:
 	for path: String in OUTER_FILES:
 		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
 		for key: String in spaces:
-			if TypedRead.dict(spaces, key).has("way"):
+			if not TypedRead.flag(TypedRead.dict(spaces, key), "gem"):
 				found.append(key)
+	return found
+
+
+static func way_ids() -> Array[String]:
+	var found: Array[String] = []
+	for key: String in portal_ids():
+		if not key.contains("|") and portal_plan(key).has("way"):
+			found.append(key)
 	return found
 
 
@@ -540,6 +549,7 @@ class Pour:
 	var waits := PackedStringArray()
 	var lanterns := PackedVector3Array()
 	var only_shown: bool = false
+	var lod_scale: float = 1.0
 
 	func _init(shown: bool = false) -> void:
 		only_shown = shown
@@ -612,6 +622,7 @@ class Sheet:
 	var tones := PackedColorArray()
 	var arrays: Array = []
 	var levels: Dictionary = {}
+	var lod: float = 1.0
 
 	func _init(pour: Pour, key: String) -> void:
 		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key)):
@@ -652,6 +663,7 @@ class Sheet:
 		return PackedInt32Array([0, 0, 0]) if index.is_empty() else index
 
 	func layer(pour: Pour, key: String) -> void:
+		lod = pour.lod_scale
 		var near := boxes(pour.tools, key)
 		var middle := near.duplicate()
 		var far := near.duplicate()
@@ -684,7 +696,7 @@ class Sheet:
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
 		var under := drawable(near).size()
-		for level: Array in [[MIDDLE_ERROR, drawable(middle)], [FAR_ERROR, drawable(far)]]:
+		for level: Array in [[MIDDLE_ERROR * lod, drawable(middle)], [FAR_ERROR * lod, drawable(far)]]:
 			var index: PackedInt32Array = level[1]
 			if index.size() < under:
 				levels[level[0]] = index
@@ -1320,18 +1332,85 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 	return inside and faces.size() == 2
 
 
+## A gem's levels switch at this share of the distances of a house's (a castle is 48 m across: from inside it every piece stood within the
+## near level's reach).
+const GEM_LOD: float = 0.5
+static var gem_drafts: Dictionary[String, HouseDraft] = {}
+
+
+static func gem_draft(space_id: String) -> HouseDraft:
+	if not gem_drafts.has(space_id):
+		var src := gem_plan(space_id)
+		if src.is_empty():
+			return null
+		var made := HouseDraft.new(space_id, plan_walls(src), false)
+		made.lay_scale = GEM_LOD
+		gem_drafts[space_id] = made
+	return gem_drafts[space_id]
+
+
+## The drafts of the plans drawn as gems, made a slice at a time (the parts on the loader's workers, the meshes in `until` slices on the
+## main thread): true when every one is ready, so that stand_gem() only hangs the kept meshes.
+static func warm_gems(until: int) -> bool:
+	for space_id: String in gem_ids():
+		var draft := gem_draft(space_id)
+		if draft != null and not draft.step(until):
+			return false
+	return true
+
+
+static func gem_ids() -> Array[String]:
+	var found: Array[String] = []
+	for key: String in portal_ids():
+		if not key.contains("|") and not gem_plan(key).is_empty():
+			found.append(key)
+	return found
+
+
 static func stand_gem(space_id: String) -> Node3D:
 	var src := gem_plan(space_id)
 	if src.is_empty():
 		return null
 	var holder := Node3D.new()
 	holder.name = "Fort"
-	var draft := HouseDraft.ready_for(null, space_id, plan_walls(src), false)
+	var draft := gem_draft(space_id)
+	if not draft.ready():
+		if draft.task >= 0:
+			draft.finish_task()
+		draft = HouseDraft.new(space_id, plan_walls(src), false, true)
+		draft.lay_scale = GEM_LOD
+		draft.lay()
+		draft.laid = true
+		if not draft.pour.kinds.is_empty():
+			gem_drafts[space_id] = draft
 	for node: MeshInstance3D in draft.pour.nodes():
 		if TypedRead.flag(src, "old"):
 			node.set_instance_shader_parameter("house_age", OLD)
 		holder.add_child(node)
 	return holder
+
+
+## How deep the plan's own plinth goes under its base (rows named plinth that end at the base or under it), 0 where it has none: the
+## footing of such a plan is that plinth, sunk to the lowest land (sink_plan_foot()), never a crag of the game's besides.
+static func plan_foot_depth(src: Dictionary) -> float:
+	var deep := 0.0
+	for item: Variant in TypedRead.arr(src, "placements"):
+		var row := TypedRead.dict_of(item)
+		if TypedRead.text(row, "part") != "plinth":
+			continue
+		var origin := _as_vec3(row.get("origin"))
+		var size := _as_vec3(row.get("size"))
+		if origin.y + size.y * 0.5 <= 0.05:
+			deep = maxf(deep, size.y * 0.5 - origin.y)
+	return deep
+
+
+## The plan's plinth stretched down to reach `depth` under the base (never shorter than it was built): the same call twice leaves it so.
+static func sink_plan_foot(icon: PortalIcon, depth: float) -> void:
+	for child: Node in icon.get_children():
+		if child is MeshInstance3D and Placement.is_foot(child) and child.has_meta(PLAN_FOOT_META):
+			var node := child as MeshInstance3D
+			node.scale.y = maxf(1.0, depth / float(node.get_meta(PLAN_FOOT_META)))
 
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
@@ -1357,6 +1436,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		DrawReach.cast(node)
 		if is_old:
 			node.set_instance_shader_parameter("house_age", OLD)
+	var sunk := plan_foot_depth(src)
 	for mkey: String in foot.kinds:
 		var mesh := foot.mesh_of(mkey)
 		if mesh.get_surface_count() == 0:
@@ -1371,6 +1451,9 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		if is_old:
 			plinth.set_instance_shader_parameter("house_age", OLD)
 		icon.add_child(plinth)
+		if sunk > 0.0:
+			plinth.set_meta(PLAN_FOOT_META, sunk)
+			icon.set_meta(PLAN_FOOT_META, sunk)
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
 	if src.has("door_foot"):

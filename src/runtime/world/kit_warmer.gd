@@ -173,6 +173,8 @@ func poll(until: int = -1, background_limit: int = IN_FLIGHT_MOST, route: Array[
 		if KitLoad.ask(path):
 			requested += 1
 			hot_reads += int(hot)
+	if KitLoad.in_flight() == 0 and _rooms_queue.is_empty() and _queue.is_empty():
+		HouseKitCrown.warm_gems(Time.get_ticks_usec() + SHELL_STEP_USEC)
 	poll_usec += Time.get_ticks_usec() - poll_at
 
 func scan(spaces: Array[StringName], ids: Array[String], until: int) -> void:

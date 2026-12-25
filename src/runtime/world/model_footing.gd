@@ -752,7 +752,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).
 	if foot > 0.0 and not stood and not entrance and not settled and not cut and not grounded:
-		add_foot(icon, box, foot + FOOT_SINK, look)
+		lay_foot(icon, box, foot + FOOT_SINK, look)
 		done["foot"] = foot
 	done["drop"] = was - icon.position.y
 	done["footing"] = int(footing)
@@ -773,6 +773,14 @@ static func rim_ground(icon: Node3D, box: AABB, ground: Callable) -> float:
 			total += float(ground.call(icon.transform * local))
 			count += 1
 	return total / float(count)
+
+## The model's footing down `depth` from its base: a plan with a plinth of its own (HouseKitCrown.PLAN_FOOT_META) sinks that plinth to the
+## depth, any other model gets the crag. Never both: a crag stretched under a plan's own plinth showed as a dark plate round it.
+static func lay_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary) -> void:
+	if icon.has_meta(HouseKitCrown.PLAN_FOOT_META):
+		HouseKitCrown.sink_plan_foot(icon, depth)
+	else:
+		add_foot(icon, box, depth, look)
 
 ## A crag of rock under the model from its base down `depth`, the box's rectangle and a little more.
 ## Never under a way-in model: the bake seats those (tests/test_entrance_no_foot.py).

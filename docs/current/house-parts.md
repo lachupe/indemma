@@ -120,7 +120,7 @@ A gate is always an opening in a block or a wall, and a hidden way is never draw
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
 
-The bake levels the land under the plan's own size: `building_fronts.plan_boxes()` reads it from the built file, for every plan with a `door_foot`. A plan's new size therefore needs a bake before its foot meets the ground all round.
+The bake levels the land under the plan's own size: `building_fronts.plan_boxes()` reads it from the built file of the forts and towers (`data/house_kit/outer/forts.json`) only, for every plan there with a `door_foot`; the homes of `outer_crowns.json` are not read by it (the bake stands those at their hand's own box). The footing of a plan with a plinth of its own is that plinth, sunk to the lowest land under it plus the game's foot sink (`ModelFooting.lay_foot()`); no crag of rock goes under it besides. A plan's new size therefore needs a bake before its foot meets the ground all round.
 What a plan holds under its doorstep is its `plinth`, which the footing leaves out: the doorstep stands on the ground and the plinth goes down into the slope. A plan on a gem's bed is sunk by the bed itself and has none.
 
 ## The houses of Rivendell and the Grey Havens

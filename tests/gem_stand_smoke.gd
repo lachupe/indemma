@@ -50,6 +50,7 @@ func run() -> void:
 		icon.free()
 	for file: String in DirAccess.get_files_at("res://data/house_kit/outer"):
 		check(HouseKitCrown.OUTER_FILES.has("res://data/house_kit/outer/" + file), "the game reads every file of outside plans: %s" % file)
+	_plan_foot()
 	_floor_model(surface)
 	_old_drawing(row)
 	_front()
@@ -62,6 +63,35 @@ func run() -> void:
 	_hedge_ring()
 	_lift()
 	end_test(1 if failed else 0)
+
+class Entering:
+	extends Node3D
+
+	var entry: Dictionary = {"room": "5567", "dir": "east"}
+	var catalogue: Variant = null
+
+
+## A plan with a plinth of its own stands on that one foot, sunk to the land: exactly one foot, and it reaches the lowest land under the plan
+## (a crag of the game's besides it showed as a dark plate hanging over the rock round the fortress at 5567).
+func _plan_foot() -> void:
+	var id: String = "space:the-last-bridge-fortress|5567:east"
+	check(HouseKitCrown.portal_ids().has(id), "the list of plans holds the forts: %s" % [HouseKitCrown.portal_ids()])
+	var way: Entering = Entering.new()
+	var icon := PortalIcon.new()
+	way.add_child(icon)
+	check(HouseKitCrown.build_portal(icon, "space:the-last-bridge-fortress"), "the fortress stands as its plan")
+	var box: AABB = ModelFooting.bounds(icon)
+	var air: float = 3.9
+	ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
+	ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
+	var feet: Array[Node] = icon.get_children().filter(func(child: Node) -> bool: return Placement.is_foot(child))
+	check(feet.size() == 1, "one foot under the fortress, not a crag on its plinth: %d" % feet.size())
+	for foot: Node in feet:
+		var node := foot as MeshInstance3D
+		var reach: float = (node.transform * node.mesh.get_aabb()).position.y if node != null and node.mesh != null else 0.0
+		check(reach <= box.position.y - air - ModelFooting.FOOT_SINK + 0.01, "the foot reaches the lowest land: %.2f, the air under the base %.2f" % [reach, air])
+	way.free()
+
 
 ## FIX.603: run pieces keep their own length (within RUN_STRETCH), cover their span, and stay out of the gates' openings.
 func _run_pieces() -> void:
