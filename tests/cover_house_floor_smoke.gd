@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const HOUSES: Array[String] = ["17823", "93651"]
+const MODEL_HOUSES: Array[String] = ["7574", "17700", "116125"]
 const AROUND: float = 8.0
 const INSIDE: float = 0.02
 const TOUCH: float = 0.3
@@ -168,6 +169,17 @@ func run() -> void:
 			if hook.layer == "grass":
 				check(int(got["edge"]) > 0, "grass still stands against the walls of %s" % id)
 		check(total > 0, "%s: blades planted by their roots alone did stand over the floor (%d)" % [id, total])
+	for id: String in MODEL_HOUSES:
+		app.navigator.request_room(id, true)
+		await await_frames_until(func() -> bool: return window.settled(), 120.0)
+		window.settle_now()
+		await await_frames_until(func() -> bool: return hooks.all(func(h: Node) -> bool: return h.source_read()), 60.0)
+		var before: int = 0
+		for hook: Node in hooks:
+			var got: Dictionary = stood(hook, {id: floor_of(hook, id)})[id]
+			before += (got["models_before"] as Array).size()
+			check_eq((got["models"] as Array).size(), 0, "FIX.1737: no %s model stands over the floor of %s" % [hook.layer, id])
+		check(before > 0, "%s: models cleared by their roots alone did stand over the floor (%d)" % [id, before])
 	if "--count" in OS.get_cmdline_user_args():
 		count_all()
 	end_test(1 if failed else 0)
