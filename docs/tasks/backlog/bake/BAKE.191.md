@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+nb1225, 2026-12-25: seven stops between 05:51 and 08:49 for a bake whose steps took 1,807 s. Four of them were bake steps (3, 5, 7s, 3) that a run on a copy of the store would have named before the hand-over; the look-ahead did not start after 3 and 5, because every later step reads them. Scratch versions exist: <storage>/bake-review-1221/redo.py and redo2.py (which steps a tip wakes), sides_full.py (the whole of 7s). Outcome: one tool that names the woken steps, runs them on a copy, never touches the real store, and prints one verdict for the PLEASE LAND message. The user's limits: a trial on the real map 'Only, if the load on arch is not high' (2026-12-23); the bake itself is not to run on past a fault (BAKE.181, parked).
