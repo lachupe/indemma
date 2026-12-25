@@ -1,5 +1,5 @@
 {
-  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness). top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
+  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence.",
   "frames": [
     "space:the-old-orc-caves",
     "space:sloping-corridor"
@@ -59,7 +59,23 @@
     "15317": 9.0,
     "15319": 9.0,
     "15320": 6.5,
-    "15283": "unseen"
+    "15283": "unseen",
+    "9417": 12.0,
+    "9232": 14.0,
+    "9234": 14.0,
+    "9235": 14.0,
+    "9238": 14.0,
+    "9236": 16.0,
+    "9331": 11.0,
+    "9478": 8.0,
+    "9483": 11.0
+  },
+  "ceiling_why": {
+    "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
+    "9232 9234 9235 9236 9238": "FEAT.776 (the user, 2026-12-25, as 9417): one hall, its roof the words of 9236: \"The roof vaults up to dizzying heights\"; 9236 highest, 9237 keeps its unseen roof (\"The roof is still beyond vision\"). 9233 is a chiselled square forge room off 9232 and keeps its own. Undo: drop these rooms from ceiling and this line.",
+    "9331": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"The ceiling is tall even for the tallest of trolls and would fit three across comfortably\". Undo: drop 9331 from ceiling and this line.",
+    "9478": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"The size of the cavern also hints at trolls of massive height\". Undo: drop 9478 from ceiling and this line.",
+    "9483": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"the cavern stretches yet higher above your head\". Undo: drop 9483 from ceiling and this line."
   },
   "domes": {
     "the Great Hall": {
