@@ -49,6 +49,6 @@ Fast: `fill_facts_wait_smoke`. Deeper: none needed, two counters. The laptop's t
 Updated: 2026-12-25
 Commit: perf/wall-facts-time-1225
 Implemented: RoomFill facts_ms and facts_batches; startup_watch writes them.
-Validation: running
-Next action: gate, then hand over
+Validation: quick_gate --landing passed (5 of 5 tests, 12 Python modules) on the rented machine; the review (storage/perf/bree-1225/review-218.md) covered the counters in the dropped branch and found no fault in them
+Next action: land
 Blockers / unverified: none
