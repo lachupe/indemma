@@ -5,11 +5,12 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh  # noqa: E402
-from bake.cave_shell import rooms as R  # noqa: E402
-from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.cave_shell import mesh, outline  # noqa: E402
+from bake.cave_shell import rooms as R, ways  # noqa: E402
+from bake.cave_shell.field import RIB_HALF, StoreyField, nearest, rect_rows  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
+from tests.test_cave_shell_ways import cave as one_way  # noqa: E402
 
 SPOTS = ((10, 10), (23, 7), (41, 30))
 OWNERS = ("natural", "rough", "finished")
@@ -17,15 +18,27 @@ WINDOW = {"at": [0.0, 8.0], "depth": 0.5, "height": 3.4, "near": 0.127, "width":
 ROCK = ("walls", "walls_high", "ceiling")
 
 
+def pair(owner, x, y, window):
+    a, b = room(1, x, y, owner=owner, ceiling=6.0), room(2, x, y + 1, owner=owner, ceiling=6.0)
+    p = place([a, b], [("1", "2")])
+    if window is not None:
+        p.windows = [("1", "north", window, "2"), ("2", "south", dict(window, at=[0.0, -8.0]), "1")]
+    return StoreyField(p, 0), a.centre[0], a.centre[1] + a.half[1]
+
+
 def caves(window):
     for owner in OWNERS:
         for x, y in SPOTS:
-            a, b = room(1, x, y, owner=owner, ceiling=6.0), room(2, x, y + 1, owner=owner, ceiling=6.0)
-            p = place([a, b], [("1", "2")])
-            if window is not None:
-                p.windows = [("1", "north", window, "2"), ("2", "south", dict(window, at=[0.0, -8.0]), "1")]
-            f = StoreyField(p, 0)
-            yield "%s at %s" % (owner, (x, y)), mesh.build(f), a.centre[0], a.centre[1] + a.half[1]
+            f, cx, line = pair(owner, x, y, window)
+            yield "%s at %s" % (owner, (x, y)), mesh.build(f), cx, line
+
+
+def overhead(parts, x, y):
+    v, _n, tri = parts["ceiling"]
+    for h in np.arange(1.0, 9.0, 0.05):
+        if C.segment_hits((x, 0.5, -y), (x, h, -y), v, tri).any():
+            return float(h)
+    return 9.0
 
 
 def half_open(parts, x, y, height, hand):
@@ -51,6 +64,42 @@ class Throats(unittest.TestCase):
         for said, parts, x, y in caves(WINDOW):
             self.assertLess(wide(parts, x, y, WINDOW["height"] - 0.2), wide(parts, x, y, 1.0) - 0.8, said)
 
+    def test_the_rock_over_an_opening_stands_in_line_with_the_wall_beside_it(self):
+        crown = WINDOW["height"]
+        for said, parts, x, line in caves(WINDOW):
+            for hand in (-1.0, 1.0):
+                reach = np.arange(0.0, 2.0, 0.05)
+                heights = [overhead(parts, x + 0.1, line + hand * d) for d in reach]
+                self.assertLess(heights[0], crown + 0.3, said)
+                leaves = next(d for d, h in zip(reach, heights) if h > crown + 0.5)
+                over = next(d for d, h in zip(reach, heights) if h > crown + 2.0)
+                self.assertLessEqual(over - leaves, 0.5, "%s: a slanting edge beside the opening" % said)
+                self.assertLessEqual(over, RIB_HALF + 0.1, "%s: the roof rises past the wall's face" % said)
+
+    def test_a_neck_away_from_its_opening_is_as_uneven_as_its_rooms_are(self):
+        for x, y in SPOTS:
+            swell = {}
+            for owner in OWNERS:
+                f, cx, line = pair(owner, x, y, WINDOW)
+                along = cx + np.linspace(-7.0, 7.0, 57)
+                swell[owner] = f.neck_swell(along, np.full(len(along), line))
+                self.assertEqual(float(np.max(swell[owner][np.abs(along - cx) <= WINDOW["width"] / 2.0])), 0.0, owner)
+            self.assertGreater(float(np.ptp(swell["natural"])), 0.4, (x, y))
+            self.assertLess(float(np.ptp(swell["finished"])), 0.15, (x, y))
+
+    def test_a_necks_swell_never_closes_a_seated_ways_opening(self):
+        p = one_way("down", "hole", at=(6.0, 3.0))
+        p.rooms["5"] = room(5, 11, 10)
+        p.links.append(("1", "5", "open", R.walking_path(p.rooms["1"], p.rooms["5"])))
+        p.windows = [("1", "east", WINDOW, "5"), ("5", "west", dict(WINDOW, at=[-8.0, 0.0]), "1")]
+        ways.seat({0: StoreyField(p, 0)}, p)
+        f = StoreyField(p, 0)
+        cx, cy = p.rooms["1"].centre
+        x, y = (side.ravel() for side in np.meshgrid(np.linspace(cx - 12.0, cx + 12.0, 241), np.linspace(cy - 12.0, cy + 12.0, 241)))
+        opening = nearest(rect_rows, f.shapes.collars, x, y) <= 0.0
+        self.assertTrue(opening.any())
+        self.assertEqual(float(np.max(f.neck_swell(x[opening], y[opening]))), 0.0)
+
     def test_a_figure_walks_through_every_opening(self):
         for window in (WINDOW, dict(WINDOW, width=2.8), None):
             for said, parts, x, y in caves(window):
@@ -67,6 +116,32 @@ class Throats(unittest.TestCase):
                     p.windows = [("1", "north", window, "2"), ("2", "south", dict(window, at=[0.0, -8.0]), "1")]
                 f = StoreyField(p, 0)
                 self.assertEqual(sum(len(e) for e in mesh.loose_edges(f, mesh.build(f))), 0, owner)
+
+
+class Split(unittest.TestCase):
+    def test_a_split_mesh_stays_whole_and_its_loops_in_order(self):
+        xs, ys = np.meshgrid(np.arange(5.0), np.arange(4.0))
+        pts = np.stack([xs.ravel(), ys.ravel()], axis=1)
+        tri = []
+        for j in range(3):
+            for i in range(4):
+                a = j * 5 + i
+                tri += [(a, a + 1, a + 6), (a, a + 6, a + 5)]
+        tri = np.array(tri)
+        loop = np.array([0, 1, 2, 3, 4, 9, 14, 19, 18, 17, 16, 15, 10, 5])
+        cell = np.zeros((len(tri), 1), np.int64)
+        for reach in (0.0, 1.0, 2.5, 9.0):
+            made, faces, _cell, loops, parents = outline.split(pts, tri, cell, [loop], lambda x, y, length: x + y < reach)
+            np.testing.assert_allclose(made[len(pts):], (made[parents[:, 0]] + made[parents[:, 1]]) / 2.0)
+            x, y = made[faces, 0], made[faces, 1]
+            twice = mesh.areas(x, y)
+            self.assertGreater(float(twice.min()), 0.0, reach)
+            self.assertAlmostEqual(float(twice.sum()) / 2.0, 12.0, msg=reach)
+            sides = [(int(t[i]), int(t[(i + 1) % 3])) for t in faces for i in range(3)]
+            edge = {(a, b) for a, b in sides if (b, a) not in sides}
+            ring = loops[0].tolist()
+            self.assertEqual(edge, set(zip(ring, ring[1:] + ring[:1])), reach)
+            self.assertEqual([k for k in ring if k < len(pts)], loop.tolist(), reach)
 
 
 class PartedFloors(unittest.TestCase):

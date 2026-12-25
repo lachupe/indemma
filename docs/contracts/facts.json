@@ -2104,6 +2104,8 @@
     "bake/cave_shell/field.py:throats",
     "bake/cave_shell/mesh.py:at_openings",
     "bake/cave_shell/mesh.py:arch_push",
+    "bake/cave_shell/mesh.py:crowned",
+    "bake/cave_shell/mesh.py:finer",
     "bake/cave_shell/mesh.py:parted_floors"
    ],
    "mirrors": [],

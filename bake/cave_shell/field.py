@@ -1057,10 +1057,12 @@ class StoreyField:
 
     def neck_swell(self, x, y):
         """How much thicker a neck's band stands than its frame asks, as uneven as its rooms' rock wanders (Finish.wander: a cut hall's runs
-        straight): nothing round its openings and off the walking lines, all of it SWELL_TO units past them."""
+        straight): nothing round its openings, round the openings of the seated ways (collars()) and off the walking lines, all of it SWELL_TO
+        units past them. ways.seat() keeps a way off the band as its frame asks it (off_necks()), which the swell never closes."""
         if not len(self.necks):
             return 0.0
         clear = np.minimum(nearest(rect_rows, self.shapes.windows, x, y), nearest(segment_rows, self.shapes.lines, x, y) - WALK_CLEAR)
+        clear = np.minimum(clear, nearest(rect_rows, self.shapes.collars, x, y))
         share = np.clip((clear - SWELL_FROM) / (SWELL_TO - SWELL_FROM), 0.0, 1.0)
         rough = 0.65 * value_noise(x / 2.7 + self.seed, y / 2.7 + 1.9) + 0.35 * value_noise(x / 1.2 + 6.1, y / 1.2 - self.seed)
         return share * share * (3.0 - 2.0 * share) * SWELL * self.finishes(x, y, ("wander",))[0] * np.clip(rough * 1.5 - 0.2, 0.0, 1.0)

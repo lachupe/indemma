@@ -1082,18 +1082,21 @@ def off_built_push(f, px, py, nx, ny, push):
     return np.where(inside, 0.0, push)
 
 
-def walls(f, loops, seed):
+def walls(f, loops, own, seed):
     """(the wall up to the rock's top), (the wall above it, seen only from inside), (the rim from the top out to the cap), [each loop's foot],
     [each loop's head]. No wall stands
     across a way leaving the shell: along a built room's side it crosses the band is left out (open_at()) and its cut ends stand upright
     on the side (upright_by_opening(), the jamb going on from there), at a way out's flat end it stands upright (at_way_ends()); and no
     wall point stands inside a built room (off_built_push()), nor its rim (rim_off_built()).
+    `own`: [bool] per loop, its points outline.cells() gave it. The rim's outer edge goes out from those alone, the points finer() put
+    between them lying on it: how far the rim reaches does not turn on how finely the line is cut (rim_unfolded() narrowed it to nothing
+    round a neck's end, a slot open to the floor).
     FIX.796 step 3: a loop's foot (its first row) stands on the cave's ground and its head (its last row) is the ceiling's edge: each a point
     of the loop's, in the loop's own order, that the floor and the ceiling take as their outer edge (hollow()). Lean and bump move them for
     both."""
     low_v, low_i, high_v, high_i, rim_v, rim_i, feet, heads = [], [], [], [], [], [], [], []
     low_n = high_n = rim_n = 0
-    for lp in loops:
+    for lp, mine in zip(loops, own):
         px, py = lp[:, 0], lp[:, 1]
         order = np.arange(len(px))
         e = 0.05
@@ -1103,7 +1106,7 @@ def walls(f, loops, seed):
         nx, ny = gx / size, gy / size
         tx, ty = np.roll(px, -1) - np.roll(px, 1), np.roll(py, -1) - np.roll(py, 1)
         if float(np.sum(tx * -ny + ty * nx)) < 0:      # the cave on the loop's left: one winding faces in
-            px, py, nx, ny, order = px[::-1], py[::-1], nx[::-1], ny[::-1], order[::-1]
+            px, py, nx, ny, order, mine = px[::-1], py[::-1], nx[::-1], ny[::-1], order[::-1], mine[::-1]
         fl, ce = heights(f, px, py)
         # the wall rises to the rock's top, never past its cap (rock_top()): where the rock rolls down at its edge (a way leaving the shell
         # near it, a hidden way's patch at its far end) the wall and its rim stood at full height over nothing (FIX.655: flaps at 110035)
@@ -1163,15 +1166,21 @@ def walls(f, loops, seed):
         # where it is wider so, the rim goes out along the loop's normals evened out: the outline's points stand on the grid's edges
         # (outline.cells()), close together round a corner, where the normals of points side by side turned so far that the rim folded
         # and was narrowed to nothing
+        along = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(px), np.diff(py)))])
+        around = along[-1] + np.hypot(px[0] - px[-1], py[0] - py[-1])
+        at = np.flatnonzero(mine)
+        px, py, nx, ny = px[at], py[at], nx[at], ny[at]
+
         def rim_width(nx, ny):
-            return rim_unfolded(px, py, nx, ny, rim_in_rock(f, px, py, nx, ny, rim_off_built(f, px, py, nx, ny, rim_to_ridge(f, px, py, nx, ny, RIM * rim_kept))))
+            return rim_unfolded(px, py, nx, ny, rim_in_rock(f, px, py, nx, ny, rim_off_built(f, px, py, nx, ny, rim_to_ridge(f, px, py, nx, ny, RIM * rim_kept[at]))))
 
         sx, sy = outline.smooth(np.stack([nx, ny], axis=1), RIM_EVEN).T
         size = np.maximum(np.hypot(sx, sy), 1e-6)
         even = rim_width(sx / size, sy / size) > rim_width(nx, ny) + 1e-6
         nx, ny = np.where(even, sx / size, nx), np.where(even, sy / size, ny)
         wide = rim_width(nx, ny)
-        ox, oy = px + nx * wide, py + ny * wide
+        ox = np.interp(along, along[at], px + nx * wide, period=around)
+        oy = np.interp(along, along[at], py + ny * wide, period=around)
         out = np.stack([ox, np.minimum(top + 0.2, rock_top(f, ox, oy, f(ox, oy), seed)[0]), -oy], axis=1)
         rim_v.append(np.concatenate([low[-1], out]))
         rim_i.append(without_open(quads(rim_n, 1, n), rim_n, n, gap))
@@ -1215,8 +1224,9 @@ def build(f, seed=SEED):
     # border (outline.cells())
     plan_pts, plan_tri, plan_cell, plan_loops = outline.cells(cx, cy, CF)
     loops = [f.soften(plan_pts[ids]) for ids in plan_loops]
+    coarse = len(plan_pts)
     plan_pts, plan_tri, plan_cell, plan_loops, loops = finer(f, plan_pts, plan_tri, plan_cell, plan_loops, loops)
-    wall, high, rim, feet, heads = walls(f, loops, seed)
+    wall, high, rim, feet, heads = walls(f, loops, [ids < coarse for ids in plan_loops], seed)
     rim = off_built(f, rim)
     used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
     (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None)
@@ -1299,14 +1309,15 @@ def hollow(f, pts, tri, loops, feet, heads, seed):
 
 
 RELAX = 60     # passes evening out how far the floor's and the ceiling's points near the walls moved (relaxed())
-UNTURN = 40    # passes that set a point of a cell turned over in the middle of its neighbours (relaxed())
+UNTURN = 200
 
 
 def relaxed(pts, tri, inner, px, py):
     """(x, y) of the inner points with their moves (from `pts` to (px, py), drag()) evened out over their neighbours, RELAX passes, the
     outline's points and the points drag() left in place held: a move read off the nearest outline point jumps where the nearest changes
     (round a corner, between two walls leaning in), and the cells there turned over (FIX.796 step 3: a ceiling showing its back). Then each
-    inner point of a cell still turned over goes to the middle of its neighbours, UNTURN passes at most."""
+    inner point of a cell still turned over goes to the middle of its neighbours where that leaves the worst of its cells better, UNTURN
+    passes at most: where no place turns them all back, going there all the same drew the points together, and the roof welded to itself."""
     mx, my = px - pts[:, 0], py - pts[:, 1]
     free = inner & ((mx != 0) | (my != 0))
     e = np.unique(np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1), axis=0)
@@ -1316,16 +1327,35 @@ def relaxed(pts, tri, inner, px, py):
         sx, sy = np.bincount(a, mx[b], len(pts)) / count, np.bincount(a, my[b], len(pts)) / count
         mx, my = np.where(free, sx, mx), np.where(free, sy, my)
     qx, qy = pts[:, 0] + mx, pts[:, 1] + my
+    order = np.random.RandomState(1).permutation(len(pts))
     for _ in range(UNTURN):
-        area = (qx[tri[:, 1]] - qx[tri[:, 0]]) * (qy[tri[:, 2]] - qy[tri[:, 0]]) - (qx[tri[:, 2]] - qx[tri[:, 0]]) * (qy[tri[:, 1]] - qy[tri[:, 0]])
+        area = areas(qx[tri], qy[tri])
         turned = np.zeros(len(pts), bool)
         turned[tri[area <= 0].reshape(-1)] = True
         turned &= inner
         if not turned.any():
             break
         sx, sy = np.bincount(a, qx[b], len(pts)) / count, np.bincount(a, qy[b], len(pts)) / count
-        qx, qy = np.where(turned, sx, qx), np.where(turned, sy, qy)
+        worst, then = np.full(len(pts), np.inf), np.full(len(pts), np.inf)
+        for corner in range(3):
+            x, y = qx[tri], qy[tri]
+            x[:, corner], y[:, corner] = sx[tri[:, corner]], sy[tri[:, corner]]
+            np.minimum.at(worst, tri[:, corner], area)
+            np.minimum.at(then, tri[:, corner], areas(x, y))
+        better = turned & (then > worst)
+        rank = np.where(better, order, -1)
+        top = np.full(len(pts), -1)
+        np.maximum.at(top, a, rank[b])
+        better &= rank > top
+        if not better.any():
+            break
+        qx, qy = np.where(better, sx, qx), np.where(better, sy, qy)
     return qx, qy
+
+
+def areas(x, y):
+    """Twice the signed plan area of each triangle of corners (x, y) [(triangles, 3)]: none or under, turned over."""
+    return (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (x[:, 2] - x[:, 0]) * (y[:, 1] - y[:, 0])
 
 
 def drag(pts, inner, line, to, chunk=4096):
