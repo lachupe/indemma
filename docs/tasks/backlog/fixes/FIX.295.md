@@ -83,3 +83,7 @@ Two rooms for the same class, now that FIX.246 is superseded:
 No newer picture of either is on record, so take one first. Part 2 of MAPEDIT.216, the boulders on the road, is in FEAT.169.
 
 Capture lines: `tributary-900:900:orbit:0:0.9:24`, `iron-bridge-238:238:orbit:270:0.8:26`
+
+## Look 2026-12-25
+
+Still there on the bake of 10:15: flat straight-edged plates at the falls of 110836; at 900 the water is a T of rectangles with a square corner; at 238 straight channels meet in a cross. Pictures in storage/topics/bugfixing-1224b/look-findings.md.
