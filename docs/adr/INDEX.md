@@ -285,6 +285,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale](0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) · accepted · hud, ui, windows, layout, settings, room-info
 - [0520 — One queue to MUME, owned by the core; an answer is matched by its words, then the empty line, then the order](0520-one-queue-to-mume-owned-by-the-core-an-answer-is-matched-by-its-words.md) · accepted · protocol, mmapper, input, hud
 - [0528 — A delayed skill is played on its figure from one table](0528-a-delayed-skill-is-played-on-its-figure-from-one-table.md) · accepted · skills, combat, animations, sound
+- [0557 — On a bridge people stand on the whole deck, and an empty heap takes no floor](0557-on-a-bridge-people-stand-on-the-whole-deck-and-an-empty-heap-takes-no.md) · accepted · combat, crowd, bridges
 
 ## Proposals
 
@@ -310,7 +311,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **audio**: 0213, 0272, 0274, 0276, 0380
 - **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555
 - **blue-mountains**: 0087, 0479, 0490
-- **bridges**: 0332, 0506
+- **bridges**: 0332, 0506, 0557
 - **bugs**: 0019
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
@@ -320,8 +321,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
 - **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556
-- **combat**: 0264, 0268, 0275, 0463, 0528
+- **combat**: 0264, 0268, 0275, 0463, 0528, 0557
 - **communication**: 0508
+- **crowd**: 0557
 - **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0492
