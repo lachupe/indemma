@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "at 37392 north and 37927 north the opening is clear and at 9204 east no black slit"}
 topic_plan: "self"
 fast_check: "tests/test_side_closers.py"
 deep_check: "a bake and the three captures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1669-1225"
+worktree: "mume3d-bf-1669"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1669", "branch": "fix/1669-1225", "started": "2026-12-25T04:30:49Z"}
 ---
 
 # FIX.1669 — A door slab fills half the opening at 37392 north and 37927 north; a black slit in the wall at 9204 east
