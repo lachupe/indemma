@@ -1,24 +1,22 @@
 ---
 id: "FIX.1733"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fix-1733"
+owner: "unassigned"
 verification: {"test": "When a play queued in send_waiting cannot be sent (entry gate closed or pager/send refused), it is either held with a notice or reports the refusal rather than dropping silently."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/account_pager_smoke.gd"
 deep_check: "No extra deep check beyond account_pager_smoke and account_screen_smoke"
 track: "Testing track"
-review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "db9025998402", "verdict": "land", "check": ["account_pager_smoke", "account_screen_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "fix-1733", "indemma-fixer subagent 8a6bf232"]
-stage: "baking"
-branch: "fix/1733-pager-silent-play@55f3dc9eee7887447bb6c9c17444fbbc8b902543"
-worktree: "mume3d-fix-1733"
-stage_note: "package nl1640"
-assignment: {"session": "fix-1733", "name": "fix-1733", "machine": "archalpha", "worktree": "mume3d-fix-1733", "branch": "fix/1733-pager-silent-play@55f3dc9eee7887447bb6c9c17444fbbc8b902543", "started": "2026-12-25T15:17:00Z"}
+landed: "db9025998402 2026-12-25"
+landed_work: "55f3dc9eee78"
+review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "db9025998402", "verdict": "land", "check": ["account_pager_smoke", "account_screen_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered", "landed": "db9025998402 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1733 — Play queued behind a paging character list is dropped silently when sending fails

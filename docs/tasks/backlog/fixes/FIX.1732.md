@@ -1,24 +1,22 @@
 ---
 id: "FIX.1732"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Testing track"
+owner: "unassigned"
 verification: {"test": "GroupCalls banner and line wrap and clamp within hud.bottom_span above the bottom bars, covering neither the Log nor the lower-right corner at 1280x720 and 1600x900."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/bottom_bars_smoke.gd"
 deep_check: "Layout check at 1280x720 and 1600x900; no extra deep check beyond bottom_bars_smoke"
 track: "Testing track"
-review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "b31b4bfd584e", "verdict": "land", "check": ["bottom_bars_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "indemma-fixer subagent 87680ce7"]
-stage: "baking"
-branch: "fix/1732-group-calls-log@c7445e1e19ed467225d7fb7699f0e60294accb27"
-worktree: "mume3d-fix-1732"
-stage_note: "package nl1640"
-assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1732", "branch": "fix/1732-group-calls-log@c7445e1e19ed467225d7fb7699f0e60294accb27", "started": "2026-12-25T15:15:19Z"}
+landed: "b31b4bfd584e 2026-12-25"
+landed_work: "c7445e1e19ed"
+review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "b31b4bfd584e", "verdict": "land", "check": ["bottom_bars_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered", "landed": "b31b4bfd584e 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1732 — Group calls banner and line centre on the whole screen and can overlap the Log
