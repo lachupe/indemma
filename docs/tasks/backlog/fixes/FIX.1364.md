@@ -15,7 +15,7 @@ branch: "fix/1364-whole-cell-model-1224"
 worktree: "mume3d-refix-b"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1364-whole-cell-model-1224", "started": "2026-12-24T18:14:18Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "6caf04ce67", "verdict": "hold", "check": ["test_house_model_owner.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b83bebe5de", "verdict": "land", "check": ["test_house_model_owner.py"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "by key removed from space:house-15120; all its keys are in SPACE_FIELDS", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1364 — A model a hand gives a whole cell or more is drawn small, and no building can span two rooms
@@ -94,4 +94,17 @@ fix/1364-whole-cell-model-1224 @ 7532988f35, pushed, not landed. Cause: hand_fro
 - check: test_house_model_owner.py
 - source: storage/verify-queue/review-repaired-1225.md
 - holders: indemma-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Independent review 2026-12-25 · b83bebe5de · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: b83bebe5de
+- verdict: land
+- check: test_house_model_owner.py
+- source: storage/verify-queue/review-repaired-1225.md
+- held_by: indemma-reviewer-1225
+- answers: by key removed from space:house-15120; all its keys are in SPACE_FIELDS
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
