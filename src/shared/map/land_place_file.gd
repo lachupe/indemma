@@ -4,20 +4,26 @@ extends RefCounted
 const NAME: String = "land_place.bin"
 const WRITER: String = "python3 -m bake.far.land_place WORLD"
 const MAGIC: String = "LPLC"
-const VERSION: int = 1
+const VERSION: int = 2
 const HEAD: int = 64
-const TILE_ROW: int = 40
+const TILE_ROW: int = 64
 const PATCH_ROW: int = 24
 const TILE_UNITS: int = 256
 const SIDE: int = 264
 const APRON: int = 4
 const POINTS: int = 132
 const LARGEST: int = 95000000
-const KIND_PAIR: int = 1
-const KIND_MINIATURE: int = 2
+const SHARES: int = 3
+const TONE_HALVES: int = 1
+const LAYERS: int = 12
 const PALETTE_BYTES: int = 12
 const LAYER_BYTES: int = SIDE * SIDE * 4
-const SIGHT_UNUSED: int = 255
+const KIND_PAIR: int = 1
+const KIND_MINIATURE: int = 2
+const KIND_ROOMS: int = 3
+const FRAME_AT: Array[int] = [0, 1, 2, 3, 5, 6]
+const ROOMS_RAW: int = SIDE * SIDE + LandPlaceTile.WHOLE * LandPlaceTile.WHOLE * 3 + SIDE * SIDE * 3
+const MINI_POINT: int = 185
 
 class Patch:
 	extends RefCounted
@@ -50,16 +56,19 @@ class TileRow:
 	extends RefCounted
 	var offset: int = 0
 	var length: int = 0
+	var near: int = 0
+	var far: int = 0
+	var cliff: int = 0
 	var first: int = 0
 	var count: int = 0
 	var palette: PackedByteArray = PackedByteArray()
-	var crc: int = 0
+	var spots: PackedByteArray = PackedByteArray()
 
 var side: int = SIDE
 var apron: int = APRON
-var shares: int = 0
-var layers: int = 0
-var tone_texel: int = 2
+var shares: int = SHARES
+var layers: int = LAYERS
+var codec: int = 0
 var pairs: Array[Pair] = []
 var miniatures: Array[Miniature] = []
 var _path: String = ""
@@ -73,7 +82,7 @@ static func open(folder: String) -> LandPlaceFile:
 	var file := LandPlaceFile.new()
 	var why: String = file.read(folder.path_join(NAME))
 	if not why.is_empty():
-		push_error("LandPlaceFile: %s holds no place pictures: %s (%s)" % [folder, why, WRITER])
+		push_warning("LandPlaceFile: %s holds no usable place pictures: %s; the near land draws from the far levels (%s)" % [folder, why, WRITER])
 		return null
 	return file
 
@@ -86,27 +95,27 @@ func read(path: String) -> String:
 	if length < HEAD or length >= LARGEST:
 		return "%s is %d bytes, not %d to %d" % [path.get_file(), length, HEAD, LARGEST]
 	var head: PackedByteArray = handle.get_buffer(HEAD)
-	if head.slice(0, 4).get_string_from_ascii() != MAGIC or head.decode_u32(4) != VERSION:
-		return "%s is not version %d of %s" % [path.get_file(), VERSION, MAGIC]
+	if head.slice(0, 4).get_string_from_ascii() != MAGIC:
+		return "%s is not a %s file" % [path.get_file(), MAGIC]
+	if head.decode_u32(4) != VERSION:
+		return "%s is version %d, this game reads version %d" % [path.get_file(), head.decode_u32(4), VERSION]
 	if head.decode_u32(8) != TILE_UNITS or head.decode_u16(12) != SIDE or head.decode_u16(14) != APRON:
 		return "its tile, side or apron differ from %d, %d, %d" % [TILE_UNITS, SIDE, APRON]
-	shares = head[16]
-	tone_texel = head[17]
-	layers = head[18]
-	if shares < 2 or shares > 3 or (tone_texel != 1 and tone_texel != 2) or layers != shares + 2 + (1 if tone_texel == 1 else 0):
-		return "its share layers %d, tone texel %d and layers %d do not agree" % [shares, tone_texel, layers]
-	if head[19] != 0 or not head.slice(40, HEAD).count(0) == HEAD - 40:
+	if head[16] != SHARES or head[17] != TONE_HALVES or head[18] != LAYERS or head[19] > 2:
+		return "its share layers, tone spacing, layers or codec differ from %d, %d, %d, 0 to 2" % [SHARES, TONE_HALVES, LAYERS]
+	codec = head[19]
+	if head.slice(40, HEAD).count(0) != HEAD - 40:
 		return "its reserved bytes are not zero"
 	var tiles: int = head.decode_u32(20)
 	var patches: int = head.decode_u32(24)
 	var words_at: int = head.decode_u32(28)
 	var words_length: int = head.decode_u32(32)
 	var words_raw: int = head.decode_u32(36)
-	var rows_end: int = HEAD + tiles * TILE_ROW + patches * PATCH_ROW
-	if rows_end > length or words_at + words_length > length:
+	var rows_bytes: int = tiles * TILE_ROW + patches * PATCH_ROW
+	if HEAD + rows_bytes > length or words_at + words_length > length:
 		return "its rows or words lie beyond the end of the file"
-	var rows: PackedByteArray = handle.get_buffer(tiles * TILE_ROW + patches * PATCH_ROW)
-	if rows.size() != tiles * TILE_ROW + patches * PATCH_ROW:
+	var rows: PackedByteArray = handle.get_buffer(rows_bytes)
+	if rows.size() != rows_bytes:
 		return "its rows are cut short"
 	var why: String = _read_tiles(rows, tiles, patches, length)
 	if not why.is_empty():
@@ -121,21 +130,24 @@ func read(path: String) -> String:
 	return _check_patches()
 
 func _read_tiles(rows: PackedByteArray, tiles: int, patches: int, length: int) -> String:
-	var layer_total: int = layers * LAYER_BYTES
 	for n: int in range(tiles):
 		var at: int = n * TILE_ROW
 		var row := TileRow.new()
 		var key := Vector2i(rows.decode_s32(at), rows.decode_s32(at + 4))
 		row.offset = rows.decode_u32(at + 8)
 		row.length = rows.decode_u32(at + 12)
-		row.first = rows.decode_u32(at + 16)
-		row.count = rows.decode_u16(at + 20)
-		row.palette = rows.slice(at + 24, at + 24 + PALETTE_BYTES)
-		row.crc = rows.decode_u32(at + 36)
-		if row.offset + row.length > length or row.first + row.count > patches or _tiles.has(key):
+		row.near = rows.decode_u32(at + 16)
+		row.far = rows.decode_u32(at + 20)
+		row.first = rows.decode_u32(at + 24)
+		row.count = rows.decode_u16(at + 28)
+		row.palette = rows.slice(at + 32, at + 44)
+		row.spots = rows.slice(at + 44, at + 56)
+		row.cliff = rows.decode_u32(at + 60)
+		var pictures: int = row.near + row.far + row.cliff
+		if (codec == 0) != (pictures == 0) or (codec != 0 and (row.near == 0 or row.far == 0 or row.cliff == 0)):
+			return "tile row %d has tone pictures that do not fit the codec %d" % [n, codec]
+		if row.offset + row.length + pictures > length or row.first + row.count > patches or _tiles.has(key):
 			return "tile row %d is out of bounds or repeated" % n
-		if layer_total <= 0:
-			return "no layers"
 		_tiles[key] = row
 	var base: int = tiles * TILE_ROW
 	for n: int in range(patches):
@@ -169,7 +181,7 @@ func _read_words(words: PackedByteArray) -> String:
 			var exit := Exit.new()
 			exit.from = TypedRead.text_of(triple[0])
 			exit.direction = TypedRead.text_of(triple[1])
-			exit.secret = TypedRead.int_val(triple[2]) == 1
+			exit.secret = TypedRead.flag_of(triple[2])
 			pair.exits.append(exit)
 		pairs.append(pair)
 	for raw: Variant in TypedRead.arr(doc, "miniatures"):
@@ -194,9 +206,11 @@ func _check_patches() -> String:
 			if patch.subject >= pairs.size() or patch.raw != 9 * points:
 				return "a pair patch holds a pair that is not there or the wrong size"
 		elif patch.kind == KIND_MINIATURE:
-			var tone: int = 4 * points if tone_texel == 2 else 16 * points
-			if patch.subject >= miniatures.size() or patch.raw != points * (1 + 16 * shares + 16 + 4) + tone:
+			if patch.subject >= miniatures.size() or patch.raw != MINI_POINT * points:
 				return "a miniature patch holds a miniature that is not there or the wrong size"
+		elif patch.kind == KIND_ROOMS:
+			if rect != Rect2i(0, 0, POINTS, POINTS) or patch.raw != ROOMS_RAW:
+				return "a patch without rooms is not the whole tile or the wrong size"
 		else:
 			return "a patch of kind %d" % patch.kind
 	return ""
@@ -211,6 +225,10 @@ func palette_of(tile: Vector2i) -> PackedByteArray:
 	var row: TileRow = _tiles.get(tile)
 	return row.palette if row != null else PackedByteArray()
 
+func spots_of(tile: Vector2i) -> PackedByteArray:
+	var row: TileRow = _tiles.get(tile)
+	return row.spots if row != null else PackedByteArray()
+
 func patches_of(tile: Vector2i) -> Array[Patch]:
 	var found: Array[Patch] = []
 	var row: TileRow = _tiles.get(tile)
@@ -218,108 +236,74 @@ func patches_of(tile: Vector2i) -> Array[Patch]:
 		found.assign(_patches.slice(row.first, row.first + row.count))
 	return found
 
-func composed(tile: Vector2i, laid: PackedInt32Array) -> Array[Image]:
-	var out: Array[Image] = []
+func decode(tile: Vector2i) -> LandPlaceTile:
 	var row: TileRow = _tiles.get(tile)
 	if row == null:
-		return out
+		return null
 	var handle: FileAccess = FileAccess.open(_path, FileAccess.READ)
 	if handle == null:
 		push_warning("LandPlaceFile: %s cannot be opened for tile %s" % [_path.get_file(), tile])
-		return out
+		return null
 	handle.seek(row.offset)
-	var total: int = layers * LAYER_BYTES
-	var raw: PackedByteArray = handle.get_buffer(row.length).decompress(total, FileAccess.COMPRESSION_ZSTD)
-	if raw.size() != total:
-		push_warning("LandPlaceFile: tile %s does not inflate to %d bytes" % [tile, total])
-		return out
-	var rows: Array[Patch] = patches_of(tile)
-	var order: PackedInt32Array = laid.duplicate()
-	order.sort()
-	var pair_rank := PackedByteArray()
-	pair_rank.resize(POINTS * POINTS)
-	var mini_rank := PackedByteArray()
-	mini_rank.resize(POINTS * POINTS)
-	var previous: int = -1
-	for index: int in order:
-		if index == previous or index < 0 or index >= rows.size():
-			continue
-		previous = index
-		var patch: Patch = rows[index]
-		handle.seek(patch.offset)
-		var body: PackedByteArray = handle.get_buffer(patch.length).decompress(patch.raw, FileAccess.COMPRESSION_ZSTD)
-		if body.size() != patch.raw:
-			push_warning("LandPlaceFile: patch %d of tile %s does not inflate to %d bytes" % [index, tile, patch.raw])
-			continue
-		if patch.kind == KIND_PAIR:
-			_lay_pair(raw, body, patch.rect, pair_rank)
-		else:
-			_lay_miniature(raw, body, patch.rect, mini_rank)
-	for n: int in range(layers):
-		out.append(Image.create_from_data(SIDE, SIDE, false, Image.FORMAT_RGBA8, raw.slice(n * LAYER_BYTES, (n + 1) * LAYER_BYTES)))
+	var frame: PackedByteArray = handle.get_buffer(row.length)
+	var near: PackedByteArray = handle.get_buffer(row.near)
+	var far: PackedByteArray = handle.get_buffer(row.far)
+	var cliff: PackedByteArray = handle.get_buffer(row.cliff)
+	var held: int = LAYERS if codec == 0 else FRAME_AT.size()
+	var raw: PackedByteArray = frame.decompress(held * LAYER_BYTES, FileAccess.COMPRESSION_ZSTD)
+	var out: LandPlaceTile = null
+	if raw.size() == held * LAYER_BYTES and near.size() == row.near and far.size() == row.far and cliff.size() == row.cliff:
+		out = LandPlaceTile.decoded(raw, FRAME_AT if codec != 0 else [], near, far, cliff)
+	if out == null:
+		push_warning("LandPlaceFile: tile %s is damaged or short and stays with the far levels" % tile)
 	return out
 
-func _lay_pair(raw: PackedByteArray, body: PackedByteArray, rect: Rect2i, rank: PackedByteArray) -> void:
-	var wide: int = rect.size.x
-	var high: int = rect.size.y
-	var points: int = wide * high
-	var broad: int = (shares + 1) * LAYER_BYTES
-	for j: int in range(high):
-		for i: int in range(wide):
-			var n: int = j * wide + i
-			var strength: int = body[8 * points + n]
-			if strength == 0:
+func composed(tile: Vector2i, laid: PackedInt32Array, lit: PackedByteArray) -> Array[Image]:
+	var out: Array[Image] = []
+	var row: TileRow = _tiles.get(tile)
+	var decoded: LandPlaceTile = decode(tile)
+	if row == null or decoded == null:
+		return out
+	var rows: Array[Patch] = patches_of(tile)
+	var handle: FileAccess = FileAccess.open(_path, FileAccess.READ)
+	if handle == null:
+		return out
+	var shown: PackedByteArray = lit
+	if shown.size() != LandPlaceRooms.LIT_SIDE * LandPlaceRooms.LIT_SIDE:
+		shown = PackedByteArray()
+		shown.resize(LandPlaceRooms.LIT_SIDE * LandPlaceRooms.LIT_SIDE)
+	var order: PackedInt32Array = laid.duplicate()
+	order.sort()
+	var wanted: Array[Patch] = []
+	var previous: int = -1
+	for index: int in order:
+		if index != previous and index >= 0 and index < rows.size() and rows[index].kind != KIND_ROOMS:
+			wanted.append(rows[index])
+		previous = index
+	for patch: Patch in rows:
+		if patch.kind == KIND_ROOMS and shown.count(1) < shown.size():
+			var body: PackedByteArray = _body(handle, patch)
+			if not body.is_empty():
+				LandPlaceRooms.lay(decoded, body, shown)
+	for kind: int in [KIND_MINIATURE, KIND_PAIR]:
+		var rank := PackedByteArray()
+		rank.resize(POINTS * POINTS)
+		for patch: Patch in wanted:
+			if patch.kind != kind:
 				continue
-			var px: int = rect.position.x + i
-			var py: int = rect.position.y + j
-			var at_a: int = broad + (py * SIDE + POINTS + px) * 4
-			var at_b: int = broad + ((POINTS + py) * SIDE + px) * 4
-			var wet: int = maxi(raw[at_a + 3], body[n * 4 + 3])
-			if strength > rank[py * POINTS + px]:
-				rank[py * POINTS + px] = strength
-				for c: int in range(3):
-					raw[at_a + c] = body[n * 4 + c]
-				for c: int in range(4):
-					raw[at_b + c] = body[4 * points + n * 4 + c]
-			raw[at_a + 3] = wet
-
-func _lay_miniature(raw: PackedByteArray, body: PackedByteArray, rect: Rect2i, rank: PackedByteArray) -> void:
-	var wide: int = rect.size.x
-	var high: int = rect.size.y
-	var points: int = wide * high
-	var wide1: int = wide * 2
-	var share_bytes: int = points * 16
-	var shares_at: int = points
-	var facts_at: int = shares_at + shares * share_bytes
-	var tone_at: int = facts_at + share_bytes
-	var tone_bytes: int = points * 4 if tone_texel == 2 else share_bytes
-	var marks_at: int = tone_at + tone_bytes
-	var broad: int = (shares + 1) * LAYER_BYTES
-	var own_tone: int = (shares + 2) * LAYER_BYTES
-	for j: int in range(high):
-		for i: int in range(wide):
-			var n: int = j * wide + i
-			var strength: int = body[n]
-			var px: int = rect.position.x + i
-			var py: int = rect.position.y + j
-			if strength == 0 or strength <= rank[py * POINTS + px]:
+			var body: PackedByteArray = _body(handle, patch)
+			if body.is_empty():
 				continue
-			rank[py * POINTS + px] = strength
-			for b: int in range(2):
-				for a: int in range(2):
-					var local: int = (2 * j + b) * wide1 + 2 * i + a
-					var texel: int = ((2 * py + b) * SIDE + 2 * px + a) * 4
-					for s: int in range(shares):
-						_copy(body, shares_at + s * share_bytes + local * 4, raw, s * LAYER_BYTES + texel)
-					_copy(body, facts_at + local * 4, raw, shares * LAYER_BYTES + texel)
-					if tone_texel == 1:
-						_copy(body, tone_at + local * 4, raw, own_tone + texel)
-			if tone_texel == 2:
-				_copy(body, tone_at + n * 4, raw, broad + (py * SIDE + px) * 4)
-			_copy(body, marks_at + n * 4, raw, broad + ((POINTS + py) * SIDE + POINTS + px) * 4)
+			if kind == KIND_PAIR:
+				decoded.lay_pair(body, patch.rect, rank)
+			else:
+				decoded.lay_miniature(body, patch.rect, rank)
+	return decoded.images()
 
-static func _copy(from: PackedByteArray, at: int, into: PackedByteArray, to: int) -> void:
-	into[to] = from[at]
-	into[to + 1] = from[at + 1]
-	into[to + 2] = from[at + 2]
-	into[to + 3] = from[at + 3]
+func _body(handle: FileAccess, patch: Patch) -> PackedByteArray:
+	handle.seek(patch.offset)
+	var body: PackedByteArray = handle.get_buffer(patch.length).decompress(patch.raw, FileAccess.COMPRESSION_ZSTD)
+	if body.size() != patch.raw:
+		push_warning("LandPlaceFile: a patch of %s does not inflate to %d bytes and is not laid" % [_path.get_file(), patch.raw])
+		return PackedByteArray()
+	return body
