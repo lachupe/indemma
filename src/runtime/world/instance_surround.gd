@@ -341,9 +341,13 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%s|%d|%d|%s|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%s|%d|%d|%s|%s|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
-		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey)]
+		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey),
+		under_open_sky(catalogue, window)]
+
+static func under_open_sky(catalogue: MapCatalogue, window: MapWindow) -> bool:
+	return catalogue.room_table.has(window.current) and BakedRooms.look_sky(catalogue, window.current) == OPEN
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -403,6 +407,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, window.current),
 		left_to_land(window, space))
 	state["window"] = window
+	state["open_sky"] = under_open_sky(catalogue, window)
 	return state
 
 static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, storey: int, origin: Vector3i, name: String,
@@ -411,8 +416,10 @@ static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: St
 	var under: Array[String] = []
 	var wedges: Array[Dictionary] = []
 	var wells: Array[Rect2] = []
+	var ways_up: Array[Rect2] = []
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "space": space, "storey": storey,
 		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells,
+		"ways_up": ways_up, "open_sky": false,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
 		"inside": inside, "left": left}
 
@@ -487,6 +494,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			holes.append(hole)
 			if known and bool(state["land"]):
 				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin))
+				(state["ways_up"] as Array[Rect2]).append_array(LandHoles.way_up_cut(catalogue, id, origin))
 			if overlay != null and known:
 				var resolved: Dictionary = overlay.resolve(catalogue, id)
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
@@ -580,7 +588,8 @@ static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
 static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Dictionary:
 	if not bool(state["land"]):
 		return {}
-	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"])
+	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"], bool(state["open_sky"]),
+		state["ways_up"])
 
 static func gather_end(state: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = state["catalogue"]

@@ -108,6 +108,7 @@ func run() -> void:
 	hidden.queue_free()
 	check_shell_well()
 	check_shell_wiring()
+	check_way_up()
 	end_test(1 if failed else 0)
 
 func cave_land() -> FrameLandFile:
@@ -302,3 +303,31 @@ func check_shell_wiring() -> void:
 	var sheets_whole: Array = (plain["land"]["water"] as Dictionary).values()
 	check(mesh_over(sheets_whole, opening["w1"]) > 0 and mesh_over(sheets, opening["w1"]) == mesh_over(sheets_whole, opening["w1"]),
 		"a room in a water body keeps its sheet whole (%d of 25, without wells %d)" % [mesh_over(sheets, opening["w1"]), mesh_over(sheets_whole, opening["w1"])])
+
+func check_way_up() -> void:
+	var map: MapCatalogue = cave_map()
+	cave_frame(map, map.layout.rect_of("w1").get_center())
+	var middle: Vector2 = map.layout.rect_of("d1").get_center() * Grid.SIZE
+	var stand: float = map.layout.ground.stand_height("d1")
+	var climb: Dictionary = {"lo": "d1", "profile": PackedVector3Array([Vector3(middle.x, stand, -middle.y),
+		Vector3(middle.x + 6.0, stand + 4.6, -middle.y)])}
+	var records: WayRecords = map.get_meta(WayRecords.HELD)
+	records.rooms["d1"] = {"up": WayRecords.encode("up", {"way": "stairs", "at": [0.0, 0.0], "drawn_here": true,
+		"ground_way": climb}).merged({"room_name": "Room d1"})}
+	map.set_meta(&"way_records_ours", true)
+	var run := Rect2(middle.x, -middle.y, 6.0, 0.0).grow(WayShape.width() * 0.5)
+	var cuts: Array[Rect2] = LandHoles.way_up_cut(map, "d1", Vector3i.ZERO)
+	check(cuts.size() == 1 and near(cuts[0], run), "a way up's run over the ground is kept clear from foot to head, the way's width: %s (%s)" % [cuts, run])
+	check(LandHoles.way_up_cut(map, "u1", Vector3i.ZERO).is_empty(), "a room with no way up keeps none")
+	var left: Dictionary[String, bool] = {}
+	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 1, Vector3i.ZERO, "cave", &"", left)
+	InstanceSurround.gather_some(state, -1)
+	state["open_sky"] = true
+	var land: Dictionary = InstanceSurround.land_of(state, [Color.WHITE], [])
+	check(land.get("open_sky") == true and land.get("ways_up") == cuts, "the land is made with the sky and the ways up gathered: %s" % [land.get("ways_up")])
+	var window := MapWindow.new()
+	for look: String in [SkyRule.OPEN, SkyRule.ROOFED, SkyRule.UNDERGROUND]:
+		BakedFixture.room_rows(map, {"d1": {"look_sky": look}})
+		window.current = "d1"
+		check(InstanceSurround.under_open_sky(map, window) == (look == SkyRule.OPEN), "standing under %s, the sky is open: %s" % [look, look == SkyRule.OPEN])
+	window.free()
