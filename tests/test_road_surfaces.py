@@ -53,6 +53,23 @@ class StreetSurface(unittest.TestCase):
             for people in rs.STREET_PEOPLE:
                 self.assertEqual(rs.street_surface(said, {"culture": people}), said)
 
+    def test_dark_squared_stones_are_their_own_surface_and_plain_squared_stones_are_setts(self):
+        self.assertEqual(rs.words_say("paved road of dark squared stones", WORDS)[0], "dark_setts")
+        self.assertEqual(rs.words_say("a road of squared stones", WORDS)[0], "setts")
+        self.assertEqual(rs.words_say("dark roads leave the square", WORDS)[0], None)
+        self.assertEqual(rs.words_say("Large square stones that have turned grey and dark green", WORDS)[0], "setts")
+        found = rs.own_road("ROAD", lc3("paved", "worn", "dark stones cut into squares"), path("paved road of dark squared stones"), None, WORDS)
+        self.assertEqual(found, ("dark_setts", "worn", "reading"))
+
+    def test_the_surface_number_fits_its_four_bits_and_none_is_still_zero(self):
+        self.assertLessEqual(len(cc.ROAD_SURFACES), cc.ROAD_SURFACE_MASK + 1)
+        self.assertEqual(cc.ROAD_SURFACES[0], "unknown")
+        self.assertEqual(cc.ROAD_SURFACES.index("dark_setts"), cc.ROAD_SURFACE_MASK)
+        self.assertEqual(cc.ROAD_SURFACES.count("dark_setts"), 1)
+        s, c = cc.split_road(cc.set_road(cc.pack_region(1, 0, 1.0, 0), cc.ROAD_SURFACES.index("dark_setts"), 3))
+        self.assertEqual((int(s), int(c)), (cc.ROAD_SURFACE_MASK, 3))
+        self.assertEqual(int(cc.split_road(cc.pack_region(1, 0, 1.0, 0))[0]), 0)
+
     def test_a_people_without_paving_or_no_people_leaves_flags(self):
         for materials in ({"culture": "mannish"}, {"culture": "numenorean"}, {}, {"culture": ""}):
             self.assertEqual(rs.street_surface("flags", materials), "flags")

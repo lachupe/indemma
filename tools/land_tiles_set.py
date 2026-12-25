@@ -32,7 +32,7 @@ MOTTLE_SPAN = 0.2
 TILES_STRENGTH = 0.55
 STONE_KINDS = {"field": (7, 0.27, 32, 0.45), "street_broken": (8, 0.46 * 0.58, 36, 0.45), "street_flags": (8, 0.46 * 0.58, 36, 0.0), "setts": (2, 0.2, 36, 0.0),
                "flags": (1, 0.46, 18, 0.0), "gravel": (5, 0.085, 88, 0.45), "rocks": (6, 0.42, 20, 0.45)}
-STONE_OF = {"paved": "field", "cobbles": "field", "broken": "street_broken", "flagstones": "street_flags", "setts": "setts", "dwarven_tiles": "flags",
+STONE_OF = {"paved": "field", "cobbles": "field", "broken": "street_broken", "flagstones": "street_flags", "setts": "setts", "dark_setts": "setts", "dwarven_tiles": "flags",
             "gravel": "gravel", "stony": "rocks"}
 STONE_WEARS = {"worn": (0.35, 0.12, 0.025), "ruined": (0.55, 0.3, 0.1)}
 STREET_WORN = (0.27, 0.10, 0.016)
