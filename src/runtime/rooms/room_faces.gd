@@ -504,10 +504,10 @@ static func face_openings(step: Dictionary, plane: Vector3, tangent: Vector3) ->
 static func face_lifted(opened: Array[Vector3], along: float, lower: float, upper: float) -> Vector2:
 	if not face_in_opening(opened, along):
 		return Vector2(lower, upper)
-	var lintel: float = opened[0].z
+	var lintel: float = -INF
 	for opening: Vector3 in opened:
 		if along > opening.x and along < opening.y:
-			lintel = opening.z
+			lintel = maxf(lintel, opening.z)
 	return Vector2(minf(maxf(lower, lintel), upper), upper) if lower <= upper else Vector2(lower, minf(maxf(upper, lintel), lower))
 
 static func face_in_opening(opened: Array[Vector3], along: float) -> bool:

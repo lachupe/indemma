@@ -32,6 +32,7 @@ func run() -> void:
 			inside += 1
 	check(inside == 0, "no face stands in the opening of a piece: %d points" % inside)
 	check(RoomFaces.in_piece({"face": true}, Vector2(4.0, 4.0)) == {"face": true}, "a side without openings is left as it is")
+	overlapping()
 	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if result.error.is_empty():
@@ -47,6 +48,18 @@ func real_ways(catalogue: MapCatalogue) -> void:
 		check(is_equal_approx(half[0].x, middle), "the opening is cut at the half-wide room's middle, %s from the room above: %s" % [middle, half[0].x])
 	var whole: Array[Vector3] = MapRoomView.openings_of(catalogue, "101439", 1, "101438")
 	check(whole.size() == 1 and is_equal_approx(whole[0].x, 0.0), "a way between whole rooms opens at their common middle: %s" % [whole])
+	var west: Array[Vector3] = MapRoomView.openings_of(catalogue, "101439", 0, "119419")
+	check(west.size() == 1 and is_equal_approx(west[0].x, 0.0), "a way on the west side opens at the common middle: %s" % [west])
+	var east: Array[Vector3] = MapRoomView.openings_of(catalogue, "101439", 2, "101436")
+	check(east.size() == 1 and is_equal_approx(east[0].x, 0.0), "a way on the east side opens at the common middle: %s" % [east])
+	var raised: Array[Vector3] = MapRoomView.openings_of(catalogue, "60809", 1, "60841")
+	check(raised.is_empty(), "a way of a room that stands higher leaves the wall below it whole: %s" % [raised])
+
+func overlapping() -> void:
+	var both: Array[Vector3] = [Vector3(0.0, 4.0, 3.0), Vector3(2.0, 6.0, 5.0)]
+	check(is_equal_approx(RoomFaces.face_lifted(both, 3.0, 0.0, 9.0).x, 5.0), "where openings overlap the highest lintel counts")
+	check(is_equal_approx(RoomFaces.face_lifted(both, 1.0, 0.0, 9.0).x, 3.0), "outside the overlap each opening keeps its own lintel")
+	check(is_equal_approx(RoomFaces.face_lifted([Vector3(2.0, 6.0, 5.0), Vector3(0.0, 4.0, 3.0)] as Array[Vector3], 3.0, 0.0, 9.0).x, 5.0), "the order of the openings does not matter")
 
 func within(rows: FaceRows, high: bool) -> int:
 	var count: int = 0

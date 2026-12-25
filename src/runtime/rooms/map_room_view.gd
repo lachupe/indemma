@@ -613,10 +613,14 @@ static func abuts(layout: MapLayout, id: String, side: int, across: String) -> b
 		else (mine.position.x < theirs.end.x and theirs.position.x < mine.end.x)
 	return on_line and overlaps
 
+const OPENING_SLACK: float = 0.1
+
 static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: String) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	var layout: MapLayout = catalogue.layout
 	if across.is_empty() or not abuts(layout, id, side, across) or absf(layout.ground.floor_gap(across, id)) >= Grid.LEVEL_HEIGHT * 6.0:
+		return found
+	if layout.ground.floor_gap(across, id) > OPENING_SLACK or WayRecords.side_concealed(catalogue, across, Grid.SIDES[(side + 2) % 4]):
 		return found
 	var rows: Dictionary = WayRecords.sides(catalogue)
 	var ways: BakedEdges = BakedEdges.of(catalogue)
