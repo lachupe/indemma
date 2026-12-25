@@ -273,6 +273,14 @@ class Owner(unittest.TestCase):
         self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
         self.assertEqual((unseated, unlaid), ([], []))
 
+    def test_a_door_of_a_flet_with_the_citys_screens_hangs_in_the_screen(self):
+        bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
+        self.assertEqual(walls(bare)[2], [(KEY, "seat unlaid")])
+        with mock.patch.object(aloft_tree, "screened_flets", return_value=frozenset({"a"})):
+            answers, unseated, unlaid = walls(bare)
+        self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "none"})
+        self.assertEqual((answers[KEY]["hinge"], unseated, unlaid), ("a", [], []))
+
     def test_a_gate_under_a_gate_tower_hangs_in_the_room_that_holds_the_tower(self):
         res = dict(passes(), ring={"tower_gate": [KEY]})
         for holds in ("a", "b"):

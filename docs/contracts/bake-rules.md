@@ -319,7 +319,8 @@ A room whose name says gate, bridge, tower, platform, hall, talan or flet stays 
 
 **5.21 A flet of the city's kit gets no canopy.** The side step lays no leaves and no limb at the sides of a room listed under `flets` in `data/house_kit/mallorn_frames.json`: the game draws its deck, arms and rail.
 The side files name such a side as held, reason `flet`; a room up a tree that is not listed and has no canopy still stops the bake.
-*Held by* `tests/test_aloft_tree.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
+Where the flet's `rail` is `screen`, the city's screen is the wall of its sides, and a way's door hangs in it (`aloft_tree.screened_flets()`).
+*Held by* `tests/test_aloft_tree.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`, `tests/test_leaf_seat.py`.
 *From* 0505, FEAT.751.
 
 **5.22 A room that a dressed city draws itself gets no side pieces.** The side step lays nothing on the sides of a room listed under `laid` in `data/house_kit/mallorn_frames.json` (a gate's lane through the city's wall, the bridge before it): floor, walls, gate and rails are parts of the city.
