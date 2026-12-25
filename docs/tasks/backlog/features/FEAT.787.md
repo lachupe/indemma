@@ -14,10 +14,10 @@ deep_check: "Headless stand-in play session opening Shop, Guild, Inn, Trophies, 
 track: "Testing track"
 review: {"reviewer": "indemma-reviewer subagent 802406e0", "day": "2026-12-25", "sha": "4de30e75d9ee", "verdict": "land", "check": ["test_play_server.py"], "source": "subagent 802406e0-22ae-4c8f-bb42-39c1eb39204f", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "indemma-fixer subagent e0aae5ed"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/787-standin-trade-news@4de30e75d9ee66ddcf891637b700f5df771d5441"
 worktree: "mume3d-feat-787"
-stage_note: "ready for coordinator; review LAND (test_play_server.py) recorded"
+stage_note: "package nl1845"
 assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-787", "branch": "feat/787-standin-trade-news@4de30e75d9ee66ddcf891637b700f5df771d5441", "started": "2026-12-25T16:53:36Z"}
 ---
 

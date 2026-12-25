@@ -14,10 +14,10 @@ deep_check: "rented.sh gate --landing with guide_smoke.gd + user visual check of
 track: "UX & UI track"
 review: {"reviewer": "indemma-reviewer (8dfbf7af)", "day": "2026-12-25", "sha": "cf5f0eb30b", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 8dfbf7af-8699-4305-ba15-90fd67f69c6d", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/guide-pipeline-1225@cf5f0eb30b"
 worktree: "mume3d-guide-pipeline"
-stage_note: "Ready for coordinator: reviewed PASS (cf5f0eb30b), rented.sh gate --landing PASSED (5/5 Godot smokes + 29/29 Python modules)"
+stage_note: "package nl1845"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pipeline", "branch": "feat/guide-pipeline-1225@cf5f0eb30b", "started": "2026-12-25T16:57:00Z"}
 ---
 

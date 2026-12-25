@@ -13,10 +13,10 @@ verification: {"test": "action_bar_smoke, test_default_bindings: F1-F12 bind #sl
 topic_plan: "self"
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "a0d645794b84", "verdict": "land", "check": ["test_default_bindings.py", "action_bar_smoke", "fight_keys_smoke", "slot_bindings_smoke", "slot_switch_smoke", "hud_round3_smoke"], "source": "storage/small-fixes-1225/review-786.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/fkeys-slots-1225@a0d645794b849e21d1fd45dfe5bd19688b765365"
 worktree: "mume3d-fkeys-slots"
-stage_note: "reviewed LAND, quick_gate --landing PASSED (12/12 + fight_keys_smoke + slot_switch_smoke + 28 Python modules)"
+stage_note: "package nl1845"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-fkeys-slots", "branch": "feat/fkeys-slots-1225@a0d645794b849e21d1fd45dfe5bd19688b765365", "started": "2026-12-25T17:16:09Z"}
 ---
 
