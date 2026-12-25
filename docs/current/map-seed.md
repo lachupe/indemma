@@ -62,6 +62,8 @@ The write of a read is the same bytes; the readers refuse anything the writer wo
   the file was left. A step 8m run by hand is taken only after step 9 has written the manifest. A changed rule is not seen: after changing in a checkout the parser or how a word of a
   room or an exit is derived (the door rule, the finished flags), run 8m again (`python3 -m bake.rooms.map_table --out=data/world`,
   4.4 s), or run from the text (`rm data/world/map.var`), before judging the result. In a bake the changed code wakes 8m by itself.
+  The manifest's `arg:map` is the land step's, so step 9 refuses a release whose step 8m read another seed than the land step
+  (the seed edited while the bake ran): run the bake again.
 - Parity: tests/fixtures/parity/map_seed/ and map_seed.json (tests/test_map_seed.py, tests/map_seed_smoke.gd).
 - bake/shared/paths.py map_path(), map.conf and the client's default map (res://data/map, in a release's world pack) are the seed.
 
