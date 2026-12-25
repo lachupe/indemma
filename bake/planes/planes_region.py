@@ -446,8 +446,8 @@ def core_reaching(box, ci, cj, stairs, margin, others=(), at_face=(), faces=froz
     ground runs out to its foot (FIX.977, FIX.1675). The bounds: never onto another room's core box (`others`), never across a side that
     carries a face (`faces`), the land under the points it takes within a step of the floor (`level`), and no more than STAIR_GROW_MOST
     points past the reach of `at_face`, the stairs at a face of their own (ADR 0287): the sides they reach are not held by `faces`, and
-    the land under what they reach is not asked. None where the stair stands on or within `margin` of another room's core or the bounds
-    refuse the reach."""
+    the land under what they reach is not asked; with another stair as well, only the points inside the at-face reach go unasked. None where the
+    stair stands on or within `margin` of another room's core or the bounds refuse the reach."""
     c0, c1, c2, c3 = box
     own = reach_box(box, at_face, ci, cj, margin)
     free = {"w": own[0] < c0, "e": own[1] > c1, "n": own[2] < c2, "s": own[3] > c3}
@@ -457,6 +457,11 @@ def core_reaching(box, ci, cj, stairs, margin, others=(), at_face=(), faces=froz
     if reached[0] < own[0] - most or reached[1] > own[1] + most or reached[2] < own[2] - most or reached[3] > own[3] + most:
         return None
     out = (reached[0] < c0, reached[1] > c1, reached[2] < c2, reached[3] > c3)
+    mixed = bool(at_face) and {tuple(s) for s in stairs} != {tuple(s) for s in at_face}
+
+    def exempt(i, j):
+        on_free_side = (free["w"] and i < c0) or (free["e"] and i >= c1) or (free["n"] and j < c2) or (free["s"] and j >= c3)
+        return on_free_side and (not mixed or (own[0] <= i < own[1] and own[2] <= j < own[3]))
 
     def clear(b):
         points = [(i, j) for i in range(b[0], b[1]) for j in range(b[2], b[3]) if not (box[0] <= i < box[1] and box[2] <= j < box[3])]
@@ -464,7 +469,7 @@ def core_reaching(box, ci, cj, stairs, margin, others=(), at_face=(), faces=froz
             return False
         if level is None:
             return True
-        asked = [(i, j) for i, j in points if not ((free["w"] and i < c0) or (free["e"] and i >= c1) or (free["n"] and j < c2) or (free["s"] and j >= c3))]
+        asked = [(i, j) for i, j in points if not exempt(i, j)]
         return core_may_become(box, b, asked, level) is not None
 
     def grown(b, sides):

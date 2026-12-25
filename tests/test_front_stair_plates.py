@@ -147,6 +147,18 @@ class NotAtAFace(unittest.TestCase):
         made = R.core_holding_stairs(CORE, CI, CJ, west, MARGIN, steep, within=CORE, faces=frozenset("w"), at_face=west)
         self.assertTrue(R.core_holds(made, CI, CJ, west, MARGIN))
 
+    def test_another_stair_in_a_room_with_a_stair_at_a_face_asks_the_land_it_adds(self):
+        west = [at(-6.0, 0.0)]
+        both = west + [at(-8.0, 0.0)]
+        own = R.reach_box(CORE, west, CI, CJ, MARGIN)
+
+        def steep(points):
+            return pf.STEP_MAX + 0.1 if any(i < own[0] for i, _j in points) else 0.0
+        faces = frozenset("w")
+        self.assertIsNotNone(R.core_reaching(CORE, CI, CJ, west, MARGIN, at_face=west, faces=faces, level=steep))
+        self.assertIsNone(R.core_reaching(CORE, CI, CJ, both, MARGIN, at_face=west, faces=faces, level=steep))
+        self.assertIsNotNone(R.core_reaching(CORE, CI, CJ, both, MARGIN, at_face=west, faces=faces, level=flat))
+
     def test_a_gems_held_bed_is_ground_no_core_reaches_onto(self):
         def gem(place):
             return {"id": "gem.x", "laid": True, "rooms": {"1": place}, "half": [3.5, 3.5], "level": 0.0, "centre": [2.4375, -1.9375], "turn": 0}
