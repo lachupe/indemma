@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-large-foyer-14337055",
  "space": "space:a-large-foyer-3",
- "bundle_hash": "63e04dff2e43",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An abandoned log meeting hall of Elves and Dwarves in Eregion: a hidden door from the forest opens into a foyer and a ruined feasting hall, behind which a kitchen is dug into the hill. Steep steps under a hidden trapdoor lead down to a stone-walled cellar, and from there a concealed stone-lined tunnel runs south to a passage with a secret vault behind a tapestry and a hidden slab up into a thick clump of trees by the Redhorn Way.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Stepping inside the abandoned building"
+   "quote": "Stepping inside the abandoned building",
+   "text_hash": "fd84b26796f6"
   },
   {
    "key": "mume:13899006",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the wood structure slowly decays around them"
+   "quote": "the wood structure slowly decays around them",
+   "text_hash": "743e35c0ecac"
   },
   {
    "key": "mume:14337055",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "Cutting this room out of the hill"
+   "quote": "Cutting this room out of the hill",
+   "text_hash": "847f0fb7db64"
   },
   {
    "key": "mume:12269942",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "surrounded on all sides by the cool"
+   "quote": "surrounded on all sides by the cool",
+   "text_hash": "dd8d2a8b2a95"
   },
   {
    "key": "mm:15002",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "an underground refuge for the Noldor Elves"
+   "quote": "an underground refuge for the Noldor Elves",
+   "text_hash": "67c228ec3c8e"
   },
   {
    "key": "mm:15001",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "Walking further along the dim passage"
+   "quote": "Walking further along the dim passage",
+   "text_hash": "298939017f81"
   },
   {
    "key": "mm:15000",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "the walls are the same cold stone"
+   "quote": "the walls are the same cold stone",
+   "text_hash": "0fb8cbc3a4a3"
   }
  ],
  "ways": [

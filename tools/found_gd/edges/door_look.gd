@@ -341,7 +341,7 @@ static func heap_named(name: String) -> bool:
 
 
 const FURNITURE_PIECES: Array[Dictionary] = [
-	{"words": "bookcase|bookshel|shel|cabinet|cupboard|wardrobe|closet|dresser|racks?$", "piece": "shelf", "width": 0.9, "height": 3.2, "depth": 0.4, "lie": 0},
+	{"words": "bookcase|bookshel|shel|cabinet|cupboard|wardrobe|closet|dresser|(?:wine|weapon)racks?$", "piece": "shelf", "width": 0.9, "height": 3.2, "depth": 0.4, "lie": 0},
 	{"words": "barrel|cask|firkin|keg", "piece": "barrel_wood", "width": 0.8, "height": 0.0, "depth": 0.4, "lie": 1},
 	{"words": "coffin|sarcophag|tomb", "piece": "coffin", "width": 0.42, "height": 2.3, "depth": 0.4, "lie": 2},
 	{"words": "altar", "piece": "altar_stone", "width": 0.75, "height": 1.1, "depth": 0.4, "lie": 0},
@@ -976,7 +976,6 @@ static func elven_open(facts: Dictionary) -> Dictionary:
 		"by": "the side's %s kit has an open archway; %s (DoorLook.elven_open())" % [kit, "in a city every open way" if city else "outside a city the way is an exit's"]}
 
 
-const MOUTH_WATER: Array[String] = ["WATER", "SHALLOW", "RAPIDS"]
 const MOUTH_READING_CONFIDENT: float = 0.5
 const MOUTH_READING_VALUES: Dictionary = {"rock_face": "rock_face", "outcrop": "outcrop", "arch": "outcrop", "hillside": "hump", "fissure": "fissure"}
 const MOUTH_HAND_VALUES: Array[String] = ["outcrop", "rock_face", "hump", "fissure", "hole", "bank"]
@@ -1008,9 +1007,9 @@ static func mouth_of(facts: Dictionary) -> String:
 	if picked in MOUTH_HAND_VALUES:
 		return picked
 	if inset:
-		return "bank" if str(facts.get("outside_terrain", "")) in MOUTH_WATER else "hump"
+		return "bank" if Vocab.has_terrain("water", str(facts.get("outside_terrain", ""))) else "hump"
 	if bool(facts.get("down", false)):
-		return "" if str(facts.get("outside_terrain", "")) in MOUTH_WATER else "hole"
+		return "" if Vocab.has_terrain("water", str(facts.get("outside_terrain", ""))) else "hole"
 	if bool(facts.get("up_down", false)):
 		return ""
 	var terrain: String = str(facts.get("outside_terrain", ""))
@@ -1019,7 +1018,7 @@ static func mouth_of(facts: Dictionary) -> String:
 	var setting: String = str(reading.get("setting", ""))
 	if float(reading.get("conf", 0.0)) >= MOUTH_READING_CONFIDENT and MOUTH_READING_VALUES.has(setting):
 		return str(MOUTH_READING_VALUES[setting])
-	if terrain in MOUTH_WATER:
+	if Vocab.has_terrain("water", terrain):
 		return "rock_face" if WordLists.rx("cave_mouth.WATER_ROCK_WORDS").search(str(facts.get("words", "")).to_lower()) != null else "bank"
 	if not (float(reading.get("conf", 0.0)) >= MOUTH_READING_CONFIDENT and setting == "built"):
 		var both: String = said + " " + str(facts.get("mouth_words", "")).to_lower()

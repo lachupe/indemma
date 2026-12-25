@@ -411,10 +411,10 @@ func in_steps() -> void:
 			sum += usec
 		each.append(sum / 1000.0)
 	each.sort()
-	print("  the fill: %d rooms in %d ms and %d frames (%.1f ms a room), the longest frame %.1f ms; the main thread's part of a room %.2f ms at the median, %.2f at the 90th percentile, %.2f at the worst [%s]; %d laid from a worker's plan, %d finished on the main thread, %d bands made again, %d waited at the most" % [
+	print("  the fill: %d rooms in %d ms and %d frames (%.1f ms a room), the longest frame %.1f ms; the main thread's part of a room %.2f ms at the median, %.2f at the 90th percentile, %.2f at the worst [%s]; %d laid from a worker's plan, %d finished on the main thread, %d waited at the most" % [
 		rooms, took, frames, float(took) / maxi(rooms, 1), longest, each[each.size() / 2] if not each.is_empty() else 0.0,
 		each[int(each.size() * 0.9)] if not each.is_empty() else 0.0, each[-1] if not each.is_empty() else 0.0, timer.mean_words(),
-		plans.laid - laid, plans.finished_at_once - at_once, plans.missed_bands, plans.waiting_most])
+		plans.laid - laid, plans.finished_at_once - at_once, plans.waiting_most])
 	check(rooms > 150 and window.reach_preload.reach_settled(), "standing, the reach fills again from nothing: %d rooms" % rooms)
 	check_clock(float(took) / maxi(rooms, 1) < FILL_MS, "within %.0f ms a room by the clock: %.1f" % [FILL_MS, float(took) / maxi(rooms, 1)])
 	check_clock(longest < FILL_FRAME_MS, "and no frame of it longer than %.0f ms: %.1f" % [FILL_FRAME_MS, longest])

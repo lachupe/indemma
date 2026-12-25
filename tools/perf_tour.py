@@ -117,7 +117,6 @@ CANNOT_PROVE = (
     "spells and fight effects (fx_beam, fx_glow, fx_ring, cast_ring, body_shell)",
     "the mouse's hover rim (hover_rim)",
     "the 3D previews of the character, roster and equipment doll windows",
-    "world_terrain_bake",
     "stand_in",
     "UI and canvas drawing",
     "the player's figure and equipment",

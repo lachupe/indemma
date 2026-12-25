@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "jasper-s-tavern-1264774",
  "space": "space:jasper-s-tavern",
- "bundle_hash": "ce0ab05a500d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A stone roadside tavern on the Road to Tharbad: from the path outside its west door one enters a candlelit common room with a bar, a small inn reception to the north and a back door east. South a vine-covered trellis passage runs past a little clothing shop to a wooden stable, from which a ladder climbs to a hay loft about eight feet above the stable floor.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "sloped wooden ceiling"
+   "quote": "sloped wooden ceiling",
+   "text_hash": "b8255b0ba6bc"
   },
   {
    "key": "mume:13994944",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "this room serves as a reception area"
+   "quote": "this room serves as a reception area",
+   "text_hash": "7732b27befd4"
   },
   {
    "key": "mume:1264774",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "overhead is covered with thick, winding vines"
+   "quote": "overhead is covered with thick, winding vines",
+   "text_hash": "260f646d5c1b"
   },
   {
    "key": "mume:8474090",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "9fa72abd65fb"
   },
   {
    "key": "mume:4269171",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Wide, squatty windows placed right under the ceiling"
+   "quote": "Wide, squatty windows placed right under the ceiling",
+   "text_hash": "b61684637560"
   },
   {
    "key": "mume:3372472",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "Only about eight feet above the floor"
+   "quote": "Only about eight feet above the floor",
+   "text_hash": "15f3dcb67cf7"
   }
  ],
  "ways": [

@@ -353,6 +353,32 @@ class FallenRoof(unittest.TestCase):
                     self.assertEqual(kit_house.roof_state(self.place("Outside an Old House", text, "INDOORS"), "1"), kit_house.WHOLE)
                     self.assertEqual(kit_house.roof_state(self.place("Old House", text, "FIELD"), "1"), kit_house.WHOLE)
 
+    def test_a_roofed_room_writes_its_roof_for_the_game_and_any_other_room_writes_none(self):
+        for state, texts in self.SAID.items():
+            step = self.place("Old House", texts[0], "INDOORS")
+            self.assertEqual(kit_house.roof_fact(step, "1"), state)
+        self.assertEqual(kit_house.roof_fact(self.place("Old House", "The roof has fallen in.", "FIELD"), "1"), "")
+        step = self.place("Old House", "A clean room.", "INDOORS")
+        with mock.patch.object(step.sky, "look_sky", return_value=room_sky.OPEN):
+            self.assertEqual(kit_house.roof_fact(step, "1"), "")
+
+    def test_a_ruin_whose_words_leave_its_roof_whole_has_no_known_roof_unless_a_hand_row_says_so(self):
+        self.assertEqual(kit_house.roof_fact(self.place("A Ruined Tower", "A stone staircase spirals up.", "INDOORS"), "1"), "")
+        self.assertEqual(kit_house.roof_fact(self.place("A Ruined Tower", "There are many holes in the roof.", "INDOORS"), "1"), kit_house.HOLED)
+        step = world({"1": {}}, said={"1": "A stone staircase spirals up."}, terrain="INDOORS", hand={"1": {"roof_state": "whole"}})
+        step.catalogue.rooms["1"]["name"] = "A Ruined Tower"
+        step.catalogue.rooms["1"]["fields"]["name"] = ["A Ruined Tower"]
+        self.assertEqual(kit_house.roof_fact(step, "1"), kit_house.WHOLE)
+
+    def test_a_hand_row_that_says_unknown_leaves_the_roof_unwritten_and_changes_no_drawn_house(self):
+        for text, state in (("A clean room.", kit_house.WHOLE), ("There are many holes in the roof.", kit_house.HOLED), ("The roof has fallen in.", kit_house.GONE)):
+            with self.subTest(text=text):
+                step = world({"1": {}}, said={"1": text}, terrain="INDOORS", hand={"1": {"roof_state": "unknown"}})
+                self.assertEqual(kit_house.roof_fact(step, "1"), "")
+                self.assertEqual(kit_house.roof_state(step, "1"), state)
+                self.assertEqual(kit_house.roof_over(step, ["1"]), state)
+                self.assertNotIn("unknown", kit_house.ROOF_STATES)
+
     def test_a_hand_row_says_the_state_before_the_words_do(self):
         for state in kit_house.ROOF_STATES:
             step = world({"1": {}}, said={"1": "The roof has fallen in."}, terrain="INDOORS", hand={"1": {"roof_state": state}})

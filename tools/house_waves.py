@@ -625,9 +625,6 @@ def legend_home(row, r, spaces, rooms, model):
     size = gem_spec.measure(os.path.join(ROOT, model.replace("res://", "")))["size"]
     name = model.split("/")[-1].removesuffix(".glb")
     k = float(type_size(name, r["kind"])[0] if name in house_models.MODELS or name in PIECE_TYPES else 8.0) / max(size)
-    # Pinned to what the home holds today, or a portal's placement grows over the cells beside it and the floors round it move (trial of 2026-11-24: Dwaling's village
-    # lost its cell). A home with a footprint keeps that cell (a whole cell is a footprint, the model at its kind's size: SpaceEntries.hand_front()); one with none
-    # stands outside its doorway, its front on the side line (ADR 0163: "Outside, may overlap neighbour").
     space = spaces.get(r.get("space")) or {}
     whole = bool(space.get("footprint"))
     across, deep = round(size[0] * k / CELL, 3), round(size[1] * k / CELL, 3)

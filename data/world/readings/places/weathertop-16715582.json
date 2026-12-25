@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "weathertop-16715582",
  "space": "space:weathertop-2",
- "bundle_hash": "ac5898b67547",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Not one cave but a scatter of underground rooms under Weathertop: a watery limestone cave whose natural stair climbs to the hill's eastern flank, the slippery bottom of Theddin's Deep from which a one-way slide pitches down east into that cave, the dwarf-worked approach to Athoin's Vault and the two disorienting crystal chambers of the Vault itself, and, apart from them, a small secret picture chamber under a throne-hall. A walker comes in from the hillside or down from the ledges of the Deep and finds every room dark and under rock.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "on the far side of the cave"
+   "quote": "on the far side of the cave",
+   "text_hash": "ffdc0afb0e28"
   },
   {
    "key": "mume:452675",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "the passage is hewn from the rock"
+   "quote": "the passage is hewn from the rock",
+   "text_hash": "6536ccc32d54"
   },
   {
    "key": "mume:7888568",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "a marvellous cavern of great height"
+   "quote": "a marvellous cavern of great height",
+   "text_hash": "d94887f508ab"
   },
   {
    "key": "mume:2714657",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "reverberates within the great chamber"
+   "quote": "reverberates within the great chamber",
+   "text_hash": "de2fc30211aa"
   },
   {
    "key": "mume:2260676",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "through a panel above your head"
+   "quote": "through a panel above your head",
+   "text_hash": "5f407287dbaa"
   },
   {
    "key": "mume:12699848",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "This thin scar underground has become"
+   "quote": "This thin scar underground has become",
+   "text_hash": "4a4b87a42c6e"
   }
  ],
  "ways": [

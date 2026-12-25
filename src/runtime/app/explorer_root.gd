@@ -87,7 +87,7 @@ static func register_settings(explorer: MapExplorer) -> void:
 		PackedStringArray(["first_person"]))
 	store.section(&"guide", Settings.USER, explorer.guide.settings, explorer.guide.restore_settings)
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
-		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
+		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions", "view"]))
 	store.section(&"log", Settings.USER, func() -> Dictionary: return explorer.console.settings(),
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),

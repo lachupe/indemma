@@ -30,7 +30,6 @@ extends Label
 
 const SHOW_SECONDS: float = 2.5
 const STATUS_SECONDS: float = 5.0
-const WIDTH_SHARE: float = 0.7
 const FADE_SECONDS: float = 0.5
 const REPORTED_SECONDS: float = 1.2
 const REPORTED_TEXT: String = "reported"
@@ -111,19 +110,19 @@ func refresh() -> void:
 		return
 	modulate.a = clampf(left / FADE_SECONDS, 0.0, 1.0)
 	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900)
-	var room: float = screen.x * WIDTH_SHARE
+	var span: Vector2 = hud.bottom_span if hud != null else Vector2(0.0, screen.x)
+	var room: float = maxf(span.y - span.x, 0.0)
 	var wraps: bool = get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, get_theme_font_size("font_size")).x > room
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
 	custom_minimum_size.x = room if wraps else 0.0
 	reset_size()
 	var wanted: Vector2 = get_combined_minimum_size()
 	var top: float = band_top()
-	# Above a call of the group's that is shown in the same place.
 	var calls: Control = hud.base.get_node_or_null("GroupCalls/Heard") as Control if hud != null else null
 	if calls != null and calls.is_visible_in_tree() and calls.get_children().any(func(one: Node) -> bool: return (one as Control).visible):
 		top = minf(top, calls.position.y)
 	size = wanted
-	position = Vector2(roundf((screen.x - wanted.x) * 0.5), roundf(top - LIFT - wanted.y))
+	position = Vector2(roundf(clampf((screen.x - wanted.x) * 0.5, span.x, maxf(span.x, span.y - wanted.x))), roundf(top - LIFT - wanted.y))
 
 ## Where the fight band begins: the bottom bars' top, or the bottom window's while there are none.
 func band_top() -> float:

@@ -1,10 +1,8 @@
 class_name SideWater
 extends RefCounted
 
-const WET: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
-
 static func wet(catalogue: MapCatalogue, rooms: Array) -> bool:
-	return rooms.any(func(id: Variant) -> bool: return catalogue.field(str(id), "terrain", "") in WET)
+	return rooms.any(func(id: Variant) -> bool: return Vocab.has_terrain("water_and_under", catalogue.field(str(id), "terrain", "")))
 
 const WORDS_ROCK: Array[String] = ["cliff", "crag"]
 

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "path-in-the-mallorn-forest-7282498",
  "space": "space:path-in-the-mallorn-forest",
- "bundle_hash": "fe97b51670cc",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A faint forest path among the mellyrn ends abruptly in a small sunken basin where the trees cling together, guarded by an elven archer. From the basin one climbs a mallorn straight up to a flet high in the tree, so high the forest floor is out of sight, a lookout over the thinner forest to the south.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "sinks, forming a small basin."
+   "quote": "sinks, forming a small basin.",
+   "text_hash": "fbd4b5c6eaf4"
   },
   {
    "key": "mume:1443634",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "this flet could be used as an outpost"
+   "quote": "this flet could be used as an outpost",
+   "text_hash": "4b9db2b0ff0d"
   }
  ],
  "ways": [
