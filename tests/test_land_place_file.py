@@ -108,8 +108,9 @@ class Form(unittest.TestCase):
                 lpf.read_file(wrong)
 
     def test_every_frame_holds_the_checksum_of_its_contents(self):
-        held = tile(0, 0, [pair_patch()])
-        self.assertTrue(held.patches[0].frame[4] & 4)
+        held = tile(0, 0, [pair_patch(), rooms_patch()])
+        for frame in (held.frame[lpf.SEALED.size:], held.patches[0].frame, held.patches[1].frame[lpf.SEALED.size:]):
+            self.assertTrue(frame[4] & 4)
 
     def test_a_file_past_the_largest_is_refused(self):
         held = tile(0, 0)

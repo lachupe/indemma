@@ -53,6 +53,7 @@ HEAD = struct.Struct("<4sIIHHBBBBIIIII24x")
 TILE = struct.Struct("<iiIIIIIHH12s12sII")
 PATCH = struct.Struct("<BBH4HIII")
 ROOMS_HEAD = struct.Struct("<II")
+SEALED = struct.Struct("<I")
 
 
 class Patch(NamedTuple):
@@ -84,6 +85,17 @@ class LandPlaceDoc(NamedTuple):
 
 def frame_of(raw):
     return zstd.compress(raw, options={zstd.CompressionParameter.checksum_flag: 1, zstd.CompressionParameter.compression_level: LEVEL})
+
+
+def sealed(raw):
+    return SEALED.pack(len(raw)) + frame_of(raw)
+
+
+def unsealed(data):
+    raw = zstd.decompress(data[SEALED.size:])
+    if len(raw) != SEALED.unpack_from(data)[0]:
+        raise ValueError("land place: a sealed part is %d bytes, not %d" % (len(raw), SEALED.unpack_from(data)[0]))
+    return raw
 
 
 def webp_of(rgb, codec):
@@ -171,7 +183,7 @@ def tile_of(x, s, grounds, spots, layers, patches=(), codec=TONE_CODEC, whole=No
     if codec:
         whole = near_crop(layers, (0, 0), (WHOLE, WHOLE)) if whole is None else np.ascontiguousarray(whole, np.uint8)
         near, far, cliff, held = decoded(codec, layers, whole)
-        frame = webp_exact(held[list(FRAME_AT)].reshape(-1, SIDE, 4))
+        frame = sealed(webp_exact(held[list(FRAME_AT)].reshape(-1, SIDE, 4)))
     else:
         frame = frame_of(held.tobytes())
     return checked(codec, Tile(int(x), int(s), tuple(int(n) for n in grounds), tuple(int(n) for n in spots), zlib.crc32(held.tobytes()), frame, near, far, cliff,
@@ -193,14 +205,15 @@ def rooms_patch_of(owner, near_bare, far_bare, near, far, codec=TONE_CODEC):
     told = frame_of(np.ascontiguousarray(owner, np.uint8).tobytes())
     whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1)
     coarse = webp_of(np.where(said, far_bare, far), codec or 1)
-    return Patch(ROOMS, 0, (0, 0, POINTS, POINTS), ROOMS_HEAD.pack(len(told), len(whole)) + told + whole + coarse, ROOMS_RAW)
+    return Patch(ROOMS, 0, (0, 0, POINTS, POINTS), sealed(ROOMS_HEAD.pack(len(told), len(whole)) + told + whole + coarse), ROOMS_RAW)
 
 
 def rooms_planes(patch):
-    told, whole = ROOMS_HEAD.unpack_from(patch.frame)
+    held = unsealed(patch.frame)
+    told, whole = ROOMS_HEAD.unpack_from(held)
     at = ROOMS_HEAD.size
-    owner = np.frombuffer(zstd.decompress(patch.frame[at:at + told]), np.uint8).reshape(SIDE, SIDE)
-    near, far = webp_read(patch.frame[at + told:at + told + whole]), webp_read(patch.frame[at + told + whole:])
+    owner = np.frombuffer(zstd.decompress(held[at:at + told]), np.uint8).reshape(SIDE, SIDE)
+    near, far = webp_read(held[at + told:at + told + whole]), webp_read(held[at + told + whole:])
     if near.shape != (WHOLE, WHOLE, 3) or far.shape != (SIDE, SIDE, 3):
         raise ValueError("land place: the patch without rooms holds pictures of the shapes %s and %s" % (near.shape, far.shape))
     return [owner, near, far]
@@ -304,7 +317,7 @@ def read_file(data):
 
 def pictures(codec, tile):
     held = list(range(LAYERS)) if codec == 0 else list(FRAME_AT)
-    raw = zstd.decompress(tile.frame) if codec == 0 else webp_read_exact(tile.frame).tobytes()
+    raw = zstd.decompress(tile.frame) if codec == 0 else webp_read_exact(unsealed(tile.frame)).tobytes()
     if len(raw) != len(held) * LAYER_RAW:
         raise ValueError("land place: the pictures of the tile %d %d are %d bytes, not %d" % (tile.x, tile.s, len(raw), len(held) * LAYER_RAW))
     out = np.zeros((LAYERS, SIDE, SIDE, 4), np.uint8)

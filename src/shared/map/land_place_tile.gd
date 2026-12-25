@@ -25,7 +25,7 @@ static func square_corner(k: int) -> Vector2i:
 
 static func webp_bytes(data: PackedByteArray, size: Vector2i, format: Image.Format) -> PackedByteArray:
 	var image := Image.new()
-	if image.load_webp_from_buffer(data) != OK or image.get_size() != size:
+	if data.is_empty() or image.load_webp_from_buffer(data) != OK or image.get_size() != size:
 		return PackedByteArray()
 	image.convert(format)
 	return image.get_data()
