@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## More
 
 Found with it: none yet; measure before curing.
+
+## Note 2026-12-26
+
+No visible change to look for: room 105777's torch was only in the word rules' raw answer and was never baked (torch has words_fill false). The cure is in the word rules and the reading quotes (words.denied); baked prop items 30157 before and after. The orc branches' hand suppression for 105777 is not needed for the bake.
