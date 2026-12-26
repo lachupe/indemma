@@ -70,3 +70,7 @@ Implemented: none
 Validation: none
 Next action: part 2 (settings page) first, it is the most used
 Blockers / unverified: what MUME prints for bare `change` (the list of values) today
+
+## Split 2026-12-26
+
+Quick Who dialog (HUD button, click player to tell or whois) and whois UI display split into FEAT.801 per user request (2026-12-26).
