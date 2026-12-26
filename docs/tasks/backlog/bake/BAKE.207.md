@@ -78,3 +78,7 @@ The user said “Well. Sounds promising, continue with 1 and 2 and put the rest 
 ## Laptop comparison stopped, 2026-12-26
 
 The laptop session reported the user's decision to drop the trial (board 3ab184edbe01, following b88c1e00e0cb). No rerun. Control 1-cold on a2132dfd83 timed out at 1,500 s without settled and logged 79 errors involving Beorn farm assets. No trial-file arm ran. No laptop speed or memory result and no production handover. Arch evidence in storage/topics/performance-laptop-1226/spatial/build/laptop/1-cold-control.
+
+## Note 2026-12-26
+
+On hold, no bake step was written. Performance reports (board 3eee2bb3c078, citing the laptop's 3ab184edbe01) that the user dropped the laptop trial; only the control start ran and it timed out, so nothing shows whether Loading ends sooner. Known from the trial on arch (perf/wall-trial-1226 @ a2132dfd83): the file is 2.3 MB and reads in 302-489 ms; the preparation still takes 731 ms with nothing found and 3,984 ms with everything open. Resume only on the user's word.
