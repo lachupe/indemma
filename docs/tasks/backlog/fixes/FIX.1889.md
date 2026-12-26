@@ -17,36 +17,37 @@ track: "UX & UI track"
 # FIX.1889 — Guide: focus fighting slide on core combat and remove help_with_keys slide
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-26) after seeing the new slides in-game: "Why focus on followers and ctrl+F buttons?" and "Also, do not focus on keymap and holding Alt".
+Outcome:
+- Rewrite `fighting` in `data/guide/pages.json` and redraw `assets/guide/fighting.webp` (`tools/guide_pages_c.py`) so both footer and picture focus on core combat (`F1` kill, `F` flee, `Shift+F` escape, hold `Space` + click minimap to escape that way, `Z` peeks at exits) without `Ctrl+F1..F12` follower orders.
+- Remove the dedicated `help_with_keys` page from `data/guide/pages.json`, `tools/guide_pages_c.py`, and delete `assets/guide/help_with_keys.webp` (+ `.webp.import`).
+- Update `tests/test_guide_keys.py` accordingly.
+Depends on: FEAT.790 (landed on main).
+Constraints: No comments in code; no absolute paths.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `data/guide/pages.json` (`GuideBook`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `fighting` headline, footer, body, and `fighting.webp` focus on core combat without `Ctrl+F1..F12` follower orders.
+- `help_with_keys` is removed from `pages.json`, `tools/guide_pages_c.py`, and `assets/guide/`.
+- `tests/test_guide_keys.py`, `tests/test_uid_check.py`, `ruff_check.py`, and `rented.sh gate --landing --add-test=guide_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_guide_keys.py`
+- `tests/guide_smoke.gd`
+- `rented.sh gate fix/guide-fighting-keymap-1226 --landing --add-test=guide_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-26 (user): Do not focus on followers / `Ctrl+F` buttons on `fighting`, and do not focus on keymap and holding `Alt`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26 +01:00
+Commit: fix/guide-fighting-keymap-1226 (in progress)
+Implemented: pending render, review, and gate.
+Validation: pending.
+Next action: re-render `fighting.webp`, verify visually, review, gate via `rented.sh`, and hand over.
+Blockers / unverified: none
