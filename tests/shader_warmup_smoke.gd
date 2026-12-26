@@ -1644,7 +1644,6 @@ func modes(list: String) -> void:
 	for index: int in range(8):
 		await process_frame
 	check(plain.stage == ShaderWarmup.Stage.OFF and plain.summary().contains("pass=plain"), "the plain pass is over: %s" % plain.summary())
-	# The pipeline cache's chunk: the flag's for the start, the project's own after it.
 	PipelineCacheSeal.set_chunk(float(project_chunk))
 	var flagged: ShaderWarmup = made(list)
 	flagged.chunk_mb = 128.0
