@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found while doing FIX.1890, 2026-12-26
+
+Room 8197, south: the stored reading (data/world/readings) has a cliff, way down, height 16, basis stated, quote 'cutting off passage to the south', from 'The flume through which the water flows here is cut deep into the mountains, cutting off passage to the south.' The words mean rock going up. It is a reading, not a word rule or a hand line. It did not make the dug ground of FIX.1939: word_cliffs skipped that side (a walk or water beyond). heights.json still carries side_facts s down and fact_words cliff for 8197. Count: 4 reading facts have 'cut deep into' or 'cut off passage' in their sentence; only this one says down.
