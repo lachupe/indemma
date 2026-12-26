@@ -26063,6 +26063,35 @@
    ]
   },
   {
+   "id": "orc/props/alarm-bell",
+   "file": "alarm-bell.png",
+   "sha256": "18d6323855a3ca1d949b8a0ad446c845e7d4273b6f10bfff637bae58e5032196",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A large orcish alarm bell mounted in its own frame, 2.3 m high, 1.7 m wide and 1.1 m deep. The frame is two pairs of thick crooked charred logs leaning together and crossed at the top, with one very thick log lying across them, lashed with heavy rope and driven iron spikes, standing on two flat timber feet. Under the crosslog hangs one big heavy bell, 0.9 m across and 0.9 m high, looted long ago and battered, of dark tarnished bronze with a thick chipped rim, dents and one hammered iron patch, held by a thick iron strap. A thick knotted rope hangs from its clapper to just above the ground. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-alarm-bell-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2b25f-048a-7431-8550-a9098898d4ca",
+     "credits": 15,
+     "at": "2026-12-26 13:42"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-forge-bell-rack-inbox/orc-alarm-bell.png"
+   ]
+  },
+  {
    "id": "orc/props/altar",
    "file": "altar.png",
    "sha256": "d9a521584ca03566e3a0086d394b3b2cbc164385b18e261155b1e64c7af2dc0f",
@@ -26095,6 +26124,35 @@
    "subject_prompt": "The object: a black altar, 1.8 m long, 1 m deep and 1 m high: one rough thick slab of black stone lying on two rough black stone blocks, a jagged black iron bowl and two old skulls standing on it, a crude eye scratched and daubed in dull red on its front. Chunky and solid, nothing thin. No flame, no glow, no gore, no figures.",
    "kept_at": [
     "/tmp/tmpn6f02qns/0.png"
+   ]
+  },
+  {
+   "id": "orc/props/anvil-stump",
+   "file": "anvil-stump.png",
+   "sha256": "ba3e6e9077817b152578045d1a4e1fe5a7cd24b8cd50ae47f21562fe06020f57",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A crude orcish anvil on a tree stump, 1 m high, 0.95 m wide and 0.7 m deep. The stump is thick, dark, split and soot-stained, with bark left in places, held by one wide hammered black iron hoop with big nails. On it sits a heavy lumpy block of black iron beaten into the rough shape of an anvil with one blunt horn, its top dented and worn bright, spiked down to the stump with four thick iron spikes. A short heavy hammer with a hide-wrapped handle lies flat on the anvil, and a pair of thick tongs hangs from a peg in the hoop. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-anvil-stump-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2b25f-0726-70f4-bc08-1497e657d3d6",
+     "credits": 15,
+     "at": "2026-12-26 13:42"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-forge-bell-rack-inbox/orc-anvil-stump.png"
    ]
   },
   {
@@ -26334,6 +26392,35 @@
    "subject_prompt": "The object: a firepit, 1.6 m across and 0.5 m high: a ring of big blackened stones with five old skulls set among them, round a heap of thick charred logs and grey ash, with one thick iron spit lying across it on two short thick forked stakes. Unlit. Chunky and solid, nothing thin. No flame, no glow, no gore, no figures.",
    "kept_at": [
     "/tmp/tmptwszl8ug/0.png"
+   ]
+  },
+  {
+   "id": "orc/props/forge-bellows",
+   "file": "forge-bellows.png",
+   "sha256": "91484fe25cbb9914dd3f12a8773f8a8e70384df5d7ce3fdc14e837d41ead7e86",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A crude orcish stone forge with a small bellows, 1.7 m high, 2.6 m wide and as deep as 1.8 m. A squat heavy hearth of rough unworked boulders and soot-blackened slabs piled without mortar, waist high, with a deep fire bowl in its top full of dark coals and grey ash, a few coals dull red; a low broken hood of stacked stones rises behind the bowl. On its left side a thick stubby bellows of greasy patched hide between two heavy charred boards, with one thick log handle and a fat iron nozzle going into the stones. Iron tongs and one hammer lie flat on the hearth's edge, a short pile of split firewood leans against its right side. No flames, no smoke. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-forge-bellows-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2b25f-04b9-77f3-a80b-9d75ed661df1",
+     "credits": 15,
+     "at": "2026-12-26 13:42"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-forge-bell-rack-inbox/orc-forge-bellows.png"
    ]
   },
   {
@@ -26637,6 +26724,35 @@
    "subject_prompt": "The object: a rickety orc table, 1.8 m long, 1 m deep and 0.8 m high: mismatched thick planks nailed on four crooked thick legs, on it a wooden bowl, gnawed bones, a clay jug and a big knife stuck upright in the top. Chunky and solid, nothing thin. No flame, no glow, no gore, no figures.",
    "kept_at": [
     "/tmp/tmpvxt17hj1/0.png"
+   ]
+  },
+  {
+   "id": "orc/props/torment-rack",
+   "file": "torment-rack.png",
+   "sha256": "b1d1dd74e5e98618af023d1749596a5014ddf5f65fc5bc555da4d53d987d35dc",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. An old empty orcish stretching rack, an abandoned wooden machine, 1.3 m high, 2.5 m long and 1.1 m wide. A heavy low bed frame of dark axe-hewn beams on four thick crooked legs, covered with rough worn planks and tilted a little up at one end. At each end lies a thick wooden roller the width of the bed, one of them with four stubby log handles like a windlass and a coarse iron ratchet wheel. Wide cracked leather straps with big iron buckles lie folded on the planks, short thick ropes are wound round the rollers. Black iron bands with big nails hold the corners. Dusty, nobody on it. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-torment-rack-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2b25f-05b3-70d8-a2d4-adf3cb43e901",
+     "credits": 15,
+     "at": "2026-12-26 13:42"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-forge-bell-rack-inbox/orc-torment-rack.png"
    ]
   },
   {

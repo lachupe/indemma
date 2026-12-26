@@ -36155,7 +36155,7 @@
 		{
 			"id": "meshy-orcish-generated-2026-10-08",
 			"name": "Meshy AI: orcish props (a barricade, an archway of skulls, a firepit, a pallet, a fur bed, a weapon rack, a pyramid of skulls, a Red Eye banner, a heap of loot, a cauldron, an iron cage, an altar)",
-			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2); items 16 to 23 (2026-12-25 and 2026-12-26, FEAT.754 and FEAT.776): pictures made for us from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2.5 with meshy-n1)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2); items 16 to 27 (2026-12-25 and 2026-12-26, FEAT.754 and FEAT.776): pictures made for us from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2.5 with meshy-n1)",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
 			"attribution_required": false,
@@ -36174,6 +36174,16 @@
 			"imported": "assets/props/meshy-orcish",
 			"files": [
 				{
+					"path": "assets/props/meshy-orcish/Alarm_Bell.glb",
+					"bytes": 220440,
+					"sha256": "af1459ead1da18e018e13dc2d39132b1e85a728d801a46b263fe40bea9e65ba2"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Alarm_Bell_Image_0.jpg",
+					"bytes": 104314,
+					"sha256": "8ff68170c5996797d7f0d6093ff9f472e428e372a2a75dbcd78f5e8f63bf2106"
+				},
+				{
 					"path": "assets/props/meshy-orcish/Altar_Black.glb",
 					"bytes": 238084,
 					"sha256": "b857419e193bdd62017066e5d7798e8729f3cd7e42cc523cebcdd09b62c872d6"
@@ -36182,6 +36192,16 @@
 					"path": "assets/props/meshy-orcish/Altar_Black_Image_0.jpg",
 					"bytes": 124809,
 					"sha256": "992073b935e720a28c3e08d9427f8793d741c64cac14a90afbb4173f7ac84c49"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Anvil_Stump.glb",
+					"bytes": 217820,
+					"sha256": "c4f9fd9c41476cf54a4cf0532795267a24950f4777c62bcc4afeb71b00ec10c5"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Anvil_Stump_Image_0.jpg",
+					"bytes": 103811,
+					"sha256": "e4fcdcedf0dc9929c98dc66104d3bd3cfa7510ee06cf08b49c8862aacd2e0207"
 				},
 				{
 					"path": "assets/props/meshy-orcish/Banner_Red_Eye.glb",
@@ -36274,6 +36294,16 @@
 					"sha256": "5fcc958dd756408f99d6a5ce665be123f2ea8ab28bf21940056240ba2cd7a3a8"
 				},
 				{
+					"path": "assets/props/meshy-orcish/Forge_Bellows.glb",
+					"bytes": 264808,
+					"sha256": "8e1199c9d5e6049dec13df5dd4c3d97958d89019d5628aaa1543a429779ea770"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Forge_Bellows_Image_0.jpg",
+					"bytes": 142247,
+					"sha256": "d1ff1cc6c05e14803b6c676068c7eaba4c087272303e8e444c32196413f3ce00"
+				},
+				{
 					"path": "assets/props/meshy-orcish/Fur_Heap.glb",
 					"bytes": 275968,
 					"sha256": "fe517ce1638c7e82021c16c546e204e53629f55d9da1bc0c3ff791610e10af4f"
@@ -36362,6 +36392,16 @@
 					"path": "assets/props/meshy-orcish/Table_Rickety_Image_0.jpg",
 					"bytes": 140722,
 					"sha256": "1c4c0de00771eebd03345c124932c177628557db1a139c826beb420ba3495d05"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Torment_Rack.glb",
+					"bytes": 225152,
+					"sha256": "7742e920bf0533fb7f63fe83b78c9f78443694e6c27e719fd5c10f0701aa76df"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Torment_Rack_Image_0.jpg",
+					"bytes": 99149,
+					"sha256": "63d0c1570b3c80b5f01b1744c8ca3e6fd7c6414111f7560e5ea97d257cc9b0fb"
 				},
 				{
 					"path": "assets/props/meshy-orcish/Trophy_Rack.glb",
