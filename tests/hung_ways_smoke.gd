@@ -131,7 +131,7 @@ func check_web_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 					found["pressable"][id] = true
 					print("cocoon small where a full one presses clear: room %s %.2f" % [id, high])
 			found["pinned"] += int(bool(child.get_meta("pinned", false)))
-			check_web(view, id, child as Node3D, field, found)
+			check_web(view, id, child as Node3D, found)
 			if not bool(child.get_meta("pinned", false)):
 				var name: String = str(child.get_meta("name", ""))
 				var named: int = Grid.SIDES.find(PropNames.side_of(name))
@@ -270,13 +270,10 @@ func height_of(view: MapRoomView, child: Node3D) -> float:
 		box = box.expand(point)
 	return box.size.y
 
-func check_web(view: MapRoomView, id: String, child: Node3D, field: CaveRoomField, found: Dictionary) -> void:
+func check_web(view: MapRoomView, id: String, child: Node3D, found: Dictionary) -> void:
 	var name: String = str(child.get_meta("name", ""))
 	var named: int = Grid.SIDES.find(PropNames.side_of(name))
-	var low: float = INF
-	for point: Vector3 in points_of(view, child):
-		low = minf(low, point.y - (field.floor_at(point.x, point.z) if field != null else child.position.y))
-	if low >= PropSlots.HEAD_HEIGHT - HEAD_SLACK:
+	if raised(child):
 		return
 	var height: float = CaveWebSeats.rung_of(height_of(view, child))
 	var spans: bool = bool(PropNames.kind_row(str(child.get_meta("kind", ""))).get("spans", false))
@@ -295,6 +292,10 @@ func check_web(view: MapRoomView, id: String, child: Node3D, field: CaveRoomFiel
 			found["reaching"] += 1
 			found["in_rooms"][id] = true
 			print("web in a way: room %s %s side %s %.2f high, at %s" % [id, name, Grid.SIDES[side], height, str(child.position)])
+
+func raised(piece: Node3D) -> bool:
+	return piece.find_children("*", "Node3D", true, false).any(func(node: Node) -> bool:
+		return node is RoomObjectView and (node as RoomObjectView).hang_clear >= PropSlots.HEAD_HEIGHT - HEAD_SLACK)
 
 func rock_of(view: MapRoomView, catalogue: MapCatalogue, id: String) -> CaveWebSeats:
 	var seats := CaveWebSeats.new()
