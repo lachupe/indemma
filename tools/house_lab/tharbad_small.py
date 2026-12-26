@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import itertools
 import json
 import math
 from pathlib import Path
@@ -113,7 +114,7 @@ def bridge_boxes(town: dict, gem: dict) -> dict[str, tuple[float, ...]]:
     for rid, x, half in (("11530", bx, 1.55), ("11526", wx, 0.55)):
         path = gem["waterway"]["path"]
         crossings = [a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
-                     for a, b in zip(path, path[1:]) if min(a[0], b[0]) < x < max(a[0], b[0])]
+                     for a, b in itertools.pairwise(path) if min(a[0], b[0]) < x < max(a[0], b[0])]
         y = min(crossings, key=lambda n: abs(n - 8.1))
         depth = gem["waterway"]["width"] / 2 + 0.8
         result[rid] = (x - half, y - depth, x + half, y + depth)
@@ -128,7 +129,7 @@ def roads(town: dict, gem: dict) -> list[tuple[float, ...]]:
               ((south, 2.7), (south, 3.8), (mid, 3.8), (mid, stone[1])))
     width = .43
     rects = [(min(a[0], b[0]) - width, min(a[1], b[1]) - width, max(a[0], b[0]) + width, max(a[1], b[1]) + width)
-             for route in routes for a, b in zip(route, route[1:])]
+             for route in routes for a, b in itertools.pairwise(route)]
     strips = []
     for rect in rects:
         strips.extend(uncovered(rect, strips))
@@ -185,7 +186,7 @@ def banded_box(mesh: MeshBuilder, rect, low: float, bands: list, cap=None) -> No
     x0, y0, x1, y1 = rect
     boundary = ((x0, -y1), (x0, -y0), (x1, -y0), (x1, -y1))
     for top, shade in bands:
-        for (a, b), (c, d) in zip(boundary, boundary[1:] + boundary[:1]):
+        for (a, b), (c, d) in zip(boundary, boundary[1:] + boundary[:1], strict=True):
             mesh.add_fan([np.array([a, low, b]), np.array([c, low, d]),
                           np.array([c, top, d]), np.array([a, top, b])], shade)
         low = top
@@ -285,7 +286,7 @@ def add_gate(mesh: MeshBuilder, entry: dict, lod: int) -> None:
         return
     steps = 10 if lod == 0 else 6
     curve = [(x - width * math.cos(math.pi * k / steps), 2.05 + 1.65 * math.sin(math.pi * k / steps)) for k in range(steps + 1)]
-    for (a, h0), (b, h1) in zip(curve, curve[1:]):
+    for (a, h0), (b, h1) in itertools.pairwise(curve):
         for y in (y0, y1):
             pts = [np.array([a, h0, -y]), np.array([b, h1, -y]), np.array([b, 5.1, -y]), np.array([a, 5.1, -y])]
             mesh.add_fan(pts if y == y0 else pts[::-1], STONE_LIGHT if int((a - x) * 4) % 2 else STONE)
@@ -356,7 +357,7 @@ def add_bridge(mesh: MeshBuilder, rect, stone: bool, lod: int) -> None:
         half = (y1 - y0) / 2
         middle = (y0 + y1) / 2
         curve = [(middle - half * math.cos(math.pi * k / steps), -1.7 + 1.5 * math.sin(math.pi * k / steps)) for k in range(steps + 1)]
-        for (a, h0), (b, h1) in zip(curve, curve[1:]):
+        for (a, h0), (b, h1) in itertools.pairwise(curve):
             for x in (x0, x1):
                 face = [np.array([x, h0, -a]), np.array([x, h1, -b]), np.array([x, 0.0, -b]), np.array([x, 0.0, -a])]
                 mesh.add_fan(face if x == x1 else face[::-1], colour)

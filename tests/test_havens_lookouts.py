@@ -1,19 +1,19 @@
 import json
-from pathlib import Path
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
 from bake.edges.step import kit_table
 from bake.layout_py.overlay_check import patch_error
-from bake.room_rules.room_facts.presentation import SIDES, hand_rail
 from bake.room_rules import wall_kits
+from bake.room_rules.room_facts.presentation import SIDES, hand_rail
 from bake.side_pieces import side_kits as sk
+from tests.test_art_walls import glb_triangles, surface
 from tests.test_battlements import fort, laid
 from tests.test_side_kits import closed, stone
-from tests.test_art_walls import glb_triangles, surface
-from tools.house_lab.havens_lookouts import glass_roof, OUT
+from tools.house_lab.havens_lookouts import OUT, glass_roof
 
 ROOT = Path(__file__).resolve().parents[1]
 

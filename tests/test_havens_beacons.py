@@ -102,7 +102,7 @@ class HavensBeacons(unittest.TestCase):
                     self.assertTrue((np.linalg.norm(cross, axis=1) > 1e-8).all())
                     self.assertTrue((np.einsum("ij,ij->i", cross, normals[triangles].sum(axis=1)) > 0).all())
                     edges = Counter(tuple(sorted((tuple(np.round(a, 5)), tuple(np.round(b, 5)))))
-                                    for face in faces for a, b in zip(face, np.roll(face, -1, axis=0)))
+                                    for face in faces for a, b in zip(face, np.roll(face, -1, axis=0), strict=True))
                     self.assertTrue(all(n == 2 for n in edges.values()), f"{path.name}: open surface")
 
 

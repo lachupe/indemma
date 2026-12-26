@@ -185,10 +185,14 @@ class PatchChecks(unittest.TestCase):
         for covering in ("white_tile", "weathered_shingle"):
             self.assertTrue(oc.valid_value("elven_roof", covering))
 
-    def test_a_hand_may_name_every_balustrade_of_the_wall_kits_and_no_other(self):
+    def test_a_hand_may_name_only_wall_balustrades_and_the_dedicated_ledge_and_platform_rails(self):
         rails = {row["rail"] for row in wall_kits.table()["kits"].values() if row.get("rail")}
-        self.assertEqual(set(oc.RAIL_MAKES), rails | {DARK_RAIL})
-        self.assertLessEqual(rails | {DARK_RAIL}, side_kits.RAILS)
+        with open(os.path.join(ROOT, "tools/place_by_hand/lorien_guard_walls.json"), encoding="utf-8") as file:
+            platforms = json.load(file)["rooms"]
+        guards = {side["make"] for room in platforms for side in room["fields"].get("side_kinds", {}).values() if side["kind"] == "railing"}
+        self.assertEqual(guards, {"lorien_rail", "lorien_screen"})
+        self.assertEqual(set(oc.RAIL_MAKES), rails | guards | {DARK_RAIL})
+        self.assertLessEqual(set(oc.RAIL_MAKES), side_kits.RAILS)
 
     def test_a_waterfall_down_a_wall_names_its_side(self):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))

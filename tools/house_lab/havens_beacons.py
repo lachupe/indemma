@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import math
 from pathlib import Path
 
 import numpy as np
 
 from tools.blender import glb_share_picture
-from tools.house_lab.ring_parts import Part, BASE, unit
+from tools.house_lab.ring_parts import BASE, Part, unit
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/house_parts/havens_harbour"
@@ -73,7 +74,7 @@ def crystal(center: float, radius: float, divisions: int, layers: int) -> Part:
         other = (col + 1) % divisions
         faces.append((north, rings[0][col], rings[0][other]))
         faces.append((south, rings[-1][col], rings[-1][other]))
-        for row, (lower, upper) in enumerate(zip(rings, rings[1:])):
+        for row, (lower, upper) in enumerate(itertools.pairwise(rings)):
             faces.extend(((lower[col], lower[other], upper[col if row % 2 else other]),
                           (upper[col], upper[other], lower[other if row % 2 else col])))
     for index, triangle in enumerate(faces):
