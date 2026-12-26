@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"scenario": "wizard completes MUME create flow with output/input fallback and refreshes list"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "account_screen_smoke"
 deep_check: "rented.sh gate"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/802-char-create-wizard-1226"
+worktree: "mume3d-char-create-802"
+stage_note: "MUME create wizard with output/input subwindow, ProfileStore Unicode, ProfileScreen handoff"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-char-create-802", "branch": "feat/802-char-create-wizard-1226", "started": "2026-12-26T21:38:05Z"}
 ---
 
 # FEAT.802 — MUME character-creation wizard driven by interactive create dialog
