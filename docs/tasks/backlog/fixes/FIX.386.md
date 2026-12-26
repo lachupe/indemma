@@ -6,12 +6,13 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-stage: "in-progress"
-branch: "fix/386-never-failing-tests-1226"
-worktree: "mume3d-bf-386"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-386", "branch": "fix/386-never-failing-tests-1226", "started": "2026-12-26T00:12:38Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-386"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "9ca4ac6b3dd4", "verdict": "land", "check": ["test_side_land.py"], "remaining": "A saved run of test_side_land.py.", "source": "storage/topics/bugfixing-1224b/review-independent-386.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-386"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-386"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-386", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:03Z"}
 ---
 
 # FIX.386 — Tests: fix or delete the cases that are always skipped or cannot fail (quick_gate strace cases, surface_native, water_flume/water_sheet SKIP passes, side_land, separator_audit)
