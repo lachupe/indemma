@@ -39,11 +39,18 @@ out of the first release. Use separate branches based on b067bc51a2 for clean co
   Bake owns the recipe, export and spoiler check (abd90bf11f35). Compare against the same
   revision without the trial file. Laptop scheduling request dea620e67a2b covers two cold
   and two warm starts per variant. Judge end of Loading and peak memory as well as facts.
-  Report a lack of startup improvement before any production integration.
+  Report a lack of startup improvement before any production integration. Trial a2132dfd83
+  on Arch passed 47 checks. All 29,987 eligible rooms matched both with secrets hidden
+  and with unrestricted play. A partial map matched 304 rooms. The 2,324,616-byte file took
+  35.724 s to generate and 0.381 s to write. Preparation took 0.731 s with secrets hidden
+  and 3.984 s unrestricted because 3,631 rows needed repairs. The laptop has instructions
+  (738b70c53176) to compare the same trial SHA with and without the file.
 - [PERF.232, direct neighbours](../tasks/backlog/perf/PERF.232.md) on perf/adjacent-1226
-  measures ordered references by room number on each side. The trial must establish final
-  layout parity before writing a permanent format. Keep it out of the wall measurements.
-  Arch evidence for both trials belongs in the spatial/build folder alongside the audit.
+  passed 23 checks on Arch at 33beb6c3a4. All 120,228 ordered side lists agreed with final
+  geometry. Median full sweep 1.201 to 0.194 s. The two-policy room preparation sample
+  took 163 then 88 ms over 1,024 rooms. Packed columns compressed to 290,729 bytes.
+  Integrate at final layout export, then check the package and measure movement separately.
+  Arch evidence for both trials is in the spatial/build folder alongside the audit.
 
 The user asked for a parallel investigation of the whole codebase, including what can be baked ahead.
 This took priority over the cave revision and tour work below. The list below records the original audit.
