@@ -15,13 +15,31 @@ revisits its room and the rooms seeing a landmark through it, and replaces their
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 import sys
 
 from bake.inputs import sky as room_sky
 from bake.inputs.transform import Step, PER_CALL
 from bake.props import amounts, contents, decide, registry, word_rules, prop_queue
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
-from bake.shared import found_layer, keyed_table
+from bake.shared import found_layer, keyed_table, store as store_mod
+
+
+class _LazyReadings(Mapping):
+    def __init__(self, raw):
+        self._raw = raw
+
+    def __getitem__(self, key):
+        return store_mod.load(self._raw[key])
+
+    def __iter__(self):
+        return iter(self._raw)
+
+    def __len__(self):
+        return len(self._raw)
+
+    def __contains__(self, key):
+        return key in self._raw
 
 INDEXES = {prop_queue.CONTEXT: prop_queue.memberships}
 NAME = "props"
@@ -122,7 +140,7 @@ def compute(calls, tx, got):
     full = REPORT_KEY in calls
     mm, keys, contexts, previous, totals = whole(tx, got) if full else local(tx, calls)
     if full:
-        readings = tx.all_bytes("reading")
+        readings = _LazyReadings(tx.all_bytes("reading"))
         people = {key: str(v or "") for key, v in tx.field("people", "people").items()}
         hand = decide.hand_rooms(entries_of(tx, HAND_ROOMS))
     else:

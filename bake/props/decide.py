@@ -680,9 +680,6 @@ class Baker:
         """(entry, Room) for the room `key` (MMapper id i); `answer` is the word rules' answer for it (bake/props/word_rules.py room())."""
         r = Room()
         reading = self.readings.get(key)
-        if isinstance(reading, (bytes, bytearray)):
-            from bake.shared import store
-            reading = store.load(reading)
         room = self.mm[i]
         seen = self.hand.get(key, {})
         roofed = room_sky.covered(room_sky.of_room(room)) or bool(seen.get('roofed'))

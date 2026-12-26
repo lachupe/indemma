@@ -240,6 +240,7 @@ class Tx:
         self.written = {}
         self.twice = 0
         self.owners = {}
+        self._known_hashes = {}
 
     def _owner(self, kind):
         if kind not in self.owners:
@@ -260,18 +261,27 @@ class Tx:
             self.twice += 1
         self.written[(kind, key)] = (new, by)
 
-    def warm_hashes(self, kinds):
-        cache = getattr(self, "_known_hashes", None)
-        if cache is None:
-            cache = self._known_hashes = {}
-        for kind in kinds:
-            if kind not in cache:
-                cache[kind] = {k: h for k, h in self.db.execute("SELECT key, hash FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))}
+    def warm_hashes(self, pairs):
+        by_kind = {}
+        for kind, key in pairs:
+            if (kind, key) not in self._known_hashes:
+                by_kind.setdefault(kind, []).append(key)
+        for kind, keys in by_kind.items():
+            for i in range(0, len(keys), 500):
+                chunk = keys[i:i + 500]
+                for key in chunk:
+                    self._known_hashes[(kind, key)] = None
+                marks = ",".join("?" * len(chunk))
+                for key, hashed in self.db.execute(
+                    "SELECT key, hash FROM piece WHERE kind=? AND key IN (%s) AND hash IS NOT NULL" % marks,
+                    (kind, *chunk),
+                ):
+                    self._known_hashes[(kind, key)] = hashed
 
     def _hash(self, kind, key):
-        cache = getattr(self, "_known_hashes", None)
-        if cache is not None and kind in cache:
-            return cache[kind].get(key)
+        pair = (kind, key)
+        if pair in self._known_hashes:
+            return self._known_hashes[pair]
         row = self.db.execute("SELECT hash FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()
         return row[0] if row is not None else None
 
@@ -293,9 +303,8 @@ class Tx:
             self._field_change(kind, key, load(data))
         self.db.execute("INSERT OR REPLACE INTO piece VALUES (?,?,?,?,?,?)", (kind, key, new, data, self.seq, by))
         self.db.execute("INSERT INTO journal VALUES (?,?,?,?,?,?)", (self.seq, kind, key, by, old, new))
-        cache = getattr(self, "_known_hashes", None)
-        if cache is not None and kind in cache:
-            cache[kind][key] = new
+        if (kind, key) in self._known_hashes:
+            self._known_hashes[(kind, key)] = new
         self.puts["changed"] += 1
         return True
 
@@ -310,9 +319,8 @@ class Tx:
             self._field_change(kind, key, {})
         self.db.execute("UPDATE piece SET hash=NULL, value=NULL, seq=?, by=? WHERE kind=? AND key=?", (self.seq, by, kind, key))
         self.db.execute("INSERT INTO journal VALUES (?,?,?,?,?,?)", (self.seq, kind, key, by, old, None))
-        cache = getattr(self, "_known_hashes", None)
-        if cache is not None and kind in cache:
-            cache[kind].pop(key, None)
+        if (kind, key) in self._known_hashes:
+            self._known_hashes[(kind, key)] = None
         self.puts["removed"] += 1
         return True
 
@@ -439,10 +447,22 @@ class Tx:
         _note("r", kind)
         return {k: bytes(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))}
 
+    def made_for(self, step, calls):
+        out = set()
+        items = list(calls)
+        for i in range(0, len(items), 500):
+            chunk = items[i:i + 500]
+            marks = ",".join("?" * len(chunk))
+            out.update(self.db.execute("SELECT kind, key FROM made WHERE step=? AND call IN (%s)" % marks, (step, *chunk)))
+        return out
+
+    def _prefix_range(self, prefix):
+        return prefix, prefix[:-1] + chr(ord(prefix[-1]) + 1)
+
     def layer_keys(self, rel):
         _note("r", "entry")
-        return [r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind='entry' AND key>=? AND key<? AND hash IS NOT NULL",
-                                             (rel + "#", rel + "$"))]
+        lo, hi = self._prefix_range(rel + "#")
+        return [r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind='entry' AND key>=? AND key<? AND hash IS NOT NULL", (lo, hi))]
 
     def keys(self, kind):
         _note("r", kind)
@@ -456,10 +476,10 @@ class Tx:
         _note("r", kind)
         out = {}
         for prefix in prefixes:
-            hi = prefix[:-1] + chr(ord(prefix[-1]) + 1)
+            lo, hi = self._prefix_range(prefix)
             for k, v in self.db.execute(
                 "SELECT key, value FROM piece WHERE kind=? AND key>=? AND key<? AND hash IS NOT NULL ORDER BY key",
-                (kind, prefix, hi),
+                (kind, lo, hi),
             ):
                 out[k] = load(v)
         return out

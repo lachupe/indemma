@@ -41,7 +41,7 @@ def shipped(props_path=""):
 
 def space_keys(entry, translate):
     """OverlayKeys.space_keys(): a copy of a space's entry with each room key it holds passed through `translate`."""
-    result = room_overlay._clone(entry)
+    result = room_overlay.clone(entry)
     for field in ("rooms", "add", "remove", "house_join"):
         if isinstance(result.get(field), list):
             result[field] = [str(translate(key)) if isinstance(key, str) else key for key in result[field]]

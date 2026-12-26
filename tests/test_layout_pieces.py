@@ -359,6 +359,82 @@ class Runs(unittest.TestCase):
             warm.close()
             cold.close()
 
+    def test_one_way_exit_building_key_matches_across_order_and_workers(self):
+        from bake.layout_py import map_buildings
+        from bake.layout_rooms import solve
+        from bake.people import transform_people
+        from bake.props import transform_props
+        from tests import test_layout_layers
+        folder = os.path.join(self.tmp, "oneway_world")
+        small = test_layout_layers.Small(folder)
+        many = test_layout_layers.rooms(True)
+        many[20] = ["200", "House Front", "Bree", "INDOORS", (20, 0, 0), {"east": [21]}, {}, "A wooden room."]
+        many[21] = ["201", "House Back", "Bree", "INDOORS", (21, 0, 0), {}, {}, "A back room."]
+        for k in range(10):
+            rid = 30 + k
+            many[rid] = [str(200 + rid), "Meadow %d" % k, "Bree", "FIELD", (30 + k, 0, 0), {}, {}, "Open grass."]
+        write_map(small.map, many)
+        made = solve.lay_out(small.map, {"rooms": {}}, {}, solve.PROPS_LAYER, small.project)
+        b_fwd = map_buildings.MapBuildings(made.world, made.state.layout)
+        b_rev = map_buildings.MapBuildings(made.world, made.state.layout)
+        self.assertEqual(b_fwd.key_of("20"), "20")
+        self.assertEqual(b_fwd.key_of("21"), "20")
+        self.assertEqual(b_rev.key_of("21"), "20")
+        self.assertEqual(b_rev.key_of("20"), "20")
+
+        readings = os.path.join(self.tmp, "oneway_readings")
+        os.makedirs(readings, exist_ok=True)
+        base_db = os.path.join(self.tmp, "oneway_base.db")
+        base_store = Store(base_db)
+        try:
+            with mock.patch.dict(transform_people.RUN, {"out": os.path.join(self.tmp, "ow_people.json")}), \
+                    mock.patch.dict(transform_props.RUN, {"map": small.map}):
+                transform.run(transform_people, base_store, small.map, readings, small.project, say=QUIET)
+                transform.run(transform_props, base_store, small.map, readings, small.project, say=QUIET, ingest=False)
+        finally:
+            base_store.close()
+        stores = {}
+        try:
+            for workers in ("1", "4"):
+                db = os.path.join(self.tmp, "ow_%s.db" % workers)
+                shutil.copyfile(base_db, db)
+                store = Store(db)
+                stores[workers] = store
+                out = self.stairs_file("ow_" + workers)
+                with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": workers}), \
+                        mock.patch.dict(T.RUN, {"map": small.map, "front_stairs": out}):
+                    transform.run(T, store, small.map, readings, small.project, say=QUIET, ingest=False)
+            r1, r4 = stores["1"].reader(), stores["4"].reader()
+            self.assertEqual(r1.step(T.NAME), r4.step(T.NAME))
+            self.assertEqual(r1.get(T.OUTPUT, "mume:201")["house_key"], "20")
+            self.assertEqual(r4.get(T.OUTPUT, "mume:201")["house_key"], "20")
+            for kind in (T.OUTPUT, T.SPACE, T.STAIR, T.STAIR_FILE, T.STOREY, T.LAND, T.ELEVATION):
+                self.assertEqual(r1.all(kind), r4.all(kind), kind)
+        finally:
+            for store in stores.values():
+                store.close()
+
+    def test_front_stairs_seat_vertical_and_overlay_clone(self):
+        from bake.layout_rooms import front_stairs, seat_vertical
+        from bake.room_rules.room_facts import overlay
+        asked = {"10": [("up", "11")], "2": [("down", "3")], "30": [("up", "31")]}
+        ways = mock.Mock(laid={})
+        with mock.patch.object(front_stairs, "asked_of", return_value=asked), \
+                mock.patch.object(front_stairs, "room_records", side_effect=lambda _w, _l, r, _f, _m: {"r": r}):
+            built = front_stairs.made(ways, mock.Mock(), 0.2)
+        self.assertEqual(list(built["rooms"].keys()), ["10", "2", "30"])
+        self.assertEqual(built["rooms"]["30"], {"r": "30"})
+
+        with mock.patch.object(seat_vertical, "vertical_ways", side_effect=lambda _w, sid: [sid]):
+            resolved = seat_vertical.resolve_vertical(ways, ["10", "2", "30"])
+        self.assertEqual(list(resolved.keys()), ["10", "2", "30"])
+
+        orig = {"a": [1, [2]], "b": ([3],)}
+        copied = overlay.clone(orig)
+        copied["a"][1].append(9)
+        copied["b"][0].append(8)
+        self.assertEqual(orig, {"a": [1, [2]], "b": ([3],)})
+
 
 class Freshness(unittest.TestCase):
     def test_every_house_model_a_layer_names_is_in_the_steps_key(self):

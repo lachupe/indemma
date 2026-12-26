@@ -106,18 +106,14 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
             if isinstance(produced, Delta):
                 produced, old = produced
             else:
-                if len(calls) > 256:
-                    old = {(kind, key) for call, kind, key in tx.db.execute("SELECT call, kind, key FROM made WHERE step=?", (T.NAME,))
-                           if call in calls}
-                else:
-                    old = {piece for call in calls for piece in tx.made(T.NAME, call)}
+                old = tx.made_for(T.NAME, calls)
                 if calls and T.REACH == WHOLE_MAP:
                     old.update((kind, key) for kind in getattr(T, "KINDS", ()) for key in tx.keys(kind))
             if calls:
                 old.update((kind, key) for kind in getattr(T, "RETIRED", ()) for key in tx.keys(kind))
             tracked = getattr(T, "field_outputs", ())
-            if len(produced) > 256:
-                tx.warm_hashes({kind for kind, _ in produced})
+            if produced:
+                tx.warm_hashes(produced)
             made_rows = []
             for (kind, key), value in sorted(produced.items()):
                 if type(value) is Encoded:

@@ -43,36 +43,20 @@ def v2(x, y):
 
 
 def add(a, b):
-    if len(a) == 3:
-        return r(a[0] + b[0]), r(a[1] + b[1]), r(a[2] + b[2])
-    if len(a) == 2:
-        return r(a[0] + b[0]), r(a[1] + b[1])
-    return tuple(r(p + q) for p, q in zip(a, b, strict=True))
+    return tuple(r(p + q) for p, q in zip(a, b))
 
 
 def sub(a, b):
-    if len(a) == 3:
-        return r(a[0] - b[0]), r(a[1] - b[1]), r(a[2] - b[2])
-    if len(a) == 2:
-        return r(a[0] - b[0]), r(a[1] - b[1])
-    return tuple(r(p - q) for p, q in zip(a, b, strict=True))
+    return tuple(r(p - q) for p, q in zip(a, b))
 
 
 def mul(a, scalar):
     s = r(scalar)
-    if len(a) == 3:
-        return r(a[0] * s), r(a[1] * s), r(a[2] * s)
-    if len(a) == 2:
-        return r(a[0] * s), r(a[1] * s)
     return tuple(r(p * s) for p in a)
 
 
 def div(a, scalar):
     s = r(scalar)
-    if len(a) == 3:
-        return r(a[0] / s), r(a[1] / s), r(a[2] / s)
-    if len(a) == 2:
-        return r(a[0] / s), r(a[1] / s)
     return tuple(r(p / s) for p in a)
 
 

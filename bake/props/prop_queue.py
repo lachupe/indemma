@@ -132,7 +132,7 @@ def produce(baker, contexts, totals, previous, catalogue=None, book=None, pooled
         return why
 
     def run_part(part):
-        done = []
+        finished, delayed = [], []
         batch_totals = {}
         for key in part:
             context = contexts[key]
@@ -146,37 +146,40 @@ def produce(baker, contexts, totals, previous, catalogue=None, book=None, pooled
             targets = {far for side in sides for far in exits.get(decide.SIDE_EXIT[side], ()) if far != rid}
             target_keys = sorted(baker.keys[t] for t in targets if t in baker.keys)
             if target_keys:
-                done.append((key, own, target_keys, answer, entry, room, baker.take_counts(), None, None))
+                delayed.append((key, own, target_keys, answer, entry, room, baker.take_counts()))
             else:
                 contribution = {k: v for k, v in baker.report(1).items() if v}
                 adjust(batch_totals, contribution, rid, 1)
                 ctx_row = dict(context, answer=answer, own=own, targets=target_keys, counts=contribution)
-                done.append((key, own, target_keys, answer,
-                             store_mod.Encoded(store_mod.canon(entry)),
-                             None, None,
-                             store_mod.Encoded(store_mod.canon(why_of(key, room))),
-                             store_mod.Encoded(store_mod.canon(ctx_row))))
-        return done, batch_totals
+                finished.append((key, own, target_keys, answer,
+                                 store_mod.Encoded(store_mod.canon(entry)),
+                                 store_mod.Encoded(store_mod.canon(why_of(key, room))),
+                                 store_mod.Encoded(store_mod.canon(ctx_row))))
+        return finished, delayed, batch_totals
 
     batches = ([made for _, made in piece_runner.parts("props", contexts, run_part)]
                if pooled and len(contexts) >= piece_runner.MIN_KEYS else [run_part(sorted(contexts))])
 
-    for batch, batch_totals in batches:
-        merge_totals(totals, batch_totals, empty)
-        for key, own, target_keys, answer, entry, room, counts, why, ctx_row in batch:
+    for finished, delayed, batch_totals in batches:
+        for key, own, target_keys, answer, entry, why, ctx_row in finished:
             context = contexts[key]
             context["answer"] = answer
             context["own"] = own
             context["targets"] = target_keys
             owners[context["id"]] = own
-            if room is not None:
-                pending.append((key, entry, room, counts))
-            else:
-                if key in previous:
-                    adjust(totals, previous[key]["counts"], context["id"], -1)
-                output[ROOM, key] = entry
-                output[WHY, key] = why
-                output[CONTEXT, key] = ctx_row
+            if key in previous:
+                adjust(totals, previous[key]["counts"], context["id"], -1)
+            output[ROOM, key] = entry
+            output[WHY, key] = why
+            output[CONTEXT, key] = ctx_row
+        merge_totals(totals, batch_totals, empty)
+        for key, own, target_keys, answer, entry, room, counts in delayed:
+            context = contexts[key]
+            context["answer"] = answer
+            context["own"] = own
+            context["targets"] = target_keys
+            owners[context["id"]] = own
+            pending.append((key, entry, room, counts))
 
     for key, entry, room, counts in pending:
         context = contexts[key]

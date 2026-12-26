@@ -370,9 +370,10 @@ class Emit:
                 view[name] = self.field(rid, name)
         return view
 
-    def rooms(self, only=None, *, encoded=False):
+    def rooms(self, only=None):
         layout = self.layout
         ml.build_incoming(layout)
+        self.readers.buildings.prepare_links()
         flows = water_flow.field(self.catalogue, layout)
         ids = [str(key) for key in (self.catalogue.rooms if only is None else only)]
 
@@ -381,8 +382,7 @@ class Emit:
             frame = ml.frame_of(layout, rid)
             if frame != ml.WORLD:
                 view["grounds_differ"] = self.field(rid, "grounds_differ")
-            data = godot_json(view)
-            return rid, store_mod.Encoded(store_mod.canon(data)) if encoded else data, frame
+            return rid, store_mod.Encoded(store_mod.canon(godot_json(view))), frame
 
         batches = [made for _, made in piece_runner.parts("layout_rooms", ids, lambda part: [emit_one(rid) for rid in part])]
         rooms, spaces = {}, {}

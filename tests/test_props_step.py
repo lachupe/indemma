@@ -282,6 +282,44 @@ class Run(unittest.TestCase):
             for store in stores.values():
                 store.close()
 
+    def test_partial_run_keeps_list_report_rows_and_survives_next_change(self):
+        rooms = list(ROOMS)
+        desc = "An iron portcullis hangs to the north. " + WELL_TEXT + "\n"
+        rooms[0] = (1, "9001", "A Village Green", (0, 0, 0), [("area", "Testland"), ("terrain", "FIELD"), ("description", desc)], [])
+        path = os.path.join(self.tmp.name, "portcullis.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        self.seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        portcullis = {"kind": "portcullis", "what": "an iron portcullis", "where": "north", "e": "An iron portcullis hangs to the north"}
+        well = WELL_READING["props"][0]
+        self.write_readings([{"key": KEYS[1], "props": [portcullis]}])
+        self.run_step()
+        first = self.store.reader().get(kinds.REPORT, kinds.REPORT_KEY)
+        self.assertTrue(first["way-only kinds in no gateway"])
+        self.write_readings([{"key": KEYS[1], "props": [portcullis, well]}])
+        self.run_step()
+        second = self.store.reader().get(kinds.REPORT, kinds.REPORT_KEY)
+        self.assertEqual(second["way-only kinds in no gateway"], first["way-only kinds in no gateway"])
+        self.write_readings([{"key": KEYS[1], "props": []}])
+        self.run_step()
+        third = self.store.reader().get(kinds.REPORT, kinds.REPORT_KEY)
+        self.assertEqual(third["way-only kinds in no gateway"], [])
+        cold = Store(os.path.join(self.tmp.name, "cold_portcullis.sqlite"))
+        try:
+            transform.run(transform_props, cold, self.seed, self.readings, project=self.project, say=lambda _: None)
+            for kind in kinds.KINDS + prop_queue.PRIVATE:
+                self.assertEqual(self.store.reader().all(kind), cold.reader().all(kind), kind)
+        finally:
+            cold.close()
+
+    def test_lazy_catalogue_raises_on_unbuilt_lookups(self):
+        cat = Catalogue.lazy(self.seed)
+        self.assertEqual(cat.name("1"), "A Village Green")
+        for fn in (lambda: cat.cells["x"], lambda: cat.keys["1"], lambda: cat.ids[KEYS[1]],
+                   cat.streets, cat.lineage, lambda: cat.room_of_key(KEYS[1])):
+            with self.assertRaises(RuntimeError):
+                fn()
+
 
 class WordRules(unittest.TestCase):
     def catalogue(self, name, description, terrain="FIELD", contents=""):

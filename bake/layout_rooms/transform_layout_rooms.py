@@ -40,7 +40,7 @@ def prepared(map_path, tx, project):
     return solve.lay_out(map_path, people_pieces.doc_of(tx), props_pieces.rooms_of(tx), solve.PROPS_LAYER, project)
 
 
-def produce(map_path, tx, project=PROJECT, say=print, made=None, *, encoded=False):
+def produce(map_path, tx, project=PROJECT, say=print, made=None):
     from bake.edges import land_ask
     from bake.layout_py import map_layout as ml
     from bake.layout_rooms import front_stairs, layout_emit
@@ -53,7 +53,7 @@ def produce(map_path, tx, project=PROJECT, say=print, made=None, *, encoded=Fals
     stairs = front_stairs.made(placed_ways.Ways(made.world, land_ask.Asked({}), solve.ways_laid(made), [], ground_placed.Ground(), {}), layout,
                                plate_rim.HOLE_MARGIN)
     made.readers.attach(made.world)
-    views, spaces = made.emit.rooms(encoded=encoded)
+    views, spaces = made.emit.rooms()
     out = layout_emit.godot_json({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": ml.has_elevation(layout), "spaces": spaces,
                                   "front_stairs": stairs, "settle": layout_emit.settle_of(catalogue, layout),
                                   "elevation": layout_emit.elevation_of(layout)})
@@ -155,9 +155,9 @@ def compute(calls, tx, got):
     if state is not None and "selected" in notes:
         state.readers.attach(state.world)
         ids = notes["selected"]
-        views, _ = state.emit.rooms(sorted(ids), encoded=True)
+        views, _ = state.emit.rooms(sorted(ids))
         return {(OUTPUT, ids[rid]): view for rid, view in views.items()}
-    made = produce(RUN["map"], tx, got.project, made=state, encoded=True)
+    made = produce(RUN["map"], tx, got.project, made=state)
     keys = {str(i): k for i, k in got.keys.items()}
     return {piece: value for piece, value in pieces(made, keys).items() if calls.intersection(makers(piece[0], piece[1], value))}
 
