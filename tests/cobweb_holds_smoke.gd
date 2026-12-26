@@ -353,8 +353,7 @@ func wall_of(faces: Array) -> CaveWebSeats:
 		var high: float = face[2]
 		face_to(triangles, [Vector3(out, low, -3.0), Vector3(out, low, 3.0), Vector3(out, high, 3.0), Vector3(out, high, -3.0)] as Array[Vector3], Vector3.LEFT)
 	var rock := CaveWebSeats.new()
-	for first: int in range(0, triangles.size(), 3):
-		rock._keep(triangles[first], triangles[first + 1], triangles[first + 2])
+	rock.keep_rock(triangles)
 	return rock
 
 func check_hangs_free() -> void:

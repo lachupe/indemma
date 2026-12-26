@@ -390,7 +390,7 @@ func _run(_index: int) -> void:
 	var above: Array[PackedVector3Array] = _read_rock()
 	_measure()
 	for world: PackedVector3Array in above:
-		_keep_all(world)
+		keep_rock(world)
 	if hung:
 		_bin_rock()
 	else:
@@ -415,7 +415,7 @@ func _read_rock() -> Array[PackedVector3Array]:
 			if (cell.x + 1) * BUCKET < low.x or cell.x * BUCKET > high.x or (cell.y + 1) * BUCKET < low.y or cell.y * BUCKET > high.y:
 				continue
 			if cell.z != CaveShellMeshes.HIGH:
-				_keep_all(cells[cell])
+				keep_rock(cells[cell])
 			elif hung:
 				above.append(cells[cell])
 	return above
@@ -480,7 +480,7 @@ static func _bin_batch(store: TileStore, packed: Array, lists: Dictionary) -> vo
 		list.append(b)
 		list.append(c)
 
-func _keep_all(world: PackedVector3Array) -> void:
+func keep_rock(world: PackedVector3Array) -> void:
 	for first: int in range(0, world.size(), 3):
 		_keep(into_room * (world[first] + lift), into_room * (world[first + 1] + lift), into_room * (world[first + 2] + lift))
 
