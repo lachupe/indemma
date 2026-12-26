@@ -9,6 +9,7 @@ import math
 import os
 import struct
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 import zlib
 
@@ -661,6 +662,15 @@ class Drops(unittest.TestCase):
                     self.assertLessEqual(tall / 4.4, sk.STRETCH_MOST + 1e-9, (rise, told, parts))
                     reach = foot + tall
                 self.assertAlmostEqual(reach, rise, msg=(rise, told, parts))
+
+    def test_a_stacked_course_ends_under_the_banks_course_as_the_lowest_one_does(self):
+        def course(z, h, lift=0.0, held_up=False):
+            return SimpleNamespace(role=sk.KIT, u=1.0, z=z, h=h, lift=lift, held_up=held_up)
+
+        low, stacked, bank = course(2.2, 1.8), course(3.8, 1.8, 0.01, sk.STACKED), course(4.75, 2.9, 0.01)
+        self.assertEqual(sk.under_lifted([low, stacked, bank]), set())
+        self.assertAlmostEqual(low.z + low.h, 4.0)
+        self.assertAlmostEqual(stacked.z + stacked.h, 4.75 + sk.TIER_SINK)
 
     def test_two_roofed_rooms_a_drop_apart_get_no_housed_course(self):
         rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1, "INDOORS", floor=15.8)}
