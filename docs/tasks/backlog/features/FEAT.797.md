@@ -12,23 +12,28 @@ verification: {}
 # FEAT.797 — Define clean left-click action vs right-click examine semantics in the world
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user (2026-12-26, reviewing the `click_on_anyone` guide slide):
+> "We dont have clean definition of what happens on a normal left click, do we?
+> Right click examines - this is good. May differm but this is the definition.
+> Left click is some action. Select, open inn card, open dialog, may be even hit in a fight.
+> Place a ticket to redefine this"
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: Define and implement a clear, consistent contract for left-click vs right-click on world entities (players, NPCs, keepers/innkeepers/teachers, enemies in combat, loot, doors). Right-click is consistently "examine" (with context-appropriate details where it may differ). Left-click performs the primary contextual action (select, open inn/shop/teacher card, open dialog, or even hit/attack in a fight — to be decided cleanly per entity kind and state). Update the `click_on_anyone` guide slide once the new contract lands.
+Depends on: none
+Constraints: Preserve right-click examine semantics; coordinate with `FIX.1889` / guide slides once implemented.
+
+Fact and owner: UX & UI track (`src/runtime/world/`, `src/runtime/hud/`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A written, unambiguous table defines what normal left-click and right-click do on every clickable world object (mobs, players, keepers/innkeepers/teachers, loot, doors) in calm and combat states.
+- Right-click consistently examines.
+- Left-click performs the primary contextual action per the definition (no confusing split between "select" and "open card" vs double-click).
+- `data/guide/pages.json` (`click_on_anyone`) and `tools/guide_render.py` are updated to match.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Relevant interaction smoke tests and a live/visual check of clicking NPCs, keepers, doors, loot, and combat targets.
 
 ## Decisions and evidence
 

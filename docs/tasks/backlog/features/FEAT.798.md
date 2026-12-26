@@ -12,23 +12,25 @@ verification: {}
 # FEAT.798 — Refine contextual quick actions (doors call/say open, rescue friend in fight, etc.)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user (2026-12-26, reviewing the `the_action_panel` / `doors` guide slide):
+> "Place a ticket to refine quick actions too, but promise the following in the card.
+> The game offers quick actions based on the context. call and say open next to doors, rescue a friend in a fight etc"
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: Refine the contextual quick action bar so the game automatically offers relevant, high-value context actions based on the current situation — e.g. `call` and `say open` next to doors (in addition to Open/Close/Lock/Unlock/Pick/Knock), `rescue <friend>` when a groupmate is engaged in a fight, and other context-driven actions. The guide card (`the_action_panel` / `doors.webp`) already promises this behavior as part of `FIX.1889`.
+Depends on: none
+Constraints: Quick actions appear on the quick action bar above the 12 slots and bind to `Alt+1`..`Alt+6` (user `#quick` actions continue to work alongside built-in contextual ones).
+
+Fact and owner: UX & UI track (`src/runtime/hud/` quick action bar & door/combat context providers).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Near a door (especially a gate/secret/call-able door), the quick action bar offers contextual door actions including `call` and `say open` where applicable.
+- During a fight when a group member / friend is being hit, the quick action bar offers a `Rescue <name>` quick action.
+- Other contextual quick actions (flee/escape, door actions, etc.) follow the same clean priority and auto-hide when the context ends.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Quick action bar unit/smoke tests covering door context (`call`, `say open`) and combat friend-rescue context.
 
 ## Decisions and evidence
 
