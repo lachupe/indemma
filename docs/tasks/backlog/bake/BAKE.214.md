@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-26
+
+fix/bake-214-1226 @ 3ebb021db4 delivered to af654083; rented gate PARTIAL (5 sandbox modules marked not run, must pass on arch); arch unit tests 286 OK, 0 sandbox skips.
