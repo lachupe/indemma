@@ -1333,6 +1333,24 @@ def open_voids(parts, rects):
     return out
 
 
+def bed_mesh(CX, CY, CF, M, top, floor, built):
+    """(points, triangles) of the bed under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat
+    and dark, under `floor` (under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow) and under
+    the rock's top `top` wherever that rolls down. It reaches as far as the cap (the massif `M` under EDGE_OUT) and BED_INTO into the hollow: a
+    coarse cell is kept where any point in it is that rock (FIX.1932: kept only with all four corners deep in the rock, it stopped short of the
+    cap, and a cut there looked into nothing)."""
+    jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
+    rock = (CF > -BED_INTO) & (M < EDGE_OUT)
+    rock = rock[:-1, :-1] | rock[1:, :-1] | rock[:-1, 1:] | rock[1:, 1:]
+    need = np.logical_or.reduceat(np.logical_or.reduceat(rock, jx[:-1], axis=0), ix[:-1], axis=1)
+    low = top
+    for _ in range(2):        # a coarse corner lies under every point of the top within its cells
+        p = np.pad(low, 1, mode="edge")
+        low = np.minimum.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
+    at = np.ix_(jx, ix)
+    return grid_mesh(CX[at], CY[at], np.minimum(floor, low)[at] - BED_UNDER, ~built[at], True, need)
+
+
 def build(f, seed=SEED):
     """{part: (points, normals, triangles)} of a storey. From above: floor, walls, rim, cap. From inside also: walls_high, ceiling, dark. Under the rock: bed.
     The hollow (floor, walls, walls_high, ceiling, dark) is closed (FIX.796 step 3, loose_edges()): the walls stand on the zero line of the
@@ -1368,10 +1386,7 @@ def build(f, seed=SEED):
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
     cap = cap_mesh(f, CX, CY, CF, seed, top, M)
-    # Under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat and dark.
-    # Under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow.
-    bed = grid_mesh(CX[::2, ::2], CY[::2, ::2], water_bed(f, CX, CY, floor)[::2, ::2] - BED_UNDER,
-                    ((CF > -BED_INTO) & (M < -GRID) & ~built)[::2, ::2], True)
+    bed = bed_mesh(CX, CY, CF, M, top, water_bed(f, CX, CY, floor), built)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
     return shaded(parts)
