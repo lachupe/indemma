@@ -447,12 +447,15 @@
 			"local": {"at": [192.0, -139.0, -3.0], "evidence": "MAPEDIT.340 (the user, 2026-11-07, \"at least up to this room, everything is an instance\"): a room of the one instance (the Pillar Room, the Noble Rooms, the Sacrificial Hall, the Wightlord's Chamber, the Treasure Chambers and the Underground Beach stand on the deepest storey, beyond the Catacombs' pillar halls, in their world order). Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [193.0, -139.0, -3.0]}
 		},
 		"mm:17858": {
+			"wall_kit": "old_stone_blind",
 			"local": {"at": [216.0, -13.0, 1.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): A Holy Chapel 17858 west of Above the Gate on its storey, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -14.0, 1.0]}
 		},
 		"mm:17859": {
+			"wall_kit": "old_stone_blind",
 			"local": {"at": [216.0, -13.0, 2.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): A Dimly-lit Sanctuary 17859 a storey over the Holy Chapel it is up from, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -14.0, 2.0]}
 		},
 		"mm:17860": {
+			"wall_kit": "old_stone_ruined",
 			"local": {"at": [216.0, -13.0, 3.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17860 a storey over the Sanctuary it is up from, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -14.0, 3.0]}
 		},
 		"mm:17888": {
@@ -7494,6 +7497,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:3370452": {
+			"wall_kit": "tharbad_town",
 			"local": {"at": [217.0, -189.0, 0.0], "evidence": "MAPEDIT.498 \"this room may be moved 1n\" (the user, MAPEDIT.498, 2026-11-07): The Illusionist's House one north, beside The Old Tower Street 11528 (216,-189), its west way, so that the two meet across the side; 423's east move stays Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -190.0, 0.0]}
 		},
 		"mume:3376163": {
@@ -8266,6 +8270,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:4294321": {
+			"wall_kit": "old_stone_blind",
 			"local": {"at": [217.0, -13.0, 1.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Above the Gate of Fornost 17857 west of the stair 17855 on its storey, 217,-13: over Under the Wall, between the Gates (3855) at the gate itself; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [217.0, -14.0, 1.0]}
 		},
 		"mume:430298": {
@@ -10524,6 +10529,7 @@
 			"position": {"at": [69.0, -69.0, 0.0], "evidence": "MAPEDIT.218 (\"this exact room may still be world room, it fits both style and spacing, the rooms to the west should be instance\"): Old Ruins 1020 a world room at its MMapper cell, west of Plains 985 (the user, 2026-10-31). Undo: drop this line (spec hand-20261031-east-lhun) (the user, 2026-10-31 (mapedit batch, east Lhun valley)) (tools/place_by_hand.py, hand-20261031-east-lhun)", "origin": "hand", "was": [69.0, -69.0, 0.0]}
 		},
 		"mume:7298032": {
+			"wall_kit": "old_stone_blind",
 			"local": {"at": [218.0, -13.0, 1.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase 17855 a storey over The Staircase 3863 it is up from, 218,-13; MMapper drew it at 220,-15; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -14.0, 1.0]}
 		},
 		"mume:7301378": {
@@ -11397,6 +11403,7 @@
 			"position": {"at": [423.0, -59.0, 0.0], "evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (423,-59). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit137-burned-forest)", "origin": "hand", "was": [422.0, -69.0, 0.0]}
 		},
 		"mume:8455953": {
+			"wall_kit": "old_stone_ruined",
 			"local": {"at": [218.0, -13.0, 2.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17856 a storey over the stair 17855 it is up from, 218,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -14.0, 2.0]}
 		},
 		"mume:8459446": {
