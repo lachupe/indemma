@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "Built rooms drawn as rock caves (FIX.1891)"
 verification: {"test": "red before the cure, green after"}
 topic_plan: "self"
 fast_check: "rule test of the drawer decision"
 deep_check: "whole-map drawer count and landing gate"
-implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop"]
+implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop", "Built rooms drawn as rock caves (FIX.1891)", "a7167d8f-3256-4d8f-98ce-735de6ba0083"]
 stage: "in-progress"
-branch: "claude/fix-1892-1891-built-caves-722747"
-worktree: "fix-1892-1891-built-caves-722747"
-assignment: {"session": "5a37ae5c-e9ce-455b-ba0c-782d3949316e", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1892-1891-built-caves-722747", "branch": "claude/fix-1892-1891-built-caves-722747", "started": "2026-12-26T13:02:27Z"}
+branch: "fix/built-rooms-not-caves-1226"
+worktree: "eloquent-montalcini-c31023"
+assignment: {"session": "a7167d8f-3256-4d8f-98ce-735de6ba0083", "name": "Built rooms drawn as rock caves (FIX.1891)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "eloquent-montalcini-c31023", "branch": "fix/built-rooms-not-caves-1226", "started": "2026-12-26T13:03:09Z"}
 ---
 
 # FIX.1891 — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)
