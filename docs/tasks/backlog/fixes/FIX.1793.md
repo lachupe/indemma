@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "on a made-up way no lying trunk reaches across it"}
+topic_plan: "self"
+fast_check: "cover_trunk_way_smoke"
+deep_check: "whole-map count of trunks across a way, before and after"
 ---
 
 # FIX.1793 — A lying trunk is kept off paths by its middle only, so its ends can lie across the way
