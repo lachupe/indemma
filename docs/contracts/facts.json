@@ -2314,7 +2314,7 @@
   },
   {
    "id": "cave.built_footprint",
-   "sees": "beside a cave, a built room keeps the cave's rock and faces out of its footprint where it stands at the cave's height or a way leads into it; where a cave room beside it passes wholly over or under it, that part of the footprint is the cave's, and the rock there stays under the floor of a room above",
+   "sees": "beside a cave, a built room keeps the cave's rock and faces out of its footprint where it stands at the cave's height or a way leads into it; where a cave room beside it passes wholly over or under it, that part of the footprint is the cave's, and the rock there stays under that room's floor or over its ceiling",
    "stage": "cave shell",
    "owner": "bake/cave_shell/field.py:built_beside",
    "record": "data/world/cave_shell.bin",
@@ -18543,9 +18543,7 @@
      "pattern": "^\\s*(const\\s+)?DETAIL_(NEAR|MIDDLE|WHOLE)\\b",
      "allow": [],
      "known": [],
-     "sample": [
-      "const DETAIL_NEAR: int = 0"
-     ],
+     "sample": ["const DETAIL_NEAR: int = 0"],
      "removed_by": "MAPEDIT.1466 (the levels' numbers live in data/house_kit/detail_levels.json only)"
     }
    ],
