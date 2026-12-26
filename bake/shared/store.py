@@ -65,9 +65,13 @@ def _plain(o):
     raise TypeError(type(o))
 
 
+def _member(value):
+    return tuple(_member(item) for item in value) if isinstance(value, (tuple, list)) else value
+
+
 def _hook(d):
     if "__set__" in d and len(d) == 1:
-        return set(tuple(v) if isinstance(v, list) else v for v in d["__set__"])
+        return {_member(v) for v in d["__set__"]}
     if "__tuple__" in d and len(d) == 1:
         return tuple(d["__tuple__"])
     return d
@@ -89,7 +93,7 @@ def _string_keys(value):
 def canon(value):
     """A piece's canonical bytes: JSON, keys sorted, no spaces (the same value is the same bytes); a set as its sorted members."""
     _string_keys(value)
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_plain).encode("utf-8")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False, default=_plain).encode("utf-8")
 
 
 MARKS = ('"__set__"', '"__tuple__"')
