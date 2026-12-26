@@ -740,6 +740,13 @@ func check_far_bumps() -> void:
 	var bank: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + 8.5 * point))
 	var dry: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + 10.5 * point))
 	check(bank > -1.4 and bank < dry - 0.1, "beside water carried on, the far land comes down to it by a bank (%.2f, the land %.2f)" % [bank, dry])
+	var steepest: float = 0.0
+	for t: int in range(8, 15):
+		var low: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + (float(t) + 0.5) * point))
+		var high: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + (float(t) + 1.5) * point))
+		steepest = maxf(steepest, high - low)
+	var allowed: float = 5.0 / float(FrameLand.edge_band(2, 24, 20))
+	check(steepest <= allowed + 0.05, "the far bank beside water falls its height over the edge band, not in one point (%.2f a point, at most %.2f)" % [steepest, allowed])
 
 func check_far_river() -> void:
 	var land := FrameLandFile.new()
