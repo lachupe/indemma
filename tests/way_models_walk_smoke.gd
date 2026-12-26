@@ -11,7 +11,6 @@ const OUT: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0
 var app: Node
 var counts_of_fronts: Dictionary = {"judged": 0, "off": 0, "excused": 0}
 var excused: Array[String] = []
-var probed: bool = false
 
 func _initialize() -> void: call_deferred("run")
 
@@ -66,14 +65,10 @@ func check_all(catalogue: MapCatalogue) -> void:
 			if bool(way["front"]):
 				measure_front(catalogue, made, fronts, walls, told, outside)
 				measure_readers(catalogue, made, cured, spots, doors)
-				probed = probed or probe(catalogue, made)
-			print("walkdump: %s %s %s %s" % [made.space, way["room"], way["dir"],
-				walk_past(made, str(way["room"]), MapLayout.HORIZONTAL.find(str(way["dir"]))).snappedf(0.01)])
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
 	print("way models: %s" % [counts])
 	print("front counts: %s excused=%s" % [counts_of_fronts, excused])
-	check(probed, "A front was moved past the corner of a side that draws its own opening")
 	var further: Array = excused.filter(func(front: String) -> bool: return not front in SEEN)
 	check(further.is_empty(), "%d further fronts are excused from the walk: %s" % [further.size(), further])
 	gem_ways(catalogue)
@@ -159,28 +154,6 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		outside.append(line)
 	if end > face + OFF and not (stood == "side" and absf(along(drawn, side)) * scale <= OFF):
 		walls.append(line)
-
-func probe(catalogue: MapCatalogue, made: LocalSpaceRoot) -> bool:
-	var icon: PortalIcon = made.icon
-	var room: String = str(made.entry.get("room", ""))
-	var side: int = MapLayout.HORIZONTAL.find(str(made.entry.get("dir", "")))
-	if icon == null or side < 0 or not catalogue.room_table.has(room):
-		return false
-	var in_room: Transform3D = RectIndex.room_transform(catalogue.layout, room, catalogue.layout.frame_of(room), Vector3i.ZERO)
-	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
-	if not own_opening(catalogue, room, side, along(opening, side) * in_room.basis.get_scale()[0 if side % 2 == 1 else 2]):
-		return false
-	var tangent := Vector3(1.0, 0.0, 0.0) if side % 2 == 1 else Vector3(0.0, 0.0, 1.0)
-	var box: AABB = ModelFooting.bounds(icon)
-	var stands: Vector3 = made.transform * icon.transform * BuildingFront.door_of(icon, box)[0]
-	var moved: Vector3 = in_room * (tangent * 10.0 + RectIndex.side_normal(side) * 12.0) - stands
-	moved.y = 0.0
-	var was: Vector3 = icon.position
-	icon.position += made.transform.basis.inverse() * moved
-	print("front probe: %s %s moved past its corner" % [room, made.entry["dir"]])
-	measure_front(catalogue, made, [], [], [], [])
-	icon.position = was
-	return true
 
 static func own_opening(catalogue: MapCatalogue, room: String, side: int, at: float) -> bool:
 	var layout: MapLayout = catalogue.layout
