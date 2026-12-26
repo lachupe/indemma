@@ -5149,7 +5149,16 @@
 		"mume:8079938": {"suppress": ["counter", "shelf", "chest", "guild_banner"], "note": "FEAT.633 (Ingrove, 2026-12-26): Hag's House (9565) states the table is the only recognisable piece of furniture; suppress stray shop counter, shelf, chest, and guild banner. Undo: drop this entry"},
 		"mume:8902796": {"curated": true, "hand": [{"prop": "hearth", "pieces": ["single_hearth_stone"], "anchor": "floor", "at": [6.2, -1.5], "facing": 270.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (9561 Living Room of a Large Home): \"Above the fireplace, a life size portrait of a regal woman dominates the room\"; clear of west door and NE stairs."}, {"prop": "mural", "pieces": ["mural_man-tall-portrait-regal-woman"], "anchor": "wall", "side": "east", "along": 0.59375, "off": 0.85, "up": 2.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "by hand: FEAT.633 (9561 Living Room of a Large Home): \"Above the fireplace, a life size portrait of a regal woman dominates the room\"."}, {"prop": "chair", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [2.4, -3.0], "facing": 60.0, "height": 1.1, "tint": "none", "evidence": "by hand: FEAT.633 (9561 Living Room of a Large Home): \"plush couches and chairs are placed in every conceivable location\"."}, {"prop": "chair", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [2.4, 0.2], "facing": 120.0, "height": 1.1, "tint": "none", "evidence": "by hand: FEAT.633 (9561 Living Room of a Large Home): \"plush couches and chairs are placed in every conceivable location\"."}, {"prop": "crimson_drapery", "pieces": ["bmh_crimson_drapery"], "anchor": "wall", "side": "south", "along": 0.40625, "off": 0.85, "up": 0.75, "facing": 0.0, "height": 2.6, "tint": "none", "evidence": "by hand: FEAT.633 (9561 Living Room of a Large Home): \"Thick, vibrant curtains hang from every window sill and large tapestries cover the walls\"."}], "note": "FEAT.633 (Ingrove, 2026-12-26): Living Room of a Large Home (9561) fireplace, regal portrait, chairs, and drapery clear of west door and NE staircase to 9562. Undo: drop this entry"},
 		"mume:13882077": {"curated": true, "hand": [{"prop": "lamp", "pieces": ["arcane_lantern_hanging_a"], "anchor": "ceiling", "at": [0.0, 0.0], "facing": 0.0, "height": 1.0, "drop": 0.0, "tint": "none", "evidence": "by hand: FEAT.633 (9549 Guardroom): \"Hanging from the ceiling of this Spartan room is its only decoration, a large brass oil lamp. Even during the day, this lamp stays lit\"; clear of east climb to 9550."}], "materials": {"evidence": "FEAT.752 (the user, 2026-12-24): the Guardroom of Ingrove (9549) read \"roof stone\" from the rooms of its building; no word of either room names a stone roof. \"the people of this small hamlet\" are Beornings, who build in timber under thatch (the reading knows timber or stone). Undo: drop this row (FEAT.752, 2026-12-24).", "culture": "mannish", "roof": "timber", "how": {"roof": "implied", "culture": "implied"}}},
-		"mume:6612013": {"materials": {"evidence": "FEAT.752 (the user, 2026-12-24): the Watchtower of Ingrove (9550) read \"roof stone\"; its words are \"Climbing through the leaves and branches of this elm tree\" and \"the watchtower's thick cover of leaves and branches\"; 9544 below it: \"it uses the elm as its main support and uses the leaves as its camouflage\". Undo: drop this row (FEAT.752, 2026-12-24).", "roof": "timber", "how": {"roof": "implied"}}},
+		"mume:6612013": {
+			"materials": {"evidence": "FEAT.752 (the user, 2026-12-24): the Watchtower of Ingrove (9550) read \"roof stone\"; its words are \"Climbing through the leaves and branches of this elm tree\" and \"the watchtower's thick cover of leaves and branches\"; 9544 below it: \"it uses the elm as its main support and uses the leaves as its camouflage\". Undo: drop this row (FEAT.752, 2026-12-24).", "roof": "timber", "how": {"roof": "implied"}},
+			"hand": [
+				{"prop": "wall_painting", "pieces": ["ingrove_watchtower_leaf_blind"], "anchor": "floor", "at": [0.0, 7.1], "facing": 180, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9550 Watchtower, 2026-12-26): \"From this camouflaged vantage, guards can spot travellers... thick cover of leaves and branches.\""},
+				{"prop": "wall_painting", "pieces": ["ingrove_watchtower_leaf_blind"], "anchor": "floor", "at": [7.1, 0.0], "facing": 270, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9550 Watchtower, 2026-12-26): \"From this camouflaged vantage, guards can spot travellers... thick cover of leaves and branches.\""},
+				{"prop": "wall_painting", "pieces": ["ingrove_watchtower_leaf_blind"], "anchor": "floor", "at": [0.0, -7.1], "facing": 0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9550 Watchtower, 2026-12-26): \"From this camouflaged vantage, guards can spot travellers... thick cover of leaves and branches.\""},
+				{"prop": "crate", "pieces": ["ingrove_watch_post_bench"], "anchor": "floor", "at": [3.2, -2.6], "facing": 0, "height": 0.52, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9550 Watchtower, 2026-12-26): \"Those standing guard on this tower\" simple timber watch bench."}
+			],
+			"note": "FEAT.633 Ingrove I3: Watchtower (9550) camouflaged elm-leaf lookout blinds and watch bench seated on WoodsmanDeck (y=0.13), keeping NW climb arrival clear and FEAT.752 materials roof timber intact."
+		},
 		"mume:12711706": {
 			"curated": true,
 			"suppress": ["fountain"],
@@ -6158,6 +6167,72 @@
 				{"prop": "pot", "pieces": ["forlond_court_fountain"], "anchor": "floor", "at": [0.0, -3.6], "facing": 0.0, "height": 2.36, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1756 Fountain Court): \"the road here is covered with white marble blocks arranged in a square. at the centre is a large fountain.\""}
 			],
 			"note": "Forlond F1: Fountain Court (1756) central white-marble tiered fountain suppressing generic fountain while keeping N/E/W plaza routes wide open."
+		},
+		"mume:5627725": {
+			"suppress": ["hearth", "weapon_rack", "shield", "bed", "table", "chair", "banner_small"],
+			"hand": [
+				{"prop": "hearth", "pieces": ["ingrove_warrior_mantle"], "anchor": "floor", "at": [0.0, 7.08], "facing": 180, "height": 1.62, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9564 Home of a Hardened Warrior, 2026-12-26): \"Hanging over the mantle\""},
+				{"prop": "weapon_rack", "pieces": ["ingrove_crossed_swords_shields"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.48, "up": 1.78, "facing": 0.0, "height": 1.0636, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9564 Home of a Hardened Warrior, 2026-12-26): \"Hanging over the mantle are two crossed swords, both worn dull from repeated use in battle. Framing the swords on either side are two bronze shields, equally battered.\""},
+				{"prop": "bedroll", "pieces": ["ingrove_warrior_cot"], "anchor": "floor", "at": [-4.6, -5.0], "facing": 90, "height": 0.68, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9564 Home of a Hardened Warrior, 2026-12-26): \"A small cot\""},
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [3.6, -4.6], "facing": 0, "height": 0.78, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9564 Home of a Hardened Warrior, 2026-12-26): \"and a table with two chairs are the only furniture in the room.\""},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [2.35, -4.6], "facing": 90, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9564 Home of a Hardened Warrior, 2026-12-26): \"and a table with two chairs are the only furniture in the room.\""},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [4.85, -4.6], "facing": 270, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9564 Home of a Hardened Warrior, 2026-12-26): \"and a table with two chairs are the only furniture in the room.\""}
+			],
+			"note": "FEAT.633 Ingrove I3: Home of a Hardened Warrior (9564) stone mantle, crossed dull swords and battered bronze shields on bare north wall, small cot, table and two chairs keeping notice board and E-W ways clear."
+		},
+		"mume:8643013": {
+			"suppress": ["shelf", "banner_small"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["ingrove_curio_shelves_fornost"], "anchor": "wall", "side": "north", "along": 0.34, "off": 0.48, "up": 0.92, "facing": 0.0, "height": 1.86, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9555 Traveller's Hut, 2026-12-26): \"Old pieces of wall from the decimated city of Old Fornost, a scrap of wood from the original sign at the Prancing Pony Inn and a chunk of raw ore from the Blue Mountains\""},
+				{"prop": "shelf", "pieces": ["ingrove_curio_shelves_fornost"], "anchor": "wall", "side": "south", "along": 0.4, "off": 0.0, "up": 0.98, "facing": 0.0, "height": 1.86, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9555 Traveller's Hut, 2026-12-26): \"A varied assortment of items line the shelves, haphazardly nailed to the wall.\""},
+				{"prop": "shelf", "pieces": ["ingrove_curio_shelves_relics"], "anchor": "wall", "side": "west", "along": 0.24, "off": 0.0, "up": 1.02, "facing": 0.0, "height": 1.68, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9555 Traveller's Hut, 2026-12-26): \"A varied assortment of items line the shelves, haphazardly nailed to the wall.\""},
+				{"prop": "shelf", "pieces": ["ingrove_curio_shelves_relics"], "anchor": "wall", "side": "west", "along": 0.76, "off": 0.0, "up": 0.96, "facing": 0.0, "height": 1.68, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9555 Traveller's Hut, 2026-12-26): \"A varied assortment of items line the shelves, haphazardly nailed to the wall.\""}
+			],
+			"note": "FEAT.633 Ingrove I3: Traveller's Hut (9555) haphazard curio shelves clear of the west window and east doorway, keeping the Tales notice board."
+		},
+		"mume:10836235": {
+			"suppress": ["lamp", "table", "drying_herbs", "banner", "counter", "shelf"],
+			"hand": [
+				{"prop": "table", "pieces": ["ingrove_flask_table"], "anchor": "floor", "at": [-2.45, 6.95], "facing": 180, "height": 0.975, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"A small table by the wooden front door has dozens of tiny flasks resting upon it.\""},
+				{"prop": "lamp", "pieces": ["ingrove_door_lantern_cluster"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 3.46, "facing": 0.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"Above and around the door frame, lanterns of every shape and size hang ready for use.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_shop_counter"], "anchor": "floor", "at": [-6.95, 0.0], "facing": 90, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"On every bit of counter or cabinet or floor space in this home, some collection of goods sits covered in a light film of dust and what appears to be flour.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_shop_counter"], "anchor": "floor", "at": [-4.4, -7.14], "facing": 0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"On every bit of counter or cabinet or floor space in this home, some collection of goods sits covered in a light film of dust and what appears to be flour.\""},
+				{"prop": "banner", "pieces": ["ingrove_wall_blanket_meat_rack"], "anchor": "floor", "at": [0.0, -7.22], "facing": 0, "height": 2.25, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"Blankets hang from the walls like tapestries with racks of dried meat sitting nearby.\""},
+				{"prop": "banner", "pieces": ["ingrove_wall_blanket_meat_rack"], "anchor": "floor", "at": [4.2, -7.22], "facing": 0, "height": 2.25, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"Blankets hang from the walls like tapestries with racks of dried meat sitting nearby.\""}
+			],
+			"note": "FEAT.633 Ingrove I4: Rotund Couple home (9553) tiny flask table, north-door lantern cluster, flour-dusted counters and blanket/dried-meat racks keeping north and east doors clear."
+		},
+		"mume:12347571": {
+			"suppress": ["stove", "pottery", "counter", "shelf", "chest"],
+			"hand": [
+				{"prop": "stove", "pieces": ["ingrove_bread_stove"], "anchor": "floor", "at": [0.0, -7.12], "facing": 0, "height": 2.65, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"A large stove, built into the southern wall, stays lit day and night. The smell of baking bread fills the room.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [-3.4, 6.88], "facing": 180, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"Every item in this room is a strange shade of white, from the floor to the clay jars that sit on the wide counters.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [3.4, 6.88], "facing": 180, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"Every item in this room is a strange shade of white, from the floor to the clay jars that sit on the wide counters.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [-4.4, -7.20], "facing": 0, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"Every item in this room is a strange shade of white, from the floor to the clay jars that sit on the wide counters.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [4.4, -7.20], "facing": 0, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"Every item in this room is a strange shade of white, from the floor to the clay jars that sit on the wide counters.\""}
+			],
+			"note": "FEAT.633 Ingrove I4: Rotund Couple kitchen (9554) lit south bread stove and four flour-whitened clay-jar counters (below 1.17 m window sill) clearing west and east doors."
+		},
+		"mume:4059881": {
+			"suppress": ["table", "clothesline", "stove"],
+			"hand": [
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [-4.2, 2.35], "facing": 90, "height": 0.78, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-4.2, 3.6], "facing": 180, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-5.25, 2.35], "facing": 90, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "banner", "pieces": ["ingrove_family_clothesline"], "anchor": "ceiling", "at": [-1.0, 0.0], "facing": 90, "drop": 0.0, "height": 2.52, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"a clothes line threatens to decapitate anyone taller than a hobbit... clothes on the line clearly belong to children as well as adults.\""},
+				{"prop": "stove", "pieces": ["ingrove_huge_brown_stove"], "anchor": "floor", "at": [4.2, 0.0], "facing": 270, "height": 2.95, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"a huge, brown stove takes up most of the room.\""}
+			],
+			"note": "FEAT.633 Ingrove I4: Simple Abode (9557) offset dining table/chairs, rafter-hung family clothesline (bottom 1.63 m > StandClear.HIGH) and huge brown stove clearing west doorway and stand (0,0)."
+		},
+		"mume:6456255": {
+			"suppress": ["bed", "clothesline"],
+			"hand": [
+				{"prop": "bedroll", "pieces": ["ingrove_cosy_oak_bed"], "anchor": "floor", "at": [-3.2, 6.1], "facing": 180, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9567 Cosy Home, 2026-12-26): \"A sturdy bed made from solid oak lies here, covered in warm blankets.\""},
+				{"prop": "chest", "pieces": ["ingrove_nursery_clutter_chest"], "anchor": "floor", "at": [-2.8, -6.5], "facing": 0, "height": 0.76, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9567 Cosy Home, 2026-12-26): \"Baby clothes and blankets are flung over the furniture and on the floor.\""},
+				{"prop": "rug", "pieces": ["ingrove_baby_blanket_pile"], "anchor": "floor", "at": [-2.4, 1.8], "facing": 45, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9567 Cosy Home, 2026-12-26): \"Baby clothes and blankets are flung over the furniture and on the floor.\""},
+				{"prop": "banner", "pieces": ["ingrove_diaper_clothesline"], "anchor": "floor", "at": [-7.1, 0.0], "facing": 90, "height": 1.72, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9567 Cosy Home, 2026-12-26): \"Hanging in the back of the house are diapers, drying from a recent washing.\""}
+			],
+			"note": "FEAT.633 Ingrove I4: Cosy Home (9567) solid oak bed with baby blankets, overflowing chest/stool, low floor blanket pile (0.22 m < StandClear.LOW) and rear diaper drying frame clearing east doorway."
 		}
 	},
 	"schema": 2,

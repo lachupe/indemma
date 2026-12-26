@@ -37109,6 +37109,23 @@
 			]
 		},
 		{
+			"id": "ingrove-i3-i4-1226",
+			"name": "Ingrove Watchtower, Warrior Home, Traveller Hut and village cottages",
+			"author": "modelled by the project with tools/house_lab/ingrove_i3_i4.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/ingrove_i3_i4",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight joined vertex-coloured GLBs built deterministically with tools/house_lab/ingrove_i3_i4.py for Ingrove batches I3 (9550, 9564, 9555) and I4 (9553, 9554, 9557, 9567)."
+			]
+		},
+		{
 			"id": "rivendell-shelter-shrine-pet-1226",
 			"name": "Rivendell Temporary Shelter, Shrine for Yavanna and Pet Stand",
 			"author": "modelled by the project with tools/house_lab/rivendell_shelter_shrine_pet.py",
