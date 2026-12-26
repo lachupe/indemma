@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import glob
 import json
+import math
 import os
 import pickle
 
@@ -109,16 +110,36 @@ def _entries(folder):
             continue
         try:
             with open(path) as handle:
-                out.append((key, json.load(handle)))
+                parts = json.load(handle)
+            if isinstance(parts, dict) and all(isinstance(v, str) for v in parts.values()):
+                out.append((key, parts))
         except (OSError, ValueError):
             continue
     return out
 
 
-def _made_reads(folder, key):
-    """The files the passes of entry `key` read, as save() kept them."""
-    with open(os.path.join(folder, key + ".reads.json")) as handle:
-        return json.load(handle)
+def _read(folder, key):
+    """The recorded reads and shift bytes, or None for a damaged or stale entry."""
+    from bake.shared import reads
+    try:
+        with open(os.path.join(folder, key + ".reads.json")) as handle:
+            made = json.load(handle)
+        if not isinstance(made, list) or not all(
+                isinstance(row, list) and len(row) == 3 and row[0] in ("f", "s", "l", "v")
+                and all(isinstance(value, str) for value in row) for row in made):
+            return None
+        if not reads.unchanged(made):
+            return None
+        with open(os.path.join(folder, key + ".pkl"), "rb") as handle:
+            entry = pickle.load(handle)
+        if not isinstance(entry, dict) or not isinstance(entry.get("shifts"), bytes):
+            return None
+        shifts = json.loads(entry["shifts"])
+        if not isinstance(shifts, dict) or not all(type(v) in (int, float) and math.isfinite(v) for v in shifts.values()):
+            return None
+    except (OSError, ValueError, TypeError, EOFError, pickle.UnpicklingError, AttributeError, ImportError, IndexError, OverflowError):
+        return None
+    return made, entry["shifts"]
 
 
 def lookup(folder, base, root=ROOTS):
@@ -131,9 +152,8 @@ def lookup(folder, base, root=ROOTS):
         files = [code_ran.path_of(name[len("code "):], root) for name in kept if name.startswith("code ")]
         parts = dict(base, **code_parts(files, root))
         newest = newest or parts
-        if surface_resume.key_of_parts(parts) == key and reads.unchanged(made := _made_reads(folder, key)):
-            with open(os.path.join(folder, key + ".pkl"), "rb") as handle:
-                shifts = pickle.load(handle)["shifts"]
+        if kept == parts and surface_resume.key_of_parts(parts) == key and (cached := _read(folder, key)):
+            made, shifts = cached
             code_ran.saw([os.path.realpath(path) for path in files])
             reads.hand_on(made)
             return key, shifts

@@ -6,6 +6,8 @@ docstring, or of where the output goes keeps the key; a value a recorded module 
 # guards: bake/land/heights_step.py
 import importlib
 import os
+import pickle
+from pathlib import Path
 import sys
 import tempfile
 import textwrap
@@ -80,7 +82,7 @@ class Fixture(unittest.TestCase):
 
     def fill(self, folder):
         record = self.record()
-        key, count = story_cache.store(folder, self.base(), record.hand_up(), b'{"shifts":{}}', [], self.root)
+        key, count = story_cache.store(folder, self.base(), record.hand_up(), b'{"2":0.1}', [], self.root)
         return key
 
 
@@ -124,7 +126,7 @@ class Record(Fixture):
     def test_a_hit_hands_the_bytes_back(self):
         with tempfile.TemporaryDirectory() as folder:
             key = self.fill(folder)
-            self.assertEqual(story_cache.lookup(folder, self.base(), self.root), (key, b'{"shifts":{}}'))
+            self.assertEqual(story_cache.lookup(folder, self.base(), self.root), (key, b'{"2":0.1}'))
 
     def test_an_entry_without_the_files_of_its_making_is_not_read_back(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -290,6 +292,23 @@ class Passes(Fixture):
             again, calls, said = self.run_with(folder)
             self.assertEqual((again, list(again), calls), (shifts, list(shifts), []))
             self.assertTrue(any("read back from the story cache" in m for m in said))
+
+    def test_damaged_shifts_or_metadata_run_the_passes_and_repair_the_hit(self):
+        for suffix, bad in ((".pkl", b"\x80"), (".pkl", pickle.dumps({})), (".pkl", pickle.dumps({"shifts": b"{"})),
+                            (".pkl", pickle.dumps({"shifts": b'{"1":[]}'})), (".parts.json", b"["), (".parts.json", b"[1]"),
+                            (".reads.json", b"{"), (".reads.json", b"[null]")):
+            with self.subTest(suffix=suffix, bad=bad), tempfile.TemporaryDirectory() as folder:
+                shifts, calls, _ = self.run_with(folder)
+                next((Path(folder) / "bake-story").glob("*" + suffix)).write_bytes(bad)
+                self.assertEqual(self.run_with(folder)[:2], (shifts, calls))
+                self.assertEqual(self.run_with(folder)[:2], (shifts, []))
+
+    def test_a_real_pass_error_still_escapes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.run_with(folder)
+            next((Path(folder) / "bake-story").glob("*.pkl")).write_bytes(b"")
+            with self.assertRaisesRegex(ValueError, "bad floor"):
+                self.run_with(folder, unittest.mock.Mock(side_effect=ValueError("bad floor")))
 
     def test_other_landform_objects_run_the_passes_again(self):
         with tempfile.TemporaryDirectory() as folder:

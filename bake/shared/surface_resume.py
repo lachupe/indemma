@@ -208,8 +208,13 @@ def changed(folder, parts):
     kept = sorted(glob.glob(os.path.join(folder, "*.parts.json")), key=os.path.getmtime, reverse=True)
     if not kept:
         return "nothing kept before"
-    with open(kept[0]) as handle:
-        before = json.load(handle)
+    try:
+        with open(kept[0]) as handle:
+            before = json.load(handle)
+    except (OSError, ValueError):
+        return "previous entry unreadable"
+    if not isinstance(before, dict):
+        return "previous entry unreadable"
     differ = sorted(name for name in set(before) | set(parts) if before.get(name) != parts.get(name))
     return "changed since %s: %s" % (os.path.basename(kept[0])[:12], ", ".join(differ) or "nothing (the entry was removed)")
 

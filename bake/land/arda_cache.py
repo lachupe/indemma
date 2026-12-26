@@ -22,7 +22,8 @@ Two levels, each keyed by what it reads and nothing more:
 Each key also names the Python, Pillow and numpy versions. An entry keeps the code its making ran (bake/shared/code_ran.py: {file name: sum}, in
 memory beside the pickle and on disk in `<entry>.code.json`), checked on every hit, which hands it to the records running; an entry without one is
 made again. The bytes a bake writes are the same with the cache and without it: every
-entry is a pickle of exact values (PIL images' bytes, floats) and every caller gets a fresh copy (land_stage paints the masks)."""
+entry is a pickle of exact values (PIL images' bytes, floats) and every caller gets a fresh copy (land_stage paints the masks). On disk the
+pickle ends with a SHA-256 digest of its name and bytes."""
 from __future__ import annotations
 
 import glob
@@ -128,27 +129,45 @@ def make(rooms, recipe, dem_path, gis_root, margin, pictures):
     return {"fit_report": fit_report, "grid": grid, "small": pictures["small"], "level": level, "ground_mume": ground_mume, "masks": masks}
 
 
+def _checksum(path, blob):
+    digest = hashlib.sha256(os.path.basename(path).encode())
+    digest.update(blob)
+    return digest.digest()
+
+
+def _read(path):
+    """Check the disk pickle before admitting it to the process cache."""
+    try:
+        with open(path[:-len(".pkl")] + ".code.json") as handle:
+            recorded = json.load(handle)
+        if not isinstance(recorded, dict) or not all(isinstance(v, str) for v in recorded.values()):
+            return None
+        with open(path, "rb") as handle:
+            data = handle.read()
+        blob = memoryview(data)[:-32]
+        if _checksum(path, blob) != data[-32:] or not code_ran.hit(recorded):
+            return None
+        entry = pickle.loads(blob)
+    except (OSError, ValueError, TypeError, EOFError, pickle.UnpicklingError, AttributeError, ImportError, IndexError, OverflowError):
+        return None
+    return (entry, blob, recorded) if isinstance(entry, dict) else None
+
+
 def _fetch(level, key, folder, build):
-    """The entry of `level` for `key` as (its pickle, "memory" | "disk" | "made"): from this process, the folder, or build() made and kept."""
+    """The entry of `level` for `key` as a fresh copy and "memory" | "disk" | "made"."""
     name = ("pictures-" if level == "pictures" else "") + key + ".pkl"
     path = os.path.join(folder, name) if folder else None
-    blob, code, source = None, None, "memory"
     held = _MEMORY.get((level, key))
     if held is not None and code_ran.hit(held[1]):
-        blob, code = held
-    if blob is None and path and os.path.exists(path):
-        try:
-            with open(path, "rb") as handle:
-                data = handle.read()
-            with open(path[:-len(".pkl")] + ".code.json") as handle:
-                recorded = json.load(handle)
-            if code_ran.hit(recorded):
-                blob, code, source = data, recorded, "disk"
-        except (OSError, ValueError):
-            blob = None
-    if blob is None:
+        return pickle.loads(held[0]), "memory"
+    cached = _read(path) if path else None
+    if cached is not None:
+        entry, blob, code = cached
+        source = "disk"
+    else:
         with code_ran.span("arda " + level, callers=False) as ran:
             blob, source = pickle.dumps(build(), protocol=pickle.HIGHEST_PROTOCOL), "made"
+        entry = pickle.loads(blob)
         code = ran.code()
         if path and code:
             try:
@@ -159,6 +178,8 @@ def _fetch(level, key, folder, build):
                     partial = "%s.%d.part" % (target, os.getpid())
                     with open(partial, "wb") as handle:
                         handle.write(data)
+                        if target == path:
+                            handle.write(_checksum(path, data))
                     os.replace(partial, target)
                 prune(folder, level)
             except OSError as error:
@@ -168,7 +189,7 @@ def _fetch(level, key, folder, build):
             del _MEMORY[held]
         if code:
             _MEMORY[(level, key)] = (blob, code)
-    return blob, source
+    return entry, source
 
 
 def prepared(rooms, recipe, dem_path, gis_root, margin):
@@ -179,11 +200,10 @@ def prepared(rooms, recipe, dem_path, gis_root, margin):
     def build():
         def pictures():
             return make_pictures(recipe, dem_path, gis_root)
-        blob, _ = _fetch("pictures", key_pictures(recipe, dem_path, gis_root), folder, pictures)
-        return make(rooms, recipe, dem_path, gis_root, margin, pickle.loads(blob))
+        entry, _ = _fetch("pictures", key_pictures(recipe, dem_path, gis_root), folder, pictures)
+        return make(rooms, recipe, dem_path, gis_root, margin, entry)
 
-    blob, source = _fetch("warp", key, folder, build)
-    entry = pickle.loads(blob)
+    entry, source = _fetch("warp", key, folder, build)
     entry["key"] = key
     return entry, source
 

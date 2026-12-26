@@ -5,6 +5,7 @@ import inspect
 import json
 import os
 import pathlib
+import pickle
 import random
 import shutil
 import sys
@@ -175,6 +176,29 @@ class ArdaCache(unittest.TestCase):
                 fourth, source = arda_cache.prepared({}, {}, "", "", 24)          # another warp over the same pictures
                 self.assertEqual(source, "made")
             self.assertEqual(calls, ["pictures", "warp", "warp"])
+
+    def test_damaged_arda_entries_are_rebuilt_before_they_reach_memory(self):
+        self.addCleanup(arda_cache._MEMORY.clear)
+        for bad in (b"\x80", pickle.dumps({}), pickle.dumps({"grid": "broken"}), "swapped"):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.dict(os.environ, {"MUME_CACHE": folder}), \
+                    mock.patch.object(arda_cache, "make_pictures", return_value={"dem": 1}) as pictures, \
+                    mock.patch.object(arda_cache, "make", return_value={"grid": [1.0]}) as warp_entry, \
+                    mock.patch.object(arda_cache, "key_pictures", return_value="p" * 64), \
+                    mock.patch.object(arda_cache, "key_of", return_value="a" * 64):
+                arda_cache._MEMORY.clear()
+                args = ({}, {}, "", "", 24)
+                entry, _ = arda_cache.prepared(*args)
+                first, second = pathlib.Path(folder).rglob("*.pkl")
+                one, two = (second.read_bytes(), first.read_bytes()) if bad == "swapped" else (bad, bad)
+                first.write_bytes(one)
+                second.write_bytes(two)
+                arda_cache._MEMORY.clear()
+                self.assertEqual(arda_cache.prepared(*args), (entry, "made"))
+                self.assertEqual(arda_cache.prepared(*args), (entry, "memory"))
+                arda_cache._MEMORY.clear()
+                self.assertEqual(arda_cache.prepared(*args), (entry, "disk"))
+                self.assertEqual((pictures.call_count, warp_entry.call_count), (2, 2))
 
     def test_an_entry_names_the_code_of_its_making_and_not_the_program_that_asked(self):
         """Step 5h fills the cache and step 5 takes from it: an edit of the one program must not run the other."""
