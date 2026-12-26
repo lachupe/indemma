@@ -142,6 +142,22 @@ class TestInputs(unittest.TestCase):
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertNotIn("CACHED", rows["python_unittests"])
 
+    def test_same_size_edit_with_preserved_mtime_cannot_reuse_stale_bytecode(self):
+        part_cache_support.install(self.tmp / "bin")
+        self.helper.write_text("valid = 1\n")
+        stamp = self.helper.stat().st_mtime_ns
+        compiled = self.run_in(sys.executable, "-m", "compileall", "-q", "--invalidation-mode", "timestamp", str(self.helper))
+        self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
+        self.assertTrue(list((self.helper.parent / "__pycache__").glob("local_input.*.pyc")))
+        self.env["TEST_RECORD"] = "1"
+        self.check_module(0, 0)
+        self.check_module(0, 1)
+        self.helper.write_text("valid = 0\n")
+        os.utime(self.helper, ns=(stamp, stamp))
+        for mode in ("0", "1", "1"):
+            self.env["TEST_RECORD"] = mode
+            self.check_module(1, 0)
+
     def test_traced_python_uses_the_import_the_map_and_the_bake(self):
         part_cache_support.install(self.tmp / "bin")
         self.env["TEST_RECORD"] = "1"

@@ -34,6 +34,8 @@ class ModuleResult(unittest.TextTestResult):
 
 
 def run_tests(module, proof=None):
+    sys.dont_write_bytecode = True
+    sys.pycache_prefix = os.devnull
     if proof:
         sys.path.insert(0, os.path.abspath("tests"))
         argv = ["unittest", module]
