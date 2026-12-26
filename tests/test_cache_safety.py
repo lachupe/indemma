@@ -124,7 +124,7 @@ class TestInputs(unittest.TestCase):
     def test_reads(self):
         self.assertTrue(local_input.valid)
         self.assertEqual(Path('data/world/ground.bin').read_text(), 'world')
-        self.assertEqual(Path(os.environ['MUME_MAP']).read_text(), '<map/>')
+        self.assertEqual(Path(os.environ['MUME_MAP']).read_text().strip(), '<map/>')
 """)
         self.commit("read inputs outside the git tree")
         self.helper.write_text("valid = True\n")
