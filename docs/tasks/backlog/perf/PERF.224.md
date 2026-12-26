@@ -44,3 +44,7 @@ At 9183736409 and b39b2e307a, data/render/warm_kinds.json has 361 rows. All 12 w
 ## Handoff / resume
 
 2026-12-26 UTC · Investigation only. Start with the two-layout regression and owner generation. Source findings and measurement design are in the [shader plan](../../../plan/shader-track.md#priority-one-on-2026-12-26--compiling-during-play). No GPU run or player-facing change.
+
+## Note 2026-12-26
+
+7e1073d8ec (main merged): catalogue regenerated (361 to 362 kinds), an unowned material no longer leaves by age, the refused write is tested. Landing gate passed on this content, warm_kinds_smoke included. Open: a review of this last commit, producer enumeration, 11 material-only observations, the faded panel's arch uniforms, measurement.
