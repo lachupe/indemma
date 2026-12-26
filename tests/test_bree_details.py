@@ -19,6 +19,11 @@ PARTS = (
     ("bree_stone_passage_east", "stone-passage-east.glb", "wall", 2),
     ("bree_stone_passage_west", "stone-passage-west.glb", "wall", 2),
     ("bree_pond_pier", "pond-pier.glb", "block", 2),
+    ("bree_wild_horse_statue", "wild-horse-statue.glb", "post", 3),
+    ("bree_lane_plank_border", "lane-plank-border.glb", "block", 3),
+    ("bree_road_oak_tree", "road-oak-tree.glb", "broadleaf", 3),
+    ("bree_walking_stick_statue", "walking-stick-statue.glb", "post", 3),
+    ("bree_hitching_post", "hitching-post.glb", "fence", 3),
 )
 
 
@@ -199,6 +204,93 @@ class BreeDetailsTest(unittest.TestCase):
         self.assertTrue(deck_tops)
         self.assertGreaterEqual(min(deck_tops), 0.34)
         for x in (0.0, 1.5, 3.0, 4.5, 6.0, 7.5):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, 0.0)), x)
+
+    def test_117707_hummock_lane_wild_horses_and_plank_borders_clear_lane_and_doors(self) -> None:
+        key = "mume:15911067"
+        row = self.readings[key]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertEqual(row["suppress"], ["statue"])
+        layout_row = self.layout[key]
+        dims = layout_row["size"]["cells"]
+        self.assertEqual(dims, [0.5, 1.0])
+        room_scale = float(layout_row["scale"])
+        self.assertEqual(room_scale, 1.0)
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+        boxes = self._world_boxes(key, dims=dims, room_scale=room_scale)
+        horses = [b for b in boxes if b[0] == "bree_wild_horse_statue"]
+        planks = [b for b in boxes if b[0] == "bree_lane_plank_border"]
+        self.assertEqual((len(horses), len(planks)), (4, 4))
+        for _name, lo, hi in horses:
+            self.assertGreaterEqual(float(hi[1]), 2.5)
+            self.assertGreaterEqual(min(abs(float(lo[0])), abs(float(hi[0]))), 2.0)
+            self.assertLessEqual(max(abs(float(lo[0])), abs(float(hi[0]))), 3.6)
+            clear_of_doors = float(hi[2]) < -2.0 or float(lo[2]) > 2.0
+            self.assertTrue(clear_of_doors, (lo, hi))
+        for _name, lo, hi in planks:
+            self.assertLess(float(hi[1]), rivendell_landmarks.STAND_LOW)
+            self.assertGreaterEqual(min(abs(float(lo[0])), abs(float(hi[0]))), 1.40)
+            self.assertLessEqual(max(abs(float(lo[0])), abs(float(hi[0]))), 2.05)
+            self.assertTrue(float(hi[2]) < -2.4 or float(lo[2]) > 2.4, (lo, hi))
+        for x in (-0.9, 0.0, 0.9):
+            for z in (-7.5, -4.5, 0.0, 4.5, 7.5):
+                self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
+        for pt in ((-3.5, 0.0, 0.0), (3.5, 0.0, 0.0), (-1.8, 0.0, 7.5), (-1.2, 0.0, 5.5)):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), pt)
+
+    def test_117711_oak_hill_road_twin_oaks_frame_statue_and_keep_crossroads_clear(self) -> None:
+        key = "mume:7066839"
+        row = self.readings[key]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertEqual(row["suppress"], ["tree", "statue"])
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+        boxes = self._world_boxes(key)
+        oaks = sorted([b for b in boxes if b[0] == "bree_road_oak_tree"], key=lambda b: float(b[1][0]))
+        statues = [b for b in boxes if b[0] == "bree_walking_stick_statue"]
+        self.assertEqual((len(oaks), len(statues)), (2, 1))
+        west_oak_lo, west_oak_hi = oaks[0][1], oaks[0][2]
+        east_oak_lo, east_oak_hi = oaks[1][1], oaks[1][2]
+        statue_lo, statue_hi = statues[0][1], statues[0][2]
+        self.assertGreaterEqual(float(west_oak_hi[1]), 5.8)
+        self.assertGreaterEqual(float(east_oak_hi[1]), 5.8)
+        self.assertGreaterEqual(float(statue_hi[1]), 1.4)
+        self.assertLessEqual(float(statue_hi[1]), 1.85)
+        self.assertLess(float(west_oak_hi[0]), float(statue_lo[0]))
+        self.assertLess(float(statue_hi[0]), float(east_oak_lo[0]))
+        self.assertGreater(float(west_oak_lo[0]), -7.5)
+        self.assertLess(float(east_oak_hi[0]), 7.5)
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        for x in (-7.5, -4.0, 0.0, 4.0, 7.5):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, 4.0)), (x, 4.0))
+        for x in (-5.5, 5.5):
+            for z in (-7.5, -2.4, 0.0, 4.0, 7.5):
+                self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
+        for pt in ((0.0, 0.0, -7.5), (0.0, 0.0, 7.5)):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), pt)
+
+    def test_117728_western_square_corner_hitching_post_clears_square_and_east_exit(self) -> None:
+        key = "mume:4555806"
+        row = self.readings[key]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertNotIn("suppress", row)
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+        boxes = self._world_boxes(key)
+        self.assertEqual(len(boxes), 1)
+        _name, lo, hi = boxes[0]
+        self.assertGreater(float(lo[0]), -7.5)
+        self.assertLess(float(hi[0]), -1.5)
+        self.assertGreater(float(lo[2]), 3.5)
+        self.assertLess(float(hi[2]), 7.5)
+        self.assertGreaterEqual(float(hi[0]) - float(lo[0]), 3.4)
+        self.assertGreaterEqual(float(hi[1]), 1.0)
+        self.assertLessEqual(float(hi[1]), 1.4)
+        for x in (0.0, 2.0, 4.0, 6.0, 7.5):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, 0.0)), x)
 
 

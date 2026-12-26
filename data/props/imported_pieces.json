@@ -16051,6 +16051,61 @@
 			"kit": "bree-details-1226",
 			"item": 6,
 			"what": "shoddy weathered wooden pier jutting west from the east bank into Small Pond (117730)"
+		},
+		"bree_wild_horse_statue": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/wild-horse-statue.glb",
+			"width": 0.72,
+			"depth": 1.1525,
+			"height": 2.65,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 7,
+			"what": "carved wooden wild horse statue on a dark oak plinth for Hummock Lane (117707)"
+		},
+		"bree_lane_plank_border": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_details/lane-plank-border.glb",
+			"width": 0.494,
+			"depth": 5.0,
+			"height": 0.135,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 8,
+			"what": "walkable lengthwise wooden plank border strip lining Hummock Lane (117707)"
+		},
+		"bree_road_oak_tree": {
+			"stand_in": "broadleaf",
+			"path": "res://assets/house_parts/bree_details/road-oak-tree.glb",
+			"width": 3.3631,
+			"depth": 3.031,
+			"height": 6.2,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 9,
+			"what": "compact gnarled broad-canopy oak tree flanking the crossroads statue on Oak Hill Road (117711)"
+		},
+		"bree_walking_stick_statue": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/walking-stick-statue.glb",
+			"width": 0.78,
+			"depth": 0.78,
+			"height": 1.6923,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 10,
+			"what": "short weathered grey stone statue of a bearded man resting on a walking stick for Oak Hill Road (117711)"
+		},
+		"bree_hitching_post": {
+			"stand_in": "fence",
+			"path": "res://assets/house_parts/bree_details/hitching-post.glb",
+			"width": 4.02,
+			"depth": 1.6928,
+			"height": 1.22,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 11,
+			"what": "wide three-post oak hitching rail with dug post-holes, rope tethers, and hoofprints for Western Square (117728)"
 		}
 	}
 }

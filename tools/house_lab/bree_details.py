@@ -34,6 +34,18 @@ SHINGLE = srgb_hex("#4a3f34")
 IRON = srgb_hex("#33302e")
 ROPE = srgb_hex("#877454")
 MUD = srgb_hex("#46392c")
+WOOD_CARVE = srgb_hex("#6a4b30")
+WOOD_CARVE_LIGHT = srgb_hex("#815e3e")
+LEAF_DARK = srgb_hex("#2d4224")
+LEAF_MID = srgb_hex("#3e592f")
+LEAF_LIGHT = srgb_hex("#536f3b")
+BARK = srgb_hex("#4a3a2b")
+BARK_DARK = srgb_hex("#362a1f")
+STATUE_GREY = srgb_hex("#7f807b")
+STATUE_LIGHT = srgb_hex("#9a9a94")
+STATUE_DARK = srgb_hex("#5d5e59")
+GRAVEL = srgb_hex("#9d9a92")
+EARTH_DUG = srgb_hex("#554434")
 
 
 def room_item_world_aabbs(
@@ -361,6 +373,257 @@ def build_pond_pier() -> WatertightMesh:
     return mesh
 
 
+def build_wild_horse_statue() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.36, 0.0, -0.52, 0.36, 0.16, 0.52, OAK_DARK, OAK_MOSS, OAK_DARK)
+    mesh.add_box(-0.32, 0.16, -0.46, 0.32, 0.62, 0.46, OAK, OAK_WORN, OAK_DARK)
+    mesh.add_box(-0.35, 0.62, -0.49, 0.35, 0.72, 0.49, OAK_WORN, WOOD_CARVE, OAK_DARK)
+    barrel_pts = [
+        np.array([0.0, 1.48, -0.34], dtype=np.float64),
+        np.array([0.0, 1.54, -0.12], dtype=np.float64),
+        np.array([0.0, 1.58, 0.12], dtype=np.float64),
+        np.array([0.0, 1.66, 0.30], dtype=np.float64),
+    ]
+    mesh.add_tube(barrel_pts, [0.22, 0.24, 0.23, 0.20], 10, lambda s, _i: WOOD_CARVE if s % 2 == 0 else WOOD_CARVE_LIGHT)
+    for sx in (-0.14, 0.14):
+        hind_pts = [
+            np.array([sx, 0.70, -0.30], dtype=np.float64),
+            np.array([sx, 1.00, -0.36], dtype=np.float64),
+            np.array([sx, 1.28, -0.26], dtype=np.float64),
+            np.array([sx * 0.9, 1.50, -0.24], dtype=np.float64),
+        ]
+        mesh.add_tube(hind_pts, [0.068, 0.062, 0.088, 0.12], 8, lambda _s, _i: WOOD_CARVE)
+        mesh.add_box(sx - 0.07, 0.70, -0.37, sx + 0.07, 0.80, -0.22, OAK_DARK)
+    front_l = [
+        np.array([-0.14, 1.60, 0.26], dtype=np.float64),
+        np.array([-0.16, 1.38, 0.42], dtype=np.float64),
+        np.array([-0.16, 1.16, 0.50], dtype=np.float64),
+        np.array([-0.16, 1.02, 0.44], dtype=np.float64),
+    ]
+    front_r = [
+        np.array([0.14, 1.60, 0.26], dtype=np.float64),
+        np.array([0.16, 1.26, 0.34], dtype=np.float64),
+        np.array([0.16, 0.98, 0.46], dtype=np.float64),
+        np.array([0.16, 0.88, 0.48], dtype=np.float64),
+    ]
+    mesh.add_tube(front_l, [0.10, 0.068, 0.056, 0.052], 8, lambda _s, _i: WOOD_CARVE_LIGHT)
+    mesh.add_tube(front_r, [0.10, 0.068, 0.056, 0.052], 8, lambda _s, _i: WOOD_CARVE)
+    mesh.add_box(-0.22, 0.96, 0.38, -0.10, 1.06, 0.51, OAK_DARK)
+    mesh.add_box(0.10, 0.82, 0.42, 0.22, 0.92, 0.54, OAK_DARK)
+    neck_pts = [
+        np.array([0.0, 1.64, 0.24], dtype=np.float64),
+        np.array([0.0, 1.94, 0.30], dtype=np.float64),
+        np.array([0.0, 2.24, 0.32], dtype=np.float64),
+        np.array([0.0, 2.38, 0.28], dtype=np.float64),
+    ]
+    mesh.add_tube(neck_pts, [0.19, 0.16, 0.13, 0.115], 10, lambda s, _i: WOOD_CARVE_LIGHT if s > 0 else WOOD_CARVE)
+    head_pts = [
+        np.array([0.0, 2.38, 0.22], dtype=np.float64),
+        np.array([0.0, 2.34, 0.36], dtype=np.float64),
+        np.array([0.0, 2.24, 0.48], dtype=np.float64),
+        np.array([0.0, 2.18, 0.53], dtype=np.float64),
+    ]
+    mesh.add_tube(head_pts, [0.125, 0.11, 0.082, 0.062], 8, lambda _s, _i: WOOD_CARVE_LIGHT)
+    for ex in (-0.065, 0.065):
+        mesh.add_extruded_xy([(ex - 0.025, 2.40), (ex + 0.025, 2.40), (ex, 2.65)], 0.20, 0.26, OAK_WORN, WOOD_CARVE)
+    mane_zy = [
+        (0.08, 1.72),
+        (0.24, 1.74),
+        (0.28, 2.36),
+        (0.14, 2.52),
+        (0.06, 2.30),
+        (0.02, 1.98),
+    ]
+    mesh.add_extruded_zy(mane_zy, -0.05, 0.05, OAK_DARK, OAK_WORN)
+    tail_pts = [
+        np.array([0.0, 1.50, -0.34], dtype=np.float64),
+        np.array([0.0, 1.32, -0.46], dtype=np.float64),
+        np.array([0.0, 1.00, -0.49], dtype=np.float64),
+        np.array([0.0, 0.72, -0.43], dtype=np.float64),
+    ]
+    mesh.add_tube(tail_pts, [0.075, 0.095, 0.085, 0.062], 8, lambda _s, _i: OAK_DARK)
+    return mesh
+
+
+def build_lane_plank_border() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sz in (-2.25, -1.35, -0.45, 0.45, 1.35, 2.25):
+        mesh.add_box(-0.24, 0.0, sz - 0.07, 0.24, 0.075, sz + 0.07, OAK_DARK, OAK_MOSS, OAK_DARK)
+    for idx, px in enumerate((-0.175, 0.0, 0.175)):
+        z_split = -0.55 if idx == 0 else (0.35 if idx == 1 else -0.15)
+        y_top = 0.124 + (idx % 2) * 0.006
+        tone_a = OAK_WORN if idx == 1 else OAK
+        tone_b = OAK_MOSS if idx == 2 else WOOD_CARVE
+        mesh.add_box(px - 0.072, 0.062, -2.50, px + 0.072, y_top, z_split - 0.014, tone_a, tone_b, OAK_DARK)
+        mesh.add_box(px - 0.072, 0.062, z_split + 0.014, px + 0.072, y_top - 0.003, 2.50, tone_b, tone_a, OAK_DARK)
+        for pz in (-2.25, -1.35, -0.45, 0.45, 1.35, 2.25):
+            if abs(pz - z_split) > 0.09:
+                mesh.add_box(px - 0.018, y_top - 0.01, pz - 0.018, px + 0.018, y_top + 0.005, pz + 0.018, OAK_DARK)
+    return mesh
+
+
+def build_road_oak_tree() -> WatertightMesh:
+    mesh = WatertightMesh()
+    collar = [(0.48 * math.cos(math.tau * i / 10), 0.48 * math.sin(math.tau * i / 10)) for i in range(10)]
+    mesh.add_prism(collar, 0.0, 0.24, BARK_DARK, BARK, BARK_DARK)
+    for i in range(6):
+        ang = math.tau * i / 6.0 + 0.22
+        ca, sa = math.cos(ang), math.sin(ang)
+        root_pts = [
+            np.array([ca * 0.20, 0.56, sa * 0.20], dtype=np.float64),
+            np.array([ca * 0.46, 0.28, sa * 0.46], dtype=np.float64),
+            np.array([ca * 0.68, 0.14, sa * 0.68], dtype=np.float64),
+        ]
+        mesh.add_tube(root_pts, [0.16, 0.14, 0.11], 7, lambda _s, _i: BARK_DARK)
+    trunk_pts = [
+        np.array([0.0, 0.08, 0.0], dtype=np.float64),
+        np.array([0.04, 0.85, -0.02], dtype=np.float64),
+        np.array([-0.03, 1.78, 0.04], dtype=np.float64),
+        np.array([0.02, 2.75, -0.02], dtype=np.float64),
+    ]
+    mesh.add_tube(trunk_pts, [0.45, 0.40, 0.36, 0.33], 10, lambda s, _i: BARK if s % 2 == 0 else BARK_DARK)
+    boughs = (
+        (0.35, 0.92, 3.85, 0.20),
+        (1.92, 0.86, 3.95, 0.18),
+        (3.48, 0.90, 3.80, 0.19),
+        (5.05, 0.84, 4.02, 0.18),
+    )
+    for ang, reach, top_y, rad in boughs:
+        ca, sa = math.cos(ang), math.sin(ang)
+        pts = [
+            np.array([ca * 0.12, 2.38, sa * 0.12], dtype=np.float64),
+            np.array([ca * reach * 0.56, 3.05, sa * reach * 0.56], dtype=np.float64),
+            np.array([ca * reach, top_y, sa * reach], dtype=np.float64),
+        ]
+        mesh.add_tube(pts, [rad, rad * 0.78, rad * 0.52], 7, lambda _s, _i: BARK)
+    clusters = (
+        ((0.0, 4.45, 0.0), 1.38, 1.05, 1.36, LEAF_MID, 0.15, 0.05),
+        ((0.68, 3.95, 0.52), 1.08, 0.86, 1.04, LEAF_DARK, 0.42, -0.08),
+        ((-0.72, 4.02, 0.48), 1.04, 0.84, 1.02, LEAF_DARK, -0.35, 0.06),
+        ((-0.56, 4.08, -0.68), 1.08, 0.86, 1.04, LEAF_MID, 0.55, 0.07),
+        ((0.64, 3.98, -0.64), 1.06, 0.84, 1.04, LEAF_DARK, -0.52, -0.06),
+        ((0.36, 5.20, 0.30), 0.96, 0.84, 0.92, LEAF_LIGHT, 0.25, 0.08),
+        ((-0.38, 5.18, -0.28), 0.94, 0.82, 0.90, LEAF_LIGHT, -0.30, -0.07),
+        ((0.0, 5.56, 0.04), 0.78, 0.64, 0.76, LEAF_LIGHT, 0.62, 0.0),
+    )
+    for centre, rx, ry, rz, col, yaw, pitch in clusters:
+        mesh.add_octa_cluster(np.array(centre, dtype=np.float64), rx, ry, rz, col, yaw=yaw, pitch=pitch)
+    return mesh
+
+
+def build_walking_stick_statue() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.39, 0.0, -0.39, 0.39, 0.18, 0.39, STATUE_DARK, STONE_MOSS, STATUE_DARK)
+    mesh.add_box(-0.33, 0.18, -0.33, 0.33, 0.34, 0.33, STATUE_GREY, STATUE_LIGHT, STATUE_DARK)
+    for bx in (-0.11, 0.11):
+        mesh.add_box(bx - 0.065, 0.34, -0.09, bx + 0.065, 0.48, 0.14, STATUE_DARK)
+    cloak_rings = [
+        [
+            np.array([0.24 * math.cos(math.tau * i / 10), 0.42, 0.20 * math.sin(math.tau * i / 10)], dtype=np.float64)
+            for i in range(10)
+        ],
+        [
+            np.array([0.21 * math.cos(math.tau * i / 10), 0.82, 0.18 * math.sin(math.tau * i / 10)], dtype=np.float64)
+            for i in range(10)
+        ],
+        [
+            np.array([0.24 * math.cos(math.tau * i / 10), 1.18, 0.19 * math.sin(math.tau * i / 10)], dtype=np.float64)
+            for i in range(10)
+        ],
+        [
+            np.array([0.14 * math.cos(math.tau * i / 10), 1.28, 0.13 * math.sin(math.tau * i / 10)], dtype=np.float64)
+            for i in range(10)
+        ],
+    ]
+    mesh.add_loft(cloak_rings, lambda r, _i: STATUE_GREY if r % 2 == 0 else STATUE_DARK)
+    head_pts = [
+        np.array([0.0, 1.25, 0.02], dtype=np.float64),
+        np.array([0.0, 1.38, 0.03], dtype=np.float64),
+        np.array([0.0, 1.50, 0.01], dtype=np.float64),
+    ]
+    mesh.add_tube(head_pts, [0.115, 0.11, 0.092], 10, lambda _s, _i: STATUE_LIGHT)
+    beard = [(-0.075, 1.34), (0.075, 1.34), (0.045, 1.14), (0.0, 1.08), (-0.045, 1.14)]
+    mesh.add_extruded_xy(beard, 0.08, 0.17, STATUE_LIGHT, STATUE_GREY)
+    brim = [(0.19 * math.cos(math.tau * i / 10), 0.18 * math.sin(math.tau * i / 10)) for i in range(10)]
+    mesh.add_prism(brim, 1.47, 1.52, STATUE_DARK, STATUE_GREY, STATUE_DARK)
+    crown_pts = [
+        np.array([0.0, 1.50, 0.0], dtype=np.float64),
+        np.array([0.0, 1.60, -0.02], dtype=np.float64),
+        np.array([0.0, 1.68, -0.05], dtype=np.float64),
+    ]
+    mesh.add_tube(crown_pts, [0.12, 0.095, 0.035], 10, lambda _s, _i: STATUE_GREY)
+    arm_l = [
+        np.array([-0.19, 1.14, 0.02], dtype=np.float64),
+        np.array([-0.16, 1.00, 0.16], dtype=np.float64),
+        np.array([0.14, 1.04, 0.24], dtype=np.float64),
+    ]
+    arm_r = [
+        np.array([0.19, 1.14, 0.02], dtype=np.float64),
+        np.array([0.23, 1.02, 0.15], dtype=np.float64),
+        np.array([0.18, 1.08, 0.24], dtype=np.float64),
+    ]
+    mesh.add_tube(arm_l, [0.068, 0.058, 0.052], 7, lambda _s, _i: STATUE_GREY)
+    mesh.add_tube(arm_r, [0.068, 0.058, 0.052], 7, lambda _s, _i: STATUE_LIGHT)
+    stick_pts = [
+        np.array([0.21, 0.34, 0.25], dtype=np.float64),
+        np.array([0.20, 0.72, 0.24], dtype=np.float64),
+        np.array([0.18, 1.12, 0.24], dtype=np.float64),
+        np.array([0.17, 1.28, 0.25], dtype=np.float64),
+    ]
+    mesh.add_tube(stick_pts, [0.028, 0.032, 0.034, 0.042], 8, lambda _s, _i: STATUE_DARK)
+    return mesh
+
+
+def build_hitching_post() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for idx, px in enumerate((-1.65, 0.0, 1.65)):
+        top_y = 1.22 if idx == 1 else 1.18
+        mound_ring = [
+            (px + 0.36 * math.cos(math.tau * i / 8), 0.34 * math.sin(math.tau * i / 8))
+            for i in range(8)
+        ]
+        mesh.add_prism(mound_ring, 0.0, 0.12 if idx == 1 else 0.10, EARTH_DUG, GRAVEL, EARTH_DUG)
+        mesh.add_box(px - 0.10, 0.0, -0.10, px + 0.10, top_y - 0.06, 0.10, OAK, OAK_WORN, OAK_MOSS)
+        mesh.add_box(px - 0.085, top_y - 0.06, -0.085, px + 0.085, top_y, 0.085, OAK_WORN, OAK_WORN, OAK_DARK)
+        mesh.add_box(px - 0.11, top_y - 0.18, -0.11, px + 0.11, top_y - 0.11, 0.11, IRON)
+        ring_pts = [
+            np.array([px + 0.075 * math.cos(math.tau * i / 8), 0.78 + 0.075 * math.sin(math.tau * i / 8), 0.14], dtype=np.float64)
+            for i in range(9)
+        ]
+        mesh.add_tube(ring_pts, [0.018] * len(ring_pts), 6, lambda _s, _i: IRON)
+    mesh.add_box(-1.88, 0.92, -0.075, 1.88, 1.08, 0.075, OAK_WORN, OAK_WORN, OAK_DARK)
+    mesh.add_box(-1.74, 0.46, -0.055, 1.74, 0.56, 0.055, OAK_DARK, OAK, OAK_DARK)
+    for px in (-1.65, 0.0, 1.65):
+        mesh.add_box(px - 0.115, 0.90, -0.095, px + 0.115, 1.10, 0.095, IRON)
+    rope_a = [
+        np.array([-1.65, 0.98, 0.10], dtype=np.float64),
+        np.array([-1.25, 0.78, 0.16], dtype=np.float64),
+        np.array([-0.82, 0.72, 0.18], dtype=np.float64),
+        np.array([-0.38, 0.80, 0.15], dtype=np.float64),
+        np.array([0.0, 0.98, 0.10], dtype=np.float64),
+    ]
+    rope_b = [
+        np.array([0.0, 0.96, 0.10], dtype=np.float64),
+        np.array([0.48, 0.74, 0.18], dtype=np.float64),
+        np.array([0.92, 0.68, 0.20], dtype=np.float64),
+        np.array([1.28, 0.76, 0.16], dtype=np.float64),
+        np.array([1.65, 0.96, 0.10], dtype=np.float64),
+    ]
+    mesh.add_tube(rope_a, [0.022] * len(rope_a), 6, lambda _s, _i: ROPE)
+    mesh.add_tube(rope_b, [0.022] * len(rope_b), 6, lambda _s, _i: ROPE)
+    hoofs = (
+        (-1.12, 0.56, 18.0),
+        (-0.56, 0.78, -14.0),
+        (0.42, 0.64, 22.0),
+        (1.08, 0.82, -18.0),
+        (-0.84, -0.62, 12.0),
+        (0.76, -0.66, -10.0),
+    )
+    for hx, hz, yaw_deg in hoofs:
+        _add_oriented_box(mesh, hx, hz, 0.0, 0.072, 0.20, 0.17, yaw_deg, EARTH_DUG, GRAVEL, EARTH_DUG)
+    return mesh
+
+
 SPECS: dict[int, list[tuple[str, str, str, object]]] = {
     2: [
         ("bree_westhill_arch_pier_west", "westhill-arch-pier-west.glb", "post", build_westhill_arch_pier_west),
@@ -369,6 +632,13 @@ SPECS: dict[int, list[tuple[str, str, str, object]]] = {
         ("bree_stone_passage_east", "stone-passage-east.glb", "wall", build_stone_passage_east),
         ("bree_stone_passage_west", "stone-passage-west.glb", "wall", build_stone_passage_west),
         ("bree_pond_pier", "pond-pier.glb", "block", build_pond_pier),
+    ],
+    3: [
+        ("bree_wild_horse_statue", "wild-horse-statue.glb", "post", build_wild_horse_statue),
+        ("bree_lane_plank_border", "lane-plank-border.glb", "block", build_lane_plank_border),
+        ("bree_road_oak_tree", "road-oak-tree.glb", "broadleaf", build_road_oak_tree),
+        ("bree_walking_stick_statue", "walking-stick-statue.glb", "post", build_walking_stick_statue),
+        ("bree_hitching_post", "hitching-post.glb", "fence", build_hitching_post),
     ],
 }
 

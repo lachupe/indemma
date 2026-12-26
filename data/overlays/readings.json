@@ -5190,6 +5190,38 @@
 				{"prop": "wall_relief", "pieces": ["bree_pond_pier"], "anchor": "floor", "at": [3.5, 1.45], "facing": 180.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117730 Small Pond, 2026-12-26): \"A shoddy wooden pier juts out into the water almost reaching the centre of the pond.\""}
 			],
 			"note": "FEAT.633 (Bree B2, 2026-12-26): Small Pond (117730) shoddy wooden pier jutting west from the east bank almost to pond centre while keeping the east arrival axis clear; suppress generic landing. Undo: drop this entry"
+		},
+		"mume:15911067": {
+			"curated": true,
+			"suppress": ["statue"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["bree_wild_horse_statue"], "anchor": "floor", "at": [-5.6, 4.7], "facing": 90.0, "height": 2.65, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117707 Hummock Lane, 2026-12-26): \"Statues carved from wood stand tall in the shapes of wild horses dotting the street.\""},
+				{"prop": "wall_relief", "pieces": ["bree_wild_horse_statue"], "anchor": "floor", "at": [5.6, 5.1], "facing": 270.0, "height": 2.65, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117707 Hummock Lane, 2026-12-26): \"Statues carved from wood stand tall in the shapes of wild horses dotting the street.\""},
+				{"prop": "wall_relief", "pieces": ["bree_wild_horse_statue"], "anchor": "floor", "at": [5.6, -4.8], "facing": 270.0, "height": 2.65, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117707 Hummock Lane, 2026-12-26): \"Statues carved from wood stand tall in the shapes of wild horses dotting the street.\""},
+				{"prop": "wall_relief", "pieces": ["bree_wild_horse_statue"], "anchor": "floor", "at": [-5.6, -3.7], "facing": 90.0, "height": 2.65, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117707 Hummock Lane, 2026-12-26): \"Statues carved from wood stand tall in the shapes of wild horses dotting the street.\""},
+				{"prop": "wall_relief", "pieces": ["bree_lane_plank_border"], "anchor": "floor", "at": [-3.44, 5.0], "facing": 180.0, "height": 0.135, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117707 Hummock Lane, 2026-12-26): \"The flat, grassy road is bordered on either side by wooden planks laid down neatly lengthwise.\""},
+				{"prop": "wall_relief", "pieces": ["bree_lane_plank_border"], "anchor": "floor", "at": [3.44, 5.0], "facing": 180.0, "height": 0.135, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117707 Hummock Lane, 2026-12-26): \"The flat, grassy road is bordered on either side by wooden planks laid down neatly lengthwise.\""},
+				{"prop": "wall_relief", "pieces": ["bree_lane_plank_border"], "anchor": "floor", "at": [-3.44, -5.0], "facing": 180.0, "height": 0.135, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117707 Hummock Lane, 2026-12-26): \"The flat, grassy road is bordered on either side by wooden planks laid down neatly lengthwise.\""},
+				{"prop": "wall_relief", "pieces": ["bree_lane_plank_border"], "anchor": "floor", "at": [3.44, -5.0], "facing": 180.0, "height": 0.135, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117707 Hummock Lane, 2026-12-26): \"The flat, grassy road is bordered on either side by wooden planks laid down neatly lengthwise.\""}
+			],
+			"note": "FEAT.633 (Bree B3, 2026-12-26): Hummock Lane (117707) four carved wooden wild horse statues and lengthwise plank road borders clearing central lane, west salon door, east doorway, and south approach; suppress generic statue. Undo: drop this entry"
+		},
+		"mume:7066839": {
+			"curated": true,
+			"suppress": ["tree", "statue"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["bree_road_oak_tree"], "anchor": "floor", "at": [-2.55, 2.4], "facing": 180.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117711 Oak Hill Road, 2026-12-26): \"Two large trees stand in the centre of the dirt road, their trunks acting as a divide for passersby.\""},
+				{"prop": "wall_relief", "pieces": ["bree_road_oak_tree"], "anchor": "floor", "at": [2.55, 2.4], "facing": 0.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117711 Oak Hill Road, 2026-12-26): \"Two large trees stand in the centre of the dirt road, their trunks acting as a divide for passersby.\""},
+				{"prop": "wall_relief", "pieces": ["bree_walking_stick_statue"], "anchor": "floor", "at": [0.0, 2.4], "facing": 180.0, "height": 1.69, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117711 Oak Hill Road, 2026-12-26): \"a statue of a man standing between the two trees. He is short and grey, and seems to be resting on a walking stick.\""}
+			],
+			"note": "FEAT.633 (Bree B3, 2026-12-26): Oak Hill Road (117711) twin oaks framing the short grey bearded walking-stick statue while keeping the crossroads and bypass lanes clear; suppress generic tree and statue. Undo: drop this entry"
+		},
+		"mume:4555806": {
+			"curated": true,
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["bree_hitching_post"], "anchor": "floor", "at": [-4.2, -5.2], "facing": 180.0, "height": 1.22, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117728 Western Square, 2026-12-26): \"In one corner of the square, some holes have been dug into the ground where a wide hitching post stands a few feet above the ground. The footprints of horses litter the ground.\""}
+			],
+			"note": "FEAT.633 (Bree B3, 2026-12-26): Western Square (117728) corner wide timber hitching post with dug post-holes, rope tethers, and hoofprints; preserves the square tree and east Bluff Street exit. Undo: drop this entry"
 		}
 	},
 	"schema": 2,
