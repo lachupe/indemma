@@ -396,7 +396,7 @@ func run() -> void:
 		drop.free()
 		layout.land.under.erase("10")
 		var prev_baked: BakedRooms = BakedRooms.of(map)
-		var wharf_bytes: PackedByteArray = var_to_bytes({"wharf": true, "waterfront": {"water_sides": ["south"]}})
+		var wharf_bytes: PackedByteArray = var_to_bytes({"bridge": false, "wharf": true, "waterfront": {"water_sides": ["south"]}})
 		var wharf_rows := WorldRows.new()
 		wharf_rows.fill({"head": {}, "defaults": {}, "tables": {"rooms": {
 			"index": {"30": 0}, "starts": PackedInt64Array([0, wharf_bytes.size()]),
