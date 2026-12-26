@@ -10,11 +10,12 @@ verification: {"test": "red before the cure, green after"}
 topic_plan: "self"
 fast_check: "rule test of the changed decision"
 deep_check: "map test over the whole shell and landing gate"
-implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1892-1891-built-caves-722747"
 worktree: "fix-1892-1891-built-caves-722747"
 assignment: {"session": "5a37ae5c-e9ce-455b-ba0c-782d3949316e", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1892-1891-built-caves-722747", "branch": "claude/fix-1892-1891-built-caves-722747", "started": "2026-12-26T13:01:29Z"}
+implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop"]
+review: {"reviewer": "fresh indemma-reviewer subagent", "model": "opus", "day": "2026-12-26", "sha": "a34254ee7d63", "verdict": "hold", "source": "reviewer hand-back 2026-12-26: acceptance line 3 failed, rock of passing caves reaches into built rooms (96473, 807, 38120)", "holders": ["fresh indemma-reviewer subagent"], "topic": {}, "recorded_by": "5a37ae5c-e9ce-455b-ba0c-782d3949316e"}
 ---
 
 # FIX.1892 — Five cave ways end in lit rock flush at the side: a built room far above or below shuts them by its footprint
@@ -56,3 +57,14 @@ Blockers / unverified: no bake and no pictures yet. The 116613 north side is als
 ## Note 2026-12-26
 
 Left over from FIX.1796 (review 2026-12-26 assumes this ticket). At 60218, 37391, 116613, 123176 and 123174 a built room's footprint lies across the way, so cut_into() at its end (bake/cave_shell/field.py) makes the footprint rock and the wall stands flush at the side, with no end to darken. At 60218, 37391 and 116613 that room is 4.6 to 15.3 away in height, so it should not shut the way; 123176 and 123174: establish what stands there. Wanted: a built room shuts a way only where it stands at the way's height; count over the whole map, before and after; the map test in tests/test_cave_shell_shipped.py stops skipping these five. Details: storage/bugfix-1226/1796-review.md.
+
+## Independent review 2026-12-26 · a34254ee7d63 · fresh indemma-reviewer subagent
+
+- reviewer: fresh indemma-reviewer subagent
+- model: opus
+- day: 2026-12-26
+- sha: a34254ee7d63
+- verdict: hold
+- source: reviewer hand-back 2026-12-26: acceptance line 3 failed, rock of passing caves reaches into built rooms (96473, 807, 38120)
+- holders: fresh indemma-reviewer subagent
+- recorded_by: 5a37ae5c-e9ce-455b-ba0c-782d3949316e
