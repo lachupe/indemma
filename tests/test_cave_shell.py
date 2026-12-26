@@ -52,6 +52,12 @@ def segment_hits(p0, p1, v, tri):
     return C.segment_hits(p0, p1, v, tri)
 
 
+def water_room(k, x, y):
+    wet = room(k, x, y)
+    wet.terrain = "WATER"
+    return wet
+
+
 def heights_over(part, x, y):
     """The heights at which the vertical over plan point (x, y) crosses mesh part (points, normals, triangles)."""
     v, tri = part[0], part[-1]
@@ -182,7 +188,8 @@ class Rules(unittest.TestCase):
     def test_the_rocks_top_cut_away_shows_the_bed_under_it_and_never_a_hole(self):
         """FIX.1932: wherever the cap or the rim covers no floor, the bed lies under it, so no cut through them looks into nothing."""
         caves = (place([room(1, 10, 10)]), place([room(1, 10, 10), room(2, 11, 10), room(3, 11, 11)], [("1", "2"), ("2", "3")]),
-                 place([room(1, 10, 10, owner="finished"), room(2, 12, 11, owner="rough")]))
+                 place([room(1, 10, 10, owner="finished"), room(2, 12, 11, owner="rough")]),
+                 place([room(1, 10, 10), water_room(2, 11, 10)], [("1", "2")]))
         for n, p in enumerate(caves):
             f = StoreyField(p, 0)
             parts = mesh.build(f)
@@ -202,6 +209,28 @@ class Rules(unittest.TestCase):
             self.assertGreater(seen, 50, n)
             self.assertEqual((len(holes), holes[:5]), (0, []), n)
             self.assertEqual((len(above), above[:5]), (0, []), n)
+
+    def test_the_bed_under_the_rock_stays_inside_the_caps_end_and_under_the_floor(self):
+        """FIX.1932: the bed shows nowhere beyond the rock it lies under, and never through the floor, a room of water's bed included."""
+        wet, deep = water_room(1, 10, 10), water_room(2, 11, 10)
+        caves = (place([room(1, 10, 10)]), place([room(1, 10, 10), room(2, 11, 10), room(3, 11, 11)], [("1", "2"), ("2", "3")]),
+                 place([room(1, 10, 10, owner="finished"), room(2, 12, 11, owner="rough")]), place([wet, room(2, 11, 10)]),
+                 place([room(1, 10, 10), deep], [("1", "2")]))
+        steps = 6
+        weights = np.array([(i / steps, j / steps, 1.0 - (i + j) / steps) for i in range(steps + 1) for j in range(steps + 1 - i)])
+        for n, p in enumerate(caves):
+            f = StoreyField(p, 0)
+            parts = mesh.build(f)
+            v, tri = parts["bed"][0], parts["bed"][-1]
+            points = np.einsum("sc,tcd->tsd", weights, v[tri]).reshape(-1, 3)
+            past = mesh.rock_edge(f, points[:, 0], -points[:, 2]) - mesh.EDGE_OUT
+            self.assertLess(float(past.max()), 1.0, n)
+            through = []
+            for x, h, z in points:
+                under = heights_over(parts["floor"], x, -z)
+                if under and h > min(under):
+                    through.append((round(float(x), 1), round(float(-z), 1), round(float(h - min(under)), 3)))
+            self.assertEqual((len(through), through[:5]), (0, []), n)
 
     def test_a_packed_tile_comes_back_and_tiles_meet_on_the_same_points(self):
         p = place([room(1, 10, 10), room(2, 11, 10)])
