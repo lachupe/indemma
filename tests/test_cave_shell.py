@@ -922,6 +922,27 @@ class Rules(unittest.TestCase):
                 hall.kit = "dwarven"
                 self.assertGreater(len(mesh.jambs(StoreyField(p, 0))[0][1]), 0, "%s at %s: the face stands whatever the kit" % (owner, (x, y)))
 
+    def test_no_rock_stands_across_a_doorway_of_a_built_room_however_far_below_the_cave_lies(self):
+        window = {"width": 2.8, "height": 3.45, "depth": 0.5, "at": [0.0, 8.0]}
+        for owner in ("natural", "rough", "finished"):
+            for x, y, drop in ((10, 10, 0.0), (23, 7, 2.3), (41, 30, 4.6), (15, 52, 9.0)):
+                for framed, tall in ((True, 3.2), (False, 2.3)):
+                    cave = room(1, x, y, owner=owner)
+                    hall = R.Room("2", "Great Hall", "INDOORS", x - 0.5, y + 0.5, 1.0, 1.0, 0, drop, "dwarven", "built", True)
+                    p = place([cave, hall])
+                    p.stubs.append(("1", R.STEP["north"], "open", "2"))
+                    if framed:
+                        p.windows = [("1", "north", window, "2")]
+                    parts = mesh.build(StoreyField(p, 0))
+                    (cx, _cy), (_hx, hy) = hall.centre, hall.half
+                    side = hall.centre[1] - hy
+                    for across in (-1.0, 0.0, 1.0):
+                        for up in (0.3, 1.2, tall):
+                            a, b = (cx + across, drop + up, -(side + 0.6)), (cx + across, drop + up, -(side - 0.6))
+                            shut = [name for name, (v, _n, tri) in parts.items() if len(tri) and segment_hits(a, b, v, np.asarray(tri)).any()]
+                            self.assertEqual(shut, [], "%s at %s, %.1f below, framed %s: the shell's rock stands in the doorway %.1f across, %.1f up"
+                                             % (owner, (x, y), drop, framed, across, up))
+
     def test_a_shell_room_keeps_its_floor_to_its_side_into_a_room_it_does_not_draw(self):
         for sky, lift in (("open", -0.8), ("open", 2.4), ("roofed", -1.5), ("roofed", 1.0)):
             cave = room(1, 10, 10)
