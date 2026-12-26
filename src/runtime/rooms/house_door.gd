@@ -79,6 +79,20 @@ static func laid_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String
 static func walled_up(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
 	return catalogue != null and catalogue.side_concealed(row) and in_whole_wall(catalogue, row, room)
 
+static func walled_for(catalogue: MapCatalogue, row: Dictionary) -> PackedStringArray:
+	"""The rooms from which a way seen only from its other side is still whole wall."""
+	var rooms := PackedStringArray()
+	if catalogue == null or not catalogue.discovering():
+		return rooms
+	var policy := DiscoveryPolicy.of(catalogue)
+	if not policy.row_sighted(row) or policy.row_found(row):
+		return rooms
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		var room := TypedRead.text(face, "room")
+		if DiscoveryPolicy.face_conceals(face) and in_whole_wall(catalogue, row, room):
+			rooms.append(room)
+	return rooms
+
 static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, side: String) -> Transform3D:
 	var opening := outside * WayObject.window_transform(face)
 	var normal := RectIndex.side_normal(Grid.SIDES.find(side))

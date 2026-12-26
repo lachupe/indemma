@@ -37,7 +37,7 @@ func run() -> void:
 			policy.learn(one[0], one[1])
 		var found := pictures(batch, false)
 		for i: int in batch.size():
-			if before[i].is_empty():
+			if before[i].size() == 1:
 				unseen += 1
 			if after[i] != before[i]:
 				changed.append("%s %s" % [batch[i][0], batch[i][1]])
@@ -94,7 +94,7 @@ func pictures(cases: Array, from_other: bool) -> Array:
 	return out
 
 func picture(room: String, direction: String, edge: String, standing: String) -> Array:
-	var seen: Array = []
+	var seen: Array = [["window", RoomWindows.open_outside(map, room, Grid.SIDES.find(direction))]]
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, room)
