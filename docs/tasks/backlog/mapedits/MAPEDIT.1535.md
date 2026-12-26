@@ -160,3 +160,7 @@ The fix b290d4af3e is in main and in the bake f93076ff4d: the row 15279:east|152
 ## Picture 2026-12-26
 
 Seen on main 7f443584cd: a rock door in a stone frame stands in the cliff on the east side of 15279. <storage>/ticket-shots/mapedits-1226/east-door.png, east-wide.png; 8896 north: secret.png.
+
+## Picture 2026-12-27
+
+Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>/ticket-shots/mapedits-1227/: east-1535.png, east-1535-wide.png: the rock door in its stone frame stands in the cliff on the east side of 15279, seen from the trail.
