@@ -272,15 +272,13 @@ func clear_to(focus: Vector3) -> void:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	var radius: float = SightCone.Cave.third_radius(camera.global_position.distance_to(focus)) if camera != null and regime == ViewRegime.THIRD else 0.0
-	var on_map: bool = regime == ViewRegime.MAP
 	for key: String in _materials:
 		if key.begins_with("#"):
 			continue
 		var wall := _materials[key] as ShaderMaterial
 		if wall != null:
 			wall.set_shader_parameter("cut_focus", focus)
-			wall.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS if on_map else radius)
-			wall.set_shader_parameter("cut_near_only", on_map)
+			wall.set_shader_parameter("cut_radius", radius)
 	RenderingServer.global_shader_parameter_set("held_cut_focus", focus)
 	RenderingServer.global_shader_parameter_set("held_cut_radius", radius if regime == ViewRegime.THIRD else SightCone.Cave.RADIUS)
 
