@@ -645,7 +645,8 @@ static func named_opening(catalogue: MapCatalogue, id: String, side: int, built:
 
 static func clause_sides(text: String, found: RegExMatch) -> Array[String]:
 	var bounds: Vector2i = clause_of(text, found)
-	return RoomProps.directions_in(text.substr(bounds.x, bounds.y - bounds.x))
+	var offset: RegEx = WordLists.rx("map_presentation.SIDE_OFFSET")
+	return RoomProps.directions_in(text.substr(bounds.x, bounds.y - bounds.x), offset)
 
 static func clause_of(text: String, found: RegExMatch) -> Vector2i:
 	var from: int = text.rfind(".", found.get_start()) + 1

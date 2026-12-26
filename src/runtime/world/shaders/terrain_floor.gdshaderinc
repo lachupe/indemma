@@ -35,6 +35,7 @@ uniform vec4 wall_feet = vec4(0.0);
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
 uniform vec4 street_widths = vec4(0.0);
+uniform vec4 kept_sides = vec4(0.0);
 uniform vec2 street_bend = vec2(0.0);
 uniform vec4 wall_grime_sides = vec4(0.0);
 uniform bool wall_grime = false;
@@ -169,7 +170,14 @@ float kerb_foot(int side, float along, vec2 extent) {
 	float open_end = max(street_widths.y * 0.5, (upright ? extent.x : extent.y) - 1.79);
 	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, open_end, smoothstep(0.0, 1.0, t));
 	vec2 bent = street_line(along, upright ? extent.y : extent.x);
-	return foot - (edge * bent.y - street_widths.y * 0.5) - (side < 2 ? -bent.x : bent.x);
+	float shifted = edge * bent.y + (side < 2 ? -bent.x : bent.x);
+	float base = street_widths.y * 0.5;
+	if (side_of(kept_sides, side) > 0.5) {
+		float ordinary = (upright ? extent.x : extent.y) - 1.79;
+		shifted = max(shifted, ordinary);
+		base = max(base, ordinary);
+	}
+	return foot - (shifted - base);
 }
 
 vec3 trodden(vec2 real, vec4 feet) {
