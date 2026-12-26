@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -119,6 +120,17 @@ def key_file(key: str) -> Path:
     return storage() / "main" / f"key-{key}.json"
 
 
+def publish(path: Path, body: str) -> None:
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
+        staged = Path(handle.name)
+        try:
+            handle.write(body)
+            handle.close()
+            staged.replace(path)
+        finally:
+            staged.unlink(missing_ok=True)
+
+
 def put_main(sha: str, text: str, tier: str = "map", results: Path | None = None) -> Path:
     verdicts = parse(text)
     path = main_file(sha)
@@ -126,9 +138,9 @@ def put_main(sha: str, text: str, tier: str = "map", results: Path | None = None
     key = tree_key(sha)
     body = json.dumps({"sha": sha, "key": key, "tier": tier, "recorded": int(time.time()), "tests": len(verdicts),
                        "skipped": skipped_names(text), "reds": reds_of(verdicts), "failed_checks": checks_of(results, reds_of(verdicts)), "verdicts": verdicts}, indent=1) + "\n"
-    path.write_text(body)
+    publish(path, body)
     if key:
-        key_file(key).write_text(body)
+        publish(key_file(key), body)
     return path
 
 
@@ -323,13 +335,11 @@ def record_gate(args: argparse.Namespace) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     body = json.dumps(record, indent=1) + "\n"
     if args.output:
-        Path(args.output).write_text(body)
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
-        handle.write(body)
-    Path(handle.name).replace(path)
+        publish(Path(args.output), body)
+    publish(path, body)
     kept = path.parent / "kept" / f"{head}-{time.time_ns()}.json"
     kept.parent.mkdir(exist_ok=True)
-    kept.write_text(body)
+    publish(kept, body)
     if shared:
         main_red_alarm(base, shared, complete=False)
     return path
@@ -362,21 +372,23 @@ def main_red_alarm(sha: str, reds: list[str], complete: bool) -> list[str]:
     try:
         import status_messages
         state_path = storage() / "main-reds.json"
-        state = json.loads(state_path.read_text()) if state_path.is_file() else {}
-        if complete:
-            omitted = json.loads(main_file(sha).read_text()).get("skipped", []) if main_file(sha).is_file() else []
-            state = {name: entry for name, entry in state.items() if name in reds or name in omitted}
-        for test in sorted(set(reds) - set(state)):
-            oldest, green = first_red(sha, test)
-            subject = git("log", "-1", "--format=%s", oldest)[:90]
-            where = (f"first red at {oldest[:9]} ({subject})" + (f", last green {green[:9]}" if green
-                     else f", no green result stored in the last {ANCESTORS} commits"))
-            line = f"coordinator: MAIN IS RED: {test} fails on main {sha[:9]}; {where}. (tools/gate_results.py, once until green)"
-            if status_messages.notify("gate", line, root=ROOT):
-                state[test] = {"since": oldest, "seen": sha, "posted": int(time.time())}
-                posted.append(line)
         state_path.parent.mkdir(parents=True, exist_ok=True)
-        state_path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
+        with state_path.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            state = json.loads(state_path.read_text()) if state_path.is_file() else {}
+            if complete:
+                omitted = json.loads(main_file(sha).read_text()).get("skipped", []) if main_file(sha).is_file() else []
+                state = {name: entry for name, entry in state.items() if name in reds or name in omitted}
+            for test in sorted(set(reds) - set(state)):
+                oldest, green = first_red(sha, test)
+                subject = git("log", "-1", "--format=%s", oldest)[:90]
+                where = (f"first red at {oldest[:9]} ({subject})" + (f", last green {green[:9]}" if green
+                         else f", no green result stored in the last {ANCESTORS} commits"))
+                line = f"coordinator: MAIN IS RED: {test} fails on main {sha[:9]}; {where}. (tools/gate_results.py, once until green)"
+                if status_messages.notify("gate", line, root=ROOT):
+                    state[test] = {"since": oldest, "seen": sha, "posted": int(time.time())}
+                    posted.append(line)
+            publish(state_path, json.dumps(state, indent=1, sort_keys=True) + "\n")
     except Exception as error:  # noqa: BLE001
         print(f"gate_results: main red alarm skipped: {error}", file=sys.stderr)
     return posted
