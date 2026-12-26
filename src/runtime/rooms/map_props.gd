@@ -461,12 +461,6 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	if bool(resolved["hung"]):
 		holder.set_meta("hung", true)
 	PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group, float(item.get("facing", 0.0)))
-	var side: int = int(resolved["side"])
-	if room != null and side >= 0 and pieces.size() == 1:
-		var lining: Dictionary = pieces[0]
-		if TypedRead.flag(NatureKit.entry_of(str(lining["piece"])), "wall_fade"):
-			for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
-				room.fade_with_side(side, node as MeshInstance3D)
 	return holder
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:
@@ -1073,6 +1067,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
 		var drawn: MeshInstance3D = board if board != null else node as MeshInstance3D
+		# A streamed replacement must follow the same wall as its temporary mesh.
+		if room != null and drawn != null and bool(slot.get("exact", false)) and pieces.size() == 1:
+			var side := int(slot.get("side", -1))
+			if side >= 0 and TypedRead.flag(NatureKit.entry_of(laid[0]), "wall_fade"):
+				room.fade_with_side(side, drawn)
 		if watch and room != null and room.queue_prop.is_valid() and drawn != null:
 			var missing: PackedStringArray = KitLoad.paths_of(drawn.mesh)
 			if not missing.is_empty():
