@@ -144,6 +144,10 @@ func forget(reason: String) -> void:
 		room_contents.forget()
 		return
 	_terminal_tail = ""
+	if actions != null:
+		actions.forget()
+	if combat_feed != null:
+		combat_feed.thrown = false
 	gmcp.forget()
 	viewed.forget()
 	if text_reader != null:
