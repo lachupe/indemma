@@ -213,6 +213,7 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 			var door: bool = entrance.size() > 4 and TypedRead.text(TypedRead.dict_of(entrance[4]), "frame") == "kit_doorway"
 			var laid: bool = door and HouseDoor.wall_laid(catalogue, key, room, side)
 			var walled: bool = HouseDoor.walled_up(catalogue, row, room)
+			var indoors: bool = door and room in SideKitDraw.inside_rooms(pieces, catalogue, edge)
 			var cover := TypedRead.text(TypedRead.dict(face, "cover"), "of")
 			var kind := "%s/%s frame=%s doorway=%s laid=%s walled=%s" % [TypedRead.text(face, "wall").get_slice(":", 0), cover,
 					TypedRead.text(TypedRead.dict(row, "frame"), "kind"), door, laid, walled]
@@ -221,7 +222,7 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 				print("  stays: %s %s %s %s spans=%s roofed=%s shellgap=%s" % [key, f, catalogue.layout.space_of(room), cover, spans,
 						pieces.covered_rooms(catalogue, edge), SidePieces.shell_drawn(catalogue, room, side)])
 			tally[kind] = TypedRead.int_val(tally.get(kind, 0)) + 1
-			if laid and cover in ["kit", "course"]:
+			if (laid or indoors) and cover in ["kit", "course"]:
 				closed += 1
 				if not walled:
 					open.append("%s %s %s %s" % [key, f, catalogue.layout.space_of(room), kind])
@@ -233,6 +234,9 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 	check(open.is_empty(), "before it is found no doorway stands round our own cover of a hidden way: %d do, e.g. %s" % [open.size(), open.slice(0, 8)])
 	var south := TypedRead.dict(records.side_rows, "34334:south|38129:north")
 	check(not south.is_empty() and HouseDoor.walled_up(catalogue, south, "34334"), "34334 south: before it is found the whole wall stands")
+	var shack := WayRecords.side_row(catalogue, "10357", "south")
+	check(not shack.is_empty() and HouseDoor.walled_up(catalogue, shack, "10357"), "10357 south: indoors the whole wall stands before it is found")
+	check(not shack.is_empty() and not HouseDoor.walled_up(catalogue, shack, "9904"), "9904 north: the house's inner wall is not seen from outside, so the way's own cover stays")
 
 func owners_seen(catalogue: MapCatalogue, row: Dictionary, f: String) -> Array[String]:
 	var out: Array[String] = []
