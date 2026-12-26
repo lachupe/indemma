@@ -1,5 +1,3 @@
-## FIX.1785: rubble of timber is drawn as broken wood, and no heap of rubble stands on the figure. Run by
-## tests/props_smoke.gd: `t` is the running test (test_support.gd), whose check() each finding goes to.
 extends RefCounted
 
 const WOOD: Array[String] = ["decor_planks_pile", "rustic_frame_broken"]

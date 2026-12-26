@@ -1,5 +1,3 @@
-## FIX.1784: a flame sits on the head of the model that carries it, and its light and orb at the flame. Run by
-## tests/props_smoke.gd: `t` is the running test (test_support.gd), whose check() each finding goes to.
 extends RefCounted
 
 const BAND: float = 0.08
