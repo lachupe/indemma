@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no two neighbouring pieces of a wall stand apart, counted over the whole map"}
+topic_plan: "self"
+fast_check: "rule test on the wall pieces"
+deep_check: "pictures of 102075 north, 9204 east, 37927 north after the bake"
 ---
 
 # FIX.1922 — 102075 north: dark upright gaps stand open between the wall pieces of a closed stone wall
