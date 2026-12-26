@@ -1,21 +1,22 @@
 ---
 id: "BAKE.197"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"test": "warm_kinds_smoke passes in about a third of its former time and the gate still starts it for all it did"}
 topic_plan: "self"
 fast_check: "tests/warm_kinds_smoke.gd, tests/test_gate_lists.py, tests/test_warm_declared.py"
 deep_check: "quick gate at landing"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "baking"
-branch: "perf/bake-197-1225@476ff28f9e"
-worktree: "mume3d-bake-197"
-stage_note: "package nq0245"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-197", "branch": "perf/bake-197-1225@476ff28f9e", "started": "2026-12-26T00:17:49Z"}
+landed: "476ff28f9e50 2026-12-26"
+landed_work: "476ff28f9e50"
+proven: "b95a23abeb00 2026-12-26 test_tools_conventions.py"
+proof_landing: "476ff28f9e50 2026-12-26"
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # BAKE.197 — warm_kinds_smoke takes 80 seconds and ran 868 times in two weeks, more machine time than any other test

@@ -1,24 +1,22 @@
 ---
 id: "FIX.1752"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fix-1752"
+owner: "unassigned"
 verification: {"test": "WindowPlace.popup() with Vector2i(W, 0) on autowrap AcceptDialogs (MapRequestsPage, DataProgramDialog, RequestPictureDialog) measures wrapped height at the target width W and clamps inside the viewport region."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/window_place_popup_smoke.gd"
 deep_check: "No extra deep check beyond window_place_popup_smoke"
 track: "Testing track"
-review: {"reviewer": "indemma-reviewer subagent 5e0e950b", "day": "2026-12-25", "sha": "b94342162cff", "verdict": "land", "check": ["window_place_popup_smoke"], "source": "subagent 5e0e950b-08c6-461c-9415-99b8a62e936d", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "fix-1752", "indemma-fixer subagent 352b0c40"]
-stage: "baking"
-branch: "fix/1752-popup-autowrap-size@b94342162cffe4610414698e20097784e6a1ee39"
-worktree: "mume3d-fix-1752"
-stage_note: "package nq0245"
-assignment: {"session": "fix-1752", "name": "fix-1752", "machine": "archalpha", "worktree": "mume3d-fix-1752", "branch": "fix/1752-popup-autowrap-size@b94342162cffe4610414698e20097784e6a1ee39", "started": "2026-12-25T22:31:56Z"}
+landed: "b94342162cff 2026-12-26"
+landed_work: "b94342162cff"
+review: {"reviewer": "indemma-reviewer subagent 5e0e950b", "day": "2026-12-25", "sha": "b94342162cff", "verdict": "land", "check": ["window_place_popup_smoke"], "source": "subagent 5e0e950b-08c6-461c-9415-99b8a62e936d", "topic": {}, "recorded_by": "unregistered", "landed": "b94342162cff 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FIX.1752 — WindowPlace.popup sizes autowrap AcceptDialogs (MapRequestsPage, DataProgramDialog) to 55-136 px wide and 2600-4600 px tall

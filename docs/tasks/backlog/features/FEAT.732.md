@@ -1,22 +1,20 @@
 ---
 id: "FEAT.732"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"test": "test_play_server.py: stand-in keeper answers list/value/sell/buy, numbered items 2.helm work, pager pauses and continues"}
 topic_plan: "self"
 fast_check: "tests/test_play_server.py"
 deep_check: "tools/play_server.py check"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "ef6b20d55d8e", "verdict": "land", "check": ["test_play_server.py"], "source": "storage/small-fixes-1225/review-732.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "feat/732-play-server-keeper-1225@ef6b20d55d8edfbfee9295f3910b98020f01a009"
-worktree: "mume3d-play-server-732"
-stage_note: "package nq0245"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-play-server-732", "branch": "feat/732-play-server-keeper-1225@ef6b20d55d8edfbfee9295f3910b98020f01a009", "started": "2026-12-25T23:00:26Z"}
+landed: "ef6b20d55d8e 2026-12-26"
+landed_work: "ef6b20d55d8e"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "ef6b20d55d8e", "verdict": "land", "check": ["test_play_server.py"], "source": "storage/small-fixes-1225/review-732.md", "topic": {}, "recorded_by": "unregistered", "landed": "ef6b20d55d8e 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FEAT.732 — Play server: the stand-in MUME has a keeper who buys and sells, numbered things and a pager

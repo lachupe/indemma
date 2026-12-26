@@ -1,24 +1,22 @@
 ---
 id: "FEAT.792"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Guide update"
+owner: "unassigned"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; all 9 Batch C webps refreshed from current world captures"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-review: {"reviewer": "indemma-reviewer (38636fda)", "day": "2026-12-25", "sha": "cdf983f586", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 38636fda-3474-402c-8f82-552fba20bbc5", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "baking"
-branch: "feat/guide-batch-c-1225@cdf983f586"
-worktree: "mume3d-guide-batch-c"
-stage_note: "package nq0245"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-c", "branch": "feat/guide-batch-c-1225@cdf983f586", "started": "2026-12-25T22:45:35Z"}
+landed: "cdf983f586b8 2026-12-26"
+landed_work: "cdf983f586b8"
+review: {"reviewer": "indemma-reviewer (38636fda)", "day": "2026-12-25", "sha": "cdf983f586", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 38636fda-3474-402c-8f82-552fba20bbc5", "topic": {}, "recorded_by": "unregistered", "landed": "cdf983f586b8 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FEAT.792 — Guide Batch C: refresh world, camera, miniatures, and instances pictures

@@ -1,22 +1,20 @@
 ---
 id: "FEAT.490"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"test": "pk_switch_smoke: PK switch toggles by hand and on player fight, shows on HUD while on, and turns off client-computed actions (Save pick, heard-call rescue)"}
 topic_plan: "self"
 fast_check: "tests/pk_switch_smoke.gd"
 deep_check: "tests/quick_strip_smoke.gd"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "03b0543bdd0a", "verdict": "land", "check": ["pk_switch_smoke", "rescue_call_smoke"], "source": "storage/small-fixes-1225/review-490.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "feat/490-pk-switch-1225@03b0543bdd0a0e6dff79227850e1ae1c7a9f9ec9"
-worktree: "mume3d-pk-switch-490"
-stage_note: "package nq0245"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-pk-switch-490", "branch": "feat/490-pk-switch-1225@03b0543bdd0a0e6dff79227850e1ae1c7a9f9ec9", "started": "2026-12-25T23:01:19Z"}
+landed: "03b0543bdd0a 2026-12-26"
+landed_work: "03b0543bdd0a"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "03b0543bdd0a", "verdict": "land", "check": ["pk_switch_smoke", "rescue_call_smoke"], "source": "storage/small-fixes-1225/review-490.md", "topic": {}, "recorded_by": "unregistered", "landed": "03b0543bdd0a 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FEAT.490 — PK switch: in a fight with players, turn off client-computed actions (Save's pick, heard-call rescue, pursue helpers) per MUME's rules

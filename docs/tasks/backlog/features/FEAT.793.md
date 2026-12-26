@@ -1,22 +1,20 @@
 ---
 id: "FEAT.793"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"scenario": "Neutral world, vegetation at 92 percent of neutral across distances and unchanged house paints"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "plant_colour_smoke"
 deep_check: "graphics_settings_smoke"
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
-review: {"reviewer": "batchfinal", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "ca07681e75", "verdict": "land", "check": ["plant_colour_smoke", "graphics_settings_smoke", "earth_bank_smoke", "architecture_smoke"], "source": "Graphics chat, independent batchfinal agent 2026-12-26", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
-stage: "baking"
-branch: "feat/graphics-colour-793"
-worktree: "mume3d-graphics793"
-stage_note: "package nq0245"
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-graphics793", "branch": "feat/graphics-colour-793", "started": "2026-12-26T00:09:43Z"}
+landed: "722445c003c9 2026-12-26"
+landed_work: "ca07681e7547"
+review: {"reviewer": "batchfinal", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "ca07681e75", "verdict": "land", "check": ["plant_colour_smoke", "graphics_settings_smoke", "earth_bank_smoke", "architecture_smoke"], "source": "Graphics chat, independent batchfinal agent 2026-12-26", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "landed": "722445c003c9 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FEAT.793 — Neutral world saturation and quieter vegetation with house paint preserved
