@@ -85,6 +85,23 @@ Keep the four active lines above moving.
 | 6 | SQLite connection churn | Count connections and time batched reads against `bake/shared/store.py:read_piece`. Require equivalent contents and missing keys. No inherited connection may be used after fork. |
 | 7 | Sky and roof rendering | Measure `SkyDome.update` and `WindowRoofs.update_roofs` separately, stationary and moving, across lighting, camera and indoor changes. Preserve visible transitions. PERF.187 covers sky shader arithmetic separately. |
 
+### Height reduction and follow-up opportunities, 2026-12-26
+
+The user moved the height change ahead on 2026-12-26 with “How does NumPy does it? Anyways, implement.
+Look for similar application in the slowest bake steps”. [BAKE.208, coarse height extrema](../tasks/backlog/bake/BAKE.208.md)
+uses the float32 array already made for the Python reader. On 3,289,136 samples the sort took 261.123 ms
+and the reductions 0.267 ms (seven-run medians). Peak traced extra allocation fell from 39,469,448 B to
+245 B on that grid. Room inputs, raw endpoints, logged and rounded values matched. Full output comparison
+awaits a package bake. Branch perf/208-height-extrema-1226 at 5b8d305a4f passed the landing gate.
+
+The longer pass of nb2256 (land.attempt-4.log) and the resumed pass (land.log) did different work.
+Step 8f took 566 s on the longer pass, including 424.5 s for near inputs. See
+[BAKE.209, terrain cover sampling](../tasks/backlog/bake/BAKE.209.md) for a byte-checked experiment.
+Step 5 took 559 and 434 s. Profile tile windows and face computation next. Step 3 rebuilt all edges
+in 235 s and needs a finer breakdown. Step 7k took 215 s and has a candidate for batching headroom
+comparisons. Step 7s took 185 and 147 s. Check interval indexing in frame generation before replacing
+its sorts. Details in `<storage>/topics/performance-laptop-1226/slow-steps.md`, latest ranking at the end.
+
 First check on 7f443584cd, local shipped coarse grid, 3,289,136 finite samples, three timings per method.
 Median 213.45 ms sorting the Python list, 28.89 ms with list min and max, 9.41 ms with array reductions.
 All returned the same exact extrema (-11.5234375 and 305). This measures only the extrema calculation.

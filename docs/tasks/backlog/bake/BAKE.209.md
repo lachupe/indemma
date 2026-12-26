@@ -15,36 +15,35 @@ deep_check: "Compare all shared cover and far-view output bytes on the same inpu
 # BAKE.209 — Far terrain input preparation: compute each sample once and preserve stable cover selection
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request in Performance, 2026-12-26: “Look for similar application in the slowest bake steps”.
+Finding from that audit, pending implementation. On package nb2256, attempt 4, step 8f took 566 s.
+The log records 424.5 s preparing 414 inputs, 21.2 s drawing 1,092 tiles, 47.1 s compressing.
+The 424.5 s includes more than the call measured below. BAKE.168 parallelized a different pass and stays closed.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Owner: bake/surface/cover_field.py block_at, kept and pack. Retain the single cover.edge_pull rule.
+bake/far/far_levels.py given calls the shared sampler. Preserve step 7c and 8f byte equality, stable ties,
+empty blocks and point order. No shader change.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Partition points by the existing crop mask. Evaluate just the applicable branch for each point and pack into original order.
+- Separately compare the stable sort of 128 weights with selecting the first maximum repeatedly for three or four winners. Retain the simpler sort if the full workload does not justify a change.
+- Show identical output bytes on real and synthetic inputs, including ties, mixed crops and no cover.
+- Measure wall time and peak memory on matching input batches and report the change to the whole stage.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use tests/test_cover_field.py and tests/test_far_levels.py. Compare all affected cover fields and packed tiles on a matching bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Scratch experiments only, on d8e79d7a0e. In 24 contiguous 2,048-point blocks sampled from occupied grid cells,
+median ms per block was 11.816 current, 10.490 split, 11.535 selection only, 9.830 both.
+For 24 blocks centred on crops the figures were 11.294, 2.860, 10.951 and 2.702.
+All bytes matched at 98,304 points. The crop sample is deliberately enriched, not representative of the whole map.
+See <storage>/topics/performance-laptop-1226/cover-blocks.py and cover-blocks.txt, and
+<storage>/bake-logs/20261226-004948-world/step8f.log lines 300–302.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: measure representative whole inputs and establish the safe split with byte parity tests.
