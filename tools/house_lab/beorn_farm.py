@@ -74,9 +74,9 @@ class Spec:
 
 SPECS = {
     "stable": Spec("stable", 5.0, 14.0, 5, 45.0, "thatch", (0.0, 3.2, 4), "front"),
-    "barn": Spec("barn", 7.0, 9.0, 7, 42.0, "thatch", (0.0, 2.7, 5), "front", over=0.8),
-    "byre": Spec("byre", 4.4, 9.6, 5, 45.0, "thatch", (-1.4, 1.4, 4), "side", turn=-90.0),
-    "shed": Spec("shed", 3.6, 3.2, 5, 40.0, "boards", (0.0, 1.3, 4), "front", over=0.5),
+    "barn": Spec("barn", 6.4, 7.4, 7, 42.0, "thatch", (0.0, 2.7, 5), "front", over=0.8),
+    "byre": Spec("byre", 4.4, 8.0, 5, 45.0, "thatch", (-1.4, 1.4, 4), "side", turn=-90.0),
+    "shed": Spec("shed", 3.4, 3.0, 5, 40.0, "boards", (0.0, 1.3, 4), "front", over=0.5),
     "granary": Spec("granary", 6.0, 6.0, 7, 40.0, "boards", None, "front", raised=1.15, ramp=True, over=0.7),
 }
 
