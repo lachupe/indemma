@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Behind Fornost no flight of hundreds of dark steps stands; the hill reads as one rock face or slope, with the height its words or map edit give it.
+- Every town hillside made by the same step is counted, before and after.
 
 ## Validation
 
