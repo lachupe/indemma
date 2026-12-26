@@ -13,10 +13,10 @@ verification: {"test": "startup_monitor_smoke: ordered stages with status marks,
 topic_plan: "self"
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "3bce681a567d", "verdict": "land", "check": ["startup_monitor_smoke", "startup_in_game_smoke", "loading_panel_let_in_hidden_smoke"], "source": "storage/small-fixes-1225/review-796.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/loading-details-1226@3bce681a567dbc32d8de82081e0cb7d5bfe147be"
 worktree: "mume3d-loading-details"
-stage_note: "loading details checklist, ETA, tooltips, renderer footer; reviewed LAND, gated"
+stage_note: "package nq0949"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-details", "branch": "feat/loading-details-1226@3bce681a567dbc32d8de82081e0cb7d5bfe147be", "started": "2026-12-26T08:25:10Z"}
 ---
 

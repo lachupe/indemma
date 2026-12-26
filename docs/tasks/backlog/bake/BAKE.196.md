@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/space_shell_smoke.gd"
 deep_check: "the runs on the rented machine"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/bake-196-1225@79014fe218"
 worktree: "mume3d-bake-196"
+stage_note: "package nq0949"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-196", "branch": "perf/bake-196-1225@79014fe218", "started": "2026-12-26T08:39:32Z"}
 ---
 
