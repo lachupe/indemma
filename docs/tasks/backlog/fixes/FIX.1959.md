@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Live session bugs"
 verification: {"test": "closing_panel_smoke passes: each closing step moves the bar and names itself; every part that writes at the end is asked"}
 topic_plan: "self"
 fast_check: "closing_panel_smoke"
 deep_check: "tools/quit_probe.gd --fast-exit=1 with the map"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "in-progress"
+branch: "fix/closing-line-1226"
+worktree: "closing-line-1226"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "closing-line-1226", "branch": "fix/closing-line-1226", "started": "2026-12-26T22:48:18Z"}
 ---
 
 # FIX.1959 — Closing the game takes 25 s with no sign of progress: show a closing line, and end without taking the drawn world apart
