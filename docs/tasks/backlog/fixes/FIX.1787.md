@@ -10,11 +10,12 @@ verification: {"scenario": "webs keep off the walked line and the gem stalactite
 topic_plan: "self"
 fast_check: "cobweb_holds_smoke"
 deep_check: "rock_held_cut_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1787-rock-cut-leftovers-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1787-rock-cut-leftovers-1226", "started": "2026-12-26T06:16:34Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0ee69179be9a", "verdict": "land", "check": ["cobweb_holds_smoke"], "remaining": "must be merged before the joint bake reaches step 8t; the count of unplaced webs is too low: 17 of the 41 bare rooms are cave shells that report none unplaced; cost of overlay.room_props() on the main thread at a cave room's entry unmeasured", "source": "storage/topics/bugfixing-1224b/review-independent-1787.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1787 — A gem stalactite can vanish while the cave ceiling it hangs from stays; and the cost of holding props to the rock is unmeasured
@@ -66,3 +67,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 1dee18fbcc seen in pictures by Bugfixing (109697, 112399, 14862, 107038): webs on the rock, ways clear, cocoons full size. Decided: a web with free space behind it hangs free also under an undercut (the seat rule holds, the census follows it); 1449 pieces, 14 fewer than before spread over 13 rooms, none of them filled up with half-metre webs.
+
+## Independent review 2026-12-26 · 0ee69179be9a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 0ee69179be9a
+- verdict: land
+- check: cobweb_holds_smoke
+- remaining: must be merged before the joint bake reaches step 8t; the count of unplaced webs is too low: 17 of the 41 bare rooms are cave shells that report none unplaced; cost of overlay.room_props() on the main thread at a cave room's entry unmeasured
+- source: storage/topics/bugfixing-1224b/review-independent-1787.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
