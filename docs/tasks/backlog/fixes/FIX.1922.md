@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Seen
 
 2026-12-26, world of nb1226 (main b067bc51a2), eye level, picture storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/b102075.png: three upright gaps over both courses, the widest at the right. Also thin loose lines over the cornice. Whether older worlds show it is not checked. Cause not looked into.
+
+## Seen in the new world
+
+The same upright gap stands at 9204 east, right of the arch (FIX.1669's second acceptance line, storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/f9204_90.png), so it is one fault of the rubble wall kit's pieces in several rooms, not one of room 102075. Count the class first: all sides of this kit where two neighbouring pieces do not meet.
