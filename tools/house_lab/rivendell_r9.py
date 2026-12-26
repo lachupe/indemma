@@ -123,17 +123,24 @@ def _hull_row(key: str, part: str, material: str, pts_world: list[tuple[float, f
     return row
 
 
-def _quad_slab(key: str, part: str, material: str, outer: list[tuple[float, float, float]], inner: list[tuple[float, float, float]], colour: str = "", detail: int = 0) -> dict:
-    pts = list(outer) + list(inner)
-    faces = [
-        [0, 1, 2, 3],
-        [7, 6, 5, 4],
-        [0, 4, 5, 1],
-        [1, 5, 6, 2],
-        [2, 6, 7, 3],
-        [3, 7, 4, 0],
-    ]
+def _poly_slab(key: str, part: str, material: str, top_ring: list[tuple[float, float, float]], bot_ring: list[tuple[float, float, float]], colour: str = "", detail: int = 0) -> dict:
+    n = len(top_ring)
+    pts = list(top_ring) + list(bot_ring)
+    faces = [list(range(n)), list(range(2 * n - 1, n - 1, -1))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append([i, n + i, n + j, j])
     return _hull_row(key, part, material, pts, faces, colour, detail)
+
+
+def _quad_slab(key: str, part: str, material: str, outer: list[tuple[float, float, float]], inner: list[tuple[float, float, float]], colour: str = "", detail: int = 0) -> dict:
+    return _poly_slab(key, part, material, outer, inner, colour, detail)
+
+
+def _square_edge_point(angle: float, half: float) -> tuple[float, float]:
+    c, s = cos(angle), sin(angle)
+    m = max(abs(c), abs(s))
+    return half * c / m, half * s / m
 
 
 def observatory_roof() -> dict:
@@ -160,13 +167,23 @@ def observatory_roof() -> dict:
                 (r_inner * c1, y_drum1, r_inner * s1), (r_inner * c0, y_drum1, r_inner * s0)]
         rows.append(_quad_slab(f"drum/seg-{i}", "look_eave", "carved_wood", out_q, in_q, "efe2c6"))
 
-    for sx in (-1.0, 1.0):
-        for sz in (-1.0, 1.0):
-            tag = f"{'e' if sx > 0 else 'w'}{'s' if sz > 0 else 'n'}"
-            pts_hi = [(sx * 16.0, top + 0.42, sz * 16.0), (sx * 16.0, top + 0.42, sz * 10.6),
-                      (sx * 10.6, top + 0.42, sz * 10.6), (sx * 10.6, top + 0.42, sz * 16.0)]
-            pts_lo = [(p[0], top + 0.14, p[2]) for p in pts_hi]
-            rows.append(_quad_slab(f"spandrel/{tag}", "look_eave", "weathered_shingle", pts_hi, pts_lo, "c6eaca"))
+    infill_r = 14.55
+    sq_half = 16.0
+    for i in range(sides):
+        a0, a1 = 2.0 * pi * i / sides, 2.0 * pi * (i + 1) / sides
+        c0, s0, c1, s1 = cos(a0), sin(a0), cos(a1), sin(a1)
+        p0 = (infill_r * c0, top + 0.42, infill_r * s0)
+        p1 = (infill_r * c1, top + 0.42, infill_r * s1)
+        q0x, q0z = _square_edge_point(a0, sq_half)
+        q1x, q1z = _square_edge_point(a1, sq_half)
+        if abs(q0x - q1x) < 1e-4 or abs(q0z - q1z) < 1e-4:
+            top_ring = [p0, p1, (q1x, top + 0.42, q1z), (q0x, top + 0.42, q0z)]
+        else:
+            cx = sq_half if q0x + q1x > 0 else -sq_half
+            cz = sq_half if q0z + q1z > 0 else -sq_half
+            top_ring = [p0, p1, (q1x, top + 0.42, q1z), (cx, top + 0.42, cz), (q0x, top + 0.42, q0z)]
+        bot_ring = [(p[0], top + 0.14, p[2]) for p in top_ring]
+        rows.append(_poly_slab(f"infill/seg-{i}", "look_eave", "weathered_shingle", top_ring, bot_ring, "c6eaca"))
 
     dome_r = 14.35
     dome_h = 9.40
@@ -245,6 +262,7 @@ def temple_oculus_roof() -> dict:
     rows: list[dict] = []
     top = 4.15
     outer_r = 9.40
+    south_z = 8.0
     oculus_r = 3.40
     y_eave = top
     y_oculus = top + 3.30
@@ -252,17 +270,17 @@ def temple_oculus_roof() -> dict:
 
     for name, at, size in (
         ("eave/north", (0.0, top + 0.16, -8.55), (18.8, 0.32, 1.5)),
-        ("eave/south", (0.0, top + 0.16, 8.55), (18.8, 0.32, 1.5)),
-        ("eave/west", (-8.55, top + 0.16, 0.0), (1.5, 0.32, 15.6)),
-        ("eave/east", (8.55, top + 0.16, 0.0), (1.5, 0.32, 15.6)),
+        ("eave/south", (0.0, top + 0.16, 7.6), (18.8, 0.32, 0.8)),
+        ("eave/west", (-8.55, top + 0.16, -0.3), (1.5, 0.32, 15.0)),
+        ("eave/east", (8.55, top + 0.16, -0.3), (1.5, 0.32, 15.0)),
     ):
         rows.append(_box_row(name, "eave_run", "carved_wood", at, size, "efe2c6"))
 
     slopes = (
         ("north", [(-outer_r, y_eave, -outer_r), (outer_r, y_eave, -outer_r), (oculus_r, y_oculus, -oculus_r), (-oculus_r, y_oculus, -oculus_r)]),
-        ("south", [(outer_r, y_eave, outer_r), (-outer_r, y_eave, outer_r), (-oculus_r, y_oculus, oculus_r), (oculus_r, y_oculus, oculus_r)]),
-        ("west", [(-outer_r, y_eave, outer_r), (-outer_r, y_eave, -outer_r), (-oculus_r, y_oculus, -oculus_r), (-oculus_r, y_oculus, oculus_r)]),
-        ("east", [(outer_r, y_eave, -outer_r), (outer_r, y_eave, outer_r), (oculus_r, y_oculus, oculus_r), (oculus_r, y_oculus, -oculus_r)]),
+        ("south", [(outer_r, y_eave, south_z), (-outer_r, y_eave, south_z), (-oculus_r, y_oculus, oculus_r), (oculus_r, y_oculus, oculus_r)]),
+        ("west", [(-outer_r, y_eave, south_z), (-outer_r, y_eave, -outer_r), (-oculus_r, y_oculus, -oculus_r), (-oculus_r, y_oculus, oculus_r)]),
+        ("east", [(outer_r, y_eave, -outer_r), (outer_r, y_eave, south_z), (oculus_r, y_oculus, oculus_r), (oculus_r, y_oculus, -oculus_r)]),
     )
     for side_name, top_quad in slopes:
         bot_quad = [(p[0], p[1] - thick, p[2]) for p in top_quad]
@@ -271,8 +289,9 @@ def temple_oculus_roof() -> dict:
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
             tag = f"{'e' if sx > 0 else 'w'}{'s' if sz > 0 else 'n'}"
-            dx, dz = -sz * 0.11, sx * 0.11
-            p0 = (sx * outer_r, y_eave + 0.08, sz * outer_r)
+            oz = south_z - 0.12 if sz > 0 else -outer_r
+            dx, dz = -sz * 0.10, sx * 0.10
+            p0 = (sx * outer_r, y_eave + 0.08, oz)
             p1 = (sx * oculus_r, y_oculus + 0.12, sz * oculus_r)
             top_q = [(p0[0] - dx, p0[1], p0[2] - dz), (p0[0] + dx, p0[1], p0[2] + dz),
                      (p1[0] + dx, p1[1], p1[2] + dz), (p1[0] - dx, p1[1], p1[2] - dz)]

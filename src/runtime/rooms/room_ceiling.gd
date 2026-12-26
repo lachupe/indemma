@@ -53,7 +53,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	var scale: float = float(plan["scale"])
 	var node := MeshInstance3D.new()
 	node.name = "Ceiling"
-	if catalogue != null and catalogue.layout != null and HouseKitRoofs.clear_ceiling(catalogue.layout, view.id):
+	if catalogue != null and HouseKitRoofs.clear_ceiling(catalogue, view.id):
 		node.set_meta("ceiling_kind", plan["kind"])
 		node.set_meta("ceiling_plan", plan)
 		return node
