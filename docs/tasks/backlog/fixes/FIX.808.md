@@ -5,8 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["fixer-808"]
+owner: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-808"]
+stage: "in-progress"
+branch: "fix/808-one-sight-rule-1226"
+worktree: "mume3d-bf-808"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/808-one-sight-rule-1226", "started": "2026-12-26T00:12:50Z"}
 ---
 
 # FIX.808 — What clears between the camera and the figure: one sight rule, not five tests
