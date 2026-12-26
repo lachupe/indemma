@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "props and 3l spend at most 20 s outside their pools with equal output"}
+topic_plan: "self"
+fast_check: "tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_piece_runner.py"
+deep_check: "whole map compared on a store copy; next bake"
 ---
 
 # BAKE.205 — Steps 3l and props keep 46 seconds on one core, whatever the number of workers
