@@ -11,13 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/guide_smoke.gd and tests/test_guide_keys.py"
 deep_check: "rented.sh gate --landing --add-test=guide_smoke.gd"
-stage: "in-progress"
-branch: "fix/guide-palette-selector-1226"
-worktree: "mume3d-guide-palette"
-stage_note: "Make guide palette selector obvious with prompt text and synced option row below"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-palette", "branch": "fix/guide-palette-selector-1226", "started": "2026-12-26T16:51:42Z"}
-implementers: ["92f36bc5", "Guide update"]
 review: {"reviewer": "indemma-reviewer (be45c172)", "day": "2026-12-26", "sha": "a7db695e6294", "verdict": "land", "check": ["guide_smoke"], "source": "subagent be45c172-d4e4-479a-89be-6dd2ab140ab9", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["92f36bc5", "Guide update"]
+stage: "handed-over"
+branch: "fix/guide-palette-selector-1226@a7db695e62948af9705f51cdef9759f5311c763f"
+worktree: "mume3d-guide-palette"
+stage_note: "Guide palette selector clarity fix reviewed (be45c172 PASS) and landing-gated"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-palette", "branch": "fix/guide-palette-selector-1226@a7db695e62948af9705f51cdef9759f5311c763f", "started": "2026-12-26T16:59:21Z"}
 ---
 
 # FIX.1934 — Guide: make palette selector choice obvious with prompt text and selected option row below
