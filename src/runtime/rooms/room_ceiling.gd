@@ -1374,9 +1374,12 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 		if bottom < 0.0 or high <= bottom or is_equal_approx(high, bottom):
 			continue
 		var ends: Array[Vector3] = side_ends(proud, side)
+		var past: Vector3 = (ends[1] - ends[0]).normalized() * SIDE_INSET
+		var from: Vector3 = ends[0] - past
+		var to: Vector3 = ends[1] + past
 		var rock := SurfaceTool.new()
 		rock.begin(Mesh.PRIMITIVE_TRIANGLES)
-		quad(rock, ends[0] + Vector3.UP * bottom, ends[1] + Vector3.UP * bottom, ends[1] + Vector3.UP * high, ends[0] + Vector3.UP * high,
+		quad(rock, from + Vector3.UP * bottom, to + Vector3.UP * bottom, to + Vector3.UP * high, from + Vector3.UP * high,
 			ends[2], Color.WHITE, uv)
 		GpuReadback.made(rock, face)
 		caves.append(str(plan["seam_across"][side]))
