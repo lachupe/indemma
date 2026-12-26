@@ -466,15 +466,8 @@
 			"position": {"at": [193.0, -87.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [170.0, -114.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
-		"mm:17713": {
-			"house_group": "church-of-stock",
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 17713 Inside the Church of Stock: \"this small cozy church offers a quiet place for the local hobbits\"."
-		},
 		"mm:17714": {
-			"house_group": "church-of-stock",
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "The Priest's Sleeping Chamber 17714: \"a small stained glass skylight lets in a bit of sunlight during the day\". FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; 2026-12-26): grouped with 17713 under church-of-stock hobbit great-house (16x32, front north), keeping roof_state unknown for the skylight.",
+			"note": "The Priest's Sleeping Chamber 17714: \"a small stained glass skylight lets in a bit of sunlight during the day\"",
 			"roof_state": "unknown"
 		},
 		"mm:1776": {
@@ -536,10 +529,6 @@
 		"mm:19": {
 			"local": {"at": [32.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Khazad-Baruk 19 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [30.0, -38.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
-		},
-		"mm:2176": {
-			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 2176 A Small Farmhouse has a plank floor; hobbit house, not a burrow."
 		},
 		"mm:2473": {
 			"local": {"at": [164.0, -59.0, 0.0], "space": "space:a-mill-yard", "was": [165.0, -61.0, 0.0]}
@@ -928,16 +917,6 @@
 		"mm:9579": {
 			"note": "FEAT.633 (Trapper's Stash 9579, 2026-12-26): windowless timber crawlspace under a run-down shack floor. Undo: drop wall_kit.",
 			"wall_kit": "finish_gapped_board"
-		},
-		"mm:96165": {
-			"house_group": "colourful-study-home",
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 2, 2026-12-26): 96165 Colourful Study grouped with 96166 under hobbit great-house (32x16, front east)."
-		},
-		"mm:96166": {
-			"house_group": "colourful-study-home",
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 2, 2026-12-26): 96166 Cozy Kitchen (\"short and round to fit the hobbit physique\") grouped with 96165 under hobbit great-house (32x16, front east)."
 		},
 		"mm:96167": {
 			"note": "Candlelit Bedroom 96167: \"the ceiling above the bed extends up to ground level, where a large elegant skylight is fixed in position\"",
@@ -1411,10 +1390,6 @@
 		"mume:10541577": {
 			"elevation": 0.0,
 			"local": {"at": [353.0, -190.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: A Small Dislocated Cave (MMapper 60217): west of it", "origin": "hand", "space": "space:dunland"}
-		},
-		"mume:10545844": {
-			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 17711 Shirriffs' Office in Stock: \"a small building which apparently is some kind of office for the shirriffs\"."
 		},
 		"mume:10547922": {
 			"elevation": 2.3,
@@ -4502,9 +4477,7 @@
 		},
 		"mume:14260689": {
 			"culture": "hobbit",
-			"house_group": "brandy-hall",
-			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 are hobbit smial rooms."
 		},
 		"mume:14276749": {
 			"position": {"at": [392.0, -53.0, 0.0], "evidence": "Barren Plain (7572) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [393.0, -53.0, 0.0]}
@@ -10688,9 +10661,7 @@
 		},
 		"mume:6819468": {
 			"culture": "hobbit",
-			"house_group": "brandy-hall",
-			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 are hobbit smial rooms."
 		},
 		"mume:681950": {
 			"local": {"at": [354.0, -22.5, -1.0], "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -11.0, -1.0]}
@@ -12326,10 +12297,6 @@
 			"position": {"at": [391.0, -52.0, 0.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Inside the Gate (7574), behind the wooden gate north of 7573, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573. (the user, 2026-10-20) (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand", "was": [392.0, -52.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20; the size its position's evidence gives (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand"}
 		},
-		"mume:887852": {
-			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 17710 The Shop in Stock: \"a nice and homey shop that supplies the people of stock\"."
-		},
 		"mume:8899080": {
 			"position": {"at": [375.0, -147.0, 0.0], "evidence": "MAPEDIT.139 (the user, 2026-10-26, at 15238: \"this room and the room N of it should be placed next to the rooms below it. There is space 1 east of each room\"): Mountain Trail one east of the Foothills of Caradhras 15242 (374,-147), its way down, and directly north of 15238 (its south exit); was 3 cells north of 15242. The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [374.0, -144.0, 0.0]}
 		},
@@ -12347,10 +12314,6 @@
 			"elevation": 2.3,
 			"local": {"at": [91.0, -191.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (91, -191.5) at -9.2 to (91, -191.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:16302]", "origin": "reading", "space": "space:moria", "was": [91.0, -191.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
-		},
-		"mume:8925077": {
-			"house_model": "res://data/house_kit/plain/farmhouse-plank-old-0.0.front.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26; MAPEDIT.1454, FIX.1194): 118157 Blue Trout Inn: \"made entirely out of wood and logs... windows appear to be a little more than aged\"; aged plank farmhouse kit with pitched roof (log houses are plot-only)."
 		},
 		"mume:8930308": {
 			"local": {"at": [366.0, -129.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -129.0, -2.0]}
@@ -13061,10 +13024,8 @@
 		},
 		"mume:9742238": {
 			"culture": "hobbit",
-			"house_group": "brandy-hall",
-			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
 			"materials": {"culture": "hobbit", "evidence": "FEAT.633 (3139 Inside Brandy Hall): \"a large plaque is placed on one of the green walls\"", "how": {"culture": "stated"}, "tone": "green"},
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 are hobbit smial rooms."
 		},
 		"mume:9742491": {
 			"position": {"at": [458.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail on a Mountainside (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [458.0, -57.0, 0.0]}

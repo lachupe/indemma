@@ -61,6 +61,16 @@
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
 		},
+		"mm:17713": {
+			"house_group": "church-of-stock",
+			"house_model": "res://data/house_kit/hobbit/great-house.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17713 Inside the Church of Stock: \"this small cozy church offers a quiet place for the local hobbits\"."
+		},
+		"mm:17714": {
+			"house_group": "church-of-stock",
+			"house_model": "res://data/house_kit/hobbit/great-house.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17714 The Priest's Sleeping Chamber grouped with 17713 under church-of-stock hobbit great-house (16x32, front north)."
+		},
 		"mm:18071": {
 			"house_in_place": {"icon": "house", "with": "mm:18071"},
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
@@ -85,6 +95,10 @@
 			"house_in_place": {"icon": "house", "with": "mm:18863"},
 			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mm:2176": {
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 2176 A Small Farmhouse has a plank floor; hobbit house, not a burrow."
 		},
 		"mm:2473": {
 			"house_in_place": {"icon": "house", "with": "mm:2473"},
@@ -112,14 +126,16 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mm:96165": {
+			"house_group": "colourful-study-home",
 			"house_in_place": {"icon": "house", "with": "mm:96165"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+			"house_model": "res://data/house_kit/hobbit/great-house.json",
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96165 Colourful Study grouped with 96166 under hobbit great-house (32x16, front east)."
 		},
 		"mm:96166": {
+			"house_group": "colourful-study-home",
 			"house_in_place": {"icon": "house", "with": "mm:96165"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+			"house_model": "res://data/house_kit/hobbit/great-house.json",
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96166 Cozy Kitchen (\"short and round to fit the hobbit physique\") grouped with 96165 under hobbit great-house (32x16, front east)."
 		},
 		"mume:10073935": {
 			"house_in_place": {"icon": "hut", "with": "mume:10073935"}
@@ -156,6 +172,10 @@
 			"house_in_place": {"icon": "hut", "with": "mume:10514720"},
 			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:10545844": {
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17711 Shirriffs' Office in Stock: \"a small building which apparently is some kind of office for the shirriffs\"."
 		},
 		"mume:10599586": {
 			"house_in_place": {"icon": "house", "with": "mume:10599586"}
@@ -453,9 +473,10 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Barn here"
 		},
 		"mume:14260689": {
+			"house_group": "brandy-hall",
 			"house_in_place": {"icon": "house", "with": "mume:14260689"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
 		},
 		"mume:14449646": {
 			"house_in_place": {"icon": "house", "with": "mume:13532070"},
@@ -942,9 +963,10 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
 		},
 		"mume:6819468": {
+			"house_group": "brandy-hall",
 			"house_in_place": {"icon": "house", "with": "mume:14260689"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
 		},
 		"mume:683199": {
 			"house_in_place": {"icon": "house", "with": "mume:683199"},
@@ -1103,6 +1125,10 @@
 			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
+		"mume:887852": {
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17710 The Shop in Stock: \"a nice and homey shop that supplies the people of stock\"."
+		},
 		"mume:8880047": {
 			"house_in_place": {"icon": "house", "with": "mume:13408172"},
 			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
@@ -1110,8 +1136,8 @@
 		},
 		"mume:8925077": {
 			"house_in_place": {"icon": "house", "with": "mume:8925077"},
-			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/farmhouse-plank-old-0.0.front.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 118157 Blue Trout Inn: \"made entirely out of wood and logs... windows appear to be a little more than aged\"; aged plank farmhouse kit with pitched roof (log houses are plot-only)."
 		},
 		"mume:8939471": {
 			"house_in_place": {"icon": "house", "with": "mume:8939471"}
@@ -1145,9 +1171,10 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
 		},
 		"mume:9742238": {
+			"house_group": "brandy-hall",
 			"house_in_place": {"icon": "house", "with": "mume:14260689"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
 		},
 		"mume:9761161": {
 			"house_in_place": {"icon": "tower", "with": "mume:2154865"},

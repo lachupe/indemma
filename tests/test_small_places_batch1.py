@@ -148,16 +148,24 @@ class SmallPlacesBatch1(unittest.TestCase):
 
     def test_layout_hand_rows_pass_schema_and_great_burrow_clears_fields_quadrant(self):
         lh = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
+        hc = json.loads((ROOT / "data/overlays/house_census.json").read_text(encoding="utf-8"))["rooms"]
         touched = ("mume:14260689", "mume:9742238", "mume:6819468", "mume:887852",
                    "mume:10545844", "mm:17713", "mm:17714", "mm:2176", "mume:8925077")
         for key in touched:
-            row = lh[key]
+            row = hc[key]
             self.assertNotIn("house_model_by_hand", row, key)
             self.assertEqual(overlay_check.patch_error(row), "", key)
             self.assertTrue(overlay_check.valid_house_model(row["house_model"]), key)
+            hand_row = lh.get(key, {})
+            self.assertNotIn("house_model", hand_row, key)
+            self.assertNotIn("house_group", hand_row, key)
         self.assertEqual(lh["mm:17714"]["roof_state"], "unknown")
-        self.assertEqual(lh["mm:17713"]["house_model"], "res://data/house_kit/hobbit/great-house.json")
-        self.assertEqual(lh["mm:17714"]["house_model"], "res://data/house_kit/hobbit/great-house.json")
+        self.assertEqual(hc["mm:17713"]["house_model"], "res://data/house_kit/hobbit/great-house.json")
+        self.assertEqual(hc["mm:17714"]["house_model"], "res://data/house_kit/hobbit/great-house.json")
+        for key in ("mume:14260689", "mume:9742238", "mume:6819468"):
+            self.assertEqual(lh[key]["culture"], "hobbit", key)
+            self.assertEqual(overlay_check.patch_error(lh[key]), "", key)
+        self.assertIn("materials", lh["mume:9742238"])
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         self.assertNotIn("shelf", readings["mm:17714"].get("suppress", []))
         self.assertIn("shelf", readings["mume:14260689"].get("suppress", []))
