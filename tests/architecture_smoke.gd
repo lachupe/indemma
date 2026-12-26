@@ -52,7 +52,6 @@ const OWNERS: Dictionary[String, String] = {
 	"session_time": "res://src/runtime/session/session_clock.gd",
 	"regex_new": "res://src/shared/map/word_lists.gd",
 	"net_casts": "res://src/runtime/session/protocol_decoder.gd",
-	"net_edge": "res://src/runtime/features/finds_share.gd",
 	"audio_player": "res://src/runtime/audio/sound_engine.gd",
 	"audio_server": "res://src/runtime/audio/sound_engine.gd",
 	"discovery_reach": "res://src/runtime/profile/discovery_policy.gd",
@@ -67,7 +66,8 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"mmapper_map_identity": ["res://src/", "res://tools/"],
 	"hud_router": ["res://src/runtime/hud/"],
 	"net_casts": ["res://src/runtime/session/", "res://src/runtime/hud/", "res://src/runtime/features/", "res://src/runtime/app/"],
-	"net_edge": ["res://src/runtime/session/", "res://src/runtime/hud/", "res://src/runtime/features/", "res://src/runtime/app/", "res://src/shared/"],
+	"net_edge": ["res://src/"],
+	"net_decode": ["res://src/runtime/session/", "res://src/runtime/launcher/", "res://src/runtime/features/"],
 	"hud_director": ["res://src/runtime/hud/"],
 	"word_const": ["res://src/"], "terrain_literal": ["res://src/"], "regex_inline": ["res://src/"], "regex_new": ["res://src/"],
 	"room_text": ["res://src/"],
@@ -103,6 +103,8 @@ const OWNER_DIRS: Dictionary[String, Array] = {
 	"regex_inline": ["res://tools/found_gd/layout/rule_settings.gd", "res://src/shared/map/room_words.gd", "res://src/shared/map/word_lists.gd"],
 	"room_text": ["res://src/shared/map/room_words.gd"],
 	"room_id": ["res://src/runtime/session/mume_link.gd", "res://src/shared/map/room_key.gd"],
+	"net_edge": ["res://src/runtime/features/finds_share.gd", "res://src/runtime/launcher/launcher_http_source.gd", "res://src/runtime/session/websocket_transport.gd"],
+	"net_decode": ["res://src/runtime/session/protocol_decoder.gd", "res://src/runtime/session/telnet_lines.gd", "res://src/runtime/features/finds_share.gd"],
 	"hud_colour_literal": ["res://src/runtime/hud/ui_theme.gd", "res://src/runtime/hud/hud_palette.gd", "res://src/runtime/hud/hud_style.gd"],
 }
 
@@ -167,7 +169,8 @@ const KINDS: Dictionary[String, String] = {
 	"word_const": "^\\s*(?:static )?const [A-Z_]+: String = \"(?:\\(\\?i\\))?\\\\\\\\b",
 	"regex_inline": "RegEx\\.create_from_string\\(",
 	"regex_new": "RegEx\\.new\\(",
-	"net_edge": "\\bHTTPRequest\\.new\\(|\\.request_completed\\b|\\bHTTPClient\\.new\\(",
+	"net_edge": "\\b(?:HTTP(?:Request|Client)|WebSocketPeer|PacketPeerUDP|UDPServer)\\.new\\(|\\.(?:request_completed\\b|(?:read_response_body_chunk|get_packet|was_string_packet|dispatch)\\()",
+	"net_decode": "\\bJSON\\.(?:parse_string|new)\\(|\\.get_string_from_\\w+\\(|\\.get_utf8_string\\(",
 	"net_casts": "\\b(?:int|float|bool)\\(\\s*\\(?\\s*(?:payload|fields|given|incoming|reply)\\b\\s*(?:as\\s+Dictionary\\s*\\)\\s*)?(?:\\.get\\(|\\[)",
 	"room_text": "get\\(\"name\", \"\"\\)\\) \\+ \"", "kit_side": "\\bkit_side\\(", "retired_side_blobs": "\\bShapeLibrary\\.make_sphere\\(", "gem_seat": "\\bPlacement\\.|\\bMapProps\\.seat\\(|\\bModelFooting\\.", "retired_gem_prop": "\\bamon_sul_crown_whole\\b",
 	"round_mesh_new": "\\b(?:SphereMesh|TorusMesh|CapsuleMesh|CylinderMesh)\\.new\\(",
@@ -206,6 +209,7 @@ func run() -> void:
 	var counts: Dictionary = count_all()
 	check_bake_read()
 	check_map_bake_read()
+	check_net_edge()
 	check_typing()
 	var layers_read: bool = count_upward(counts)
 	count_forwarders(counts)
@@ -606,6 +610,19 @@ func check_map_bake_read() -> void:
 	for line: String in ['const NAME: String = BakeFolder.CAVE_SHELL', 'MapBake.in_map(catalogue, BakeFolder.PEOPLE)', '"res://data/world/exits.json"',
 			'"res://data/world/world.json"', '"my_people.json"']:
 		check(rx.search(line) == null, "map_bake_read leaves %s alone" % line)
+
+func check_net_edge() -> void:
+	var edge := RegEx.create_from_string(KINDS["net_edge"])
+	for line: String in ["var h := HTTPRequest.new()", "http.request_completed.connect(cb)", "var c := HTTPClient.new()",
+			"var s := WebSocketPeer.new()", "var p := socket.get_packet()", "client.read_response_body_chunk()", "link.dispatch(pkg, payload)"]:
+		check(edge.search(line) != null, "net_edge counts %s" % line)
+	for line: String in ["link.receive(frame)", "link.receive_package(pkg, body)", "ReleaseManifest.parse_bytes(reply.body)"]:
+		check(edge.search(line) == null, "net_edge leaves %s alone" % line)
+	var decode := RegEx.create_from_string(KINDS["net_decode"])
+	for line: String in ["JSON.parse_string(body)", "var j := JSON.new()", "reply.body.get_string_from_utf8()", "packet.get_string_from_ascii()"]:
+		check(decode.search(line) != null, "net_decode counts %s" % line)
+	for line: String in ["JsonFile.parse_quiet(line)", "ReleaseManifest.parse_bytes(reply.body, where)"]:
+		check(decode.search(line) == null, "net_decode leaves %s alone" % line)
 
 func check_bake_read() -> void:
 	var rx := RegEx.create_from_string(bake_read_pattern())

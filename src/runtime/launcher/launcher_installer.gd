@@ -195,7 +195,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	else:
 		var why: String = await _signature_problem(base, base_reply, LauncherPlan.MANIFEST)
 		if why.is_empty():
-			base_manifest = ReleaseManifest.parse(base_reply.body.get_string_from_utf8(), base.describe())
+			base_manifest = ReleaseManifest.parse_bytes(base_reply.body, base.describe())
 		else:
 			problems.append("the base release: " + why)
 			_unreached = _unreached or (whole_install and _unsigned)
@@ -222,7 +222,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 				if not why.is_empty():
 					problems.append("the delta: " + why)
 				else:
-					delta_manifest = ReleaseManifest.parse(reply.body.get_string_from_utf8(), delta.describe())
+					delta_manifest = ReleaseManifest.parse_bytes(reply.body, delta.describe())
 					if not delta_manifest.problems.is_empty() and delta_installed:
 						problems.append("the delta does not read (%s); the install stays as it is" % "; ".join(
 							delta_manifest.problems))

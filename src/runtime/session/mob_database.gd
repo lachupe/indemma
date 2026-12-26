@@ -719,10 +719,8 @@ func record_update(id: int, mob: Dictionary, fields: PackedStringArray) -> void:
 	absorb_fields(seen, mob)
 	store_seen(filed, seen, before)
 
-## Keeps what was seen, and marks the file changed only when something new was: meeting the same
-## creature in the same room again writes nothing.
 func store_seen(key: String, seen: Dictionary, before: String) -> void:
-	var was: Variant = JSON.parse_string(before)
+	var was: Variant = JsonFile.parse_quiet(before)
 	if JSON.stringify(seen) != before:
 		if not mobs.has(key) or not was is Dictionary or (was as Dictionary).is_empty():
 			if not key in _new_keys:

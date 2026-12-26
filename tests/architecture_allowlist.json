@@ -218,8 +218,6 @@
 			"res://src/shared/map/frame_land_file.gd": 1,
 			"res://src/runtime/rooms/ship_model.gd": 1,
 			"res://src/runtime/rooms/side_pieces.gd": 1,
-			"res://src/runtime/session/mob_database.gd": 1,
-			"res://src/runtime/session/zone_scout.gd": 1,
 			"res://src/shared/core/json_file.gd": 1,
 			"res://src/runtime/core/service_addresses.gd": 1,
 			"res://src/shared/map/tile_store.gd": 1,
@@ -506,6 +504,7 @@
 		},
 		"hud_colour_const": {},
 		"net_edge": {},
+		"net_decode": {},
 		"net_casts": {
 			"res://src/runtime/features/collector.gd": 2,
 			"res://src/runtime/hud/account_screen.gd": 1,
