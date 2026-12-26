@@ -14,38 +14,25 @@ deep_check: "core_guard_smoke and offline connection checks"
 ---
 
 # FIX.1765 — Keep accepted embedded input through initial connection without replay
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-26
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Go ahead with Stage B. Verify the connection reliability issues, open tickets for the confirmed ones, fix them and add regression tests. Use workers and pick the models yourself.
+> I send performance block to performance session btw.
+
+Keep early input on the initial embedded stream. Send accepted lines once in order when it opens. Cancelled or failed attempts must never leak lines into another attempt. Preserve the embedded link and recovery contracts in ADRs 0170 and 0223. LinkThread owns link.heartbeat. Performance work stays separate.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Keep early input on the initial embedded stream. Send accepted lines once in order when it opens. Cancelled or failed attempts must never leak lines into another attempt.
+- Use the real embedded library with dialing disabled. No live character.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/embedded_connecting_smoke.gd and tests/core_guard_smoke.gd
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Two accepted lines produced 15 bytes in the native probe. Both disappeared on the link before opening. Only the subsequent third line arrived. Subscriptions generated no wire bytes. Offline baseline at 0229d54f3f, storage/agy-stage-b/repro/embedded_connecting_smoke.log.
