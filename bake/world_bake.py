@@ -423,6 +423,18 @@ def fine_field_stage(ctx):
         fine, fine_rooms, fine_overlaps, fine_report, fine_extra, finished)
 
 
+def coarse_extrema(flat):
+    low, high = flat.min(), flat.max()
+    if not (np.isfinite(low) and np.isfinite(high)):
+        raise ValueError("height.bin contains non-finite coarse heights")
+    if low == 0:
+        low = flat[flat.argmin()]
+    if high == 0:
+        reverse = flat[::-1]
+        high = reverse[reverse.argmax()]
+    return float(low), float(high)
+
+
 def write_stage(ctx):
     """The world's files: height_fine.bin, height.bin, the surface, heights.json, classes.bin and world.json."""
     (args, started, stage_marks, recipe, rooms, spaces_source, fit_report, box, curve, left_out, in_spaces, story,
@@ -441,7 +453,10 @@ def write_stage(ctx):
         door_report["doors"], door_report["held"], door_report["points_moved"], door_report["most"]))
     codec, fine_sha, fine_size = write_fine(os.path.join(args.out, "height_fine.bin"), fine, 3 if args.planes_faces != "off" else 19)
     derived = derived_coarse(fine, texels)
-    surface = derived.reshape(-1).astype(np.float32).tolist()
+    coarse = derived.reshape(-1).astype(np.float32)
+    low, high = coarse_extrema(coarse)
+    surface = coarse.tolist()
+    del coarse
     _, land_at = room_land(surface, box, texels, width)
     reach_level = {}
     shipped_water = (fine_extra.get("surface") or {}).get("water")
@@ -498,7 +513,6 @@ def write_stage(ctx):
         handle.write("\n")
     write_deflated(os.path.join(args.out, "classes.bin"), classes.tobytes())
     write_deflated(os.path.join(args.out, arda_rivers.FAR_FILE), ctx.far_rivers.tobytes())
-    values = sorted(surface)
     mark("write")
     log(stage_clocks.stages_line(stage_marks))
     world = {
@@ -513,7 +527,7 @@ def write_stage(ctx):
         "box": {k: box[k] for k in ("west", "east", "south", "north")},
         "height": {"file": "height.bin", "width": width, "height": rows, "format": "float16 little-endian, deflated",
                    "row_order": "north to south", "texels_per_room": texels, "units": "world units above the sea",
-                   "min": round(values[0], 2), "max": round(values[-1], 2), "curve": curve,
+                   "min": round(low, 2), "max": round(high, 2), "curve": curve,
                    "detail_baked": True},
         "height_fine": {"file": "height_fine.bin", "width": fine.shape[1], "height": fine.shape[0], "points_per_cell": FINE,
                         "format": "float16 little-endian", "codec": codec, "row_order": "north to south",
@@ -535,7 +549,7 @@ def write_stage(ctx):
         json.dump(world, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")
     log("wrote %s: height %dx%d, classes %dx%d, heights %.1f..%.1f units (%.0fs)" % (
-        args.out, width, rows, classes.shape[1], classes.shape[0], values[0], values[-1], time.time() - started))
+        args.out, width, rows, classes.shape[1], classes.shape[0], low, high, time.time() - started))
 
 
 def planes_stage(ctx):
