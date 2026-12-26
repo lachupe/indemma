@@ -9,12 +9,12 @@ owner: "Bugfixing"
 landed: "41cb230cd3 2026-12-19"
 requests: []
 dropped_requests: ["FIX.922"]
-stage: "in-progress"
-branch: "fix/935-space-across-way-1225"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/935-space-across-way-1225", "started": "2026-12-26T00:14:47Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "9ecbe25439e6", "verdict": "land", "check": ["house_door_point_smoke", "model_door_passage_smoke"], "remaining": "nothing", "source": "storage/topics/bugfixing-1224b/review-independent-935.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k@efe023ce98"
+worktree: "mume3d-bf-1776"
+stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@efe023ce98", "started": "2026-12-26T10:24:27Z"}
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
