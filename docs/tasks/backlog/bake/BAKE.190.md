@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "the next bake that runs 8t takes about a third of 327 s for the room tiles"}
+topic_plan: "self"
+fast_check: "tests/room_tiles_smoke.gd, tests/land_hang_measure_smoke.gd"
+deep_check: "every room, foot and dial equal to before over the whole map (done 2026-12-25); next bake"
 ---
 
 # BAKE.190 — Room tiles: one global change makes all 70,810 room families again, 327 of the 1,807 seconds of the bake of 12-25
