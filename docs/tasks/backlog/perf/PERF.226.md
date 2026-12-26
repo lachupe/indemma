@@ -50,15 +50,18 @@ Checked against the plan's batch 1 rules (2026-12-26). Compared before a kind co
 method, vendor, adapter, driver), view settings, pipeline cache validity and size, and per kind the shader file with its
 includes plus the code settings. Standard materials and nodes carry their flags in the kind's id. Unreadable includes and
 unknown paths are compiled again; added and renamed shaders are new ids; skipped kinds are still drawn after the view.
-Not covered: an update that changes how the warm-up or the renderer draws a kind (its pass, target or instancing
-specialization are not in the kind's id), and framebuffer settings other than MSAA, TAA and the shadow atlas. Such a kind
-would compile after the view without a hold. A resumed start that compiled nothing makes no held save.
+A resumed start that compiled nothing makes no held save.
 
 Review of dbe52dc508 (2026-12-26, hold): F1-F7 fixed. A change of the lighting groups or of `ShaderWarmup.RECIPE` holds
 everything; a kind trusted and then compiled after the view is logged and leaves no stamp; only drawn kinds are recorded.
-`RECIPE` is raised by hand when the pass, target, instancing or the way a kind is drawn changes. No test fails when it is
-not: that needs a recorded golden or a comparison of source text, both forbidden by the project's test rules. The growth
-check counts shader cache files, so it sees source compiles, not pipeline-only ones.
+Not compared by itself: how the warm-up or the renderer draws a kind (its pass, target and instancing specialization are not
+in the kind's id), and framebuffer settings other than MSAA, TAA and the shadow atlas. For the drawing, `ShaderWarmup.RECIPE`
+is raised by hand; a raised number alone makes a start cold, and a missing one counts as 1. No test fails when it is not
+raised: that needs a recorded golden or a comparison of source text, both forbidden by the project's test rules. The check in
+the tail counts shader cache files, so it sees source compiles, not pipeline-only ones.
+
+Left, not built (N2 of the review): any compile during an update start's tail takes the stamp away, so the next start holds
+everything. Safe, only slow.
 
 The change to ADR 0478 items 7-9 is ADR 0561. The user's words, on three offered lines: "All three"; the line for this ticket
 was offered text: "I also make an update recompile only the shaders it changed".
