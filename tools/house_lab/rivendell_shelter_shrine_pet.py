@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
+
+import numpy as np
 
 from tools.house_lab.rivendell_landmarks import (
     ROOT,
@@ -40,6 +43,28 @@ LEATHER_BROWN = srgb_hex("#69462d")
 CRATE_OAK = srgb_hex("#8e6b43")
 IRON_DARK = srgb_hex("#3c3f44")
 ROPE_HEMP = srgb_hex("#a88e5f")
+BEECH_DARK = srgb_hex("#4f3826")
+BEECH_BARK = srgb_hex("#6a4e36")
+BEECH_LIGHT = srgb_hex("#8d6944")
+BRONZE = srgb_hex("#9c7840")
+TAP_FOREST = srgb_hex("#233627")
+TAP_CRIMSON = srgb_hex("#7e2d29")
+TAP_GOLD = srgb_hex("#c99d43")
+EARTH_BARREN = srgb_hex("#6e533b")
+MEADOW_GREEN = srgb_hex("#3f7b40")
+FLOWER_ROSE = srgb_hex("#c95b6e")
+FLOWER_GOLD = srgb_hex("#e0c24b")
+FLOWER_VIOLET = srgb_hex("#7c5aa8")
+ROBE_EMERALD = srgb_hex("#24683b")
+ROBE_BRIGHT = srgb_hex("#35864c")
+SKIN_WARM = srgb_hex("#dfb795")
+SUN_GOLD = srgb_hex("#e5b546")
+SUN_BRIGHT = srgb_hex("#f5d770")
+APPLE_RED = srgb_hex("#b6362d")
+APPLE_GOLD = srgb_hex("#cc9135")
+PLUM_PURPLE = srgb_hex("#5a2f63")
+CRYSTAL_GOLD = srgb_hex("#f7e5a8")
+CRYSTAL_CORE = srgb_hex("#fff6d6")
 
 
 def build_silk_pavilion_drape() -> WatertightMesh:
@@ -120,6 +145,185 @@ def build_refugee_bundles() -> WatertightMesh:
     return mesh
 
 
+def _add_collar_local(
+    mesh: WatertightMesh,
+    cx: float,
+    cz: float,
+    y0: float,
+    y1: float,
+    radius: float,
+    col: np.ndarray,
+    sides: int = 8,
+) -> None:
+    ring = [(cx + radius * math.cos(2.0 * math.pi * k / sides), cz + radius * math.sin(2.0 * math.pi * k / sides)) for k in range(sides)]
+    mesh.add_prism(ring, y0, y1, col, col * 1.04, col * 0.84)
+
+
+def build_yavanna_tapestry() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        px = sx * 1.72
+        mesh.add_box(px - 0.23, 0.0, -0.34, px + 0.23, 0.22, 0.34, BEECH_DARK, BEECH_BARK, BEECH_DARK)
+        pts = [
+            np.array([px, 0.16, 0.0], dtype=np.float64),
+            np.array([sx * 1.70, 0.95, -0.04], dtype=np.float64),
+            np.array([sx * 1.62, 1.85, -0.02], dtype=np.float64),
+            np.array([sx * 1.32, 2.58, 0.02], dtype=np.float64),
+            np.array([sx * 0.72, 2.94, 0.0], dtype=np.float64),
+            np.array([0.0, 3.04, 0.0], dtype=np.float64),
+        ]
+        radii = [0.20, 0.18, 0.165, 0.155, 0.145, 0.15]
+        mesh.add_tube(pts, radii, 10, lambda s, _i: BEECH_BARK if s % 2 == 0 else BEECH_DARK)
+        mesh.add_octa_cluster(np.array([sx * 1.73, 1.32, 0.02], dtype=np.float64), 0.21, 0.26, 0.22, BEECH_DARK, yaw=0.3 * sx)
+        mesh.add_octa_cluster(np.array([sx * 1.50, 2.38, -0.04], dtype=np.float64), 0.19, 0.20, 0.20, BEECH_BARK, yaw=0.6 * sx)
+    mesh.add_box(-1.58, 0.04, -0.22, 1.58, 0.20, 0.22, BEECH_BARK, BEECH_LIGHT, BEECH_DARK)
+    mesh.add_octa_cluster(np.array([0.0, 3.03, 0.0], dtype=np.float64), 0.28, 0.22, 0.24, BEECH_DARK, yaw=0.4)
+    _add_rod(mesh, (-1.52, 2.74, 0.12), (1.52, 2.74, 0.12), 0.065, BEECH_BARK, 8)
+    mesh.add_box(-1.42, 0.32, -0.04, 1.42, 2.70, 0.08, TAP_FOREST)
+    for sx in (-1.0, 1.0):
+        x0, x1 = (sx * 1.37 - 0.07, sx * 1.37 + 0.07)
+        mesh.add_box(x0, 0.30, 0.05, x1, 2.72, 0.11, TAP_CRIMSON)
+    mesh.add_box(-1.32, 2.56, 0.058, 1.32, 2.71, 0.12, TAP_GOLD)
+    mesh.add_box(-1.32, 0.31, 0.058, 1.32, 0.46, 0.12, TAP_GOLD)
+    _add_rod(mesh, (-1.40, 0.31, 0.13), (1.40, 0.31, 0.13), 0.042, BRONZE, 8)
+    for k in range(9):
+        tx = -1.12 + k * 0.28
+        mesh.add_box(tx - 0.032, 0.19, 0.10, tx + 0.032, 0.295, 0.145, TAP_GOLD)
+    mesh.add_box(-1.30, 0.46, 0.054, 1.30, 0.88, 0.095, EARTH_BARREN)
+    mesh.add_box(-1.02, 0.47, 0.08, 1.28, 0.83, 0.112, MEADOW_GREEN)
+    flower_specs = (
+        (-0.84, 0.56, FLOWER_GOLD, 0.128),
+        (-0.56, 0.68, FLOWER_ROSE, 0.132),
+        (-0.34, 0.55, FLOWER_VIOLET, 0.126),
+        (0.36, 0.56, FLOWER_ROSE, 0.130),
+        (0.62, 0.70, FLOWER_GOLD, 0.134),
+        (0.88, 0.58, FLOWER_VIOLET, 0.128),
+        (1.08, 0.68, FLOWER_ROSE, 0.132),
+    )
+    for fx, fy, col, z1 in flower_specs:
+        mesh.add_box(fx - 0.055, fy - 0.055, 0.092, fx + 0.055, fy + 0.055, z1, col)
+    mesh.add_box(-0.22, 0.784, 0.064, 0.22, 1.92, 0.108, BEECH_LIGHT)
+    mesh.add_box(-0.98, 1.72, 0.07, 0.98, 2.26, 0.118, MEADOW_GREEN)
+    mesh.add_box(-0.74, 2.16, 0.075, 0.74, 2.48, 0.124, ROBE_BRIGHT)
+    mesh.add_box(-1.14, 1.84, 0.072, -0.58, 2.14, 0.128, ROBE_EMERALD)
+    mesh.add_box(0.58, 1.84, 0.072, 1.14, 2.14, 0.128, ROBE_EMERALD)
+    mesh.add_box(-0.24, 0.774, 0.086, 0.24, 1.44, 0.148, ROBE_EMERALD)
+    mesh.add_box(-0.16, 1.40, 0.090, 0.16, 1.78, 0.154, ROBE_BRIGHT)
+    mesh.add_box(-0.44, 1.58, 0.094, 0.44, 1.69, 0.144, ROBE_EMERALD)
+    mesh.add_box(-0.13, 1.75, 0.085, 0.13, 2.02, 0.138, BEECH_DARK)
+    mesh.add_box(-0.095, 1.78, 0.10, 0.095, 1.98, 0.156, SKIN_WARM)
+    mesh.add_box(-0.19, 2.00, 0.10, 0.19, 2.34, 0.162, SUN_GOLD)
+    for rx, ry in ((-0.31, 2.17), (0.31, 2.17), (0.0, 2.42), (-0.25, 2.36), (0.25, 2.36)):
+        mesh.add_box(rx - 0.045, ry - 0.045, 0.105, rx + 0.045, ry + 0.045, 0.152, SUN_BRIGHT)
+    dew_specs = (
+        (-0.96, 1.54, 0.136),
+        (-0.74, 1.24, 0.140),
+        (-0.56, 1.02, 0.138),
+        (-0.42, 1.38, 0.142),
+        (0.42, 1.36, 0.140),
+        (0.60, 1.06, 0.136),
+        (0.76, 1.28, 0.144),
+        (0.96, 1.56, 0.138),
+    )
+    for dx, dy, z1 in dew_specs:
+        mesh.add_box(dx - 0.032, dy - 0.068, 0.10, dx + 0.032, dy + 0.068, z1, SUN_BRIGHT)
+    return mesh
+
+
+def build_yavanna_offering_table() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            lx = sx * 0.42
+            lz = sz * 0.28
+            mesh.add_box(lx - 0.055, 0.0, lz - 0.055, lx + 0.055, 0.08, lz + 0.055, BEECH_DARK)
+            mesh.add_box(lx - 0.042, 0.06, lz - 0.042, lx + 0.042, 0.695, lz + 0.042, BEECH_LIGHT)
+    for sz in (-1.0, 1.0):
+        mesh.add_box(-0.39, 0.18, sz * 0.28 - 0.028, 0.39, 0.24, sz * 0.28 + 0.028, BEECH_DARK)
+    for sx in (-1.0, 1.0):
+        mesh.add_box(sx * 0.42 - 0.028, 0.19, -0.25, sx * 0.42 + 0.028, 0.25, 0.25, BEECH_DARK)
+    mesh.add_box(-0.45, 0.60, -0.31, 0.45, 0.688, 0.31, BEECH_DARK)
+    mesh.add_box(-0.50, 0.68, -0.36, 0.50, 0.72, 0.36, BEECH_DARK)
+    mesh.add_box(-0.52, 0.71, -0.38, 0.52, 0.76, 0.38, BEECH_LIGHT, BEECH_LIGHT, BEECH_DARK)
+    _add_collar_local(mesh, -0.16, -0.02, 0.75, 0.795, 0.19, RUSH_GOLD, 10)
+    mesh.add_box(-0.26, 0.785, -0.09, -0.16, 0.812, -0.01, SUN_GOLD)
+    mesh.add_box(-0.15, 0.788, 0.01, -0.05, 0.816, 0.09, TAP_GOLD)
+    mesh.add_box(-0.22, 0.790, 0.03, -0.13, 0.820, 0.10, SUN_BRIGHT)
+    mesh.add_octa_cluster(np.array([0.20, 0.808, 0.12], dtype=np.float64), 0.056, 0.050, 0.056, APPLE_RED, yaw=0.3)
+    mesh.add_octa_cluster(np.array([0.30, 0.806, -0.08], dtype=np.float64), 0.055, 0.049, 0.055, APPLE_GOLD, yaw=0.8)
+    mesh.add_octa_cluster(np.array([0.10, 0.802, -0.15], dtype=np.float64), 0.048, 0.046, 0.052, PLUM_PURPLE, yaw=0.5)
+    mesh.add_box(-0.02, 0.752, 0.14, 0.13, 0.774, 0.21, MEADOW_GREEN)
+    mesh.add_box(0.08, 0.754, 0.17, 0.24, 0.780, 0.24, ROBE_BRIGHT)
+    return mesh
+
+
+def build_yavanna_crystal_lamp() -> tuple[list[tuple[WatertightMesh, dict]], list[str]]:
+    opaque = WatertightMesh()
+    _add_collar_local(opaque, 0.0, 0.0, 0.0, 0.10, 0.30, BEECH_DARK, 8)
+    _add_collar_local(opaque, 0.0, 0.0, 0.09, 0.22, 0.23, BEECH_BARK, 8)
+    _add_collar_local(opaque, 0.0, 0.0, 0.20, 0.28, 0.16, BRONZE, 10)
+    col_pts = [
+        np.array([0.0, 0.26, 0.0], dtype=np.float64),
+        np.array([0.015, 0.56, 0.01], dtype=np.float64),
+        np.array([-0.015, 0.90, -0.01], dtype=np.float64),
+        np.array([0.0, 1.24, 0.0], dtype=np.float64),
+    ]
+    opaque.add_tube(col_pts, [0.095, 0.080, 0.074, 0.090], 10, lambda s, _i: BEECH_LIGHT if s % 2 == 0 else BEECH_BARK)
+    _add_collar_local(opaque, 0.0, 0.0, 0.76, 0.83, 0.102, BRONZE, 10)
+    _add_collar_local(opaque, 0.0, 0.0, 1.22, 1.38, 0.165, BRONZE, 10)
+    for k in range(4):
+        ang = k * math.pi * 0.5 + math.pi * 0.25
+        ca, sa = math.cos(ang), math.sin(ang)
+        prong = [
+            np.array([ca * 0.12, 1.30, sa * 0.12], dtype=np.float64),
+            np.array([ca * 0.19, 1.48, sa * 0.19], dtype=np.float64),
+            np.array([ca * 0.17, 1.66, sa * 0.17], dtype=np.float64),
+            np.array([ca * 0.13, 1.74, sa * 0.13], dtype=np.float64),
+        ]
+        opaque.add_tube(prong, [0.024, 0.020, 0.017, 0.014], 6, lambda _s, _i: BRONZE)
+
+    glow = WatertightMesh()
+    levels = ((1.34, 0.062), (1.54, 0.128), (1.80, 0.084), (1.95, 0.012))
+    rings: list[list[np.ndarray]] = []
+    for ly, rad in levels:
+        rings.append([
+            np.array([rad * math.cos(2.0 * math.pi * i / 6.0), ly, rad * math.sin(2.0 * math.pi * i / 6.0)], dtype=np.float64)
+            for i in range(6)
+        ])
+    glow.add_loft(rings, lambda s, _i: CRYSTAL_CORE if s == 1 else CRYSTAL_GOLD, closed_caps=True)
+    for sx in (-1.0, 1.0):
+        shard = [
+            np.array([sx * 0.09, 1.35, sx * 0.04], dtype=np.float64),
+            np.array([sx * 0.13, 1.50, sx * 0.06], dtype=np.float64),
+            np.array([sx * 0.10, 1.66, sx * 0.04], dtype=np.float64),
+        ]
+        glow.add_tube(shard, [0.036, 0.048, 0.012], 6, lambda _s, _i: CRYSTAL_GOLD)
+
+    mat_opaque = {
+        "name": "rivendell_yavanna_crystal_lamp",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+            "metallicFactor": 0.15,
+            "roughnessFactor": 0.78,
+        },
+    }
+    mat_glow = {
+        "name": "rivendell_yavanna_crystal_lamp_glow",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.25,
+        },
+        "emissiveFactor": [1.0, 0.90, 0.62],
+        "extensions": {
+            "KHR_materials_emissive_strength": {
+                "emissiveStrength": 2.0,
+            }
+        },
+    }
+    return [(opaque, mat_opaque), (glow, mat_glow)], ["KHR_materials_emissive_strength"]
+
+
 def _spec_single(piece_id: str, filename: str, shape: str, batch: str, builder) -> tuple:
     return (piece_id, filename, shape, batch, "single", builder)
 
@@ -132,6 +336,9 @@ SPECS = (
     _spec_single("rivendell_silk_pavilion_drape", "silk-pavilion-drape.glb", "block", "S1", build_silk_pavilion_drape),
     _spec_single("rivendell_refugee_pallet", "refugee-pallet.glb", "block", "S1", build_refugee_pallet),
     _spec_single("rivendell_refugee_bundles", "refugee-bundles.glb", "block", "S1", build_refugee_bundles),
+    _spec_single("rivendell_yavanna_tapestry", "yavanna-tapestry.glb", "block", "S2", build_yavanna_tapestry),
+    _spec_single("rivendell_yavanna_offering_table", "yavanna-offering-table.glb", "block", "S2", build_yavanna_offering_table),
+    _spec_multi("rivendell_yavanna_crystal_lamp", "yavanna-crystal-lamp.glb", "item", "S2", build_yavanna_crystal_lamp),
 )
 
 

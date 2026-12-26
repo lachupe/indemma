@@ -22,9 +22,12 @@ PARTS = (
     ("rivendell_silk_pavilion_drape", "silk-pavilion-drape.glb", "block", "S1"),
     ("rivendell_refugee_pallet", "refugee-pallet.glb", "block", "S1"),
     ("rivendell_refugee_bundles", "refugee-bundles.glb", "block", "S1"),
+    ("rivendell_yavanna_tapestry", "yavanna-tapestry.glb", "block", "S2"),
+    ("rivendell_yavanna_offering_table", "yavanna-offering-table.glb", "block", "S2"),
+    ("rivendell_yavanna_crystal_lamp", "yavanna-crystal-lamp.glb", "item", "S2"),
 )
 
-EMISSIVE_PIECES: set[str] = set()
+EMISSIVE_PIECES: set[str] = {"rivendell_yavanna_crystal_lamp"}
 
 
 def _header(path: Path) -> dict:
@@ -152,6 +155,47 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
                 )
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes, (8.0, 0.0), (0.0, 0.0), half_width=1.5))
+
+    def test_yavanna_crystal_lamp_emissive_separation(self) -> None:
+        header = _header(ASSETS / "yavanna-crystal-lamp.glb")
+        self.assertIn("KHR_materials_emissive_strength", header.get("extensionsUsed", []))
+        prims = header["meshes"][0]["primitives"]
+        self.assertEqual(len(prims), 2)
+        mat0 = header["materials"][prims[0]["material"]]
+        mat1 = header["materials"][prims[1]["material"]]
+        self.assertNotIn("emissiveFactor", mat0)
+        self.assertEqual(mat1["emissiveFactor"], [1.0, 0.9, 0.62])
+        self.assertEqual(mat1["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"], 2.0)
+
+    def test_room_113486_yavanna_shrine(self) -> None:
+        readings = _load("data/overlays/readings.json")["rooms"]
+        entry = readings["mume:9490157"]
+        self.assertEqual(overlay_check.patch_error(entry), "")
+        for item in entry["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        mats = room_materials.whole()["mume:9490157"]
+        self.assertEqual(mats["walls"], "timber")
+        self.assertEqual(mats["culture"], "elven")
+        self.assertEqual(mats["tone"], "warm")
+        self.assertEqual(look.wall_look(mats), "logs")
+        self.assertEqual(look.masonry_of(mats, "elven"), "worked")
+        self.assertEqual(look.kit_for("elven", "", "worked", True, "logs", "timber"), "")
+        self.assertEqual(entry["suppress"], ["wall_painting", "table", "lamp"])
+        boxes = _room_boxes("mume:9490157", [1.0, 1.0], room_scale=1.0)
+        for name, lo, hi in boxes:
+            self.assertGreaterEqual(float(lo[0]), -7.65, name)
+            self.assertLessEqual(float(hi[0]), 7.65, name)
+            self.assertGreaterEqual(float(lo[2]), -7.65, name)
+            self.assertLessEqual(float(hi[2]), 7.65, name)
+            self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=name)
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                self.assertFalse(
+                    _boxes_overlap_3d(boxes[i], boxes[j]),
+                    (boxes[i][0], boxes[j][0]),
+                )
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (-8.0, 0.0), (0.0, 0.0), half_width=1.5))
 
 
 if __name__ == "__main__":

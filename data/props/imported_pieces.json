@@ -17144,6 +17144,40 @@
 			"kit": "rivendell-shelter-shrine-pet-1226",
 			"item": 3,
 			"what": "stacked slatted travel crates with corded linen refugee bundles and rolled woven mat for A Temporary Shelter (18155)"
+		},
+		"rivendell_yavanna_tapestry": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-tapestry.glb",
+			"width": 3.9,
+			"depth": 0.68,
+			"height": 3.25,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 4,
+			"what": "gnarled beech-knot arch frame with colourful woven tapestry of Yavanna, golden Sun crown, great tree and falling golden dew for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_yavanna_offering_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-offering-table.glb",
+			"width": 1.04,
+			"depth": 0.76,
+			"height": 0.858,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 5,
+			"what": "small carved oaken votive table holding woven bowl with golden tokens, two apples, a plum and green sprigs for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_yavanna_crystal_lamp": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-crystal-lamp.glb",
+			"width": 0.6,
+			"depth": 0.6,
+			"height": 1.95,
+			"centre": false,
+			"keep_emission": true,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 6,
+			"what": "carved beechwood and bronze pedestal lamp cradling a glowing golden-white crystal spire for At the Shrine for Yavanna (113486)"
 		}
 	}
 }

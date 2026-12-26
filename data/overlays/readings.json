@@ -5964,6 +5964,25 @@
 				{"prop": "crate", "pieces": ["rivendell_refugee_bundles"], "anchor": "floor", "at": [-5.3, -5.4], "facing": 0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"bundles and crates are stacked nearby, containing the possessions of the refugees.\""}
 			],
 			"note": "Rivendell S1: A Temporary Shelter (18155) silk pavilion wall look fix (canvas/worked) with draped panels, pallets and refugee bundles clearing east exit to 8044."
+		},
+		"mume:9490157": {
+			"materials": {
+				"culture": "elven",
+				"evidence": "reading (113486): walls timber (stated) hollowed tree log branch: \"A great hollowed branch has been turned into a shrine for Yavanna. The branch ends in a knot to the east\"; built by elven (implied) \"turned into a shrine for Yavanna\"",
+				"how": {"culture": "implied", "walls": "stated"},
+				"tone": "warm",
+				"walls": "timber"
+			},
+			"suppress": ["wall_painting", "table", "lamp"],
+			"hand": [
+				{"prop": "wall_painting", "pieces": ["rivendell_yavanna_tapestry"], "anchor": "floor", "at": [7.0, 0.0], "facing": 270, "height": 3.25, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 113486 At the Shrine for Yavanna, 2026-12-26): \"The branch ends in a knot to the east, where a large tapestry depicts her\""},
+				{"prop": "table", "pieces": ["rivendell_yavanna_offering_table"], "anchor": "floor", "at": [4.2, 0.0], "facing": 270, "height": 0.858, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 113486 At the Shrine for Yavanna, 2026-12-26): \"Several small tables are spread across the shrine, each with small tokens\""},
+				{"prop": "table", "pieces": ["rivendell_yavanna_offering_table"], "anchor": "floor", "at": [2.4, 3.6], "facing": 180, "height": 0.858, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 113486 At the Shrine for Yavanna, 2026-12-26): \"Several small tables are spread across the shrine, each with small tokens\""},
+				{"prop": "table", "pieces": ["rivendell_yavanna_offering_table"], "anchor": "floor", "at": [2.4, -3.6], "facing": 0, "height": 0.858, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 113486 At the Shrine for Yavanna, 2026-12-26): \"Several small tables are spread across the shrine, each with small tokens\""},
+				{"prop": "lamp", "pieces": ["rivendell_yavanna_crystal_lamp"], "anchor": "floor", "at": [5.6, 2.75], "facing": 270, "height": 1.95, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 113486 At the Shrine for Yavanna, 2026-12-26): \"Two crystal lamps light up the hollow branch\""},
+				{"prop": "lamp", "pieces": ["rivendell_yavanna_crystal_lamp"], "anchor": "floor", "at": [5.6, -2.75], "facing": 270, "height": 1.95, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 113486 At the Shrine for Yavanna, 2026-12-26): \"Two crystal lamps light up the hollow branch\""}
+			],
+			"note": "Rivendell S2: At the Shrine for Yavanna (113486) hollowed branch wall look (logs/worked), east Yavanna tapestry, three offering tables and two emissive crystal lamps clearing west exit to 113485."
 		}
 	},
 	"schema": 2,
