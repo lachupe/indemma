@@ -71,3 +71,7 @@ Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics
 - source: <storage>/bugfix-1226/review-1756-ebab3a0c3d.md
 - holders: indemma-reviewer, fresh Opus subagent
 - recorded_by: 64b7a994-05e7-4325-9ca1-d27dbb25f694
+
+## Note 2026-12-26
+
+26 Dec: the '166 shell ends are blind' claim is wrong, 83 are open mouths. A whole-map test of drawn geometry (way_beyond_smoke, red) fails 330 of 705 underground ways without a room across; pictures show open sky through 113256 east and 17294 west and black beyond 37442 north and 797 north (which the test passes). The test is not yet a judge. <storage>/bugfix-1226/1756-findings.md
