@@ -73,6 +73,13 @@ def brows_of(f):
     return mouths.cuts, mouths.laid, mouths.pts
 
 
+def pillars_at(f, cut):
+    """How many pillars of the drawn rock, loops of their own in the plan's outline, stand on the line of a `cut`'s mouth."""
+    _x, _y, _hollow, pts, _tri, _cells, rings, _loops, _grid = mesh.plan_of(f)
+    deep = [cut.seen(*pts[ring].T)[0] for ring in sorted(rings, key=lambda ring: np.ptp(pts[ring], axis=0).max())[:-1]]
+    return sum(bool(d.min() < cut.deep - brows.SCAN < d.max()) for d in deep)
+
+
 def meet(a, b):
     """Whether two lines of points share a point or cross."""
     return any(brows.crossed(p, q, b[:-1], b[1:]).any() for p, q in itertools.pairwise(a))
@@ -227,17 +234,49 @@ class Brows(unittest.TestCase):
                 self.assertAlmostEqual(area(cut_pts, cut_tri).sum(), area(pts, tri).sum(), 6, said)
 
     def test_every_mouth_has_its_brow_where_two_meet_at_a_rooms_corner(self):
-        for said, f in two_lower_rooms():
+        for said, f in itertools.chain(two_lower_rooms(), two_lower_rooms(("natural",), ((12, 13), (15, 9), (17, 13)))):
             cuts, laid, pts = brows_of(f)
+            self.assertEqual(sorted(cut.other for cut in cuts if cut.room == 0), [1, 2], said)
             self.assertEqual([brow.cut for brow in laid], list(range(len(cuts))), said)
             for k, brow in enumerate(laid):
                 for other in laid[:k]:
                     self.assertFalse(meet(pts[brow.chain], pts[other.chain]), said)
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], said)
 
+    def test_a_wide_mouth_is_laid_after_the_narrow_ones_it_would_close_off(self):
+        p = place([room(1, 10, 10, owner="rough", ceiling=HIGH), room(2, 10, 11, owner="rough", ceiling=LOW)], [("1", "2")])
+        f = beside_a_kept_way(p, WINDOW, "2", (5.5, 5.0), 2.0)
+        cuts, laid, _pts = brows_of(f)
+        self.assertEqual([brow.cut for brow in laid], list(range(len(cuts))))
+        self.assertEqual([cut.room for cut in cuts], [0, 0, 1])
+        self.assertGreater(cuts[2].hi - cuts[2].lo, 2.0 * max(cut.hi - cut.lo for cut in cuts[:2]))
+        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0])
+
+    def test_a_bare_mouth_whose_hollow_runs_on_lies_at_the_neck_behind_it(self):
+        """The neck may reach past the room's side. A framed mouth lies at its band, and a way open to a side all along has none."""
+        high, low = room(1, 10, 10, ceiling=HIGH), room(2, 11, 10, ceiling=LOW)
+        side, middle = high.centre[0] + high.half[0], high.centre[1]
+        crown = ((side - 0.3, middle - 1.0, side + 0.3, middle + 1.0), LOW)
+        rows = ((6.0, 3.0, 0.0, None, 5.0), (2.0, 3.0, 0.0, None, 2.0), (2.0, 10.0, 0.0, None, 2.0), (4.0, 3.0, 2.0, None, 2.0),
+                (2.0, 3.0, 0.0, crown, None), (-9.0, 3.0, 0.0, None, None))
+        for neck, reach, flare, framed, found in rows:
+
+            def distance(px, py, _cut, neck=neck, reach=reach, flare=flare):
+                deep, along = side - np.asarray(px), np.asarray(py) - middle
+                wider = flare * np.maximum(deep - 2.0, 0.0)
+                return np.minimum(neck - deep, np.maximum(along - reach - wider, -3.0 - along - wider))
+
+            f = SimpleNamespace(members=[high, low], distance=distance, grid=lambda: (np.array([side]), np.array([middle])))
+            cut = brows.Cut(room=0, other=1, step=(1, 0), x=side, y=middle, deep=5.0, lo=0.0, hi=0.0, crown=framed)
+            mouth = brows.open_between(f, cut, high.half[1])
+            said = "a neck from %.1f, %.1f to one side, %.1f wider a unit, %s" % (neck, reach, flare, "framed" if framed else "bare")
+            self.assertEqual(mouth is None, found is None, said)
+            if mouth is not None:
+                np.testing.assert_allclose((mouth.deep, mouth.lo, mouth.hi), (found, -3.0, reach), atol=2.0 * brows.SCAN, err_msg=said)
+
     def test_a_brow_ends_at_the_high_rooms_roof_where_the_wall_there_leans_over_the_room_beside(self):
         beside = 0
-        for said, f in two_lower_rooms(("natural",), ((14, 18), (17, 13))):
+        for said, f in two_lower_rooms(("natural",), ((12, 13), (14, 18), (17, 13))):
             with mock.patch.object(mesh, "walls", wraps=mesh.walls) as walls:
                 mesh.build(f)
             mouths = walls.call_args.args[4]
@@ -253,7 +292,9 @@ class Brows(unittest.TestCase):
             cuts, laid, _pts = brows_of(f)
             self.assertEqual([brow.cut for brow in laid], list(range(len(cuts))), said)
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], said)
-            mouths.add(len({(cut.x, cut.y) for cut in cuts}))
+            own = [cut for cut in cuts if cut.room == 0]
+            self.assertEqual(len(own), 1 + pillars_at(f, own[0]), said)
+            mouths.add(len(own))
         self.assertEqual(mouths, {1, 2})
 
     def test_every_mouth_has_its_brow_wherever_a_kept_way_leaves_the_rock_thin_beside_it(self):
