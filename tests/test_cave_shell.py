@@ -589,8 +589,8 @@ class Rules(unittest.TestCase):
             self.assertTrue(with_hall.crowns, "the framed opening has a crown")
             for (x0, y0, x1, y1), _height in with_hall.crowns:
                 x, y = np.array([(x0 + x1) / 2.0]), np.array([(y0 + y1) / 2.0])
-                for name, read in (("smooth", lambda f: mesh.heights(f, x, y)[1]),
-                                   ("rough", lambda f: mesh.roof_field(f, x, y, f(x, y), mesh.heights(f, x, y)[1], mesh.SEED))):
+                for name, read in (("smooth", lambda f, x=x, y=y: mesh.heights(f, x, y)[1]),
+                                   ("rough", lambda f, x=x, y=y: mesh.roof_field(f, x, y, f(x, y), mesh.heights(f, x, y)[1], mesh.SEED))):
                     self.assertAlmostEqual(float(read(with_hall)[0]), float(read(without)[0]), 6, "%s roof, hall %.1f above" % (name, drop))
         (cx, cy), (hx, hy) = cave.centre, cave.half
         x, y = np.array([cx - hx * 0.9, cx + hx * 0.9]), np.full(2, cy + hy - 0.1)

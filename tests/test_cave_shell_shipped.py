@@ -12,7 +12,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.cave_shell import checks, field, mesh, rooms as R, secrets  # noqa: E402
+from bake.cave_shell import checks, field, mesh, secrets  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.tools import cave_shell_census as census  # noqa: E402
 
 SHIPPED = os.path.join(ROOT, "data", "world", "cave_shell.bin")
