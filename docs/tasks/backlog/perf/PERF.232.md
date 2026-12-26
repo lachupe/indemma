@@ -10,11 +10,12 @@ verification: {"measurement": "All four ordered lists per laid-out room match ge
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare direct seed identity, hill override, multi-neighbour sides, empty and asymmetric sides and changed layouts."
 deep_check: "Full-world ordered parity against MapLayout._beside_body and replay layout.beside during walking and startup."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "433b1448-0a78-46f6-8f12-cf87da295a9b", "Performance neighbours"]
 stage: "in-progress"
 branch: "perf/adjacent-1226"
-worktree: "mume3d-adjacent-1226"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-adjacent-1226", "branch": "perf/adjacent-1226", "started": "2026-12-26T16:37:32Z"}
+worktree: "perf-neighbours-1226-ee03f7"
+stage_note: "Laptop worker continues Codex's branch"
+assignment: {"session": "433b1448-0a78-46f6-8f12-cf87da295a9b", "name": "Performance neighbours", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-neighbours-1226-ee03f7", "branch": "perf/adjacent-1226", "started": "2026-12-26T19:27:52Z"}
 ---
 
 # PERF.232 — Keep ordered direct room neighbours by side in the baked layout
