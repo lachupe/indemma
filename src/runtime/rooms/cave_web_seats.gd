@@ -36,6 +36,8 @@ const SUNK: float = 0.12
 const STRAND_HEIGHTS: Array[float] = [0.9, 1.3, 1.7, 1.95]
 const HELD_SHARES: Array[float] = [0.25, 0.5, 0.75, 1.0]
 const STRIP: float = 0.2
+const PRESS_STEP: float = 0.05
+const PRESSED_SHOWS: float = BRUSHED * 0.5
 const BOX: float = Grid.SIZE
 const BOX_LOW: float = -2.0
 const BOX_HIGH: float = 9.0
@@ -171,11 +173,15 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 			shift = seat["behind"]
 			if shift > MIDDLE_GAP:
 				continue
+			if not raised:
+				shift = _pressed(_open_normals(room, named), position, out, ObjectVariety.COCOON_HALF, seat["hung"], shift)
+				if is_inf(shift):
+					continue
 			position -= out * shift
 			if raised:
 				position = Vector3(position.x, maxf(position.y, float(seat["sill"])), position.z)
-		if (not raised and _in_a_way(room, position, out, half_of(height) if spans else ObjectVariety.COCOON_HALF,
-				Vector2(0.0, deep_of(height)) if spans else Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP), seat["span" if spans else "hung"], shift, named)) \
+		if (spans and not raised and _in_a_way(_open_normals(room, named), position, out, half_of(height),
+				Vector2(0.0, deep_of(height)), seat["span"], 0.0)) \
 				or not area.clears_swing(position, radius) or not PropSlots.unoccupied(position, radius, taken):
 			continue
 		var slot: Dictionary = {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
@@ -207,12 +213,28 @@ func offered(wished: int, spans: bool, side: int) -> Array[Dictionary]:
 					offered.append(ranked[1])
 	return offered
 
-static func _in_a_way(room: MapRoomView, at: Vector3, out: Vector3, half: float, depth: Vector2,
-		backs: PackedFloat32Array, shift: float, named: int) -> bool:
+static func _open_normals(room: MapRoomView, named: int) -> Array[Vector3]:
+	var found: Array[Vector3] = []
 	for side: int in range(mini(room.open_sides.size(), room.normals.size())):
-		if room.open_sides[side] and side != named and _stands_in(room.normals[side], at, out, half, depth, backs, shift):
-			return true
-	return false
+		if room.open_sides[side] and side != named:
+			found.append(room.normals[side])
+	return found
+
+static func _in_a_way(normals: Array[Vector3], at: Vector3, out: Vector3, half: float, depth: Vector2,
+		backs: PackedFloat32Array, shift: float) -> bool:
+	return normals.any(func(normal: Vector3) -> bool: return _stands_in(normal, at, out, half, depth, backs, shift))
+
+static func _pressed(normals: Array[Vector3], at: Vector3, out: Vector3, half: float, backs: PackedFloat32Array, behind: float) -> float:
+	var deepest: float = 0.0
+	for back: float in backs:
+		deepest = maxf(deepest, back)
+	for step: int in range(roundi(BRUSHED / PRESS_STEP) + 1):
+		var shift: float = behind + step * PRESS_STEP
+		if step > 0 and deepest + ObjectVariety.COCOON_DEEP - shift < PRESSED_SHOWS:
+			break
+		if not _in_a_way(normals, at - out * shift, out, half, Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP), backs, shift):
+			return shift
+	return INF
 
 static func _stands_in(normal: Vector3, at: Vector3, out: Vector3, half: float, depth: Vector2,
 		backs: PackedFloat32Array, shift: float) -> bool:
@@ -464,11 +486,11 @@ func _takes_bundle(seat: Dictionary) -> bool:
 	if seat["raised"]:
 		return true
 	var out: Vector3 = seat["out"]
-	var at: Vector3 = (seat["position"] as Vector3) - out * float(seat["behind"])
+	var normals: Array[Vector3] = []
 	for side: int in DressingSite.SIDE_NORMALS.size():
-		if ways & 1 << side and _stands_in(DressingSite.SIDE_NORMALS[side], at, out, bundle, Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP), seat["hung"], seat["behind"]):
-			return false
-	return true
+		if ways & 1 << side:
+			normals.append(DressingSite.SIDE_NORMALS[side])
+	return not is_inf(_pressed(normals, seat["position"], out, bundle, seat["hung"], seat["behind"]))
 
 func _found(height: float, raised: bool) -> Array[Dictionary]:
 	var top: float = _top_of(height, raised)
