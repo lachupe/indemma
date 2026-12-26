@@ -17017,6 +17017,50 @@
 			"item": 14,
 			"what": "overhead white-painted timber triangular ceiling truss for White Timber House (117705)"
 		},
+		"bree_balcony_hanging_pot": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/bree_landmarks/balcony-hanging-pot.glb",
+			"width": 0.57,
+			"depth": 0.55,
+			"height": 1.18,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 15,
+			"what": "ceiling-hung terracotta potted plant with iron chains for Shielded Balcony (117695)"
+		},
+		"bree_market_fence_sign": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/market-fence-sign.glb",
+			"width": 2.08,
+			"depth": 0.26,
+			"height": 2.35,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 16,
+			"what": "double-sided timber market signboard and pet advisory plaque for Animal Market eastern fence (117614)"
+		},
+		"bree_pickpocket_mannequins": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_landmarks/pickpocket-mannequins.glb",
+			"width": 2.96,
+			"depth": 0.68,
+			"height": 1.62,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 17,
+			"what": "pair of wooden citizen training mannequins with hanging purses for Freebooters' Training Loft (117688)"
+		},
+		"bree_guard_fortification": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/guard-fortification.glb",
+			"width": 4.56,
+			"depth": 0.96,
+			"height": 1.956,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 18,
+			"what": "riveted iron wall plates and stacked dirt sacks for Base of the Guard Tower (117644)"
+		},
 		"rivendell_ranger_bed": {
 			"stand_in": "block",
 			"path": "res://assets/house_parts/rivendell_residual_c/ranger-bed.glb",
