@@ -10,14 +10,17 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	check(map.index_room({"room_id": "1", "server_id": "123", "map_position_enu": [0, 0, 0]}), "index the test room")
 	var knowledge := ProfileKnowledge.new()
-	for text: String in ["{\"rooms\":", "", "[]", "null", "false", "{\"schema\":99}"]:
+	var damaged: Array[String] = ["{\"rooms\":", "", "[]", "null", "false", "{\"schema\":99}",
+		"{\"schema\":null}", "{\"schema\":1.5}", "{\"rooms\":[]}", "{\"zones\":false}"]
+	for text: String in damaged:
 		check_eq(AtomicFile.write_text(path, text), OK, "write the damaged or unsupported file")
 		knowledge.open(folder, true)
 		check(not knowledge.persist and path in knowledge.error, "report the file and disable saving for %s" % text)
 		knowledge.record_visit(map, "1", "offline")
 		check(knowledge.dirty and knowledge.room_count() == 1, "visits still work in memory")
 		knowledge.save_in_background()
-		check(knowledge._writer == null, "no background writer starts")
+		knowledge.finish_writing()
+		check_eq(FileAccess.get_file_as_bytes(path), text.to_utf8_buffer(), "background save preserves the original bytes")
 		knowledge.flush()
 		check_eq(FileAccess.get_file_as_bytes(path), text.to_utf8_buffer(), "flush preserves the original bytes")
 		knowledge.record_visit(map, "1", "offline")

@@ -82,14 +82,17 @@ func open(folder: String, keep: bool) -> void:
 		persist = false
 		return
 	var parsed: Dictionary = JsonFile.whole_numbers(raw)
-	if TypedRead.int_of(parsed, "schema", SCHEMA) != SCHEMA:
+	var schema: Variant = parsed.get("schema", SCHEMA)
+	if not schema is int or schema != SCHEMA:
 		error = "%s has knowledge schema %s; it is left as it is." % [path, str(parsed.get("schema"))]
 		persist = false
 		return
-	data.merge(parsed, true)
 	for section: String in ["rooms", "exits", "glimpsed", "mume_known", "zones"]:
-		if not data.get(section) is Dictionary:
-			data[section] = {}
+		if parsed.has(section) and not parsed[section] is Dictionary:
+			error = "Could not read %s in %s. New discoveries will not be saved." % [section, path]
+			persist = false
+			return
+	data.merge(parsed, true)
 	var map: MapCatalogue = null
 	if _rekeyed_for != null:
 		map = _rekeyed_for.get_ref()
