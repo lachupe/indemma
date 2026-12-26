@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "the laptop's Loading spends at most 2 s in the wall facts, every room equal to ShellFacts.of"}
+topic_plan: "docs/plan/bake-track.md"
+fast_check: "tests/fill_facts_wait_smoke.gd, tests/test_bake_recipe.py"
+deep_check: "parity over the whole map; next bake; one laptop start"
 ---
 
 # BAKE.207 — The bake writes every room's wall facts, the game reads them at Loading instead of working out 30,000 rooms
