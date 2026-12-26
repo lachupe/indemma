@@ -12,11 +12,12 @@ verification: {"scenario": "A keymap key that opens a prompt shows what is asked
 topic_plan: "self"
 fast_check: "tests/keymap smoke"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
-implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
 stage: "in-progress"
 branch: "claude/feat-hud-keymap-1540-8b0e1c"
 worktree: "feat-hud-keymap-1540-8b0e1c"
 assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["keymap_overlay_smoke", "client_bindings_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
 ---
 
 # FIX.1962 — in keymap, do not show "ask" for prompting commands, put the actual meaning behind
@@ -88,3 +89,14 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Independent review 2026-12-27 · 172ea4715d · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-opus-5-6
+- day: 2026-12-27
+- sha: 172ea4715d
+- verdict: land
+- check: keymap_overlay_smoke, client_bindings_smoke
+- source: review subagent's second verdict at 172ea4715d, hud-keymap session
+- recorded_by: 914414a1-5de1-4a72-a820-940c596eb156
