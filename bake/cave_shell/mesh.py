@@ -1333,12 +1333,12 @@ def open_voids(parts, rects):
     return out
 
 
-def bed_mesh(CX, CY, CF, M, top, floor, built):
+def bed_mesh(CX, CY, CF, M, top, floor, built, rim):
     """(points, triangles) of the bed under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat
     and dark, under `floor` (under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow) and under
     the rock's top `top` wherever that rolls down. It lies under the massif (`M` under -GRID) as far as BED_INTO into the hollow, and under every
-    coarse cell with any point of rock out to where the cap ends (`M` under EDGE_OUT; FIX.1932: without these it stopped short of the cap, and
-    a cut there looked into nothing)."""
+    coarse cell with any point of rock out to where the cap ends (`M` under EDGE_OUT) or of the rim `rim` (points, triangles; FIX.1932: without
+    these it stopped short of them, and a cut there looked into nothing)."""
     jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
     at = np.ix_(jx, ix)
     rock = (CF > 0.0) & (M < EDGE_OUT)
@@ -1346,6 +1346,12 @@ def bed_mesh(CX, CY, CF, M, top, floor, built):
     under = ((CF > -BED_INTO) & (M < -GRID))[at]
     need = np.logical_or.reduceat(np.logical_or.reduceat(rock, jx[:-1], axis=0), ix[:-1], axis=1)
     need |= under[:-1, :-1] & under[1:, :-1] & under[:-1, 1:] & under[1:, 1:]
+    k = 4
+    weights = np.array([(i / k, j / k, 1.0 - (i + j) / k) for i in range(k + 1) for j in range(k + 1 - i)])
+    over = np.einsum("sc,tcd->tsd", weights, rim[0][rim[1]]).reshape(-1, 3)        # the rim leans out over the hollow, past the floor's edge
+    col = np.clip(np.searchsorted(CX[0, ix], over[:, 0], side="right") - 1, 0, len(ix) - 2)
+    row = np.clip(np.searchsorted(CY[jx, 0], -over[:, 2], side="right") - 1, 0, len(jx) - 2)
+    need[row, col] = True
     low = top
     for _ in range(2):        # a coarse corner lies under every point of the top within its cells
         p = np.pad(low, 1, mode="edge")
@@ -1388,7 +1394,7 @@ def build(f, seed=SEED):
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
     cap = cap_mesh(f, CX, CY, CF, seed, top, M)
-    bed = bed_mesh(CX, CY, CF, M, top, water_bed(f, CX, CY, floor), built)
+    bed = bed_mesh(CX, CY, CF, M, top, water_bed(f, CX, CY, floor), built, rim)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
     return shaded(parts)
