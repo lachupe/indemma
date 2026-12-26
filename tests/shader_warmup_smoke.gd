@@ -54,6 +54,7 @@ const PACE: int = 6
 
 var failed: bool = false
 var app: MapExplorer
+var project_chunk: Variant = null
 
 
 class PlantedClock extends WorkerClock:
@@ -79,6 +80,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	project_chunk = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	var drawn: bool = DisplayServer.get_name() != "headless" and "--warm-up=on" in OS.get_cmdline_user_args()
 	var map_path: String = real_map_path() if drawn else ""
 	if drawn and map_path.is_empty():
@@ -1599,13 +1601,9 @@ func modes(list: String) -> void:
 	left.free()
 	check(other.cull_mask == 0xFFFFF & ~8 and other.far == 600.0, "a warm-up that leaves the tree while it holds gives the camera its own back")
 	# The plain pass: no view of its own, a kind every second frame in the main view, no hold.
-	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	var plain: ShaderWarmup = made(list)
 	plain.pass_mode = ShaderWarmup.Pass.PLAIN
 	plain.hold = ShaderWarmup.Hold.NONE
-	plain.chunk_mb = 64.0
-	plain.raise_chunk()
-	var raised: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
 	plain.begin(true)
 	var wanted: int = plain.total
 	var most_in_frame: int = 0
@@ -1646,8 +1644,20 @@ func modes(list: String) -> void:
 	for index: int in range(8):
 		await process_frame
 	check(plain.stage == ShaderWarmup.Stage.OFF and plain.summary().contains("pass=plain"), "the plain pass is over: %s" % plain.summary())
-	check(is_equal_approx(raised, 64.0) and ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING) == chunk,
-		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back on leaving" % str(chunk))
+	plain.chunk_mb = 128.0
+	plain.raise_chunk()
+	check(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) == PipelineCacheSeal.NEVER_MB,
+		"once the world has been shown the start's chunk is not raised again: it stays out of reach")
+	PipelineCacheSeal.set_chunk(float(project_chunk))
+	var flagged: ShaderWarmup = made(list)
+	flagged.chunk_mb = 128.0
+	flagged.raise_chunk()
+	var raised: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
+	flagged.restore_chunk()
+	flagged.release_chunk()
+	check(is_equal_approx(raised, 128.0) and ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING) == project_chunk,
+		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back on leaving" % str(project_chunk))
+	flagged.queue_free()
 	plain.queue_free()
 	camera.queue_free()
 	other.queue_free()
