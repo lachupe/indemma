@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no flight of steps in a town's hillside, counted over all frames, and Fornost from the south by picture"}
+topic_plan: "self"
+fast_check: "test_frame_land.py"
+deep_check: "pictures of Fornost"
 ---
 
 # FIX.1943 — Fornost seen from the south: a huge black rock of hundreds of steps stands behind the town, with flecks of light on every step
