@@ -30,9 +30,9 @@ def jewel(mesh: WatertightMesh, x: float, y: float, radius: float, colour: np.nd
     mesh.add_loft(rings, lambda level, span: colour * (.60 + .40 * ((level + span) % 4) / 3))
 
 
-def gems() -> tuple[WatertightMesh, list[int]]:
+def gems(columns: tuple[float, ...]) -> tuple[WatertightMesh, list[int]]:
     groups = [WatertightMesh() for _colour in GEMS]
-    for centre in (-1.47, 1.47):
+    for centre in columns:
         for index in range(17):
             y = .055 + index * .1425
             wave = .075 * math.sin(math.tau * y / .8)
@@ -61,8 +61,8 @@ def gems() -> tuple[WatertightMesh, list[int]]:
     return merged, lengths
 
 
-def write_gems(path: Path) -> None:
-    mesh, counts = gems()
+def write_gems(path: Path, columns: tuple[float, ...]) -> None:
+    mesh, counts = gems(columns)
     write_glb(path, mesh, "ruby emerald opal sapphire inlays", "indemma-rivendell-interiors", .35)
     doc, binary = glb_share_picture.read(path.read_bytes())
     primitive = doc["meshes"][0]["primitives"][0]
@@ -198,7 +198,8 @@ def write(path: Path, mesh: WatertightMesh, name: str, metal: float = 0.0) -> No
 
 def generate(out: Path = OUT) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    write_gems(out / "crystal-inlay.glb")
+    write_gems(out / "crystal-inlay.glb", (-1.47, 1.47))
+    write_gems(out / "crystal-inlay-single.glb", (0.0,))
     write(out / "sword-display.glb", swords(), "Six swords of the elven smiths", metal=.65)
     write(out / "silver-tree.glb", tree(True), "Small silver tree")
     write(out / "gold-tree.glb", tree(False), "Small golden tree")

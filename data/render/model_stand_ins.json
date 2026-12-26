@@ -471,6 +471,7 @@
     "res://assets/house_parts/rivendell_green/green-wall-rose.glb": ["wall",[-0.7958,0.0129,-0.5368],[1.5911,3.7057,0.5366],"364343f2cd3351ee"],
     "res://assets/house_parts/rivendell_interiors/carved-alcoves-east.glb": ["panel",[-0.51,0.0,-0.085],[1.02,3.09,0.2555],"01d6f9f141f4fe4f"],
     "res://assets/house_parts/rivendell_interiors/carved-alcoves-west.glb": ["panel",[-0.51,0.0,-0.085],[1.02,3.09,0.2555],"19843cf263c6d601"],
+    "res://assets/house_parts/rivendell_interiors/crystal-inlay-single.glb": ["panel",[-0.3639,-0.0003,-0.045],[0.7278,2.3906,0.115],"3235fb94ddde606f"],
     "res://assets/house_parts/rivendell_interiors/crystal-inlay.glb": ["panel",[-1.8339,-0.0003,-0.045],[3.6678,2.3906,0.115],"69b45dfc96d61700"],
     "res://assets/house_parts/rivendell_interiors/gold-tree.glb": ["broadleaf",[-0.9658,0.0,-1.0027],[2.0858,2.92,1.9221],"c34189d7ab21d1fc"],
     "res://assets/house_parts/rivendell_interiors/silver-tree.glb": ["broadleaf",[-1.0859,0.0,-0.9645],[2.1926,2.92,1.9304],"3485b2d2694f0530"],

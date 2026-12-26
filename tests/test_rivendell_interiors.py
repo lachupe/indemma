@@ -109,7 +109,7 @@ def placed_wall_points(item, room, points, rise, height):
 class RivendellInteriors(unittest.TestCase):
     def test_artwork_is_reproducible_closed_and_catalogued(self):
         names = ("rivendell_crystal_inlay", "rivendell_sword_display", "rivendell_silver_tree", "rivendell_gold_tree",
-                 "rivendell_carved_alcoves_west", "rivendell_carved_alcoves_east")
+                 "rivendell_carved_alcoves_west", "rivendell_carved_alcoves_east", "rivendell_crystal_inlay_single")
         stand_ins = data("data/render/model_stand_ins.json")["models"]
         with tempfile.TemporaryDirectory() as folder:
             art.generate(Path(folder))
@@ -125,7 +125,7 @@ class RivendellInteriors(unittest.TestCase):
         document, _binary = glb_share_picture.read(installed(names[0])[1].read_bytes())
         self.assertEqual(len(document["materials"]), 4)
         self.assertTrue(all(max(mat["emissiveFactor"]) > .1 for mat in document["materials"]))
-        for piece in ("rivendell_crystal_inlay", "rivendell_crystal_inlay_plain"):
+        for piece in ("rivendell_crystal_inlay", "rivendell_crystal_inlay_plain", "rivendell_crystal_inlay_single"):
             self.assertTrue(installed(piece)[0]["keep_emission"])
 
     def test_wall_inlays_and_swords_mount_in_actual_lining_without_covering_windows(self):
@@ -139,7 +139,11 @@ class RivendellInteriors(unittest.TestCase):
         frame = edges["frames"]["space:rivendell-2"]["rooms"]
         rooms = (("8031", "mume:15158239"), ("8032", "mume:5354632"))
         requested = {rid + ":" + item["side"] for rid, key in rooms for item in authored[key]["hand"]}
-        sides = packed_sides(pieces, requested)
+        sides = packed_sides(pieces, requested | {"8032:north"})
+        crystal_lining = {}
+        for side in ("north", "east", "south", "west"):
+            crystal_lining[side] = np.concatenate([(triangles @ transform.T + origin).reshape(-1, 3)
+                                                   for role, transform, origin, triangles in sides["8032:" + side] if role == "kit_lining"])
         for rid, key in rooms:
             closed = {edge["dir_a"] for edge in edges["edges"] if edge.get("a") == rid and edge["kind"] == "closed"}
             closed |= {edge["dir_b"] for edge in edges["edges"] if edge.get("b") == rid and edge["kind"] == "closed"}
@@ -166,6 +170,21 @@ class RivendellInteriors(unittest.TestCase):
                     low, high = plane_depths(triangles, rear)
                     mounted |= (rear[:, 2] >= low) & (rear[:, 2] <= high) & (face[:, 2] < low)
                 self.assertTrue(mounted.all(), (rid, item["side"], item["along"], int(mounted.sum()), len(mounted)))
+                if rid == "8032":
+                    points = placed_wall_points(item, frame[rid], vertices, lo[1], row["height"])
+                    if item["side"] in ("east", "west"):
+                        self.assertLess(points[:, 2].max(), crystal_lining["south"][:, 2].min())
+                        self.assertGreater(points[:, 2].min(), crystal_lining["north"][:, 2].max())
+                    else:
+                        self.assertLess(points[:, 0].max(), crystal_lining["east"][:, 0].min())
+                        self.assertGreater(points[:, 0].min(), crystal_lining["west"][:, 0].max())
+                    for side in ("north", "east", "south", "west"):
+                        for role, transform, origin, triangles in sides["8032:" + side]:
+                            if role != "kit_post":
+                                continue
+                            local = (points - origin) @ np.linalg.inv(transform).T
+                            low, high = plane_depths(triangles, local)
+                            self.assertFalse(((local[:, 2] >= low) & (local[:, 2] <= high)).any(), (item["side"], item["along"], side))
                 self.assertLess(item["up"] + item["height"], 4.15)
         self.assertEqual(sum(item["pieces"] == ["rivendell_crystal_inlay"] for item in authored["mume:5354632"]["hand"]), 3)
 
