@@ -52,4 +52,5 @@ and may be bigger fuller and be the ceiling fir the room, if needed - tree goes 
   over the room. In a lone room it shows with the deck while the figure is inside.
 - The side canopy stays the leaves round the deck's sides; this crown is the roof. A tree the room's words name is this tree and is not
   drawn again; the tree in the middle of the room under it stands there and hides while the figure is up here. A tree a hand
-  stood is kept.
+  stood is kept. The trunk is never cut open for the camera, only the leaves are
+  (the user, 2026-12-26: "Keep it whole. Trunk never opens; it can hide your character from a few camera angles").
