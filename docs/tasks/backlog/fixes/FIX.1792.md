@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The bake's window of a house front stands at the model's door leaf, where the game walks to, not at the middle of the model's box; the count of fronts over 0.3 apart (85 before) is given.
+- The porch lamp hangs at the drawn door, not at the box's middle.
+- The walls line of way_models_walk_smoke prints and counts its second excuse (side-stood, no leaf, drawn at the middle).
 
 ## Validation
 

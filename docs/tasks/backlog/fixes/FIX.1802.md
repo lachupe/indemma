@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At the 54 seams between a cave and a masonry room no smooth pale panel stands above the doorway, seen from the cave: the piece shows the shell's own rock.
+- The piece has the tone of the rock around it (34382).
+- One lost_face() serves this and FIX.1768; no second one is written.
 
 ## Validation
 
