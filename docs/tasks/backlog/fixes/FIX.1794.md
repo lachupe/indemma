@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.1779 (storage/topics/bugfixing-1224b/1779-findings.md): 18606 has trees on the stream banks; 22340 is to be checked with it.
