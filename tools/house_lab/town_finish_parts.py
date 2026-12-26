@@ -53,9 +53,9 @@ class Build(B.Build):
         self.made.dirt = lambda p: foul(p) * 0.35
 
     def layers(self):
-        low = 0.0
+        low, under = 0.0, B.HIGH if self.kind.woodless else B.HIGH - 0.005
         for high, tone, slot in self.kind.layers:
-            yield low, min(high, B.HIGH - 0.005), tone, slot
+            yield low, min(high, under), tone, slot
             low = high
 
     def block(self, put, x0, x1, y0, y1, d0, d1, tone, slot, bevel=0.008) -> None:
