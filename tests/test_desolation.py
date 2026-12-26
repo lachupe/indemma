@@ -202,6 +202,22 @@ class Pieces(unittest.TestCase):
     def test_a_kept_room_without_marks_has_none(self):
         self.assertEqual(self.accents("kept", "A barn and a farmhouse."), [])
 
+    def test_a_tree_the_words_lay_down_is_a_fallen_one_not_a_standing_trunk(self):
+        for text in ("The remains of a tall tree lie among the ashes.", "A fallen trunk smoulders here.",
+                     "Charred remains of a young tree lie as a lone sign.", "Scattered trunks still lie rotten on the ground.",
+                     "Here are the remains of a tree torn from the ground."):
+            got = self.accents("kept", text, ["burned"])
+            self.assertIn("fallen_trees", got, text)
+            self.assertNotIn("burned_trees", got, text)
+
+    def test_standing_trunks_stay_where_some_words_leave_them_standing(self):
+        for text in ("Burnt trees surround you.", "Many burnt trees stand or lie here.",
+                     "A fallen tree rots here. Black oaks still stand around it.", "Beyond the burnt trees lies the road."):
+            self.assertIn("burned_trees", self.accents("kept", text, ["burned"]), text)
+
+    def test_a_tree_fallen_elsewhere_lays_none_here(self):
+        self.assertNotIn("fallen_trees", self.accents("kept", "To the north a fallen tree blocks the way.", ["burned"]))
+
     def test_at_most_pieces_most(self):
         self.assertLessEqual(len(self.accents("ruined", "A ruined farmhouse and barn, boards and trees.", ["burned"], "FOREST")), d.PIECES_MOST)
 
