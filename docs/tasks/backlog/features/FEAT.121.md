@@ -6,12 +6,13 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.121"
 owner: "Testing track"
-stage: "in-progress"
-branch: "feat/121-shared-input"
-worktree: "mume3d-feat-121"
-assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-121", "branch": "feat/121-shared-input", "started": "2026-12-26T11:46:57Z"}
-implementers: ["Testing track", "indemma-fixer subagent 5301a4d6"]
 review: {"reviewer": "indemma-reviewer subagent 91f4b2b2", "day": "2026-12-26", "sha": "4dabb4c79cb2", "verdict": "land", "check": ["shared_input_smoke", "menu_smoke"], "remaining": "Live play test with a classic client + Indemma on one character", "source": "subagent 91f4b2b2-7564-4527-9e95-feb82a5fa5cf", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Testing track", "indemma-fixer subagent 5301a4d6"]
+stage: "handed-over"
+branch: "feat/121-shared-input@4dabb4c79cb2207992455514f907cb9e600444eb"
+worktree: "mume3d-feat-121"
+stage_note: "Part 1 (MMapper 30c165e5c8) and Part 2 (Indemma 4dabb4c79c) both reviewed LAND and gated; ready for coordinator"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-121", "branch": "feat/121-shared-input@4dabb4c79cb2207992455514f907cb9e600444eb", "started": "2026-12-26T12:03:35Z"}
 ---
 
 # FEAT.121 — Shared input: a classic client and Indemma play one character together
