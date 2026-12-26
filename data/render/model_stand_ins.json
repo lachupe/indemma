@@ -477,7 +477,7 @@
     "res://assets/house_parts/lorien/guard-gate.glb": ["block",[-2.194,0.0,-0.42],[4.388,4.4,0.84],"36e6ccfae3fedcc0"],
     "res://assets/house_parts/lorien/guard-rail.glb": ["block",[-1.01,0.0,-0.1],[2.02,1.0,0.2],"948145de8d60ead5"],
     "res://assets/house_parts/lorien/guard-wall-half.glb": ["wall",[-1.0,0.0,-0.64],[2.0,4.15,0.64],"a20a863fa8e4996a"],
-    "res://assets/house_parts/lorien/guard-wall-slit.glb": ["wall",[-2.0,0.0,-0.64],[4.0,4.15,0.64],"a639ad7ba4ddd572"],
+    "res://assets/house_parts/lorien/guard-wall-slit.glb": ["wall",[-2.0,0.0,-0.64],[4.0,4.15,0.64],"6340d7aa10e73e47"],
     "res://assets/house_parts/lorien/guard-wall.glb": ["wall",[-2.0,0.0,-0.64],[4.0,4.15,0.64],"9858be0b4f699493"],
     "res://assets/house_parts/lorien/hall-celeborn.glb": ["block",[-7.75,-0.05,-6.95],[15.5,9.45,13.9],"fcb19ee93356a66d"],
     "res://assets/house_parts/lorien/hall-forge.glb": ["block",[-5.15,-0.05,-5.15],[10.3,6.65,10.3],"a3842b0cdc8a352b"],
