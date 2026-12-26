@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from the independent review of FIX.1748: fronts with stood=side are skipped by the walk check and walk to 0.00 while the door is 0.7 to 5.2 aside. The list is in storage/topics/bugfixing-1224b/review-independent-1748b.md. Read by the reviewer from code and baked data, not seen in the game.
+
+## Decisions and evidence
+
+2026-12-26, from the last review of FIX.1748: way_models_walk_smoke excuses a front past the side's corner when the side draws an opening of its own at the walk's point (today 21821 north and 3268 south, both seen). A misplaced model on a side with an ordinary fence gap would be excused too, only printed. Cure with this ticket: fail when a further front is excused, proven with a front moved on a side that has an opening (storage/topics/bugfixing-1224b/review-independent-1748d.md).
