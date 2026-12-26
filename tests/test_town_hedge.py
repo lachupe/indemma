@@ -13,6 +13,7 @@ import numpy as np
 from bake.inputs import town_hedge
 from bake.side_pieces import city_ring, frame_land, hedge_ring, side_frames
 from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_stretches as stretches
 
 CELL = town_hedge.CELL
 HEDGE = {"height": 5.0, "width": 3.6, "bank": 0.6, "gap": 8.0, "pieces": ["a", "b"], "lines": [[[-2, -2], [3, -2], [3, 2], [-2, 2], [-2, -1]]]}
@@ -63,6 +64,18 @@ class Laid(unittest.TestCase):
             self.assertEqual(len(got), cut, off)
             if cut:
                 self.assertAlmostEqual(got[0], 1.5 * CELL, places=3)
+
+    def test_square_corners_stand_no_two_models_in_one_slot(self):
+        corner = [[0, 0], [0, 1.75], [0, 2], [0.25, 2], [1.75, 2], [2, 2], [2, 1.75], [2, 0.25], [2, 0], [1.75, 0], [0.5, 0]]
+        width = 2.4
+        laid = []
+        for run in hedge_ring.spots(town_hedge.curve(corner), [], MODULE):
+            for middle, way, long, bends in run:
+                (dx, dy), length = hedge_ring.stretch(way, long, bends, width)
+                self.assertGreaterEqual(length, long)
+                laid.append(mock.Mock(role="kit_wall", x=float(middle[0]) * CELL + dx, y=float(middle[1]) * CELL + dy, yaw=way, ar=length / 2.0, z=0.0, h=4.0))
+        self.assertTrue(any(max(bends) > 1.0 for run in hedge_ring.spots(town_hedge.curve(corner), [], MODULE) for *_, bends in run))
+        self.assertEqual(stretches.slot_doubles({}, {"ring:town/x#hedge.0": laid}), {})
 
     def test_the_trunks_reach_the_lowest_ground_under_them_and_the_roots_go_below(self):
         foot = hedge_ring.footing(Slope(), 10.0, 20.0, 0.5, 4.0, 3.6)

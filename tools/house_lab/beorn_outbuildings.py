@@ -1,8 +1,13 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from bake.edges.plots import NARROW_PAINTED_DOOR, painted_wall
 from bake.edges.plots_beside import open_walls
@@ -10,7 +15,6 @@ from bake.shared.grid import CELL_UNITS as CELL
 from tools.house_lab import beorn_hall as hall
 from tools.house_lab import shut_door
 
-ROOT = Path(__file__).resolve().parents[2]
 PATH = ROOT / "data/house_kit/beorn_crowns.json"
 DOOR_WIDTH, DOOR_HEIGHT = 2.95, 3.5
 WALL_PROUD = 0.46
