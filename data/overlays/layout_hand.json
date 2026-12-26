@@ -11422,6 +11422,10 @@
 			"local": {"at": [329.0, -67.0, -1.0], "evidence": "The Narrow Winding Stair 5619 stands straight over the Underground Crypt 5613, a storey up, so that the cast-iron stair round its iron pole is the one way between them (MAPEDIT.1433, the user in 5613: \"there is a winding stair up and also this pathway saying winding stair\"; decision 2026-12-11: \"5619 over 5613\"; this reverses the \"two cells off\" of MAPEDIT.1179, 2026-12-08). Undo: drop this line (the user, 2026-12-11) (tools/place_by_hand.py, east-temple-iron-stair)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [331.0, -67.0, -1.0]},
 			"materials": {"evidence": "5619 Narrow Winding Stair: a shaft with a cast-iron stair round an iron pole (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
 		},
+		"mume:7921682": {
+			"note": "FEAT.633 (Tharbad 11673, 2026-12-26): 'The entire north wall is also covered in the slime'. Undo: drop this row.",
+			"wall_kits_by_side": {"north": "finish_mould"}
+		},
 		"mume:7924189": {
 			"position": {"at": [363.0, -160.0, 0.0], "evidence": "MAPEDIT.77 (e) (the user, 2026-10-25, at 14967 Under a Grey Stone Cliff: \"rooms 14968, 14963 need to move west and become the actual wall the moria gate is drawn on. it may be our rock wall, would be great. the rest of the space east must become the higher mountain the moria is hidden in\"): The Top of Moria Walls 14963 two west, from (365,-160) to (363,-160), straight east of the gate 14967, on the cell the Moria portal piece stood on (its look none since MAPEDIT.77 c): the cliff over Durin's Gate (\"The wide area atop the cliffs over Durin's Gate\"), the Doors' inlay on its face toward 14967. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json) (the user, 2026-10-20) (tools/place_by_hand.py, mapedit77-festering-lake)", "origin": "hand", "was": [365.0, -160.0, 0.0]}
 		},
