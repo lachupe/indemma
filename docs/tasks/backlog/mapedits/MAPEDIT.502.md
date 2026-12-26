@@ -91,3 +91,7 @@ Left open: block B7 (land heights; the prior relief's border land, cf. FIX.607),
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1374 (The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms), and this ticket waits for it.
+
+## 2026-12-27
+
+Released: waits on FIX.1374 (a land-stage change that needs a bake to judge). No work on it survives on any branch; the diagnosis of 2026-12-23 in FIX.1374 stands.
