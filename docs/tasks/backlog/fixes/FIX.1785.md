@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 119035 shows broken wooden furniture or timber, not rock heaps, and none under the figure.
+- The other rooms with timber rubble follow the same rule, without a room list.
+
+Capture rooms: 119035
 
 ## Validation
 

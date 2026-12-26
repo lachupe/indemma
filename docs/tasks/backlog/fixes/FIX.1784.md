@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every hung torch or lamp of the shell rooms has its flame on its head; no flame without its torch, no torch meant to burn without a flame.
+
+Capture rooms: 14190, 118520
 
 ## Validation
 
