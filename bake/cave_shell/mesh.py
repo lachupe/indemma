@@ -56,8 +56,7 @@ JAMB_ALONG = 0.5     # units between a jamb's columns
 JAMB_OFF = fields.JAMB_OFF
 JAMB_OVER = 0.05     # units a jamb rises past the rock's cap
 WALL_REACH = 2.0     # units along a side past the rock's edge within which the wall's points by the side carry its jamb on (jamb_runs())
-BUILT_CEILING = 4.5  # units over a built room's floor a jamb rises to: past its kit wall's top and a vault's rise (RoomCeiling RISE), under
-                     # the storey above (LEVEL)
+BUILT_CEILING = fields.BUILT_CEILING  # units over a built room's floor a jamb rises to, under the storey above (LEVEL)
 LINTEL_LAP = 0.15    # units a jamb's lintel over a way's hollow reaches down past the cave's roof there, so that no seam shows between them
 WAY_AT = fields.WAY_AT
 EDGE_IN, EDGE_OUT = 2.5, fields.EDGE_OUT   # units inside and outside the rock's edge over which its top rolls down
@@ -187,12 +186,16 @@ def own_cell(f, x, y):
 
 
 def roof_limit(f, px, py):
+    over = [o for o in f.place.rooms.values() if o.storey > f.storey and not o.shell and o not in f.place.voids]
+    return under_rooms(f, px, py, over + f.above)
+
+
+def under_rooms(f, px, py, over):
     top = np.full(np.shape(px), np.inf)
-    for o in f.place.rooms.values():
-        if o.storey > f.storey and not o.shell and o not in f.place.voids:
-            (cx, cy), (hx, hy) = o.centre, o.half
-            covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
-            top = np.where(covered, np.minimum(top, under(o, f.storey)), top)
+    for o in over:
+        (cx, cy), (hx, hy) = o.centre, o.half
+        covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
+        top = np.where(covered, np.minimum(top, under(o, f.storey)), top)
     return top
 
 
@@ -856,7 +859,8 @@ def rock_top(f, X, Y, CF, seed, floor=None, CE=None):
     M = np.minimum(M, CF + RIM + MASSIF_GROW) if any(r.reach for r in f.members) else M     # the rock runs on round a vast hollow
     top = np.minimum(floor + f.place.top, CE) + CAP_OVER + value_noise(X / 3.1 + 2.2, Y / 3.1 + seed) * 0.5
     edge = np.clip((M + EDGE_IN) / (EDGE_IN + EDGE_OUT), 0.0, 1.0)      # the rock's outer edge rolls down to below the floor
-    return top + (floor - SINK - top) * edge * edge * (3 - 2 * edge), M, floor, CE
+    top = top + (floor - SINK - top) * edge * edge * (3 - 2 * edge)
+    return np.minimum(top, under_rooms(f, X, Y, f.above)), M, floor, CE
 
 
 def rock_edge(f, X, Y):

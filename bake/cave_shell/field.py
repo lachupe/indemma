@@ -10,7 +10,9 @@
            walking lines, so a way can never be bent into the rock
   reach    a vast place runs on past its rooms into free rock, round every room not of it: seen, never walked
   ribs     touching rooms with no exit keep a rock rib: the last word over the hollow
-  built    the shell stays out of a room whose builder's kit stays, but for the way into it
+  built    the shell stays out of a room whose builder's kit stays and stands at the cave's height (standing_built()), but for the way into
+           it; a built room wholly above or below the cave beside it is nothing to the field, and the rock over the cave stays under the
+           floor of one above (mesh.roof_limit())
   ends     where a way leaves the shell its wall never stands across it: into a built room beside it the wall is left out along their
            shared side (openings()), and a way out's flat end stands upright (way_ends()). The built room draws no side there (the way's
            edge is the shell's gap), so the shell closes its rock along the rest of that side itself: the wall's cut ends stand upright on
@@ -715,6 +717,31 @@ def prepared_side(r, side):
     return (x, cy - hy * PREPARED_SPAN, x, cy + hy * PREPARED_SPAN)
 
 
+BUILT_CEILING = 4.5     # units over a built room's floor its kit wall's top and a vault's rise (RoomCeiling RISE) reach
+
+
+def standing_built(place, storey):
+    """The built rooms of `storey` that stand at the cave's height, so the shell keeps out of their footprint: every one a way or a
+    closing side leads into, and every one whose floor to ceiling meets the floor to ceiling of a shell room of the storey it touches.
+    One with no shell room beside it meets no hollow and is kept."""
+    from bake.cave_shell import mesh
+    entered = {other for _k, other, _side in opening_rows(place, storey)} | {str(place.rooms[k].id) for k, _s, _side, _step in place.closings}
+    caves = place.on(storey)
+    out = []
+    for built in place.built_on(storey):
+        beside = [r for r in caves if touches(r, built)]
+        if built.id in entered or not beside or any(
+                r.floor < built.floor + BUILT_CEILING and built.floor < r.floor + mesh.room_height(place, r) for r in beside):
+            out.append(built)
+    return out
+
+
+def touches(a, b):
+    """Whether two rooms' rectangles overlap or share a side or a corner."""
+    return min(a.west + a.width, b.west + b.width) >= max(a.west, b.west) - R.TOUCH \
+        and min(a.south + a.height, b.south + b.height) >= max(a.south, b.south) - R.TOUCH
+
+
 LEDGE_EPS = MEET_WITHIN * CELL
 LEDGE_LAP = 1.0
 
@@ -903,7 +930,9 @@ class StoreyField:
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}
         self.reaching = any(r.reach for r in self.members)
-        self.built = place.built_on(storey)
+        self.built = standing_built(place, storey)
+        self.above = [r for r in place.built_on(storey) if r not in self.built
+                      and r.floor > max(c.floor for c in self.members if touches(c, r))]
         self.open = place.open_on(storey)
         ids = {r.id for r in self.members}
         self.links = [row for row in place.links if row[0] in ids]
