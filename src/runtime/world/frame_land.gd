@@ -401,15 +401,16 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 		behind_sides(heights, plots, e, per, origin, floors, body.slice(storeys, storeys + count), shown)
 	return heights
 
-## The cut land (storey over `shown`) beside an underground room lies on the room's floor for one point behind each side, so that the
-## step up to it stands behind what closes the side and not through it; at a doorway the step stays on the side (FIX.1754).
+## Beside an underground room the cut land (storey over `shown`) and the land under a higher room's floor lie on the room's floor for one
+## point behind each side, so that the step up from the room stands behind what closes the side and not through it; at a doorway the
+## step stays on the side (FIX.1754).
 static func behind_sides(heights: PackedFloat32Array, plots: PackedByteArray, e: Dictionary, per: int, origin: Vector3i, floors: Array,
 		levels: PackedByteArray, shown: int) -> void:
 	var wide: int = int(e["wide"]) * per
 	var deep: int = int(e["deep"]) * per
 	var step: float = Grid.SIZE / float(per)
 	var corner := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
-	var taken: Dictionary[int, bool] = {}
+	var floored: Dictionary[int, bool] = {}
 	for found: Dictionary in floors:
 		if found.has("socket") or found.has("channel"):
 			continue
@@ -418,7 +419,7 @@ static func behind_sides(heights: PackedFloat32Array, plots: PackedByteArray, e:
 		var to := Vector2i(((inner.end - corner) / step).ceil()).min(Vector2i(wide, deep))
 		for j: int in range(from.y, to.y):
 			for i: int in range(from.x, to.x):
-				taken[j * wide + i] = true
+				floored[j * wide + i] = true
 	for found: Dictionary in floors:
 		if not found.has("behind"):
 			continue
@@ -429,8 +430,8 @@ static func behind_sides(heights: PackedFloat32Array, plots: PackedByteArray, e:
 		for j: int in range(maxi(first.y - 1, 0), mini(last.y + 1, deep)):
 			for i: int in range(maxi(first.x - 1, 0), mini(last.x + 1, wide)):
 				var k: int = j * wide + i
-				if taken.has(k) or heights[k] <= top or levels.decode_s8(k) <= shown \
-						or at_doorway(found.get("doorways", []), Rect2(corner + Vector2(i, j) * step, Vector2.ONE * step)):
+				if (i >= first.x and i < last.x and j >= first.y and j < last.y) or heights[k] <= top \
+						or (not floored.has(k) and levels.decode_s8(k) <= shown) or at_doorway(found.get("doorways", []), Rect2(corner + Vector2(i, j) * step, Vector2.ONE * step)):
 					continue
 				heights[k] = top
 				if not plots.is_empty() and plots[k] == OPEN:
