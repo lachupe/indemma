@@ -659,6 +659,21 @@ class KitWalls(unittest.TestCase):
         x, y = sp.plan_to_world([201.5, 80.5])
         self.assertAlmostEqual(float(ground.of("low:east|").at(x, y)), 4.6, delta=0.01)
 
+    def test_a_room_a_deck_below_reads_its_own_floor_beside_the_higher_rooms_wall(self):
+        """FIX.1754: the higher room's floor spreads past its own rectangle to hold its walls up; read as the lower room's floor it hid the drop, and
+        no course was laid on the lower room's floor (Moria 96979 east)."""
+        table, facts = house_frame(floors={"h0r2": 4.6})
+        rooms = table["frames"][HOUSE]["rooms"]
+        rooms["under"] = rooms["h0r2"][:5] + [0.0] + rooms["h0r2"][6:]
+        facts["under"] = fact("INDOORS")
+        for row in rooms.values():
+            row.append("underground")
+        framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        pieces = kit_pieces(framed)["h0r1:east|h0r2:west"]
+        self.assertTrue([p for p in pieces if p.role == "kit_lining" and p.z <= 0.5 and p.z + p.h >= 3.5],
+                        sorted({(p.role, round(p.z, 2), round(p.z + p.h, 2)) for p in pieces}))
+
     def test_a_door_in_a_kit_wall_is_its_arch_and_the_leafs_entrance(self):
         table, facts = house_frame()
         key = "h0r0:east|h0r1:west"
