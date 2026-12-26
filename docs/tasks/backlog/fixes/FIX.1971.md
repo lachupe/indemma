@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "82102ab75229491f3fd95cd6ace5d1a5"
 requested_at: "2026-12-26T21:53:11Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+implementers: ["log lines side session"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "opus", "day": "2026-12-27", "sha": "45bb257d6a", "verdict": "land", "check": ["config_include_smoke"], "source": "reviewer's report to the builder session, 2026-12-27, after 45bb257d6a", "topic": {}, "recorded_by": "143f6183-800b-4681-aee6-b333f9882fff"}
 ---
 
 # FIX.1971 — no need to show (spell: bless) and (bless), i.e. twice, show just the latter
@@ -127,3 +129,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1550.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-27 · 45bb257d6a · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: opus
+- day: 2026-12-27
+- sha: 45bb257d6a
+- verdict: land
+- check: config_include_smoke
+- source: reviewer's report to the builder session, 2026-12-27, after 45bb257d6a
+- recorded_by: 143f6183-800b-4681-aee6-b333f9882fff
