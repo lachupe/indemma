@@ -6,6 +6,7 @@ priority: "P1"
 area: "gameplay/tracking"
 renamed_from: []
 owner: "unassigned"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:2b20e05c0492", "verdict": "land", "check": ["indemma-libs:TestTrackLines", "indemma-libs:TestFrontend", "indemma-libs:TestFrontendFrames", "indemma-libs:TestSpeech", "indemma-libs:TestCommandFlow"], "source": "storage/small-fixes-1225/review-486-core.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.486 — Hunting: track and pursue, the trail's direction on the map and in 3D, and a pursue key on the HUD
@@ -134,3 +135,14 @@ also opens other lists, so the reader keys on the line before it
 
 The pill on the HUD is built (12faf78019, 2026-12-13, src/runtime/hud/track_pill.gd: Pursue, Tracks, dismiss).
 No track package is in session/protocol.gd, so the MMapper reader and its package are the next step, then the trail on the map and in 3D.
+
+## Independent review 2026-12-26 · indemma-libs:2b20e05c0492 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: inherit
+- day: 2026-12-26
+- sha: indemma-libs:2b20e05c0492
+- verdict: land
+- check: indemma-libs:TestTrackLines, indemma-libs:TestFrontend, indemma-libs:TestFrontendFrames, indemma-libs:TestSpeech, indemma-libs:TestCommandFlow
+- source: storage/small-fixes-1225/review-486-core.md
+- recorded_by: unregistered
