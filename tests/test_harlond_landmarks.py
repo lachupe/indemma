@@ -172,6 +172,47 @@ class HarlondLandmarksTest(unittest.TestCase):
                 if rid == "1665":
                     self.assertGreater(abs(y) - d_rot * 0.5, 1.8, item)
 
+    def test_h3_shipyard_boat_and_interiors(self):
+        keys = _room_keys({"1667", "1725", "1656", "1701", "1689"})
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+
+        expected = {
+            "1667": ("boat", ["havens_ship_ribcage"]),
+            "1725": (None, ["havens_fishing_boat_masts"]),
+            "1656": (None, ["havens_sailmaker_bench", "havens_sailmaker_bench"]),
+            "1701": (None, ["havens_swordfish_trophies", "havens_swordfish_trophies"]),
+            "1689": (None, ["havens_hunters_guild_truss"]),
+        }
+        for rid, (sup, pieces) in expected.items():
+            entry = readings[keys[rid]]
+            self.assertEqual(overlay_check.patch_error(entry), "", rid)
+            if sup is not None:
+                self.assertIn(sup, entry.get("suppress", []), rid)
+            if rid == "1725":
+                self.assertEqual(entry.get("waterfront", {}).get("kind"), "vessel")
+            hand = entry.get("hand", [])
+            self.assertEqual([item["pieces"][0] for item in hand], pieces, rid)
+            for item in hand:
+                self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
+                kind_pieces = rules[item["prop"]]["pieces"]
+                self.assertEqual(len(kind_pieces), 1, item)
+                first = kind_pieces[0]
+                self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
+                row = catalogue[item["pieces"][0]]
+                self.assertIn(row["stand_in"], VALID_STAND_IN_SHAPES, item)
+                self.assertAlmostEqual(item["height"], row["height"], places=3)
+                yaw = math.radians(float(item.get("facing", 0.0)))
+                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
+                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
+                x, y = item["at"]
+                self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                if rid == "1725":
+                    self.assertGreater(y - d_rot * 0.5, 1.0, item)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -16510,6 +16510,61 @@
 			"kit": "havens-landmarks-1226",
 			"item": 7,
 			"what": "pale-timber drying frames draped with web-like fishing nets and cork floats for Spider Yard (1665)"
+		},
+		"havens_ship_ribcage": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/havens_landmarks/ship-ribcage.glb",
+			"width": 9.3629,
+			"depth": 3.1378,
+			"height": 2.5932,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 8,
+			"what": "half-built Elven ship ribcage hull resting on timber cradles for Shipyard (1667) and Forlond shipyards"
+		},
+		"havens_fishing_boat_masts": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/havens_landmarks/fishing-boat-masts.glb",
+			"width": 10.32,
+			"depth": 2.16,
+			"height": 7.1,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 9,
+			"what": "four-masted rigging with billowing cream sails, shrouds, and drying fishing nets for Aboard a Large Fishing Boat (1725)"
+		},
+		"havens_sailmaker_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/havens_landmarks/sailmaker-bench.glb",
+			"width": 5.15,
+			"depth": 1.68,
+			"height": 2.12,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 10,
+			"what": "sail-cutting worktable spread with snow-white sailcloth and stacked canvas bolts for Sailmaker's Workshop (1656)"
+		},
+		"havens_swordfish_trophies": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/havens_landmarks/swordfish-trophies.glb",
+			"width": 3.84,
+			"depth": 0.47,
+			"height": 2.68,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 11,
+			"what": "wall trophy board with mounted swordfish, wrought-iron anchor, draped nets, and duck-calling instruments for The Spicy Swordfish House (1701)"
+		},
+		"havens_hunters_guild_truss": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/havens_landmarks/hunters-guild-truss.glb",
+			"width": 9.68,
+			"depth": 9.68,
+			"height": 5.7729,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 12,
+			"what": "four wooden roof-support columns with criss-crossing angled ceiling beams and round skylights for Hunter's Guild (1689)"
 		}
 	}
 }
