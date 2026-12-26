@@ -13,9 +13,10 @@ fast_check: "tests/far_ways_smoke.gd: a rebuild with no changed way keeps the no
 deep_check: "Unchanged laptop tour walk leg before and after, not swapping"
 review: {"reviewer": "indemma-reviewer (fresh agent); first two commits: review-223.md", "model": "claude-sonnet-5-6", "day": "2026-12-26", "sha": "4a41baaf5255", "verdict": "land", "check": ["far_ways_smoke"], "measured": "far_ways + far_ways.nodes, median ms a step: 9.72 and 10.22 before, 0.65 and 0.74 after (four paired warm laptop runs, 2026-12-26; measured before the nb1226 merge)", "remaining": "Steps still hold over 100 ms (median 143-154 ms after); before.flush is 82-85 percent of before.other and its cause is not named; opened_door cost per rebuild after the nb1226 merge not measured; PERF.50 stays open", "source": "<storage>/topics/performance-check-1226/review-223-fix.md", "topic": {}, "recorded_by": "91bb110c-fcef-45a8-9cb3-db0f5e0a5701"}
 implementers: ["91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "Perf B: walk stalls", "Walking stalls (PERF.50 / PERF.205)"]
-stage: "handed-over"
+stage: "baking"
 branch: "claude/perf-walk-stalls-1226-6a5891@b7f07445d8"
 worktree: "perf-walk-stalls-1226-6a5891"
+stage_note: "package nr1614"
 assignment: {"session": "91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "name": "Walking stalls (PERF.50 / PERF.205)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/perf-walk-stalls-1226-6a5891@b7f07445d8", "started": "2026-12-26T16:10:45Z"}
 ---
 
