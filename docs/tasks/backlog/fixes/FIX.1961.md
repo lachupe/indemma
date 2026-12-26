@@ -111,7 +111,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The list opened by the Time of day, Weather and Ground buttons stands at its button, inside the screen.
+- The cause: the list is a submenu of the World menu, and WindowPlace.menu_at() measured the space in that hidden parent menu instead of the screen.
 
 ## Processing and acceptance
 

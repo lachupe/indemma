@@ -87,7 +87,8 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room info settings has a 'Room props info' box, off by default and kept per character.
+- The Drawn, Missing and Read, not drawn lines under Exits show only while it is on.
 
 ## Processing and acceptance
 

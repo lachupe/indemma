@@ -71,7 +71,7 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A keymap key that opens a prompt shows what the prompt is for (tell, reply, gtell, narrate, target, door, wimpy), never 'ask'.
 
 ## Processing and acceptance
 

@@ -87,7 +87,9 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- F sends look; the spacebar flees as before; L has no shipped binding; Shift+F still escapes.
+- The keymap window, the guide pages and pictures and the player guide say the same.
+- A key bound in the player's own files still wins.
 
 ## Processing and acceptance
 
