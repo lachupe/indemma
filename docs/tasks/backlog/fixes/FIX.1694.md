@@ -66,3 +66,7 @@ fix/1694-1225 @ 12e9eaec03, needs the bake (step 5). Third review LAND; bank hei
 - Both sides stand on the final land: 107548 north 3.20, 111064 west 3.18, 2.80 asked. No point of the 26 platform cells moves.
 - Open, to look at after the bake: 111064's west cliff stands straight on the cell line (8 points, step 3.85). straight_faces.wander_off would bend it, but tore
   it down to the platform's low land, so it is held there. The user's rule is "nothing natural on a cell line"; a bend inside the room's own cell would keep both.
+
+## Look 2026-12-26 on main d8e79d7a0e
+
+107548 north good (broad rise on the far edge). 111064 west not good: one sharp pyramid of ground mid-side, not a cliff, land falls to both sides of the point (picture <storage>/rented/results/main-1226-024312-726413/pics/e111064_270.png). Guess, not measured: one raised grid point with neighbours held by the tree platform cells. Seen by Bug fixes and Bake maintenance. Stays open for 111064.
