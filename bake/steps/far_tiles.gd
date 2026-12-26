@@ -56,10 +56,9 @@ func run() -> void:
 		done(2)
 		return
 	var driver: String = "%s %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
-	var named := FileAccess.open(jobs.path_join("driver.json.part"), FileAccess.WRITE)
-	named.store_string(JSON.stringify({"driver": driver}))
-	named.close()
-	DirAccess.rename_absolute(jobs.path_join("driver.json.part"), jobs.path_join("driver.json"))
+	if not write_output(jobs.path_join("driver.json"), JSON.stringify({"driver": driver}).to_utf8_buffer()):
+		done(1)
+		return
 	var rows: Array[Dictionary] = []
 	rows.assign(list_of(order as Dictionary, "tiles"))
 	if rows.is_empty():
@@ -395,23 +394,24 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 			print("far_tiles_pass: %s reduce_%s gpu=%.3f cpu=%.3f" % [row["name"], plan[at]["name"], RenderingServer.viewport_get_measured_render_time_gpu(seen), RenderingServer.viewport_get_measured_render_time_cpu(seen)])
 		print("far_tiles_pass: %s reduce_all gpu=%.3f cpu=%.3f" % [row["name"], gpu_total, cpu_total])
 	var path: String = jobs.path_join("drawn_%s.bin" % row["name"])
-	var out := FileAccess.open(path + ".part", FileAccess.WRITE)
+	var out := StepOutput.new(path)
 	for at: int in range(plan.size()):
 		var image: Image = reducers[at].get_texture().get_image()
 		image.convert(Image.FORMAT_RGBA8)
-		out.store_buffer(image.get_data())
-	out.close()
+		out.put(image.get_data())
 	print("far_tiles_pass: %s read_back ms=%d" % [row["name"], Time.get_ticks_msec() - reduced_at])
 	var keep_raw: bool = row.get("keep_raw", false)
 	if keep_raw:
 		for at: int in range(draws.size()):
 			var raw: Image = rig.viewports[at].get_texture().get_image()
 			raw.convert(Image.FORMAT_RGBA8)
-			var held := FileAccess.open(jobs.path_join("raw_%s_%s.bin" % [row["name"], draw_names[at]]), FileAccess.WRITE)
-			held.store_buffer(raw.get_data())
-			held.close()
+			var raw_path: String = jobs.path_join("raw_%s_%s.bin" % [row["name"], draw_names[at]])
+			if not write_output(raw_path, raw.get_data()):
+				out.discard()
+				return false
 	print("far_tiles: %s drawn in %d ms, reduced in %d ms" % [row["name"], drawn - started, Time.get_ticks_msec() - drawn])
-	var renamed: bool = DirAccess.rename_absolute(path + ".part", path) == OK
+	if not out.finish():
+		return false
 	if timed:
 		for at: int in range(draws.size()):
 			var begun: int = Time.get_ticks_usec()
@@ -420,7 +420,7 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 			await RenderingServer.frame_post_draw
 			var shown_picture: Image = rig.viewports[at].get_texture().get_image()
 			print("far_tiles_pass: %s %s seq_ms=%.1f pixels=%d" % [row["name"], draw_names[at], float(Time.get_ticks_usec() - begun) / 1000.0, shown_picture.get_width() * shown_picture.get_height()])
-	return renamed
+	return true
 
 func draw_row(jobs: String, row: Dictionary) -> bool:
 	if kind_of(row) != FAR:
@@ -447,13 +447,12 @@ func draw_row(jobs: String, row: Dictionary) -> bool:
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var path: String = jobs.path_join("drawn_%s.bin" % row["name"])
-	var out := FileAccess.open(path + ".part", FileAccess.WRITE)
+	var out := StepOutput.new(path)
 	for bake_pass: int in range(passes):
 		var image: Image = rig.viewports[bake_pass].get_texture().get_image()
 		image.convert(Image.FORMAT_RGBA8)
-		out.store_buffer(image.get_data())
-	out.close()
-	return DirAccess.rename_absolute(path + ".part", path) == OK
+		out.put(image.get_data())
+	return out.finish()
 
 func given_of(jobs: String, row: Dictionary, side: int, near: Near) -> Texture2DArray:
 	var points: int = int(PackedFloat32Array(list_of(row, "window"))[2]) * NEAR_POINTS if row.has("window") else 0

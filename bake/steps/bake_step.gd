@@ -8,6 +8,57 @@ class ScriptErrors extends Logger:
 		if error_type == ERROR_TYPE_SCRIPT:
 			count += 1
 
+class StepOutput:
+	var path: String
+	var file: FileAccess
+	var error: Error = OK
+	var expected: int = 0
+
+	func _init(target: String) -> void:
+		path = target
+		file = FileAccess.open(path + ".part", FileAccess.WRITE)
+		if file == null:
+			error = FileAccess.get_open_error()
+
+	func put(data: PackedByteArray) -> void:
+		if error != OK:
+			return
+		if not file.store_buffer(data):
+			error = ERR_FILE_CANT_WRITE
+		expected += data.size()
+
+	func discard() -> void:
+		if file != null:
+			if file.is_open():
+				file.close()
+			DirAccess.remove_absolute(path + ".part")
+
+	func publish() -> Error:
+		if file == null:
+			return error
+		file.flush()
+		if error == OK:
+			error = file.get_error()
+		file.close()
+		if error == OK and FileAccess.get_size(path + ".part") != expected:
+			error = ERR_FILE_CANT_WRITE
+		if error == OK:
+			error = DirAccess.rename_absolute(path + ".part", path)
+		if error != OK:
+			discard()
+		return error
+
+	func finish() -> bool:
+		if publish() == OK:
+			return true
+		printerr("bake step: cannot write %s: %s" % [path, error_string(error)])
+		return false
+
+static func write_output(path: String, data: PackedByteArray) -> bool:
+	var output := StepOutput.new(path)
+	output.put(data)
+	return output.finish()
+
 var script_errors := ScriptErrors.new()
 var table_parts: Dictionary[String, bool] = {}
 var table_parts_lock := Mutex.new()
@@ -43,13 +94,7 @@ func write_table_parts() -> bool:
 		return names.is_empty()
 	names.sort()
 	var named: String = folder.path_join("parts_%d.txt" % OS.get_process_id())
-	var file := FileAccess.open(named + ".part", FileAccess.WRITE)
-	if file == null:
-		printerr("bake step: the table parts it read cannot be written to %s" % folder)
-		return false
-	file.store_string("\n".join(names))
-	file.close()
-	return DirAccess.rename_absolute(named + ".part", named) == OK
+	return write_output(named, "\n".join(names).to_utf8_buffer())
 
 func done(code: int) -> void:
 	if code == 0 and script_errors.count > 0:
