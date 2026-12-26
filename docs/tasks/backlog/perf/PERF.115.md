@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tour"
 verification: {"measurement": "All requested legs match actual rooms, measured stay meets requested duration and walk FPS uses only walk frames and elapsed walk time"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Synthetic room references, route durations, and walking vs settling frame cases, tests/test_perf_tour.py"
 deep_check: "Offscreen single leg compared with later leg, confirm actual start and elapsed stay, including failure on missing room"
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance tour"]
+stage: "in-progress"
+branch: "perf/115-tour-evidence-1226"
+worktree: "mume3d-perf115-1226"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance tour", "machine": "archalpha", "worktree": "mume3d-perf115-1226", "branch": "perf/115-tour-evidence-1226", "started": "2026-12-26T01:12:18Z"}
 ---
 
 # PERF.115 — Verify the actual spawn before timing a tour leg with a local room ID
