@@ -1,17 +1,16 @@
 ---
 id: "FEAT.588"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Log Analysis"
+owner: "unassigned"
 implementers: ["Log Analysis", "log-analysis"]
-stage: "baking"
-branch: "feat/588-entry4-tells-fight-gauge-1226@61ef05864f"
-worktree: "mume3d"
-stage_note: "package nr2010"
-assignment: {"session": "log-analysis", "name": "Log Analysis", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/588-entry4-tells-fight-gauge-1226@61ef05864f", "started": "2026-12-26T18:51:23Z"}
+landed: "984f820b09a0 2026-12-26"
+landed_work: "61ef05864fe7"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.588 — Built-in commands still unfinished: one list (colours, how long a notice stays, the form of #show, scripts)
