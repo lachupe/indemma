@@ -8,6 +8,23 @@ const MapReportTool = preload("res://tools/map_report.gd")
 
 var failed: bool = false
 
+class ArrivalEdges extends BakedEdges:
+	var arrival := EdgeWay.new()
+
+	func loaded() -> bool:
+		return true
+
+	func record_at(_id: String, _side: int) -> EdgeWay:
+		return arrival
+
+class ArrivalWall extends SidePieces:
+	func _init() -> void:
+		loaded = true
+		edge_index = {"1:east|": 0}
+		closed = PackedByteArray([1])
+		_walls = PackedInt32Array([0])
+		_layouts = [[0, 0]]
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -113,3 +130,17 @@ func protected_boundaries() -> void:
 	var town_edge: Dictionary = {"kind": "hedge", "opening": false, "door": false, "town_edge": true}
 	facts.open_to_unclaimed(map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, town_edge)
 	check(str(town_edge["kind"]) == "hedge", "Regional town edge remains closed")
+	var ways := ArrivalEdges.new()
+	ways.arrival.a = "1"
+	ways.arrival.b = "3"
+	ways.arrival.one_way = true
+	ways.arrival.exit_b = true
+	var wall := ArrivalWall.new()
+	ways.bake_pieces = wall
+	map.set_meta(BakedEdges.HELD, ways)
+	var street: Dictionary = {"kind": "stone", "opening": false, "door": false}
+	facts.open_to_unclaimed(map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, street)
+	check(street["kind"] == "stone", "A one-way arrival keeps its separately built solid wall")
+	wall.entrances["1:east|"] = [0, 1.7]
+	facts.open_to_unclaimed(map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, street)
+	check(street["kind"] == "none", "An entrance does not count as a solid arrival wall")
