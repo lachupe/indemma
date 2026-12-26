@@ -5499,6 +5499,39 @@
 			"curated": true,
 			"suppress": ["bench"],
 			"note": "FEAT.633 (Forlond N2, 2026-12-26): Lhun Street (104476) mentions benches to the west in Outdoor Meeting Grounds (1757); suppress distant bench@west. Undo: drop this entry"
+		},
+		"mume:12235545": {
+			"curated": true,
+			"suppress": ["well"],
+			"hand": [
+				{"prop": "column", "pieces": ["havens_osse_well"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 3.38, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1669 Osse's Well): \"A large well dominates the scene. The well is always full of clear, fresh water\"."}
+			],
+			"note": "Harlond H2: Osse's Well (1669) marble Elven wellhead replacing rustic village well."
+		},
+		"mm:108329": {
+			"curated": true,
+			"suppress": ["statue"],
+			"hand": [
+				{"prop": "column", "pieces": ["havens_old_statue_plaque"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 4.68, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 108329 An Old Statue): \"Directly in the centre of the square is a large Elven statue. There is a small, golden plaque mounted on the base of the statue.\""}
+			],
+			"note": "Harlond H2: An Old Statue (108329) central golden-plaqued Elven monument clearing the southeast up trapdoor."
+		},
+		"mume:7482987": {
+			"curated": true,
+			"suppress": ["sign_trade"],
+			"hand": [
+				{"prop": "lamp", "pieces": ["havens_swordfish_sign"], "anchor": "floor", "at": [6.4, -2.2], "facing": 0.0, "height": 3.54, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1658 Old Ropemaker's Street): \"An elaborate metal sign representing a shiny sword entangled in seaweed hangs outside a small shop to the east.\""}
+			],
+			"note": "Harlond H2: Old Ropemaker's Street (1658) elaborate sword-entangled-in-seaweed metal shop sign outside east shop."
+		},
+		"mume:4072440": {
+			"curated": true,
+			"suppress": ["clothesline"],
+			"hand": [
+				{"prop": "barricade", "pieces": ["havens_drying_nets"], "anchor": "floor", "at": [-2.2, -3.6], "facing": 12.0, "height": 2.44, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1665 Spider Yard): \"where the fishermen of the Havens hang up their nets to let them dry. It makes the place look as if giant spiders lived here.\""},
+				{"prop": "barricade", "pieces": ["havens_drying_nets"], "anchor": "floor", "at": [1.8, 4.0], "facing": 172.0, "height": 2.44, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1665 Spider Yard): south drying frame draped with fishing nets clearing the east-west walkway."}
+			],
+			"note": "Harlond H2: Spider Yard (1665) draped fishing-net drying frames replacing generic clothesline."
 		}
 	},
 	"schema": 2,
