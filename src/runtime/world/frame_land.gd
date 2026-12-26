@@ -365,6 +365,8 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 			plot["over_dike"] = true
 		if hole.has("drawn_relief"):
 			plot["drawn_relief"] = hole["drawn_relief"]
+		if hole.get("sky") == BakedRooms.UNDERGROUND:
+			plot["behind"] = true
 		out.append(plot)
 	return out
 
@@ -395,7 +397,51 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 		plots = body.slice(kinds, kinds + count)
 	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets,
 			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray())
+	if floors.any(func(record: Dictionary) -> bool: return record.has("behind")):
+		behind_sides(heights, plots, e, per, origin, floors, body.slice(storeys, storeys + count), shown)
 	return heights
+
+## The cut land (storey over `shown`) beside an underground room lies on the room's floor for one point behind each side, so that the
+## step up to it stands behind what closes the side and not through it; at a doorway the step stays on the side (FIX.1754).
+static func behind_sides(heights: PackedFloat32Array, plots: PackedByteArray, e: Dictionary, per: int, origin: Vector3i, floors: Array,
+		levels: PackedByteArray, shown: int) -> void:
+	var wide: int = int(e["wide"]) * per
+	var deep: int = int(e["deep"]) * per
+	var step: float = Grid.SIZE / float(per)
+	var corner := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
+	var taken: Dictionary[int, bool] = {}
+	for found: Dictionary in floors:
+		if found.has("socket") or found.has("channel"):
+			continue
+		var inner: Rect2 = (found["rect"] as Rect2).grow(-SLIVER)
+		var from := Vector2i(((inner.position - corner) / step).floor()).max(Vector2i.ZERO)
+		var to := Vector2i(((inner.end - corner) / step).ceil()).min(Vector2i(wide, deep))
+		for j: int in range(from.y, to.y):
+			for i: int in range(from.x, to.x):
+				taken[j * wide + i] = true
+	for found: Dictionary in floors:
+		if not found.has("behind"):
+			continue
+		var rect: Rect2 = found["rect"]
+		var top: float = float(found["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+		var first := Vector2i(((rect.position + Vector2.ONE * SLIVER - corner) / step).floor())
+		var last := Vector2i(((rect.end - Vector2.ONE * SLIVER - corner) / step).ceil())
+		for j: int in range(maxi(first.y - 1, 0), mini(last.y + 1, deep)):
+			for i: int in range(maxi(first.x - 1, 0), mini(last.x + 1, wide)):
+				var k: int = j * wide + i
+				if taken.has(k) or heights[k] <= top or levels.decode_s8(k) <= shown \
+						or at_doorway(found.get("doorways", []), Rect2(corner + Vector2(i, j) * step, Vector2.ONE * step)):
+					continue
+				heights[k] = top
+				if not plots.is_empty() and plots[k] == OPEN:
+					plots[k] = ROOM
+
+static func at_doorway(doorways: Array, column: Rect2) -> bool:
+	return doorways.any(func(way: Dictionary) -> bool:
+		var axis: int = way["axis"]
+		var along: int = 1 - axis
+		return absf(column.get_center()[axis] - float(way["plane"])) <= column.size[axis] \
+				and minf(column.end[along], float(way["to"])) - maxf(column.position[along], float(way["from"])) > SLIVER)
 
 static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray(),
 		water := PackedByteArray(), sockets := PackedByteArray(), levels := PackedByteArray()) -> void:
