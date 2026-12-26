@@ -1147,6 +1147,13 @@ static func rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, soc
 	var into := placed.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(tile.z * SidePieces.TILE, 0.0, -tile.w * SidePieces.TILE))
 	yard_fence(holder, centre, normal, BROW_RAIL, 0.0, line.w, func(point: Vector3) -> float: return layout.ground.drawn_floor(above, into * point))
 
+static func upper_inside(edge_rooms: PackedStringArray, finishes: Dictionary) -> PackedStringArray:
+	var rooms := PackedStringArray()
+	for id: String in edge_rooms:
+		if finishes.has(id) and TypedRead.flag(TypedRead.dict(finishes, id), "upper"):
+			rooms.append(id)
+	return rooms if not rooms.is_empty() and rooms.size() == edge_rooms.size() else PackedStringArray()
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
@@ -1183,7 +1190,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			made += Vector2i(2, 2)
 			continue
 		var finishes := HouseWays.finishes_on(catalogue, edge, house_finishes)
-		var finish: ShaderMaterial = wall_finish(edge, finishes) if not holder.has_meta(InsideOnly.META) else null
+		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
+		if not upper_rooms.is_empty():
+			holder.set_meta(InsideOnly.META, upper_rooms)
+			holder.visible = inside_shows(holder, here)
+		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
 		var paired := false
 		var seats: Array[Vector3] = []
 		if finish != null:
@@ -1221,7 +1232,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						windows = TypedRead.arr(TypedRead.dict(TypedRead.dict(finishes, id), "windows"), int(seats[0].z))
 			if owners == 1:
 				windows = along_side(catalogue.layout, owner, int(seats[0].z), boundary, tile, windows)
-			if owners == 1 and seats.size() == 1:
+			if owners == 1 and seats.size() == 1 and upper_rooms.is_empty():
 				var relied := join_corner(holder, pieces, catalogue, owner, seats[0], boundary, line_at.w,
 					pieces.stretch_of(catalogue.layout, edge, owner), spans, bed, tile, bases, TypedRead.dict(finishes, owner))
 				if not relied.is_empty():
@@ -1255,7 +1266,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_center", boundary)
 			holder.set_meta("plane_span", [boundary - tangent * line_at.w, boundary + tangent * line_at.w])
 			holder.set_meta("plane_normal", RectIndex.side_normal(int(seats[0].z)))
-			rail_brow(holder, catalogue, edge, sockets, seats[0], line_at, tile)
+			if upper_rooms.is_empty():
+				rail_brow(holder, catalogue, edge, sockets, seats[0], line_at, tile)
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		var groups := TypedRead.dict(by_edge, edge)

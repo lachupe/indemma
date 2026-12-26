@@ -344,6 +344,12 @@ static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE)
 				windows[side].append(Rect2(Vector2(along, local.y) - extent * 0.5, extent))
 	return windows
 
+static func has_upper_storey(plan: Dictionary) -> bool:
+	for piece: Dictionary in TypedRead.arr(plan, "placements"):
+		if TypedRead.text(piece, "key").begins_with("s1/"):
+			return true
+	return false
+
 func resolve(candidates: Dictionary) -> Dictionary:
 	var accepted := {}
 	var owners := {}
@@ -381,6 +387,22 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			finishes[room] = finish
 			if height > 0.0:
 				sockets[room] = Vector2(floor, height)
+		if height > 0.0 and has_upper_storey(plan):
+			var upper_part := on_level(cluster, level + 1, level + 1, catalogue.layout)
+			var frame := catalogue.layout.frame_of(anchor)
+			for upper: String in TypedRead.arr(upper_part, "rooms"):
+				if finishes.has(upper) or sockets.has(upper) or not catalogue.placed(upper):
+					continue
+				if BakedRooms.sky(catalogue, upper) != BakedRooms.ROOFED or catalogue.layout.frame_of(upper) != frame or not is_equal_approx(catalogue.layout.scale_of(upper), 1.0):
+					continue
+				var upper_rect := catalogue.layout.rect_of(upper)
+				if not members.any(func(id: String) -> bool: return catalogue.layout.rect_of(id).grow(0.01).encloses(upper_rect)):
+					continue
+				var upper_lining := TypedRead.dict(TypedRead.dict(plan, "linings"), upper)
+				var upper_finish := TypedRead.dict(plan, "finish").merged(upper_lining, true)
+				upper_finish["upper"] = true
+				finishes[upper] = upper_finish
+				sockets[upper] = Vector2(SpaceRead.floor_in_frame(catalogue.layout, upper, frame), height)
 	var fronts := {}
 	var layout := catalogue.layout
 	for id: String in owners:
