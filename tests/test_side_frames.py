@@ -730,9 +730,10 @@ class KitWalls(unittest.TestCase):
         for row in rooms.values():
             row.append("underground")
         west = next(e for e in table["edges"] if e["key"] == "h0r0:west|")
-        table["edges"].remove(west)
         table["edges"].append(dict(west, key="rest:east/up#0", a="up", dir_a="east"))
+        west["key"] = "rest:west/h0r0#0"
         framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
         walls = [p for ps in kit_pieces(framed).values() for p in ps if p.role == sk.KIT]
         line = sp.plan_to_world(sf.rect_of(rooms["h0r0"])[:2])[0]
         feet = sorted({(round(p.z, 2), round(p.z + p.h, 2)) for p in walls if abs(p.x - line) <= 1.5})
