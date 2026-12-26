@@ -22,14 +22,15 @@ assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0
 ## Goal and scope
 
 Request: findings N6 and N7 of the independent review of FIX.1728, 2026-12-25 (no user request); the user, 2026-12-26, when offered this work: "Otherwise - go on".
-Outcome: sides already settled in a fight are worked out anew for a changed known side only when it differs from the side the person stands on and from the one known before. A name lost, or one that fits, changes nothing. Not covered: somebody whose side becomes known for the first time in the fight. While the orc has no known side, the known side of the troll decides, also under the player's own blow, so there is no kept side to hold; the player's next blow after the name puts it right.
+Outcome: somebody whose name is lost in a fight keeps his last known side until the fight ends, also while the player fights along. A mark set or taken back counts at once. Sides already settled are worked out anew only for a known side that differs from the one before and from where the person stands. Not covered: somebody whose side becomes known for the first time in the fight; the sides are then worked out from what is known now, and a friend's charmed creature can go opposite until the player or a known foe of the other side strikes in that group.
 Depends on: FIX.1728.
 
 Fact and owner: fight.side, src/runtime/session/friend_rules.gd:whose
 
 ## Acceptance
 
-- A friend's troll fights an orc, the player has hit the orc and left off: the orc's name and the troll's are lost and come back: both keep their sides each time.
+- A friend's troll fights an orc, with and without its owner; the orc's name is lost while the player's blow counts, comes back after he has left off, then both names are lost and come back: both keep their sides each time.
+- A friend mark moved from one stranger to the other in a fight changes their sides at once.
 - Two orcs on an ally who also hit each other: the lower id stands opposite, the other on the flank.
 
 ## Validation
