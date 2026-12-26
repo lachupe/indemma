@@ -12,6 +12,7 @@
 """
 # reads: world
 import copy
+import math
 import json
 import os
 import sys
@@ -295,7 +296,7 @@ class ClosedSideBanks(unittest.TestCase):
 
     def across(self, exits=()):
         """The pass again with room 5 (across room 2's south side) standing: (the land, room 5's middle in points)."""
-        i0, j0 = [int(round(v * sb.FINE - 0.5)) + 1 for v in (4.5 - self.box["west"] + 0.5, self.box["north"] + 0.5 - 4.5)]
+        i0, j0 = [math.ceil(v * sb.FINE - 0.5) for v in (4.5 - self.box["west"] + 0.5, self.box["north"] + 0.5 - 4.5)]
         core = [i0 + 2, i0 + sb.FINE - 3, j0 + 2, j0 + sb.FINE - 3]
         inputs = copy.deepcopy(self.inputs)
         inputs["map"]["5"]["exits"] = [(side, ["4"], []) for side in exits]
@@ -306,7 +307,7 @@ class ClosedSideBanks(unittest.TestCase):
     def test_a_bank_has_a_back_where_a_dry_room_stands_behind_it(self):
         """FIX.1773: the stand box of the room across began one point behind the crest, which stood as a row of straight-edged shards."""
         fine, (ci, cj) = self.across()
-        crest = int(round((self.box["north"] + 0.5 - 4.5) * sb.FINE - 0.5)) + 1
+        crest = math.ceil((self.box["north"] + 0.5 - 4.5) * sb.FINE - 0.5)
         fall = wb.water_verdict.CLOSED_BANK * wb.UNIT / wb.CLOSED_FALL
         columns = range(int(ci) - 1, int(ci) + 3)
         drops = [float(fine[crest, i] - fine[crest + 1, i]) for i in columns]

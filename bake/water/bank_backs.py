@@ -1,6 +1,6 @@
 """FIX.1773: the back of a closed side's bank. A dry room's stand box keeps its land from the bank pass (water_bake.closed_side_banks()),
-and began one point behind the bank's crest: the crest stood there as a row of straight-edged shards. Behind each crest point the land now
-comes down by no more than the bank's own fall, into the box as far as it has to; the room's middle and the lines of its exits keep their
+and began one point behind the bank's crest: the crest stood there as a row of straight-edged shards. Behind each bank the land now comes down
+by no more than the bank's own fall, into the box as far as it has to; the room's middle and the lines of its exits keep their
 height. Only raises."""
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def _kept_middle(i, j, box, middles):
 
 
 def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None):
-    """The backs `land` still owes: ({(j, i): height}, [(room, side, points with nothing behind their crest)], {(room, side) whose back
+    """The backs `land` still owes: ({(j, i): height}, [(room, side, points of the side whose bank ends abruptly)], {(room, side) whose back
     stops at a middle or an exit's line}). `cores` are the dry rooms' (i0, i1, j0, j1), `exits` {room: the sides with an exit}."""
     from bake.water import water_bake as W
     from bake.water import water_verdict as V
@@ -77,28 +77,32 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None)
         low = level + V.CLOSED_BANK - V.step_of(level + V.CLOSED_BANK)
         high = level + V.CLOSED_BANK * (1.0 + W.CLOSED_CREST) + W.water_verdict.step_of(level + V.CLOSED_BANK)
         dj, di = AWAY[side]
-        first = 0
+        lacking = 0
         for j0, i0 in zip(J.tolist(), I.tolist()):
             top = float(land[j0, i0])
             if not low <= top <= high:
                 continue
-            for d in range(1, W.FINE):
+            raised = False
+            for d in range(1, 2 * W.FINE):
                 j, i = j0 + dj * d, i0 + di * d
                 if not (0 <= j < rows and 0 <= i < columns):
                     break
-                floor = top - fall * d
-                under = float(land[j, i])
-                if under >= floor - TOUCH or not stand[j, i] or under <= level - V.DROP_MOST:
-                    break
-                if (wet is not None and wet[j, i]) or (keep is not None and keep[j, i]):
+                floor, under = top - fall, float(land[j, i])
+                if under >= floor - TOUCH:
+                    if not low <= under <= high:
+                        break
+                    top = under
+                    continue
+                if not stand[j, i] or under <= level - V.DROP_MOST or (wet is not None and wet[j, i]) or (keep is not None and keep[j, i]):
                     break
                 if _kept_middle(i, j, box, middles):
                     stopped.add((rid, side))
                     break
                 need[(j, i)] = max(need.get((j, i), under), float(f16_up(floor)))
-                first += d == 1
-        if first:
-            bare.append((rid, side, int(first)))
+                top, raised = floor, True
+            lacking += raised
+        if lacking:
+            bare.append((rid, side, int(lacking)))
     return need, bare, stopped
 
 
