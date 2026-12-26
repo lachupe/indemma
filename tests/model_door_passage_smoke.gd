@@ -11,6 +11,7 @@ func run() -> void:
 	_miniature_door_is_clear_at_its_figure()
 	_house_put_away_walls_only_up_to_its_window()
 	_a_house_is_put_away_from_outside_only()
+	_house_before_the_window_is_met_at_its_front()
 	end_test(0)
 
 func frame(scale: float, origin: Vector3) -> Transform3D:
@@ -84,6 +85,16 @@ func _a_house_is_put_away_from_outside_only() -> void:
 	roof.keeps_inside = true
 	check(not Check.puts_away(roof, "outside", "inside"), "a house model the game keeps drawn inside is not put away")
 	roof.free()
+
+func _house_before_the_window_is_met_at_its_front() -> void:
+	var window := Transform3D(Basis.IDENTITY, Vector3(3.0, 2.0, 8.0))
+	var at: Transform3D = Check.at_front(window, Vector3(0.0, 0.0, 1.0))
+	check(at.origin.is_equal_approx(Vector3(3.0, 2.0, 1.0)), "the window is met at the house's front, along the way only: %s" % at.origin)
+	var none := AABB()
+	var house := AABB(Vector3(0.0, 2.0, 1.1), Vector3(6.0, 3.0, 6.0))
+	check(_clear(Check.passage_rays(at, 1.2, 0.0, 1.0, true), house, none), "the house itself does not wall the way up to its front")
+	var before := AABB(Vector3(0.0, 2.0, 0.4), Vector3(6.0, 3.0, 0.1))
+	check(not _clear(Check.passage_rays(at, 1.2, 0.0, 1.0, true), before, none), "what stands before the house's front walls the way")
 
 func _clear(rays: Array[Dictionary], wall: AABB, opening: AABB) -> bool:
 	for ray: Dictionary in rays:

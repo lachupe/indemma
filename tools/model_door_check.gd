@@ -5,6 +5,7 @@ extends SceneTree
 # model is its door. Condition 3: the model shows a doorway on that face and the player walks through it, not through its wall. Condition 4:
 # the way's shut or open state stays readable (a leaf the door state moves: WayLid.door_leaves(), a model's own HouseDoor or a gem's gate).
 #
+# A face with a house standing before its window (SpaceRead.inner_footprint()) is measured up to the house's front.
 # For every such way, from each face's room as the game draws it (the game booted, the room asked for, the window drawn round it):
 #   state    the leaves the door state swings on that way (WayLid.door_leaves() of either face's room), each opened and shut again by
 #            WayLid.set_door_open() without a swing: readable where one moves.
@@ -184,6 +185,13 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	stand.free()
 	var window: Dictionary = face.get("window", {}) if face.get("window") is Dictionary else {}
 	var opening: Dictionary = row.get("opening", {}) if row.get("opening") is Dictionary else {}
+	var deep: float = float(window.get("depth", 0.6))
+	var past_window: bool = entered_beyond(room, other_room(room, row))
+	var front: Vector3 = SpaceRead.footprint_front(app.catalogue.layout, room, Grid.SIDES.find(str(face.get("dir", ""))), 0.0)
+	if front != Vector3.INF:
+		at = at_front(at, app.window.in_room(room, front))
+		deep = 0.0
+		past_window = true
 	var body: float = PlayScale.figure(app.window, room)
 	var meshes: Array[GeometryInstance3D] = drawn_meshes()
 	var clear: int = 0
@@ -191,7 +199,7 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	var walk: bool = true
 	var stoppers: Array[String] = []
 	var passage: Array[Dictionary] = passage_rays(at, float(opening.get("width", window.get("width", DEFAULT_WIDTH))),
-		float(window.get("depth", 0.6)), body, entered_beyond(room, other_room(room, row)))
+		deep, body, past_window)
 	for ray: Dictionary in passage:
 		var hit: String = first_hit(meshes, ray["from"], ray["to"], float(ray["height"]))
 		rays += 1
@@ -229,6 +237,11 @@ func entered_beyond(room: String, beyond: String) -> bool:
 		if node is MapRoof and puts_away(node as MapRoof, room, beyond):
 			return true
 	return false
+
+static func at_front(at: Transform3D, front: Vector3) -> Transform3D:
+	var out: Vector3 = at.basis.z.normalized()
+	at.origin += out * out.dot(front - at.origin)
+	return at
 
 static func passage_rays(at: Transform3D, width: float, depth: float, body: float, ends_at_window: bool) -> Array[Dictionary]:
 	var out: Vector3 = at.basis.z.normalized()
