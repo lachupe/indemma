@@ -77,7 +77,7 @@ func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 				print("in a way: room %s %s side %d, %.2f along, at %s" % [id, child.get_meta("kind", ""), side, along, str(at)])
 
 func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var found: Dictionary = {"rooms": 0, "shell": 0, "pieces": 0, "unplaced": 0, "reaching": 0, "in_rooms": {}, "off_side": {}, "bare": {}, "held_bare": {}, "flat": 0, "across": 0, "free": 0, "small": 0, "small_beside": {}, "pinned": 0, "sizes": {}}
+	var found: Dictionary = {"rooms": 0, "shell": 0, "pieces": 0, "unplaced": 0, "reaching": 0, "in_rooms": {}, "off_side": {}, "bare": {}, "held_bare": {}, "flat": 0, "across": 0, "free": 0, "small": 0, "small_beside": {}, "unhung": {}, "pinned": 0, "sizes": {}}
 	for id: String in catalogue.room_table.ids():
 		if not overlay.room_props(catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in WEB_KINDS):
 			continue
@@ -89,6 +89,7 @@ func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		found["shell"] += int(view.has_meta(CaveRoomField.SHELL))
 		rock = rock_of(view, catalogue, id)
 		check_web_room(view, id, found)
+		check_words(view, catalogue, overlay, id, found)
 		view.free()
 	print("webs on the map: %d rooms (%d cave shells), %d pieces, %d unplaced, %d in a walked line in %d rooms, %d rooms bare, %d of them with a measured hold, %d off the named side" % [
 		found["rooms"], found["shell"], found["pieces"], found["unplaced"], found["reaching"], (found["in_rooms"] as Dictionary).size(),
@@ -99,6 +100,7 @@ func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(int(found["pieces"]) > 0, "Webs stand on the map: %d" % found["pieces"])
 	check(int(found["reaching"]) == 0, "No web hangs a thread into the walked line of a way its words do not put it across: %d do, in rooms %s" % [
 		found["reaching"], str((found["in_rooms"] as Dictionary).keys())])
+	check((found["unhung"] as Dictionary).is_empty(), "Every web the words name hangs at least once where the rock holds one: %s" % str(found["unhung"]))
 	check((found["held_bare"] as Dictionary).is_empty(), "No cave room whose rock holds a web draws none: %s" % str((found["held_bare"] as Dictionary).keys()))
 	check((found["off_side"] as Dictionary).is_empty(), "A web the words put on a side hangs in that half of the room: %s" % str((found["off_side"] as Dictionary).keys()))
 
@@ -148,6 +150,17 @@ func check_web_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 		if holds > 0:
 			found["held_bare"][id] = true
 	print("webroom %s shell %d pieces %d unplaced %d holds %d worked %d" % [id, int(view.has_meta(CaveRoomField.SHELL)), drawn_here, unplaced, holds, worked])
+
+func check_words(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, id: String, found: Dictionary) -> void:
+	var job: CaveWebSeats = CaveWebSeats.of(view)
+	var props: Node = view.get_node_or_null("Props")
+	if job == null or job.seats.is_empty() or props == null:
+		return
+	var drawn: Array = props.get_children().map(func(child: Node) -> String: return str(child.get_meta("name", "")))
+	for name: String in overlay.room_props(catalogue, id):
+		if PropNames.kind_of(name) in WEB_KINDS and name not in drawn:
+			found["unhung"][id] = name
+			print("web named and not hung: room %s %s" % [id, name])
 
 func taller_seat_free(view: MapRoomView, piece: Node3D) -> bool:
 	var job: CaveWebSeats = CaveWebSeats.of(view)
