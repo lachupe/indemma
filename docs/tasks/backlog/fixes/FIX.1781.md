@@ -13,9 +13,9 @@ deep_check: "rented warm start with the panel's state and the land's textures fr
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "e49cc05c4abd", "verdict": "land", "check": ["kit_load_smoke"], "remaining": "landing", "source": "storage/topics/bugfixing-1224b/review-independent-1781.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@8fb36aef92"
+branch: "fix/bugfixing-joint-1225j@c3415e17a2"
 worktree: "mume3d-bf-1763"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:07:22Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:51Z"}
 ---
 
 # FIX.1781 — The land is white for up to a few seconds when a start is warm, and stays white if a second map is loaded in the first seconds
