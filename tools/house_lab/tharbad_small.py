@@ -72,6 +72,23 @@ def gap(a, b) -> bool:
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
 
 
+def uncovered(rect, placed) -> list[tuple[float, ...]]:
+    held = [rect]
+    for other in placed:
+        free = []
+        for current in held:
+            if not gap(current, other):
+                free.append(current)
+                continue
+            x0, y0, x1, y1 = current
+            a, b = max(x0, other[0]), max(y0, other[1])
+            c, d = min(x1, other[2]), min(y1, other[3])
+            candidates = ((x0, y0, a, y1), (c, y0, x1, y1), (a, y0, c, b), (a, d, c, y1))
+            free.extend(piece for piece in candidates if piece[0] < piece[2] and piece[1] < piece[3])
+        held = free
+    return held
+
+
 def on_water(waterway: dict, rect: tuple[float, ...], margin: float = 0.0) -> bool:
     x0, y0, x1, y1 = rect
     east, north = np.meshgrid(np.linspace(x0, x1, 7), np.linspace(y0, y1, 7))
@@ -110,8 +127,13 @@ def roads(town: dict, gem: dict) -> list[tuple[float, ...]]:
     routes = (((north, 13.2), (north, 11.4), (mid, 11.4), (mid, stone[3])),
               ((south, 2.7), (south, 3.8), (mid, 3.8), (mid, stone[1])))
     width = .43
-    return [(min(a[0], b[0]) - width, min(a[1], b[1]) - width, max(a[0], b[0]) + width, max(a[1], b[1]) + width)
-            for route in routes for a, b in zip(route, route[1:])]
+    rects = [(min(a[0], b[0]) - width, min(a[1], b[1]) - width, max(a[0], b[0]) + width, max(a[1], b[1]) + width)
+             for route in routes for a, b in zip(route, route[1:])]
+    strips = []
+    for rect in rects:
+        strips.extend(uncovered(rect, strips))
+    return strips
+
 
 
 def house_plans(town: dict, gem: dict) -> list[dict]:
@@ -159,6 +181,18 @@ def box(mesh: MeshBuilder, rect, low: float, top: float, colour, cap=None) -> No
     mesh.add_box(x0, low, -y1, x1, top, -y0, colour, cap)
 
 
+def banded_box(mesh: MeshBuilder, rect, low: float, bands: list, cap=None) -> None:
+    x0, y0, x1, y1 = rect
+    boundary = ((x0, -y1), (x0, -y0), (x1, -y0), (x1, -y1))
+    for top, shade in bands:
+        for (a, b), (c, d) in zip(boundary, boundary[1:] + boundary[:1]):
+            mesh.add_fan([np.array([a, low, b]), np.array([c, low, d]),
+                          np.array([c, top, d]), np.array([a, top, b])], shade)
+        low = top
+    if cap is not None:
+        mesh.add_fan([np.array([x, low, z]) for x, z in boundary], cap)
+
+
 def spans(lo: float, hi: float, cuts: list[tuple[float, float]]) -> list[tuple[float, float]]:
     result = []
     for a, b in sorted(cuts):
@@ -174,6 +208,7 @@ def spans(lo: float, hi: float, cuts: list[tuple[float, float]]) -> list[tuple[f
 
 def wall_intervals(gem: dict):
     gates = {entry["side"]: entry["at"] for entry in gem["exits"]}
+    placed = []
     for side, signed_line, lo, hi, start, end in ring_edges(RING):
         horizontal = side in ("north", "south")
         axis, cross = (0, 1) if horizontal else (1, 0)
@@ -193,24 +228,32 @@ def wall_intervals(gem: dict):
         inward = -WALL_DEPTH if side in ("north", "east") else WALL_DEPTH
         low, high = sorted((line, line + inward))
         for start, end in spans(lo, hi, cuts):
-            if end - start > .05:
-                yield horizontal, start, end, low, high
+            if end - start <= .05:
+                continue
+            rect = (start, low, end, high) if horizontal else (low, start, high, end)
+            for piece in uncovered(rect, placed):
+                placed.append(piece)
+                x0, y0, x1, y1 = piece
+                yield (horizontal, x0, x1, y0, y1) if horizontal else (horizontal, y0, y1, x0, x1)
 
 
 def add_ring(mesh: MeshBuilder, gem: dict, lod: int) -> None:
     for i, (horizontal, start, end, low, high) in enumerate(wall_intervals(gem)):
         rect = (start, low, end, high) if horizontal else (low, start, high, end)
-        box(mesh, rect, 0, WALL_HEIGHT, STONE, STONE_LIGHT)
+        bands = []
         if lod < 2:
-            box(mesh, rect, 0, .48, DAMP)
+            bands.append((.48, DAMP))
+        if lod == 0:
+            for level in (.85, 1.7, 2.55, 3.4):
+                bands.extend(((level, STONE), (level + .045, STONE * .84)))
+        bands.append((WALL_HEIGHT, STONE))
+        banded_box(mesh, rect, 0, bands, STONE_LIGHT)
+        if lod < 2:
             for k, x in enumerate(np.linspace(start + .35, end - .35, max(1, int((end - start) / 1.12)))):
                 along = (max(start, x - .34), min(end, x + .34))
                 if along[1] > along[0]:
                     merlon = (along[0], high - .58, along[1], high) if horizontal else (high - .58, along[0], high, along[1])
                     box(mesh, merlon, WALL_HEIGHT, WALL_HEIGHT + .48 + .12 * ((i + k) % 3), STONE_LIGHT)
-            if lod == 0:
-                for level in (.85, 1.7, 2.55, 3.4):
-                    box(mesh, rect, level, level + .045, STONE * .84)
     for x, y in ((-13.25, 14.25), (14.9, 29.5)):
         rect = (x - 1.5, y - 1.5, x + 1.5, y + 1.5)
         box(mesh, rect, 0, 6.0, STONE, STONE_LIGHT)
@@ -227,10 +270,15 @@ def add_gate(mesh: MeshBuilder, entry: dict, lod: int) -> None:
     y0, y1 = (12.9, 16.0) if north else (0.0, 3.1)
     for sign in (-1, 1):
         a, b = sorted((x + sign * GATE_HALF, x + sign * GATE_BODY_HALF))
-        box(mesh, (a, y0, b, y1), 0, 5.6, STONE_LIGHT, STONE)
+        rect = (a, y0, b, y1)
         if lod < 2:
-            box(mesh, (a - .09, y0 - .06, b + .09, y1 + .06), 4.75, 5.1, STONE)
+            banded_box(mesh, rect, 0, [(4.75, STONE_LIGHT)])
+            trim = (a - .09 if sign < 0 else a, y0 - .06, b if sign < 0 else b + .09, y1 + .06)
+            box(mesh, trim, 4.75, 5.1, STONE)
+            box(mesh, rect, 5.1, 5.6, STONE_LIGHT, STONE)
             box(mesh, (a + .10, y0 + .25, b - .10, y1 - .25), 5.6, 6.15, STONE_LIGHT)
+        else:
+            box(mesh, rect, 0, 5.6, STONE_LIGHT, STONE)
     width = GATE_HALF
     if lod == 2:
         box(mesh, (x - width, y0, x + width, y1), 3.5, 5.1, STONE)
@@ -245,7 +293,7 @@ def add_gate(mesh: MeshBuilder, entry: dict, lod: int) -> None:
     mesh.add_fan([np.array([x - width, 5.1, -y0]), np.array([x + width, 5.1, -y0]), np.array([x + width, 5.1, -y1]), np.array([x - width, 5.1, -y1])], STONE_LIGHT)
 
 
-def gable(mesh: MeshBuilder, rect, eave: float, ridge: float, wall, roof) -> None:
+def gable(mesh: MeshBuilder, rect, eave: float, ridge: float, wall, roof, base: float) -> None:
     x0, y0, x1, y1 = rect
     along_x = x1 - x0 >= y1 - y0
     left, right = (-y1, -y0) if along_x else (x0, x1)
@@ -257,7 +305,7 @@ def gable(mesh: MeshBuilder, rect, eave: float, ridge: float, wall, roof) -> Non
     middle = (left + right) / 2
     sections = []
     for a in (start, end):
-        sections.append([point(a, 0, left), point(a, 0, right), point(a, eave, right),
+        sections.append([point(a, base, left), point(a, base, right), point(a, eave, right),
                          point(a, ridge, middle), point(a, eave, left)])
     first, last = sections
     faces = [(first, wall), (last[::-1], wall)]
@@ -279,16 +327,16 @@ def add_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
         if lod < 2:
             box(mesh, (x0 - .12, y0 - .12, x1 + .12, y1 + .12), 6.5, 6.8, STONE_LIGHT)
             box(mesh, (x0, y0, x1, y0 + .32), 7.1, 7.8, wall)
-            box(mesh, (x1 - .32, y0, x1, y1), 7.1, 7.55, wall)
+            box(mesh, (x1 - .32, y0 + .32, x1, y1), 7.1, 7.55, wall)
         return
     eave = 2.6 + value * .5 + (.4 if building["mansion"] else 0)
     ridge = eave + .4 + min(x1 - x0, y1 - y0) * .52
     if lod == 2:
         box(mesh, rect, 0.0, ridge, wall, roof)
     else:
-        gable(mesh, rect, eave, ridge, wall, roof)
+        gable(mesh, rect, eave, ridge, wall, roof, .22 if lod == 0 else 0.0)
     if lod == 0:
-        box(mesh, rect, 0, .22, DAMP)
+        banded_box(mesh, rect, 0, [(.22, DAMP)])
         for y in (y0, y1):
             side = (y - .018, y + .018)
             for cx in (x0 + (x1 - x0) * .27, x0 + (x1 - x0) * .73):
@@ -318,7 +366,7 @@ def add_bridge(mesh: MeshBuilder, rect, stone: bool, lod: int) -> None:
             box(mesh, (x, y0, x + .17, y1), .38 if stone else .17, .86 if stone else .48, colour)
     if lod == 0 and not stone:
         for y in np.arange(y0, y1, .28):
-            box(mesh, (x0, y, x1, min(y + .025, y1)), .17, .183, DARK)
+            box(mesh, (x0 + .17, y, x1 - .17, min(y + .025, y1)), .17, .183, DARK)
 
 
 def write(path: Path, mesh: MeshBuilder, extra: dict) -> dict:

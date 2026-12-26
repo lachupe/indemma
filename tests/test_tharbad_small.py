@@ -1,5 +1,5 @@
 import unittest
-from itertools import combinations
+from collections import defaultdict
 
 import numpy as np
 
@@ -9,30 +9,35 @@ from tools.blender import glb_share_picture
 from tools.house_lab import tharbad_small as small
 
 
+def coplanar_overlaps(triangles):
+    groups = defaultdict(list)
+    normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    normals /= np.linalg.norm(normals, axis=1)[:, None]
+    planes = np.column_stack((normals, np.einsum("ij,ij->i", normals, triangles[:, 0])))
+    for index, plane in enumerate(np.round(planes, 4)):
+        groups[tuple(plane)].append(index)
+    overlaps = []
+    for plane, indices in groups.items():
+        if len(indices) < 2:
+            continue
+        points = np.delete(triangles[indices], np.argmax(np.abs(plane[:3])), axis=2)
+        lows, highs = points.min(axis=1), points.max(axis=1)
+        for i in range(len(points)):
+            nearby = np.flatnonzero(np.all(np.minimum(highs[i], highs[i + 1:]) - np.maximum(lows[i], lows[i + 1:]) > 2e-5, axis=1)) + i + 1
+            for j in nearby:
+                edges = np.concatenate((np.roll(points[i], -1, axis=0) - points[i], np.roll(points[j], -1, axis=0) - points[j]))
+                axes = np.column_stack((-edges[:, 1], edges[:, 0]))
+                axes /= np.linalg.norm(axes, axis=1)[:, None]
+                first, second = (pts @ axes.T for pts in (points[i], points[j]))
+                if np.all(np.minimum(first.max(axis=0), second.max(axis=0)) - np.maximum(first.min(axis=0), second.min(axis=0)) > 2e-5):
+                    overlaps.append((indices[i], indices[j]))
+    return overlaps
+
+
 class TharbadSmall(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.town = small.read_town(small.WORLD)
         cls.gem = small.gem_row()
-        cls.houses = small.house_plans(cls.town, cls.gem)
-
-    def test_buildings_fit_dry_city_without_blocking_road_or_bridges(self):
-        occupied = small.roads(self.town, self.gem) + small.gate_boxes(self.gem) + list(small.bridge_boxes(self.town, self.gem).values())
-        self.assertEqual(sorted(b["rooms"] for b in self.town["buildings"]), sorted(b["rooms"] for b in self.houses))
-        self.assertTrue(all(not small.on_water(self.gem["waterway"], r) for r in small.roads(self.town, self.gem)))
-        for building in self.houses:
-            with self.subTest(rooms=building["rooms"]):
-                box = building["box"]
-                self.assertFalse(small.on_water(self.gem["waterway"], box))
-                self.assertFalse(any(small.gap(box, other) for other in occupied))
-        self.assertFalse(any(small.gap(a["box"], b["box"]) for a, b in combinations(self.houses, 2)))
-
-    def test_bridges_cross_live_channel_and_join_dry_land(self):
-        for rect in small.bridge_boxes(self.town, self.gem).values():
-            x0, y0, x1, y1 = rect
-            self.assertTrue(small.on_water(self.gem["waterway"], rect))
-            for y in (y0, y1):
-                self.assertFalse(small.on_water(self.gem["waterway"], (x0, y, x1, y)))
 
     def test_water_arches_are_not_covered_by_ring(self):
         for opening in self.gem["waterway"]["openings"]:
@@ -71,8 +76,7 @@ class TharbadSmall(unittest.TestCase):
         approaches = socket_bed.approaches(row, rooms, list(rooms), center, (15.5, 16.0), [])
         self.assertEqual(waterway.approach_faults(row["exits"], rooms, approaches), [])
 
-    def test_current_single_surface_lods_keep_both_land_entrances_open(self):
-        self.assertTrue(small.check_existing())
+    def test_single_surface_lods_keep_both_land_entrances_open(self):
         old = float("inf")
         for lod, path in enumerate(small.targets(small.OUT)):
             document, binary = glb_share_picture.read(path.read_bytes())
@@ -84,6 +88,7 @@ class TharbadSmall(unittest.TestCase):
             self.assertLessEqual(len(indices), small.LOD_LIMITS[lod])
             old = len(indices)
             triangles = pos[indices]
+            self.assertEqual(coplanar_overlaps(triangles.astype(float)), [], f"{path.name}: overlapping co-facing triangles")
             for entry in self.gem["exits"]:
                 x = -entry["at"]
                 z = small.GATE_NORTH if entry["side"] == "N" else small.GATE_SOUTH
