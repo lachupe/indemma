@@ -10,12 +10,13 @@ verification: {"scenario": "webs keep off the walked line and the gem stalactite
 topic_plan: "self"
 fast_check: "cobweb_holds_smoke"
 deep_check: "rock_held_cut_smoke"
-stage: "in-progress"
-branch: "fix/1787-rock-cut-leftovers-1226"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1787-rock-cut-leftovers-1226", "started": "2026-12-26T06:16:34Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "b498d8453bf2", "verdict": "land", "check": ["hung_ways_smoke"], "remaining": "must be merged before the joint bake reaches step 8t; a made-up case for hand-placed webs in cobweb_holds_smoke; the cut of the five authored heights is not reported; pictures of 9280 and 9281", "source": "storage/topics/bugfixing-1224b/review-independent-1787b.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
+worktree: "mume3d-bf-1787"
+stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:31:30Z"}
 ---
 
 # FIX.1787 — A gem stalactite can vanish while the cave ceiling it hangs from stays; and the cost of holding props to the rock is unmeasured
