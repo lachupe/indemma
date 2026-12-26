@@ -10,6 +10,7 @@ import math
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout as ml
 from bake.layout_py import overlay_schema
+from bake.layout_py import rect_index
 from bake.layout_py import space_schema
 from bake.layout_py.godot_values import Vector2
 from bake.shared import exit_rule, grid, vocab
@@ -99,18 +100,39 @@ def inner_footprint(layout, id, side):
         record = layout.frames.spaces[space]
         if space_schema.front_side(record) == side and bool(record.get("inside", False)) and record["display"] != "hidden" \
                 and not space_schema.door_only(record):
-            fit = record["front_fit"]
-            return {"space": space, "at": gm.neg2(fit["toward"]), "size": gm.mul2(fit["size"], grid.CELL_UNITS)}
+            return {"space": space}
     return {}
+
+
+def in_room_units(into, centre, own, at, size):
+    placed = gm.transform_xform(into, gm.v3(at[0] * grid.CELL_UNITS, 0.0, -at[1] * grid.CELL_UNITS))
+    basis = gm.transform_basis(into)
+    east = gm.basis_xform(basis, gm.v3(size[0], 0.0, 0.0))
+    north = gm.basis_xform(basis, gm.v3(0.0, 0.0, -size[1]))
+    return {"at": gm.v2((placed[0] - centre[0] * grid.CELL_UNITS) / own[0], (-placed[2] - centre[1] * grid.CELL_UNITS) / own[1]),
+            "size": gm.v2((abs(east[0]) + abs(north[0])) * grid.CELL_UNITS / own[0], (abs(east[2]) + abs(north[2])) * grid.CELL_UNITS / own[1])}
+
+
+def drawn_fit(layout, record):
+    fit = record["front_fit"]
+    frame = ml.drawn_frame(layout, record["parent"])
+    into = rect_index.frame_in(layout, record["parent"], frame)
+    at = gm.transform_xform(into, gm.v3(fit["at"].x * grid.CELL_UNITS, 0.0, -fit["at"].y * grid.CELL_UNITS))
+    basis = gm.transform_basis(into)
+    east = gm.basis_xform(basis, gm.v3(fit["size"].x, 0.0, 0.0))
+    north = gm.basis_xform(basis, gm.v3(0.0, 0.0, -fit["size"].y))
+    return frame, {"at": gm.v2(at[0] / grid.CELL_UNITS, -at[2] / grid.CELL_UNITS),
+                   "size": gm.v2(abs(east[0]) + abs(north[0]), abs(east[2]) + abs(north[2]))}
 
 
 def stands_before(layout, outside, side, fit):
     towards = ml.OFFSETS[side]
     rel = gm.sub2(fit["at"], ml.centre_of(layout, outside))
-    size = fit["size"]
+    size, room = fit["size"], ml.dims_of(layout, outside)
     out = rel.x * towards.x + rel.y * towards.y
-    along, depth, width = (rel.y, size.x, size.y) if towards.x else (rel.x, size.y, size.x)
-    return out > EDGE and out - depth * 0.5 < HALF_CELL - EDGE and abs(along) < width * 0.5 - EDGE
+    along, depth, width, own = (rel.y, size.x, size.y, room.x) if towards.x else (rel.x, size.y, size.x, room.y)
+    near = out - depth * 0.5
+    return out > EDGE and -own * 0.5 - EDGE < near < HALF_CELL - EDGE and abs(along) < width * 0.5 - EDGE
 
 
 def ways_in(layout, space, record):
@@ -130,13 +152,14 @@ def write_way_fronts(layout):
         if not record or record["display"] == "hidden" or space_schema.door_only(record) or record.get("footprint_by") == "own cells" \
                 or "at" not in fit or "size" not in fit:
             continue
+        frame, shown = drawn_fit(layout, record)
         for outside, direction in ways_in(layout, space, record):
             side = _find(ml.HORIZONTAL, direction)
-            if side < 0 or outside not in layout.rooms or ml.space_of(layout, outside) != record["parent"] \
-                    or not stands_before(layout, outside, side, fit):
+            if side < 0 or outside not in layout.rooms or ml.frame_of(layout, outside) != frame \
+                    or not stands_before(layout, outside, side, shown):
                 continue
-            entry = {"space": space, "at": gm.mul2(gm.sub2(fit["at"], ml.centre_of(layout, outside)), grid.CELL_UNITS),
-                     "size": gm.mul2(fit["size"], grid.CELL_UNITS)}
+            own = gm.mul2(ml.dims_of(layout, outside), rect_index.relief_scale(layout, outside))
+            entry = {"space": space, **in_room_units(gm.IDENTITY, ml.centre_of(layout, outside), own, shown["at"], shown["size"])}
             layout.doors.way_fronts.setdefault(outside, {}).setdefault(side, entry)
 
 
@@ -204,7 +227,6 @@ def clear_doors(layout):
 def place_side_doors(layout):
     doors = layout.doors
     clear_doors(layout)
-    write_way_fronts(layout)
     spaces = layout.frames.spaces
     for space, entered in spaces.items():
         if str(entered["display"]) not in ("portal", space_schema.LEGEND_HOME):

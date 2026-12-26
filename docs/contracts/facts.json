@@ -11475,7 +11475,7 @@
    "sees": "a house that stands before a side's window has its front in the layout wherever its drawn middle falls, inside the room's cell, on its edge or past it",
    "stage": "bake layout",
    "owner": "bake/layout_py/space_doors.py:write_way_fronts",
-   "record": "data/world layout doors.way_fronts {room: {side: {space, at, size: the room's own units from its middle}}}: every front way and further way of a space that is not hidden, no legend door and not footprinted by its own cells, whose front fit stands on the way's line, before the room's middle and starting inside the room's cell, the room being of the space's frame by the layout's room space. It stands beside the record's `inside` clause (space_doors.py:inner_footprint), which still alone decides the side records, the side doors and the floor kept clear",
+   "record": "data/world layout doors.way_fronts {room: {side: {space, at, size: in the unit of way.house_front, written by space_doors.py:in_room_units}}}: every front way and further way of a space that is not hidden, no legend door and not footprinted by its own cells, whose front fit stands on the way's line, before the room's middle, starting inside the world cell and not behind the room's far edge, the room being drawn (layout frame_of, not its membership) in the frame the space's house is drawn in, so it is written after layout_seat.py:realise. It stands beside the record's `inside` clause (space_doors.py:inner_footprint), which still alone decides the side records, the side doors and the floor kept clear",
    "readers": [
     "src/shared/map/space_claims_read.gd:house_front"
    ],
@@ -11493,7 +11493,7 @@
    "sees": "where a house stands inside its room before a side's window and no drawer wrote where it drew the opening, the walk out, the arrival and the doorway of a walk between two spaces stop at the house's front, not behind it at the window; a hidden way tells nothing about others before it is found, while the player's own arrival, who came through it, stops at the front",
    "stage": "game runtime",
    "owner": "src/runtime/app/walker.gd:footprint_front",
-   "record": "the house before the window (src/shared/map/space_claims_read.gd:house_front): the fronting space's inner footprint (inner_footprint), else the layout's way front (way.house_before)",
+   "record": "the house before the window (src/shared/map/space_claims_read.gd:house_front): the fronting space's inner footprint (inner_footprint), else the layout's way front (way.house_before). One unit, for both and for every reader: the room's own, from the room's middle, [east, north], as placement(id) takes it, so a cell's side is 16 whatever the room's size (space_claims_read.gd:in_room_units; the bake's space_doors.py:in_room_units writes the way fronts by it, and its inner_footprint answers only which space)",
    "readers": [
     "src/runtime/app/walker.gd:own_opening",
     "tools/model_door_check.gd"
@@ -11502,7 +11502,8 @@
    "forbid": [],
    "guards": [
     "tests/house_door_point_smoke.gd",
-    "tests/model_door_passage_smoke.gd"
+    "tests/model_door_passage_smoke.gd",
+    "tests/test_way_window_clear.py"
    ],
    "drawn_check": "tests/house_door_point_smoke.gd: on every side with an inner footprint others never stop behind the house's front, the player arrives his step before them, and an unfound hidden way stops where a side without a way does",
    "ticket": "FIX.935",
