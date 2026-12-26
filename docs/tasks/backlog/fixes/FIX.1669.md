@@ -105,3 +105,7 @@ None blocks the landing. 60835 south: the face is 7.67 high and 60817's open nor
 ## Seen in the new world
 
 Correction: 60835 is one of the chasm's void rooms that stay undrawn on purpose, so its picture shows the chasm wall and is no fault.
+
+## Rest at 37927 north
+
+26 Dec: not a slab but the corridor 37921 between the two rooms; moved to MAPEDIT.1538. 9204 east is FIX.1681/FIX.1922 (stones wound inside out).
