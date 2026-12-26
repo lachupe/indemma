@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const OPEN_EDGE: String = "road:west|yard:east"
 const HIDDEN_EDGE: String = "hut:east|yard:west"
-const TILE := Vector4i(0, 0, 0, 0)
+const HOME_TILE := Vector4i(0, 0, 0, 0)
 
 class FixtureSides extends SidePieces:
 	func _init() -> void:
@@ -16,7 +16,7 @@ class FixtureSides extends SidePieces:
 		room_b = PackedStringArray(["yard", "yard"])
 		_lit.resize(2)
 		for room: String in ["road", "yard", "hut"]:
-			add_room_tile(room, TILE)
+			add_room_tile(room, HOME_TILE)
 
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		for key: String in edges:
@@ -133,12 +133,12 @@ func zero_and_positive_fences() -> void:
 
 	check_eq(StreetDressing.fence_side(map, OPEN_EDGE, "road"), 0, "open boundary resolves west side on road")
 	var zero_holder := Node3D.new()
-	check(SideKitDraw.stand_fence(zero_holder, pieces, OPEN_EDGE, TILE, map, 0.0), "zero-height fence consumes edge")
+	check(SideKitDraw.stand_fence(zero_holder, pieces, OPEN_EDGE, HOME_TILE, map, 0.0), "zero-height fence consumes edge")
 	check_eq(zero_holder.get_child_count(), 0, "zero-height fence draws no wall or fence geometry")
 	zero_holder.free()
 
 	var tall_holder := Node3D.new()
-	check(SideKitDraw.stand_fence(tall_holder, pieces, OPEN_EDGE, TILE, map, 2.0), "positive-height fence consumes edge")
+	check(SideKitDraw.stand_fence(tall_holder, pieces, OPEN_EDGE, HOME_TILE, map, 2.0), "positive-height fence consumes edge")
 	check(tall_holder.get_child_count() > 0, "positive-height fence builds fence geometry")
 	tall_holder.free()
 	check(not StreetDressing.fenced(map, "road", 0, {OPEN_EDGE: {"height": 0.0}}), "open boundary leaves the street unfenced")
@@ -162,8 +162,12 @@ func hidden_way_concealed_until_learned() -> void:
 		"frame": {"kind": WayObject.FREE_FRAME, "size": [1.4, 2.4]},
 		"leaf": {"kind": "plank", "material": "timber", "file": "", "hinge": "a", "pivot": "left", "size": [1.4, 2.4]},
 		"faces": {
-			"a": {"room": "hut", "far": "yard", "frame": "", "dir": "east", "exit": true, "wall": "kit", "secret": true, "covered": false, "cover": null, "window": {"at": [8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
-			"b": {"room": "yard", "far": "hut", "frame": "", "dir": "west", "exit": true, "wall": "kit", "secret": true, "covered": true, "cover": {"of": "kit", "family": "worked", "kit": "", "reach": [0.5, 0.5]}, "window": {"at": [-8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+			"a": {"room": "hut", "far": "yard", "frame": "", "dir": "east", "exit": true, "wall": "kit", "secret": true,
+				"covered": false, "cover": null,
+				"window": {"at": [8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+			"b": {"room": "yard", "far": "hut", "frame": "", "dir": "west", "exit": true, "wall": "kit", "secret": true,
+				"covered": true, "cover": {"of": "kit", "family": "worked", "kit": "", "reach": [0.5, 0.5]},
+				"window": {"at": [-8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
 		},
 	}
 	var file := WayRecords.new()
