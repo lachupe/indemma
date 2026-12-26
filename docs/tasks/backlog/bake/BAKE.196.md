@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake worker"
 verification: {"test": "space_shell_smoke green three times on a loaded machine and red with a planted stall"}
 topic_plan: "self"
 fast_check: "tests/space_shell_smoke.gd"
 deep_check: "the runs on the rented machine"
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "in-progress"
+branch: "perf/bake-196-1225"
+worktree: "mume3d-bake-196"
+stage_note: "fixes after the review"
+assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-196", "branch": "perf/bake-196-1225", "started": "2026-12-26T00:18:10Z"}
 ---
 
 # BAKE.196 — space_shell_smoke goes red on a busy machine: "The window settled" waits by the clock or a frame count, not for the thing itself
