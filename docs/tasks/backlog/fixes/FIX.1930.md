@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "an unfound hidden side is laid like its neighbours, checked over all of them by a smoke"}
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "two pictures, unfound and found"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1922-wall-gaps-1226"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T16:56:29Z"}
 ---
 
 # FIX.1930 — The side of a hidden way gets no window while the walls like it do, which tells of the way
