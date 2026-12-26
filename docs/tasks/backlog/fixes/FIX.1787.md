@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "webs keep off the walked line and the gem stalactite stays"}
+topic_plan: "self"
+fast_check: "cobweb_holds_smoke"
+deep_check: "rock_held_cut_smoke"
 ---
 
 # FIX.1787 — A gem stalactite can vanish while the cave ceiling it hangs from stays; and the cost of holding props to the rock is unmeasured
