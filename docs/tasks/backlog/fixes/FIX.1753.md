@@ -5,16 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "fixer-1753"
+owner: "unassigned"
 verification: {"scenario": "Black slate ceilings in 119778 119779 and 119800 draw dark slate while white/unnamed elven stone stays pale"}
 topic_plan: "self"
 fast_check: "test_readings_materials.py, ceilings_smoke"
 deep_check: "pictures of 119779 and 119800 after bake"
 implementers: ["fixer-1753"]
-stage: "in-progress"
-branch: "fix/1753-black-slate-ceiling-1226"
-worktree: "mume3d-bf-1753"
-assignment: {"session": "fixer-1753", "name": "fixer-1753", "machine": "archalpha", "worktree": "mume3d-bf-1753", "branch": "fix/1753-black-slate-ceiling-1226", "started": "2026-12-25T23:09:01Z"}
 ---
 
 # FIX.1753 — A ceiling of black slate is drawn as pale dressed stone (119778, 119779, 119800)
