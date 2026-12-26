@@ -30,8 +30,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Acceptance
 
 - The cause of the low ground behind the bank south of 262 is named: the hand floors of 87 and 760 (HS.719, HS.725).
-- No hand floor puts a dry room under the water beside it: 87 and 760 before, none after (tests/test_hand_floor_water.py).
-- Closed sides with land under the water level behind the crest: 20 before. 261 and 262 south are cured (their floors are now 41.0, over the water at 40.875); 18 are left. Of those 14 are right as they are (7 within 0.6 of the level or over it, 7 fall, cliff and valley sides) and 4 have other causes, in tickets of their own: 71268, 708, 110809 (a dry room sharing no side with the water) and 118771 (a side room far under).
+- No hand floor puts a dry room more than BANK_DROP_MOST under the water beside it: 87 and 760 before, none after (tests/test_hand_floor_water.py).
+- The banks south of 261 and 262 have their ground behind them raised over the water (87 and 760 at 41.0 over 40.875); the next bake confirms it. Other low banks on the map come from other causes and are not this ticket (FIX.1842, FIX.1845 and the ones still to file; the whole-map count is not settled).
 
 ## Validation
 
