@@ -46,7 +46,7 @@ Indemma's [map seed](map-seed.md) owns the integer grid and room graph (ADR 0265
 `Grid.SIDES` is `west, north, east, south` and `Grid.OFFSETS` the step to each neighbour (MMapper's y points north).
 `MapRoomView` keeps aliases of these.
 
-`MapCatalogue` takes the bake's `map.var` where it was made of this very seed, else reads the seed's text, on the loader thread, and makes `layout` (a `MapLayout`) over its own rooms and cells.
+`MapCatalogue` takes the bake's `map.var` where the release's `manifest.json` says it was made of this very seed, else reads the seed's text, on the loader thread, and makes `layout` (a `MapLayout`) over its own rooms and cells.
 Every room of the map is in it, also with Discovery mode on; the views ask `DiscoveryPolicy` what they may draw.
 
 **Room keys.** In a file a room is named by its identity (ADR 0255, FIX.915), never by the map file's hash nor by its words:
@@ -159,7 +159,7 @@ its shape at the room's scale (`LocalSpaceRoot.unstretch_by()`), and its people 
 the middle of the stretch they share (`RectIndex.way_crossing()`), moved off it by the pair's own small seeded shift,
 at most `CROSSING_SHIFT` (2 units), between two one-cell rooms of open country (`crossing_shift()`); both rooms' road
  ends, the opening and the exit's marker stand there. A way with a frame takes no shift: its gate, arch or portal stands
- at the middle of the side (`MapLayout.framed_sides`, fact `way.framed_side`). A road through a room eases from crossing to
+ at the middle of that stretch (`MapLayout.framed_sides`, fact `way.framed_side`). A road through a room eases from crossing to
  crossing and meanders (`road_line.gdshaderinc`, `RoadLines.road_line()`), the same lines on the floor and on the land. A narrow
  lane (`data/house_kit/street_widths.json`) bends by the same curve from its room's middle to its opening at each end
  (`StreetDressing.lane_bend()`): its kerbs, its paving, its lamps and the houses at its sides follow. The window

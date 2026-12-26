@@ -187,7 +187,7 @@ def _rows(results, name, owner, pick, at=0):
 def merged(rooms, results, story, land_hills):
     """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (bake/land/window_solve.py window_payload()),
     `story` (the stage's own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
-    numbers, an area's) are kept per window under "by_window"; the counts that can be recounted are."""
+    numbers) are kept per window under "by_window"; the counts that can be recounted are."""
     owner = _owner(rooms, results)
     height = _per_room(results, "height", owner)
     rh_height = _per_room(results, "rh_height", owner)
@@ -199,18 +199,12 @@ def merged(rooms, results, story, land_hills):
     for name in SORTED_ROWS:
         solve[name] = sorted(_rows(results, name, owner, lambda p, n: p["solve"].get(n)), key=lambda f: (int(f[0]), int(f[1])))
     solve["first_solve_local"] = None
-    first_window = next(iter(results.values()))["solve"]
-    solve["areas"] = {}
-    for payload in results.values():
-        for name, row in (payload["solve"].get("areas") or {}).items():
-            solve["areas"].setdefault(name, row)
     short = _rows(results, "short", owner, lambda p, n: (p["solve"].get("hills") or {}).get(n))
     beyond = _rows(results, "beyond", owner, lambda p, n: (p["solve"].get("hills") or {}).get(n))
     solve["hills"] = {"bodies": land_hills, "rooms": len(solve["landform"]),
                       "lifted": len(_rows(results, "hill_lifted", owner, lambda p, n: [[i] for i in p.get(n) or ()])),
                       "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}
     solve["canyons"] = {"by_window": {_name(b): p["solve"].get("canyons") for b, p in results.items()}}
-    del first_window
     if story is not None:
         for name in STORY_PER_ROOM:
             story[name] = _per_room(results, name, owner, lambda p, n: (p["story"] or {}).get(n))

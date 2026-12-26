@@ -106,7 +106,7 @@ class KeptWorld(unittest.TestCase):
         other = {"kit": "cave", "piece": "gate", "file": "old/gate"}
         path = os.path.join(self.world, "edges.json.gz")
         with gzip.open(path, "wt") as handle:
-            json.dump({"kit_table": old, "edges": [{"a": "1", "doorway": way}, {"a": "2", "climb_doorway": wide, "doorway": other}]}, handle)
+            json.dump({"kit_table": old, "edges": [{"a": "1", "doorway": way}, {"a": "2", "doorway_a": wide, "doorway": other}]}, handle)
         with mock.patch("bake.room_rules.wall_kits.kit_path", side_effect=lambda own: own), \
                 mock.patch("bake.edges.kit_face.model_file", side_effect=lambda own: own.replace("../", "").replace(".glb", "")):
             self.assertEqual(preflight.renew_kits(self.world, new), (1, 4))
@@ -115,7 +115,7 @@ class KeptWorld(unittest.TestCase):
             self.assertEqual(preflight.renew_kits(self.world, new), (0, 0), "a copy with this code's table is left")
         self.assertEqual(doc["kit_table"], new)
         self.assertEqual(doc["edges"][0]["doorway"], {**way, "file": "new/gate", "drawn": "new/gate", "arch": "new/gate"})
-        self.assertEqual(doc["edges"][1]["climb_doorway"], {**wide, "arch": "new/gate"})
+        self.assertEqual(doc["edges"][1]["doorway_a"], {**wide, "arch": "new/gate"})
         self.assertEqual(doc["edges"][1]["doorway"], other)
 
     def test_a_rule_failure_or_a_crash_is_red(self):

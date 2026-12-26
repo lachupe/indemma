@@ -212,6 +212,11 @@ where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at
 `RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). On a play zone a figure keeps half
 its own width (`HALF_WIDTH` at its drawn size) in from the edge.
 
+The heap comes to be known after the people: MUME's position of a room comes first, its `MMapper.Room.Contents` later.
+The first listing since the room was entered lays the heap under the crowd as if it had lain there all along, so whoever
+stood on its place stands clear of it at once; a thing that comes to lie there later (`MMapper.Char.Item`, a later look)
+makes them walk aside (`RoomOccupants.take_listing()`, fact `crowd.listing`). The player's figure is never moved.
+
 Everyone fits on the floor (FEAT.757, fact `crowd.spacing`): `RoomOccupantsCrowd.lay_out()` lays the whole room, those
 fighting, the group and the riders with the rest, at a level, and takes the first level at which everyone has a legal
 place of their own. Level 0 is full size and spacing, so a room with few people is never touched. The first `TIGHT_LEVEL`
@@ -320,7 +325,8 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 5. What `Placement.place()` stood on the land is where its footing says, against `GroundHeight.at()` through the
    node's real transforms (`tests/placement_contract_smoke.gd`).
 6. Props keep out of the middle, the approaches, the ways' wells and each other (`PropSlots.find_slot()`,
-   `tests/props_smoke.gd`).
+   `tests/props_smoke.gd`). Indoors the floor is the room's whole play area, so only a kind row's `off_stand` keeps its
+   pieces off the figure's spot there (`tests/props_rubble.gd`).
 7. Mobs are never props; a contents line on a mob's gear earns nothing (`RoomProps`).
 
 ## How to verify

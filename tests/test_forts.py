@@ -35,6 +35,12 @@ class Forts(unittest.TestCase):
     def test_the_drawn_file_is_what_the_places_say(self):
         self.assertEqual(loaded("house_kit", "outer", "forts.json"), json.loads(json.dumps(self.made)))
 
+    def test_fort_plans_never_target_rejected_spaces(self):
+        spaces = loaded("overlays", "layout_hand.json")["spaces"]
+        for key in self.spec:
+            space = key.partition("|")[0]
+            self.assertNotEqual(spaces.get(space, {}).get("state"), "rejected", key)
+
     def test_each_place_quotes_the_words_it_is_built_from(self):
         for space, spec in self.spec.items():
             self.assertTrue(spec["from"], space)

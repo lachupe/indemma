@@ -63,6 +63,6 @@ def window_payload(height, rh_height, neighbours, report, solve, story, story_so
     """What a window's solve hands the merge: its state after the story's solve, before the gems' nodes are taken out, and `rh_height`,
     the heights room_heights() left (its report's table and steps are counted on them)."""
     return {"height": dict(height), "rh_height": dict(rh_height), "neighbours": {i: list(v) for i, v in neighbours.items()}, "report": report,
-            "solve": {k: v for k, v in solve.items() if k not in ("house_rooms", "house_spaces", "sea_cliffs")},
+            "solve": {k: v for k, v in solve.items() if k not in ("house_rooms", "house_spaces", "sea_cliffs", "areas")},
             "story": {k: story[k] for k in STORY_PER_ROOM + ("guarantees",) if k in story} if story is not None else None,
             "story_solved": story_solved}

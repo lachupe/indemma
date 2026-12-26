@@ -1,0 +1,116 @@
+class_name HungOnRock
+extends RefCounted
+
+const SHIFT: StringName = &"rock_shift"
+const COVERED: float = -0.08
+const FLOATING: float = 0.08
+const SUNK: float = 0.02
+const PLATE_OFF: float = 0.02
+const STEPS: int = 3
+const ACROSS: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
+const UP: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
+
+static func wanted(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	return overlay != null and catalogue.room_table.has(id) and overlay.room_items(catalogue, id).any(
+		func(item: Dictionary) -> bool: return _hangs(PropNames.kind_row(PropNames.kind_of(str(item["prop"])))))
+
+static func _hangs(spec: Variant) -> bool:
+	if spec is Dictionary:
+		return (spec as Dictionary).has("hang") or (spec as Dictionary).values().any(_hangs)
+	return spec is Array and (spec as Array).any(_hangs)
+
+static func hang_all(group: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+	for holder: Node in group.get_children():
+		hang(holder as Node3D, room, catalogue)
+
+static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+	var job: CaveWebSeats = CaveWebSeats.of(room)
+	if job == null or holder == null or holder.has_meta("exact"):
+		return
+	var hung: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false).filter(
+		func(node: Node) -> bool: return node.has_meta("hung"))
+	if hung.is_empty():
+		return
+	job.wait_done()
+	var out: Vector3 = holder.basis.z.normalized()
+	var ways: Array[Vector3] = [out, -room.normals[PropSlots.nearest_side(room, holder.position)]]
+	var reached: bool = PropSlots.reaches_way(catalogue, room, holder)
+	for part: Array[Node] in _parts(holder, hung):
+		for way: Vector3 in ways:
+			var by := Vector3.ZERO
+			for step: int in range(STEPS):
+				var next: Vector3 = way * _shift(job, holder, part, way)
+				if next.is_zero_approx():
+					break
+				_move(holder, part, next)
+				by += next
+			if by.is_zero_approx():
+				break
+			if reached or not PropSlots.reaches_way(catalogue, room, holder):
+				for node: Node in part:
+					node.set_meta(SHIFT, by)
+				break
+			_move(holder, part, -by)
+	_mounts(job, holder, out)
+	holder.set_meta("extent", MapProps.extent_of(holder))
+
+static func _parts(holder: Node3D, hung: Array[Node]) -> Array[Array]:
+	var parts: Array[Array] = []
+	if hung.size() == 1:
+		parts.append(holder.get_children())
+		return parts
+	for mesh: Node3D in hung:
+		var part: Array[Node] = [mesh]
+		part.append_array(holder.get_children().filter(func(node: Node) -> bool:
+			return node.name.begins_with("Mount") and is_equal_approx((node as Node3D).position.x, mesh.position.x)))
+		parts.append(part)
+	return parts
+
+static func _shift(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> float:
+	var most: float = -INF
+	var covered: bool = false
+	for child: Node in part:
+		var meshes: Array[Node] = child.find_children("*", "MeshInstance3D", true, false)
+		meshes.append(child)
+		for node: Node in meshes:
+			var mesh := node as MeshInstance3D
+			if mesh == null or not mesh.has_meta("hung"):
+				continue
+			var box: AABB = NatureMeshes.relative_transform(mesh, holder) * mesh.mesh.get_aabb()
+			for u: float in ACROSS:
+				for v: float in UP:
+					most = maxf(most, job.proud(holder.transform * (box.position + Vector3(box.size.x * u, box.size.y * v, 0.0)), way))
+			var flames: Array[Node] = mesh.find_children("*", "FireView", true, false)
+			var head: Vector3 = box.get_center() if flames.is_empty() \
+				else NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
+			covered = covered or job.proud(holder.transform * head, way) > COVERED
+	if most == -INF or not (covered and most > 0.0 or most < -FLOATING):
+		return 0.0
+	return most - SUNK
+
+static func _move(holder: Node3D, part: Array[Node], by: Vector3) -> void:
+	var local: Vector3 = holder.basis.inverse() * by
+	for child: Node in part:
+		if child is Node3D:
+			(child as Node3D).position += local
+
+static func _mounts(job: CaveWebSeats, holder: Node3D, out: Vector3) -> void:
+	var plates: Array[Node] = holder.get_children().filter(
+		func(node: Node) -> bool: return node.name.begins_with("Mount") and not node.name.begins_with("MountArm"))
+	for node: MeshInstance3D in plates:
+		var back: float = job.proud(holder.transform * node.position, out)
+		if back == -INF or absf(back + PLATE_OFF) <= FLOATING:
+			continue
+		var was: float = node.position.z
+		node.position.z += (back + PLATE_OFF) / holder.scale.z
+		for other: Node in holder.get_children():
+			var arm := other as MeshInstance3D
+			if arm == null or not arm.name.begins_with("MountArm") \
+					or not is_equal_approx(arm.position.x, node.position.x) or absf(arm.position.y - node.position.y) > 0.1:
+				continue
+			var size: Vector3 = arm.mesh.get_aabb().size
+			var end: float = arm.position.z + size.z * 0.5
+			var start: float = arm.position.z - size.z * 0.5 + node.position.z - was
+			var reach: float = maxf(end - start, 0.1)
+			arm.mesh = MaterialLibrary.shapes().box(Vector3(size.x, size.y, reach))
+			arm.position.z = end - reach * 0.5

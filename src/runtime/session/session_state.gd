@@ -106,3 +106,9 @@ func up() -> bool:
 ## A character is out of the game with the session up: at the menu, rented or quit.
 func away() -> bool:
 	return game in ["rented", "quit", "menu"]
+
+func driving() -> bool:
+	return role == "driving" or role == "shared"
+
+func shared() -> bool:
+	return role == "shared"

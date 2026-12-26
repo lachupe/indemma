@@ -98,9 +98,47 @@ static func inner_footprint(layout: MapLayout, id: String, side: int) -> Diction
 	for space: StringName in SpaceRead.fronts_from(layout, id):
 		var record: Dictionary = layout.frames.spaces[space]
 		if SpaceSchema.front_side(record) == side and bool(record.get("inside", false)) and record["display"] != "hidden" and not SpaceSchema.door_only(record):
+			var parent := StringName(str(record.get("parent", "")))
+			if parent.is_empty():
+				parent = MapLayout.WORLD
 			var fit: Dictionary = record["front_fit"]
-			return {"space": space, "at": -(fit["toward"] as Vector2), "size": (fit["size"] as Vector2) * Grid.SIZE}
+			var sized: Vector3 = RectIndex.size_basis(layout, id).get_scale()
+			var found: Dictionary = in_room_units(RectIndex.frame_in(layout, parent, layout.frame_of(id)), layout.centre_of(id), Vector2(sized.x, sized.z), fit["at"], fit["size"])
+			found["space"] = space
+			return found
 	return {}
+
+static func in_room_units(into: Transform3D, centre: Vector2, own: Vector2, at: Vector2, size: Vector2) -> Dictionary:
+	var placed: Vector3 = into * (Vector3(at.x, 0.0, -at.y) * Grid.SIZE)
+	var east: Vector3 = into.basis * Vector3(size.x, 0.0, 0.0)
+	var north: Vector3 = into.basis * Vector3(0.0, 0.0, -size.y)
+	return {"at": (Vector2(placed.x, -placed.z) - centre * Grid.SIZE) / own,
+		"size": Vector2(absf(east.x) + absf(north.x), absf(east.z) + absf(north.z)) * Grid.SIZE / own}
+
+static func house_front(layout: MapLayout, id: String, side: int) -> Dictionary:
+	var inner: Dictionary = inner_footprint(layout, id, side)
+	if not inner.is_empty():
+		return inner
+	return (layout.doors.way_fronts.get(id, {}) as Dictionary).get(side, {})
+
+const HOUSE_CLEAR: float = 0.3
+
+static func front_reach(layout: MapLayout, id: String, side: int) -> float:
+	var house: Dictionary = house_front(layout, id, side)
+	if house.is_empty():
+		return INF
+	var towards: Vector3i = Grid.OFFSETS[side]
+	var at: Vector2 = house["at"]
+	var size: Vector2 = house["size"]
+	return at.x * towards.x + at.y * towards.y - (size.x if towards.x != 0 else size.y) * 0.5
+
+static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: float) -> float:
+	if catalogue.layout == null:
+		return free
+	var near: float = front_reach(catalogue.layout, id, side) - HOUSE_CLEAR
+	if near >= free or near < -Grid.SIZE * 0.5 or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+		return free
+	return near
 
 static func building_beside(layout: MapLayout, id: String, side: int) -> bool:
 	if layout.frames.spaces.is_empty():
