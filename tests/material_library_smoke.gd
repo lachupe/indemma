@@ -19,6 +19,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	check_library()
+	check_generated_textures()
 	check_props()
 	check_portal()
 	check_roof()
@@ -115,6 +116,25 @@ func check_library() -> void:
 	MaterialLibrary.pin("res://no/such/model.glb")
 	check(MaterialLibrary.pinned() == 0, "nothing is pinned for a path that is no scene")
 	check(MaterialLibrary.size() >= 7, "the configurations are counted apart from the twins and the kept (%d)" % MaterialLibrary.size())
+
+func check_generated_textures() -> void:
+	var image := Image.create_empty(2, 2, false, Image.FORMAT_RGBA8)
+	var first := ImageTexture.create_from_image(image)
+	var second := ImageTexture.create_from_image(image)
+	var normal := ImageTexture.create_from_image(image)
+	var other := ImageTexture.create_from_image(image)
+	var plain := MaterialLibrary.textured("base", first, normal)
+	check(MaterialLibrary.textured("again", first, normal) == plain, "a repeated generated pair shares the material")
+	var changed := MaterialLibrary.textured("base", second, normal)
+	check(changed != plain and changed.albedo_texture == second, "a generated albedo keeps its identity")
+	var relief := MaterialLibrary.textured("base", first, other)
+	check(relief != plain and relief.normal_texture == other, "a generated normal keeps its identity")
+	check(MaterialLibrary.textured("base", first) != plain, "no normal differs from a generated normal")
+	var dim := MaterialLibrary.reskinned(plain, second, 0.25)
+	var bright := MaterialLibrary.reskinned(plain, second, 0.2501)
+	check(dim != bright and is_equal_approx(dim.emission_energy_multiplier, 0.25)
+		and is_equal_approx(bright.emission_energy_multiplier, 0.2501), "different emission energies keep their own reskins")
+	check(MaterialLibrary.reskinned(plain, second, 0.25) == dim, "the same energy reuses its reskin")
 
 ## Every material a built prop's pieces are drawn in, in order.
 static func materials_of(node: Node) -> Array[Material]:
