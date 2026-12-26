@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-26
+
+Rest of FIX.1948 (1948-findings.md): cloth walls exist (CANVAS, LEATHER in wall_pieces.gd), a cloth or hide ceiling kind, mesh and texture do not; data/vocab/roof_words.json WOOD_BUILT gives a tent a timber roof. Floors: 18795 and 13765 stand on paving in the pictures (seen-1948/tents-before-bake.png); read their words first. A new look: show the user a picture before landing.
