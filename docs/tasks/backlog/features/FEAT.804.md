@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1553"]
 owner: "unassigned"
 request_id: "7d9c3d417fa503d72592d4f067c26cda"
 requested_at: "2026-12-26T21:56:25Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"test": "a click on riding runs dismount"}
+topic_plan: "self"
+fast_check: "tests/posture_controls_smoke.gd"
+deep_check: "none: HUD only"
 ---
 
 # FEAT.804 — clicking on ride should dismount. for example right click dismounts
