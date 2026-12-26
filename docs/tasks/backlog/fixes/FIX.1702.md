@@ -81,3 +81,7 @@ Found while curing FIX.1688. Seven elven rooms whose own words name stone overhe
 - remaining: the bake; pictures of 8071 111187 111188 119779 119800 and outside 17480; lay_roof_record removed after the bake
 - source: storage/topics/bugfixing-1224b/review-independent-1702.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, looking up, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-165913-934763/pics/u*.png. 8071, 111187, 111188: pale dressed stone overhead. 119778, 119779, 119800 and 102075: a dark blotched stone, right for their words (black slate). 17480 from outside: no fault seen (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/b17480.png). Left: remove lay_roof_record from ceilings_smoke.
