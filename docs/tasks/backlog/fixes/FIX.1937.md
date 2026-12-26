@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## Diagnosis, waits for FIX.1754
 
 26 Dec: bank = built_lift (relief_maths.gd, WALL_REACH 1.0) lifts the lower room's floor the whole drop in the last unit before the wall; 7 sides in 4 lava rooms, 19 sides in dry built rooms. Bridge: bridge_cross takes the room's own length; 27 rooms, 6 arm ends without any way. Not cured. Notes 1937-findings.md. Build it on top of FIX.1754.
+
+## State, 2026-12-26 evening
+
+f24b597f25: the floor's bank before a wall that holds the drop is gone in the data (38 sides -> 0). The dark panel at 116587 west still stands in the picture: that side has wall pieces only at the higher floor until the 7s bake of FIX.1754 lays the lower course. Look again after that bake. Bridge end not changed.
