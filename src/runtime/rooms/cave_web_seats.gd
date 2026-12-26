@@ -161,7 +161,7 @@ static func why_none(room: Node) -> String:
 		return "the drawn rock could not be read, so no web was measured"
 	return "no drawn rock holds a web here"
 
-static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], side: int, toward: String) -> Dictionary:
+static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], side: int, toward: String, near: Vector3 = Vector3.INF) -> Dictionary:
 	var job: CaveWebSeats = of(room)
 	if job == null:
 		return {}
@@ -172,7 +172,11 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 	var wished: int = side if side >= 0 else Grid.SIDES.find(toward)
 	var named: int = wished if spans else side
 	var over_stairs: Dictionary = {}
-	for seat: Dictionary in job.offered(wished, spans, side):
+	var offers: Array[Dictionary] = job.offered(wished, spans, side)
+	if near.is_finite():
+		offers = offers.filter(func(seat: Dictionary) -> bool: return not bool(seat["raised"]))
+		offers.sort_custom(func(one: Dictionary, other: Dictionary) -> bool: return _nearer(one, other, near))
+	for seat: Dictionary in offers:
 		var position: Vector3 = seat["position"]
 		var out: Vector3 = seat["out"]
 		var height: float = seat["height"]
@@ -222,6 +226,15 @@ func offered(wished: int, spans: bool, side: int) -> Array[Dictionary]:
 				if ranked[0] == rank:
 					offered.append(ranked[1])
 	return offered
+
+static func _nearer(one: Dictionary, other: Dictionary, near: Vector3) -> bool:
+	var small: bool = float(one["height"]) < SEEN_LEAST
+	if small != (float(other["height"]) < SEEN_LEAST):
+		return not small
+	var aim := Vector2(near.x, near.z)
+	var first: Vector3 = one["position"]
+	var second: Vector3 = other["position"]
+	return aim.distance_squared_to(Vector2(first.x, first.z)) < aim.distance_squared_to(Vector2(second.x, second.z))
 
 static func _open_normals(room: MapRoomView, named: int) -> Array[Vector3]:
 	var found: Array[Vector3] = []
