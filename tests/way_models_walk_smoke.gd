@@ -112,6 +112,7 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var middled: Vector3 = drawn
 	var leaf: float = NAN if beside or icon.has_meta("mouth_front") else leaf_middle(icon)
 	if is_finite(leaf):
+		middled = in_room.affine_inverse() * (made.transform * icon.transform * Vector3(box.get_center().x, door.y, door.z))
 		drawn = in_room.affine_inverse() * (made.transform * icon.transform * Vector3(leaf, door.y, door.z))
 	var walk: Vector3 = walk_past(made, room, side)
 	var scale: float = in_room.basis.get_scale()[0 if side % 2 == 1 else 2]
