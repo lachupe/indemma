@@ -29,7 +29,9 @@ A proposed order; the user has not set one. Each step files tickets only for wha
 4. **Layout at several screen sizes**, window by window, for clipped or overlapping panels. Done 2026-12-25: audited all
    24 registered windows/dialogs and Shop/Guild/Inn at 1280x720, 1600x900 and 1920x1080; fixed autowrap `AcceptDialog`
    sizing in `WindowPlace.popup()` (FIX.1752: `MapRequestsPage`, `DataProgramDialog`, `RequestPictureDialog`).
-5. **Saved plans.** Turn the sessions of steps 1 and 2 worth repeating into `tools/play_tests/` files.
+5. **Saved plans.** Done 2026-12-26: added repeatable stand-in plans `tools/play_tests/trading.txt` (Inn, Trophies, Shop,
+   Guild FIX.1744 & room-change FIX.1731) and `tools/play_tests/news.txt` (News list & reading a post) plus `Tree` text
+   reading in `Inspector` (FEAT.795); both verified live via `play_server.py check`.
 6. **With the user, on the real MUME** (tell them before and after): the text of score, skills, shop, inn and guild,
    position tracking while walking, and "Let another client connect" to look into their running game.
 
