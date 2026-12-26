@@ -1,17 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FrameLand (FEAT.231 C), the reader and the drawer, on a made-up frame_land: one frame of 2 by 1 cells (4 by 2 points at 2 a cell), its west half a
-# body of sea (bed -1.5, level 0) and its east half open land standing 3 up, rock never drawn. The file decodes; the land's mesh is built with a face
-# at the drop; the water sheet is at the body's level, as the sea's; a room's middle in the body is a room of the sea, whose water the land's sheet draws alone. FIX.449: the surround's
-# rock round a room under rock a storey up keeps under the land's rooms and water (SurroundField.cap_at()). The land is cut at the storey
-# shown (the east half is storey 1's): with storey 0 shown no point or face stands over storey 0's cut; with the top storey shown it is whole.
-# FIX.504: a room drawn with the storey shown has no land over its floor, whatever the cut or the land's height there.
-# FEAT.261 and FIX.1918, the frame's edge (check_edge(), a frame of 12 by 10 cells): no skirt; the land eases to each side's far level, so no
-# vertical step stands there; past the border the border's own cross-section goes straight on; the taper never raises a point and leaves a
-# room's floor as it is; a sea's or a river's body on the border goes on over the far plane to the horizon.
-#
-#   ./run.sh --headless --script tests/frame_land_made_up_smoke.gd
 
 func _initialize() -> void: call_deferred("run")
 
@@ -553,7 +542,6 @@ func run() -> void:
 	check(land.body_at(&"f", Vector2(1.5, 0.0)).is_empty(), "a room on the land is in no body")
 	check(land.sheet_of(&"f", "a", Rect2(-0.5, -0.5, 1.0, 1.0)) and not land.sheet_of(&"f", "a", Rect2(1.0, -0.5, 1.0, 1.0)),
 		"the land's sheet draws the water of a room in its own body (its own plate is hidden: one surface), not a dry room's")
-	# FIX.519: a room of water over or under another room's body (a flooded room under the pool, "b") is not the body's: it keeps its floor.
 	check(not land.sheet_of(&"f", "b", Rect2(-0.5, -0.5, 1.0, 1.0)), "a room in another room's body keeps its own floor and water")
 	check(land.water_under(&"f", Rect2(-0.5, -0.5, 1.0, 1.0)) and not land.water_under(&"f", Rect2(1.0, -0.5, 1.0, 1.0)),
 		"the land's sheet is the water under a deck in a body, so the deck lays none of its own; a deck on the land is over no body")
@@ -632,7 +620,6 @@ func check_edge() -> void:
 	var north: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 0)
 	var south: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 20)
 	var cell: float = (east - west) / 12.0
-	# FIX.1918: each dry side runs on at its own border's level (its middle point); the west side is all sea.
 	var edge: Dictionary = {}
 	var highest: float = -INF
 	var room_floor: bool = false
@@ -689,7 +676,6 @@ func check_edge() -> void:
 				overlaps += 1
 		check(points.size() > 0 and overlaps == 0, "Land and sea leave the opening clear across the frame boundary")
 
-## The height of the drawn ground over the window point `at`: the highest triangle of `verts` over it, -INF where none lies there.
 func height_under(verts: PackedVector3Array, at: Vector2) -> float:
 	var out: float = -INF
 	for k: int in range(0, verts.size(), 3):

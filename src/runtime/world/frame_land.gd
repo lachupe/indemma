@@ -14,21 +14,12 @@ const ROCK: int = FrameLandFile.ROCK
 const WATER: int = FrameLandFile.WATER
 ## The bed's colour against the land's.
 const BED_SHADE: float = 0.55
-## The frame's edge (FEAT.261, step 7 of the instance land study): the land no longer goes on past its border as a skirt (each border point
-## carried 3000 units out at its own height: a slab at the horizon, and a wall striped along it wherever two border points stood apart).
-## Each side of the frame has its own far level (far_levels()): its dry border's (FIX.1918). The land's own points within EDGE_CELLS cells
-## of the border that stand over it fall to it along a wandering line (EDGE_WANDER of the band, a noise of the world's position), drawn as
-## slopes. Past the border the far plane reaches FAR into the haze and carries the drawn border straight on (add_far()): the field at the
-## side's level, what lies lower (a river's cut and its banks, a slope down) at its own, and each stretch of a body's points on the border
-## with its sheet to the horizon (MAPEDIT.1465). The taper only ever lowers a point and never touches a room's (ROOM) point or a corner
-## of one.
 const EDGE_CELLS: float = 2.0
 const EDGE_WANDER: float = 0.45
 const EDGE_SEED: int = 261
 const EDGE_FREQUENCY: float = 0.004
 ## How far the far plane reaches past the land's border (the instance haze has taken everything long before).
 const FAR: float = 3000.0
-## The far level under the lowest point of the band, for a frame with no dry border (far_levels()).
 const FAR_UNDER: float = 1.0
 ## The far plane's colour against the land's ground, a little darker for depth.
 const FAR_SHADE: float = 0.85
@@ -609,9 +600,6 @@ static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug:
 static func edge_band(per: int, wide: int, deep: int) -> int:
 	return mini(int(round(EDGE_CELLS * float(per))), mini(wide, deep) / 4)
 
-## The far level of each side (north, south, west, east): the middle height of the dry land on that border (FIX.1918: no rock, no room, no
-## water). A side with no dry land takes the lowest of the others'; a frame with none takes FAR_UNDER under the lowest point within `band`
-## points of its border that is no rock and no room, and NAN where there is no such point either.
 static func far_levels(heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, wide: int, deep: int,
 		band: int) -> PackedFloat32Array:
 	var out := PackedFloat32Array([NAN, NAN, NAN, NAN])
@@ -639,23 +627,15 @@ static func far_levels(heights: PackedFloat32Array, kinds: PackedByteArray, wate
 			out[side] = lowest
 	return out
 
-## The point `t` along side `side` (north, south, west, east) of the land.
 static func border_point(wide: int, deep: int, side: int, t: int) -> int:
 	return [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
 
-## The level the border of `side` eases to at its corner `t` of `along`: the side's own, meeting the lower of the two sides at each end
-## over `reach` points.
 static func side_level(far: PackedFloat32Array, side: int, t: int, along: int, reach: int) -> float:
 	var own: float = far[side]
 	var first: float = minf(own, far[2 if side < 2 else 0])
 	var last: float = minf(own, far[3 if side < 2 else 1])
 	return minf(lerpf(first, own, clampf(float(t) / maxi(reach, 1), 0.0, 1.0)), lerpf(last, own, clampf(float(along - t) / maxi(reach, 1), 0.0, 1.0)))
 
-## The heights of the land's corners ((deep + 1) by (wide + 1), a point's corners j * (wide + 1) + i and the next ones) where the edge's taper
-## lays the land (FEAT.261), NAN at a corner it leaves alone. A corner whose points (the up to four round it) are all open land or water
-## (no rock, no room) and which lies within the wandering band of the border: the mean of those points' heights, eased down to the
-## nearest side's level (`far`, side_level()) by its distance to the border (0 at the border: that level; the band's wandering inner line, `band` points less up to EDGE_WANDER of it:
-## the land's own); a corner of a room's point or past the band is NAN, so is every corner when `far` holds no level.
 static func edge_corners(heights: PackedFloat32Array, kinds: PackedByteArray, wide: int, deep: int, far: PackedFloat32Array, band: int, e: Dictionary,
 		per: int, origin: Vector3i) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
@@ -741,9 +721,6 @@ static func sheet_patch(sheets: Dictionary, w: int, a: Vector3, b: Vector3, c: V
 	var sheet: Dictionary = sheets[w]
 	quad(sheet["verts"], sheet["norms"], sheet["cols"], a, b, c, d, Vector3.UP, Color.WHITE)
 
-## The drawn border as the far plane carries it on: by side, for each point along it, [its body (0: dry), its height at its first corner,
-## at its second]. A dry point stands no higher than its side's level; rock, a room's point, a point over a floor of `floors` and an
-## opening's point stand at that level, so that nothing cut for a room goes on past the border.
 static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, corners: PackedFloat32Array,
 		beside: PackedFloat32Array, far: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, blocked: PackedByteArray,
 		floors: Array) -> Array:
@@ -791,7 +768,6 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, profile: Array, g
 	var south: float = window_z(e, per, origin, deep)
 	var plain: Color = ground * FAR_SHADE
 	plain.a = 1.0
-	# A strip is [rect, body, whether it runs along x, its height at the low and the high end of that axis]; a face is one of no width.
 	var strips: Array = []
 	for side: int in range(4):
 		var line: Array = profile[side]
@@ -840,7 +816,6 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, profile: Array, g
 		if w != 0 and sheet_shown(e, w, shown, cut):
 			sheet_quad(sheets, w, water_level(e, w) - lift, rect.position.x, rect.end.x, rect.position.y, rect.end.y)
 
-## What of a far strip (add_far()) lies outside `hole`: its parts, each with its own end heights.
 static func outside_hole(strip: Array, hole: Rect2) -> Array:
 	var area: Rect2 = strip[0]
 	var parts: Array[Rect2] = []

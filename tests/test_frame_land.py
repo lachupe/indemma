@@ -472,10 +472,8 @@ class WallTops(Rules, unittest.TestCase):
 
 
 class OuterLand(unittest.TestCase):
-    """FIX.1918: the land past the rooms follows the dry ground-storey room it borders on each side, not the frame's lowest; water keeps the base."""
 
     def setUp(self):
-        # a street, an upper room two cells north of it, and a low open room far east, two storeys down
         self.rows = {"1": row(0, 0, 0, terrain="CITY"), "2": row(0, 2, 1, terrain="CITY"), "3": row(12, 0, -2)}
         self.land = fl.make(self.rows)
 

@@ -381,14 +381,6 @@ def ground_layer(terrain):
 
 
 def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None, works=None, ways=(), town_courses=(), courses_beyond=(), hill=None, aloft=()):
-    """The Land of one frame's rows (FrameGeometry.of()'s `rooms`), None where it gets none (needs_land()). `facts` {room: the map's facts}
-    (terrain, name, text, region, deathtrap: coarse_bodies.load_world()) for the faces' families; `world_kinds` {world room: river, lake or
-    sea} (world_kinds()); `fronts` the sea fronts (sea_fronts()); `shelled` the rooms the cave shell draws (shelled()); `mouths` the
-    frame's ways out (frame_ways_out()); `faces` the hand face lines on its rooms (faces_of_frame(), lay_faces()); `works` its stated earthworks
-    (earthworks_spec.on_map()), laid clear of its `ways` out (ways_out()); `town_courses` the ring courses its space states and `courses_beyond`
-    the walls other towns lay on its side, each a list of segments (bake/inputs/ring_course.py); `hill` its stated Hillside
-    (bake/inputs/hillside_spec.py); `aloft` its rooms walked on a house's roof or falling off it (split_way.walked_roofs()): they stand on
-    the house, so no earth is stood under them."""
     if not needs_land(rows):
         return None
     facts, world_kinds = facts or {}, world_kinds or {}
@@ -944,10 +936,6 @@ def wall_top(rid, rows, facts, low):
 
 
 def dry_ground(levels, dry, source, seed, spread, base):
-    """The level the land past the rooms stops falling at (FIX.1918), a point: the dry room it borders (`dry`: the points whose land comes from
-    a dry room, `source` its index into `levels`), at that room's level held between the frame's `base` and its ground storey (a room above the
-    ground lifts no open land). Water and every other point take the nearest dry point's; within a room's `spread` never over the land there
-    (`seed`); levels apart slope one storey every TERRACE points. A frame with no dry room keeps the base."""
     ground = np.full(source.shape, np.nan)
     ground[dry] = np.clip(levels[source[dry]], base, max(base, 0.0))
     if not dry.any():
