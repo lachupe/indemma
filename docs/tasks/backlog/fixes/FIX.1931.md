@@ -25,14 +25,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The barn, byre and shed use at most 300 triangles at their far level, with the same authored proportions, roof distinction and doorway.
+- The pillar and sleeping platform keep their authored X width and Z depth at reduced detail; the radius used for placement remains half the X width.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_beorn_farm.py, tests/test_beorn_interior.py and far_levels_smoke verify authored triangles and dimensions. Run the Godot smoke at coordinator review after release.
 
 ## Decisions and evidence
 
