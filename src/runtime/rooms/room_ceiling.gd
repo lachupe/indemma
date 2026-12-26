@@ -1369,7 +1369,7 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 	for side: int in range(bottoms.size()):
 		var bottom: float = float(bottoms[side])
 		var high: float = float(plan["seam_roofs"][side])
-		if bottom < 0.0 or high <= bottom:
+		if bottom < 0.0 or high <= bottom or is_equal_approx(high, bottom):
 			continue
 		var ends: Array[Vector3] = side_ends(plan, side)
 		var rock := SurfaceTool.new()

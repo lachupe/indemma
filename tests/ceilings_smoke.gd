@@ -766,7 +766,7 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			for side: int in range(4):
 				var cave: String = str((plan["seam_across"] as Array)[side])
 				var bottom: float = float((plan["seam_skirts"] as Array)[side])
-				if bottom < 0.0 or float((plan["seam_roofs"] as Array)[side]) <= bottom or not store.owns(cave):
+				if bottom < 0.0 or float((plan["seam_roofs"] as Array)[side]) <= bottom or is_equal_approx(float((plan["seam_roofs"] as Array)[side]), bottom) or not store.owns(cave):
 					continue
 				var toward: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[side]).round()
 				var faces: int = 0
