@@ -16,7 +16,7 @@ worktree: "mume3d-perf216-1226"
 stage_note: "User 2026-12-26 \u201cGO with all 3, parallel workers\u201d. Implementation with focused Arch checks, package verification pending."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf216-1226", "branch": "perf/216-1226", "started": "2026-12-26T11:15:16Z"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-review: {"reviewer": "review216", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "d909554f3172", "verdict": "land", "check": ["test_side_keys.py", "test_building_fronts.py", "test_side_frames.py"], "measured": "Shore retry fixture 2 to 0 rebuilt frames, elapsed 4.495 to 4.073 s. Shared edits still rebuilt both. All 33 non-code rows and histories matched.", "remaining": "Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory.", "source": "<storage>/topics/performance-laptop-1226/build345/review216.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+review: {"reviewer": "review216", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "a8a058ddf1d4", "verdict": "land", "check": ["test_side_keys.py", "test_building_fronts.py", "test_side_frames.py"], "measured": "Shore retry fixture 2 to 0 rebuilt frames, elapsed 4.495 to 4.073 s. Shared edits still rebuilt both. All 33 non-code rows and histories matched.", "remaining": "Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory.", "source": "<storage>/topics/performance-laptop-1226/build345/review216.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # BAKE.216 — Avoid rebuilding every side when only the terrain fit of a building front changes
@@ -73,6 +73,19 @@ At d909554f31, 459 focused tests passed after asset setup. Step 7s now records f
 - model: gpt-6.3-astra
 - day: 2026-12-26
 - sha: d909554f3172
+- verdict: land
+- check: test_side_keys.py, test_building_fronts.py, test_side_frames.py
+- measured: Shore retry fixture 2 to 0 rebuilt frames, elapsed 4.495 to 4.073 s. Shared edits still rebuilt both. All 33 non-code rows and histories matched.
+- remaining: Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory.
+- source: <storage>/topics/performance-laptop-1226/build345/review216.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Independent review 2026-12-26 · a8a058ddf1d4 · review216
+
+- reviewer: review216
+- model: gpt-6.3-astra
+- day: 2026-12-26
+- sha: a8a058ddf1d4
 - verdict: land
 - check: test_side_keys.py, test_building_fronts.py, test_side_frames.py
 - measured: Shore retry fixture 2 to 0 rebuilt frames, elapsed 4.495 to 4.073 s. Shared edits still rebuilt both. All 33 non-code rows and histories matched.
