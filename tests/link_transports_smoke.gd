@@ -25,6 +25,20 @@ class ObservedTransport extends CoreTransport:
 		return weakref(_sync_job)
 
 func run() -> void:
+	var worker := LinkThread.new(SessionClock.frozen_at(1.0))
+	worker.start()
+	worker.ask(LinkThread.Ask.HOLD, ["before", ""])
+	var replacement := SessionClock.frozen_at(2.0)
+	worker.ask(LinkThread.Ask.CLOCK, [replacement])
+	worker.ask(LinkThread.Ask.HOLD, ["after", ""])
+	worker.flush()
+	replacement.advance(0.5)
+	worker.ask(LinkThread.Ask.HOLD, ["advanced", ""])
+	worker.flush()
+	var held := worker.take(0, false)
+	worker.stop()
+	check(held.size() == 3 and held[0][4] == 1000000 and held[1][4] == 2000000 and held[2][4] == 2500000,
+		"clock replacements and updates take effect in link order")
 	var syncing := ObservedTransport.new()
 	syncing.use_map(made_up_catalogue({}))
 	var job: WeakRef = syncing.job_ref()

@@ -1,7 +1,7 @@
 class_name LinkThread
 extends RefCounted
 
-enum Ask { OPEN, CLOSE, SEND, SYNC, FEED, MUD_CLOSED, HOLD, CALL, FENCE, KEEP_WIRE }
+enum Ask { OPEN, CLOSE, SEND, SYNC, FEED, MUD_CLOSED, HOLD, CALL, FENCE, KEEP_WIRE, CLOCK }
 enum Told { PACKAGE, CLOSED, SYNC, WRITTEN, WIRE, READ }
 
 const IDLE_USEC: int = 1000
@@ -162,6 +162,8 @@ func _run() -> void:
 
 func _handle(entry: Array) -> void:
 	match int(entry[0]):
+		Ask.CLOCK:
+			clock = entry[1] as SessionClock
 		Ask.OPEN:
 			_open(int(entry[1]), str(entry[2]), int(entry[3]), bool(entry[4]), entry[5] as TLSOptions, bool(entry[6]))
 		Ask.CLOSE:
