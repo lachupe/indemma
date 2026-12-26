@@ -4,7 +4,7 @@ const PASSES: int = 3
 const BATCH: int = 1024
 
 
-func compare(layout: MapLayout, ids: Array[String]) -> int:
+func compare(layout: MapLayout, ids: Array[String], sides: MapLayout.Neighbours) -> int:
 	var empty: int = 0
 	var multi: int = 0
 	var hills: int = 0
@@ -13,7 +13,9 @@ func compare(layout: MapLayout, ids: Array[String]) -> int:
 		if layout.frame_of(id) != MapLayout.WORLD and TypedRead.arr(layout.ground_record(id), "hb").size() == 4:
 			hills += 1
 		for side: int in range(4):
-			var want := layout._beside_geometry(id, side)
+			layout.neighbours = null
+			var want := layout.beside(id, side)
+			layout.neighbours = sides
 			var got := layout.beside(id, side)
 			if want.is_empty():
 				empty += 1
@@ -130,7 +132,7 @@ func run() -> void:
 	check(layout.has_neighbours(), "the packed room order matches the loaded table")
 	print("BESIDE load_layout_us=%d columns_bytes=%d" % [Time.get_ticks_usec() - at, (sides.starts.size() + sides.rooms.size()) * 4])
 	var ids: Array[String] = map.room_table.ids()
-	check(compare(layout, ids) == 0, "every packed side agrees with final geometry in order")
+	check(compare(layout, ids, sides) == 0, "every packed side agrees with final geometry in order")
 	var batch: Array[String] = ids.slice(0, BATCH)
 	for indexed: bool in [false, true]:
 		layout.neighbours = sides if indexed else null

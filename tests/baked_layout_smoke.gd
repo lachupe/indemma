@@ -111,9 +111,13 @@ func _check_neighbours() -> void:
 	check(not layout.has_neighbours(), "replacing grounds drops the previous columns")
 	check(layout.beside("hall", 2) == ["z", "a"], "fractional neighbours exclude a different lift")
 	check(BakedLayout.take_neighbours(layout, rows).is_empty(), "ready to read the packed fixture")
+	var columns: MapLayout.Neighbours = layout.neighbours
 	for id: String in ids:
 		for side: int in range(4):
-			check(layout.beside(id, side) == layout._beside_geometry(id, side), "geometry and packed agree for %s %s" % [id, Grid.SIDES[side]])
+			var packed := layout.beside(id, side)
+			layout.neighbours = null
+			check(layout.beside(id, side) == packed, "geometry and packed agree for %s %s" % [id, Grid.SIDES[side]])
+			layout.neighbours = columns
 	layout.beside("hill", 0).clear()
 	layout.beside("hall", 0).append("a")
 	check(layout.beside("hill", 0) == ["a", "z"] and layout.beside("hall", 0).is_empty(), "callers own both empty and populated results")
