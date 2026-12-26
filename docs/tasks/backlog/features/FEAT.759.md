@@ -5,16 +5,13 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
+owner: "unassigned"
 verification: {"scenario": "a HUD smoke: one press of the look button sends one look, nothing sends it by itself; crowd_smoke: a look that changes nothing moves nobody"}
 topic_plan: "self"
 fast_check: "the button's HUD smoke"
 deep_check: "crowd_smoke, combat_smoke"
 implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-stage: "in-progress"
-branch: "feat/759-look-button"
-worktree: "mume3d-combat759"
-assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat759", "branch": "feat/759-look-button", "started": "2026-12-25T21:29:14Z"}
+blocked_on: "user"
 ---
 
 # FEAT.759 — Look in a fight: a look button, and who fights whom read from its lines
@@ -73,3 +70,7 @@ Blockers / unverified: the open points above
 ## State 2026-12-26
 
 The button landed 2026-12-25 (7f443584cd, bd251605f8 on feat/759-look-button) and is in the game folder. Open: whether a look tells more of who fights whom than Room.Chars; it needs a real recorded fight and the user's OK to read the recording (asked 2026-12-26). No branch is in work.
+
+## Question for the user
+
+- Press Look a few times in a real fight on the laptop; may a script then read that recording? It sends back counts only, no names and no text.
