@@ -10,11 +10,12 @@ verification: {"scenario": "a closed side underground without a wall at the lowe
 topic_plan: "self"
 fast_check: "tests/test_edges_sides.py"
 deep_check: "tests/test_side_compose.py"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1778-walls-to-lower-floor-1226"
 worktree: "mume3d-bf-1778"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1778", "branch": "fix/1778-walls-to-lower-floor-1226", "started": "2026-12-26T04:22:47Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "823a6ffa660a", "verdict": "hold", "check": ["test_side_frames.py"], "remaining": "test_look_ahead.py line 583; T12 measured on its own; tests", "source": "storage/topics/bugfixing-1224b/review-independent-1778.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1778 — 17 closed sides underground still have no wall at the lower room's floor, and the check of the side pieces passes them
@@ -62,3 +63,16 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, worker's proof (storage/topics/bugfixing-1224b/1778-findings.md): really open are 7 sides: 34358 E and N, 34359 N, 34379 E, 34381 W, 116602 S, 37915 W; the other 10 are ways or already reach the floor. Cause: who owns a shared wall is decided without the floors (under(), untwinned(), plan()). Changing the ownership gives 58 doubled walls. Bugfixing decided: ownership stays, only the gap from the lower floor to the wall's foot is filled.
+
+## Independent review 2026-12-26 · 823a6ffa660a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 823a6ffa660a
+- verdict: hold
+- check: test_side_frames.py
+- remaining: test_look_ahead.py line 583; T12 measured on its own; tests
+- source: storage/topics/bugfixing-1224b/review-independent-1778.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
