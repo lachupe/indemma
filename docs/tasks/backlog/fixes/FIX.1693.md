@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 107061 stands up in the trees, above 107060 which climbs to it.
+- 17770, a stone tower, is not taken for a tree room.
 
 ## Validation
 

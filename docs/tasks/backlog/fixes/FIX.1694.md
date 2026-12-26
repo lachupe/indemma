@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 107548 north and 111064 west show the rise their texts state, on the room's own side of the edge.
+- No point of the tree platforms' cells moves.
 
 ## Validation
 
