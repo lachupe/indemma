@@ -73,3 +73,7 @@ Landed with nb2256 (main ca7a9daceb): the Goblin-town caves. On feat/orc-round-7
 ## Note 2026-12-26 (handed over)
 
 feat/orc-round-776-1226 @ 1d25f62609 handed to Bake maintenance on the board: needs a bake and the store push of six models. Review: storage topics/goblin-shape/round-1226/review-round.md, findings fixed. Before and after pictures taken of 34 views. Open: rock over openings (FEAT.754), buried wall pieces, slave pit 9427, chasm 9459.
+
+## State 2026-12-26 10:05
+
+Waiting on the bake: feat/wall-pieces-on-rock-776-1226 @ da20c549c8 (six orc models, dressing, 8 layouts, firelight, pieces hung on the drawn cave rock, joined with fix/bugfixing-joint-1225j). Merge gate exit 1: ruff fixed after it, cave_faces_wait_smoke green on rerun, way_models_walk_smoke red on three house fronts that Bug fixes expects the bake to clear (FIX.1748). Not landed, on branches: feat/orc-dress-2-776-1226 @ b751b251fb (273 rows in 94 rooms, not seen in the game); feat/orc-layout-2-776-1226 @ be0fa7269e (Warm Ledge 8618, watchtower 15333; Godot layout check timed out, still to run). In work: slave pit 9427 and chasm by 9459, feat/orc-pit-chasm-776-1226. Open: the gap over the forge 8618/8620, which the cave shell must own; pictures of the baked places.
