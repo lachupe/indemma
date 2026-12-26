@@ -93,7 +93,7 @@ def room_text(name, desc):
 def pieces_of(rec, text, terrain, words):
     """Step 3: the desolation pieces of a room, [(accent, size)] in order (desolation_words.json `pieces`): every row whose states, marks,
     terrains and words hold for the record `rec` (own_record()) and the room's text and terrain, each accent once, at most PIECES_MOST. A kept room
-    with no mark has only the rows marked `kept`; a row holds for no record with a mark of its `without`, and for no text its `unless` finds. A row with `lying` reads only the sentences that do (true) or do not (false) lay a tree down (lays_a_tree()). Where the
+    with no mark has only the rows marked `kept`; a row holds for no record with a mark of its `without`, and for no text its `unless` finds. A row with `lying` reads only the sentences that do (true) or do not (false) lay a tree down (lays_a_tree()); a row with `lying` false and no `words` reads no sentence. Where the
     room's own words lay one down and none says that anything stands (`standing`), a row with `lying` false holds nothing."""
     plain = rec["state"] == "kept" and not rec["marks"]
     out = []
@@ -116,9 +116,10 @@ def pieces_of(rec, text, terrain, words):
         if "lying" in row:
             if down and not row["lying"]:
                 continue
-            told = " ".join(x for x in sentences(told) if lays_a_tree(x, words) == row["lying"])
-            if not told:
-                continue
+            if row["lying"] or row["words"] is not None:
+                told = " ".join(x for x in sentences(told) if lays_a_tree(x, words) == row["lying"])
+                if not told:
+                    continue
         if row["words"] is not None and not row["words"].search(told):
             continue
         out.append((row["accent"], row["size"]))
