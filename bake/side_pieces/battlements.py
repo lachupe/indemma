@@ -35,9 +35,10 @@ NAME = re.compile(r"\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bcrenel+ations
 LEAN = re.compile(r"\byou\s+lean\s+(?:on|against|over)\s+(?:the|a|this)\s+(?:battlements?|ramparts?|parapets?)\b", re.I)
 KERB_LOW = 0.5
 MOST = 1.8
-STOREY, SKY = 4, 8
+STOREY, FLOOR, SKY = 4, 5, 8
+ELEVATED_WALK = 2.0
 OPEN = "open"
-YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|(?:inside|within) the walls?)\b", re.I)
+YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|mustering grounds?|(?:inside|within) the walls?)\b", re.I)
 CLOSED_KINDS = ("closed", "void")
 SIDES = vocab.directions(4)
 OPPOSITE = vocab.opposite(4)
@@ -51,6 +52,7 @@ PIECES = {
     "numenorean_ruined": (PROPS + "meshy-mapedit-models/Numenorean_Battlement_Ruined", 1.3, 1.0),
     "elven": ("low_walls/parapet-elven", 1.7, 1.0),
     "kept": ("low_walls/parapet-mannish", 1.7, 1.0),
+    "earth": (PROPS + "meshy-models-1123/Breastwork_Timber_Stakes", 1.8, 1.0),
 }
 
 PLAIN_FACTS = {"built": False, "cause": "stone", "face_kit": "numenorean", "family": "worked", "hewn": False, "kit": "numenorean", "look": "",
@@ -63,7 +65,7 @@ def room_is(world, rid, outdoors=False, facts=None):
     `facts` its face's kit facts (an unroofed face is open)."""
     room = (world.get("rooms") or {}).get(rid)
     row = (world.get("frame_rows") or {}).get(rid)
-    if not room or row is None or len(row) <= SKY or int(row[STOREY]) <= 0 or not (NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
+    if not room or row is None or len(row) <= SKY or (int(row[STOREY]) <= 0 and float(row[FLOOR]) < ELEVATED_WALK) or not (NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
         return False
     return row[SKY] == OPEN or bool(outdoors) or (facts is not None and not facts.get("roofed", True))
 
@@ -87,7 +89,11 @@ def faces_in(world, rid, side):
     here = rows[rid]
     strip = grid.sized(beyond(here, side))
     for other, row in rows.items():
-        if other == rid or len(row) <= SKY or int(row[STOREY]) >= int(here[STOREY]) or row[SKY] != OPEN:
+        if other == rid or len(row) <= SKY or row[SKY] != OPEN:
+            continue
+        lower = int(row[STOREY]) < int(here[STOREY]) or (
+            int(row[STOREY]) == int(here[STOREY]) and float(row[FLOOR]) + 1.0 < float(here[FLOOR]))
+        if not lower:
             continue
         if not YARD.search(((world.get("frame_facts") or world.get("rooms") or {}).get(other) or {}).get("name") or ""):
             continue
@@ -134,9 +140,14 @@ def with_facts(world, e):
         if how is None:
             continue
         facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
-        if not e.get("kit_" + k) and RUINED_NAME.search(((world.get("rooms") or {}).get(e[k]) or {}).get("name") or ""):
+        room_rec = (world.get("rooms") or {}).get(e[k]) or {}
+        earth_walk = str(room_rec.get("wall_look") or "") == "earth" or str(facts.get("look") or "") == "earth"
+        if earth_walk:
+            facts["kit"] = facts["face_kit"] = "earth"
+            facts["look"] = "earth"
+        elif not e.get("kit_" + k) and RUINED_NAME.search(room_rec.get("name") or ""):
             facts["kit"] = facts["face_kit"] = PLAIN_FACTS["kit"] + "_ruined"
-        if not e.get("kit_" + k):
+        if not earth_walk and not e.get("kit_" + k):
             facts["kit"] = facts["face_kit"] = placed.get(e[k], {}).get(facts["kit"], facts["kit"])
         facts["battlement"] = how
         facts["low"] = KERB_LOW if how == KERB else piece_of(facts.get("face_kit") or facts.get("kit"), False)[1]
