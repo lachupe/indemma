@@ -23,8 +23,23 @@ from bake.shared import manifest  # noqa: E402
 
 from tests.status_support import ROOT as STATUS_ROOT
 
+LOADED_BY_GATE = """import sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path[:0] = [str(root), str(root / "tools")]
+import gate_auto
+files = {Path(module.__file__).resolve() for module in list(sys.modules.values()) if getattr(module, "__file__", None)}
+print("\\n".join(sorted(str(path.relative_to(root)) for path in files if path.is_relative_to(root))))
+"""
+
+
+def loaded_by_gate():
+    """Every file of the repository that importing tools/gate_auto.py loads, so a new import reaches the scratch repository by itself."""
+    return subprocess.run([sys.executable, "-B", "-c", LOADED_BY_GATE, str(REAL)], capture_output=True, text=True, check=True).stdout.split()
+
+
 COPIED = ["tests/run_all.sh", "tests/shared_split.py", "run.sh", "map.conf", "tools/godot_slot.sh", "tools/machine.sh", "tools/lib/machine.sh", "bake/shared/slot_charge.py", "tools/lib/gate_phase.sh", "tools/lib/gate_tokens.sh", "tools/lib/log_guard.py", "tools/gate_json.py", "tools/test_cache.py", "tools/part_cache.py", "tests/python_test_timeout.py", "tools/python_test_timeout.py",
-          "tools/pick_tests.py", "tools/gate_lists.py", "tests/quick_tests.txt", "tests/land_tests.txt", "tools/gate_auto.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/inputs/__init__.py", "bake/bake_inputs.py", "bake/shared/hand_layer_files.py", "bake/inputs/bed_cells_fault.py", "bake/inputs/curtain_spec.py", "bake/inputs/ditch_spec.py", "bake/shared/manifest.py", "bake/shared/reads.py", "bake/shared/step_rows.py", "bake/folders.json", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/keyed_table.py", "bake/shared/data_sums.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/shared/godot_bytes.py", "bake/inputs/hand_layers.py", "bake/shared/keys.py", "bake/shared/exit_rule.py", "bake/shared/common.py", "bake/shared/vocab.py", "bake/shared/code_ran.py", "data/vocab/terrain_kinds.json", "data/vocab/step_words.json", "data/vocab/directions.json", "tools/gate_results.py", "tools/quick_gate.sh", "tools/verifier.sh", "tools/worktree_setup.sh", "tools/py_tests.sh", "tools/uid_check.py", "tools/status.py", "tools/status_store.py", "tools/status_messages.py", "tools/status_wake.py", "tools/ticket_ids.py"]
+          "tools/pick_tests.py", "tools/gate_lists.py", "tests/quick_tests.txt", "tests/land_tests.txt", "bake/folders.json", "bake/shared/found_facts.json", "data/vocab/terrain_kinds.json", "data/vocab/step_words.json", "data/vocab/directions.json", "tools/gate_results.py", "tools/quick_gate.sh", "tools/verifier.sh", "tools/worktree_setup.sh", "tools/py_tests.sh", "tools/uid_check.py", "tools/status.py", "tools/status_store.py", "tools/status_messages.py", "tools/status_wake.py", "tools/ticket_ids.py"]
 COPIED = list(dict.fromkeys(COPIED + [str(path.relative_to(STATUS_ROOT)) for folder, names in (("tools", "status*.py"), ("tools/lib", "*.sh"), ("bake/inputs", "*_spec.py"))
                                       for path in sorted((STATUS_ROOT / folder).glob(names))]))
 
@@ -86,7 +101,7 @@ def _laid_scratch():
         for folder in ("tests", "tools", "src", "data", "scenes", "assets", "bin", ".godot"):
             (repo / folder).mkdir(parents=True)
         shaders = {name for code in manifest.STEP_CODE.values() for name in code.godot if name.endswith((".gdshader", ".gdshaderinc"))}
-        for name in COPIED + sorted(shaders - set(COPIED)):
+        for name in sorted({*COPIED, *shaders, *loaded_by_gate()}):
             (repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REAL / name, repo / name)
         for name in ("alpha_smoke", "beta_smoke", "gamma_smoke", "timed_smoke", "scripts_compile_smoke", "shared_runner",
@@ -127,7 +142,7 @@ class Scratch(unittest.TestCase):
         profile = self.tmp / "bin"
         self.engine_log = self.tmp / "engine.log"
         self.env = status_store.scratch_env({k: v for k, v in os.environ.items()
-                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_", "TEST_RECORD"))}, self.tmp)
+                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_", "TEST_RECORD", "WORKTREE_READY_SKIP"))}, self.tmp)
         self.env.update(
             PATH=f"{profile}:{self.env['PATH']}", GODOT_BIN=str(engine), ENGINE_LOG=str(self.engine_log),
             MUME_MAP=str(self.tmp / "map.xml"), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), INDEMMA_TEST_DATA=str(self.tmp / "user"), TMPDIR=str(self.tmp),
