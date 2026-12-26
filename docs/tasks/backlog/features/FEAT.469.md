@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:22ec3fba3378", "verdict": "land", "check": ["indemma-libs:TestNetRobust"], "source": "storage/small-fixes-1225/review-469.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.469 — ADR 0223 slice 2: a native fuzz of the core's telnet, GMCP and MCCP input in indemma-libs
@@ -48,3 +49,14 @@ Ready: FIX.823 (native crash guards) is done, 1b2807aedc.
 > close
 
 Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
+
+## Independent review 2026-12-26 · indemma-libs:22ec3fba3378 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: inherit
+- day: 2026-12-26
+- sha: indemma-libs:22ec3fba3378
+- verdict: land
+- check: indemma-libs:TestNetRobust
+- source: storage/small-fixes-1225/review-469.md
+- recorded_by: unregistered
