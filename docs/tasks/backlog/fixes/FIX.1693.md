@@ -12,11 +12,11 @@ topic_plan: "self"
 fast_check: "tests/test_stands_aloft_reading.py, tests/test_cave_shell_ways.py, tests/test_ground_ways.py"
 deep_check: "next bake and a picture"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "fix/1693-1225"
+stage: "handed-over"
+branch: "fix/1693-1225@4331e2a1dd"
 worktree: "mume3d-fix-1693"
-stage_note: "cures after the night's bake has landed"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-fix-1693", "branch": "fix/1693-1225", "started": "2026-12-26T00:19:15Z"}
+stage_note: "waits for the coordinator, next bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-fix-1693", "branch": "fix/1693-1225@4331e2a1dd", "started": "2026-12-26T00:53:54Z"}
 ---
 
 # FIX.1693 — Cobwebbed Tube 107061, up in the trees, stands on the ground below the room that climbs to it
