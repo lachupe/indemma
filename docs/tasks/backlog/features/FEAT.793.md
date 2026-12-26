@@ -12,36 +12,22 @@ verification: {}
 # FEAT.793 — Neutral world saturation and quieter vegetation with house paint preserved
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User in Graphics, 2026-12-26. “Let's go with B for the world and C for vegetation. Keep the house colours as they are.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Remove the enhanced atmosphere's 1.06 boost. Keep exposure, contrast, light, tone mapping and authored house colours. Use 0.92 relative to neutral for vegetation, preserving differences between species and regions. The shared screen adjustment applies once. Do not apply a second vegetation adjustment to houses or globally.
+
+Owners are render.atmosphere and plant.colour_share. Respect ADR 0372 and the existing presets.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- World saturation 1.00 on enhanced. Classic remains neutral. No change to paint data or the house shaders.
+- Living vegetation looks calmer at all distances, including landscape grass, with no second reduction on shared materials. Preserve per-species variation and regional tints. Leave rocks, characters and unrelated materials alone.
+- No new draw pass, textures, models, geometry, LOD changes or bake. Report any paths that need separate work.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Check graphics_settings_smoke, plant_colour_smoke, tests/test_plant_colours.py and relevant shader and level checks. Compare to the approved offline Shire and Bree treatment when views are requested. Existing screenshot comparison at storage/graphics-abc-1225/Indemma.html is a visual reference, not a game run.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+B and C refer to the saturation comparison, separate from the house detail tiers. The user wants real house colours. This change leaves house material inputs intact.
