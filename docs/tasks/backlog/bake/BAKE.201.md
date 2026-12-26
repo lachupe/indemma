@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "props and 3l give equal output with 1 and 4 workers and take less wall time in the next bake"}
+topic_plan: "self"
+fast_check: "tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_piece_runner.py"
+deep_check: "whole map compared (done 2026-12-26); next bake"
 ---
 
 # BAKE.201 — Steps 3l and props compute 30,000 rooms on one core: 62 and 27 seconds in a full run
