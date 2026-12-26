@@ -190,7 +190,8 @@
     "111730": 2.8,
     "111731": 2.6,
     "111725": 6.0,
-    "111732": 6.0
+    "111732": 6.0,
+    "14219": 7.0
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -289,7 +290,8 @@
     "111730": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Bloody Butchery, the words: \"from the low ceiling of a broad chamber\". Undo: drop 111730 from ceiling and this line.",
     "111731": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Filthy Pen, the words: \"The ceiling slants downward until it meets the floor\". Undo: drop 111731 from ceiling and this line.",
     "111725": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Well-Stocked Armoury, the words: \"in the centre of a large chamber\". Undo: drop 111725 from ceiling and this line.",
-    "111732": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Scorched Chamber, the words: \"the surfaces of a large, circular chamber\". Undo: drop 111732 from ceiling and this line."
+    "111732": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Scorched Chamber, the words: \"the surfaces of a large, circular chamber\". Undo: drop 111732 from ceiling and this line.",
+    "14219": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Gaping Mountain-Chamber, the words: \"tells of great force being used in the construction\". Undo: drop 14219 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

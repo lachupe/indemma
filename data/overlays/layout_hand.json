@@ -359,6 +359,14 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The murals continue depicting battles and other occasions from the distant past\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
+		"mm:14222": {
+			"local": {"at": [324.0, -227.8125, 0.0], "evidence": "FEAT.776 room scale: its words: \"A small dugout lies nestled deep inside the mountain\". today x 323.5 y -228.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -228.0, 0.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
+		},
+		"mm:14224": {
+			"local": {"at": [324.0, -227.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"making the air hazy and hard to breathe in this chamber\". today x 323.5 y -227.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -227.0, 1.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
+		},
 		"mm:15008": {
 			"position": {"at": [347.0, -152.0, 1.0], "evidence": "MAPEDIT.556 (the user, 2026-11-09: \"... and then west of it\"): Path Along a Ridge 15008 west of 15009 on the ridge's storey, a storey over the hills. Undo: drop this line (spec hand-20261110-rocks-b4) (the user, 2026-11-09 (mapedit requests 553, 555, 556; batch B4 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-rocks-b4)", "origin": "hand", "was": [347.0, -151.0, 0.0]}
 		},
@@ -8798,6 +8806,10 @@
 		"mume:4796212": {
 			"boundaries": {"west": "rock"}
 		},
+		"mume:4803292": {
+			"local": {"at": [324.5, -227.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"A broad smoke-filled cavern\". today x 323.5 y -227.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -227.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
+		},
 		"mume:4807840": {
 			"position": {"at": [397.0, -58.0, 0.0], "evidence": "Rotten Forest (7614) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [398.0, -58.0, 0.0]}
 		},
@@ -12543,6 +12555,10 @@
 		},
 		"mume:9498985": {
 			"local": {"at": [380.0, -125.0, -3.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -125.0, -3.0]}
+		},
+		"mume:9499292": {
+			"local": {"at": [324.25, -224.75, 0.0], "evidence": "FEAT.776 room scale: its words: \"tells of great force being used in the construction\". today x 323.5 y -225.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -225.0, 0.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
 		},
 		"mume:9506489": {
 			"local": {"at": [165.5, -66.5, 0.0], "space": "space:the-green-dragon", "was": [164.0, -77.0, 0.0]},
