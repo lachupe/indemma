@@ -391,10 +391,10 @@ class ClosedSideBanks(unittest.TestCase):
         plates = {"1": {"c": [1, 2]}, "3": {"c": [1, 1]}}
         doc = {"reaches": [{"id": 1, "level": 30.0}], "rooms": {"1": 1}, "closed_sides": [["1", "south"]]}
         bank, levels, crest = wb.water_verdict.CLOSED_BANK, wv.reach_levels(doc), 2 * sb.FINE
-        for wide, behind in ((2, 30.4), (2, 29.0), (1, 30.6)):
+        for wide, behind in ((2, 30.4), (2, 29.0), (1, 27.8)):
             land = np.full((4 * sb.FINE, 4 * sb.FINE), behind, np.float32)
             land[crest:crest + wide, 8:16] = 30.0 + bank + 0.9
-            core = [[9, 14, crest + 3, 3 * sb.FINE - 2]]
+            core = [[9, 14, crest + wide + 1, 3 * sb.FINE - 2]]
             bank_backs.raise_backs(land, box, plates, doc, levels, core)
             column = land[crest:crest + 4, 11].astype(float)
             self.assertLessEqual(float(np.max(column[:-1] - column[1:])), bank + 0.01, (wide, behind, column))
