@@ -24,15 +24,24 @@ func run() -> void:
 	var still_closed := 0
 	var bare: Array[String] = []
 	var opened := 0
+	var through: Array[String] = []
 	for batch: Array in apart(cases):
 		policy.configure(map, {}, true)
 		for one: Array in batch:
 			policy.visit(one[0])
+		var across := behind(batch)
+		for i: int in batch.size():
+			if not across[i].is_empty():
+				through.append("%s %s" % [batch[i][0], batch[i][1]])
 		var before := pictures(batch, false)
 		for one: Array in batch:
 			policy.visit(one[3])
 		var after := pictures(batch, false)
 		var elsewhere := pictures(batch, true)
+		var still := behind(batch)
+		for i: int in batch.size():
+			if not still[i].is_empty() and not "%s %s" % [batch[i][0], batch[i][1]] in through:
+				through.append("%s %s" % [batch[i][0], batch[i][1]])
 		for one: Array in batch:
 			policy.learn(one[0], one[1])
 		var found := pictures(batch, false)
@@ -49,7 +58,8 @@ func run() -> void:
 	check_eq(changed.size(), 0, "a visit next door changes nothing the walled side's own room sees, first: %s" % str(changed.slice(0, 8)))
 	check(still_closed < cases.size(), "seen from the other room the way is drawn as before")
 	check(opened > 0, "the found way is drawn from its own room")
-	print("hidden_way_other_room_smoke: %d walled sides, %d with nothing drawn from their room, %d changed by a visit next door, %d unchanged from the other room, %d opened once found" % [cases.size(), bare.size(), changed.size(), still_closed, opened])
+	check_eq(through.size(), 0, "nothing built from the other room stands in a walled side, first: %s" % str(through.slice(0, 8)))
+	print("hidden_way_other_room_smoke: %d walled sides, %d with nothing drawn from their room, %d changed by a visit next door, %d unchanged from the other room, %d opened once found, %d with the other room's work in the wall" % [cases.size(), bare.size(), changed.size(), still_closed, opened, through.size()])
 	draw.free()
 	policy.configure(map, {}, false)
 	end_test(0)
@@ -68,7 +78,7 @@ func faces_walled_until_the_way_is_seen() -> Array:
 			var room := TypedRead.text(face, "room")
 			var direction := TypedRead.text(face, "dir")
 			if DiscoveryPolicy.face_conceals(face) and map.room_table.has(room) and HouseDoor.walled_up(map, row, room):
-				cases.append([room, direction, pieces.key_of(edges, room, Grid.SIDES.find(direction)), TypedRead.text(openly[0], "room")])
+				cases.append([room, direction, pieces.key_of(edges, room, Grid.SIDES.find(direction)), TypedRead.text(openly[0], "room"), TypedRead.text(openly[0], "dir")])
 	return cases
 
 func apart(cases: Array) -> Array:
@@ -129,3 +139,20 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 	view.free()
 	seen.sort()
 	return seen
+
+func behind(cases: Array) -> Array:
+	var out: Array = []
+	for one: Array in cases:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, one[3])
+		draw.follow_inside(one[0])
+		var seen: Array = []
+		for way: WayObject in WayObject.of_view(view):
+			if way.direction() == one[4] and way.visible:
+				for mesh: Node in way.find_children("*", "GeometryInstance3D", true, false):
+					if (mesh as Node3D).is_visible_in_tree():
+						seen.append(str(mesh.name))
+		view.free()
+		out.append(seen)
+	return out
