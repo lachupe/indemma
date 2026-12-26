@@ -29,7 +29,7 @@ tools/test_cache.py and tools/py_tests.sh must preserve distinct skip outcomes, 
 
 ## Validation
 
-Automated regression coverage for both outcomes above, with isolated fixtures and no live character.
+tests/test_cache_safety.py provides automated regression coverage for both outcomes above, with isolated fixtures and no live character.
 
 ## Decisions and evidence
 

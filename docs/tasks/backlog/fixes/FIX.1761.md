@@ -29,7 +29,7 @@ src/runtime/profile/profile_store.gd must preserve unrelated pending changes, pr
 
 ## Validation
 
-Automated regression coverage for both outcomes above, with isolated fixtures and no live character.
+tests/profile_pending_smoke.gd provides automated regression coverage for both outcomes above, with isolated fixtures and no live character.
 
 ## Decisions and evidence
 

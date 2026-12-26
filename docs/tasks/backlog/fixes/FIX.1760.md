@@ -29,7 +29,7 @@ src/runtime/profile/profile_knowledge.gd must report invalid existing knowledge,
 
 ## Validation
 
-Automated regression coverage for both outcomes above, with isolated fixtures and no live character.
+tests/profile_knowledge_invalid_smoke.gd provides automated regression coverage for both outcomes above, with isolated fixtures and no live character.
 
 ## Decisions and evidence
 

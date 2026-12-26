@@ -29,7 +29,7 @@ tools/land_package.sh must stop on every unmerged index entry left after explici
 
 ## Validation
 
-Automated regression coverage for both outcomes above, with isolated fixtures and no live character.
+tests/test_package_conflicts.py provides automated regression coverage for both outcomes above, with isolated fixtures and no live character.
 
 ## Decisions and evidence
 
