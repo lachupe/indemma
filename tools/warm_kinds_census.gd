@@ -105,7 +105,8 @@ func take_walked(walked: Array[Dictionary], walk: int) -> void:
 	walks = walk
 	for kind: Dictionary in walked:
 		if unseen_too_long(kind, walk):
-			expired.append(ShaderWarmup.kind_id(kind))
+			if not found.has(ShaderWarmup.kind_id(kind)):
+				expired.append(ShaderWarmup.kind_id(kind))
 		else:
 			take(kind, WALK)
 
@@ -440,17 +441,31 @@ func counts() -> String:
 	return ", ".join(words)
 
 
+static func material_only_kind(kind: Dictionary) -> bool:
+	return int(kind["f"]) == ShaderWarmup.ANY_FORMAT and not str(kind["m"]).begins_with(ShaderWarmup.NODE)
+
+
 func walk_only() -> PackedStringArray:
-	var sources: Dictionary[String, bool] = {}
+	var declared: Dictionary[String, bool] = {}
 	for id: String in found:
-		var material: String = str(found[id]["m"])
-		sources[material] = sources.get(material, false) or found[id]["s"] != WALK
+		if found[id]["s"] != WALK:
+			declared[str(found[id]["m"])] = true
 	var alone: PackedStringArray = []
-	for material: String in sources:
-		if not sources[material]:
-			alone.append(material)
+	for id: String in found:
+		var kind: Dictionary = found[id]
+		if kind["s"] == WALK and not (material_only_kind(kind) and declared.has(str(kind["m"]))):
+			alone.append(id)
 	alone.sort()
 	return alone
+
+
+func material_only() -> PackedStringArray:
+	var observed: PackedStringArray = []
+	for id: String in found:
+		if found[id]["s"] == WALK and material_only_kind(found[id]):
+			observed.append(str(found[id]["m"]))
+	observed.sort()
+	return observed
 
 
 func shader_files_unheld(under: String = ShaderCatalogue.UNDER) -> PackedStringArray:

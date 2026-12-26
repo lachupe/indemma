@@ -28,7 +28,7 @@ func run() -> void:
 	check(not census.owners.is_empty(), "the owners that draw outside the figures and catalogues are asked (%s)" % Census.ASK)
 	check(census.unread.is_empty(), "every owner's %s entry is a piece, or a material on what was found: %s" % [Census.ASK, ", ".join(census.unread)])
 	var alone: PackedStringArray = census.walk_only()
-	check(alone.is_empty(), "every material held has an owner or a catalogue that draws it, none the walk alone (%s, ShaderWarmup.%s): %s" % [Census.ASK, "ON_WALKED", ", ".join(alone)])
+	check(alone.is_empty(), "every layout held has an owner or a catalogue that draws it, and every material seen on no layout has an owner, none the walk alone (%s, ShaderWarmup.%s): %s" % [Census.ASK, "ON_WALKED", ", ".join(alone)])
 	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)
 	var stale: PackedStringArray = []
 	var owned: Dictionary = census.owned_needs()
@@ -46,6 +46,9 @@ func run() -> void:
 	gate_on_a_tree()
 	walks_expire()
 	walk_alone_named()
+	second_layout_needs_its_owner()
+	mouth_panel_declared()
+	expiry_keeps_owned()
 	bare_carries_nothing()
 	looks_and_worn()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
@@ -116,9 +119,68 @@ func walks_expire() -> void:
 
 func walk_alone_named() -> void:
 	var census := Census.new()
-	census.found.assign({"a": {"m": "walked", "s": Census.WALK}, "b": {"m": "owned", "s": Census.CATALOGUE},
-		"c": {"m": "owned", "s": Census.WALK}, "d": {"m": "worn", "s": Census.FIGURE}})
-	check(census.walk_only() == PackedStringArray(["walked"]), "a material only the walk holds is named, one an owner also draws is not")
+	var triangles: int = Mesh.PRIMITIVE_TRIANGLES
+	var rows: Array[Array] = [["walked", 1, Census.WALK], ["owned", 1, Census.CATALOGUE], ["owned", 0, Census.WALK],
+		["seen", 0, Census.WALK], ["worn", 1, Census.FIGURE]]
+	for row: Array in rows:
+		var kind: Dictionary = {"m": row[0], "f": row[1], "p": triangles, "i": false, "s": row[2]}
+		census.found[ShaderWarmup.kind_id(kind)] = kind
+	var wanted := PackedStringArray([ShaderWarmup.kind_id({"m": "seen", "f": 0}), ShaderWarmup.kind_id({"m": "walked", "f": 1})])
+	check(census.walk_only() == wanted, "a layout or a material only the walk holds is named: %s" % census.walk_only())
+	check(census.material_only() == PackedStringArray(["owned", "seen"]), "material-only observations are told apart: %s" % census.material_only())
+
+
+func second_layout_needs_its_owner() -> void:
+	var shader: String = ShaderCatalogue.spatial()[0]
+	var plain: int = Mesh.ARRAY_FORMAT_VERTEX
+	var second: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_TEX_UV
+	for owner_gives_both: bool in [false, true]:
+		var census := Census.new()
+		census.root = root
+		census.warm = ShaderWarmup.new()
+		var probe: MeshInstance3D = owned_piece(shader, second)
+		var walked: Dictionary = census.warm.kinds_of(probe)[0]
+		probe.free()
+		var id: String = ShaderWarmup.kind_id(walked)
+		census.read_entry(get_script(), {"piece": owned_piece(shader, plain)})
+		if owner_gives_both:
+			census.read_entry(get_script(), {"piece": owned_piece(shader, second)})
+		check(census.found.has(id) == owner_gives_both, "the second layout of a material is held only when its owner draws it (both: %s)" % owner_gives_both)
+		census.take_walked([walked], 1)
+		check(census.walk_only() == (PackedStringArray() if owner_gives_both else PackedStringArray([id])),
+			"a walk cannot stand in for the owner of a second layout (both: %s): %s" % [owner_gives_both, census.walk_only()])
+		census.warm.free()
+
+
+func mouth_panel_declared() -> void:
+	var census := Census.new()
+	census.root = root
+	census.warm = ShaderWarmup.new()
+	for entry: Dictionary in MouthFrame.warm_drawn():
+		census.read_entry(get_script(), entry)
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	MouthFrame.dark(icon, 0.6, 1.2, 0.1, OpeningDark.ROCK, 1.0)
+	var missing: PackedStringArray = []
+	for piece: MeshInstance3D in icon.pieces:
+		for kind: Dictionary in census.warm.kinds_of(piece):
+			if not census.found.has(ShaderWarmup.kind_id(kind)):
+				missing.append(ShaderWarmup.kind_id(kind))
+	check(not icon.pieces.is_empty() and missing.is_empty(), "the mouth's dark panel is drawn in a kind MouthFrame declares: %s" % ", ".join(missing))
+	icon.free()
+	census.warm.free()
+
+
+func expiry_keeps_owned() -> void:
+	var census := Census.new()
+	var kind: Dictionary = {"m": ShaderCatalogue.spatial()[0], "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
+	var id: String = ShaderWarmup.kind_id(kind)
+	census.take(kind, Census.CATALOGUE)
+	var old: Dictionary = kind.duplicate()
+	old["w"] = 1
+	census.take_walked([old], 1 + Census.UNSEEN_MOST)
+	check(census.found.has(id) and str(census.found[id]["s"]) == Census.CATALOGUE and census.expired.is_empty(),
+		"a walk row's expiry leaves the owner's row and does not report it left out")
 
 
 func bare_carries_nothing() -> void:
