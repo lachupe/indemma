@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "way_models_walk_smoke judges the front and the walk ends at the leaf"}
+topic_plan: "self"
+fast_check: "way_models_walk_smoke"
+deep_check: "test_way_window_gates.py"
 ---
 
 # FIX.1777 — House front 8344 west: the figure enters at the edge of the door, because the walk takes the middle of the model's box and not of its door leaf
