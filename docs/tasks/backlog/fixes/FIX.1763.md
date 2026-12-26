@@ -10,11 +10,12 @@ verification: {"scenario": "The same view of rooms 110 and 16749 is drawn alike 
 topic_plan: "self"
 fast_check: "a smoke that compares the land materials' inputs after a warm and a cold start"
 deep_check: "rented pictures of 110 and 16749, cold then warm"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1763-pale-land-warm-start-1226"
 worktree: "mume3d-bf-1763"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/1763-pale-land-warm-start-1226", "started": "2026-12-26T02:54:04Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "57897a5a93fb", "verdict": "land", "check": ["kit_load_smoke"], "remaining": "landing; the short white moment at the start and the second map load are tickets of their own", "source": "storage/topics/bugfixing-1224b/review-independent-1763.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1763 — Land drawn pale and without its ground pattern when the game starts with a warm shader cache
@@ -62,3 +63,15 @@ Seen on the rented machine, main 7f443584cd. Runs that start with 'Shader warm-u
 ## Evidence, 26 Dec 2026
 
 Same commit, same room, both starts (50fd103c86, room 8344, rented): run fix-1748-house-front-walk-1225-1226-022909-411082 is 'proven warm' and draws the ground white (w8344-eyes, w8344-above, partly n17760-eyes); run fix-1748-house-front-walk-1225-1226-030703-1092271 is a cold start (no such line) and draws it grey with its normal look (w8344-above). In the warm run all 372 shader kinds are bound after the view instead of before it. So the code and the data are ruled out as the difference. Not ruled out: memory (free memory fell to 594 MB in the warm run, 1348 MB in the cold one, but 425 MB in a cold run that drew right, fix-808-...-030015-1003001).
+
+## Independent review 2026-12-26 · 57897a5a93fb · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 57897a5a93fb
+- verdict: land
+- check: kit_load_smoke
+- remaining: landing; the short white moment at the start and the second map load are tickets of their own
+- source: storage/topics/bugfixing-1224b/review-independent-1763.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
