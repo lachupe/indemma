@@ -195,7 +195,7 @@ def _build_gloomy_window(
     z_hood_front_bot = z_face + 0.10
     z_hood_front_top = z_face + 0.02
     mesh.add_box(-half_w, 0.0, z_back, half_w, sill_h, z_sill_front, STONE_DARK, STONE_LIGHT, STONE_SOOT)
-    mesh.add_box(-half_w + 0.06, 0.0, z_back, half_w - 0.06, sill_h - 0.04, z_sill_front + 0.02, STONE_SOOT)
+    mesh.add_box(-half_w + 0.06, 0.02, z_back + 0.02, half_w - 0.06, sill_h - 0.04, z_sill_front + 0.02, STONE_SOOT)
     mesh.add_box(-half_w + 0.02, sill_h, z_back, -inner_w, hood_y0, z_jamb_front, STONE, STONE_LIGHT, STONE_DARK)
     mesh.add_box(inner_w, sill_h, z_back, half_w - 0.02, hood_y0, z_jamb_front, STONE, STONE_LIGHT, STONE_DARK)
     for row_idx in range(4):
