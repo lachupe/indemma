@@ -215,6 +215,11 @@ static func culture_appearance(spec: Dictionary, said: String, culture: String) 
 		return culture
 	return said
 
+static func material_look(spec: Dictionary, said: String, material: String) -> String:
+	if said.is_empty() and bool(spec.get("by_material", false)) and (spec.get("appearances", {}) as Dictionary).has(material):
+		return material
+	return said
+
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
 	var text: String = ""
 	var state: String = ""

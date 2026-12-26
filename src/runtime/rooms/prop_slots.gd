@@ -260,9 +260,12 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 		return true
 	var lane_ok: bool = bool(candidate.get("lane_ok", false)) or (CaveRoomField.of(room) != null and str(spec.get("place", "edge")) != "wall")
 	var area: ActiveArea = RoomArea.dressing_of(room)
+	var off_stand: bool = bool(spec.get("off_stand", false))
 	for circle: Vector3 in circles:
 		var point := Vector3(circle.x, 0.0, circle.y)
 		if not fits_floor(point, circle.z) or CaveRoomField.in_rock(room, point, circle.z):
+			return false
+		if off_stand and Vector2(point.x - area.stand.x, point.z - area.stand.z).length() < circle.z + NamedTrees.STAND_CLEAR:
 			return false
 		if not clear_lane(area, point, circle.z, lane_ok):
 			return false

@@ -320,7 +320,8 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 5. What `Placement.place()` stood on the land is where its footing says, against `GroundHeight.at()` through the
    node's real transforms (`tests/placement_contract_smoke.gd`).
 6. Props keep out of the middle, the approaches, the ways' wells and each other (`PropSlots.find_slot()`,
-   `tests/props_smoke.gd`).
+   `tests/props_smoke.gd`). Indoors the floor is the room's whole play area, so only a kind row's `off_stand` keeps its
+   pieces off the figure's spot there (`tests/props_rubble.gd`).
 7. Mobs are never props; a contents line on a mob's gear earns nothing (`RoomProps`).
 
 ## How to verify
