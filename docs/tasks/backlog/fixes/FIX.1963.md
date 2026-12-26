@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1539"
-kind: "mapedit"
+id: "FIX.1963"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1539"]
 owner: "unassigned"
 request_id: "d3331b1733bb8c80f9ee55ac0e29e5c3"
 requested_at: "2026-12-26T11:34:59Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1539 — The door to the north, it is still sticking out of the doorway
+# FIX.1963 — The door to the north, it is still sticking out of the doorway
 
 ## Request and captured context
 

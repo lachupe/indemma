@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1549"
-kind: "mapedit"
+id: "FIX.1965"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1549"]
 owner: "unassigned"
 request_id: "4e967e90ba40c29cd2c39f017d401842"
 requested_at: "2026-12-26T21:49:36Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1549 — the door north is no highlighted
+# FIX.1965 — the door north is no highlighted
 
 ## Request and captured context
 

@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1542"
-kind: "mapedit"
+id: "FIX.1964"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1542"]
 owner: "unassigned"
 request_id: "93ed7dcc56b684fcb4857097427fdb10"
 requested_at: "2026-12-26T21:39:42Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1542 — door flickers
+# FIX.1964 — door flickers
 
 ## Request and captured context
 
