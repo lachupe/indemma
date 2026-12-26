@@ -51,6 +51,7 @@ enum CacheState { MISSING, WHOLE, SHORT, LONG, INVALID }
 class CacheHeader:
 	var length: int = -1
 	var named: int = 0
+	var checksum: int = 0
 	var state: CacheState = CacheState.MISSING
 
 	func _init(file: FileAccess) -> void:
@@ -69,8 +70,23 @@ class CacheHeader:
 		if size == 0:
 			state = CacheState.INVALID
 			return
+		checksum = bytes.decode_u32(8)
 		named = CACHE_HEADER_BYTES + size
 		state = CacheState.WHOLE if length == named else CacheState.SHORT if length < named else CacheState.LONG
+
+	func verified(file: FileAccess) -> bool:
+		if state != CacheState.LONG:
+			return false
+		var size: int = named - CACHE_HEADER_BYTES
+		var available: int = int(OS.get_memory_info().get("available", -1))
+		if size > 1 << 30 or (size > 1 << 20 and available < size * 3):
+			return false
+		var payload: PackedByteArray = file.get_buffer(size)
+		if payload.size() != size or file.get_error() != OK or (hash(payload) & 0xffffffff) != checksum:
+			return false
+		file.seek(0)
+		var fresh := CacheHeader.new(file)
+		return fresh.state == state and fresh.named == named and fresh.length == length and fresh.checksum == checksum
 
 ## The quit goes ahead: decides whether it ends without the free. Returns the decision.
 static func plan() -> bool:
@@ -145,7 +161,7 @@ static func mend_pipeline_caches(dir: String) -> PackedStringArray:
 		if file == null:
 			continue
 		var header := CacheHeader.new(file)
-		if header.state == CacheState.LONG and file.get_length() == header.length and file.resize(header.named) == OK:
+		if header.verified(file) and file.resize(header.named) == OK:
 			mended.append(path)
 		file.close()
 	return mended

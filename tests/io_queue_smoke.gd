@@ -59,8 +59,9 @@ func write_cache(path: String, size: int, written: int) -> void:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_32(869)
 	file.store_32(size)
+	file.store_64(0x53e1df28)
 	var rest := PackedByteArray()
-	rest.resize(QuitExit.CACHE_HEADER_BYTES - 8 + written)
+	rest.resize(QuitExit.CACHE_HEADER_BYTES - 16 + written)
 	file.store_buffer(rest)
 
 func text_of(file: String) -> String:
@@ -334,13 +335,14 @@ func run() -> void:
 	var long_before: PackedByteArray = FileAccess.get_file_as_bytes(long_cache)
 	var preserved: Dictionary[String, PackedByteArray] = {}
 	for name: String in ["foreign.cache", "pipelines.invalid.cache", "pipelines.empty.cache", "pipelines.hash.cache",
-			"pipelines.excess.cache", "pipelines.partial.cache"]:
+			"pipelines.excess.cache", "pipelines.partial.cache", "pipelines.changed.cache"]:
 		var path: String = caches.path_join(name)
 		var data: PackedByteArray = long_before.duplicate()
 		match name:
 			"pipelines.invalid.cache": data.encode_u32(0, 0)
 			"pipelines.empty.cache": data.encode_u32(4, 0)
 			"pipelines.hash.cache": data.encode_u32(12, 1)
+			"pipelines.changed.cache": data[QuitExit.CACHE_HEADER_BYTES] = 1
 			"pipelines.excess.cache": data.encode_u32(4, 0xffffffff)
 			"pipelines.partial.cache": data.resize(12)
 		var output := FileAccess.open(path, FileAccess.WRITE)
