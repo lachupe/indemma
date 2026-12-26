@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance height reduction"
 verification: {"measurement": "Less time and fewer bytes per land window with identical plane and surface output"}
 topic_plan: "self"
 fast_check: "tests/test_planes_tiles.py, tests/test_constraint_pieces.py and tests/test_planes_keep.py for direct, ahead and cold fallback paths"
 deep_check: "Compare all tiles, metadata, read dependencies and a local edit against the same input and store. Measure step 5 elapsed and peak memory."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "in-progress"
+branch: "perf/211-1226"
+worktree: "mume3d-perf211-1226"
+stage_note: "User 2026-12-26 \u201cOh boy, go on\u201d on implementing BAKE.211 and BAKE.212 concurrently then BAKE.213. Focused Arch tests then package verification."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf211-1226", "branch": "perf/211-1226", "started": "2026-12-26T09:43:38Z"}
 ---
 
 # BAKE.211 — Prepare only the surface constraints the planes windows consume in step 5
