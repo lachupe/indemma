@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"test": "ceiling_halls_smoke"}
 topic_plan: "self"
 fast_check: "ceiling_halls_smoke"
 deep_check: "ceilings_smoke"
+implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "claude/fix-1756-1802-under-doorways-50fdd9"
+worktree: "fix-1756-1802-under-doorways-50fdd9"
+assignment: {"session": "64b7a994-05e7-4325-9ca1-d27dbb25f694", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1756-1802-under-doorways-50fdd9", "branch": "claude/fix-1756-1802-under-doorways-50fdd9", "started": "2026-12-26T08:47:40Z"}
 ---
 
 # FIX.1802 — A smooth pale panel stands above the doorway at 54 seams between a cave and a masonry room, seen from the cave
