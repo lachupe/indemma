@@ -1008,7 +1008,8 @@ func place_text_overlays(log_right: float, corner_width: float, corner_left: flo
 		comms_drawer.size = Vector2(roundf(drawer_w), roundf(drawer_h))
 	if is_instance_valid(track_pill) and track_pill.visible:
 		var pill_min: Vector2 = track_pill.get_combined_minimum_size()
-		var pill_w: float = minf(pill_min.x, 480.0)
+		var pill_cap: float = minf(maxf(corner_left - log_right - 2.0 * MARGIN, 320.0), 620.0)
+		var pill_w: float = minf(pill_min.x, pill_cap)
 		var pill_h: float = pill_min.y
 		var pill_x: float = clampf(screen.x * 0.5 - pill_w * 0.5, log_right + MARGIN, maxf(log_right + MARGIN, corner_left - MARGIN - pill_w))
 		track_pill.position = Vector2(roundf(pill_x), roundf(pill_bottom - pill_h))

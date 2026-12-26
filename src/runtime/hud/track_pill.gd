@@ -22,6 +22,8 @@ func _init() -> void:
 
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_label.clip_text = true
+	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_label.custom_minimum_size = Vector2(140.0, 0.0)
 	row.add_child(status_label)
 
@@ -88,6 +90,9 @@ func show_hunting(active: bool, info: Dictionary) -> void:
 		status_label.text = "Tracking %s%s" % [target, bloody_tag]
 		pursue_button.disabled = false
 		pursue_button.tooltip_text = "Follow trail toward quarry"
+	var font: Font = status_label.get_theme_font("font")
+	var label_w: float = font.get_string_size(status_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE).x if font != null else 140.0
+	status_label.custom_minimum_size.x = clampf(ceilf(label_w) + 6.0, 140.0, 420.0)
 	reset_size()
 
 func repaint() -> void:
