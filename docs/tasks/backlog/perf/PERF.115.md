@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance tour and memory"
+owner: "Performance"
 verification: {"measurement": "All requested legs match actual rooms, measured stay meets requested duration and walk FPS uses only walk frames and elapsed walk time"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Synthetic room references, route durations, and walking vs settling frame cases, tests/test_perf_tour.py"
 deep_check: "Offscreen single leg compared with later leg, confirm actual start and elapsed stay, including failure on missing room"
-stage: "in-progress"
-branch: "perf/115-tour-evidence-1226"
-worktree: "perf-tour-memory-1226-21a8ed"
-stage_note: "taken over from Codex by the laptop Performance session"
-assignment: {"session": "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "name": "Performance tour and memory", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tour-memory-1226-21a8ed", "branch": "perf/115-tour-evidence-1226", "started": "2026-12-26T19:34:27Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance tour", "Performance tour and memory"]
 review: {"reviewer": "Independent review 115-169", "model": "claude-opus-5-6", "day": "2026-12-26", "sha": "8af3d2595de5", "verdict": "land", "check": ["test_perf_tour.py"], "measured": "Default tour through perf_tour.sh exit 0: 3 road legs, 275 steps, 3001 walking frames in 68.78 s = 43.6 walking_fps; altered logs refused", "remaining": "old walk_fps baselines need re-measuring as walking_fps", "source": "<storage>/topics/performance-check-1226/review-115-169.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance", "Performance tour", "Performance tour and memory", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
+stage: "handed-over"
+branch: "perf/115-tour-evidence-1226@8af3d2595d"
+worktree: "mume3d"
+stage_note: "Gate and independent review passed; no bake. Stays open for new baselines."
+assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "perf/115-tour-evidence-1226@8af3d2595d", "started": "2026-12-26T21:11:26Z"}
 ---
 
 # PERF.115 — Verify the actual spawn before timing a tour leg with a local room ID
