@@ -3,6 +3,7 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:13511193": {"wall_kit": "havens_guard", "note": "FEAT.633: enclosed Observation Post 1709, \"Narrow slits in the wall allow the elven guards to see\"."},
 		"mm:100782": {
 			"position": {"at": [208.0, -85.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -114.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -408,6 +409,7 @@
 			"roof_state": "unknown"
 		},
 		"mm:1705": {
+			"side_kinds": {"north": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "east": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "south": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "west": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}},
 			"wall_kit": "havens_wall"
 		},
 		"mm:17262": {
@@ -1308,6 +1310,7 @@
 			"ways": {"down": "climb"}
 		},
 		"mume:10465783": {
+			"side_kinds": {"east": {"kind": "railing", "make": "havens_barricade", "evidence": "FEAT.633: \"At the eastern edge of the wall is a barricade which has holes the elves could aim through.\""}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:10467637": {
@@ -8146,6 +8149,7 @@
 			"local": {"at": [455.0, -65.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Rocky Island (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [455.0, -69.0, 0.0]}
 		},
 		"mume:3845053": {
+			"side_kinds": {"north": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"fantastic unobstructed view of Ered Luin\"; exposed north and west edges only, adjacent rooms stand on east and south."}, "west": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"fantastic unobstructed view of Ered Luin\"; exposed north and west edges only, adjacent rooms stand on east and south."}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:384921": {
@@ -8614,6 +8618,7 @@
 			"note": "MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): elevation -4.6: L0, the west branch and the east foot, a storey at the miniature's scale under L1; was None (MAPEDIT.124) (MAPEDIT.127, mapedit127-steep-slope)"
 		},
 		"mume:4489293": {
+			"side_kinds": {"north": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"commanding view of the surrounding area\"; low open guard parapet."}, "east": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"commanding view of the surrounding area\"; low open guard parapet."}, "south": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"commanding view of the surrounding area\"; low open guard parapet."}, "west": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"commanding view of the surrounding area\"; low open guard parapet."}},
 			"wall_kit": "havens_wall"
 		},
 		"mume:4490352": {
@@ -11020,6 +11025,8 @@
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:7577966": {
+			"wall_kit": "havens_lantern",
+			"note": "FEAT.633: roofed Forlond lantern room with clear open bays over a stone breast wall, \"wonderful view of the area\" and beacon shining across the Gulf of Lhun.",
 			"local": {"at": [23.0, -84.0, 1.0], "evidence": "FIX.57: Forlond's Top of Lighthouse (1781) a storey straight over the Lighthouse (1733, 23,-84) inside the tower; MMapper drew it beside it at 24,-84 (the user, 2026-10-04) (tools/place_by_hand.py, lighthouses)", "origin": "hand", "space": "space:lighthouse-2", "was": [24.0, -84.0, 0.0]}
 		},
 		"mume:7579495": {

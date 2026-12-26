@@ -1,7 +1,7 @@
 {
   "schema": "house-kit-elven-2",
   "places": {
-    "space:the-grey-havens": {},
+    "space:the-grey-havens": {"clear_ceilings": ["mm:1704"]},
     "space:rivendell-2": {"shape": "broad", "wears": {"white_tile": "weathered_shingle"}, "own": {"mume:10213067": "", "mume:13771928": "", "mume:15871453": "white_tile", "mume:11934536": "white_tile", "mume:6656530": "white_tile"}}
   },
   "shape": "gentle",

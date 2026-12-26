@@ -72,6 +72,11 @@ static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
 	return true
 
 
+static func clear_ceiling(layout: MapLayout, room: String) -> bool:
+	var plan := plan_of(room)
+	return TypedRead.flag(plan, "clear_ceiling") and fits(layout, room, plan)
+
+
 static func stands_on(layout: MapLayout, room: String) -> bool:
 	return layout.room_table.has(room) and is_equal_approx(layout.scale_of(room), 1.0) and fits(layout, room, plan_of(room))
 
@@ -244,6 +249,7 @@ static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
 		return
 	var plan := TypedRead.dict(targets[0], "crown")
 	var span := span_of(plan)
+	roof.keeps_inside = roof.keeps_inside or TypedRead.flag(plan, "clear_ceiling")
 	roof.own_tall = tall_of(plan)
 	roof.own_measure = Vector3(roof.own_tall / span.x, 1.0, roof.own_tall / span.y)
 	for piece: MeshInstance3D in roof.pieces:

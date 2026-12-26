@@ -70,6 +70,7 @@
     "home_board": {"layer": "rough_wood", "metres": 1.3, "tint": "a99577", "rough": 0.92, "bump": 1.0, "coat": 0.65, "own_grain": true, "wear_foot": 0.8},
     "home_paint": {"layer": "rough_wood", "metres": 1.2, "tint": "5f7358", "rough": 0.85, "bump": 0.8, "coat": 0.7, "own_grain": true},
     "home_stone": {"layer": "Rock022", "metres": 1.6, "tint": "f2ebdd", "gain": 1.08, "rough": 0.95, "bump": 1.2, "coat": 0.4, "own_grain": true, "wear_foot": 0.9, "wear_soot": 0.85},
+    "clear_glass": {"colour": "c2e0eb", "alpha": 0.15, "rough": 0.12, "metal": 0.0},
     "glass": {"colour": "3a4a58", "rough": 0.08, "metal": 0.2},
     "lead": {"colour": "707880", "rough": 0.6, "metal": 0.3},
     "paint": {"colour": "c8a040", "rough": 0.7, "metal": 0.0},

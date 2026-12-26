@@ -20,7 +20,7 @@ from bake.room_rules.side_records import plot_house  # noqa: E402
 from bake.shared import keys, map_seed, meet, paths  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
-from tools.house_lab import elven_dress, elven_homes  # noqa: E402
+from tools.house_lab import elven_dress, elven_homes, havens_lookouts  # noqa: E402
 from tools.house_lab.past_walls import NEAR, Higher, enters, higher_rooms, in_units_of, level_of, stands_over  # noqa: E402
 
 LOOKS_PATH = ROOT / "data" / "house_kit" / "elven_looks.json"
@@ -281,6 +281,10 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
         shape = shape_for(looks, place, look, name)
         profile, finish = B.Profile(**shape["profile"]), finish_of(looks, shape, look)
         out[room] = small_roof(world, frame, rows, room, {**held, **small}, homes, profile, finish, names.wearer(room, room))
+    clear = set(place.get("clear_ceilings", ()))
+    for room, roof in out.items():
+        if names.stable.get(room) in clear:
+            out[room] = havens_lookouts.glass_roof(roof)
     return out
 
 
