@@ -104,7 +104,9 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
 	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
 	var window: Vector3 = baked_window(catalogue, room, side)
-	var missed: float = along(walk - (window if window.is_finite() else opening), side) * scale
+	var faced: bool = bake or real or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
+	var target: Vector3 = drawn if faced else window if window.is_finite() else opening
+	var missed: float = along(walk - target, side) * scale
 	var middle: bool = absf(along(walk, side)) * scale <= OFF and absf(along(opening, side)) * scale <= OFF
 	if absf(apart) <= OFF and middle and end <= face + OFF and absf(missed) <= OFF and not room in KNOWN:
 		return
