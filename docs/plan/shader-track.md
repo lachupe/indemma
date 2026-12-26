@@ -13,7 +13,17 @@ Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0
 
 Where things stand and what comes next: [handover of 2026-12-22](shader-handover-1222.md).
 
+## Priority one on 2026-12-26 · Compiling during play
+
+The user asked to put on-the-fly shader compilation first and align with Performance. This comes before further shader cost and appearance work. Keep the floor and land measurements in their own tickets. The next check is whether a first visit can draw immediately on both a cold start and a repeat start. Keep the existing look, launcher choice and connection rules (0477, 0478, 0536, 0539).
+
+1. Performance owns the cache write change, incremental invalidation and measurements. Compare the same route with and without writes in play, holding the initial cache, settings, driver and memory pressure constant. Measure bytes, save count, lock duration, pipeline waits, frame times, swap and restart reuse. Preserve a verified save before forced exit. Test interrupted saves and failed writes. A raised threshold alone loses work.
+2. [PERF.224, complete surface recipes](../tasks/backlog/perf/PERF.224.md) owns the catalogue gap. Make the same producers supply representative surfaces and runtime geometry. Detect undeclared combinations even when another layout uses the same material. Use walks to find mistakes. Never age a reachable recipe out because a tour missed it.
+3. Validate readiness separately from persistence. A matching stamp predicts reuse. Measure actual first-view pipelines in the current process before relying on it. Split first view, loading tail, playable movement and settings changes in the report. Compare first-view preparation with the current warm path before changing the player wait. Any change to the stamp exception in 0539 needs a decision.
+
 ## Topic acceptance
+
+- No unowned surface recipes, blocking pipeline waits or full pipeline-cache rewrites in play. Report all background requests separately and keep the zero-compilation goal below. A missing trace cannot pass.
 
 - No shader compiles in play: every shader file the game can draw is held, houses included, and a new folder of shaders
   cannot be missed.

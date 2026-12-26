@@ -10,38 +10,29 @@ verification: {}
 ---
 
 # PERF.224 — Prove warm-up coverage for each drawable surface recipe before play
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-26, “We cannot find all shader combinations or shader receipies.” and “How to SECURELY find out the list of shaders to compile.” Priority one, aligned with Performance.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Make the shipped warm set reproducible from the actual producers. The player can enter a new place without waiting for its first pipeline. Preserve renderer selection, graphics features, the picture and the connection rules in ADRs 0477, 0478, 0536 and 0539. Performance owns cache writes and incremental stamps separately.
+
+Fact and owner proposed for implementation · new: render.warm_recipe, the existing warm kinds census and ShaderWarmup. Recheck the registry before implementation.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With no walk input, enumerate reachable layouts from each catalogue and procedural producer. Record producer, generated material or shader, vertex layout, primitive, deformation, instance type, pass and relevant target/feature conditions. Include runtime replacements, next passes, overlays, fading, labels, particles and direct RenderingServer instances. Deduplicate after resolving the relevant renderer state.
+- A fixture with two layouts of one material fails if the owner supplies only one. A walk cannot mask the failure. No unexplained wildcard formats or dropped dynamic shaders. Trace material-only observations to actual uses or show they never draw. Keep the fast check independent of today's map.
+- On both Vulkan renderers compare real first-use general pipeline keys with completed warm keys in the same process. Zero unexplained misses and zero blocking waits in play. Report specialization requests, actual driver compilation where observable, canvas and mesh separately. Preserve the stricter track goal. Compatibility needs first-draw validation on real GL, separately.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Extend warm_kinds_smoke and the census check with the two-layout negative case, runtime material swaps and a code-generated shader. After independent reviews, one serial cold and repeat-start batch with the same route and settings. Cover first view, Bree, caves, figures, loot, water, weather, lights, shadow and AA transitions. Report loading time and peak memory alongside misses. Repeat after changing a shared include. No live character needed.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+At 9183736409 and b39b2e307a, data/render/warm_kinds.json has 361 rows. All 12 walk rows share materials with declared rows. tools/warm_kinds_census.gd:443 checks material alone. Eleven walk rows have format zero and shader_warmup.gd:706-728 guesses three common layouts. The remaining opening_dark row has format 17. MouthFrame.dark builds vertex + UV at mouth_frame.gd:235-241. OpeningDark.warm_drawn covers formats 9, 15 and 23. Three missed walks can expire the row. This proves an ownership gap. Whether a distinct GPU pipeline results depends on the shader input mask.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-26 UTC · Investigation only. Start with the two-layout regression and owner generation. Source findings and measurement design are in the [shader plan](../../../plan/shader-track.md#priority-one-on-2026-12-26--compiling-during-play). No GPU run or player-facing change.
