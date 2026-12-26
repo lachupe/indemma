@@ -439,10 +439,6 @@ class Terraces(Rules, unittest.TestCase):
 
 
 class BetweenRooms(Rules, unittest.TestCase):
-    """Open land between two rooms of different floors eases from the lower one at a bank's grade, never a wedge of raw earth standing where
-    their two spreads meet (FIX.1910: 120175, a 2.3 step half way between the Kitchen and The Riding Maiden's Inn); a strip too narrow for
-    the grade keeps the step at the higher room's own side."""
-
     GRADE = fl.LEVEL_HEIGHT / fl.TERRACE
 
     def land(self, high):
@@ -477,6 +473,24 @@ class BetweenRooms(Rules, unittest.TestCase):
         profile = self.strip(self.land(high), high)[0]
         self.assertAlmostEqual(float(profile[0]), -UNDER_ROOM, delta=0.02)
         self.assertLessEqual(float(profile.max()), len(profile) * self.GRADE, "a wedge against the higher room")
+
+    def test_a_wide_enough_gap_leaves_no_step_at_either_rooms_edge(self):
+        high = row(1.75, 0, 0, floor=6.9, sky="roofed")
+        land = self.land(high)
+        px, py = game_axes(land)
+        between = np.ix_((py > -0.5) & (py < 0.5), (px > 0.25) & (px < high[0] + 0.25))
+        height, kind = land.height[between], land.kind[between]
+        on = (kind == fl.OPEN) | (kind == fl.ROOM)
+        for axis in (0, 1):
+            step = np.abs(np.diff(height, axis=axis))
+            both = on[1:, :] & on[:-1, :] if axis == 0 else on[:, 1:] & on[:, :-1]
+            self.assertLessEqual(float(step[both].max()), self.GRADE + 0.03, "a step at a room's edge")
+
+    def test_the_land_past_an_eased_spread_starts_from_its_rim(self):
+        land = self.land(row(2, 0, 0, floor=6.9, sky="roofed"))
+        open_ = land.kind == fl.OPEN
+        step = np.abs(np.diff(land.height, axis=0))
+        self.assertLessEqual(float(step[open_[1:, :] & open_[:-1, :]].max()), self.GRADE + 0.02, "the land past the rim stands over it")
 
 
 class WallTops(Rules, unittest.TestCase):
