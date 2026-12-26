@@ -6,7 +6,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.layout_py import map_layout, space_doors, space_schema  # noqa: E402
+from bake.layout_py import godot_math as gm, map_layout, space_doors, space_schema  # noqa: E402
 from bake.layout_py.godot_values import GodotObject, Vector2  # noqa: E402
 from bake.shared import game_file, grid, mapxml  # noqa: E402
 from tools import house_drawers  # noqa: E402
@@ -37,6 +37,7 @@ def made_up(at, size=(0.5, 0.4), **said):
 def placed(layout):
     with mock.patch.object(space_doors.ml, "resolve_key", lambda _layout, key: key):
         space_doors.place_side_doors(layout)
+        space_doors.write_way_fronts(layout)
     return layout.doors
 
 
@@ -55,6 +56,28 @@ class TheHouseStandingBeforeAWay(unittest.TestCase):
                                ("in another frame", (0.0, 0.3), {"parent": "space:other"})):
             with self.subTest(name):
                 self.assertEqual(placed(made_up(at, **said)).props.get("way_fronts", {}), {})
+
+    def test_a_room_of_a_miniature_drawn_beside_the_house_is_asked_where_it_is_drawn(self):
+        layout = made_up((0.0, 0.5))
+        layout.frames.frame_of["1"] = "space:mini"
+        layout.rects.realised["1"] = ""
+        self.assertEqual(list(placed(layout).props.get("way_fronts", {})), ["1"])
+
+    def test_a_house_in_a_miniature_stands_where_it_is_drawn(self):
+        layout = made_up((0.0, 4.0), parent="space:mini")
+        half = gm.Transform3D(0.5, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0)
+        layout.frames.spaces["space:mini"] = {"display": "miniature", "parent": "", "transform": half, "claimed": [], "members": []}
+        layout.doors.front_ways["space:mini"] = {"room": "9", "dir": "north"}
+        layout.rects.realised["1"] = ""
+        layout.rects.centres["1"] = Vector2(0.0, 1.6)
+        entry = placed(layout).props["way_fronts"]["1"][SIDES.index("north")]
+        for found_value, expected in ((entry["at"].x, 0.0), (entry["at"].y, 0.4), (entry["size"].x, 0.25), (entry["size"].y, 0.2)):
+            self.assertAlmostEqual(found_value, expected * grid.CELL_UNITS, places=5)
+
+    def test_a_small_room_wholly_inside_a_house_has_no_front(self):
+        layout = made_up((0.0, 0.05))
+        layout.rects.sizes["1"] = Vector2(0.2, 0.2)
+        self.assertEqual(placed(layout).props.get("way_fronts", {}), {})
 
     def test_the_new_fact_changes_nothing_else_the_side_records_are_read_from(self):
         with mock.patch.object(space_doors, "write_way_fronts", lambda _layout: None, create=True):

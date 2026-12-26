@@ -3,7 +3,8 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const OFF: float = 0.5
-const BEFORE_THE_HOUSE: Array[String] = ["16946:east", "116167:south", "98918:north", "10341:west", "117421:east", "117664:east", "17760:north"]
+const BEFORE_THE_HOUSE: Array[String] = ["16946:east", "116167:south", "98918:north", "10341:west", "117421:east", "117664:east", "17760:north",
+	"2356:north", "2427:east", "2432:north", "2432:west", "2433:south", "2463:east", "2476:south", "2479:east", "2482:east"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -163,7 +164,10 @@ func walks_to_the_door(id: String, direction: String) -> void:
 	var towards := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 	var at: Vector2 = entry["at"]
 	var size: Vector2 = entry["size"]
-	var near: float = at.dot(towards) - (size.x if towards.x != 0.0 else size.y) * 0.5
+	var sized: Vector3 = RectIndex.size_basis(app.catalogue.layout, id).get_scale()
+	var near: float = (at.dot(towards) - (size.x if towards.x != 0.0 else size.y) * 0.5) / (sized.x if towards.x != 0.0 else sized.z)
+	var reach: float = SpaceRead.front_reach(app.catalogue.layout, id, side)
+	check(absf(reach - near) <= OFF, "%s:%s: the house stands %.2f out in the room's own units, not %.2f" % [id, direction, near, reach])
 	var door: Vector3 = app.walker.walk_out_local(id, side, null)
 	var spot: Vector3 = app.window.placement(id).affine_inverse() * app.walker.spot_in_room(id, direction)
 	var out: float = Vector2(door.x, -door.z).dot(towards) - near
