@@ -2313,6 +2313,40 @@
    "state": "settled"
   },
   {
+   "id": "cave.built_footprint",
+   "sees": "beside a cave, a built room keeps the cave's rock and faces out of its footprint only where it stands at the cave's height or a way leads into it; one wholly above or below shuts nothing, and the rock over the cave stays under the floor of one above",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/field.py:standing_built",
+   "record": "data/world/cave_shell.bin",
+   "readers": [
+    "bake/cave_shell/mesh.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bbuilt_on\\(",
+     "paths": [
+      "bake/cave_shell/*.py"
+     ],
+     "allow": [
+      "bake/cave_shell/field.py",
+      "bake/cave_shell/rooms.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.1892 (the field took every built room of a storey, whatever its height)",
+     "sample": [
+      "self.built = place.built_on(storey)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (a house far above or below a blind way leaves it hollow and dark; one at its height shuts it)",
+   "ticket": "FIX.1892",
+   "state": "settled"
+  },
+  {
    "id": "cave.blind_end_dark",
    "sees": "a cave way that ends blind, with nothing drawn across its side, ends in the shell's unlit dark, seen from inside the way only; an unfound hidden way shows nothing, since only its own patch holds its end",
    "stage": "cave shell",
@@ -18509,7 +18543,9 @@
      "pattern": "^\\s*(const\\s+)?DETAIL_(NEAR|MIDDLE|WHOLE)\\b",
      "allow": [],
      "known": [],
-     "sample": ["const DETAIL_NEAR: int = 0"],
+     "sample": [
+      "const DETAIL_NEAR: int = 0"
+     ],
      "removed_by": "MAPEDIT.1466 (the levels' numbers live in data/house_kit/detail_levels.json only)"
     }
    ],
