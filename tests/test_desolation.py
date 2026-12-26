@@ -232,7 +232,7 @@ class Pieces(unittest.TestCase):
         self.assertIn("fallen_trees", [a for a, _s in records["1"]["pieces"]])
 
     def test_standing_and_fallen_trunks_in_one_room_are_both_drawn(self):
-        got = self.accents("kept", "A few are still standing, but most are fallen logs.", ["burned"])
+        got = self.accents("kept", "What were once trees are now blackened husks. A few are still standing, but most are fallen logs.", ["burned"])
         self.assertIn("burned_trees", got)
         self.assertIn("fallen_trees", got)
 
