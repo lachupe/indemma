@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Findings from FIX.1789
 
 Found 2026-12-26 by the laptop session on FIX.1789, from the kept bake. Water room 118771 (level 25.19) stands 7.7 over the ground north of it, plain 118814 (17.16, "by a stream"), with rapids to the west. The two share a side; bank_levels() refuses the drop because it is over BANK_DROP_MOST, so either the plain floor or the place of the fall is wrong. Cause of the floor NOT established. Done when: the step that sets it is named, and 118814 stands at its stream or the fall stands where the words put it. Table: laptop storage/bugfix-1226/1789-findings.md.
+
+## Correction 2026-12-26
+
+The review of FIX.1789 found more banks of this look. Faults: 110755 south (level 49.09, ground behind about 43.7-44.4, dry room 110746 at 44.84 directly south, whose words put it far above the river); 16335 west and 8552 east (first called by design, wrongly). To establish: 16454 north, 16464 east. The first count of 18 read only the centre line of a side and is NOT settled: a strip scan gives 38 sides. First step of this ticket: write the rule for what counts as a low bank, then count again; split off any group with another cause.
