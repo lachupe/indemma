@@ -15,7 +15,7 @@ branch: "fix/1784-flames-on-torches-1226"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1784-flames-on-torches-1226", "started": "2026-12-26T04:48:09Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ac0171938617", "verdict": "hold", "check": ["props_smoke", "test_props_unlit.py"], "remaining": "15 empty holders must be drawn; 12244, 98907, 18577, 22467 out", "source": "storage/topics/bugfixing-1224b/review-independent-1784.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "598ca39fed7a", "verdict": "hold", "check": ["test_props_unlit.py", "props_unlit_drawn_smoke"], "remaining": "camp fires whose words do not say they burn; pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1784.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1784 — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520
@@ -69,6 +69,19 @@ Blockers / unverified: <explicit, or none>
 - verdict: hold
 - check: props_smoke, test_props_unlit.py
 - remaining: 15 empty holders must be drawn; 12244, 98907, 18577, 22467 out
+- source: storage/topics/bugfixing-1224b/review-independent-1784.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 598ca39fed7a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 598ca39fed7a
+- verdict: hold
+- check: test_props_unlit.py, props_unlit_drawn_smoke
+- remaining: camp fires whose words do not say they burn; pictures after the bake
 - source: storage/topics/bugfixing-1224b/review-independent-1784.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
