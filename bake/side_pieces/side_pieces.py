@@ -1600,7 +1600,7 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
         fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))
     for key, spots in sorted(stretches.slot_doubles(laid_by, result["pieces"], together).items()):
         fails.setdefault("T10", []).append((key, "slot:" + ",".join("%.2f,%.2f" % s for s in sorted(set(spots)))))
-    for rid, side, *_, key, u0, u1, foot in foot_course.gaps(result["pieces"], world["rooms"], [*edges, *world.get("storey_edges", ())]):
+    for rid, side, *_, key, u0, u1, foot in foot_course.gaps(result["pieces"], world, [*edges, *world.get("storey_edges", ())]):
         fails.setdefault("T12", []).append((key, "gap:%s %s %.2f-%.2f to %.2f" % (rid, side, u0, u1, foot)))
     for key, laid in sorted(result["pieces"].items()):
         courses = (result.get("foot") or {}).get(key, ())

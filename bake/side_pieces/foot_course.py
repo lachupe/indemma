@@ -19,18 +19,20 @@ NARROW = 0.1
 SAME_FOOT = 0.05
 
 
-def _underground(room):
-    return room.get("sky") == "underground" and not room.get("deathtrap")
+def _underground(world):
+    """The rooms under the rock: a frame's world states them by its rows' sky (side_frames.storey_world()), the land's by each room's."""
+    named = world.get("underground")
+    return {rid for rid, room in world["rooms"].items() if (room.get("sky") == "underground" if named is None else rid in named) and not room.get("deathtrap")}
 
 
-def _sides(rooms, edges):
+def _sides(rooms, under, edges):
     """{(room, side): (kit facts, edge key, [way edges])} of the sides of underground rooms: the lower room's own wall facts (the side's, else,
     where only a way's edge without any stands on it, the room's from another side) and its ways that are no secret (a hidden way is walled as
     its neighbours are)."""
     mine, ways, of_room = {}, defaultdict(list), {}
     for e in edges:
         for face, rid, side in (("a", e.get("a"), e.get("dir_a")), ("b", e.get("b"), e.get("dir_b"))):
-            if rid not in rooms or not _underground(rooms[rid]):
+            if rid not in under:
                 continue
             facts = e.get("kit_" + face)
             if facts:
@@ -45,14 +47,15 @@ def _sides(rooms, edges):
     return {(rid, side): (*mine.get((rid, side), of_room[rid]), ways[rid, side]) for rid in of_room for side in pw.SIDES}
 
 
-def gaps(pieces, rooms, edges):
+def gaps(pieces, world, edges):
     """[(room, side, frame, facts, facts key, covering key, u0, u1, foot)]: the stretches [u0, u1] along a lower room's side with no way of its
     own, where every piece on the line starts over the room's floor, the lowest at `foot` under `covering key`, a wall of a higher underground
     room."""
     out = []
+    rooms, under = world["rooms"], _underground(world)
     hidden = {e["key"] for e in edges if (e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret")}
     laid = [(key, p) for key in sorted(pieces) for p in pieces[key] or ()]
-    for (rid, side), (facts, facts_key, ways) in sorted(_sides(rooms, edges).items()):
+    for (rid, side), (facts, facts_key, ways) in sorted(_sides(rooms, under, edges).items()):
         pq = pw.stretch_of(rooms, {"key": "", "a": rid, "dir_a": side})
         if pq is None:
             continue
@@ -76,7 +79,7 @@ def gaps(pieces, rooms, edges):
             if b - a < 1e-6 or not over or any(lo <= mid <= hi for lo, hi in shut):
                 continue
             foot, way, key = min(over)
-            higher = any(r != rid and r in rooms and _underground(rooms[r]) and float(rooms[r].get("floor", 0.0)) > floor + side_stand.FLOOR_AGREE
+            higher = any(r != rid and r in under and float(rooms[r].get("floor", 0.0)) > floor + side_stand.FLOOR_AGREE
                          for r in side_key.rooms_of(key))
             if foot <= floor + side_stand.FLOOR_AGREE or not higher:
                 continue
@@ -120,7 +123,7 @@ def lay(pieces, world, edges):
     courses laid and the lower room's face each wears (verify()'s T11 holds each course to that face's kit)."""
     from bake.side_pieces import side_pieces as sp
     laid = defaultdict(list)
-    for rid, side, g, facts, facts_key, key, u0, u1, foot in gaps(pieces, world["rooms"], edges):
+    for rid, side, g, facts, facts_key, key, u0, u1, foot in gaps(pieces, world, edges):
         rec = sk.record(world, {"key": facts_key, "kind": "closed", "a": rid, "dir_a": side, "kit_a": facts})
         face, floor = rec["faces"]["a"], float(world["rooms"][rid].get("floor", 0.0))
         rock = face.get("family") == "natural" and not rec.get("hewn")
