@@ -4,8 +4,13 @@ import argparse
 import hashlib
 import json
 import math
+import random
 import struct
 import sys
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -13,30 +18,85 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
-LOD2_LIMIT = 280
+LOD2_LIMIT = 300
 
 YARD_HALF = 5.7
-EREGION_GROUND = np.array([0.4358, 0.4618, 0.3620], dtype=np.float64) * 1.05
-WORN_EARTH = np.array([0.44, 0.37, 0.28], dtype=np.float64)
-DARK_EARTH = np.array([0.36, 0.30, 0.22], dtype=np.float64)
-STONE_BASE = np.array([0.49, 0.47, 0.43], dtype=np.float64)
-STONE_DARK = np.array([0.40, 0.39, 0.36], dtype=np.float64)
-DAUB_LIGHT = np.array([0.62, 0.56, 0.46], dtype=np.float64)
-DAUB_WARM = np.array([0.55, 0.48, 0.39], dtype=np.float64)
-THATCH_MAIN = np.array([0.50, 0.43, 0.31], dtype=np.float64)
-THATCH_DARK = np.array([0.40, 0.35, 0.26], dtype=np.float64)
-TURF_ROOF = np.array([0.39, 0.41, 0.29], dtype=np.float64)
-TIMBER_DARK = np.array([0.31, 0.24, 0.18], dtype=np.float64)
-TIMBER_WORN = np.array([0.42, 0.34, 0.25], dtype=np.float64)
-PLANK_ROOF = np.array([0.38, 0.32, 0.26], dtype=np.float64)
-HIDE_TAN = np.array([0.58, 0.46, 0.32], dtype=np.float64)
-HIDE_OCHRE = np.array([0.52, 0.39, 0.26], dtype=np.float64)
-HIDE_PATCH = np.array([0.43, 0.33, 0.24], dtype=np.float64)
-DOOR_DARK = np.array([0.23, 0.18, 0.13], dtype=np.float64)
-ASH_COLOR = np.array([0.24, 0.23, 0.22], dtype=np.float64)
-EMBER_COLOR = np.array([0.74, 0.34, 0.16], dtype=np.float64)
-WELL_WATER = np.array([0.19, 0.24, 0.26], dtype=np.float64)
-PEN_FLOOR = np.array([0.37, 0.31, 0.22], dtype=np.float64)
+
+
+def tone(red: float, green: float, blue: float) -> np.ndarray:
+    return np.array([red, green, blue], dtype=np.float64)
+
+
+EREGION_GROUND = tone(0.4358, 0.4618, 0.3620) * 1.05
+WORN_EARTH = tone(0.44, 0.37, 0.28)
+DARK_EARTH = tone(0.36, 0.30, 0.22)
+STONE_BASE = tone(0.49, 0.47, 0.43)
+STONE_DARK = tone(0.40, 0.39, 0.36)
+PLANK_GREY = tone(0.47, 0.41, 0.33)
+PLANK_BROWN = tone(0.42, 0.35, 0.26)
+DAUB_CHINK = tone(0.34, 0.29, 0.23)
+THATCH_MAIN = tone(0.50, 0.43, 0.31)
+THATCH_DARK = tone(0.40, 0.35, 0.26)
+TURF_ROOF = tone(0.39, 0.41, 0.29)
+MOSS = tone(0.36, 0.38, 0.25)
+STRAW_ROPE = tone(0.36, 0.29, 0.19)
+TIMBER_DARK = tone(0.31, 0.24, 0.18)
+TIMBER_WORN = tone(0.42, 0.34, 0.25)
+PLANK_ROOF = tone(0.38, 0.32, 0.26)
+HIDE_TAN = tone(0.58, 0.46, 0.32)
+HIDE_OCHRE = tone(0.52, 0.39, 0.26)
+HIDE_PATCH = tone(0.43, 0.33, 0.24)
+FUR = tone(0.55, 0.51, 0.45)
+DOOR_DARK = tone(0.23, 0.18, 0.13)
+SOOT = tone(0.17, 0.15, 0.13)
+ASH_COLOR = tone(0.24, 0.23, 0.22)
+EMBER_COLOR = tone(0.74, 0.34, 0.16)
+WELL_WATER = tone(0.19, 0.24, 0.26)
+PEN_FLOOR = tone(0.37, 0.31, 0.22)
+HAY = tone(0.54, 0.47, 0.29)
+
+UP = np.array([0.0, 1.0, 0.0])
+FLOOR = np.array([-np.inf, 0.0, -np.inf])
+CIRCLE = (0.0, 0.2)
+EAVE_DROP = 0.14
+CROWN = 0.06
+SIDES = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+
+
+@dataclass(frozen=True)
+class Hut:
+    name: str
+    room: str
+    x: float
+    z: float
+    radius: float
+    wall: float
+    peak: float
+    eave: float
+    door: float
+    timber: np.ndarray
+    thatch: np.ndarray
+    top: str
+    planks: int
+    around: int
+    courses: int
+    ajar: bool
+
+
+HUTS = (
+    Hut("west_hut", "mm:13229", -2.85, 2.55, 1.88, 1.32, 3.40, 0.32, -0.55, PLANK_GREY, THATCH_MAIN, "smoke", 32, 22, 4, False),
+    Hut("south_hut", "mume:4170396", 3.20, 2.85, 1.44, 1.18, 2.82, 0.26, -2.0, PLANK_BROWN, THATCH_DARK, "tied", 25, 20, 4, True),
+    Hut("east_hut", "mume:6437595", 3.80, -0.50, 1.10, 1.02, 2.15, 0.22, math.pi, TIMBER_WORN, TURF_ROOF, "tied", 20, 18, 3, False),
+)
+BYRE = (-5.15, -3.15, -4.85, -3.15)
+CAGE = (-2.92, -1.80, -4.75, -3.65)
+CORRAL = ((-5.10, -3.15), (-5.10, -2.45), (-5.10, -1.80), (-4.20, -1.80), (-3.30, -1.80), (-2.45, -1.80), (-1.75, -1.80), (-1.75, -2.45), (-1.75, -3.15), (-1.80, -3.65))
+CORRAL_GATE = 6
+TENT = (3.40, -3.40, 0.65)
+HEARTH = (0.60, 0.20)
+WELL = (-0.60, -0.20)
+THRONE = (0.10, 1.45)
+STANDS_FOR = {f"{hut.name}.wall": (f"{hut.name}.wall", f"{hut.name}.foot", f"{hut.name}.door") for hut in HUTS}
 
 
 def smoothstep(edge0: float, edge1: float, x: float) -> float:
@@ -51,265 +111,155 @@ def hash2(x: float, z: float) -> float:
 
 def input_fingerprint() -> str:
     h = hashlib.sha256()
-    h.update(b"dunlending-small-v2\n")
+    h.update(b"dunlending-small-v3\n")
     h.update(Path(__file__).read_bytes())
     return h.hexdigest()
 
 
-class MeshBuilder:
+def spot(x: float, y: float, z: float) -> np.ndarray:
+    return np.array([x, y, z], dtype=np.float64)
+
+
+class Mesh:
     def __init__(self) -> None:
         self.verts: list[tuple[float, float, float]] = []
-        self.norms: list[tuple[float, float, float]] = []
-        self.cols: list[tuple[float, float, float, float]] = []
-        self.indices: list[int] = []
+        self.normals: list[tuple[float, float, float]] = []
+        self.colours: list[tuple[float, float, float, float]] = []
+        self.tags: list[str] = []
+        self.tag = ""
 
-    def add_tri(
-        self,
-        p0: np.ndarray,
-        p1: np.ndarray,
-        p2: np.ndarray,
-        c0: np.ndarray,
-        c1: np.ndarray | None = None,
-        c2: np.ndarray | None = None,
-        n0: np.ndarray | None = None,
-        n1: np.ndarray | None = None,
-        n2: np.ndarray | None = None,
-    ) -> None:
-        e1 = p1 - p0
-        e2 = p2 - p0
-        cross = np.cross(e1, e2)
+    def tri(self, points: Sequence[np.ndarray], tones: Sequence[np.ndarray], normals: Sequence[np.ndarray] | None = None) -> None:
+        points = [np.maximum(p, FLOOR) for p in points]
+        cross = np.cross(points[1] - points[0], points[2] - points[0])
         length = float(np.linalg.norm(cross))
-        if length < 1e-10:
+        if length < 1e-6:
             return
         flat = cross / length
-        base = len(self.verts)
-        for p, c, n in (
-            (p0, c0, flat if n0 is None else n0),
-            (p1, c0 if c1 is None else c1, flat if n1 is None else n1),
-            (p2, c0 if c2 is None else c2, flat if n2 is None else n2),
-        ):
+        for i in range(3):
+            p, n = points[i], flat if normals is None else normals[i]
+            c = np.clip(tones[i], 0.0, 1.0)
             self.verts.append((-float(p[0]), float(p[1]), -float(p[2])))
-            self.norms.append((-float(n[0]), float(n[1]), -float(n[2])))
-            cc = np.clip(c, 0.0, 1.0)
-            self.cols.append((float(cc[0]), float(cc[1]), float(cc[2]), 1.0))
-        self.indices.extend((base, base + 1, base + 2))
+            self.normals.append((-float(n[0]), float(n[1]), -float(n[2])))
+            self.colours.append((float(c[0]), float(c[1]), float(c[2]), 1.0))
+        self.tags.append(self.tag)
 
-    def add_oriented_tri(self, p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, col: np.ndarray, outward: np.ndarray) -> None:
-        cross = np.cross(p1 - p0, p2 - p0)
-        if float(np.dot(cross, outward)) >= 0.0:
-            self.add_tri(p0, p1, p2, col)
-        else:
-            self.add_tri(p0, p2, p1, col)
+    def face(self, points: Sequence[np.ndarray], out: np.ndarray, tones: np.ndarray | Sequence[np.ndarray], normals: Sequence[np.ndarray] | None = None) -> None:
+        points = list(points)
+        tones = [tones] * len(points) if isinstance(tones, np.ndarray) and tones.ndim == 1 else list(tones)
+        normals = None if normals is None else list(normals)
+        area = sum((np.cross(a - points[0], b - points[0]) for a, b in pairwise(points[1:])), np.zeros(3))
+        if float(area @ out) < 0.0:
+            points, tones = points[::-1], tones[::-1]
+            normals = None if normals is None else normals[::-1]
+        for i in range(1, len(points) - 1):
+            pick = (0, i, i + 1)
+            self.tri([points[j] for j in pick], [tones[j] for j in pick], None if normals is None else [normals[j] for j in pick])
 
-    def add_quad(self, p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, p3: np.ndarray, col: np.ndarray) -> None:
-        self.add_tri(p0, p1, p2, col)
-        self.add_tri(p0, p2, p3, col)
+    def prism(self, low: Sequence[np.ndarray], high: Sequence[np.ndarray], side: np.ndarray, ends: tuple[np.ndarray | None, np.ndarray | None] = (None, None), shades: Sequence[float] | None = None) -> None:
+        count = len(low)
+        foot, top = sum(low) / count, sum(high) / count
+        middle = (foot + top) / 2.0
+        for i in range(count):
+            j = (i + 1) % count
+            ring = [low[i], low[j], high[j], high[i]]
+            self.face(ring, sum(ring) / 4.0 - middle, side * (1.0 if shades is None else shades[i % len(shades)]))
+        for ring, colour, way in ((low, ends[0], foot - top), (high, ends[1], top - foot)):
+            if colour is not None:
+                self.face(ring, way, colour)
 
-    def add_oriented_quad(
-        self,
-        p0: np.ndarray,
-        p1: np.ndarray,
-        p2: np.ndarray,
-        p3: np.ndarray,
-        col: np.ndarray,
-        outward: np.ndarray,
-    ) -> None:
-        self.add_oriented_tri(p0, p1, p2, col, outward)
-        self.add_oriented_tri(p0, p2, p3, col, outward)
+    def box(self, low: tuple[float, float, float], high: tuple[float, float, float], side: np.ndarray, top: np.ndarray | None = None, bottom: bool = False) -> None:
+        ring = [(low[0], low[2]), (high[0], low[2]), (high[0], high[2]), (low[0], high[2])]
+        self.prism([spot(x, low[1], z) for x, z in ring], [spot(x, high[1], z) for x, z in ring], side,
+                   (side * 0.6 if bottom else None, side if top is None else top), (0.94, 0.97, 1.0, 0.92))
 
-    def add_box(
-        self,
-        x0: float,
-        y0: float,
-        z0: float,
-        x1: float,
-        y1: float,
-        z1: float,
-        side_col: np.ndarray,
-        top_col: np.ndarray | None = None,
-        bottom: bool = False,
-    ) -> None:
-        if x1 <= x0 + 1e-5 or y1 <= y0 + 1e-5 or z1 <= z0 + 1e-5:
-            return
-        tc = side_col if top_col is None else top_col
-        p000 = np.array([x0, y0, z0])
-        p100 = np.array([x1, y0, z0])
-        p101 = np.array([x1, y0, z1])
-        p001 = np.array([x0, y0, z1])
-        p010 = np.array([x0, y1, z0])
-        p110 = np.array([x1, y1, z0])
-        p111 = np.array([x1, y1, z1])
-        p011 = np.array([x0, y1, z1])
-        self.add_quad(p011, p111, p110, p010, tc)
-        self.add_quad(p001, p101, p111, p011, side_col)
-        self.add_quad(p100, p000, p010, p110, side_col * 0.94)
-        self.add_quad(p101, p100, p110, p111, side_col * 0.97)
-        self.add_quad(p000, p001, p011, p010, side_col * 0.92)
-        if bottom:
-            self.add_quad(p000, p100, p101, p001, side_col * 0.85)
+    def block(self, centre: np.ndarray, across: np.ndarray, up: np.ndarray, out: np.ndarray, side: np.ndarray, back: bool = True) -> None:
+        ring = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+        self.prism([centre + across * a + up * b - out for a, b in ring], [centre + across * a + up * b + out for a, b in ring], side,
+                   (side * 0.8 if back else None, side), (0.7, 0.92, 1.06, 0.92))
 
-    def add_oriented_box(
-        self,
-        center: np.ndarray,
-        dx: float,
-        dy: float,
-        dz: float,
-        yaw: float,
-        side_col: np.ndarray,
-        top_col: np.ndarray | None = None,
-    ) -> None:
-        tc = side_col if top_col is None else top_col
-        ca, sa = math.cos(yaw), math.sin(yaw)
-        ux = np.array([ca, 0.0, sa])
-        uy = np.array([0.0, 1.0, 0.0])
-        uz = np.array([-sa, 0.0, ca])
-        hx, hy, hz = dx * 0.5, dy * 0.5, dz * 0.5
+    def beam(self, start: np.ndarray, end: np.ndarray, near: float, far: float, sides: int, colour: np.ndarray, ends: bool = True) -> None:
+        way = end - start
+        way = way / np.linalg.norm(way)
+        ref = UP if abs(float(way[1])) < 0.9 else spot(1.0, 0.0, 0.0)
+        u = np.cross(way, ref)
+        u /= np.linalg.norm(u)
+        v = np.cross(way, u)
+        turns = [2.0 * math.pi * (i + 0.5) / sides for i in range(sides)]
+        rings = [[at + (u * math.cos(a) + v * math.sin(a)) * reach for a in turns] for at, reach in ((start, near), (end, far))]
+        caps = (colour * 1.12, colour * 1.12) if ends else (None, None)
+        self.prism(rings[0], rings[1], colour, caps, (1.0, 0.94, 1.05))
 
-        def pt(sx: float, sy: float, sz: float) -> np.ndarray:
-            return center + ux * (sx * hx) + uy * (sy * hy) + uz * (sz * hz)
-
-        p000, p100, p101, p001 = pt(-1, -1, -1), pt(1, -1, -1), pt(1, -1, 1), pt(-1, -1, 1)
-        p010, p110, p111, p011 = pt(-1, 1, -1), pt(1, 1, -1), pt(1, 1, 1), pt(-1, 1, 1)
-        self.add_oriented_quad(p011, p111, p110, p010, tc, uy)
-        self.add_oriented_quad(p001, p101, p111, p011, side_col, uz)
-        self.add_oriented_quad(p100, p000, p010, p110, side_col * 0.94, -uz)
-        self.add_oriented_quad(p101, p100, p110, p111, side_col * 0.97, ux)
-        self.add_oriented_quad(p000, p001, p011, p010, side_col * 0.92, -ux)
-
-    def add_cylinder(
-        self,
-        cx: float,
-        cz: float,
-        y0: float,
-        y1: float,
-        r0: float,
-        r1: float,
-        sides: int,
-        side_col: np.ndarray,
-        top_col: np.ndarray | None = None,
-        jitter: float = 0.0,
-        seed: float = 0.0,
-    ) -> None:
-        ring0 = []
-        ring1 = []
+    def rock(self, at: np.ndarray, reach: tuple[float, float, float], sides: int, colour: np.ndarray, rng: random.Random) -> None:
+        turn = rng.uniform(0.0, 6.28)
+        low, high = [], []
         for i in range(sides):
-            a = 2.0 * math.pi * i / sides
-            j = 1.0 + jitter * (hash2(i + seed, seed * 3.1) - 0.5)
-            ring0.append(np.array([cx + r0 * j * math.cos(a), y0, cz + r0 * j * math.sin(a)]))
-            ring1.append(np.array([cx + r1 * j * math.cos(a), y1, cz + r1 * j * math.sin(a)]))
-        for i in range(sides):
-            k = (i + 1) % sides
-            shade = 0.93 + 0.12 * hash2(i + seed * 1.7, y0 + seed)
-            b0, b1 = ring0[i], ring0[k]
-            t0, t1 = ring1[i], ring1[k]
-            mid_dir = np.array([math.cos(2.0 * math.pi * (i + 0.5) / sides), 0.0, math.sin(2.0 * math.pi * (i + 0.5) / sides)])
-            self.add_oriented_quad(b0, t0, t1, b1, side_col * shade, mid_dir)
-        if top_col is not None:
-            top_c = np.array([cx, y1, cz])
-            for i in range(sides):
-                k = (i + 1) % sides
-                self.add_oriented_tri(ring1[i], top_c, ring1[k], top_col, np.array([0.0, 1.0, 0.0]))
+            a = turn + 2.0 * math.pi * i / sides
+            wide = rng.uniform(0.86, 1.12)
+            x, z = math.cos(a) * reach[0] * wide, math.sin(a) * reach[2] * wide
+            low.append(at + spot(x, 0.0, z))
+            high.append(at + spot(x * 0.68, reach[1] * rng.uniform(0.82, 1.0), z * 0.68))
+        self.prism(low, high, colour, (None, colour * 1.08), [rng.uniform(0.88, 1.06) for _ in range(sides)])
 
-    def add_cone(
-        self,
-        cx: float,
-        cz: float,
-        y0: float,
-        y1: float,
-        r0: float,
-        r1: float,
-        sides: int,
-        col: np.ndarray,
-        cap_bottom: bool = True,
-        cap_top: bool = False,
-        jitter: float = 0.0,
-        seed: float = 0.0,
-    ) -> None:
-        ring0 = []
-        ring1 = []
-        for i in range(sides):
-            a = 2.0 * math.pi * i / sides
-            j = 1.0 + jitter * (hash2(i + seed, seed * 2.3) - 0.5)
-            ring0.append(np.array([cx + r0 * j * math.cos(a), y0, cz + r0 * j * math.sin(a)]))
-            if r1 > 1e-4:
-                ring1.append(np.array([cx + r1 * j * math.cos(a), y1, cz + r1 * j * math.sin(a)]))
-        tip = np.array([cx, y1, cz])
-        for i in range(sides):
-            k = (i + 1) % sides
-            am = 2.0 * math.pi * (i + 0.5) / sides
-            out = np.array([math.cos(am), 0.5, math.sin(am)])
-            shade = 0.90 + 0.16 * hash2(i * 1.3 + seed, y0 + 0.7)
-            if r1 > 1e-4:
-                self.add_oriented_quad(ring0[i], ring1[i], ring1[k], ring0[k], col * shade, out)
-            else:
-                self.add_oriented_tri(ring0[i], tip, ring0[k], col * shade, out)
-        if cap_bottom:
-            bot_c = np.array([cx, y0, cz])
-            for i in range(sides):
-                k = (i + 1) % sides
-                self.add_oriented_tri(ring0[i], ring0[k], bot_c, col * 0.62, np.array([0.0, -1.0, 0.0]))
-        if cap_top and r1 > 1e-4:
-            for i in range(sides):
-                k = (i + 1) % sides
-                self.add_oriented_tri(ring1[i], tip, ring1[k], col * 0.85, np.array([0.0, 1.0, 0.0]))
+    def triangles(self) -> int:
+        return len(self.tags)
 
-    def add_beam(self, p0: np.ndarray, p1: np.ndarray, radius: float, col: np.ndarray, sides: int = 4) -> None:
-        axis = p1 - p0
-        length = float(np.linalg.norm(axis))
-        if length < 1e-5:
-            return
-        d = axis / length
-        ref = np.array([0.0, 1.0, 0.0]) if abs(float(d[1])) < 0.9 else np.array([1.0, 0.0, 0.0])
-        u = np.cross(d, ref)
-        u /= float(np.linalg.norm(u))
-        v = np.cross(d, u)
-        ring0 = []
-        ring1 = []
-        for i in range(sides):
-            a = 2.0 * math.pi * i / sides
-            off = u * (radius * math.cos(a)) + v * (radius * math.sin(a))
-            ring0.append(p0 + off)
-            ring1.append(p1 + off)
-        for i in range(sides):
-            k = (i + 1) % sides
-            am = 2.0 * math.pi * (i + 0.5) / sides
-            out = u * math.cos(am) + v * math.sin(am)
-            self.add_oriented_quad(ring0[i], ring1[i], ring1[k], ring0[k], col, out)
-        for i in range(sides):
-            k = (i + 1) % sides
-            self.add_oriented_tri(ring0[i], ring0[k], p0, col * 0.8, -d)
-            self.add_oriented_tri(ring1[i], p1, ring1[k], col * 0.9, d)
-
-    def add_sloped_wall(
-        self,
-        x0: float,
-        x1: float,
-        z0: float,
-        z1: float,
-        y_top0: float,
-        y_top1: float,
-        col: np.ndarray,
-    ) -> None:
-        p000 = np.array([x0, 0.0, z0])
-        p100 = np.array([x1, 0.0, z0])
-        p101 = np.array([x1, 0.0, z1])
-        p001 = np.array([x0, 0.0, z1])
-        p010 = np.array([x0, y_top0, z0])
-        p110 = np.array([x1, y_top0, z0])
-        p111 = np.array([x1, y_top1, z1])
-        p011 = np.array([x0, y_top1, z1])
-        self.add_oriented_quad(p011, p111, p110, p010, col * 0.9, np.array([0.0, 1.0, 0.0]))
-        self.add_oriented_quad(p001, p101, p111, p011, col, np.array([0.0, 0.0, 1.0]))
-        self.add_oriented_quad(p100, p000, p010, p110, col * 0.94, np.array([0.0, 0.0, -1.0]))
-        self.add_oriented_quad(p101, p100, p110, p111, col * 0.97, np.array([1.0, 0.0, 0.0]))
-        self.add_oriented_quad(p000, p001, p011, p010, col * 0.92, np.array([-1.0, 0.0, 0.0]))
-
-    def tri_count(self) -> int:
-        return len(self.indices) // 3
+    def geometry(self) -> np.ndarray:
+        return np.asarray(self.verts, dtype=np.float64).reshape(-1, 3, 3) * (-1.0, 1.0, -1.0)
 
     def bounds(self) -> tuple[list[float], list[float]]:
         arr = np.array(self.verts, dtype=np.float64)
         return arr.min(axis=0).tolist(), arr.max(axis=0).tolist()
+
+    def part_tones(self) -> dict[str, tuple[np.ndarray, float]]:
+        shapes = self.geometry()
+        cross = np.cross(shapes[:, 1] - shapes[:, 0], shapes[:, 2] - shapes[:, 0])
+        area = np.linalg.norm(cross, axis=1)
+        shown = np.where(cross[:, 1] > -0.3 * area, area, 0.0)
+        colours = np.asarray(self.colours)[:, :3].reshape(-1, 3, 3).mean(axis=1)
+        tags = np.asarray(self.tags)
+        found = {}
+        for tag in dict.fromkeys(self.tags):
+            pick = tags == tag
+            weight = float(shown[pick].sum())
+            found[tag] = ((colours[pick] * shown[pick, None]).sum(axis=0) / max(weight, 1e-9), weight)
+        return found
+
+    def take_tones(self, fine: Mesh, stands_for: dict[str, tuple[str, ...]]) -> None:
+        source, own = fine.part_tones(), self.part_tones()
+        factors = {}
+        for tag, (mean, _weight) in own.items():
+            rows = [source[name] for name in stands_for.get(tag, (tag,)) if name in source]
+            if tag == "ground" or not rows:
+                continue
+            factors[tag] = sum(row[0] * row[1] for row in rows) / sum(row[1] for row in rows) / mean
+        for i, tag in enumerate(self.tags):
+            if tag in factors:
+                for j in range(3 * i, 3 * i + 3):
+                    red, green, blue, alpha = self.colours[j]
+                    self.colours[j] = (*(float(v) for v in np.clip(np.array([red, green, blue]) * factors[tag], 0.0, 1.0)), alpha)
+
+
+def round_spot(hut: Hut, angle: float, reach: float, y: float) -> np.ndarray:
+    return spot(hut.x + reach * math.cos(angle), y, hut.z + reach * math.sin(angle))
+
+
+def door_size(hut: Hut) -> tuple[float, float]:
+    return min(0.68, hut.radius * 0.48), min(0.95, hut.wall - 0.18)
+
+
+def door_spot(hut: Hut) -> np.ndarray:
+    return round_spot(hut, hut.door, hut.radius, 0.0)
+
+
+def path_weight(x: float, z: float) -> float:
+    ends = [(*door_spot(hut)[[0, 2]],) for hut in HUTS] + [(-1.75, -2.1), (TENT[0] - 0.7, TENT[1] + 0.9)]
+    best = 0.0
+    for ex, ez in ends:
+        dx, dz = ex - CIRCLE[0], ez - CIRCLE[1]
+        t = max(0.0, min(1.0, ((x - CIRCLE[0]) * dx + (z - CIRCLE[1]) * dz) / (dx * dx + dz * dz)))
+        away = math.hypot(x - CIRCLE[0] - t * dx, z - CIRCLE[1] - t * dz)
+        best = max(best, 1.0 - smoothstep(0.25, 0.80, away))
+    return best
 
 
 def ground_height(bx: float, bz: float) -> float:
@@ -322,328 +272,687 @@ def ground_height(bx: float, bz: float) -> float:
 
 def ground_color(bx: float, bz: float) -> np.ndarray:
     noise = hash2(math.floor(bx * 2.3), math.floor(bz * 2.3))
-    circle_d = math.hypot(bx - 0.2, bz - 0.1)
-    circle_w = 1.0 - smoothstep(1.3, 3.0, circle_d)
+    circle_w = 1.0 - smoothstep(1.3, 3.0, math.hypot(bx - 0.2, bz - 0.1))
     lane_w = (1.0 - smoothstep(0.65, 1.45, abs(bx))) * (1.0 - smoothstep(0.2, 1.5, bz))
-    pen_w = 0.0
-    if -5.3 <= bx <= -1.6 and -4.9 <= bz <= -1.6:
-        pen_w = 0.72
+    pen_w = 0.72 if -5.3 <= bx <= -1.6 and -4.9 <= bz <= -1.6 else 0.0
     earth = WORN_EARTH * (0.93 + 0.12 * noise)
     dark_earth = DARK_EARTH * (0.92 + 0.12 * noise)
     inside = EREGION_GROUND * (0.95 + 0.08 * noise)
-    t = max(circle_w, lane_w * 0.92, pen_w)
+    t = max(circle_w, lane_w * 0.92, pen_w, path_weight(bx, bz) * 0.85)
     col = inside * (1.0 - t) + (earth * (1.0 - 0.4 * pen_w) + dark_earth * (0.4 * pen_w)) * t
     rim_t = smoothstep(4.0, YARD_HALF, max(abs(bx), abs(bz)))
-    col = col * (1.0 - rim_t) + EREGION_GROUND * rim_t
-    return np.clip(col, 0.0, 1.0)
+    return np.clip(col * (1.0 - rim_t) + EREGION_GROUND * rim_t, 0.0, 1.0)
 
 
-def add_ground(b: MeshBuilder, steps: int) -> None:
-    xs = np.linspace(-YARD_HALF, YARD_HALF, steps + 1)
-    zs = np.linspace(-YARD_HALF, YARD_HALF, steps + 1)
-    n = steps + 1
-    hs = np.zeros((n, n), dtype=np.float64)
-    cols = np.zeros((n, n, 3), dtype=np.float64)
-    for j in range(n):
-        for i in range(n):
-            hs[j, i] = ground_height(float(xs[i]), float(zs[j]))
-            cols[j, i] = ground_color(float(xs[i]), float(zs[j]))
-    step = (2.0 * YARD_HALF) / steps
-    norms = np.zeros((n, n, 3), dtype=np.float64)
-    for j in range(n):
-        for i in range(n):
-            il, ir = max(0, i - 1), min(n - 1, i + 1)
-            ju, jd = max(0, j - 1), min(n - 1, j + 1)
-            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step, 1e-6)
-            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step, 1e-6)
-            nv = np.array([dx, 1.0, dz], dtype=np.float64)
-            norms[j, i] = nv / np.linalg.norm(nv)
-    for j in range(steps):
-        for i in range(steps):
-            p00 = np.array([xs[i], hs[j, i], zs[j]])
-            p10 = np.array([xs[i + 1], hs[j, i + 1], zs[j]])
-            p01 = np.array([xs[i], hs[j + 1, i], zs[j + 1]])
-            p11 = np.array([xs[i + 1], hs[j + 1, i + 1], zs[j + 1]])
-            b.add_tri(
-                p01, p11, p10,
-                cols[j + 1, i], cols[j + 1, i + 1], cols[j, i + 1],
-                norms[j + 1, i], norms[j + 1, i + 1], norms[j, i + 1],
-            )
-            b.add_tri(
-                p01, p10, p00,
-                cols[j + 1, i], cols[j, i + 1], cols[j, i],
-                norms[j + 1, i], norms[j, i + 1], norms[j, i],
-            )
+def ground_normal(x: float, z: float) -> np.ndarray:
+    d = 0.2
+    way = spot(ground_height(x - d, z) - ground_height(x + d, z), 2.0 * d, ground_height(x, z - d) - ground_height(x, z + d))
+    return way / np.linalg.norm(way)
 
 
-def add_round_hut(
-    b: MeshBuilder,
-    cx: float,
-    cz: float,
-    radius: float,
-    wall_h: float,
-    roof_h: float,
-    eave_out: float,
-    sides: int,
-    wall_col: np.ndarray,
-    roof_col: np.ndarray,
-    door_angle: float,
-    seed: float,
-    detail: int,
-) -> None:
-    y0 = 0.0
-    plinth_h = 0.28 if detail >= 1 else 0.0
-    if detail >= 1:
-        b.add_cylinder(cx, cz, y0, plinth_h, radius + 0.07, radius + 0.04, sides, STONE_BASE, None, 0.04 if detail == 2 else 0.0, seed)
-    b.add_cylinder(cx, cz, max(0.0, plinth_h - 0.02), wall_h, radius, radius * 0.99, sides, wall_col, None, 0.03 if detail == 2 else 0.0, seed + 1.1)
-    if detail == 2:
-        b.add_cylinder(cx, cz, wall_h - 0.08, wall_h + 0.04, radius + 0.04, radius + 0.04, sides, TIMBER_DARK, None, 0.02, seed + 2.0)
-        mid_y = wall_h - 0.14 + (roof_h - (wall_h - 0.14)) * 0.42
-        mid_r = (radius + eave_out) * 0.62
-        b.add_cone(cx, cz, wall_h - 0.14, mid_y + 0.14, radius + eave_out, mid_r, sides, roof_col * 0.95, True, False, 0.06, seed + 3.0)
-        b.add_cone(cx, cz, mid_y, roof_h - 0.12, mid_r + 0.06, 0.22, sides, roof_col * 1.03, True, False, 0.05, seed + 4.2)
-        b.add_cylinder(cx, cz, roof_h - 0.16, roof_h + 0.06, 0.23, 0.19, max(6, sides // 2), TIMBER_DARK, DOOR_DARK, 0.0, seed)
-    else:
-        b.add_cone(cx, cz, wall_h - 0.12, roof_h, radius + eave_out, 0.0, sides, roof_col, True, False, 0.03 if detail == 1 else 0.0, seed + 3.0)
+def add_ground(b: Mesh, steps: int) -> None:
+    b.tag = "ground"
+    marks = [float(v) for v in np.linspace(-YARD_HALF, YARD_HALF, steps + 1)]
+    points = {(i, j): spot(x, ground_height(x, z), z) for i, x in enumerate(marks) for j, z in enumerate(marks)}
+    tones = {(i, j): ground_color(x, z) for i, x in enumerate(marks) for j, z in enumerate(marks)}
+    leans = {(i, j): ground_normal(x, z) for i, x in enumerate(marks) for j, z in enumerate(marks)}
+    for i in range(steps):
+        for j in range(steps):
+            ring = [(i, j + 1), (i + 1, j + 1), (i + 1, j), (i, j)]
+            if (i + j) % 2:
+                ring = [*ring[1:], ring[0]]
+            b.face([points[k] for k in ring], UP, [tones[k] for k in ring], [leans[k] for k in ring])
 
-    if detail >= 1:
-        ux = math.cos(door_angle)
-        uz = math.sin(door_angle)
-        door_h = min(0.95, wall_h - 0.18)
-        door_w = min(0.68, radius * 0.48)
-        dc = np.array([cx + ux * (radius + 0.04), (door_h + 0.12) * 0.5, cz + uz * (radius + 0.04)])
-        yaw = math.atan2(-ux, uz)
-        b.add_oriented_box(dc, door_w + 0.18, door_h + 0.12, 0.16, yaw, TIMBER_WORN, TIMBER_DARK)
-        dc_leaf = np.array([cx + ux * (radius + 0.11), door_h * 0.5, cz + uz * (radius + 0.11)])
-        b.add_oriented_box(dc_leaf, door_w, door_h, 0.08, yaw, DOOR_DARK, TIMBER_DARK)
+
+def add_hut_wall(b: Mesh, hut: Hut, detail: int, rng: random.Random) -> None:
+    wide, _tall = door_size(hut)
+    half = math.asin((wide / 2.0 + 0.05) / hut.radius)
+    first, last = hut.door + half, hut.door + 2.0 * math.pi - half
+    count = hut.planks if detail == 2 else 12
+    marks = [first + (last - first) * i / count for i in range(count + 1)]
+    core = hut.radius - (0.03 if detail == 2 else 0.0)
+    for i, (a, c) in enumerate(pairwise([*marks, first + 2.0 * math.pi])):
+        middle = (a + c) / 2.0
+        out = round_spot(hut, middle, 1.0, 0.0) - spot(hut.x, 0.0, hut.z)
+        door = i == count
+        b.tag = f"{hut.name}.{'core' if door or detail == 2 else 'wall'}"
+        colour = SOOT if door else DAUB_CHINK if detail == 2 else hut.timber * rng.uniform(0.9, 1.08)
+        b.face([round_spot(hut, a, core, 0.0), round_spot(hut, c, core, 0.0), round_spot(hut, c, core, hut.wall), round_spot(hut, a, core, hut.wall)], out, colour)
+        if door or detail == 1:
+            continue
+        b.tag = f"{hut.name}.wall"
+        gap = rng.uniform(0.006, 0.016) / hut.radius
+        near, far = a + gap, c - gap
+        reach = hut.radius + rng.uniform(0.0, 0.05)
+        lean = rng.uniform(-0.012, 0.012)
+        colour = hut.timber * rng.uniform(0.82, 1.12)
+        low = [round_spot(hut, near, reach, 0.0), round_spot(hut, far, reach + lean, 0.0)]
+        high = [round_spot(hut, near, reach + lean, hut.wall), round_spot(hut, far, reach, hut.wall)]
+        b.face([low[0], low[1], high[1], high[0]], out, [colour * 0.80, colour * 0.80, colour * 1.06, colour * 1.06])
+        for end, angle, way in ((0, near, -1.0), (1, far, 1.0)):
+            b.face([round_spot(hut, angle, core - 0.01, 0.0), low[end], high[end], round_spot(hut, angle, core - 0.01, hut.wall)],
+                   spot(-math.sin(middle), 0.0, math.cos(middle)) * way, colour * 0.72)
+
+
+def add_hut_foot(b: Mesh, hut: Hut, detail: int, rng: random.Random) -> None:
+    b.tag = f"{hut.name}.foot"
+    wide, _tall = door_size(hut)
+    half = math.asin((wide / 2.0 + 0.14) / hut.radius)
+    span = 2.0 * math.pi - 2.0 * half
+    count = round(span * hut.radius / 0.44) if detail == 2 else 12
+    marks = [hut.door + half + span * i / count for i in range(count + 1)]
+    for a, c in pairwise(marks):
+        middle = (a + c) / 2.0
+        gap = 0.012 / hut.radius if detail == 2 else 0.0
+        near, far = a + gap, c - gap
+        rough = 1.0 if detail == 2 else 0.0
+        reach = hut.radius + 0.11 + rough * rng.uniform(-0.03, 0.04)
+        high = 0.25 + rough * rng.uniform(-0.08, 0.07)
+        colour = (STONE_BASE if rng.random() < 0.6 else STONE_DARK) * rng.uniform(0.9, 1.06)
+        out = round_spot(hut, middle, 1.0, 0.0) - spot(hut.x, 0.0, hut.z)
+        profile = [(hut.radius - 0.02, 0.0), (reach, 0.0), (reach - 0.03, high * 0.68), (hut.radius - 0.02, high)]
+        rings = [[round_spot(hut, angle, r, y) for r, y in profile] for angle in (near, far)]
+        b.face([rings[0][1], rings[1][1], rings[1][2], rings[0][2]], out, colour)
+        b.face([rings[0][2], rings[1][2], rings[1][3], rings[0][3]], out + UP, colour * 1.08)
         if detail == 2:
-            top_bar = np.array([cx + ux * (radius + 0.10), door_h + 0.12, cz + uz * (radius + 0.10)])
-            b.add_oriented_box(top_bar, door_w + 0.28, 0.09, 0.24, yaw, TIMBER_DARK, PLANK_ROOF)
+            for ring, way in ((rings[0], -1.0), (rings[1], 1.0)):
+                b.face(ring, spot(-math.sin(middle), 0.0, math.cos(middle)) * way, colour * 0.8)
 
 
-def add_byre_and_corral(b: MeshBuilder, detail: int) -> None:
-    x0, x1, z0, z1 = -5.15, -3.15, -4.85, -3.15
-    if detail >= 1:
-        b.add_box(x0 + 0.05, 0.0, z0 + 0.05, x1 - 0.05, 0.05, z1 - 0.05, PEN_FLOOR, PEN_FLOOR)
-    b.add_box(x0, 0.0, z0, x1, 1.56, z0 + 0.16, TIMBER_WORN, TIMBER_DARK)
-    b.add_sloped_wall(x0, x0 + 0.16, z0 + 0.16, z1, 1.54, 1.08, TIMBER_WORN * 0.94)
-    b.add_sloped_wall(x1 - 0.16, x1, z0 + 0.16, z1, 1.54, 1.08, TIMBER_WORN * 0.96)
-    if detail == 2:
-        for px in (x0 + 0.08, 0.5 * (x0 + x1), x1 - 0.08):
-            b.add_box(px - 0.06, 0.0, z1 - 0.16, px + 0.06, 1.06, z1 - 0.04, TIMBER_DARK, TIMBER_DARK)
-        b.add_box(x0, 0.92, z1 - 0.15, x1, 1.02, z1 - 0.05, TIMBER_DARK, TIMBER_DARK)
-    elif detail == 1:
-        b.add_box(x0, 0.92, z1 - 0.15, x1, 1.02, z1 - 0.05, TIMBER_DARK, TIMBER_DARK)
-
-    rx0, rx1, rz0, rz1 = x0 - 0.16, x1 + 0.16, z0 - 0.16, z1 + 0.18
-    y_back_top, y_front_top = 1.72, 1.12
-    y_back_bot, y_front_bot = 1.60, 1.00
-    p000 = np.array([rx0, y_back_bot, rz0])
-    p100 = np.array([rx1, y_back_bot, rz0])
-    p101 = np.array([rx1, y_front_bot, rz1])
-    p001 = np.array([rx0, y_front_bot, rz1])
-    p010 = np.array([rx0, y_back_top, rz0])
-    p110 = np.array([rx1, y_back_top, rz0])
-    p111 = np.array([rx1, y_front_top, rz1])
-    p011 = np.array([rx0, y_front_top, rz1])
-    b.add_oriented_quad(p011, p111, p110, p010, PLANK_ROOF, np.array([0.0, 1.0, 0.3]))
-    b.add_oriented_quad(p000, p100, p101, p001, TIMBER_DARK, np.array([0.0, -1.0, -0.3]))
-    b.add_oriented_quad(p001, p101, p111, p011, TIMBER_DARK, np.array([0.0, 0.0, 1.0]))
-    b.add_oriented_quad(p100, p000, p010, p110, TIMBER_DARK, np.array([0.0, 0.0, -1.0]))
-    b.add_oriented_quad(p101, p100, p110, p111, TIMBER_DARK * 0.94, np.array([1.0, 0.0, 0.0]))
-    b.add_oriented_quad(p000, p001, p011, p010, TIMBER_DARK * 0.94, np.array([-1.0, 0.0, 0.0]))
-
-    if detail == 2:
-        b.add_box(rx0, y_front_bot - 0.04, rz1 - 0.08, rx1, y_front_bot + 0.02, rz1 - 0.01, TIMBER_DARK, TIMBER_DARK)
-        for sx in (rx0 + 0.06, rx1 - 0.06):
-            b.add_beam(np.array([sx, y_back_bot - 0.04, rz0]), np.array([sx, y_front_bot - 0.04, rz1]), 0.032, TIMBER_DARK, 4)
-
-    if detail >= 1:
-        posts = [
-            (-5.10, -2.55), (-5.10, -1.80),
-            (-4.20, -1.80), (-3.30, -1.80), (-2.45, -1.80), (-1.75, -1.80),
-            (-1.75, -2.45), (-1.75, -3.15),
-        ]
-        for px, pz in posts:
-            b.add_box(px - 0.055, 0.0, pz - 0.055, px + 0.055, 0.68, pz + 0.055, TIMBER_DARK, TIMBER_WORN)
-        rail_ys = (0.28, 0.54) if detail == 2 else (0.44,)
-        for ry in rail_ys:
-            b.add_box(-5.13, ry, -3.15, -5.07, ry + 0.06, -1.80, TIMBER_WORN, TIMBER_WORN)
-            b.add_box(-5.10, ry, -1.83, -1.75, ry + 0.06, -1.77, TIMBER_WORN, TIMBER_WORN)
-            b.add_box(-1.78, ry, -3.15, -1.72, ry + 0.06, -1.80, TIMBER_WORN, TIMBER_WORN)
-
-
-def add_dog_cage(b: MeshBuilder, detail: int) -> None:
-    x0, x1, z0, z1 = -2.92, -1.80, -4.75, -3.65
-    b.add_box(x0, 0.0, z0, x1, 0.98, z1, TIMBER_WORN * 0.92, PLANK_ROOF)
-    if detail >= 1:
-        b.add_box(x0 - 0.08, 0.98, z0 - 0.08, x1 + 0.08, 1.12, z1 + 0.08, PLANK_ROOF * 0.94, PLANK_ROOF)
-        b.add_box(x1, 0.06, -4.40, x1 + 0.06, 0.78, -3.96, DOOR_DARK, TIMBER_DARK)
-    if detail == 2:
-        for corner_x in (x0, x1 - 0.08):
-            for corner_z in (z0, z1 - 0.08):
-                b.add_box(corner_x, 0.0, corner_z, corner_x + 0.08, 1.00, corner_z + 0.08, TIMBER_DARK, TIMBER_DARK)
-
-
-def add_hide_tent(b: MeshBuilder, cx: float, cz: float, yaw: float, detail: int) -> None:
-    ca, sa = math.cos(yaw), math.sin(yaw)
-    ux = np.array([ca, 0.0, sa])
-    uz = np.array([-sa, 0.0, ca])
-    uy = np.array([0.0, 1.0, 0.0])
-
-    hw = 0.86
-    hd = 1.00
-    ridge_h = 1.48
-
-    def pt(lx: float, ly: float, lz: float) -> np.ndarray:
-        return np.array([cx, 0.0, cz]) + ux * lx + uy * ly + uz * lz
-
-    fl, fr = pt(-hw, 0.0, hd), pt(hw, 0.0, hd)
-    bl, br = pt(-hw, 0.0, -hd), pt(hw, 0.0, -hd)
-    rf, rb = pt(0.0, ridge_h, hd * 0.92), pt(0.0, ridge_h, -hd * 0.92)
-
-    b.add_oriented_quad(fl, rf, rb, bl, HIDE_TAN, -ux + uy * 0.5)
-    b.add_oriented_quad(fr, br, rb, rf, HIDE_OCHRE, ux + uy * 0.5)
-    b.add_oriented_tri(fl, fr, rf, HIDE_PATCH, uz)
-    b.add_oriented_tri(br, bl, rb, HIDE_PATCH * 0.92, -uz)
-
-    if detail >= 1:
-        b.add_oriented_box(pt(0.0, 0.36, hd * 0.96), 0.44, 0.72, 0.08, yaw, DOOR_DARK, TIMBER_DARK)
-        pole_len = 0.28
-        for lz_s in (hd * 0.92, -hd * 0.92):
-            base_l = pt(-hw * 0.92, 0.05, lz_s)
-            base_r = pt(hw * 0.92, 0.05, lz_s)
-            apex_l = pt(0.18, ridge_h + pole_len, lz_s)
-            apex_r = pt(-0.18, ridge_h + pole_len, lz_s)
-            b.add_beam(base_l, apex_l, 0.042, TIMBER_DARK, 4)
-            b.add_beam(base_r, apex_r, 0.042, TIMBER_DARK, 4)
-    if detail == 2:
-        b.add_beam(pt(0.0, ridge_h - 0.02, -hd * 1.05), pt(0.0, ridge_h - 0.02, hd * 1.05), 0.045, TIMBER_DARK, 4)
-        def slope_l(u: float, v: float) -> np.ndarray:
-            e = pt(-hw, 0.0, v * hd)
-            r = pt(0.0, ridge_h, v * hd * 0.92)
-            return e * (1.0 - u) + r * u
-
-        def slope_r(u: float, v: float) -> np.ndarray:
-            e = pt(hw, 0.0, v * hd)
-            r = pt(0.0, ridge_h, v * hd * 0.92)
-            return e * (1.0 - u) + r * u
-
-        off_l = -ux * ridge_h + uy * hw
-        off_l = off_l / float(np.linalg.norm(off_l)) * 0.010
-        b.add_oriented_quad(
-            slope_l(0.10, 0.08) + off_l,
-            slope_l(0.62, 0.08) + off_l,
-            slope_l(0.62, 0.64) + off_l,
-            slope_l(0.10, 0.64) + off_l,
-            HIDE_PATCH * 0.96,
-            off_l,
-        )
-        off_r = ux * ridge_h + uy * hw
-        off_r = off_r / float(np.linalg.norm(off_r)) * 0.010
-        b.add_oriented_quad(
-            slope_r(0.12, -0.62) + off_r,
-            slope_r(0.12, -0.06) + off_r,
-            slope_r(0.60, -0.06) + off_r,
-            slope_r(0.60, -0.62) + off_r,
-            HIDE_PATCH * 0.96,
-            off_r,
-        )
-
-
-def add_hearth(b: MeshBuilder, cx: float, cz: float, detail: int) -> None:
-    if detail == 0:
-        b.add_cylinder(cx, cz, 0.0, 0.14, 0.56, 0.52, 6, STONE_DARK, ASH_COLOR, 0.0, 5.0)
+def add_hut_door(b: Mesh, hut: Hut, detail: int, rng: random.Random) -> None:
+    b.tag = f"{hut.name}.door"
+    wide, tall = door_size(hut)
+    half = wide / 2.0
+    out = spot(math.cos(hut.door), 0.0, math.sin(hut.door))
+    across = spot(-math.sin(hut.door), 0.0, math.cos(hut.door))
+    face = hut.radius * math.cos(math.asin((half + 0.05) / hut.radius)) + 0.02
+    sill = spot(hut.x, 0.0, hut.z) + out * face
+    for way in (-1.0, 1.0):
+        foot = sill + across * way * (half + 0.05) + out * 0.02
+        if detail == 2:
+            b.beam(foot, foot + UP * (tall + 0.03) + across * rng.uniform(-0.02, 0.02), 0.075, 0.062, 6, TIMBER_DARK, False)
+        else:
+            b.block(foot + UP * tall / 2.0, across * 0.06, UP * tall / 2.0, out * 0.07, TIMBER_DARK, False)
+    b.block(sill + UP * (tall + 0.05) + out * 0.02, across * (half + 0.17), UP * 0.055 + across * 0.004, out * 0.09, TIMBER_WORN, detail == 2)
+    if detail == 1:
+        b.block(sill + UP * tall / 2.0, across * half, UP * tall / 2.0, out * 0.02, DOOR_DARK * 1.25, False)
         return
-    sides = 10 if detail == 2 else 6
-    b.add_cylinder(cx, cz, 0.0, 0.08, 0.44, 0.42, sides, ASH_COLOR, ASH_COLOR, 0.0, 5.0)
+    swing = 0.75 if hut.ajar else 0.0
+    hinge = sill - across * half
+    along = across * math.cos(swing) + out * math.sin(swing)
+    front = out * math.cos(swing) - across * math.sin(swing)
+    boards = 4
+    for i in range(boards):
+        middle = hinge + along * wide * (i + 0.5) / boards
+        high = (tall - rng.uniform(0.0, 0.035)) / 2.0
+        b.block(middle + UP * (high + 0.01), along * (wide / boards / 2.0 - 0.007), UP * high, front * (0.018 + rng.uniform(0.0, 0.008)), DOOR_DARK * rng.uniform(1.15, 1.5))
+    for y in (0.24, 0.74):
+        b.block(hinge + along * half + UP * tall * y + front * 0.034, along * (half - 0.04), UP * 0.035, front * 0.014, TIMBER_WORN, False)
+    b.block(sill + UP * 0.03 + out * 0.17, across * (half + 0.06), UP * 0.035, out * 0.16, STONE_BASE, False)
+
+
+def add_hut_posts(b: Mesh, hut: Hut, rng: random.Random) -> None:
+    b.tag = f"{hut.name}.wall"
+    count = max(4, round(hut.radius * 3.4))
+    for i in range(count):
+        angle = hut.door + 2.0 * math.pi * (i + 0.5) / count + rng.uniform(-0.08, 0.08)
+        b.beam(round_spot(hut, angle, hut.radius + 0.10, 0.0), round_spot(hut, angle + rng.uniform(-0.03, 0.03), hut.radius + 0.07, hut.wall + 0.02), 0.075, 0.06, 5, TIMBER_DARK * rng.uniform(0.95, 1.15), False)
+
+
+def swell(sides: int) -> float:
+    turn = 2.0 * math.pi / sides
+    return math.sqrt(turn / math.sin(turn))
+
+
+class Thatch:
+    def __init__(self, hut: Hut, grow: float = 1.0) -> None:
+        self.hut = hut
+        self.grow = grow
+        self.rim = hut.radius + hut.eave - 0.03
+        self.top = 0.24 if hut.top == "smoke" else 0.15
+        self.low = hut.wall - EAVE_DROP
+        self.start = self.low + 0.12
+        self.high = hut.peak - 0.10
+        run, rise = self.rim - self.top, self.high - self.start
+        length = math.hypot(run, rise)
+        self.out, self.up = rise / length, run / length
+
+    def at(self, angle: float, share: float, lift: float) -> np.ndarray:
+        reach = (self.rim + (self.top - self.rim) * share) * self.grow + lift * self.out
+        y = self.start + (self.high - self.start) * share + 0.05 * math.sin(math.pi * share) + lift * self.up
+        return round_spot(self.hut, angle, reach, y)
+
+    def way(self, angle: float) -> np.ndarray:
+        return spot(math.cos(angle) * self.out, self.up, math.sin(angle) * self.out)
+
+
+def add_band(b: Mesh, low: list, high: list, out_of, tones, normals_of=None) -> None:
+    ratio = len(low) // len(high)
+    count = len(low)
+    for i in range(len(high)):
+        j = (i + 1) % len(high)
+        if ratio == 1:
+            pieces = [[(0, i), (0, j), (1, j), (1, i)]]
+        else:
+            a, m, c = 2 * i, 2 * i + 1, (2 * i + 2) % count
+            pieces = [[(0, a), (0, m), (1, i)], [(0, m), (1, j), (1, i)], [(0, m), (0, c), (1, j)]]
+        colour = tones(i)
+        for piece in pieces:
+            ring = [(low, high)[row][k] for row, k in piece]
+            middle = 2.0 * math.pi * (i + 0.5) / len(high)
+            normals = None if normals_of is None else [normals_of(2.0 * math.pi * k / (count if row == 0 else len(high))) for row, k in piece]
+            b.face(ring, out_of(middle), [colour[row] for row, _k in piece], normals)
+
+
+def add_hut_roof(b: Mesh, hut: Hut, detail: int, rng: random.Random) -> None:
+    b.tag = f"{hut.name}.roof"
+    around = hut.around if detail == 2 else 14
+    form = Thatch(hut, 1.0 if detail == 2 else swell(around))
+    courses = hut.courses if detail == 2 else 2
+    edge = around * (2 if detail == 2 else 1)
+    rough = 1.0 if detail == 2 else 0.35
+    lap = 0.075 if detail == 2 else 0.05
+    turns = [2.0 * math.pi * i / edge for i in range(edge)]
+    wide = [2.0 * math.pi * i / around for i in range(around)]
+    marks = [(i / courses) ** 0.94 for i in range(courses + 1)]
+    outward = lambda a: spot(math.cos(a), 0.4, math.sin(a))
+    under = lambda a: spot(math.cos(a), -1.0, math.sin(a))
+    for k, (low, high) in enumerate(pairwise(marks)):
+        rag = [rough * rng.uniform(-0.022, 0.018) for _ in turns]
+        lift = [lap * (1.0 + rough * rng.uniform(-0.3, 0.3)) for _ in turns]
+        nose = [form.at(a, low + r, up) for a, r, up in zip(turns, rag, lift, strict=True)]
+        upper = [form.at(a, 1.0 if k == courses - 1 else high + 0.05, 0.0) for a in wide]
+        shades = []
+        for _ in wide:
+            straw = hut.thatch * (1.0 + rough * rng.uniform(-0.09, 0.07))
+            if rng.random() < 0.14 * rough:
+                straw = straw * 0.5 + MOSS * 0.5
+            shades.append((straw * 1.06, straw * 0.84))
+        add_band(b, nose, upper, outward, lambda i, shades=shades: shades[i], form.way)
+        if k:
+            foot = [form.at(a, low + r + 0.01, -0.05) for a, r in zip(turns, rag, strict=True)]
+        else:
+            foot = [round_spot(hut, a, form.rim * form.grow - 0.05 + rough * rng.uniform(-0.03, 0.02), form.low + rough * rng.uniform(-0.07, 0.03)) for a in turns]
+            wall = [round_spot(hut, a, hut.radius - 0.06, hut.wall - 0.03) for a in wide]
+            add_band(b, foot, wall, under, lambda _i: (hut.thatch * 0.55, hut.thatch * 0.42))
+        for i in range(edge):
+            j = (i + 1) % edge
+            shade = hut.thatch * (0.66 + rough * rng.uniform(-0.06, 0.08))
+            b.face([foot[i], foot[j], nose[j], nose[i]], spot(math.cos(turns[i]), -0.5, math.sin(turns[i])), [shade * 0.9, shade * 0.9, shade * 1.15, shade * 1.15])
+    add_hut_top(b, hut, form, 10 if detail == 2 else 6, rough, rng)
+    if detail < 2:
+        return
+    if hut.name == "east_hut":
+        for i in range(8):
+            b.rock(form.at(2.0 * math.pi * i / 8 + rng.uniform(-0.2, 0.2), 0.12, 0.015), (0.10, 0.10, 0.085), 5, STONE_DARK * rng.uniform(0.95, 1.15), rng)
+        return
+    ring = [form.at(2.0 * math.pi * i / 12, 0.84, 0.05) for i in range(12)]
+    for a, c in zip(ring, [*ring[1:], ring[0]], strict=True):
+        b.beam(a, c, 0.026, 0.026, 4, STRAW_ROPE, False)
+    for i in range(12):
+        a = 2.0 * math.pi * (i + 0.5) / 12
+        b.beam(form.at(a - 0.12, 0.76, 0.05), form.at(a + 0.12, 0.93, 0.045), 0.016, 0.014, 3, STRAW_ROPE * 1.2)
+
+
+def add_hut_top(b: Mesh, hut: Hut, form: Thatch, sides: int, rough: float, rng: random.Random) -> None:
+    turns = [2.0 * math.pi * i / sides for i in range(sides)]
+    crown = hut.peak + CROWN
+    ring = lambda reach, y: [round_spot(hut, a, reach, y) for a in turns]
+    lips = [crown - (0.0 if i == 0 else rough * rng.uniform(0.0, 0.03)) for i in range(sides)]
+    if hut.top == "smoke":
+        outer = [round_spot(hut, a, 0.22, y) for a, y in zip(turns, lips, strict=True)]
+        inner = ring(0.14, crown - 0.02)
+        b.prism(ring(0.275, form.high - 0.07), outer, STRAW_ROPE, (None, None), (1.0, 0.88, 1.08))
+        for i in range(sides):
+            j = (i + 1) % sides
+            b.face([outer[i], outer[j], inner[j], inner[i]], UP, SOOT * 1.6)
+            pit = ring(0.13, form.high)
+            b.face([inner[i], inner[j], pit[j], pit[i]], spot(hut.x, 0.0, hut.z) - round_spot(hut, turns[i], 1.0, 0.0), SOOT)
+        b.face(ring(0.13, form.high), UP, SOOT * 0.6)
+        return
+    b.prism(ring(0.19, form.high - 0.05), ring(0.15, form.high + 0.05), STRAW_ROPE, (None, STRAW_ROPE), (1.0, 0.85))
+    tips = [round_spot(hut, a, 0.17 * (1.0 + rough * rng.uniform(-0.2, 0.2)), y - (rough * 0.03 if i % 2 else 0.0)) for i, (a, y) in enumerate(zip(turns, lips, strict=True))]
+    b.prism(ring(0.10, form.high + 0.04), tips, hut.thatch * 0.95, (None, hut.thatch * 1.05), (1.0, 0.86, 1.08))
+
+
+def add_far_hut(b: Mesh, hut: Hut) -> None:
+    sides = 10 if hut.radius > 1.2 else 8
+    form = Thatch(hut)
+    turns = [2.0 * math.pi * (i + 0.5) / sides for i in range(sides)]
+    ring = lambda reach, y: [round_spot(hut, a, reach * swell(sides), y) for a in turns]
+    b.tag = f"{hut.name}.wall"
+    b.prism(ring(hut.radius + 0.03, 0.0), ring(hut.radius + 0.03, hut.wall), hut.timber, (None, None), (1.0, 0.95))
+    b.tag = f"{hut.name}.roof"
+    rim = ring(form.rim + 0.05, form.low + 0.04)
+    if hut.top == "smoke":
+        top = ring(0.27, hut.peak + CROWN)
+        b.prism(rim, top, hut.thatch, (hut.thatch * 0.5, hut.thatch * 0.6))
+        return
+    tip = spot(hut.x, hut.peak + CROWN, hut.z)
     for i in range(sides):
-        a = 2.0 * math.pi * i / sides
-        sx = cx + 0.48 * math.cos(a)
-        sz = cz + 0.48 * math.sin(a)
-        r = 0.15 + 0.04 * hash2(i, 7.1)
-        h = 0.16 + 0.06 * hash2(i + 2.0, 3.3)
-        b.add_cylinder(sx, sz, 0.0, h, r, r * 0.85, 5 if detail == 2 else 4, STONE_BASE if i % 2 == 0 else STONE_DARK, STONE_BASE, 0.08, i)
-    if detail == 2:
-        b.add_beam(np.array([cx - 0.26, 0.09, cz - 0.12]), np.array([cx + 0.26, 0.22, cz + 0.10]), 0.045, DOOR_DARK, 4)
-        b.add_beam(np.array([cx - 0.14, 0.09, cz + 0.24]), np.array([cx + 0.20, 0.24, cz - 0.20]), 0.045, DOOR_DARK, 4)
-        b.add_cylinder(cx, cz, 0.08, 0.18, 0.18, 0.06, 6, EMBER_COLOR, EMBER_COLOR, 0.05, 9.0)
+        b.face([rim[i], rim[(i + 1) % sides], tip], (rim[i] + rim[(i + 1) % sides]) / 2.0 - spot(hut.x, 0.0, hut.z), hut.thatch)
+    b.face(rim, -UP, hut.thatch * 0.5)
 
 
-def add_well(b: MeshBuilder, cx: float, cz: float, detail: int) -> None:
+def add_hut(b: Mesh, hut: Hut, detail: int) -> None:
     if detail == 0:
-        b.add_box(cx - 0.34, 0.0, cz - 0.34, cx + 0.34, 0.50, cz + 0.34, STONE_BASE, STONE_DARK)
+        add_far_hut(b, hut)
         return
-    sides = 10 if detail == 2 else 6
-    b.add_cylinder(cx, cz, 0.0, 0.44, 0.40, 0.38, sides, STONE_BASE, STONE_DARK, 0.03, 12.0)
-    b.add_cylinder(cx, cz, 0.44, 0.46, 0.27, 0.27, sides, WELL_WATER, WELL_WATER, 0.0, 12.0)
+    rng = random.Random(f"dunlending|{hut.name}|{detail}")
+    add_hut_wall(b, hut, detail, rng)
+    add_hut_foot(b, hut, detail, rng)
+    add_hut_door(b, hut, detail, rng)
     if detail == 2:
-        b.add_box(cx - 0.36, 0.42, cz - 0.04, cx - 0.28, 1.08, cz + 0.04, TIMBER_DARK, TIMBER_DARK)
-        b.add_box(cx + 0.28, 0.42, cz - 0.04, cx + 0.36, 1.08, cz + 0.04, TIMBER_DARK, TIMBER_DARK)
-        b.add_oriented_quad(
-            np.array([cx - 0.44, 1.02, cz + 0.34]),
-            np.array([cx + 0.44, 1.02, cz + 0.34]),
-            np.array([cx + 0.44, 1.28, cz]),
-            np.array([cx - 0.44, 1.28, cz]),
-            PLANK_ROOF,
-            np.array([0.0, 1.0, 0.5]),
-        )
-        b.add_oriented_quad(
-            np.array([cx + 0.44, 1.02, cz - 0.34]),
-            np.array([cx - 0.44, 1.02, cz - 0.34]),
-            np.array([cx - 0.44, 1.28, cz]),
-            np.array([cx + 0.44, 1.28, cz]),
-            PLANK_ROOF * 0.94,
-            np.array([0.0, 1.0, -0.5]),
-        )
-        b.add_oriented_quad(
-            np.array([cx - 0.44, 1.02, cz - 0.34]),
-            np.array([cx + 0.44, 1.02, cz - 0.34]),
-            np.array([cx + 0.44, 1.02, cz + 0.34]),
-            np.array([cx - 0.44, 1.02, cz + 0.34]),
-            TIMBER_DARK,
-            np.array([0.0, -1.0, 0.0]),
-        )
-        b.add_oriented_tri(
-            np.array([cx - 0.44, 1.02, cz + 0.34]),
-            np.array([cx - 0.44, 1.28, cz]),
-            np.array([cx - 0.44, 1.02, cz - 0.34]),
-            TIMBER_DARK,
-            np.array([-1.0, 0.0, 0.0]),
-        )
-        b.add_oriented_tri(
-            np.array([cx + 0.44, 1.02, cz - 0.34]),
-            np.array([cx + 0.44, 1.28, cz]),
-            np.array([cx + 0.44, 1.02, cz + 0.34]),
-            TIMBER_DARK,
-            np.array([1.0, 0.0, 0.0]),
-        )
+        add_hut_posts(b, hut, rng)
+    add_hut_roof(b, hut, detail, rng)
 
 
-def build_level(detail: int) -> MeshBuilder:
-    b = MeshBuilder()
-    grid_steps = (2, 6, 14)[detail]
-    hut_sides = (6, 8, 12)[detail]
-    sec_sides = (6, 8, 10)[detail]
-    add_ground(b, grid_steps)
-    add_byre_and_corral(b, detail)
+def boards(b: Mesh, start: tuple[float, float], end: tuple[float, float], out: np.ndarray, count: int, top, colour: np.ndarray, rng: random.Random) -> None:
+    a, c = spot(start[0], 0.0, start[1]), spot(end[0], 0.0, end[1])
+    along = (c - a) / count
+    for i in range(count):
+        near, far = a + along * (i + 0.03), a + along * (i + 0.97)
+        low = rng.uniform(0.0, 0.03)
+        thick = out * rng.uniform(0.035, 0.065)
+        shade = colour * rng.uniform(0.82, 1.12)
+        highs = [min(top(near), top(far)) - low] * 2
+        front = [near + thick, far + thick, far + thick + UP * highs[1], near + thick + UP * highs[0]]
+        b.face(front, out, [shade * 0.82, shade * 0.82, shade * 1.05, shade * 1.05])
+        b.face([near + thick + UP * highs[0], far + thick + UP * highs[1], far + UP * highs[1], near + UP * highs[0]], UP, shade)
+        for at, way in ((near, -along), (far, along)):
+            b.face([at, at + thick, at + thick + UP * highs[0], at + UP * highs[0]], way, shade * 0.72)
+
+
+def byre_roof_low(z: float) -> float:
+    _x0, _x1, z0, z1 = BYRE
+    return 1.60 - 0.60 * (z - (z0 - 0.16)) / (z1 - z0 + 0.34)
+
+
+def add_byre(b: Mesh, detail: int) -> None:
+    rng = random.Random(f"dunlending|byre|{detail}")
+    x0, x1, z0, z1 = BYRE
+    rx0, rx1, rz0, rz1 = x0 - 0.16, x1 + 0.16, z0 - 0.16, z1 + 0.18
+    inset = 0.06 if detail == 2 else 0.0
+    b.tag = "byre.core" if detail == 2 else "byre.wall"
+    colour = DAUB_CHINK if detail == 2 else TIMBER_WORN
+    b.box((x0 + inset, 0.0, z0 + inset), (x1 - inset, byre_roof_low(z0) + 0.02, z0 + 0.16), colour)
+    for near, far in ((x0 + inset, x0 + 0.16), (x1 - 0.16, x1 - inset)):
+        shape = [(0.0, z0 + 0.16), (0.0, z1), (byre_roof_low(z1) + 0.02, z1), (byre_roof_low(z0 + 0.16) + 0.02, z0 + 0.16)]
+        b.prism([spot(near, y, z) for y, z in shape], [spot(far, y, z) for y, z in shape], colour, (colour, colour))
+    b.tag = "byre.roof"
+    if detail < 2:
+        shape = [(rx0, rz0), (rx1, rz0), (rx1, rz1), (rx0, rz1)]
+        b.prism([spot(x, byre_roof_low(z), z) for x, z in shape], [spot(x, byre_roof_low(z) + 0.12, z) for x, z in shape], PLANK_ROOF, (TIMBER_DARK, PLANK_ROOF))
+    else:
+        shape = [(rx0 + 0.05, rz0 + 0.05), (rx1 - 0.05, rz0 + 0.05), (rx1 - 0.05, rz1 - 0.05), (rx0 + 0.05, rz1 - 0.05)]
+        b.prism([spot(x, byre_roof_low(z), z) for x, z in shape], [spot(x, byre_roof_low(z) + 0.04, z) for x, z in shape], TIMBER_DARK, (TIMBER_DARK, TIMBER_DARK))
+        count = 10
+        for i in range(count):
+            near, far = rx0 + (rx1 - rx0) * (i + 0.02) / count, rx0 + (rx1 - rx0) * (i + 0.98) / count
+            back, front = rz0 + rng.uniform(0.0, 0.05), rz1 - rng.uniform(0.0, 0.11)
+            low, high = 0.03, 0.085 + 0.035 * (i % 2) + rng.uniform(-0.01, 0.0)
+            shape = [(near, back), (far, back), (far, front), (near, front)]
+            shade = PLANK_ROOF * rng.uniform(0.84, 1.14)
+            b.prism([spot(x, byre_roof_low(z) + low, z) for x, z in shape], [spot(x, byre_roof_low(z) + high, z) for x, z in shape], shade * 0.8, (TIMBER_DARK, shade))
+        for z in (rz0 + 0.35, rz1 - 0.38):
+            y = byre_roof_low(z) + 0.135
+            b.beam(spot(rx0 - 0.02, y, z), spot(rx1 + 0.03, y + 0.01, z + 0.04), 0.032, 0.026, 5, TIMBER_WORN)
+        for x, z in ((-4.75, -4.45), (-3.9, -3.55), (-3.45, -4.35), (-4.6, -3.45)):
+            b.rock(spot(x, byre_roof_low(z) + 0.09, z), (0.11, 0.12, 0.09), 5, STONE_BASE * rng.uniform(0.85, 1.05), rng)
+    if detail == 0:
+        return
+    b.tag = "byre.frame"
+    posts = (x0 + 0.09, x0 + 0.70, x1 - 0.70, x1 - 0.09) if detail == 2 else (x0 + 0.09, x1 - 0.09)
+    for x in posts:
+        b.beam(spot(x, 0.0, z1 - 0.08), spot(x + rng.uniform(-0.02, 0.02), byre_roof_low(z1) + 0.03, z1 - 0.06), 0.07, 0.055, 5 if detail == 2 else 4, TIMBER_DARK, False)
+    b.box((x0 + 0.01, 0.90, z1 - 0.13), (x1 - 0.01, 0.99, z1 - 0.03), TIMBER_DARK, bottom=True)
+    if detail == 2:
+        for x in (x0 + 0.03, x1 - 0.03):
+            b.beam(spot(x, 0.0, z0 + 0.03), spot(x, byre_roof_low(z0) + 0.03, z0 + 0.04), 0.075, 0.06, 5, TIMBER_DARK, False)
+    b.tag = "byre.floor"
+    b.box((x0 + 0.05, 0.0, z0 + 0.05), (x1 - 0.05, 0.05, z1 - 0.05), PEN_FLOOR)
+    if detail == 1:
+        b.tag = "byre.trough"
+        b.box((x0 + 0.30, 0.0, z1 + 0.24), (x1 - 0.30, 0.28, z1 + 0.48), TIMBER_WORN)
+        return
+    b.tag = "byre.wall"
+    boards(b, (x0, z0 + inset), (x1, z0 + inset), spot(0.0, 0.0, -1.0), 10, lambda p: byre_roof_low(z0) + 0.01, TIMBER_WORN, rng)
+    for x, way in ((x0 + inset, -1.0), (x1 - inset, 1.0)):
+        boards(b, (x, z0 + 0.02), (x, z1), spot(way, 0.0, 0.0), 8, lambda p: byre_roof_low(float(p[2])) + 0.01, TIMBER_WORN, rng)
+    b.tag = "byre.stalls"
+    for x in posts[1:3]:
+        b.box((x - 0.03, 0.0, z0 + 0.60), (x + 0.03, 0.62, z1 - 0.10), TIMBER_WORN * 0.85)
+    for i in range(5):
+        near = x0 + 0.18 + i * 0.33
+        shape = [(near, z0 + 0.15), (near + 0.34, z0 + 0.15), (near + 0.34, z0 + 0.58 + rng.uniform(-0.08, 0.08)), (near, z0 + 0.58 + rng.uniform(-0.08, 0.08))]
+        b.prism([spot(x, 0.05, z) for x, z in shape], [spot(x, rng.uniform(1.12, 1.32) - (0.35 if z > z0 + 0.3 else 0.0), z) for x, z in shape], HAY * rng.uniform(0.86, 1.06), (None, HAY * 1.05))
+    add_trough(b, x0 + 0.30, x1 - 0.30, z1 + 0.24, z1 + 0.48)
+
+
+def add_trough(b: Mesh, x0: float, x1: float, z0: float, z1: float) -> None:
+    b.tag = "byre.trough"
+    outer = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    inner = [(x0 + 0.05, z0 + 0.05), (x1 - 0.05, z0 + 0.05), (x1 - 0.05, z1 - 0.05), (x0 + 0.05, z1 - 0.05)]
+    high, water = 0.28, 0.21
+    b.prism([spot(x, 0.0, z) for x, z in outer], [spot(x, high, z) for x, z in outer], TIMBER_WORN)
+    middle = spot((x0 + x1) / 2.0, 0.0, (z0 + z1) / 2.0)
+    for i in range(4):
+        j = (i + 1) % 4
+        rim = [spot(outer[i][0], high, outer[i][1]), spot(outer[j][0], high, outer[j][1]), spot(inner[j][0], high, inner[j][1]), spot(inner[i][0], high, inner[i][1])]
+        b.face(rim, UP, TIMBER_WORN * 1.1)
+        wet = [rim[3], rim[2], spot(inner[j][0], water, inner[j][1]), spot(inner[i][0], water, inner[i][1])]
+        b.face(wet, (middle - sum(wet) / 4.0) * (1.0, 0.0, 1.0), TIMBER_DARK)
+    b.face([spot(x, water, z) for x, z in inner], UP, WELL_WATER)
+
+
+def add_corral(b: Mesh, detail: int) -> None:
+    rng = random.Random(f"dunlending|corral|{detail}")
+    b.tag = "corral"
+    if detail == 0:
+        for (ax, az), (cx, cz) in (((-5.10, -3.15), (-5.10, -1.80)), ((-5.10, -1.80), (-1.75, -1.80)), ((-1.75, -1.80), (-1.75, -3.15))):
+            b.beam(spot(ax, 0.44, az), spot(cx, 0.44, cz), 0.11, 0.11, 3, TIMBER_WORN, False)
+        return
+    sides = 5 if detail == 2 else 4
+    for x, z in CORRAL[1:-1]:
+        high = 0.68 + (rng.uniform(-0.06, 0.05) if detail == 2 else 0.0)
+        lean = (rng.uniform(-0.035, 0.035), rng.uniform(-0.035, 0.035)) if detail == 2 else (0.0, 0.0)
+        b.beam(spot(x, 0.0, z), spot(x + lean[0], high, z + lean[1]), 0.062, 0.048, sides, TIMBER_DARK * rng.uniform(0.95, 1.2))
+    for i, ((ax, az), (cx, cz)) in enumerate(pairwise(CORRAL)):
+        if i == CORRAL_GATE and detail == 2:
+            continue
+        way = spot(cx - ax, 0.0, cz - az)
+        way /= np.linalg.norm(way)
+        for y in (0.28, 0.54):
+            wobble = [rng.uniform(-0.035, 0.035) if detail == 2 else 0.0 for _ in range(2)]
+            over = 0.07 if detail == 2 and 0 < i < len(CORRAL) - 2 else 0.0
+            b.beam(spot(ax, y + wobble[0], az) - way * over, spot(cx, y + wobble[1], cz) + way * over, 0.036, 0.028, 4 if detail == 2 else 3, TIMBER_WORN * rng.uniform(0.88, 1.12), detail == 2)
+    if detail < 2:
+        return
+    b.tag = "corral.gate"
+    (x, near), (_x, far) = CORRAL[CORRAL_GATE + 1], CORRAL[CORRAL_GATE]
+    near, far = near + 0.08, far - 0.08
+    for z in (near, far):
+        b.block(spot(x, 0.34, z), spot(0.0, 0.0, 0.025), UP * 0.25, spot(0.022, 0.0, 0.0), TIMBER_WORN)
+    for y in (0.14, 0.33, 0.53):
+        b.block(spot(x + 0.03, y, (near + far) / 2.0), spot(0.0, 0.0, (far - near) / 2.0 + 0.02), UP * 0.028, spot(0.014, 0.0, 0.0), TIMBER_WORN * 1.1)
+    b.beam(spot(x - 0.03, 0.12, near), spot(x - 0.03, 0.55, far), 0.022, 0.022, 4, TIMBER_WORN)
+
+
+def add_dog_cage(b: Mesh, detail: int) -> None:
+    rng = random.Random(f"dunlending|cage|{detail}")
+    x0, x1, z0, z1 = CAGE
+    high = 0.98
+    if detail == 0:
+        b.tag = "cage.wall"
+        b.box((x0, 0.0, z0), (x1, high, z1), TIMBER_WORN * 0.92)
+        b.tag = "cage.roof"
+        b.box((x0 - 0.08, high, z0 - 0.08), (x1 + 0.08, high + 0.14, z1 + 0.08), PLANK_ROOF)
+        return
+    inset = 0.06 if detail == 2 else 0.0
+    b.tag = "cage.core" if detail == 2 else "cage.wall"
+    colour = DAUB_CHINK if detail == 2 else TIMBER_WORN * 0.92
+    den = x1 - 0.12
+    ring = [(den, z0 + inset), (x0 + inset, z0 + inset), (x0 + inset, z1 - inset), (den, z1 - inset)]
+    for (ax, az), (cx, cz) in pairwise(ring):
+        b.face([spot(ax, 0.0, az), spot(cx, 0.0, cz), spot(cx, high, cz), spot(ax, high, az)], spot((ax + cx - x0 - den), 0.0, (az + cz - z0 - z1)), colour)
+    b.tag = "cage.core"
+    b.face([spot(den, 0.0, z0 + inset), spot(den, 0.0, z1 - inset), spot(den, high, z1 - inset), spot(den, high, z0 + inset)], spot(1.0, 0.0, 0.0), SOOT)
+    b.tag = "cage.frame"
+    for x, z in ((x0 + 0.05, z0 + 0.05), (x0 + 0.05, z1 - 0.05), (x1 - 0.06, z0 + 0.06), (x1 - 0.06, z1 - 0.06)):
+        b.box((x - 0.06, 0.0, z - 0.06), (x + 0.06, high + 0.01, z + 0.06), TIMBER_DARK * rng.uniform(0.95, 1.15))
+    for low, top in ((0.02, 0.12), (high - 0.13, high)):
+        b.box((x1 - 0.10, low, z0 + 0.10), (x1 - 0.01, top, z1 - 0.10), TIMBER_DARK, bottom=True)
+    count = 8 if detail == 2 else 4
+    for i in range(count):
+        z = z0 + 0.10 + (z1 - z0 - 0.20) * (i + 0.5) / count
+        b.beam(spot(x1 - 0.055, 0.10, z), spot(x1 - 0.055, high - 0.10, z + rng.uniform(-0.01, 0.01)), 0.024, 0.021, 4, TIMBER_WORN * rng.uniform(0.85, 1.1), False)
+    if detail == 2:
+        b.beam(spot(x1 - 0.03, 0.50, z0 + 0.10), spot(x1 - 0.03, 0.52, z1 - 0.10), 0.024, 0.024, 4, TIMBER_WORN, False)
+        b.tag = "cage.wall"
+        flat = lambda _p: high
+        boards(b, (x0 + 0.05, z0 + inset), (x1 - 0.10, z0 + inset), spot(0.0, 0.0, -1.0), 6, flat, TIMBER_WORN * 0.92, rng)
+        boards(b, (x0 + 0.05, z1 - inset), (x1 - 0.10, z1 - inset), spot(0.0, 0.0, 1.0), 6, flat, TIMBER_WORN * 0.92, rng)
+        boards(b, (x0 + inset, z0 + 0.05), (x0 + inset, z1 - 0.05), spot(-1.0, 0.0, 0.0), 6, flat, TIMBER_WORN * 0.92, rng)
+    b.tag = "cage.roof"
+    if detail == 1:
+        b.box((x0 - 0.08, high, z0 - 0.08), (x1 + 0.08, high + 0.14, z1 + 0.08), PLANK_ROOF * 0.94, PLANK_ROOF, True)
+        return
+    b.box((x0 - 0.04, high - 0.01, z0 - 0.04), (x1 + 0.04, high + 0.05, z1 + 0.04), TIMBER_DARK, bottom=True)
+    lows = np.linspace(z0 - 0.08, z1 + 0.08, 7)
+    for i, (near, far) in enumerate(pairwise(float(v) for v in lows)):
+        shade = PLANK_ROOF * rng.uniform(0.86, 1.14)
+        b.box((x0 - 0.08 + rng.uniform(0.0, 0.05), high + 0.03, near + 0.006), (x1 + 0.08 - rng.uniform(0.0, 0.05), high + 0.14 - 0.035 * (i % 2), far - 0.006), shade * 0.85, shade, True)
+
+
+def add_hide_tent(b: Mesh, detail: int) -> None:
+    rng = random.Random(f"dunlending|tent|{detail}")
+    cx, cz, yaw = TENT
+    ux = spot(math.cos(yaw), 0.0, math.sin(yaw))
+    uz = spot(-math.sin(yaw), 0.0, math.cos(yaw))
+    half, deep, ridge = 0.86, 1.00, 1.48
+    pt = lambda x, y, z: spot(cx, 0.0, cz) + ux * x + UP * y + uz * z
+    b.tag = "tent.hide"
+    rows, lengths = {2: (5, 6), 1: (3, 2), 0: (1, 1)}[detail]
+    sheets = {}
+    for way in (-1.0, 1.0):
+        out = ux * way + UP * 0.6
+        lean = (ux * way * ridge + UP * half) / math.hypot(ridge, half)
+        for i in range(lengths + 1):
+            along = 2.0 * i / lengths - 1.0
+            for j in range(rows + 1):
+                up = j / rows
+                sag = (0.05 + 0.05 * abs(math.sin(math.pi * lengths * 0.5 * (along + 1.0) / 2.0))) * math.sin(math.pi * up) if detail else 0.0
+                hem = rng.uniform(0.0, 0.07) if detail == 2 and j == 0 else 0.0
+                ends = deep * (1.0 - 0.08 * up)
+                sheets[way, i, j] = pt(way * (half * (1.0 - up) + hem), ridge * up - (0.03 * math.sin(math.pi * i / lengths) if j == rows and detail == 2 else 0.0), along * ends) - lean * sag
+        for i in range(lengths):
+            for j in range(rows):
+                hide = (HIDE_TAN if way < 0 else HIDE_OCHRE) * (rng.uniform(0.88, 1.08) if detail == 2 else 1.0)
+                if detail == 2 and rng.random() < 0.18:
+                    hide = HIDE_PATCH * rng.uniform(0.95, 1.1)
+                ring = [sheets[way, i, j], sheets[way, i + 1, j], sheets[way, i + 1, j + 1], sheets[way, i, j + 1]]
+                b.face(ring, out, [hide * 0.9, hide * 0.9, hide * 1.04, hide * 1.04])
+    for i, way in ((lengths, 1.0), (0, -1.0)):
+        for j in range(rows):
+            ring = [sheets[-1.0, i, j], sheets[1.0, i, j], sheets[1.0, i, j + 1], sheets[-1.0, i, j + 1]]
+            b.face(ring, uz * way, HIDE_PATCH * (rng.uniform(0.92, 1.06) if detail == 2 else 1.0))
+    if detail == 0:
+        return
+    b.tag = "tent.door"
+    gap = 0.014
+    front = lambda x, y, out: pt(x, y, deep * (1.0 - 0.08 * y / ridge) + out)
+    b.face([front(-0.24, 0.0, gap), front(0.26, 0.0, gap), front(0.02, 1.02, gap)], uz, SOOT * 1.2)
+    if detail == 2:
+        flap = [front(0.26, 0.0, gap), front(0.52, 0.0, gap + 0.07), front(0.32, 0.52, gap + 0.045), front(0.02, 1.02, gap)]
+        b.prism(flap, [p + uz * 0.018 for p in flap], HIDE_TAN * 0.75, (HIDE_TAN * 0.6, HIDE_TAN * 0.92))
+    b.tag = "tent.poles"
+    sides = 5 if detail == 2 else 3
+    for z in (deep + 0.02, -deep - 0.02):
+        for way in (-1.0, 1.0):
+            foot, head = pt(way * (half + 0.02), 0.0, z), pt(-way * 0.17, ridge + 0.28, z * 0.92)
+            b.beam(foot + uz * 0.02 * way, head + uz * 0.02 * way, 0.045, 0.030, sides, TIMBER_DARK * (1.0 if way < 0 else 1.15), detail == 2)
+    if detail == 1:
+        return
+    b.beam(pt(0.0, ridge + 0.01, -deep * 1.08), pt(0.0, ridge + 0.02, deep * 1.08), 0.042, 0.036, 5, TIMBER_WORN)
+    for z in (deep * 0.94, -deep * 0.94):
+        b.block(pt(0.0, ridge + 0.02, z), ux * 0.06, UP * 0.05, uz * 0.075, STRAW_ROPE)
+    b.tag = "tent.stones"
+    for way in (-1.0, 1.0):
+        for z in (-0.82, -0.28, 0.27, 0.80):
+            b.rock(pt(way * (half + 0.06), 0.0, z + rng.uniform(-0.08, 0.08)), (0.11, rng.uniform(0.09, 0.14), 0.09), 5, STONE_BASE * rng.uniform(0.82, 1.05), rng)
+
+
+def disc(x: float, y: float, z: float, reach: float, sides: int, rough: float = 0.0, rng: random.Random | None = None) -> list[np.ndarray]:
+    return [spot(x + reach * grow * math.cos(a), y, z + reach * grow * math.sin(a))
+            for i in range(sides) for a, grow in [(2.0 * math.pi * i / sides, 1.0 + (rng.uniform(-rough, rough) if rng else 0.0))]]
+
+
+def add_hearth(b: Mesh, detail: int) -> None:
+    rng = random.Random(f"dunlending|hearth|{detail}")
+    x, z = HEARTH
+    b.tag = "hearth.stone"
+    if detail == 0:
+        b.prism(disc(x, 0.0, z, 0.62, 6), disc(x, 0.18, z, 0.52, 6), STONE_BASE)
+        b.tag = "hearth.fire"
+        b.face(disc(x, 0.18, z, 0.52, 6), UP, ASH_COLOR)
+        return
+    count = 13 if detail == 2 else 7
+    for i in range(count):
+        a = 2.0 * math.pi * i / count + rng.uniform(-0.05, 0.05)
+        wide = 0.125 if detail == 2 else 0.21
+        b.rock(spot(x + 0.49 * math.cos(a), 0.0, z + 0.49 * math.sin(a)), (wide * rng.uniform(0.95, 1.2), rng.uniform(0.17, 0.25), wide * rng.uniform(0.95, 1.2)), 6 if detail == 2 else 4, (STONE_BASE if i % 2 else STONE_DARK) * rng.uniform(0.86, 1.04), rng)
+    b.tag = "hearth.fire"
+    b.face(disc(x, 0.08, z, 0.46, 10 if detail == 2 else 6), UP, ASH_COLOR)
+    if detail == 1:
+        b.prism(disc(x, 0.08, z, 0.22, 5), disc(x, 0.28, z, 0.08, 5), EMBER_COLOR * 0.6, (None, EMBER_COLOR))
+        b.tag = "hearth.stores"
+        heap = [(1.13, 0.0), (1.72, 0.0), (1.55, 0.38), (1.30, 0.38)]
+        b.prism([spot(px, y, -1.44) for px, y in heap], [spot(px, y, -0.86) for px, y in heap], TIMBER_WORN, (TIMBER_WORN, TIMBER_WORN))
+        return
+    b.prism(disc(x, 0.08, z, 0.22, 7, 0.15, rng), disc(x, 0.17, z, 0.08, 7), EMBER_COLOR * 0.85, (None, EMBER_COLOR), (1.0, 0.55, 0.8))
+    for i in range(5):
+        a = 2.0 * math.pi * i / 5 + 0.3
+        b.beam(spot(x + 0.33 * math.cos(a), 0.11, z + 0.33 * math.sin(a)), spot(x - 0.06 * math.cos(a), 0.29, z - 0.06 * math.sin(a)), 0.045, 0.032, 5, DOOR_DARK * rng.uniform(0.8, 1.2))
+    b.tag = "hearth.stores"
+    for px, pz, size in ((1.28, 0.66, 0.10), (1.36, 0.36, 0.075), (0.05, 0.78, 0.085)):
+        b.prism(disc(px, 0.0, pz, size * 0.7, 7), disc(px, size, pz, size, 7), SOOT * 1.7)
+        b.prism(disc(px, size, pz, size, 7), disc(px, size * 1.8, pz, size * 0.8, 7), SOOT * 2.0, (None, SOOT * 0.7))
+    for row, logs in enumerate((4, 3, 2)):
+        for i in range(logs):
+            at = 1.20 + 0.075 * row + 0.15 * i
+            y = 0.07 + 0.125 * row
+            slip = rng.uniform(-0.05, 0.05)
+            b.beam(spot(at, y, -1.42 + slip), spot(at + rng.uniform(-0.01, 0.01), y, -0.86 + slip), 0.075, 0.07, 6, TIMBER_WORN * rng.uniform(0.82, 1.12))
+    for i in range(4):
+        b.prism(disc(1.98 + rng.uniform(-0.03, 0.03), 0.05 * i, -1.18 + rng.uniform(-0.03, 0.03), 0.15, 7), disc(1.98, 0.05 * i + 0.055, -1.18, 0.135, 7), DARK_EARTH * rng.uniform(0.8, 1.0), (None, DARK_EARTH))
+
+
+def add_well(b: Mesh, detail: int) -> None:
+    rng = random.Random(f"dunlending|well|{detail}")
+    x, z = WELL
+    b.tag = "well.stone"
+    high = 0.46
+    if detail == 0:
+        b.prism(disc(x, 0.0, z, 0.42, 6), disc(x, high, z, 0.40, 6), STONE_BASE, (None, STONE_DARK * 0.75))
+        b.tag = "well.roof"
+        eave = [spot(x - 0.44, 1.02, z - 0.34), spot(x + 0.44, 1.02, z - 0.34), spot(x + 0.44, 1.02, z + 0.34), spot(x - 0.44, 1.02, z + 0.34)]
+        tips = [spot(x - 0.44, 1.28, z), spot(x + 0.44, 1.28, z)]
+        b.face([eave[0], eave[1], tips[1], tips[0]], UP - spot(0.0, 0.0, 1.0), PLANK_ROOF)
+        b.face([eave[3], eave[2], tips[1], tips[0]], UP + spot(0.0, 0.0, 1.0), PLANK_ROOF)
+        b.face([eave[0], eave[3], tips[0]], spot(-1.0, 0.0, 0.0), TIMBER_DARK)
+        b.face([eave[1], eave[2], tips[1]], spot(1.0, 0.0, 0.0), TIMBER_DARK)
+        b.face(eave, -UP, TIMBER_DARK)
+        return
+    sides = 12 if detail == 2 else 8
+    rough = 0.035 if detail == 2 else 0.0
+    levels = (0.0, 0.15, 0.31, high) if detail == 2 else (0.0, high)
+    for i, (low, top) in enumerate(pairwise(levels)):
+        turn = 0.5 * (i % 2)
+        rings = [[spot(x + 0.42 * grow * math.cos(2.0 * math.pi * (k + turn) / sides), y, z + 0.42 * grow * math.sin(2.0 * math.pi * (k + turn) / sides))
+                  for k, grow in enumerate(grows)] for y, grows in ((low, [1.0 + rng.uniform(-rough, rough) for _ in range(sides)]), (top, [0.985 + rng.uniform(-rough, rough) for _ in range(sides)]))]
+        b.prism(rings[0], rings[1], STONE_BASE, (None, STONE_DARK if i < len(levels) - 2 else None), [rng.uniform(0.82, 1.08) for _ in range(sides)])
+    outer = rings[1]
+    inner = [spot(x + 0.27 * math.cos(2.0 * math.pi * (k + turn) / sides), high, z + 0.27 * math.sin(2.0 * math.pi * (k + turn) / sides)) for k in range(sides)]
+    water = [p - UP * 0.16 for p in inner]
+    for i in range(sides):
+        j = (i + 1) % sides
+        b.face([outer[i], outer[j], inner[j], inner[i]], UP, STONE_BASE * rng.uniform(0.95, 1.12))
+        b.face([inner[i], inner[j], water[j], water[i]], spot(x, 0.0, z) - inner[i] * (1.0, 0.0, 1.0), STONE_DARK * 0.6)
+    b.face(water, UP, WELL_WATER)
+    b.tag = "well.frame"
+    for way in (-1.0, 1.0):
+        b.beam(spot(x + 0.36 * way, 0.0 if detail == 2 else 0.4, z), spot(x + 0.34 * way, 1.24, z), 0.045, 0.04, 5 if detail == 2 else 4, TIMBER_DARK, False)
+    b.tag = "well.roof"
+    for way in (-1.0, 1.0):
+        out = spot(0.0, 0.34, 0.26 * way) / math.hypot(0.34, 0.26)
+        ridge, eave = spot(x, 1.26, z), spot(x, 1.02, z + 0.34 * way)
+        count = 5 if detail == 2 else 1
+        for i in range(count):
+            wide = 0.44 / count
+            slip = rng.uniform(0.0, 0.03) if detail == 2 else 0.0
+            middle = (ridge + eave) / 2.0 + spot(-0.44 + wide * (2 * i + 1), 0.0, 0.0)
+            down = (eave - ridge) / 2.0 * (1.0 + slip)
+            b.block(middle, spot(wide * 0.97, 0.0, 0.0), down, out * (0.018 + 0.008 * (i % 2)), PLANK_ROOF * (rng.uniform(0.84, 1.14) if detail == 2 else 1.0))
+    if detail == 1:
+        return
+    b.tag = "well.frame"
+    b.beam(spot(x - 0.42, 0.80, z), spot(x + 0.42, 0.80, z), 0.042, 0.042, 6, TIMBER_WORN)
+    b.beam(spot(x, 0.80, z + 0.03), spot(x, 0.62, z + 0.03), 0.010, 0.010, 3, STRAW_ROPE, False)
+    b.prism(disc(x, 0.48, z + 0.03, 0.065, 7), disc(x, 0.62, z + 0.03, 0.085, 7), TIMBER_WORN, (TIMBER_DARK, WELL_WATER), (1.0, 0.86))
+
+
+def add_throne(b: Mesh, detail: int) -> None:
+    rng = random.Random(f"dunlending|throne|{detail}")
+    x, z = THRONE
+    b.tag = "throne.seat"
+    if detail == 0:
+        b.box((x - 0.26, 0.0, z + 0.05), (x + 0.26, 0.74, z + 0.28), TIMBER_WORN)
+        return
+    b.tag = "throne.deck"
+    if detail == 1:
+        b.box((x - 0.48, 0.0, z - 0.36), (x + 0.48, 0.15, z + 0.36), TIMBER_WORN)
+    else:
+        b.box((x - 0.45, 0.0, z - 0.34), (x + 0.45, 0.10, z + 0.34), TIMBER_DARK)
+        for i in range(6):
+            near = z - 0.36 + 0.12 * i
+            shade = TIMBER_WORN * rng.uniform(0.86, 1.12)
+            b.box((x - 0.48 + rng.uniform(-0.03, 0.02), 0.08, near + 0.005), (x + 0.48 + rng.uniform(-0.02, 0.03), 0.15 + 0.008 * (i % 2), near + 0.115), shade * 0.85, shade, True)
+    b.tag = "throne.seat"
+    b.box((x - 0.22, 0.14, z - 0.12), (x + 0.22, 0.36, z + 0.24), TIMBER_DARK * 1.1)
+    b.box((x - 0.22, 0.34, z + 0.18), (x + 0.22, 0.70, z + 0.25), TIMBER_DARK * 1.1)
+    b.tag = "throne.fur"
+    b.box((x - 0.19, 0.34, z - 0.15), (x + 0.19, 0.42, z + 0.19), FUR * 0.92, FUR)
+    b.box((x - 0.18, 0.40, z + 0.13), (x + 0.18, 0.74, z + 0.19), FUR, FUR * 1.05)
+    if detail == 2:
+        b.tag = "throne.seat"
+        for way in (-1.0, 1.0):
+            b.beam(spot(x + 0.24 * way, 0.14, z + 0.22), spot(x + 0.26 * way, 0.80, z + 0.24), 0.035, 0.026, 5, TIMBER_DARK)
+            b.beam(spot(x + 0.24 * way, 0.14, z - 0.10), spot(x + 0.24 * way, 0.50, z - 0.10), 0.03, 0.028, 5, TIMBER_DARK)
+            b.beam(spot(x + 0.24 * way, 0.50, z - 0.14), spot(x + 0.24 * way, 0.51, z + 0.22), 0.026, 0.026, 4, TIMBER_WORN)
+    b.tag = "throne.mats"
+    for angle in (28.0, 54.0, 126.0, 152.0, 178.0):
+        a = math.radians(angle)
+        way = spot(math.cos(a), 0.0, math.sin(a))
+        side = spot(-way[2], 0.0, way[0])
+        middle = spot(CIRCLE[0], 0.035, CIRCLE[1]) + way * 1.38
+        ring = [middle + way * u * 0.17 * rng.uniform(0.88, 1.1) + side * v * 0.22 * rng.uniform(0.88, 1.1) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        colour = (HIDE_PATCH if angle in (54.0, 152.0) else HIDE_OCHRE) * rng.uniform(0.85, 1.02)
+        b.prism([p - UP * 0.03 for p in ring], [p + UP * 0.025 for p in ring], colour * 0.8, (None, colour))
+
+
+def build_level(detail: int) -> Mesh:
+    b = Mesh()
+    add_ground(b, (4, 10, 22)[detail])
+    for hut in HUTS:
+        add_hut(b, hut, detail)
+    add_byre(b, detail)
+    add_corral(b, detail)
     add_dog_cage(b, detail)
-    add_round_hut(b, -2.85, 2.55, 1.88, 1.32, 3.40, 0.32, hut_sides, DAUB_LIGHT, THATCH_MAIN, -0.78, 1.1, detail)
-    add_round_hut(b, 3.20, 2.85, 1.44, 1.18, 2.82, 0.26, sec_sides, DAUB_WARM, THATCH_DARK, -2.35, 2.7, detail)
-    add_round_hut(b, 3.80, -0.50, 1.10, 1.02, 2.15, 0.22, sec_sides, TIMBER_WORN, TURF_ROOF, 3.14, 4.3, detail)
-    add_hide_tent(b, 3.40, -3.40, 0.65, detail)
-    add_hearth(b, 0.60, 0.20, detail)
-    add_well(b, -0.60, -0.20, detail)
+    add_hide_tent(b, detail)
+    add_hearth(b, detail)
+    add_well(b, detail)
+    add_throne(b, detail)
     return b
 
 
-def write_glb(path: Path, builder: MeshBuilder, name: str, fingerprint: str) -> None:
+def build_levels() -> tuple[Mesh, Mesh, Mesh]:
+    fine, middle, far = build_level(2), build_level(1), build_level(0)
+    middle.take_tones(fine, {})
+    far.take_tones(fine, STANDS_FOR)
+    return fine, middle, far
+
+
+def part_counts(mesh: Mesh) -> dict[str, int]:
+    return dict(Counter(tag.split(".")[0] for tag in mesh.tags))
+
+
+def write_glb(path: Path, builder: Mesh, name: str, fingerprint: str) -> None:
     verts = np.array(builder.verts, dtype="<f4")
-    norms = np.array(builder.norms, dtype="<f4")
-    cols = np.array(builder.cols, dtype="<f4")
+    norms = np.array(builder.normals, dtype="<f4")
+    cols = np.array(builder.colours, dtype="<f4")
     idx_dtype = "<u2" if len(verts) < 65535 else "<u4"
     idx_comp = 5123 if idx_dtype == "<u2" else 5125
-    indices = np.array(builder.indices, dtype=idx_dtype)
+    indices = np.arange(len(verts), dtype=idx_dtype)
 
     v_bytes = verts.tobytes()
     n_bytes = norms.tobytes()
@@ -752,15 +1061,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"OK: {p0} (+ LOD1/LOD2) matches current Dunlending village inputs ({fp[:12]})")
         return 0
 
-    b0, b1, b2 = build_level(2), build_level(1), build_level(0)
-    if b0.tri_count() > LOD0_LIMIT or b1.tri_count() > LOD1_LIMIT or b2.tri_count() > LOD2_LIMIT:
-        raise RuntimeError(f"triangle budget exceeded: {b0.tri_count()}, {b1.tri_count()}, {b2.tri_count()}")
-    write_glb(p0, b0, args.name, fp)
-    write_glb(p1, b1, f"{args.name}_LOD1", fp)
-    write_glb(p2, b2, f"{args.name}_LOD2", fp)
-    mn, mx = b0.bounds()
-    sz = [round(mx[i] - mn[i], 3) for i in range(3)]
-    print(f"{args.name}: LOD0={b0.tri_count()} tris, LOD1={b1.tri_count()} tris, LOD2={b2.tri_count()} tris, size={sz}, min_y={mn[1]:.4f}")
+    levels = build_levels()
+    counts = [level.triangles() for level in levels]
+    if any(count > limit for count, limit in zip(counts, (LOD0_LIMIT, LOD1_LIMIT, LOD2_LIMIT), strict=True)):
+        raise RuntimeError(f"triangle budget exceeded: {counts}")
+    for path, level, suffix in zip((p0, p1, p2), levels, ("", "_LOD1", "_LOD2"), strict=True):
+        write_glb(path, level, f"{args.name}{suffix}", fp)
+        low, high = level.bounds()
+        print(f"{args.name}{suffix}: {level.triangles()} tris, size={[round(b - a, 3) for a, b in zip(low, high, strict=True)]}, min_y={low[1]:.4f}, {part_counts(level)}")
     return 0
 
 
