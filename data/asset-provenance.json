@@ -33478,7 +33478,7 @@
 				"The wooden-balustrade-run.glb is the same carved floral geometry and relief as the stone balustrade, with a procedurally grained warm hardwood colour atlas. Remake: python3 -m tools.house_lab.wooden_balustrade. Used at the Summer Terrace only (FEAT.633)."
 			]
 		},
-		{"id": "havens-lookouts-1226", "name": "Pale dressed stone lookout bays and pierced archer barricade", "author": "modelled by the project with tools/house_lab/havens_lookouts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/grey_havens", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"]},
+		{"id": "havens-lookouts-1226", "name": "Pale dressed stone lookout bays and pierced archer barricade", "author": "modelled by the project with tools/house_lab/havens_lookouts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/havens_harbour", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"]},
 		{
 			"id": "havens-beacons-1226",
 			"name": "Grey Havens Harlond and Forlond lighthouse crystal beacon assemblies",

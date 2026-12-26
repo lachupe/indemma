@@ -4,7 +4,7 @@ from tools.blender import glb_share_picture
 from tools.house_lab.ring_parts import Part, BASE
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/house_parts/grey_havens"
+OUT = ROOT / "assets/house_parts/havens_harbour"
 STONE = (0.78, 0.79, 0.76)
 
 

@@ -45,7 +45,7 @@ class Lookouts(unittest.TestCase):
             self.assertTrue(wall_kits.windowed(kit))
             for pieces in result['pieces'].values():
                 self.assertTrue(pieces)
-                self.assertTrue(all(piece.mesh.startswith('kit:house_parts/grey_havens/' + part) for piece in pieces))
+                self.assertTrue(all(piece.mesh.startswith('kit:house_parts/havens_harbour/' + part) for piece in pieces))
             self.assertFalse(any(result['failures'].values()))
 
     def test_directional_barricade_uses_the_pierced_crest_and_keeps_other_faces(self):
@@ -62,9 +62,9 @@ class Lookouts(unittest.TestCase):
             result = laid(world, edges)
         pieces = result['pieces']['w:east|']
         self.assertTrue(pieces)
-        self.assertTrue(all(piece.mesh == 'kit:house_parts/grey_havens/archer-barricade' and piece.h <= 1.0 for piece in pieces))
+        self.assertTrue(all(piece.mesh == 'kit:house_parts/havens_harbour/archer-barricade' and piece.h <= 1.0 for piece in pieces))
         self.assertTrue(result['pieces']['w:north|'])
-        self.assertTrue(all(piece.mesh != 'kit:house_parts/grey_havens/archer-barricade' for piece in result['pieces']['w:north|']))
+        self.assertTrue(all(piece.mesh != 'kit:house_parts/havens_harbour/archer-barricade' for piece in result['pieces']['w:north|']))
         self.assertFalse(any(result['failures'].values()))
 
     def test_glass_roof_covers_the_room_with_disjoint_supported_clear_panes(self):
