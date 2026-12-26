@@ -92,3 +92,7 @@ Farm roofs compared from outside in daylight (#hour 13) on main @ 2c724ad95f vs 
 ## Graphics combined integration, 2026-12-26
 
 The approved straw and comb rows from 1ea7f90b8e and house detail both touched the same material fields. Combined on feat/house-detail-tiers-1225 @ 176d56adf0 with the 0.8 course height and the High eave moss. Fresh independent checks batchcheck and batchfinal both LAND, naming house_roof_detail_smoke and graphics_settings_smoke. Await the combined gate.
+
+## Graphics detail and thatch awaiting bake, 26 Dec
+
+Graphics slice fixed on feat/house-detail-tiers-1225 @ e87673580b, containing feat/thatch-roofs-767-1224. Reviewed against current small ashlar. Landing gate passed all 7 engine checks and 19 Python modules. Handed over by board request 6848af7932a9, package bake pending. This does not close the wider House Kit work.
