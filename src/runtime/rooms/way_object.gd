@@ -161,7 +161,7 @@ static func on_model(row_in: Dictionary, f: String) -> bool:
 			return true
 	return false
 
-static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
+static func make(row_in: Dictionary, f: String, back: Basis = Basis.IDENTITY) -> WayObject:
 	if not draws_face(row_in, f):
 		return null
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
@@ -175,7 +175,9 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	way.row = city_gate(row_in, stood) if not stood.is_empty() else portal_gate(row_in, f)
 	way.face = f
 	way.name = "Way_%s_%s" % [str((faces[f] as Dictionary).get("room", "")), str((faces[f] as Dictionary).get("dir", ""))]
-	way.transform = window_transform(faces[f], tall) * placed_in_city(stood, f)
+	var seat := window_transform(faces[f])
+	seat.basis = back * seat.basis
+	way.transform = seat * placed_in_city(stood, f)
 	return way
 
 static func city_gate(source: Dictionary, stood: Dictionary) -> Dictionary:
@@ -228,7 +230,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 	var holder: Node3D = null
 	var walls: Dictionary = over_walls(catalogue, overlay)
 	for pair: Array in WayRecords.sides_of(catalogue, room_id):
-		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]), MapLayout.room_scale(catalogue.layout, room_id) if catalogue.layout != null else 1.0)
+		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]), back_in(catalogue, room_id))
 		if way == null:
 			continue
 		way.over_wall = str(walls.get(str(pair[0]), ""))
@@ -252,13 +254,17 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 	holder.name = HOLDER
 	view.add_child(holder)
 	for listed: String in ways:
-		var way := make(TypedRead.dict(WayRecords.sides(catalogue), listed.get_slice(" ", 0)), listed.get_slice(" ", 1), MapLayout.room_scale(catalogue.layout, room_id))
+		var way := make(TypedRead.dict(WayRecords.sides(catalogue), listed.get_slice(" ", 0)), listed.get_slice(" ", 1), back_in(catalogue, room_id))
 		if way == null:
 			continue
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
 		way.frame_node(Placement.view_ground(view))
 		way.follow(catalogue, doors_in(way.get_tree()) if way.is_inside_tree() else null, DiscoveryPolicy.of(catalogue))
+
+## A room is drawn stretched over its rectangle (MapRoomView); a way keeps its own shape about its spot, at the room's scale (FIX.905, bake RoomFrame).
+static func back_in(catalogue: MapCatalogue, room_id: String) -> Basis:
+	return RectIndex.shape_back_of(catalogue.layout, room_id) if catalogue.layout != null and catalogue.room_table.has(room_id) else Basis.IDENTITY
 
 static func over_walls(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	if overlay == null:
@@ -292,13 +298,13 @@ static func of_view(view: Node3D) -> Array[WayObject]:
 				out.append(way as WayObject)
 	return out
 
-static func window_transform(face_row: Dictionary, tall: float = 1.0) -> Transform3D:
+static func window_transform(face_row: Dictionary) -> Transform3D:
 	var window: Dictionary = face_row.get("window", {})
 	var at: Array = window.get("at", [0.0, 0.0])
 	var side: int = Grid.SIDES.find(str(face_row.get("dir", "")))
 	var out: Vector3 = RectIndex.side_normal(side) if side >= 0 else Vector3.BACK
 	var across: Vector3 = Vector3.UP.cross(out)
-	return Transform3D(Basis(across, Vector3.UP * tall, out), Vector3(float(at[0]), 0.0, -float(at[1])))
+	return Transform3D(Basis(across, Vector3.UP, out), Vector3(float(at[0]), 0.0, -float(at[1])))
 
 func stand_on(ground: Callable) -> void:
 	var height: float = float(ground.call(position)) if ground.is_valid() else NAN

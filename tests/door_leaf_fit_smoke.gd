@@ -421,7 +421,51 @@ func check_field_wall_gate() -> void:
 	root.remove_child(holder)
 	holder.free()
 
+## What hang_all() draws of a door in a room drawn `dims` of its cell, its view stretched as the game stretches it: the box of the
+## leaf's pieces in world metres about the way's own spot.
+func hung_in_room(dims: Vector2, dir: int) -> AABB:
+	var map := MapCatalogue.new()
+	for id: String in ["90", "91"]:
+		map.room_table.add({"room_id": id, "name": "Made-up room %s" % id, "map_position_enu": [int(id), 0, 0]})
+	var records := WayRecords.new()
+	var row: Dictionary = WayFixture.row_between("90", dir, "91", {"pivot": "pair"}, false, 1.7, 3.6)
+	records.side_rows[str(row["key"])] = row
+	map.set_meta(WayRecords.HELD, records)
+	map.layout = MapLayout.new(map)
+	map.layout.rects.sizes["90"] = dims
+	map.layout.rects.scales["90"] = 1.0
+	var view := MapRoomView.new()
+	view.id = "90"
+	root.add_child(view)
+	view.transform = Transform3D(RectIndex.size_basis(map.layout, "90"), Vector3.ZERO)
+	WayObject.hang_all(view, "90", map)
+	var box := AABB()
+	for way: WayObject in WayObject.of_view(view):
+		var first: bool = true
+		for found: Node in way.get_node(WayObject.LEAF_NODE).find_children("*", "MeshInstance3D", true, false):
+			var piece := found as MeshInstance3D
+			var at: AABB = piece.global_transform * piece.mesh.get_aabb()
+			box = at if first else box.merge(at)
+			first = false
+		box.position -= way.global_position
+	root.remove_child(view)
+	view.free()
+	return box
+
+## A room's view is stretched over its rectangle; a way hung in it keeps its own shape (FIX.1921: half a leaf in a whole arch).
+func check_stretched_room() -> void:
+	for dir: int in [0, 1]:
+		var whole: AABB = hung_in_room(Vector2.ONE, dir)
+		check(absf(widest(whole) - 1.7) < 0.2, "a door 1.7 wide is drawn about 1.7 wide in a whole cell (%s)" % [whole])
+		for dims: Vector2 in [Vector2(0.5, 0.5), Vector2(2.0, 1.0)]:
+			var there: AABB = hung_in_room(dims, dir)
+			check(there.size.is_equal_approx(whole.size), "side %d, a room drawn %s: the door keeps its size (%s, whole cell %s)" % [dir, dims, there.size, whole.size])
+
+func widest(box: AABB) -> float:
+	return maxf(box.size.x, box.size.z)
+
 func run() -> void:
+	check_stretched_room()
 	check_mouth_openings()
 	check_mouth_door_as_hung()
 	check_knob_leaves()
