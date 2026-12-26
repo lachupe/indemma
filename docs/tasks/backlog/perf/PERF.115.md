@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance tour"
+owner: "Performance tour and memory"
 verification: {"measurement": "All requested legs match actual rooms, measured stay meets requested duration and walk FPS uses only walk frames and elapsed walk time"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Synthetic room references, route durations, and walking vs settling frame cases, tests/test_perf_tour.py"
 deep_check: "Offscreen single leg compared with later leg, confirm actual start and elapsed stay, including failure on missing room"
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance tour"]
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance tour", "Performance tour and memory"]
 stage: "in-progress"
 branch: "perf/115-tour-evidence-1226"
-worktree: "mume3d-perf115-1226"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance tour", "machine": "archalpha", "worktree": "mume3d-perf115-1226", "branch": "perf/115-tour-evidence-1226", "started": "2026-12-26T01:12:18Z"}
+worktree: "perf-tour-memory-1226-21a8ed"
+stage_note: "taken over from Codex by the laptop Performance session"
+assignment: {"session": "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "name": "Performance tour and memory", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tour-memory-1226-21a8ed", "branch": "perf/115-tour-evidence-1226", "started": "2026-12-26T19:34:27Z"}
 ---
 
 # PERF.115 — Verify the actual spawn before timing a tour leg with a local room ID
