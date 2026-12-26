@@ -517,6 +517,7 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 		"light_sdfgi_sky": false, "light_sdfgi_occlusion": false, "light_sdfgi_energy": 1.0, "light_ambient_fill": 0.7}
 	var enhanced: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus")
 	GraphicsSettings.apply_lighting(env, enhanced)
+	check(is_equal_approx(env.adjustment_saturation, 1.0), "Enhanced uses neutral world saturation")
 	check(env.glow_enabled and env.tonemap_mode == Environment.TONE_MAPPER_AGX and env.ssao_enabled and env.ssr_enabled
 		and not env.ssil_enabled and not env.sdfgi_enabled and enhanced["land_light"] == "natural", "Enhanced defaults match the rendered effects")
 	var custom: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus", overrides)
@@ -528,6 +529,7 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 	fill = GraphicsSettings.apply_lighting(env, classic)
 	var fresh := Environment.new()
 	GraphicsSettings.apply_lighting(fresh, classic)
+	check(not env.adjustment_enabled and not fresh.adjustment_enabled, "Classic leaves world saturation neutral after switching presets")
 	check(env.ssao_enabled and env.ssil_enabled and not env.ssr_enabled and not env.sdfgi_enabled and not env.glow_enabled
 		and env.tonemap_mode == Environment.TONE_MAPPER_LINEAR and is_equal_approx(fill, 1.0)
 		and is_equal_approx(env.ssao_power, fresh.ssao_power) and is_equal_approx(env.ssao_detail, fresh.ssao_detail),
@@ -837,6 +839,7 @@ func check_menu() -> void:
 	check(dialog.selected("preset") == "custom" and dialog.pickers["preset"].get_item_text(dialog.pickers["preset"].selected) == "Custom",
 		"a row changed after the preset: Custom")
 	check(app.lighting.sun.shadow_enabled and GraphicsSettings.shadows_in(PATH), "shadows on again, stored and on the sun")
+	await shadows_announced(app.lighting)
 	dialog.picked("preset", (dialog.values["preset"] as Array).find("balanced"))
 	dialog.picked("tree_shadows", (dialog.values["tree_shadows"] as Array).find("all"))
 	check(GraphicsSettings.tree_shadows_in(PATH) == "all" and dialog.selected("preset") == "custom"
@@ -870,3 +873,30 @@ func character_tiers(dialog: GraphicsDialog) -> void:
 	ProjectSettings.set_setting("indemma/character_texture_tier", original)
 	for key: String in [body, body + ".big", body + ".gap"]:
 		bodies.erase(key)
+
+func shadows_announced(lighting: MapLighting) -> void:
+	var kept: bool = lighting.shadows_compile_in_frame
+	var heard: Array[String] = []
+	var listen := func(words: String) -> void: heard.append(words)
+	lighting.said.connect(listen)
+	lighting.shadows_compile_in_frame = true
+	lighting.sun_shadows_drawn.clear()
+	lighting.set_sun_shadows(false)
+	check(heard.is_empty() and lighting.sun.shadow_enabled, "OpenGL: the dialog speaks first, the shadows wait")
+	await process_frame
+	await process_frame
+	check(heard.size() == 1 and "stands still" in heard[0] and lighting.sun.shadow_enabled,
+		"then the notice stands alone before the shadows switch: %s" % [heard])
+	for _frame: int in range(4):
+		await process_frame
+	check(not lighting.sun.shadow_enabled, "then they switch")
+	lighting.set_sun_shadows(true)
+	check(lighting.sun.shadow_enabled and heard.size() == 1, "back to what was drawn before: at once, without a word")
+	lighting.sun_shadows_drawn.clear()
+	lighting.set_sun_shadows(false)
+	lighting.set_sun_shadows(true)
+	for _frame: int in range(6):
+		await process_frame
+	check(lighting.sun.shadow_enabled, "two quick clicks: the last one holds")
+	lighting.said.disconnect(listen)
+	lighting.shadows_compile_in_frame = kept

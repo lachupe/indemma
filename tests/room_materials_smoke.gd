@@ -372,6 +372,7 @@ func check_feet() -> void:
 	check_eq(RoomAttach.wall_foot(1, [], lane), 0.0, "Dirt lies against a wall that has no pavement")
 	check(is_equal_approx(RoomAttach.wall_foot(1, run, lane), StreetDressing.HALF - StreetDressing.lane_edge(lane, 0.0)), "Dirt starts at a narrow lane's kerb")
 	check(is_equal_approx(RoomAttach.wall_foot(0, run, lane), StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5), "Dirt starts at an ordinary kerb")
+	check(is_equal_approx(RoomAttach.wall_foot(1, run, lane, 1.0, true), StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5), "Dirt starts at the ordinary kerb of a flank that keeps its strip")
 	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
@@ -437,8 +438,8 @@ func check_lane(map: MapCatalogue, id: String) -> void:
 			continue
 		var end := StreetDressing.HALF * (-1.0 if side < 2 else 1.0)
 		var flank := 1 - first
-		var high := StreetDressing.flank_edge(lane, bend, flank + 2, end, plot) * scale
-		var low := -StreetDressing.flank_edge(lane, bend, flank, end, plot) * scale
+		var high := StreetDressing.bent_edge(lane, bend, flank + 2, end, plot) * scale
+		var low := -StreetDressing.bent_edge(lane, bend, flank, end, plot) * scale
 		var way := RoomAttach.face_opening(face, side, map.layout.rect_of(id).size, scale)
 		check(absf((low + high) * 0.5 - way.x) < KERB_SLACK, "Lane %s ends round its opening, side %d: %.3f to %.3f, the opening at %.3f" % [id, side, low, high, way.x])
 
@@ -573,8 +574,9 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 		var foot: float = (site["wall_feet"] as Vector4)[side]
 		if foot <= 0.0:
 			continue
-		var flank := lane.y > 0.0 and side % 2 == int(lane.w)
 		var normal := RectIndex.side_normal(side)
+		var across: int = 2 if lane.w > 0.5 else 0
+		var flank := lane.y > 0.0 and side % 2 == int(lane.w)
 		var tangent := Vector3.RIGHT if side % 2 else Vector3.BACK
 		for run: Vector2 in paths[side]:
 			var middle := (run.x + run.y) * 0.5
@@ -583,7 +585,12 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 				var along := point.dot(tangent)
 				if absf(along - middle) > (run.y - run.x) * 0.25:
 					continue
-				var edge := StreetDressing.flank_edge(lane, bend, side, along, search.units) - lane.y * 0.5 if flank else 0.0
+				var edge := 0.0
+				if flank:
+					var profile := HouseKitCrown.street_profile(view.id)
+					var units: float = search.units[side % 2]
+					var kept := StreetDressing.keeps_width(profile, lane, across, signf(normal[across]), units)
+					edge = StreetDressing.flank_edge(profile, lane, bend, side, along, search.units) - (maxf(lane.y * 0.5, StreetDressing.ordinary_edge(units)) if kept else lane.y * 0.5)
 				var depth := (StreetDressing.HALF - point.dot(normal)) * search.rect.size[side % 2]
 				laid = laid or absf(depth - foot + edge * search.scale) < KERB_SLACK
 			check(laid, "Room %s side %d begins its dirt at the foot of the kerb drawn there: %.3f" % [view.id, side, foot])

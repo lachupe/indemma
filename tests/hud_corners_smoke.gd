@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
-const SIZES: Array[Vector2] = [Vector2(1280, 800), Vector2(1920, 1080)]
+const SIZES: Array[Vector2] = [Vector2(1280, 720), Vector2(1280, 800), Vector2(1600, 900), Vector2(1920, 1080), Vector2(2560, 1440)]
 const SAND := Color8(0xc2, 0xb2, 0x8c)
 const SEAM: float = 0.08
 const ROW_GAP: float = 8.0
@@ -40,7 +40,7 @@ func words_of(hud: Hud, console: ConsolePanel, name: StringName) -> Rect2:
 		&"clock":
 			return hud.top_strip.get_global_rect()
 	var words := Rect2()
-	for block: Control in [hud.stats, hud.mode_row]:
+	for block: Control in [hud.stats, hud.status_corner.progress_row, hud.mode_row, hud.status_corner.purse_money]:
 		if block.visible:
 			words = block.get_global_rect() if not words.has_area() else words.merge(block.get_global_rect())
 	return words
@@ -202,6 +202,17 @@ func run() -> void:
 		var buttons: Rect2 = hud.system.get_global_rect()
 		check(hud.system.is_visible_in_tree() and grounds.alpha_at(buttons.get_center()) == 0.0 and grounds.alpha_at(Vector2(buttons.get_center().x, buttons.position.y + 1.0)) == 0.0,
 			"%s: the figures' ground ends above the buttons under them: %s" % [said, buttons])
+		var figures_ground: Dictionary = grounds.shown[names.find(&"figures")] if &"figures" in names else {}
+		var figures_block: Rect2 = figures_ground.get("block", Rect2())
+		var stats_rect: Rect2 = hud.stats.get_global_rect()
+		var progress_rect: Rect2 = hud.status_corner.progress_row.get_global_rect()
+		var modes_rect: Rect2 = hud.mode_row.get_global_rect()
+		var purse_rect: Rect2 = hud.status_corner.purse_money.get_global_rect()
+		check(figures_block.encloses(stats_rect) and figures_block.encloses(progress_rect)
+			and figures_block.encloses(modes_rect) and figures_block.encloses(purse_rect)
+			and not stats_rect.intersects(progress_rect) and not progress_rect.intersects(modes_rect)
+			and not modes_rect.intersects(purse_rect) and purse_rect.end.y <= buttons.position.y,
+			"%s: status ground encloses figures, XP/TP bars, modes and purse money with no overlap above system buttons" % said)
 		var worst: float = 0.0
 		for row: int in range(41):
 			for column: int in range(41):
@@ -298,6 +309,23 @@ func run() -> void:
 			and (clock_ground["block"] as Rect2).encloses(sound_rect)
 			and hud.grounds.alpha_at(sound_rect.get_center()) > 0.0,
 			"%s: clock corner ground covers sound strip: %s in %s" % [map_case[2], sound_rect, clock_ground.get("block", Rect2())])
+	hud.minimap.visible = true
+	hud.map_large = false
+	hud.layout(Vector2(1280, 800))
+	await process_frame
+	var time: Rect2 = hud.map_clock.get_global_rect()
+	check(hud.map_clock.is_visible_in_tree() and hud.map_corner.encloses(time)
+		and (hud.map_corner.end - time.end).is_equal_approx(Vector2.ONE * HudStyle.GAP_ROW),
+		"the clock sits in the minimap's lower right corner: %s in %s" % [time, hud.map_corner])
+	check(hud.map_clock.mouse_filter == Control.MOUSE_FILTER_IGNORE, "clicks on the map pass through the clock")
+	for map_case: Array in [[false, false, "minimap disabled"], [true, true, "large map"]]:
+		hud.minimap.visible = bool(map_case[0])
+		hud.map_large = bool(map_case[1])
+		hud.layout(Vector2(1280, 800))
+		await process_frame
+		time = hud.map_clock.get_global_rect()
+		check(hud.map_clock.is_visible_in_tree() and time.position.y >= hud.top_strip.get_rect().end.y
+			and absf(time.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5, "%s: the clock stands under the strip at the right edge: %s" % [map_case[2], time])
 	for line: String in figures:
 		print("  ", line)
 	if not exempt.is_empty():

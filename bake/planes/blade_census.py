@@ -1,3 +1,6 @@
-"""Points either way a blade's strip spans at most in the census (a strip of up to 7 points, 14 units): the planes keep a river's room by it."""
+"""Blade limits shared by the planes stage and the shape checks:
+CENSUS_WIDTH (points either way a blade's strip spans at most in the census)
+and BLADE_DROP (units a thin strip stands over both sides)."""
 
+BLADE_DROP = 4.0
 CENSUS_WIDTH = 3

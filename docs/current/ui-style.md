@@ -408,7 +408,7 @@ reports its least size. Hud does not position a region's children.
 |---|---|---|
 | Top left | `UnitFrame` | portrait, bars, experience, and the good effects' row (`CharacterEffects`) as its own child |
 | Under it | `InfoBar` | the room card |
-| Top right | `TopStrip`, `Minimap` | the top strip (sound, status marks, clock, link mark, report, gear), the minimap with the room grid and Find in its upper right corner, the row under it, quick strip |
+| Top right | `TopStrip`, `Minimap` | the top strip (sound, capture and examine marks, FPS, ping, link mark, report, gear), the minimap with the room grid and Find in its upper right corner and the clock in its lower right, the row under it, quick strip |
 | Bottom left | `ConsolePanel` | log, command row, mode letters |
 | Bottom middle | `ActionBar` | orders, selected line, cells |
 | Bottom right | `StatusCorner` *(new)* | bottom up: system buttons; a rule; modes; figures; the troubles' column; change notices |

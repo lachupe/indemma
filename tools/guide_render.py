@@ -6,6 +6,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared.paths import ROOT  # noqa: E402
 from tools import guide_canvas as g  # noqa: E402
+from tools.guide_pages_b import BATCH_B  # noqa: E402
+from tools.guide_pages_c import BATCH_C_NEW  # noqa: E402
+from tools.guide_pages_d import BATCH_C_WORLD  # noqa: E402
 
 
 def shot_path(shots_dir, name):
@@ -264,6 +267,9 @@ PAGES = {
     "click_on_anyone": click_on_anyone,
     "doors": doors,
     "connecting": connecting,
+    **BATCH_B,
+    **BATCH_C_NEW,
+    **BATCH_C_WORLD,
 }
 
 

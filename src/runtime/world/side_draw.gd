@@ -374,7 +374,7 @@ func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	for k: int in edges.size():
 		var edge: int = edges[k]
 		if edge >= 0 and shows(edge):
-			mask[k] = HOUSE_SHOWN if courses.has(pieces.edges[edge]) else BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x, catalogue) else ROWS_SHOWN)
+			mask[k] = HOUSE_SHOWN if courses.has(pieces.edges[edge]) else BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x) else ROWS_SHOWN)
 	return mask
 
 static func masked(rows: PackedFloat32Array, edges: PackedInt32Array, mask: PackedByteArray, stride: int) -> PackedFloat32Array:
@@ -878,8 +878,11 @@ func learn(names: PackedStringArray) -> void:
 			if buried > 0.0:
 				foot = buried
 				fit.y = 1.0 / NatureKit.height_of(model_of(fact))
+			var natural: bool = PlantColours.natural_mesh(raw)
+			var baked_leaf: bool = not own and base in LEAF_PLANTS and not natural
 			_facts[fact] = {"shape": shape != null, "foot": foot, "fit": fit, "own": own,
-				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": (not own and base in LEAF_PLANTS) or PlantColours.natural_mesh(raw)}
+				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": baked_leaf or natural,
+				"baked_leaf": baked_leaf}
 
 static func region_in(regions: PackedStringArray, edge: int) -> String:
 	return regions[edge] if edge >= 0 and edge < regions.size() else ""
@@ -973,6 +976,8 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 			local = posed.origin
 			if not bool(layer["own"]) and mesh_name in UNDERGROWTH:
 				colour = lifted_colour(colour)
+		if bool(fact.get("baked_leaf", false)):
+			colour = PlantColours.calmed(colour)
 		var closes: bool = bool(flags & SideChunks.CLOSES) and (mesh_name in SMALL or mesh_name in LEAFY)
 		var pose := Transform3D(basis, local)
 		var region: String = region_in(regions, edge)

@@ -67,29 +67,143 @@ static func holds(row: Dictionary, id: String, direction: String) -> bool:
 
 ## Hangs, in `view`, the leaves of gem `row` on the exits of its room, the model standing at `spot` in the view (GemStand.spot_in(); `given`:
 ## the model's parts() where the caller has them). Returns the leaves hung. The model file is read only for a room that has a leaf.
-static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: Dictionary = {}) -> Array[MeshInstance3D]:
+static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: Dictionary = {}, catalogue: MapCatalogue = null) -> Array[MeshInstance3D]:
 	var hung: Array[MeshInstance3D] = []
-	var piece: String = str(row["piece"]) if row.get("piece") is String else ""
-	var found: Dictionary = given
+	var row_piece: String = str(row["piece"]) if row.get("piece") is String else ""
+	var cache: Dictionary = {}
+	if not row_piece.is_empty() and not given.is_empty():
+		cache[row_piece] = given
 	for way: Variant in row.get("leaves", []) as Array:
 		if str((way as Dictionary).get("room", "")) != view.id:
 			continue
-		if found.is_empty():
-			found = parts(piece)
+		var own: String = str((way as Dictionary).get("piece", ""))
+		var piece: String = own if not own.is_empty() else row_piece
+		var base: Transform3D = spot
+		if not own.is_empty():
+			var part: Dictionary = part_of(row, own)
+			if part.is_empty():
+				continue
+			base = spot * part_spot(part, float(row.get("sink", 0.0)))
+		if not cache.has(piece):
+			cache[piece] = parts(piece)
+		var found: Dictionary = cache[piece]
 		var nodes: Array = ((way as Dictionary).get("nodes", []) as Array).filter(func(n: Variant) -> bool: return found.has(str((n as Dictionary)["node"])))
 		if nodes.is_empty():
 			continue
 		var holder := Node3D.new()
 		holder.name = Door.GEM_GATE + str((way as Dictionary)["direction"])
-		holder.transform = spot * Transform3D(Basis(), Vector3(0.0, -NatureKit.base_of(piece), 0.0))
+		holder.transform = base * Transform3D(Basis(), Vector3(0.0, -NatureKit.base_of(piece), 0.0))
 		view.add_child(holder)
 		# The door's frame stands at the opening's middle: where the walk goes through it (WayObject.middle_of()).
 		var middle := Vector3.ZERO
 		for node: Variant in nodes:
 			middle += (found[str((node as Dictionary)["node"])]["at"] as Transform3D).origin / float(nodes.size())
 		for i: int in range(mini(nodes.size(), WayLid.LEAF_NAMES.size())):
-			hung.append(hang_one(view, holder, nodes[i], found[str((nodes[i] as Dictionary)["node"])], WayLid.LEAF_NAMES[i], middle))
+			var leaf: MeshInstance3D = hang_one(view, holder, nodes[i], found[str((nodes[i] as Dictionary)["node"])], WayLid.LEAF_NAMES[i], middle)
+			if not own.is_empty():
+				leaf.set_meta(PART, own)
+			hung.append(leaf)
+		stand_panel(view, holder, way as Dictionary, piece, catalogue)
 	return hung
+
+const PANEL: String = "GemPanel_"
+const PART: StringName = &"gem_part"
+const PANELS: JSON = preload("res://data/props/gem_panels.json")
+const CUT: StringName = &"cut"
+
+class Switch extends Node:
+	var policy: DiscoveryPolicy
+	var catalogue: MapCatalogue
+	var way_row: Dictionary
+	var room: String
+	var leaves: Node3D
+	var panel: Node3D
+
+	func follow() -> void:
+		policy.secrets_changed.connect(_on_secrets)
+		update()
+
+	func _on_secrets(_id: String, _direction: String) -> void:
+		update()
+
+	func update() -> void:
+		var hidden: bool = policy.face_hidden(way_row, func() -> bool: return HouseDoor.in_house_wall(catalogue, way_row, room))
+		panel.visible = hidden
+		leaves.visible = not hidden
+
+static func stand_panel(view: MapRoomView, leaves: Node3D, way: Dictionary, piece: String, catalogue: MapCatalogue) -> Switch:
+	if catalogue == null or not way.get("panel") is Dictionary:
+		return null
+	var way_row: Dictionary = WayRecords.side_row(catalogue, view.id, str(way["direction"]))
+	if way_row.is_empty() or not DiscoveryPolicy.row_conceals(way_row):
+		return null
+	var mesh: ArrayMesh = panel_mesh(piece, way["panel"] as Dictionary)
+	if mesh == null:
+		return null
+	var holder := Node3D.new()
+	holder.name = PANEL + str(way["direction"])
+	holder.transform = leaves.transform
+	var wall := MeshInstance3D.new()
+	wall.name = "Wall"
+	wall.mesh = mesh
+	if not str(way.get("piece", "")).is_empty():
+		wall.set_meta(PART, piece)
+	for surface: int in range(mesh.get_surface_count()):
+		wall.set_surface_override_material(surface, view.kit_surface_material(mesh, surface))
+	holder.add_child(wall)
+	view.add_child(holder)
+	var switch := Switch.new()
+	switch.policy = DiscoveryPolicy.of(catalogue)
+	switch.catalogue = catalogue
+	switch.way_row = way_row
+	switch.room = view.id
+	switch.leaves = leaves
+	switch.panel = holder
+	holder.add_child(switch)
+	switch.follow()
+	return switch
+
+static func panels_of(view: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for child: Node in view.get_children():
+		if str(child.name).begins_with(PANEL):
+			for wall: Node in child.find_children("*", "MeshInstance3D", true, false):
+				out.append(wall as MeshInstance3D)
+	return out
+
+static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
+	var key: String = str(spec.get("key", ""))
+	var cut: Dictionary = PANELS.get_meta(CUT) as Dictionary if PANELS.has_meta(CUT) else {}
+	if cut.has(key):
+		return cut[key] as ArrayMesh
+	var held: Dictionary = (PANELS.data as Dictionary).get(key, {}) if PANELS.data is Dictionary else {}
+	var body: Mesh = NatureMeshes.mesh(piece)
+	if held.is_empty() or body == null or not is_cut(NatureKit.entry_of(piece)):
+		return null
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = Marshalls.base64_to_raw(str(held["pos"])).to_vector3_array()
+	arrays[Mesh.ARRAY_NORMAL] = Marshalls.base64_to_raw(str(held["nrm"])).to_vector3_array()
+	arrays[Mesh.ARRAY_TEX_UV] = Marshalls.base64_to_raw(str(held["uv"])).to_vector2_array()
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, body.surface_get_material(mini(int(spec["surface"]), body.get_surface_count() - 1)))
+	cut[key] = mesh
+	PANELS.set_meta(CUT, cut)
+	return mesh
+
+static func part_spot(part: Dictionary, sink: float) -> Transform3D:
+	var at: Array = part["at"]
+	var scale: float = float(part.get("scale", 1.0))
+	var own: float = float(NatureKit.entry_of(str(part.get("piece", ""))).get("sink", 0.0))
+	var place := Vector3(-float(at[0]), sink - own * scale + float(part.get("rise", 0.0)), float(at[1]))
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(part.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
+
+static func part_of(row: Dictionary, piece: String) -> Dictionary:
+	for part: Variant in row.get("parts", []) as Array:
+		if str((part as Dictionary).get("piece", "")) == piece:
+			return part as Dictionary
+	return {}
 
 ## One leaf, shut, on its hinge: its baked open pose (`turn` degrees about up, or `slide` in the model's frame) is the Door's.
 static func hang_one(view: MapRoomView, holder: Node3D, node: Dictionary, part: Dictionary, leaf_name: String, middle: Vector3) -> MeshInstance3D:

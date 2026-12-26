@@ -198,8 +198,8 @@ func on_as_shipped() -> void:
 	check(strip.get_parent() == hud.top and strip.panel == panel and hud.quick_actions_shown() and strip.wanted and panel.wanted,
 		"the strip is on the minimap's layer, bound to the smart panel, and on")
 	check(strip.visible and words() == ["", "Rest", ""] and playing, "in the game with the pools not full: the strip, with Rest: %s" % [words()])
-	check(is_equal_approx(hud.under_map(), hud.map_row.get_rect().end.y) and hud.game_clock.get_global_rect().end.y <= hud.map_corner.position.y,
-		"and the room under the minimap is kept for the minimap's own row, the game time standing above the map")
+	check(is_equal_approx(hud.under_map(), hud.map_row.get_rect().end.y),
+		"and the room under the minimap is kept for the minimap's own row")
 	hud.set_quick_actions_shown(false)
 	look()
 	check(not strip.visible and not hud.quick_actions_shown() and not panel.wanted and panel.offers.is_empty()
