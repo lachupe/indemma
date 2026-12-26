@@ -15,36 +15,29 @@ deep_check: "pictures at 784 and one crystal tunnel"
 # FIX.1913 — A crystal cave's rock is covered in grey and black squares
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the lead session, 26 Dec 2026, from the picture run of FIX.1802: the cave at 784 has grey and black squares over its rock, walls and floor.
+Outcome: a cave whose words name crystal shows glints or crystal faces in its rock, not a checkerboard. Find the cause in the crystal layer of `cave_shell_top.gdshader`; no change to which rooms have crystal unless the user asks.
+Depends on: none
+Constraints: the crystal overlay comes from the room's words (FEAT.453, `tone.overlays_of_text()`); the rooms keep their crystal.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 784 (Glittering Caves) walls and floor read as rock with crystal in it: no square cells a player can pick out.
+- The same holds in another crystal cave (37221 Azure Cave or 17277 Crystalline Cavern).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Pictures at 784 and one other crystal cave. Before: `<storage>/bugfix-1226/1802-pics/before-c784-b80818b535.png` (branch fix/1802-seam-panel-1226 @ b80818b535) and `<storage>/bugfix-1226/1802-pics/c784.png` (@ 2cc4931a92). They show the same squares.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Real in the game, not the rented machine's import: the squares are computed in the shader from no file. `crystal_facet()` takes one random normal for each cube of 1/CRYSTAL_SCALE m (31 cm); where `crystal > 0` the fragment mixes 70 % to that normal, 80 % to the grey-blue CRYSTAL, roughness 0.1 and specular 0.65, so each cube reads as a flat grey or black square. The run logs (run.log of both runs, import.log of the second) name no texture that failed to load, and two separate runs drew the same squares.
+- Material at 784: the streamed cave shell, `cave_shell_top.gdshader`. Stone: no rock, ground or hewn words, so the land's rock (surface layer 0). Second layer: `surface_dirt_crystal.y` (crystal, 1.0 from "crystals ... are scattered" and the name), with the mineral overlay.
+- The same layer is on in every room whose words join crystal to the hollow: 84 rooms of the map by `tone.overlays_of_text()`, 38 of them CAVERN or TUNNEL (784, 17277, 21371, 37221, 37560, 108247, 112299 among them). Only 784 has been looked at.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Commit: none, nothing built
+Next action: pictures of one more crystal cave, then fix the facet cells at their cause.
+Blockers / unverified: how often a player sees it outside 784.
