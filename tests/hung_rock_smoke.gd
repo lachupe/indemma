@@ -95,6 +95,7 @@ func check_unfound(catalogue: MapCatalogue, overlay: MapOverlay, hung_rooms: Arr
 	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
 	var moved: Array[String] = []
 	var beside_way: Array[String] = []
+	var places: Array[String] = []
 	for id: String in hung_rooms:
 		var hidden: Array = Grid.SIDES.filter(func(direction: String) -> bool: return KnownWays.secret_of(catalogue, id, direction))
 		if hidden.is_empty():
@@ -102,7 +103,11 @@ func check_unfound(catalogue: MapCatalogue, overlay: MapOverlay, hung_rooms: Arr
 		beside_way.append("%s %s" % [id, " ".join(hidden)])
 		var known: Array[String] = hung_places(catalogue, overlay, id, null)
 		knows.enabled = true
+		check(hidden.all(func(direction: String) -> bool: return knows.way_unknown(catalogue, id, direction)), "%s's hidden way is unfound" % id)
 		var unknown: Array[String] = hung_places(catalogue, overlay, id, found)
+		for place: String in unknown:
+			if place.get_slice(" ", 1) in hidden:
+				places.append("%s %s" % [id, place])
 		knows.enabled = false
 		if known != unknown:
 			moved.append("%s known %s unfound %s" % [id, str(known), str(unknown)])
@@ -110,6 +115,8 @@ func check_unfound(catalogue: MapCatalogue, overlay: MapOverlay, hung_rooms: Arr
 	print("hung pieces beside a hidden way: %d rooms, %s" % [beside_way.size(), str(beside_way)])
 	print("unfound: %d pieces, covered %s, floating %s %s, held %s" % [found["pieces"], str(found["covered"]),
 		str(found["floating"]), str(found["mounts floating"]), str(found["held"])])
+	print("unfound, no rock behind: %s" % str(found["bare"]))
+	print("unfound places: %s" % str(places))
 	print("placed otherwise while the way is unfound: %d, %s" % [moved.size(), str(moved)])
 	check(not beside_way.is_empty(), "Some room hangs pieces beside a hidden way")
 	for key: String in ["covered", "floating", "mounts floating", "held"]:
@@ -128,7 +135,8 @@ func hung_places(catalogue: MapCatalogue, overlay: MapOverlay, id: String, found
 		for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
 			if node.has_meta("hung"):
 				var at: Vector3 = NatureMeshes.relative_transform(node as Node3D, view).origin
-				places.append("%s %.2f %.2f %.2f" % [holder.get_meta("kind", ""), at.x, at.y, at.z])
+				places.append("%s %s %.2f %.2f %.2f" % [holder.get_meta("kind", ""),
+					Grid.SIDES[PropSlots.nearest_side(view, holder.position)], at.x, at.y, at.z])
 	view.free()
 	return places
 
