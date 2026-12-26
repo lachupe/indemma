@@ -5,7 +5,9 @@ extends SceneTree
 # model is its door. Condition 3: the model shows a doorway on that face and the player walks through it, not through its wall. Condition 4:
 # the way's shut or open state stays readable (a leaf the door state moves: WayLid.door_leaves(), a model's own HouseDoor or a gem's gate).
 #
-# A face with a house standing before its window (SpaceRead.inner_footprint()) is measured up to the house's front.
+# A face with a house standing before its window (SpaceRead.inner_footprint()) is measured up to the house's front, "measured to the house
+# front": nothing past the front is seen, so only a leaf on that face itself proves its door. A way that passes but for that is UNPROVEN
+# ("door not proven"), counted apart: neither a pass nor a failed way, and the run still exits 1.
 # For every such way, from each face's room as the game draws it (the game booted, the room asked for, the window drawn round it):
 #   state    the leaves the door state swings on that way (WayLid.door_leaves() of either face's room), each opened and shut again by
 #            WayLid.set_door_open() without a swing: readable where one moves.
@@ -36,6 +38,7 @@ const FIGURE_REACH: float = 1.5
 const LAND_LOW: float = 0.6
 ## A drawn way's window where the row gives none (a model's own door).
 const DEFAULT_WIDTH: float = 1.2
+const AT_FRONT: String = "measured to the house front"
 
 var app: MapExplorer
 var _tri: Dictionary = {}
@@ -75,14 +78,18 @@ func run() -> void:
 	print("model_door_check: %d ways drawn by a model (%s)" % [chosen.size(), "seat only" if seat_only else "all"])
 	var results: Array[Dictionary] = []
 	var failed: int = 0
+	var unproven: int = 0
 	for key: String in chosen:
 		var result: Dictionary = await judge(key, rows[key])
 		result["waits"] = str(walled.get(key, ""))
 		var excused: bool = not bool(result["pass"]) and walled.has(key) and str(result["passage"]) == "walled" \
 				and str(result["state"]).begins_with("moves")
 		results.append(result)
-		failed += 0 if bool(result["pass"]) or excused else 1
-		print("%s %s [%s] seat %s: passage %s, state %s%s%s" % ["PASS" if result["pass"] else ("WAITS" if excused else "FAIL"), key,
+		var apart: bool = bool(result["unproven"])
+		unproven += 1 if apart else 0
+		failed += 0 if bool(result["pass"]) or excused or apart else 1
+		var mark: String = "PASS" if result["pass"] else ("WAITS" if excused else ("UNPROVEN" if apart else "FAIL"))
+		print("%s %s [%s] seat %s: passage %s, state %s%s%s" % [mark, key,
 			result["drawer"], result["seat"], result["passage"], result["state"], "" if str(result["why"]).is_empty() else " -- " + str(result["why"]),
 			(" (%s)" % result["waits"]) if excused else (" (passes: may leave %s)" % WAITS if bool(result["pass"]) and walled.has(key) else "")])
 	var twice: Array[Dictionary] = []
@@ -93,15 +100,16 @@ func run() -> void:
 		print("%s %s [%s]: the model's own leaves on it %d" % ["ONE" if one["pass"] else "TWO", one["key"], one["drawer"], one["leaves"]])
 	print("model_door_check: %d ways WayObject draws in a model's wall, %d with the model's leaves too" % [twice.size(),
 		twice.filter(func(r: Dictionary) -> bool: return not bool(r["pass"])).size()])
-	print("model_door_check: %d ways, %d pass, %d wait on FIX.935, %d fail" % [results.size(),
-		results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size(), results.size() - failed -
-		results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size(), failed])
+	var passed: int = results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size()
+	var waiting: int = results.size() - failed - unproven - passed
+	print("model_door_check: %d ways, %d pass, %d wait on FIX.935, %d house front, door not proven, %d fail" % [results.size(), passed,
+		waiting, unproven, failed])
 	var out: String = HeadlessWorld.argument("out")
 	if not out.is_empty():
 		var file: FileAccess = FileAccess.open(out, FileAccess.WRITE)
 		file.store_string(JSON.stringify({"ways": results, "one_leaf": twice}, "\t", true) + "\n")
 		file.close()
-	quit(1 if failed > 0 else 0)
+	quit(1 if failed > 0 or unproven > 0 else 0)
 
 ## The seat face of `row`'s leaf ("a" | "b"), "" where it has no leaf.
 static func seat_of(row: Dictionary) -> String:
@@ -158,6 +166,7 @@ static func verdict(faces: Dictionary) -> Dictionary:
 	var drawn: int = 0
 	var leaves: int = 0
 	var moved: int = 0
+	var unseen: bool = false
 	var why: PackedStringArray = []
 	for f: String in faces:
 		var seen: Dictionary = faces[f]
@@ -171,12 +180,18 @@ static func verdict(faces: Dictionary) -> Dictionary:
 			why.append("%s %s stopped by %s" % [f, room, ", ".join(PackedStringArray(seen["stoppers"]))])
 		leaves += int(seen["leaves"])
 		moved += int(seen["moved"])
+		if seen.has("measured"):
+			var own: bool = int(seen["moved"]) > 0
+			unseen = unseen or not own
+			why.append("%s %s %s%s" % [f, room, seen["measured"], "" if own else ", door not proven"])
 	var result: Dictionary = {}
 	result["passage"] = "open" if walk and drawn > 0 else ("unmeasured" if drawn == 0 else "walled")
 	result["state"] = "moves (%d leaves)" % leaves if moved > 0 else ("leaves that do not move" if leaves > 0 else "no leaf")
 	if moved == 0:
 		why.append("no leaf the door state moves")
-	result["pass"] = walk and drawn > 0 and moved > 0
+	var through: bool = walk and drawn > 0 and moved > 0
+	result["unproven"] = through and unseen
+	result["pass"] = through and not unseen
 	result["why"] = "; ".join(why)
 	return result
 
@@ -197,10 +212,12 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	var deep: float = float(window.get("depth", 0.6))
 	var past_window: bool = entered_beyond(room, other_room(room, row))
 	var front: Vector3 = Walker.footprint_front(app.catalogue.layout, room, Grid.SIDES.find(str(face.get("dir", ""))))
+	var measured: Dictionary = {}
 	if front != Vector3.INF:
 		at = at_front(at, app.window.in_room(room, front))
 		deep = 0.0
 		past_window = true
+		measured = {"measured": AT_FRONT}
 	var body: float = PlayScale.figure(app.window, room)
 	var meshes: Array[GeometryInstance3D] = drawn_meshes()
 	var clear: int = 0
@@ -227,8 +244,10 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 		if not leaf.transform.is_equal_approx(shut):
 			moved += 1
 		WayLid.set_door_open(view, str(face.get("dir", "")), false, false)
-	return {"drawn": true, "walk": walk, "open": "%d/%d" % [clear, rays], "stoppers": stoppers, "leaves": leaves.size(), "moved": moved,
+	var seen: Dictionary = {"drawn": true, "walk": walk, "open": "%d/%d" % [clear, rays], "stoppers": stoppers, "leaves": leaves.size(), "moved": moved,
 		"at": [snappedf(at.origin.x, 0.01), snappedf(at.origin.y, 0.01), snappedf(at.origin.z, 0.01)], "body": snappedf(body, 0.001)}
+	seen.merge(measured)
+	return seen
 
 static func other_room(room: String, row: Dictionary) -> String:
 	var faces: Dictionary = row.get("faces", {}) if row.get("faces") is Dictionary else {}
