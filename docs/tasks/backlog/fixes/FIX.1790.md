@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "118520 south shows its flame"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "hung_ways_smoke"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1784-flames-on-torches-1226"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1784-flames-on-torches-1226", "started": "2026-12-26T06:06:08Z"}
 ---
 
 # FIX.1790 — Hung torches sit on the room's flat wall plane, so the drawn cave rock can cover the flame: 118520 south
