@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 verification: {"measurement": "the side plan of step 5 in the bake's clock falls with equal output"}
 topic_plan: "self"
-fast_check: "tests/test_code_ran.py and the touched modules' tests"
-deep_check: "old and new side plan and coarse bodies, equal hashes"
+fast_check: "tests/test_side_pieces.py SidePlanCacheAndWords, test_room_reading"
+deep_check: "old and new side plan, equal hashes"
 ---
 
 # BAKE.220 — Step 5 reads the same map, rooms and world several times in one run and writes its large JSON with the slow encoder
