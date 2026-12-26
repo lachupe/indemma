@@ -13,6 +13,9 @@ var counts_of_fronts: Dictionary = {"judged": 0, "off": 0, "excused": 0}
 var excused: Array[String] = []
 var leaves: Dictionary = {"fronts": 0, "off_box": 0, "off_walk": 0, "window_at_model": 0}
 var beside_leaf: Array[String] = []
+var lamps: Dictionary = {"leafed": 0}
+var lamps_aside: Array[String] = []
+var side_drawn_middle: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -69,6 +72,10 @@ func check_all(catalogue: MapCatalogue) -> void:
 				measure_readers(catalogue, made, cured, spots, doors)
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
+	print("porch lamps: %s" % [lamps])
+	check(int(lamps["leafed"]) > 0, "A porch lamp of a front with a door leaf was read")
+	check(lamps_aside.is_empty(), "%d porch lamps hang beside their door leaf: %s" % [lamps_aside.size(), lamps_aside])
+	print("walls excused, stood at the side with no door leaf and drawn at the middle: %d %s" % [side_drawn_middle.size(), side_drawn_middle])
 	print("way models: %s" % [counts])
 	print("front counts: %s excused=%s" % [counts_of_fronts, excused])
 	print("front leaves: %s" % [leaves])
@@ -142,6 +149,7 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		counts_of_fronts["off"] += 1
 	if is_finite(leaf):
 		judge_leaf(catalogue, made, room, side, [middled, drawn, walk], scale, faced and not past)
+		judge_lamp(made, room, leaf)
 	var middle: bool = absf(along(walk, side)) * scale <= OFF and absf(along(opening, side)) * scale <= OFF
 	if absf(apart) <= OFF and middle and end <= face + OFF and absf(missed) <= OFF and not room in KNOWN:
 		return
@@ -167,8 +175,18 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		fronts.append(line)
 	if absf(along(walk, side)) >= Grid.SIZE * 0.5 - 0.01 or walk.dot(normal) <= -Grid.SIZE * 0.5:
 		outside.append(line)
-	if end > face + OFF and not (stood == "side" and not is_finite(leaf) and absf(along(drawn, side)) * scale <= OFF):
-		walls.append(line)
+	if end > face + OFF:
+		if stood == "side" and not is_finite(leaf) and absf(along(drawn, side)) * scale <= OFF:
+			side_drawn_middle.append("%s:%s" % [room, way["dir"]])
+		else:
+			walls.append(line)
+
+func judge_lamp(made: LocalSpaceRoot, room: String, leaf: float) -> void:
+	for lamp: Node in made.icon.find_children("PropLamp*", "OmniLight3D", true, false):
+		lamps["leafed"] += 1
+		var aside: float = (lamp as OmniLight3D).position.x - leaf
+		if absf(aside) > 0.3:
+			lamps_aside.append("%s %s %s %.2f" % [made.space, room, made.entry["dir"], aside])
 
 static func leaf_middle(icon: PortalIcon) -> float:
 	var path: String = str(icon.get_meta("model", ""))
