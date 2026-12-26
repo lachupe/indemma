@@ -26,7 +26,8 @@ SECTIONS = (
     ((-9.1, 0.0, "foot"), (-7.5, 4.3, "brow"), (5.8, 4.5, "walk"), (7.2, 5.6, "crest"), (12.2, -2.9, "foot"), (17.2, -6.4, "water"), (19.6, -6.4, "water"), (23.1, -3.1, "lip")),
     ((-8.4, 0.0, "foot"), (6.6, 5.4, "crest"), (12.2, -2.9, "foot")),
 )
-SPACING = (0.205, 0.52, 2.8)
+SPACING = (0.205, 0.52)
+FAR_STATIONS, STRAIGHT_SHARE = 9, 0.12
 HILL_RINGS = (((0.86, 62), (0.68, 44), (0.50, 32), (0.32, 20), (0.15, 9)), ((0.74, 24), (0.42, 12)), ())
 OUTER_RINGS = ((62, 48), (24, 16), (0, 8))
 
@@ -119,9 +120,19 @@ class Terrain:
 
 
 def stations(plan: Plan, level: int) -> list[float]:
-    count = max(6, round((plan.length - 2 * BANK_FROM) / SPACING[level]))
+    if level == 2:
+        return [LANE_HALF, *far_stations(plan), plan.length - LANE_HALF]
+    count = round((plan.length - 2 * BANK_FROM) / SPACING[level])
     beside = [BANK_FROM + (plan.length - 2 * BANK_FROM) * i / count for i in range(count + 1)]
-    return [0.0, LANE_HALF, *beside, plan.length - LANE_HALF] if level < 2 else [LANE_HALF, *beside, plan.length - LANE_HALF]
+    return [0.0, LANE_HALF, *beside, plan.length - LANE_HALF]
+
+
+def far_stations(plan: Plan) -> list[float]:
+    marks = np.linspace(BANK_FROM, plan.length - BANK_FROM, 400)
+    ways = np.array([plan.station(u)[1] for u in marks])
+    bends = np.arccos(np.clip((ways[1:] * ways[:-1]).sum(axis=1), -1.0, 1.0))
+    weight = np.concatenate(([0.0], np.cumsum(bends + STRAIGHT_SHARE * np.diff(marks))))
+    return [float(u) for u in np.interp(np.linspace(0.0, weight[-1], FAR_STATIONS), weight, marks)]
 
 
 def bank_height(off: float, tall: float, foot: float, upright: float) -> float:
@@ -139,9 +150,6 @@ def terrain(plan: Plan, level: int, upright: float, half: float, hill, tone_of) 
     for u in stations(plan, level):
         spot, way = plan.station(u)
         far = min(u, plan.length - u)
-        if far > 1.0:
-            beside = (plan.station(u - SPACING[level])[0] + plan.station(u + SPACING[level])[0]) / 2
-            spot = spot + way * max(0.0, float((spot - beside) @ way)) / 8
         bank = 1.0 if far >= BANK_FROM - 1e-9 else 0.0
         inside = spot + way * plan.reach(section[0][0])
         foot = hill(*inside)
