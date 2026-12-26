@@ -398,6 +398,7 @@ static func way_through(room: MapRoomView, side: int) -> bool:
 
 const HANG_HIGHEST: float = 3.6
 const HEAD_HEIGHT: float = 1.9
+const BODY_CLEARANCE: float = 0.6
 const WIDE_OPENING_HALF: float = 4.2
 const HANG_GAP: float = 0.05
 const WAY_SLACK: float = 0.3
