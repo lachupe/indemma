@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a closed side underground without a wall at the lower floor makes verify() fail"}
+topic_plan: "self"
+fast_check: "tests/test_edges_sides.py"
+deep_check: "tests/test_side_compose.py"
 ---
 
 # FIX.1778 — 17 closed sides underground still have no wall at the lower room's floor, and the check of the side pieces passes them
