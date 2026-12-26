@@ -135,27 +135,12 @@ HOLLOW_GROUND = (
     r"|\s+(?:of|in|on|to|at|for|from|by|with|within|between|amongst|among|under|underneath|beneath|near|behind|below|here|there|as|where|which"
     r"|that|while|and|or|but|a|is|are|was|has|have|itself|far|completely|make|contains|gives|seems?|lie|lies|lying|sits|offers|provides|suggests"
     r"|continues|stretches|covered|surrounded|hidden|close|affording|tangling|trickling|northwards|stands|opens|the|north|south|east|west)\b)")
-ICE_THERE = (
-    r"(?<!\blike\s)(?<!\bas\s)(?<!\bby\s)(?<!\bfrom\s)(?<!\bancient\s)"
-    r"(?:glaciers?(?![-\s]capped)|ice(?![-\s](?:cold|blue|melts?|water|cycle|floes?)\b)(?![-\s](?:covered|capped)\s+(?:peaks?|mountains?|summits?)\b)"
-    r"|(?:icy|frozen)(?=\s+(?:[a-z]+\s+)?(?:walls?|rocks?|cliffs?|faces?(?!\s+of\b)|slopes?|ledges?|boulders?|crags?|ridge|waterfall|falls|curtains?"
-    r"|stalactites|stalagmites)\b))")
-ICE_HERE = re.compile(
-    r"\b(?:ground|floors?|rocks?|rockfaces?|stones?|walls?|slopes?|ledges?|ridge|cleft|gorge|cavern|cave|chamber|room|tunnel|alcove|cliffs?"
-    r"|faces?|boulders?|ceiling|edges|sides|path|trail|pit|crawlspace|landscape|world|everything|surrounding|peak|bridge|portion|here|footprints)\b"
-    r"|\b(?:on|off|inside|in|across) (?:the surface of )?(?:a|the|this) glacier\b")
-ICE_AWAY = re.compile(
-    r"\b(?:peaks(?! of\b)|mountain tops|overlooks?|looms?|peaked|afar|far to|far distant|below you|further down|in the distance|view to"
-    r"|looks? (?:[a-z]+ )?like|sounds? like|like an? (?:[a-z-]+ ){0,2}glacier|resembl\w*|as though|expecting"
-    r"|ravages|toll|eroded|shattering|shattered by|pried|sculpted|melting of|once housed|formed these|carved by|built up by|originating"
-    r"|sheltered|hidden from|lead you|take you to|ignoring|not to mention|let alone|past glacier|gone glacier|withdrawn|retreat\w*)\b"
-    r"|\bglaciers?\b.*\bago\b|\bago\b.*\b(?:glaciers?|ice slide)\b")
 WORD_KINDS = [
     ("crevice", r"crevices?|chasms?|ravines?|fissures?|gorges?|canyons?|crevasses?"),
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
     ("rockfall", r"landslides?|rockfalls?|rock ?slides?|fallen rocks?|avalanche"),
     ("scree", r"scree|loose stones?|shingle"),
-    ("ice", ICE_THERE),
+    ("ice", None),
     ("snow", r"snow\w*|snowdrifts?"),
     ("crag", r"crags?|tors?|outcrops?|pinnacles?"),
     ("boulder_field", r"boulders?"),
@@ -173,8 +158,7 @@ WORD_KINDS = [
     ("dune", r"dunes?"),
     ("gully", r"gullys?|gullies|" + HOLLOW_GROUND),
 ]
-ICE_RE = re.compile(r"\b(?:%s)\b" % ICE_THERE)
-WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in WORD_KINDS]
+WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx) if rx else None) for k, rx in WORD_KINDS]
 ORNAMENTS = [("keystone", r"keystones?"), ("sign", r"signs?|signboards?"), ("lantern", r"lanterns?|lamps?"), ("skulls", r"skulls?"),
              ("carving", r"carv\w+|carved")]
 ORNAMENT_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in ORNAMENTS]
@@ -358,10 +342,11 @@ def faces_of(world, e):
 def ice_said(text, here=False):
     """Whether a sentence of `text` puts ice where it says: not denied, not seen from afar, not the past's; with `here`, on the room's own
     ground, rock or walls."""
+    there, away, ground = (word_lists.rx("ice." + name) for name in ("THERE", "AWAY", "HERE"))
     for said in re.split(r"(?<=[.!?])\s+", " ".join(text.lower().split())):
-        if ICE_AWAY.search(said) or (here and not ICE_HERE.search(said)):
+        if away.search(said) or (here and not ground.search(said)):
             continue
-        if any(not word_lists.denied(said, m.start(), m.end()) for m in ICE_RE.finditer(said)):
+        if any(not word_lists.denied(said, m.start(), m.end()) for m in there.finditer(said)):
             return True
     return False
 

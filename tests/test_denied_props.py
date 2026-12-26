@@ -20,6 +20,8 @@ DENIED = (
     ("torch", "The torches are long gone."),
     ("ferns", "None of the ferns seen elsewhere in the forest has been able to grow here."),
     ("torch", "There is not a single torch here."),
+    ("torch", "There isn't a torch in sight."),
+    ("bones", "You don't see any evil spirits or skeletons in the grave."),
     ("torch", "There are no windows, braziers or torches."),
     ("torch", "Gone are the torches of old."),
     ("flowers", "There are no shrubs or flowers."),
@@ -51,7 +53,7 @@ SAID = (
     ("mushrooms", "There are no large fungi here."),
 )
 MENTION = {"torch": "torch", "flowers": "flower", "rubble": "rubble", "shelf": "book", "mushrooms": "fung", "stumps": "stump",
-           "columns": "column", "trees": "tree", "ferns": "fern"}
+           "columns": "column", "trees": "tree", "ferns": "fern", "bones": "skeleton"}
 
 
 def mention(kind, text):
