@@ -12,36 +12,20 @@ verification: {}
 # FEAT.794 — Shire orchard crowns at Full quality and through zoom, starting with the left apple tree
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user in Graphics, 2026-12-26. “I particularly do not quite like that free in shire screenshot. On the left side. This was supposed to be the high end shot. And this kind of trees end up everywhere now.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Judge the foreground orchard group on Full. Start with the mature split trunk and check the same crown problem on other broadleaf trees before any family-wide replacement. Follow the model process, reuse existing sources first. Preserve reading-driven tree choice, seasonal identity, footprint and height.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In the existing Shire framing, near leaves read as clusters with gaps and a distinct branch structure. The crown must still read as a fruit tree. Check at player height, on approach and through continuous zoom.
+- Check silhouettes, colours and transition distances on Full and Laptop. Compare frame and GPU time, material count and triangles with the baseline on the same hardware. Preserve the laptop budget and verify in a dense stand as well as the orchard.
+- No global distance change to disguise a near model. Coordinate any change to mesh.levels or level.bias with Performance.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare keep/showcase/alpha/img/m1.jpg and candidate c-m1a-shire.jpg, room 1882, orbit 90 0.25 22 at hour 15. Use far_levels_smoke and tree_kit_switch_smoke for model levels. No new captures until requested.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The Full shot uses orchard cover. Visual match suggests Orchard_Apple_Tree_B, A and C. Confirm the individual placement before changing a model. These pieces lack authored levels. Named fruit trees also use A and B. See storage/graphics-abc-1225/shire.md. The previous broadleaf study FEAT.321 was closed on 2026-12-25. This is a new finding against the showcase.
