@@ -112,6 +112,8 @@ static func trunk_piece(model: Mesh, base: Vector3, reach: float, crown: float) 
 		return model.get_meta(TRUNK_PIECE)
 	var piece := ArrayMesh.new()
 	for surface: int in range(model.get_surface_count()):
+		if TreeWood.is_leaf_skin(model.surface_get_material(surface)):
+			continue
 		var arrays: Array = GpuReadback.arrays(model, surface).duplicate()
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var corners := PackedInt32Array()
@@ -120,6 +122,9 @@ static func trunk_piece(model: Mesh, base: Vector3, reach: float, crown: float) 
 		else:
 			corners = PackedInt32Array(range(points.size()))
 		var held: PackedInt32Array = joined_to_trunk(points, corners, base, reach, crown)
+		var stem: PackedInt32Array = stem_of(points, held, base, reach, crown)
+		held = TreeWood.without_leaves(arrays, held, stem, welded(points), model.surface_get_material(surface))
+		held = joined_to_trunk(points, held, base, reach, crown)
 		if held.is_empty():
 			continue
 		arrays[Mesh.ARRAY_INDEX] = held
@@ -132,12 +137,16 @@ static func trunk_piece(model: Mesh, base: Vector3, reach: float, crown: float) 
 	model.set_meta(TRUNK_PIECE, piece)
 	return piece
 
-static func joined_to_trunk(points: PackedVector3Array, corners: PackedInt32Array, base: Vector3, reach: float, crown: float) -> PackedInt32Array:
+static func welded(points: PackedVector3Array) -> PackedInt32Array:
 	var first: Dictionary[Vector3, int] = {}
-	var root := PackedInt32Array()
-	root.resize(points.size())
+	var knots := PackedInt32Array()
+	knots.resize(points.size())
 	for index: int in range(points.size()):
-		root[index] = first.get_or_add(points[index].snapped(Vector3.ONE * WELD), index)
+		knots[index] = first.get_or_add(points[index].snapped(Vector3.ONE * WELD), index)
+	return knots
+
+static func joined_to_trunk(points: PackedVector3Array, corners: PackedInt32Array, base: Vector3, reach: float, crown: float) -> PackedInt32Array:
+	var root: PackedInt32Array = welded(points)
 	for face: int in range(0, corners.size() - 2, 3):
 		var one: int = root_of(root, corners[face])
 		for corner: int in range(1, 3):
@@ -145,8 +154,7 @@ static func joined_to_trunk(points: PackedVector3Array, corners: PackedInt32Arra
 			root[other] = one
 	var counted: Dictionary[int, int] = {}
 	for index: int in range(points.size()):
-		var out: Vector3 = points[index] - base
-		if out.y <= crown and Vector2(out.x, out.z).length() <= reach:
+		if in_the_stem(points[index] - base, reach, crown):
 			var part: int = root_of(root, index)
 			counted[part] = int(counted.get(part, 0)) + 1
 	var trunk: int = -1
@@ -158,6 +166,16 @@ static func joined_to_trunk(points: PackedVector3Array, corners: PackedInt32Arra
 		if root_of(root, corners[face]) == trunk:
 			held.append_array(corners.slice(face, face + 3))
 	return held
+
+static func in_the_stem(out: Vector3, reach: float, crown: float) -> bool:
+	return out.y <= crown and Vector2(out.x, out.z).length() <= reach
+
+static func stem_of(points: PackedVector3Array, corners: PackedInt32Array, base: Vector3, reach: float, crown: float) -> PackedInt32Array:
+	var stem := PackedInt32Array()
+	for face: int in range(0, corners.size() - 2, 3):
+		if in_the_stem((points[corners[face]] + points[corners[face + 1]] + points[corners[face + 2]]) / 3.0 - base, reach, crown):
+			stem.append_array(corners.slice(face, face + 3))
+	return stem
 
 static func root_of(root: PackedInt32Array, index: int) -> int:
 	while root[index] != index:
