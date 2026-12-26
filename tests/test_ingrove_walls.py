@@ -93,5 +93,27 @@ class BearTrapTest(unittest.TestCase):
         self.assertTrue(plot_path.is_file())
 
 
+class IngroveDetailsTest(unittest.TestCase):
+    def test_all_eleven_beorning_plot_files_exist(self):
+        log_table = json.loads((ROOT / "data" / "house_kit" / "log_houses.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(log_table["houses"]), 11)
+        for design in log_table["houses"]:
+            plot_file = ROOT / "data" / "house_kit" / "plots" / f"{design}.json"
+            self.assertTrue(plot_file.is_file(), f"missing plot {plot_file}")
+            plan = json.loads(plot_file.read_text(encoding="utf-8"))
+            self.assertGreater(plan.get("wall_top", 0.0), 0.0)
+            self.assertEqual(plan["finish"]["lining"], "plank")
+
+    def test_ingrove_stray_prop_suppressions(self):
+        readings = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
+        self.assertIn("cage", readings["mume:386569"]["suppress"])
+        for prop in ("counter", "shelf", "chest", "guild_banner"):
+            self.assertIn(prop, readings["mume:8079938"]["suppress"])
+        self.assertIn("archway", readings["mume:13718106"]["suppress"])
+        self.assertIn("archway", readings["mume:12975040"]["suppress"])
+        self.assertIn("statue", readings["mume:12975040"]["suppress"])
+        self.assertIn("fountain", readings["mume:2126015"]["suppress"])
+
+
 if __name__ == "__main__":
     unittest.main()
