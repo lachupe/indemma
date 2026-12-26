@@ -68,3 +68,7 @@ feat/cave-openings-754-1226 @ 7709c07302, pushed, not landed: the review's findi
 ## Second review 2026-12-26
 
 HOLD on 7709c07302: today's map builds (969 of 969 mouths), but an ordinary ceiling edit of 13182, 17984, 112195 or 112059 leaves a mouth without its wall and stops the cave bake. Causes: outline.py slit() leaves out a grid point at the brow's start; a kept way beside a mouth leaves a thin sliver of rock no brow can end on. Being cured on the same branch, proved by a sweep over ceilings and positions.
+
+## Openings hold after any edit (12-26)
+
+feat/cave-openings-754-1226 @ 04e232eb0e: full census of 598 cave frames: holes 0, folds 9 (before 10), gaps 19 (19), 992 mouths with a brow (985), no error; 306 cave tests pass. Independent review running; then the landing gate and hand-over to Bake maintenance.
