@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+way_records.keeps_leaves() lets a timber gate on a stone yard wall keep its full height leaves (exception of MAPEDIT.1385, so ask before changing it). 9 gates over 2 m beside such a wall, only this one looked at: storage/topics/bugfixing-1224b/t1894/pair3.jpg, second row. After FIX.1894's bake 113066 gets one too. Choice: a gate as high as the wall, or posts and lintel that carry a tall gate.
