@@ -64,3 +64,7 @@ Blockers / unverified: <explicit, or none>
 - check: way_placement_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-1711.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+8464 north, 101335 and 8020 looked at in the world of nb1226 (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/f8464_0.png and storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/c*.png): the ways stand at their places.
