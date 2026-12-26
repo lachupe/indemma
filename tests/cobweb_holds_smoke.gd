@@ -12,6 +12,10 @@ const SLOT_FROM: float = 1.7
 const SLOT_TO: float = 2.3
 const DENT: float = 0.8
 const DENT_HALF: float = 0.5
+const FACE: float = 5.0
+const LEDGE: float = 0.6
+const UNDERCUT: float = 1.5
+const OFF_FACE: float = 0.05
 
 var failed: bool = false
 
@@ -341,6 +345,30 @@ func check_cocoons(map: MapCatalogue, overlay: MapOverlay) -> void:
 	overlay.forget_resolved()
 	map.remove_meta(&"cave_shells")
 
+func wall_of(faces: Array) -> CaveWebSeats:
+	var triangles: Array[Vector3] = []
+	for face: Array in faces:
+		var out: float = face[0]
+		var low: float = face[1]
+		var high: float = face[2]
+		face_to(triangles, [Vector3(out, low, -3.0), Vector3(out, low, 3.0), Vector3(out, high, 3.0), Vector3(out, high, -3.0)] as Array[Vector3], Vector3.LEFT)
+	var rock := CaveWebSeats.new()
+	for first: int in range(0, triangles.size(), 3):
+		rock._keep(triangles[first], triangles[first + 1], triangles[first + 2])
+	return rock
+
+func check_hangs_free() -> void:
+	var flat: CaveWebSeats = wall_of([[FACE, 0.0, RIM]])
+	var undercut: CaveWebSeats = wall_of([[FACE, LEDGE, RIM], [FACE + UNDERCUT, 0.0, LEDGE]])
+	var normals: Array[Vector3] = [Vector3.RIGHT]
+	var at := Vector3(FACE - OFF_FACE, 0.0, 0.0)
+	for spans: bool in [true, false]:
+		var said: String = "sheet" if spans else "bundle"
+		check(not flat.stands_across(normals, at, Vector3.LEFT, RoomObjectView.COBWEB_HEIGHT, spans),
+			"A %s flat on a wall takes no room from the way beside it" % said)
+		check(undercut.stands_across(normals, at, Vector3.LEFT, RoomObjectView.COBWEB_HEIGHT, spans),
+			"A %s with free space behind it over part of its height hangs free in the way, though rock is close above" % said)
+
 const HOLD_MSEC: int = 6000
 
 func hold(lock: Mutex, locked: Semaphore, release: Semaphore, gave_up: Array[bool]) -> void:
@@ -528,5 +556,6 @@ func run() -> void:
 	check_hidden_way(map, overlay)
 	check_cocoons(map, overlay)
 	check_unread_rock(map, overlay)
+	check_hangs_free()
 	await check_rebuild(map, overlay)
 	end_test(1 if failed else 0)
