@@ -46,7 +46,7 @@ HEAD_LEAN = 1.9
 DOME = 0.14            # how far a tall wall curves in, per unit of height past the plain cave's
 VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright and its rim narrows to nothing
 OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
-CAP_ON = 0.25
+CAP_SHORT, CAP_WANDER = 0.1, 1.0
 END_NEAR = 1.0       # units off a way out's flat end, or off a side into a built room, over which its wall comes upright
 OPEN_LEVEL = 2.0     # units off a side into a built room over which the cave's ground comes level with the room's floor
 JAMB_STEP = fields.JAMB_STEP
@@ -1088,6 +1088,15 @@ def without_open(tri, first, n, gap):
     return tri[~gap[(tri - first) % n].all(axis=1)]
 
 
+def past_blind_end(f, px, py):
+    on = np.zeros(np.shape(px), bool)
+    for (bx, by), (dx, dy), wide in getattr(f, "blind_ends", []):
+        past = (px - bx) * dx + (py - by) * dy - fields.STUB_PAST
+        aside = np.abs((px - bx) * dy - (py - by) * dx)
+        on |= (past > -CAP_SHORT) & (past < CAP_WANDER) & (aside < wide + CAP_WANDER)
+    return on
+
+
 def at_cap(tri, first, on):
     end = on[(tri - first) % len(on)].all(axis=1) if len(tri) else np.zeros(0, bool)
     return tri[~end], tri[end]
@@ -1280,7 +1289,7 @@ def walls(f, loops, own, seed):
         bottom = foot[:, 1]
         low = [foot] + [row(bottom + (top - bottom) * r / LOW_ROWS) for r in range(1, LOW_ROWS + 1)]
         low_v.append(np.concatenate(low))
-        cap = f.near_lines(px, py, getattr(f, "way_ends", [])) < CAP_ON
+        cap = past_blind_end(f, px, py)
         lit, end = at_cap(without_open(quads(low_n, LOW_ROWS, n), low_n, n, gap), low_n, cap)
         low_i.append(lit)
         low_end.append(end)

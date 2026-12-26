@@ -90,7 +90,7 @@ class Shipped(unittest.TestCase):
                     if name in parts:
                         v, tri = parts[name]
                         mid = v[tri].mean(axis=1)
-                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > 0.5).any():
+                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > 1.5).any():
                             stray.append((room.id, step, other))
         print("blind ways: %d, ending in lit rock: %d" % (ways, len(lit)))
         self.assertEqual(stray, [], "dark away from any blind end")

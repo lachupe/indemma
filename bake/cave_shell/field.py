@@ -407,12 +407,16 @@ def inward(place, k, side):
     return (0.0, 1.0 if cy > y0 else -1.0)
 
 
+def end_half(room):
+    return WAY_NARROW * room.size.way + 0.6
+
+
 def way_end(room, direction):
     """The flat end (x0, y0, x1, y1) of a way out of `room`: across its walking line STUB_PAST past the room's side."""
     bx, by = R.side_point(room, direction)
     dx, dy = direction
     ex, ey = bx + dx * STUB_PAST, by + dy * STUB_PAST
-    wide = WAY_NARROW * room.size.way + 0.6
+    wide = end_half(room)
     return (ex - abs(dy) * wide, ey - abs(dx) * wide, ex + abs(dy) * wide, ey + abs(dx) * wide)
 
 
@@ -929,7 +933,9 @@ class StoreyField:
         ways = self.stubs + self.cuts
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
-        self.way_ends = [way_end(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
+        blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
+        self.way_ends = [way_end(r, d) for r, d in blind]
+        self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]
         self.void_ledges = void_ledges(self)
         self.lofts = lofts(self, ways)
 
