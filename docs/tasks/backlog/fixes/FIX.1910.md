@@ -30,8 +30,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- No wedge or box of raw earth stands in the gap between two rooms (120175); the land eases from one floor to the other, or the higher room's wall or bank holds the step.
-- Such gaps are counted over the map, before and after.
+- No wedge or box of raw earth stands in the gap between two rooms (120175): open land eases from one floor to the other at a terrace's grade; a gap too narrow for it keeps the step at the higher room's own edge.
+- Steps over 2.0 between dry neighbour points are counted over all frames by class, before and after (9905 -> 6095).
+- Corrected 26 Dec: no house plot stood in a pit; the earlier figures were absolute heights of the land.
 
 ## Validation
 
