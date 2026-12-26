@@ -7,6 +7,68 @@ checked: 2026-12-26
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
+## Performance handover for the next session
+
+On 2026-12-26 the user asked to proceed with BAKE.209 in agreement with Bake and investigate the
+other slow steps in parallel. **Start with step 5 land windows.** Performance owns the cancellation
+follow-up on Bake's combined far branch. Leave it to that session. Bake confirmed on the board
+(843dd2c98adf) that it has no work in progress on 5, 7k or 7s. Recheck the board and ticket owners
+before coding. Read the repo instructions, run `tools/status.py brief --topic="Performance track"`
+and check the latest main. Take one bounded change per worktree.
+
+Bake measured step 8f on matching inputs in two separate pairs. BAKE.209 (far inputs) went from
+658 to 290 s over 1,092 tiles with different starting loads. BAKE.210 (drawing) went from 285.5 to
+251.4 s. The four far files matched in both comparisons. The combined branch plus restart repair
+is `perf/209-recovery-1226` at 693bd7ccc1. The 112 focused tests passed. Repacking the shared
+sampler's 245 ground tiles exactly reproduced the shipped 35,052,555-byte file. See
+[BAKE.209](../tasks/backlog/bake/BAKE.209.md) for evidence and check the board for landing status.
+
+### Bake investigations in priority order
+
+The long and resumed nb2256 runs did different work. Times below are wall seconds unless marked.
+They rank work to investigate. They do not predict savings. On Arch see
+`~/mume/storage/topics/performance-laptop-1226/next/{land5,edges-caves}.md` for source locations,
+experiments and risks. Logs are `~/mume/storage/packages/nb2256/land.attempt-4.log` and `land.log`,
+with detail in `~/mume/storage/bake-logs/20261226-{004948,021439}-world/step*.log`.
+
+1. **Land, step 5, 559 and 434 s.** For 193 tiles, local window builds totalled 135.8 and 128.6
+   worker seconds. Count repeated work in ahead and local builds, then time room selection, river
+   densification and constraints separately. Try preparing invariant river segments once before fork
+   and selecting ordered room centres with the same half-open bounds. Replay dense, sparse and river
+   tiles. Check bytes, read dependencies, memory per worker and elapsed time. Next profile face
+   calculations (88 and 124.5 worker seconds) before cropping to side strips. Check BAKE.199 (shared
+   pool), BAKE.153 (stage split) and BAKE.164 (planes and joins) for overlap.
+2. **Cave shells, step 7k, 215 s.** The 195.7 s pool includes a 103 s Goblin-town job. Profile
+   it alongside Moria and Old-mine. Compare grouping triangles once per tile with rescanning them,
+   then test indexed nearest-outline queries with exact tie handling. Preserve vertex and triangle
+   order, seams and packed bytes. Coordinate with FEAT.754 (cave geometry) before editing.
+3. **Height passes, step 5h, 145 s.** On a story-cache miss the two trials and final pass spent
+   28.8, 27.6 and 27.5 s solving and 12.8, 12.0 and 12.2 s building land. Compare their actual
+   inputs for invariant setup that can be shared. Keep each floor adjustment and cache dependency.
+   The final report took 0.1 s. Skip percentile optimizations until a profile shows material cost.
+4. **Side pieces, step 7s, 185 and 147 s.** BAKE.198 (pool sizing) is on main. The 1,779
+   frame storeys ran in 57.7 s on two workers and 22.4 s on twelve. Measure serial assembly and
+   cache reads first, in coordination with BAKE.113 (local side reassembly). Count interval pairs
+   in `side_frames.rests` by line before trying a sweep. Preserve shared walls, tolerances and order.
+5. **Edges, step 3, 235 s in the long run.** BAKE.150 (edge calculations) is already with the
+   coordinator at 52f70a8fd1. Bake separately measured 228 to 163 s. Reprofile after landing.
+   Check serial indexing and joins, filtering output kinds before sorting, and remaining land
+   alternatives. Preserve every read token and deletion.
+
+For each experiment use a matching input and store snapshot, compare cold and resumed work
+separately, and record machine load, peak memory, wall time and worker time. Compare all output
+bytes and the dirty set after one local edit before asking for a package bake.
+
+### Independent runtime work
+
+The laptop logs are in. No new user run is pending. Start with the two local diagnostic branches
+on Arch. PERF.115 (tour timing) is at eed699b896 and PERF.169 (loaded-world memory) at 6b804db7c6.
+Read `changes-review.md`, `fix115.md`, `fix169.md`, `run-tour-check.sh` and `run-memory-check.sh`
+in `~/mume/storage/topics/performance-laptop-1226/`. Recheck bases, reviews and machine slots before
+running. Measurements and gates are pending. Correlate movement stalls with page waits and separate
+graphics from tile preparation. BAKE.207 (static wall facts) remains a proposal only. The six other
+AGY investigations and their acceptance checks are under [AGY review opportunities](#agy-review-opportunities).
+
 ## Laptop measurements, 2026-12-26
 
 The laptop session supplied both runs requested after the [earlier handover](performance-handover-1226.md).
