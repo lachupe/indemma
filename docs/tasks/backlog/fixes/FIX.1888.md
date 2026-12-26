@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "startup_monitor_smoke, startup_in_game_smoke, loading_panel_let_in_hidden_smoke, scripts_compile_smoke"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "startup_monitor_smoke"
 deep_check: "rented.sh gate"
 requests: ["FEAT.796"]
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "fix/loading-details-1226"
+worktree: "mume3d-loading-cleanup"
+stage_note: "Drop ETA/time-left and unify StartupDetails steps in execution order"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-cleanup", "branch": "fix/loading-details-1226", "started": "2026-12-26T11:25:04Z"}
 ---
 
 # FIX.1888 — Start-up bar and details: drop time-left estimates and unify step list in execution order
