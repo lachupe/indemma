@@ -113,6 +113,23 @@ static func ramped(relief: PackedFloat32Array, side: int) -> bool:
 			return true
 	return false
 
+static func level_sides(relief: PackedFloat32Array, sides: Array[int]) -> PackedFloat32Array:
+	var rows_at: int = LIFT_AT + 10
+	var ends: Array = [[5, 8], [5, 6], [6, 7], [8, 7]]
+	var leveled: PackedFloat32Array = relief.slice(0, rows_at)
+	for side: int in sides:
+		leveled.append_array(PackedFloat32Array([STRAIGHT_CODE + side, -Grid.SIZE * 0.5, Grid.SIZE * 0.5, 0.0, 0.0, 0.0]))
+	leveled.append_array(relief.slice(rows_at))
+	for side: int in range(4):
+		if not sides.has(side):
+			leveled.append_array(PackedFloat32Array([side, -Grid.SIZE * 0.5, Grid.SIZE * 0.5, relief[LIFT_AT + 1 + side],
+				relief[LIFT_AT + int(ends[side][0])], relief[LIFT_AT + int(ends[side][1])]]))
+	for side: int in sides:
+		leveled[LIFT_AT + 1 + side] = 0.0
+		for corner: int in ends[side]:
+			leveled[LIFT_AT + corner] = 0.0
+	return leveled
+
 static func limited_slope(before: float, after: float) -> float:
 	if before * after <= 0.0:
 		return 0.0
