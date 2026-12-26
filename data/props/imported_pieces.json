@@ -17161,11 +17161,11 @@
 			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-offering-table.glb",
 			"width": 1.04,
 			"depth": 0.76,
-			"height": 0.858,
+			"height": 0.828,
 			"centre": false,
 			"kit": "rivendell-shelter-shrine-pet-1226",
 			"item": 5,
-			"what": "small carved oaken votive table holding woven bowl with golden tokens, two apples, a plum and green sprigs for At the Shrine for Yavanna (113486)"
+			"what": "small carved oaken votive table holding woven bowl with golden offering tokens and green sprigs for At the Shrine for Yavanna (113486)"
 		},
 		"rivendell_yavanna_crystal_lamp": {
 			"stand_in": "item",
@@ -17193,7 +17193,7 @@
 		"rivendell_pet_hitching_trough": {
 			"stand_in": "block",
 			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-hitching-trough.glb",
-			"width": 2.089,
+			"width": 2.097,
 			"depth": 0.775,
 			"height": 1.15,
 			"centre": false,
@@ -17202,15 +17202,15 @@
 			"what": "timber hitching rail with brass rings beside stone water trough and slatted oak hay manger for Pet Stand (8043)"
 		},
 		"rivendell_pet_stand_sign": {
-			"stand_in": "post",
+			"stand_in": "panel",
 			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-sign.glb",
-			"width": 0.9,
-			"depth": 0.36,
-			"height": 2.05,
+			"width": 1.16,
+			"depth": 0.13,
+			"height": 0.6,
 			"centre": false,
 			"kit": "rivendell-shelter-shrine-pet-1226",
 			"item": 9,
-			"what": "slender carved elven timber sign post with scrolled cross-arm and hanging painted signboard for Pet Stand (8043)"
+			"what": "wall-mounted carved oak and cream painted notice board for the west low wall of Pet Stand (8043)"
 		}
 	}
 }

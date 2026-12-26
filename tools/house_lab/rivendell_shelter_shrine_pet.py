@@ -60,9 +60,6 @@ ROBE_BRIGHT = srgb_hex("#35864c")
 SKIN_WARM = srgb_hex("#dfb795")
 SUN_GOLD = srgb_hex("#e5b546")
 SUN_BRIGHT = srgb_hex("#f5d770")
-APPLE_RED = srgb_hex("#b6362d")
-APPLE_GOLD = srgb_hex("#cc9135")
-PLUM_PURPLE = srgb_hex("#5a2f63")
 CRYSTAL_GOLD = srgb_hex("#f7e5a8")
 CRYSTAL_CORE = srgb_hex("#fff6d6")
 AWNING_SAGE = srgb_hex("#6a856b")
@@ -78,27 +75,27 @@ def build_silk_pavilion_drape() -> WatertightMesh:
         mesh.add_box(px - 0.055, 0.12, -0.075, px + 0.055, 2.74, 0.075, ASH_WOOD)
         mesh.add_box(px - 0.08, 2.66, -0.108, px + 0.08, 2.76, 0.108, ASH_DARK)
     mesh.add_box(-2.74, 0.015, -0.09, 2.74, 0.115, 0.09, ASH_DARK, ASH_WOOD, ASH_DARK)
-    mesh.add_box(-2.75, 2.65, -0.115, 2.75, 2.735, 0.115, ASH_WOOD)
-    mesh.add_box(-2.78, 2.72, -0.096, 2.78, 2.94, 0.096, CLAY_WITHE, CLAY_WITHE_LIGHT, ASH_DARK)
+    mesh.add_box(-2.74, 2.65, -0.118, 2.74, 2.732, 0.118, ASH_WOOD)
+    mesh.add_box(-2.784, 2.72, -0.094, 2.784, 2.94, 0.094, CLAY_WITHE, CLAY_WITHE_LIGHT, ASH_DARK)
     mesh.add_box(-2.80, 2.92, -0.14, 2.80, 3.00, 0.14, ASH_DARK, CLAY_WITHE_LIGHT, ASH_DARK)
     for k in range(11):
         wx = -2.40 + k * 0.48
         y0 = 2.76 if k % 2 == 0 else 2.83
-        mesh.add_box(wx - 0.14, y0, 0.095, wx + 0.14, y0 + 0.045, 0.125, ASH_DARK)
+        mesh.add_box(wx - 0.14, y0, 0.086, wx + 0.14, y0 + 0.045, 0.125, ASH_DARK)
     for bx0, bx1 in ((-2.62, -0.09), (0.09, 2.62)):
         mesh.add_box(bx0, 0.09, -0.055, bx1, 2.69, 0.035, SILK_SILVER)
         pleat_count = 9
         step = (bx1 - bx0) / float(pleat_count)
         for idx in range(pleat_count):
-            sx0 = bx0 + idx * step + 0.012
-            sx1 = bx0 + (idx + 1) * step - 0.012
+            sx0 = bx0 + idx * step + 0.014
+            sx1 = bx0 + (idx + 1) * step - 0.014
             z1 = 0.102 if idx % 2 == 0 else 0.072
             col = SILK_IVORY if idx % 2 == 0 else SILK_PALE
-            mesh.add_box(sx0, 0.095, 0.025, sx1, 2.685, z1, col, SILK_IVORY, SILK_SILVER)
-        mesh.add_box(bx0 + 0.02, 0.96, 0.05, bx1 - 0.02, 1.12, 0.126, SILK_SASH_SAGE)
-        mesh.add_box(bx0 + 0.01, 2.38, 0.04, bx1 - 0.01, 2.62, 0.132, SILK_SASH_CREAM)
-        for tx in (bx0 + 0.06, bx1 - 0.06):
-            mesh.add_box(tx - 0.05, 0.88, -0.065, tx + 0.05, 1.20, 0.138, SILK_SASH_GOLD)
+            mesh.add_box(sx0, 0.102, 0.025, sx1, 2.682, z1, col, SILK_IVORY, SILK_SILVER)
+        mesh.add_box(bx0 + 0.03, 0.96, 0.05, bx1 - 0.03, 1.12, 0.126, SILK_SASH_SAGE)
+        mesh.add_box(bx0 + 0.02, 2.38, 0.04, bx1 - 0.02, 2.62, 0.132, SILK_SASH_CREAM)
+        for tx in (bx0 + 0.07, bx1 - 0.07):
+            mesh.add_box(tx - 0.05, 0.88, -0.065, tx + 0.05, 1.20, 0.139, SILK_SASH_GOLD)
     return mesh
 
 
@@ -109,18 +106,18 @@ def build_refugee_pallet() -> WatertightMesh:
     for k in range(7):
         sz = -0.90 + k * 0.30
         mesh.add_box(-0.52, 0.085, sz - 0.08, 0.52, 0.145, sz + 0.08, ASH_WOOD)
-    mesh.add_box(-0.49, 0.135, -0.985, 0.49, 0.285, 0.985, RUSH_GOLD, RUSH_LIGHT, ASH_DARK)
+    mesh.add_box(-0.49, 0.135, -0.972, 0.49, 0.285, 0.972, RUSH_GOLD, RUSH_LIGHT, ASH_DARK)
     for k in range(3):
         rz = -0.44 + k * 0.22
         mesh.add_box(-0.46, 0.275, rz - 0.06, 0.46, 0.302, rz + 0.06, RUSH_LIGHT)
     mesh.add_box(-0.44, 0.27, -0.92, 0.44, 0.42, -0.52, LINEN_CREAM, SILK_IVORY, LINEN_WARM)
     for sx in (-1.0, 1.0):
         mesh.add_box(sx * 0.445 - 0.025, 0.285, -0.88, sx * 0.445 + 0.025, 0.405, -0.56, LINEN_WARM)
-    mesh.add_box(-0.51, 0.26, 0.04, 0.51, 0.37, 0.98, BLANKET_SAGE)
+    mesh.add_box(-0.51, 0.26, 0.04, 0.51, 0.37, 0.984, BLANKET_SAGE)
     mesh.add_box(-0.47, 0.355, 0.12, 0.47, 0.405, 0.54, BLANKET_SLATE)
     for sx in (-1.0, 1.0):
         lx = sx * 0.26
-        mesh.add_box(lx - 0.038, 0.25, 0.10, lx + 0.038, 0.415, 0.996, LEATHER_BROWN)
+        mesh.add_box(lx - 0.038, 0.248, 0.10, lx + 0.038, 0.415, 0.996, LEATHER_BROWN)
     return mesh
 
 
@@ -187,50 +184,50 @@ def build_yavanna_tapestry() -> WatertightMesh:
     for sx in (-1.0, 1.0):
         x0, x1 = (sx * 1.37 - 0.07, sx * 1.37 + 0.07)
         mesh.add_box(x0, 0.30, 0.05, x1, 2.72, 0.11, TAP_CRIMSON)
-    mesh.add_box(-1.32, 2.56, 0.058, 1.32, 2.71, 0.12, TAP_GOLD)
-    mesh.add_box(-1.32, 0.31, 0.058, 1.32, 0.46, 0.12, TAP_GOLD)
-    _add_rod(mesh, (-1.40, 0.31, 0.13), (1.40, 0.31, 0.13), 0.042, BRONZE, 8)
+    mesh.add_box(-1.32, 2.56, 0.056, 1.32, 2.71, 0.120, TAP_GOLD)
+    mesh.add_box(-1.32, 0.31, 0.056, 1.32, 0.46, 0.120, TAP_GOLD)
+    _add_rod(mesh, (-1.40, 0.31, 0.132), (1.40, 0.31, 0.132), 0.042, BRONZE, 8)
     for k in range(9):
         tx = -1.12 + k * 0.28
-        mesh.add_box(tx - 0.032, 0.19, 0.10, tx + 0.032, 0.295, 0.145, TAP_GOLD)
-    mesh.add_box(-1.30, 0.46, 0.054, 1.30, 0.88, 0.095, EARTH_BARREN)
-    mesh.add_box(-1.02, 0.47, 0.08, 1.28, 0.83, 0.112, MEADOW_GREEN)
+        mesh.add_box(tx - 0.032, 0.19, 0.098, tx + 0.032, 0.295, 0.146, TAP_GOLD)
+    mesh.add_box(-1.30, 0.46, 0.048, 1.30, 0.88, 0.094, EARTH_BARREN)
+    mesh.add_box(-1.02, 0.47, 0.072, 1.28, 0.83, 0.112, MEADOW_GREEN)
     flower_specs = (
         (-0.84, 0.56, FLOWER_GOLD, 0.128),
-        (-0.56, 0.68, FLOWER_ROSE, 0.132),
-        (-0.34, 0.55, FLOWER_VIOLET, 0.126),
-        (0.36, 0.56, FLOWER_ROSE, 0.130),
-        (0.62, 0.70, FLOWER_GOLD, 0.134),
-        (0.88, 0.58, FLOWER_VIOLET, 0.128),
-        (1.08, 0.68, FLOWER_ROSE, 0.132),
+        (-0.56, 0.68, FLOWER_ROSE, 0.136),
+        (-0.34, 0.55, FLOWER_VIOLET, 0.128),
+        (0.36, 0.56, FLOWER_ROSE, 0.136),
+        (0.62, 0.70, FLOWER_GOLD, 0.128),
+        (0.88, 0.58, FLOWER_VIOLET, 0.136),
+        (1.08, 0.68, FLOWER_ROSE, 0.128),
     )
     for fx, fy, col, z1 in flower_specs:
         mesh.add_box(fx - 0.055, fy - 0.055, 0.092, fx + 0.055, fy + 0.055, z1, col)
-    mesh.add_box(-0.22, 0.784, 0.064, 0.22, 1.92, 0.108, BEECH_LIGHT)
-    mesh.add_box(-0.98, 1.72, 0.07, 0.98, 2.26, 0.118, MEADOW_GREEN)
-    mesh.add_box(-0.74, 2.16, 0.075, 0.74, 2.48, 0.124, ROBE_BRIGHT)
-    mesh.add_box(-1.14, 1.84, 0.072, -0.58, 2.14, 0.128, ROBE_EMERALD)
-    mesh.add_box(0.58, 1.84, 0.072, 1.14, 2.14, 0.128, ROBE_EMERALD)
-    mesh.add_box(-0.24, 0.774, 0.086, 0.24, 1.44, 0.148, ROBE_EMERALD)
-    mesh.add_box(-0.16, 1.40, 0.090, 0.16, 1.78, 0.154, ROBE_BRIGHT)
-    mesh.add_box(-0.44, 1.58, 0.094, 0.44, 1.69, 0.144, ROBE_EMERALD)
-    mesh.add_box(-0.13, 1.75, 0.085, 0.13, 2.02, 0.138, BEECH_DARK)
-    mesh.add_box(-0.095, 1.78, 0.10, 0.095, 1.98, 0.156, SKIN_WARM)
-    mesh.add_box(-0.19, 2.00, 0.10, 0.19, 2.34, 0.162, SUN_GOLD)
+    mesh.add_box(-0.22, 0.786, 0.062, 0.22, 1.92, 0.106, BEECH_LIGHT)
+    mesh.add_box(-0.98, 1.72, 0.068, 0.98, 2.26, 0.120, MEADOW_GREEN)
+    mesh.add_box(-0.74, 2.16, 0.076, 0.74, 2.48, 0.128, ROBE_BRIGHT)
+    mesh.add_box(-1.14, 1.84, 0.060, -0.58, 2.14, 0.136, ROBE_EMERALD)
+    mesh.add_box(0.58, 1.84, 0.060, 1.14, 2.14, 0.136, ROBE_EMERALD)
+    mesh.add_box(-0.24, 0.772, 0.084, 0.24, 1.44, 0.150, ROBE_EMERALD)
+    mesh.add_box(-0.16, 1.40, 0.092, 0.16, 1.78, 0.158, ROBE_BRIGHT)
+    mesh.add_box(-0.44, 1.58, 0.098, 0.44, 1.69, 0.144, ROBE_EMERALD)
+    mesh.add_box(-0.13, 1.75, 0.082, 0.13, 2.02, 0.138, BEECH_DARK)
+    mesh.add_box(-0.095, 1.78, 0.104, 0.095, 1.98, 0.166, SKIN_WARM)
+    mesh.add_box(-0.19, 2.00, 0.106, 0.19, 2.34, 0.172, SUN_GOLD)
     for rx, ry in ((-0.31, 2.17), (0.31, 2.17), (0.0, 2.42), (-0.25, 2.36), (0.25, 2.36)):
-        mesh.add_box(rx - 0.045, ry - 0.045, 0.105, rx + 0.045, ry + 0.045, 0.152, SUN_BRIGHT)
+        mesh.add_box(rx - 0.045, ry - 0.045, 0.112, rx + 0.045, ry + 0.045, 0.156, SUN_BRIGHT)
     dew_specs = (
-        (-0.96, 1.54, 0.136),
-        (-0.74, 1.24, 0.140),
-        (-0.56, 1.02, 0.138),
+        (-0.96, 1.54, 0.134),
+        (-0.74, 1.24, 0.142),
+        (-0.56, 1.02, 0.134),
         (-0.42, 1.38, 0.142),
-        (0.42, 1.36, 0.140),
-        (0.60, 1.06, 0.136),
-        (0.76, 1.28, 0.144),
-        (0.96, 1.56, 0.138),
+        (0.42, 1.36, 0.142),
+        (0.60, 1.06, 0.134),
+        (0.76, 1.28, 0.142),
+        (0.96, 1.56, 0.134),
     )
     for dx, dy, z1 in dew_specs:
-        mesh.add_box(dx - 0.032, dy - 0.068, 0.10, dx + 0.032, dy + 0.068, z1, SUN_BRIGHT)
+        mesh.add_box(dx - 0.032, dy - 0.068, 0.102, dx + 0.032, dy + 0.068, z1, SUN_BRIGHT)
     return mesh
 
 
@@ -249,15 +246,12 @@ def build_yavanna_offering_table() -> WatertightMesh:
     mesh.add_box(-0.45, 0.60, -0.31, 0.45, 0.688, 0.31, BEECH_DARK)
     mesh.add_box(-0.50, 0.68, -0.36, 0.50, 0.72, 0.36, BEECH_DARK)
     mesh.add_box(-0.52, 0.71, -0.38, 0.52, 0.76, 0.38, BEECH_LIGHT, BEECH_LIGHT, BEECH_DARK)
-    _add_collar_local(mesh, -0.16, -0.02, 0.75, 0.795, 0.19, RUSH_GOLD, 10)
-    mesh.add_box(-0.26, 0.785, -0.09, -0.16, 0.812, -0.01, SUN_GOLD)
-    mesh.add_box(-0.15, 0.788, 0.01, -0.05, 0.816, 0.09, TAP_GOLD)
-    mesh.add_box(-0.22, 0.790, 0.03, -0.13, 0.820, 0.10, SUN_BRIGHT)
-    mesh.add_octa_cluster(np.array([0.20, 0.808, 0.12], dtype=np.float64), 0.056, 0.050, 0.056, APPLE_RED, yaw=0.3)
-    mesh.add_octa_cluster(np.array([0.30, 0.806, -0.08], dtype=np.float64), 0.055, 0.049, 0.055, APPLE_GOLD, yaw=0.8)
-    mesh.add_octa_cluster(np.array([0.10, 0.802, -0.15], dtype=np.float64), 0.048, 0.046, 0.052, PLUM_PURPLE, yaw=0.5)
-    mesh.add_box(-0.02, 0.752, 0.14, 0.13, 0.774, 0.21, MEADOW_GREEN)
-    mesh.add_box(0.08, 0.754, 0.17, 0.24, 0.780, 0.24, ROBE_BRIGHT)
+    _add_collar_local(mesh, -0.14, -0.02, 0.75, 0.796, 0.20, RUSH_GOLD, 10)
+    mesh.add_box(-0.25, 0.782, -0.10, -0.15, 0.810, -0.01, SUN_GOLD)
+    mesh.add_box(-0.14, 0.788, 0.01, -0.04, 0.818, 0.09, TAP_GOLD)
+    mesh.add_box(-0.22, 0.794, 0.03, -0.12, 0.828, 0.11, SUN_BRIGHT)
+    mesh.add_box(0.10, 0.750, 0.08, 0.28, 0.776, 0.16, MEADOW_GREEN)
+    mesh.add_box(0.20, 0.758, 0.12, 0.36, 0.788, 0.20, ROBE_BRIGHT)
     return mesh
 
 
@@ -336,8 +330,8 @@ def build_pet_stand_booth() -> WatertightMesh:
             pz = sz * 0.35
             mesh.add_box(px - 0.075, 0.0, pz - 0.075, px + 0.075, 0.14, pz + 0.075, ASH_DARK)
             mesh.add_box(px - 0.052, 0.12, pz - 0.052, px + 0.052, 2.08, pz + 0.052, ASH_WOOD)
-            mesh.add_box(px - 0.070, 2.00, pz - 0.070, px + 0.070, 2.12, pz + 0.070, ASH_DARK)
-    mesh.add_box(-1.18, 0.015, -0.32, 1.18, 0.12, 0.32, ASH_DARK)
+            mesh.add_box(px - 0.066, 2.00, pz - 0.066, px + 0.066, 2.12, pz + 0.066, ASH_DARK)
+    mesh.add_box(-1.178, 0.015, -0.32, 1.178, 0.12, 0.32, ASH_DARK)
     mesh.add_box(-1.12, 0.36, -0.285, 1.12, 0.42, 0.285, ASH_WOOD)
     mesh.add_box(-0.72, 0.41, -0.18, -0.34, 0.54, 0.12, CRATE_OAK)
     _add_collar_local(mesh, 0.36, -0.02, 0.41, 0.49, 0.14, LEATHER_BROWN, 8)
@@ -346,16 +340,16 @@ def build_pet_stand_booth() -> WatertightMesh:
     for k in range(5):
         rx = -0.84 + k * 0.42
         mesh.add_box(rx - 0.032, 0.14, 0.285, rx + 0.032, 0.86, 0.325, ASH_DARK)
-    mesh.add_box(-1.21, 0.88, -0.40, 1.21, 0.93, 0.40, ASH_DARK)
+    mesh.add_box(-1.198, 0.88, -0.392, 1.198, 0.93, 0.392, ASH_DARK)
     mesh.add_box(-1.25, 0.92, -0.45, 1.25, 0.98, 0.45, ASH_WOOD, CLAY_WITHE_LIGHT, ASH_DARK)
     for sx in (-1.0, 1.0):
-        hx = sx * 1.20
-        mesh.add_box(hx - 0.025, 1.46, -0.18, hx + 0.025, 1.54, 0.18, ASH_DARK)
+        hx = sx * 1.19
+        mesh.add_box(hx - 0.021, 1.46, -0.18, hx + 0.021, 1.54, 0.18, ASH_DARK)
         for tz in (-0.09, 0.09):
-            mesh.add_box(hx - 0.018, 1.08, tz - 0.022, hx + 0.018, 1.48, tz + 0.022, LEATHER_BROWN)
-            mesh.add_box(hx - 0.026, 1.43, tz - 0.030, hx + 0.026, 1.50, tz + 0.030, SILK_SASH_GOLD)
+            mesh.add_box(hx - 0.012, 1.08, tz - 0.022, hx + 0.012, 1.48, tz + 0.022, LEATHER_BROWN)
+            mesh.add_box(hx - 0.028, 1.43, tz - 0.030, hx + 0.028, 1.50, tz + 0.030, SILK_SASH_GOLD)
     for sz in (-1.0, 1.0):
-        mesh.add_box(-1.22, 2.04, sz * 0.35 - 0.045, 1.22, 2.13, sz * 0.35 + 0.045, ASH_DARK)
+        mesh.add_box(-1.218, 2.04, sz * 0.35 - 0.045, 1.218, 2.13, sz * 0.35 + 0.045, ASH_DARK)
     tiers = (
         (-0.45, 0.45, 2.11, 2.20),
         (-0.34, 0.34, 2.19, 2.29),
@@ -365,7 +359,7 @@ def build_pet_stand_booth() -> WatertightMesh:
     for t_idx, (z0, z1, y0, y1) in enumerate(tiers):
         stripes = 5
         step = 2.50 / float(stripes)
-        pad = 0.008 + t_idx * 0.004
+        pad = 0.010 + t_idx * 0.008
         for idx in range(stripes):
             sx0 = -1.25 + idx * step + pad
             sx1 = -1.25 + (idx + 1) * step - pad
@@ -373,11 +367,11 @@ def build_pet_stand_booth() -> WatertightMesh:
             mesh.add_box(sx0, y0, z0, sx1, y1, z1, col)
     mesh.add_box(-1.25, 2.44, -0.055, 1.25, 2.50, 0.055, ASH_DARK)
     for idx in range(5):
-        sx0 = -1.20 + idx * 0.48 + 0.02
-        sx1 = sx0 + 0.44
+        sx0 = -1.20 + idx * 0.48 + 0.032
+        sx1 = sx0 + 0.416
         col = AWNING_SAGE if idx % 2 == 0 else LINEN_CREAM
-        z1 = 0.445 if idx % 2 == 0 else 0.435
-        mesh.add_box(sx0, 1.94, 0.395, sx1, 2.115, z1, col)
+        z1 = 0.442 if idx % 2 == 0 else 0.432
+        mesh.add_box(sx0, 1.94, 0.390, sx1, 2.110, z1, col)
     return mesh
 
 
@@ -391,23 +385,23 @@ def build_pet_hitching_trough() -> WatertightMesh:
     mesh.add_box(-0.98, 0.88, -0.33, 0.98, 0.98, -0.23, ASH_DARK)
     for rx in (-0.50, 0.0, 0.50):
         mesh.add_box(rx - 0.042, 0.78, -0.245, rx + 0.042, 0.91, -0.185, SILK_SASH_GOLD)
-    mesh.add_box(-1.044, 0.0, -0.14, -0.026, 0.16, 0.40, STONE_PALE, STONE_TRIM, STONE_TRIM)
-    mesh.add_box(-1.04, 0.15, -0.135, -0.03, 0.535, -0.025, STONE_PALE)
-    mesh.add_box(-1.04, 0.15, 0.285, -0.03, 0.535, 0.395, STONE_PALE)
-    mesh.add_box(-1.042, 0.155, -0.035, -0.935, 0.545, 0.295, STONE_TRIM)
-    mesh.add_box(-0.135, 0.155, -0.035, -0.028, 0.545, 0.295, STONE_TRIM)
-    mesh.add_box(-1.05, 0.51, -0.14, -0.02, 0.56, -0.015, STONE_TRIM)
-    mesh.add_box(-1.05, 0.51, 0.275, -0.02, 0.56, 0.40, STONE_TRIM)
-    mesh.add_box(-1.044, 0.516, -0.020, -0.925, 0.556, 0.280, STONE_PALE)
-    mesh.add_box(-0.145, 0.516, -0.020, -0.026, 0.556, 0.280, STONE_PALE)
-    mesh.add_box(-0.945, 0.42, -0.030, -0.125, 0.49, 0.290, WATER_SLATE)
+    mesh.add_box(-1.038, 0.0, -0.14, -0.032, 0.16, 0.40, STONE_PALE, STONE_TRIM, STONE_TRIM)
+    mesh.add_box(-1.024, 0.15, -0.132, -0.046, 0.534, -0.024, STONE_PALE)
+    mesh.add_box(-1.024, 0.15, 0.284, -0.046, 0.534, 0.392, STONE_PALE)
+    mesh.add_box(-1.032, 0.156, -0.036, -0.934, 0.542, 0.296, STONE_TRIM)
+    mesh.add_box(-0.136, 0.156, -0.036, -0.038, 0.542, 0.296, STONE_TRIM)
+    mesh.add_box(-1.05, 0.50, -0.14, -0.02, 0.56, -0.015, STONE_TRIM)
+    mesh.add_box(-1.05, 0.50, 0.275, -0.02, 0.56, 0.40, STONE_TRIM)
+    mesh.add_box(-1.044, 0.508, -0.022, -0.924, 0.550, 0.282, STONE_PALE)
+    mesh.add_box(-0.146, 0.508, -0.022, -0.026, 0.550, 0.282, STONE_PALE)
+    mesh.add_box(-0.946, 0.42, -0.028, -0.124, 0.49, 0.288, WATER_SLATE)
     for lx in (0.14, 0.99):
         for lz in (-0.06, 0.32):
             mesh.add_box(lx - 0.042, 0.0, lz - 0.042, lx + 0.042, 0.20, lz + 0.042, ASH_DARK)
             mesh.add_box(lx - 0.035, 0.18, lz - 0.035, lx + 0.035, 0.72, lz + 0.035, ASH_WOOD)
-    mesh.add_box(0.10, 0.16, -0.10, 1.03, 0.24, 0.36, CRATE_OAK)
+    mesh.add_box(0.112, 0.16, -0.086, 1.018, 0.24, 0.346, CRATE_OAK)
     for s_idx, sy in enumerate((0.36, 0.56)):
-        d_off = 0.008 + s_idx * 0.006
+        d_off = 0.014 + s_idx * 0.008
         mesh.add_box(0.12, sy, -0.095 - d_off, 1.01, sy + 0.06, -0.045, ASH_WOOD)
         mesh.add_box(0.12, sy, 0.305, 1.01, sy + 0.06, 0.355 + d_off, ASH_WOOD)
         mesh.add_box(0.105 - d_off, sy + 0.008, -0.055, 0.155, sy + 0.068, 0.315, ASH_DARK)
@@ -419,24 +413,17 @@ def build_pet_hitching_trough() -> WatertightMesh:
 
 def build_pet_stand_sign() -> WatertightMesh:
     mesh = WatertightMesh()
-    mesh.add_box(-0.45, 0.0, -0.18, -0.23, 0.14, 0.18, ASH_DARK)
-    mesh.add_box(-0.42, 0.12, -0.12, -0.26, 0.24, 0.12, ASH_WOOD)
-    mesh.add_box(-0.39, 0.22, -0.055, -0.29, 2.00, 0.055, ASH_WOOD)
-    mesh.add_box(-0.42, 1.96, -0.085, -0.26, 2.05, 0.085, ASH_DARK)
-    mesh.add_box(-0.34, 1.74, -0.045, 0.45, 1.84, 0.045, ASH_DARK)
-    mesh.add_box(-0.29, 1.62, -0.032, -0.05, 1.75, 0.032, ASH_WOOD)
-    for hx in (-0.08, 0.28):
-        mesh.add_box(hx - 0.026, 1.56, -0.06, hx + 0.026, 1.78, 0.06, IRON_DARK)
-    mesh.add_box(-0.20, 1.02, -0.05, 0.43, 1.62, 0.05, CRATE_OAK)
-    mesh.add_box(-0.15, 1.07, 0.035, 0.38, 1.57, 0.066, LINEN_CREAM)
-    mesh.add_box(-0.15, 1.07, -0.066, 0.38, 1.57, -0.035, LINEN_CREAM)
-    for by in (1.515, 1.085):
-        mesh.add_box(-0.125, by, 0.058, 0.355, by + 0.04, 0.076, AWNING_SAGE)
-    for bx in (-0.13, 0.32):
-        mesh.add_box(bx, 1.12, 0.059, bx + 0.04, 1.52, 0.078, AWNING_SAGE)
-    for ly, lx1 in ((1.43, 0.26), (1.31, 0.28), (1.19, 0.14)):
-        mesh.add_box(-0.07, ly, 0.060, lx1, ly + 0.045, 0.082, ASH_DARK)
-    mesh.add_box(0.20, 1.15, 0.060, 0.29, 1.24, 0.084, SILK_SASH_GOLD)
+    for cx in (-0.42, 0.42):
+        mesh.add_box(cx - 0.05, 0.04, -0.04, cx + 0.05, 0.56, 0.03, ASH_DARK)
+    mesh.add_box(-0.58, 0.0, -0.02, 0.58, 0.60, 0.045, CRATE_OAK, ASH_WOOD, ASH_DARK)
+    mesh.add_box(-0.52, 0.05, 0.030, 0.52, 0.55, 0.062, LINEN_CREAM)
+    for by in (0.49, 0.066):
+        mesh.add_box(-0.48, by, 0.048, 0.48, by + 0.044, 0.072, AWNING_SAGE)
+    for bx in (-0.49, 0.446):
+        mesh.add_box(bx, 0.118, 0.050, bx + 0.044, 0.482, 0.078, AWNING_SAGE)
+    for ly, lx1 in ((0.41, 0.28), (0.29, 0.32), (0.17, 0.12)):
+        mesh.add_box(-0.38, ly, 0.056, lx1, ly + 0.046, 0.084, ASH_DARK)
+    mesh.add_box(0.22, 0.14, 0.060, 0.34, 0.26, 0.090, SILK_SASH_GOLD)
     return mesh
 
 
@@ -457,7 +444,7 @@ SPECS = (
     _spec_multi("rivendell_yavanna_crystal_lamp", "yavanna-crystal-lamp.glb", "item", "S2", build_yavanna_crystal_lamp),
     _spec_single("rivendell_pet_stand_booth", "pet-stand-booth.glb", "block", "S3", build_pet_stand_booth),
     _spec_single("rivendell_pet_hitching_trough", "pet-hitching-trough.glb", "block", "S3", build_pet_hitching_trough),
-    _spec_single("rivendell_pet_stand_sign", "pet-stand-sign.glb", "post", "S3", build_pet_stand_sign),
+    _spec_single("rivendell_pet_stand_sign", "pet-stand-sign.glb", "panel", "S3", build_pet_stand_sign),
 )
 
 

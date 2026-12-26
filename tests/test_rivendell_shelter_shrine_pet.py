@@ -12,7 +12,7 @@ import numpy as np
 from bake.inputs import room_materials
 from bake.layout_py import overlay_check
 from bake.room_rules.room_facts import look
-from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _way_corridor_is_free
+from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _triangles_overlap_2d, _way_corridor_is_free
 from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_residual_c, rivendell_shelter_shrine_pet
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +27,7 @@ PARTS = (
     ("rivendell_yavanna_crystal_lamp", "yavanna-crystal-lamp.glb", "item", "S2"),
     ("rivendell_pet_stand_booth", "pet-stand-booth.glb", "block", "S3"),
     ("rivendell_pet_hitching_trough", "pet-hitching-trough.glb", "block", "S3"),
-    ("rivendell_pet_stand_sign", "pet-stand-sign.glb", "post", "S3"),
+    ("rivendell_pet_stand_sign", "pet-stand-sign.glb", "panel", "S3"),
 )
 
 EMISSIVE_PIECES: set[str] = {"rivendell_yavanna_crystal_lamp"}
@@ -57,6 +57,48 @@ def _piece_bounds_and_tables() -> tuple[dict[str, tuple[np.ndarray, np.ndarray]]
     rules_kinds = _load("data/props/rules.json")["kinds"]
     imported_pieces = _load("data/props/imported_pieces.json")["pieces"]
     return piece_bounds, rules_kinds, imported_pieces
+
+
+def _near_coplanar_overlaps(path: Path, min_gap: float = 0.003) -> list[tuple[int, float, float, float]]:
+    tris = _mesh_triangles(path)
+    planes = []
+    for a, b, c in tris:
+        n = np.cross(b - a, c - a)
+        ln = float(np.linalg.norm(n))
+        if ln < 1e-8:
+            continue
+        n = n / ln
+        planes.append((n, float(np.dot(n, a)), (a, b, c)))
+    hits: set[tuple[int, float, float, float]] = set()
+    for i in range(len(planes)):
+        ni, di, ti = planes[i]
+        for j in range(i + 1, len(planes)):
+            nj, dj, tj = planes[j]
+            if float(np.dot(ni, nj)) < 0.999:
+                continue
+            gap = abs(di - dj)
+            if gap >= min_gap:
+                continue
+            axis = int(np.argmax(np.abs(ni)))
+            if _triangles_overlap_2d(ti, tj, axis):
+                hits.add((axis, round(di, 4), round(dj, 4), round(gap * 1000.0, 2)))
+    return sorted(hits)
+
+
+def _sample_route_free(
+    boxes: list[tuple[str, np.ndarray, np.ndarray]],
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    step: float = 0.2,
+) -> bool:
+    dx = p1[0] - p0[0]
+    dz = p1[1] - p0[1]
+    count = max(2, int(np.ceil(float(np.hypot(dx, dz)) / step)) + 1)
+    for idx in range(count):
+        t = idx / float(count - 1)
+        if not rivendell_landmarks.stand_clear_is_free(boxes, (p0[0] + dx * t, 0.0, p0[1] + dz * t)):
+            return False
+    return True
 
 
 def _room_boxes(
@@ -115,6 +157,7 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
                 self.assertAlmostEqual(rivendell_landmarks.floor_clear_lift_for_mesh(mesh), 0.0, places=5, msg=filename)
                 self.assertAlmostEqual(float(lo[1]), 0.0, places=5, msg=filename)
                 self.assertEqual(_coplanar_overlaps(_mesh_triangles(path)), {}, filename)
+                self.assertEqual(_near_coplanar_overlaps(path, 0.003), [], filename)
                 res_key = f"res://assets/house_parts/rivendell_shelter_shrine_pet/{filename}"
                 expected_row = rivendell_residual_c.model_stand_in_row(path, shape)
                 self.assertEqual(stand_ins.get(res_key), expected_row, res_key)
@@ -158,6 +201,7 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
                 )
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes, (8.0, 0.0), (0.0, 0.0), half_width=1.5))
+        self.assertTrue(_sample_route_free(boxes, (8.0, 0.0), (0.0, 0.0)))
 
     def test_yavanna_crystal_lamp_emissive_separation(self) -> None:
         header = _header(ASSETS / "yavanna-crystal-lamp.glb")
@@ -199,6 +243,7 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
                 )
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes, (-8.0, 0.0), (0.0, 0.0), half_width=1.5))
+        self.assertTrue(_sample_route_free(boxes, (-8.0, 0.0), (0.0, 0.0)))
 
     def test_room_8043_pet_stand(self) -> None:
         readings = _load("data/overlays/readings.json")["rooms"]
@@ -207,7 +252,8 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
         for item in entry["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
         self.assertNotIn("materials", entry)
-        self.assertEqual(entry["suppress"], ["signpost", "cage", "hay"])
+        self.assertEqual(entry["suppress"], ["signpost", "hay"])
+        self.assertNotIn("cage", entry["suppress"])
         layout = _load("data/overlays/layout_hand.json")["rooms"]["mume:14364494"]
         self.assertEqual(layout["size"]["cells"], [0.25, 1.0])
         self.assertNotIn("wall_kit", layout)
@@ -215,25 +261,46 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
         if low_wall_path.is_file():
             lw_lo, lw_hi = part_mesh.bounds(part_mesh.read(low_wall_path))
             wall_depth = max(abs(float(lw_lo[2])), abs(float(lw_hi[2])))
+            wall_height = float(lw_hi[1])
         else:
             wall_depth = 0.25
+            wall_height = 1.0
         west_limit = -2.0 + wall_depth
         z_limit = 8.0 - wall_depth
         for scale_mode in (1.0, None):
+            eff_scale = 0.5 if scale_mode is None else float(scale_mode)
             boxes = _room_boxes("mume:14364494", [0.25, 1.0], room_scale=scale_mode)
             for name, lo, hi in boxes:
-                self.assertGreaterEqual(float(lo[0]), west_limit, (scale_mode, name))
+                if name == "rivendell_pet_stand_sign":
+                    self.assertLessEqual(float(lo[0]), west_limit, (scale_mode, name))
+                    self.assertGreater(float(hi[0]), west_limit, (scale_mode, name))
+                    self.assertGreaterEqual(float(lo[1]), 0.0, (scale_mode, name))
+                    self.assertLessEqual(float(hi[1]), wall_height, (scale_mode, name))
+                else:
+                    self.assertGreaterEqual(float(lo[0]), west_limit, (scale_mode, name))
+                    self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=(scale_mode, name))
                 self.assertLessEqual(float(hi[0]), -0.50, (scale_mode, name))
                 self.assertGreaterEqual(float(lo[2]), -z_limit, (scale_mode, name))
                 self.assertLessEqual(float(hi[2]), z_limit, (scale_mode, name))
-                self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=(scale_mode, name))
             for i in range(len(boxes)):
                 for j in range(i + 1, len(boxes)):
                     self.assertFalse(
                         _boxes_overlap_3d(boxes[i], boxes[j]),
                         (scale_mode, boxes[i][0], boxes[j][0]),
                     )
-            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), scale_mode)
+            for sx in (-1.0, 1.0):
+                for sz in (-1.0, 1.0):
+                    for rad in (1.1 * eff_scale, 1.1):
+                        cx = sx * 6.3 * 0.25
+                        cz = sz * 6.3
+                        cage_lo = np.array([cx - rad, 0.0, cz - rad], dtype=np.float64)
+                        cage_hi = np.array([cx + rad, 1.6 * eff_scale, cz + rad], dtype=np.float64)
+                        cage_box = ("cage", cage_lo, cage_hi)
+                        for b in boxes:
+                            self.assertFalse(_boxes_overlap_3d(b, cage_box), (scale_mode, sx, sz, rad, b[0]))
+                        with_cage = boxes + [cage_box]
+                        self.assertTrue(rivendell_landmarks.stand_clear_is_free(with_cage, (0.0, 0.0, 0.0)), (scale_mode, sx, sz, rad))
+                        self.assertTrue(_sample_route_free(with_cage, (2.0, 0.0), (0.0, 0.0)), (scale_mode, sx, sz, rad))
             self.assertTrue(_way_corridor_is_free(boxes, (2.0, 0.0), (0.0, 0.0), half_width=0.5), scale_mode)
 
 
