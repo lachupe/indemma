@@ -329,6 +329,25 @@ class ShippedRecords(unittest.TestCase):
         self.assertEqual(self.ground(a=(0.0, 1.5, -7.0), rise=2.5, land=False), [], "a way off the land stands on its rooms' floors")
         self.assertEqual(self.ground(a=(0.0, 1.0, -8.5)), ["1 up: stands at [0.0, 7.0], its way ends at [0.0, 8.5]", "1 up: ends 0.50 past its room's line"])
 
+    def test_a_stretched_rooms_end_stands_where_its_way_ends(self):
+        way = {"a": (4.0, 1.0, -8.0), "b": (40.0, 4.0, -8.0), "lo": "1", "hi": "2", "rise": 3.0, "land": True}
+        rects = {"1": [-1.0, -2.0, 2.0, 4.0, 1.0], "2": [2.5, -0.5, 1.0, 1.0, 1.0]}
+        spot = way_records.RoomFrame((0.0, 0.0), (2.0, 4.0)).from_plan((4.0, 8.0))
+        end = {"at": [*spot, 0.0], "far": "2", "ground": True, "place": way_encode.gd_native({"ground_way": way})}
+        land = lambda points: np.where(points[:, 0] < 8.0, 1.0, 4.0)  # noqa: E731
+        self.assertEqual(way_rules.ground_faults({"1": {"up": end}}, rects, land), [])
+        unscaled = dict(end, at=[4.0, 8.0, 0.0])
+        self.assertEqual(len(way_rules.ground_faults({"1": {"up": unscaled}}, rects, land)), 1)
+
+    def test_an_arrow_the_shell_set_stands_on_the_point_it_was_set_on(self):
+        for dims, scale in (((1.0, 1.0), 1.0), ((2.0, 1.0), 1.0), ((3.0, 2.0), 0.5)):
+            frame = way_records.RoomFrame((16.0, 32.0), dims, scale)
+            anchor = {"at": [1.0, -2.0]}
+            way_records.set_arrow(anchor, frame, (21.0, 27.0))
+            spot = way_records.arrow_spot(anchor, frame)
+            self.assertAlmostEqual(spot[0], 21.0, delta=0.05, msg=str((dims, scale)))
+            self.assertAlmostEqual(spot[1], 27.0, delta=0.05, msg=str((dims, scale)))
+
     def test_a_way_between_two_waters_ends_on_the_water_over_the_bed(self):
         two = {"1": (1, 1.5), "2": (2, 4.0)}
         on_water = {"a": (0.0, 1.5, -7.0), "rise": 2.5}

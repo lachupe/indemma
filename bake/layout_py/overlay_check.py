@@ -74,8 +74,9 @@ MATERIAL_FLOORS = ("flagstones", "cobbles", "tiles", "marble", "planks", "earth"
 MATERIAL_TONES = ("pale", "dark", "grey", "red", "warm", "green")
 MATERIAL_CULTURES = ("dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit", "orcish", "trollish")
 MATERIAL_STATES = ("ruined", "forgotten", "abandoned", "neglected", "worn", "defiled")
-MATERIAL_BASES = ("stated", "implied", "lore", "desc", "building", "region", "road")
+MATERIAL_BASES = ("stated", "implied", "lore", "desc", "building", "region", "road", "named")
 MATERIAL_ROOFS = ("timber", "stone")
+MATERIAL_ROOF_STONES = ("slate", "dark_slate")
 FLOOR_LOOKS = ("grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels")
 ENVIRONMENTS = ("interior", "outdoor")
 SKY_NAMES = ("open", "roofed", "underground")
@@ -135,7 +136,7 @@ EXACT_HAND_SIDES = ("north", "east", "south", "west")
 EXACT_HAND_TALLEST = 40.0
 IN_PLACE_ICONS = ("house", "hut", "tower", "chapel")
 BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make", "size", "state", "also", "amount",
-              "on")
+              "on", "faded", "few")
 BAKED_AMOUNTS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
@@ -483,6 +484,8 @@ def valid_baked(entry):
         return False
     if "on" in entry and not known_prop(entry["on"]):
         return False
+    if any(key in entry and not isinstance(entry[key], bool) for key in ("faded", "few")):
+        return False
     return "n" not in entry or (finite_number(entry["n"]) and 1.0 <= float(entry["n"]) <= 99.0)
 
 
@@ -631,7 +634,7 @@ def valid_materials(value):
     if not isinstance(value, dict):
         return False
     lists = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES, "culture": MATERIAL_CULTURES,
-             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "floor_look": FLOOR_LOOKS}
+             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_look": FLOOR_LOOKS}
     for part, said in value.items():
         if part in lists:
             if not among(said, lists[part]):
