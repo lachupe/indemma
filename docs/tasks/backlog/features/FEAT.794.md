@@ -55,3 +55,7 @@ User approved prototype appearance for further trial in actual Shire. Check LODs
 ## Graphics trial status, 26 Dec
 
 Still in progress on trial/trees-794. <storage>/trees794/catalog.html has 19 living tree studies. Seven variants prepared for Shire, three undergrowth comparisons prepared separately. Awaiting live captures and ThinkPad bench 3b4bd341fd9a or ff2fc1ab829a. No production changes.
+
+## Full Shire evidence at 2560×1440, 26 Dec
+
+In trial/trees-794 on d8e79d7a0e with scratch <storage>/trees794/shire/bench.patch, room 1882 orbit 90 0.25 22 at 15, road eyes, hobbit. Full settings, shader warm-up disabled after preload exceeded GPU memory. Before and after shots under shire, viewer shire.html, zoom.mp4 96 frames. First run ended during move to 2990 under heavy memory pressure, use 1882 only. Apple B confirmed at (714,948), 413px, trial=true override=false. Actual crown pop at frames 54→55 (~90→87px), oak 73→74 (~145→140px), elm 41→42 and beech 47→48. Witnesses pop.png, oak-pop.png, wood.md. Prefer a lighter related foliage middle level before stock distant model. Scope is trial only, no global thresholds changed. Performance and ThinkPad validation pending.
