@@ -261,6 +261,10 @@ class FornostRound2Test(unittest.TestCase):
                 self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
                 row = catalogue[item["pieces"][0]]
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
+                if item["anchor"] == "ceiling":
+                    self.assertEqual(float(item["drop"]), 0.0, item)
+                    self.assertEqual(item["at"], [0.0, 0.0], item)
+                    continue
                 if item["anchor"] == "wall":
                     self.assertGreaterEqual(float(item["up"]), 3.5, item)
                     continue
@@ -268,10 +272,13 @@ class FornostRound2Test(unittest.TestCase):
                 w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
                 d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
                 x, y = item["at"]
-                self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                half_x = 4.0 if rid == "3884" else CELL_UNITS * 0.5
+                self.assertLessEqual(abs(x) + w_rot * 0.5, half_x - 0.1, item)
                 self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
                 if rid == "3892":
                     self.assertGreater(math.hypot(x, y), 4.0, item)
+                if rid == "3915":
+                    self.assertLess(item["height"], 0.25, item)
 
 
 if __name__ == "__main__":

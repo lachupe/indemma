@@ -2324,10 +2324,10 @@
 ,
 			"suppress": ["statue"],
 			"hand": [
-				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [-4.4, -4.4], "facing": 45.0, "height": 2.66, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
-				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [4.4, -4.4], "facing": 315.0, "height": 2.66, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
-				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 135.0, "height": 2.66, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
-				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [4.4, 4.4], "facing": 225.0, "height": 2.66, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."}
+				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [-4.4, -4.4], "facing": 45.0, "height": 2.85, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
+				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [4.4, -4.4], "facing": 315.0, "height": 2.85, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
+				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 135.0, "height": 2.85, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
+				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [4.4, 4.4], "facing": 225.0, "height": 2.85, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."}
 			]
 		},
 		"mume:11180868": {
@@ -3165,7 +3165,7 @@
 ,
 			"hand": [
 				{"prop": "shelf", "pieces": ["fornost_wall_bronze_plaque"], "anchor": "floor", "at": [-7.4, 0.0], "facing": 0.0, "height": 1.82, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3855 Under the Wall, between the Gates): \"A bronze plaque is fixed on the wall.\""},
-				{"prop": "column", "pieces": ["fornost_overhead_machicolations"], "anchor": "wall", "side": "west", "along": 0.5, "off": 8.0, "up": 3.72, "facing": 0.0, "height": 0.36, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3855 Under the Wall, between the Gates): \"Glancing up you notice machicolations through which hot oil or missiles can be rained down upon an invading enemy.\""}
+				{"prop": "column", "pieces": ["fornost_overhead_machicolations"], "anchor": "ceiling", "at": [0.0, 0.0], "drop": 0.0, "facing": 0.0, "height": 0.36, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3855 Under the Wall, between the Gates): \"Glancing up you notice machicolations through which hot oil or missiles can be rained down upon an invading enemy.\""}
 			]
 		},
 		"mume:2268712": {
@@ -5858,7 +5858,7 @@
 		"mume:10342579": {
 			"curated": true,
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.38, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
+				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
 			],
 			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
 		}
