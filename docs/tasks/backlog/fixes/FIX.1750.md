@@ -5,15 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Found hidden plank door draws boards straps and latch while unfound stays plain"}
 topic_plan: "self"
 fast_check: "way_looks smoke"
 deep_check: "picture of 10991 found and not found"
-review: {"reviewer": "reviewer-1750-9b19bd9b", "model": "Gemini", "day": "2026-12-25", "sha": "06c2f7d500", "verdict": "land", "check": ["way_object_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1750.md", "topic": {}, "recorded_by": "unregistered"}
 requests: []
 dropped_requests: ["FIX.979"]
-implementers: ["fixer-1750"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1750"]
+stage: "in-progress"
+branch: "fix/1750-found-plank-door-1225"
+worktree: "mume3d-bf-1750"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1750", "branch": "fix/1750-found-plank-door-1225", "started": "2026-12-26T00:14:29Z"}
 ---
 
 # FIX.1750 — A found hidden door of planks is a flat brown board without boards, straps or latch
