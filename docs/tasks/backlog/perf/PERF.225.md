@@ -50,13 +50,28 @@ Cause: the project's save chunk of 0.25 MB came back once the start settled.
 Review of 1b47d51833 (2026-12-26, hold): F1-F7 and F9 fixed, F8 stated in world-streaming.md. Limits left:
 - A held start is longer by about 15-20 s on the laptop (10 s wait for a save in flight, then the write; estimated, not measured).
 - The engine exposes no sign that the cache grew, and its pipeline counts include cache hits. A quit after a map load with
-  nothing new therefore waits up to 10 s for a write that does not come; the window is already minimised. F3 is met only
-  for a quit with no pipeline asked since the last confirmed save.
+  nothing new therefore waits for a write that does not come. F3 as written is met only for a quit with no pipeline asked
+  since the last confirmed save.
 - A save the engine skips because another runs is covered by the 10 s wait before the ask, not by a proof.
 - FIX.1830 (fix/agy-e-batch @ 29505615b4) lands first. One textual conflict, in pipeline_cache_seal.gd's constants: keep
   its VULKAN_MAGIC and VULKAN_HEADER_BYTES from QuitExit and this branch's QUIET_MS = 10000.
 - Unverified until a live run: that the new pipeline of the held save adds a cache entry on Intel, and that the file is
   accepted by the next start.
+
+F3, decided by the Performance session (not by the user), 2026-12-26: the quit minimises the window (existing step), asks
+for the save at once and adds at most 10 s for it in all; only a write under way at 10 s is let finish, at most 30 s. Not
+confirmed by then: the log says so and no stamp is written. The file stays whole unless the engine opens it between the
+10 s giving up and the process ending; no fact rules that out, and the next start would then discard it.
+
+Expected time from quit asked to process end (estimates from the 12:18 run, not measured):
+- no map loaded: unchanged, no wait;
+- a normal session with nothing new: about 10 s (1.2-10.6 s before), minimised;
+- new shaders: about 5-10 s (about 4 s copy, then the write), at most 30 s of waiting.
+
+A second start while the first still saves: the game has no single-instance guard and the engine writes the file in place.
+The second start finds a short file, discards it and compiles anew; if both then write at once the file can fail the
+engine's size and hash check and be discarded at a later start. Nothing damaged is loaded, but the cache can be lost.
+Not covered by this ticket; it was already so with the engine's chunk saves.
 
 ## Handoff / resume
 
