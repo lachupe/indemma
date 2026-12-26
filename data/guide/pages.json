@@ -31,7 +31,7 @@
     {
       "id": "this_is_indemma",
       "chapter": "world",
-      "headline": "MUME, as you always pictured it",
+      "headline": "MUME in 3D, with your commands intact",
       "footer": "Indemma draws the world MUME describes: the room you stand in, the roads out of it, whoever is there. The words and the commands stay MUME's.",
       "picture": "res://assets/guide/this_is_indemma.webp"
     },
@@ -166,8 +166,8 @@
     {
       "id": "words_and_commands",
       "chapter": "screen",
-      "headline": "Bottom left: MUME's latest lines",
-      "footer": "Text runs where your client always had it. The Log shows the lines that matter and leaves out what the game already draws; Ctrl+L switches between the Log and the full transcript, every line MUME sends.",
+      "headline": "Bottom left: Log vs full transcript",
+      "footer": "The Log shows only the short stream of lines that matter (chat, combat, events) without covering the 3D view. Press Ctrl+L for the full transcript — every room description, prompt and line MUME sends, like a classic client.",
       "picture": "res://assets/guide/words_and_commands.webp"
     },
     {
@@ -188,7 +188,7 @@
       "id": "panels_and_the_map",
       "chapter": "screen",
       "headline": "Panels that size themselves",
-      "footer": "The room card and the Log grow and shrink with what they hold; drag an edge to set a size of your own. M opens the large map; a double click on the small one comes back to you.",
+      "footer": "The room card and the Log grow and shrink with what they hold; drag an edge to set a size of your own. M opens the large map — click rooms on the main map to navigate and travel.",
       "picture": "res://assets/guide/panels_and_the_map.webp"
     },
     {
@@ -207,11 +207,11 @@
     {
       "id": "fighting",
       "chapter": "playing",
-      "headline": "In a fight: strike, flee, and command followers",
-      "footer": "Group frames show your party's health and mana. Ctrl+F1 to Ctrl+F12 order your followers to assist, hit, kill, bash, rescue or stand.",
+      "headline": "In a fight: strike, flee, and escape",
+      "footer": "F1 kills your target (slot 1), F flees and Shift+F escapes. Hold Space and left click a room on the minimap to escape in that direction; Z peeks at exits.",
       "body": [
-        "F1 kills your target (slot 1); F flees and Shift+F escapes",
-        "Hold Space and left click a room on the minimap to escape in that direction",
+        "F1 kills your target; F flees at once, Shift+F escapes",
+        "Hold Space and click a room on the minimap to escape that way",
         "Z or Keypad 5 peeks at exits without leaving the fight"
       ],
       "picture": "res://assets/guide/fighting.webp"
@@ -220,10 +220,10 @@
       "id": "the_action_panel",
       "chapter": "playing",
       "headline": "The quick action bar",
-      "footer": "Ctrl with a keypad direction opens the door that way: keypad 6 is east, so Ctrl+6 opens the door east. Alt with the keypad closes it.",
+      "footer": "The game offers quick actions based on the context: call and say open next to doors, rescue a friend in a fight, flee or escape in combat. Alt+1 to Alt+6 run them; Ctrl/Alt + keypad opens or closes doors.",
       "body": [
-        "It appears above your slots: buttons for what you can do right now. Those your rules and the game put there show their key, Alt+1 to Alt+6",
-        "Near a door, its own: Open, Close, Lock, Unlock, Pick, Knock",
+        "Contextual buttons appear above your slots for what you can do right now, with keys Alt+1 to Alt+6",
+        "Next to doors: Open, Close, Call, Say open, Lock, Pick; in a fight: Rescue a friend, Flee, Escape",
         "#quick NAME=COMMAND adds a button of your own (#button puts one on the action bar)"
       ],
       "picture": "res://assets/guide/doors.webp"
@@ -253,18 +253,6 @@
       "headline": "Shops, guilds and inns open as windows",
       "footer": "Click a keeper for Trade, Practise or Rent. The window asks MUME and shows the answer; nothing is bought until you press Buy.",
       "picture": "res://assets/guide/keepers_and_teachers.webp"
-    },
-    {
-      "id": "logging_off",
-      "chapter": "playing",
-      "headline": "Rent at an inn to leave safely",
-      "footer": "Click an innkeeper for Rent to see the quote before confirming. Quitting outside an inn drops your gear on the ground.",
-      "body": [
-        "Renting at an inn keeps all worn and carried gear between sessions",
-        "Typing quit outside an inn leaves your gear behind",
-        "Closing the game without renting leaves your character in the world briefly"
-      ],
-      "picture": "res://assets/guide/logging_off.webp"
     },
     {
       "id": "two_keyboards",
@@ -301,13 +289,6 @@
         "Y asks for your target, X for your door, Ctrl+W for your wimpy"
       ],
       "picture": "res://assets/guide/prompting_keys.webp"
-    },
-    {
-      "id": "help_with_keys",
-      "chapter": "keys_client",
-      "headline": "Key hints and the full Keymap",
-      "footer": "Hold Alt any time to see timestamps on the Log and key badges on HUD controls. Shift+/ (or gear menu › Keymap…) opens every binding at a glance.",
-      "picture": "res://assets/guide/help_with_keys.webp"
     },
     {
       "id": "the_built_in_client",

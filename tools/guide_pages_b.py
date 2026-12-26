@@ -127,7 +127,7 @@ def panels_and_the_map(shots_dir, by_cmd):
     g.arrow(s, (430, 166), (366, 216), 14, 4)
     b_m = g.key_combo(s, 456, 304, k_map, size=50, seed=5)
     g.note(s, (b_m[2] + 16, 314), "large map", 25, 1.2)
-    g.note(s, (446, 398), "double click the\nminimap to come\nback to you", 24, -1.0)
+    g.note(s, (446, 398), "click rooms on the\nmain map to\ntravel there", 24, -1.0)
     g.arrow(s, (656, 424), (960, 250), -18, 6)
     return s
 
