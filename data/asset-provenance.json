@@ -37286,6 +37286,23 @@
 			"notes": [
 				"Original deterministic curved oak boards with procedural grain texture, based on the room’s own description."
 			]
+		},
+		{
+			"id": "harlond-h2-1226",
+			"name": "Harlond H2 Sanctuary, Cirdan's Home and Spring, Seagull Inn and Reception, Starlight Square",
+			"author": "modelled by the project with tools/house_lab/harlond_h2.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/harlond_h2",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built deterministically with tools/house_lab/harlond_h2.py for Harlond 17877, 1690, 1691, 1672, 1675 and 1679. Fountain Square (17219) keeps its existing ks2_fountain_grey_stone_town owner."
+			]
 		}
 	],
 	"_staged": {

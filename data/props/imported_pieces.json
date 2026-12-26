@@ -17215,6 +17215,205 @@
 			"kit": "rivendell-shelter-shrine-pet-1226",
 			"item": 9,
 			"what": "wall-mounted carved oak and cream painted notice board for the west low wall of Pet Stand (8043)"
+		},
+		"harlond_sanctuary_radiance_font": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/harlond_h2/sanctuary-radiance-font.glb",
+			"width": 1.04,
+			"depth": 1.04,
+			"height": 1.32,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 1,
+			"what": "octagonal marble sanctuary font holding a glowing pale-blue sea-crystal orb for Acolytes' Sanctuary (17877)",
+			"keep_emission": true
+		},
+		"harlond_sanctuary_calm_sea_panel": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h2/sanctuary-calm-sea-panel.glb",
+			"width": 2.2,
+			"depth": 0.34,
+			"height": 1.48,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 2,
+			"what": "framed ocean relief panel depicting gentle calm sea ripples for Acolytes' Sanctuary (17877)"
+		},
+		"harlond_sanctuary_maelstrom_panel": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h2/sanctuary-maelstrom-panel.glb",
+			"width": 2.2,
+			"depth": 0.37,
+			"height": 1.48,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 3,
+			"what": "framed ocean relief panel depicting a raging maelstrom for Acolytes' Sanctuary (17877)"
+		},
+		"harlond_sanctuary_kneeling_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/sanctuary-kneeling-bench.glb",
+			"width": 1.9,
+			"depth": 0.48,
+			"height": 0.48,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 4,
+			"what": "simple pale-oak meditation bench for Acolytes' Sanctuary (17877)"
+		},
+		"harlond_cirdan_spring_bath": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-spring-bath.glb",
+			"width": 3.1,
+			"depth": 3.1,
+			"height": 0.88,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 5,
+			"what": "octagonal marble and stone natural-spring private bath with rock spout for Cirdan's Private Spring (1690)"
+		},
+		"harlond_cirdan_flower_bush": {
+			"stand_in": "bush",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-flower-bush.glb",
+			"width": 1.7,
+			"depth": 0.9,
+			"height": 0.7,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 6,
+			"what": "low stone garden bed with leafy bush and white and yellow flowers for Cirdan's Private Spring (1690)"
+		},
+		"harlond_cirdan_banquet_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-banquet-table.glb",
+			"width": 4.2,
+			"depth": 1.36,
+			"height": 0.828,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 7,
+			"what": "grand solid-oak banquet table with woven blue runner for Cirdan's Home (1691)"
+		},
+		"harlond_cirdan_oak_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-oak-bed.glb",
+			"width": 1.775,
+			"depth": 2.2875,
+			"height": 1.395,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 8,
+			"what": "sturdy solid-oak bed with warm layered blankets and carved headboard for Cirdan's Home (1691)"
+		},
+		"harlond_cirdan_tapestry": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-tapestry.glb",
+			"width": 2.472,
+			"depth": 0.346,
+			"height": 2.15,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 9,
+			"what": "colourful woven Havens swan-ship tapestry on bronze rod for Cirdan's Home (1691)"
+		},
+		"harlond_seagull_bar_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-bar-counter.glb",
+			"width": 3.4,
+			"depth": 1.05,
+			"height": 1.12,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 10,
+			"what": "white-painted maritime tavern bar counter with brass footrail and rear casks for Seagull Inn (1672)"
+		},
+		"harlond_seagull_tall_clock": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/harlond_h2/seagull-tall-clock.glb",
+			"width": 1.04,
+			"depth": 0.626,
+			"height": 2.85,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 11,
+			"what": "huge standing maritime tallcase clock with cream dial and pendulum for Seagull Inn (1672)"
+		},
+		"harlond_seagull_white_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-white-bench.glb",
+			"width": 2.2,
+			"depth": 0.68,
+			"height": 0.94,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 12,
+			"what": "white-painted coastal slatted settle bench for Seagull Inn (1672)"
+		},
+		"harlond_seagull_sailor_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-sailor-table.glb",
+			"width": 1.52,
+			"depth": 1.52,
+			"height": 0.782,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 13,
+			"what": "octagonal maritime oak table with brass compass inlay for Seagull Inn (1672)"
+		},
+		"harlond_seagull_reception_desk": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-reception-desk.glb",
+			"width": 2.8,
+			"depth": 0.92,
+			"height": 1.88,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 14,
+			"what": "white-painted reception desk with guest register lectern and brass key rack for Seagull Reception (1675)"
+		},
+		"harlond_seagull_chess_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-chess-table.glb",
+			"width": 1.18,
+			"depth": 1.18,
+			"height": 0.88,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 15,
+			"what": "marble pedestal chessboard table with ivory and ebony pieces for Seagull Reception (1675)"
+		},
+		"harlond_seagull_luggage_rack": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-luggage-rack.glb",
+			"width": 2.4,
+			"depth": 0.78,
+			"height": 1.78,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 16,
+			"what": "travellers' luggage stowage rack filled with trunks and packs for Seagull Reception (1675)"
+		},
+		"harlond_starlight_bard_dais": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/starlight-bard-dais.glb",
+			"width": 2.8,
+			"depth": 2.1,
+			"height": 0.42,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 17,
+			"what": "ornate stepped marble bard dais with eight-pointed star inlay for Starlight Square (1679)"
+		},
+		"harlond_starlight_plaza_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/starlight-plaza-bench.glb",
+			"width": 2.1,
+			"depth": 0.66,
+			"height": 0.56,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 18,
+			"what": "ornate carved marble and pale-timber listening bench for Starlight Square (1679)"
 		}
 	}
 }

@@ -1771,7 +1771,14 @@
 		"mm:1691": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Cirdan's Home (1691, grey-havens), a building: proofreading class A1 (I1), \"This beautiful house is richly\"; roofed and indoors."
+			"suppress": ["table", "bed", "wall_painting"],
+			"hand": [
+				{"prop": "table", "pieces": ["harlond_cirdan_banquet_table"], "anchor": "floor", "at": [-2.2, -2.6], "facing": 0.0, "height": 0.828, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"A large oak table lies close to the centre of the room and it could easily seat 15 people.\""},
+				{"prop": "bedroll", "pieces": ["harlond_cirdan_oak_bed"], "anchor": "floor", "at": [4.2, -5.8], "facing": 0.0, "height": 1.395, "tint": "none", "evidence": "\"A sturdy bed made from solid oak lies here, covered in warm blankets\" (by hand: FEAT.633, Harlond H2, 1691 Cirdan's Home, 2026-12-26)."},
+				{"prop": "wall_painting", "pieces": ["harlond_cirdan_tapestry"], "anchor": "wall", "side": "south", "along": 0.28, "off": 0.52, "up": 1.45, "facing": 0.0, "height": 2.15, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"This beautiful house is richly decorated with paintings and colourful tapestries.\""},
+				{"prop": "wall_painting", "pieces": ["harlond_cirdan_tapestry"], "anchor": "wall", "side": "west", "along": 0.22, "off": 0.52, "up": 1.45, "facing": 0.0, "height": 2.15, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"This beautiful house is richly decorated with paintings and colourful tapestries.\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Cirdan's Home (1691, grey-havens), a building: proofreading class A1 (I1), \"This beautiful house is richly\"; roofed and indoors. FEAT.633 (Harlond H2, 2026-12-26): solid oak banquet table, oak bed (bedroll slot for zero yaw), and colourful Havens tapestries keeping the west fireplace and framed painting."
 		},
 		"mm:8022": {
 			"environment": "interior",
@@ -3544,7 +3551,15 @@
 		"mume:5422399": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Inn (1672, grey-havens), a building: proofreading class A1 (I1), \"there is a reception and chambers\"; roofed and indoors."
+			"suppress": ["counter", "clock", "bench"],
+			"hand": [
+				{"prop": "counter", "pieces": ["harlond_seagull_bar_counter"], "anchor": "floor", "at": [-5.2, 0.0], "facing": 90.0, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1672 Seagull Inn, 2026-12-26): \"Eldinor the owner and bartender of the Seagull Inn is serving drinks here.\""},
+				{"prop": "clock", "pieces": ["harlond_seagull_tall_clock"], "anchor": "floor", "at": [-3.4, 6.7], "facing": 180.0, "height": 2.85, "tint": "none", "evidence": "\"A huge clock is standing here\" (by hand: FEAT.633, Harlond H2, 1672 Seagull Inn, 2026-12-26)."},
+				{"prop": "chair", "pieces": ["harlond_seagull_white_bench"], "anchor": "floor", "at": [3.2, -6.6], "facing": 0.0, "height": 0.94, "tint": "none", "evidence": "\"A white-painted bench is here\" (by hand: FEAT.633, Harlond H2, 1672 Seagull Inn, 2026-12-26)."},
+				{"prop": "table", "pieces": ["harlond_seagull_sailor_table"], "anchor": "floor", "at": [-2.6, -3.4], "facing": 30.0, "height": 0.782, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1672 Seagull Inn, 2026-12-26): \"the most famous meeting-place in Harlond where people of all sorts exchange news, rumours, deals and friendships.\""},
+				{"prop": "table", "pieces": ["harlond_seagull_sailor_table"], "anchor": "floor", "at": [-2.6, 3.2], "facing": 150.0, "height": 0.782, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1672 Seagull Inn, 2026-12-26): \"Sailors from the entire coast of Middle-earth, as far as Dol Amroth and even Pelargir, are frequent guests here.\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Inn (1672, grey-havens), a building: proofreading class A1 (I1), \"there is a reception and chambers\"; roofed and indoors. FEAT.633 (Harlond H2, 2026-12-26): tavern bar counter, tallcase clock, white-painted bench (chair slot for zero yaw), and sailor tables clear of east exit and NE stair, keeping the Board of the Free Peoples and note."
 		},
 		"mume:5460537": {
 			"environment": "interior",
@@ -3642,8 +3657,13 @@
 		"mume:6457160": {
 			"environment": "interior",
 			"curated": true,
-			"suppress": ["ale_barrels"],
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Reception (1675, grey-havens), a building: proofreading class A1 (I1), \"The Inn is downstairs\"; roofed and indoors. FEAT.633 (2026-12-26): inn is downstairs, suppress stray ale_barrels."
+			"suppress": ["ale_barrels", "chessboard"],
+			"hand": [
+				{"prop": "counter", "pieces": ["harlond_seagull_reception_desk"], "anchor": "floor", "at": [-4.8, 0.0], "facing": 90.0, "height": 1.88, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1675 Seagull Reception, 2026-12-26): \"An Elven innkeeper stands ready to sign up his guests.\""},
+				{"prop": "chessboard", "pieces": ["harlond_seagull_chess_table"], "anchor": "floor", "at": [-2.4, -3.0], "facing": 45.0, "height": 0.88, "tint": "none", "evidence": "\"A fine marble chessboard with ivory and ebony pieces is set here\" (by hand: FEAT.633, Harlond H2, 1675 Seagull Reception, 2026-12-26)."},
+				{"prop": "shelf", "pieces": ["harlond_seagull_luggage_rack"], "anchor": "floor", "at": [2.4, -6.5], "facing": 0.0, "height": 1.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1675 Seagull Reception, 2026-12-26): \"with their belongings safely stashed away.\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Reception (1675, grey-havens), a building: proofreading class A1 (I1), \"The Inn is downstairs\"; roofed and indoors. FEAT.633 (2026-12-26): inn is downstairs, suppress stray ale_barrels. FEAT.633 (Harlond H2, 2026-12-26): reception desk, marble chessboard table, and luggage rack clear of NE stair, keeping the bulletin board."
 		},
 		"mume:6527585": {
 			"environment": "interior",
@@ -6005,6 +6025,37 @@
 				{"prop": "signpost", "pieces": ["rivendell_pet_stand_sign"], "anchor": "wall", "side": "west", "along": 0.28, "off": 1.04, "up": 0.36, "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 8043 Pet Stand, 2026-12-26): \"There is a sign posted on the wall.\""}
 			],
 			"note": "Rivendell S3: Pet Stand (8043) open-sided timber stand, hitching rail with water trough/manger and west-wall notice board preserving PET_SHOP cage, east vistas, dims [0.25, 1.0] and east exit to 96836."
+		},
+		"mume:5915028": {
+			"curated": true,
+			"suppress": ["wall_painting"],
+			"hand": [
+				{"prop": "altar", "pieces": ["harlond_sanctuary_radiance_font"], "anchor": "floor", "at": [-4.6, 0.0], "facing": 90.0, "height": 1.32, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"This softly lit room, illuminated with a pale blue radiance, serves as a sanctuary for those that worship Osse or Uinen.\""},
+				{"prop": "wall_painting", "pieces": ["harlond_sanctuary_calm_sea_panel"], "anchor": "wall", "side": "south", "along": 0.34, "off": 0.52, "up": 1.35, "facing": 0.0, "height": 1.48, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"Simple depictions of ocean scenes serve as pious decorations. Contrasting images of the peace of a calm sea\""},
+				{"prop": "wall_painting", "pieces": ["harlond_sanctuary_maelstrom_panel"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.52, "up": 1.35, "facing": 0.0, "height": 1.48, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"and the might of a raging maelstrom come to mind as you rest here.\""},
+				{"prop": "chair", "pieces": ["harlond_sanctuary_kneeling_bench"], "anchor": "floor", "at": [-2.4, 2.2], "facing": 270.0, "height": 0.48, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"as you rest here.\""},
+				{"prop": "chair", "pieces": ["harlond_sanctuary_kneeling_bench"], "anchor": "floor", "at": [-2.4, -2.2], "facing": 270.0, "height": 0.48, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 17877 Acolytes' Sanctuary, 2026-12-26): \"as you rest here.\""}
+			],
+			"note": "Harlond H2: Acolytes' Sanctuary (17877) pale-blue radiance font, calm sea and maelstrom ocean panels, and meditation benches clear of the NE slope down to 1773, keeping the Clerics' Guild bulletin board."
+		},
+		"mm:1690": {
+			"curated": true,
+			"suppress": ["spring"],
+			"hand": [
+				{"prop": "column", "pieces": ["harlond_cirdan_spring_bath"], "anchor": "floor", "at": [2.3, 0.0], "facing": 270.0, "height": 0.88, "tint": "none", "evidence": "\"A clear spring generally used for relaxation is here\" (by hand: FEAT.633, Harlond H2, 1690 Cirdan's Private Spring, 2026-12-26): \"In the centre of the room is a natural spring turned into a private bath large enough for several people to comfortably rest in.\""},
+				{"prop": "column", "pieces": ["harlond_cirdan_flower_bush"], "anchor": "floor", "at": [-3.4, 4.2], "facing": 150.0, "height": 0.7, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1690 Cirdan's Private Spring, 2026-12-26): \"some small bushes with pretty white and yellow flowers.\""},
+				{"prop": "column", "pieces": ["harlond_cirdan_flower_bush"], "anchor": "floor", "at": [-3.4, -4.2], "facing": 30.0, "height": 0.7, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1690 Cirdan's Private Spring, 2026-12-26): \"some small bushes with pretty white and yellow flowers.\""}
+			],
+			"note": "Harlond H2: Cirdan's Private Spring (1690) marble natural-spring bath replacing generic edge puddle (column slot avoids dy=-0.12) and two white-and-yellow flower beds clear of the west gate, keeping trees, bushes, flowers and fence_run."
+		},
+		"mume:707209": {
+			"curated": true,
+			"hand": [
+				{"prop": "column", "pieces": ["harlond_starlight_bard_dais"], "anchor": "floor", "at": [-5.2, 0.0], "facing": 90.0, "height": 0.42, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1679 Starlight Square, 2026-12-26): \"ornately decorated square in the middle of the city. Many people relax here after a hard day's work and listen to the music of one of the many travelling bards who make a point to stop here.\""},
+				{"prop": "chair", "pieces": ["harlond_starlight_plaza_bench"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 135.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1679 Starlight Square, 2026-12-26): \"Many people relax here after a hard day's work and listen to the music\""},
+				{"prop": "chair", "pieces": ["harlond_starlight_plaza_bench"], "anchor": "floor", "at": [-4.4, -4.4], "facing": 45.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1679 Starlight Square, 2026-12-26): \"Many people relax here after a hard day's work and listen to the music\""}
+			],
+			"note": "Harlond H2: Starlight Square (1679) ornate marble bard dais and listening benches along the west edge keeping the street-lamp, north-south road and east garden vista open."
 		}
 	},
 	"schema": 2,
