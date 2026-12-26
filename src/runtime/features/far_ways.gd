@@ -208,6 +208,7 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 	if side >= 0:
 		var normal: Vector3 = RectIndex.side_normal(side)
 		var door: Vector3 = SidePieces.opened_door(window.catalogue, id, side)
+		door -= normal * (door.dot(normal) - SpaceRead.way_reach(window.catalogue, id, side, door.dot(normal)))
 		var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
 		extent = AABB(door - along * DOORWAY.x * 0.5, Vector3.ZERO).expand(door - normal * DOORWAY.z + along * DOORWAY.x * 0.5 + Vector3.UP * DOORWAY.y)
 		label_at = door - normal * 1.5 + Vector3.UP * OVER_DOOR

@@ -49,6 +49,7 @@ from bake.side_pieces import closer_band
 from bake.side_pieces import crown_cells
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
+from bake.side_pieces import mouth_opening
 from bake.side_pieces import piece_footing
 from bake.side_pieces import gap_rule
 from bake.side_pieces import walk_step
@@ -69,6 +70,7 @@ from bake.side_pieces import side_fallen as fallen, side_water as sw, side_stone
 from bake.side_pieces import side_miniature
 from bake.side_pieces import side_takers as st
 from bake.side_pieces import side_stretches as stretches
+from bake.side_pieces import foot_course
 from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces import side_rise as rise
 from bake.side_pieces import side_strewn as strewn
@@ -76,7 +78,7 @@ from bake.inputs.spaces import VACATED_IN, drawn_floors, faces_vacated
 
 PLAN_SHIFT = CELL / 2.0
 OVER_WALL = "over_wall"
-FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11")
+FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11", "T12")
 TILE = 64.0
 ENCLOSURE_BAND = 3.2
 FILL_H = gap_rule.CLOSE_H + 0.15
@@ -1132,12 +1134,13 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     rims = rim.rims(sys.modules[__name__], world, edges, by_key, sides, geos, ground)
     for key, edge in rims.items():
         geos[key].seen(rise.on_rim(geos[key].look, edge["kind"]))
+    openings = mouth_opening.near(mouth_opening.boxes(world, edges, world.get("mouth_openings") or {}), by_key, geos)
     return types.SimpleNamespace(
         bodies=bodies, bridge_sides=bridge_sides, bridges=bridges, buildings=buildings, by_key=by_key, by_kind=by_kind, by_role=by_role,
         city=city, closed_lines=closed_lines, counts=counts, deck=deck, doc=doc, edges=edges, entered=entered, failures=failures,
         flat=flat, framed_lines=framed_lines, gate_yield=gate_yield, gem_lines=gem_lines, gems=gems, geos=geos, ground=ground, support=ground if support is None else support,
         handed=handed, held=held, index=index, inside=inside, interface=interface, joined=joined, knobs=knobs, laid_inside=laid_inside,
-        landed=landed, lone=lone, made_fine=made_fine, materials=materials, model_boxes=model_boxes, mouth_laid=mouth_laid, over=over,
+        landed=landed, lone=lone, made_fine=made_fine, materials=materials, model_boxes=model_boxes, mouth_laid=mouth_laid, openings=openings, over=over,
         over_wall=over_wall, pieces=pieces, plot_spans=plot_spans, plots=plots, rims=rims, runs=runs, seated=seated, sides=sides, taken=taken,
         takers=takers, to_outside=to_outside, touch=touch, tower_gate=tower_gate, towered=towered, trimmed=trimmed, unproven=unproven,
         unreached=unreached, wall_extra=wall_extra, walls=walls, ways=ways, why=why, world=world)
@@ -1311,6 +1314,9 @@ def candidates(c, key, given=()):
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         out["stones"] = ps
         break
+    if c.openings.get(key) and out["stones"]:
+        out["stones"], spans = mouth_opening.clear(sys.modules[__name__], out["g"], out["stones"], c.openings[key], c.support)
+        out["wall_extra"] = list(out["wall_extra"]) + spans
     out["ways_on"] = exempt_spans(out["g"], [w for w in corridors_near(index, *box_of(out["g"])) if w.get("key") != key])
     return out
 
@@ -1589,7 +1595,7 @@ def own_treads(piece_key, way_key):
 
 
 def verify(result, world, edges, doc, ground, support=None, beside=()):
-    """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one.
+    """T1, T3, T7, T8, T12 (foot_course.standing()) over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one.
     T3 holds `beside` too (run()'s: another pass's corridors on this layer), each row in result["beside_checks"] with the keys it lets stand
     here (side_frames.ways_doc() joins them to that pass's row)."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
@@ -1599,9 +1605,14 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
         fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))
     for key, spots in sorted(stretches.slot_doubles(laid_by, result["pieces"], together).items()):
         fails.setdefault("T10", []).append((key, "slot:" + ",".join("%.2f,%.2f" % s for s in sorted(set(spots)))))
+    unwalled, result["known_open"] = foot_course.standing(result["pieces"], world, [*edges, *world.get("storey_edges", ())])
+    for rid, side, u0, u1, key, _ in unwalled:
+        fails.setdefault("T12", []).append((key, "open:%s %s %.2f-%.2f" % (rid, side, u0, u1)))
     for key, laid in sorted(result["pieces"].items()):
-        why = one_wall.failing([p.mesh for p in laid], list(((result.get("sides") or {}).get(key) or {}).get("faces", {}).values()))
-        if why:
+        courses = (result.get("foot") or {}).get(key, ())
+        under = {id(p) for _, course in courses for p in course}
+        walls = [([p for p in laid if id(p) not in under], list(((result.get("sides") or {}).get(key) or {}).get("faces", {}).values()))]
+        for why in {one_wall.failing([p.mesh for p in ps_], faces) for ps_, faces in walls + [(course, [face]) for face, course in courses]} - {""}:
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
         off, hero, hang = piece_footing.check_footing(ground if support is None else support, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
@@ -2406,6 +2417,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     free_laid_rock(doc, table["edges"], world["building_laid"])
     world["takers"] = st.boxes_of(folder, world["rooms"])
     world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(out_dir), sm.mouth_knobs_of(out_dir)
+    world["mouth_openings"] = mouth_opening.openings_of(out_dir, heights, world["mouth_laid"])
     flat = flat_of(out_dir, edges)
     from bake.side_pieces import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)
@@ -2518,7 +2530,8 @@ def hand_lines(result, framed, overlays_dir, book):
 def whole_report(result, framed, table):
     """The stage's report, the one assembly (extras() and main()): the land's pass, the frames', the holds with no proof (FIX.799 E4), the hand lines."""
     from bake.side_pieces import side_frames as sf
-    return report_text(result) + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["receipts"])
+    return report_text(result) + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["receipts"]) \
+        + foot_course.report([result, *(f["result"] for f in framed)])
 
 
 def hand_report(book):

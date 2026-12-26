@@ -47,6 +47,11 @@ const BINS: int = 96
 const BUCKET: float = Grid.SIZE
 const BUCKET_MARGIN: float = 4.0
 const TILES_KEPT: int = 8
+const ROCK_KEPT: int = 16
+const CAST_AHEAD: float = 2.5
+const CAST_BEHIND: float = 3.0
+const ROCK_CELL: float = 1.0
+const ROCK_GROWN: float = 0.25
 
 class Desk:
 	extends RefCounted
@@ -66,6 +71,8 @@ var lift := Vector3.ZERO
 var ways: int = 0
 var halves: int = 0
 var bundle: float = 0.0
+var hung: bool = false
+var rock: Dictionary = {}
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
@@ -79,7 +86,7 @@ var _facing := PackedVector2Array()
 var _slices: Dictionary = {}
 var _bins: Dictionary = {}
 
-static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalogue, id: String, names: Array) -> void:
+static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalogue, id: String, names: Array, hangs: bool = false) -> void:
 	var begun: int = Time.get_ticks_usec()
 	var job := CaveWebSeats.new()
 	view.set_meta(META, job)
@@ -91,13 +98,15 @@ static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalog
 	job.ways = ways_of(view.shell_facts.sides)
 	job.halves = named_halves(names)
 	job.bundle = bundle_of(names)
+	job.hung = hangs
 	var desk: Desk = _desk_of(store)
 	var held: CaveWebSeats = desk.made.get(id)
-	if held != null and not held.failed() and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift) \
+	if held != null and not held.failed() and (held.hung or not hangs) and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift) \
 			and held.ways == job.ways and held.halves == job.halves and held.bundle == job.bundle:
 		view.set_meta(META, held)
+		_keep_job(desk, id, held)
 		return
-	desk.made[id] = job
+	_keep_job(desk, id, job)
 	job.launch(field, store, layout, id)
 	job.main_usec = Time.get_ticks_usec() - begun
 
@@ -296,6 +305,13 @@ static func _desk_of(store: TileStore) -> Desk:
 		store.set_meta(DESK, Desk.new())
 	return store.get_meta(DESK) as Desk
 
+static func _keep_job(desk: Desk, id: String, job: CaveWebSeats) -> void:
+	desk.made.erase(id)
+	desk.made[id] = job
+	var rocky: Array = desk.made.keys().filter(func(one: String) -> bool: return (desk.made[one] as CaveWebSeats).hung)
+	for index: int in range(rocky.size() - ROCK_KEPT):
+		desk.made.erase(rocky[index])
+
 static func _reap(desk: Desk) -> void:
 	for index: int in range(desk.running.size() - 1, -1, -1):
 		if FanOut.finished(desk.running[index].group):
@@ -371,8 +387,17 @@ func drawn_rock(store: TileStore, layout: MapLayout, id: String) -> PackedVector
 func _run(_index: int) -> void:
 	var begun: int = Time.get_ticks_usec()
 	var faults: int = _store.faults
-	_read_rock()
+	var above: Array[PackedVector3Array] = _read_rock()
 	_measure()
+	for world: PackedVector3Array in above:
+		_keep_all(world)
+	if hung:
+		_bin_rock()
+	else:
+		_points = PackedVector3Array()
+		_facing = PackedVector2Array()
+	_slices.clear()
+	_bins.clear()
 	unread = _store.faults != faults
 	_field = null
 	_store = null
@@ -380,17 +405,20 @@ func _run(_index: int) -> void:
 	_tiles = []
 	work_usec = Time.get_ticks_usec() - begun
 
-func _read_rock() -> void:
+func _read_rock() -> Array[PackedVector3Array]:
 	var low: Vector2 = _low - Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
 	var high: Vector2 = _high + Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
+	var above: Array[PackedVector3Array] = []
 	for tile: Array in _tiles:
 		var cells: Dictionary = _soup(tile[0], tile[1])
-		for cell: Vector2i in cells:
+		for cell: Vector3i in cells:
 			if (cell.x + 1) * BUCKET < low.x or cell.x * BUCKET > high.x or (cell.y + 1) * BUCKET < low.y or cell.y * BUCKET > high.y:
 				continue
-			var world: PackedVector3Array = cells[cell]
-			for first: int in range(0, world.size(), 3):
-				_keep(into_room * (world[first] + lift), into_room * (world[first + 1] + lift), into_room * (world[first + 2] + lift))
+			if cell.z != CaveShellMeshes.HIGH:
+				_keep_all(cells[cell])
+			elif hung:
+				above.append(cells[cell])
+	return above
 
 func _soup(key: String, row: Array) -> Dictionary:
 	_desk.lock.lock()
@@ -399,19 +427,21 @@ func _soup(key: String, row: Array) -> Dictionary:
 	if not found.is_empty():
 		return found
 	var faults: int = _store.faults
-	var lists: Dictionary = {}
+	var shell: Dictionary = {}
+	var high: Dictionary = {}
 	var raw: PackedByteArray = _store.section(row)
 	if raw.is_empty():
 		_store.fault("a drawn tile with no section to read")
 		return found
 	var decoded: Dictionary = TileStore.decode_tile(raw, _store, [TileStore.GEOMETRY] as Array[int], _unpack)
 	for one: Array in (decoded.get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
-		if not CaveShellMeshes.BATCH_OF.get(_store.material_key(int(one[1])), -1) in DRAWN:
-			continue
-		_bin_batch(_store, one[2], lists)
-	for cell: Vector2i in lists:
-		var list: Array = lists[cell]
-		found[cell] = PackedVector3Array(list)
+		var batch: int = CaveShellMeshes.BATCH_OF.get(_store.material_key(int(one[1])), -1)
+		if batch in DRAWN or batch == CaveShellMeshes.HIGH:
+			_bin_batch(_store, one[2], shell if batch in DRAWN else high)
+	for cell: Vector2i in shell:
+		found[Vector3i(cell.x, cell.y, CaveShellMeshes.WALLS)] = PackedVector3Array(shell[cell] as Array)
+	for cell: Vector2i in high:
+		found[Vector3i(cell.x, cell.y, CaveShellMeshes.HIGH)] = PackedVector3Array(high[cell] as Array)
 	if _store.faults != faults:
 		return found
 	_desk.lock.lock()
@@ -450,6 +480,10 @@ static func _bin_batch(store: TileStore, packed: Array, lists: Dictionary) -> vo
 		list.append(b)
 		list.append(c)
 
+func _keep_all(world: PackedVector3Array) -> void:
+	for first: int in range(0, world.size(), 3):
+		_keep(into_room * (world[first] + lift), into_room * (world[first + 1] + lift), into_room * (world[first + 2] + lift))
+
 func _keep(a: Vector3, b: Vector3, c: Vector3) -> void:
 	if minf(a.x, minf(b.x, c.x)) > BOX or maxf(a.x, maxf(b.x, c.x)) < -BOX \
 			or minf(a.z, minf(b.z, c.z)) > BOX or maxf(a.z, maxf(b.z, c.z)) < -BOX \
@@ -470,10 +504,6 @@ func _measure() -> void:
 			break
 	if bundle > 0.0:
 		_seek_bundle(wanted)
-	_points = PackedVector3Array()
-	_facing = PackedVector2Array()
-	_slices.clear()
-	_bins.clear()
 
 func _seek_bundle(wanted: int) -> void:
 	var held: Array[Vector3] = []
@@ -527,9 +557,9 @@ func _found(height: float, raised: bool) -> Array[Dictionary]:
 			var eye: float = snappedf(floor_y + top, EYE_STEP)
 			for bearing: int in range(BEARINGS):
 				var levels: Array[float] = [eye]
-				var hung: float = _hung(from, bearing, eye, top, half_of(height))
-				if not is_equal_approx(hung, eye):
-					levels.append(hung)
+				var under: float = _hung(from, bearing, eye, top, half_of(height))
+				if not is_equal_approx(under, eye):
+					levels.append(under)
 				for level: float in levels:
 					var seat: Dictionary = _seat(from, bearing, level, floor_y, height, raised)
 					if not seat.is_empty():
@@ -710,6 +740,45 @@ func _slice(height: float, key: int) -> PackedFloat32Array:
 		lines.append_array(PackedFloat32Array([first.x, first.z, second.x, second.z, front.x, front.y]))
 	_slices[key] = lines
 	return lines
+
+func _bin_rock() -> void:
+	var grown := Vector3.ONE * ROCK_GROWN
+	for index: int in range(_facing.size()):
+		var a: Vector3 = _points[index * 3]
+		var b: Vector3 = _points[index * 3 + 1]
+		var c: Vector3 = _points[index * 3 + 2]
+		var from := Vector3i(((a.min(b).min(c) - grown) / ROCK_CELL).floor())
+		var to := Vector3i(((a.max(b).max(c) + grown) / ROCK_CELL).floor())
+		for x: int in range(from.x, to.x + 1):
+			for y: int in range(from.y, to.y + 1):
+				for z: int in range(from.z, to.z + 1):
+					var cell := Vector3i(x, y, z)
+					if not rock.has(cell):
+						rock[cell] = []
+					(rock[cell] as Array).append(index)
+	for cell: Vector3i in rock:
+		rock[cell] = PackedInt32Array(rock[cell] as Array)
+
+func proud(at: Vector3, out: Vector3) -> float:
+	var way: Vector3 = Vector3(out.x, 0.0, out.z).normalized()
+	var front := Vector2(way.x, way.z)
+	var from: Vector3 = at + way * CAST_AHEAD
+	var reach: float = CAST_AHEAD + CAST_BEHIND
+	var best: float = INF
+	var seen: Dictionary = {}
+	for step: int in range(ceili(reach / ROCK_GROWN) + 1):
+		var cell := Vector3i(((from - way * minf(step * ROCK_GROWN, reach)) / ROCK_CELL).floor())
+		if seen.has(cell):
+			continue
+		seen[cell] = true
+		for index: int in rock.get(cell, PackedInt32Array()):
+			if _facing[index].dot(front) <= 0.0:
+				continue
+			var hit: Variant = Geometry3D.segment_intersects_triangle(from, from - way * reach,
+				_points[index * 3], _points[index * 3 + 1], _points[index * 3 + 2])
+			if hit != null:
+				best = minf(best, from.distance_to(hit))
+	return CAST_AHEAD - best if best < INF else -INF
 
 func _binned(height: float, bearing: int) -> Array:
 	var key: int = roundi(height * 1000.0)

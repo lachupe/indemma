@@ -18,6 +18,8 @@ const BUILT_VARIANTS: int = 2
 const ROOF_SAID: Array[String] = ["desc", "stated", "named"]
 
 const TUCK: float = 0.12
+const SIDE_INSET: float = 0.02
+const SEAM_DARK_INSET: float = 0.3
 const DROOP: float = 0.45
 const MOUTH_DROOP: float = 0.8
 const DROOP_REACH: float = 0.3
@@ -73,12 +75,19 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		node.mesh = null
 		node.set_meta("envelope_dark", true)
 		return node
-	var face: ArrayMesh = seam_face(plan)
+	var caves: Array[String] = []
+	var face: ArrayMesh = seam_face(plan, caves)
 	if face != null:
 		var closing := MeshInstance3D.new()
 		closing.name = SEAM_FACE
 		closing.mesh = lifted(face, view.ground_facts.relief, int(plan["turn"]), scale)
-		closing.material_override = skirt_look
+		if bool(plan.get("unseen", false)):
+			closing.set_surface_override_material(0, CaveLight.lost_face())
+			for i: int in range(caves.size()):
+				var rock: Material = RockMass.shell_face(catalogue, caves[i])
+				closing.set_surface_override_material(i + 1, rock if rock != null else view.face_material())
+		else:
+			closing.material_override = skirt_look
 		DrawReach.none(closing)
 		node.add_child(closing)
 	var veil: ArrayMesh = dark_veil(plan)
@@ -208,7 +217,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	for m: int in range(4):
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
 		through.append(room_through[posmod(m - turn, 4)])
-	return {"skirts": skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "scale": scale,
+	return {"skirts": skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
@@ -1195,8 +1204,11 @@ static func warm_drawn() -> Array[Dictionary]:
 	var planks := MeshInstance3D.new()
 	planks.mesh = ceiling.mesh
 	planks.material_override = MaterialLibrary.shaded(PLANK_SHADER)
-	var drawn: Array[Dictionary] = [{"piece": ceiling}, {"piece": planks}]
-	for lost: Material in [CaveLight.lost_ceiling(), CaveLight.lost_toned(), CaveLight.lost_veil()]:
+	var rock := MeshInstance3D.new()
+	rock.mesh = ceiling.mesh
+	rock.material_override = MaterialLibrary.shaded(RockMass.SHELL_SHADER)
+	var drawn: Array[Dictionary] = [{"piece": ceiling}, {"piece": planks}, {"piece": rock}]
+	for lost: Material in [CaveLight.lost_ceiling(), CaveLight.lost_toned(), CaveLight.lost_face(), CaveLight.lost_veil()]:
 		var lost_piece := MeshInstance3D.new()
 		lost_piece.mesh = ceiling.mesh
 		lost_piece.material_override = lost
@@ -1296,8 +1308,6 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 	var skirts: Array = plan.get("skirts", [])
 	if skirts.is_empty():
 		return
-	var half: float = Grid.SIZE / 2.0
-	var back := Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0)
 	var kind: String = str(plan["kind"])
 	var base_top: float = float(plan["edge"]) - (DROOP if kind == ROCK else 0.0) + 0.05
 	var colour: Color = plan.get("beam", BEAM) if kind == TIMBER else Color(0.8, 0.8, 0.8)
@@ -1308,11 +1318,10 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 		var top: float = maxf(base_top, float(tops[side]) + 0.05) if side < tops.size() else base_top
 		if bottom < 0.0 or bottom >= top:
 			continue
-		var normal: Vector3 = (back * NORMALS[side]).round()
-		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		var plane: Vector3 = normal * (half - 0.02)
-		var a: Vector3 = plane - tangent * half
-		var b: Vector3 = plane + tangent * half
+		var ends: Array[Vector3] = side_ends(plan, side)
+		var a: Vector3 = ends[0]
+		var b: Vector3 = ends[1]
+		var normal: Vector3 = ends[2]
 		if bool(plan.get("unseen", false)):
 			var mid: float = minf(bottom + 2.0, lerpf(bottom, top, 0.5))
 			toned_quad(surface, b + Vector3.UP * bottom, a + Vector3.UP * bottom, a + Vector3.UP * mid, b + Vector3.UP * mid,
@@ -1329,16 +1338,47 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			add_ledge(surface, a, b, normal, bottom, 0.22, 0.3, colour.darkened(0.28), tex)
 			add_ledge(surface, a, b, normal, top - 0.32, 0.32, 0.26, colour.darkened(0.28), tex)
 
-static func seam_face(plan: Dictionary) -> ArrayMesh:
+static func side_ends(plan: Dictionary, side: int) -> Array[Vector3]:
+	var half: float = Grid.SIZE / 2.0
+	var normal: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * NORMALS[side]).round()
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var plane: Vector3 = normal * (half - float(plan.get("inset", SIDE_INSET)))
+	return [plane - tangent * half, plane + tangent * half, normal]
+
+static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 	var bottoms: Array = plan.get("seam_skirts", [])
 	if bottoms.all(func(bottom: float) -> bool: return bottom < 0.0):
 		return null
+	var unseen: bool = bool(plan.get("unseen", false))
 	var closed: Dictionary = plan.duplicate()
-	closed["skirts"] = bottoms
+	closed["skirts"] = bottoms.map(func(bottom: float) -> float: return minf(bottom, standard_edge()) if unseen else bottom)
+	if unseen:
+		closed["inset"] = SEAM_DARK_INSET
+	var uv: Vector2 = swatch(str(plan["family"]))
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	add_skirts(surface, closed, swatch(str(plan["family"])))
+	add_skirts(surface, closed, uv)
+	for side: int in range(bottoms.size() if unseen else 0):
+		var from: float = float(closed["skirts"][side])
+		if from < 0.0:
+			continue
+		var front: Array[Vector3] = side_ends(closed, side)
+		var back: Array[Vector3] = side_ends(plan, side)
+		quad(surface, front[0] + Vector3.UP * from, front[1] + Vector3.UP * from, back[1] + Vector3.UP * from, back[0] + Vector3.UP * from,
+			Vector3.DOWN, CaveLight.BACKDROP, uv)
 	var face: ArrayMesh = GpuReadback.made(surface)
+	for side: int in range(bottoms.size() if unseen else 0):
+		var bottom: float = float(bottoms[side])
+		var high: float = float(plan["seam_roofs"][side])
+		if bottom < 0.0 or high <= bottom:
+			continue
+		var ends: Array[Vector3] = side_ends(plan, side)
+		var rock := SurfaceTool.new()
+		rock.begin(Mesh.PRIMITIVE_TRIANGLES)
+		quad(rock, ends[0] + Vector3.UP * bottom, ends[1] + Vector3.UP * bottom, ends[1] + Vector3.UP * high, ends[0] + Vector3.UP * high,
+			ends[2], Color.WHITE, uv)
+		GpuReadback.made(rock, face)
+		caves.append(str(plan["seam_across"][side]))
 	return face if face.get_surface_count() > 0 else null
 
 const CORNICE_FROM: float = 1.2
