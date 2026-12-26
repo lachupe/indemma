@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found
 
 26 December, room 105777 Slave Chambers: "No torches light it, and no furnishings can be found on the dusty floor" and torches are built. Suppressed by hand on feat/orc-holds-776-1226; the word rule for torches (and likely its sisters) must read a denial. Measure: every room whose sentence denies a prop it gets.
+
+## More
+
+Found with it: none yet; measure before curing.
