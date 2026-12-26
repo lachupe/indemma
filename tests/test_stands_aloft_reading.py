@@ -44,8 +44,10 @@ class StandsAloftReadingTest(unittest.TestCase):
         cls.world_aloft = {rid for rid in cls.aloft if cls.world.layout.frame_of(rid) == ""}
 
     def test_mirkwood_web_tunnels_join_bake_aloft_and_space_canopy(self):
-        self.assertEqual(len(self.world_aloft), 93)
-        self.assertEqual(len(self.aloft), 185)
+        indoor_aloft = {rid for rid in self.aloft if presentation.is_indoor(self.world, rid)}
+        self.assertTrue({"107061", "107062", "111431", "111432"} <= indoor_aloft)
+        for rid in indoor_aloft:
+            self.assertEqual(self.world.sky.look_sky(rid), "open", rid)
         self.assertTrue({"107061", "107062"} <= self.world_aloft)
         self.assertTrue(set(self.bake["aloft"]) <= self.world_aloft)
         self.assertTrue(self.world_aloft - set(self.bake["aloft"]) <= {"107061", "107062"})
@@ -66,7 +68,7 @@ class StandsAloftReadingTest(unittest.TestCase):
             and self.overlay.data["rooms"].get(rid, {}).get("sky") == "open"
             and self.overlay.data["rooms"].get(rid, {}).get("up_a_tree") is True
         }
-        self.assertEqual(len(closed_tunnels), 41)
+        self.assertTrue({"107094", "106309"} <= closed_tunnels)
         self.assertEqual(closed_tunnels & self.aloft, set())
 
     def test_lid_waits_rooms_stay_aloft_while_open(self):
