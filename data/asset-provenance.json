@@ -33790,6 +33790,23 @@
 			]
 		},
 		{
+			"id": "small-towns-bree-1225",
+			"name": "Pre-built Bree hillside miniature icon",
+			"author": "modelled by the project with tools/house_lab/bree_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, ground.bin, edges.json.gz, bree_crowns.json and the layout’s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
+			]
+		},
+		{
 			"id": "small-towns-rivendell-1225",
 			"name": "Pre-built Rivendell (Last Homely House) miniature icon",
 			"author": "modelled by the project with tools/house_lab/rivendell_small.py",

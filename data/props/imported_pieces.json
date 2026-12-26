@@ -15246,6 +15246,28 @@
 			"item": 19,
 			"what": "an orcish war gong of riveted iron and bronze plates on two chains in a charred log frame, a horned skull on the beam"
 		},
+		"bree_small": {
+			"path": "res://assets/house_parts/small_towns/bree.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/bree_LOD1.glb",
+				"res://assets/house_parts/small_towns/bree_LOD2.glb"
+			],
+			"width": 10.7,
+			"depth": 16.1308,
+			"height": 3.8753,
+			"centre": false,
+			"kit": "small-towns-bree-1225",
+			"item": 1,
+			"what": "Bree hillside miniature from the real town with houses climbing Bree-hill, shaded grass and interior masonry and timber wall. West gatehouse and the outer hedge/dike remain their own game pieces.",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
+		},
 		"rivendell_small": {
 			"path": "res://assets/house_parts/small_towns/rivendell.glb",
 			"lod": [
