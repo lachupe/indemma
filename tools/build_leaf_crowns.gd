@@ -83,14 +83,10 @@ static func _build(job: Dictionary) -> bool:
 	return true
 
 static func _leaves(atlas: Texture2D, source: String) -> StandardMaterial3D:
-	var leaves := StandardMaterial3D.new()
+	var leaves := MaterialLibrary.standard(Color.WHITE, 0.94, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF).duplicate() as StandardMaterial3D
 	leaves.resource_name = "leaves"
 	leaves.albedo_texture = atlas
 	leaves.metallic_specular = 0.15
-	leaves.roughness = 0.94
-	leaves.vertex_color_use_as_albedo = true
-	leaves.vertex_color_is_srgb = true
-	leaves.cull_mode = BaseMaterial3D.CULL_DISABLED
 	leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	leaves.alpha_scissor_threshold = 0.42
 	leaves.set_meta(Palette.CANOPY_CUTOUT, true)

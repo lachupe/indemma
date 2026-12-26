@@ -2,11 +2,15 @@ import argparse
 import hashlib
 import json
 import math
+import sys
 from pathlib import Path
 
 import texture_imports
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bake.shared import paths
+
+ROOT = Path(paths.ROOT)
 OUT = ROOT / "assets/props/leaf-crowns"
 PROVENANCE = ROOT / "data/asset-provenance.json"
 PACK = "leaf-crowns"

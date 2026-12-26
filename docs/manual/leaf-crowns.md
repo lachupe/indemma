@@ -1,3 +1,7 @@
+---
+status: current
+checked: 2026-12-26
+---
 # Rebuilding the leaf crowns
 
 The [private props library](store-and-machine.md#the-library-and-the-release-set-assetspy) holds

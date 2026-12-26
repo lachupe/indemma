@@ -238,7 +238,10 @@ static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
 		return own
 	var entry: Dictionary = entry_of(piece)
 	if not _is_field_source(str(entry.get("path", "")).get_file()):
-		return entry if GraphicsWords.light() else TreeFoliage.for_full(entry)
+		var selected := TreeFoliage.for_full(entry)
+		if not selected.has(TreeFoliage.PATH) or GraphicsSettings.room_build()["trees"] == "light":
+			return entry
+		return selected
 	entry = entry.duplicate()
 	entry["light"] = GraphicsSettings.live_barrier_detail() == "light"
 	entry[FieldFoliage.MATERIAL] = FieldFoliage.material_of(entry)
