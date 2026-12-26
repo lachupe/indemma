@@ -75,3 +75,7 @@ Picture s-93651-user.png (rented run fix-sentry-floor-1685-1225-1225-021809-2451
 ## Moved out 2026-12-25
 
 The round green door by 11214 and 93651 is now FIX.1730.
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing: neither fault shows any more. 8048's arched recesses are one tone each at 9, 13 and 22 h; 1709 west is one plaster tone, no seam, no spire in the floor. What removed the split tone was not traced. No code change. Pictures: storage/rented/results/fix-1473-bank-shards-trunks-1226-1226-030834-1096340, ...-013518-4141112. Proposed for closing on the user's word.
