@@ -69,7 +69,7 @@ def _kept_middle(i, j, box, middles, ways=()):
     return not 0.0 < float(bank_ways.share(i, j, ways, box)) < 1.0
 
 
-def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None):
+def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None, cuts=None):
     """The backs `land` still owes: ({(j, i): height}, [(room, side, points of the side whose bank ends abruptly)], {(room, side): the
     steepest step a point} of the backs that had to be steeper than the bank's fall to leave a middle or an exit's line its height).
     `cores` are the dry rooms' (i0, i1, j0, j1), `exits` {room: the sides with an exit}."""
@@ -134,7 +134,7 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None)
     return need, bare, stopped
 
 
-def raise_backs(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None):
+def raise_backs(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None, cuts=None):
     """owed() laid on `land` (in place) until nothing is owed (the walks of two sides cross): {"points", "largest", "sides": the sides that
     lacked one, "steeper": [room, side, step] of the backs a middle or an exit's line made steeper than the bank's fall (a step over
     CLOSED_BANK: left at the line, the line's height wins)}."""

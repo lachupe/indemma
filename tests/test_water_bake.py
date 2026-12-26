@@ -400,6 +400,25 @@ class ClosedSideBanks(unittest.TestCase):
         self.assertEqual(bank_backs.owed(land, box, plates, doc, levels, core)[0], {})
         self.assertGreater(float(land[2 * sb.FINE + 3, 13]), 28.0, "the west side's bank got its back where the south side's made it")
 
+    def test_a_back_leaves_a_cut_face_as_it_is(self):
+        """FIX.1773: a point on a cut edge (cuts.bin) belongs to a cliff face: a back that raised it would shorten or lengthen the face."""
+        from bake.shared.land_codecs import CUT_EAST
+        from bake.water import bank_backs
+        box = {"west": 0, "east": 3, "south": 0, "north": 3}
+        plates = {"1": {"c": [1, 2]}}
+        doc = {"reaches": [{"id": 1, "level": 30.0}], "rooms": {"1": 1}, "closed_sides": [["1", "south"]]}
+        land = np.full((4 * sb.FINE, 4 * sb.FINE), 28.0, np.float32)
+        crest = 2 * sb.FINE
+        land[crest, 8:16] = 30.0 + wb.water_verdict.CLOSED_BANK + 0.1
+        land[crest + 2, 12] = 27.0
+        cuts = np.zeros(land.shape, np.uint8)
+        cuts[crest + 2, 11] = CUT_EAST
+        levels = wv.reach_levels(doc)
+        bank_backs.raise_backs(land, box, plates, doc, levels, [], cuts=cuts)
+        self.assertEqual((float(land[crest + 2, 11]), float(land[crest + 2, 12])), (28.0, 27.0), "both ends of the cut edge keep their height")
+        self.assertGreater(float(land[crest + 2, 9]), 28.0, "the back stands beside the face")
+        self.assertEqual(bank_backs.owed(land, box, plates, doc, levels, [], cuts=cuts)[0], {})
+
     def test_no_bank_on_a_side_with_an_exit(self):
         """Room 2's north side has an exit: nothing raised over its land there."""
         heights, _ = self.strip("2", "north", 2.0, 10.0)
