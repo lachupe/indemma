@@ -35,7 +35,9 @@
       "112196",
       "104292",
       "14185",
-      "14186"
+      "14186",
+      "112333",
+      "111728"
     ],
     "finished": [
       "101110",
@@ -70,13 +72,16 @@
     "14185": "FEAT.776 (the user, 2026-12-26); The Grey-tiled Tunnel, the words: \"the rough and unpolished passageways and tunnels\". Undo: drop 14185 from finish.rough and this line.",
     "14186": "FEAT.776 (the user, 2026-12-26); The Grey-tiled Tunnel, the words: \"the tunnel's ceiling has still needed to be later supported with wooden beams\". Undo: drop 14186 from finish.rough and this line.",
     "14191": "FEAT.776 (the user, 2026-12-26); The Chamber of Mordrath, the words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". Undo: drop 14191 from finish.finished and this line.",
-    "8124": "FEAT.776 (the user, 2026-12-26); Well Chamber, the words: \"They make the same precise angle at every corner\". Undo: drop 8124 from finish.finished and this line."
+    "8124": "FEAT.776 (the user, 2026-12-26); Well Chamber, the words: \"They make the same precise angle at every corner\". Undo: drop 8124 from finish.finished and this line.",
+    "112333": "FEAT.776 (the user, 2026-12-26); Rough-hewn Tunnel, the words: \"The walls of the tunnel are coarse and rough\". Undo: drop 112333 from finish.rough and this line.",
+    "111728": "FEAT.776 (the user, 2026-12-26); Roughly-hewn Tunnel, the words: \"A crude, marble-lined tunnel\". Undo: drop 111728 from finish.rough and this line."
   },
   "shape": {
     "111213": "circle",
     "112060": "circle",
     "14191": "circle",
-    "8117": "circle"
+    "8117": "circle",
+    "111732": "circle"
   },
   "rock": {
     "space:a-secret-cave": "8c7650",
@@ -181,7 +186,11 @@
     "8131": 4.3,
     "13906": 2.4,
     "13911": 8.0,
-    "13910": 9.0
+    "13910": 9.0,
+    "111730": 2.8,
+    "111731": 2.6,
+    "111725": 6.0,
+    "111732": 6.0
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -276,7 +285,11 @@
     "8131": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); High Chamber, the words: \"This small and dusty chamber\". Undo: drop 8131 from ceiling and this line.",
     "13906": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Badly-Cut Tunnel, the words: \"would have to stoop or risk banging their head\". Undo: drop 13906 from ceiling and this line.",
     "13911": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Natural Cavern, the words: \"The original cavern, naturally made\". Undo: drop 13911 from ceiling and this line.",
-    "13910": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Tunnel within a Fissure, the words: \"a huge natural fissure, which still extends high above you\". Undo: drop 13910 from ceiling and this line."
+    "13910": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Tunnel within a Fissure, the words: \"a huge natural fissure, which still extends high above you\". Undo: drop 13910 from ceiling and this line.",
+    "111730": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Bloody Butchery, the words: \"from the low ceiling of a broad chamber\". Undo: drop 111730 from ceiling and this line.",
+    "111731": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Filthy Pen, the words: \"The ceiling slants downward until it meets the floor\". Undo: drop 111731 from ceiling and this line.",
+    "111725": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Well-Stocked Armoury, the words: \"in the centre of a large chamber\". Undo: drop 111725 from ceiling and this line.",
+    "111732": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Scorched Chamber, the words: \"the surfaces of a large, circular chamber\". Undo: drop 111732 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

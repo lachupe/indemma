@@ -6332,17 +6332,17 @@
 			"hand": [
 				{"prop": "weapon_rack", "pieces": ["outpost_spear_rack"], "anchor": "floor", "at": [-2.4, 2.4], "facing": 20.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Racks of weapons sit in the centre of a large chamber near the entrance to a cave.\": a rack in the centre. Undo: drop this line"},
 				{"prop": "weapon_rack", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [2.4, -2.4], "facing": 200.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Racks of weapons sit in the centre of a large chamber near the entrance to a cave.\": another rack in the centre. Undo: drop this line"},
-				{"prop": "weapon_rack", "pieces": ["outpost_round_shield_spear"], "anchor": "floor", "at": [-6.4, 0.4], "facing": 90.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Sets of leather and chain mail armour rest against the western wall\": war gear resting on the west wall. Undo: drop this line"}
+				{"prop": "weapon_rack", "pieces": ["outpost_round_shield_spear"], "anchor": "floor", "at": [-8, 0.4], "facing": 90.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Sets of leather and chain mail armour rest against the western wall\": war gear resting on the west wall. Undo: drop this line"}
 			]
 		},
 		"mume:6011701": {
 			"suppress": ["bedroll"],
 			"hand": [
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.6, 4.4], "facing": 10.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": strewn furs. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [4.4, 4.2], "facing": 130.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": strewn furs. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [4.4, -4.4], "facing": 220.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": strewn furs. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.6, -4.2], "facing": 310.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": strewn furs. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [3.2, 0.4], "facing": 60.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": a fur in the open floor. Undo: drop this line"}
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-8, 4.5], "facing": 10.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": strewn furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [8.0, 4.3], "facing": 130.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": strewn furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [8.0, -4.5], "facing": 220.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": strewn furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-8, -4.3], "facing": 310.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": strewn furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [6.8, 0.4], "facing": 60.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Sleeping Barrack (111726): \"Furs from various animals are strewn across the floor: crude bedding for the rank and file of the outpost.\": a fur in the open floor. Undo: drop this line"}
 			]
 		},
 		"mume:2665528": {
@@ -6363,13 +6363,13 @@
 				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 0.35, "off": 5.4, "up": 1.9, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
 				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 0.5, "off": 5.4, "up": 2.03, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
 				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 0.65, "off": 5.4, "up": 2.23, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
-				{"prop": "corpse", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-4.4, -4.2], "facing": 40.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Cast-off mounds of reeking entrails sit in a corner.\": offal in the corner. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [2.0, -4.8], "facing": 180.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Piles of skins and furs lie on a natural rock shelf in the deepest part of the cavern\": the piled skins at the back. Undo: drop this line"}
+				{"prop": "corpse", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-8, -3.8], "facing": 40.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Cast-off mounds of reeking entrails sit in a corner.\": offal in the corner. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [2.0, -4.4], "facing": 180.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Piles of skins and furs lie on a natural rock shelf in the deepest part of the cavern\": the piled skins at the back. Undo: drop this line"}
 			]
 		},
 		"mume:696171": {
 			"hand": [
-				{"prop": "lumber", "pieces": ["rustic_log_heap"], "anchor": "floor", "at": [4.4, 4.2], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Scorched Chamber (111732): \"A crude alcove in the eastern wall holds wood, torches, and flints\": wood for the fire at the east wall. Undo: drop this line"}
+				{"prop": "lumber", "pieces": ["rustic_log_heap"], "anchor": "floor", "at": [8, 8], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Scorched Chamber (111732): \"A crude alcove in the eastern wall holds wood, torches, and flints\": wood for the fire at the east wall. Undo: drop this line"}
 			]
 		},
 		"mume:3221776": {
@@ -6394,8 +6394,8 @@
 		},
 		"mume:14533718": {
 			"hand": [
-				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [4.6, 3.4], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Cramped Storage Cave (112338): \"Crates filled with mundane tools such as picks and hammers fill an alcove near the entrance of the chamber.\": picks and hammers by the entrance. Undo: drop this line"},
-				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-4.2, -3.8], "facing": 35.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Cramped Storage Cave (112338): \"slats of wood rest against the walls\": wood slats by the wall. Undo: drop this line"}
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [2.8, 1.6], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Cramped Storage Cave (112338): \"Crates filled with mundane tools such as picks and hammers fill an alcove near the entrance of the chamber.\": picks and hammers by the entrance. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-2.4, -2.0], "facing": 35.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Cramped Storage Cave (112338): \"slats of wood rest against the walls\": wood slats by the wall. Undo: drop this line"}
 			]
 		},
 		"mume:10341871": {
