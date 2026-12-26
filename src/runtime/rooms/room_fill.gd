@@ -71,6 +71,7 @@ var _lock := Mutex.new()
 var _task: int = -1
 var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
+var _work_overlay: MapOverlay = null
 var _to_look: Array[int] = []
 var _looks: Dictionary[String, Array] = {}
 var looks_made: int = 0
@@ -357,18 +358,30 @@ func step(until: int, block: bool = false) -> void:
 		_face_floors.clear()
 		_spend(&"faces", at)
 	_overlay = null
+	_work_overlay = null
 	_sinks.clear()
 	_rooms_of.clear()
 	_dressed_of.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
 
+func _batch_overlay() -> MapOverlay:
+	if _work_overlay == null and _overlay != null:
+		if _overlay.look_rule.is_valid():
+			_work_overlay = _overlay.snapshot()
+		else:
+			_work_overlay = MapOverlay.new()
+			_work_overlay.looks = _overlay.looks
+			_work_overlay.seeding = _overlay.seeding
+			_work_overlay.disown()
+	return _work_overlay
+
 func _start_faces(catalogue: MapCatalogue) -> void:
 	faces_begun = true
 	var ids: Array[String] = catalogue.room_table.ids()
 	for id: String in ids:
 		_face_floors[id] = _floor_of(id)
-	var overlay: MapOverlay = _overlay
+	var overlay: MapOverlay = _batch_overlay()
 	var floors: Dictionary[String, ArrayMesh] = _face_floors
 	var batch := Batch.new(ids, func(id: String) -> Dictionary: return faces_of(catalogue, overlay, id, floors[id]))
 	batch.group = FanOut.start(func(k: int) -> void: batch.make(k), ids.size(), "RoomFill.faces")
@@ -480,7 +493,7 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 			ids.append(id)
 	if ids.is_empty():
 		return null
-	var overlay: MapOverlay = _overlay
+	var overlay: MapOverlay = _batch_overlay()
 	var buildings: BuildingIndex = held_buildings()
 	facts_batches += 1
 	if facts_from_ms < 0:
@@ -499,6 +512,7 @@ func halt_batches() -> void:
 	halt_knowledge()
 
 func halt_knowledge() -> void:
+	_work_overlay = null
 	if _facts != null:
 		_drop(_facts)
 		if _facts.group >= 0:

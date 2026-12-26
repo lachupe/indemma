@@ -186,13 +186,21 @@ func stopping_during_reads(closing: bool) -> void:
 func a_held_up_batch_does_not_hold_the_step() -> void:
 	var map: MapCatalogue = corridor()
 	var fill: RoomFill = started(map)
+	fill.halt_batches()
 	var held: Dictionary = hold_pool()
 	OS.delay_msec(READ_MS)
 	step_once(fill)
 	check(fill.stage != RoomFill.READY, "the fill is not ready while a batch is out")
 	check_eq(fill.progress().y, ROOMS, "the rooms of a batch that is out are still counted")
+	var baked: Callable = overlay.looks
+	var late := Semaphore.new()
+	overlay.looks = func(_id: String) -> Dictionary:
+		late.post()
+		return {}
 	release_pool(held)
 	run_out(fill)
+	overlay.looks = baked
+	check(not late.try_wait(), "queued facts keep the baked look callback that the first room read")
 	check_eq(fill.closures_made, ROOMS, "every room's facts are made once")
 	check_eq(fill.facts_batches, 1, "the one batch is counted for the startup log")
 	check(fill.facts_ms >= 0 and fill.facts_ms <= fill.took_ms, "the startup log gets the time from the first batch to the last")
@@ -375,8 +383,20 @@ func a_find_while_the_faces_task_is_out_makes_the_faces_again() -> void:
 func a_find_after_the_faces_are_made_leaves_no_stale_face() -> void:
 	var map: MapCatalogue = cliff()
 	var before: Dictionary = faces_now(map)
+	var original: MapOverlay = overlay
+	overlay = original.snapshot()
+	var first := Semaphore.new()
+	var changed := Semaphore.new()
+	overlay.look_rule = func(visual: MapOverlay, _map: MapCatalogue, id: String) -> Dictionary:
+		if not Threads.main():
+			if visual.room_entry("1").has("street_floor"):
+				changed.post()
+			else:
+				first.post()
+		return TypedRead.dict_of(visual.looks.call(id)).duplicate(true)
 	var out: Array = faces_out(map)
 	var fill: RoomFill = out[0]
+	overlay.set_room_entry("1", {"street_floor": "cobbles"})
 	release_pool(out[1])
 	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
 	while fill.face_batch != null and not FanOut.finished(fill.face_batch.group) and Time.get_ticks_msec() < deadline:
@@ -387,9 +407,12 @@ func a_find_after_the_faces_are_made_leaves_no_stale_face() -> void:
 		for rows: FaceRows in made.values():
 			old[rows.get_instance_id()] = true
 	check(not old.is_empty(), "the faces are made and not yet taken: %d" % old.size())
+	check(first.try_wait() and not changed.try_wait(), "the first faces use the rule and room data held when queued")
 	find_on_the_cliff(map)
 	check(fill.face_batch == null and not fill.faces_begun, "a secret found drops the faces already made and not taken")
 	faces_done(fill)
+	check(changed.try_wait(), "restarted faces read the updated room entry")
+	overlay = original
 	var stale: int = 0
 	for id: String in fill.kept_faces:
 		for rows: FaceRows in (fill.kept_faces[id] as Dictionary).values():
