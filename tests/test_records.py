@@ -32,6 +32,10 @@ def git(root: Path, *args: str) -> str:
                           env={**os.environ, **ENV}).stdout.strip()
 
 
+def fixture_adr(stem: str | int) -> str:
+    return (Path("docs/adr") / f"{stem}.md").as_posix()
+
+
 def record(ident: str, kind: str = "fix", status: str = "open", body: str = "") -> str:
     return (f'---\nid: "{ident}"\nkind: "{kind}"\nstatus: "{status}"\npriority: "P2"\narea: "x"\nrenamed_from: []\n'
             f'owner: "unassigned"\n---\n\n# {ident} — a title\n\n## Handoff / resume\n\nStart\n{body}')
@@ -96,14 +100,14 @@ class RecordsBranchTest(unittest.TestCase):
             with records.write(f"outer {number}", root) as copy:
                 with records.write(f"inner {number}", root):
                     self.assertEqual(records.sync(root), copy)
-                    (root / f"docs/adr/{number}.md").write_text(str(number))
+                    (root / fixture_adr(number)).write_text(str(number))
                 return copy
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             self.assertEqual(list(pool.map(change, range(4))), [records.copy_of(root)] * 4)
         self.assertTrue(all((root / path).is_symlink() for path in records.LINKS))
         for number in (2, 3):
-            self.assertEqual(self.on_branch(f"docs/adr/{number}.md"), str(number))
+            self.assertEqual(self.on_branch(fixture_adr(number)), str(number))
         self.assertCountEqual(git(root, "log", "-2", "--format=%s", records.REF).splitlines(), ["outer 2", "outer 3"])
 
     def test_failed_fetch_does_not_stamp_the_copy_or_start_a_write(self):
@@ -124,10 +128,10 @@ class RecordsBranchTest(unittest.TestCase):
                 records.commit(self.a, [path], "offline")
         self.assertEqual(mine.read_text(), "pending")
         with records.write("online", self.b):
-            (self.b / "docs/adr/new.md").write_text("new")
+            (self.b / fixture_adr("new")).write_text("new")
         records.fresh(self.a)
         self.assertTrue((self.a / records.STAMP).is_file())
-        self.assertEqual((self.a / "docs/adr/new.md").read_text(), "new")
+        self.assertEqual((self.a / fixture_adr("new")).read_text(), "new")
         self.assertEqual(mine.read_text(), "pending")
 
     def test_newer_tracking_ref_survives_an_earlier_writers_push(self):
@@ -138,22 +142,22 @@ class RecordsBranchTest(unittest.TestCase):
             done = original(cwd, *args, **kwargs)
             if cwd == copy and args[0] == "push" and not done.returncode:
                 with records.write("later", self.b):
-                    (self.b / "docs/adr/later.md").write_text("later")
+                    (self.b / fixture_adr("later")).write_text("later")
                 self.assertTrue(records.fetch(self.a))
             return done
 
         with patch.object(records, "git", race), records.write("first", self.a):
-            (self.a / "docs/adr/first.md").write_text("first")
+            (self.a / fixture_adr("first")).write_text("first")
         self.assertEqual(git(self.a, "rev-parse", records.REF), git(self.origin, "rev-parse", records.BRANCH))
-        self.assertEqual((self.a / "docs/adr/later.md").read_text(), "later")
-        self.assertEqual((self.a / "docs/adr/first.md").read_text(), "first")
+        self.assertEqual((self.a / fixture_adr("later")).read_text(), "later")
+        self.assertEqual((self.a / fixture_adr("first")).read_text(), "first")
 
     def test_single_branch_checkout_also_advances_its_tracking_ref(self):
         git(self.a, "config", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main")
         with records.write("narrow", self.a):
-            (self.a / "docs/adr/new.md").write_text("new")
+            (self.a / fixture_adr("new")).write_text("new")
         self.assertEqual(git(self.a, "rev-parse", records.REF), git(self.origin, "rev-parse", records.BRANCH))
-        self.assertEqual((self.a / "docs/adr/new.md").read_text(), "new")
+        self.assertEqual((self.a / fixture_adr("new")).read_text(), "new")
 
     def test_a_checkout_reads_records_through_its_links(self):
         self.assertTrue((self.a / "docs/tasks").is_symlink())
@@ -478,7 +482,7 @@ class RecordsBranchTest(unittest.TestCase):
         copy = records.copy_of(self.a)
         edited = copy / "docs/adr/0001-x.md"
         removed = copy / "docs/tasks/backlog/fixes/FIX.1.md"
-        loose = copy / "docs/adr/draft.md"
+        loose = copy / fixture_adr("draft")
         untouched = copy / "docs/tasks/backlog/fixes/FIX.2.md"
         original, deleted = edited.read_bytes(), removed.read_bytes()
         edited.write_bytes(b"draft\r\n")
@@ -491,14 +495,14 @@ class RecordsBranchTest(unittest.TestCase):
                 removed.write_bytes(deleted)
                 loose.unlink()
                 untouched.unlink()
-                (copy / "docs/adr/new.md").write_text("new")
+                (copy / fixture_adr("new")).write_text("new")
                 if not whole:
                     raise RuntimeError("interrupted")
             self.assertEqual(edited.read_bytes(), b"draft\r\n")
             self.assertFalse(removed.exists())
             self.assertEqual(loose.read_bytes(), b"")
             self.assertTrue(untouched.exists())
-            self.assertFalse((copy / "docs/adr/new.md").exists())
+            self.assertFalse((copy / fixture_adr("new")).exists())
 
     def test_a_failed_write_publishes_nothing_and_puts_the_record_back(self):
         path = self.a / "docs/tasks/backlog/fixes/FIX.1.md"
