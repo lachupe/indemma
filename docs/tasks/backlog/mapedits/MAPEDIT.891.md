@@ -12,10 +12,10 @@ landed: "0b5f16233bb8 2026-12-19"
 review: {"reviewer": "trunk-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "0485f18fc282", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "found refresh, bake, pictures 121459 121460 109118 17173 106928", "source": "<storage>/topics/mapedits-1226/review-891.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "7a023b8d-2233-4480-8d71-f80cd1c8ef79", "Open mapedit tickets", "mapedit-891"]
 stage: "handed-over"
-branch: "mapedit/891-trunk-inside-1226@0485f18fc2829747279f8d4cbabab438610c8bf2"
+branch: "mapedit/891-trunk-inside-1226@938ef69716b05c2fbcc3daca9a4536f080feec08"
 worktree: "mume3d-trunk-inside-1226"
 stage_note: "for the bake after nb1226, behind FIX.1769 and FEAT.754"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "mapedit/891-trunk-inside-1226@0485f18fc2829747279f8d4cbabab438610c8bf2", "started": "2026-12-26T10:40:19Z"}
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "mapedit/891-trunk-inside-1226@938ef69716b05c2fbcc3daca9a4536f080feec08", "started": "2026-12-26T10:43:55Z"}
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon
