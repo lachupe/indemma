@@ -72,3 +72,7 @@ Validation: size 5,752 / 5,564 / 5,584; pictures to come
 - check: shader_compile_smoke
 - source: storage/topics/shaders-1221/puddles/review.md
 - recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
+
+## Note 2026-12-26
+
+Limits of the proof: shader_compile_smoke only shows that the shader compiles; no test sees the veins, the look rests on the pictures and sampling. Mud, stony and ruined ways were sampled, not drawn. Final cure also shifts unpaved wetness toward the ruts (0.1 across, 0.45 in ruts).
