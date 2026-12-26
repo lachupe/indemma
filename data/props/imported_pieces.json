@@ -15982,6 +15982,72 @@
 			"kit": "tharbad-details-1226",
 			"item": 13,
 			"what": "scrawled chalk and charcoal corner letters on the north street wall of Main Street (11521)"
+		},
+		"bree_westhill_arch_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/westhill-arch-pier-west.glb",
+			"width": 0.9474,
+			"depth": 1.1,
+			"height": 3.6,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 1,
+			"what": "weathered oak and fieldstone west pier of the Westhill wooden archway (117667)"
+		},
+		"bree_westhill_arch_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/westhill-arch-pier-east.glb",
+			"width": 0.9474,
+			"depth": 1.1,
+			"height": 3.6,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 2,
+			"what": "weathered oak and fieldstone east pier of the Westhill wooden archway (117667)"
+		},
+		"bree_westhill_arch_beam": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/bree_details/westhill-arch-beam.glb",
+			"width": 6.76,
+			"depth": 1.44,
+			"height": 1.8,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 3,
+			"what": "curved oak arch truss and shingled gable cap beam spanning the Westhill entrance archway (117667)"
+		},
+		"bree_stone_passage_east": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_details/stone-passage-east.glb",
+			"width": 4.5,
+			"depth": 1.12,
+			"height": 3.45,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 4,
+			"what": "massive coursed stone east wall and quoined cheek pier at Stone Passage (117618)"
+		},
+		"bree_stone_passage_west": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_details/stone-passage-west.glb",
+			"width": 4.5,
+			"depth": 1.12,
+			"height": 2.25,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 5,
+			"what": "stepped stone west wall tapering down to a low three-foot fence toward Bree-hill at Stone Passage (117618)"
+		},
+		"bree_pond_pier": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_details/pond-pier.glb",
+			"width": 5.3487,
+			"depth": 1.5743,
+			"height": 1.08,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 6,
+			"what": "shoddy weathered wooden pier jutting west from the east bank into Small Pond (117730)"
 		}
 	}
 }

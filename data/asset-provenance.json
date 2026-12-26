@@ -36972,6 +36972,23 @@
 			"notes": [
 				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/tharbad_details.py."
 			]
+		},
+		{
+			"id": "bree-details-1226",
+			"name": "Bree street gateways, pier, and town landmark details",
+			"author": "modelled by the project with tools/house_lab/bree_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/bree_details.py."
+			]
 		}
 	],
 	"_staged": {
