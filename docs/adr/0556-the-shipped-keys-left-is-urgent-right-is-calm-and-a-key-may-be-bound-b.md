@@ -1,5 +1,5 @@
 # 0556 — The shipped keys: left is urgent, right is calm, and a key may be bound by its position
-Status: accepted
+Status: accepted, revised in part by 0564
 Date: 2026-12-25   Decided by: the user; Shift+F, Shift+X, unbinding Ctrl+T, Ctrl+D and Ctrl+M, the starters' key choice and item 6 are Claude's, told to the user
 Tags: ui, input, hud, client   Tickets: FEAT.780
 
