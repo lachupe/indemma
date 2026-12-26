@@ -12,36 +12,26 @@ verification: {}
 # BAKE.219 — Step 5: the coarse bodies copy the whole edge table to the last value, 8 of its 25 to 48 seconds
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: `coarse_bodies.extras()` (step 5, lap `land_extras, coarse_bodies`, 25 to 48 s at one core in the bakes of 12-25 and 12-26) no longer
+deep copies the whole edge table; it copies the records and portals it writes. Its output keeps its bytes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Marks, masses, ridges, report and the marked table equal the old ones on the shipped edge table; the caller's table is not changed.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_gem_fronts.py. Deep: `coarse.py` (storage/bake-review-1221/bake-219) on the shipped edge table and floors.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+2026-12-26, arch, load 8 to 9: 29.5 s old, 18.2 s new. Marked table 6b42b80c7acfc9c2, masses 578e9437c54bafa1 and ridges 94da1a98e5a37311 in both.
+Of the rest 8.7 s are the desolation records, read back while the map, readings and words stay the same, and about 5 s writing and reading the
+marked table again only to take its marks (`world_bake.hand_over()`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: perf/coarse-copy-1226. Next action: review, landing gate, hand over for the next bake (the code of step 5 changes).
