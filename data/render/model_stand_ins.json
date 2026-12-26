@@ -695,6 +695,7 @@
     "res://assets/house_parts/town_finish/tharbad-leaf-black-metal.glb": ["block",[-0.275,0.0,-0.06],[0.55,2.6,0.12],"ce740e8fb210bbf8"],
     "res://assets/house_parts/town_finish/tharbad-leaf-black.glb": ["block",[-0.55,0.0,-0.06],[1.1,2.6,0.12],"794962099288e8c4"],
     "res://assets/house_parts/town_finish/tharbad-leaf-green.glb": ["block",[-0.55,0.0,-0.06],[1.1,2.6,0.12],"32ad1cf95afdc9fa"],
+    "res://assets/house_parts/town_finish/tharbad-leaf-stone.glb": ["block",[-0.265,0.0,-0.06],[0.53,2.55,0.12],"c6614dd213e905c1"],
     "res://assets/house_parts/town_finish/tharbad-leaf-red-plaster.glb": ["block",[-0.49,0.0,-0.06],[0.98,2.66,0.12],"64249b5e1670d313"],
     "res://assets/house_parts/town_finish/tharbad-pigeon-holes.glb": ["block",[-1.0,0.0,0.0],[2.0,3.85,0.35],"079996837e3fef8a"],
     "res://assets/house_parts/town_finish/tharbad-sewage-bank.glb": ["block",[-8.0,0.0,-8.0],[16.0,0.07,16.0],"adb0c76a43b329ec"],

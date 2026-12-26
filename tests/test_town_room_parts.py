@@ -216,7 +216,7 @@ class TownRoomParts(unittest.TestCase):
         rooms = read("data/overlays/layout_hand.json")["rooms"]
         said = {phrase for room in rooms.values() for phrase in room.get("door_leaves", {}).values()}
         named = kits["numenorean"]["named_leaves"]
-        rows = [*named, kits["finish_red_plaster"]["own_leaf"]]
+        rows = [*named, kits["finish_red_plaster"]["own_leaf"], kits["finish_old_brick"]["own_leaf"]]
         self.assertEqual({Path(row["file"]).name for row in rows}, LEAVES)
         for row in rows:
             np.testing.assert_allclose(np.ptp(vertices(parts.FOLDER / f"{Path(row['file']).name}.glb"), axis=0), row["size"], atol=0.001)

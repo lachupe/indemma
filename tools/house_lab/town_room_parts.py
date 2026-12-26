@@ -38,6 +38,7 @@ PIPE_OUT, PIPE_HIGH, PIPE_BORE, PIPE_WALL = 0.42, 1.25, 0.1, 0.035
 LEAD, SEWAGE, STAIN = (0.13, 0.13, 0.125), (0.15, 0.12, 0.055), (0.2, 0.19, 0.14)
 LEAF_WIDE, LEAF_HIGH, LEAF_DEEP = 1.1, 2.6, 0.12
 BURNISHED, SHEEN, GREEN_PAINT, BLACK_PAINT = (0.05, 0.05, 0.058), (0.13, 0.13, 0.15), (0.07, 0.14, 0.075), (0.04, 0.038, 0.036)
+STONE_LEAF_WIDE, STONE_LEAF_HIGH = 0.53, 2.55
 RED_LEAF_WIDE, RED_LEAF_HIGH, RED_PLASTER = 0.98, 2.66, (0.27, 0.042, 0.034)
 PANE_WIDE, PANE_HIGH = 1.6, 1.5
 DAYLIGHT = ((0.62, 0.7, 0.74), (0.55, 0.63, 0.66), (0.68, 0.73, 0.72))
@@ -425,6 +426,17 @@ def plain_leaf(name: str) -> Maker:
     return made
 
 
+def stone_leaf(name: str) -> Maker:
+    made = Maker(name)
+    half, deep = STONE_LEAF_WIDE / 2, LEAF_DEEP / 2
+    made.block((-half, 0.0, -deep + 0.015), (half, STONE_LEAF_HIGH, deep - 0.015), STONE, 0.05)
+    for way in (-1, 1):
+        near, far = sorted((way * (deep - 0.017), way * deep))
+        for foot, head in ((0.12, 1.2), (1.32, STONE_LEAF_HIGH - 0.12)):
+            made.block((-half + 0.06, foot, near), (half - 0.06, head, far), STONE, 0.1)
+    return made
+
+
 def metal_leaf(name: str) -> Maker:
     made = Maker(name)
     half, deep = LEAF_WIDE / 4, LEAF_DEEP / 2
@@ -774,7 +786,7 @@ PARTS = {"memoir-marble-curve": marble_curve, "marquee-canvas-corner": canvas_co
          "tharbad-tapestry-withered": withered_cloth, "tharbad-back-door": back_door, "tharbad-tapestry-blue": blue_cloth,
          "tharbad-blood-streaks": blood_streaks, "tharbad-weapon-heap": weapon_heap, "tharbad-armour-wall": armour_wall,
          "tharbad-leaf-black-metal": metal_leaf, "tharbad-leaf-green": lambda name: leaf(name, GREEN_PAINT),
-         "tharbad-leaf-black": lambda name: leaf(name, BLACK_PAINT), "tharbad-leaf-red-plaster": plain_leaf}
+         "tharbad-leaf-black": lambda name: leaf(name, BLACK_PAINT), "tharbad-leaf-red-plaster": plain_leaf, "tharbad-leaf-stone": stone_leaf}
 
 
 def level(_along: float) -> float:

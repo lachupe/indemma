@@ -468,7 +468,7 @@
 			"files": {"wall": "../house_parts/town_finish/rust-tube-wall", "wall_half": "../house_parts/town_finish/rust-tube-wall-half", "wall_detail": "../house_parts/town_finish/rust-tube-wall", "corner": "../house_parts/town_finish/rust-tube-corner", "gate": "../house_parts/town_finish/rust-tube-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_mould": {
 			"outside": "numenorean",
@@ -480,7 +480,7 @@
 			"files": {"wall": "../house_parts/town_finish/mould-wall", "wall_half": "../house_parts/town_finish/mould-wall-half", "wall_detail": "../house_parts/town_finish/mould-wall", "corner": "../house_parts/town_finish/mould-corner", "gate": "../house_parts/town_finish/mould-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_old_brick": {
 			"outside": "numenorean",
@@ -492,7 +492,7 @@
 			"files": {"wall": "../house_parts/town_finish/old-brick-wall", "wall_half": "../house_parts/town_finish/old-brick-wall-half", "wall_detail": "../house_parts/town_finish/old-brick-wall", "corner": "../house_parts/town_finish/old-brick-corner", "gate": "../house_parts/town_finish/old-brick-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true},
 			"named_leaves": [{"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
 		},
 		"finish_mossy_brick": {
@@ -505,7 +505,7 @@
 			"files": {"wall": "../house_parts/town_finish/mossy-brick-wall", "wall_half": "../house_parts/town_finish/mossy-brick-wall-half", "wall_detail": "../house_parts/town_finish/mossy-brick-wall", "corner": "../house_parts/town_finish/mossy-brick-corner", "gate": "../house_parts/town_finish/mossy-brick-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"tharbad_house": {
 			"dir": "numenorean",

@@ -133,6 +133,12 @@
    "shape": "square",
    "width": 0.98
   },
+  "house_parts/town_finish/tharbad-leaf-stone": {
+   "depth": 0.12,
+   "height": 2.55,
+   "shape": "square",
+   "width": 0.53
+  },
   "house_parts/vale_village/gate-leaf": {
    "depth": 3.12,
    "height": 5.31,
