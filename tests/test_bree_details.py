@@ -24,6 +24,11 @@ PARTS = (
     ("bree_road_oak_tree", "road-oak-tree.glb", "broadleaf", 3),
     ("bree_walking_stick_statue", "walking-stick-statue.glb", "post", 3),
     ("bree_hitching_post", "hitching-post.glb", "fence", 3),
+    ("bree_training_wooden_horse", "training-wooden-horse.glb", "bench", 4),
+    ("bree_climbing_wall", "climbing-wall.glb", "wall", 4),
+    ("bree_animal_track_plaques", "animal-track-plaques.glb", "wall", 4),
+    ("bree_water_saw_frame", "water-saw-frame.glb", "block", 4),
+    ("bree_sawmill_log_bay", "sawmill-log-bay.glb", "post", 4),
 )
 
 
@@ -292,6 +297,61 @@ class BreeDetailsTest(unittest.TestCase):
         self.assertLessEqual(float(hi[1]), 1.4)
         for x in (0.0, 2.0, 4.0, 6.0, 7.5):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, 0.0)), x)
+
+    def test_117703_woodsman_yard_training_gear_clears_east_tents_and_offset_south_gate(self) -> None:
+        key = "mume:2654619"
+        row = self.readings[key]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertNotIn("suppress", row)
+        dims = self.layout[key]["size"]["cells"]
+        self.assertEqual(dims, [1.5, 1.0])
+        wall_top = float(_load("data/house_kit/bree_crowns.json")["crowns"]["117703"]["wall_top"])
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+        boxes = self._world_boxes(key, dims=dims, room_scale=1.0)
+        self.assertEqual(len(boxes), 3)
+        by_name = {name: (lo, hi) for name, lo, hi in boxes}
+        for name, lo, hi in boxes:
+            self.assertGreaterEqual(float(lo[0]), -11.4, name)
+            self.assertLessEqual(float(hi[0]), 6.5, name)
+            self.assertLess(float(hi[1]), wall_top, name)
+        plaques_lo, plaques_hi = by_name["bree_animal_track_plaques"]
+        self.assertLess(float(plaques_lo[2]), -7.40)
+        self.assertGreater(float(plaques_hi[2]), -7.40)
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        for pt in ((4.0, 0.0, 7.5), (4.0, 0.0, 4.0), (2.0, 0.0, 2.0), (8.5, 0.0, -4.0), (8.5, 0.0, 0.0), (8.5, 0.0, 4.0)):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), pt)
+
+    def test_117706_sawmill_water_saw_and_log_bays_fit_under_roof_and_clear_west_gate(self) -> None:
+        key = "mume:9628124"
+        row = self.readings[key]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertEqual(row["suppress"], ["column"])
+        wall_top = float(_load("data/house_kit/bree_crowns.json")["crowns"]["117706"]["wall_top"])
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+        boxes = self._world_boxes(key)
+        saw_list = [b for b in boxes if b[0] == "bree_water_saw_frame"]
+        bays = sorted([b for b in boxes if b[0] == "bree_sawmill_log_bay"], key=lambda b: float(b[1][2]))
+        self.assertEqual((len(saw_list), len(bays)), (1, 2))
+        for name, lo, hi in boxes:
+            self.assertGreaterEqual(float(lo[0]), -7.4, name)
+            self.assertLessEqual(float(hi[0]), 7.4, name)
+            self.assertGreaterEqual(float(lo[2]), -7.4, name)
+            self.assertLessEqual(float(hi[2]), 7.4, name)
+            self.assertLess(float(hi[1]), wall_top, name)
+        for _name, _lo, hi in bays:
+            self.assertGreaterEqual(float(hi[1]), 3.90)
+        saw_lo, saw_hi = saw_list[0][1], saw_list[0][2]
+        north_bay_hi = bays[0][2]
+        south_bay_lo = bays[1][1]
+        self.assertLess(float(north_bay_hi[2]), float(saw_lo[2]))
+        self.assertLess(float(saw_hi[2]), float(south_bay_lo[2]))
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        for pt in ((-7.5, 0.0, 0.0), (-4.0, 0.0, 0.0), (-1.5, 0.0, 0.0), (2.0, 0.0, -3.0), (2.0, 0.0, 3.0)):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), pt)
 
 
 if __name__ == "__main__":

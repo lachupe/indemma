@@ -5222,6 +5222,25 @@
 				{"prop": "wall_relief", "pieces": ["bree_hitching_post"], "anchor": "floor", "at": [-4.2, -5.2], "facing": 180.0, "height": 1.22, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117728 Western Square, 2026-12-26): \"In one corner of the square, some holes have been dug into the ground where a wide hitching post stands a few feet above the ground. The footprints of horses litter the ground.\""}
 			],
 			"note": "FEAT.633 (Bree B3, 2026-12-26): Western Square (117728) corner wide timber hitching post with dug post-holes, rope tethers, and hoofprints; preserves the square tree and east Bluff Street exit. Undo: drop this entry"
+		},
+		"mume:2654619": {
+			"curated": true,
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["bree_training_wooden_horse"], "anchor": "floor", "at": [-3.2, 1.6], "facing": 145.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117703 Woodsman's Roofed Yard, 2026-12-26): \"a wooden horse meant to teach children riding\""},
+				{"prop": "wall_relief", "pieces": ["bree_climbing_wall"], "anchor": "floor", "at": [-6.8, -1.8], "facing": 90.0, "height": 3.45, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117703 Woodsman's Roofed Yard, 2026-12-26): \"and a wooden wall with attached metal spikes for climbing are spread out, all made to teach wilderness skills.\""},
+				{"prop": "wall_relief", "pieces": ["bree_animal_track_plaques"], "anchor": "wall", "side": "north", "along": 0.38, "off": 0.6, "up": 1.15, "facing": 0.0, "height": 1.75, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117703 Woodsman's Roofed Yard, 2026-12-26): \"large plaques of animals tracks\""}
+			],
+			"note": "FEAT.633 (Bree B4, 2026-12-26): Woodsman's Roofed Yard (117703) wooden training horse, spiked climbing wall, and north-wall animal track plaques; preserves tent@east, archway@south, ranger banner, bow_rack, and target. Undo: drop this entry"
+		},
+		"mume:9628124": {
+			"curated": true,
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["bree_water_saw_frame"], "anchor": "floor", "at": [3.6, 0.0], "facing": 180.0, "height": 3.55, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117706 Long Dusty Sawmill, 2026-12-26): \"Built as a larger copy of the old mill in Hobbiton, yet here the water is used to power a saw.\""},
+				{"prop": "wall_relief", "pieces": ["bree_sawmill_log_bay"], "anchor": "floor", "at": [-0.2, 5.2], "facing": 180.0, "height": 4.02, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117706 Long Dusty Sawmill, 2026-12-26): \"the roof over the saw is supported by logs every two yards, each wide and solid and over four yards tall.\""},
+				{"prop": "wall_relief", "pieces": ["bree_sawmill_log_bay"], "anchor": "floor", "at": [-0.2, -5.2], "facing": 180.0, "height": 4.02, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117706 Long Dusty Sawmill, 2026-12-26): \"the roof over the saw is supported by logs every two yards, each wide and solid and over four yards tall.\""}
+			],
+			"note": "FEAT.633 (Bree B4, 2026-12-26): Long Dusty Sawmill (117706) waterwheel-driven reciprocating saw frame and twin solid log-post bays under wall_top=4.15; suppress generic column while preserving lumber and west gate. Undo: drop this entry"
 		}
 	},
 	"schema": 2,

@@ -16106,6 +16106,61 @@
 			"kit": "bree-details-1226",
 			"item": 11,
 			"what": "wide three-post oak hitching rail with dug post-holes, rope tethers, and hoofprints for Western Square (117728)"
+		},
+		"bree_training_wooden_horse": {
+			"stand_in": "bench",
+			"path": "res://assets/house_parts/bree_details/training-wooden-horse.glb",
+			"width": 0.7832,
+			"depth": 1.6409,
+			"height": 1.1854,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 12,
+			"what": "child-sized wooden riding horse with leather saddle, rope mane, reins, and mounting block for Woodsman's Roofed Yard (117703)"
+		},
+		"bree_climbing_wall": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_details/climbing-wall.glb",
+			"width": 3.8,
+			"depth": 1.22,
+			"height": 3.45,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 13,
+			"what": "buttressed timber climbing wall studded with eighteen forged-iron spikes for Woodsman's Roofed Yard (117703)"
+		},
+		"bree_animal_track_plaques": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_details/animal-track-plaques.glb",
+			"width": 4.4,
+			"depth": 0.33,
+			"height": 1.75,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 14,
+			"what": "three large framed wooden plaques displaying bear, wolf, and deer tracks on rails for Woodsman's Roofed Yard (117703)"
+		},
+		"bree_water_saw_frame": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_details/water-saw-frame.glb",
+			"width": 5.42,
+			"depth": 2.84,
+			"height": 3.55,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 15,
+			"what": "waterwheel-driven reciprocating timber saw frame, stone millrace, toothed blade, log bed, and sawdust heap for Long Dusty Sawmill (117706)"
+		},
+		"bree_sawmill_log_bay": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/sawmill-log-bay.glb",
+			"width": 10.8,
+			"depth": 0.84,
+			"height": 4.02,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 16,
+			"what": "five-post row of solid barked log roof columns on stone padstones with knee braces and roof plate for Long Dusty Sawmill (117706)"
 		}
 	}
 }
