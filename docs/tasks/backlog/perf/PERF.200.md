@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
-review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "e4ee93581431", "verdict": "land", "check": ["graphics_settings_smoke"], "measured": "switch on: 0 surface pipelines, 100 / 37 background specialisations, worst frame 7.3 / 13.6 ms (Mobile / Forward+)", "source": "storage/topics/shaders-1221/200-207-review.md", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
+owner: "Shader"
 verification: {"measurement": "Switching the sun's shadows on Mobile and Forward+ compiles no surface pipeline; on Compatibility graphics_settings_smoke shows the notice before the switch"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_fact_owners.py"
 deep_check: "graphics_settings_smoke"
+implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
+stage: "in-progress"
+branch: "perf/200-207-switch-warm-1226"
+worktree: "mume3d-216-p2"
+assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "perf/200-207-switch-warm-1226", "started": "2026-12-26T04:17:40Z"}
 ---
 
 # PERF.200 — The sun's shadow switch moves into GraphicsSettings, as a FeatureGroups group that FeatureWarm compiles before it shows
