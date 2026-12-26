@@ -263,5 +263,7 @@
 	"denial.BUT_SOME": "[^.;:!?]{0,40}?\\bexcept\\b",
 	"denial.ONLY_WHILE": "\\b(?:when|once|if|until|after|whenever)\\b[^,.;:!?]*$",
 	"denial.NOT_THE_THING": "(?:on|in|at|of|from|over|under|across|along|through|with|beneath|near|by|the)\\b",
+	"denial.NONE_OF": "\\bnone of (?:the )?$",
+	"denial.NOT_HERE": "[^.;:!?]*?\\b(?:grow|grows|grown)\\b",
 	"denial.OF_A_SORT": "[a-z](?<!\\ba)(?<!\\ban)(?<!\\bany)(?<!\\bsingle)(?<!\\bsuch)(?![a-z'-])"
 }
