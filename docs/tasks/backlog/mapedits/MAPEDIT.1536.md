@@ -12,12 +12,12 @@ verification: {"visual": "Every requested change seen in the reported room, whol
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
-implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226", "Open mapedit tickets"]
 landed: "f76642c91171 2026-12-26"
 landed_work: "f76642c91171"
-review: {"reviewer": "deck-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "2b746d973612", "verdict": "land", "check": ["tree_deck_set_smoke"], "remaining": "bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look", "source": "<storage>/topics/mapedits-1226/review-1536-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "f76642c91171 2026-12-26"}
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226", "Open mapedit tickets"]
+review: {"reviewer": "landed-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "48eea8ff58", "verdict": "hold", "check": ["tree_deck_set_smoke"], "remaining": "leaf-coloured triangles stay on the trunk piece when the crown opens (118067 from above)", "source": "<storage>/topics/mapedits-1226/review-landed-1227.md", "landed": "f76642c91171 2026-12-26", "holders": ["landed-reviewer-1227"], "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 stage: "shots"
-stage_note: "landed 2026-12-26; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the answer to its open question; the rest of the work: bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look; a review of what landed (1 commit(s) with changes after the judged 2b746d973612); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the answer to its open question; the rest of the work: leaf-coloured triangles stay on the trunk piece when the crown opens (118067 from above); a closing verdict (the review of 2026-12-27 by landed-reviewer-1227 says hold); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
@@ -183,3 +183,16 @@ The deck branch f76642c911 (replaces 2b746d9736, one lint line) is in bake nb122
 ## Picture 2026-12-27
 
 Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>/ticket-shots/mapedits-1227/: deck-in.png, deck-low.png (118067), lonely-in.png (22494), talan-in.png (22498): ragged railed deck with one whole tree through it; in Lorien whole pale trunks through eight-sided boards, no split trunk. Left: a few large loose leaf cards hang by the trunk of 118067 seen from inside; bush leaves poke through the boards of 118067 and 22494.
+
+## Independent review 2026-12-27 · 48eea8ff58 · landed-reviewer-1227
+
+- reviewer: landed-reviewer-1227
+- model: opus
+- day: 2026-12-27
+- sha: 48eea8ff58
+- verdict: hold
+- check: tree_deck_set_smoke
+- remaining: leaf-coloured triangles stay on the trunk piece when the crown opens (118067 from above)
+- source: <storage>/topics/mapedits-1226/review-landed-1227.md
+- holders: landed-reviewer-1227
+- recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
