@@ -10,12 +10,13 @@ verification: {"scenario": "No final way spot lies on a doorway of either room"}
 topic_plan: "self"
 fast_check: "a rule test on made-up rooms"
 deep_check: "quick gate"
-stage: "in-progress"
-branch: "fix/979-cabin-secret-side-1225"
-worktree: "mume3d-bf-979"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/979-cabin-secret-side-1225", "started": "2026-12-25T18:18:42Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1d3cf08ac788", "verdict": "land", "check": ["test_way_doorways.py"], "remaining": "17 ground stairs (ground_ends.py never asks for doorways) and about 8 more; pictures of 13253 up and 13254 up after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-979.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225j@c3415e17a2"
+worktree: "mume3d-bf-979"
+stage_note: "in package nb1226 (13:00, 26 Dec)"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T08:29:29Z"}
 ---
 
 # BAKE.175 — A way's corner is chosen by the lower room's doorways only
