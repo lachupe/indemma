@@ -31,10 +31,10 @@ def openings(low_ceiling=LOW):
                 yield "%s %s at %s" % (kind, owner, (x, y)), f, mesh.build(f), high.centre[0], high.centre[1] + high.half[1]
 
 
-def two_lower_rooms():
+def two_lower_rooms(owners=OWNERS, spots=SPOTS):
     """A high room with a lower one on each of two sides that meet at a corner, its bare mouths nearly as wide as the room."""
-    for owner in OWNERS:
-        for x, y in SPOTS:
+    for owner in owners:
+        for x, y in spots:
             for across, along in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
                 lower = [room(2, x, y + along, owner=owner, ceiling=LOW), room(3, x + across, y, owner=owner, ceiling=LOW)]
                 p = place([room(1, x, y, owner=owner, ceiling=HIGH)] + lower, [("1", "2"), ("1", "3")])
@@ -185,6 +185,18 @@ class Brows(unittest.TestCase):
                 for other in laid[:k]:
                     self.assertFalse(meet(pts[brow.chain], pts[other.chain]), said)
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], said)
+
+    def test_a_brow_ends_at_the_high_rooms_roof_where_the_wall_there_leans_over_the_room_beside(self):
+        beside = 0
+        for said, f in two_lower_rooms(("natural",), ((12, 13),)):
+            with mock.patch.object(mesh, "walls", wraps=mesh.walls) as walls:
+                mesh.build(f)
+            mouths = walls.call_args.args[4]
+            for brow, (_foot, head) in zip(mouths.laid, mesh.walls(*walls.call_args.args)[5], strict=True):
+                ends = mouths.soft[brow.chain[[0, -1]]]
+                beside += int((mesh.own_cell(f, *ends.T) != mouths.cuts[brow.cut].room).sum())
+                self.assertGreater(head[[0, -1], 1].min(), (LOW + HIGH) / 2.0, said)
+        self.assertGreater(beside, 0)
 
     def test_every_mouth_has_its_brow_where_two_openings_run_round_a_pillar(self):
         for said, f in round_a_pillar():

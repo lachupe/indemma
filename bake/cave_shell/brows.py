@@ -137,6 +137,18 @@ def passage_at(found, px, py):
     return way
 
 
+def before(cut):
+    """The `way` of a plan point that stands on the brow of cut `cut` itself, in the room in front of it, wherever the point is moved to."""
+    return -2 - cut
+
+
+def roofed_by(found, way, own):
+    """The room whose roof stands over each plan point: past a brow the lower one, on it (before()) the high one, else the one whose cell it
+    lies in (`own`)."""
+    named = np.array([cut.other for cut in found] + [cut.room for cut in reversed(found)] + [-1])[way]
+    return np.where(named >= 0, named, own)
+
+
 def across(found, px, py, way):
     """Plan points with those of a passage (`way`) put on their crossing, square to it: where its ceiling is read."""
     px, py = np.array(px, float), np.array(py, float)
