@@ -295,6 +295,7 @@ func show_items(new_items: PackedStringArray) -> void:
 	for marker: Array in [[pile, lying, "On the ground", heaped], [herbs, growing, "Herbs here", growing]]:
 		var node: Node3D = marker[0]
 		var named: PackedStringArray = marker[1]
+		var shapes: PackedStringArray = marker[3]
 		node.visible = not named.is_empty()
 		if named.is_empty():
 			# The tooltip picks by the extent and reads the words, hidden or not; left behind, they
@@ -303,9 +304,9 @@ func show_items(new_items: PackedStringArray) -> void:
 			node.remove_meta("tooltip")
 			continue
 		if node == pile:
-			build(marker[3])
+			build(shapes)
 		else:
-			build_herbs(marker[3])
+			build_herbs(shapes)
 		node.set_meta("tooltip", describe(named, str(marker[2])))
 	place_icons(heap_icons, LootRows.shown(rows, false, MAX_ICONS))
 	place_icons(herb_icons, LootRows.shown(rows, true, MAX_ICONS))
