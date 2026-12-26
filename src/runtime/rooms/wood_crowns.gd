@@ -123,7 +123,9 @@ static func leaf_colour(room: MapRoomView, kind: String) -> Color:
 		material = (batch.material_override if batch.material_override != null else batch.multimesh.mesh.surface_get_material(int(leaf[0]))) as ShaderMaterial
 	if material == null:
 		return Color(leaf[1])
-	var drawn: Color = Palette.drawn(leaf[1], material.get_shader_parameter("tint"), float(material.get_shader_parameter("saturation")))
+	var tint: Color = material.get_shader_parameter("tint")
+	var saturation: float = float(material.get_shader_parameter("saturation"))
+	var drawn: Color = Color(leaf[2]).lerp(leaf[1], saturation) * tint if leaf.size() == 3 else Palette.drawn(leaf[1], tint, saturation)
 	var lift: float = float(material.get_shader_parameter("lift"))
 	return Color(clampf(drawn.r + lift, 0.0, 1.0), clampf(drawn.g + lift, 0.0, 1.0), clampf(drawn.b + lift, 0.0, 1.0))
 
@@ -133,6 +135,16 @@ static func leaf_colour(room: MapRoomView, kind: String) -> Color:
 static func leaf_texel(mesh: Mesh) -> Array:
 	if mesh.has_meta(LEAF_TEXEL):
 		return mesh.get_meta(LEAF_TEXEL)
+	if mesh.has_meta(Palette.CANOPY_CUTOUT):
+		for surface: int in range(mesh.get_surface_count()):
+			var own := mesh.surface_get_material(surface) as StandardMaterial3D
+			if own == null or not own.has_meta(Palette.CANOPY_CUTOUT):
+				continue
+			var kept: Variant = TypedRead.meta(own, LEAF_TEXEL)
+			var mean: PackedColorArray = kept if kept is PackedColorArray else card_average(GpuReadback.arrays(mesh, surface), own)
+			if mean.size() == 2:
+				mesh.set_meta(LEAF_TEXEL, [surface, mean[0], mean[1]])
+				return mesh.get_meta(LEAF_TEXEL)
 	var box: AABB = mesh.get_aabb()
 	var from: float = box.position.y + box.size.y * LEAVES_FROM
 	var found: Array = [0, Color.WHITE]
@@ -168,6 +180,38 @@ static func leaf_texel(mesh: Mesh) -> Array:
 			found = [surface, Color(sum.x / total, sum.y / total, sum.z / total) if read and total > 0.0 else Color.WHITE]
 	mesh.set_meta(LEAF_TEXEL, found)
 	return found
+
+const CARD_SAMPLES: Array[Vector3] = [Vector3(0.6, 0.2, 0.2), Vector3(0.2, 0.6, 0.2), Vector3(0.2, 0.2, 0.6)]
+
+static func card_average(arrays: Array, source: StandardMaterial3D, atlas: Image = null) -> PackedColorArray:
+	var image: Image = atlas if atlas != null else GpuReadback.image(source.albedo_texture)
+	if image == null or image.is_empty() or (image.is_compressed() and image.decompress() != OK):
+		return PackedColorArray()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
+	var total: float = 0.0
+	var rgb := Color(0.0, 0.0, 0.0, 0.0)
+	var grey := Color(0.0, 0.0, 0.0, 0.0)
+	for t: int in range(0, order.size() - 2, 3):
+		var a: int = order[t]
+		var b: int = order[t + 1]
+		var c: int = order[t + 2]
+		if uvs[a] == uvs[b] and uvs[a] == uvs[c]:
+			continue
+		var area: float = (points[b] - points[a]).cross(points[c] - points[a]).length()
+		for w: Vector3 in CARD_SAMPLES:
+			var uv: Vector2 = uvs[a] * w.x + uvs[b] * w.y + uvs[c] * w.z
+			var texel: Color = image.get_pixel(clampi(int(uv.x * image.get_width()), 0, image.get_width() - 1), clampi(int(uv.y * image.get_height()), 0, image.get_height() - 1))
+			if texel.a < source.alpha_scissor_threshold:
+				continue
+			var tint: Color = Color.WHITE if colours.is_empty() else colours[a] * w.x + colours[b] * w.y + colours[c] * w.z
+			var light: float = texel.get_luminance()
+			rgb += Color(texel.r, texel.g, texel.b) * tint * area
+			grey += Color(light, light, light) * tint * area
+			total += area
+	return PackedColorArray([rgb / total, grey / total]) if total > 0.0 else PackedColorArray()
 
 ## The crown's clump in plain white through the crowns' material, one for every room and kept on the clump: each crown's colour
 ## is its instance's, its tree's (hang()).

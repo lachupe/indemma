@@ -175,11 +175,13 @@ func check_crown(id: String, holder: Node3D) -> void:
 	var seen: int = 0
 	for surface: int in range(drawn.mesh.get_surface_count()):
 		var material := drawn.get_surface_override_material(surface) as ShaderMaterial
-		if material != null and material.shader == Palette.CANOPY_SHADER:
+		if material != null and Palette.is_canopy(material.shader):
 			seen += 1
 			check(bool(material.get_shader_parameter("from_above")) == stand.opens_from_above(),
 				"%s: a crown opens from above under a wood's roof and on the line of sight elsewhere" % id)
 	check(seen > 0, "%s: its crown opens for the camera" % id)
+	if drawn.mesh.has_meta(Palette.CANOPY_CUTOUT):
+		check(seen == drawn.mesh.get_surface_count(), "%s opens both the wood and the leaf cards for the camera" % id)
 
 func rooms_over(id: String) -> Array[String]:
 	var layout: MapLayout = catalogue.layout

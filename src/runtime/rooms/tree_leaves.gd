@@ -49,14 +49,19 @@ static func crown(pick: int) -> Mesh:
 ## leaf crown, PERF.35: all of it);
 ## centred on the origin and fitted to the box of the blob. Null where there are none.
 static func cut(whole: Mesh, meshy: bool, share: float = CROWN_FROM) -> Mesh:
+	var cards: bool = whole.has_meta(Palette.CANOPY_CUTOUT)
 	var material: Material = null
 	var arrays: Array = []
 	for surface: int in range(whole.get_surface_count()):
 		var candidate := whole.surface_get_material(surface) as StandardMaterial3D
-		if meshy or (candidate != null and candidate.resource_name.begins_with("leafs")):
-			arrays = GpuReadback.arrays(whole, surface)
-			material = candidate
-			break
+		if cards:
+			if candidate == null or not candidate.has_meta(Palette.CANOPY_CUTOUT):
+				continue
+		elif not meshy and (candidate == null or not candidate.resource_name.begins_with("leafs")):
+			continue
+		arrays = GpuReadback.arrays(whole, surface)
+		material = candidate
+		break
 	if arrays.is_empty():
 		return null
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -73,7 +78,7 @@ static func cut(whole: Mesh, meshy: bool, share: float = CROWN_FROM) -> Mesh:
 	for vertex: Vector3 in vertices:
 		low = minf(low, vertex.y)
 		high = maxf(high, vertex.y)
-	var floor_y: float = low + (high - low) * share if meshy else -INF
+	var floor_y: float = low + (high - low) * share if meshy and not cards else -INF
 	var renumber: Dictionary = {}
 	var kept := PackedInt32Array()
 	var from := PackedInt32Array()

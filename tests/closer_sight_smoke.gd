@@ -70,7 +70,7 @@ static func leaf_rule(mesh: Mesh) -> float:
 	var found: float = -1.0
 	for surface: int in range(mesh.get_surface_count() if mesh != null else 0):
 		var shaded := mesh.surface_get_material(surface) as ShaderMaterial
-		if shaded == null or shaded.shader != CANOPY_SHADER:
+		if shaded == null or not Palette.is_canopy(shaded.shader):
 			continue
 		var kept: float = float(shaded.get_shader_parameter("in_the_way"))
 		if found >= 0.0 and not is_equal_approx(found, kept):

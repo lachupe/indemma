@@ -154,8 +154,14 @@ static func build_hedge_tree(view: MapRoomView, batch: BarrierBatch, side: int, 
 		return
 	at.y += RoomGroundFrame.lowest_ground(view, at, 0.3, tangent, normal, true) - side_lift - 0.1
 	var shade: int = rng.randi_range(0, NatureKit.HEDGE_SHADES.size() - 1)
-	var kit: bool = NatureKit.is_kit_tree(piece)
-	batch.add(mesh, Transform3D(shape, at), view.kit_material(mesh) if kit else hedge_material(view, mesh, BATCH_SHADE),
+	add_hedge_tree(view, batch, mesh, Transform3D(shape, at), NatureKit.is_kit_tree(piece), shade)
+
+static func add_hedge_tree(view: MapRoomView, batch: BarrierBatch, mesh: Mesh, pose: Transform3D, kit: bool, shade: int) -> void:
+	if mesh.has_meta(Palette.CANOPY_CUTOUT):
+		var tree: Mesh = TerrainDressing.canopy_mesh(RoomTone.of_view(view), mesh, false)
+		batch.add(tree, pose, null, Color.WHITE, 0.0, HEDGEROW_TREE, false, false, BarrierBatch.SHADOW_TREE)
+		return
+	batch.add(mesh, pose, view.kit_material(mesh) if kit else hedge_material(view, mesh, BATCH_SHADE),
 		Color.WHITE if kit else hedge_colour(shade), 0.0, HEDGEROW_TREE, false, false, BarrierBatch.SHADOW_TREE)
 
 static func dress_hedge_foot(view: MapRoomView, batch: BarrierBatch, side: int, rng: RandomNumberGenerator, along: float, across: float,
@@ -287,7 +293,8 @@ static func hedge_material(view: MapRoomView, mesh: Mesh, shade: int) -> ShaderM
 	if not _hedge_shaded.has(mesh):
 		_hedge_shaded[mesh] = {}
 	var known: Dictionary = _hedge_shaded[mesh]
-	var key := Vector3i(view.kit_tint.to_rgba32(), roundi(view.kit_saturation * 1000.0), step)
+	var tint: Color = RegionTint.of(view.region)
+	var key := Vector4i(view.kit_tint.to_rgba32(), roundi(view.kit_saturation * 1000.0), step, tint.to_rgba32())
 	if not known.has(key):
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		for surface: int in range(mesh.get_surface_count()):
@@ -295,7 +302,7 @@ static func hedge_material(view: MapRoomView, mesh: Mesh, shade: int) -> ShaderM
 			if candidate != null and candidate.resource_name.begins_with("leafs"):
 				source = candidate
 				break
-		known[key] = Palette.shade(source, PlantColours.lean(source, view.kit_tint, RegionTint.of(view.region)) * NatureKit.HEDGE_SHADES[step], view.kit_saturation)
+		known[key] = Palette.shade(source, PlantColours.lean(source, view.kit_tint, tint) * NatureKit.HEDGE_SHADES[step], view.kit_saturation)
 	return known[key]
 
 static var _hedge_shaded: Dictionary[Mesh, Dictionary] = {}

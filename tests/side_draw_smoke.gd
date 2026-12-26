@@ -247,7 +247,7 @@ func check_closing_unhidden(node: Node3D, closing: int) -> void:
 static func cut_in_the_way(mesh: Mesh) -> bool:
 	for surface: int in range(mesh.get_surface_count() if mesh != null else 0):
 		var shaded := mesh.surface_get_material(surface) as ShaderMaterial
-		if shaded != null and shaded.shader == Palette.CANOPY_SHADER and not is_equal_approx(float(shaded.get_shader_parameter("in_the_way")), Palette.FADE_OPACITY):
+		if shaded != null and Palette.is_canopy(shaded.shader) and not is_equal_approx(float(shaded.get_shader_parameter("in_the_way")), Palette.FADE_OPACITY):
 			return true
 	return false
 

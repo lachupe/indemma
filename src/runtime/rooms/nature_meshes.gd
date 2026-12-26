@@ -2,6 +2,7 @@ class_name NatureMeshes
 extends NatureKit
 
 const FieldFoliage = preload("res://src/runtime/rooms/field_foliage.gd")
+const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
 
 static func cached(piece: String) -> bool:
 	return ModelMeshes.has(MESH_KEY + piece)
@@ -30,10 +31,10 @@ static func _make_mesh(piece: String, path: String, reduced: bool) -> Mesh:
 	var scene: PackedScene = KitLoad.scene(path, load_label)
 	FrameBudget.begin(mesh_label, path)
 	var bytes: int = GpuReadback.gpu_bytes()
-	var lod_scenes: Dictionary = {}
-	for lod_path: String in lod_paths_of(entry):
+	var lod_scenes: Dictionary[String, Resource] = {}
+	for lod_path: String in level_files_of(entry):
 		if ResourceLoader.exists(lod_path):
-			lod_scenes[lod_path] = KitLoad.scene(lod_path, load_label)
+			lod_scenes[lod_path] = level_resource(lod_path, load_label)
 	var found: Mesh = from_scene(scene, entry, lod_scenes)
 	if found == null and KitLoad.playing() and light_from_own_levels(piece):
 		var standing: Mesh = KitLoad.stand_in_mesh(path)
@@ -56,6 +57,20 @@ static func lod_paths_of(entry: Dictionary) -> Array[String]:
 	var paths: Array[String] = []
 	paths.assign(entry.get("lod", []) as Array)
 	return paths
+
+static func level_files_of(entry: Dictionary) -> Array[String]:
+	var paths: Array[String] = lod_paths_of(entry)
+	if entry.has(TreeFoliage.PATH):
+		paths.append(TypedRead.text(entry, TreeFoliage.PATH))
+	return paths
+
+static func level_resource(path: String, label: StringName) -> Resource:
+	if not path.ends_with(".res"):
+		return KitLoad.scene(path, label)
+	var found: Resource = KitLoad.loaded(path)
+	if found == null and KitLoad.playing() and not KitLoad.failed(path):
+		KitLoad.note_stand_in(path)
+	return found
 
 static func _scene_mesh(scene: PackedScene, entry: Dictionary) -> Mesh:
 	if scene == null:
@@ -80,6 +95,17 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 	var shift: Vector3 = centring_shift(full) if bool(entry.get("centre", false)) else Vector3.ZERO
 	if KitLoad.is_stand_in(scene):
 		return _stood(full, entry, shift)
+	if entry.has(TreeFoliage.PATH) and not starts_reduced(entry):
+		var path: String = TypedRead.text(entry, TreeFoliage.PATH)
+		var crown := (level_resource(path, &"kit.load") if lod_scenes.is_empty() else lod_scenes.get(path)) as ArrayMesh
+		var source: String = TypedRead.text(entry, "path")
+		var sizes: Array[float] = LEVEL_PIXELS.slice(0, TreeFoliage.LEVELS)
+		if TreeFoliage.fits(crown, full, source, sizes):
+			var grown: float = TypedRead.num(entry, GROWN, 1.0)
+			var measure: float = level_size(full.get_aabb().size) * grown
+			var tree: Mesh = TreeFoliage.build(crown, full, source, shift, grown, lod_keys(measure, sizes.size(), sizes))
+			if tree != null:
+				return KitDarken.of(tree, entry)
 	var levels: Array[Mesh] = _own_levels(entry, lod_scenes)
 	if not levels.is_empty():
 		return _with_own_levels(full, levels, entry, shift)
@@ -202,6 +228,7 @@ static func model_path(piece: String) -> String:
 static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
 	if reduced:
 		var shorter: Dictionary = making_entry(piece).duplicate()
+		shorter.erase(TreeFoliage.PATH)
 		shorter["reduced"] = true
 		return shorter
 	if light_from_own_levels(piece):
@@ -211,7 +238,7 @@ static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
 		return own
 	var entry: Dictionary = entry_of(piece)
 	if not _is_field_source(str(entry.get("path", "")).get_file()):
-		return entry
+		return entry if GraphicsWords.light() else TreeFoliage.for_full(entry)
 	entry = entry.duplicate()
 	entry["light"] = GraphicsSettings.live_barrier_detail() == "light"
 	entry[FieldFoliage.MATERIAL] = FieldFoliage.material_of(entry)

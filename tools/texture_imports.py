@@ -42,7 +42,7 @@ NORMAL = ("compress/normal_map", "1")
 # artefact shows (PERF.47, the coordinator's call 2026-12-01: foliage cards and banners only; reversible: empty these).
 HIGH_QUALITY = ("compress/high_quality", "true")
 HQ_NAME = re.compile(r"banner", re.I)  # a model colour picture whose model name has it: Banner_Red_Eye_Image_0.jpg
-HQ_FILES = ("nature/megakit-bushes/*.png", "nature/quaternius-megakit/glTF/*.png")  # foliage cards, under the root
+HQ_FILES = ("nature/megakit-bushes/*.png", "nature/quaternius-megakit/glTF/*.png", "props/leaf-crowns/*.png")
 HQ_SKIP = re.compile(r"(?i)bark")
 DRAWN_IN_3D = ("src/runtime/rooms", "src/runtime/render", "src/runtime/world", "src/runtime/ground",
                "src/runtime/bodies", "src/runtime/features", "src/shared")

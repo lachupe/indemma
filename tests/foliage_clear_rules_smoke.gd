@@ -139,4 +139,4 @@ func round_crowns() -> void:
 
 static func leaves_drawn(material: Material) -> bool:
 	var shaded := material as ShaderMaterial
-	return shaded != null and shaded.shader == CANOPY_SHADER
+	return shaded != null and Palette.is_canopy(shaded.shader)

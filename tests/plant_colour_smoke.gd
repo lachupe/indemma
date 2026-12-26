@@ -16,9 +16,6 @@ const LORIEN: Dictionary = {"palette": "b9b291", "saturation": 0.22}
 
 var failed: bool = false
 
-func _initialize() -> void:
-	call_deferred("run")
-
 func run() -> void:
 	var plant: StandardMaterial3D = pictured(PLANT)
 	var share: float = PlantColours.share_of(plant)
@@ -36,6 +33,7 @@ func run() -> void:
 	check_straw()
 	check_light()
 	check_mirkwood_oak()
+	check_leaf_cards()
 	check_lean()
 	check_side_lean()
 	check_leans_by_region()
@@ -158,17 +156,22 @@ func check_light() -> void:
 	check(Palette.foliage(near).get_shader_parameter("tint") == tint, "a far copy keeps the plant's light")
 
 func oak_in(region: String, patch: Dictionary) -> Color:
-	var mesh: Mesh = NatureMeshes.mesh(OAK)
 	var tone := RoomTone.new()
 	tone.region = region
 	var look: Array = Palette.for_room(patch)
 	tone.tint = look[0]
 	tone.saturation = float(look[1])
-	var made := DressingLook.material_of(tone, OAK, mesh, true, false, false, Color.WHITE) as ShaderMaterial
-	if made == null:
-		failed = true
-		return Color.BLACK
-	return Palette.drawn(OAK_OWN, made.get_shader_parameter("tint"), float(made.get_shader_parameter("saturation")))
+	var dressed: Array = DressingLook.of(tone, OAK, false, Color.WHITE)
+	var mesh := dressed[DressingLook.SHOWN] as Mesh
+	var result := Color.BLACK
+	for surface: int in range(mesh.get_surface_count()):
+		var pair: Array = look_of_mesh(mesh, surface, dressed[DressingLook.MATERIAL])
+		var colour: Color = Palette.drawn(OAK_OWN, pair[0], float(pair[1]))
+		if surface == 0:
+			result = colour
+		else:
+			check(same(result, colour), "The oak's bark and leaves share the colour rule for %s" % region)
+	return result
 
 func check_mirkwood_oak() -> void:
 	var home: Color = oak_in("", {})
@@ -178,6 +181,76 @@ func check_mirkwood_oak() -> void:
 	check(absf(dark.r - want.r) < OAK_TOLERANCE and absf(dark.g - want.g) < OAK_TOLERANCE \
 		and absf(dark.b - want.b) < OAK_TOLERANCE, "a broad oak in Mirkwood is 54 71 46 times its light: %s" % (dark * 255.0))
 	check(dark.get_luminance() < home.get_luminance() and dark.b / dark.r > home.b / home.r, "a Mirkwood oak is darker and bluer than the one at home: %s against %s" % [dark, home])
+
+func check_leaf_cards() -> void:
+	var bark: StandardMaterial3D = pictured(PLANT)
+	bark.resource_name = "wood"
+	var leaves: StandardMaterial3D = pictured("res://assets/props/leaf-crowns/shared")
+	leaves.resource_name = "leaves"
+	leaves.set_meta(PlantColours.MODEL, PlantColours.key_of(PLANT))
+	leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	leaves.alpha_scissor_threshold = 0.42
+	var ordinary: ShaderMaterial = Palette.shade(leaves, Palette.COUNTRY)
+	leaves.set_meta(Palette.CANOPY_CUTOUT, true)
+	var cards: ShaderMaterial = Palette.shade(leaves, Palette.COUNTRY)
+	check(ordinary.shader == Palette.CUTOUT_SHADER and cards.shader == Palette.LEAF_CARDS_SHADER, "Only tagged cutouts open as crowns")
+	check(same(seen(leaves, MIRKWOOD), seen(bark, MIRKWOOD)), "A shared atlas keeps the plant's own saturation and light")
+	var closer: ShaderMaterial = Palette.foliage(cards, true)
+	var high: ShaderMaterial = Palette.canopy(cards)
+	for shown: ShaderMaterial in [closer, high, Palette.cut(high, 2.0)]:
+		check(shown.shader == Palette.LEAF_CARDS_SHADER and is_equal_approx(float(shown.get_shader_parameter("alpha_cut")), 0.42), "Leaf cards keep their alpha threshold")
+		check(shown.get_shader_parameter("source_texture") == leaves.albedo_texture, "Leaf cards keep their atlas")
+	check(closer.get_shader_parameter("from_above") == false and is_equal_approx(float(closer.get_shader_parameter("in_the_way")), Palette.FADE_OPACITY),
+		"Closing leaves share the line of sight rule")
+	check(high.get_shader_parameter("from_above") == true and high != closer, "An overhead canopy has its own opening rule")
+	var sample := Image.create_empty(2, 1, false, Image.FORMAT_RGBA8)
+	sample.set_pixel(0, 0, Color.GREEN)
+	sample.set_pixel(1, 0, Color(1.0, 0.0, 0.0, 0.0))
+	var arrays := Array()
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.UP])
+	arrays[Mesh.ARRAY_COLOR] = PackedColorArray([OWN, OWN, OWN])
+	var mean: PackedColorArray = WoodCrowns.card_average(arrays, leaves, sample)
+	check(mean.size() == 2 and same(mean[0], Color.GREEN * OWN) and same(mean[1], Color(0.7152, 0.7152, 0.7152) * OWN), "Clumps ignore transparent pixels and tint after desaturation")
+	leaves.set_meta(WoodCrowns.LEAF_TEXEL, mean)
+	for first: String in ["mirkwood", ""]:
+		var mesh := ArrayMesh.new()
+		for source: StandardMaterial3D in [bark, leaves]:
+			GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+			mesh.surface_set_material(mesh.get_surface_count() - 1, source)
+		mesh.set_meta(Palette.CANOPY_CUTOUT, true)
+		var selected: Array = WoodCrowns.leaf_texel(mesh)
+		check(selected.size() == 3 and selected[0] == 1 and same(selected[1], Color.GREEN * OWN), "A hanging clump takes the stored mean of the leaf surface")
+		var clump: Mesh = TreeLeaves.cut(mesh, true)
+		check(clump != null and clump.surface_get_material(0) == leaves, "A clump cut out of a tree uses just its leaves")
+		for region: String in [first, "" if first == "mirkwood" else "mirkwood", first]:
+			check_card_region(mesh, region)
+
+func check_card_region(mesh: Mesh, region: String) -> void:
+	var view := MapRoomView.new()
+	view.kit_tint = Palette.COUNTRY
+	view.region = region
+	var tone: RoomTone = RoomTone.of_view(view)
+	var direct: Mesh = TerrainDressing.canopy_mesh(tone, mesh, false)
+	var raised: Mesh = TerrainDressing.canopy_mesh(tone, mesh, true)
+	var toned: Mesh = TerrainDressing.toned_mesh(tone, mesh)
+	var want: ShaderMaterial = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Palette.COUNTRY * RegionTint.of(region))
+	for surface: int in range(mesh.get_surface_count()):
+		for shown: Mesh in [direct, raised, toned]:
+			var drawn := shown.surface_get_material(surface) as ShaderMaterial
+			check(drawn != null and drawn.get_shader_parameter("tint") == want.get_shader_parameter("tint"), "Each surface keeps its tint on visits to %s" % region)
+			if shown != toned:
+				var shader: Shader = Palette.CANOPY_SHADER if surface == 0 else Palette.LEAF_CARDS_SHADER
+				check(drawn != null and drawn.shader == shader and drawn.get_shader_parameter("from_above") == (shown == raised), "Wood and leaves open together")
+	var batch := BarrierBatch.new(view, 1)
+	RoomHedges.add_hedge_tree(view, batch, mesh, Transform3D.IDENTITY, true, 0)
+	RoomHedges.add_hedge_tree(view, batch, mesh, Transform3D(Basis.IDENTITY, Vector3.RIGHT), true, 0)
+	check(batch.commit() == 1, "Two hedge trees share a batch")
+	var hedge := view.get_child(0) as MultiMeshInstance3D
+	check(hedge != null and hedge.material_override == null and hedge.multimesh.mesh == direct and hedge.has_meta("fade_hides"), "A hedge uses both canopy materials and follows the wall")
+	view.free()
 
 func check_lean() -> void:
 	var plant: StandardMaterial3D = pictured(PLANT)
@@ -236,8 +309,10 @@ func leans_like(mirkwood: Color, home: Color, wood: Color) -> bool:
 	return home.r > 0.0 and absf(mirkwood.r / home.r - wood.r) < 0.02 and absf(mirkwood.g / home.g - wood.g) < 0.02 \
 		and absf(mirkwood.b / home.b - wood.b) < 0.02
 
-func look_of_mesh(mesh: Mesh) -> Array:
-	var made: ShaderMaterial = mesh.surface_get_material(0) as ShaderMaterial if mesh != null and mesh.get_surface_count() > 0 else null
+func look_of_mesh(mesh: Mesh, surface: int = 0, whole: Material = null) -> Array:
+	var made := whole as ShaderMaterial
+	if made == null and mesh != null and surface < mesh.get_surface_count():
+		made = mesh.surface_get_material(surface) as ShaderMaterial
 	if made == null:
 		failed = true
 		return [Color.BLACK, 0.0]
@@ -245,9 +320,6 @@ func look_of_mesh(mesh: Mesh) -> Array:
 
 func same_look(a: Array, b: Array) -> bool:
 	return same(a[0], b[0]) and absf(float(a[1]) - float(b[1])) < NEAR
-
-func filler_look(region: String, patch: Dictionary, kind: String) -> Array:
-	return look_of_mesh(MapFillerScript.dressed(kind, region, patch, false))
 
 func check_side_lean() -> void:
 	var patch: Dictionary = MIRKWOOD
@@ -268,18 +340,23 @@ func check_side_lean() -> void:
 	var in_mirkwood: Dictionary = layer_in(side_posed(draw, tree, tree, true, 0), true)
 	var at_home: Dictionary = layer_in(side_posed(draw, tree, tree, true, 1), false)
 	check(not in_mirkwood.is_empty() and not at_home.is_empty(), "a side oak on a Mirkwood edge is a layer of its own, one on a Bree edge is not")
-	var side: Array = look_of_mesh(in_mirkwood.get("mesh"))
-	var filler: Array = filler_look("mirkwood", patch, tree)
+	var filler_mesh: Mesh = MapFillerScript.dressed(tree, "mirkwood", patch, false)
 	var tone := RoomTone.new()
 	tone.region = "mirkwood"
 	var palette: Array = Palette.for_room(patch)
 	tone.tint = palette[0]
 	tone.saturation = float(palette[1])
-	var room_made := DressingLook.material_of(tone, tree, NatureMeshes.mesh(tree), true, false, false, Color.WHITE) as ShaderMaterial
-	var room: Array = [room_made.get_shader_parameter("tint"), float(room_made.get_shader_parameter("saturation"))] if room_made != null else [Color.BLACK, 0.0]
-	check(same_look(side, filler), "a side oak in Mirkwood is the filler's oak in Mirkwood: %s against %s" % [side, filler])
-	check(same_look(side, room), "a side oak in Mirkwood is a room's oak in Mirkwood: %s against %s" % [side, room])
-	check(not same_look(side, look_of_mesh(at_home.get("mesh"))), "a side oak in Mirkwood is not the one at home")
+	var dressed: Array = DressingLook.of(tone, tree, false, Color.WHITE)
+	var mesh := dressed[DressingLook.SHOWN] as Mesh
+	if mesh.has_meta(Palette.CANOPY_CUTOUT):
+		check(dressed[DressingLook.MATERIAL] == null, "A room uses both oak surfaces")
+	for surface: int in range(mesh.get_surface_count()):
+		var side: Array = look_of_mesh(in_mirkwood.get("mesh"), surface)
+		var filler: Array = look_of_mesh(filler_mesh, surface)
+		var room: Array = look_of_mesh(mesh, surface, dressed[DressingLook.MATERIAL])
+		check(same_look(side, filler), "a side oak in Mirkwood is the filler's oak in Mirkwood: %s against %s" % [side, filler])
+		check(same_look(side, room), "a side oak in Mirkwood is a room's oak in Mirkwood: %s against %s" % [side, room])
+		check(not same_look(side, look_of_mesh(at_home.get("mesh"), surface)), "a side oak in Mirkwood is not the one at home")
 	var thicket: Dictionary = layer_in(side_posed(draw, modelled, modelled, false, 0), true)
 	var source := NatureMeshes.mesh(SideDraw.model_of(modelled)).surface_get_material(0) as StandardMaterial3D
 	var want: ShaderMaterial = RegionTint.shade_for(source, patch, "mirkwood")

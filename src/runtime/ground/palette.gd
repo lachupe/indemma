@@ -27,6 +27,8 @@ const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fad
 const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
 const CAVE_TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
+const CANOPY_CUTOUT: StringName = &"canopy_cutout"
+const LEAF_CARDS_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_leaf_cards.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
 ## Cut-out cards (a source material with an alpha scissor: the MegaKit's flowering bush, NatureKit "bush_flowering"):
@@ -163,10 +165,16 @@ static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, 
 		texture.resource_path if texture != null else "flat", str(combined), saturation, lift, detail,
 		normal.resource_path if normal != null else "", source.normal_scale if normal != null else 0.0,
 		rough, metal, str(source.alpha_scissor_threshold) if cut else ""]
+	var cards := cut and source.has_meta(CANOPY_CUTOUT)
+	if cards:
+		key += "|leaf_cards"
 	if _materials.has(key):
 		return _materials[key]
 	var material := ShaderMaterial.new()
-	material.shader = CUTOUT_SHADER if cut else SHADER
+	material.shader = LEAF_CARDS_SHADER if cards else CUTOUT_SHADER if cut else SHADER
+	if cards:
+		material.set_shader_parameter("from_above", false)
+		material.set_shader_parameter("in_the_way", 0.0)
 	if cut:
 		material.set_shader_parameter("alpha_cut", source.alpha_scissor_threshold)
 	material.set_shader_parameter("use_texture", texture != null)
@@ -380,7 +388,7 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
 	if _faded.has(key):
 		return _faded[key]
-	var whole: bool = material.shader == HOUSE_WALL or material.shader == SCAN_SHADER
+	var whole: bool = material.shader in [HOUSE_WALL, SCAN_SHADER, LEAF_CARDS_SHADER]
 	var copy: ShaderMaterial = (material.duplicate() as ShaderMaterial) if whole else twin(material, CUT_SHADER)
 	if material.shader == SCAN_SHADER:
 		copy.shader = SCAN_CUT_SHADER
@@ -398,13 +406,13 @@ static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderM
 	return leaf_twin(material, from_above, 0.0)
 
 static func foliage(material: ShaderMaterial, closes: bool = false) -> ShaderMaterial:
-	return leaf_twin(material, false, FADE_OPACITY if closes else 0.0) if material.shader == SHADER else material
+	return leaf_twin(material, false, FADE_OPACITY if closes else 0.0) if material.shader in [SHADER, LEAF_CARDS_SHADER] else material
 
 static func leaf_twin(material: ShaderMaterial, from_above: bool, in_the_way: float) -> ShaderMaterial:
 	var key: String = "%d|%s|%.3f" % [material.get_instance_id(), from_above, in_the_way]
 	if _canopies.has(key):
 		return _canopies[key]
-	var copy: ShaderMaterial = twin(material, CANOPY_SHADER)
+	var copy: ShaderMaterial = material.duplicate() as ShaderMaterial if material.shader == LEAF_CARDS_SHADER else twin(material, CANOPY_SHADER)
 	copy.set_shader_parameter("from_above", from_above)
 	copy.set_shader_parameter("in_the_way", in_the_way)
 	_canopies[key] = copy
@@ -474,11 +482,14 @@ static func opened(material: ShaderMaterial, plate_top: float) -> ShaderMaterial
 	_faded[key] = copy
 	return copy
 
+static func is_canopy(shader: Shader) -> bool:
+	return shader in [CANOPY_SHADER, LEAF_CARDS_SHADER]
+
 static func is_palette(shader: Shader) -> bool:
-	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
+	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BOTH_SHADER, CUTOUT_SHADER]
 
 static func fade_sources() -> Array[String]:
-	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, BOTH_SHADER,
+	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, LEAF_CARDS_SHADER, BOTH_SHADER,
 		CUTOUT_SHADER]
 	var paths: Array[String] = []
 	for shader: Shader in shaders:
@@ -489,11 +500,14 @@ static func warm_drawn() -> Array[Dictionary]:
 	var cut_mat := StandardMaterial3D.new()
 	cut_mat.albedo_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
 	cut_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	var leaves := cut_mat.duplicate() as StandardMaterial3D
+	leaves.set_meta(CANOPY_CUTOUT, true)
 	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
 	var scanned: ShaderMaterial = plain.duplicate() as ShaderMaterial
 	_scan(scanned, SCAN_SHADER, {})
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": scanned, "on": on}, {"material": cut(scanned, 4.5), "on": on},
-		{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
+		{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": shade(leaves, Color.WHITE), "on": on},
+		{"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
 		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": fade_sources()},
 		{"material": shelled(plain), "on": fade_sources()}]
