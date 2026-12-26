@@ -894,3 +894,5 @@ side_pieces_refused_smoke fast
 cover_house_floor_smoke map
 foliage_level_smoke fast
 heap_return_smoke fast
+profile_knowledge_invalid_smoke fast
+profile_pending_smoke fast
