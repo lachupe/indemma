@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "shader cache worker"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"measurement": "a live session on the laptop: no rewrite of the pipeline cache file in play and one at most at the quit"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warmup_default_smoke, shader_warmup_smoke"
 deep_check: "the player's next live session on the laptop; pipeline_cache_smoke@mobile on the test machine"
-implementers: ["fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
 stage: "in-progress"
-branch: "fix/perf-225-shader-cache-in-play"
-worktree: "perf-shader-cache-writes-1226-d45e63"
-assignment: {"session": "fe32b205-4b57-4341-aefa-1056c65ffa0d", "name": "shader cache worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-shader-cache-writes-1226-d45e63", "branch": "fix/perf-225-shader-cache-in-play", "started": "2026-12-26T11:51:13Z"}
+branch: "fix/shader-release-1226"
+worktree: "mume3d-shaderfix-1226"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-shaderfix-1226", "branch": "fix/shader-release-1226", "started": "2026-12-26T16:35:11Z"}
 ---
 
 # PERF.225 — Freezes in play: the whole shader pipeline cache is rewritten after entering a new place
