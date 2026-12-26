@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
-review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "e4ee93581431", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "anti-aliasing and debanding switches: 0 pipelines on Mobile and Forward+; the next start was cold after a change, now warm", "source": "storage/topics/shaders-1221/200-207-review.md", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
+owner: "Shader"
 verification: {"measurement": "Switching anti-aliasing compiles no pipeline on Mobile and Forward+; the next start stays warm (shader_warmup_smoke)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_fact_owners.py"
 deep_check: "shader_warmup_smoke"
+implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
+stage: "in-progress"
+branch: "perf/200-207-switch-warm-1226"
+worktree: "mume3d-216-p2"
+assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "perf/200-207-switch-warm-1226", "started": "2026-12-26T04:17:49Z"}
 ---
 
 # PERF.207 — Screen-space anti-aliasing and debanding switch through FeatureGroups, compiled before they show
