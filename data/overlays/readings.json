@@ -4843,8 +4843,8 @@
 		},
 		"mume:11608832": {
 			"hand": [
-				{"prop": "bones", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "north", "along": -0.4, "off": 0.25, "up": 1.5, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Smoky Chamber (112083): \"Paint-flecked bones hang from the walls and ceiling\": painted bones hung on the wall. Undo: drop this line"},
-				{"prop": "bones", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "south", "along": 0.4, "off": 0.25, "up": 1.6, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Smoky Chamber (112083): \"Paint-flecked bones hang from the walls and ceiling\": more bones on the wall. Undo: drop this line"}
+				{"prop": "bones", "pieces": ["dungeon_crossbones_large"], "anchor": "wall", "side": "north", "along": 0.35, "off": 0.1, "up": 1.7, "facing": 0.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Smoky Chamber (112083): \"Paint-flecked bones hang from the walls and ceiling\": painted bones hung on the wall. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_horned_skull_plate"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.1, "up": 1.6, "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Smoky Chamber (112083): \"Paint-flecked bones hang from the walls and ceiling\": more bones on the wall. Undo: drop this line"}
 			]
 		},
 		"mume:550681": {
@@ -4864,9 +4864,9 @@
 		},
 		"mume:5678240": {
 			"hand": [
-				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.8, 2.8], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": a rotting supply pile at the east end. Undo: drop this line"},
-				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [4.8, -2.8], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": an old barrel among the supplies. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [5.2, 0.0], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": rotted stores. Undo: drop this line"}
+				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [1.5, -3.2], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": a rotting supply pile at the east end. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [1.5, 3.2], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": an old barrel among the supplies. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-0.4, -4.4], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": rotted stores. Undo: drop this line"}
 			]
 		},
 		"mume:15742839": {
@@ -4889,8 +4889,8 @@
 		},
 		"mume:8502270": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": -0.45, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a wooden beam propping the roof. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a wooden beam propping the roof. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.275, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a wooden beam propping the roof. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.75, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a wooden beam propping the roof. Undo: drop this line"}
 			]
 		},
 		"mume:7166775": {
@@ -4913,8 +4913,8 @@
 		},
 		"mume:15267594": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "west", "along": 0.0, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dark Tunnel (112196): \"The ceiling has been shored up with numerous wooden beams.\": a wooden beam propping the roof. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "east", "along": 0.0, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dark Tunnel (112196): \"The ceiling has been shored up with numerous wooden beams.\": a wooden beam propping the roof. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "west", "along": 0.5, "off": 1.6, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dark Tunnel (112196): \"The ceiling has been shored up with numerous wooden beams.\": a wooden beam propping the roof. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "east", "along": 0.5, "off": 1.6, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dark Tunnel (112196): \"The ceiling has been shored up with numerous wooden beams.\": a wooden beam propping the roof. Undo: drop this line"}
 			]
 		},
 		"mume:13508717": {
@@ -4928,7 +4928,7 @@
 			"hand": [
 				{"prop": "weapon_rack", "pieces": ["outpost_spear_rack"], "anchor": "floor", "at": [-2.4, 2.4], "facing": 20.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Racks of weapons sit in the centre of a large chamber near the entrance to a cave.\": a rack in the centre. Undo: drop this line"},
 				{"prop": "weapon_rack", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [2.4, -2.4], "facing": 200.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Racks of weapons sit in the centre of a large chamber near the entrance to a cave.\": another rack in the centre. Undo: drop this line"},
-				{"prop": "weapon_rack", "pieces": ["outpost_round_shield_spear"], "anchor": "wall", "side": "west", "along": 0.0, "off": 0.5, "up": 0.0, "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Sets of leather and chain mail armour rest against the western wall\": war gear resting on the west wall. Undo: drop this line"}
+				{"prop": "weapon_rack", "pieces": ["outpost_round_shield_spear"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.5, "up": 0.0, "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Sets of leather and chain mail armour rest against the western wall\": war gear resting on the west wall. Undo: drop this line"}
 			]
 		},
 		"mume:6011701": {
@@ -4956,9 +4956,9 @@
 		},
 		"mume:10281734": {
 			"hand": [
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "east", "along": -0.4, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "east", "along": 0.4, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "west", "along": 0.0, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.35, "off": 10.6, "up": 1.9, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.5, "off": 10.6, "up": 2.03, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.65, "off": 10.6, "up": 2.23, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
 				{"prop": "corpse", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-4.4, -4.2], "facing": 40.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Cast-off mounds of reeking entrails sit in a corner.\": offal in the corner. Undo: drop this line"},
 				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [2.0, -4.8], "facing": 180.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Piles of skins and furs lie on a natural rock shelf in the deepest part of the cavern\": the piled skins at the back. Undo: drop this line"}
 			]
@@ -5022,24 +5022,24 @@
 			"hand": [
 				{"prop": "digging_tools", "pieces": ["single_pickaxe_stone"], "anchor": "floor", "at": [-2.6, 4.8], "facing": 20.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Sloping Tunnel (109553): \"Along the walls lie cracked pickaxes and abandoned broken ore carts.\": a cracked pickaxe by the wall. Undo: drop this line"},
 				{"prop": "digging_tools", "pieces": ["single_pickaxe_stone"], "anchor": "floor", "at": [3.0, -4.8], "facing": 190.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Sloping Tunnel (109553): \"Along the walls lie cracked pickaxes and abandoned broken ore carts.\": another cracked pickaxe. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.0, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Sloping Tunnel (109553): \"Beams of dried, cracking wood support the tunnel\": a wooden beam propping the roof. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.0, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Sloping Tunnel (109553): \"Beams of dried, cracking wood support the tunnel\": a wooden beam propping the roof. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.5, "off": 2.0, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Sloping Tunnel (109553): \"Beams of dried, cracking wood support the tunnel\": a wooden beam propping the roof. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.5, "off": 2.0, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Sloping Tunnel (109553): \"Beams of dried, cracking wood support the tunnel\": a wooden beam propping the roof. Undo: drop this line"}
 			]
 		},
 		"mume:13884203": {
 			"hand": [
-				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-4.4, 4.2], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"Rocks lie heaped in big piles along the rounded tunnels.\": a big pile of rocks. Undo: drop this line"},
-				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-2.6, -4.6], "facing": 100.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"Rocks lie heaped in big piles along the rounded tunnels.\": another rock pile. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.4, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"The ceiling and walls are supported by thick, dark logs.\": a wooden beam propping the roof. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": -0.55, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"The ceiling and walls are supported by thick, dark logs.\": a wooden beam propping the roof. Undo: drop this line"}
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [1.6, -1.7], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"Rocks lie heaped in big piles along the rounded tunnels.\": a big pile of rocks. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-3.6, -1.9], "facing": 100.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"Rocks lie heaped in big piles along the rounded tunnels.\": another rock pile. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.3, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"The ceiling and walls are supported by thick, dark logs.\": a wooden beam propping the roof. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.225, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"The ceiling and walls are supported by thick, dark logs.\": a wooden beam propping the roof. Undo: drop this line"}
 			]
 		},
 		"mume:13485264": {
 			"hand": [
 				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 60.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Nexus (109555): \"Broken tools lie abandoned in deep layers of dust along the tunnel's walls.\": abandoned tools. Undo: drop this line"},
 				{"prop": "digging_tools", "pieces": ["single_pickaxe_stone"], "anchor": "floor", "at": [4.4, -4.4], "facing": 220.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Nexus (109555): \"Broken tools lie abandoned in deep layers of dust along the tunnel's walls.\": a broken pick. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": -0.55, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Nexus (109555): \"Cracked timber shores the ceiling\": a wooden beam propping the roof. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.55, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Nexus (109555): \"Cracked timber shores the ceiling\": a wooden beam propping the roof. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.225, "off": 3.2, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Nexus (109555): \"Cracked timber shores the ceiling\": a wooden beam propping the roof. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.775, "off": 3.2, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Nexus (109555): \"Cracked timber shores the ceiling\": a wooden beam propping the roof. Undo: drop this line"}
 			]
 		},
 		"mume:16127988": {
@@ -5143,9 +5143,9 @@
 		},
 		"mume:12619876": {
 			"hand": [
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": -0.7, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": -0.45, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.35, "up": 1.1, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.35, "up": 1.1, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.7, "off": 0.35, "up": 1.1, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"Some corpses are stored in large boxes\": one of the large boxes. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [4.4, 4.2], "facing": 20.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"Some corpses are stored in large boxes\": another large box. Undo: drop this line"}
 			]
@@ -5171,8 +5171,8 @@
 		},
 		"mume:8442572": {
 			"hand": [
-				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "north", "along": -0.6, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Entrance of a Large Cavern (118513): \"iron brackets that are fastened to the walls\": a light in an iron bracket. Undo: drop this line"},
-				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "south", "along": 0.6, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Entrance of a Large Cavern (118513): \"iron brackets that are fastened to the walls\": another bracket light. Undo: drop this line"}
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "north", "along": 0.2, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Entrance of a Large Cavern (118513): \"iron brackets that are fastened to the walls\": a light in an iron bracket. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "south", "along": 0.2, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Entrance of a Large Cavern (118513): \"iron brackets that are fastened to the walls\": another bracket light. Undo: drop this line"}
 			]
 		},
 		"mume:6063942": {
@@ -5260,7 +5260,7 @@
 		},
 		"mume:16474698": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["rustic_fence_rail_three_post"], "anchor": "wall", "side": "east", "along": 0.0, "off": 1.8, "up": 0.0, "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Beneath an Overhang (107797): \"A primitive stable has been constructed against the back stone wall.\": a rail of the stable. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_fence_rail_three_post"], "anchor": "wall", "side": "east", "along": 0.5, "off": 1.8, "up": 0.0, "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Beneath an Overhang (107797): \"A primitive stable has been constructed against the back stone wall.\": a rail of the stable. Undo: drop this line"},
 				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [3.6, -4.2], "facing": 60.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Beneath an Overhang (107797): \"scraps of raw, bloody meat lie strewn in one corner\": raw meat in the corner. Undo: drop this line"}
 			]
 		},
@@ -5296,8 +5296,8 @@
 		},
 		"mm:14224": {
 			"hand": [
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": -0.5, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Smoke-filled Mountain-Chamber (14224): \"A strong scent of cooked meat blends with the smothering smoke\": a meat hook of the food store. Undo: drop this line"},
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Smoke-filled Mountain-Chamber (14224): \"A strong scent of cooked meat blends with the smothering smoke\": a meat hook of the food store. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.338, "off": 2.0, "up": 2.45, "facing": 0.0, "height": 2.6, "tint": "none", "evidence": "FEAT.776: Smoke-filled Mountain-Chamber (14224): \"A strong scent of cooked meat blends with the smothering smoke\": a meat hook of the food store. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.463, "off": 1.6, "up": 2.26, "facing": 0.0, "height": 2.6, "tint": "none", "evidence": "FEAT.776: Smoke-filled Mountain-Chamber (14224): \"A strong scent of cooked meat blends with the smothering smoke\": a meat hook of the food store. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Smoke-filled Mountain-Chamber (14224): \"this chamber which appears to serve as a food storage\": a store crate. Undo: drop this line"}
 			]
 		},
@@ -5355,22 +5355,22 @@
 		},
 		"mume:5542032": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": -0.6, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Junction in a Rough Tunnel (107218): \"only occasionally have the builders had time and motivation to erect poles supporting the ceiling\": a rough pole holding the ceiling. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.6, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Junction in a Rough Tunnel (107218): \"only occasionally have the builders had time and motivation to erect poles supporting the ceiling\": a rough pole holding the ceiling. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.2, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Junction in a Rough Tunnel (107218): \"only occasionally have the builders had time and motivation to erect poles supporting the ceiling\": a rough pole holding the ceiling. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.8, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Junction in a Rough Tunnel (107218): \"only occasionally have the builders had time and motivation to erect poles supporting the ceiling\": a rough pole holding the ceiling. Undo: drop this line"}
 			]
 		},
 		"mume:15275839": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": -0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a rough pole holding the ceiling. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a rough pole holding the ceiling. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": -0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a rough pole holding the ceiling. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a rough pole holding the ceiling. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.25, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a rough pole holding the ceiling. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.75, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a rough pole holding the ceiling. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.25, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a rough pole holding the ceiling. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.75, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a rough pole holding the ceiling. Undo: drop this line"}
 			]
 		},
 		"mume:8197412": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "east", "along": -0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Rough Passage (107220): \"The walls and the ceiling have been reinforced with occasional logs\": a rough pole holding the ceiling. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Rough Passage (107220): \"The walls and the ceiling have been reinforced with occasional logs\": a rough pole holding the ceiling. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "east", "along": 0.25, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Rough Passage (107220): \"The walls and the ceiling have been reinforced with occasional logs\": a rough pole holding the ceiling. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "east", "along": 0.75, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Rough Passage (107220): \"The walls and the ceiling have been reinforced with occasional logs\": a rough pole holding the ceiling. Undo: drop this line"}
 			]
 		},
 		"mume:11523554": {
