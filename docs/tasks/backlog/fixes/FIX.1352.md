@@ -103,3 +103,7 @@ The leaf opens (one arch, one leaf). Still wrong: pale rocks with flat bottoms b
 - remaining: bake 8t; the shadow before the gate at 116749; a few casters on the south wall; buried stumps, logs and bushes
 - source: storage/topics/bugfixing-1224b/review-independent-1352.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): 116749: one arch, one leaf. Still wrong: black openings in the rock wall just south of the gate, and a black slot along the south wall's foot.
