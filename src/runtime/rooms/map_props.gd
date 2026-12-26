@@ -1146,7 +1146,8 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		var box: AABB = mesh.get_aabb()
 		var spec: Dictionary = burns
 		var fire: FireView = FireView.make(str(spec["kind"]), box.size.x * float(spec["width"]), box.size.x * float(spec["height"]))
-		fire.position = Vector3(box.get_center().x, box.position.y + box.size.y * float(spec["at"]), box.get_center().z)
+		fire.position = Vector3(box.get_center().x + box.size.x * float(spec.get("across", 0.0)),
+			box.position.y + box.size.y * float(spec["at"]), box.get_center().z + box.size.z * float(spec.get("along", 0.0)))
 		node.add_child(fire)
 	return node
 
