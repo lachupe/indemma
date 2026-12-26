@@ -102,3 +102,7 @@ Capture rooms: 17700, 1880, 760, 707
 - check: way_openings_smoke, architecture_smoke
 - source: review of git diff a163bd1d96 HEAD
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Main and verification, 26 Dec
+
+Needs verification. The Michel Delving hatch, house floor and lane changes landed on main at 890c0854e2 and 07fd40386c with follow-ups through a76d708ed6. Their earlier branch copies are also in the village history. Still need the baked Mathom-house entrance and floor check, bank review and frame cost recorded above.
