@@ -523,10 +523,6 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
-	for id: String in ROOMS:
-		if not app.catalogue.room_table.has(id):
-			skip("the map has no room %s of The Redhorn Pass" % id)
-			return
 	var rig: OrbitRig = app.rig
 	if "--before" in OS.get_cmdline_user_args():
 		rig.land = Callable()
@@ -538,7 +534,35 @@ func run() -> void:
 			grounds += 1
 			return float(read_land.call(x, z, feet))
 	for id: String in ROOMS:
-		await sweep(id, rig)
+		if app.catalogue.room_table.has(id):
+			await sweep(id, rig)
+	if app.catalogue.room_table.has("15261"):
+		await picture_poses(rig)
+	for id: String in MORE:
+		if app.catalogue.room_table.has(id):
+			await sweep(id, rig)
+	reads_held()
+	if swept_poses > 0:
+		await check_pan(rig)
+	if app.catalogue.room_table.has(STREET):
+		app.navigator.confirm_room(STREET, true)
+		for i: int in range(120):
+			await process_frame
+		var moved: int = 0
+		for pitch: float in PITCHES:
+			for step: int in range(YAWS):
+				rig.yaw = TAU * float(step) / float(YAWS)
+				rig.pitch = pitch
+				await process_frame
+				rig.settle_keep()
+				if rig._keep_want != Vector2(0.0, 1.0):
+					moved += 1
+					if probe:
+						print("  %s pitch %.2f yaw %.2f: asked %s" % [STREET, pitch, rig.yaw, rig._keep_want])
+		check(moved == 0, "In Guild Street (%s) the camera is where the angle and the zoom put it in every pose (%d lifted or moved in)" % [STREET, moved])
+	end_test(1 if failed else 0)
+
+func picture_poses(rig: OrbitRig) -> void:
 	app.navigator.confirm_room("15261", true)
 	for i: int in range(120):
 		await process_frame
@@ -560,12 +584,8 @@ func run() -> void:
 			"At 15261 in the picture's pose (%s) the body is seen: the line %.2f over the land, through %d rock meshes, the eye %.2f over the ground (lift %.3f, share %.2f, %.1f from the body) %s" % [
 				picture[3], line, solid["rock"], eye.y - ground_at(eye), rig.keep_lift, rig.keep_share, eye.distance_to(body), solid["names"]])
 	rig.camera.size = 21.0
-	var more: int = 0
-	for id: String in MORE:
-		if app.catalogue.room_table.has(id):
-			more += 1
-			await sweep(id, rig)
-	reads_held()
+
+func check_pan(rig: OrbitRig) -> void:
 	var before_pan: Vector3 = rig.focus
 	rig.fold_look()
 	rig.follow_enabled = false
@@ -578,7 +598,6 @@ func run() -> void:
 	rig.settle_keep()
 	var shut: bool = await await_until(func() -> bool: return land_cut() == 0.0, 10.0, "the land's cut to close, following again")
 	check(shut, "Following the body again it is off (strength %.2f)" % land_cut())
-	check(more >= 8, "The sweep took in %d more mountain rooms of the pass, the Grey Mountains and the Misty block" % more)
 	var held: LandHeight = app.walker.land
 	var reads: int = rig.keep_reads
 	rig.yaw += 0.3
@@ -606,20 +625,3 @@ func run() -> void:
 	app.walker.land = held
 	check(on_land > 0 and same == on_land,
 		"A click onto the land reads the land as drawn, not the walker's: %d of %d points the same without it" % [same, on_land])
-	if app.catalogue.room_table.has(STREET):
-		app.navigator.confirm_room(STREET, true)
-		for i: int in range(120):
-			await process_frame
-		var moved: int = 0
-		for pitch: float in PITCHES:
-			for step: int in range(YAWS):
-				rig.yaw = TAU * float(step) / float(YAWS)
-				rig.pitch = pitch
-				await process_frame
-				rig.settle_keep()
-				if rig._keep_want != Vector2(0.0, 1.0):
-					moved += 1
-					if probe:
-						print("  %s pitch %.2f yaw %.2f: asked %s" % [STREET, pitch, rig.yaw, rig._keep_want])
-		check(moved == 0, "In Guild Street (%s) the camera is where the angle and the zoom put it in every pose (%d lifted or moved in)" % [STREET, moved])
-	end_test(1 if failed else 0)

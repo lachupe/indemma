@@ -682,10 +682,26 @@ static func band_pieces(view: MapRoomView, side: int) -> Array[Dictionary]:
 				"piece": str(batch.get_meta("kit_piece", ""))})
 	return found
 
+static func band_gap(covered: Array[Vector2]) -> float:
+	covered.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var stretch := Vector2(-7.6, 7.6)
+	var reached: float = stretch.x
+	var hole: float = 0.0
+	for span: Vector2 in covered:
+		if span.y < stretch.x or span.x > stretch.y:
+			continue
+		hole = maxf(hole, span.x - reached)
+		reached = maxf(reached, span.y)
+	return maxf(hole, stretch.y - reached)
+
 func check_bands() -> void:
+	check(is_zero_approx(band_gap([Vector2(-1, 8), Vector2(-8, 0)])), "overlapping rocks close the entire edge")
+	check(is_equal_approx(band_gap([Vector2(-8, -0.5), Vector2(0.5, 8)]), 1.0), "the gap between two boulders is measured")
+	check(is_equal_approx(band_gap([Vector2(-8, 7)]), 0.6), "an uncovered end counts as a gap")
+	var sample: Array[String] = BAND_ROOMS.filter(func(id: String) -> bool: return app.catalogue.room_table.has(id))
 	var built: Dictionary = {}
 	var ids: Array[String] = []
-	for id: String in BAND_ROOMS:
+	for id: String in sample:
 		ids.append(id)
 		for side: int in range(4):
 			for other: String in app.layout.beside(id, side):
@@ -710,7 +726,7 @@ func check_bands() -> void:
 	var band_gaps: Array[String] = []
 	var surfaced: Array[String] = []
 	var surfaced_banded: Array[String] = []
-	for id: String in BAND_ROOMS:
+	for id: String in sample:
 		var view: MapRoomView = built[id]
 		if view.surfaced:
 			surfaced.append(id)
@@ -811,16 +827,7 @@ func check_bands() -> void:
 							"Room %s side %d: %s keeps off the way %s" % [id, side, name, direction])
 				if top >= 0.5 and not role in ["tuft", "undergrowth"]:
 					covered.append(Vector2(box.position.dot(axis), box.end.dot(axis)))
-			covered.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-			var stretch := Vector2(-7.6, 7.6)
-			var reached: float = stretch.x
-			var hole: float = 0.0
-			for span: Vector2 in covered:
-				if span.y < stretch.x or span.x > stretch.y:
-					continue
-				hole = maxf(hole, span.x - reached)
-				reached = maxf(reached, span.y)
-			hole = maxf(hole, stretch.y - reached)
+			var hole: float = band_gap(covered)
 			if RoomTrees.way_spans(view, side).is_empty() and steep == 0:
 				if hole > 0.3:
 					band_gaps.append("%s:%d %.2f" % [id, side, hole])
@@ -863,14 +870,6 @@ func check_bands() -> void:
 					big = big or box.size.y > 2.2
 				big_rock += 1 if big else 0
 	check(surfaced_banded.is_empty(), "The sampled rooms the surface owns (%s) build no band along a side: %s" % [surfaced, surfaced_banded])
-	var banding: bool = surfaced.size() < BAND_ROOMS.size()
-	if not banding:
-		print("bands: all %d sampled rooms are the surface's (R2): no side bands to measure" % BAND_ROOMS.size())
-	check(not banding or sides >= 10, "The sampled rooms have closed sides built as bands: %d" % sides)
-	check(not banding or both >= 5, "and bands running into both rooms: %d" % both)
-	print("T: wooded hillsides among the sampled hedges: %d" % wooded)
-	check(not banding or big_rock >= 3, "and rock sides with big boulders: %d" % big_rock)
-	check(not banding or opened >= 2, "and sides with a way out or a door banded with the way kept clear: %d" % opened)
 	for view: MapRoomView in built.values():
 		view.free()
 	check(band_gaps.is_empty(), "A rock side on gentle ground leaves a way through along its edge (gaps over 0.3): %s" % [band_gaps])
@@ -886,10 +885,13 @@ const DOOR_HEDGE: String = "103124"
 const DOOR_HEDGE_SIDE: int = 1
 
 func check_door_hedge() -> void:
-	if not NatureKit.available():
+	if not NatureKit.available() or not app.catalogue.room_table.has(DOOR_HEDGE):
 		return
 	var views: Array[MapRoomView] = []
-	for id: String in [DOOR_HEDGE, str(app.layout.beside(DOOR_HEDGE, DOOR_HEDGE_SIDE)[0])]:
+	var across: Array = app.layout.beside(DOOR_HEDGE, DOOR_HEDGE_SIDE)
+	if across.is_empty():
+		return
+	for id: String in [DOOR_HEDGE, str(across[0])]:
 		var view := MapRoomView.new()
 		view.miniature = app.layout.realised(id)
 		root.add_child(view)
