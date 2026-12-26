@@ -1,20 +1,18 @@
 ---
 id: "FIX.1601"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit orphans"
+owner: "unassigned"
 verification: {"visual": "5765 is a desolated field covered with weeds like 5766"}
 topic_plan: "self"
 fast_check: "hand layer python tests"
 deep_check: "pictures after the bake"
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
-stage: "in-progress"
-branch: "claude/mapedit-orphans-1227-abd506"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:31:21Z"}
+closed: "2026-12-27"
+superseded_by: "FIX.1569"
 ---
 
 # FIX.1601 — A room's hand-given materials are lost: floor and state are read from different overlay layers (5765)
@@ -61,3 +59,7 @@ From MAPEDIT.1188 (this one is desolated, a bit of wheat, but mostly grass). roa
 ## Views
 
 Capture rooms: 5765, 5766
+
+## Superseded 2026-12-27 by FIX.1569
+
+The same defect, landed and closed as FIX.1569 (694ad32b46); this ticket's own version is not carried over.
