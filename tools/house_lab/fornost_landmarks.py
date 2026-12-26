@@ -66,8 +66,8 @@ def _torus_y(mesh: MeshBuilder, y_c: float, radius: float, tube_r: float, colour
 
 def library_portico_steps() -> MeshBuilder:
     mesh = MeshBuilder()
-    _box(mesh, -2.70, 0.0, -0.70, 2.70, 0.10, 0.70, STONE)
-    _box(mesh, -2.50, 0.10, -0.70, 2.50, 0.20, 0.10, STONE_LIGHT)
+    _box(mesh, -2.10, 0.0, -0.70, 2.10, 0.10, 0.70, STONE)
+    _box(mesh, -1.95, 0.10, -0.70, 1.95, 0.20, 0.10, STONE_LIGHT)
     return mesh
 
 
@@ -79,23 +79,6 @@ def library_portico_column() -> MeshBuilder:
     _frustum(mesh, 0.0, 0.0, 0.50, 3.65, 0.27, 0.23, STONE_LIGHT, 12)
     _frustum(mesh, 0.0, 0.0, 3.65, 3.95, 0.24, 0.36, STONE, 12)
     _box(mesh, -0.42, 3.95, -0.42, 0.42, 4.15, 0.42, STONE_DARK)
-    return mesh
-
-
-def writing_room_bookcase() -> MeshBuilder:
-    mesh = MeshBuilder()
-    _box(mesh, -1.10, 0.0, -0.24, 1.10, 0.12, 0.24, WOOD_DARK)
-    _box(mesh, -1.10, 2.40, -0.24, 1.10, 2.55, 0.24, WOOD_DARK)
-    _box(mesh, -1.10, 0.12, -0.24, -1.00, 2.40, 0.24, WOOD)
-    _box(mesh, 1.00, 0.12, -0.24, 1.10, 2.40, 0.24, WOOD)
-    _box(mesh, -1.00, 0.12, -0.24, 1.00, 2.40, -0.16, WOOD_DARK)
-    tomes = ("6e2c26", "2e4a62", "4a5c3a", "7a5a2e", "56395a")
-    for s_idx, sy in enumerate((0.55, 1.00, 1.45, 1.90)):
-        _box(mesh, -1.00, sy, -0.16, 1.00, sy + 0.05, 0.22, WOOD)
-        for bi in range(8):
-            bx0 = -0.94 + bi * 0.235
-            bh = 0.28 + 0.06 * ((bi + s_idx) % 3)
-            _box(mesh, bx0, sy + 0.05, -0.12, bx0 + 0.19, sy + 0.05 + bh, 0.18, tomes[(bi + s_idx) % len(tomes)])
     return mesh
 
 
@@ -201,7 +184,6 @@ def palace_marble_scaffold() -> MeshBuilder:
 PARTS = {
     "library-portico-steps": library_portico_steps,
     "library-portico-column": library_portico_column,
-    "writing-room-bookcase": writing_room_bookcase,
     "arnor-square-pedestal": arnor_square_pedestal,
     "ulmo-floor-mosaic": ulmo_floor_mosaic,
     "gatehouse-oil-winch": gatehouse_oil_winch,
