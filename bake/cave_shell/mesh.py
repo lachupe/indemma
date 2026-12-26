@@ -533,10 +533,11 @@ def door_clear(f, a, b):
 
 def side_clear(f, r, step):
     mx, my = rooms.side_point(r, step)
+    along = (abs(step[1]), abs(step[0]))
+    clear = opening_clear(f, mx, my, along)
     if float(f(np.array([mx]), np.array([my]))[0]) < 0.0:
-        mx -= step[0] * fields.RIB_HALF
-        my -= step[1] * fields.RIB_HALF
-    return opening_clear(f, mx, my, (abs(step[1]), abs(step[0])))
+        clear[0] = opening_clear(f, mx - step[0] * fields.RIB_HALF, my - step[1] * fields.RIB_HALF, along)[0]
+    return clear
 
 
 def plain_widths(f, place, storey):
