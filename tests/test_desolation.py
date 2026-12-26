@@ -204,7 +204,7 @@ class Pieces(unittest.TestCase):
 
     def test_a_tree_the_words_lay_down_is_a_fallen_one_not_a_standing_trunk(self):
         for text in ("The remains of a tall tree lie among the ashes.", "A fallen trunk smoulders here.",
-                     "Charred remains of a young tree lie as a lone sign.", "Scattered trunks still lie rotten on the ground.",
+                     "Charred remains of a young tree lie as a lone sign.", "Scattered trunks still lie\nrotten on the ground.",
                      "Here are the remains of a tree torn from the ground."):
             got = self.accents("kept", text, ["burned"])
             self.assertIn("fallen_trees", got, text)

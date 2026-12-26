@@ -58,7 +58,12 @@ def load_words(path=WORDS):
             "marks": [(k, re.compile(p, re.I)) for k, p in t["marks"]],
             "farm": re.compile(t["farm_parts"], re.I),
             "elsewhere": re.compile(t["elsewhere"], re.I) if t.get("elsewhere") else None,
+            "lying_tree": re.compile(t["lying_tree"], re.I),
             "pieces": [dict(row, words=re.compile(row["words"], re.I) if row.get("words") else None) for row in t.get("pieces") or ()]}
+
+
+def sentences(text):
+    return re.split(r"(?<=[.!?])\s+", text or "")
 
 
 def own_text(text, words):
@@ -66,13 +71,13 @@ def own_text(text, words):
     of the yard"): the building a room's own pieces (`own` rows) are drawn for must stand in this room, not be a neighbour's."""
     if words.get("elsewhere") is None:
         return text or ""
-    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", text or "") if not words["elsewhere"].search(x))
+    return " ".join(x for x in sentences(text) if not words["elsewhere"].search(x))
 
 
 def pieces_of(rec, text, terrain, words):
     """Step 3: the desolation pieces of a room, [(accent, size)] in order (desolation_words.json `pieces`): every row whose states, marks,
     terrains and words hold for the record `rec` (own_record()) and the room's text and terrain, each accent once, at most PIECES_MOST. A kept room
-    with no mark has none."""
+    with no mark has none. A row with `lying` reads only the sentences that do (true) or do not (false) lay a tree down (`lying_tree`)."""
     if rec["state"] == "kept" and not rec["marks"]:
         return []
     out = []
@@ -86,7 +91,12 @@ def pieces_of(rec, text, terrain, words):
             continue
         if row.get("terrains") and terrain not in row["terrains"]:
             continue
-        if row["words"] is not None and not row["words"].search(own if row.get("own") else text or ""):
+        told = own if row.get("own") else text or ""
+        if "lying" in row:
+            told = " ".join(x for x in sentences(told) if bool(words["lying_tree"].search(" ".join(x.split()))) == row["lying"])
+            if not told:
+                continue
+        if row["words"] is not None and not row["words"].search(told):
             continue
         out.append((row["accent"], row["size"]))
     return out[:PIECES_MOST]
