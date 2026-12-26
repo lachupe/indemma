@@ -153,8 +153,8 @@ void fragment() {
 		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF * stone_relief(two.x), vec2(1.0, 0.0), false,
 			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec3 w = triplanar_weights(rock_normal);
-		vec3 rock_x = dFdx(rock_world);
-		vec3 rock_y = dFdy(rock_world);
+		vec3 rock_x = dFdx(world);
+		vec3 rock_y = dFdy(world);
 		vec4 read = stone_read(rock_world, rock_x, rock_y, w, two.x);
 		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
 		vec3 tilt = stone_tilt(rock_world, rock_x, rock_y, w, two.x);
@@ -217,7 +217,7 @@ void fragment() {
 		bent = normalize(mix(bent, facet, crystal * 0.7));
 		smooth_share = mix(stone_smooth(two.y), stone_smooth(two.x), share);
 		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
-		bent = normalize(mix(bent, rock_normal, dirt * 0.6));
+		bent = rock_normal_seen(normalize(mix(bent, rock_normal, dirt * 0.6)), rock_normal, (eye - world) / max(rock_away, 0.001));
 		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 	} else {
 		albedo = surface_detail(albedo, world, face, eye);

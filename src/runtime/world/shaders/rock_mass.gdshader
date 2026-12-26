@@ -55,19 +55,21 @@ void fragment() {
 		vec2 ux = rock_world.zy / ROCK_TILE;
 		vec2 uy = rock_world.xz / ROCK_TILE;
 		vec2 uz = rock_world.xy / ROCK_TILE;
-		vec4 read = texture(rock_map, ux) * w.x + texture(rock_map, uy) * w.y + texture(rock_map, uz) * w.z;
+		vec3 dx = dFdx(world) / ROCK_TILE;
+		vec3 dy = dFdy(world) / ROCK_TILE;
+		vec4 read = textureGrad(rock_map, ux, dx.zy, dy.zy) * w.x + textureGrad(rock_map, uy, dx.xz, dy.xz) * w.y + textureGrad(rock_map, uz, dx.xy, dy.xy) * w.z;
 		vec3 picture = read.rgb;
 		// The picture's mean, from its smallest mip: the grain is light and dark about it, the colour the rock's own.
 		vec3 mean = textureLod(rock_map, vec2(0.5), 12.0).rgb;
 		float light = dot(picture, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
 		albedo *= mix(1.0, light, ROCK_GRAIN) * ROCK_TONE;
 		albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
-		vec2 nx = texture(rock_normals, ux).rg * 2.0 - 1.0;
-		vec2 ny = texture(rock_normals, uy).rg * 2.0 - 1.0;
-		vec2 nz = texture(rock_normals, uz).rg * 2.0 - 1.0;
+		vec2 nx = textureGrad(rock_normals, ux, dx.zy, dy.zy).rg * 2.0 - 1.0;
+		vec2 ny = textureGrad(rock_normals, uy, dx.xz, dy.xz).rg * 2.0 - 1.0;
+		vec2 nz = textureGrad(rock_normals, uz, dx.xy, dy.xy).rg * 2.0 - 1.0;
 		// Each projection's tangent-space tilt, carried onto the world axes it lies across, then into view space.
 		vec3 tilt = vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
-		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP);
+		vec3 bent = rock_normal_seen(normalize(rock_normal + tilt * ROCK_BUMP), rock_normal, (eye - world) / max(rock_away, 0.001));
 		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 	} else {
 		albedo = surface_detail(albedo, world, face, eye);
