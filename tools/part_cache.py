@@ -58,8 +58,11 @@ MOUNTS = "/proc/mounts"
 KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", MOUNTS, "/sys/devices/system/cpu", "/sys/fs/cgroup")
 TRACE = ("%file,clone,clone3,fork,vfork,unshare,setns,kill,pidfd_open,process_vm_readv,fchdir,connect,sendto,sendmsg,"
          "sendmmsg")
-LOAD = ("import os, sys, unittest; sys.path.insert(0, os.path.abspath('tests')); "
-        "unittest.main(module=None, argv=['unittest', sys.argv[1]])")
+LOAD = ("import os, sys, unittest; proof = sys.argv.pop(); sys.path.insert(0, os.path.abspath('tests')); "
+        "result = unittest.main(module=None, argv=['unittest', sys.argv[1]], exit=False).result; "
+        "result.wasSuccessful() or sys.exit(1); "
+        "result.testsRun or result.skipped or sys.exit(5); "
+        "result.skipped or open(proof, 'x').close()")
 
 LINE = re.compile(r"^(\d+)\s+(.*)$")
 RESUMED = re.compile(r"^<\.\.\. (\w+) resumed>(.*)$")
@@ -411,7 +414,7 @@ class Parts(Keys):
         hashed = not path.startswith("/") or path.startswith(KERNEL_CONSTANTS)
         if hashed and found.st_size <= HASHED_UP_TO:
             return f"{link}{mode} {file_digest(Path(os.path.realpath(full)))}"
-        return f"{link}{mode} stat {found.st_size} {found.st_mtime_ns}"
+        return f"{link}{mode} stat {found.st_size} {found.st_mtime_ns} {found.st_ctime_ns}"
 
 
 def witness_of(name: str) -> str:
@@ -545,12 +548,17 @@ def started(command: list[str], root: Path, log) -> int:
 def recorded(root: Path, name: str, command: list[str], identity: str, own: list[str], log: Path | None) -> tuple[int, str]:
     with tempfile.TemporaryDirectory(prefix="indemma-part-") as folder:
         trace = Path(folder) / "trace"
+        passed = Path(folder) / "passed"
+        if name.startswith("python."):
+            command = [*command, str(passed)]
         began, began_ns, mounted = time.monotonic(), time.time_ns(), mounts()
         with open(log, "wb") if log else open(os.devnull, "wb") as out:
             code = started(["strace", "-f", "-q", "-y", "--kill-on-exit", "--seccomp-bpf", "-e", f"trace={TRACE}", "-e", "signal=none",
                             "-o", str(trace), *command], root, out if log else None)
         if code != 0:
             return code, "its last run was red"
+        if name.startswith("python.") and not passed.exists():
+            return code, "its run skipped checks"
         try:
             entries = Trace(root, git_dirs(root), own).read(trace.read_text(errors="surrogateescape"))
             keep(root, name, identity, entries, time.monotonic() - began, began_ns, log.read_bytes() if log else b"", mounted)

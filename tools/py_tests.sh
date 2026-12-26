@@ -28,10 +28,6 @@ limit="${PY_TEST_TIMEOUT:-300}"
 common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$out")"
 durations="$common/python-durations"
 said="$out/parts.txt"
-passes="$common/python-passes"
-tree_key() { [[ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]] && git rev-parse -q --verify 'HEAD^{tree}' 2>/dev/null; }
-tree="$(tree_key)"
-[[ -z "${MUME_WORLD_FINE:-}" && -z "${INDEMMA_HEIGHTS:-}" ]] || tree=""
 trace=0
 [[ "${PY_TEST_REUSE:-1}" == 1 && "${TEST_RECORD:-0}" == 1 ]] && command -v strace > /dev/null && trace=1
 reused=()
@@ -43,16 +39,6 @@ if (( trace )); then
     if [[ -n "${held[$module]:-}" ]]; then
       reused+=("$module"); echo "$module held from ${held[$module]}" >> "$said"
     else left+=("$module"); fi
-  done
-  modules=("${left[@]}")
-  printf '%s\n' "${reused[@]}" | grep . > "$out/reused.txt"
-elif [[ "${PY_TEST_REUSE:-1}" == 1 && -n "$tree" && -f "$passes/$tree" ]]; then
-  mapfile -t reusable < <(python3 tools/preflight.py modules 2>/dev/null | grep -xF -f <(git ls-files tests | sed 's|^tests/||') | grep -xF -f "$passes/$tree")
-  declare -A passed=()
-  for name in "${reusable[@]}"; do passed[$name]=1; done
-  left=()
-  for module in "${modules[@]}"; do
-    if [[ -n "${passed[$module]:-}" ]]; then reused+=("$module"); else left+=("$module"); fi
   done
   modules=("${left[@]}")
   printf '%s\n' "${reused[@]}" | grep . > "$out/reused.txt"
@@ -104,11 +90,6 @@ if [[ -s "$out/times.txt" ]]; then
     | awk '$2 ~ /^test_.*\.py$/ && !seen[$2]++ { print }' \
     | while read -r seconds module; do [[ ! -f "tests/$module" ]] || echo "$seconds $module"; done > "$merged" \
     && mv -f "$merged" "$durations" 2>/dev/null || rm -f "$merged"
-fi
-if (( ! trace )) && [[ -n "$tree" && "$(tree_key)" == "$tree" ]] && (( ${#modules[@]} )); then
-  mkdir -p "$passes"
-  printf '%s\n' "${modules[@]}" | grep -vxF -f <(cat "$out/failed.txt" "$out/noslot.txt" 2>/dev/null; echo /) >> "$passes/$tree"
-  ls -t "$passes" | tail -n +41 | sed "s|^|$passes/|" | xargs -r rm -f
 fi
 again=""
 [[ ! -s "$out/noslot.txt" ]] || again="; NO SLOT, not proved: $(paste -sd ' ' "$out/noslot.txt")"

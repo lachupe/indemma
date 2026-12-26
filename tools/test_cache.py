@@ -39,24 +39,12 @@ script could come to mean without changing (it shadows nothing today); a path th
 opened by number (openat relative to a folder, which the trace cannot name); what a process outside the engine's
 own tree of processes reads. --coarse and TEST_CACHE_COARSE=1 switch the fine key off.
 
-THE COARSE KEY, for every other test and for python_unittests: it is the hash of
+THE COARSE KEY, for every other Godot test, includes the test's own inputs above and every file in KEY_DIRS and
+KEY_FILES. A dirty tree is hashed from disk. Per-test manifest lines, PROCESS_FILES and uncommitted .import and
+.uid files are excluded from the tree hash. Both keys include native and services sources, plus the contents of
+the native binaries and build keys on disk, even where ignored by git.
 
-- the test's name, its line in tests/tiers.txt and its line in tests/leaks.txt;
-- every file git knows under src/, scenes/, data/, assets/, tools/ and tests/, and project.godot, run.sh, map.conf
-  and export_presets.cfg: their blob hashes at HEAD (one `git ls-tree`), and for each of them that differs from HEAD
-  in the working tree, and each untracked file not ignored, the hash of the file as it is on disk. So a dirty tree is
-  hashed from its files, and a clean one costs two git calls;
-- the map file's size and time, the engine binary's path, size and time, KEY_VERSION below;
-- for python_unittests, the Python version instead of the engine and the map.
-
-For Godot tests, left out on purpose: tests/tiers.txt and tests/leaks.txt (only the test's own line counts), the
-scripts of the landing process (PROCESS_FILES), and uncommitted *.import and
-*.uid files, which the importer rewrites in every checkout.
-Python tests exercise process scripts and manifests, so python_unittests includes both PROCESS_FILES and the
-full tiers/leaks files, using a Python-specific key generation. Runtime keys keep their existing exclusions.
-
-The Python test modules and the preflight's other parts have the fine key alone, with lists of their own processes:
-tools/part_cache.py.
+The Python suite never has a coarse pass. Only modules with traced reads can be held, by tools/part_cache.py.
 
 So under the coarse key any change under src/ or tests/ gives the test a new key: it answers "this tree was already
 tested", which is what a docs or TODO landing, a merge that brought only text, land.sh after a gate, a verifier
@@ -88,14 +76,15 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KEY_VERSION = "2"
+KEY_VERSION = "3"
 # The version of a recorded list (tools/pick_tests.py --record writes it in the list's first line).
 DEPS_VERSION = "2"
-KEY_DIRS = ("src", "scenes", "data", "assets", "bake", "tools", "tests")
+GLOBAL_DIRS = ("native", "services")
+KEY_DIRS = ("src", "scenes", "data", "assets", "bake", "tools", "tests", *GLOBAL_DIRS)
+NATIVE_OVERRIDES = ("INDEMMA_NATIVE_LIBRARY", "INDEMMA_CORE_LIBRARY", "INDEMMA_NATIVE_CORE_LIBRARY")
 KEY_FILES = ("project.godot", "run.sh", "map.conf", "export_presets.cfg")
 # Only a test's own line of these counts.
 PER_LINE = {"tests/tiers.txt", "tests/leaks.txt"}
-# Excluded from runtime keys; the Python harness exercises these and must include them.
 PROCESS_FILES = {
     "tools/land.sh", "tools/claim.sh", "tools/quick_gate.sh", "tools/verifier.sh", "tools/pick_tests.py",
     "tools/test_cache.py", "tools/worktree_setup.sh", "tools/thermal_log.sh",
@@ -150,16 +139,13 @@ def store_state(root: Path) -> str:
     try:
         import store_check
         return store_check.checkout_state(str(root))
-    except Exception as error:  # a key without them is still a key; say why once
-        print(f"test_cache: the store's files are not in the key ({error})", file=sys.stderr)
-        return "none"
     finally:
         sys.path.pop(0)
 
 
-def counted(path: str, *, python: bool = False) -> bool:
+def counted(path: str) -> bool:
     """Whether a path is part of the coarse key."""
-    if "__pycache__" in path or (not python and (path in PER_LINE or path in PROCESS_FILES)):
+    if "__pycache__" in path or path in PER_LINE or path in PROCESS_FILES:
         return False
     return path in KEY_FILES or path.split("/", 1)[0] in KEY_DIRS
 
@@ -174,6 +160,19 @@ def file_digest(path: Path) -> str:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
+
+
+def native_artifacts(root: Path) -> list[str]:
+    parts = [f"fast rooms {os.environ.get('INDEMMA_FAST_ROOMS', '')}"]
+    for folder in ("native/bin", "native/tracy/bin"):
+        try:
+            files = sorted((root / folder).iterdir())
+        except FileNotFoundError:
+            continue
+        for path in files:
+            if path.is_file():
+                parts.append(f"{path.relative_to(root)} {path.stat().st_mode} {file_digest(path.resolve())}")
+    return parts
 
 
 def lines_of(path: Path) -> dict[str, str]:
@@ -249,39 +248,32 @@ class Keys:
             if entry:
                 meta, path = entry.split("\t", 1)
                 self.blobs[path] = meta
-        # What differs from HEAD in the working tree, and what is untracked and not ignored.
         self.changed: set[str] = set()
         for entry in git(root, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all").split("\0"):
             if len(entry) > 3:
                 self.changed.add(entry[3:])
         h = hashlib.sha256()
-        python_h = hashlib.sha256()
-        for path in sorted(self.blobs):
-            if counted(path):
-                h.update(f"{self.blobs[path]}\t{path}\n".encode())
-            if counted(path, python=True):
-                python_h.update(f"{self.blobs[path]}\t{path}\n".encode())
+        shared = hashlib.sha256()
         self.dirty = False
-        for path in sorted(self.changed):
-            digest = None
-            if counted(path) and not path.endswith(NOISE):
+        for path in sorted(self.blobs.keys() | self.changed):
+            if not counted(path):
+                continue
+            target = shared if path.split("/", 1)[0] in GLOBAL_DIRS else h
+            if path in self.blobs:
+                target.update(f"{self.blobs[path]}\t{path}\n".encode())
+            if path in self.changed and not path.endswith(NOISE):
                 self.dirty = True
-                digest = file_digest(root / path)
-                h.update(f"dirty {path} {digest}\n".encode())
-            if counted(path, python=True) and not path.endswith(NOISE):
-                digest = digest if digest is not None else file_digest(root / path)
-                python_h.update(f"dirty {path} {digest}\n".encode())
-        # The files kept in the store since S1 (the bake's outputs, the models, the item pictures): git ignores them,
-        # so their sums count here (tools/store_check.py checkout_state(), cached by inode, size and time).
+                target.update(f"dirty {path} {file_digest(root / path)}\n".encode())
+        for part in native_artifacts(root):
+            shared.update(f"{part}\n".encode())
+        self.global_inputs = shared.hexdigest()
         h.update(f"store {store_state(root)}\n".encode())
         self.tree = h.hexdigest()
-        self.python_tree = python_h.hexdigest()
         self.tiers = lines_of(root / "tests/tiers.txt")
         self.leaks = lines_of(root / "tests/leaks.txt")
         self.map = stat_part(map_path)
         engine = engine_path()
         self.engine = (engine or "none") + " " + stat_part(engine)
-        self.python = "python " + sys.version.split()[0]
         self.coarse_only = os.environ.get("TEST_CACHE_COARSE", "") not in ("", "0")
         self.sealed = sealed_dir(root)
         self._states: dict[tuple[str, str], str] = {}
@@ -291,6 +283,8 @@ class Keys:
 
     def own(self, name: str) -> list[str] | None:
         """What is the test's own in either key; None for a test that is never cached."""
+        if name == PYTHON or any(os.environ.get(key) for key in NATIVE_OVERRIDES):
+            return None
         words = self.tiers.get(name, name + " map").split()
         tier = words[1] if len(words) > 1 else "map"
         if "@" in name or tier in NEVER_TIERS or "serial" in words[2:] or "idle" in words[2:]:
@@ -298,11 +292,9 @@ class Keys:
         if not (self.root / "tests" / f"{name}.gd").is_file():
             return None
         return ["tiers: " + " ".join(words), "leaks: " + self.leaks.get(name, "-"), "map: " + self.map,
-                "engine: " + self.engine]
+                "engine: " + self.engine, "native and services: " + self.global_inputs]
 
     def parts(self, name: str) -> list[str] | None:
-        if name == PYTHON:
-            return [KEY_VERSION, "python-tools-1", name, self.python_tree, self.python]
         own = self.own(name)
         return None if own is None else [KEY_VERSION, "coarse", name, self.tree, *own]
 
@@ -374,8 +366,8 @@ class Keys:
     def _find_fine(self, name: str) -> tuple[str, str, list[tuple[str, str]]]:
         if self.coarse_only:
             return "-", "the coarse key was asked for (--coarse, TEST_CACHE_COARSE)", []
-        if name == PYTHON or self.own(name) is None:
-            return "-", "never cached" if name != PYTHON else "python_unittests is keyed on the whole tree", []
+        if self.own(name) is None:
+            return "-", "never cached" if name != PYTHON else "Python passes are held per traced module", []
         folder = self.sealed / name
         try:
             lists = sorted(folder.glob("*.txt"), key=lambda p: p.stat().st_mtime, reverse=True)

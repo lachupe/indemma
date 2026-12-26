@@ -33,6 +33,7 @@ import task_index  # noqa: E402
 import accept  # noqa: E402
 import room_changes  # noqa: E402
 import land_stages
+import gate_results
 import verification_routes as routes
 
 def git(*args: str) -> str:
@@ -729,8 +730,7 @@ def run_test(name: str, root: Path = ROOT) -> bool:
                               text=True).stdout.strip() or "/nonexistent") / "prove" / f"{name}-{int(time.time())}"
     subprocess.run(["tests/run_all.sh", f"--out={out}", "--no-cache", name], cwd=root, capture_output=True)
     results = out / "results.txt"
-    lines = results.read_text().split("\n") if results.exists() else []
-    return any(line.split()[:2] == [name, "0"] for line in lines if line.strip())
+    return results.is_file() and gate_results.parse(results.read_text()).get(name) == 0
 
 
 def provable(root: Path, ident: str, head: str, tests: list[str] | None = None) -> tuple[dict, list[str]]:

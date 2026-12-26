@@ -47,11 +47,19 @@ def resolve(rev: str | None, default: str) -> str:
     return sha
 
 
+def skipped(words: list[str]) -> bool:
+    return words[3:4] == ["SKIPPED"] and words[1] == "0"
+
+
+def skipped_names(text: str) -> list[str]:
+    return sorted(words[0] for words in map(str.split, text.splitlines()) if skipped(words))
+
+
 def parse(text: str) -> dict[str, int]:
     verdicts: dict[str, int] = {}
     for line in text.splitlines():
         words = line.split()
-        if len(words) >= 2 and words[1].lstrip("-").isdigit():
+        if len(words) >= 2 and words[1].lstrip("-").isdigit() and not skipped(words):
             verdicts[words[0]] = int(words[1])
     return verdicts
 
@@ -117,7 +125,7 @@ def put_main(sha: str, text: str, tier: str = "map", results: Path | None = None
     path.parent.mkdir(parents=True, exist_ok=True)
     key = tree_key(sha)
     body = json.dumps({"sha": sha, "key": key, "tier": tier, "recorded": int(time.time()), "tests": len(verdicts),
-                       "reds": reds_of(verdicts), "failed_checks": checks_of(results, reds_of(verdicts)), "verdicts": verdicts}, indent=1) + "\n"
+                       "skipped": skipped_names(text), "reds": reds_of(verdicts), "failed_checks": checks_of(results, reds_of(verdicts)), "verdicts": verdicts}, indent=1) + "\n"
     path.write_text(body)
     if key:
         key_file(key).write_text(body)
@@ -289,7 +297,7 @@ def record_gate(args: argparse.Namespace) -> Path:
     record = {
         "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
         "line": args.line, "dirty": args.dirty, "main": base, "main_known": known, "recorded": int(time.time()),
-        "reds": reds, "not_run": sorted(name for name, code in verdicts.items() if code == 75), "passed": sorted(passed),
+        "skipped": skipped_names(content), "reds": reds, "not_run": sorted(name for name, code in verdicts.items() if code == 75), "passed": sorted(passed),
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
         "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],
@@ -329,7 +337,10 @@ def first_red(sha: str, test: str) -> tuple[str, str]:
     for older in git("rev-list", "--first-parent", f"--max-count={ANCESTORS}", sha).split():
         if not main_file(older).is_file():
             continue
-        if test in json.loads(main_file(older).read_text()).get("reds", []):
+        result = json.loads(main_file(older).read_text())
+        if test in result.get("skipped", []):
+            continue
+        if test in result.get("reds", []):
             oldest = older
         else:
             green = older
@@ -348,7 +359,8 @@ def main_red_alarm(sha: str, reds: list[str], complete: bool) -> list[str]:
         state_path = storage() / "main-reds.json"
         state = json.loads(state_path.read_text()) if state_path.is_file() else {}
         if complete:
-            state = {name: entry for name, entry in state.items() if name in reds}
+            omitted = json.loads(main_file(sha).read_text()).get("skipped", []) if main_file(sha).is_file() else []
+            state = {name: entry for name, entry in state.items() if name in reds or name in omitted}
         for test in sorted(set(reds) - set(state)):
             oldest, green = first_red(sha, test)
             subject = git("log", "-1", "--format=%s", oldest)[:90]
