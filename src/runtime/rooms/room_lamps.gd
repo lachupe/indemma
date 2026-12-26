@@ -42,8 +42,9 @@ const KINDS: Dictionary = {
 	# mountains, the torches do not light it up much"; a torch prop is a glowing shape, never a light of its own).
 	"wall_torches": {"energy": 2.0, "color": Color(1.0, 0.74, 0.47), "range": 12.0, "height": 3.2, "inset": 0.0, "attenuation": 1.0},
 }
-## The hand props that give a room its light when its words name none (from_props()).
-const PROP_LIGHTS: Array[String] = ["torch", "wall_lantern", "stone_bowl_lamp", "gem_chandelier", "lantern", "brazier", "hearth"]
+const PROP_LIGHTS: Dictionary = {"torch": "wall_torches", "wall_lantern": "wall_torches", "stone_bowl_lamp": "wall_torches",
+	"gem_chandelier": "wall_torches", "lantern": "wall_torches", "brazier": "wall_torches", "hearth": "wall_torches",
+	"campfire": "campfire"}
 
 ## The lamp a room hangs from its overlay entry `patch`: the one its words name (`lamp`), else the one its hand props
 ## give (from_props()), else null. The one reader of a room's lamp source (MapRoomView, the lamps' smoke).
@@ -54,15 +55,22 @@ static func source(patch: Dictionary) -> Variant:
 	var lit: Dictionary = from_props(patch.get("hand"))
 	return lit if not lit.is_empty() else null
 
-## The lamp a room's hand props give it, {} when none of them is a light: `hand` is the overlay's `hand` list.
 static func from_props(hand: Variant) -> Dictionary:
 	if not hand is Array:
 		return {}
+	var lit: Dictionary = {}
 	for line: Variant in hand:
-		if line is Dictionary and str((line as Dictionary).get("prop", "")).get_slice(":", 0) in PROP_LIGHTS:
-			return {"kind": "wall_torches", "origin": "hand",
-				"evidence": "the light of its own %s (a hand prop)" % str((line as Dictionary)["prop"])}
-	return {}
+		if not line is Dictionary:
+			continue
+		var prop: String = str((line as Dictionary).get("prop", ""))
+		var kind: String = str(PROP_LIGHTS.get(prop.get_slice(":", 0), ""))
+		if kind.is_empty() or (not lit.is_empty() and kind != "wall_torches"):
+			continue
+		lit = {"kind": kind, "origin": "hand", "evidence": "the light of its own %s (a hand prop)" % prop}
+		if kind == "wall_torches":
+			break
+	return lit
+
 ## Where a `from` puts the lamp, on the floor's square (x east, z south): a side, a corner, overhead or low.
 const FROM: Dictionary = {
 	"north": Vector2(0, -1), "south": Vector2(0, 1), "east": Vector2(1, 0), "west": Vector2(-1, 0),

@@ -39,6 +39,12 @@ func run() -> void:
 			and (lamp_settings(SkyRule.OPEN, green)["color"] as Color).is_equal_approx(Color.html("#7fd873"))
 			and bool(night_light.get_meta("night_only", false)), "A lamp may have its own colour and burn at night only")
 	night_light.free()
+	var fire: Dictionary = {"prop": "campfire:brazier"}
+	var torch: Dictionary = {"prop": "torch"}
+	check(RoomLamps.from_props([fire]).get("kind") == "campfire", "A room lit by its own hand-placed fire hangs a fire's lamp")
+	check(RoomLamps.from_props([fire, torch]).get("kind") == "wall_torches"
+			and RoomLamps.from_props([torch, fire]).get("kind") == "wall_torches", "Torches along the walls light the room over its fire")
+	check(RoomLamps.from_props([{"prop": "war_drum"}]).is_empty(), "A prop that does not burn gives no lamp")
 	check(kinds == schema_kinds, "RoomLamps draws every kind the schema allows: %s vs %s" % [kinds, schema_kinds])
 	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not laid.error.is_empty():
