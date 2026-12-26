@@ -1101,6 +1101,8 @@ static func stand_fence(holder: Node3D, pieces: SidePieces, edge: String, tile: 
 	var side := StreetDressing.fence_side(catalogue, edge, room)
 	if side < 0:
 		return false
+	if height <= 0.0:
+		return true
 	var line := wall_line(pieces, edge, {room: true}, layout, tile)
 	var centre := Vector3(line.x, line.y, line.z)
 	var normal := -RectIndex.side_normal(side)
@@ -1147,6 +1149,13 @@ static func rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, soc
 	var into := placed.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(tile.z * SidePieces.TILE, 0.0, -tile.w * SidePieces.TILE))
 	yard_fence(holder, centre, normal, BROW_RAIL, 0.0, line.w, func(point: Vector3) -> float: return layout.ground.drawn_floor(above, into * point))
 
+static func upper_inside(edge_rooms: PackedStringArray, finishes: Dictionary) -> PackedStringArray:
+	var rooms := PackedStringArray()
+	for id: String in edge_rooms:
+		if finishes.has(id) and TypedRead.flag(TypedRead.dict(finishes, id), "upper"):
+			rooms.append(id)
+	return rooms if not rooms.is_empty() and rooms.size() == edge_rooms.size() else PackedStringArray()
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
@@ -1178,12 +1187,20 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_normal", line[2])
 			holder.set_meta("plane_span", [foot + run * float(line[4]), foot + run * float(line[5])])
 		var tile: Vector4i = prepared.get("tile", Vector4i.ZERO)
-		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, TypedRead.num(TypedRead.dict(fences, edge), "height")):
-			node.add_child(holder)
-			made += Vector2i(2, 2)
+		var fence_height := TypedRead.num(TypedRead.dict(fences, edge), "height") if fences.has(edge) else -1.0
+		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, fence_height):
+			if fence_height > 0.0:
+				node.add_child(holder)
+				made += Vector2i(2, 2)
+			else:
+				holder.free()
 			continue
 		var finishes := HouseWays.finishes_on(catalogue, edge, house_finishes)
-		var finish: ShaderMaterial = wall_finish(edge, finishes) if not holder.has_meta(InsideOnly.META) else null
+		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
+		if not upper_rooms.is_empty():
+			holder.set_meta(InsideOnly.META, upper_rooms)
+			holder.visible = inside_shows(holder, here)
+		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
 		var paired := false
 		var seats: Array[Vector3] = []
 		if finish != null:
@@ -1221,7 +1238,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						windows = TypedRead.arr(TypedRead.dict(TypedRead.dict(finishes, id), "windows"), int(seats[0].z))
 			if owners == 1:
 				windows = along_side(catalogue.layout, owner, int(seats[0].z), boundary, tile, windows)
-			if owners == 1 and seats.size() == 1:
+			if owners == 1 and seats.size() == 1 and upper_rooms.is_empty():
 				var relied := join_corner(holder, pieces, catalogue, owner, seats[0], boundary, line_at.w,
 					pieces.stretch_of(catalogue.layout, edge, owner), spans, bed, tile, bases, TypedRead.dict(finishes, owner))
 				if not relied.is_empty():
@@ -1255,7 +1272,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_center", boundary)
 			holder.set_meta("plane_span", [boundary - tangent * line_at.w, boundary + tangent * line_at.w])
 			holder.set_meta("plane_normal", RectIndex.side_normal(int(seats[0].z)))
-			rail_brow(holder, catalogue, edge, sockets, seats[0], line_at, tile)
+			if upper_rooms.is_empty():
+				rail_brow(holder, catalogue, edge, sockets, seats[0], line_at, tile)
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		var groups := TypedRead.dict(by_edge, edge)
