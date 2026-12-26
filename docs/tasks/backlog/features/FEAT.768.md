@@ -56,3 +56,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Part 1, 2026-12-26
+
+Measuring built at e8e1ce5f5f (bake/people_floor.py, tests/test_people_floor.py, census): 18,468 of 18,496 outdoor land rooms get a floor, 28 keep the circle. Limits: height 1.5, slope 0.75, step 0.5, strips 1.0 to each side. Decided by session Combat: bystanders fill today's middle first and use the rest only when they do not fit; a fight may use the whole floor; deep water is no floor; margin on closed sides 1.0, at most an eighth of the room; small indoor rooms by their laid size, for people only.
