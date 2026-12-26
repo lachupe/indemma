@@ -10,11 +10,12 @@ verification: {"test": "test_water_bake.py"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of low banks before and after"
-implementers: ["Bugfixing laptop", "a7ee910a-777f-44de-a4ca-93f747924e99"]
 stage: "in-progress"
 branch: "claude/fix-1845-1842-river-banks-fed486"
 worktree: "fix-1845-1842-river-banks-fed486"
 assignment: {"session": "a7ee910a-777f-44de-a4ca-93f747924e99", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1845-1842-river-banks-fed486", "branch": "claude/fix-1845-1842-river-banks-fed486", "started": "2026-12-26T11:11:18Z"}
+implementers: ["Bugfixing laptop", "FIX.1845/1842 session", "a7ee910a-777f-44de-a4ca-93f747924e99"]
+review: {"reviewer": "fresh Opus reviewer subagent", "model": "opus", "day": "2026-12-26", "sha": "30a827fde658", "verdict": "land", "check": ["test_bank_kept.py"], "remaining": "Lands as a part, the ticket stays open. 78 rooms of the kept bake still under water by more than 0.3; the 5h passes and the stream at 118771/118814 (FIX.1845, after 1225k); empty-cell banks (FIX.1890); 11 rooms given up to uphill water (FIX.1895); 30 yield rows in 27 rooms; two new water-fin points at the ford 14004/13998. The re-solve differs from the bake's own in 235 rooms by over 0.05, not proven why: count again after the next bake. No test for the hand-overs at fine_stage.py, world_bake.py (silent) and planes_faces_stage.py (bounds).", "source": "reviewer's report to the building session, 2026-12-26; <storage>/bugfix-1226/1842-findings.md", "topic": {}, "recorded_by": "a7ee910a-777f-44de-a4ca-93f747924e99"}
 ---
 
 # FIX.1842 — A dry room near the water but diagonal or offset to it gets a floor under the water level
@@ -68,3 +69,15 @@ The whole-map count behind this ticket is not settled (centre-line scan 18 sides
 ## Readings 2026-12-26
 
 The three examples read on the kept bake and the room words. 71268 and 8777 stand two cells apart with an empty cell between: an empty-cell bank, not this group. 708 and 693 stand two cells apart and room 706 holds between them: no fault at 693; the real case there is the diagonal room 707, 1.5 under 708. 110809's words say a steep-sided gorge and 110790 behind it stands at the water's level: no fault. The group is taken from tools/low_banks.py.
+
+## Independent review 2026-12-26 · 30a827fde658 · fresh Opus reviewer subagent
+
+- reviewer: fresh Opus reviewer subagent
+- model: opus
+- day: 2026-12-26
+- sha: 30a827fde658
+- verdict: land
+- check: test_bank_kept.py
+- remaining: Lands as a part, the ticket stays open. 78 rooms of the kept bake still under water by more than 0.3; the 5h passes and the stream at 118771/118814 (FIX.1845, after 1225k); empty-cell banks (FIX.1890); 11 rooms given up to uphill water (FIX.1895); 30 yield rows in 27 rooms; two new water-fin points at the ford 14004/13998. The re-solve differs from the bake's own in 235 rooms by over 0.05, not proven why: count again after the next bake. No test for the hand-overs at fine_stage.py, world_bake.py (silent) and planes_faces_stage.py (bounds).
+- source: reviewer's report to the building session, 2026-12-26; <storage>/bugfix-1226/1842-findings.md
+- recorded_by: a7ee910a-777f-44de-a4ca-93f747924e99
