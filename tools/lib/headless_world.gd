@@ -327,7 +327,8 @@ static func view_drawn(tree: SceneTree, app: MapExplorer, room: String, most_sec
 	while waited < most_seconds and held < steady:
 		await tree.create_timer(0.25).timeout
 		waited += 0.25
-		var whole: bool = app.window.drawn_whole() and not app.window.surround.building and app.window.view_of(room) != null
+		var whole: bool = app.window.drawn_whole() and not app.window.surround.building \
+			and (not room in app.window.desired or app.window.view_of(room) != null)
 		held = held + 0.25 if whole else 0.0
 
 static func space_holding(catalogue: MapCatalogue, room: String) -> StringName:
