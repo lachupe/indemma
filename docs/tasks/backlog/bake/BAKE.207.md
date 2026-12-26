@@ -75,3 +75,7 @@ The user's go, 2026-12-26 about 17:22, verbatim: "Lets land all non bake stuff, 
 ## Note 2026-12-26
 
 2026-12-26 17:58, Performance on arch, trial a2132dfd83 (perf/wall-trial-1226): 47 checks passed, no difference in any room, with nothing found and with everything open. File 2,324,616 bytes, read in 302 to 489 ms. Blocking preparation 731 ms with nothing found, 3,984 ms with everything open (3,631 rooms made again), so the 2 s goal is at risk for a character who has found much. Paired laptop starts are ordered (board dea620e67a2b); no production code before them.
+
+## Performance measurement branch, 2026-12-26
+
+The user said “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”. Measured trial only on perf/wall-trial-1226 at a2132dfd83, base b067bc51a2. All 47 Arch checks passed, including listed opening and secret cases. The file took 35,724 ms to generate, 381 ms to write and holds 2,324,616 bytes including visibility and footprint dependencies. Zero differing rows in unfound (29,987), partial (304) and unrestricted (29,987). Preparation took 731, 674 and 3,984 ms respectively. Unrestricted repairs 3,631 rows. Opposite arms must run on the same SHA. Archive on Arch in storage/topics/performance-laptop-1226/spatial/build/ with wall.md, wall-run.log, reviewwall.md and wall-kit.tgz. Laptop session request dea620e67a2b and trial instructions 738b70c53176. No time-to-Play or peak-memory verdict yet, no production handover.
