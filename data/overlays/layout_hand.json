@@ -4139,6 +4139,7 @@
 			"local": {"at": [391.0, -29.0, -1.0], "evidence": "104123 Balcony of the Sunset 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [393.0, -29.0, -1.0]}
 		},
 		"mume:13888254": {
+			"wall_kits_by_side": {"west": "fornost_house"},
 			"local": {"at": [217.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (102574), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [217.0, -1.0, 0.0]}
 		},
 		"mume:13893453": {
@@ -4664,6 +4665,7 @@
 			"local": {"at": [583.0, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Cramped Storage Cave 112338 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -59.0, -1.0]}
 		},
 		"mume:14535130": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [219.75, -6, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Among the Bookshelves (17890) one storey over the library's entrance. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -2.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -9987,6 +9989,7 @@
 			"size": {"cells": [0.375, 0.375], "evidence": "MAPEDIT.127 round 2 (the user, 2026-10-26: \"sharp cliffs on every closed side between levels\"): the miniature's room size, on the fine grid (MAPEDIT.127, mapedit127-steep-slope)", "origin": "hand"}
 		},
 		"mume:6147533": {
+			"wall_kits_by_side": {"north": "fornost_house", "east": "fornost_house"},
 			"local": {"at": [217.0, -4.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Garden Road (102573), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [217.0, 0.0, 0.0]}
 		},
 		"mume:6148968": {
@@ -11341,6 +11344,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.53 L1 second correction (2026-10-18): a whole cell; the size its position's evidence gives", "origin": "hand"}
 		},
 		"mume:7902069": {
+			"wall_kits_by_side": {"north": "fornost_house"},
 			"local": {"at": [218.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (3897), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -1.0, 0.0]}
 		},
 		"mume:7910088": {
@@ -11793,6 +11797,7 @@
 			"local": {"at": [236.0, -103.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [236.0, -101.0, 0.0]}
 		},
 		"mume:8477976": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [218.25, -6, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Warrior's Relaxation Room (102589) one storey over the Guild (3898). Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -2.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -13056,6 +13061,18 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:116184": {
+			"wall_kit": "old_stone_blind"
+		},
+		"mm:116183": {
+			"wall_kit": "old_stone_blind"
+		},
+		"mume:14639368": {
+			"wall_kits_by_side": {"west": "fornost_house"}
+		},
+		"mume:1621419": {
+			"wall_kits_by_side": {"east": "fornost_house"}
 		}
 	},
 	"schema": 4,
