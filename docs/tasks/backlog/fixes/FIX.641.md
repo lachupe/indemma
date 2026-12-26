@@ -6,12 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b2b6441f6299", "verdict": "hold", "check": ["test_shell_rock.py"], "remaining": "facts.json row and frame_land.py text; bake 7k 7s; pictures of several of the 128 storeys", "source": "storage/topics/bugfixing-1224b/review-independent-1741.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
 branch: "fix/bugfixing-joint-1225j@c3415e17a2"
 worktree: "mume3d-bf-1741"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1741", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:58:06Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "c3415e17a2b6", "verdict": "land", "check": ["test_shell_rock.py"], "remaining": "pictures of the freed storeys after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1741.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.641 — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs
@@ -100,4 +100,17 @@ Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224
 - remaining: facts.json row and frame_land.py text; bake 7k 7s; pictures of several of the 128 storeys
 - source: storage/topics/bugfixing-1224b/review-independent-1741.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · c3415e17a2b6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: c3415e17a2b6
+- verdict: land
+- check: test_shell_rock.py
+- remaining: pictures of the freed storeys after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1741.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
