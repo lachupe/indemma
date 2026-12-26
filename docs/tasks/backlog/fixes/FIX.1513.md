@@ -15,7 +15,7 @@ branch: "fix/546-green-banks-separator-1226"
 worktree: "mume3d-bf-546"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/546-green-banks-separator-1226", "started": "2026-12-26T00:15:59Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "770d1556f330", "verdict": "land", "check": ["covered_side_leaf_smoke"], "remaining": "tests only; four own-room views missing; five house-model doors hang on the covered face", "source": "storage/topics/bugfixing-1224b/review-independent-546-1513.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "399e9cb7b0be", "verdict": "land", "check": ["covered_side_leaf_smoke"], "remaining": "four own-room views; five house-model doors on the covered face; a leaf found while open has no test", "source": "storage/topics/bugfixing-1224b/review-independent-546b.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1513 — A hidden door's leaf comes through into the room it is secret from
@@ -78,4 +78,16 @@ Checked 2026-12-24 (refix): no new code. The fix 73aa92bafe (with ddb47d543a, e6
 - check: covered_side_leaf_smoke
 - remaining: tests only; four own-room views missing; five house-model doors hang on the covered face
 - source: storage/topics/bugfixing-1224b/review-independent-546-1513.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 399e9cb7b0be · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 399e9cb7b0be
+- verdict: land
+- check: covered_side_leaf_smoke
+- remaining: four own-room views; five house-model doors on the covered face; a leaf found while open has no test
+- source: storage/topics/bugfixing-1224b/review-independent-546b.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
