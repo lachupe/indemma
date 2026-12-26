@@ -1,4 +1,5 @@
 import gzip
+import json
 import os
 import sys
 import unittest
@@ -13,6 +14,7 @@ from tools import house_drawers  # noqa: E402
 
 SPACE = "space:made-up"
 LAYOUT = os.path.join(ROOT, "data", "world", "layout.var")
+UNITS = os.path.join(ROOT, "tests", "fixtures", "parity", "house_units.json")
 NORMALS = {"west": (-1.0, 0.0), "north": (0.0, 1.0), "east": (1.0, 0.0), "south": (0.0, -1.0)}
 SIDES = ("west", "north", "east", "south")
 EPSILON = 1e-4
@@ -78,6 +80,24 @@ class TheHouseStandingBeforeAWay(unittest.TestCase):
         layout = made_up((0.0, 0.05))
         layout.rects.sizes["1"] = Vector2(0.2, 0.2)
         self.assertEqual(placed(layout).props.get("way_fronts", {}), {})
+
+    def test_the_house_of_a_sized_room_is_told_in_the_rooms_own_units(self):
+        layout = made_up((0.0, 0.5))
+        layout.rects.sizes["1"] = Vector2(1.0, 2.0)
+        entry = placed(layout).props["way_fronts"]["1"][SIDES.index("north")]
+        for found_value, expected in ((entry["at"].x, 0.0), (entry["at"].y, 4.0), (entry["size"].x, 8.0), (entry["size"].y, 3.2)):
+            self.assertAlmostEqual(found_value, expected, places=5)
+
+    def test_the_rooms_own_units_answer_the_rows_the_game_answers(self):
+        with open(UNITS, encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        for row in rows:
+            with self.subTest(row["name"]):
+                scale, move = row["scale"], row["move"]
+                into = gm.Transform3D(scale, 0.0, 0.0, 0.0, scale, 0.0, 0.0, 0.0, scale, move[0], 0.0, move[1])
+                found = space_doors.in_room_units(into, Vector2(*row["centre"]), Vector2(*row["own"]), Vector2(*row["at"]), Vector2(*row["size"]))
+                for found_value, expected in zip((*found["at"], *found["size"]), (*row["want_at"], *row["want_size"])):
+                    self.assertAlmostEqual(found_value, expected, places=4)
 
     def test_the_new_fact_changes_nothing_else_the_side_records_are_read_from(self):
         with mock.patch.object(space_doors, "write_way_fronts", lambda _layout: None, create=True):
