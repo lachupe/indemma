@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const OFF: float = 0.5
+const BEFORE_THE_HOUSE: Array[String] = ["16946:east", "116167:south", "98918:north", "10341:west", "117421:east", "117664:east", "17760:north"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -27,6 +28,8 @@ func run() -> void:
 	every_face()
 	hidden_until_found("12861", "south")
 	own_arrival_stands_clear()
+	for face: String in BEFORE_THE_HOUSE:
+		walks_to_the_door(face.get_slice(":", 0), face.get_slice(":", 1))
 	print("House door point smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -129,3 +132,41 @@ func own_arrival_stands_clear() -> void:
 	print("Unfound hidden ways into a house: %d" % hidden)
 	check(hidden > 0, "The map has unfound hidden ways with a house before the window")
 	check(inside.is_empty(), "%d of %d unfound hidden ways put the player's own arrival inside the house: %s" % [inside.size(), hidden, ", ".join(inside)])
+
+func front_of(id: String, side: int) -> Dictionary:
+	var layout: MapLayout = app.catalogue.layout
+	var led: Array = Array(app.catalogue.room_table.leads(id, Grid.SIDES[side]))
+	var further: Dictionary = {}
+	for space: StringName in layout.frames.spaces:
+		var record: Dictionary = layout.frames.spaces[space]
+		var fit: Dictionary = record.get("front_fit", {})
+		if not fit.has("at") or str(record.get("display", "")) == "hidden":
+			continue
+		var found: Dictionary = {"space": space, "at": ((fit["at"] as Vector2) - layout.centre_of(id)) * Grid.SIZE, "size": (fit["size"] as Vector2) * Grid.SIZE}
+		var front: Dictionary = record.get("front", {})
+		if str(front.get("room", "")) == id and str(front.get("dir", "")) == Grid.SIDES[side]:
+			return found
+		var own: Array = Array(record.get("claimed", [])).map(func(room: Variant) -> String: return str(room))
+		if further.is_empty() and not id in own and led.any(func(room: Variant) -> bool: return str(room) in own):
+			further = found
+	return further
+
+func walks_to_the_door(id: String, direction: String) -> void:
+	var side: int = Grid.SIDES.find(direction)
+	var entry: Dictionary = front_of(id, side)
+	check(not entry.is_empty(), "%s:%s is a house's front way" % [id, direction])
+	if entry.is_empty():
+		return
+	var stored: Variant = app.catalogue.layout.doors.get("way_fronts")
+	if stored is Dictionary and not (stored as Dictionary).has(id):
+		(stored as Dictionary)[id] = {side: entry}
+	var towards := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
+	var at: Vector2 = entry["at"]
+	var size: Vector2 = entry["size"]
+	var near: float = at.dot(towards) - (size.x if towards.x != 0.0 else size.y) * 0.5
+	var door: Vector3 = app.walker.walk_out_local(id, side, null)
+	var spot: Vector3 = app.window.placement(id).affine_inverse() * app.walker.spot_in_room(id, direction)
+	var out: float = Vector2(door.x, -door.z).dot(towards) - near
+	var arrived: float = Vector2(spot.x, -spot.z).dot(towards) - near
+	check(out <= OFF, "%s:%s: the walk out goes %.2f past the house's front" % [id, direction, out])
+	check(arrived <= 0.0, "%s:%s: the player arrives %.2f inside the house" % [id, direction, arrived])

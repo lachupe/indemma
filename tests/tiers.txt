@@ -913,6 +913,7 @@ core_fault_recovery_smoke fast own
 embedded_connecting_smoke fast own
 websocket_reconnect_smoke fast
 house_door_point_smoke map
+house_marks_smoke map
 rock_held_cut_smoke capture
 hung_ways_smoke map
 hung_rock_smoke map

@@ -102,6 +102,29 @@ static func inner_footprint(layout: MapLayout, id: String, side: int) -> Diction
 			return {"space": space, "at": -(fit["toward"] as Vector2), "size": (fit["size"] as Vector2) * Grid.SIZE}
 	return {}
 
+static func house_front(layout: MapLayout, id: String, side: int) -> Dictionary:
+	var inner: Dictionary = inner_footprint(layout, id, side)
+	return inner if not inner.is_empty() else (layout.doors.way_fronts.get(id, {}) as Dictionary).get(side, {})
+
+const HOUSE_CLEAR: float = 0.3
+
+static func front_reach(layout: MapLayout, id: String, side: int) -> float:
+	var house: Dictionary = house_front(layout, id, side)
+	if house.is_empty():
+		return INF
+	var towards: Vector3i = Grid.OFFSETS[side]
+	var at: Vector2 = house["at"]
+	var size: Vector2 = house["size"]
+	return at.x * towards.x + at.y * towards.y - (size.x if towards.x != 0 else size.y) * 0.5
+
+static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: float) -> float:
+	if catalogue.layout == null:
+		return free
+	var near: float = front_reach(catalogue.layout, id, side) - HOUSE_CLEAR
+	if near >= free or near < -Grid.SIZE * 0.5 or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+		return free
+	return near
+
 static func building_beside(layout: MapLayout, id: String, side: int) -> bool:
 	if layout.frames.spaces.is_empty():
 		return false

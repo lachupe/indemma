@@ -23,6 +23,8 @@ WALKED_INTO = ("village",)
 WALKED_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD")
 WALL_WORDS = re.compile(r"\b(?:breach(?:es|ed)?|walls?)\b", re.IGNORECASE)
 ONE_BUILDING = 2
+HALF_CELL = 0.5
+EDGE = 1e-4
 
 
 def mark_of(icon, ground, doored, words):
@@ -102,6 +104,42 @@ def inner_footprint(layout, id, side):
     return {}
 
 
+def stands_before(layout, outside, side, fit):
+    towards = ml.OFFSETS[side]
+    rel = gm.sub2(fit["at"], ml.centre_of(layout, outside))
+    size = fit["size"]
+    out = rel.x * towards.x + rel.y * towards.y
+    along, depth, width = (rel.y, size.x, size.y) if towards.x else (rel.x, size.y, size.x)
+    return out > EDGE and out - depth * 0.5 < HALF_CELL - EDGE and abs(along) < width * 0.5 - EDGE
+
+
+def ways_in(layout, space, record):
+    front = ml.front_way(layout, space)
+    yield str(front.get("room", "")), str(front.get("dir", ""))
+    own = set(record["claimed"])
+    for outside, direction, member in crossings_of(layout, space) + unmapped_ways(layout, record):
+        if outside not in own and (not member or member in own):
+            yield outside, str(direction)
+
+
+def write_way_fronts(layout):
+    spaces = layout.frames.spaces
+    for space in layout.frames.order:
+        record = spaces.get(space, {})
+        fit = record.get("front_fit", {})
+        if not record or record["display"] == "hidden" or space_schema.door_only(record) or record.get("footprint_by") == "own cells" \
+                or "at" not in fit or "size" not in fit:
+            continue
+        for outside, direction in ways_in(layout, space, record):
+            side = _find(ml.HORIZONTAL, direction)
+            if side < 0 or outside not in layout.rooms or ml.space_of(layout, outside) != record["parent"] \
+                    or not stands_before(layout, outside, side, fit):
+                continue
+            entry = {"space": space, "at": gm.mul2(gm.sub2(fit["at"], ml.centre_of(layout, outside)), grid.CELL_UNITS),
+                     "size": gm.mul2(fit["size"], grid.CELL_UNITS)}
+            layout.doors.way_fronts.setdefault(outside, {}).setdefault(side, entry)
+
+
 def outer_portal(layout, id, side):
     for space in fronts_from(layout, id):
         record = layout.frames.spaces[space]
@@ -160,11 +198,13 @@ def clear_doors(layout):
     doors.side_cells.clear()
     doors.way_doors.clear()
     doors.door_only.clear()
+    doors.way_fronts.clear()
 
 
 def place_side_doors(layout):
     doors = layout.doors
     clear_doors(layout)
+    write_way_fronts(layout)
     spaces = layout.frames.spaces
     for space, entered in spaces.items():
         if str(entered["display"]) not in ("portal", space_schema.LEGEND_HOME):
