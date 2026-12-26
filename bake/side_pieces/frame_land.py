@@ -29,8 +29,10 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  its mouth onto it (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face)
   past the rooms each room's floor spreads SPREAD points past its rectangle (the lower of two wins, as side_frames.flat_ground(); a roofed
                  room's floor sunk under its storey spreads at the storey's level, spread_of()), then the
-                 land slopes down one storey every TERRACE points, down to the frame's base: the lowest spread, or the highest bank
-                 of a body that opens on the world's water where that is higher (the river's plain: the land beside it is never under it).
+                 land slopes down one storey every TERRACE points, down to the ground of the dry room it borders (dry_ground(): at most
+                 the frame's ground storey, so each side of a town runs on at its own field's level) and never under the frame's base,
+                 which water keeps: the lowest spread, or the highest bank of a body that opens on the world's water where that is
+                 higher (the river's plain: the land beside it is never under it).
                  A river's or a lake's rooms spread their bank, BANK_RISE over the level, not the level (R4); bank() lays its shore
   water          a body is the frame's rooms of water (water_members(): open, or underground where the water runs through) at one level
                  whose rectangles touch (a lone pool its own floor draws, the row's water POOL, is no body: is_water()); its kind is the world
@@ -532,7 +534,9 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     reach = np.where(source >= 0, spreads_of[np.clip(source, 0, None)], SPREAD)
     grade = np.maximum(ring - reach, 0) / TERRACE
     fall = np.where(reach == 0, np.ceil(grade), grade) * LEVEL_HEIGHT
-    past = np.maximum(base, seed - fall)
+    dry = [order.index(rid) for rid in footing if rid not in body_of]
+    past = np.maximum(dry_ground(np.array([spreads[r] for r in order] or [base]), np.isin(source, dry) & (kind != WATER),
+                                 source, seed, ring <= reach, base), seed - fall)
     if shell:
         kind[~held & (kind == OPEN) & inside_rock(rows, order, source) & ~outside(rects, mouths, px, py)] = ROCK
     open_ = np.isnan(height)
@@ -937,6 +941,31 @@ def wall_top(rid, rows, facts, low):
     if not WALL_TOP_WORDS.search(name) or WALL_BESIDE_WORDS.search(name):
         return False
     return spread_of(rows[rid]) > low + 0.5
+
+
+def dry_ground(levels, dry, source, seed, spread, base):
+    """The level the land past the rooms stops falling at (FIX.1918), a point: the dry room it borders (`dry`: the points whose land comes from
+    a dry room, `source` its index into `levels`), at that room's level held between the frame's `base` and its ground storey (a room above the
+    ground lifts no open land). Water and every other point take the nearest dry point's; within a room's `spread` never over the land there
+    (`seed`); levels apart slope one storey every TERRACE points. A frame with no dry room keeps the base."""
+    ground = np.full(source.shape, np.nan)
+    ground[dry] = np.clip(levels[source[dry]], base, max(base, 0.0))
+    if not dry.any():
+        return np.full(source.shape, base)
+    while np.isnan(ground).any():
+        pad = np.pad(ground, 1, constant_values=np.nan)
+        ground = np.where(np.isnan(ground), np.fmin.reduce([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]), ground)
+    ground = np.where(spread, np.minimum(ground, np.maximum(seed, base)), ground)
+    step = LEVEL_HEIGHT / TERRACE
+    while True:
+        pad = np.pad(ground, 1, constant_values=np.inf)
+        sides = [pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]
+        corners = [pad[:-2, :-2], pad[:-2, 2:], pad[2:, :-2], pad[2:, 2:]]
+        lower = np.minimum(np.minimum.reduce(sides) + step, np.minimum.reduce(corners) + step * math.sqrt(2.0))
+        lower = np.minimum(lower, ground)
+        if np.array_equal(lower, ground):
+            return ground
+        ground = lower
 
 
 def spread_of(row):
