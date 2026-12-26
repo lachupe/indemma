@@ -114,7 +114,8 @@ def open_between(f, cut, half):
 
 def beside(f, cut, half):
     """[Cut] of the other hollows through the rock a `cut` opens, between the same two rooms: bare mouths on the line of its own. One may
-    bulge past the room's side: it is followed as far as the middle of a room beside it."""
+    bulge past the room's side: it is followed as far as the middle of a room beside it. One that does not meet the cut's own mouth again in
+    the room (joined()) is a bay in the passage's wall, no mouth."""
     other, side = f.members[cut.other], 1 if cut.step[0] else 0
     d = np.arange(-SCAN, cut.deep + SCAN, SCAN)
     out = []
@@ -123,9 +124,31 @@ def beside(f, cut, half):
         at = cut.at(0.0, middle)
         px, py = cut.at(*np.meshgrid(d, np.arange(lo + SCAN, hi, SCAN), indexing="ij"))
         through = (f.distance(px.ravel(), py.ravel(), False).reshape(px.shape) < 0.0).all(axis=0).any()
-        if not lo < 0.0 < hi and through and abs(at[side] - other.centre[side]) < other.half[side]:
+        if lo < 0.0 < hi or not through or abs(at[side] - other.centre[side]) >= other.half[side]:
+            continue
+        if joined(f, cut, half, lo, hi):
             out.append(cut._replace(x=float(at[0]), y=float(at[1]), lo=lo - middle, hi=hi - middle, crown=None))
     return out
+
+
+def joined(f, cut, half, lo, hi):
+    """Whether the hollow between `lo` and `hi` along the side meets a `cut`'s own mouth again in the room, without passing its side."""
+    along = np.arange(-2.0 * half, 2.0 * half, SCAN)
+    d = np.arange(max(cut.deep - SCAN, 0.0), cut.deep + half, SCAN)
+    px, py = cut.at(*np.meshgrid(d, along, indexing="ij"))
+    hollow = f.distance(px.ravel(), py.ravel(), False).reshape(px.shape) < 0.0
+    met = np.zeros(hollow.shape, bool)
+    met[0] = hollow[0] & (along > cut.lo) & (along < cut.hi)
+    while True:
+        more = met.copy()
+        more[1:] |= met[:-1]
+        more[:-1] |= met[1:]
+        more[:, 1:] |= met[:, :-1]
+        more[:, :-1] |= met[:, 1:]
+        more &= hollow
+        if (more == met).all():
+            return bool(met[0, (along > lo) & (along < hi)].any())
+        met = more
 
 
 def passage_at(found, px, py):

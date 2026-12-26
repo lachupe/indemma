@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -204,6 +205,20 @@ class Brows(unittest.TestCase):
             self.assertEqual([brow.cut for brow in laid], list(range(len(cuts))), said)
             self.assertGreater(len({(cut.x, cut.y) for cut in cuts}), 1, said)
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], said)
+
+    def test_a_bay_in_the_passages_wall_beside_a_mouth_is_no_second_mouth(self):
+        high, low = room(1, 10, 10, ceiling=HIGH), room(2, 11, 10, ceiling=LOW)
+        side, middle = high.centre[0] + high.half[0], high.centre[1]
+        cut = brows.Cut(room=0, other=1, step=(1, 0), x=side, y=middle, deep=2.0, lo=-2.0, hi=2.0, crown=None)
+        for bay, mouths in ((2.4, 0), (20.0, 1)):
+
+            def distance(px, py, _cut, bay=bay):
+                deep, along = side - np.asarray(px), np.asarray(py) - middle
+                hollow = (np.abs(along) < 2.0) | (deep < 0.0) | (deep > 4.0) | ((along > 3.0) & (along < 5.0) & (deep < bay))
+                return np.where(hollow, -1.0, 1.0)
+
+            f = SimpleNamespace(members=[high, low], distance=distance)
+            self.assertEqual(len(brows.beside(f, cut, high.half[1])), mouths, "a hollow %.1f deep" % bay)
 
     def test_a_roof_is_not_brought_down_over_a_mouth_without_its_brow(self):
         f = StoreyField(place([room(1, 10, 10, ceiling=HIGH), room(2, 10, 11, ceiling=LOW)], [("1", "2")]), 0)
