@@ -177,7 +177,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_drape`, `finish_mahogany`, `finish_sooty_brick` | the guards' kitchen 117642, the Grand Hall of Eriador 119463/119464, the forge 117653 |
 | `finish_gapped_board`, `finish_silver_stone` | Fornost's animal market 3859, Arvedui's Memoir Chamber 119654 |
 
-Not drawn: the red pattern in the Mayor's Office, the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690, the eight sides of the marquee, the curve and the specks of the marble in 119654. A missing plank of the barn is a dark gap, not a hole one sees through.
+Not drawn: the red pattern on the north wall of the Mayor's Office (a kit dresses all walls alike: it needs a picture and a row in `data/props/murals.json`), the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690, the eight sides of the marquee (a kit has one corner piece, which its neighbours share), the curved marble north end of 119654 and its specks (marble shows only at the doorways there; the murals, portrait, plaque and pillars come from `data/props/murals.json`). A missing plank of the barn is a dark gap, not a hole one sees through.
 
 ## The streets of Tharbad
 
