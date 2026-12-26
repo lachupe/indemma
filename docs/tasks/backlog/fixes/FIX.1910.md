@@ -10,11 +10,12 @@ verification: {"scenario": "no house plot stands in a pit, counted over all plot
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 120175"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1788-banks-and-pits-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1788-banks-and-pits-1226", "started": "2026-12-26T17:11:06Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ee9681b75c2e", "verdict": "hold", "check": ["test_frame_land.py"], "remaining": "Steps moved, not cured: 533 at a room's own floor edge (max 12.67), 249 between outer land and the lowered spread's rim (max 11.5).", "source": "storage/topics/bugfixing-1224b/review-independent-31.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1910 — A flat-topped wedge of raw earth stands between a house and the next room (120175)
@@ -61,3 +62,16 @@ From FIX.1886 (storage/topics/bugfixing-1224b/1886-findings.md): 120175 has a pl
 ## The pit was a misreading
 
 26 Dec: by picture there is no pit; 2.2 to 7.9 were absolute heights. What is wrong is an earth wedge, 7.88 against 5.58, already in the baked frame_land.bin, not from FIX.1886's function. Picture storage/topics/bugfixing-1224b/seen-1910/120175-bearing135.png, notes 1910-findings.md.
+
+## Independent review 2026-12-26 · ee9681b75c2e · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: ee9681b75c2e
+- verdict: hold
+- check: test_frame_land.py
+- remaining: Steps moved, not cured: 533 at a room's own floor edge (max 12.67), 249 between outer land and the lowered spread's rim (max 11.5).
+- source: storage/topics/bugfixing-1224b/review-independent-31.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
