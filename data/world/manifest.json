@@ -14428,7 +14428,7 @@
     "bake/planes/aloft_fronts.py": "568e8a6a4376b158dcebeb509fb6a56e30774b89583ec113dba7c8a9024a0903",
     "bake/planes/barrier_words.py": "ae070a9bf55536d83df4abd74707a436bcf7321ccdbaff291731714450a91e26",
     "bake/planes/blade_census.py": "49edab9e4088ef257cad4569fbc7268273e0c177a0309fb674730dd6cf67b02a",
-    "bake/planes/building_fronts.py": "248a78d972513ba428b7f620175c9e7523707f1db38bccc824cf0aad97b7ac8f",
+    "bake/planes/building_fronts.py": "71a5fcf42bcac4378c8e366bb6d0f15a93aef5739a2a60be7ce917f2673aecee",
     "bake/planes/building_size.py": "df2563b6e302d49c868f08da0bd5079067c11456a8b364671467eb630bf3a8d9",
     "bake/planes/canyon_planes.py": "f1c5a414d4e8ea608ae0436793fc3bbb1ae06c59163f7790d0396b8eb1b23bc7",
     "bake/planes/channel_meander.py": "3de840709ccd2e68f3f8230813c7acb5e40c21129e40095d14592bdb32406903",
@@ -15415,6 +15415,7 @@
     "data/props/wall_kits.json": "713b81ff2d89d947f2148064e4afc2d82b5e04ddc41f3cde025b5689239d1633",
     "data/props/way_shapes.json": "f79b6e33e054945cb6e46ff195d755ff29b21e319a0af5cb22f4b50ab4ec95dc",
     "data/sides/barrier_words.json": "99889ae1b0b56c9071bb6e7bdefb249900b52cdda17ea48c63750ca918d68a30",
+    "data/tree_heights.json": "9af8b973d7179ce41582657204c3a15a3db00a342050c489a9a2e7d18902583c",
     "data/vocab/desolation_words.json": "5128d239dc6ad432ca995c08e4d95b6a2a11b77ea984db749fdb34cb3a8a5653",
     "data/vocab/directions.json": "91b26565afd867df840acabceacb3fc6cb84f2cc124783283c9ea83f687931a0",
     "data/vocab/landform_words.json": "d6173efec48bc4048dc2ba59e4b89d39d076592e03e193bf98661b7cb189338c",
@@ -15742,11 +15743,6 @@
      "f",
      "assets/props/meshy-moria-gate/Durins_Tower.glb",
      "d8fb5aca01bbeb7fabeb7c16f11f0baed8b200d58c6967cf202bdc875f705970"
-    ],
-    [
-     "f",
-     "assets/props/meshy-next/Dunland_Longhouse.glb",
-     "64d245fa1e893ddb907b848200633d671762188bc9a8661acf6deacb10385b0c"
     ],
     [
      "f",
@@ -30216,7 +30212,7 @@
     "bake/layout_py/overlay_check.py": "125a2daf546c6bfc8654655971a20f7cd671406a7e19b6477e239509cc09d40b",
     "bake/layout_py/space_ids.py": "7aa26e71438d7b6f2ed03dabf1a72456b508dc22b4c899d0cc5da9a0b1f7fcb5",
     "bake/layout_py/space_schema.py": "e0291d756f858dccd5acdd9e275bd97987e2b98113013a09c98ec3a4cd1f7b3d",
-    "bake/planes/building_fronts.py": "248a78d972513ba428b7f620175c9e7523707f1db38bccc824cf0aad97b7ac8f",
+    "bake/planes/building_fronts.py": "71a5fcf42bcac4378c8e366bb6d0f15a93aef5739a2a60be7ce917f2673aecee",
     "bake/room_rules/aloft_tree.py": "429f5df9725db02bf7c4dbdab843dd215924e4bd7654702bbb1f70779b5d1134",
     "bake/room_rules/model_pool.py": "e7cbaf7caf83f3ee83e9c63446cce7e5b1d9970eeba1f5975cc4369445153ff4",
     "bake/room_rules/room_facts/death_kind.py": "8dc764422aacfef1d07aa9d9bb80864248e0e2faa598705bca499d682e132c64",
@@ -33868,7 +33864,7 @@
     "bake/layout_py/space_schema.py": "e0291d756f858dccd5acdd9e275bd97987e2b98113013a09c98ec3a4cd1f7b3d",
     "bake/people/people_pieces.py": "9ffdfd558dc8a38054b55c1415fdbdb5525c10126726b05f7207a1cf4cecdb09",
     "bake/planes/abrupt_face.py": "986d5f95a7e28fd8f29d461283bb6a8ae0c46569f8bfeb9f52dbc3c4a42acbb0",
-    "bake/planes/building_fronts.py": "248a78d972513ba428b7f620175c9e7523707f1db38bccc824cf0aad97b7ac8f",
+    "bake/planes/building_fronts.py": "71a5fcf42bcac4378c8e366bb6d0f15a93aef5739a2a60be7ce917f2673aecee",
     "bake/planes/building_size.py": "df2563b6e302d49c868f08da0bd5079067c11456a8b364671467eb630bf3a8d9",
     "bake/planes/face_kinds.py": "2cca19b044912f604eff95b97f7ff2cbef5a7ea993f3db01998d50a951da7c54",
     "bake/planes/mouth_choice.py": "919e4210bd5e92b7660fe1b1fa9e05849c272d10d63c5457f80a21c7afb55b87",
@@ -49740,7 +49736,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data:data/house_kit/roof_walks.json": "9cfa02aa14a335c53936cd4c709daf6ffcbe0ce21c67ce7a19710e6acd918079"
  },
- "key": "57ed13520ec010402c6fa4b3163b45a31726c37aa2ab858762ce39a47110d99b",
+ "key": "e82d4f5be21b1c267c88762b180916da7dc155b9f3b5c7e1e4ac4b26a8044129",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -49899,12 +49895,12 @@
    "sha256": "44f0d399e1069b7bad1665160dff727c04055e75a49c6ae673081df15ecb033e"
   },
   "mouth_seats.json": {
-   "bytes": 354521,
-   "sha256": "f4bc9356d70b5d5515472a8fefe595d88eb36bd8f65b3ae3a2d0cb520709ec89"
+   "bytes": 354610,
+   "sha256": "8f873a3bb1976e86211640adb514063c15ab789c547b6191479fe1dbae39b3fe"
   },
   "mouth_seats.var": {
-   "bytes": 69447,
-   "sha256": "03a64cdb735b43635ae0f2c60e19ffc4e8152ba3f1ba0e8a02e8fd120c017f74"
+   "bytes": 69485,
+   "sha256": "8149cf95fca2385c3b95b7d29a24fc44e3f32d340b83f58813e72ad00d0fe82c"
   },
   "overlay.var": {
    "bytes": 9998077,
@@ -49967,8 +49963,8 @@
    "sha256": "45b55b43be41527c6f062e8c60155356f90f37f4a4f45ef540d6ca9763aa3336"
   },
   "room_tiles.bin": {
-   "bytes": 34836435,
-   "sha256": "5a9bcc0cbea039f374c5d3b3e5ad35fb84275cd5bad9a5be1271f66c7706f9ea"
+   "bytes": 34836897,
+   "sha256": "233fc501d3da2d7b84a6b8550441c1bd091be1d1fe010d6a67146e88ad86177d"
   },
   "rooms.json.gz": {
    "bytes": 13177425,
@@ -49999,8 +49995,8 @@
    "sha256": "1004f3d89091e586ef61ad28919d64d5543c62f6118e13a8134fb0c1cd705061"
   },
   "side_chunks.bin": {
-   "bytes": 20732168,
-   "sha256": "55d789b2f242f9d857a3c172260aea92d8c608d21adec8e7467c2de55de3bdc5"
+   "bytes": 20732340,
+   "sha256": "62f973b12f9296f8f5133fe1b1508c9608482249322e9f6353c3ece64607dd00"
   },
   "side_kinds.json": {
    "bytes": 2986418,
@@ -50011,8 +50007,8 @@
    "sha256": "0da008b925d6751ee574dc8f4324ea59ca4afeba5185b956d1b15c9736a67a6a"
   },
   "side_pieces.bin": {
-   "bytes": 10431951,
-   "sha256": "e0c0204cd24ff433b35069175e24acc199efbd33f3cec008148ac957f9c1724c"
+   "bytes": 10432450,
+   "sha256": "b1c8b78207f3f08348c52075e30c9c1bec13da26495eb03ecd078adab03eeb51"
   },
   "side_probes.json": {
    "bytes": 457039,
