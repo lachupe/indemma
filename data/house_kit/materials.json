@@ -85,7 +85,8 @@
     "lorien_mallorn": {"base": {"material": "mallorn_bark", "colour": "dfe0d8"}},
     "lorien_stone": {"base": {"material": "white_stone", "colour": "f4f2ec"}, "outer": {"material": "silver_inlay", "colour": "e2e8ee"}},
     "lorien_chain": {"base": {"material": "wrought_iron", "colour": "26262a"}, "outer": {"material": "silver_inlay", "colour": "e2e8ee"}},
-    "city_masonry": {"blocks": [1.33, 0.68], "base": {"material": "cut_stone"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "timber"}}
+    "city_masonry": {"blocks": [1.33, 0.68], "base": {"material": "cut_stone"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "timber"}},
+    "woodsman": {"base": {"material": "plank", "colour": "b4aa9a"}, "outer": {"material": "thatch", "colour": "d0bd92"}, "frame": {"material": "timber", "colour": "8f7f6a"}}
   },
   "variation": {"house": 0.07},
   "shades": {

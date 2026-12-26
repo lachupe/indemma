@@ -1048,9 +1048,6 @@ func check_raised_tree() -> void:
 			for child: Node in view.wall_groups[side].get_children():
 				faces += 1 if child.name == "Face" else 0
 	check(faces == 0, "and no face of earth or leaves stands under it, from it or from the room beside: %d" % faces)
-	var tree := up.get_node_or_null("Tree") as MeshInstance3D
-	if tree != null:
-		print("up a tree: 1119 raised %.2f, its tree from %.2f to %.2f, %d faces" % [drop, tree.mesh.get_aabb().position.y, tree.mesh.get_aabb().end.y, faces])
 
 func check_climbed_tree() -> void:
 	if not app.catalogue.room_table.has("106307"):
@@ -1102,22 +1099,20 @@ func check_climbed_tree() -> void:
 			"aloft" if RoomFacts.stands_aloft(app.catalogue, app.overlay, "112362") else "on the ground"])
 
 func check_tree_drawn(view: MapRoomView, drop: float, label: String) -> void:
-	var tree := view.get_node_or_null("Tree") as MeshInstance3D
-	if view.has_node(RoomTrees.MODEL_NODE):
-		check(tree == null, "%s: drawn as its tree model, no wood of its own" % label)
+	var tree := view.get_node_or_null(NodePath(RoomTrees.TREE_NODE)) as Node3D
+	var model := view.get_node_or_null(RoomTrees.MODEL_NODE) as Node3D
+	if model != null and tree != null:
+		check(tree.visible != model.visible, "%s: the tree seen from outside and the one round its deck are never drawn at once" % label)
+	check(tree != null and tree.has_node(^"Whole"), "%s: one whole tree stands through its deck" % label)
+	if tree == null or not tree.has_node(^"Whole"):
 		return
-	check(tree != null and not view.has_node("TreeCrown") and not view.has_node("TreeLeaves"),
-		"%s: a tree round it and no crown of the room's own (the side canopy is the crown)" % label)
-	if tree == null:
-		return
-	var box: AABB = tree.mesh.get_aabb()
-	check(box.position.y <= -drop - 0.2 and box.end.y >= MapRoomView.TREE_CROWN,
-		"%s: its wood reaches from the ground %.1f under the deck into the crown: %.1f to %.1f" % [label, drop, box.position.y, box.end.y])
-	var in_way: int = 0
-	for point: Vector3 in tree.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		in_way += 1 if RoomExits.in_stairwell(view, point, 0.0) else 0
-	check(not view.vertical_exits.is_empty() and in_way == 0,
-		"%s: no bough or trunk stands in its ways up or down (%s): %d points" % [label, view.vertical_exits, in_way])
+	var whole := tree.get_node(^"Whole") as MeshInstance3D
+	var box: AABB = tree.transform * (whole.transform * whole.mesh.get_aabb())
+	var foot: float = minf(box.position.y, (tree.get_node(^"Core") as MeshInstance3D).mesh.get_aabb().position.y)
+	check(foot <= -drop - 0.2 and box.end.y >= MapRoomView.TREE_CROWN,
+		"%s: it reaches from the ground %.1f under the deck into its crown: %.1f to %.1f" % [label, drop, foot, box.end.y])
+	check(not view.vertical_exits.is_empty() and not RoomExits.in_stairwell(view, tree.position, float(tree.get_meta(TreeStand.TRUNK))),
+		"%s: its trunk stands clear of its ways up or down (%s)" % [label, view.vertical_exits])
 
 
 func check_land_cover() -> void:

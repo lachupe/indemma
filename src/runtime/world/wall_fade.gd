@@ -29,6 +29,8 @@ func unlink() -> void:
 var _faded_decks: Dictionary[int, int] = {}
 var _uncovered: int = 0
 var _tree_inside: int = 0
+var _shared_for: Array[int] = []
+var _sharing: Array[int] = []
 var _trunk_inside: int = 0
 var over_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
@@ -204,6 +206,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		roofing.update_roofs(camera, focus)
 	update_cover()
 	update_tree()
+	share_tree()
 	update_trunk()
 	var spaces_for: Array[int] = [_fade_pass, window.current.hash(), over_rooms.hash()]
 	var holding: bool = false
@@ -614,6 +617,23 @@ func update_tree() -> void:
 	_tree_inside = now
 	if now != 0:
 		RoomTrees.show_up(view, true)
+
+func share_tree() -> void:
+	var view: MapRoomView = window.views.get(window.current) as MapRoomView
+	var shared_for: Array[int] = [window.views_serial, view.get_instance_id() if view != null else 0]
+	if shared_for == _shared_for:
+		return
+	_shared_for = shared_for
+	for id: int in _sharing:
+		var before := instance_from_id(id) as MapRoomView
+		if before != null and is_instance_valid(before):
+			RoomTrees.share(before, false)
+	_sharing.clear()
+	if view == null:
+		return
+	for below: MapRoomView in RoomTrees.views_below(view, window.catalogue, window.views):
+		RoomTrees.share(below, true)
+		_sharing.append(below.get_instance_id())
 
 ## How much of a bridge's deck shows while the character is in the river under it (update_bridge()): enough
 ## to tell there is a bridge overhead, and little enough that whoever is under it reads through it from
