@@ -922,3 +922,4 @@ rock_held_cut_smoke capture
 hung_ways_smoke map
 house_door_point_smoke map
 shared_input_smoke fast
+posture_controls_smoke fast
