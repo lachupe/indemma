@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, left over from FIX.1754. 14 sides: rests() in bake/side_pieces/side_frames.py takes a wall that stands only on the higher floor as cover (116602 S, 21960 N, 3141 W, 34358 E and N, 34359 N, 34379 E, 34380 N, 34381 W, 37396 S, 37906 S, 37927 S, 38117 W, 38249 W). 2: the lower face is not built (37211 E, 37915 W). 1: 36317 W, drop 2.0 under the 3.0 step. Also: side_pieces.verify() passes a side without a wall at the lower floor, and a drop larger than the module's height leaves an open strip. 34381 east (FIX.1768) may belong here. Notes: storage/topics/bugfixing-1224b/1754-findings.md, review-independent-1754.md.
+
+## Decisions and evidence
+
+2026-12-26, worker's proof (storage/topics/bugfixing-1224b/1778-findings.md): really open are 7 sides: 34358 E and N, 34359 N, 34379 E, 34381 W, 116602 S, 37915 W; the other 10 are ways or already reach the floor. Cause: who owns a shared wall is decided without the floors (under(), untwinned(), plan()). Changing the ownership gives 58 doubled walls. Bugfixing decided: ownership stays, only the gap from the lower floor to the wall's foot is filled.
