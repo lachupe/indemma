@@ -316,7 +316,7 @@ static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dict
 		var side: int = int(slot["side"])
 		if sides[side]["kind"] == "stone" and Grid.SIZE / 2 - (slot["position"] as Vector3).dot(room.normals[side]) < room_backs(room, spec)[side] - 0.001:
 			return false
-		if way_through(room, side) or not clear_of_opening(room, sides, slot, radius, hangs(spec)):
+		if way_through(room, side) or not clear_of_opening(room, sides, slot, radius):
 			return false
 	if saved.has("area") and saved["area"] != area_key(RoomArea.dressing_of(room)):
 		return false
@@ -364,7 +364,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	for candidate: Dictionary in candidates:
 		if unchecked and not NamedTrees.stands_clear(RoomArea.dressing_of(room), sides, candidate["position"], radius):
 			continue
-		if place == "wall" and not clear_of_opening(room, sides, candidate, radius, hangs(spec)):
+		if place == "wall" and not clear_of_opening(room, sides, candidate, radius):
 			continue
 		if not deck.is_empty() and over_air(room, deck, candidate, radius, place):
 			continue
@@ -404,12 +404,10 @@ static func model_hangs(model: String) -> bool:
 static func hang_top(wanted: float) -> float:
 	return minf(wanted, minf(HANG_HIGHEST, MapRoof.BASE - MapRoof.CLEARANCE))
 
-static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: Dictionary, radius: float, hung: bool = false) -> bool:
+static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: Dictionary, radius: float) -> bool:
 	var side: int = int(slot.get("side", -1))
 	if side < 0:
 		return true
-	if not clear_of_other_ways(room, slot, radius, hung):
-		return false
 	var normal: Vector3 = room.normals[side] if room != null and side < room.normals.size() else Vector3.ZERO
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var facts := RoomBuild.side(room, side)
@@ -426,52 +424,85 @@ static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 			side = other
 	return side
 
-static func into_way(room: MapRoomView, seat: Vector3, centre: Vector3, reach: float, own: int = -1) -> bool:
+static func into_way(room: MapRoomView, seat: Vector3, centre: Vector3, reach: float) -> bool:
 	var side: int = nearest_side(room, seat)
-	if side == own or side >= room.open_sides.size() or not room.open_sides[side]:
+	if side >= room.open_sides.size() or not room.open_sides[side]:
 		return false
 	var normal: Vector3 = room.normals[side]
 	var wide: bool = side < room.wide_sides.size() and room.wide_sides[side]
 	return absf(centre.dot(Vector3(-normal.z, 0.0, normal.x))) - reach < (WIDE_OPENING_HALF if wide else OPENING_HALF) - WAY_SLACK
 
-static func clear_of_other_ways(room: MapRoomView, slot: Dictionary, radius: float, hung: bool) -> bool:
-	if room == null or not slot.has("off_wall") or census_mode == 0:
-		return true
-	var seat: Vector3 = slot["position"]
-	if census_mode == 1:
-		for other: int in range(mini(room.open_sides.size(), room.normals.size())):
-			if other == int(slot.get("side", -1)) or not room.open_sides[other]:
-				continue
-			var normal: Vector3 = room.normals[other]
-			var along: float = absf(seat.dot(Vector3(-normal.z, 0.0, normal.x)))
-			var wide: bool = other < room.wide_sides.size() and room.wide_sides[other]
-			if seat.dot(normal) > along and along - radius < (WIDE_OPENING_HALF if wide else OPENING_HALF):
-				return false
-		return true
-	var drawn: Vector3 = seat
-	if hung:
-		drawn += Vector3(sin(float(slot["yaw"])), 0.0, cos(float(slot["yaw"]))) * (radius + HANG_GAP - float(slot["off_wall"]))
-	return not into_way(room, seat, drawn, radius, int(slot.get("side", -1)))
-
-static func reseated(room: MapRoomView, offsets: Array[float], seat_at: Callable, radius: float, hung: bool, least: float) -> Array[Dictionary]:
-	var slots: Array[Dictionary] = []
-	for offset: float in offsets:
-		slots.append(seat_at.call(offset))
-	for i: int in range(slots.size()):
-		if census_mode != 2 or slots[i].is_empty() or clear_of_other_ways(room, slots[i], radius, hung):
+static func reaches_way(room: MapRoomView, holder: Node3D) -> bool:
+	if room == null or census_mode == 0:
+		return false
+	var side: int = nearest_side(room, holder.position)
+	var tangent := Vector3(-room.normals[side].z, 0.0, room.normals[side].x)
+	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		var drawn := node as MeshInstance3D
+		if not drawn.has_meta("hung"):
 			continue
-		for at: float in seats_beside(offsets[i], least):
-			var seat: Dictionary = seat_at.call(at)
-			if not seat.is_empty() and clear_of_opening(room, [], seat, radius, hung) and apart(slots, seat):
-				slots[i] = seat
-				break
-	return slots.filter(func(slot: Dictionary) -> bool: return not slot.is_empty())
+		var box: AABB = NatureMeshes.relative_transform(drawn, room) * drawn.get_aabb()
+		if into_way(room, holder.position, box.get_center(), absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5):
+			return true
+	return false
 
-static func apart(slots: Array[Dictionary], seat: Dictionary) -> bool:
-	for slot: Dictionary in slots:
-		if not slot.is_empty() and (slot["position"] as Vector3).distance_to(seat["position"]) < SEAT_APART:
-			return false
-	return true
+static func in_turn(by_side: Array[Array], longer: bool) -> Array[Dictionary]:
+	var rounds: int = 4
+	for slots: Array in by_side:
+		rounds = maxi(rounds, slots.size() if longer else 4)
+	var queue: Array[Dictionary] = []
+	for i: int in range(rounds):
+		for slots: Array in by_side:
+			if i < slots.size():
+				queue.append(slots[i])
+	return queue
+
+static func kept_clear(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView,
+		taken: Array[Vector3], holder: Node3D) -> Node3D:
+	if not reaches_way(room, holder):
+		return holder
+	holder.free()
+	return reseat(group, spec, appearance, slot, item, room, taken)
+
+static func tried(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView) -> Node3D:
+	var holder: Node3D = MapProps.place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
+	if (MapProps.mounted(holder) and not MapProps.walled_slot(room, slot)) or MapProps.floor_piece_in_air(room, holder, slot, float(spec.get("footprint", 0.5))):
+		holder.free()
+		return null
+	holder.scale = Vector3.ONE * MapProps.under_eaves(room, holder, float(item.get("scale", 1.0)))
+	return holder
+
+static func reseat(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView,
+		taken: Array[Vector3]) -> Node3D:
+	var side: int = int(slot.get("side", -1))
+	if side < 0:
+		side = nearest_side(room, slot["position"])
+	var normal: Vector3 = room.normals[side]
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var from: Vector3 = slot["position"]
+	var radius: float = float(spec.get("footprint", 0.5))
+	var census: String = ""
+	for offset: float in seats_beside(from.dot(tangent), 0.0):
+		var probe: Dictionary = wall_slot(room, normal, offset, Grid.SIZE / 2 - from.dot(normal), {"side": side, "lane_ok": true})
+		census += " %.1f=%s" % [offset, "noseat" if probe.is_empty() else "ownway" if not clear_of_opening(room, [], probe, radius) else "stair" if in_stairwell(room, probe["position"], radius) else "occupied" if not MapProps.unoccupied_by(footprints(spec, probe), taken) or not apart(group, item, probe["position"]) else "tried"]
+		var seat: Dictionary = wall_slot(room, normal, offset, Grid.SIZE / 2 - from.dot(normal), {"side": side, "lane_ok": true})
+		if seat.is_empty() or way_through(room, side) or not clear_of_opening(room, [], seat, radius) or in_stairwell(room, seat["position"], radius) \
+				or not MapProps.unoccupied_by(footprints(spec, seat), taken) or not apart(group, item, seat["position"]):
+			continue
+		var holder: Node3D = tried(group, spec, appearance, seat, item, room)
+		if holder == null:
+			continue
+		if not reaches_way(room, holder):
+			slot.merge(seat, true)
+			return holder
+		holder.free()
+	if census_mode == 2:
+		print("NOSEAT room %s item %s side %d from %.2f through %s:%s (tried = reaches the way or unwalled)" % [room.id, item["id"], side, from.dot(tangent), str(way_through(room, side)), census])
+	return null
+
+static func apart(group: Node3D, item: Dictionary, at: Vector3) -> bool:
+	return group.get_children().all(func(other: Node) -> bool:
+		return str(other.get_meta("item", "")) != str(item["id"]) or (other as Node3D).position.distance_to(at) >= SEAT_APART)
 
 static func seats_beside(offset: float, least: float) -> Array[float]:
 	var found: Array[float] = []

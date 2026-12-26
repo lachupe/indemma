@@ -108,7 +108,7 @@ static func room_for(room: MapRoomView, sides: Array[Dictionary], spec: Dictiona
 		while PropSlots.hangs(spec) and not slot.is_empty():
 			var walled: Dictionary = on_nearest_wall(room, slot)
 			if not walled.is_empty() and MapProps.walled_slot(room, walled) \
-					and PropSlots.clear_of_opening(room, sides, walled, float(spec.get("footprint", 0.5)), PropSlots.hangs(spec)) \
+					and PropSlots.clear_of_opening(room, sides, walled, float(spec.get("footprint", 0.5))) \
 					and PropSlots.usable(room, walled, spec, firm):
 				return walled
 			slot = strewn_slot(room, spec, firm, item, key, memo)

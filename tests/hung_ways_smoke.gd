@@ -51,17 +51,9 @@ func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 	for child: Node in props.get_children():
 		if bool(child.get_meta("pinned", false)):
 			continue
-		var at: Vector3 = (child as Node3D).position
-		var side: int = PropSlots.nearest_side(view, at)
-		var tangent := Vector3(-view.normals[side].z, 0.0, view.normals[side].x)
-		for node: Node in child.find_children("*", "MeshInstance3D", true, false):
-			var drawn := node as MeshInstance3D
-			if not drawn.has_meta("hung"):
-				continue
-			found["pieces"] += 1
-			var box: AABB = NatureMeshes.relative_transform(drawn, view) * drawn.get_aabb()
-			var reach: float = absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5
-			if PropSlots.into_way(view, at, box.get_center(), reach):
-				found["reaching"] += 1
-				found["rooms"][id] = true
-				print("in a way: room %s %s side %d, %.2f along, at %s" % [id, child.get_meta("kind", ""), side, box.get_center().dot(tangent), str(at)])
+		var hung: int = child.find_children("*", "MeshInstance3D", true, false).filter(func(node: Node) -> bool: return node.has_meta("hung")).size()
+		found["pieces"] += hung
+		if hung > 0 and PropSlots.reaches_way(view, child as Node3D):
+			found["reaching"] += 1
+			found["rooms"][id] = true
+			print("in a way: room %s %s at %s" % [id, child.get_meta("kind", ""), str((child as Node3D).position)])

@@ -71,43 +71,44 @@ func pieces_of(view: MapRoomView) -> Dictionary:
 func held(list: Array, piece: Dictionary) -> bool:
 	return list.any(func(other: Dictionary) -> bool: return (other["at"] as Vector3).distance_to(piece["at"]) < 0.05)
 
-func seats(view: MapRoomView, piece: Dictionary, others: Array) -> String:
-	var text: String = ""
-	var at: Vector3 = piece["at"]
-	for side: int in range(4):
-		var normal: Vector3 = view.normals[side]
-		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		var offset: float = at.dot(tangent)
-		var own: Dictionary = PropSlots.wall_slot(view, normal, offset, PropSlots.ROUGH_INSET, {"side": side})
-		if own.is_empty() or (own["position"] as Vector3).distance_to(at) > 0.3 or at.dot(normal) < 0.0:
+func flat_in(view: MapRoomView, id: String) -> int:
+	var count: int = 0
+	if not view.has_node("Props"):
+		return 0
+	for child: Node in view.get_node("Props").get_children():
+		if not child.has_meta("kind") or bool(child.get_meta("pinned", false)) or child.has_meta("hung") or not MapProps.mounted(child as Node3D):
 			continue
-		var wide: bool = view.wide_sides[side]
-		var least: float = (PropSlots.WIDE_OPENING_HALF if wide else PropSlots.OPENING_HALF) + 0.15 if view.open_sides[side] else 0.0
-		text += " wall %d offset %.1f off_wall %.2f least %.2f:" % [side, offset, float(own.get("off_wall", -1.0)), least]
-		for next: float in PropSlots.seats_beside(offset, least):
-			var seat: Dictionary = PropSlots.wall_slot(view, normal, next, PropSlots.ROUGH_INSET, {"side": side})
-			var code: String = "free"
-			if seat.is_empty():
-				code = "no seat"
-			elif not PropSlots.clear_of_other_ways(view, seat, 0.15, true):
-				code = "other way"
-			elif not PropSlots.clear_of_opening(view, [], seat, 0.15, true):
-				code = "own way or no wall"
-			elif others.any(func(other: Dictionary) -> bool: return (other["at"] as Vector3).distance_to(seat["position"]) < PropSlots.SEAT_APART):
-				code = "taken"
-			text += " %.1f=%s" % [next, code]
-	return text
+		var at: Vector3 = (child as Node3D).position
+		var side: int = PropSlots.nearest_side(view, at)
+		var tangent := Vector3(-view.normals[side].z, 0.0, view.normals[side].x)
+		for node: Node in child.find_children("*", "MeshInstance3D", true, false):
+			var drawn := node as MeshInstance3D
+			var box: AABB = NatureMeshes.relative_transform(drawn, view) * drawn.get_aabb()
+			var reach: float = absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5
+			if PropSlots.into_way(view, at, box.get_center(), reach):
+				print("FLAT room %s %s side %d along %.2f reach %.2f height %.2f" % [id, child.get_meta("kind"), side, box.get_center().dot(tangent), reach, box.position.y])
+				count += 1
+				break
+	return count
+
+func lost_text(view: MapRoomView, piece: Dictionary) -> String:
+	var side: int = piece["side"]
+	var wide: bool = view.wide_sides[side]
+	return "side %d at %s drawn along %.2f reach %.2f, %.2f clear of the gap, %s" % [side, str(piece["at"]), piece["along"], piece["reach"],
+		absf(float(piece["along"])) - float(piece["reach"]) - (PropSlots.WIDE_OPENING_HALF if wide else PropSlots.OPENING_HALF),
+		"IN THE WAY" if piece["in"] else "stood free"]
 
 func census(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var ids: Array[String] = ids_of(catalogue, overlay)
 	var totals: Array[Dictionary] = []
-	for mode: int in range(3):
+	for mode: int in range(2):
 		totals.append({"hung": 0, "all": 0, "lit": 0, "lights": 0, "in": 0, "unplaced": 0})
+	var flat: int = 0
 	for id: String in ids:
 		var found: Array[Dictionary] = []
 		var view: MapRoomView = null
-		for mode: int in range(3):
-			PropSlots.census_mode = mode
+		for mode: int in range(2):
+			PropSlots.census_mode = mode * 2
 			view = built(catalogue, overlay, id)
 			var got: Dictionary = pieces_of(view)
 			found.append(got)
@@ -117,32 +118,27 @@ func census(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			totals[mode]["lit"] += int(int(got["lights"]) > 0)
 			totals[mode]["in"] += (got["hung"] as Array).filter(func(p: Dictionary) -> bool: return p["in"]).size()
 			totals[mode]["unplaced"] += (got["unplaced"] as Array).size()
-			if mode < 2:
+			if mode == 0:
+				flat += flat_in(view, id)
 				view.free()
-		for mode: int in [1, 2]:
-			if int(found[0]["lights"]) > 0 and int(found[mode]["lights"]) == 0:
-				print("DARK mode %d room %s: had %d lights" % [mode, id, found[0]["lights"]])
+		if int(found[0]["lights"]) > 0 and int(found[1]["lights"]) == 0:
+			print("DARK room %s: had %d lights" % [id, found[0]["lights"]])
 		var old: Array = found[0]["hung"]
-		for mode: int in [1, 2]:
-			var now: Array = found[mode]["hung"]
-			PropSlots.census_mode = mode
-			for piece: Dictionary in old:
-				if held(now, piece):
-					continue
-				print("GONE mode %d room %s %s %s wedge side %d seat_along %.2f to_way %.2f seat %s drawn %s along %.2f reach %.2f %s count %d>%d%s" % [mode, id, piece["kind"], piece["item"], piece["side"],
-					(piece["at"] as Vector3).dot(Vector3(-view.normals[piece["side"]].z, 0.0, view.normals[piece["side"]].x)), absf(float(piece["along"])) - float(piece["reach"]) - (PropSlots.WIDE_OPENING_HALF if view.wide_sides[piece["side"]] else PropSlots.OPENING_HALF),
-					str(piece["at"]), str(piece["drawn"]), piece["along"], piece["reach"], "IN THE WAY" if piece["in"] else "stood free",
-					old.size(), now.size(), seats(view, piece, now) if mode == 2 else ""])
-			for piece: Dictionary in now:
-				if not held(old, piece):
-					print("NEW mode %d room %s %s wedge side %d seat %s along %.2f" % [mode, id, piece["kind"], piece["side"], str(piece["at"]), piece["along"]])
-			if found[0]["all"] != found[mode]["all"] or found[0]["unplaced"] != found[mode]["unplaced"]:
-				print("ROOM mode %d %s props %d>%d lights %d>%d unplaced %s>%s open %s" % [mode, id, found[0]["all"], found[mode]["all"],
-					found[0]["lights"], found[mode]["lights"], str(found[0]["unplaced"]), str(found[mode]["unplaced"]), str(view.open_sides)])
+		var now: Array = found[1]["hung"]
+		for piece: Dictionary in old:
+			if not held(now, piece):
+				print("GONE room %s %s %s %s, count %d>%d" % [id, piece["kind"], piece["item"], lost_text(view, piece), old.size(), now.size()])
+		for piece: Dictionary in now:
+			if not held(old, piece):
+				print("NEW room %s %s %s side %d at %s along %.2f reach %.2f" % [id, piece["kind"], piece["item"], piece["side"], str(piece["at"]), piece["along"], piece["reach"]])
+		if found[0]["all"] != found[1]["all"] or found[0]["unplaced"] != found[1]["unplaced"]:
+			print("ROOM %s props %d>%d lights %d>%d unplaced %s>%s open %s wide %s" % [id, found[0]["all"], found[1]["all"],
+				found[0]["lights"], found[1]["lights"], str(found[0]["unplaced"]), str(found[1]["unplaced"]), str(view.open_sides), str(view.wide_sides)])
 		view.free()
-	for mode: int in range(3):
-		print("TOTAL mode %d: %d rooms, %d hung, %d props, %d rooms lit, %d lights, %d in a way, %d unplaced" % [mode, ids.size(),
+	for mode: int in range(2):
+		print("TOTAL %s: %d rooms, %d hung, %d props, %d rooms lit, %d lights, %d in a way, %d unplaced" % [["before", "after"][mode], ids.size(),
 			totals[mode]["hung"], totals[mode]["all"], totals[mode]["lit"], totals[mode]["lights"], totals[mode]["in"], totals[mode]["unplaced"]])
+	print("TOTAL flat mounted pieces in a way before: %d" % flat)
 	PropSlots.census_mode = 2
 
 func unfound(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -163,7 +159,9 @@ func unfound(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			sides += 1
 			var told: Dictionary = KnownExits.closure_on(catalogue, id, side)
 			var baked: Dictionary = BakedEdges.closure_on(catalogue, id, side)
-			open += int(side < view.open_sides.size() and view.open_sides[side])
+			if side < view.open_sides.size() and view.open_sides[side]:
+				open += 1
+				print("SECRETOPEN room %s side %d: found-knowledge opening %s, baked %s, outdoor %s" % [id, side, str(told["opening"]), str(baked["opening"]), view.sky == BakedRooms.OPEN])
 			if bool(baked["opening"]) and not bool(told["opening"]):
 				raw += 1
 				print("SECRET room %s side %d: baked opening, unfound closure wall; room open_sides %s, arranged %s" % [id, side,
