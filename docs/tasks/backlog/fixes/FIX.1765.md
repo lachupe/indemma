@@ -1,23 +1,21 @@
 ---
 id: "FIX.1765"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "AGY Stage B"
+owner: "unassigned"
 verification: {"test": "embedded_connecting_smoke"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "embedded_connecting_smoke"
 deep_check: "core_guard_smoke and offline connection checks"
-review: {"reviewer": "Codex second_b", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "328570f46f83", "verdict": "land", "check": ["embedded_connecting_smoke"], "source": "storage/agy-stage-b/second-b.md after review-b.md, offline reproduction at 0229d54f3f in storage/agy-stage-b/repro", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
 implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage B"]
-stage: "baking"
-branch: "fix/agy-stage-b@328570f46f8340b32f9919a9bf28ae73d1dda6c9"
-worktree: "mume3d-agy-stage-b"
-stage_note: "package nq0332"
-assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage B", "machine": "archalpha", "worktree": "mume3d-agy-stage-b", "branch": "fix/agy-stage-b@328570f46f8340b32f9919a9bf28ae73d1dda6c9", "started": "2026-12-26T02:23:51Z"}
+landed: "c2e7da800145 2026-12-26"
+landed_work: "328570f46f83"
+review: {"reviewer": "Codex second_b", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "328570f46f83", "verdict": "land", "check": ["embedded_connecting_smoke"], "source": "storage/agy-stage-b/second-b.md after review-b.md, offline reproduction at 0229d54f3f in storage/agy-stage-b/repro", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "landed": "c2e7da800145 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FIX.1765 — Keep accepted embedded input through initial connection without replay
