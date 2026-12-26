@@ -9,10 +9,9 @@ owner: "Bugfixing"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "bfb37e5a3a55", "verdict": "land", "check": ["test_props_bake.py", "murals_smoke"], "remaining": "37996 is drawn faint though its words say still readable. The user's new look at 5532.", "source": "storage/topics/bugfixing-1224b/review-independent-431.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-431"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@9d3116e874"
+branch: "fix/bugfixing-joint-1225i@8fb36aef92"
 worktree: "mume3d-bf-431"
-stage_note: "In the joint branch; with Bake maintenance for landing and bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-431", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:14Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-431", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:06:47Z"}
 ---
 
 # FIX.431 — Too many murals at 5532 and 5533: the words say a few, barely visible
