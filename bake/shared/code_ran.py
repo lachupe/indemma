@@ -532,7 +532,7 @@ def tables_now(held, root=ROOTS):
         path = path_of(name, root)
         if not manifest.per_room_data(path):
             if sha.startswith("list:"):
-                reads.touch(path, "f")
+                reads.touch(path, "l")
                 out[name] = call_cache.list_sha(path)
             else:
                 viewed = sha.startswith("read:")

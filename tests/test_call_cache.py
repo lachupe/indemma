@@ -5,10 +5,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.shared import call_cache, code_ran  # noqa: E402
+from bake.shared import call_cache, code_ran, reads  # noqa: E402
 
 
 class CallCacheTest(unittest.TestCase):
@@ -233,7 +234,9 @@ class CallCacheTest(unittest.TestCase):
             self.assertEqual(call_cache.kept("step-list", [1], [], call), ["a.txt"])
         held = hit.tables()
         self.assertTrue(any(sha.startswith("list:") for sha in held.values()), held)
-        self.assertEqual(code_ran.tables_now(held, roots), held)
+        with mock.patch.object(reads, "touch") as touched:
+            self.assertEqual(code_ran.tables_now(held, roots), held)
+        self.assertIn(mock.call(folder, "l"), touched.mock_calls)
         with open(os.path.join(folder, "b.txt"), "w") as handle:
             handle.write("b")
         self.assertNotEqual(code_ran.tables_now(held, roots), held)

@@ -296,8 +296,8 @@ def _wrote(path):
 
 def touch(path, kind="f"):
     """A read of `path` named by the code that makes it for its caller (a loader's cache serving it from memory, a runner function handed the
-    path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "s" whether it is there, "v" the found
-    layer's view of it (viewed()): its sum_of(), which stands for the file's bytes and stat, or a part of a keyed table
+    path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "l" a folder's names, "s" whether it is there,
+    "v" the found layer's view of it (viewed()): its sum_of(), which stands for the file's bytes and stat, or a part of a keyed table
     (bake/shared/keyed_table.py `<file>#<selector>`)."""
     if _ACTIVE:
         _add(kind, path)
