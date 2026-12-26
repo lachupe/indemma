@@ -10,11 +10,12 @@ verification: {"scenario": "the whole-map count of walls starting above both flo
 topic_plan: "self"
 fast_check: "test_side_frames.py"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1791-open-strips-1226"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1791-open-strips-1226", "started": "2026-12-26T13:31:03Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "5d3516c66050", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "bake (7s and what follows); then only the 14 named keys changed, floating starts 0; pictures of 102807 102808, 18808 west, 22040 west and north, 105225 south", "source": "storage/topics/bugfixing-1224b/review-independent-1906.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1906 — A wall between two ground rooms hangs in the air where another room stands above one of them (102808 south, 8 walls, most in Angmar)
@@ -53,3 +54,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Cause A of FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md), proven by the worker: edge_deck() takes the higher deck of the two faces, so side_frames.flat_ground() puts the floor of the room stacked above under the wall pieces. Direction: a ground per edge in side_pieces, or a job of its own for that edge. Needs a bake.
+
+## Independent review 2026-12-26 · 5d3516c66050 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 5d3516c66050
+- verdict: land
+- check: test_side_frames.py
+- remaining: bake (7s and what follows); then only the 14 named keys changed, floating starts 0; pictures of 102807 102808, 18808 west, 22040 west and north, 105225 south
+- source: storage/topics/bugfixing-1224b/review-independent-1906.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
