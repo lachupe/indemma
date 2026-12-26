@@ -439,6 +439,9 @@ func toggle_checks() -> void:
 	check(another.mode == Collector.CAREFUL and another.last_mode == Collector.CAREFUL, "A new collector is Careful")
 	another.free()
 
+func said(pill: CollectorPill, words: String) -> bool:
+	return pill.tooltip_text.begins_with("Auto-examine: %s\n" % words)
+
 ## FEAT.462: the modes, Careful's shunning (on a driven clock: no real waits), the per-kind switches with doors apart
 ## from exits, the pill and its click, and what the explorer keeps.
 func mode_checks() -> void:
@@ -451,7 +454,7 @@ func mode_checks() -> void:
 	collector.set_mode(Collector.CAREFUL, false)
 	var pill := CollectorPill.new()
 	pill.bind(collector)
-	check(pill.text == "examine: Careful" and collector.pill_text() == "Careful", "The pill shows Careful: " + pill.text)
+	check(said(pill, "Careful") and collector.pill_text() == "Careful", "The pill shows Careful: " + pill.tooltip_text)
 
 	# The per-kind switches: doors apart from exits.
 	collector.rebuild()
@@ -484,18 +487,18 @@ func mode_checks() -> void:
 	chars.apply_set([{"id": 92, "name": "a cave troll", "type": "npc", "fighting": "you"}])
 	tick()
 	pill.refresh()
-	check(app.sent.size() == before and collector.shunned() and pill.text == "examine: Shunned 1:30",
-		"A fight shuns Careful at once, and the pill counts from 1:30: " + pill.text)
+	check(app.sent.size() == before and collector.shunned() and said(pill, "Shunned 1:30"),
+		"A fight shuns Careful at once, and the pill counts from 1:30: " + pill.tooltip_text)
 	now[0] += 20000
 	tick()
 	pill.refresh()
-	check(pill.text == "examine: Shunned 1:30", "While the fight goes on the count stays full: " + pill.text)
+	check(said(pill, "Shunned 1:30"), "While the fight goes on the count stays full: " + pill.tooltip_text)
 	chars.apply_set([])
 	now[0] += 30000
 	tick()
 	pill.refresh()
-	check(app.sent.size() == before and collector.blocked() == "shunned" and pill.text == "examine: Shunned 1:00",
-		"The fight over, it stays shunned and counts down: " + pill.text)
+	check(app.sent.size() == before and collector.blocked() == "shunned" and said(pill, "Shunned 1:00"),
+		"The fight over, it stays shunned and counts down: " + pill.tooltip_text)
 	check(collector.report().begins_with("Collecting is on (Shunned 1:00)"), "collect says so too: " + collector.report())
 	now[0] += 59000
 	tick()
@@ -503,8 +506,8 @@ func mode_checks() -> void:
 	now[0] += 1000
 	tick()
 	pill.refresh()
-	check(not collector.shunned() and pill.text == "examine: Careful" and app.sent.size() == before + 1,
-		"90 s after the fight it resumes by itself: %s, %s" % [pill.text, str(app.sent.slice(before))])
+	check(not collector.shunned() and said(pill, "Careful") and app.sent.size() == before + 1,
+		"90 s after the fight it resumes by itself: %s, %s" % [pill.tooltip_text, str(app.sent.slice(before))])
 	collector.capture.abort("test")
 
 	# Developer: a fight pauses only while it lasts, no shunning.
@@ -514,17 +517,17 @@ func mode_checks() -> void:
 	chars.apply_set([])
 	tick()
 	pill.refresh()
-	check(not collector.shunned() and collector.blocked() == "" and pill.text == "examine: Developer",
-		"Developer is never shunned: " + pill.text)
+	check(not collector.shunned() and collector.blocked() == "" and said(pill, "Developer"),
+		"Developer is never shunned: " + pill.tooltip_text)
 	collector.capture.abort("test")
 
 	# The pill's click: an active mode gives Disabled, Disabled the last mode.
 	pill.pressed.emit()
 	pill.refresh()
-	check(collector.mode == Collector.DISABLED and pill.text == "examine: Disabled", "A click on Developer: Disabled: " + pill.text)
+	check(collector.mode == Collector.DISABLED and said(pill, "Disabled"), "A click on Developer: Disabled: " + pill.tooltip_text)
 	pill.pressed.emit()
 	pill.refresh()
-	check(collector.mode == Collector.DEVELOPER and pill.text == "examine: Developer", "a click on Disabled: Developer again: " + pill.text)
+	check(collector.mode == Collector.DEVELOPER and said(pill, "Developer"), "a click on Disabled: Developer again: " + pill.tooltip_text)
 	collector.set_mode(Collector.CAREFUL, false)
 	pill.pressed.emit()
 	pill.pressed.emit()

@@ -242,6 +242,15 @@ class Runner(unittest.TestCase):
             self.assertEqual(slot_charge.pools(folder), [])
             self.assertEqual(slot_charge.main(ask), 0)
 
+    def test_two_pools_of_one_process_share_one_promise(self):
+        from bake.shared import slot_charge
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"GODOT_SLOT_DIR": folder, pool_size.RECORD_ENV: ""}):
+            with pool_size.promised("pmap", 6, beside={"people": 5}):
+                rows = slot_charge.pools(folder)
+                self.assertEqual(len(rows), 1)
+                self.assertAlmostEqual(rows[0][0], (6 * pool_size.FLOOR_MB["pmap"] + 5 * pool_size.FLOOR_MB["people"]) / 1024, places=2)
+            self.assertEqual(slot_charge.pools(folder), [])
+
     def test_a_pool_in_the_test_suite_leaves_the_real_ledger_untouched(self):
         import glob
         import subprocess
@@ -275,13 +284,13 @@ class Runner(unittest.TestCase):
                              "        with pool_size.promised('ledger_case', 4):\n"
                              "            seen = glob.glob(os.path.join(pool_size.slot_dir(), 'pool.%%d.*' %% os.getpid()))\n"
                              "        with open(%r, 'w') as f:\n            f.write('%%s %%d' %% (pool_size.in_test_run(), len(seen)))\n" % out)
-            subprocess.run(["setsid", "-f", sys.executable, "-m", "tools.python_test_timeout", "test_ledger_probe.py", "60"],
+            subprocess.run(["setsid", "-f", sys.executable, "-m", "tests.python_test_timeout", "test_ledger_probe.py", "60"],
                            cwd=folder, env=env, check=True)
             deadline = time.time() + 60
             while not os.path.exists(out) and time.time() < deadline:
                 time.sleep(0.2)
             with open(out, encoding="utf-8") as handle:
-                self.assertEqual(handle.read(), "True 0", "a module run by tools/python_test_timeout.py, detached from this run, promises nothing")
+                self.assertEqual(handle.read(), "True 0", "a module run by tests/python_test_timeout.py, detached from this run, promises nothing")
 
     def _record(self, start=None, free=9000):
         """The path of a record holding `start`, with `free` MB beyond the reserve, 12 jobs and an empty ledger."""
@@ -344,7 +353,7 @@ class Runner(unittest.TestCase):
         self.assertEqual([pool_size.workers_for("rooms", count) for count in (200, 201, 4000)], [12, 2, 2])
 
     def test_a_step_that_counts_parts_or_shares_its_name_never_falls(self):
-        for step in ("people", "pmap", "far_packed", "far_levels", "frame_storeys", "sheet_beds", "way_ends", "surface_keep", "side_batches"):
+        for step in ("people", "pmap", "far_packed", "far_levels", "world_storeys", "sheet_beds", "way_ends", "surface_keep", "side_batches"):
             with self.subTest(step=step):
                 self._record({step: 4000})
                 self.assertEqual(pool_size.workers_for(step, 48), 1)
@@ -353,6 +362,13 @@ class Runner(unittest.TestCase):
                 self.assertEqual(pool_size.workers_for(step, 48), 1)
                 self._ran(step, 48, 4, 5000)
                 self.assertEqual(pool_size.worker_mb(step), 5750)
+
+    def test_storeys_and_surface_tiles_use_the_machine_again_after_one_old_large_run(self):
+        self._record({"frame_storeys": 2745, "surface_tiles": 3173}, free=12000)
+        for step, items, peak, workers in (("frame_storeys", 1780, 379, 12), ("surface_tiles", 878, 429, 8)):
+            for _run in range(3):
+                self._ran(step, items, 2, peak)
+            self.assertEqual(pool_size.workers_for(step, items), workers)
 
     def test_edges_floor_is_what_a_worker_was_measured_to_take(self):
         self.assertGreaterEqual(pool_size.FLOOR_MB["edges"], 3048)

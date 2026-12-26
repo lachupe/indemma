@@ -4,14 +4,16 @@
 		"class: the guild in MUME's help (cleric, mage, shaman; all for the two Hero ceremonies). level: the guild level of the help page's 'Level' line; null where the help says Hero. school: the family of the spell's look and sound, one of the schools named in data/fx/effects.json's colour table. aliases: another name MUME's lines or MMapper give the spell (MMapper.Combat.Event detail). help: the help page, under <keep>/mume-help/.",
 		"Schools follow indemma-knowledge readings/spell-effects-2026-12-05/visual-design.md 3 (fire, lightning, frost, holy for the cleric's light and heals, dark for harm, curses and necromancy, arcane for the mage's other magic, earth, ward and sanctuary for the protections).",
 		"aim: what the cast is thrown at, from the help page's Syntax and Type lines: area where the Type says area or an offensive spell takes no argument, self where the Syntax says self-only or takes no argument, target otherwise. The caster's release follows it (FEAT.527): a self spell is not thrown.",
-		"group: what the spell is for its sound (FEAT.542), one of light, shadow, fire, lightning, frost, earth, force, bane, mind, ward, mend, sight, travel, make. Only light and shadow are sided; a spell has no side field. shaman: the level an orc shaman learns the spell at, null where shamans are not taught it; class stays the help page's guild."
+		"group: what the spell is for its sound (FEAT.542), one of light, shadow, fire, lightning, frost, earth, force, bane, mind, ward, mend, sight, travel, make. Only light and shadow are sided; a spell has no side field. shaman: the level an orc shaman learns the spell at, null where shamans are not taught it; class stays the help page's guild.",
+		"words: MUME incantation words uttered when a player does not know the spell (FEAT.587), from the player's powwow setup."
 	],
 	"source": {
 		"spells": "MUME's help pages (spell_list.txt and each spell's page), fetched 2026-09/10, kept under <keep>/mume-help/; read into data/combat/combat-help-skills.tsv",
 		"study": "indemma-knowledge readings/spell-effects-2026-12-05/catalogue.md (73 spells: help spell_list.txt's 71, corrupt and create focus); the help pages win over logs",
 		"made": "2026-12-06",
 		"shaman": "the orc shaman's practice list (Tarkhnarb), https://faine.epizy.com/Torc_prac.htm, given by the user 2026-12-06 (the page refuses automated fetches); indemma-knowledge readings/spell-sides-2026-12-06/shaman-prac.md",
-		"groups": "Fable's spell groups, indemma-knowledge readings/spell-sides-2026-12-06/design-fable.md 1, approved by the user 2026-12-06 (FEAT.542)"
+		"groups": "Fable's spell groups, indemma-knowledge readings/spell-sides-2026-12-06/design-fable.md 1, approved by the user 2026-12-06 (FEAT.542)",
+		"words": "player's powwow setup (git b45ed59bf1:data/config/templates/core.txt, FEAT.587)"
 	},
 	"spells": {
 		"armour": {
@@ -22,7 +24,8 @@
 			"help": "armour.txt",
 			"aim": "self",
 			"group": "ward",
-			"shaman": 3
+			"shaman": 3,
+			"words": "abrawajf"
 		},
 		"black breath": {
 			"class": "shaman",
@@ -42,7 +45,8 @@
 			"help": "bless.txt",
 			"aim": "target",
 			"group": "light",
-			"shaman": null
+			"shaman": null,
+			"words": "fido"
 		},
 		"blindness": {
 			"class": "cleric",
@@ -52,7 +56,8 @@
 			"help": "blind.txt",
 			"aim": "target",
 			"group": "bane",
-			"shaman": 6
+			"shaman": 6,
+			"words": "noselacri"
 		},
 		"block door": {
 			"class": "mage",
@@ -62,7 +67,8 @@
 			"help": "block_door.txt",
 			"aim": "target",
 			"group": "ward",
-			"shaman": null
+			"shaman": null,
+			"words": "braqt eaaf"
 		},
 		"break door": {
 			"class": "cleric",
@@ -72,7 +78,8 @@
 			"help": "break_door.txt",
 			"aim": "target",
 			"group": "force",
-			"shaman": 17
+			"shaman": 17,
+			"words": "bfzat eaaf"
 		},
 		"breath of briskness": {
 			"class": "cleric",
@@ -82,7 +89,8 @@
 			"help": "breath.txt",
 			"aim": "self",
 			"group": "mend",
-			"shaman": 10
+			"shaman": 10,
+			"words": "bfzahp ay bfugtizgg"
 		},
 		"burning hands": {
 			"class": "mage",
@@ -92,7 +100,8 @@
 			"help": "burning_hands.txt",
 			"aim": "target",
 			"group": "fire",
-			"shaman": 5
+			"shaman": 5,
+			"words": "mosailla paieg"
 		},
 		"call familiar": {
 			"class": "mage",
@@ -112,7 +121,8 @@
 			"help": "call_lightning.txt",
 			"aim": "target",
 			"group": "lightning",
-			"shaman": null
+			"shaman": null,
+			"words": "qarr diesilla"
 		},
 		"charm": {
 			"class": "mage",
@@ -132,7 +142,8 @@
 			"help": "chill_touch.txt",
 			"aim": "target",
 			"group": "frost",
-			"shaman": 3
+			"shaman": 3,
+			"words": "qpurr hajqp"
 		},
 		"colour spray": {
 			"class": "mage",
@@ -144,7 +155,8 @@
 			"help": "colour_spray.txt",
 			"aim": "target",
 			"group": "light",
-			"shaman": null
+			"shaman": null,
+			"words": "qahijf gsfal"
 		},
 		"control weather": {
 			"class": "mage",
@@ -154,7 +166,8 @@
 			"help": "control_weather.txt",
 			"aim": "target",
 			"group": "lightning",
-			"shaman": 10
+			"shaman": 10,
+			"words": "qaihfar xzahpzf"
 		},
 		"corrupt": {
 			"class": "all",
@@ -214,7 +227,8 @@
 			"help": "cure_blindness.txt",
 			"aim": "target",
 			"group": "mend",
-			"shaman": 4
+			"shaman": 4,
+			"words": "judicandus noselacri"
 		},
 		"cure critic": {
 			"class": "cleric",
@@ -224,7 +238,8 @@
 			"help": "cure_critic.txt",
 			"aim": "target",
 			"group": "mend",
-			"shaman": 9
+			"shaman": 9,
+			"words": "judicandus qfuhuq"
 		},
 		"cure disease": {
 			"class": "cleric",
@@ -244,7 +259,8 @@
 			"help": "cure_light.txt",
 			"aim": "target",
 			"group": "mend",
-			"shaman": 1
+			"shaman": 1,
+			"words": "judicandus dies"
 		},
 		"cure serious": {
 			"class": "cleric",
@@ -254,7 +270,8 @@
 			"help": "cure_serious.txt",
 			"aim": "target",
 			"group": "mend",
-			"shaman": 5
+			"shaman": 5,
+			"words": "judicandus gzfuajg"
 		},
 		"curse": {
 			"class": "cleric",
@@ -324,7 +341,8 @@
 			"help": "dispel.txt",
 			"aim": "target",
 			"group": "light",
-			"shaman": null
+			"shaman": null,
+			"words": "eugszr zzur"
 		},
 		"dispel magic": {
 			"class": "mage",
@@ -334,7 +352,8 @@
 			"help": "dispel_magic.txt",
 			"aim": "target",
 			"group": "force",
-			"shaman": null
+			"shaman": null,
+			"words": "eugszr waouq"
 		},
 		"divination": {
 			"class": "cleric",
@@ -354,7 +373,8 @@
 			"help": "earthquake.txt",
 			"aim": "area",
 			"group": "earth",
-			"shaman": 7
+			"shaman": 7,
+			"words": "zabrahpdjatz"
 		},
 		"enchant": {
 			"class": "mage",
@@ -374,7 +394,8 @@
 			"help": "energy_drain.txt",
 			"aim": "target",
 			"group": "shadow",
-			"shaman": 13
+			"shaman": 13,
+			"words": "unsozfol efaui"
 		},
 		"fear": {
 			"class": "cleric",
@@ -384,7 +405,8 @@
 			"help": "fear.txt",
 			"aim": "area",
 			"group": "bane",
-			"shaman": 15
+			"shaman": 15,
+			"words": "yzabra"
 		},
 		"find the path": {
 			"class": "mage",
@@ -404,7 +426,8 @@
 			"help": "fireball.txt",
 			"aim": "target",
 			"group": "fire",
-			"shaman": null
+			"shaman": null,
+			"words": "yufzbarr"
 		},
 		"harm": {
 			"class": "cleric",
@@ -416,7 +439,8 @@
 			"help": "harm.txt",
 			"aim": "target",
 			"group": "bane",
-			"shaman": 15
+			"shaman": 15,
+			"words": "pabraw"
 		},
 		"heal": {
 			"class": "cleric",
@@ -426,7 +450,8 @@
 			"help": "heal.txt",
 			"aim": "target",
 			"group": "light",
-			"shaman": null
+			"shaman": null,
+			"words": "pzar"
 		},
 		"hold": {
 			"class": "cleric",
@@ -456,7 +481,8 @@
 			"help": "lightning_bolt.txt",
 			"aim": "target",
 			"group": "lightning",
-			"shaman": 9
+			"shaman": 9,
+			"words": "diesilla barh"
 		},
 		"locate": {
 			"class": "mage",
@@ -506,7 +532,8 @@
 			"help": "magic_missile.txt",
 			"aim": "target",
 			"group": "force",
-			"shaman": null
+			"shaman": null,
+			"words": "waouq wuggurz"
 		},
 		"night vision": {
 			"class": "mage",
@@ -536,7 +563,8 @@
 			"help": "portal.txt",
 			"aim": "target",
 			"group": "travel",
-			"shaman": null
+			"shaman": null,
+			"words": "safhar"
 		},
 		"protection from evil": {
 			"class": "cleric",
@@ -556,7 +584,8 @@
 			"help": "raise_dead.txt",
 			"aim": "target",
 			"group": "shadow",
-			"shaman": 18
+			"shaman": 18,
+			"words": "gruugz oculoae"
 		},
 		"remove curse": {
 			"class": "cleric",
@@ -576,7 +605,8 @@
 			"help": "remove_poison.txt",
 			"aim": "target",
 			"group": "mend",
-			"shaman": 9
+			"shaman": 9,
+			"words": "canduswazz saugai"
 		},
 		"sanctuary": {
 			"class": "cleric",
@@ -586,7 +616,8 @@
 			"help": "sanctuary.txt",
 			"aim": "target",
 			"group": "ward",
-			"shaman": null
+			"shaman": null,
+			"words": "gaiqhjabral"
 		},
 		"scry": {
 			"class": "mage",
@@ -606,7 +637,8 @@
 			"help": "sense_life.txt",
 			"aim": "self",
 			"group": "sight",
-			"shaman": 7
+			"shaman": 7,
+			"words": "gunsogz ruyz"
 		},
 		"shield": {
 			"class": "mage",
@@ -616,7 +648,8 @@
 			"help": "shield.txt",
 			"aim": "self",
 			"group": "ward",
-			"shaman": 13
+			"shaman": 13,
+			"words": "gpuzre"
 		},
 		"shocking grasp": {
 			"class": "mage",
@@ -626,7 +659,8 @@
 			"help": "shocking_grasp.txt",
 			"aim": "target",
 			"group": "lightning",
-			"shaman": 7
+			"shaman": 7,
+			"words": "gpaqtuio ofags"
 		},
 		"shroud": {
 			"class": "mage",
@@ -636,7 +670,8 @@
 			"help": "shroud.txt",
 			"aim": "target",
 			"group": "ward",
-			"shaman": 5
+			"shaman": 5,
+			"words": "gpfaje"
 		},
 		"silence": {
 			"class": "mage",
@@ -646,7 +681,8 @@
 			"help": "silence.txt",
 			"aim": "target",
 			"group": "mind",
-			"shaman": null
+			"shaman": null,
+			"words": "gurunsoqz"
 		},
 		"sleep": {
 			"class": "mage",
@@ -656,7 +692,8 @@
 			"help": "nightmares.txt",
 			"aim": "target",
 			"group": "mind",
-			"shaman": null
+			"shaman": null,
+			"words": "grzzs"
 		},
 		"smother": {
 			"class": "cleric",
@@ -676,7 +713,8 @@
 			"help": "store.txt",
 			"aim": "target",
 			"group": "make",
-			"shaman": null
+			"shaman": null,
+			"words": "ghafz"
 		},
 		"strength": {
 			"class": "cleric",
@@ -706,7 +744,8 @@
 			"help": "teleport.txt",
 			"aim": "target",
 			"group": "travel",
-			"shaman": null
+			"shaman": null,
+			"words": "hzrzsafh"
 		},
 		"transfer": {
 			"class": "cleric",
@@ -736,7 +775,8 @@
 			"help": "watch_room.txt",
 			"aim": "target",
 			"group": "sight",
-			"shaman": null
+			"shaman": null,
+			"words": "xahqp faaw"
 		},
 		"word of recall": {
 			"class": "cleric",

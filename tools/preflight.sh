@@ -186,7 +186,9 @@ if [[ -s "$out/python/noslot.txt" ]]; then
 fi
 if (( python_code == 75 )); then [[ -s "$out/python/noslot.txt" ]] || { noslot+=("python"); echo "preflight: NO SLOT: python, no module named; the logs are in $out/python"; }
 elif (( python_code == 0 )); then
-  echo "preflight: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
+  skipped=0
+  [[ ! -s "$out/python/skipped.txt" ]] || skipped=$(wc -l < "$out/python/skipped.txt")
+  echo "preflight: python: $(( ${#modules[@]} - skipped )) modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
 else
   status=1
   echo "preflight: FAILED: python ($(sed 's/\.py$//' "$out/python/failed.txt" 2>/dev/null | paste -sd ' ')); the logs are in $out/python:"

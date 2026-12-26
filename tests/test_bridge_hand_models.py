@@ -24,6 +24,21 @@ class BridgeHandModels(unittest.TestCase):
         bad = [k for k, v in self.rows.items() if v.get("model_origin") and not v.get("model") and not v.get("dropped_by_user")]
         self.assertEqual(bad, [], "a bridge row records a model_origin but has no model")
 
+    def test_the_white_bridge_of_lorien_stands_in_its_one_room(self):
+        rooms = lambda model: {v["map_id"] for v in self.rows.values() if v.get("model") == model}
+        self.assertEqual(rooms("lorien_stone_bridge"), {21966})
+        self.assertEqual(rooms("br1219_elven_ornate"), {21954, 105228})
+        self.assertEqual({v["map_id"] for v in self.rows.values() if v.get("arch_span")}, {21966})
+
+    def test_a_model_said_to_arch_meets_both_banks_and_rises_between(self):
+        with open(os.path.join(ROOT, "data/props/imported_pieces.json"), encoding="utf-8") as handle:
+            pieces = json.load(handle)["pieces"]
+        for key, row in self.rows.items():
+            if row.get("arch_span"):
+                profile = pieces[row["model"]]["walk"]["profile"]
+                self.assertAlmostEqual(profile[0], profile[-1], delta=0.03, msg=key)
+                self.assertGreater(max(profile), profile[0] + 0.3, key)
+
 
 if __name__ == "__main__":
     unittest.main()

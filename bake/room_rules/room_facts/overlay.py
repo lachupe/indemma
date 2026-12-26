@@ -53,15 +53,19 @@ def convert_v2(candidate):
     candidate["schema"] = 3
 
 
-def _clone(value):
+_PLAIN = (str, int, float, bool, type(None))
+
+
+def clone(value):
     t = type(value)
     if t is dict:
-        return {k: _clone(v) for k, v in value.items()}
+        return {k: clone(v) for k, v in value.items()}
     if t is list:
-        return [_clone(v) for v in value]
-    if t is str or t is int or t is float or t is bool or value is None:
-        return value
-    return copy.deepcopy(value)
+        return [clone(v) for v in value]
+    return value if t in _PLAIN else copy.deepcopy(value)
+
+
+_clone = clone
 
 
 def room_from_v3(entry):

@@ -1,3 +1,5 @@
+import concurrent.futures
+import functools
 import json
 import os
 import re
@@ -10,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMED = re.search(r"python3 -m (bake\.[\w.]+) judge found_flags", (ROOT / "tools/land_package.sh").read_text()).group(1)
+from tests.parallel_suite import ParallelSuite
 from tests.status_support import ROOT as STATUS_ROOT
 
 REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/status_store.py",
@@ -95,29 +98,62 @@ def git(cwd, *args):
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
 
 
+def _put_file(repo, name, text):
+    path = repo / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    if name.endswith(".sh"):
+        path.chmod(0o755)
+
+
+def _repoint_tree(src_root, dst_root, rel_paths):
+    old, new = str(src_root), str(dst_root)
+    for rel in rel_paths:
+        p = dst_root / rel
+        if p.exists():
+            p.write_text(p.read_text().replace(old, new))
+
+
+@functools.cache
+def laid_package():
+    folder = tempfile.TemporaryDirectory(prefix="land-package-tpl-")
+    unittest.addModuleCleanup(folder.cleanup)
+    tmp = Path(folder.name)
+    origin = tmp / "origin.git"
+    git(tmp, "init", "-q", "--bare", "-b", "main", str(origin))
+    home = tmp / "home"
+    git(tmp, "clone", "-q", str(origin), str(home))
+    git(home, "checkout", "-q", "-b", "main")
+    for name in REAL:
+        _put_file(home, name, (ROOT / name).read_text())
+    _put_file(home, "tools/store_paths.py", STORE_PATHS)
+    for name, text in STUBS.items():
+        _put_file(home, name, text)
+    parts = NAMED.split(".")
+    for depth in range(1, len(parts)):
+        _put_file(home, "/".join(parts[:depth]) + "/__init__.py", "")
+    _put_file(home, "/".join(parts) + ".py", BANDS)
+    _put_file(home, ".gitignore", "__pycache__/\n")
+    git(home, "add", "-A")
+    git(home, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "landing tools")
+    git(home, "push", "-q", "origin", "main")
+    wt = tmp / "landing"
+    git(home, "worktree", "add", "-q", "-b", "land-seat", str(wt), "origin/main")
+    return tmp
+
+
 class LandPackage(unittest.TestCase):
+    REPOINTED = ("home/.git/config", "landing/.git", "home/.git/worktrees/landing/gitdir")
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="land-package-test-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
+        tpl = laid_package()
+        shutil.copytree(tpl, self.tmp, symlinks=True, dirs_exist_ok=True)
+        _repoint_tree(tpl, self.tmp, self.REPOINTED)
         self.origin = self.tmp / "origin.git"
-        git(self.tmp, "init", "-q", "--bare", "-b", "main", str(self.origin))
         self.home = self.tmp / "home"
-        git(self.tmp, "clone", "-q", str(self.origin), str(self.home))
-        git(self.home, "checkout", "-q", "-b", "main")
-        for name in REAL:
-            self.put(self.home, name, (ROOT / name).read_text())
-        self.put(self.home, "tools/store_paths.py", STORE_PATHS)
-        for name, text in STUBS.items():
-            self.put(self.home, name, text)
-        parts = NAMED.split(".")
-        for depth in range(1, len(parts)):
-            self.put(self.home, "/".join(parts[:depth]) + "/__init__.py", "")
-        self.put(self.home, "/".join(parts) + ".py", BANDS)
-        self.put(self.home, ".gitignore", "__pycache__/\n")
-        self.commit(self.home, "landing tools")
-        git(self.home, "push", "-q", "origin", "main")
         self.wt = self.tmp / "landing"
-        git(self.home, "worktree", "add", "-q", "-b", "land-seat", str(self.wt), "origin/main")
         self.calls = self.tmp / "calls.log"
         self.storage = self.tmp / "storage"
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GODOT_SLOT", "MUME_", "LAND_", "BAKE_"))}
@@ -1043,36 +1079,111 @@ exec {real} "$@"
         shim.chmod(0o755)
         self.env["PATH"] = f"{shim.parent}:{os.environ['PATH']}"
 
+    def _clone_failed_scratch(self, src_root, dst_root):
+        shutil.copytree(src_root, dst_root, symlinks=True, dirs_exist_ok=True)
+        repointed = [*self.REPOINTED, "branch-feat-a/.git", "home/.git/worktrees/branch-feat-a/gitdir",
+                     "branch-feat-bad/.git", "home/.git/worktrees/branch-feat-bad/gitdir"]
+        _repoint_tree(src_root, dst_root, repointed)
+        old, new = str(src_root), str(dst_root)
+        env = {k: v.replace(old, new) if isinstance(v, str) else v for k, v in self.env.items()}
+        env["PATH"] = os.environ["PATH"]
+        return dst_root / "home", dst_root / "landing", dst_root / "storage", dst_root / "calls.log", env
+
+    def _count_drop_commands(self, snapshot, commands):
+        with tempfile.TemporaryDirectory(prefix="land-pkg-cnt-") as td:
+            root = Path(td)
+            home, _wt, storage, calls, env = self._clone_failed_scratch(snapshot, root)
+            shim_dir = root / "shim"
+            shim_dir.mkdir()
+            steps_log = storage / "packages/pkg/steps.log"
+            base_len = len(steps_log.read_text())
+            for cmd in commands:
+                real = shutil.which(cmd)
+                cnt = root / f"cnt-{cmd}"
+                shim = shim_dir / cmd
+                shim.write_text(f'#!/usr/bin/env bash\nif ! tail -c +{base_len + 1} "{steps_log}" 2>/dev/null | grep -qF "goes on ("; then echo x >> "{cnt}"; fi\nexec {real} "$@"\n')
+                shim.chmod(0o755)
+            env["PATH"] = f"{shim_dir}:{os.environ['PATH']}"
+            calls.write_text("")
+            subprocess.run(["bash", str(home / "tools/land_package.sh"), "--resume", "pkg", "--drop=feat/bad"],
+                           cwd=home, env=env, capture_output=True, text=True, timeout=120)
+            return {cmd: len((root / f"cnt-{cmd}").read_text().splitlines()) if (root / f"cnt-{cmd}").exists() else 0 for cmd in commands}
+
+    def _run_kill_case(self, snapshot, saved_steps_len, command, nth):
+        with tempfile.TemporaryDirectory(prefix="land-pkg-kill-") as td:
+            root = Path(td)
+            home, wt, storage, calls, env = self._clone_failed_scratch(snapshot, root)
+            folder = storage / "packages/pkg"
+            def standing_of():
+                return {"head": git(wt, "rev-parse", "HEAD"), "branch": git(wt, "branch", "--show-current"),
+                        "status": git(wt, "status", "--porcelain", "--untracked-files=no"),
+                        **{name: (folder / name).read_text() if (folder / name).exists() else None for name in ("merged", "dropped", "failed-phase", "phases")}}
+            before = standing_of()
+            real = shutil.which(command)
+            count = root / "shim-count"
+            shim_dir = root / "shim"
+            shim_dir.mkdir()
+            shim = shim_dir / command
+            shim.write_text(f"""#!/usr/bin/env bash
+echo x >> "{count}"
+if [[ "$(wc -l < "{count}")" == {nth} ]]; then
+  pid=$PPID chain=()
+  while (( pid > 1 )); do
+    ! tr '\\0' '\\n' < "/proc/$pid/cmdline" | grep -qxF "{home}/tools/land_package.sh" || chain=("$pid" "${{chain[@]}}")
+    pid="$(sed -n 's/^PPid:[[:space:]]*//p' "/proc/$pid/status")"
+  done
+  kill -9 "${{chain[@]}}"
+  exit 1
+fi
+exec {real} "$@"
+""")
+            shim.chmod(0o755)
+            env["PATH"] = f"{shim_dir}:{os.environ['PATH']}"
+            calls.write_text("")
+            done = subprocess.run(["bash", str(home / "tools/land_package.sh"), "--resume", "pkg", "--drop=feat/bad"],
+                                  cwd=home, env=env, capture_output=True, text=True, timeout=120)
+            env["PATH"] = os.environ["PATH"]
+            if "goes on (" in (folder / "steps.log").read_text()[saved_steps_len:]:
+                return "passed"
+            if done.returncode != -9:
+                raise AssertionError(f"{done.returncode} != -9: {done.stdout}{done.stderr}")
+            pending, now = (folder / "drop-switch").is_dir(), standing_of()
+            switched = now["merged"].split() == ["feat/a"] and self.files(wt) == {"data/overlays/a.json"}
+            if not pending and not switched:
+                got = {k: now[k] for k in ("head", "merged", "dropped", "phases")}
+                exp = {k: before[k] for k in ("head", "merged", "dropped", "phases")}
+                if got != exp:
+                    raise AssertionError(f"{got} != {exp}")
+            state = "pending" if pending else "new" if switched else "old"
+            calls.write_text("")
+            done = subprocess.run(["bash", str(home / "tools/land_package.sh"), "--resume", "pkg"],
+                                  cwd=home, env=env, capture_output=True, text=True, timeout=120)
+            if done.returncode != 0:
+                raise AssertionError(f"{done.returncode} != 0: {done.stdout}{done.stderr}")
+            left = ["feat/a"] if pending or switched else ["feat/a", "feat/bad"]
+            if (folder / "merged").read_text().split() != left:
+                raise AssertionError(f"{(folder / 'merged').read_text().split()} != {left}")
+            if self.files(wt) != {f"data/overlays/{name[5:]}.json" for name in left}:
+                raise AssertionError(f"files mismatch: {self.files(wt)}")
+            drops = sorted(path.name for path in folder.glob("drop-*") if path.is_dir()) + git(home, "worktree", "list").count("drop-aside") * ["worktree"]
+            if drops:
+                raise AssertionError(f"leftover drop folders: {drops}")
+            return state
+
     def test_a_drop_killed_at_any_command_leaves_the_old_package_or_is_finished_by_the_next_resume(self):
         self.failed_two_branches()
-        folder, saved = self.storage / "packages/pkg", self.tmp / "saved"
-        start = self.standing()["head"]
-        shutil.copytree(folder, saved)
+        saved_steps_len = len((self.storage / "packages/pkg/steps.log").read_text())
+        specs = (("git", 3), ("mv", 1), ("cp", 1), ("rm", 1))
+        counts = self._count_drop_commands(self.tmp, [cmd for cmd, _ in specs])
+        tasks = [(cmd, nth) for cmd, stride in specs for nth in range(1, counts[cmd] + 1, stride)]
         seen = set()
-        for command, stride in (("git", 3), ("mv", 1), ("cp", 1), ("rm", 1)):
-            for nth in range(1, 200, stride):
-                git(self.wt, "checkout", "-q", "-f", "-B", "land/pkg", start)
-                shutil.rmtree(folder)
-                shutil.copytree(saved, folder)
-                before = self.standing()
-                self.kill_at(command, nth)
-                done, _ = self.run_package("--resume", "pkg", "--drop=feat/bad")
-                self.env["PATH"] = os.environ["PATH"]
-                if "goes on (" in self.steps("pkg")[len((saved / "steps.log").read_text()):]:
-                    break
-                with self.subTest(command=command, nth=nth):
-                    self.assertEqual(done.returncode, -9, done.stdout + done.stderr)
-                    pending, now = (folder / "drop-switch").is_dir(), self.standing()
-                    switched = now["merged"].split() == ["feat/a"] and self.files(self.wt) == {"data/overlays/a.json"}
-                    if not pending and not switched:
-                        self.assertEqual({k: now[k] for k in ("head", "merged", "dropped", "phases")}, {k: before[k] for k in ("head", "merged", "dropped", "phases")})
-                    seen.add("pending" if pending else "new" if switched else "old")
-                    done, _ = self.run_package("--resume", "pkg")
-                    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-                    left = ["feat/a"] if pending or switched else ["feat/a", "feat/bad"]
-                    self.assertEqual((folder / "merged").read_text().split(), left)
-                    self.assertEqual(self.files(self.wt), {f"data/overlays/{name[5:]}.json" for name in left})
-                    self.assertEqual(self.drop_folders(), [])
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            futures = [(cmd, nth, pool.submit(self._run_kill_case, self.tmp, saved_steps_len, cmd, nth)) for cmd, nth in tasks]
+            for cmd, nth, fut in futures:
+                with self.subTest(command=cmd, nth=nth):
+                    state = fut.result()
+                    if state != "passed":
+                        seen.add(state)
         self.assertEqual(seen, {"old", "pending", "new"})
 
     def test_the_same_drop_asked_again_after_a_kill_in_the_switch_lands_with_the_listed_fix(self):
@@ -1105,11 +1216,19 @@ exec {real} "$@"
         self.assertIn("REFUSED: --bake-manual", done.stdout)
         self.assertEqual(self.storage.joinpath("landing-queue.txt").read_text(), "")
         self.assertIn("next package: nxt feat/none", (self.storage / "packages/pkg/steps.log").read_text())
-        for _ in range(300):
+        for _ in range(1500):
             if not self.processes_in_the_scratch():
                 break
-            time.sleep(0.1)
+            time.sleep(0.02)
         self.assertEqual(self.processes_in_the_scratch(), [])
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(
+        standard_tests,
+        heavy=("test_a_drop_killed_at_any_command_leaves_the_old_package_or_is_finished_by_the_next_resume",),
+        prepare=laid_package,
+    )
 
 
 if __name__ == "__main__":

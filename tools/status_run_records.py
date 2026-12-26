@@ -40,7 +40,7 @@ SCRIPT = re.compile(r"^[\w.@/-]+[.](?:gd|py|sh)$")
 def git_dir(folder: Path) -> tuple[Path, Path] | None:
     for top in (folder, *folder.parents):
         mark = top / ".git"
-        if mark.is_dir():
+        if mark.is_dir() and (mark / "HEAD").is_file():
             return top, mark
         if mark.is_file():
             return top, (top / mark.read_text().split(":", 1)[1].strip()).resolve()

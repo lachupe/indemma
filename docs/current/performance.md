@@ -116,9 +116,9 @@ owner is a total for the frame and can include multiple rooms.
 
 ## Reading the play trace
 
-In View → Frame times, hover over FPS for the last completed interval (about one second).
-During play the two delays also appear beside FPS where they fit. An em dash means no sample.
-The label warns when a peak exceeds DelayMeter's 33 ms target or a frame exceeds 100 ms.
+With View → Frame times on, hover or click the FPS field for the last completed interval (about one second), with
+the two delays. An em dash means no sample. The slow-frame number takes the warning colour when a peak exceeds
+DelayMeter's 33 ms target or a frame exceeds 100 ms.
 
 The rotating local log at `user://logs/frames.jsonl` includes `play: true` records while online
 or receiving packages. Read `span_us` for elapsed time, which can run long during a stall.
@@ -199,7 +199,7 @@ rooms' built geometry and grounds, scatter, figures, water, horizon. Towns with 
 
 ### How the land is drawn
 
-The bake draws the land; the game shows it (PERF.216). The near land comes from the place pictures of `land_place.bin`
+The bake draws the land; the game shows it (PERF.216). The near land comes from the place pictures of `land_place.N.bin`
 (`LandPlace`, a ring of tiles round the camera), farther land from the far levels, both with the material layers of
 `land_look.dds` and `land_slope.dds`. Nothing is painted or baked in play. The land's shader is held under 6,000
 instructions (the painter in play was about 82,000). Far levels: 2, 8 and 32 units a texel, three passes each,

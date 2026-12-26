@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,6 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
 from bake.floor_pictures import export, file, kinds, materials, picture, produce, renderer  # noqa: E402
-from bake.floor_pictures.room import Pictures  # noqa: E402
 from bake.shared import game_file, piece_runner  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
@@ -56,9 +56,23 @@ def entry(held):
     return {"digest": hashlib.sha256(raw).hexdigest(), "raw": raw.hex(), "asks": [], "others": []}
 
 
+def fast_draw(task):
+    digest, p, stamp = task
+    if not any(w > 0 for w in p.get("road_widths", [])) and p["terrain_type"] < 4 and not p.get("cell_blend"):
+        return digest, picture.none_needed("fast", stamp)
+    where = np.full((32, 32, 4), 255, np.uint8)
+    where[..., 0] = int(digest[:2], 16)
+    shade = np.full((32, 32, 4), 128, np.uint8)
+    shade[..., 0] = 140
+    quality = {"ids": [(int(p["terrain_type"]), 0.4, 0.4, 0.35)], "C": 1, "D": None, "more": (False, False)}
+    return digest, picture.pack(where, shade, quality, 0, "fast", stamp)
+
+
 class Step(unittest.TestCase):
     def setUp(self):
-        self.store = Store(os.path.join(tempfile.mkdtemp(), "pieces.sqlite"))
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store = Store(os.path.join(self.tmp.name, "pieces.sqlite"))
         self.addCleanup(self.store.close)
 
     def put(self, rooms):
@@ -77,95 +91,128 @@ class Step(unittest.TestCase):
         said = []
         return produce.run(self.store, workers, said.append), said
 
+    def run_fast(self, workers=1, limit=None):
+        said = []
+        with mock.patch.object(produce, "mesa_version", return_value="fast"), \
+                mock.patch.object(produce, "draw", fast_draw):
+            return produce.run(self.store, workers, said.append, limit=limit), said
+
 
 class Drawing(Step):
+    @classmethod
+    def setUpClass(cls):
+        cls.shared_tmp = tempfile.TemporaryDirectory()
+        cls.base_path = os.path.join(cls.shared_tmp.name, "base.sqlite")
+        base_store = Store(cls.base_path)
+        try:
+            rooms = {"1": road(), "2": border(), "3": shore(), "4": plain(), "5": sea_bottom()}
+            with base_store.tx() as tx:
+                for name, held in rooms.items():
+                    tx.put(kinds.NUMBERS, name, entry(held), "room_tiles")
+            cls.base_saved = produce.run(base_store, 1, lambda line: None)
+            reader = base_store.reader()
+            cls.base_rows = {key: reader.get_bytes(kinds.PICTURE, key) for key in reader.keys(kinds.PICTURE)}
+            cls.mesa = picture.unpack(next(iter(cls.base_rows.values())))[0]["mesa"]
+        finally:
+            base_store.close()
+        multi_path = os.path.join(cls.shared_tmp.name, "multi.sqlite")
+        multi_store = Store(multi_path)
+        try:
+            with multi_store.tx() as tx:
+                for name, held in (("1", road()), ("2", border()), ("3", shore()), ("4", plain())):
+                    tx.put(kinds.NUMBERS, name, entry(held), "room_tiles")
+            with mock.patch.object(produce, "mesa_version", return_value=cls.mesa):
+                produce.run(multi_store, 8, lambda line: None)
+            reader = multi_store.reader()
+            cls.multi_rows = {key: reader.get_bytes(kinds.PICTURE, key) for key in reader.keys(kinds.PICTURE)}
+            cls.multi_code = json.loads(reader.step(produce.STEP)["code"])
+        finally:
+            multi_store.close()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.shared_tmp.cleanup()
+
+    def copy_base(self):
+        self.store.close()
+        path = os.path.join(self.tmp.name, "copied.sqlite")
+        shutil.copyfile(self.base_path, path)
+        self.store = Store(path)
+        self.addCleanup(self.store.close)
+
     def test_rooms_with_something_to_say_get_pictures_and_the_others_a_row_that_needs_none(self):
-        self.put({"1": road(), "2": border(), "3": shore(), "4": plain(), "5": sea_bottom()})
-        self.assertEqual(self.run_step()[0], 4)
-        rows = self.rows()
-        self.assertEqual(len(rows), 4)
-        flags = sorted(picture.unpack(piece)[0]["flags"] for piece in rows.values())
+        self.assertEqual(self.base_saved, 4)
+        self.assertEqual(len(self.base_rows), 4)
+        flags = sorted(picture.unpack(piece)[0]["flags"] for piece in self.base_rows.values())
         self.assertEqual(flags[0], 0)
         self.assertTrue(all(flag & picture.WHERE for flag in flags[1:]))
 
     def test_nothing_changed_wakes_none_and_one_changed_room_wakes_one(self):
         self.put({"1": road(), "2": plain()})
-        self.run_step()
+        self.run_fast()
         before = self.rows()
-        self.assertEqual(self.run_step()[0], 0)
+        self.assertEqual(self.run_fast()[0], 0)
         self.put({"1": road(widths=(2.4, 0.0, 2.4, 0.0)), "2": plain()})
-        self.assertEqual(self.run_step()[0], 1)
+        self.assertEqual(self.run_fast()[0], 1)
         after = self.rows()
         self.assertEqual(len(after), 2)
         self.assertEqual(len(set(before) & set(after)), 1)
 
     def test_a_row_no_room_uses_any_more_goes(self):
         self.put({"1": road(), "2": plain()})
-        self.run_step()
+        self.run_fast()
         self.put({"2": plain()})
-        self.assertEqual(self.run_step()[0], 0)
+        self.assertEqual(self.run_fast()[0], 0)
         self.assertEqual(len(self.rows()), 1)
 
     def test_one_and_eight_workers_give_the_same_bytes(self):
-        rooms = {"1": road(), "2": border(), "3": shore(), "4": plain()}
-        self.put(rooms)
-        self.run_step(1)
-        one = self.rows()
-        other = Store(os.path.join(tempfile.mkdtemp(), "pieces.sqlite"))
-        self.addCleanup(other.close)
-        with other.tx() as tx:
-            for name, held in rooms.items():
-                tx.put(kinds.NUMBERS, name, entry(held), "room_tiles")
-        produce.run(other, 8, lambda line: None)
-        reader = other.reader()
-        self.assertEqual(one, {key: reader.get_bytes(kinds.PICTURE, key) for key in reader.keys(kinds.PICTURE)})
+        self.assertEqual(self.base_rows, self.multi_rows)
 
     def test_a_stopped_run_goes_on_with_what_was_saved(self):
         self.put({"1": road(), "2": border(), "3": shore()})
-        produce.run(self.store, 1, lambda line: None, limit=1)
+        self.run_fast(limit=1)
         self.assertEqual(len(self.rows()), 1)
-        self.assertEqual(self.run_step()[0], 2)
+        self.assertEqual(self.run_fast()[0], 2)
 
     def test_the_record_holds_the_code_that_drew_also_a_workers(self):
-        self.put({"1": road(), "2": border()})
-        self.run_step(2)
-        recorded = json.loads(self.store.reader().step(produce.STEP)["code"])
         for name in ("floor_pictures/produce.py", "floor_pictures/room.py", "floor_pictures/renderer.py", "floor_pictures/picture.py", "shared/game_file.py"):
-            self.assertTrue(any(held.endswith(name) for held in recorded), (name, sorted(recorded)))
+            self.assertTrue(any(held.endswith(name) for held in self.multi_code), (name, sorted(self.multi_code)))
 
     def test_changed_code_draws_every_picture_again_also_after_a_stop(self):
         self.put({"1": road(), "2": border(), "3": shore()})
-        self.run_step()
+        self.run_fast()
         before = self.rows()
         with self.store.tx() as tx:
             recorded = json.loads(tx.step(produce.STEP)["code"])
-            name = next(held for held in recorded if held.endswith("floor_pictures/room.py"))
+            name = next(held for held in recorded if held.endswith("floor_pictures/produce.py"))
             tx.set_step(produce.STEP, json.dumps({**recorded, name: "another sum"}))
-        produce.run(self.store, 1, lambda line: None, limit=1)
+        self.run_fast(limit=1)
         self.assertEqual(len(self.rows()), 1)
-        self.assertEqual(self.run_step()[0], 2)
+        self.assertEqual(self.run_fast()[0], 2)
         self.assertEqual(self.rows(), before)
 
     def test_a_redraw_writes_what_it_drew(self):
         self.put({"1": road()})
-        self.run_step()
+        self.run_fast()
         (digest, piece), = self.rows().items()
         with mock.patch.object(produce, "stamp_of", return_value="other"):
-            self.run_step()
+            self.run_fast()
         again = self.rows()[digest]
         self.assertEqual(picture.unpack(again)[1], picture.unpack(piece)[1])
         self.assertEqual(picture.unpack(again)[0]["stamp"], "other")
 
     def test_a_kind_the_table_lacks_stops_the_step_with_a_sentence(self):
         self.put({"1": room(terrain_type=1, cell_blend=True, cell_grounds=CELL_GRASS[:3] + [40.0] + CELL_FOREST * 8)})
-        with self.assertRaisesRegex(materials.MissingMaterial, "ground kind 39 is not in the table"):
+        with mock.patch.object(produce, "mesa_version", return_value=self.mesa), \
+                self.assertRaisesRegex(materials.MissingMaterial, "ground kind 39 is not in the table"):
             self.run_step()
 
     def test_a_road_style_the_table_lacks_stops_the_step_with_a_sentence(self):
         held = road()
         held["road_styles"] = [9.0] * 4
         self.put({"1": held})
-        with self.assertRaisesRegex(materials.MissingMaterial, "road style 9 is not in the table"):
+        with mock.patch.object(produce, "mesa_version", return_value=self.mesa), \
+                self.assertRaisesRegex(materials.MissingMaterial, "road style 9 is not in the table"):
             self.run_step()
 
     def test_a_missing_renderer_fails_with_a_clear_sentence(self):
@@ -178,7 +225,7 @@ HELDS = [road(), road((2576.0, 912.0)), road((2560.0, 912.0), (0.0, 3.6, 0.0, 3.
 
 
 def drawn_pair(index):
-    return Pictures().room(dict(produce.parameters(entry(HELDS[index]))))[:2]
+    return produce.pictures().room(dict(produce.parameters(entry(HELDS[index]))))[:2]
 
 
 class Neighbours(unittest.TestCase):
@@ -192,7 +239,7 @@ class Neighbours(unittest.TestCase):
 
 
 def drawn_planes(index):
-    where, shade, _, _ = Pictures().room(dict(produce.parameters(entry(VARIANTS[index]))))
+    where, shade, _, _ = produce.pictures().room(dict(produce.parameters(entry(VARIANTS[index]))))
     return where, shade
 
 
@@ -205,17 +252,18 @@ VARIANTS = [border(), {**border(), "weathered": True}, paved(), paved(floor_kind
 
 
 class Worn(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.found = {}
+        piece_runner.as_done(drawn_planes, [0, 1, 2, 3], 1, lambda item, value: cls.found.__setitem__(item, value), step="test", isolate=True)
+
     def test_a_weathered_room_breaks_the_join_between_its_grounds(self):
-        found = {}
-        piece_runner.as_done(drawn_planes, [0, 1], 1, lambda item, value: found.__setitem__(item, value), step="test", isolate=True)
-        plain_where, worn_where = found[0][0], found[1][0]
+        plain_where, worn_where = self.found[0][0], self.found[1][0]
         self.assertGreater(int(np.abs(plain_where[..., 0].astype(int) - worn_where[..., 0].astype(int)).max()), 40)
 
     def test_a_paved_road_is_drawn_only_where_the_floor_is_no_laid_stone(self):
-        found = {}
-        piece_runner.as_done(drawn_planes, [2, 3], 1, lambda item, value: found.__setitem__(item, value), step="test", isolate=True)
-        self.assertEqual(int(found[2][0][..., 1].max()), 0)
-        self.assertGreater(int(found[3][0][..., 1].max()), 200)
+        self.assertEqual(int(self.found[2][0][..., 1].max()), 0)
+        self.assertGreater(int(self.found[3][0][..., 1].max()), 200)
 
     def test_the_table_rows_follow_the_numbers_the_game_reads(self):
         table = materials.table()
@@ -245,8 +293,9 @@ class Worn(unittest.TestCase):
 class Writer(Step):
     def test_the_file_the_export_writes_reads_back_through_the_layout(self):
         self.put({"1": road(), "2": plain()})
-        self.run_step()
+        self.run_fast()
         folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
         self.assertTrue(export.run(self.store, folder, lambda line: None))
         self.assertFalse(export.run(self.store, folder, lambda line: None))
         with mock.patch.object(file, "pack_file", return_value=b"other"):

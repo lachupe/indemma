@@ -382,17 +382,17 @@ func room_id_checks(hud: Hud) -> void:
 
 func menu_checks(hud: Hud) -> void:
 	var strip: Rect2 = hud.top_strip.get_rect()
-	var clock: Rect2 = hud.game_clock.get_global_rect()
+	var ping: Rect2 = hud.ping_field.get_global_rect()
 	var gear: Rect2 = hud.menu.menu_button.get_global_rect()
 	var screen: Vector2 = hud.get_viewport().get_visible_rect().size
 	check(hud.menu.visible and hud.menu.menu_button.visible and hud.menu.report_button.visible, "the strip's buttons are shown")
 	check(near(gear.end.x, screen.x - Hud.EDGE_PAD, 1.0) and gear.position.y < 4.0 and near(strip.end.x, gear.end.x, 1.0),
 		"the settings gear in the very top-right corner, the strip ending on it: %s" % gear)
-	check(clock.end.x <= hud.link.get_global_rect().position.x + 0.5
+	check(ping.end.x <= hud.link.get_global_rect().position.x + 0.5
 		and hud.link.get_global_rect().end.x <= hud.menu.report_button.get_global_rect().position.x + 0.5
 		and hud.menu.report_button.get_global_rect().end.x <= gear.position.x + 0.5
 		and strip.end.y <= hud.map_corner.position.y,
-		"the time, the link mark, the report flag and the gear in that order, over the minimap: %s" % strip)
+		"the ping, the link mark, the report flag and the gear in that order, over the minimap: %s" % strip)
 	var search: Rect2 = hud.menu.search_button.get_global_rect()
 	var grid: Rect2 = hud.menu.grid_button.get_global_rect()
 	check(hud.map_corner.encloses(search) and hud.map_corner.encloses(grid) and near(search.get_center().x, gear.get_center().x, 0.5)
