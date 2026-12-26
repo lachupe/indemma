@@ -10,11 +10,12 @@ verification: {"scenario": "From Among Long Grass 1378, stored request camera, n
 topic_plan: "self"
 fast_check: "rule test of the cause, unrun while runs are closed"
 deep_check: "not needed beyond the picture from the stored camera"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1473"]
 stage: "in-progress"
 branch: "fix/1473-bank-shards-trunks-1226"
 worktree: "mume3d-bf-1473"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1473", "branch": "fix/1473-bank-shards-trunks-1226", "started": "2026-12-26T00:13:34Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1473"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "80bad5d79916", "verdict": "hold", "check": ["test_desolation.py"], "remaining": "six rooms' lying trees still stand; 98461 wrong hit; the forest row is not filtered", "source": "storage/topics/bugfixing-1224b/review-independent-1473.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1473 — 1378: pale torn shards at the south-east bank and two dark trunks without crowns to the north-west
@@ -61,3 +62,16 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, Bugfixing: the trunks are cured in code (80bad5d799, gate passed 29 s, needs a bake; at review). The pale shards are split off into a ticket of their own.
+
+## Independent review 2026-12-26 · 80bad5d79916 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 80bad5d79916
+- verdict: hold
+- check: test_desolation.py
+- remaining: six rooms' lying trees still stand; 98461 wrong hit; the forest row is not filtered
+- source: storage/topics/bugfixing-1224b/review-independent-1473.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
