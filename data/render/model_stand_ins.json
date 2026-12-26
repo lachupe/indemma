@@ -591,7 +591,7 @@
     "res://assets/house_parts/rivendell_residual_c/ranger-foot-chest.glb": ["block",[-0.47,0.0,-0.268],[0.94,0.54,0.54],"48754e553298147f"],
     "res://assets/house_parts/rivendell_residual_c/victory-painting.glb": ["panel",[-0.88,0.0,-0.06],[1.76,2.25,0.232],"c524e6b2d8568a23"],
     "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-hitching-trough.glb": ["block",[-1.05,0.0,-0.375],[2.097,1.15,0.775],"97969413b62f5c04"],
-    "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-booth.glb": ["block",[-1.25,0.0,-0.45],[2.5,2.5,0.9],"adcdd8e536faa8e8"],
+    "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-booth.glb": ["block", [-1.25, 0.0, -0.45], [2.5, 2.5, 0.9], "d5ac1fda580024a2"],
     "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-sign.glb": ["panel",[-0.58,0.0,-0.04],[1.16,0.6,0.13],"2c10291c8356aa07"],
     "res://assets/house_parts/rivendell_shelter_shrine_pet/refugee-bundles.glb": ["block",[-0.95,0.0,-0.66],[1.9,1.18,1.34],"4ea74d42a892b86f"],
     "res://assets/house_parts/rivendell_shelter_shrine_pet/refugee-pallet.glb": ["block",[-0.55,0.0,-1.05],[1.1,0.42,2.1],"8407c3f120032882"],

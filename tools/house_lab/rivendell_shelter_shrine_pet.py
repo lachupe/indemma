@@ -343,8 +343,8 @@ def build_pet_stand_booth() -> WatertightMesh:
     mesh.add_box(-1.198, 0.88, -0.392, 1.198, 0.93, 0.392, ASH_DARK)
     mesh.add_box(-1.25, 0.92, -0.45, 1.25, 0.98, 0.45, ASH_WOOD, CLAY_WITHE_LIGHT, ASH_DARK)
     for sx in (-1.0, 1.0):
-        hx = sx * 1.19
-        mesh.add_box(hx - 0.021, 1.46, -0.18, hx + 0.021, 1.54, 0.18, ASH_DARK)
+        hx = sx * 1.14
+        mesh.add_box(hx - 0.021, 1.46, -0.35, hx + 0.021, 1.54, 0.35, ASH_DARK)
         for tz in (-0.09, 0.09):
             mesh.add_box(hx - 0.012, 1.08, tz - 0.022, hx + 0.012, 1.48, tz + 0.022, LEATHER_BROWN)
             mesh.add_box(hx - 0.028, 1.43, tz - 0.030, hx + 0.028, 1.50, tz + 0.030, SILK_SASH_GOLD)
