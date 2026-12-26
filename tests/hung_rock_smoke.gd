@@ -58,6 +58,8 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
+	overlay.data = overlay.data.duplicate()
+	overlay.data["rooms"] = (overlay.data["rooms"] as Dictionary).duplicate()
 	for id: String in HOLDER_ROOMS:
 		var asked: int = empty_the_holders(catalogue, overlay, id)
 		check(asked > 0, "%s has a holder its words name" % id)
