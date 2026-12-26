@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the light of the 173 roofed rooms is the same before and after their ways are found"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "pictures of 1763 581 9169 9714 by day"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1782-covers-and-panels-1226"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T19:44:01Z"}
 ---
 
 # FIX.1929 — A roofed room's own daylight is never read: rooms with sunlight in their words, or with a roof that is gone or holed, are lit like closed ones
