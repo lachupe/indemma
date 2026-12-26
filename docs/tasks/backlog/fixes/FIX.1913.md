@@ -58,3 +58,7 @@ Blockers / unverified: how often a player sees it outside 784.
 - check: crystal_facet_smoke
 - source: storage/bugfix-1226/1909-1913-review.md
 - recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
+
+## Cure 2026-12-26
+
+claude/fix-1909-1913-cave-exits-0e0db1 @ 6f09bbd756. crystal_facet() gave each lattice cube one random normal on the whole sphere: square cells, half of them facing into the rock. Irregular cells now lean from the surface normal. It runs only where the rock has crystal. Cost per crystal pixel: 27 hashes, frame time not measured. Check: crystal_facet_smoke@forward_plus (capture tier, run by name). Pictures: <storage>/bugfix-1226/1909-pics4/. Seen beside it, not filed: black slivers in the floor at 37221, stretched rock texture at 784.
