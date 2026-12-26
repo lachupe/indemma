@@ -121,6 +121,7 @@ var _weather_goal: Dictionary = {}
 var _weather_rate: float = WALKED_RESPONSE
 var _asked_at: float = -1.0
 var _stepped_at: float = -100.0
+var _standing: Array = []
 var _time: float = 0.0
 var _last_delta: float = 0.0
 var dome := SkyDome.new()
@@ -371,6 +372,13 @@ func on_weather_event(event: Dictionary) -> void:
 
 func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool = false) -> void:
 	stepped()
+	_stand(catalogue, overlay, id, jump)
+
+func _stand(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool) -> void:
+	_standing = [catalogue, overlay, id]
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	if policy != null and not policy.secrets_changed.is_connected(_on_secrets):
+		policy.secrets_changed.connect(_on_secrets)
 	var wanted: String = BuildingIndex.sky_over(catalogue, id)
 	var was_inside: bool = in_instance
 	in_instance = catalogue.layout != null and catalogue.room_table.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
@@ -390,6 +398,9 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		return
 	sky = wanted
 
+func _on_secrets(_id: String, _direction: String) -> void:
+	_stand(_standing[0], _standing[1], str(_standing[2]), false)
+
 func light_outside() -> Dictionary:
 	return DarkWood.under_trees(outdoor(), outside_gloom, first_person)
 
@@ -397,14 +408,24 @@ func keep_outside_light() -> void:
 	_outside_sun = lerpf(_outside_sun, float(light_outside()["sun"]), _outside_share)
 	_outside_open = lerpf(_outside_open, 1.0, _outside_share)
 
+static func ways_on(catalogue: MapCatalogue, id: String) -> Array[String]:
+	var out: Array[String] = []
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	for direction: String in _WAYS:
+		if policy != null and policy.way_unknown(catalogue, id, direction):
+			continue
+		for other: String in catalogue.room_table.leads(id, direction):
+			if other != id and catalogue.room_table.has(other):
+				out.append(other)
+	return out
+
 static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
 	var own: int = open_mouths(catalogue, id)
 	if own > 0:
 		return minf(MOUTH_SHARE + (own - 1) * 0.1, 0.6)
-	for direction: String in _WAYS:
-		for other: String in catalogue.room_table.leads(id, direction):
-			if catalogue.room_table.has(other) and other != id and open_mouths(catalogue, other) > 0:
-				return NEAR_MOUTH_SHARE
+	for other: String in ways_on(catalogue, id):
+		if open_mouths(catalogue, other) > 0:
+			return NEAR_MOUTH_SHARE
 	return 0.0
 
 static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, id: String) -> bool:
@@ -412,10 +433,9 @@ static func sees_outside(wanted: String, share: float, looks_out: bool, catalogu
 		return true
 	if wanted != BakedRooms.ROOFED or catalogue == null or not catalogue.room_table.has(id):
 		return false
-	for direction: String in _WAYS:
-		for other: String in catalogue.room_table.leads(id, direction):
-			if other != id and catalogue.room_table.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
-				return true
+	for other: String in ways_on(catalogue, id):
+		if BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+			return true
 	return false
 
 static func open_mouths(catalogue: MapCatalogue, id: String) -> int:
@@ -522,10 +542,9 @@ static func gloom_beyond(wanted: String, catalogue: MapCatalogue, overlay: MapOv
 	if wanted != BakedRooms.ROOFED or catalogue == null or overlay == null or not catalogue.room_table.has(id):
 		return 0.0
 	var beyond: float = 0.0
-	for direction: String in _WAYS:
-		for other: String in catalogue.room_table.leads(id, direction):
-			if other != id and catalogue.room_table.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
-				beyond = maxf(beyond, gloom_of(catalogue, overlay, other))
+	for other: String in ways_on(catalogue, id):
+		if BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+			beyond = maxf(beyond, gloom_of(catalogue, overlay, other))
 	return beyond
 
 static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
