@@ -6,6 +6,7 @@ const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
 const PropsFlames: GDScript = preload("res://tests/props_flames.gd")
 const PropsOnChecks = preload("res://tests/props_on_checks.gd")
 const PropsRubble: GDScript = preload("res://tests/props_rubble.gd")
+const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -1358,8 +1359,10 @@ func check_tree_trial(kinds: Dictionary) -> void:
 		for model: Variant in trial.get("prop", []):
 			models[str(model)] = true
 		for model: String in models:
-			check(NatureKit.is_kit_tree(model) and NatureMeshes.mesh(model) != null and NatureMeshes.mesh(model).get_surface_count() == 1,
-				"The trial's %s is a tree of the kit, one textured surface" % model)
+			var tree: Mesh = NatureMeshes.mesh(model)
+			var surfaces: int = TreeFoliage.SURFACES if tree != null and tree.has_meta(Palette.CANOPY_CUTOUT) else 1
+			check(NatureKit.is_kit_tree(model) and tree != null and tree.get_surface_count() == surfaces,
+				"The trial's %s is a tree of the kit: one textured surface, or wood and leaf cards" % model)
 		check(models.size() >= 8, "The trial tries the kit's trees: %d" % models.size())
 		var mixed: Array = NatureKit.trial_trees(room, 0, own)
 		check(mixed != own and NatureKit.is_kit_tree(str(mixed[0])), "A broadleaf room of the wood mixes the kit's trees: " + str(mixed))
