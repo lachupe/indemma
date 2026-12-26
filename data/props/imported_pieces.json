@@ -17111,6 +17111,39 @@
 			"kit": "rivendell-residual-c-1226",
 			"item": 11,
 			"what": "tall arched leaded-glass daylight window panel with gilded mullions alternating 17/17 with mirror arcades in Hall of Mirrors (105082)"
+		},
+		"rivendell_silk_pavilion_drape": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/silk-pavilion-drape.glb",
+			"width": 5.6,
+			"depth": 0.28,
+			"height": 3.0,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 1,
+			"what": "ash-poled pavilion frame with pleated pale ivory-silver silk drapery and clay-daubed withe fascia for A Temporary Shelter (18155)"
+		},
+		"rivendell_refugee_pallet": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/refugee-pallet.glb",
+			"width": 1.1,
+			"depth": 2.1,
+			"height": 0.42,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 2,
+			"what": "low lashed withe pallet with rush mattress, linen bolster and strapped wool blanket for A Temporary Shelter (18155)"
+		},
+		"rivendell_refugee_bundles": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/refugee-bundles.glb",
+			"width": 1.9,
+			"depth": 1.34,
+			"height": 1.18,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 3,
+			"what": "stacked slatted travel crates with corded linen refugee bundles and rolled woven mat for A Temporary Shelter (18155)"
 		}
 	}
 }

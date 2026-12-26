@@ -5940,6 +5940,30 @@
 				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
 			],
 			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
+		},
+		"mume:15122684": {
+			"materials": {
+				"culture": "elven",
+				"evidence": "reading (18155): walls hide (stated) silken cloth walls; withes cemented with clay roof: \"The walls are silken cloth; the area is roofed with withes cemented with clay.\"; floor rushes (implied) \"Comfortable pallets are arranged here\"; built by elven (stated) \"shelter of elves who have vacated\"; neglected (stated) \"hastily but efficiently erected here\"",
+				"floor": "rushes",
+				"how": {"culture": "stated", "floor": "implied", "state": "stated", "walls": "stated"},
+				"state": "neglected",
+				"tone": "pale",
+				"walls": "hide"
+			},
+			"suppress": ["tent", "bedroll", "crate"],
+			"hand": [
+				{"prop": "wall_painting", "pieces": ["rivendell_silk_pavilion_drape"], "anchor": "floor", "at": [0.0, 7.28], "facing": 180, "height": 3.0, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"The walls are silken cloth; the area is roofed with withes cemented with clay.\""},
+				{"prop": "wall_painting", "pieces": ["rivendell_silk_pavilion_drape"], "anchor": "floor", "at": [0.0, -7.28], "facing": 0, "height": 3.0, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"The walls are silken cloth; the area is roofed with withes cemented with clay.\""},
+				{"prop": "wall_painting", "pieces": ["rivendell_silk_pavilion_drape"], "anchor": "floor", "at": [-7.28, 0.0], "facing": 90, "height": 3.0, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"The walls are silken cloth; the area is roofed with withes cemented with clay.\""},
+				{"prop": "bedroll", "pieces": ["rivendell_refugee_pallet"], "anchor": "floor", "at": [-2.2, 4.8], "facing": 180, "height": 0.42, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"Comfortable pallets are arranged here\""},
+				{"prop": "bedroll", "pieces": ["rivendell_refugee_pallet"], "anchor": "floor", "at": [1.6, 4.8], "facing": 180, "height": 0.42, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"Comfortable pallets are arranged here\""},
+				{"prop": "bedroll", "pieces": ["rivendell_refugee_pallet"], "anchor": "floor", "at": [-2.2, -4.8], "facing": 0, "height": 0.42, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"Comfortable pallets are arranged here\""},
+				{"prop": "bedroll", "pieces": ["rivendell_refugee_pallet"], "anchor": "floor", "at": [1.6, -4.8], "facing": 0, "height": 0.42, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"Comfortable pallets are arranged here\""},
+				{"prop": "crate", "pieces": ["rivendell_refugee_bundles"], "anchor": "floor", "at": [-5.3, 5.4], "facing": 180, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"bundles and crates are stacked nearby, containing the possessions of the refugees.\""},
+				{"prop": "crate", "pieces": ["rivendell_refugee_bundles"], "anchor": "floor", "at": [-5.3, -5.4], "facing": 0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 18155 A Temporary Shelter, 2026-12-26): \"bundles and crates are stacked nearby, containing the possessions of the refugees.\""}
+			],
+			"note": "Rivendell S1: A Temporary Shelter (18155) silk pavilion wall look fix (canvas/worked) with draped panels, pallets and refugee bundles clearing east exit to 8044."
 		}
 	},
 	"schema": 2,

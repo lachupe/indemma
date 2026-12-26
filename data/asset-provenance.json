@@ -37109,6 +37109,23 @@
 			]
 		},
 		{
+			"id": "rivendell-shelter-shrine-pet-1226",
+			"name": "Rivendell Temporary Shelter, Shrine for Yavanna and Pet Stand",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter_shrine_pet.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_shelter_shrine_pet",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter_shrine_pet.py for Rivendell 18155 (silk pavilion), 113486 (hollow branch shrine) and 8043 (open pet stand)."
+			]
+		},
+		{
 			"id": "leaf-crowns",
 			"name": "Indemma leaf crowns",
 			"author": "Indemma, derived from the user's Meshy tree kits",
