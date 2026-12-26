@@ -263,12 +263,19 @@ func drawn_meshes() -> Array[GeometryInstance3D]:
 	var found: Array[GeometryInstance3D] = []
 	for node: Node in app.find_children("*", "GeometryInstance3D", true, false):
 		var each := node as GeometryInstance3D
-		if not each.is_visible_in_tree():
+		if not each.is_visible_in_tree() or of_a_body(each):
 			continue
 		if each is MeshInstance3D and (each as MeshInstance3D).mesh != null or each is MultiMeshInstance3D and (each as MultiMeshInstance3D).multimesh != null \
 				and (each as MultiMeshInstance3D).multimesh.mesh != null:
 			found.append(each)
 	return found
+
+static func of_a_body(node: Node) -> bool:
+	while node != null:
+		if node is EntityView:
+			return true
+		node = node.get_parent()
+	return false
 
 ## What the segment `from`-`to` meets first among `meshes`, as "kind name" (owner()), "" where nothing but a door's leaf, or the land under
 ## a low ray (`h` under LAND_LOW), stands on it.

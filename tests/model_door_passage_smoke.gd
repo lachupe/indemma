@@ -12,6 +12,7 @@ func run() -> void:
 	_house_put_away_walls_only_up_to_its_window()
 	_a_house_is_put_away_from_outside_only()
 	_house_before_the_window_is_met_at_its_front()
+	_a_body_stands_in_no_way()
 	end_test(0)
 
 func frame(scale: float, origin: Vector3) -> Transform3D:
@@ -95,6 +96,18 @@ func _house_before_the_window_is_met_at_its_front() -> void:
 	check(_clear(Check.passage_rays(at, 1.2, 0.0, 1.0, true), house, none), "the house itself does not wall the way up to its front")
 	var before := AABB(Vector3(0.0, 2.0, 0.4), Vector3(6.0, 3.0, 0.1))
 	check(not _clear(Check.passage_rays(at, 1.2, 0.0, 1.0, true), before, none), "what stands before the house's front walls the way")
+
+func _a_body_stands_in_no_way() -> void:
+	var body := EntityView.new()
+	var rig := Node3D.new()
+	var skin := MeshInstance3D.new()
+	body.add_child(rig)
+	rig.add_child(skin)
+	var wall := MeshInstance3D.new()
+	check(Check.of_a_body(skin), "a character's mesh is no wall across the way")
+	check(not Check.of_a_body(wall), "any other mesh is measured")
+	body.free()
+	wall.free()
 
 func _clear(rays: Array[Dictionary], wall: AABB, opening: AABB) -> bool:
 	for ray: Dictionary in rays:
