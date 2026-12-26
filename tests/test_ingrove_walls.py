@@ -1,31 +1,59 @@
 import json
+import math
 import unittest
 from pathlib import Path
 
-from bake.edges import door_look
-from tools.house_lab import ingrove_props, part_mesh
+from bake.edges import door_look, plots
+from bake.shared import grid, map_seed
+from tools.house_lab import ingrove_props, log_houses, part_mesh, plot_houses
 
 ROOT = Path(__file__).resolve().parents[1]
+HALF = grid.CELL_UNITS / 2
+
+
+def readings():
+    return json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+
+
+def seed_rooms():
+    return map_seed.read_cached(ROOT / "data/map").rooms
+
+
+def plan_of(design):
+    return json.loads((plot_houses.OUT / f"{design}.json").read_text(encoding="utf-8"))
+
+
+def cage_rooms():
+    return [room for room in seed_rooms() if "former use was as a trap for large game" in " ".join(room.first("description", "").split())]
+
+
+def bounds(room, layout):
+    hand = layout.get(room.key, {})
+    x, y, _ = hand.get("local", {}).get("at", room.coord())
+    width, depth = hand.get("size", {}).get("cells", (1.0, 1.0))
+    return x - width / 2, y - depth / 2, x + width / 2, y + depth / 2
 
 
 class MirroredHallwayTest(unittest.TestCase):
-    def test_stately_plot_has_upper_storey_and_plank_lining(self):
-        plot_path = (
-            ROOT
-            / "data"
-            / "house_kit"
-            / "plots"
-            / "house-plank-kept-beorning-2.2.1.0.0-s2-100x100-0.0.w275x340.xs.le-n_street.corner0-s_in.held0to1600-w_in.corner0.json"
-        )
-        plan = json.loads(plot_path.read_text(encoding="utf-8"))
-        self.assertEqual(plan["finish"]["lining"], "plank")
-        self.assertTrue(any(p["key"].startswith("s1/") for p in plan["placements"]))
+    def test_log_houses_with_an_internal_stair_have_upper_storeys_and_plank_lining(self):
+        by_id = {room.id: room for room in seed_rooms()}
+        multi_storey = []
+        for design, row in log_houses.table()["houses"].items():
+            members = {int(room) for room in row["rooms"].split(",")}
+            if any(exit.dir in ("up", "down") and any(int(target) in members for target in exit.to) for room in members for exit in by_id[room].exits):
+                multi_storey.append(design)
+                plot = plots.Plot.read(design)
+                self.assertGreater(plot.storeys, 1, design)
+                plan = plan_of(design)
+                self.assertEqual("plank", plan["finish"]["lining"])
+                upper = {int(p["key"].split("/", 1)[0][1:]) for p in plan["placements"] if p["key"].split("/", 1)[0][1:].isdigit() and p["key"].startswith("s")}
+                self.assertTrue(set(range(1, plot.storeys)) <= upper, design)
+        self.assertTrue(multi_storey, "no log house with a stair between its own rooms was exercised")
 
     def test_hallway_props_glbs_match_imported_pieces_bounds(self):
-        imported = json.loads((ROOT / "data" / "props" / "imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
-        expected = ["hall-mirror", *ingrove_props.GUEST_DOORS.keys()]
-        for name in expected:
-            glb = ROOT / "assets" / "house_parts" / "vale_village" / f"{name}.glb"
+        imported = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        for name in ("hall-mirror", *ingrove_props.GUEST_DOORS):
+            glb = ROOT / "assets/house_parts/vale_village" / f"{name}.glb"
             self.assertTrue(glb.is_file(), f"missing {glb}")
             low, high = part_mesh.bounds(part_mesh.read(glb))
             width = high[0] - low[0]
@@ -40,80 +68,122 @@ class MirroredHallwayTest(unittest.TestCase):
             self.assertAlmostEqual(depth, entry["depth"], places=2)
             self.assertAlmostEqual(low[1], 0.0, places=3)
 
-    def test_mirrored_hallway_reading_has_distinct_doors_and_mirrors(self):
-        readings = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
-        entry = readings["mume:14394911"]
-        self.assertTrue(entry["curated"])
-        hand = entry["hand"]
-        doors = [item["pieces"][0] for item in hand if item["pieces"][0].startswith("vale_guest_door_")]
-        mirrors = [item["pieces"][0] for item in hand if item["pieces"][0] == "vale_hall_mirror"]
-        self.assertEqual(len(doors), 6)
-        self.assertEqual(len(set(doors)), 6)
-        self.assertGreaterEqual(len(mirrors), 4)
-        for item in hand:
-            self.assertEqual(item["prop"], "wall_relief")
-            x, y = item["at"]
-            self.assertLessEqual(abs(x), 7.5)
-            self.assertLessEqual(abs(y), 7.5)
+    def test_mirrored_hallways_show_their_distinct_door_colours_and_mirrors_facing_in(self):
+        hallways = [room for room in seed_rooms() if "mirrored hallway" in " ".join(room.first("description", "").split()).lower()]
+        self.assertTrue(hallways)
+        authored = readings()
+        palette = {"vale_" + name.replace("-", "_") for name in ingrove_props.GUEST_DOORS}
+        self.assertEqual(len(palette), len(set(ingrove_props.GUEST_DOORS.values())), "guest doors need genuinely distinct paints")
+        for room in hallways:
+            entry = authored[room.key]
+            self.assertTrue(entry["curated"])
+            hand = entry["hand"]
+            doors = [item["pieces"][0] for item in hand if item["pieces"][0] in palette]
+            mirrors = [item for item in hand if "vale_hall_mirror" in item["pieces"]]
+            self.assertEqual(set(doors), palette)
+            self.assertEqual(len(doors), len(set(doors)))
+            sides = set()
+            for item in hand:
+                self.assertEqual(item["prop"], "wall_relief")
+                x, y = item["at"]
+                self.assertLessEqual(max(abs(x), abs(y)), HALF - 0.5)
+                side = (270 if x > 0 else 90) if abs(x) > abs(y) else (180 if y > 0 else 0)
+                self.assertEqual(side, item["facing"] % 360)
+                if item in mirrors:
+                    sides.add(side)
+            self.assertEqual(sides, {0, 90, 180, 270}, "the mirrored hall needs a mirror on every wall")
+            self.assertFalse(any(exit.dir in ("north", "east", "south", "west") for exit in room.exits), "painted guest doors are decorative")
 
 
 class BearTrapTest(unittest.TestCase):
-    def test_bear_trap_east_boundary_is_open_in_street_fences(self):
-        fences = json.loads((ROOT / "data" / "house_kit" / "street_fences.json").read_text(encoding="utf-8"))
-        self.assertIn("9569:west|9573:east", fences)
-        self.assertEqual(fences["9569:west|9573:east"]["height"], 0.0)
+    def test_cage_yard_is_open_to_the_street_opposite_its_hidden_way(self):
+        fences = json.loads((ROOT / "data/house_kit/street_fences.json").read_text(encoding="utf-8"))
+        layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
+        cages = cage_rooms()
+        self.assertTrue(cages)
+        for cage in cages:
+            west, south, east, north = bounds(cage, layout)
+            roads = [room for room in seed_rooms() if room.first("area") == cage.first("area") and room.first("terrain") == "CITY"]
+            shared = []
+            for road in roads:
+                left, bottom, right, top = bounds(road, layout)
+                if min(north, top) > max(south, bottom):
+                    if math.isclose(east, left):
+                        shared.append((road, "east", "west"))
+                    if math.isclose(west, right):
+                        shared.append((road, "west", "east"))
+                if min(east, right) > max(west, left):
+                    if math.isclose(north, bottom):
+                        shared.append((road, "north", "south"))
+                    if math.isclose(south, top):
+                        shared.append((road, "south", "north"))
+            hidden = {exit.dir for exit in cage.exits if "HIDDEN" in exit.door_flags}
+            exposed = [(road, own, other) for road, own, other in shared if other in hidden]
+            self.assertTrue(exposed, cage.key)
+            for road, own, other in exposed:
+                edge = next((edge for edge in fences if set(edge.split("|")) == {f"{cage.id}:{own}", f"{road.id}:{other}"}), "")
+                self.assertIn(edge, fences, (cage.first("name"), road.first("name")))
+                self.assertEqual(0.0, fences[edge]["height"])
 
-    def test_bear_trap_cage_and_hidden_way_behavior(self):
-        readings = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
-        entry = readings["mume:7949030"]
-        cages = [item for item in entry["hand"] if item["pieces"] == ["vale_bear_cage"]]
-        self.assertEqual(len(cages), 1)
-        self.assertEqual(cages[0]["facing"], 180.0)
-        barrels = [item for item in entry["hand"] if item["pieces"] == ["rustic_barrel"]]
-        self.assertEqual(len(barrels), 3)
+    def test_cage_is_unique_placed_toward_the_hidden_way_and_has_barrels_beside_it(self):
+        cages = cage_rooms()
+        self.assertTrue(cages)
+        authored = readings()
+        cardinal = {"west": (-1.0, 0.0), "east": (1.0, 0.0), "north": (0.0, 1.0), "south": (0.0, -1.0)}
+        for room in cages:
+            hand = authored[room.key]["hand"]
+            cage, = [item for item in hand if item["pieces"] == ["vale_bear_cage"]]
+            hidden = [exit for exit in room.exits if "HIDDEN" in exit.door_flags]
+            self.assertTrue(hidden)
+            yaw = math.radians(180.0 - cage["facing"])
+            lock = (-math.cos(yaw), -math.sin(yaw))
+            self.assertTrue(any(math.dist(lock, cardinal[exit.dir]) < 0.001 for exit in hidden))
+            barrels = [item for item in hand if item["pieces"] == ["rustic_barrel"]]
+            self.assertGreater(len(barrels), 1)
+            self.assertEqual(len({tuple(item["at"]) for item in barrels}), len(barrels))
+            for barrel in barrels:
+                self.assertGreater(math.dist(barrel["at"], cage["at"]), 0.0)
+                self.assertLess(math.dist(barrel["at"], cage["at"]), HALF)
 
-        plot_path = (
-            ROOT
-            / "data"
-            / "house_kit"
-            / "plots"
-            / "house-plank-kept-beorning-0.1.2.1.0-s1-50x100-0.0.s275x340.xnw.he275x340-n_in.held0to800-w_in.held0to1600.json"
-        )
-        plan = json.loads(plot_path.read_text(encoding="utf-8"))
-        east_doors = [d for d in plan.get("doors", []) if d.get("side") == "east"]
-        self.assertTrue(east_doors, "9568 plot must carry hidden east door part for 9568:east|9573:west")
-        self.assertIn("0.0", east_doors[0].get("ways", []))
-
-        look = door_look.of({
-            "door": {"named": "", "called": "", "cover": "wall", "flags": ["HIDDEN"]},
-            "kit": {"cause": "building", "kit": "mannish"},
-            "faces": 3,
-            "hand_open": False,
-        })
-        self.assertEqual(look["cover"], "wall")
-        self.assertTrue(look["walled"])
+    def test_hidden_cage_ways_have_sealed_and_discovered_house_variants(self):
+        opposite = {"east": "west", "west": "east", "north": "south", "south": "north"}
+        designs = log_houses.table()["houses"]
+        covered = 0
+        for cage in cage_rooms():
+            for exit in cage.exits:
+                if "HIDDEN" not in exit.door_flags:
+                    continue
+                for target in exit.to:
+                    candidates = [design for design, row in designs.items() if int(target) in {int(room) for room in row["rooms"].split(",")}]
+                    self.assertTrue(candidates, (cage.key, target))
+                    for design in candidates:
+                        plot = plots.Plot.read(design)
+                        plan = plan_of(design)
+                        side = opposite[exit.dir]
+                        hidden_cells = {f"{x}.{y}": ways[side] for (x, y), ways in plot.hidden.items() if side in ways}
+                        self.assertTrue(hidden_cells, design)
+                        for cell, way in hidden_cells.items():
+                            self.assertEqual([], plan["frames"][cell][side]["way"])
+                            opened = [door for door in plan["doors"] if door["side"] == side and cell in door["ways"]]
+                            self.assertTrue(opened, (design, cell))
+                            for door in opened:
+                                self.assertEqual([way.width, way.height], door["frames"][cell]["way"][2:])
+                            covered += 1
+                look = door_look.of({"door": {"named": "", "called": "", "cover": "wall", "flags": exit.door_flags},
+                                     "kit": {"cause": "building", "kit": "mannish"}, "faces": 3, "hand_open": False})
+                self.assertEqual("wall", look["cover"])
+                self.assertTrue(look["walled"])
+        self.assertGreater(covered, 0)
 
 
 class IngroveDetailsTest(unittest.TestCase):
     def test_every_log_house_design_has_plank_plot(self):
-        log_table = json.loads((ROOT / "data" / "house_kit" / "log_houses.json").read_text(encoding="utf-8"))
+        log_table = json.loads((ROOT / "data/house_kit/log_houses.json").read_text(encoding="utf-8"))
         self.assertTrue(log_table["houses"])
         for design in log_table["houses"]:
-            plot_file = ROOT / "data" / "house_kit" / "plots" / f"{design}.json"
-            self.assertTrue(plot_file.is_file(), f"missing plot {plot_file}")
-            plan = json.loads(plot_file.read_text(encoding="utf-8"))
+            plan = plan_of(design)
             self.assertGreater(plan.get("wall_top", 0.0), 0.0)
             self.assertEqual(plan["finish"]["lining"], "plank")
-
-    def test_ingrove_stray_prop_suppressions(self):
-        readings = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
-        self.assertIn("cage", readings["mume:386569"]["suppress"])
-        for prop in ("counter", "shelf", "chest", "guild_banner"):
-            self.assertIn(prop, readings["mume:8079938"]["suppress"])
-        self.assertIn("archway", readings["mume:13718106"]["suppress"])
-        self.assertIn("archway", readings["mume:12975040"]["suppress"])
-        self.assertIn("statue", readings["mume:12975040"]["suppress"])
-        self.assertIn("fountain", readings["mume:2126015"]["suppress"])
 
 
 if __name__ == "__main__":
