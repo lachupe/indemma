@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-26
+
+Rest of FIX.1947 (1947-findings.md has the ids: 14 holed, 9 half). The cuts of the house roofs are outside geometry only (tools/house_lab/broken_roof.py). 106417 is FIX.1670 of another session. A new look: show the user a picture before landing.
