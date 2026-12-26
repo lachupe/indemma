@@ -133,8 +133,6 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 static func record_opening(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	if root.icon == null or root.catalogue == null or root.has_meta(ModelFooting.DRAWN_OPENING) or root.has_meta("side_door"):
 		return
-	if root.icon.has_meta(ModelFooting.AT_SIDE):
-		return
 	var room: String = root.outside_room()
 	var direction: String = TypedRead.text(root.entry, "dir")
 	var layout: MapLayout = root.catalogue.layout
@@ -150,6 +148,9 @@ static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, 
 	if box.size == Vector3.ZERO:
 		return
 	var door: Vector3 = door_of(icon, box)[0]
+	var beside: bool = icon.has_meta(ModelFooting.AT_SIDE)
+	if beside and icon.has_meta("inset"):
+		door.x = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
 	if icon.has_meta("mouth_front"):
 		door = Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
 	door = in_room * door
@@ -160,10 +161,12 @@ static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, 
 	var half: float = Grid.SIZE * 0.5
 	if along.length() >= half - OPENING_IN_PLACE or face <= -half:
 		return
+	if beside and (not icon.kind in ModelFooting.INSET_ICONS or along.length() <= OPENING_IN_PLACE):
+		return
 	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
 	var window: Vector3 = SidePieces.window_spot(root.catalogue, room, side)
 	var windowed: bool = window.is_finite() and (window - normal * window.dot(normal)).distance_to(along) <= OPENING_IN_PLACE
-	if face >= RoomOccupants.ENTRY_RADIUS and (along.length() <= OPENING_IN_PLACE or not (real or windowed or icon.has_meta(META))):
+	if face >= RoomOccupants.ENTRY_RADIUS and (along.length() <= OPENING_IN_PLACE or not (real or windowed or beside or icon.has_meta(META))):
 		return
 	root.set_meta(ModelFooting.DRAWN_OPENING, {"room": room, "side": side, "at": along + normal * minf(face, RoomOccupants.ENTRY_RADIUS)})
 
