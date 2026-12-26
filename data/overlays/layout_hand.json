@@ -1814,6 +1814,10 @@
 			"local": {"at": [22.5, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Barazinbar 72 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [23.0, -39.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mume:11207919": {
+			"local": {"at": [480.75, -50.25, -1.0], "evidence": "FEAT.776 room scale: its words: \"The small tunnel turns sharply southwards\". today x 480.5 y -50.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [481.0, -50.0, -1.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, a-flooded-escape-tunnel)", "in": "local", "origin": "hand"}
+		},
 		"mume:11214676": {
 			"local": {"at": [388.0, -33.0, -2.0], "evidence": "7997 Bottom of a Steep Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). South bank. \"follows the Bruinen on its southern bank\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)) (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "origin": "hand", "space": "space:rivendell-2", "was": [386.0, -30.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "7997 Bottom of a Steep Path; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "in": "local", "origin": "hand"}
@@ -3602,6 +3606,10 @@
 			"local": {"at": [93.0, -206.0, 14.0], "evidence": "from ways reading S21 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S21 (flat today): \"rising steadily in its eastward progression.\" (stated: up gentle, mume:6652182 east mume:5434879) [from (93, -206) at +66.7 to (93, -206) at +55.2, units over the main floor; Pandora's line: pandora:mume2015:4173]", "origin": "reading", "space": "space:moria", "was": [93.0, -206.0, 14.0]},
 			"note": "from ways reading S21 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:13279264": {
+			"local": {"at": [478.0, -50.1875, -1.0], "evidence": "FEAT.776 room scale: its words: \"This particular section of the passageway is sloped upwards\". today x 477.5 y -50.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [478.0, -50.0, -1.0]},
+			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, a-flooded-escape-tunnel)", "in": "local", "origin": "hand"}
+		},
 		"mume:13285196": {
 			"house_model": "res://data/house_kit/plain/ruin-stone-cottage-0.0.front.json",
 			"suppress": ["table"],
@@ -4151,6 +4159,10 @@
 		"mume:14062884": {
 			"position": {"at": [316.75, -196.0, 0.0], "evidence": "arrow census A054 (2026-10-10): 13903 squashed into the west half of 13800's cell [317, -196, 0] (as 7515/7516 share (398,-62)) [arrow:A054, squash; removes 2 arrows (13799 east->13903, 13903 west->13799); undo: take the lines tagged arrow:A054 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [315.0, -196.0, -1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A054 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mume:14063690": {
+			"local": {"at": [480.8125, -52.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"this small chamber was once part of the secret escape route\". today x 480.5 y -52.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [481.0, -52.0, -1.0]},
+			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, a-flooded-escape-tunnel)", "in": "local", "origin": "hand"}
 		},
 		"mume:1407053": {
 			"position": {"at": [208.0, -92.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -121.0, 0.0]},
@@ -6301,6 +6313,10 @@
 		"mume:16656181": {
 			"local": {"at": [353.0, -21.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [360.0, -9.0, -4.0]}
 		},
+		"mume:16657813": {
+			"local": {"at": [479.0, -50.25, -1.0], "evidence": "FEAT.776 room scale: its words: \"quite tough for anyone either very tall or rotund\". today x 478.5 y -50.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [479.0, -50.0, -1.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, a-flooded-escape-tunnel)", "in": "local", "origin": "hand"}
+		},
 		"mume:16658576": {
 			"position": {"at": [401.0, -59.0, 0.0], "evidence": "Hastily Built Bridge over a River (7619) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [402.0, -59.0, 0.0]}
 		},
@@ -7259,6 +7275,10 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:2972866": {
+			"local": {"at": [480.75, -51.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"This old tunnel was once dry\". today x 480.5 y -51.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [481.0, -51.0, -1.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, a-flooded-escape-tunnel)", "in": "local", "origin": "hand"}
 		},
 		"mume:2983571": {
 			"position": {"at": [463.0, -55.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Small Crossing (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [463.0, -56.0, 0.0]}
@@ -8797,6 +8817,10 @@
 		"mume:4903208": {
 			"elevation": 9.2,
 			"local": {"at": [446.0, -90.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Tunnel Junction (9315), its words: \"The ceiling vaults to twice its normal height here as if to somehow indicate the importance of this junction.\". today x 445.5 y -90.5 1x1 storey 0 floor 0; after x 445.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [446.0, -90.0, 0.0]}
+		},
+		"mume:4903838": {
+			"local": {"at": [480.8125, -52.1875, 0.0], "evidence": "FEAT.776 room scale: its words: \"The ceiling of this tiny room is at most four feet high\". today x 480.5 y -52.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [481.0, -52.0, 0.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, a-flooded-escape-tunnel)", "in": "local", "origin": "hand"}
 		},
 		"mume:4911354": {
 			"local": {"at": [433.0, -87.0, -4.0], "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): A Natural Stairway (9445), its words: \"This hidden vertical tunnel rises almost straight up from the area below.\". today x 434.5 y -87.5 1x1 storey -4 floor 0; after x 432.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [435.0, -88.0, -4.0]}
@@ -11753,6 +11777,10 @@
 			"elevation": 6.9,
 			"local": {"at": [119.0, -210.0, 9.0], "evidence": "from ways reading U060 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U060 (mume:8664165 up mume:3009214): The Golden Road says plainly that a small set of stairs heads down from it, yet Pandora puts Ore Stairs 5 cells west and 3 storeys below; the long climb belongs to Ore Stairs' own way down to the fifth level (At the Base of a Staircase), whose fault says it does not come out under it anyway. Fix: Move Ore Stairs from Pandora (322,-82,-79) to about (326,-82,-75), a cell west of the Golden Road's end and one storey under it; the rest of the height then lies in Ore Stairs' way down to At the Base of a Staircase, which the room says links the two levels. [from (119, -210) at +43.7 to (119, -210) at +48.3, units over the main floor; Pandora's line: pandora:mume2015:21449]", "origin": "reading", "space": "space:moria", "was": [119.0, -210.0, 9.0]},
 			"note": "from ways reading U060 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:8674386": {
+			"local": {"at": [480.0, -50.25, -1.0], "evidence": "FEAT.776 room scale: its words: \"isn't more than about four or five feet high and not much wider\". today x 479.5 y -50.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [480.0, -50.0, -1.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, a-flooded-escape-tunnel)", "in": "local", "origin": "hand"}
 		},
 		"mume:8682859": {
 			"local": {"at": [392.0, -26.0, -1.0], "evidence": "8056 Hall of Fire 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -24.0, -1.0]},

@@ -6819,7 +6819,7 @@
 		},
 		"mume:14063690": {
 			"hand": [
-				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-3.8, 3.0], "facing": 50.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: A Flooded Escape Tunnel (9182): \"there are the remains of old barrels and stands of chests\": a broken stand. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-0.8, 3.0], "facing": 50.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: A Flooded Escape Tunnel (9182): \"there are the remains of old barrels and stands of chests\": a broken stand. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [3.6, -3.2], "facing": 35.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: A Flooded Escape Tunnel (9182): \"there are the remains of old barrels and stands of chests\": a sunken chest. Undo: drop this line"}
 			]
 		},
