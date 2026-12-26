@@ -68,7 +68,7 @@ const BODY_LEAST: float = 30.0
 ## Between two verbs, and between two rows of them.
 const VERB_GAP: int = 4
 ## The most a row of verbs is wide: room for the three marks side by side.
-const VERB_WIDTH: float = 264.0
+const VERB_WIDTH: float = 296.0
 ## The colour of a verb that is off, and of the marks' row, which is dimmer than the verbs'.
 const OFF_COLOUR := Color(0.62, 0.68, 0.72, 0.4)
 const MARK_TOKEN: StringName = &"text_dim"

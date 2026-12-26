@@ -33,11 +33,13 @@ func _ready() -> void:
 	track_pill.tracks_requested.connect(func() -> void: open_intel("track"))
 	track_pill.dismissed.connect(func() -> void:
 		if track_state != null and track_state.tracking:
-			_send("track")
-		elif track_state != null:
-			track_state.dismiss_notice()
-		if intel_state != null:
-			intel_state.stop_hunting())
+			if _send("track") and intel_state != null:
+				intel_state.stop_hunting()
+		else:
+			if track_state != null:
+				track_state.dismiss_notice()
+			if intel_state != null:
+				intel_state.stop_hunting())
 
 	var hud: Hud = ctx.ui.hud
 	if hud == null:
@@ -103,13 +105,16 @@ func _ready() -> void:
 			if (skill_intel != null and skill_intel.wanted) or not _in_fight():
 				open_intel(tab))
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
+			if track_state != null and track_state.received_any:
+				return
 			_hunting_active = active
 			_hunting_info = info
 			_sync_track_pill(readers.pk_switch, hud))
 	if track_state != null:
 		track_state.trail_changed.connect(func(_active: bool, info: Dictionary) -> void:
 			var shown: Dictionary = info.duplicate()
-			shown["pursue_key"] = "U"
+			var pursue_key: String = hud.bindings.hint("pursue") if hud.bindings != null else ""
+			shown["pursue_key"] = pursue_key if not pursue_key.is_empty() else "U"
 			_hunting_active = track_state.pill_visible()
 			_hunting_info = shown
 			_sync_track_pill(readers.pk_switch, hud))
@@ -309,7 +314,7 @@ func _try_send(cmd: String) -> bool:
 			return false
 	elif cmd in ["", "b", "q"]:
 		return false
-	elif (reader != null and reader.awaiting_reply()) or (intel != null and intel.awaiting_reply()):
+	elif (reader != null and reader.awaiting_reply()) or (not (cmd == "track" and ctx.session.readers.track != null and ctx.session.readers.track.tracking) and intel != null and intel.awaiting_reply()):
 		ctx.ui.flash("Wait for the current reply before sending another command.")
 		return false
 	return ctx.commands.send_to_mume(cmd)

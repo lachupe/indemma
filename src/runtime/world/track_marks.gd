@@ -244,7 +244,7 @@ static func _make_print_mesh(hollow: bool, bloody: bool) -> ArrayMesh:
 	for layer: int in range(2):
 		var grow: float = 0.04 if layer == 0 else 0.0
 		var colour: Color = RIM_COLOUR if layer == 0 else base
-		var lift: float = 0.004 * float(layer)
+		var lift: float = 0.008 * float(layer)
 		if hollow:
 			_add_oval_ring(surface, colour, Vector2(0.0, 0.16), 0.16 + grow, 0.25 + grow, 0.055 + grow * 0.5, lift)
 			_add_oval_ring(surface, colour, Vector2(0.0, -0.26), 0.11 + grow, 0.13 + grow, 0.05 + grow * 0.5, lift)
@@ -260,7 +260,7 @@ static func _make_chevron_mesh(bloody: bool) -> ArrayMesh:
 	for layer: int in range(2):
 		var grow: float = 0.045 if layer == 0 else 0.0
 		var colour: Color = RIM_COLOUR if layer == 0 else base
-		var lift: float = 0.004 * float(layer)
+		var lift: float = 0.008 * float(layer)
 		_add_strip_flat(surface, colour, Vector2(-0.36, -0.18), Vector2(0.0, 0.24), 0.12 + 2.0 * grow, lift)
 		_add_strip_flat(surface, colour, Vector2(0.36, -0.18), Vector2(0.0, 0.24), 0.12 + 2.0 * grow, lift)
 	return GpuReadback.made(surface)
@@ -273,7 +273,7 @@ static func _make_vertical_mesh(up: bool, hollow: bool, bloody: bool) -> ArrayMe
 	for layer: int in range(2):
 		var grow: float = 0.04 if layer == 0 else 0.0
 		var colour: Color = RIM_COLOUR if layer == 0 else base
-		var lift: float = 0.004 * float(layer)
+		var lift: float = 0.008 * float(layer)
 		var tip := Vector2(0.0, 0.56 * sign_y)
 		var left := Vector2(-0.34, 0.04 * sign_y)
 		var right := Vector2(0.34, 0.04 * sign_y)

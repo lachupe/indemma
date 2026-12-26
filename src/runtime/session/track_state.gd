@@ -21,6 +21,7 @@ const END_REASONS: PackedStringArray = ["found", "lost", "cannot", "stopped", "n
 var _default_clock := SessionClock.new()
 var clock: Callable = _default_clock.seconds
 var tracking: bool = false
+var received_any: bool = false
 var target: String = ""
 var target_enemy: bool = false
 var direction: String = ""
@@ -67,15 +68,18 @@ func apply_track(payload: Dictionary) -> void:
 				})
 			room_tracks = parsed
 			room_tracks_room = current_room
+			received_any = true
 			room_tracks_changed.emit(room_tracks.duplicate(true))
 			changed.emit()
 		"none":
 			room_tracks.clear()
 			room_tracks_room = current_room
+			received_any = true
 			room_tracks_changed.emit([] as Array[Dictionary])
 			changed.emit()
 		"trail":
 			tracking = true
+			received_any = true
 			_pending_follow = false
 			var who: String = TypedRead.text(payload, "who")
 			if not who.is_empty():
@@ -93,6 +97,7 @@ func apply_track(payload: Dictionary) -> void:
 			changed.emit()
 		"follow":
 			tracking = true
+			received_any = true
 			_pending_follow = true
 			end_reason = ""
 			var dir: String = _norm_dir(TypedRead.text(payload, "dir"))
@@ -104,6 +109,7 @@ func apply_track(payload: Dictionary) -> void:
 			changed.emit()
 		"end":
 			tracking = false
+			received_any = true
 			_pending_follow = false
 			direction = ""
 			followed_rooms.clear()
@@ -149,6 +155,7 @@ func forget(reason: String = "") -> void:
 			changed.emit()
 		return
 	tracking = false
+	received_any = false
 	target = ""
 	target_enemy = false
 	direction = ""

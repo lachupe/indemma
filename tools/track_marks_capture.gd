@@ -1,11 +1,15 @@
 extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const OPPOSITE: Dictionary = {"west": "east", "south": "north", "north": "south", "east": "west"}
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	if not HeadlessWorld.require_drawing("tools/track_marks_capture.gd"):
+		quit(1)
+		return
 	var out: String = HeadlessWorld.argument("out", "user://track_marks_capture")
 	var map_path: String = HeadlessWorld.argument("map", "")
 	var wanted_room: String = HeadlessWorld.argument("room", "")
@@ -15,7 +19,7 @@ func run() -> void:
 		push_error("track_marks_capture: --map=... is required")
 		quit(1)
 		return
-	var app: MapExplorer = await HeadlessWorld.boot(self, map_path)
+	var app: MapExplorer = await HeadlessWorld.boot(self, map_path) as MapExplorer
 	if app == null:
 		return
 	root.size = Vector2i(1600, 900)
@@ -24,7 +28,7 @@ func run() -> void:
 		push_error("track_marks_capture: no suitable room found")
 		quit(1)
 		return
-	var prev_rooms: Array[String] = _neighbor_chain(app.catalogue, room_id)
+	var prev_steps: Array[Dictionary] = _neighbor_chain(app.catalogue, room_id)
 	var clock := SessionClock.frozen_at(100.0)
 	app.readers.track.clock = clock.seconds
 	var link: OfflineLink = app.link as OfflineLink
@@ -33,7 +37,9 @@ func run() -> void:
 		[Protocol.CHAR_VITALS, {"hp": 100, "maxhp": 100, "mana": 60, "maxmana": 60, "mp": 80, "maxmp": 80, "opponent": "", "position": "standing"}],
 	])
 	app.body_view.confirm_body(true)
-	for step_room: String in prev_rooms:
+	for step_entry: Dictionary in prev_steps:
+		var step_room: String = str(step_entry["room"])
+		var step_dir: String = str(step_entry["dir"])
 		app.navigator.confirm_room(step_room, true)
 		app.readers.track.note_room(step_room)
 		app.readers.track.apply_track({
@@ -42,14 +48,24 @@ func run() -> void:
 			"enemy": false,
 			"quality": "clear",
 			"bloody": true,
-			"dir": "east",
+			"dir": step_dir,
 			"from": false,
 			"age": "less than 1 hour",
 		})
 		clock.advance(20.0)
 	app.navigator.confirm_room(room_id, true)
 	app.readers.track.note_room(room_id)
-	await HeadlessWorld.settle_quiet(self, app, 90, 20)
+	var warm_problem: String = await HeadlessWorld.await_drawn_view(self, app)
+	if not warm_problem.is_empty():
+		push_error("track_marks_capture: view did not draw: " + warm_problem)
+		quit(1)
+		return
+	await HeadlessWorld.view_drawn(self, app, room_id)
+	app.rig.yaw = 0.45
+	app.rig.pitch = 0.90
+	app.rig.camera.size = 20.0
+	app.rig.settle_keep()
+	app.rig.update_camera()
 	app.hud.minimap.visible = true
 	app.hud.set_map_large(false)
 	app.hud.layout(Vector2(root.size))
@@ -101,15 +117,16 @@ func _pick_room(catalogue: MapCatalogue, wanted: String) -> String:
 			return id
 	return ""
 
-func _neighbor_chain(catalogue: MapCatalogue, room_id: String) -> Array[String]:
-	var chain: Array[String] = []
+func _neighbor_chain(catalogue: MapCatalogue, room_id: String) -> Array[Dictionary]:
+	var chain: Array[Dictionary] = []
 	for dir: String in ["west", "south", "north"]:
 		var targets: Array[String] = catalogue.known_targets(room_id, dir)
 		if not targets.is_empty():
-			chain.append(targets[0])
+			var step_dir: String = str(OPPOSITE.get(dir, "east"))
+			chain.append({"room": targets[0], "dir": step_dir})
 			var deeper: Array[String] = catalogue.known_targets(targets[0], dir)
 			if not deeper.is_empty() and deeper[0] != room_id:
-				chain.push_front(deeper[0])
+				chain.push_front({"room": deeper[0], "dir": step_dir})
 			break
 	return chain
 

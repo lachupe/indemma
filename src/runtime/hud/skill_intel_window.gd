@@ -384,9 +384,10 @@ func _rebuild_tracks() -> void:
 			continue
 		track_rows_box.remove_child(child)
 		child.queue_free()
-	if track_state != null and track_state.room_tracks_room == track_state.current_room and not track_state.room_tracks.is_empty():
-		track_empty.visible = false
-		for row: Dictionary in track_state.room_tracks:
+	if track_state != null and (track_state.received_any or (not track_state.current_room.is_empty() and track_state.room_tracks_room == track_state.current_room)):
+		var here_tracks: Array[Dictionary] = track_state.room_tracks if track_state.room_tracks_room == track_state.current_room else ([] as Array[Dictionary])
+		track_empty.visible = here_tracks.is_empty()
+		for row: Dictionary in here_tracks:
 			var line := HBoxContainer.new()
 			line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 			var who: String = str(row.get("who", ""))
@@ -454,7 +455,7 @@ static func _track_keyword_for(who: String) -> String:
 	return SubjectVerbs.track_target(parts[-1]) if not parts.is_empty() else ""
 
 func _sync_pursue() -> void:
-	var active: bool = (track_state != null and track_state.tracking) or (state != null and bool(state.hunting.get("active", false)))
+	var active: bool = track_state.tracking if track_state != null and track_state.received_any else (state != null and bool(state.hunting.get("active", false)))
 	pursue_button.disabled = not active
 	pursue_button.tooltip_text = "Follow active trail toward target" if active else "Pick a target track first to begin hunting"
 

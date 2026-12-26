@@ -1,11 +1,11 @@
 class_name MinimapTracks
 extends RefCounted
 
-const PLAIN_COLOUR := Color(0.95, 0.74, 0.28)
-const BLOODY_COLOUR := Color(0.88, 0.22, 0.22)
-const TRAIL_GOLD := Color(1.0, 0.84, 0.22)
-const TRAIL_BLOODY := Color(0.96, 0.24, 0.22)
-const OUTLINE_RIM := Color(0.0, 0.0, 0.0, 0.85)
+const PLAIN_TOKEN: StringName = &"warning"
+const BLOODY_TOKEN: StringName = &"danger"
+const TRAIL_GOLD_TOKEN: StringName = &"warning"
+const TRAIL_BLOODY_TOKEN: StringName = &"danger"
+const RIM_TOKEN: StringName = &"map_rim"
 const DIR_VECTORS: Dictionary = {
 	"north": Vector2.UP,
 	"east": Vector2.RIGHT,
@@ -13,19 +13,43 @@ const DIR_VECTORS: Dictionary = {
 	"west": Vector2.LEFT,
 }
 
-static func marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, room_shown: Callable) -> Dictionary:
+static func colours_for(control: Control) -> Dictionary:
+	return {
+		"plain": HudStyle.ink(control, PLAIN_TOKEN),
+		"bloody": HudStyle.ink(control, BLOODY_TOKEN),
+		"trail_gold": HudStyle.ink(control, TRAIL_GOLD_TOKEN),
+		"trail_bloody": HudStyle.ink(control, TRAIL_BLOODY_TOKEN),
+		"rim": HudStyle.ink(control, RIM_TOKEN),
+	}
+
+static func _resolved(colours: Dictionary, control: Control = null) -> Dictionary:
+	var out: Dictionary = colours_for(control)
+	for key: Variant in colours:
+		out[key] = colours[key]
+	return out
+
+static func _with_alpha(base: Color, alpha: float) -> Color:
+	var copy: Color = base
+	copy.a = alpha
+	return copy
+
+static func marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, room_shown: Callable, colours: Dictionary = {}) -> Dictionary:
 	var trail_dots: Array[Dictionary] = []
 	var room_arrows: Array[Dictionary] = []
 	var active_arrow: Dictionary = {}
-	var empty: Dictionary = {"trail_dots": trail_dots, "room_arrows": room_arrows, "active_arrow": active_arrow}
 	if data.is_empty() or view.is_empty() or not cell_of.is_valid():
-		return empty
+		return {"trail_dots": trail_dots, "room_arrows": room_arrows, "active_arrow": active_arrow}
+	var pal: Dictionary = _resolved(colours)
+	var plain_colour: Color = pal["plain"]
+	var bloody_colour: Color = pal["bloody"]
+	var trail_gold: Color = pal["trail_gold"]
+	var trail_bloody: Color = pal["trail_bloody"]
 	var extent: Vector2 = view.get("size", Vector2.ZERO)
 	var step: float = float(view.get("step", 0.0))
 	var middle: Vector2 = view.get("middle", Vector2.ZERO)
 	var level: int = int(view.get("level", 0))
 	if step <= 0.0:
-		return empty
+		return {"trail_dots": trail_dots, "room_arrows": room_arrows, "active_arrow": active_arrow}
 	var frame := Rect2(Vector2.ZERO, extent).grow(step)
 	var followed: Array = TypedRead.arr(data, "followed")
 	var prev_room: String = ""
@@ -47,8 +71,8 @@ static func marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, roo
 			continue
 		var at: Vector2 = _screen_pos(cell, extent, middle, step)
 		var fade: float = clampf(TypedRead.num(step_entry, "fade", 1.0), 0.12, 1.0)
-		var base: Color = BLOODY_COLOUR if TypedRead.flag(step_entry, "bloody") else PLAIN_COLOUR
-		var colour := Color(base.r, base.g, base.b, fade * 0.9)
+		var base: Color = bloody_colour if TypedRead.flag(step_entry, "bloody") else plain_colour
+		var colour: Color = _with_alpha(base, fade * 0.9)
 		if not prev_room.is_empty() and prev_room != room:
 			var span: float = prev_at.distance_to(at)
 			var pts := PackedVector2Array()
@@ -68,10 +92,10 @@ static func marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, roo
 		trail_dots.append(first_dot)
 	var cur_room: String = TypedRead.text(data, "current_room")
 	if cur_room.is_empty() or (room_shown.is_valid() and not bool(room_shown.call(cur_room))):
-		return empty
+		return {"trail_dots": trail_dots, "room_arrows": room_arrows, "active_arrow": active_arrow}
 	var cur_cell: Vector3i = cell_of.call(cur_room)
 	if cur_cell.z != level:
-		return empty
+		return {"trail_dots": trail_dots, "room_arrows": room_arrows, "active_arrow": active_arrow}
 	var centre: Vector2 = _screen_pos(cur_cell, extent, middle, step)
 	var grouped: Dictionary = {}
 	var has_out: Dictionary = {}
@@ -104,9 +128,9 @@ static func marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, roo
 		var strength: float = float(item["strength"])
 		var is_bloody: bool = bool(item["bloody"])
 		var both: bool = has_in.has(dir) and has_out.has(dir)
-		var base: Color = BLOODY_COLOUR if is_bloody else PLAIN_COLOUR
+		var base: Color = bloody_colour if is_bloody else plain_colour
 		var alpha: float = clampf(0.45 + 0.55 * strength, 0.45, 1.0)
-		var colour := Color(base.r, base.g, base.b, alpha)
+		var colour: Color = _with_alpha(base, alpha)
 		var width: float = maxf(1.2, 1.0 + 1.4 * strength)
 		var pts: PackedVector2Array
 		if dir == "up" or dir == "down":
@@ -159,9 +183,9 @@ static func marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, roo
 	if TypedRead.flag(data, "tracking") and not active_dir.is_empty():
 		var strength: float = clampf(TypedRead.num(data, "strength", 0.55), 0.2, 1.0)
 		var is_bloody: bool = TypedRead.flag(data, "bloody")
-		var base: Color = TRAIL_BLOODY if is_bloody else TRAIL_GOLD
+		var base: Color = trail_bloody if is_bloody else trail_gold
 		var alpha: float = clampf(0.55 + 0.45 * strength, 0.55, 1.0)
-		var colour := Color(base.r, base.g, base.b, alpha)
+		var colour: Color = _with_alpha(base, alpha)
 		var width: float = maxf(2.0, step * (0.10 + 0.08 * strength))
 		if active_dir == "up" or active_dir == "down":
 			var anchor: Vector2 = Minimap.sign_centre(active_dir, centre, step)
@@ -194,35 +218,41 @@ static func marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, roo
 			}
 	return {"trail_dots": trail_dots, "room_arrows": room_arrows, "active_arrow": active_arrow}
 
-static func draw(canvas: CanvasItem, marks: Dictionary) -> void:
+static func draw(canvas: CanvasItem, marks: Dictionary, colours: Dictionary = {}) -> void:
+	var pal: Dictionary = _resolved(colours, canvas as Control)
+	var plain_colour: Color = pal["plain"]
+	var trail_gold: Color = pal["trail_gold"]
+	var rim_base: Color = pal["rim"]
 	for dot: Dictionary in TypedRead.arr(marks, "trail_dots"):
 		var radius: float = float(dot.get("radius", 2.0))
-		var colour: Color = dot.get("colour", PLAIN_COLOUR)
+		var colour: Color = dot.get("colour", plain_colour)
+		var dot_rim: Color = _with_alpha(rim_base, colour.a * 0.85)
 		for pt: Vector2 in dot.get("points", PackedVector2Array()):
-			canvas.draw_circle(pt, radius + 0.9, Color(OUTLINE_RIM.r, OUTLINE_RIM.g, OUTLINE_RIM.b, colour.a * 0.85))
+			canvas.draw_circle(pt, radius + 0.9, dot_rim)
 			canvas.draw_circle(pt, radius, colour)
 	for arrow: Dictionary in TypedRead.arr(marks, "room_arrows"):
 		var pts: PackedVector2Array = arrow.get("points", PackedVector2Array())
 		if pts.size() < 3:
 			continue
-		var colour: Color = arrow.get("colour", PLAIN_COLOUR)
+		var colour: Color = arrow.get("colour", plain_colour)
 		var width: float = float(arrow.get("width", 1.5))
 		var loop: PackedVector2Array = pts.duplicate()
 		loop.append(pts[0])
+		var arrow_rim: Color = _with_alpha(rim_base, colour.a * 0.9)
 		if bool(arrow.get("filled", true)):
-			canvas.draw_polyline(loop, Color(OUTLINE_RIM.r, OUTLINE_RIM.g, OUTLINE_RIM.b, colour.a * 0.9), width + 1.4, true)
+			canvas.draw_polyline(loop, arrow_rim, width + 1.4, true)
 			canvas.draw_colored_polygon(pts, colour)
 		else:
-			canvas.draw_polyline(loop, Color(OUTLINE_RIM.r, OUTLINE_RIM.g, OUTLINE_RIM.b, colour.a * 0.9), width + 1.8, true)
+			canvas.draw_polyline(loop, arrow_rim, width + 1.8, true)
 			canvas.draw_polyline(loop, colour, width, true)
 	var active: Dictionary = TypedRead.dict(marks, "active_arrow")
 	if active.is_empty():
 		return
 	var stem: PackedVector2Array = active.get("stem", PackedVector2Array())
 	var head: PackedVector2Array = active.get("head", PackedVector2Array())
-	var colour: Color = active.get("colour", TRAIL_GOLD)
+	var colour: Color = active.get("colour", trail_gold)
 	var width: float = float(active.get("width", 2.5))
-	var rim := Color(OUTLINE_RIM.r, OUTLINE_RIM.g, OUTLINE_RIM.b, colour.a * 0.9)
+	var rim: Color = _with_alpha(rim_base, colour.a * 0.9)
 	if stem.size() >= 2:
 		canvas.draw_line(stem[0], stem[1], rim, width + 2.2, true)
 		canvas.draw_line(stem[0], stem[1], colour, width, true)

@@ -18,6 +18,7 @@ func run() -> void:
 	test_minimap_marks()
 	await test_ground_marks()
 	await test_pill_dialogs_and_pk()
+	await test_skill_intel_window()
 	test_verbs_info_and_room_menu()
 	print("track state smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -46,8 +47,8 @@ func test_decoder_and_state() -> void:
 	check(bool(state.room_tracks[0]["bloody"]) and str(state.room_tracks[0]["dir"]) == "east", "leading bloody track decoded")
 
 	link.receive_package(Protocol.MMAPPER_CHAR_TRACK, '{"kind":"room","tracks":"nope"}')
-	check(link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) >= 1 and state.room_tracks.size() == 2,
-		"bad tracks shape dropped before reaching TrackState")
+	check(link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) >= 1 and errors.drops >= 1 and state.room_tracks.size() == 2,
+		"bad tracks shape dropped and logged before reaching TrackState")
 
 	link.receive_package(Protocol.MMAPPER_CHAR_TRACK, '{"kind":"none"}')
 	check(state.room_tracks.is_empty(), "none clears room tracks")
@@ -185,6 +186,24 @@ func test_minimap_marks() -> void:
 		{"size": Vector2(240.0, 240.0), "step": 18.0, "middle": Vector2(2.0, 0.0), "level": 0}, cell_of, shown)
 	check(str((up_marks["active_arrow"] as Dictionary).get("dir", "")) == "up", "active vertical trail arrow generated")
 
+	var other_level: Dictionary = Minimap.track_marks_for(base_data,
+		{"size": Vector2(240.0, 240.0), "step": 18.0, "middle": Vector2(2.0, 0.0), "level": 1}, cell_of, shown)
+	check((other_level["room_arrows"] as Array).is_empty() and (other_level["active_arrow"] as Dictionary).is_empty(),
+		"different z-level hides current-room arrows")
+	var level_zero_other_cur: Dictionary = base_data.duplicate(true)
+	level_zero_other_cur["current_room"] = "200"
+	var kept_dots: Dictionary = Minimap.track_marks_for(level_zero_other_cur,
+		{"size": Vector2(240.0, 240.0), "step": 18.0, "middle": Vector2(2.0, 0.0), "level": 0}, cell_of, shown)
+	check((kept_dots["trail_dots"] as Array).size() == 2 and (kept_dots["active_arrow"] as Dictionary).is_empty(),
+		"followed trail dots stay visible on viewed level when current room is on another level")
+
+	var minimap := Minimap.new()
+	check(minimap.show_tracks(base_data) and minimap.track_data.size() == base_data.size(),
+		"Minimap.show_tracks stores track data and returns true on change")
+	check(not minimap.show_tracks(base_data), "Minimap.show_tracks returns false when unchanged")
+	check(minimap.show_tracks({}) and minimap.track_data.is_empty(), "Minimap.show_tracks clears track data")
+	minimap.free()
+
 func test_ground_marks() -> void:
 	var state := TrackState.new()
 	var marks := TrackMarks.new()
@@ -197,9 +216,13 @@ func test_ground_marks() -> void:
 		"north": center + Vector3(0.0, 0.0, -6.0),
 		"up": center + Vector3(0.0, 0.0, 0.0),
 	}
+	var floor_view := Node3D.new()
+	floor_view.position = center
+	floor_view.set_meta(DrawnGround.WALKED_FLOOR, func(_local: Vector3) -> float: return 1.25)
+	root.add_child(floor_view)
 	marks.bind(state,
 		func() -> String: return room_ref[0],
-		func(_id: String) -> Node: return null,
+		func(_id: String) -> Node: return floor_view,
 		func(_id: String) -> Vector3: return center,
 		func(dir: String) -> Vector3: return doors.get(dir, center))
 	state.note_room("100")
@@ -213,15 +236,19 @@ func test_ground_marks() -> void:
 		"from": false,
 		"age": "less than 1 hour",
 	})
+	var expected_y: float = center.y + 1.25 + TrackMarks.FLOOR_LIFT
 	var trail_prints: int = 0
 	var chevrons: int = 0
 	for child: Node in marks.get_children():
 		if str(child.get_meta("track_kind", "")) == "trail":
 			trail_prints += 1
 			check(bool(child.get_meta("track_bloody", false)), "trail footprint tagged bloody")
+			check(is_equal_approx((child as Node3D).position.y, expected_y),
+				"trail footprint settles via DrawnGround.in_room: %.3f vs %.3f" % [(child as Node3D).position.y, expected_y])
 		elif str(child.get_meta("track_kind", "")) == "chevron":
 			chevrons += 1
 	check(trail_prints == 5 and chevrons == 1, "active trail spawns 5 prints and 1 chevron: %d, %d" % [trail_prints, chevrons])
+	floor_view.queue_free()
 
 	state.apply_track({"kind": "end", "why": "stopped"})
 	state.apply_track({
@@ -295,8 +322,29 @@ func test_pill_dialogs_and_pk() -> void:
 	check(sent == ["pursue"], "Pursue button sends exactly one pursue: %s" % str(sent))
 	sent.clear()
 
+	readers.skill_intel.hunting["active"] = true
+	readers.skill_intel.hunting_changed.emit(true, {"target": "legacy rat", "direction": "south"})
+	check(dialogs.track_pill.status_label.text.contains("east") and not dialogs.track_pill.status_label.text.contains("legacy rat"),
+		"legacy hunting_changed ignored once TrackState received data")
+
+	readers.skill_intel.note_command("track")
+	link.driving = false
 	dialogs.track_pill.dismiss_button.pressed.emit()
-	check(sent == ["track"], "dismiss while tracking sends bare track: %s" % str(sent))
+	check(sent.is_empty() and bool(readers.skill_intel.hunting["active"]),
+		"refused dismiss send does not clear legacy hunting state")
+	link.driving = true
+	readers.track.apply_track({
+		"kind": "trail",
+		"who": "a wounded orc",
+		"enemy": false,
+		"quality": "clear",
+		"bloody": true,
+		"dir": "east",
+		"from": false,
+		"age": "less than 1 hour",
+	})
+	dialogs.track_pill.dismiss_button.pressed.emit()
+	check(sent == ["track"], "dismiss while tracking sends bare track even if intel awaiting reply: %s" % str(sent))
 	sent.clear()
 
 	readers.track.apply_track({"kind": "end", "why": "lost", "who": "a wounded orc", "enemy": false})
@@ -327,6 +375,64 @@ func test_pill_dialogs_and_pk() -> void:
 	hud.queue_free()
 	link.free()
 	await settle(2)
+
+func test_skill_intel_window() -> void:
+	var emitted: Array[String] = []
+	var win := SkillIntelWindow.new()
+	var intel := SkillIntelState.new()
+	var track := TrackState.new()
+	root.add_child(win)
+	root.add_child(intel)
+	root.add_child(track)
+	win.command_requested.connect(func(cmd: String) -> void: emitted.append(cmd))
+	intel.room_tracks = [{"target": "stale rat", "direction": "south", "keyword": "rat", "freshness": "old"}]
+	intel.hunting["active"] = true
+	win.bind(intel)
+	win.bind_track(track)
+	await settle(1)
+	check(not win.track_empty.visible and not win.pursue_button.disabled,
+		"before track package, SkillIntelWindow falls back to legacy rows")
+
+	track.note_room("100")
+	track.apply_track({
+		"kind": "room",
+		"tracks": [
+			{"who": "a big orc", "enemy": false, "count": 2, "quality": "plain", "bloody": true, "dir": "east", "from": false, "age": "less than 1 hour"},
+		],
+	})
+	await settle(1)
+	var track_btn: Button = null
+	var saw_orc: bool = false
+	var saw_stale: bool = false
+	for child: Node in win.track_rows_box.get_children():
+		if child is HBoxContainer:
+			for part: Node in child.get_children():
+				if part is Label:
+					var text: String = (part as Label).text
+					if text.contains("a big orc"):
+						saw_orc = true
+					if text.contains("stale rat"):
+						saw_stale = true
+				elif part is Button:
+					track_btn = part as Button
+	check(saw_orc and not saw_stale and track_btn != null, "SkillIntelWindow displays TrackState room tracks exclusively")
+	if track_btn != null:
+		track_btn.pressed.emit()
+	check(emitted == ["track orc"], "row Track button emits track orc: %s" % str(emitted))
+
+	track.apply_track({"kind": "none"})
+	await settle(1)
+	check(win.track_empty.visible and win.track_rows_box.get_child_count() == 1,
+		"kind none clears TrackState rows without falling back to stale legacy rows")
+
+	track.apply_track({"kind": "end", "why": "stopped"})
+	await settle(1)
+	check(win.pursue_button.disabled, "end disables pursue button even when legacy hunting active is true")
+
+	win.queue_free()
+	intel.queue_free()
+	track.queue_free()
+	await settle(1)
 
 func test_verbs_info_and_room_menu() -> void:
 	var none: Array[Dictionary] = []
