@@ -10,12 +10,12 @@ verification: {"visual": "at 37392 north and 37927 north the opening is clear an
 topic_plan: "self"
 fast_check: "tests/test_side_closers.py"
 deep_check: "a bake and the three captures"
-stage: "in-progress"
-branch: "fix/1669-1225"
-worktree: "mume3d-bf-1669"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1669", "branch": "fix/1669-1225", "started": "2026-12-25T04:30:49Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e4c2bb618ea0", "verdict": "land", "check": ["face_opening_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1669.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k"
+worktree: "mume3d-bf-1776"
+stage_note: "landed in main (bb1f4dac61); pictures of 37392 37927 9204 and 60835 south not looked at yet"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T08:30:08Z"}
 ---
 
 # FIX.1669 — A door slab fills half the opening at 37392 north and 37927 north; a black slit in the wall at 9204 east
