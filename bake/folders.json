@@ -119,6 +119,7 @@
     "bake.inputs.gate_assembly",
     "bake.inputs.hand_gatehouse",
     "bake.inputs.hand_layers",
+    "bake.inputs.masonry",
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
     "bake.inputs.hillside_spec",
@@ -403,7 +404,6 @@
     "bake.props.word_rules"
    ],
    "imports": {
-    "bake.cave_shell.masonry": "who draws a room, the cave shell or its builder: no archway object stands in rock the shell carves; the one accessor of that answer, kept by its owner (ADR 0083)",
     "bake.side_pieces.town_houses": "the frontage a room's words see beside it stands its people's town house in a city: the one rule of which house, kept by its owner (ADR 0128)"
    },
    "code": {
