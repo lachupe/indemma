@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1555"]
 owner: "unassigned"
 request_id: "66f29501bb35287f47f46bab54163654"
 requested_at: "2026-12-26T22:08:51Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"test": "smoke test"}
+topic_plan: "self"
+fast_check: "rented smoke tests"
+deep_check: "review and landing gate"
 ---
 
 # FIX.1972 — Thurn is actually a dwarf, not a man
