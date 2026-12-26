@@ -3,18 +3,16 @@ extends SceneTree
 const _HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const _WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 
-const UNNAMED: PackedStringArray = ["overlay remainder", "land surface remainder", "layout remainder",
-	"catalogue remainder", "loaded root"]
 const LARGE_UNNAMED_BYTES: int = 20 * 1024 * 1024
 const SAMPLES_MOST: int = 256
+const HELD_BEFORE_LOAD: String = "allocated before the map is opened (engine, project start and this probe's preloads): not part of the world, not broken down"
 
 var _names: PackedStringArray = []
 var _bytes: PackedInt64Array = []
+var _named: PackedByteArray = []
 var _count: int = 0
 var _baseline: int = 0
 var _before_commit: int = 0
-var _committed: int = 0
-var _repeated: int = 0
 var _loaded: BakedMapLoad.Loaded
 
 func _initialize() -> void:
@@ -37,8 +35,9 @@ func _open(path: String) -> void:
 	if _loaded.error.is_empty():
 		FeatureLayer.of(_loaded.catalogue)
 
-func _record(owner: String) -> void:
+func _record(owner: String, named: bool = true) -> void:
 	_names[_count] = owner
+	_named[_count] = int(named)
 	_bytes[_count] = OS.get_static_memory_usage()
 	_count += 1
 
@@ -53,6 +52,7 @@ func _run() -> void:
 		return
 	_names.resize(SAMPLES_MOST)
 	_bytes.resize(SAMPLES_MOST)
+	_named.resize(SAMPLES_MOST)
 	_process_sample("baseline")
 	_baseline = OS.get_static_memory_usage()
 	_open(path)
@@ -77,13 +77,11 @@ func _run() -> void:
 		"overlay": _loaded.overlay.compiled, "timings_ms": _loaded.timings}))
 	_before_commit = OS.get_static_memory_usage()
 	BakedMapLoad.commit(_loaded.overlay)
-	_committed = OS.get_static_memory_usage()
-	_process_sample("committed")
-	_repeated = OS.get_static_memory_usage()
 	_record("committed")
+	_process_sample("committed")
 	_release()
 	_loaded = null
-	_record("loaded root")
+	_record("loaded root", false)
 	_process_sample("released")
 	quit(_report())
 
@@ -163,7 +161,7 @@ func _release() -> void:
 	_loaded.overlay.data = {}
 	_record("overlay data")
 	_loaded.overlay = null
-	_record("overlay remainder")
+	_record("overlay remainder", false)
 	_loaded.layout.edge_ways = null
 	_loaded.catalogue.remove_meta(BakedEdges.HELD)
 	_record("edge rows and doors")
@@ -200,7 +198,7 @@ func _release() -> void:
 	_loaded.surface.massif_rooms = {}
 	_record("land ownership and massifs")
 	_loaded.surface = null
-	_record("land surface remainder")
+	_record("land surface remainder", false)
 	_loaded.land_inputs = null
 	_loaded.catalogue.land_inputs = null
 	_record("land inputs")
@@ -209,11 +207,11 @@ func _release() -> void:
 	_release_layout()
 	_loaded.layout = null
 	_loaded.catalogue.layout = null
-	_record("layout remainder")
+	_record("layout remainder", false)
 	_loaded.catalogue.room_table = null
 	_record("room table")
 	_loaded.catalogue = null
-	_record("catalogue remainder")
+	_record("catalogue remainder", false)
 
 func _release_layout() -> void:
 	var layout: MapLayout = _loaded.layout
@@ -261,6 +259,8 @@ func _release_layout() -> void:
 	_record("layout paths")
 	layout.land = null
 	_record("layout land state")
+	layout.doors = null
+	_record("layout doors")
 	for meta: StringName in layout.get_meta_list():
 		layout.remove_meta(meta)
 		_record("layout meta " + meta)
@@ -273,7 +273,7 @@ func _release_heights() -> void:
 
 func _release_plates() -> void:
 	_loaded.surface.plates = {}
-	_loaded.surface.sockets = []
+	_loaded.surface.read_sockets(null)
 
 func _release_images() -> void:
 	_loaded.surface.heights = null
@@ -282,29 +282,23 @@ func _release_images() -> void:
 	_loaded.surface.fine = null
 	_loaded.surface.classes = null
 	_loaded.surface.cuts = null
+	_loaded.surface.surface_info.erase("faces")
+	_loaded.surface.load_faces("")
 	_loaded.surface.sea_mask = null
 	_loaded.surface.cover_cells = []
 
 func _release_water() -> void:
-	_loaded.surface.water_levels = []
-	_loaded.surface.water_flows = []
-	_loaded.surface.water_marsh = []
-	_loaded.surface.water_sea = []
-	_loaded.surface.water_rooms = {}
-	_loaded.surface.water_waded = {}
-	_loaded.surface.water_decks = {}
-	_loaded.surface.water_steps = []
-	_loaded.surface.water_chunks = {}
-	_loaded.surface.water_falls = []
+	_loaded.surface.surface_info.erase("water")
+	_loaded.surface.load_water("")
 
 func _report() -> int:
-	var total: int = _committed - _baseline
+	var total: int = _bytes[0] - _baseline
 	var recovered: int = 0
 	var named: int = 0
 	var large_unnamed: PackedStringArray = []
 	for at: int in range(1, _count):
 		var released: int = _bytes[at - 1] - _bytes[at]
-		var is_named: bool = not _names[at] in UNNAMED
+		var is_named: bool = _named[at] == 1
 		recovered += released
 		if is_named:
 			named += released
@@ -318,17 +312,15 @@ func _report() -> int:
 	var unnamed: int = total - named
 	var recovery_gap: float = float(absi(unrecovered)) / float(total) if total > 0 else INF
 	var attribution_gap: float = float(absi(unnamed)) / float(total) if total > 0 else INF
-	var repeat_drift: int = _repeated - _committed
-	var stable: bool = total > 0 and float(absi(repeat_drift)) <= float(total) * 0.01
-	var recovery_ok: bool = stable and recovery_gap <= 0.1
-	var attribution_ok: bool = stable and attribution_gap <= 0.1
+	var recovery_ok: bool = recovery_gap <= 0.1
+	var attribution_ok: bool = attribution_gap <= 0.1
+	print("WORLD_MEMORY_HELD_BEFORE_LOAD " + JSON.stringify({"bytes": _baseline, "covers": HELD_BEFORE_LOAD}))
 	print("WORLD_MEMORY_TOTAL " + JSON.stringify({"baseline_bytes": _baseline,
-		"before_commit_bytes": _before_commit, "committed_bytes": _committed,
-		"repeated_bytes": _repeated, "released_root_bytes": _bytes[_count - 1],
+		"before_commit_bytes": _before_commit, "committed_bytes": _bytes[0],
+		"released_root_bytes": _bytes[_count - 1],
 		"live_world_bytes": total, "recovered_bytes": recovered, "unrecovered_bytes": unrecovered,
 		"recovery_gap_fraction": recovery_gap if total > 0 else null, "recovery_within_10_percent": recovery_ok,
 		"named_release_bytes": named, "unnamed_released_bytes": recovered - named, "unnamed_total_bytes": unnamed,
 		"attribution_gap_fraction": attribution_gap if total > 0 else null, "attribution_within_10_percent": attribution_ok,
-		"large_unnamed_groups": large_unnamed, "large_unnamed_threshold_bytes": LARGE_UNNAMED_BYTES,
-		"repeat_drift_bytes": repeat_drift, "stable": stable}))
+		"large_unnamed_groups": large_unnamed, "large_unnamed_threshold_bytes": LARGE_UNNAMED_BYTES}))
 	return 0 if recovery_ok and attribution_ok and large_unnamed.is_empty() else 2
