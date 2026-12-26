@@ -52,6 +52,7 @@
 	"windows": {"elven_house/wall": 0.4, "elven_house_ruined/wall-window-empty": 0.65,
 		"../house_parts/rivendell/bay-window": 1.02, "../house_parts/rivendell/panel-window": 1.02, "../house_parts/grey_havens/bay-window": 1.02,
 		"../house_parts/old_stone/wall-slit": 1.0,
+		"../house_parts/lorien/guard-wall-slit": 1.0,
 		"../house_parts/tharbad/street-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
@@ -359,6 +360,17 @@
 			"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
 			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
 			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
+		},
+		"lorien_guard": {
+			"dir": "elven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/lorien/guard-wall", "wall_half": "../house_parts/lorien/guard-wall-half", "wall_detail": "../house_parts/lorien/guard-wall-slit", "gate": "../house_parts/lorien/guard-gate", "corner": "../house_parts/lorien/guard-corner"},
+			"detail_share": 0.25,
+			"front": ["wall", "wall_detail"],
+			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
+			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 		},
 		"cut_rock": {
 			"stone": "hewn",

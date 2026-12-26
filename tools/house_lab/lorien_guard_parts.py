@@ -1,0 +1,116 @@
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from tools.house_lab import lorien_parts as L  # noqa: E402
+from tools.house_lab import ring_parts as R  # noqa: E402
+
+LONG, HIGH, DEEP = 4.0, 4.15, 0.56
+SLIT_HALF, SLIT_LOW, SLIT_HIGH = 0.24, 1.15, 2.55
+GATE_HALF_LONG, GATE_HIGH, GATE_DEEP = 2.2, 4.4, 0.7
+CLEAR_HALF, CLEAR_TOP = 1.4, 3.41
+
+
+def _planks(made: R.Part, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> None:
+    span = x1 - x0
+    count = max(1, round(span / 0.36))
+    step = span / count
+    for i in range(count):
+        a = x0 + i * step + 0.006
+        b = x0 + (i + 1) * step - 0.006
+        if b - a < 0.05:
+            continue
+        made.box((a, y0, z0), (b, y1, z1), L.pale(made.rng, 0.94, 0.05), R.BASE, made.rng.uniform(0.0, 8.0), 0.014)
+
+
+def _rails(made: R.Part, x0: float, x1: float, z0: float, z1: float) -> None:
+    for y0, y1 in ((0.0, 0.26), (HIGH - 0.26, HIGH)):
+        made.box((x0, y0, z0 - 0.03), (x1, y1, z1 + 0.03), L.pale(made.rng, 0.88, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.015)
+    made.box((x0, HIGH - 0.32, z0 - 0.04), (x1, HIGH - 0.24, z1 + 0.04), L.silver(made.rng), R.OUTER, 0.5, 0.008)
+
+
+def wall(name: str, half: float = LONG / 2) -> R.Part:
+    made = R.Part(name)
+    _planks(made, -half, half, 0.26, HIGH - 0.26, -DEEP, 0.0)
+    _rails(made, -half, half, -DEEP, 0.0)
+    for x in (-half + 0.12, half - 0.12):
+        made.box((x - 0.12, 0.0, -DEEP - 0.04), (x + 0.12, HIGH, 0.04), L.pale(made.rng, 0.86, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.016)
+    return made
+
+
+def half_wall(name: str) -> R.Part:
+    return wall(name, 1.0)
+
+
+def slit(name: str) -> R.Part:
+    made = R.Part(name)
+    half = LONG / 2
+    _planks(made, -half, -SLIT_HALF, 0.26, HIGH - 0.26, -DEEP, 0.0)
+    _planks(made, SLIT_HALF, half, 0.26, HIGH - 0.26, -DEEP, 0.0)
+    _planks(made, -SLIT_HALF, SLIT_HALF, 0.26, SLIT_LOW, -DEEP, 0.0)
+    _planks(made, -SLIT_HALF, SLIT_HALF, SLIT_HIGH, HIGH - 0.26, -DEEP, 0.0)
+    _rails(made, -half, half, -DEEP, 0.0)
+    for x in (-half + 0.12, half - 0.12):
+        made.box((x - 0.12, 0.0, -DEEP - 0.04), (x + 0.12, HIGH, 0.04), L.pale(made.rng, 0.86, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.016)
+    for x in (-SLIT_HALF - 0.06, SLIT_HALF + 0.06):
+        made.box((x - 0.06, SLIT_LOW - 0.08, -DEEP - 0.03), (x + 0.06, SLIT_HIGH + 0.08, 0.03), L.silver(made.rng), R.OUTER, 1.2, 0.01)
+    for y in (SLIT_LOW - 0.05, SLIT_HIGH + 0.05):
+        made.box((-SLIT_HALF - 0.12, y - 0.05, -DEEP - 0.04), (SLIT_HALF + 0.12, y + 0.05, 0.04), L.silver(made.rng), R.OUTER, 1.5, 0.01)
+    return made
+
+
+def corner(name: str) -> R.Part:
+    made = R.Part(name)
+    half = 0.31
+    made.box((-half, 0.0, -half), (half, HIGH, half), L.pale(made.rng, 0.88, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.02)
+    for y0, y1 in ((0.2, 0.34), (HIGH - 0.34, HIGH - 0.2)):
+        made.box((-half - 0.03, y0, -half - 0.03), (half + 0.03, y1, half + 0.03), L.silver(made.rng), R.OUTER, 0.8, 0.01)
+    return made
+
+
+def gate(name: str) -> R.Part:
+    made = R.Part(name)
+    z0, z1 = -GATE_DEEP / 2, GATE_DEEP / 2
+    for side in (-1, 1):
+        a, b = sorted((side * CLEAR_HALF, side * GATE_HALF_LONG))
+        _planks(made, a, b, 0.0, GATE_HIGH, z0, z1)
+        jamb = side * (CLEAR_HALF + 0.14)
+        made.box((jamb - 0.14, 0.0, z0 - 0.05), (jamb + 0.14, CLEAR_TOP + 0.24, z1 + 0.05), L.pale(made.rng, 0.85, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.02)
+    _planks(made, -CLEAR_HALF, CLEAR_HALF, CLEAR_TOP + 0.22, GATE_HIGH, z0, z1)
+    made.box((-CLEAR_HALF - 0.28, CLEAR_TOP, z0 - 0.06), (CLEAR_HALF + 0.28, CLEAR_TOP + 0.24, z1 + 0.06), L.pale(made.rng, 0.84, 0.03), R.BASE, 2.3, 0.02)
+    made.box((-CLEAR_HALF - 0.28, CLEAR_TOP + 0.24, z0 - 0.07), (CLEAR_HALF + 0.28, CLEAR_TOP + 0.32, z1 + 0.07), L.silver(made.rng), R.OUTER, 2.7, 0.01)
+    return made
+
+
+PARTS = {
+    "guard-wall": wall,
+    "guard-wall-half": half_wall,
+    "guard-wall-slit": slit,
+    "guard-corner": corner,
+    "guard-gate": gate,
+}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build Lorien mallorn-timber guard platform and watchtower wall kit pieces")
+    parser.add_argument("--out", default=str(Path(__file__).resolve().parents[2] / "assets/house_parts/lorien"))
+    args = parser.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    for name, make in PARTS.items():
+        rows, order = make(name).arrays()
+        out_path = os.path.join(args.out, name + ".glb")
+        with open(out_path, "wb") as handle:
+            handle.write(R.glb(name, L.FLET, rows, order))
+        print("lorien_guard_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 3).tolist(), np.round(rows[:, :3].max(0), 3).tolist()))
+
+
+if __name__ == "__main__":
+    main()

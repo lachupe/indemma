@@ -909,6 +909,9 @@
 		"mume:10015999": {
 			"local": {"at": [354.0, -19.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -7.0, -4.0]}
 		},
+		"mume:10019152": {
+			"wall_kit": "lorien_guard"
+		},
 		"mume:10020295": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
@@ -2254,6 +2257,9 @@
 			"local": {"at": [447.0, -96.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): An Animal Pen (9303), its words: \"Another stone cul-de-sac has been formed here, in a series of animal kennels throughout the complex.\". today x 447.25 y -95 0.5x0.75 storey 0 floor 0; after x 446.5 y -96.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [447.0, -96.0, 0.0]},
 			"region": "goblin_caves",
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
+		},
+		"mume:11674173": {
+			"wall_kit": "lorien_guard"
 		},
 		"mume:11678579": {
 			"local": {"at": [31.0, -88.0, 2.0], "evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again. (Fable for the user, 2026-11-22 (FIX.596)) (tools/place_by_hand.py, avallone-mooring)", "origin": "hand", "space": "space:the-coastal-path", "was": [31.0, -91.0, 1.0]}
@@ -7203,6 +7209,9 @@
 		"mume:2850713": {
 			"position": {"at": [594.0, -68.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Baleful Blackened Glade 116269 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [612.0, -72.0, 0.0]}
 		},
+		"mume:2851768": {
+			"wall_kit": "lorien_guard"
+		},
 		"mume:2852457": {
 			"local": {"at": [28.0, -38.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Craftsmen's Shop 2 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [26.0, -40.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -8817,6 +8826,9 @@
 			"elevation": 9.2,
 			"local": {"at": [446.0, -90.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Tunnel Junction (9315), its words: \"The ceiling vaults to twice its normal height here as if to somehow indicate the importance of this junction.\". today x 445.5 y -90.5 1x1 storey 0 floor 0; after x 445.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [446.0, -90.0, 0.0]}
 		},
+		"mume:4910039": {
+			"wall_kit": "lorien_guard"
+		},
 		"mume:4911354": {
 			"local": {"at": [433.0, -87.0, -4.0], "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): A Natural Stairway (9445), its words: \"This hidden vertical tunnel rises almost straight up from the area below.\". today x 434.5 y -87.5 1x1 storey -4 floor 0; after x 432.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [435.0, -88.0, -4.0]}
 		},
@@ -10093,6 +10105,9 @@
 		"mume:6531051": {
 			"elevation": 1.4
 		},
+		"mume:6532217": {
+			"wall_kit": "lorien_guard"
+		},
 		"mume:6533072": {
 			"local": {"at": [234.5, -50.0, 0.0], "evidence": "MAPEDIT.28 (\"rooms from 117803 to 117935 should be a miniature\"): the Well-trodden Path stretched over the cell Steep-walled Gully left in the camp, so that it reaches the miniature's east side and its way east to 117818 is walked; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)", "origin": "hand", "space": "space:camp-in-the-rolling-hills", "was": [234.0, -50.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.28 (\"rooms from 117803 to 117935 should be a miniature\"); the size its position's evidence gives (tools/place_by_hand.py, mapedit28-decaying-tower)", "in": "local", "origin": "hand"}
@@ -10283,6 +10298,9 @@
 		"mume:6754365": {
 			"local": {"at": [35.0, -34.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Barazinkheled 32 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [33.0, -37.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mume:6757524": {
+			"wall_kit": "lorien_guard"
 		},
 		"mume:6769187": {
 			"dressed": true,
