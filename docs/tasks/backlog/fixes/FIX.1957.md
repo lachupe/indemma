@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "every found way is drawn in its room, counted over all concealing faces"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures"
 ---
 
 # FIX.1957 — Three found ways are drawn by neither room: 11312 east, 11319 north, 2237 south
