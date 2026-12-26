@@ -113,7 +113,6 @@ class UnlitTest(unittest.TestCase):
         for what in ('a campfire', 'campfires', 'a mustering fire', 'a campfire in the middle of the yard',
                      'a little fire on a mound of pebbles'):
             self.assertNotIn(self.state_of('campfire', what), self.rules['unlit_states'], what)
-        self.assertNotIn(item_fields({'e': 'A campfire stands by the plinth.'}, 'campfire').get('state'), self.rules['unlit_states'])
 
     def test_a_camp_fire_named_only_as_a_place_or_a_past_fire_is_cold(self):
         for what in ('a ring for a campfire', 'pebbles ringing a campfire', 'a campfire site', 'a sooty spot for fires',

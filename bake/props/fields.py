@@ -46,13 +46,20 @@ COLD_FIRE = r'ash(?:es|en)?\b|cold\b|remains? of|remnants?\b'
 FIRE_PIT = r'fire[- ]?(?:pit|circle|ring)s?\b|(?:ring|circle)s? of|stone (?:ring|circle)|scorched area'
 BUILT_FIRE = r'fire ?place|chimney|oven|stove|mantel|hearth|forge|grate|brazier'
 ONE_FIRE = r"(?:camp[- ]?)?fire(?!s? ?(?:pit|place|site|ring|circle|wood))s?\b(?!')"
-SAID_BURNING = (r'burning|burns\b|(?<!-)flam|crackl|glow|ember|smok(?:e|ing|y)\b|smo?ulder|warm|blaz|roar|sputter|flicker|sizzl|'
-                r'heat(?:s|ing)?\b|cook(?:s|ing)?\b(?! (?:pots?|equipment|supplies|pit|utensils|facilit))|roast(?:s|ing)?\b(?! pit)|'
+SMOKE_NOW = (r'smoking\b|smoky\b|(?:thick|filled) with (?:\w+ )?smoke|(?:plume|wisp|column|pall|cloud)s? of (?:\w+ )*?smoke|rising smoke|'
+             r'smoke\b[^,.;:]*?\b(?:rises?|rising|curls?|curling|billows?|billowing|drift(?:s|ing)?|fills?|pours?|wafts?|hangs?)\b')
+SAID_BURNING = (r'burning|burns\b|(?<!-)flam|crackl|glow|ember|' + SMOKE_NOW + r'|smo?ulder|warm|blaz|roar|sputter|flicker|sizzl|'
+                r'heat(?:s|ing)?\b|cook(?:s|ing)?\b(?! (?:pots?|equipment|supplies|pit|utensils|facilit|fire)\w*)|roast(?:s|ing)?\b(?! pit)|'
                 r'bonfire|lit by|fire[- ]?light|light of [^,.;:]*\b(?:pyre|fires?)\b|(?:hang|swing)\w* over|'
                 r'(?:central|their) ' + ONE_FIRE + r'|fire (?:dominates|in the (?:cent|midd))|around the ' + ONE_FIRE)
 NOT_NOW = (r'\b(?:could|would|might|used to|ready to be|where one can)\b[^,.;:]*|\bwas \w+ing\b|\bspit for \w+|'
            r'\bto (?:keep|light|build|start|make|cook|roast)\b[^,.;:]*|\b(?:remains?|remnants?|traces) of\b[^,.;:]*|'
            r'\bno (?:flames?|smoke|fires?)\b[^,.;:]*|\b(?:cold|dead) (?:embers|ashes|coals)')
+LAID = r'\blaid\b(?! (?:out|down|with))|(?:ready|yet) to be (?:lit|used)'
+SPENT = (r'\b(?:old|former|recent|abandoned|remains?|remnants?|residues?|traces|ash\w*|cold|dead|burnt|burned|charred|scorch\w*|'
+         r'blackened|soot\w*)\b')
+PLACE_WORD = r'\b(?:rings?|ringing|circles?|stones?|rocks?|pit|site|place|spot|area|ground|patch|hole)\b'
+SPENT_HERE = r'(?:(?:remains|remnants|residues?|traces) of|\b(?:old|abandoned))\b[^,.;:]*fires?\b|' + LAID
 FIRE_NAMED = r'fire|flame|pyre|embers|coals|hearth'
 OTHER_LIGHT = r'torch|lamp|lantern|candle|brazier'
 HOLDER = r'(?:lamp)?(?:sconce|bracket|holder|support)s?'
@@ -88,11 +95,14 @@ def said_burning(text):
     return bool(re.search(r'\b(?:%s)' % SAID_BURNING, re.sub(NOT_NOW, ' ', text)))
 
 
-def room_burns(room):
-    """Whether the sentences of the room's text that speak of a fire, and of no other light, say it burns now."""
-    said = [s for text in room for s in re.split(r'[.!?]', ' '.join(text.lower().split()))
+def names_fire(what):
+    head = re.split(r',|\b(?:in|on|of|by|near|with|at|beside|under|around|for)\b', what)[0].strip()
+    return bool(re.search(r'fires?$', head)) and not re.search(PLACE_WORD, head) and not re.search(SPENT, what)
+
+
+def fire_sentences(room):
+    return [s for text in room for s in re.split(r'[.!?]', ' '.join(text.lower().split()))
             if re.search(FIRE_NAMED, s) and not re.search(OTHER_LIGHT, s)]
-    return not any(re.search(r'\b(?:%s)' % PUT_OUT, s) for s in said) and any(said_burning(s) for s in said)
 
 
 def put_out(kind, p, room=()):
@@ -105,7 +115,10 @@ def put_out(kind, p, room=()):
     if re.search(r'\b(?:%s)' % PUT_OUT, words):
         return True
     if camp_fire(kind, what):
-        return not (said_burning(words) or room_burns(room))
+        said = fire_sentences(room)
+        if re.search(LAID, words) or any(re.search(r'\b(?:%s)' % PUT_OUT, s) for s in said): return True
+        if said_burning(words) or any(said_burning(s) for s in said): return False
+        return not names_fire(what) or any(re.search(SPENT_HERE, s) for s in said)
     if kind not in FIRE_KINDS or re.search(r'\b(?:%s)' % BURNING, words):
         return False
     return bool(re.search(r'\b(?:%s)' % COLD_FIRE, words))
