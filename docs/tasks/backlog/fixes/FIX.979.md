@@ -10,12 +10,13 @@ verification: {"visual": "10991 east: a wall unfound, the plank door found, from
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "landing gate; pictures where a room is named"
-stage: "in-progress"
-branch: "fix/979-cabin-secret-side-1225"
-worktree: "mume3d-bf-979"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/979-cabin-secret-side-1225", "started": "2026-12-25T18:10:01Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1d3cf08ac788", "verdict": "land", "check": ["way_object_rows_smoke"], "remaining": "pictures of 10991 and 10995; the shut door painted outside against the houses decision of 2026-11-23", "source": "storage/topics/bugfixing-1224b/review-independent-979.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-979"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:32:38Z"}
 ---
 
 # FIX.979 — 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath shows an open gap with sky in both states
