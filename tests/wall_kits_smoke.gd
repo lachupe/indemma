@@ -39,6 +39,8 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"tharbad_house": Vector3(4.0, 4.15, 0.6),
 	"bree_house": Vector3(4.2, 4.15, 1.28),
 	"bree_blind": Vector3(4.2, 4.15, 1.28),
+	"bree_board": Vector3(4.2, 4.15, 1.28),
+	"bree_board_blind": Vector3(4.2, 4.15, 1.28),
 }
 
 var failed: bool = false

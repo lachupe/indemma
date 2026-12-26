@@ -3,6 +3,7 @@ import os
 import shutil
 import sys
 import tempfile
+from functools import partial
 from itertools import pairwise
 
 import bpy
@@ -16,7 +17,7 @@ import rivendell_parts as R  # noqa: E402
 LAYER_SIZE = 1024
 ATLAS = os.path.join(G.ROOT, "assets", "house_materials", "house_albedo_height.webp")
 PLASTER, WOOD, BOARDS = (0, 0), (0, 1), (0, 2)
-LIME, OAK, LEAF, PAINT = (0.835, 0.785, 0.69), (0.345, 0.262, 0.19), (0.43, 0.32, 0.215), (0.3, 0.375, 0.29)
+LIME, OAK, LEAF, PAINT, PLANK = (0.835, 0.785, 0.69), (0.345, 0.262, 0.19), (0.43, 0.32, 0.215), (0.3, 0.375, 0.29), (0.56, 0.44, 0.31)
 FINE = 160
 PLASTER_METRES, WOOD_METRES, BOARD_METRES = 3.0, 1.4, 1.6
 PLASTER_MARKS, WOOD_MARKS, BOARD_MARKS = 0.4, 0.8, 0.7
@@ -28,11 +29,11 @@ CHAMFER = 0.014
 CLEAR = 0.005
 BREAST = 1.0
 PROUD, RAIL_PROUD, BRACE_PROUD = 0.0, -0.008, -0.018
+PLANK_WIDE, PLANK_PROUD = 0.24, FACE + 0.018
 WINDOW_HALF, WINDOW_SILL, WINDOW_HEAD, CASING = 0.55, 1.15, 2.35, 0.12
 GATE_HALF, GATE_HEAD, THICK, GATE_END = 1.0, 2.7, 0.64, 2.1
 PIER, CORNER_TOP = 0.64, C.HIGH + 0.012
 LEAF_WIDE, LEAF_HIGH, LEAF_THICK = 0.98, 2.66, 0.07
-PARTS = ("wall", "wall-half", "wall-window", "corner", "gate", "door-leaf")
 
 
 def layer(place):
@@ -63,9 +64,13 @@ def patch(picture, metres, colour, marks, wide, high):
     return np.clip(again[:rows, :columns], 0.0, 1.0)
 
 
-def sheet_of(scans, wide=C.WIDE, plaster=True, window=False, leaf=False):
+def sheet_of(scans, wide=C.WIDE, plaster=True, window=False, leaf=False, planked=False):
     sheet = G.Sheet()
-    if plaster:
+    if planked:
+        for kind in ("plaster", "plaster-shade"):
+            sheet.put(kind, np.full((64, 64, 3), np.array(PLANK) * 0.62))
+        sheet.put("plank", patch(scans["boards"], BOARD_METRES, PLANK, BOARD_MARKS, STRIP, C.HIGH))
+    elif plaster:
         sheet.put("plaster", patch(scans["plaster"], PLASTER_METRES, LIME, PLASTER_MARKS, wide, C.HIGH))
         sheet.put("plaster-shade", R.shade(tuple(v * 0.96 for v in LIME)))
     sheet.put("oak", patch(scans["wood"], WOOD_METRES, OAK, WOOD_MARKS, STRIP, C.HIGH))
@@ -161,19 +166,34 @@ def head_brace(x, side, low=FACE - 0.03, seed=0):
     return beam((x, head - 1.0), (x + side * 0.98, head + 0.02), BRACE, low, BRACE_PROUD, seed)
 
 
-def wall(part):
+def planks(left, right, foot, head, seed=0, face=1, low=FACE - 0.01, high=PLANK_PROUD):
+    count = max(1, round((right - left) / PLANK_WIDE))
+    step = (right - left) / count
+    near, far = sorted((face * low, face * high))
+    return [upright(left + step * (i + 0.5), step, foot, head, near, far, seed + i, kind="plank", chamfer=0.007, both=face < 0) for i in range(count)]
+
+
+def panels(spans, seed=0):
+    return [plank for i, (left, right) in enumerate(spans) for plank in planks(left, right, SILL - 0.01, TOP - PLATE + 0.01, seed + 20 * i)]
+
+
+def wall(part, planked=False):
     inside = POST / 2
     solids = [plaster(), *frame((0.0,), breasts=((-HALF + inside, -inside), (inside, HALF - inside)))]
-    solids += [head_brace(0.0, side, seed=8 + side) for side in (-1, 1)]
+    if planked:
+        solids += panels(((-HALF, 0.0), (0.0, HALF)))
+    else:
+        solids += [head_brace(0.0, side, seed=8 + side) for side in (-1, 1)]
     set_in(part, solids, R.about(DEEP))
 
 
-def wall_half(part):
+def wall_half(part, planked=False):
     half = R.QUARTER
-    set_in(part, [plaster(half), *frame((), half, breasts=((-half + POST / 2, half - POST / 2),))], R.about(DEEP))
+    solids = [plaster(half), *frame((), half, breasts=((-half + POST / 2, half - POST / 2),))]
+    set_in(part, solids + (panels(((-half, half),)) if planked else []), R.about(DEEP))
 
 
-def wall_window(part):
+def wall_window(part, planked=False):
     low = FACE - 0.03
     post = WINDOW_HALF + CASING + POST / 2
     hole = rectangle(WINDOW_HALF + CLEAR, WINDOW_SILL - CLEAR, WINDOW_HEAD + 2 * CLEAR)
@@ -185,6 +205,9 @@ def wall_window(part):
     solids += [upright(side * (WINDOW_HALF - 0.03), 0.06, WINDOW_SILL, WINDOW_HEAD, *bars, 15 + side) for side in (-1, 1)]
     solids += [lying(-WINDOW_HALF + 0.06, WINDOW_HALF - 0.06, y, 0.06, *bars, 17) for y in (WINDOW_SILL + 0.03, WINDOW_HEAD - 0.03)]
     solids += [upright(0.0, 0.05, WINDOW_SILL + 0.06, WINDOW_HEAD - 0.06, *bars, 18), lying(-WINDOW_HALF + 0.06, WINDOW_HALF - 0.06, 1.85, 0.04, -0.295, -0.245, 19, chamfer=0.006)]
+    if planked:
+        solids += panels(((-HALF, -post), (post, HALF)))
+        solids += planks(-reach, reach, SILL - 0.01, WINDOW_SILL - RAIL + 0.01, 40) + planks(-reach, reach, WINDOW_HEAD + RAIL - 0.01, TOP - PLATE + 0.01, 50)
     solids.append(pane())
     for side in (-1, 1):
         solids += shutter(side)
@@ -214,10 +237,15 @@ def shutter(side):
     return out + [lying(*ends, y, 0.09, 0.03, 0.052, 3, kind="board", chamfer=0.006) for y in (foot + 0.2, head - 0.2)]
 
 
-def corner(part):
+def corner(part, planked=False):
     body = C.box((-PIER, 0.0, -PIER), (PIER, CORNER_TOP - 0.005, PIER), "plaster")
     C.laid(part, body)
     edge = PIER + 0.05
+    if planked:
+        for face in (-1, 1):
+            for turned in (False, True):
+                for plank in planks(-PIER, PIER, SILL - 0.01, CORNER_TOP - PLATE + 0.01, 10, face, PIER - 0.02, PIER + 0.02):
+                    C.laid(part, plank, (lambda point: (point[2], point[1], -point[0])) if turned else (lambda point: point))
     for i, (x, z) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
         low, high = sorted((z * edge, z * (edge - POST)))
         C.laid(part, upright(x * (edge - POST / 2), POST, SILL, CORNER_TOP - PLATE, low, high, i, both=True))
@@ -230,7 +258,7 @@ def corner(part):
                 C.laid(part, solid, (lambda point: (point[2], point[1], -point[0])) if turn else (lambda point: point))
 
 
-def gate(part):
+def gate(part, planked=False):
     lining = GATE_HALF + POST / 2
     end = GATE_END - CLEAR
     outline = [(-end, 0.0), (-lining, 0.0), (-lining, GATE_HEAD + PLATE / 2), (lining, GATE_HEAD + PLATE / 2), (lining, 0.0), (end, 0.0), (end, TOP), (-end, TOP)]
@@ -252,6 +280,11 @@ def gate(part):
             solids += [lying(*ends, SILL / 2, SILL, low, high, 8, both=True), lying(*ends, BREAST, RAIL, *rail, 9, both=True),
                        upright(side * HALF, POST, SILL, TOP - PLATE, low, high, 10, both=True),
                        upright(side * lining, POST, GATE_HEAD + PLATE, TOP - PLATE, low, high, 11, both=True)]
+    if planked:
+        for face in (-1, 1):
+            for left, right in ((-GATE_END, -lining), (lining, GATE_END)):
+                solids += planks(left, right, SILL - 0.01, TOP - PLATE + 0.01, 60, face, skin - 0.01, skin + 0.018)
+            solids += planks(-lining, lining, GATE_HEAD + PLATE - 0.01, TOP - PLATE + 0.01, 70, face, skin - 0.01, skin + 0.018)
     set_in(part, solids, lambda point: point)
 
 
@@ -269,8 +302,9 @@ def door_leaf(part):
         C.laid(part, solid)
 
 
-BUILD = {"wall": (wall, {}), "wall-half": (wall_half, {"wide": C.WIDE / 2}), "wall-window": (wall_window, {"window": True}), "corner": (corner, {}),
-         "gate": (gate, {}), "door-leaf": (door_leaf, {"plaster": False, "leaf": True})}
+PLASTERED = {"wall": (wall, {}), "wall-half": (wall_half, {"wide": C.WIDE / 2}), "wall-window": (wall_window, {"window": True}), "corner": (corner, {}), "gate": (gate, {})}
+BUILD = {**PLASTERED, **{"board-" + name: (partial(make, planked=True), {**sheet, "planked": True}) for name, (make, sheet) in PLASTERED.items()},
+         "door-leaf": (door_leaf, {"plaster": False, "leaf": True})}
 
 
 def modelled(name, sheet):
@@ -281,13 +315,13 @@ def modelled(name, sheet):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Models Bree's inside walls, lime plaster in an oak frame, in the scans of the house kit (docs/current/house-parts.md) and writes one GLB each; never over an existing file")
+    parser = argparse.ArgumentParser(description="Models Bree's inside walls, lime plaster or planks in an oak frame, in the scans of the house kit (docs/current/house-parts.md) and writes one GLB each; never over an existing file")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--part", action="append", choices=PARTS)
+    parser.add_argument("--part", action="append", choices=tuple(BUILD))
     args = parser.parse_args(argv)
     if not os.path.isfile(ATLAS):
         raise SystemExit("bree_wall_parts: %s is missing, nothing written (tools/store.sh pull)" % ATLAS)
-    names = args.part or list(PARTS)
+    names = args.part or list(BUILD)
     os.makedirs(args.out, exist_ok=True)
     for name in names:
         if os.path.exists(os.path.join(args.out, name + ".glb")):

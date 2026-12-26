@@ -219,6 +219,12 @@
    "shape": "arch",
    "width": 2.7
   },
+  "house_parts/bree/board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
   "house_parts/bree/gate": {
    "depth": 1.28,
    "height": 2.7,
