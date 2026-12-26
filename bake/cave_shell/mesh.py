@@ -1759,7 +1759,7 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
 def spread(f, pts, tri, line, to, way, height, still=None):
     """The points of a floor's or a roof's plan mesh where they stand between the walls, its outline's (`line`) at `to`: drawn after the walls
     (drag()), turned cells back (untangle.py), at the `height` of (the place the walls moved each to, where it stands). Those that lie
-    `still` stand as in the unparted roof, but where a brow's edge turned their cells over."""
+    `still` stand as in the unparted roof; where a brow's edge turns their cells over they give way in plan and keep their height."""
     inner = np.ones(len(pts), bool)
     inner[line] = False
     px, py = drag(pts, inner, line, to, way)
@@ -1771,8 +1771,7 @@ def spread(f, pts, tri, line, to, way, height, still=None):
     left = in_neck(f, px, py) & ~in_neck(f, x, y)
     v = np.stack([x, height(np.where(left, x, px), np.where(left, y, py), x, y), -y], axis=1)
     if still is not None:
-        stayed = (x[still] == px[still]) & (y[still] == py[still])
-        v[still[stayed]] = kept[stayed]
+        v[still, 1] = kept[:, 1]
     v[line] = to
     return v, x, y
 
