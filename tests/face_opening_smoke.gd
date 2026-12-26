@@ -80,6 +80,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var level: Array[String] = []
 	var toward_nobody: int = 0
 	var gated: int = 0
+	var into_a_room: Array[String] = []
 	for id: String in layout.room_table.ids():
 		if not catalogue.drawn(id) or layout.ground.surfaced(id) or BakedRooms.sky(catalogue, id) != BakedRooms.UNDERGROUND:
 			continue
@@ -89,7 +90,9 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if not bool(step.get("face", false)):
 				if leads_away(catalogue, id, side):
 					level.append("%s %s" % [id, Grid.SIDES[side]])
-				for opening: Vector3 in MapRoomView.level_step(catalogue, id, side).get("openings", [] as Array[Vector3]):
+				for opening: Vector3 in MapRoomView.level_step(catalogue, id, side).get("blind", [] as Array[Vector3]):
+					if room_behind(catalogue, id, side, opening.z):
+						into_a_room.append("%s %s" % [id, Grid.SIDES[side]])
 					gated += 1
 					(doorways.get_or_add(id, []) as Array).append([side, opening])
 				continue
@@ -129,6 +132,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(int(unfound["sides"]) > 0, "no unfound hidden way on a level side was looked at")
 	check_eq(unfound["dark"], [] as Array[String], "unfound hidden ways that cut a hole or stand a dark")
 	print("unfound hidden sides looked at: %d" % int(unfound["sides"]))
+	check(into_a_room.is_empty(), "no dark stands on a level side into the room beside: %s" % ", ".join(into_a_room))
 	check(gated > 0, "no walled level side with a way elsewhere was looked at")
 	print("baked sides level with a way elsewhere: %d" % gated)
 	print("holes cut toward a room across that is not drawn: %d" % toward_nobody)

@@ -721,9 +721,15 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	if pieces.wall_layout(pieces.key_of(ways, id, side)).is_empty():
 		return step
 	var blind: Array[Vector3] = []
-	step["openings"] = own_openings(catalogue, id, side, step, blind)
-	step["blind"] = blind
+	var openings: Array[Vector3] = own_openings(catalogue, id, side, step, blind)
+	var bare := func(opening: Vector3) -> bool: return not room_beside(catalogue, id, side, opening.z)
+	step["openings"] = openings.filter(bare)
+	step["blind"] = blind.filter(bare)
 	return step
+
+static func room_beside(catalogue: MapCatalogue, id: String, side: int, high: float) -> bool:
+	return catalogue.layout.beside(id, side).any(func(other: String) -> bool:
+		return catalogue.drawn(other) and absf(catalogue.layout.ground.floor_gap(other, id)) < high)
 
 static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdges, id: String, across: String, side: int, window: Dictionary) -> float:
 	var mine: Vector2 = layout.rect_of(id).get_center()
