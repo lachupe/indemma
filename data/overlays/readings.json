@@ -3666,7 +3666,15 @@
 		"mume:9123190": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Under the Tower (11492, tharbad), a building: proofreading class A1 (I1), \"down here and a lot\"; roofed and indoors."
+			"suppress": ["lumber"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["tharbad_wall_iron_ring"], "anchor": "wall", "side": "west", "along": 0.25, "off": 0.65, "up": 1.45, "facing": 0.0, "height": 0.78, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11492 Under the Tower, 2026-12-26): \"On the wall, you notice some big iron rings.\""},
+				{"prop": "wall_relief", "pieces": ["tharbad_wall_iron_ring"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.65, "up": 1.45, "facing": 0.0, "height": 0.78, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11492 Under the Tower, 2026-12-26): \"On the wall, you notice some big iron rings.\""},
+				{"prop": "wall_relief", "pieces": ["tharbad_wall_iron_ring"], "anchor": "wall", "side": "west", "along": 0.75, "off": 0.65, "up": 1.45, "facing": 0.0, "height": 0.78, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11492 Under the Tower, 2026-12-26): \"On the wall, you notice some big iron rings.\""},
+				{"prop": "wall_relief", "pieces": ["tharbad_worm_eaten_planks"], "anchor": "floor", "at": [-1.5, -6.35], "facing": 6.0, "height": 0.42, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11492 Under the Tower, 2026-12-26): \"Against the south wall, some worm-eaten planks are lying in the mud.\""},
+				{"prop": "wall_relief", "pieces": ["tharbad_mud_tracks"], "anchor": "floor", "at": [-2.2, 4.4], "facing": 12.0, "height": 0.09, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11492 Under the Tower, 2026-12-26): \"As you look to the north you see some tracks on the floor.\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Under the Tower (11492, tharbad), a building: proofreading class A1 (I1), \"down here and a lot\"; roofed and indoors. FEAT.633 (2026-12-26): wall iron rings, south worm-eaten planks, north mud tracks; suppress carpenter lumber stock. Keeps concealed up trapdoor and east skull door clear."
 		},
 		"mume:9183627": {
 			"environment": "interior",
@@ -5060,6 +5068,39 @@
 				{"prop": "wall_relief", "pieces": ["tharbad_alley_west_gate"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 3.75, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11502 The Sharp Knife Alley, 2026-12-26): \"There is a gate to your west and the alley continues north and south.\""}
 			],
 			"note": "FEAT.633 (Tharbad, 2026-12-26): The Sharp Knife Alley (11502) shut square-headed west gate tied into the Block A house wall. Undo: drop this entry"
+		},
+		"mume:3153083": {
+			"curated": true,
+			"suppress": ["archway", "signpost"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["tharbad_chief_arch_pier_west"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 3.65, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11509 Master Road, 2026-12-26): \"To the north, however, a dominating white archway boasts of the importance of what must lay beyond. Beneath the intricate column designs and ornate imbedded metal swords lies a bronzed sign of warning.\""},
+				{"prop": "wall_relief", "pieces": ["tharbad_chief_arch_pier_east"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 3.65, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11509 Master Road, 2026-12-26): \"To the north, however, a dominating white archway boasts of the importance of what must lay beyond. Beneath the intricate column designs and ornate imbedded metal swords lies a bronzed sign of warning.\""},
+				{"prop": "wall_relief", "pieces": ["tharbad_chief_arch_crown"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.0, "up": 3.42, "facing": 0.0, "height": 2.03, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11509 Master Road, 2026-12-26): \"To the north, however, a dominating white archway boasts of the importance of what must lay beyond. Beneath the intricate column designs and ornate imbedded metal swords lies a bronzed sign of warning.\""},
+				{"prop": "wall_relief", "pieces": ["tharbad_chief_bronze_sign"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.58, "up": 3.44, "facing": 0.0, "height": 0.52, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11509 Master Road, 2026-12-26): \"lies a bronzed sign of warning.\""}
+			],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): Master Road (11509) white archway framing the Inner Yard north opening with carved column piers, embedded metal swords, and bronzed warning sign; suppress generic archway and fingerpost. Undo: drop this entry"
+		},
+		"mume:12464393": {
+			"curated": true,
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["tharbad_wall_marks"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.0, "up": 1.35, "facing": 0.0, "height": 1.55, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11547 West Alley, 2026-12-26): \"The alley is next to the western city wall. There are some marks on it.\""}
+			],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): West Alley (11547) chalked and incised marks flush on the western city wall face (x=-9.50). Undo: drop this entry"
+		},
+		"mume:4431368": {
+			"curated": true,
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["tharbad_red_wall_marks"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.0, "up": 1.98, "facing": 0.0, "height": 2.1213, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11518 Shadows' Street, 2026-12-26): \"You notice red marks on the wall to the east.\""}
+			],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): Shadows' Street (11518, dims [1.0,0.5], room_scale 0.7071) dark red marks flush on the east Inner Yard wall face (x=+8.00). Undo: drop this entry"
+		},
+		"mume:11514935": {
+			"curated": true,
+			"suppress": ["notice"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["tharbad_wall_letters"], "anchor": "wall", "side": "north", "along": 0.145, "off": 0.05, "up": 1.55, "facing": 0.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11521 Main Street, 2026-12-26): \"At the corner of main street and the alley there are some letters written on the wall.\""}
+			],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): Main Street (11521) scrawled wall letters beside the NW corner post at Shadows' Street; suppress freestanding wooden notice board. Undo: drop this entry"
 		}
 	},
 	"schema": 2,

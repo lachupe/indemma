@@ -16,6 +16,16 @@ PARTS = (
     ("tharbad_gloomy_window_lower", "gloomy-window-lower.glb", "wall", 1),
     ("tharbad_gloomy_window_upper", "gloomy-window-upper.glb", "wall", 1),
     ("tharbad_alley_west_gate", "alley-west-gate.glb", "wall", 2),
+    ("tharbad_chief_arch_pier_west", "chief-arch-pier-west.glb", "post", 3),
+    ("tharbad_chief_arch_pier_east", "chief-arch-pier-east.glb", "post", 3),
+    ("tharbad_chief_arch_crown", "chief-arch-crown.glb", "arch", 3),
+    ("tharbad_chief_bronze_sign", "chief-bronze-sign.glb", "wall", 3),
+    ("tharbad_wall_iron_ring", "wall-iron-ring.glb", "wall", 3),
+    ("tharbad_worm_eaten_planks", "worm-eaten-planks.glb", "bench", 3),
+    ("tharbad_mud_tracks", "mud-tracks.glb", "block", 3),
+    ("tharbad_wall_marks", "wall-marks.glb", "wall", 3),
+    ("tharbad_red_wall_marks", "red-wall-marks.glb", "wall", 3),
+    ("tharbad_wall_letters", "wall-letters.glb", "wall", 3),
 )
 
 
@@ -44,7 +54,10 @@ class TharbadDetailsTest(unittest.TestCase):
         boxes = []
         size = [1.0, 1.0] if dims is None else dims
         for item in self.readings[room_key]["hand"]:
-            boxes.extend(tharbad_details.wall_anchor_world_aabbs(item, size, self.bounds, self.rules_kinds, self.imported))
+            if item["anchor"] == "wall":
+                boxes.extend(tharbad_details.wall_anchor_world_aabbs(item, size, self.bounds, self.rules_kinds, self.imported))
+            else:
+                boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, size, self.bounds, self.rules_kinds, self.imported))
         return boxes
 
     def test_glbs_are_deterministic_watertight_single_node_with_zero_floor_clear(self) -> None:
@@ -155,6 +168,99 @@ class TharbadDetailsTest(unittest.TestCase):
         for x in (-4.5, -2.5, 0.0, 2.5, 4.5):
             for z in (-7.5, -4.0, 0.0, 4.0, 7.5):
                 self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
+
+    def test_11509_master_road_archway_frames_inner_yard_opening(self) -> None:
+        key = "mume:3153083"
+        row = self.readings[key]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertEqual(row["suppress"], ["archway", "signpost"])
+        inner = _load("data/house_kit/outer_crowns.json")["spaces"]["space:the-inner-yard"]
+        opening = inner["opening"]
+        half_open = float(opening["width"]) * 0.5
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+        boxes = self._world_boxes(key)
+        self.assertEqual(len(boxes), 4)
+        by_name = {name: (lo, hi) for name, lo, hi in boxes}
+        self.assertLessEqual(float(by_name["tharbad_chief_arch_pier_west"][1][0]), -half_open)
+        self.assertGreaterEqual(float(by_name["tharbad_chief_arch_pier_east"][0][0]), half_open)
+        for name in ("tharbad_chief_arch_crown", "tharbad_chief_bronze_sign"):
+            lo, _hi = by_name[name]
+            self.assertGreater(float(lo[1]), float(opening["height"]))
+            self.assertGreater(float(lo[1]), rivendell_landmarks.STAND_HIGH)
+        self.assertGreater(float(by_name["tharbad_chief_arch_crown"][1][1]), 3.90)
+        for x in (-1.05, 0.0, 1.05):
+            for z in (-8.0, -5.0, -2.5, 0.0):
+                self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
+        for x in (-7.5, -4.0, 0.0, 4.0, 7.5):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, 0.0)), (x, 0.0))
+
+    def test_11492_under_the_tower_preserves_concealed_ways_and_interior(self) -> None:
+        key = "mume:9123190"
+        row = self.readings[key]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertEqual(row["environment"], "interior")
+        self.assertIn("A1: hand entry", row["note"])
+        self.assertEqual(row["suppress"], ["lumber"])
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+        boxes = self._world_boxes(key)
+        self.assertEqual(len(boxes), 5)
+        rings = [b for b in boxes if b[0] == "tharbad_wall_iron_ring"]
+        self.assertEqual(len(rings), 3)
+        self.assertEqual(sorted(round(0.5 * (float(b[1][2]) + float(b[2][2])), 2) for b in rings), [-4.0, 0.0, 4.0])
+        for _name, lo, hi in rings:
+            self.assertLess(float(lo[0]), -7.5)
+            self.assertGreater(float(hi[0]), -7.5)
+        planks = next(b for b in boxes if b[0] == "tharbad_worm_eaten_planks")
+        self.assertGreater(float(planks[1][2]), 5.5)
+        tracks = next(b for b in boxes if b[0] == "tharbad_mud_tracks")
+        self.assertLess(float(tracks[2][2]), -2.5)
+        self.assertLess(float(tracks[2][1]), rivendell_landmarks.STAND_LOW)
+        for pt in ((0.0, 0.0, 0.0), (5.05, 0.0, -5.05), (1.70, 0.0, -2.25), (6.5, 0.0, 0.0)):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), pt)
+
+    def test_11547_11518_11521_wall_marks_and_corner_letters(self) -> None:
+        w_key = "mume:12464393"
+        self.assertEqual(overlay_check.patch_error(self.readings[w_key]), "")
+        w_boxes = self._world_boxes(w_key)
+        self.assertEqual(len(w_boxes), 1)
+        _wn, wlo, whi = w_boxes[0]
+        self.assertLess(float(wlo[0]), -9.50)
+        self.assertGreater(float(whi[0]), -9.50)
+        for z in (-7.5, -3.5, 0.0, 3.5, 7.5):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(w_boxes, (0.0, 0.0, z)), z)
+
+        s_key = "mume:4431368"
+        self.assertEqual(overlay_check.patch_error(self.readings[s_key]), "")
+        s_dims = self.layout[s_key]["size"]["cells"]
+        self.assertEqual(s_dims, [1.0, 0.5])
+        s_boxes = self._world_boxes(s_key, s_dims)
+        self.assertEqual(len(s_boxes), 1)
+        _sn, slo, shi = s_boxes[0]
+        self.assertLess(float(slo[0]), 8.0)
+        self.assertGreater(float(shi[0]), 8.0)
+        self.assertGreater(float(slo[1]), 1.35)
+        self.assertLess(float(shi[1]), 3.00)
+        self.assertGreater(float(slo[2]), -4.0)
+        self.assertLess(float(shi[2]), 4.0)
+        for z in (-3.5, 0.0, 3.5):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(s_boxes, (0.0, 0.0, z)), z)
+
+        m_key = "mume:11514935"
+        self.assertEqual(overlay_check.patch_error(self.readings[m_key]), "")
+        self.assertEqual(self.readings[m_key]["suppress"], ["notice"])
+        m_boxes = self._world_boxes(m_key)
+        self.assertEqual(len(m_boxes), 1)
+        _mn, mlo, mhi = m_boxes[0]
+        self.assertGreater(float(mlo[0]), -7.44)
+        self.assertLess(float(mhi[0]), -4.00)
+        self.assertLess(float(mlo[2]), -8.00)
+        self.assertGreater(float(mhi[2]), -8.00)
+        for pt in ((-7.5, 0.0, 0.0), (0.0, 0.0, 0.0), (7.5, 0.0, 0.0), (0.0, 0.0, 7.5)):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(m_boxes, pt), pt)
 
 
 if __name__ == "__main__":

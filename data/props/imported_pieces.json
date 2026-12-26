@@ -15842,6 +15842,116 @@
 			"kit": "tharbad-details-1226",
 			"item": 3,
 			"what": "shut square-headed stone-framed double oak and forged-iron gate tied into Block A house wall for The Sharp Knife Alley (11502)"
+		},
+		"tharbad_chief_arch_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/tharbad_details/chief-arch-pier-west.glb",
+			"width": 1.22,
+			"depth": 1.14,
+			"height": 3.65,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 4,
+			"what": "carved pale marble west arch pier with fluted column and embedded metal sword for Master Road (11509)"
+		},
+		"tharbad_chief_arch_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/tharbad_details/chief-arch-pier-east.glb",
+			"width": 1.22,
+			"depth": 1.14,
+			"height": 3.65,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 5,
+			"what": "carved pale marble east arch pier with fluted column and embedded metal sword for Master Road (11509)"
+		},
+		"tharbad_chief_arch_crown": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/tharbad_details/chief-arch-crown.glb",
+			"width": 5.5,
+			"depth": 1.18,
+			"height": 2.03,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 6,
+			"what": "dominating white marble arch crown with carved voussoirs and crossed embedded swords for Master Road (11509)"
+		},
+		"tharbad_chief_bronze_sign": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/chief-bronze-sign.glb",
+			"width": 1.28,
+			"depth": 0.29,
+			"height": 0.52,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 7,
+			"what": "patinated riveted bronze warning plaque mounted beneath the arch crown for Master Road (11509)"
+		},
+		"tharbad_wall_iron_ring": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/wall-iron-ring.glb",
+			"width": 0.4813,
+			"depth": 0.7965,
+			"height": 0.78,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 8,
+			"what": "forged rusted-iron wall ring on bolted plate for Under the Tower (11492)"
+		},
+		"tharbad_worm_eaten_planks": {
+			"stand_in": "bench",
+			"path": "res://assets/house_parts/tharbad_details/worm-eaten-planks.glb",
+			"width": 2.6769,
+			"depth": 1.02,
+			"height": 0.42,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 9,
+			"what": "worm-eaten damp planks resting in mud against the south wall of Under the Tower (11492)"
+		},
+		"tharbad_mud_tracks": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tharbad_details/mud-tracks.glb",
+			"width": 1.17,
+			"depth": 3.0208,
+			"height": 0.09,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 10,
+			"what": "low staggered wet-mud track impressions leading north on the floor of Under the Tower (11492)"
+		},
+		"tharbad_wall_marks": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/wall-marks.glb",
+			"width": 2.8,
+			"depth": 0.235,
+			"height": 1.55,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 11,
+			"what": "chalked and incised tally marks on the western city wall of West Alley (11547)"
+		},
+		"tharbad_red_wall_marks": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/red-wall-marks.glb",
+			"width": 2.6,
+			"depth": 0.245,
+			"height": 1.5,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 12,
+			"what": "dark dried-crimson red marks and drip streaks on the east wall of Shadows' Street (11518)"
+		},
+		"tharbad_wall_letters": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/wall-letters.glb",
+			"width": 2.4,
+			"depth": 1.31,
+			"height": 1.15,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 13,
+			"what": "scrawled chalk and charcoal corner letters on the north street wall of Main Street (11521)"
 		}
 	}
 }
