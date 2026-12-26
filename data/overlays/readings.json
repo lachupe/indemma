@@ -1316,6 +1316,31 @@
 			"suppress": ["fountain"],
 			"note": "hand entry, 2026-10-08 (the prominent statues; docs/statues/prominent-statues.md section 4): The Courtyard (8005, Rivendell): \"You see a magnificent fountain to the north\" is the one fountain of the Fountain Square (8006) beside it, where the copper Ulmo stands; none here."
 		},
+		"mume:16630917": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): The Courtyard (8010): \"You see a magnificent fountain to the south-west\" refers to Fountain Square (8006), none here. Undo: drop this entry"
+		},
+		"mume:14627220": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): The Courtyard (8013): \"You see a magnificent fountain to the north-west\" refers to Fountain Square (8006), none here. Undo: drop this entry"
+		},
+		"mume:8979223": {
+			"curated": true,
+			"suppress": ["crops"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): Peaceful Stretch in the River Bruinen (7987, water): \"To the south a few crop fields lie\" refers to the southern bank, not crops in the river. Undo: drop this entry"
+		},
+		"mume:11214676": {
+			"curated": true,
+			"suppress": ["crops"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): Bottom of a Steep Path (7997, road): \"Eastwards it passes through some fields\" refers to the fields east of the path, none on the trail. Undo: drop this entry"
+		},
+		"mume:7743079": {
+			"curated": true,
+			"suppress": ["flowers"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): Muezza's Sanctuary (113475, indoors): \"Flowerbeds surround the windows\" are outside the windows, not inside the room. Undo: drop this entry"
+		},
 		"mume:2674694": {
 			"curated": true,
 			"ceiling_rise": 6,
@@ -1385,8 +1410,19 @@
 		},
 		"mume:11697272": {
 			"curated": true,
-			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Aboard the Ferry (at the quay in Forlond) (1711), aboard by its name; Ferry Quay (1661), which it leaves for, lies east of it on MMapper's grid",
+			"suppress": ["boat"],
+			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Aboard the Ferry (at the quay in Forlond) (1711), aboard by its name; Ferry Quay (1661), which it leaves for, lies east of it on MMapper's grid. FEAT.633 (2026-12-26): suppress stray boat prop on top of the ferry deck.",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["north", "south", "west"]}
+		},
+		"mume:8517471": {
+			"curated": true,
+			"suppress": ["boat"],
+			"note": "FEAT.633 (Grey Havens, 2026-12-26): Light Court (1645) is a round stone plaza; \"The quay, lined with boats of all sizes, begins to the south\" refers to the south quay, not a boat on the plaza. Undo: drop this entry"
+		},
+		"mume:15686679": {
+			"curated": true,
+			"suppress": ["statue"],
+			"note": "FEAT.633 (Grey Havens, 2026-12-26): Isolated House (110583) mentions small finely-carved wooden figures on the hearth mantle, not a full-size statue. Undo: drop this entry"
 		},
 		"mume:7810462": {
 			"add": ["bridge:stone@east"],
@@ -1717,6 +1753,26 @@
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Training Room (102533, fornost), a building: proofreading class A1 (I1), \"The room is mostly unfurnished\"; roofed and indoors."
+		},
+		"mume:10128062": {
+			"curated": true,
+			"suppress": ["smithy"],
+			"note": "FEAT.633 (Fornost, 2026-12-26): Craftsmen's Alley (3876): \"coming from a smithy north of the street\" refers to the smithy north of here, none in the alley. Undo: drop this entry"
+		},
+		"mume:2496138": {
+			"curated": true,
+			"suppress": ["ale_barrels"],
+			"note": "FEAT.633 (Bree, 2026-12-26): Lodging Foyer (117080) is the lodging reception plateau of the Prancing Pony Inn (bar is in 117610); suppress stray rent ale_barrels. Undo: drop this entry"
+		},
+		"mume:8314730": {
+			"curated": true,
+			"suppress": ["landing"],
+			"note": "FEAT.633 (Bree, 2026-12-26): Mason Road (117628): \"Just off the road to the north a large dock sticks out over the water\" refers to the dock north off the road, none in the street. Undo: drop this entry"
+		},
+		"mume:13833775": {
+			"curated": true,
+			"suppress": ["hedge"],
+			"note": "FEAT.633 (Bree, 2026-12-26): South Mason Road (117635): \"To the west, a line of hedges can just be seen between the rows of houses\" refers to distant hedges west, none in the street. Undo: drop this entry"
 		},
 		"mume:2584259": {
 			"environment": "interior",
@@ -2059,7 +2115,8 @@
 		"mume:10640846": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Rivendell Tailor Shop (8011, rivendell), a building: proofreading class A1 (I1), \"The back of this spacious room\"; roofed and indoors."
+			"suppress": ["anvil", "shield"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Rivendell Tailor Shop (8011, rivendell), a building: proofreading class A1 (I1), \"The back of this spacious room\"; roofed and indoors. FEAT.633 (2026-12-26): suppress stray armour-shop anvil and shield in the tailor shop."
 		},
 		"mume:10664016": {
 			"add": ["bridge_cross"],
@@ -2195,13 +2252,15 @@
 			"sky": "roofed",
 			"boundaries": {"north": "none", "east": "none", "south": "none", "west": "none"},
 			"curated": true,
+			"suppress": ["ale_barrels"],
 			"hand": [{"prop": "stall", "pieces": ["lorien_hall_pavilion"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 8.15, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"Built of the finest wood covered with intricate carvings, with windows made of coloured glass\""}],
-			"note": "hand entry, 2026-12-24, FEAT.751: A Wooden Pavilion (119481) is one piece on the lawn, round and open to the south and west where its ways lead, so the bake builds no house there. It was `environment` interior by FIX.50 (2026-10-03, the user: \"most rooms lack roofs\"); the pavilion has its roof, so the sky stays `roofed`: no rain, snow or open sky shows under it. Undo: put `environment` interior back and drop the rest."
+			"note": "hand entry, 2026-12-24, FEAT.751: A Wooden Pavilion (119481) is one piece on the lawn, round and open to the south and west where its ways lead, so the bake builds no house there. It was `environment` interior by FIX.50 (2026-10-03, the user: \"most rooms lack roofs\"); the pavilion has its roof, so the sky stays `roofed`: no rain, snow or open sky shows under it. FEAT.633 (2026-12-26): suppress stray rent ale_barrels in the elven guest pavilion. Undo: put `environment` interior back and drop the rest."
 		},
 		"mume:11387321": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Kevlar's Fine Armour (1634, grey-havens), a building: proofreading class A1 (I1), \"Kevlar's armour shop which specializes\"; roofed and indoors."
+			"suppress": ["anvil"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Kevlar's Fine Armour (1634, grey-havens), a building: proofreading class A1 (I1), \"Kevlar's armour shop which specializes\"; roofed and indoors. FEAT.633 (2026-12-26): forge is in a back room, suppress stray showroom anvil."
 		},
 		"mume:11396600": {
 			"environment": "interior",
@@ -2276,7 +2335,33 @@
 		"mume:12282911": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Humble Workshop (11580, tharbad), a building: proofreading class A1 (I1), \"a small, dimly lit room\"; roofed and indoors."
+			"suppress": ["guild_banner"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Humble Workshop (11580, tharbad), a building: proofreading class A1 (I1), \"a small, dimly lit room\"; roofed and indoors. FEAT.633 (2026-12-26): dimly lit workshop with knives, mannequin and dress, suppress stray scout guild_banner."
+		},
+		"mume:2476211": {
+			"curated": true,
+			"suppress": ["anvil"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Armoury (11497) is a showroom with armours on the wall behind the counter, no forge; suppress stray armour-shop anvil. Undo: drop this entry"
+		},
+		"mume:7993036": {
+			"curated": true,
+			"suppress": ["ruins"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Black Moon Street (11524): \"South of here you see some burned down ruins\" refers to the ruins south of the alley, none in the street. Undo: drop this entry"
+		},
+		"mume:6157068": {
+			"curated": true,
+			"suppress": ["cage", "counter"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Stable (11534) is a big stable with many small stalls and hay; suppress stray pet-shop cage and counter. Undo: drop this entry"
+		},
+		"mume:6493003": {
+			"curated": true,
+			"suppress": ["anvil", "weapon_rack"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Weapon Shop (11556): \"The room is completely empty. All you see is a big counter to the east\"; suppress stray weapon-shop anvil and rack. Undo: drop this entry"
+		},
+		"mume:16134547": {
+			"curated": true,
+			"suppress": ["ale_barrels"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): Tharbad's Reception (11559) is an upstairs reception desk room; suppress stray rent ale_barrels. Undo: drop this entry"
 		},
 		"mume:12294030": {
 			"environment": "interior",
@@ -2291,7 +2376,8 @@
 		"mume:12322771": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Faldor's Fine Weapons (1676, grey-havens), a building: proofreading class A1 (I1), \"exit from the small shop\"; roofed and indoors."
+			"suppress": ["anvil"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Faldor's Fine Weapons (1676, grey-havens), a building: proofreading class A1 (I1), \"exit from the small shop\"; roofed and indoors. FEAT.633 (2026-12-26): small showroom for elven weapons, suppress stray anvil."
 		},
 		"mume:12417593": {
 			"add": ["bridge@east"],
@@ -2355,7 +2441,8 @@
 		"mume:13131583": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Crown of Arnor Inn (3926, fornost), a building: proofreading class A1 (I1), \"this large rectangular room\"; roofed and indoors."
+			"suppress": ["ale_barrels"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Crown of Arnor Inn (3926, fornost), a building: proofreading class A1 (I1), \"this large rectangular room\"; roofed and indoors. FEAT.633 (2026-12-26): food and drinks are served east in 102616, suppress stray rent ale_barrels in reception."
 		},
 		"mume:13156908": {
 			"sky": "roofed",
@@ -2857,7 +2944,8 @@
 		"mume:2510496": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Fishnet Reception (1768, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
+			"suppress": ["ale_barrels"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Fishnet Reception (1768, grey-havens), a building: proofreading class A1 (I2); roofed and indoors. FEAT.633 (2026-12-26): bar is downstairs, suppress stray ale_barrels."
 		},
 		"mume:2536506": {
 			"environment": "interior",
@@ -3156,7 +3244,8 @@
 		"mume:541645": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The King's Armoury (3887, fornost), a building: proofreading class A1 (I1), \"display of shields and fine\"; roofed and indoors."
+			"suppress": ["anvil"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The King's Armoury (3887, fornost), a building: proofreading class A1 (I1), \"display of shields and fine\"; roofed and indoors. FEAT.633 (2026-12-26): showroom displaying shields and chain mail, suppress stray armour-shop anvil."
 		},
 		"mume:5422399": {
 			"environment": "interior",
@@ -3252,7 +3341,8 @@
 		"mume:6457160": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Reception (1675, grey-havens), a building: proofreading class A1 (I1), \"The Inn is downstairs\"; roofed and indoors."
+			"suppress": ["ale_barrels"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Reception (1675, grey-havens), a building: proofreading class A1 (I1), \"The Inn is downstairs\"; roofed and indoors. FEAT.633 (2026-12-26): inn is downstairs, suppress stray ale_barrels."
 		},
 		"mume:6527585": {
 			"environment": "interior",
@@ -3509,7 +3599,8 @@
 		"mume:8861838": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Imladris Private Guest Rooms (8046, rivendell), a building: proofreading class A1 (I1), \"private room here\"; roofed and indoors."
+			"suppress": ["ale_barrels"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Imladris Private Guest Rooms (8046, rivendell), a building: proofreading class A1 (I1), \"private room here\"; roofed and indoors. FEAT.633 (2026-12-26): suppress stray inn ale_barrels in quiet guest chambers."
 		},
 		"mume:8875886": {
 			"sky": "roofed",
@@ -4660,11 +4751,16 @@
 		},
 		"mume:13325595": {
 			"curated": true,
-			"suppress": ["fountain"],
+			"suppress": ["fountain", "trough"],
 			"hand": [
 				{"prop": "fountain", "pieces": ["lorien_stone_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"In the centre of the low green hollow stands a single white basin\""}
 			],
-			"note": "hand entry, 2026-12-24: At the Mirror of Galadriel (21967) has its basin. Undo: drop this row."
+			"note": "hand entry, 2026-12-24: At the Mirror of Galadriel (21967) has its basin; FEAT.633 (2026-12-26) also suppresses duplicate baked trough. Undo: drop this row."
+		},
+		"mume:4637073": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"note": "FEAT.633 (Lorien, 2026-12-26): At the Home of Celeborn and Galadriel (22009): \"Just north of the mallorn lies a white fountain\" refers to The Shimmering Fountain (22010) north of here, none in 22009. Undo: drop this entry"
 		},
 		"mume:10019152": {
 			"curated": true,
