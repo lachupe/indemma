@@ -11,12 +11,12 @@ topic_plan: "self"
 fast_check: "walker smoke with an off-middle opening"
 deep_check: "walk 101335 east after the bake of FIX.1719"
 track: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "6a24060722f4 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4aa81ade6cd9", "verdict": "land", "check": ["way_models_walk_smoke", "knob_seat_smoke"], "remaining": "lands with its bake; fronts left alone are FIX.1748 and FIX.1749", "source": "storage/topics/bugfixing-1224b/review-independent-1740b.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6a24060722f4 2026-12-26"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: lands with its bake; fronts left alone are FIX.1748 and FIX.1749; a review of what landed (39 commit(s) with changes after the judged 4aa81ade6cd9) \u00b7 planned: scenario \u00b7 The figure walks through the drawn opening of 101335 east"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1740 — The figure walks out through a side's old middle, not through its drawn opening: walker, far ways and model footing still ask the cell's middle
