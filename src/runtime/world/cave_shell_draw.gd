@@ -178,6 +178,14 @@ func bed_of(colour: String) -> Material:
 		_materials[key] = RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers())
 	return _materials[key]
 
+func end_dark_of(colour: String) -> Material:
+	var key: String = colour + " end"
+	if not _materials.has(key):
+		var end: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
+		CaveLight.lose_face(end)
+		_materials[key] = end
+	return _materials[key]
+
 func material_for(batch: int, colour: String) -> Material:
 	match batch:
 		CaveShellMeshes.FLOOR:
@@ -188,6 +196,8 @@ func material_for(batch: int, colour: String) -> Material:
 			return dark_material()
 		CaveShellMeshes.BED:
 			return bed_of(colour)
+		CaveShellMeshes.END, CaveShellMeshes.END_HIGH:
+			return end_dark_of(colour)
 	return material_of(colour)
 
 func forget(frame: String) -> void:

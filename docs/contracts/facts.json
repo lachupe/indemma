@@ -2313,6 +2313,26 @@
    "state": "settled"
   },
   {
+   "id": "cave.blind_end_dark",
+   "sees": "a cave way that ends blind, with nothing drawn across its side, ends in the shell's unlit dark, seen from inside the way only; an unfound hidden way shows nothing, since only its own patch holds its end",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:walls",
+   "record": "data/world/cave_shell.bin (batches cave|end and cave|end_high)",
+   "readers": [
+    "src/runtime/world/cave_shell_draw.gd:end_dark_of",
+    "bake/tools/cave_shell_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/test_cave_shell_shipped.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (every ray down a blind way hits the dark end first; a way that leads on and an unfound hidden way have none)",
+   "ticket": "FIX.1796",
+   "state": "settled"
+  },
+  {
    "id": "cave.opening_crown",
    "sees": "the shape of the rock at a cave's opening: where a side between two rooms the shell draws is open, framed or shut by a leaf, the hollow ends at the opening's own height (its way record's) under a rounded, ragged crown of rock and narrows there to its width, so no square slot runs up to the roof; and the ground of a room lies level up to the rock toward a neighbour with no way between them",
    "stage": "cave shell",
@@ -11326,6 +11346,7 @@
     "src/runtime/render/map_lighting.gd",
     "src/runtime/render/opening_dark.gd",
     "src/runtime/world/cave_shell_draw.gd:dark_material",
+    "src/runtime/world/cave_shell_draw.gd:end_dark_of",
     "src/runtime/rooms/room_ceiling.gd:material_for",
     "src/runtime/world/place_envelope.gd:canopy_material",
     "src/runtime/world/surround_field.gd"

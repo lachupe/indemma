@@ -109,6 +109,8 @@ uniform int floor_hole_count = 0;
 uniform vec4 secret_cuts[24];
 uniform int secret_cut_count = 0;
 instance uniform float uncut = 0.0;
+uniform bool lost_face = false;
+uniform vec3 lost_colour : source_color;
 
 bool cut_away(vec3 world, vec3 eye, vec2 lens, float pixel) {
 	vec3 line = cut_focus - eye;
@@ -237,4 +239,11 @@ void fragment() {
 	ALBEDO = to_output(dusting(albedo, world, face));
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);
 	SPECULAR = mix(mix(mix(0.12, SMOOTH_SPECULAR, smooth_share), 0.35, wet), CRYSTAL_SPECULAR, crystal);
+	if (lost_face) {
+		ALBEDO = vec3(0.0);
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		EMISSION = to_output(srgb_in(lost_colour));
+		FOG = vec4(0.0);
+	}
 }

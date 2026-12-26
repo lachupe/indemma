@@ -46,6 +46,10 @@ const FADE: Color = Color(0.03, 0.028, 0.026)
 static func lost_ceiling() -> StandardMaterial3D:
 	return MaterialLibrary.standard(UNSEEN, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG)
 
+static func lose_face(rock: ShaderMaterial) -> void:
+	rock.set_shader_parameter("lost_face", true)
+	rock.set_shader_parameter("lost_colour", UNSEEN)
+
 static func lost_toned() -> StandardMaterial3D:
 	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG
 		| MaterialLibrary.VERTEX_COLOURS)

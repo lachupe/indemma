@@ -52,6 +52,21 @@ def segment_hits(p0, p1, v, tri):
     return C.segment_hits(p0, p1, v, tri)
 
 
+ENDS = ("end", "end_high")
+
+
+def first_hit(parts, start, end):
+    """The name of the mesh part the segment start -> end (x, height, -y) meets first, None where it meets none."""
+    a, d = np.asarray(start, float), np.subtract(end, start)
+    best = (np.inf, None)
+    for name, (v, _n, tri) in parts.items():
+        tri = tri[segment_hits(start, end, v, tri)]
+        for p, q, r in v[tri]:
+            normal = np.cross(q - p, r - p)
+            best = min(best, (float(np.dot(p - a, normal) / np.dot(d, normal)), name), key=lambda row: row[0])
+    return best[1]
+
+
 def broken(f):
     xs, ys = f.grid()
     X, Y = np.meshgrid(xs, ys)
@@ -1183,6 +1198,48 @@ class Rules(unittest.TestCase):
         f = StoreyField(p, 0)
         (cx, cy), (hx, hy) = cave.centre, cave.half
         self.assertGreater(float(f(np.array([cx - hx - STUB_PAST - 1.0]), np.array([cy]))[0]), 0.0, "the blind way west ends in rock")
+
+    def test_a_blind_way_ends_in_the_shells_dark_from_its_foot_to_its_head(self):
+        for side in ("north", "east", "south", "west"):
+            with self.subTest(side=side):
+                cave = room(1, 10, 10)
+                p = place([cave])
+                p.stubs.append(("1", R.STEP[side], "open", "99"))
+                f = StoreyField(p, 0)
+                parts = mesh.build(f)
+                (cx, cy), (dx, dy) = cave.centre, R.STEP[side]
+                sx, sy = R.side_point(cave, R.STEP[side])
+                for height in (0.6, 1.1, 1.8, 2.4):
+                    for off in (-0.8, 0.0, 0.8):
+                        start = (cx + dy * off, height, -(cy + dx * off))
+                        end = (sx + dx * 3.0 + dy * off, height, -(sy + dy * 3.0 + dx * off))
+                        self.assertIn(first_hit(parts, start, end), ENDS, (height, off))
+                for name in ENDS:
+                    if name in parts:
+                        v, _n, tri = parts[name]
+                        mid = v[tri].mean(axis=1)
+                        past = (mid[:, 0] - sx) * dx + (-mid[:, 2] - sy) * dy
+                        self.assertGreater(float(past.min()), STUB_PAST - 0.5, "the dark is the way's end alone")
+
+    def test_a_way_that_leads_on_has_no_dark_end(self):
+        cave = room(1, 10, 10)
+        sky = R.Room("2", "Meadow", "FIELD", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "built", False, sky="open")
+        hall = R.Room("3", "Hall", "INDOORS", 8.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")
+        for name, other, side in (("the next cave", room(4, 10, 11), "north"), ("open country", sky, "east"), ("a built room", hall, "west")):
+            with self.subTest(name):
+                p = place([cave, other], [("1", other.id)] if other.shell else ())
+                if not other.shell:
+                    p.stubs.append(("1", R.STEP[side], "open", other.id))
+                self.assertEqual(set(mesh.build(StoreyField(p, 0))) & set(ENDS), set())
+
+    def test_an_unfound_hidden_blind_way_shows_no_dark(self):
+        cave = room(1, 10, 10)
+        p = place([cave])
+        p.secrets = [("1", R.STEP["east"], "east", "99")]
+        main = StoreyField(p, 0)
+        self.assertEqual(set(mesh.build(main)) & set(ENDS), set(), "the storey's own tiles hold the way as solid rock")
+        [(_key, _row, raw)] = secrets.patches(p, 0, main=main)
+        self.assertTrue(set(packing.unpack_tile(raw)) & {packing.BATCHES.get(name) for name in ENDS}, "found, its patch ends in the dark")
 
     def test_an_outside_cell_never_overlaps_a_frame_room(self):
         from bake.side_pieces import shell_rock

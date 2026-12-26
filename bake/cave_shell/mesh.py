@@ -46,6 +46,7 @@ HEAD_LEAN = 1.9
 DOME = 0.14            # how far a tall wall curves in, per unit of height past the plain cave's
 VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright and its rim narrows to nothing
 OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
+CAP_SHORT, CAP_WANDER, CAP_ASIDE = 0.1, 2.0, 1.0
 END_NEAR = 1.0       # units off a way out's flat end, or off a side into a built room, over which its wall comes upright
 OPEN_LEVEL = 2.0     # units off a side into a built room over which the cave's ground comes level with the room's floor
 JAMB_STEP = fields.JAMB_STEP
@@ -1087,6 +1088,27 @@ def without_open(tri, first, n, gap):
     return tri[~gap[(tri - first) % n].all(axis=1)]
 
 
+def hollow_beyond(f, side, step):
+    past = np.arange(fields.STUB_PAST - CAP_SHORT, fields.STUB_PAST + CAP_WANDER, GRID / 2)
+    return bool((f(side[0] + step[0] * past, side[1] + step[1] * past) < 0).all())
+
+
+def past_blind_end(f, px, py):
+    on = np.zeros(np.shape(px), bool)
+    for (bx, by), (dx, dy), wide in getattr(f, "blind_ends", []):
+        if hollow_beyond(f, (bx, by), (dx, dy)):
+            continue
+        past = (px - bx) * dx + (py - by) * dy - fields.STUB_PAST
+        aside = np.abs((px - bx) * dy - (py - by) * dx)
+        on |= (past > -CAP_SHORT) & (past < CAP_WANDER) & (aside < wide + CAP_ASIDE)
+    return on
+
+
+def at_cap(tri, first, on):
+    end = on[(tri - first) % len(on)].all(axis=1) if len(tri) else np.zeros(0, bool)
+    return tri[~end], tri[end]
+
+
 LEAN_SCAN, LEAN_STEP, LEAN_SHARE = 6.0, 0.25, 0.8   # units in from a wall its lean's room is looked for, between the looks, share of it taken
 
 
@@ -1229,6 +1251,7 @@ def walls(f, loops, own, seed):
     both; column_bounds() keeps a point within its neighbours' half-planes, led by a smooth bound that never reaches them, so neighbouring
     columns never cross."""
     low_v, low_i, high_v, high_i, rim_v, rim_i, feet, heads = [], [], [], [], [], [], [], []
+    low_end, high_end = [], []
     low_n = high_n = rim_n = 0
     for lp, mine in zip(loops, own, strict=True):
         px, py = lp[:, 0], lp[:, 1]
@@ -1273,14 +1296,19 @@ def walls(f, loops, own, seed):
         bottom = foot[:, 1]
         low = [foot] + [row(bottom + (top - bottom) * r / LOW_ROWS) for r in range(1, LOW_ROWS + 1)]
         low_v.append(np.concatenate(low))
-        low_i.append(without_open(quads(low_n, LOW_ROWS, n), low_n, n, gap))
+        cap = past_blind_end(f, px, py)
+        lit, end = at_cap(without_open(quads(low_n, LOW_ROWS, n), low_n, n, gap), low_n, cap)
+        low_i.append(lit)
+        low_end.append(end)
         low_n += (LOW_ROWS + 1) * n
         rows = int(np.ceil(float(np.max(ce - top)) / HIGH_STEP))
         rows = max(rows, ARCH_ROWS) if rows > 0 and ((arch > 0.0) | (tunnel > 0.0)).any() else rows
         if rows > 0:
             high = [row(top + (ce - top) * r / rows) for r in range(rows + 1)]
             high_v.append(np.concatenate(high))
-            high_i.append(without_open(quads(high_n, rows, n), high_n, n, gap | in_open(f, px, py)))
+            lit, end = at_cap(without_open(quads(high_n, rows, n), high_n, n, gap | in_open(f, px, py)), high_n, cap)
+            high_i.append(lit)
+            high_end.append(end)
             high_n += (rows + 1) * n
         back = np.empty(n, np.int64)
         back[order] = np.arange(n)
@@ -1310,9 +1338,12 @@ def walls(f, loops, own, seed):
         rim_n += 2 * n
     empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
     if not low_v:
-        return empty, empty, empty, feet, heads
-    return (np.concatenate(low_v), np.concatenate(low_i)), \
-        ((np.concatenate(high_v), np.concatenate(high_i)) if high_v else empty), (np.concatenate(rim_v), np.concatenate(rim_i)), feet, heads
+        return empty, empty, empty, empty, empty, feet, heads
+    low = (np.concatenate(low_v), np.concatenate(low_i))
+    high = (np.concatenate(high_v), np.concatenate(high_i)) if high_v else empty
+    end = (low[0], np.concatenate(low_end))
+    end_high = (high[0], np.concatenate(high_end)) if high_end else empty
+    return low, high, (np.concatenate(rim_v), np.concatenate(rim_i)), end, end_high, feet, heads
 
 
 def open_voids(parts, rects):
@@ -1349,7 +1380,7 @@ def build(f, seed=SEED):
     loops = [f.soften(plan_pts[ids]) for ids in plan_loops]
     coarse = len(plan_pts)
     plan_pts, plan_tri, plan_cell, plan_loops, loops = finer(f, plan_pts, plan_tri, plan_cell, plan_loops, loops)
-    wall, high, rim, feet, heads = walls(f, loops, [ids < coarse for ids in plan_loops], seed)
+    wall, high, rim, end, end_high, feet, heads = walls(f, loops, [ids < coarse for ids in plan_loops], seed)
     rim = off_built(f, rim)
     used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
     (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None)
@@ -1372,7 +1403,8 @@ def build(f, seed=SEED):
     # Under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow.
     bed = grid_mesh(CX[::2, ::2], CY[::2, ::2], water_bed(f, CX, CY, floor)[::2, ::2] - BED_UNDER,
                     ((CF > -BED_INTO) & (M < -GRID) & ~built)[::2, ::2], True)
-    parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
+    parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed,
+             "end": end, "end_high": end_high}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
     return shaded(parts)
 
@@ -1526,7 +1558,7 @@ def under_built_above(f, part):
     return v, tri[~into]
 
 
-HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid")
+HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid", "end", "end_high")
 DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's column, a built room) an edge may end
 
 
