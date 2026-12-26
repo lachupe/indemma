@@ -10,38 +10,21 @@ verification: {}
 ---
 
 # PERF.228 — Attribute the first visible frame freeze before changing shader or tile scheduling
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User on 2026-12-26 · “Ok, go ahead. Write down exact implementation details. Spread the tickets amongst claude sessions. You control, they implement”. Isolate the first visible frame freeze before changing scheduling. Preserve ADR 0539 and all rendering choices.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Diagnostic opt-in only. Arm before first visible work, include the first few frames and stop automatically. Match process frame, render boundaries, existing FrameBudget timing, tile fill and all five pipeline request deltas. Buffer observations until the measurement window closes. No per-piece logging, forced sync, readback or changes to the work order.
+- Distinguish wall time, nested scopes and sampled main-thread waits. Preserve unknown when signals or platform measurements are absent. A futex sample is not a pipeline timer. Do not equate requests to driver misses. Distinguish previous-frame data from the frame being built. Do not attribute a stall from adjacency alone.
+- No cost beyond a disabled guard on normal runs. No new overlay, setting, user data or changes to startup pacing. No changes to the in-flight cache or frame-budget branches.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Synthetic traces with a delayed post-draw, overlapping scopes, missing samples, counter resets and disabled mode. After both reviews, one serial diagnostic start on the same renderer and isolated cache. Check frame coverage, worst-frame split and remaining uncertainty. Preserve the existing tour proof.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Laptop Performance board 95b681834b07, four warm runs. One 15,439 ms frame includes 8,177 ms draw, 1,999 ms room tiles, 1,899 ms cover and 1,710 ms side fill. The 9,074 ms futex observation overlaps that accounting. Eighteen surface requests across neighbouring frames. Inspect map_window.gd:480–504, side_draw.gd:136 and frame_budget.gd:629–636. Own a focused helper and test and minimum hook in unclaimed map_window.gd or tools/perf_tour.gd. Submit local SHA to shader lead before any Godot run.
