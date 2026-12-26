@@ -497,6 +497,7 @@ def read_owner(face, owner, outside):
 
 
 def one_wall(record, a, b):
+    street_kit = ""
     a_id, b_id = str(record.get("a", "")), str(record.get("b", ""))
     pair_a = paired_kit(a) if a else None
     pair_b = paired_kit(b) if b else None
@@ -510,7 +511,10 @@ def one_wall(record, a, b):
         if by != "group" and stands.get("walled") and (stands.get("says") or stands.get("rock") or uncut):
             face["inner"] = True
         else:
-            read_owner(face, owner, by == "building")
+            kit = str(owner.get("kit", ""))
+            if by == "hand" and owner.get(STANDS, {}).get("walled") and not (stands.get("walled") or stands.get("rock")) and wall_kits.outside_kit(kit) != kit:
+                street_kit = wall_kits.outside_kit(kit)
+            read_owner(face, owner, by == "building" or bool(street_kit))
             face["of"] = a_id if side == "a" else b_id
     else:
         side, by = ("a" if a else "b"), "alone"
@@ -523,6 +527,7 @@ def one_wall(record, a, b):
     for face in (a, b):
         face.pop(STANDS, None)
     record["owned_by"] = {"room": a_id if side == "a" else b_id, "by": by}
+    return street_kit
 
 
 def of(step, rid, side, narrowed=False, walled_arch=False):
@@ -810,7 +815,7 @@ def wear(step, record, narrowing):
     a, b = record.get("kit_a", {}), record.get("kit_b", {})
     if not a and not b:
         return False
-    one_wall(record, a, b)
+    street_kit = one_wall(record, a, b)
     for face, other in ((a, b), (b, a)):
         if face:
             kit = str(face["kit"])
@@ -825,7 +830,7 @@ def wear(step, record, narrowing):
         record["outside_bare"] = wall_kits.bare_outside(str(a["kit"]))
     owner, other = owner_first(record)
     outside = str(record.get("outside_kit", "")) if wall_kits.inside_kit(str(record.get("outside_kit", ""))) else ""
-    standing = outside or pair_standing(a, b)
+    standing = street_kit or outside or pair_standing(a, b)
     if standing:
         record["side_kit"] = standing
     else:

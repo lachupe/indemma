@@ -407,7 +407,7 @@ def record(world, e):
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
     for k, o in (("b", "a"), ("a", "b")):
         if k not in faces and o in faces:
-            outside = e.get("outside_kit") if o == "a" and "outside_kit" in e else (wall_kits.outer_kit(faces[o]["kit"]) or faces[o]["kit"])
+            outside = e.get("outside_kit") if o == "a" and "outside_kit" in e else (wall_kits.outer_kit(faces[o]["kit"]) or wall_kits.outside_kit(faces[o]["kit"]))
             faces[k] = outer_face(faces[o], outside, bool(e.get("outside_bare")) if o == "a" else False)
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
