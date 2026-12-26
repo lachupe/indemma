@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found
 
 26 December, against ADR 0083 and the user's "never a single archway": built archways at 112241 (opening in a palisade), 7871 ("the wall was broken to form an archway", a hacked dungeon wall), 119274 ("empty doorways") and 119144 (troll caves), 116454 west and 109584 north. Rule: data/props/registry.json "exit:opening" -> archway, applied in bake/props/decide.py about line 693; bake/edges/doors.py way_reading() then makes a wooden arch of a timber one. Suppressed by hand at 112241 and 7871 only. Root: what an opening becomes must follow what bounds the room (palisade: a gap or gate; cave rock: the mouth; hewn wall: a doorway). Related: built hearths where the words say fire pit (118888, 118892 suppressed).
+
+## Rule built (2026-12-26)
+
+feat/orc-walls-776-1226, commit 6a4c14d172: a doorway, opening or portal reading no longer makes an archway; only words that name an arch, arcade or gateway do (bake/props/decide.py, outcome no_arch). 804 archway items at sides: 549 drop in 491 rooms, 255 stay. Not baked. After the bake look at the about 76 sides that also carried an arch model file.
