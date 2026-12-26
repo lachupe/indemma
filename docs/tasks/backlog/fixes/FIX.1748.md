@@ -10,12 +10,12 @@ verification: {"test": "way_models_walk_smoke fails on misaligned footprint fron
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures after bake"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ab800d69a115", "verdict": "hold", "check": ["way_models_walk_smoke"], "remaining": "a placed front's opening recorded only with its face in the room or a real door, never a spot outside the room; the smoke fails on the raw place", "source": "storage/topics/bugfixing-1224b/review-independent-1748.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
 stage: "in-progress"
 branch: "fix/1748-house-front-walk-1225"
 worktree: "mume3d-bf-1748"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225", "started": "2026-12-26T00:14:09Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "7c5e93026bf9", "verdict": "hold", "check": ["way_models_walk_smoke"], "remaining": "17760 north and 8344 west walk beside their door now.", "source": "storage/topics/bugfixing-1224b/review-independent-1748.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1748 — A house front placed by the room's footprint stands beside or over the end of its walk
@@ -61,6 +61,19 @@ Source: storage/topics/bugfixing-1224b/review-independent-1740b.md and 1740-find
 - verdict: hold
 - check: way_models_walk_smoke
 - remaining: a placed front's opening recorded only with its face in the room or a real door, never a spot outside the room; the smoke fails on the raw place
+- source: storage/topics/bugfixing-1224b/review-independent-1748.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 7c5e93026bf9 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 7c5e93026bf9
+- verdict: hold
+- check: way_models_walk_smoke
+- remaining: 17760 north and 8344 west walk beside their door now.
 - source: storage/topics/bugfixing-1224b/review-independent-1748.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
