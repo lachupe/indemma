@@ -258,7 +258,12 @@ func check_quit() -> void:
 	warmup.sentinel_key = "test|device"
 	warmup.pipeline_cache_file = cache
 	warmup.seal.settle_ms = 0
-	var save := func() -> void: FileAccess.open(cache, FileAccess.WRITE).store_string("compiled so far")
+	var save := func() -> void:
+		var data := PackedByteArray()
+		data.resize(PipelineCacheSeal.VULKAN_HEADER_BYTES + 16)
+		data.encode_u32(0, PipelineCacheSeal.VULKAN_MAGIC)
+		data.encode_u32(4, 16)
+		FileAccess.open(cache, FileAccess.WRITE).store_buffer(data)
 	warmup.seal.trigger = func() -> void:
 		saves[0] += 1
 		process_frame.connect(save, CONNECT_ONE_SHOT)

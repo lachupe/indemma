@@ -61,8 +61,6 @@ const WALK: String = "user://warm_walk.json"
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
 const LEAVE_MOST_MS: int = 30000
-const LEAVE_QUIET_MS: int = 10000
-const PLAY_QUIET_MS: int = 3000
 ## A pass is cold (cold_by()) where no stamp of a pass gone through exists for this device (a first start, a new
 ## driver), or where the engine's shader cache (rendering/shader_compiler/shader_cache/enabled) gained a file during
 ## the set (some shader was compiled from its source: a new Godot, a changed shader). The time a pipeline took is no
@@ -153,7 +151,7 @@ enum Pass { BACKGROUND, PLAIN }
 const HOLD_NAMES: Dictionary[String, Hold] = {"blind": Hold.BLIND, "none": Hold.NONE, "hidden": Hold.HIDDEN}
 const PASS_NAMES: Dictionary[String, Pass] = {"background": Pass.BACKGROUND, "plain": Pass.PLAIN}
 
-enum Stage { OFF, PUMP, KICK, MARK, ATTACH, REVEAL, PLAIN, CLEAR, AWAIT_VIEW, HOLD, OPEN, STEP, CLOSE, JUDGE }
+enum Stage { OFF, PUMP, KICK, MARK, ATTACH, REVEAL, PLAIN, CLEAR, AWAIT_VIEW, HOLD, OPEN, STEP, CLOSE, JUDGE, SAVE }
 ## What each stage does in a frame, for the log's line (the longest frame's stage).
 const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the view's first frames",
 	Stage.KICK: "making the materials", Stage.MARK: "waiting for the compiler", Stage.ATTACH: "putting a batch on the stage",
@@ -161,7 +159,7 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 	Stage.CLEAR: "taking the pass's own view down", Stage.AWAIT_VIEW: "waiting for the load",
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown",
-	Stage.JUDGE: "reading the shaders' text"}
+	Stage.JUDGE: "reading the shaders' text", Stage.SAVE: "saving the pipeline cache before the world is shown"}
 const UNDRAWN_HELD: Array[Stage] = [Stage.OPEN, Stage.STEP]
 
 var record_all: bool = false
@@ -342,9 +340,11 @@ var _pass_entered: bool = false
 var _start_watched: bool = false
 var _start_open: bool = false
 var _settled_ms: int = -1
-## The project's own chunk while `--pipeline-cache-chunk` holds another.
 var _chunk_in_play: bool = false
 var _chunk_own: float = -1.0
+var _world_shown: bool = false
+var _after_save: Stage = Stage.AWAIT_VIEW
+var _stamp_saved: bool = false
 var _view_built: bool = false
 var _view_opened: bool = false
 var _hold_started_ms: int = 0
@@ -486,6 +486,8 @@ func start_settled(land_idle: bool, now_ms: int = Time.get_ticks_msec()) -> void
 		StartLadder.clean(ladder_path)
 
 func raise_chunk() -> void:
+	if _world_shown:
+		return
 	_keep_own_chunk()
 	_chunk_in_play = false
 	var mb: float = chunk_mb if chunk_mb > 0.0 else _chunk_own
@@ -1273,7 +1275,7 @@ func _free_view() -> void:
 ## Whether the load should wait before it opens the view: the set is still being compiled, or (Hold.HIDDEN) the
 ## pass's own view is still being taken down.
 func holding_load() -> bool:
-	return stage != Stage.OFF and (not set_done or stage == Stage.CLEAR)
+	return stage != Stage.OFF and (not set_done or stage in [Stage.CLEAR, Stage.SAVE])
 
 func view_opening(viewport: Viewport, device: bool = RenderingServer.get_rendering_device() != null) -> void:
 	report_shader("view_open", "stage=%s cold=%s" % [Stage.keys()[stage], cold])
@@ -1362,6 +1364,8 @@ func _let_go() -> void:
 		RenderingServer.frame_pre_draw.disconnect(_mask)
 
 func _released() -> void:
+	_world_shown = true
+	restore_chunk()
 	if _released_frames >= 0:
 		return
 	_released_frames = 0
@@ -1646,6 +1650,15 @@ func _advance(frame_ms: float) -> void:
 				_free_view()
 			elif _wait_frames >= 6:
 				stage = Stage.AWAIT_VIEW
+		Stage.SAVE:
+			if let_in_pressed or not seal.running():
+				_piece = ""
+				_wait_frames = 0
+				if _view_opened:
+					_released()
+					stage = Stage.CLOSE
+				else:
+					stage = _after_save
 		Stage.AWAIT_VIEW:
 			pass
 		Stage.HOLD:
@@ -1790,10 +1803,14 @@ func _end_set() -> void:
 	if _view_opened:
 		_released()
 		stage = Stage.CLOSE
-	elif hold == Hold.HIDDEN and _view != null:
-		stage = Stage.CLEAR
-	else:
-		stage = Stage.AWAIT_VIEW
+		return
+	stage = Stage.CLEAR if hold == Hold.HIDDEN and _view != null else Stage.AWAIT_VIEW
+	if not capped and not let_in_pressed and pipeline_cache_state(cache_file()) != "off":
+		_after_save = stage
+		stage = Stage.SAVE
+		_piece = "the pipeline cache's save"
+		seal.proves = true
+		_begin_seal(true)
 
 func _close() -> void:
 	_building = true
@@ -1814,20 +1831,18 @@ func _close() -> void:
 	if features_compiled.is_valid():
 		features_compiled.call(feature_groups)
 	stage = Stage.OFF
-	if not capped and not sentinel_key.is_empty() and _stamps_anew():
+	if not capped and not sentinel_key.is_empty() and _stamps_anew() and not _stamp_saved:
 		_stamp_owed = true
-		if not tail_done or pipeline_cache_state(cache_file()) == "off":
-			_begin_seal()
+		if pipeline_cache_state(cache_file()) == "off":
+			_stamp_owed = false
+			_stamp_through()
 	print(summary())
 
 func cache_file() -> String:
 	return pipeline_cache_file if not pipeline_cache_file.is_empty() else PipelineCacheSeal.file_of(pipeline_cache_folder)
 
-func _begin_seal() -> void:
-	if pipeline_cache_state(cache_file()) == "off":
-		_stamp_owed = false
-		_stamp_through()
-		return
+func _begin_seal(grows: bool) -> void:
+	seal.grows = grows
 	seal.begin(cache_file())
 
 func _stamp_through() -> bool:
@@ -1846,6 +1861,8 @@ func leaving() -> bool:
 	return _leaving_since_ms >= 0
 
 func keeps_compiled() -> bool:
+	if not is_inside_tree():
+		return false
 	var now: int = clock_ms.call()
 	if not leaving():
 		if warm_start:
@@ -1856,28 +1873,33 @@ func keeps_compiled() -> bool:
 		if pipeline_cache_state(cache_file()) == "off":
 			return false
 		_leaving_since_ms = now
-		seal.in_flight_ms = 0
-		seal.quiet_ms = PLAY_QUIET_MS if stage == Stage.OFF else LEAVE_QUIET_MS
 		seal.proves = true
-		seal.begin(cache_file())
+		if not seal.running():
+			_begin_seal(_stamp_owed)
+		seal.in_flight_ms = 0
 	return seal.running() and now - _leaving_since_ms <= LEAVE_MOST_MS
 
 func _tick_seal() -> void:
 	if not seal.tick():
 		return
-	if leaving() and stage != Stage.OFF:
+	var held: bool = stage == Stage.SAVE
+	if leaving() and stage != Stage.OFF and not held:
 		print("Shader warm-up: cut short by the quit after %d of %d kinds; the pipeline cache holds %.1f MB of them for the next start." % [
 			shown, total, maxi(seal.bytes, 0) / 1048576.0])
 		if seal.proven() and _notes():
 			pass_note.seal(_note_fields(), seal.bytes, cache_files)
 		return
 	if seal.bytes < 0:
-		print("Shader warm-up: no pipeline cache was saved; no stamp, the next start holds the world.")
+		print("Pipeline cache: no whole write seen after the ask, not counted as saved%s." % ("; no stamp" if held or _stamp_owed else ""))
 		return
-	if not _stamp_owed:
+	var stamps: bool = _stamp_owed or (held and _later.is_empty() and _stamps_anew() and not sentinel_key.is_empty())
+	if not stamps:
+		if held and seal.proven() and _notes():
+			pass_note.seal(_note_fields(), seal.bytes, cache_files)
 		print("Pipeline cache: saved, %.1f MB." % (seal.bytes / 1048576.0))
 		return
 	_stamp_owed = false
+	_stamp_saved = true
 	var stamped: bool = _stamp_through()
 	pass_note.drop()
 	print("Shader warm-up: the pipeline cache is saved with the pass's pipelines (%.1f MB); %s." % [seal.bytes / 1048576.0,
