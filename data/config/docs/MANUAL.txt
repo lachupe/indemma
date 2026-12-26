@@ -476,7 +476,7 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
   `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#event` `#unevent` `#include`
   `#uninclude` `#import` `#export` `#reload` `#rules` `#help` `#if` `#else` `#in` `#at`
 - **Text:** `#print` `#notice` `#banner` `#status` `#prompt` `#send` `#edit` `#complete` `#socials`
-- **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat`
+- **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
 - **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#dismiss` `#leave` `#back`
