@@ -46,3 +46,7 @@ Implemented: nothing
 Validation: none
 Next action: the table
 Blockers / unverified: none
+
+## Loaded world measurement, 2026-12-26
+
+Map stages grew by 1154 and 1169 MiB in Godot static counters on 7f443584cd. These are not retained sizes. First slice perf/169-world-accounting-1226 @ 6b804db7c6 measures one isolated normal reader graph before and after commit, counts last-reference releases, and separates recovery from unnamed bytes. See <storage>/topics/performance-laptop-1226/world-memory.md, review169.md and changes-review.md. Next: run tools/world_memory_probe.gd on a complete store, check >20 MiB categories and 10% residual. No packing decision yet.
