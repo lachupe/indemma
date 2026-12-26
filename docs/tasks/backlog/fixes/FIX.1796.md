@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## 2026-12-26 pictures and new scope
 
 106718 south itself is right: the brown shape is the way's closed rubble door; opened, the way is clear (pictures on 6db5f383fb). The ticket is now the about 100 flat way-out ends with no door leaf, about 1.2 past the side (111942 west, 2092 east), which read as a plain wall, and the sweep's 17 faces with rock before the window (not yet sorted). Scope set by the Bugfixing lead.
+
+## 2026-12-26 the 37 swept shell faces: no rock fault, do not sweep again
+
+The stored sweep (probe-935-ways) holds 37 shell faces, all hidden ways. Read with the found way's cut and each storey at its own height: 36 are clear from 1.5 before the side to 1.5 past it; 10333 east is grazed by 1 ray of 9 at 1.45 before. Accepted by the coordinating session. Faces (room direction): 10333 e, 10348 s, 104840 w, 105323 s, 105468 s, 105602 w, 105928 w, 106275 e, 106718 s, 107236 e/n/w, 107351 e, 107868 w, 107995 s, 108009 e, 108616 e, 108895 e/w, 109056 s, 109284 e, 110401 s, 110726 w, 111069 n, 111248 w, 111548 w, 112029 w, 112048 s, 112598 w, 1142 w, 114200 e, 1144 n, 116048 e, 119472 w, 119656 n, 123211 n, 17540 w.
