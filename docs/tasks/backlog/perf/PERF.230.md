@@ -10,38 +10,28 @@ verification: {}
 ---
 
 # PERF.230 — Account for and shorten cached shader replay without delaying nearby rooms
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 2026-12-26 · “Ok, go ahead. Write down exact implementation details. Spread the tickets amongst claude sessions. You control, they implement”. Shader lead controls integration. Intended session · Shader Performance Implementation after first-frame attribution. Queued pending preceding evidence and file ownership.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Depends on: PERF.226, PERF.228
+
+**4. Shorten cached replay without slowing rooms.** One Claude session after batches 1–3 on shader_warmup.gd:1567–1604,1689–1708,1877–1905. On four stamp matches, graphics lasted 273–328 s while tiles ran concurrently. Quiet was only 0.4–7.6 s. Of 96–101 batches, 90–99 were at minimum size. Pauses accounted for 74–102 s. Graphics ended 7–29 s after tiles. The unaccounted interval needs measurement. No promise of minutes off startup.
+
+- First partition elapsed time exclusively into pumping, binding, showing, markers, deliberate pause and waiting for the next eligible frame. Record tile load concurrently. Trace must leave overlap policy identical to production. Test whether whole-frame cost from unrelated work suppresses batch size. Only on trusted replay, budget by measured warm work and remaining frame headroom. Keep backpressure under load and prioritise first-use general keys. No skipping the tail or suppressing stale-stamp checks. A/B the same cache and room sequence, compare time to ring zero, visible stutters, graphics end minus tile end, total startup and peak memory. Reject an earlier finish bought by later rooms. Keep 0539 unchanged.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every replay interval attributed once, signed graphics versus tiles finish difference reported, replay shorter with no room, first-frame, peak-memory or coverage regression.
+- Preserve the launcher, connection and graphics rules in ADRs 0478, 0536 and 0539. Missing measurements stay unknown.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast check · shader_warmup_smoke and deterministic simulated frame, contention and timeout traces
+
+Deep check · Match initial caches, room and tile settings on repeated Mobile starts. Report exclusive stage times and time to usable ring zero.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+[Shader implementation order](../../../plan/shader-track.md#implementation-order--2026-12-26). Performance board 36b7e34ddc42 and 95b681834b07. These are implementation instructions and baselines, not a result.
