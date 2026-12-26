@@ -2321,6 +2321,14 @@
 			"sky": "roofed",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Circular Temple (3892, fornost), a building: proofreading class A1 (I1), \"This circular temple contain\"; roofed and indoors."
+,
+			"suppress": ["statue"],
+			"hand": [
+				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [-4.4, -4.4], "facing": 45.0, "height": 2.66, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
+				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [4.4, -4.4], "facing": 315.0, "height": 2.66, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
+				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 135.0, "height": 2.66, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."},
+				{"prop": "column", "pieces": ["fornost_valar_temple_statue"], "anchor": "floor", "at": [4.4, 4.4], "facing": 225.0, "height": 2.66, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3892 The Circular Temple): \"This circular temple contain statues and portraits of the Valar and the Maiar\"."}
+			]
 		},
 		"mume:11180868": {
 			"curated": true,
@@ -2842,6 +2850,10 @@
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Post Office (3883, fornost), a building: proofreading class A1 (I1), \"You have entered a big hall\"; roofed and indoors."
+,
+			"hand": [
+				{"prop": "workbench", "pieces": ["fornost_post_counter"], "anchor": "floor", "at": [0.0, 5.4], "facing": 0.0, "height": 2.18, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3883 Post Office): \"check here if somebody wrote a letter to you, or write one yourself to your friends in other cities far away.\""}
+			]
 		},
 		"mume:14628007": {
 			"add": ["drawbridge:rotten@north"],
@@ -3150,6 +3162,11 @@
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Under the Wall, between the Gates (3855, fornost), a building: proofreading class A1 (S2), \"between two portals\"; roofed and indoors."
+,
+			"hand": [
+				{"prop": "shelf", "pieces": ["fornost_wall_bronze_plaque"], "anchor": "floor", "at": [-7.4, 0.0], "facing": 0.0, "height": 1.82, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3855 Under the Wall, between the Gates): \"A bronze plaque is fixed on the wall.\""},
+				{"prop": "column", "pieces": ["fornost_overhead_machicolations"], "anchor": "wall", "side": "west", "along": 0.5, "off": 8.0, "up": 3.72, "facing": 0.0, "height": 0.36, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3855 Under the Wall, between the Gates): \"Glancing up you notice machicolations through which hot oil or missiles can be rained down upon an invading enemy.\""}
+			]
 		},
 		"mume:2268712": {
 			"up_a_tree": true,
@@ -3309,6 +3326,10 @@
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): City Council's Meeting Room (3884, fornost), a building: proofreading class A1 (I1), \"City Council's Meeting Room\"; roofed and indoors."
+,
+			"hand": [
+				{"prop": "workbench", "pieces": ["fornost_council_table"], "anchor": "floor", "at": [0.0, 2.2], "facing": 0.0, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3884 City Council's Meeting Room): \"This is where Fornost's magistrates gather, debate, and sometimes even come to a decision!\""}
+			]
 		},
 		"mume:3589345": {
 			"sky": "underground",
@@ -5808,6 +5829,13 @@
 				{"prop": "column", "pieces": ["bree_white_timber_ceiling"], "anchor": "wall", "side": "south", "along": 0.5, "off": 8.0, "up": 3.74, "facing": 0.0, "height": 0.355, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B7, 117705 White Timber House): \"and a more intricate pattern of triangles in the ceiling.\""}
 			],
 			"note": "Bree B7: White Timber House (117705) east/west double-cross wall frames and high overhead triangular ceiling truss."
+		},
+		"mume:10342579": {
+			"curated": true,
+			"hand": [
+				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.38, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
+			],
+			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
 		}
 	},
 	"schema": 2,

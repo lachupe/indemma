@@ -25,6 +25,10 @@ CANOPY_RED = "9e2a28"
 CANOPY_GOLD = "cfa03a"
 IRON = "3a4046"
 SAND = "bfa97c"
+MARBLE_WHITE = "e6e3da"
+PARCHMENT = "d8c9a3"
+SULPHUR_WATER = "c8c27a"
+BRONZE = "a87c3c"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -132,6 +136,78 @@ def fighting_pit() -> MeshBuilder:
     return mesh
 
 
+def valar_temple_statue() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.24, 0.0), 0.56, 0.52, STONE_DARK, 8)
+    _cylinder(mesh, (0.0, 0.24, 0.0), (0.0, 1.04, 0.0), 0.44, 0.42, STONE_LIGHT, 8)
+    _cylinder(mesh, (0.0, 1.04, 0.0), (0.0, 1.14, 0.0), 0.48, 0.48, MARBLE_WHITE, 8)
+    _cylinder(mesh, (0.0, 1.12, 0.0), (0.0, 2.04, 0.0), 0.24, 0.16, MARBLE_WHITE, 10)
+    _cylinder(mesh, (0.0, 2.02, 0.0), (0.0, 2.38, 0.0), 0.17, 0.20, MARBLE_WHITE, 10)
+    _cylinder(mesh, (0.0, 2.36, 0.0), (0.0, 2.64, 0.0), 0.11, 0.10, MARBLE_WHITE, 10)
+    _cylinder(mesh, (0.0, 2.58, 0.0), (0.0, 2.66, 0.0), 0.125, 0.125, GOLD, 10)
+    return mesh
+
+
+def council_table() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for lx in (-1.85, 0.0, 1.85):
+        for lz in (-0.62, 0.62):
+            _box(mesh, lx - 0.08, 0.0, lz - 0.08, lx + 0.08, 0.76, lz + 0.08, WOOD_DARK)
+    _box(mesh, -2.10, 0.76, -0.78, 2.10, 0.86, 0.78, WOOD)
+    _box(mesh, -1.96, 0.86, -0.66, 1.96, 0.885, 0.66, GOLD)
+    for sx in (-1.30, 0.0, 1.30):
+        _box(mesh, sx - 0.22, 0.885, -0.16, sx + 0.22, 0.92, 0.16, PARCHMENT)
+        for cz, back_z in ((-1.12, -1.32), (1.12, 1.32)):
+            _box(mesh, sx - 0.24, 0.0, cz - 0.22, sx + 0.24, 0.48, cz + 0.22, WOOD_DARK)
+            _box(mesh, sx - 0.24, 0.48, back_z - 0.06, sx + 0.24, 1.12, back_z + 0.06, WOOD)
+    return mesh
+
+
+def post_counter() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.90, 0.0, -0.36, 1.90, 0.98, 0.36, WOOD_DARK)
+    _box(mesh, -1.96, 0.98, -0.42, 1.96, 1.06, 0.42, WOOD)
+    _box(mesh, -1.86, 0.0, -1.16, 1.86, 2.18, -0.72, WOOD_DARK)
+    for sy in (0.60, 1.10, 1.60):
+        _box(mesh, -1.78, sy, -0.74, 1.78, sy + 0.06, -0.64, WOOD)
+        for px in (-1.35, -0.45, 0.45, 1.35):
+            _box(mesh, px - 0.24, sy + 0.06, -0.74, px + 0.24, sy + 0.24, -0.66, PARCHMENT)
+    for lx in (-0.85, 0.85):
+        _box(mesh, lx - 0.06, 0.0, 0.72, lx + 0.06, 0.76, 0.86, WOOD_DARK)
+    _box(mesh, -0.96, 0.76, 0.42, 0.96, 0.84, 0.92, WOOD)
+    _box(mesh, -0.30, 0.84, 0.54, 0.30, 0.88, 0.82, PARCHMENT)
+    return mesh
+
+
+def thermal_pool_rim() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.18, 0.0), 3.36, 3.36, STONE_DARK, 12)
+    _cylinder(mesh, (0.0, 0.18, 0.0), (0.0, 0.34, 0.0), 3.22, 3.22, STONE, 12)
+    _cylinder(mesh, (0.0, 0.34, 0.0), (0.0, 0.38, 0.0), 2.74, 2.74, SULPHUR_WATER, 12)
+    return mesh
+
+
+def wall_bronze_plaque() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -0.14, 0.0, -0.64, 0.14, 1.82, 0.64, STONE_DARK)
+    _box(mesh, 0.12, 0.96, -0.52, 0.20, 1.66, 0.52, STONE_LIGHT)
+    _box(mesh, 0.18, 1.04, -0.44, 0.24, 1.58, 0.44, BRONZE)
+    return mesh
+
+
+def overhead_machicolations() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for cx in (-2.05, 2.05):
+        _box(mesh, cx - 0.24, 0.0, -2.20, cx + 0.24, 0.36, 2.20, STONE_DARK)
+    for cz in (-2.05, 2.05):
+        _box(mesh, -1.84, 0.02, cz - 0.22, 1.84, 0.34, cz + 0.22, STONE)
+    for bx in (-1.20, -0.40, 0.40, 1.20):
+        _box(mesh, bx - 0.08, 0.08, -1.86, bx + 0.08, 0.28, 1.86, IRON)
+    for bz in (-1.20, 0.0, 1.20):
+        _box(mesh, -1.86, 0.10, bz - 0.07, 1.86, 0.26, bz + 0.07, IRON)
+    return mesh
+
+
 PARTS = {
     "jesters-stage": jesters_stage,
     "jesters-canopy": jesters_canopy,
@@ -139,6 +215,12 @@ PARTS = {
     "old-gateway-lintel": old_gateway_lintel,
     "crown-inn-sign": crown_inn_sign,
     "fighting-pit": fighting_pit,
+    "valar-temple-statue": valar_temple_statue,
+    "council-table": council_table,
+    "post-counter": post_counter,
+    "thermal-pool-rim": thermal_pool_rim,
+    "wall-bronze-plaque": wall_bronze_plaque,
+    "overhead-machicolations": overhead_machicolations,
 }
 
 

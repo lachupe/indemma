@@ -17012,6 +17012,72 @@
 			"kit": "rivendell-residual-c-1226",
 			"item": 10,
 			"what": "simple iron-banded dark-oak foot chest with bare lid for Ranger's Quarters (8040)"
+		},
+		"fornost_valar_temple_statue": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/fornost_round2/valar-temple-statue.glb",
+			"width": 1.12,
+			"depth": 1.12,
+			"height": 2.66,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 7,
+			"what": "carved white-marble Valar and Maiar alcove statue on stepped circular pedestal for The Circular Temple (3892)"
+		},
+		"fornost_council_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/council-table.glb",
+			"width": 4.2,
+			"depth": 2.76,
+			"height": 1.12,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 8,
+			"what": "carved oak Arnorian magistrate council table with six high-backed chairs and scrolls for City Council's Meeting Room (3884)"
+		},
+		"fornost_post_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/post-counter.glb",
+			"width": 3.92,
+			"depth": 2.08,
+			"height": 2.18,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 9,
+			"what": "oak postal counter with pigeonhole letter-sorting rack and public writing desk for Post Office (3883)"
+		},
+		"fornost_thermal_pool_rim": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/thermal-pool-rim.glb",
+			"width": 6.72,
+			"depth": 6.72,
+			"height": 0.38,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 10,
+			"what": "shallow octagonal dressed-stone thermal bath basin with warm pale-yellowish sulphur spring water for In the Pool (3915)"
+		},
+		"fornost_wall_bronze_plaque": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/fornost_round2/wall-bronze-plaque.glb",
+			"width": 0.38,
+			"depth": 1.28,
+			"height": 1.82,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 11,
+			"what": "stone-backed bronze wall plaque mounted along the gate passage for Under the Wall, between the Gates (3855)"
+		},
+		"fornost_overhead_machicolations": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/fornost_round2/overhead-machicolations.glb",
+			"width": 4.58,
+			"depth": 4.54,
+			"height": 0.36,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 12,
+			"what": "high overhead stone machicolation corbel frame and iron murder-hole grate for Under the Wall, between the Gates (3855)"
 		}
 	}
 }
