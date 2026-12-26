@@ -660,7 +660,7 @@ class OnASlab(unittest.TestCase):
     def test_the_wall_stands_to_its_height_over_the_slab_and_reaches_the_land_under_it(self):
         land = ground_of(lambda X, Y: np.where(X > CELL * 0.5, 7.0, 10.0))     # the house's cell lies 3 under its floor
         for scale in (None, 0.559):
-            with self.subTest(scale=scale), mock.patch.object(side_small, "scale_of", side_small.scale_of if scale is None else lambda w, e: scale):
+            with self.subTest(scale=scale), mock.patch.object(side_small, "scale_of", side_small.scale_of if scale is None else lambda w, e, fixed=scale: fixed):
                 level = self.walls({}, ground_of(lambda X, Y: 10.0 + 0.0 * X))
                 over = self.walls({"h": 10.0}, land)
                 self.assertTrue(level)

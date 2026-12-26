@@ -560,7 +560,7 @@ def tiers(lows, height, built, shared=True, slab=False):
         return [(hi - TIER_SINK, height + TIER_SINK, True)]
     if (rise + height) / height <= STRETCH_MOST:
         return [(lo, height + rise, False)]
-    if slab or shared and hi - low > sstand.FLOOR_AGREE:
+    if slab or (shared and hi - low > sstand.FLOOR_AGREE):
         return [(lo, hi - lo, False), (hi - TIER_SINK, height + TIER_SINK, True)]
     high = 0 if lows[0] >= lows[1] else 1
     out = []
