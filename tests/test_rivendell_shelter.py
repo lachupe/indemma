@@ -20,7 +20,7 @@ CELL_UNITS = 16.0
 
 PARTS = (
     ("rivendell_wayside_shelter_plinth", "wayside-shelter-plinth.glb", "block"),
-    ("rivendell_wayside_shelter_back", "wayside-shelter-back.glb", "bench"),
+    ("rivendell_wayside_shelter_back", "wayside-shelter-back.glb", "block"),
     ("rivendell_wayside_shelter_col_outer_w", "wayside-shelter-col-outer-w.glb", "post"),
     ("rivendell_wayside_shelter_col_inner_w", "wayside-shelter-col-inner-w.glb", "post"),
     ("rivendell_wayside_shelter_col_inner_e", "wayside-shelter-col-inner-e.glb", "post"),

@@ -27,7 +27,7 @@ PARTS = (
     ("bree_road_oak_tree", "road-oak-tree.glb", "broadleaf", 3),
     ("bree_walking_stick_statue", "walking-stick-statue.glb", "post", 3),
     ("bree_hitching_post", "hitching-post.glb", "fence", 3),
-    ("bree_training_wooden_horse", "training-wooden-horse.glb", "bench", 4),
+    ("bree_training_wooden_horse", "training-wooden-horse.glb", "block", 4),
     ("bree_climbing_wall", "climbing-wall.glb", "wall", 4),
     ("bree_animal_track_plaques", "animal-track-plaques.glb", "wall", 4),
     ("bree_water_saw_frame", "water-saw-frame.glb", "block", 4),

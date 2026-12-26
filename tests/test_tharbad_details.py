@@ -21,7 +21,7 @@ PARTS = (
     ("tharbad_chief_arch_crown", "chief-arch-crown.glb", "arch", 3),
     ("tharbad_chief_bronze_sign", "chief-bronze-sign.glb", "wall", 3),
     ("tharbad_wall_iron_ring", "wall-iron-ring.glb", "wall", 3),
-    ("tharbad_worm_eaten_planks", "worm-eaten-planks.glb", "bench", 3),
+    ("tharbad_worm_eaten_planks", "worm-eaten-planks.glb", "block", 3),
     ("tharbad_mud_tracks", "mud-tracks.glb", "block", 3),
     ("tharbad_wall_marks", "wall-marks.glb", "wall", 3),
     ("tharbad_red_wall_marks", "red-wall-marks.glb", "wall", 3),

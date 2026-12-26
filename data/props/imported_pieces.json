@@ -15554,7 +15554,7 @@
 			"what": "two-step pale stone plinth for Path Bordered by Pine Trees (101333) wayside shelter"
 		},
 		"rivendell_wayside_shelter_back": {
-			"stand_in": "bench",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-back.glb",
 			"width": 3.21,
 			"depth": 0.645,
@@ -15939,7 +15939,7 @@
 			"what": "forged rusted-iron wall ring on bolted plate for Under the Tower (11492)"
 		},
 		"tharbad_worm_eaten_planks": {
-			"stand_in": "bench",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/tharbad_details/worm-eaten-planks.glb",
 			"width": 2.6769,
 			"depth": 1.02,
@@ -16115,7 +16115,7 @@
 			"what": "wide three-post oak hitching rail with dug post-holes, rope tethers, and hoofprints for Western Square (117728)"
 		},
 		"bree_training_wooden_horse": {
-			"stand_in": "bench",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/bree_details/training-wooden-horse.glb",
 			"width": 0.7832,
 			"depth": 1.6409,
@@ -16170,7 +16170,7 @@
 			"what": "five-post row of solid barked log roof columns on stone padstones with knee braces and roof plate for Long Dusty Sawmill (117706)"
 		},
 		"fornost_library_portico_steps": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/library-portico-steps.glb",
 			"width": 4.2,
 			"depth": 1.4,
@@ -16192,7 +16192,7 @@
 			"what": "massive Dunedain stone portico column flanking the Great Library entrance on Guild Street (3895)"
 		},
 		"fornost_arnor_square_pedestal": {
-			"stand_in": "statue",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arnor-square-pedestal.glb",
 			"width": 2.4,
 			"depth": 1.5,
@@ -16203,7 +16203,7 @@
 			"what": "massive rectangular pale stone pedestal bearing a bronze plaque in Arnor Square (3894)"
 		},
 		"fornost_ulmo_floor_mosaic": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/ulmo-floor-mosaic.glb",
 			"width": 3.8,
 			"depth": 3.8,
@@ -16214,7 +16214,7 @@
 			"what": "flat inlaid stone floor mosaic of Ulmo with waves and golden trident in Entrance to the Thermal Baths (3914)"
 		},
 		"fornost_oil_winch": {
-			"stand_in": "table",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/oil-winch.glb",
 			"width": 2.3,
 			"depth": 1.2,
@@ -16225,7 +16225,7 @@
 			"what": "timber trunnion winch rig holding a tilting iron oil cauldron in Above the Gate of Fornost (17857)"
 		},
 		"fornost_murder_grate": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/murder-grate.glb",
 			"width": 2.4,
 			"depth": 1.0,
@@ -16236,7 +16236,7 @@
 			"what": "flat recessed iron murder-hole grate strip in the floor of Above the Gate of Fornost (17857)"
 		},
 		"fornost_sanctuary_chandelier": {
-			"stand_in": "lamp",
+			"stand_in": "item",
 			"path": "res://assets/house_parts/fornost_landmarks/sanctuary-chandelier.glb",
 			"width": 1.53,
 			"depth": 1.53,
@@ -16247,7 +16247,7 @@
 			"what": "sparkling tiered crystal and gilded-ring chandelier with scented candles for A Dimly-lit Sanctuary (17859)"
 		},
 		"fornost_arnor_crest_eketta": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-eketta.glb",
 			"width": 2.6,
 			"depth": 2.6,
@@ -16258,7 +16258,7 @@
 			"what": "inlaid coloured-stone coat-of-arms of House Eketta in the white pavement of Arnor Lane (104201)"
 		},
 		"fornost_arnor_crest_noirins": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-noirins.glb",
 			"width": 2.6,
 			"depth": 2.6,
@@ -16269,7 +16269,7 @@
 			"what": "inlaid coloured-stone coat-of-arms of House Noirins in the pavement of Arnor Lane (104206)"
 		},
 		"fornost_arnor_crest_tarma": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-tarma.glb",
 			"width": 2.6,
 			"depth": 2.6,
@@ -16280,7 +16280,7 @@
 			"what": "inlaid coloured-stone coat-of-arms of House Tarma in the pavement of The End of Arnor Lane (104207)"
 		},
 		"fornost_arnor_crest_orros": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-orros.glb",
 			"width": 2.6,
 			"depth": 2.6,
@@ -16291,7 +16291,7 @@
 			"what": "inlaid coloured-stone coat-of-arms of House Orros in the white pavement of Arnor Lane (104228)"
 		},
 		"fornost_arnor_crest_hyarrs": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-hyarrs.glb",
 			"width": 2.6,
 			"depth": 2.6,
@@ -16302,7 +16302,7 @@
 			"what": "inlaid coloured-stone coat-of-arms of House Hyarrs in the white pavement of A Bend in Arnor Lane (108501)"
 		},
 		"fornost_arnor_crest_emeries": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-emeries.glb",
 			"width": 2.6,
 			"depth": 2.6,
@@ -16313,7 +16313,7 @@
 			"what": "inlaid coloured-stone coat-of-arms of House Emeries in the roadway of Arnor Lane (108502)"
 		},
 		"fornost_arnor_crest_foros": {
-			"stand_in": "rug",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-foros.glb",
 			"width": 2.6,
 			"depth": 2.6,
@@ -16324,7 +16324,7 @@
 			"what": "shattered inlaid coloured-stone coat-of-arms of House Foros in front of the broken theatre on Arnor Lane (108503)"
 		},
 		"fornost_arcade_materials_stack": {
-			"stand_in": "crate",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/arcade-materials-stack.glb",
 			"width": 1.6,
 			"depth": 1.07,
@@ -16335,7 +16335,7 @@
 			"what": "stacked pale dressed stone blocks, timber beams, and mortar cask for Arcade of Shops (102579)"
 		},
 		"fornost_palace_marble_scaffold": {
-			"stand_in": "crate",
+			"stand_in": "block",
 			"path": "res://assets/house_parts/fornost_landmarks/palace-marble-scaffold.glb",
 			"width": 1.5,
 			"depth": 1.04,

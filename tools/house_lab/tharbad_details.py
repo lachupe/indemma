@@ -629,7 +629,7 @@ SPECS: dict[int, list[tuple[str, str, str, object]]] = {
         ("tharbad_chief_arch_crown", "chief-arch-crown.glb", "arch", build_chief_arch_crown),
         ("tharbad_chief_bronze_sign", "chief-bronze-sign.glb", "wall", build_chief_bronze_sign),
         ("tharbad_wall_iron_ring", "wall-iron-ring.glb", "wall", build_wall_iron_ring),
-        ("tharbad_worm_eaten_planks", "worm-eaten-planks.glb", "bench", build_worm_eaten_planks),
+        ("tharbad_worm_eaten_planks", "worm-eaten-planks.glb", "block", build_worm_eaten_planks),
         ("tharbad_mud_tracks", "mud-tracks.glb", "block", build_mud_tracks),
         ("tharbad_wall_marks", "wall-marks.glb", "wall", build_wall_marks),
         ("tharbad_red_wall_marks", "red-wall-marks.glb", "wall", build_red_wall_marks),

@@ -139,10 +139,13 @@ class FornostLandmarksTest(unittest.TestCase):
 
         items_3895 = check_hand("3895")
         self.assertEqual(len(items_3895), 5)
-        for item, x, _, row in items_3895:
+        for item, x, y, row in items_3895:
             if item["pieces"][0] == "fornost_library_portico_column":
                 self.assertGreaterEqual(abs(x - (-4.0)) - row["width"] * 0.5, 1.15, item)
                 self.assertGreaterEqual(x - row["width"] * 0.5, -7.58, item)
+                gap = abs(2 * x - y) - row["width"] - 0.5 * row["depth"]
+                self.assertGreaterEqual(gap / math.sqrt(5), 1.0, item)
+                self.assertGreater(abs(x + 4.0) - 0.5 * row["width"], 2.1, item)
             else:
                 self.assertAlmostEqual(x, -4.0, places=3)
                 self.assertEqual(item["facing"], 180.0)

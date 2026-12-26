@@ -868,7 +868,7 @@ SPECS: dict[int, list[tuple[str, str, str, object]]] = {
         ("bree_hitching_post", "hitching-post.glb", "fence", build_hitching_post),
     ],
     4: [
-        ("bree_training_wooden_horse", "training-wooden-horse.glb", "bench", build_training_wooden_horse),
+        ("bree_training_wooden_horse", "training-wooden-horse.glb", "block", build_training_wooden_horse),
         ("bree_climbing_wall", "climbing-wall.glb", "wall", build_climbing_wall),
         ("bree_animal_track_plaques", "animal-track-plaques.glb", "wall", build_animal_track_plaques),
         ("bree_water_saw_frame", "water-saw-frame.glb", "block", build_water_saw_frame),

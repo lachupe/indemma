@@ -2462,10 +2462,10 @@
 			"note": "FEAT.633 (Fornost F1, 3895 Guild Street): wide stone steps and flanking columns centred on the x=-4 south doorway to 3917.",
 			"hand": [
 				{"prop": "rug", "pieces": ["fornost_library_portico_steps"], "anchor": "floor", "at": [-4.0, -6.9], "facing": 180.0, "height": 0.2, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"A short but wide flight of stairs leads up to its entrance\"."},
-				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-6.8, -6.2], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
-				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-5.6, -6.2], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
-				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-2.4, -6.2], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
-				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-1.2, -6.2], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."}
+				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-7.14, -5.95], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
+				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-6.58, -7.0], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
+				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-1.42, -7.0], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
+				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-0.86, -5.95], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."}
 			]
 		},
 		"mume:9940865": {
