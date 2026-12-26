@@ -15,6 +15,7 @@ from bake.land.fine import fine_field, stamped_rooms
 from bake.shared.grid import CLIFF_WORDS, cell_texels, rect_texels
 from bake.land.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
 from bake.land.settle import HORIZONTAL, deck_held, settle_surface, settling_of
+from bake.land.water_rules import bank_rooms
 from bake.shared import hand_layer_files, keyed_table
 from bake.shared import vocab
 
@@ -292,6 +293,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     # one path for a state made and one read back: what fine_stamp() hands the surface goes into `solved` here alone
     if solved is not None:
         solved.update(state["solved"])
+        solved["banks"] = bank_rooms([spec["id"] for spec in state["specs"]], rooms, {i for pair in flows or () for i in pair}, set(solved.get("silent") or ()))
     coarse, specs, extra, settled, left_out_floor, fine, info, overlaps, mountain_report = (state[k] for k in (
         "coarse", "specs", "extra", "settled", "left_out_floor", "fine", "info", "overlaps", "mountain_report"))
     deathtraps, waded = set(state["deathtraps"]), state["waded"]
