@@ -1,4 +1,4 @@
-"""A way from the land into a city drawn as a model: whether an edge is one, and which of its faces a fence shuts from inside."""
+"""A way from the land into a city drawn as a model: whether an edge is one, and which of its faces a fence or hedge shuts from inside."""
 from __future__ import annotations
 
 CITY_PIECES = ("town", "village")
@@ -15,4 +15,4 @@ def fenced_inside(edge):
     if not into_city(edge) or shown not in ("a", "b", ACROSS):
         return ""
     inner = "b" if shown == "a" else "a"
-    return inner if edge.get(inner) and str((edge.get("closure_" + inner) or {}).get("kind", "")) == "fence" else ""
+    return inner if edge.get(inner) and str((edge.get("closure_" + inner) or {}).get("kind", "")) in ("fence", "hedge") else ""

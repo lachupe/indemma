@@ -2,9 +2,14 @@ from __future__ import annotations
 
 import math
 import unittest
+
+import numpy as np
 from itertools import combinations
 
-from tests.test_beorn_farm import farm_ways, far_from_line, far_from_point, read, rect_of, room_words
+from bake.inputs import ring_course, town_hedge
+from bake.layout_py.overlay_check import patch_error, space_error
+from tests.test_beorn_farm import HALL_GROUND, farm_ways, far_from_line, far_from_point, placements, read, rect_of, room_words
+from tools.house_lab.beorn_farm import CELL, FARM_SPACE, reach_of
 from tools.house_lab import beorn_farm as farm
 from tools.house_lab import beorn_yard as yard
 from tools.house_lab.beorn_paint import painted_levels
@@ -56,6 +61,47 @@ class Apiary(unittest.TestCase):
         for a, b in combinations(spots, 2):
             self.assertGreaterEqual(math.dist(a, b), 1.4)
         self.assertGreaterEqual(len({p[1] for p in spots}), 5)
+
+
+class HedgeRing(unittest.TestCase):
+    def test_ring_encloses_the_real_farm_and_leaves_every_way_clear(self):
+        space = read("data/overlays/layout_hand.json")["spaces"][FARM_SPACE]
+        hedge = space["earthworks"]["hedge"]
+        self.assertEqual(space_error(space), "")
+        self.assertEqual(town_hedge.fault(hedge), "")
+        band, = town_hedge.curves(hedge)
+        world = (band - 0.5) * np.array((CELL, -CELL))
+        at, ways = farm_ways()
+        for middle in at.values():
+            self.assertTrue(ring_course.inside([tuple(p) for p in world], *middle))
+        for a, b in ways:
+            self.assertGreater(min(reach_of(p, a, b) for p in world), 3 + hedge["width"] / 2)
+        hall = (HALL_GROUND[0] * CELL, HALL_GROUND[1] * CELL, -HALL_GROUND[3] * CELL, -HALL_GROUND[2] * CELL)
+        buildings = [hall]
+        for key, name, row in placements():
+            spot = (at[key][0] + row["at"][0], at[key][1] - row["at"][1])
+            buildings.append(rect_of(row, spot, row["facing"]))
+        for rect in buildings:
+            x0, x1, z0, z1 = rect
+            for p in ((x0, z0), (x0, z1), (x1, z0), (x1, z1)):
+                self.assertTrue(ring_course.inside([tuple(v) for v in world], *p))
+            self.assertGreater(min(far_from_point(rect, p) for p in world), hedge["width"] / 2 + 0.6)
+        for x, z in yard.hive_spots():
+            origin = at[yard.HIVE_ROOM]
+            self.assertGreater(min(math.dist((origin[0] + x, origin[1] + z), p) for p in world), hedge["width"] / 2 + 0.65)
+
+    def test_the_one_gap_belongs_to_the_gate_side(self):
+        layout = read("data/overlays/layout_hand.json")
+        hedge = layout["spaces"][FARM_SPACE]["earthworks"]["hedge"]
+        start, end = hedge["lines"][0][0], hedge["lines"][0][-1]
+        middle = layout["rooms"]["mume:2706771"]["local"]["at"]
+        self.assertEqual(start, [middle[0] - 0.5, middle[1] + 0.5])
+        self.assertEqual(end, [middle[0] - 0.5, middle[1] - 0.5])
+        row = read("data/overlays/readings.json")["rooms"]["mume:2706771"]
+        self.assertEqual(patch_error(row), "")
+        self.assertEqual(row["boundaries"]["west"], "hedge")
+        self.assertTrue(row["side_kinds"]["west"]["seen"])
+        self.assertTrue(row["side_kinds"]["west"]["gate"])
 
 
 if __name__ == "__main__":
