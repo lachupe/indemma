@@ -139,14 +139,38 @@ class TharbadDetailsTest(unittest.TestCase):
         sides = _load("data/overlays/sides_hand.json")["lines"]
         self.assertIn("11502 west", sides["tharbad-house-fills-block-a"]["sides"])
         plots = _load("data/house_kit/street_plots.json")
-        self.assertEqual(plots["mume:3061762"]["design"], "alley_house")
+        ring = _load("data/house_kit/ring_houses.json")
+        plot = plots["mume:3061762"]
+        self.assertEqual(plot["side"], "north")
+        if "white_house" in ring:
+            self.assertEqual(plot["design"], "white_house")
+        house = ring[plot["design"]]
+        stretch_xz = 0.85
+        centre_x = -16.0
+        east_walls = [
+            p for p in house["placements"]
+            if p["key"].startswith("east/")
+            and p["key"].endswith(("/exterior", "/field-left", "/field-right"))
+            and float(p["origin"][1]) < 4.15
+        ]
+        self.assertTrue(east_walls)
+        wall_outer_x = max(centre_x + stretch_xz * (float(p["origin"][0]) + 0.5 * float(p["size"][2])) for p in east_walls)
+        wall_inner_x = min(centre_x + stretch_xz * (float(p["origin"][0]) - 0.5 * float(p["size"][2])) for p in east_walls)
+        shutters = [p for p in house["placements"] if p["key"] in ("east/6-10/shutter-l", "east/6-10/shutter-r")]
+        self.assertEqual(len(shutters), 2)
+        raw_shutter_reach = max(abs(float(p["origin"][2])) + 0.5 * float(p["size"][0]) for p in shutters)
+        scaled_shutter_reach = raw_shutter_reach * stretch_xz
+        window_boxes = [p for p in house["placements"] if p["key"].startswith("east/6-10/") and p["shape"] == "box"]
+        self.assertTrue(window_boxes)
+        window_max_x = max(centre_x + stretch_xz * (float(p["origin"][0]) + 0.5 * float(p["size"][2])) for p in window_boxes)
         for item in row["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
             self.assertEqual(item["prop"], "wall_relief")
         boxes = self._world_boxes(key)
         self.assertEqual(len(boxes), 1)
         _name, lo, hi = boxes[0]
-        self.assertLess(float(lo[0]), -9.20)
+        self.assertGreater(float(lo[0]), wall_inner_x)
+        self.assertLess(float(lo[0]), wall_outer_x)
         self.assertGreater(float(hi[0]), -8.00)
         self.assertLess(float(hi[0]), -7.40)
         self.assertAlmostEqual(float(lo[1]), 0.0, places=4)
@@ -159,12 +183,14 @@ class TharbadDetailsTest(unittest.TestCase):
                 pts = surface["vertices"][tri]
                 if float(pts[:, 2].min()) < -0.50:
                     pier_xs.extend(float(v) for v in pts[:, 0])
-                if 0.12 <= float(pts[:, 1].min()) < 3.11 and 0.15 < float(pts[:, 1].max()) <= 3.12 and abs(float(pts[:, 0].mean())) < 1.40:
+                if 0.12 <= float(pts[:, 1].min()) < 3.11 and 0.15 < float(pts[:, 1].max()) <= 3.12 and abs(float(pts[:, 0].mean())) < 1.60:
                     leaf_xs.append(float(pts[:, 2].min()))
         self.assertTrue(pier_xs)
-        self.assertGreater(min(abs(x) for x in pier_xs), 1.42)
+        self.assertGreater(min(abs(x) for x in pier_xs), raw_shutter_reach)
+        self.assertGreater(min(abs(x) for x in pier_xs), scaled_shutter_reach)
+        self.assertLess(max(abs(x) for x in pier_xs), 3.40)
         self.assertTrue(leaf_xs)
-        self.assertGreater(-8.0 + min(leaf_xs), -8.30)
+        self.assertGreater(-8.0 + min(leaf_xs), window_max_x + 0.50)
         for x in (-4.5, -2.5, 0.0, 2.5, 4.5):
             for z in (-7.5, -4.0, 0.0, 4.0, 7.5):
                 self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
@@ -190,6 +216,10 @@ class TharbadDetailsTest(unittest.TestCase):
             self.assertGreater(float(lo[1]), float(opening["height"]))
             self.assertGreater(float(lo[1]), rivendell_landmarks.STAND_HIGH)
         self.assertGreater(float(by_name["tharbad_chief_arch_crown"][1][1]), 3.90)
+        sign_lo, sign_hi = by_name["tharbad_chief_bronze_sign"]
+        self.assertLess(float(sign_lo[2]), -8.00)
+        self.assertGreater(float(sign_hi[2]), -8.00)
+        self.assertLess(float(sign_hi[2]), -7.50)
         for x in (-1.05, 0.0, 1.05):
             for z in (-8.0, -5.0, -2.5, 0.0):
                 self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))

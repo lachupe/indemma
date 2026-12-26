@@ -15835,7 +15835,7 @@
 		"tharbad_alley_west_gate": {
 			"stand_in": "wall",
 			"path": "res://assets/house_parts/tharbad_details/alley-west-gate.glb",
-			"width": 4.44,
+			"width": 4.7,
 			"depth": 1.83,
 			"height": 3.75,
 			"centre": false,
