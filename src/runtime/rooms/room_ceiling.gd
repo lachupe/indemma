@@ -18,6 +18,8 @@ const BUILT_VARIANTS: int = 2
 const ROOF_SAID: Array[String] = ["desc", "stated", "named"]
 
 const TUCK: float = 0.12
+const SIDE_INSET: float = 0.02
+const SEAM_DARK_INSET: float = 0.3
 const DROOP: float = 0.45
 const MOUTH_DROOP: float = 0.8
 const DROOP_REACH: float = 0.3
@@ -1337,7 +1339,7 @@ static func side_ends(plan: Dictionary, side: int) -> Array[Vector3]:
 	var half: float = Grid.SIZE / 2.0
 	var normal: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * NORMALS[side]).round()
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
-	var plane: Vector3 = normal * (half - 0.02)
+	var plane: Vector3 = normal * (half - float(plan.get("inset", SIDE_INSET)))
 	return [plane - tangent * half, plane + tangent * half, normal]
 
 static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
@@ -1347,10 +1349,20 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 	var unseen: bool = bool(plan.get("unseen", false))
 	var closed: Dictionary = plan.duplicate()
 	closed["skirts"] = bottoms.map(func(bottom: float) -> float: return minf(bottom, standard_edge()) if unseen else bottom)
+	if unseen:
+		closed["inset"] = SEAM_DARK_INSET
 	var uv: Vector2 = swatch(str(plan["family"]))
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	add_skirts(surface, closed, uv)
+	for side: int in range(bottoms.size() if unseen else 0):
+		var from: float = float(closed["skirts"][side])
+		if from < 0.0:
+			continue
+		var front: Array[Vector3] = side_ends(closed, side)
+		var back: Array[Vector3] = side_ends(plan, side)
+		quad(surface, front[0] + Vector3.UP * from, front[1] + Vector3.UP * from, back[1] + Vector3.UP * from, back[0] + Vector3.UP * from,
+			Vector3.DOWN, CaveLight.BACKDROP, uv)
 	var face: ArrayMesh = GpuReadback.made(surface)
 	for side: int in range(bottoms.size() if unseen else 0):
 		var bottom: float = float(bottoms[side])
