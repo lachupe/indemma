@@ -16466,6 +16466,22 @@
    "state": "open"
   },
   {
+   "id": "water.mountain_banks",
+   "sees": "which rooms of water the mountain's field raises banks beside: every room of water that is no marsh's and is not named a lake or a pool",
+   "stage": "land",
+   "owner": "bake/land/fine_stage.py:banked_rivers",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_mountain_banks.py"
+   ],
+   "drawn_check": "tests/test_mountain_banks.py (bank_floor on a made-up map)",
+   "ticket": "FIX.1890",
+   "state": "open"
+  },
+  {
    "id": "water.direction",
    "sees": "which way the water runs between two rooms of water side by side: MMapper's FLOW and FALL exits, else the rooms' words, else the gap or the single line between them; none where two inferences meet or a loop would close, so nothing is moved there",
    "stage": "planes",
