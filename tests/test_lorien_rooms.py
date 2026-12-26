@@ -94,6 +94,15 @@ class LorienRooms(unittest.TestCase):
                 bole = np.array([flet["trunk"][0], -flet["trunk"][1]]) * HALF
                 self.assertGreater(np.linalg.norm(spots - bole, axis=1).min(), BOLE, (room, line["pieces"]))
 
+    def test_a_piece_that_fills_the_middle_reserves_its_floor(self):
+        kinds = read("data/props/rules.json")["kinds"]
+        for room, lines in self.rooms.items():
+            for line in lines:
+                spots = self.placed(line)
+                body = spots[(spots[:, 2] > LOW) & (spots[:, 2] < REACH_UP), :2]
+                if line["at"] == [0.0, 0.0] and len(body):
+                    self.assertGreaterEqual(kinds[line["prop"]]["footprint"] + 0.05, np.linalg.norm(body, axis=1).max(), room)
+
     def test_pieces_of_a_room_do_not_stand_in_each_other(self):
         for room, lines in self.rooms.items():
             boxes = [(spots.min(axis=0), spots.max(axis=0)) for spots in map(self.placed, lines)]

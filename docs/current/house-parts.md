@@ -144,8 +144,8 @@ In the same table `laid` names the rooms whose floor, walls and rails are parts 
 | `lorien_harp_statue` | the middle of A Vibrant Clearing 21975: the harp of Rivendell without its herb boxes, on a stepped plinth |
 | `lorien_marble_harp` | off the paths of Golden Forest 22011 |
 | `lorien_bronze_bells` | Below the Bronze Bells 21970: a tree of its own, since no tree of the forest stands at that room; its bough reaches for the path |
-| `lorien_bonfire_stones` | the middle of Clearing 21999, under the fire: a ring pavement 6 cm high, so one walks over it |
-| `lorien_twin_thrones` | the middle of the Hall of Celeborn 22021: the trunk, the living bough and both thrones are one piece, so the words' own `column` and `throne` are suppressed |
+| `lorien_bonfire_stones` | the middle of Clearing 21999, under the fire: a ring pavement 6 cm high, so one walks over it. The height of a fire on a hand line counts its flame: 1.8 makes logs of 1.9 m |
+| `lorien_twin_thrones` | the middle of the Hall of Celeborn 22021: the trunk, the living bough and both thrones are one piece, so the words' own `column` and `throne` are suppressed; its kind is `tree`, whose footprint keeps figures out of the trunk and off the dais |
 | `lorien_instrument_screen` | north and west side of the Flet of the Bards 22528; an open flet has no wall to hang them on |
 | `lorien_armour_shelf` | south and east edge of the Flet of the Armourers 21983 |
 | `lorien_dye_buckets` | the back of the Tailors' Flet 22028, away from the ladder |

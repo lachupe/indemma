@@ -23,7 +23,7 @@ GREEN_CLOTH = srgb_hex("#5f7a5a")
 DYES = tuple(srgb_hex(code) for code in ("#4e7a49", "#3f6190", "#cfae45", "#e6e3d8", "#8f9496", "#86466a", "#a4523c"))
 BASE_HIGH, HARP_HIGH = 0.32, 2.6
 PAD_ACROSS, PAD_HIGH = 3.4, 0.06
-TRUNK_HIGH, DAIS_HIGH = 6.9, 0.15
+TRUNK_HIGH, DAIS_HIGH = 7.75, 0.15
 SCREEN_WIDE, SCREEN_HIGH = 3.4, 2.3
 SHELF_WIDE, SHELF_HIGH, SHELF_DEEP = 2.2, 1.9, 0.5
 

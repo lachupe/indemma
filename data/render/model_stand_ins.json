@@ -484,7 +484,7 @@
     "res://assets/house_parts/rivendell_landmarks/entrance-archway-span.glb": ["arch",[-3.4,2.6396,-0.5275],[6.8,1.5104,1.055],"a464a903890ff66f"],
     "res://assets/house_parts/lorien_rooms/marble-harp.glb": ["post",[-0.4096,0.0,-0.17],[0.8096,2.6,0.34],"c79b563edbea3f25"],
     "res://assets/house_parts/lorien_rooms/bonfire-stones.glb": ["block",[-3.2183,0.0,-3.2573],[6.532,0.06,6.5858],"131eb85b338ff133"],
-    "res://assets/house_parts/lorien_rooms/twin-thrones.glb": ["post",[-2.0194,0.0,-1.0919],[4.0244,6.9,3.5796],"1aaf3d4c59d9f659"],
+    "res://assets/house_parts/lorien_rooms/twin-thrones.glb": ["post",[-2.0194,0.0,-1.0919],[4.0244,7.75,3.5796],"82ff10f2f9a093ee"],
     "res://assets/house_parts/lorien_rooms/instrument-screen.glb": ["fence",[-1.76,0.0,-0.3],[3.52,2.45,0.6],"c0f663377584c0e0"],
     "res://assets/house_parts/lorien_rooms/armour-shelf.glb": ["block",[-1.15,0.0,0.0],[2.3,1.96,0.5],"bcdf055880a2ec77"],
     "res://assets/house_parts/lorien_rooms/dye-buckets.glb": ["block",[-1.4203,0.0,-0.35],[2.7207,0.5305,1.0],"c6c04a953f65b7da"],
