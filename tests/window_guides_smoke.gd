@@ -13,7 +13,7 @@ class ReadyJob extends PlanJob:
 var failed: bool = false
 
 func _initialize() -> void:
-	call_deferred("run")
+	run.call_deferred()
 
 func run() -> void:
 	var map := MapCatalogue.new()
