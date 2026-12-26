@@ -217,7 +217,8 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
     street = street_of(step, rid, beside) if built and kind == "stone" else ""
-    wears = room_wear.of(step, rid, patch, family, street=street, side=SIDES[side])
+    direction = SIDES[side] if 0 <= side < len(SIDES) else ""
+    wears = room_wear.of(step, rid, patch, family, street=street, side=direction)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))
@@ -230,7 +231,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
                     "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else "",
                     "places": room_wear.place_kits(step, rid),
                     "street": room_wear.street_kits(step, rid, street) if street else {}}
-    note_own(face, step, rid, patch, family, wears, SIDES[side])
+    note_own(face, step, rid, patch, family, wears, direction)
     stands = face[STANDS]
     if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
         stands["uncut"] = uncut_inside(patch, c.field(rid, "description", ""))
@@ -268,7 +269,7 @@ def outdoors(step, rid):
     return bool(rid) and rid in c.rooms and str(c.field(rid, "terrain", "")) == "INDOORS" and not p.walled_building(step, rid)
 
 
-def note_own(face, step, rid, patch, family, wears, side):
+def note_own(face, step, rid, patch, family, wears, side=""):
     if not wall_kits.inside_kit(str(wears["kit"])):
         return
     own = room_wear.own(step, rid, patch, family, side)
