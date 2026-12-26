@@ -10,12 +10,13 @@ verification: {"visual": "No house roof stands over the cave hollow of the six r
 topic_plan: "self"
 fast_check: "tests/test_edges_houses.py: a room the shell draws is no building; a stated building is"
 deep_check: "tools/quick_gate.sh --landing, then the shipped layout after the bake holds no building for a shell room"
-implementers: ["32dd8989-1197-4493-b6b7-8813e331d114", "Check six cave rooms for a second roof"]
 stage: "handed-over"
 branch: "fix/no-roof-over-shell-rooms-1226@b9cfebfb0172a3d1b84fc154183ce0b743b6d821"
 worktree: "modest-hermann-129dbc"
 stage_note: "Lands after MAPEDIT.891; needs a bake"
 assignment: {"session": "32dd8989-1197-4493-b6b7-8813e331d114", "name": "Check six cave rooms for a second roof", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "fix/no-roof-over-shell-rooms-1226@b9cfebfb0172a3d1b84fc154183ce0b743b6d821", "started": "2026-12-26T11:42:54Z"}
+implementers: ["32dd8989-1197-4493-b6b7-8813e331d114", "Check six cave rooms for a second roof"]
+review: {"reviewer": "indemma-reviewer agent, 2026-12-26", "model": "opus", "day": "2026-12-26", "sha": "b9cfebfb0172", "verdict": "land", "check": ["test_edges_houses.py"], "source": "storage/topics/six-lids-1226/review-1887.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114"}
 ---
 
 # FIX.1887 — Six rooms the cave shell draws are also buildings with a house roof (120746, 7593, 112597, 98628, 17282, 110128)
@@ -56,3 +57,14 @@ Blockers / unverified: no picture with the fix yet. After the bake look at 7593 
 ## Pictures 2026-12-26
 
 Main @ b39b2e307a, 18 pictures, <storage>/topics/six-lids-1226/ (sheet-a.png to sheet-e.png). Real and visible in two rooms: from 7594 a wooden pitched house roof floats over the Troll Hole 7593; from 120747 a pale flat house roof lies over the rock hollow of 120746. The other four (112597, 98628, 17282, 110128) are alone in their space: no neighbour sees them, and no second roof shows from inside or from the land; their record was double all the same. 112597 is called a building by a person (MAPEDIT.262, the user: 'this is rangers home IN A TREE, not a cave'), so it keeps its building.
+
+## Independent review 2026-12-26 · b9cfebfb0172 · indemma-reviewer agent, 2026-12-26
+
+- reviewer: indemma-reviewer agent, 2026-12-26
+- model: opus
+- day: 2026-12-26
+- sha: b9cfebfb0172
+- verdict: land
+- check: test_edges_houses.py
+- source: storage/topics/six-lids-1226/review-1887.md
+- recorded_by: 32dd8989-1197-4493-b6b7-8813e331d114
