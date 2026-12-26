@@ -137,19 +137,15 @@ def build_watchtower_arrow_slit() -> WatertightMesh:
     return mesh
 
 
-def build_watchtower_lookout_post() -> WatertightMesh:
+def build_meeting_wall_beam() -> WatertightMesh:
     mesh = WatertightMesh()
-    mesh.add_box(-0.56, 0.0, -0.32, 0.56, 0.56, 0.32, OAK_DARK)
-    mesh.add_box(-0.58, 0.52, -0.34, 0.58, 0.62, 0.34, OAK_MID)
-    for sx in (-0.42, 0.42):
-        mesh.add_box(sx - 0.03, 0.04, -0.33, sx + 0.03, 0.635, 0.33, IRON_DARK)
-    _cyl_xz(mesh, -0.26, -0.02, 0.58, 1.02, 0.11, LEATHER_TAN, 8)
-    for ax, az in ((-0.30, -0.06), (-0.24, 0.01), (-0.21, -0.05)):
-        _add_rod(mesh, (ax, 0.96, az), (ax + 0.02, 1.15, az + 0.01), 0.014, OAK_PALE, 6)
-    _cyl_xz(mesh, 0.24, 0.06, 0.60, 0.72, 0.20, ROPE_TAN, 10)
-    _cyl_xz(mesh, 0.24, 0.06, 0.70, 0.80, 0.16, ROPE_TAN * 0.92, 10)
-    _add_rod(mesh, (0.04, 0.64, -0.18), (0.38, 0.68, -0.20), 0.055, HORN_DARK, 8)
-    _add_rod(mesh, (0.34, 0.68, -0.20), (0.44, 0.70, -0.18), 0.072, IRON_DARK, 8)
+    mesh.add_box(-0.24, 0.0, -0.20, 0.24, 0.16, 0.20, OAK_MID)
+    mesh.add_box(-0.18, 0.12, -0.188, 0.18, 4.35, 0.16, OAK_PALE, OAK_PALE * 1.05, OAK_WARM)
+    for hy in (0.75, 1.85, 2.95, 3.85):
+        mesh.add_box(-0.20, hy, -0.175, 0.20, hy + 0.08, 0.18, IRON_DARK)
+    mesh.add_box(-0.24, 4.18, -0.20, 0.24, 4.33, 0.22, OAK_WARM)
+    for dx, dz in ((-1.0, 0.0), (1.0, 0.0), (0.0, 1.0)):
+        _add_rod(mesh, (dx * 0.12, 3.45, dz * 0.10), (dx * 0.54, 4.18, dz * 0.52), 0.056, OAK_WARM, 6)
     return mesh
 
 
@@ -330,28 +326,36 @@ def build_shire_stone_fireplace() -> tuple[list[tuple[WatertightMesh, dict]], li
     return [(body, body_mat), (glow, glow_mat)], ["KHR_materials_emissive_strength"]
 
 
-def _build_bar_base(mesh: WatertightMesh, width: float, depth: float, body_col: np.ndarray, top_col: np.ndarray) -> None:
+def _build_bar_base(
+    mesh: WatertightMesh,
+    width: float,
+    depth: float,
+    body_col: np.ndarray,
+    top_col: np.ndarray,
+    add_kegs: bool = True,
+) -> None:
     hw, hd = width * 0.5, depth * 0.5
-    mesh.add_box(-hw, 0.0, -hd, hw, 0.08, hd, OAK_DARK)
-    mesh.add_box(-hw + 0.06, 0.06, -0.04, hw - 0.06, 0.98, hd - 0.06, body_col)
-    for px in np.linspace(-hw + 0.42, hw - 0.42, 4):
-        mesh.add_box(float(px) - 0.28, 0.18, hd - 0.09, float(px) + 0.28, 0.86, hd - 0.01, top_col)
-    mesh.add_box(-hw, 0.96, -0.14, hw, 1.06, hd + 0.04, top_col)
-    for cx in np.linspace(-hw + 0.55, hw - 0.55, max(2, int(width // 1.4))):
-        _cyl_xz(mesh, float(cx), -hd * 0.48, 0.045, 0.62, 0.26, OAK_MID, 10)
-        _cyl_xz(mesh, float(cx), -hd * 0.48, 0.18, 0.24, 0.275, IRON_DARK, 10)
-        _cyl_xz(mesh, float(cx), -hd * 0.48, 0.46, 0.52, 0.275, IRON_DARK, 10)
+    mesh.add_box(-hw, 0.0, -hd, hw, 0.06, hd, OAK_DARK)
+    mesh.add_box(-hw + 0.06, 0.05, -0.04, hw - 0.06, 0.66, hd - 0.05, body_col)
+    for px in np.linspace(-hw + 0.40, hw - 0.40, 4):
+        mesh.add_box(float(px) - 0.24, 0.14, hd - 0.08, float(px) + 0.24, 0.58, hd - 0.01, top_col)
+    mesh.add_box(-hw, 0.64, -0.10, hw, 0.72, hd + 0.04, top_col)
+    if add_kegs:
+        for cx in np.linspace(-hw + 0.52, hw - 0.52, max(2, int(width // 1.3))):
+            _cyl_xz(mesh, float(cx), -hd * 0.56, 0.04, 0.44, 0.19, OAK_MID, 10)
+            _cyl_xz(mesh, float(cx), -hd * 0.56, 0.14, 0.19, 0.202, IRON_DARK, 10)
+            _cyl_xz(mesh, float(cx), -hd * 0.56, 0.32, 0.37, 0.202, IRON_DARK, 10)
 
 
 def build_green_dragon_bar() -> WatertightMesh:
     mesh = WatertightMesh()
-    _build_bar_base(mesh, 4.60, 1.20, WALNUT_DARK, WALNUT_MID)
-    for mx in (-1.75, -1.35, -0.95, 1.15, 1.55, 1.85):
-        _cyl_xz(mesh, mx, 0.18, 1.04, 1.19, 0.065, PEWTER, 8)
-    mesh.add_box(-0.34, 1.04, 0.06, 0.34, 1.10, 0.28, OAK_DARK)
-    mesh.add_box(-0.28, 1.08, 0.12, 0.28, 1.45, 0.20, GREEN_SIGN)
-    mesh.add_box(-0.31, 1.41, 0.10, 0.31, 1.48, 0.22, OAK_WARM)
-    mesh.add_box(-0.18, 1.20, 0.18, 0.18, 1.36, 0.22, GOLD_FISH)
+    _build_bar_base(mesh, 4.20, 1.08, WALNUT_DARK, WALNUT_MID)
+    for mx in (-1.58, -1.22, -0.86, 1.02, 1.38, 1.68):
+        _cyl_xz(mesh, mx, 0.16, 0.70, 0.82, 0.052, PEWTER, 8)
+    mesh.add_box(-0.30, 0.70, 0.06, 0.30, 0.76, 0.26, OAK_DARK)
+    mesh.add_box(-0.24, 0.74, 0.11, 0.24, 1.06, 0.19, GREEN_SIGN)
+    mesh.add_box(-0.27, 1.04, 0.09, 0.27, 1.10, 0.21, OAK_WARM)
+    mesh.add_box(-0.15, 0.84, 0.17, 0.15, 0.98, 0.21, GOLD_FISH)
     return mesh
 
 
@@ -371,30 +375,49 @@ def build_green_dragon_clock() -> WatertightMesh:
     return mesh
 
 
+def _add_hobbit_chair(mesh: WatertightMesh, cx: float, cz: float, back_axis: str, back_sign: float) -> None:
+    half = 0.17
+    mesh.add_box(cx - half, 0.26, cz - half, cx + half, 0.30, cz + half, OAK_MID)
+    inset = half - 0.036
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            lx = cx + sx * inset
+            lz = cz + sz * inset
+            is_back = (back_axis == "x" and sx == back_sign) or (back_axis == "z" and sz == back_sign)
+            top = 0.64 if is_back else 0.28
+            mesh.add_box(lx - 0.022, 0.02, lz - 0.022, lx + 0.022, top, lz + 0.022, OAK_DARK)
+    if back_axis == "x":
+        bx = cx + back_sign * inset
+        mesh.add_box(bx - 0.014, 0.52, cz - inset + 0.01, bx + 0.014, 0.62, cz + inset - 0.01, OAK_WARM)
+        mesh.add_box(bx - 0.012, 0.36, cz - inset + 0.01, bx + 0.012, 0.45, cz + inset - 0.01, OAK_MID)
+    else:
+        bz = cz + back_sign * inset
+        mesh.add_box(cx - inset + 0.01, 0.52, bz - 0.014, cx + inset - 0.01, 0.62, bz + 0.014, OAK_WARM)
+        mesh.add_box(cx - inset + 0.01, 0.36, bz - 0.012, cx + inset - 0.01, 0.45, bz + 0.012, OAK_MID)
+
+
 def build_shire_tavern_table() -> WatertightMesh:
     mesh = WatertightMesh()
-    _cyl_xz(mesh, 0.0, 0.0, 0.0, 0.035, 1.075, OAK_DARK * 0.92, 14)
-    _cyl_xz(mesh, 0.0, 0.0, 0.02, 0.64, 0.18, OAK_DARK, 10)
-    _cyl_xz(mesh, 0.0, 0.0, 0.62, 0.70, 0.66, OAK_WARM, 14)
-    for angle in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2):
-        cx, cz = 0.74 * math.cos(angle), 0.74 * math.sin(angle)
-        _cyl_xz(mesh, cx, cz, 0.02, 0.36, 0.08, OAK_DARK, 8)
-        _cyl_xz(mesh, cx, cz, 0.34, 0.40, 0.23, OAK_MID, 10)
-        bx, bz = 0.92 * math.cos(angle), 0.92 * math.sin(angle)
-        _add_rod(mesh, (bx, 0.38, bz), (bx, 0.88, bz), 0.06, OAK_WARM, 8)
-    for mx, mz in ((-0.26, 0.16), (0.28, -0.14), (0.08, 0.32), (-0.18, -0.28)):
-        _cyl_xz(mesh, mx, mz, 0.68, 0.82, 0.055, PEWTER, 8)
+    _cyl_xz(mesh, 0.0, 0.0, 0.0, 0.03, 0.94, OAK_DARK * 0.92, 14)
+    _cyl_xz(mesh, 0.0, 0.0, 0.02, 0.48, 0.15, OAK_DARK, 10)
+    _cyl_xz(mesh, 0.0, 0.0, 0.46, 0.52, 0.54, OAK_WARM, 14)
+    _add_hobbit_chair(mesh, 0.66, 0.0, "x", 1.0)
+    _add_hobbit_chair(mesh, -0.66, 0.0, "x", -1.0)
+    _add_hobbit_chair(mesh, 0.0, 0.66, "z", 1.0)
+    _add_hobbit_chair(mesh, 0.0, -0.66, "z", -1.0)
+    for mx, mz in ((-0.22, 0.14), (0.24, -0.12), (0.06, 0.26), (-0.14, -0.22)):
+        _cyl_xz(mesh, mx, mz, 0.50, 0.60, 0.046, PEWTER, 8)
     return mesh
 
 
 def build_ivy_bush_bar() -> WatertightMesh:
     mesh = WatertightMesh()
-    _build_bar_base(mesh, 4.60, 1.20, OAK_MID, OAK_WARM)
-    for mx in (-1.65, -1.25, 1.15, 1.55):
-        _cyl_xz(mesh, mx, 0.16, 1.04, 1.18, 0.06, PEWTER, 8)
-    _cyl_xz(mesh, 0.65, 0.14, 1.04, 1.38, 0.18, LINEN_CREAM, 10)
-    mesh.add_box(-0.32, 0.42, 0.46, 0.32, 0.82, 0.64, GREEN_SIGN)
-    mesh.add_box(-0.24, 0.50, 0.61, 0.24, 0.74, 0.66, PARCHMENT)
+    _build_bar_base(mesh, 4.20, 1.08, OAK_MID, OAK_WARM)
+    for mx in (-1.50, -1.14, 1.06, 1.42):
+        _cyl_xz(mesh, mx, 0.16, 0.70, 0.82, 0.050, PEWTER, 8)
+    _cyl_xz(mesh, 0.60, 0.14, 0.70, 0.98, 0.14, LINEN_CREAM, 10)
+    mesh.add_box(-0.28, 0.24, 0.40, 0.28, 0.54, 0.58, GREEN_SIGN)
+    mesh.add_box(-0.21, 0.30, 0.55, 0.21, 0.48, 0.60, PARCHMENT)
     return mesh
 
 
@@ -416,26 +439,26 @@ def build_free_peoples_board() -> WatertightMesh:
 
 def build_floating_log_bed_pipe() -> WatertightMesh:
     mesh = WatertightMesh()
-    mesh.add_box(-0.97, 0.0, -0.67, 0.97, 0.04, 0.67, WOOL_BROWN)
-    mesh.add_box(-0.92, 0.02, -0.58, 0.24, 0.36, 0.58, OAK_MID)
-    mesh.add_box(-0.94, 0.30, -0.60, -0.82, 0.88, 0.60, OAK_DARK)
-    mesh.add_box(0.16, 0.30, -0.60, 0.28, 0.68, 0.60, OAK_DARK)
-    mesh.add_box(-0.84, 0.33, -0.52, 0.18, 0.48, 0.52, LINEN_CREAM)
-    mesh.add_box(-0.48, 0.44, -0.54, 0.20, 0.58, 0.54, QUILT_RED)
-    mesh.add_box(-0.80, 0.46, -0.38, -0.46, 0.62, 0.38, LINEN_CREAM * 0.96)
-    _cyl_xz(mesh, 0.64, 0.12, 0.02, 0.42, 0.14, OAK_DARK, 8)
-    _cyl_xz(mesh, 0.64, 0.12, 0.40, 0.46, 0.26, OAK_WARM, 10)
-    _add_rod(mesh, (0.50, 0.49, 0.12), (0.76, 0.51, 0.10), 0.022, WALNUT_DARK, 6)
-    _cyl_xz(mesh, 0.78, 0.10, 0.45, 0.57, 0.042, WALNUT_MID, 8)
-    _cyl_xz(mesh, 0.58, -0.02, 0.44, 0.54, 0.075, LEATHER_TAN, 8)
+    mesh.add_box(-0.88, 0.0, -0.56, 0.88, 0.03, 0.56, WOOL_BROWN)
+    mesh.add_box(-0.84, 0.02, -0.50, 0.22, 0.26, 0.50, OAK_MID)
+    mesh.add_box(-0.86, 0.22, -0.52, -0.76, 0.64, 0.52, OAK_DARK)
+    mesh.add_box(0.16, 0.22, -0.52, 0.26, 0.48, 0.52, OAK_DARK)
+    mesh.add_box(-0.78, 0.24, -0.46, 0.18, 0.34, 0.46, LINEN_CREAM)
+    mesh.add_box(-0.44, 0.31, -0.48, 0.20, 0.42, 0.48, QUILT_RED)
+    mesh.add_box(-0.74, 0.32, -0.34, -0.42, 0.46, 0.34, LINEN_CREAM * 0.96)
+    _cyl_xz(mesh, 0.58, 0.08, 0.02, 0.30, 0.12, OAK_DARK, 8)
+    _cyl_xz(mesh, 0.58, 0.08, 0.28, 0.32, 0.22, OAK_WARM, 10)
+    _add_rod(mesh, (0.46, 0.34, 0.08), (0.68, 0.36, 0.06), 0.018, WALNUT_DARK, 6)
+    _cyl_xz(mesh, 0.70, 0.06, 0.31, 0.42, 0.036, WALNUT_MID, 8)
+    _cyl_xz(mesh, 0.52, -0.04, 0.31, 0.40, 0.062, LEATHER_TAN, 8)
     return mesh
 
 
 def build_floating_log_bar() -> WatertightMesh:
     mesh = WatertightMesh()
-    _build_bar_base(mesh, 3.40, 1.12, OAK_DARK, OAK_WARM)
-    for cx, hgt in ((-1.05, 1.32), (-0.65, 1.24), (0.75, 1.20), (1.12, 1.18)):
-        _cyl_xz(mesh, cx, 0.16, 1.04, hgt, 0.085, PEWTER if cx < 0.0 else BRASS_DARK, 8)
+    _build_bar_base(mesh, 3.00, 1.00, OAK_DARK, OAK_WARM)
+    for cx, hgt in ((-0.92, 0.96), (-0.56, 0.90), (0.64, 0.86), (0.98, 0.84)):
+        _cyl_xz(mesh, cx, 0.16, 0.70, hgt, 0.068, PEWTER if cx < 0.0 else BRASS_DARK, 8)
     return mesh
 
 
@@ -452,13 +475,19 @@ def build_floating_log_sign() -> WatertightMesh:
 
 def build_golden_perch_bar() -> WatertightMesh:
     mesh = WatertightMesh()
-    _build_bar_base(mesh, 4.80, 1.24, WALNUT_MID, OAK_PALE)
-    for cx in (-1.65, -0.55, 0.55, 1.65):
-        _cyl_xz(mesh, cx, -0.34, 0.60, 1.10, 0.24, OAK_MID, 10)
-        _cyl_xz(mesh, cx, -0.34, 0.74, 0.80, 0.255, BRASS_FINE, 10)
-    for mx in (-1.20, -0.90, 0.90, 1.20):
-        _cyl_xz(mesh, mx, 0.18, 1.04, 1.24, 0.070, BRASS_FINE, 8)
-    _cyl_xz(mesh, 0.0, 0.16, 1.04, 1.42, 0.12, BRASS_DARK, 8)
+    _build_bar_base(mesh, 4.40, 1.08, WALNUT_MID, OAK_PALE, add_kegs=False)
+    for cx in (-1.60, -0.54, 0.54, 1.60):
+        _cyl_xz(mesh, cx, -0.32, 0.04, 0.46, 0.19, OAK_MID, 10)
+        _cyl_xz(mesh, cx, -0.32, 0.14, 0.19, 0.202, BRASS_FINE, 10)
+        _cyl_xz(mesh, cx, -0.32, 0.32, 0.37, 0.202, BRASS_FINE, 10)
+    for cx in (-1.60, 1.60):
+        mesh.add_box(cx - 0.14, 0.42, -0.46, cx + 0.14, 0.49, -0.18, OAK_DARK)
+        _cyl_xz(mesh, cx, -0.32, 0.44, 0.86, 0.175, OAK_MID, 10)
+        _cyl_xz(mesh, cx, -0.32, 0.54, 0.59, 0.187, BRASS_FINE, 10)
+        _cyl_xz(mesh, cx, -0.32, 0.72, 0.77, 0.187, BRASS_FINE, 10)
+    for mx in (-1.10, -0.82, 0.82, 1.10):
+        _cyl_xz(mesh, mx, 0.16, 0.70, 0.84, 0.056, BRASS_FINE, 8)
+    _cyl_xz(mesh, 0.0, 0.16, 0.70, 0.92, 0.095, BRASS_DARK, 8)
     return mesh
 
 
@@ -496,7 +525,7 @@ SPECS = (
     _spec_single("sp4_rohan_guard_bunks", "rohan-guard-bunks.glb", "block", build_rohan_guard_bunks, "two sparse soldiers' beds with wool blankets and foot chest for Inside the Watchtower (96168)", 1),
     _spec_single("sp4_rohan_watch_rack", "rohan-watch-rack.glb", "block", build_rohan_watch_rack, "crude iron-banded spear and shield rack for Inside the Watchtower (96168)", 2),
     _spec_single("sp4_watchtower_arrow_slit", "watchtower-arrow-slit.glb", "panel", build_watchtower_arrow_slit, "splayed dark-brick arrow slit embrasure for Top Floor of the Watchtower (96169)", 3),
-    _spec_single("sp4_watchtower_lookout_post", "watchtower-lookout-post.glb", "block", build_watchtower_lookout_post, "lookout gear chest with quiver, rope and signal horn for Top Floor of the Watchtower (96169)", 4),
+    _spec_single("sp4_meeting_wall_beam", "meeting-wall-beam.glb", "post", build_meeting_wall_beam, "wall-hugging pale-timber vertical support beam with knee braces for Meeting Room (96170)", 4),
     _spec_single("sp4_meeting_support_beam", "meeting-support-beam.glb", "post", build_meeting_support_beam, "younger pale-timber vertical support beam with knee braces for Meeting Room (96170)", 5),
     _spec_multi("sp4_meeting_wall_lantern", "meeting-wall-lantern.glb", "panel", build_meeting_wall_lantern, "iron wall-bracket lantern with warm amber flame for Meeting Room (96170)", 6),
     _spec_single("sp4_meeting_thrown_chairs", "meeting-thrown-chairs.glb", "block", build_meeting_thrown_chairs, "standing and overturned timber chairs left in haste for Meeting Room (96170)", 7),

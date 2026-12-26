@@ -18976,14 +18976,14 @@
 			"item": 3,
 			"what": "splayed dark-brick arrow slit embrasure for Top Floor of the Watchtower (96169)"
 		},
-		"sp4_watchtower_lookout_post": {
-			"path": "res://assets/house_parts/small_places_b4/watchtower-lookout-post.glb",
-			"stand_in": "block",
-			"height": 1.1516,
+		"sp4_meeting_wall_beam": {
+			"path": "res://assets/house_parts/small_places_b4/meeting-wall-beam.glb",
+			"stand_in": "post",
+			"height": 4.35,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 4,
-			"what": "lookout gear chest with quiver, rope and signal horn for Top Floor of the Watchtower (96169)"
+			"what": "wall-hugging pale-timber vertical support beam with knee braces for Meeting Room (96170)"
 		},
 		"sp4_meeting_support_beam": {
 			"path": "res://assets/house_parts/small_places_b4/meeting-support-beam.glb",
@@ -19081,7 +19081,7 @@
 		"sp4_green_dragon_bar": {
 			"path": "res://assets/house_parts/small_places_b4/green-dragon-bar.glb",
 			"stand_in": "block",
-			"height": 1.48,
+			"height": 1.1,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 15,
@@ -19099,7 +19099,7 @@
 		"sp4_shire_tavern_table": {
 			"path": "res://assets/house_parts/small_places_b4/shire-tavern-table.glb",
 			"stand_in": "block",
-			"height": 0.88,
+			"height": 0.64,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 17,
@@ -19108,7 +19108,7 @@
 		"sp4_ivy_bush_bar": {
 			"path": "res://assets/house_parts/small_places_b4/ivy-bush-bar.glb",
 			"stand_in": "block",
-			"height": 1.38,
+			"height": 0.98,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 18,
@@ -19126,7 +19126,7 @@
 		"sp4_floating_log_bed_pipe": {
 			"path": "res://assets/house_parts/small_places_b4/floating-log-bed-pipe.glb",
 			"stand_in": "block",
-			"height": 0.88,
+			"height": 0.64,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 20,
@@ -19135,7 +19135,7 @@
 		"sp4_floating_log_bar": {
 			"path": "res://assets/house_parts/small_places_b4/floating-log-bar.glb",
 			"stand_in": "block",
-			"height": 1.32,
+			"height": 0.96,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 21,
@@ -19153,7 +19153,7 @@
 		"sp4_golden_perch_bar": {
 			"path": "res://assets/house_parts/small_places_b4/golden-perch-bar.glb",
 			"stand_in": "block",
-			"height": 1.42,
+			"height": 0.92,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 23,

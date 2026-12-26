@@ -2894,10 +2894,10 @@
 					"anchor": "floor",
 					"at": [
 						0.0,
-						6.45
+						6.91
 					],
 					"facing": 180.0,
-					"height": 1.42,
+					"height": 0.92,
 					"tint": "none",
 					"evidence": "FEAT.633 (17708 The Golden Perch): \"They serve the best beer in the East Farthing\" — celebrated north inn bar with brass-hooped casks."
 				},
@@ -2910,7 +2910,7 @@
 					"side": "west",
 					"along": 0.5,
 					"off": 0.61,
-					"up": 2.25,
+					"up": 2.15,
 					"facing": 0.0,
 					"height": 0.92,
 					"tint": "none",
@@ -2927,7 +2927,7 @@
 						1.8
 					],
 					"facing": 25.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
 					"evidence": "FEAT.633 (17708 The Golden Perch): \"you hear all sorts of stories being told by the merry hobbits.\""
 				},
@@ -2942,7 +2942,7 @@
 						1.8
 					],
 					"facing": 155.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
 					"evidence": "FEAT.633 (17708 The Golden Perch): second storytelling table for merry hobbits."
 				},
@@ -2957,9 +2957,9 @@
 						-3.2
 					],
 					"facing": 60.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
-					"evidence": "FEAT.633 (17708 The Golden Perch): third storytelling table clear of south doorway."
+					"evidence": "FEAT.633 (17708 The Golden Perch): third storytelling table."
 				},
 				{
 					"prop": "barrel",
@@ -2968,16 +2968,16 @@
 					],
 					"anchor": "floor",
 					"at": [
-						5.6,
-						-4.6
+						6.63,
+						-6.87
 					],
-					"facing": 315.0,
+					"facing": 0.0,
 					"height": 1.24,
 					"tint": "none",
 					"evidence": "FEAT.633 (17708 The Golden Perch): stacked brass-hooped East Farthing beer casks in SE corner."
 				}
 			],
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Golden Perch (17708, shire), a building: proofreading class A1 (I1), \"Golden Perch Inn\"; roofed and indoors. FEAT.633 (2026-12-26): celebrated bar, golden perch wall sign, three storytelling hobbit tables, and cask stack keeping south door clear."
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Golden Perch (17708, shire), a building: proofreading class A1 (I1), \"Golden Perch Inn\"; roofed and indoors. FEAT.633 (2026-12-26): celebrated bar, golden perch wall sign, three storytelling hobbit tables, and cask stack."
 		},
 		"mume:1275396": {
 			"add": ["bridge:stone@north"],
@@ -7429,8 +7429,8 @@
 					],
 					"anchor": "floor",
 					"at": [
-						-5.4,
-						5.2
+						-5.77,
+						6.49
 					],
 					"facing": 180.0,
 					"height": 0.78,
@@ -7444,7 +7444,7 @@
 					],
 					"anchor": "floor",
 					"at": [
-						-6.95,
+						-7.21,
 						-3.6
 					],
 					"facing": 90.0,
@@ -7490,7 +7490,7 @@
 					"facing": 0.0,
 					"height": 1.55,
 					"tint": "none",
-					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): west arrow slit watching the mountain approach."
+					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): west arrow slit."
 				},
 				{
 					"prop": "wall_painting",
@@ -7505,25 +7505,10 @@
 					"facing": 0.0,
 					"height": 1.55,
 					"tint": "none",
-					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): south arrow slit overlooking the road."
-				},
-				{
-					"prop": "crate",
-					"pieces": [
-						"sp4_watchtower_lookout_post"
-					],
-					"anchor": "floor",
-					"at": [
-						-5.8,
-						5.4
-					],
-					"facing": 135.0,
-					"height": 1.1516,
-					"tint": "none",
-					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): lookout gear chest with quiver, rope, and signal horn in NW corner clear of NE stairs."
+					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): south arrow slit."
 				}
 			],
-			"note": "FEAT.633 Rohan Watchtower top floor (96169): finish_old_brick walls, three brick arrow slits on north/west/south walls, lookout gear chest in NW corner clear of NE stairs."
+			"note": "FEAT.633 Rohan Watchtower top floor (96169): finish_old_brick walls, three brick arrow slits on north/west/south walls; NE stairs kept clear."
 		},
 		"mume:9761161": {
 			"curated": true,
@@ -7564,6 +7549,66 @@
 					"evidence": "FEAT.633 (96170 Meeting Room): second younger pale-timber support beam."
 				},
 				{
+					"prop": "column",
+					"pieces": [
+						"sp4_meeting_wall_beam"
+					],
+					"anchor": "floor",
+					"at": [
+						7.25,
+						-4.0
+					],
+					"facing": 270.0,
+					"height": 4.35,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): wall-hugging pale-timber support beam along east wall."
+				},
+				{
+					"prop": "column",
+					"pieces": [
+						"sp4_meeting_wall_beam"
+					],
+					"anchor": "floor",
+					"at": [
+						7.25,
+						4.0
+					],
+					"facing": 270.0,
+					"height": 4.35,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): wall-hugging pale-timber support beam along east wall."
+				},
+				{
+					"prop": "column",
+					"pieces": [
+						"sp4_meeting_wall_beam"
+					],
+					"anchor": "floor",
+					"at": [
+						-4.0,
+						-7.25
+					],
+					"facing": 0.0,
+					"height": 4.35,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): wall-hugging pale-timber support beam along south wall."
+				},
+				{
+					"prop": "column",
+					"pieces": [
+						"sp4_meeting_wall_beam"
+					],
+					"anchor": "floor",
+					"at": [
+						4.0,
+						-7.25
+					],
+					"facing": 0.0,
+					"height": 4.35,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): wall-hugging pale-timber support beam along south wall."
+				},
+				{
 					"prop": "lamp",
 					"pieces": [
 						"sp4_meeting_wall_lantern"
@@ -7592,6 +7637,36 @@
 					"height": 0.72,
 					"tint": "none",
 					"evidence": "FEAT.633 (96170 Meeting Room): south-wall hanging lantern lighting the added timber room."
+				},
+				{
+					"prop": "lamp",
+					"pieces": [
+						"sp4_meeting_wall_lantern"
+					],
+					"anchor": "wall",
+					"side": "north",
+					"along": 0.76,
+					"off": 0.62,
+					"up": 2.15,
+					"facing": 0.0,
+					"height": 0.72,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): north-wall hanging lantern lighting the added timber room."
+				},
+				{
+					"prop": "lamp",
+					"pieces": [
+						"sp4_meeting_wall_lantern"
+					],
+					"anchor": "wall",
+					"side": "west",
+					"along": 0.76,
+					"off": 0.62,
+					"up": 2.15,
+					"facing": 0.0,
+					"height": 0.72,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): west-wall hanging lantern lighting the added timber room."
 				},
 				{
 					"prop": "chair",
@@ -7624,7 +7699,7 @@
 					"evidence": "FEAT.633 (96170 Meeting Room): second group of overturned and askew meeting chairs clear of west and north doors."
 				}
 			],
-			"note": "FEAT.633 Rohan Watchtower Meeting Room (96170): younger pale-timber support beams, hanging wall lanterns, and carelessly overturned chairs keeping west and north doorways clear."
+			"note": "FEAT.633 Rohan Watchtower Meeting Room (96170): younger pale-timber support beams throughout the room and along the walls, hanging wall lanterns on all four walls, and carelessly overturned chairs keeping west and north doorways clear."
 		},
 		"mume:9949632": {
 			"curated": true,
@@ -7807,7 +7882,8 @@
 				"counter",
 				"sign_trade",
 				"produce",
-				"barrel"
+				"barrel",
+				"clock"
 			],
 			"hand": [
 				{
@@ -7817,8 +7893,8 @@
 					],
 					"anchor": "floor",
 					"at": [
-						-5.4,
-						-5.4
+						-7.12,
+						-7.12
 					],
 					"facing": 45.0,
 					"height": 2.35,
@@ -7833,21 +7909,21 @@
 					"anchor": "floor",
 					"at": [
 						-0.8,
-						6.45
+						7.48
 					],
 					"facing": 180.0,
-					"height": 1.48,
+					"height": 1.1,
 					"tint": "none",
 					"evidence": "FEAT.633 (2482 The Green Dragon): \"The old bar stands on the right side... A small sign stands upright on the bar.\""
 				},
 				{
-					"prop": "column",
+					"prop": "clock",
 					"pieces": [
 						"sp4_green_dragon_clock"
 					],
 					"anchor": "floor",
 					"at": [
-						-6.85,
+						-7.6,
 						2.4
 					],
 					"facing": 90.0,
@@ -7862,11 +7938,11 @@
 					],
 					"anchor": "floor",
 					"at": [
-						-2.8,
-						1.4
+						-3.4,
+						2.2
 					],
 					"facing": 20.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
 					"evidence": "FEAT.633 (2482 The Green Dragon): \"This large room is filled with lots of tables... empty cups of beer laying on their table.\""
 				},
@@ -7877,11 +7953,11 @@
 					],
 					"anchor": "floor",
 					"at": [
-						2.6,
-						2.6
+						2.2,
+						2.8
 					],
 					"facing": 75.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
 					"evidence": "FEAT.633 (2482 The Green Dragon): second round hobbit tavern table with beer mugs."
 				},
@@ -7892,16 +7968,46 @@
 					],
 					"anchor": "floor",
 					"at": [
-						1.8,
-						-3.6
+						-1.4,
+						-2.8
 					],
 					"facing": 140.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
 					"evidence": "FEAT.633 (2482 The Green Dragon): third round hobbit tavern table with beer mugs."
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						3.4,
+						-3.4
+					],
+					"facing": 35.0,
+					"height": 0.64,
+					"tint": "none",
+					"evidence": "FEAT.633 (2482 The Green Dragon): fourth round hobbit tavern table with beer mugs."
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						-4.6,
+						-1.8
+					],
+					"facing": 115.0,
+					"height": 0.64,
+					"tint": "none",
+					"evidence": "FEAT.633 (2482 The Green Dragon): fifth round hobbit tavern table with beer mugs."
 				}
 			],
-			"note": "FEAT.633 The Green Dragon (2482): left-corner roaring stone fireplace, north-side old bar with upright sign, huge standing clock, three round hobbit tables with beer mugs, east door kept clear."
+			"note": "FEAT.633 The Green Dragon (2482): left-corner roaring stone fireplace, north-side old bar with upright sign, huge standing clock, five round hobbit tables with beer mugs."
 		},
 		"mume:8255297": {
 			"curated": true,
@@ -7910,7 +8016,8 @@
 				"notice",
 				"counter",
 				"chest",
-				"sign_trade"
+				"sign_trade",
+				"shelf"
 			],
 			"hand": [
 				{
@@ -7920,7 +8027,7 @@
 					],
 					"anchor": "floor",
 					"at": [
-						-6.65,
+						-7.46,
 						0.8
 					],
 					"facing": 90.0,
@@ -7936,10 +8043,10 @@
 					"anchor": "floor",
 					"at": [
 						0.0,
-						6.45
+						7.48
 					],
 					"facing": 180.0,
-					"height": 1.38,
+					"height": 0.98,
 					"tint": "none",
 					"evidence": "FEAT.633 (2480 The Ivy Bush Inn): \"A small sign is nailed upon the bar.\""
 				},
@@ -7951,7 +8058,7 @@
 					"anchor": "wall",
 					"side": "west",
 					"along": 0.78,
-					"off": 0.61,
+					"off": 0.28,
 					"up": 1.35,
 					"facing": 0.0,
 					"height": 1.42,
@@ -7969,7 +8076,7 @@
 						-3.2
 					],
 					"facing": 40.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
 					"evidence": "FEAT.633 (2480 The Ivy Bush Inn): storytelling table for weary travellers and hobbits."
 				},
@@ -7984,12 +8091,12 @@
 						2.8
 					],
 					"facing": 110.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
-					"evidence": "FEAT.633 (2480 The Ivy Bush Inn): second round hobbit tavern table clear of east and south doors."
+					"evidence": "FEAT.633 (2480 The Ivy Bush Inn): second round hobbit tavern table."
 				}
 			],
-			"note": "FEAT.633 The Ivy Bush Inn (2480): roaring stone fireplace, polished oak bar with nailed front sign, Board of the Free Peoples wall bulletin board, two round hobbit tables, east and south doors clear."
+			"note": "FEAT.633 The Ivy Bush Inn (2480): roaring stone fireplace, polished oak bar with nailed front sign, Board of the Free Peoples wall bulletin board, two round hobbit tables."
 		},
 		"mume:12446398": {
 			"curated": true,
@@ -8009,11 +8116,11 @@
 					],
 					"anchor": "floor",
 					"at": [
-						-5.8,
-						5.4
+						-6.89,
+						6.57
 					],
-					"facing": 90.0,
-					"height": 0.88,
+					"facing": 270.0,
+					"height": 0.64,
 					"tint": "none",
 					"evidence": "FEAT.633 (2664 The Floating Log): \"There is even a small bed with a pipe lying next to it\"."
 				},
@@ -8024,11 +8131,11 @@
 					],
 					"anchor": "floor",
 					"at": [
-						6.45,
+						6.95,
 						2.4
 					],
 					"facing": 270.0,
-					"height": 1.32,
+					"height": 0.96,
 					"tint": "none",
 					"evidence": "FEAT.633 (2664 The Floating Log): compact village bar for mixing drinks along east wall."
 				},
@@ -8041,7 +8148,7 @@
 					"side": "north",
 					"along": 0.55,
 					"off": 0.61,
-					"up": 2.35,
+					"up": 2.25,
 					"facing": 0.0,
 					"height": 0.86,
 					"tint": "none",
@@ -8058,12 +8165,12 @@
 						2.4
 					],
 					"facing": 15.0,
-					"height": 0.88,
+					"height": 0.64,
 					"tint": "none",
 					"evidence": "FEAT.633 (2664 The Floating Log): \"a few hobbits sitting nearby discussing everyday topics.\""
 				}
 			],
-			"note": "FEAT.633 The Floating Log (2664): small bed with pipe stool in NW corner, compact east bar, carved north wall sign, round hobbit table, south doorway kept clear."
+			"note": "FEAT.633 The Floating Log (2664): small bed with pipe stool in NW corner, compact east bar, carved north wall sign, round hobbit table."
 		}
 	},
 	"schema": 2,
