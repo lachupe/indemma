@@ -19,6 +19,7 @@ BRICK, FOOT = R.BASE, R.OUTER
 BOARD = (0.24, 0.34)
 MAN, STALL, HALF_DOOR = 1.8, 2.44, 1.35
 HOLE = 0.12
+STONE_DOOR = (0.55, 2.6)
 BROWN, SHADOW = (0.8, 0.76, 0.72), (0.1, 0.085, 0.07)
 WHITE, GREEN, LEAF = (0.86, 0.85, 0.8), (0.24, 0.35, 0.2), (0.07, 0.15, 0.07)
 MAHOGANY, BURGUNDY = (0.8, 0.36, 0.26), (0.24, 0.05, 0.065)
@@ -42,6 +43,7 @@ class Kind:
     corner: Callable | None = None
     flush: bool = False
     woodless: bool = False
+    clear: tuple[float, float] = (B.CLEAR_HALF, B.CLEAR_TOP)
 
 
 class Build(B.Build):
@@ -65,9 +67,9 @@ class Build(B.Build):
         tone = (1.0, 1.0, 1.0) if self.kind.trim == SILVER else tuple(c * self.made.rng.uniform(0.9, 1.05) for c in B.OAK)
         self.block(put, x0, x1, y0, y1, -0.03, out, tone, self.kind.trim, 0.012)
 
-    def face(self, put, points, tone, slot) -> None:
+    def face(self, put, points, tone, slot, toward=(0.0, 0.0, 1.0)) -> None:
         spots = [np.asarray(put(*p), float) for p in points]
-        out = np.asarray(put(0, 0, 1.0), float) - np.asarray(put(0, 0, 0.0), float)
+        out = np.asarray(put(*toward), float) - np.asarray(put(0, 0, 0.0), float)
         turned = np.cross(spots[1] - spots[0], spots[2] - spots[0]) @ out > 0
         self.made.quad(spots if turned else spots[::-1], tone, slot, 0.0)
 
@@ -224,8 +226,7 @@ def lined(build, put, low, high, hole, shade: Callable, columns: float) -> None:
     for x, way in ((low, -1.0), (high, 1.0)):
         for y0, y1 in pairwise(steps):
             if curve(y0) + curve(y1) > 0.02:
-                spots = [np.asarray(put(*p), float) for p in ((x, y0, 0.0), (x, y0, 0.004 + curve(y0)), (x, y1, 0.004 + curve(y1)), (x, y1, 0.0))]
-                build.made.quad(spots if way > 0 else spots[::-1], shade(x, y0), PAINT, 0.0)
+                build.face(put, [(x, y0, 0.0), (x, y0, 0.004 + curve(y0)), (x, y1, 0.004 + curve(y1)), (x, y1, 0.0)], shade(x, y0), PAINT, (way, 0.0, 0.0))
 
 
 def blotch(build, put, x, y, wide, high, off, tone, slot=PAINT) -> None:
@@ -262,8 +263,7 @@ def tube(build, put, low, high, hole) -> None:
                 near, far = [(x0, v0), (x1, v0), (x1, v1), (x0, v1)], 0.055
                 build.face(put, [(u, v, far + curve(v)) for u, v in near], RUST[3], PAINT)
                 for u, way in ((x0, -1.0), (x1, 1.0)):
-                    spots = [np.asarray(put(*p), float) for p in ((u, v0, curve(v0)), (u, v0, far + curve(v0)), (u, v1, far + curve(v1)), (u, v1, curve(v1)))]
-                    build.made.quad(spots if way > 0 else spots[::-1], RUST[2], PAINT, 0.0)
+                    build.face(put, [(u, v0, curve(v0)), (u, v0, far + curve(v0)), (u, v1, far + curve(v1)), (u, v1, curve(v1))], RUST[2], PAINT, (way, 0.0, 0.0))
         for y in np.arange(0.35, B.HIGH - 0.2, 0.55):
             if hole is None or x + 0.1 < hole[0] or x - 0.1 > hole[1] or y > hole[3] + 0.1:
                 build.block(put, x - 0.028, x + 0.028, y - 0.028, y + 0.028, 0.04 + curve(y), 0.085 + curve(y), RUST[2], PAINT, 0.01)
@@ -331,10 +331,10 @@ KINDS = {
     "sooty-brick": Kind("bree_brick", tuple((high, (tone, tone * 0.95, tone * 0.93), BRICK) for high, tone in SOOT), soot_foot),
     "silver-stone": Kind("fornost_silver", even((0.96, 0.96, 0.95), STONE), silver_bands, trim=SILVER, corner=argent_corner),
     "oak-panel": Kind("town_paint", even((0.3, 0.2, 0.12)), panelled),
-    "rust-tube": Kind("town_paint", even(RUST[2]), tube, flush=True, woodless=True),
-    "mould": Kind("town_paint", even(MOULD[0]), mouldy, flush=True, woodless=True),
-    "old-brick": Kind("bree_brick", even(OLD_BRICK, BRICK), old_bricks, flush=True, woodless=True),
-    "mossy-brick": Kind("bree_brick", even(OLD_BRICK, BRICK), mossy, flush=True, woodless=True),
+    "rust-tube": Kind("town_paint", even(RUST[2]), tube, flush=True, woodless=True, clear=STONE_DOOR),
+    "mould": Kind("town_paint", even(MOULD[0]), mouldy, flush=True, woodless=True, clear=STONE_DOOR),
+    "old-brick": Kind("bree_brick", even(OLD_BRICK, BRICK), old_bricks, flush=True, woodless=True, clear=STONE_DOOR),
+    "mossy-brick": Kind("bree_brick", even(OLD_BRICK, BRICK), mossy, flush=True, woodless=True, clear=STONE_DOOR),
 }
 
 
@@ -388,19 +388,20 @@ def corner(name: str, kind: Kind) -> Build:
 
 def gate(name: str, kind: Kind) -> Build:
     build = Build(name, kind)
-    deep, jamb, half = B.GATE_DEEP - 0.055, B.CLEAR_HALF + B.POST, B.GATE_HALF
-    for low, high in (((-half, 0.0), (-B.CLEAR_HALF - 0.05, B.HIGH)), ((B.CLEAR_HALF + 0.05, 0.0), (half, B.HIGH)), ((-B.CLEAR_HALF - 0.05, B.CLEAR_TOP + 0.05), (B.CLEAR_HALF + 0.05, B.HIGH))):
+    side, top = kind.clear
+    deep, jamb, half = B.GATE_DEEP - 0.055, side + B.POST, B.GATE_HALF
+    for low, high in (((-half, 0.0), (-side - 0.05, B.HIGH)), ((side + 0.05, 0.0), (half, B.HIGH)), ((-side - 0.05, top + 0.05), (side + 0.05, B.HIGH))):
         build.core((*low, -deep), (*high, deep), skip=("under",) if low[1] == 0.0 else ("west", "east"))
     for way in (-1, 1):
-        build.dress(R.front(deep, way), -half, half, (-half, half), (-jamb, jamb, 0.0, B.CLEAR_TOP + B.LINTEL))
+        build.dress(R.front(deep, way), -half, half, (-half, half), (-jamb, jamb, 0.0, top + B.LINTEL))
     tone = (1.0, 1.0, 1.0) if kind.trim == SILVER else B.OAK
     slot = MARBLE if kind.trim == SILVER else OAK
     proud = B.GATE_DEEP
     if kind.flush:
         (_, tone, slot), proud = kind.layers[-1], deep + 0.004
-    for a, b in ((-jamb, -B.CLEAR_HALF), (B.CLEAR_HALF, jamb)):
-        build.made.box((a, 0.0, -proud), (b, B.CLEAR_TOP + 0.004, proud), tone, slot, build.seed(), 0.012, 0.1)
-    build.made.box((-jamb - 0.1, B.CLEAR_TOP, -proud), (jamb + 0.1, B.CLEAR_TOP + B.LINTEL, proud), tone, slot, build.seed(), 0.012)
+    for a, b in ((-jamb, -side), (side, jamb)):
+        build.made.box((a, 0.0, -proud), (b, top + 0.004, proud), tone, slot, build.seed(), 0.012, 0.1)
+    build.made.box((-jamb - 0.1, top, -proud), (jamb + 0.1, top + B.LINTEL, proud), tone, slot, build.seed(), 0.012)
     return build
 
 

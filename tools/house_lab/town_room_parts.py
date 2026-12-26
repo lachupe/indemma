@@ -722,7 +722,7 @@ def mail_shirt(made: Maker, x: float, y: float) -> None:
     for low, high, foot, top in ((-0.27, 0.27, 0.0, 1.0), (-0.52, -0.27, 0.62, 1.0), (0.27, 0.52, 0.62, 1.0)):
         for row in range(round((top - foot) / 0.1)):
             y0 = y + foot + row * 0.1
-            made.block((x + low, y0, 0.05), (x + high, y0 + 0.1, 0.15 + 0.012 * (row % 2)), MAIL, 0.16)
+            made.block((x + low, y0, 0.03), (x + high, y0 + 0.1, 0.15 + 0.012 * (row % 2)), MAIL, 0.16)
 
 
 def armour_wall(name: str) -> Maker:
