@@ -8,6 +8,7 @@ const SAMPLES: int = 6
 const HEAD_SLACK: float = 0.02
 const LEAST_WHERE_HELD: float = 1.0
 const ROCK_CELL: float = 1.0
+const PRESS_STEP: float = 0.05
 const BRUSHED: float = RoomOccupants.PROP_CLEARANCE
 
 var failed: bool = false
@@ -77,7 +78,7 @@ func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 				print("in a way: room %s %s side %d, %.2f along, at %s" % [id, child.get_meta("kind", ""), side, along, str(at)])
 
 func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var found: Dictionary = {"rooms": 0, "shell": 0, "pieces": 0, "unplaced": 0, "reaching": 0, "in_rooms": {}, "off_side": {}, "bare": {}, "held_bare": {}, "flat": 0, "across": 0, "free": 0, "small": 0, "small_beside": {}, "unhung": {}, "pinned": 0, "sizes": {}}
+	var found: Dictionary = {"rooms": 0, "shell": 0, "pieces": 0, "unplaced": 0, "reaching": 0, "in_rooms": {}, "off_side": {}, "bare": {}, "held_bare": {}, "flat": 0, "across": 0, "free": 0, "small": 0, "small_beside": {}, "pressable": {}, "outgrown": {}, "unhung": {}, "pinned": 0, "sizes": {}}
 	for id: String in catalogue.room_table.ids():
 		if not overlay.room_props(catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in WEB_KINDS):
 			continue
@@ -96,6 +97,8 @@ func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		(found["bare"] as Dictionary).size(), (found["held_bare"] as Dictionary).size(), (found["off_side"] as Dictionary).size()])
 	print("webs in the lane: %d flat on rock, %d across a way, %d hanging free, %d hand-placed pieces" % [found["flat"], found["across"], found["free"], found["pinned"]])
 	print("web heights: %s, %d under %.1f m, in rooms with a free taller seat: %s" % [str(found["sizes"]), found["small"], LEAST_WHERE_HELD, str((found["small_beside"] as Dictionary).keys())])
+	check((found["pressable"] as Dictionary).is_empty(), "A cocoon is small only where a full one pressed to the rock would still stand in a way: %s" % str((found["pressable"] as Dictionary).keys()))
+	check((found["outgrown"] as Dictionary).is_empty(), "A drawn cocoon stays inside the room its seat is judged by: %s" % str(found["outgrown"]))
 	check((found["small_beside"] as Dictionary).is_empty(), "A web is at least %.1f m high where a free seat of that size takes it: %s" % [LEAST_WHERE_HELD, str((found["small_beside"] as Dictionary).keys())])
 	check(int(found["pieces"]) > 0, "Webs stand on the map: %d" % found["pieces"])
 	check(int(found["reaching"]) == 0, "No web hangs a thread into the walked line of a way its words do not put it across: %d do, in rooms %s" % [
@@ -123,6 +126,11 @@ func check_web_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 			(found["sizes"] as Dictionary)[size] = int((found["sizes"] as Dictionary).get(size, 0)) + 1
 			if high < LEAST_WHERE_HELD - HEAD_SLACK:
 				small.append(child as Node3D)
+			if not bool(PropNames.kind_row(str(child.get_meta("kind", ""))).get("spans", false)) and not bool(child.get_meta("pinned", false)):
+				check_reach(view, id, child as Node3D, found)
+				if high < RoomObjectView.COBWEB_HEIGHT - 0.2 and pressed_fits(view, child as Node3D, field):
+					found["pressable"][id] = true
+					print("cocoon small where a full one presses clear: room %s %.2f" % [id, high])
 			found["pinned"] += int(bool(child.get_meta("pinned", false)))
 			check_web(view, id, child as Node3D, field, found)
 			if not bool(child.get_meta("pinned", false)):
@@ -181,6 +189,71 @@ func taller_seat_free(view: MapRoomView, piece: Node3D) -> bool:
 	var slot: Dictionary = CaveWebSeats.take(view, spec, others, side, "" if way else PropNames.side_of(name))
 	job.seats = all
 	return not slot.is_empty() and (side < 0 or (slot["position"] as Vector3).dot(view.normals[side]) > 0.0)
+
+func check_reach(view: MapRoomView, id: String, piece: Node3D, found: Dictionary) -> void:
+	for point: Vector3 in points_of(view, piece):
+		var local: Vector3 = piece.transform.affine_inverse() * point
+		if absf(local.x) > ObjectVariety.COCOON_HALF or absf(local.z) > ObjectVariety.COCOON_DEEP:
+			found["outgrown"][id] = local
+			return
+
+func pressed_fits(view: MapRoomView, piece: Node3D, field: CaveRoomField) -> bool:
+	var job: CaveWebSeats = CaveWebSeats.of(view)
+	if job == null or not view.has_meta(CaveRoomField.SHELL):
+		return false
+	var spec: Dictionary = PropNames.kind_row(str(piece.get_meta("kind", "")))
+	var radius: float = float(spec.get("footprint", 0.5))
+	var others: Array[Vector3] = PropSlots.occupied(view)
+	for child: Node in piece.get_parent().get_children():
+		if child != piece:
+			var other := child as Node3D
+			others.append_array(PropSlots.footprints(PropNames.kind_row(str(child.get_meta("kind", ""))), {"position": other.position, "yaw": other.rotation.y}))
+	var group := Node3D.new()
+	view.add_child(group)
+	var full: Node3D = null
+	var fits: bool = false
+	for seat: Dictionary in job.seats:
+		if bool(seat["raised"]) or not is_equal_approx(float(seat["height"]), RoomObjectView.COBWEB_HEIGHT):
+			continue
+		var out: Vector3 = seat["out"]
+		var from: Vector3 = seat["position"] - out * float(seat["behind"])
+		if not RoomArea.dressing_of(view).clears_swing(from, radius) or not PropSlots.unoccupied(from, radius, others) \
+				or PropSlots.in_stairwell(view, from, radius):
+			continue
+		if full == null:
+			full = MapProps.place(group, spec, str(piece.get_meta("appearance", "")),
+				{"position": from, "yaw": atan2(out.x, out.z), "side": -1, "measured": true, "hang_top": CaveWebSeats.EYE}, view)
+		full.rotation.y = atan2(out.x, out.z)
+		for step: int in range(roundi(BRUSHED / PRESS_STEP) + 1):
+			full.position = from - out * (step * PRESS_STEP)
+			if not stands_in_way(view, full, field):
+				fits = shows(view, full)
+				break
+		if fits:
+			break
+	view.remove_child(group)
+	group.free()
+	return fits
+
+func shows(view: MapRoomView, piece: Node3D) -> bool:
+	for point: Vector3 in points_of(view, piece):
+		if stand_off(point) > BRUSHED * 0.5:
+			return true
+	return false
+
+func stands_in_way(view: MapRoomView, piece: Node3D, field: CaveRoomField) -> bool:
+	var points: PackedVector3Array = points_of(view, piece)
+	for side: int in range(mini(4, view.open_sides.size())):
+		if not view.open_sides[side]:
+			continue
+		var normal: Vector3 = view.normals[side]
+		var tangent := Vector3(-normal.z, 0.0, normal.x)
+		for point: Vector3 in points:
+			var height: float = point.y - (field.floor_at(point.x, point.z) if field != null else piece.position.y)
+			if point.dot(normal) > 0.0 and height < PropSlots.HEAD_HEIGHT - HEAD_SLACK \
+					and absf(point.dot(tangent)) < PropSlots.OPENING_HALF - PropSlots.WAY_SLACK and stand_off(point) > BRUSHED:
+				return true
+	return false
 
 const CORNERS: Array[Vector3] = [Vector3(1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(-1, 0, -1)]
 

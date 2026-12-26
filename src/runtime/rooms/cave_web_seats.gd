@@ -111,7 +111,7 @@ static func bundle_of(names: Array) -> float:
 	for name: Variant in names:
 		var row: Dictionary = PropNames.kind_row(PropNames.kind_of(str(name)))
 		if bool(row.get("holds", false)) and not bool(row.get("spans", false)):
-			widest = maxf(widest, minf(float(row.get("footprint", 0.5)), TAKEN_MOST))
+			widest = ObjectVariety.COCOON_HALF
 	return widest
 
 static func ways_of(sides: Array) -> int:
@@ -174,8 +174,8 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 			position -= out * shift
 			if raised:
 				position = Vector3(position.x, maxf(position.y, float(seat["sill"])), position.z)
-		if (not raised and _in_a_way(room, position, out, half_of(height) if spans else radius,
-				Vector2(0.0, deep_of(height)) if spans else Vector2(-radius, radius), seat["span" if spans else "hung"], shift, named)) \
+		if (not raised and _in_a_way(room, position, out, half_of(height) if spans else ObjectVariety.COCOON_HALF,
+				Vector2(0.0, deep_of(height)) if spans else Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP), seat["span" if spans else "hung"], shift, named)) \
 				or not area.clears_swing(position, radius) or not PropSlots.unoccupied(position, radius, taken):
 			continue
 		var slot: Dictionary = {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
@@ -466,7 +466,7 @@ func _takes_bundle(seat: Dictionary) -> bool:
 	var out: Vector3 = seat["out"]
 	var at: Vector3 = (seat["position"] as Vector3) - out * float(seat["behind"])
 	for side: int in DressingSite.SIDE_NORMALS.size():
-		if ways & 1 << side and _stands_in(DressingSite.SIDE_NORMALS[side], at, out, bundle, Vector2(-bundle, bundle), seat["hung"], seat["behind"]):
+		if ways & 1 << side and _stands_in(DressingSite.SIDE_NORMALS[side], at, out, bundle, Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP), seat["hung"], seat["behind"]):
 			return false
 	return true
 

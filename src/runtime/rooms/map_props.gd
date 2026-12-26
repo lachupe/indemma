@@ -851,10 +851,9 @@ static func lift_over_way(room: MapRoomView, spec: Dictionary, slot: Dictionary,
 	var yaw: float = float(slot.get("yaw", 0.0))
 	var spans: bool = bool(spec.get("spans", false))
 	var top: float = float(slot.get("hang_top", 0.0))
-	var radius: float = float(spec.get("footprint", 0.5))
-	var half: float = RoomObjectView.cobweb_height(top, 0.0) * RoomObjectView.COBWEB_ASPECT / 2.0 if spans else radius
+	var half: float = RoomObjectView.cobweb_height(top, 0.0) * RoomObjectView.COBWEB_ASPECT / 2.0 if spans else ObjectVariety.COCOON_HALF
 	if not PropSlots.across_way(room, slot["position"], Vector3(sin(yaw), 0.0, cos(yaw)), half,
-			Vector2(0.0, HELD_DEEP) if spans else Vector2(-radius, radius), named):
+			Vector2(0.0, HELD_DEEP) if spans else Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP), named):
 		return
 	var clear: float = PropSlots.HEAD_HEIGHT
 	var height: float = RoomObjectView.COBWEB_HEIGHT if top <= 0.0 else minf(RoomObjectView.COBWEB_HEIGHT, top - clear)
