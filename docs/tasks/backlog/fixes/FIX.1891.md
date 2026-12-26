@@ -27,7 +27,7 @@ Fact and owner: room.masonry, tools/found_gd/rooms/masonry_rule.gd (`drawer()`).
 
 ## Validation
 
-Tests: a rule test of `MasonryRule.drawer()` (smoke or python parity, named when written). Red before, green after. Landing gate on the rented machine. Needs a found refresh by its writer and a bake before pictures.
+Tests: `test_built_rooms_not_caves.py` (rule and map). Red before, green after. Landing gate on the rented machine. Needs a found refresh by its writer and a bake before pictures.
 
 ## Decisions and evidence
 
