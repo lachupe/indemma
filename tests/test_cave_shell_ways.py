@@ -695,7 +695,8 @@ class ClimbStandsUnderTheRoomAbove(unittest.TestCase):
                                rect_of=lambda rid: (middles[rid][0] - dims[rid][0] / 2.0, -dims[rid][1] / 2.0, *dims[rid]))
         ctx = SimpleNamespace(laid=laid, far=lambda rid, direction: "high", frame=lambda rid: way_lean.rs.UNIT, depths=lambda rid: [0.5] * 4,
                               modelled=lambda rid, direction: False, hand_stairwell=lambda rid, direction: False,
-                              w=SimpleNamespace(catalogue=SimpleNamespace(rooms={})), in_passage=lambda rid, direction, placed: "")
+                              w=SimpleNamespace(catalogue=SimpleNamespace(rooms={})), in_passage=lambda rid, direction, placed: "",
+                              on_doorway=lambda rid, direction, anchor: "")
         result = {"up": {"way": "climb", "at": [5.9, 4.0], "size": [2.2, 1.3], "facing": 270.0, "placed_by": "shell", "shell_rule": True},
                   "down": {"way": "slope", "at": [2.4, 3.9], "size": [2.4, 3.4], "facing": 270.0, "placed_by": "shell", "shell_rule": True}}
         with mock.patch.object(way_lean, "face_sides", return_value=[True, False, False, False]), \

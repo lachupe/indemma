@@ -15,8 +15,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  lid over the water, a water gate's arch, never whether it runs), and a room under a body's water (UNDERWATER) is its bed,
                  never footing (under_water(), R2: the surface owns the column)
   shell          in a frame the cave shell draws, on each storey, a point nearer a room of the shell than any other room of that storey is
-                 the shell's rock on that storey (shell_rock(); on a storey with a room under the open sky no further than the
-                 shell draws), so the surround of that storey draws none there (FIX.652, option C: the bake
+                 the shell's rock on that storey (shell_rock(); on a storey with a room under the open sky, or any room the
+                 shell does not draw, no further than the shell draws), so the surround of that storey draws none there (FIX.652, option C: the bake
                  decides once per point who owns the rock; FIX.974: a storey's rooms alone, never a kept room of another storey): every
                  frame of the shell's waves, land or none, gets a plane per storey it has rooms on, a bit a point, in the header's `shells`
                  (shell_plane(): the rooms' window, SHELL_REACH cells past it where kept rooms share the frame), the runtime surround's one
@@ -97,6 +97,7 @@ from bake.side_pieces import frame_coast, frame_earthworks, frame_hill, frame_la
 from bake.edges import edge_index
 from bake.water.water_verdict import is_deck_room
 from bake.water.shape_over import SHAPE_OVER
+from bake.room_rules.side_records import split_way
 
 WATER_RULES = 1
 SCHEMA = 5
@@ -377,14 +378,15 @@ def ground_layer(terrain):
     return cover_codecs.LAYERS.index("worn_ground")
 
 
-def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None, works=None, ways=(), town_courses=(), courses_beyond=(), hill=None):
+def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None, works=None, ways=(), town_courses=(), courses_beyond=(), hill=None, aloft=()):
     """The Land of one frame's rows (FrameGeometry.of()'s `rooms`), None where it gets none (needs_land()). `facts` {room: the map's facts}
     (terrain, name, text, region, deathtrap: coarse_bodies.load_world()) for the faces' families; `world_kinds` {world room: river, lake or
     sea} (world_kinds()); `fronts` the sea fronts (sea_fronts()); `shelled` the rooms the cave shell draws (shelled()); `mouths` the
     frame's ways out (frame_ways_out()); `faces` the hand face lines on its rooms (faces_of_frame(), lay_faces()); `works` its stated earthworks
     (earthworks_spec.on_map()), laid clear of its `ways` out (ways_out()); `town_courses` the ring courses its space states and `courses_beyond`
     the walls other towns lay on its side, each a list of segments (bake/inputs/ring_course.py); `hill` its stated Hillside
-    (bake/inputs/hillside_spec.py)."""
+    (bake/inputs/hillside_spec.py); `aloft` its rooms walked on a house's roof or falling off it (split_way.walked_roofs()): they stand on
+    the house, so no earth is stood under them."""
     if not needs_land(rows):
         return None
     facts, world_kinds = facts or {}, world_kinds or {}
@@ -394,7 +396,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     bodies = bodies_of(rows)
     body_of = {rid: n + 1 for n, (m, _, _) in enumerate(bodies) for rid in m}
     beds = under_water(rows, set(body_of))
-    footing = [rid for rid in order if (row_field(rows[rid], "sky") != UNDERGROUND or rid in body_of) and rid not in beds]
+    footing = [rid for rid in order if (row_field(rows[rid], "sky") != UNDERGROUND or rid in body_of) and rid not in beds and rid not in aloft]
     under = [rid for rid in order if row_field(rows[rid], "sky") == UNDERGROUND and rid not in body_of and rid not in beds]
     tops = {rid: int(rows[rid][4]) * LEVEL_HEIGHT + float(rows[rid][5]) for rid in order}
     spreads = {rid: spread_of(rows[rid]) for rid in order}
@@ -835,7 +837,7 @@ def inside_rock(rows, order, source):
 def shell_plane(rows, shelled, ways=(), land=None):
     """The ShellPlane of a frame the cave shell draws, None where no room of it is the shell's. One plane a storey the frame has rooms on,
     by that storey's rooms alone (FIX.974): a point is the shell's rock where it is nearer a shell room of the storey than any other room of
-    the storey (shell_rock(), which on a surface storey stops where the shell's mesh does), so a kept room of another storey never takes
+    the storey (shell_rock(), which on a surface storey or beside other rooms stops where the shell's mesh does), so a kept room of another storey never takes
     the shell's rock nor gives it; a storey with no shell room has a plane with none. One window for every storey: every room the shell's, the rooms' window and nothing past it (past the plane all is
     open in a shell frame), a cell more where it has a way out; kept rooms beside: SHELL_REACH cells past them, so the plane holds the whole
     surround. The outside cell of each of its ways out (`ways`, frame_ways_out()) is never the shell's on the way's storey: the surround
@@ -1390,6 +1392,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     facts, world_kind = facts or {}, world_kind or {}
     frames = sorted(fid for fid, frame in (table.get("frames") or {}).items() if not frame.get("vessel"))
     args = {}
+    walked = split_way.walked_roofs()
 
     def fronts_of(fid, rows):
         coast = coasts.get(fid)
@@ -1404,7 +1407,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
         args[fid] = (rows, facts, world_kind, fronts_of(fid, rows) if needs_land(rows) else None, shell_here, mouths_here, faces, works.get(fid), ways.get(fid, ()), courses.get(fid) or (),
-                     [found for _, own in sorted(courses.items()) for course in own if (found := ring_course.segments_beyond(course, fid))], hills.get(fid))
+                     [found for _, own in sorted(courses.items()) for course in own if (found := ring_course.segments_beyond(course, fid))], hills.get(fid), tuple(sorted(walked.intersection(rows))))
         return args[fid]
 
     def one(fid):
@@ -1416,11 +1419,11 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         from bake.side_pieces import side_keys
 
         def view(fid):
-            rows, _, _, fronts, shell, mouths_here, faces, stated, _, own_courses, beyond, hill = inputs(fid)
+            rows, _, _, fronts, shell, mouths_here, faces, stated, _, own_courses, beyond, hill, aloft = inputs(fid)
             opens = {str(row_field(r, "opens")).split(":", 1)[-1] for r in rows.values() if row_field(r, "opens")}
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
                                     "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "works": stated, "plane": shells is not None,
-                                    "ways": ways.get(fid, ()), "courses": own_courses, "beyond": beyond, "openings": gate_openings(own_courses), **({"hillside": hill.stated()} if hill is not None else {})})
+                                    "ways": ways.get(fid, ()), "courses": own_courses, "beyond": beyond, "openings": gate_openings(own_courses), **({"hillside": hill.stated()} if hill is not None else {}), **({"aloft": aloft} if aloft else {})})
         made = memo.by_view("frame_land", frames, lambda fids: {fid: one(fid) for fid in fids}, view=view)
     else:
         made = {fid: one(fid) for fid in frames}

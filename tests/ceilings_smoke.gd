@@ -187,6 +187,35 @@ func run() -> void:
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.TIMBER, "", false), "", "Boards have no stone picture")
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.VAULT, "", true), "", "nor a dome")
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.VAULT, "plain_masonry", false), "stone", "and plain masonry has it")
+	var slate_map := MapCatalogue.new()
+	var slate_overlay := MapOverlay.new()
+	for id: String in ["1", "2", "3", "4"]:
+		slate_map.index_room(room(id, "INDOORS", "A plain chamber.", "NO_SUNDEATH", [int(id) * 3, 0, 0]))
+	slate_overlay.set_room_entry("1", {"materials": {"culture": "silvan", "roof": "stone", "roof_stone": "dark_slate", "how": {"roof": "named", "culture": "stated"}}})
+	slate_overlay.set_room_entry("2", {"materials": {"culture": "silvan", "roof": "stone", "roof_stone": "slate", "how": {"roof": "named", "culture": "stated"}}})
+	slate_overlay.set_room_entry("3", {"materials": {"culture": "elven", "roof": "stone", "how": {"roof": "named", "culture": "stated"}}})
+	slate_overlay.set_room_entry("4", {"materials": {"culture": "silvan", "roof": "stone", "how": {"roof": "desc", "culture": "stated"}}})
+	slate_map.set_meta(PlacePeople.HELD, {"rooms": {"1": ["silvan", "room reading"], "2": ["silvan", "room reading"], "3": ["elven", "room reading"], "4": ["silvan", "room reading"]}})
+	bake_made_up(slate_map, slate_overlay)
+	var slate_view := MapRoomView.new()
+	for each: Array in [["1", "dark_slate"], ["2", "slate_slab"], ["3", "pale_ashlar"], ["4", "white_plaster"]]:
+		slate_view.id = str(each[0])
+		check_eq(RoomCeiling.stone_picture(slate_view, slate_map, slate_overlay, RoomCeiling.VAULT, "", false), str(each[1]),
+			"A named stone roof picks '%s' for room %s" % [each[1], each[0]])
+	slate_view.free()
+	for mat_name: String in ["slate_slab", "dark_slate"]:
+		check(HouseScans.material_layer(mat_name) >= 0 and not HouseScans.scan_values(mat_name).is_empty(),
+			"The slate ceiling picture '%s' is a material the house scans hold" % mat_name)
+		check_eq(RoomCeiling.picture_coat(mat_name), 0.0, "The slate ceiling picture '%s' is uncoated so pale walls never wash it out" % mat_name)
+	var dark_tint: Color = HouseScans.scan_values("dark_slate")["tint"]
+	var slate_tint: Color = HouseScans.scan_values("slate_slab")["tint"]
+	var stone_tint: Color = HouseScans.scan_values("stone")["tint"]
+	check(dark_tint.get_luminance() < slate_tint.get_luminance() and slate_tint.get_luminance() < stone_tint.get_luminance(),
+		"Dark slate is darker than slate and slate darker than pale stone")
+	check(OverlaySchema.valid_materials({"roof": "stone", "roof_stone": "slate", "how": {"roof": "named"}})
+		and OverlaySchema.valid_materials({"roof": "stone", "roof_stone": "dark_slate", "how": {"roof": "named"}})
+		and not OverlaySchema.valid_materials({"roof": "stone", "roof_stone": "obsidian", "how": {"roof": "named"}}),
+		"OverlaySchema accepts the closed roof_stone values only")
 	seen_room.free()
 	check(RoomCeiling.dwarven_made("dwarven", "") and RoomCeiling.dwarven_made("", "dwarven_cut"), "A room of the dwarven people, or with a dwarven kit and no people stated, is dwarven-made")
 	check(not RoomCeiling.dwarven_made("mannish", "dwarven_cut") and not RoomCeiling.dwarven_made("elven", ""), "and a room of another people stated is not, whatever its kit")
@@ -393,7 +422,9 @@ func run() -> void:
 		var blocks: Array = []
 		var rough_elven: Array = []
 		var elven_pictures: int = 0
+		lay_roof_record(world, visuals)
 		var plaster_ids: Array[String] = []
+		var dressed_ids: Array[String] = []
 		for id: String in world.room_table.ids():
 			var sky: String = SkyRule.on(world, visuals).sky(id)
 			if sky == SkyRule.OPEN:
@@ -430,8 +461,12 @@ func run() -> void:
 				elven_view.free()
 				if not layer.is_empty():
 					elven_pictures += 1
-					plaster_ids.append(id)
-					if layer != "white_plaster":
+					var resolved_mats: Variant = visuals.resolve(world, id).get("materials")
+					var cut: bool = stone_named(visuals.resolve(world, id))
+					var expected_stone: String = TypedRead.text(TypedRead.dict(TypedRead.dict(JsonFile.fixed(RoomCeiling.CEILINGS), "stone_picture"), "stones"), RoomCeiling.roof_stone(resolved_mats))
+					var wanted_layer: String = expected_stone if not expected_stone.is_empty() else ("pale_ashlar" if cut else "white_plaster")
+					(dressed_ids if cut else plaster_ids).append(id)
+					if layer != wanted_layer:
 						rough_elven.append(id)
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
 				var drawn_under: String = SkyRule.on(world, visuals).look_sky(id)
@@ -441,8 +476,21 @@ func run() -> void:
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
 			check(int(counts.get(kind, 0)) > 20, "Some rooms have %s over them" % kind)
-		print("Elven and silvan stone rooms: %d with the plaster layer, %d with another" % [elven_pictures, rough_elven.size()])
-		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, never the rough stone or rubble: %d have the plaster, %d another layer %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
+		print("Elven and silvan stone rooms: %d with a pale layer, %d whose words name stone overhead, %d with the wrong layer" % [elven_pictures, dressed_ids.size(), rough_elven.size()])
+		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, or pale dressed stone where its words name stone overhead, never the rough stone or rubble: %d rooms, %d wrong %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
+		var named_drawn: Dictionary = {}
+		for id: String in dressed_ids + ["8071", "13343", "13355", "13387", "17870", "102075", "110118", "111188", "113476", "119778", "119779", "119800", "119841"] as Array[String]:
+			var drawn_view := MapRoomView.new()
+			drawn_view.begin_build(world, visuals, id)
+			named_drawn[id] = str(RoomCeiling.plan_for(drawn_view, world, visuals).get("picture", ""))
+			drawn_view.free()
+		print("Stone named overhead, what is drawn: %s" % named_drawn)
+		for id: String in ["8071", "13343", "13355", "17870", "110118", "111188", "113476", "119841"]:
+			check_eq(named_drawn[id], "pale_ashlar", "Room %s names stone overhead and draws it dressed" % id)
+		for id: String in ["102075", "119778", "119779"]:
+			check_eq(named_drawn[id], "dark_slate", "Room %s names black slate overhead and draws dark slate" % id)
+		check_eq(named_drawn["119800"], "slate_slab", "Room 119800 names slate overhead and draws slate")
+		check_eq(named_drawn["13387"], "white_plaster", "Room 13387 names granite walls only and keeps the plaster")
 		var sampled: Array[String] = []
 		for named: String in ["108331", "1832"]:
 			if plaster_ids.has(named):
@@ -450,6 +498,8 @@ func run() -> void:
 		for id: String in plaster_ids:
 			if sampled.size() < 8 and not sampled.has(id):
 				sampled.append(id)
+		for id: String in ["13355", "110118"]:
+			sampled.append(id)
 		var off: Array = []
 		for id: String in sampled:
 			var plaster_view := MapRoomView.new()
@@ -600,6 +650,7 @@ func run() -> void:
 				hall_heights[hall_group] = hall_heights.get(hall_group, hall_high)
 			print("Halls as the game lays them: %d groups of one hall and kind" % hall_heights.size())
 			check(not hall_heights.is_empty() and hall_uneven.is_empty(), "The rooms of a hall under one kind of ceiling stand at one height (%d groups): %s" % [hall_heights.size(), hall_uneven])
+			shell_seams(as_laid.catalogue, as_laid.overlay)
 		for centre: String in ["1", "34285", "9232", "747", "37246", "37815", "102655", "9242", "112064"]:
 			if not world.room_table.has(centre):
 				continue
@@ -694,6 +745,77 @@ func run() -> void:
 	print("PASS: rock over caves, vaults over halls, timber under roofs, and none of it for the map's camera")
 	end_test(0)
 
+
+func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var store: TileStore = TileStore.of(catalogue)
+	var sides: int = 0
+	var bare: Array[String] = []
+	var behind: Array[String] = []
+	var short: Array[String] = []
+	for id: Variant in store.seams:
+		if not catalogue.room_table.has(str(id)):
+			continue
+		var view := MapRoomView.new()
+		view.id = str(id)
+		view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
+		var built: MeshInstance3D = RoomCeiling.build(view, catalogue, overlay)
+		view.free()
+		if built == null:
+			continue
+		var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+		if closing != null:
+			var plan: Dictionary = built.get_meta("ceiling_plan")
+			for side: int in range(4):
+				var cave: String = str((plan["seam_across"] as Array)[side])
+				var bottom: float = float((plan["seam_skirts"] as Array)[side])
+				if bottom < 0.0 or float((plan["seam_roofs"] as Array)[side]) <= bottom or is_equal_approx(float((plan["seam_roofs"] as Array)[side]), bottom) or not store.owns(cave):
+					continue
+				var toward: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[side]).round()
+				var faces: int = 0
+				var rock: bool = true
+				var front: float = INF
+				var wide: float = 0.0
+				for surface: int in range(closing.mesh.get_surface_count()):
+					var look := closing.get_active_material(surface) as ShaderMaterial
+					var points: PackedVector3Array = closing.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+					for i: int in range(0, points.size(), 3):
+						var facing: Vector3 = (points[i + 1] - points[i]).cross(points[i + 2] - points[i])
+						if facing.dot(toward) >= 0.0 or points[i].dot(toward) < Grid.SIZE / 2.0 - 0.35:
+							continue
+						faces += 1
+						front = minf(front, points[i].dot(toward))
+						for corner: int in range(i, i + 3):
+							wide = maxf(wide, absf(points[corner].dot(Vector3(-toward.z, 0.0, toward.x))))
+						rock = rock and look != null and look.shader == RockMass.SHELL_SHADER
+				sides += 1
+				if faces > 0 and lip_of(built.mesh, toward, bottom) >= front:
+					behind.append("%s %d" % [id, side])
+				if faces > 0 and wide < front - 0.001:
+					short.append("%s %d" % [id, side])
+				if faces == 0 or not rock:
+					bare.append("%s %d" % [id, side])
+		built.free()
+	print("Seams seen from a cave shell: %d" % sides)
+	check(sides > 0 and bare.is_empty(), "From a cave every seam over a room shows the shell's rock (%d of %d do not): %s" % [bare.size(), sides, bare.slice(0, 8)])
+	check(short.is_empty(), "The rock at a seam reaches as far along the wall as it stands out, so two meet at a corner (%d of %d do not): %s" % [short.size(), sides, short.slice(0, 8)])
+	check(behind.is_empty(), "No ceiling stands in front of that rock towards the cave (%d of %d seams): %s" % [behind.size(), sides, behind.slice(0, 8)])
+
+func lip_of(mesh: Mesh, toward: Vector3, above: float) -> float:
+	var reach: float = -INF
+	for surface: int in range(mesh.get_surface_count() if mesh != null else 0):
+		var arrays: Array = mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		for i: int in range(0, order.size(), 3):
+			var a: Vector3 = points[order[i]]
+			var b: Vector3 = points[order[i + 1]]
+			var c: Vector3 = points[order[i + 2]]
+			if (b - a).cross(c - a).normalized().dot(toward) > -0.7 or maxf(a.y, maxf(b.y, c.y)) <= above + 0.05:
+				continue
+			var near: float = maxf(a.dot(toward), maxf(b.dot(toward), c.dot(toward)))
+			if near > Grid.SIZE / 2.0 - 0.1:
+				reach = maxf(reach, near)
+	return reach
 
 func buildings_and_neighbours() -> void:
 	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.VAULT, false) == RoomCeiling.VAULT,
@@ -1111,3 +1233,27 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 						found["gap_at"].append("%s|%s side %d at %.1f: %.2f against %.2f" % [id, other.id, side, along, mine, theirs])
 	found["meshes"] = meshes.size()
 	return found
+
+func stone_named(patch: Dictionary) -> bool:
+	var materials: Dictionary = TypedRead.dict(patch, "materials")
+	return str(materials.get("roof", "")) == "stone" and str(TypedRead.dict(materials, "how").get("roof", "")) == "named"
+
+func lay_roof_record(world: MapCatalogue, visuals: MapOverlay) -> void:
+	var record := MapOverlay.new()
+	check(OverlayMerge.load_files(record, [OverlaySchema.READINGS_MATERIALS_LAYER], world), record.error)
+	var baked: Callable = visuals.looks
+	for id: String in world.room_table.ids():
+		var told: Variant = baked.call(id)
+		if told is Dictionary and not RoomCeiling.roof_stone(TypedRead.dict(told as Dictionary, "materials")).is_empty():
+			print("Roof record: the baked looks carry the named basis and roof stone, nothing is laid over them")
+			return
+	print("Roof record: the baked looks predate the roof stone record, the committed record is laid over them")
+	visuals.looks = func(id: String) -> Variant:
+		var look: Variant = baked.call(id)
+		var entry: Dictionary = TypedRead.dict(record.data["rooms"], id)
+		if not (look is Dictionary) or not stone_named(entry):
+			return look
+		var laid: Dictionary = (look as Dictionary).duplicate(true)
+		laid["materials"] = TypedRead.dict(entry, "materials")
+		return laid
+	visuals.forget_resolved()

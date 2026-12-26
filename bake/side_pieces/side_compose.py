@@ -46,7 +46,7 @@ from bake.side_pieces.hold_proofs import OPEN_HELD
 from bake.water import fall_cliff as fc
 from bake.rooms import drawn_sides
 from bake.shared import words
-from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, unstated
+from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, roof_side, unstated
 
 WATER_GROUND = vocab.terrain("water")
 
@@ -124,6 +124,16 @@ SECONDARY_ONLY = ("lone_tree",)
 FAMILY_KIND = {"fence": "fence", "hedge": "hedgerow", "wall": "drystone_wall", "ruin": "ruined_wall", "rock": "cliff_face", "wood": "forest_edge",
                "front": "building_back", "water": "shore", "bank": "bank"}
 
+# A "hollow" is ground where it is the thing named: in the plural, or with nothing after it for it to describe (the end of a clause, a function
+# word or a direction, a verb of the ground, road/way/dale). Before a thing it describes it (a hollow tree, log, stem, sound, eye socket), and after "is"/"become"
+# it says what something else is (the trunk is hollow). "a hollow, ebony log" is the comma's case.
+HOLLOW_GROUND = (
+    r"hollows|(?<!\bis )(?<!\bare )(?<!\bnow )(?<!\bbecome )(?<!\bquite )(?<!\bboth )(?<!\brotten and )hollow"
+    r"(?=\s+(?:road|way|pathway|dales?|valley)\b|\s*(?:$|[.;:!?])"
+    r"|(?<!\ba hollow)(?<!\bthe hollow),|,\s+(?:where|which|while|and|but|there|seemingly|tangling|a|it)\b"
+    r"|\s+(?:of|in|on|to|at|for|from|by|with|within|between|amongst|among|under|underneath|beneath|near|behind|below|here|there|as|where|which"
+    r"|that|while|and|or|but|a|is|are|was|has|have|itself|far|completely|make|contains|gives|seems?|lie|lies|lying|sits|offers|provides|suggests"
+    r"|continues|stretches|covered|surrounded|hidden|close|affording|tangling|trickling|northwards|stands|opens|the|north|south|east|west)\b)")
 WORD_KINDS = [
     ("crevice", r"crevices?|chasms?|ravines?|fissures?|gorges?|canyons?|crevasses?"),
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
@@ -145,7 +155,7 @@ WORD_KINDS = [
     ("fence", r"fences?|fenced|palisades?|stockades?|railings?"),
     ("drystone_wall", r"stone ?walls?|dry-?stone|low walls?"),
     ("dune", r"dunes?"),
-    ("gully", r"gullys?|gullies|hollows?"),
+    ("gully", r"gullys?|gullies|" + HOLLOW_GROUND),
 ]
 WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in WORD_KINDS]
 ORNAMENTS = [("keystone", r"keystones?"), ("sign", r"signs?|signboards?"), ("lantern", r"lanterns?|lamps?"), ("skulls", r"skulls?"),
@@ -1029,6 +1039,10 @@ def compose(world, edges):
                     sec.append({"kind": st["kind"], "from": round(pair[0], 2), "to": round(pair[1], 2)})
             sec.sort(key=lambda d: d["from"])
             kind = side_fallen.ruined_kind(sys.modules[__name__], world, e, kind, avail, drop, plate)
+            if kind not in BUILT and not aloft and not rock and e["key"] not in town and roof_side(world, e, named):
+                sides[e["key"]] = {"reason": UNSTATED, "open_by": "deck"}
+                reasons[UNSTATED] += 1
+                continue
             fam, least, land, closing = CATALOGUE[kind]
             rec = {"blocker": kind, "family": fam, "closing": closing, "land": land and not plate, "plate": plate, "by": by,
                    "fallback": bool(back), "run": rid, "i": i, "at": [lo, hi], "forward": bool(forward),
@@ -1412,13 +1426,16 @@ def planned(map_path, table, ground, overlays_dir):
     return compose(world, portals.split(world, table, off=off_of(ground)))
 
 
-def extras(map_path, edges_path, ground, overlays_dir, out_dir):
-    """The bake's call: step 5's own plan, on the edges the land is laid by (world_bake.fine_field_stage), and step 7's, on the edges the land
-    answered (bake/edge_land/answered_sides.py). Writes sides.json into `out_dir` and returns the report text."""
-    table = pw.read_edges(edges_path)
+def write_plan(map_path, table, ground, overlays_dir, out_dir):
     result = planned(map_path, table, ground, overlays_dir)
     write_sides(result, os.path.join(out_dir, "sides.json"), off_of(ground))
     return report_text(result, table["edges"])
+
+
+def extras(map_path, edges_path, ground, overlays_dir, out_dir):
+    """The bake's call: step 5's own plan, on the edges the land is laid by (world_bake.fine_field_stage), and step 7's, on the edges the land
+    answered (bake/edge_land/answered_sides.py). Writes sides.json into `out_dir` and returns the report text."""
+    return write_plan(map_path, pw.read_edges(edges_path), ground, overlays_dir, out_dir)
 
 
 def main(argv=None):
@@ -1449,7 +1466,7 @@ def main(argv=None):
 
 def side_plan(map_path, edges_path, ground, overlays_dir, out_dir):
     """extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
-    return call_cache.kept("side_compose", [ground], [map_path, edges_path] + call_cache.files_under(overlays_dir), [os.path.join(out_dir, "sides.json")],
+    return call_cache.kept("side_compose", [ground], [os.path.join(out_dir, "sides.json")],
                            lambda: extras(map_path, edges_path, ground, overlays_dir, out_dir),
                            call_cache.roots(map_path=map_path, edges_path=edges_path, overlays_dir=overlays_dir, out_dir=out_dir))
 

@@ -606,7 +606,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.global_planes.update(join_pieces.solved_planes(room_planes.solve, solved, keep, inputs, descs, pc.hold,
                                                       pc.side_facts, say, water_levels=water_today,
                                                       orders=room_planes.story_orders(map_path, readings),
-                                                      hill_faces=hill_faces, canyon_walls=canyon_walls))
+                                                      hill_faces=hill_faces, canyon_walls=canyon_walls,
+                                                      bounds=(hdoc.get("story") or {}).get("guarantees") or ()))
     planes_rep = solved["report"]
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
@@ -661,7 +662,6 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     kept = PieceKeep(keep["store"], places, ground.box, say, pc, inputs, descs, world, whole, ground.surface()) if (keep or {}).get("store") else NoKeep(places)
     lap("tiles, their land and keys read")
     held_faces = []
-    jobs, windows = bake_jobs() if len(tiles) > 1 else (1, 0)
     ahead = None
 
     def solve(k):
@@ -676,15 +676,17 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         return rep, res, timing
 
     made = TilesRun(tiles, ground, kept, solve, say)
+    from bake.shared import pool_size
+    with pool_size.sizing():
+        jobs, windows = bake_jobs() if len(tiles) > 1 else (1, 0)
+        promise = pool_size.promised(TILES_STEP, jobs, beside={WINDOWS_STEP: windows})
     if jobs > 1:
         import gc
-
-        from bake.shared import pool_size
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, windows))
         parse_ahead()
         gc.freeze()
         window_peak = 0
-        with pool_size.promised(TILES_STEP, jobs, beside={WINDOWS_STEP: windows}):
+        with promise:
             ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse) if windows else None
             ended = False
             try:

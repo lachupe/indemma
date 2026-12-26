@@ -3,7 +3,7 @@ extends Control
 
 signal pressed
 
-const ROLE_WORDS: Dictionary[String, String] = {"driving": "Connected", "observing": "Watching"}
+const ROLE_WORDS: Dictionary[String, String] = {"driving": "Connected", "shared": "Shared", "observing": "Watching"}
 const PROBE_WORDS: Dictionary[String, Array] = {"probing": ["Looking for MMapper…", &"text_dim"],
 	"ready": ["MMapper ready", &"text_dim"], "absent": ["MMapper not running", &"warning"],
 	"core": ["MMapper core built in", &"text_dim"], "core-missing": ["MMapper core missing", &"warning"]}
@@ -81,13 +81,13 @@ func reading() -> Array:
 	if role.is_empty():
 		return ["MUME connecting", &"text_dim"] if embedded() else [side + " connected", &"text_dim"]
 	var said: String = str(ROLE_WORDS.get(role, role.capitalize()))
-	var ink: StringName = &"good" if role == "driving" else &"warning"
+	var ink: StringName = &"good" if role in ["driving", "shared"] else &"warning"
 	if embedded():
 		if quality.blocked():
 			said += " · ping blocked"
 		elif quality.measured():
 			said += " " + quality.short()
-			if role == "driving":
+			if role in ["driving", "shared"]:
 				ink = quality.band()
 	if not away.is_empty():
 		said += " · " + away

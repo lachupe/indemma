@@ -41,6 +41,14 @@ func run() -> void:
 	stage.add_child(camera)
 	camera.current = true
 	lighting.frame(20.0, 25.0, true)
+	for lamp: String in HeadlessWorld.values("lamp"):
+		var said: PackedFloat64Array = lamp.split_floats(",")
+		var fire := OmniLight3D.new()
+		fire.position = Vector3(said[0], said[1], said[2])
+		fire.light_color = Color(1.0, 0.62, 0.3)
+		fire.light_energy = said[3]
+		fire.omni_range = said[4]
+		stage.add_child(fire)
 	for _frame: int in 30:
 		await process_frame
 	lighting.process_mode = Node.PROCESS_MODE_DISABLED

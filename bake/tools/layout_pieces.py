@@ -12,33 +12,9 @@ import json
 import os
 import sys
 
-WORLD = ""
+from bake.layout.drawn_rooms import LAYOUT_FIELDS, WORLD, Laid
+
 NEAR = 1e-3
-
-
-class Laid:
-    def __init__(self, document):
-        from bake.layout.baked_layout import plain
-        layout = document["layout"]
-        frames = plain(layout["frames"])
-        self.frames, self.chain = frames["frame_of"], frames["chain"]
-        self.local = plain(layout["places"])["local"]
-        rects = plain(layout["rects"])
-        self.centres, self.sizes, self.realised = rects["centres"], rects["sizes"], rects["realised"]
-
-    def frame_of(self, room):
-        if room in self.realised:
-            return self.realised[room]
-        return self.frames.get(room, WORLD)
-
-    def drawn(self, room, coord):
-        cell = self.local.get(room, coord)
-        centre = self.centres.get(room, cell[:2])
-        size = self.sizes.get(room, (1.0, 1.0))
-        return [centre[0] - size[0] / 2.0, centre[1] - size[1] / 2.0, size[0], size[1]], int(cell[2])
-
-    def stands(self, frame):
-        return list(self.chain.get(frame, ()))
 
 
 def apart(ours, theirs):
@@ -82,18 +58,17 @@ def differences(rows, seated, laid, coords):
     return found
 
 
-LAYOUT_FIELDS = ("frames", "places", "rects")
-
-
-def of_folder(folder, map_path=None, store_file=None):
+def of_folder(folder, map_path=None, store_file=None, edges=None, coords=None, store=None):
     from bake.layout import baked_layout, transform_layout
     from bake.shared import paths
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.shared.store import NoStore, Store, store_path
-    try:
-        store = Store(store_file or store_path(), create=False)
-    except NoStore:
-        return None
+    owned = store is None
+    if owned:
+        try:
+            store = Store(store_file or store_path(), create=False)
+        except NoStore:
+            return None
     try:
         tx = store.reader()
         if not transform_layout.exported(tx, folder):
@@ -101,11 +76,17 @@ def of_folder(folder, map_path=None, store_file=None):
         laid = Laid(baked_layout.read(tx, LAYOUT_FIELDS))
         seated = Laid(baked_layout.read(baked_layout.Staged(tx, baked_layout.SEAT), LAYOUT_FIELDS))
     finally:
-        store.close()
-    catalogue = Catalogue.read(map_path or paths.map_path())
-    with gzip.open(os.path.join(folder, "edges.json.gz"), "rt", encoding="utf-8") as handle:
-        rows = json.load(handle)["world"]
-    return differences(rows, seated, laid, {room: record["coord"] for room, record in catalogue.rooms.items()})
+        if owned:
+            store.close()
+    if coords is None:
+        catalogue = Catalogue.read(map_path or paths.map_path())
+        coords = {room: record["coord"] for room, record in catalogue.rooms.items()}
+    if edges is None:
+        with gzip.open(os.path.join(folder, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+            rows = json.load(handle)["world"]
+    else:
+        rows = edges["world"]
+    return differences(rows, seated, laid, coords)
 
 
 def main(argv=None):

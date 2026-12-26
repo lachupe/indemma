@@ -83,7 +83,7 @@ static func footprints(room: MapRoomView) -> Array[Vector3]:
 			continue   # a kind the header does not name
 		var kind: String = str(kinds[field.pieces[at]])
 		if not kind in LOOSE and not kind.begins_with("stalactite"):
-			out.append(Vector3(field.pieces.decode_s16(at + 2) / CaveRoomField.FLOOR_STEPS, field.pieces.decode_s16(at + 4) / CaveRoomField.FLOOR_STEPS,
+			out.append(Vector3(field.pieces.decode_s16(at + 2) / CaveRoomField.FLOOR_STEPS / field.stretch.x, field.pieces.decode_s16(at + 4) / CaveRoomField.FLOOR_STEPS / field.stretch.y,
 				radius_of(kind) * field.pieces[at + 8] / SCALE_STEPS))
 	return out
 
@@ -197,7 +197,7 @@ static func tallest(points: PackedVector3Array) -> float:
 ## The one material of every formation: the shared sheet, by each piece's vertex colours, its root in the cave's own grain.
 static func material() -> Material:
 	return MaterialLibrary.shaded_with(load(SHADER) as Shader, {"sheet": load(SHEET) as Texture2D if ResourceLoader.exists(SHEET) else null,
-		"rock_map": RockMass.rock_material(Color.GRAY).get_shader_parameter("rock_map")})
+		"rock_map": RockSkin.material(Color.GRAY).get_shader_parameter("rock_map")})
 
 ## A small rounded stone at `at`, `wide` across its middle and `high` over it.
 static func lump(points: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array, at: Vector3, wide: float, high: float) -> void:

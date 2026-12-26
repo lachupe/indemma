@@ -163,6 +163,8 @@ func run() -> void:
 	KitLoad.close()
 	land_bound_before_its_pictures()
 	KitLoad.close()
+	a_replaced_window_keeps_the_reads()
+	KitLoad.close()
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	await reads_beside_a_busy_pool()
@@ -193,6 +195,26 @@ func land_bound_before_its_pictures() -> void:
 	check(material.get_shader_parameter(&"land_look") is Texture2DArray, "land bound while its pictures are still queued gets the look array once it arrives")
 	if LandMaterials.pictures().size() > 1:
 		check(material.get_shader_parameter(&"land_slope") is Texture2DArray, "and the slope array")
+
+func a_replaced_window_keeps_the_reads() -> void:
+	var path: String = uncached("res://assets/")
+	if path.is_empty():
+		skip("every model file is in memory already")
+		return
+	var reader := HeldReader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var window := MapWindow.new()
+	root.add_child(window)
+	var called: Array[Resource] = []
+	KitLoad.late(path, func(real: Resource) -> void: called.append(real))
+	window.free()
+	reader.done = true
+	var polls: int = 0
+	while KitLoad.in_flight() > 0 and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	check(called.size() == 1 and called[0] != null, "a window replaced while a file is being read: who waited for it still gets it")
 
 func uncached(prefix: String) -> String:
 	for path: String in ModelPreload.model_files():
@@ -774,8 +796,8 @@ func models_listed_and_loaded() -> void:
 	var listed: PackedStringArray = ModelPreload.listed(PackedStringArray(), StartupWatch.played_files())
 	var missed_floors: Array = Array(CultureFloors.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(missed_floors.is_empty(), "every culture floor texture is preloaded before play (%d missed)" % missed_floors.size())
-	var rock_pictures: PackedStringArray = CaveShellDraw.pictures() + RockMass.pictures() + CaveWallArt.pictures()
-	check(CaveShellDraw.pictures().size() == 2 and RockMass.pictures().size() >= 2 and CaveWallArt.pictures().size() > 2, "caves, rocks and murals on rock name their pictures")
+	var rock_pictures: PackedStringArray = CaveShellDraw.pictures() + RockSkin.pictures() + CaveWallArt.pictures()
+	check(CaveShellDraw.pictures().size() == 2 and RockSkin.pictures().size() >= 2 and CaveWallArt.pictures().size() > 2, "caves, rocks and murals on rock name their pictures")
 	var missed_rock: Array = Array(rock_pictures).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(missed_rock.is_empty(), "every cave, rock and mural picture is preloaded before play (%d missed, first %s)" % [missed_rock.size(), missed_rock.slice(0, 3)])
 	var land_pictures: Array = Array(LandMaterials.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)

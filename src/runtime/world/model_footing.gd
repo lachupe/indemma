@@ -104,7 +104,7 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 static func knob_low(root: LocalSpaceRoot, origin: Vector3i, box: AABB) -> float:
 	return (root.transform.affine_inverse() * Vector3(0.0, ground_under(root.catalogue.layout, box, root.transform * root.icon.transform, origin).x, 0.0)).y
 
-const KNOB_MOUTH: StringName = &"knob_mouth"
+const DRAWN_OPENING: StringName = &"drawn_opening"
 
 static func stand_back(root: LocalSpaceRoot, origin: Vector3i, box: AABB, back: float) -> bool:
 	var icon: PortalIcon = root.icon
@@ -128,7 +128,7 @@ static func stand_back(root: LocalSpaceRoot, origin: Vector3i, box: AABB, back: 
 	icon.position += Vector3(move.x, 0.0, move.z)
 	var middle: Vector3 = icon.transform * box.get_center()
 	var mouth: Vector3 = in_room.affine_inverse() * (root.transform * (middle - out * (middle.dot(out) - near - move.dot(out))))
-	root.set_meta(KNOB_MOUTH, {"room": room, "side": side, "at": Vector3(mouth.x, 0.0, mouth.z)})
+	root.set_meta(DRAWN_OPENING, {"room": room, "side": side, "at": Vector3(mouth.x, 0.0, mouth.z)})
 	return true
 
 const SUBMERGED_CLEAR: float = 0.1
@@ -861,7 +861,7 @@ static func add_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary
 	var crag: Mesh = NatureMeshes.mesh(FOOT_PIECE)
 	var tint: Color = look.get("tint", Palette.COUNTRY)
 	var rock: Material = Palette.shade(crag.surface_get_material(0) as StandardMaterial3D, tint, float(look.get("saturation", Palette.SATURATION))) \
-		if crag != null else PortalIcon.plain_material(tint * RockMass.ROCK_TONE)
+		if crag != null else PortalIcon.plain_material(tint * RockSkin.TONE)
 	if crag != null:
 		var shape: AABB = crag.get_aabb()
 		var across: float = (high.x - low.x) / (FOOT_SHELF.size.x * shape.size.x)

@@ -79,12 +79,15 @@ class Regions:
         self.run.__enter__()
         self.ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         kept = self.kept
+        self.initials = initials = ctx.initials
+        self.capture = capture = initials is not None and ctx.pass_name in heights_pieces.TRIALS
 
         def work(block):
             with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet):
                 mine = copy.copy(ctx)
                 mine.rooms = {i: dict(room) for i, room in ctx.rooms.items()}
-                return window_pieces.window(prepare, completed, mine, block, kept[block])
+                initial = initials.get(block) if initials else None
+                return window_pieces.window(prepare, completed, mine, block, kept[block], initial, capture)
         self.pending = piece_runner.start(RUNNER, self.blocks, work, isolate=True)
 
     def _kept(self):
@@ -100,10 +103,17 @@ class Regions:
 
     def take(self):
         """{block: the window's payload}, in block order; the solved windows put in the store, the files and the code of those read back handed on."""
-        made = self.pending.take()
-        self.ended()
+        try:
+            made = self.pending.take()
+        finally:
+            self.ended()
+            if self.initials is not None and not self.capture:
+                self.initials.clear()
         self.solving = [block for block in self.blocks if made[block].piece is not None]
         self.reused = [block for block in self.blocks if made[block].piece is None]
+        self.initial_reused = [block for block in self.solving if made[block].initial_reused]
+        if self.capture:
+            self.initials.update((block, made[block].initial) for block in self.solving if made[block].initial is not None)
         self.why = {block: made[block].why for block in self.solving}
         for block in self.reused:
             self.kept[block].hand_on()
@@ -130,6 +140,8 @@ class Regions:
         log("  height windows (blocks of %d cells, %d cells wider each side): %d prepared, %d solved, %d read back; seconds in the workers: "
             "prepared %.1f, compared %.1f, solved %.1f" % (REGION_CELLS, HALO_CELLS, len(made), len(self.solving), len(self.reused),
                                                          spent["prepared"], spent["compared"], spent["solved"]))
+        if self.solving:
+            log("    initial heights: %d computed, %d reused" % (len(self.solving) - len(self.initial_reused), len(self.initial_reused)))
         for block, why in self.why.items():
             log("    window %s solved: %s" % (_name(block), why))
 
@@ -187,7 +199,7 @@ def _rows(results, name, owner, pick, at=0):
 def merged(rooms, results, story, land_hills):
     """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (bake/land/window_solve.py window_payload()),
     `story` (the stage's own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
-    numbers, an area's) are kept per window under "by_window"; the counts that can be recounted are."""
+    numbers) are kept per window under "by_window"; the counts that can be recounted are."""
     owner = _owner(rooms, results)
     height = _per_room(results, "height", owner)
     rh_height = _per_room(results, "rh_height", owner)
@@ -199,18 +211,12 @@ def merged(rooms, results, story, land_hills):
     for name in SORTED_ROWS:
         solve[name] = sorted(_rows(results, name, owner, lambda p, n: p["solve"].get(n)), key=lambda f: (int(f[0]), int(f[1])))
     solve["first_solve_local"] = None
-    first_window = next(iter(results.values()))["solve"]
-    solve["areas"] = {}
-    for payload in results.values():
-        for name, row in (payload["solve"].get("areas") or {}).items():
-            solve["areas"].setdefault(name, row)
     short = _rows(results, "short", owner, lambda p, n: (p["solve"].get("hills") or {}).get(n))
     beyond = _rows(results, "beyond", owner, lambda p, n: (p["solve"].get("hills") or {}).get(n))
     solve["hills"] = {"bodies": land_hills, "rooms": len(solve["landform"]),
                       "lifted": len(_rows(results, "hill_lifted", owner, lambda p, n: [[i] for i in p.get(n) or ()])),
                       "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}
     solve["canyons"] = {"by_window": {_name(b): p["solve"].get("canyons") for b, p in results.items()}}
-    del first_window
     if story is not None:
         for name in STORY_PER_ROOM:
             story[name] = _per_room(results, name, owner, lambda p, n: (p["story"] or {}).get(n))

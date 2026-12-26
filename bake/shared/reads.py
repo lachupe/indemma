@@ -29,7 +29,7 @@ import os
 import sys
 import tempfile
 
-from bake.shared import code_ran, common, paths
+from bake.shared import code_ran, common, paths, write_claims
 from bake.shared.data_sums import SYSTEM, parted
 
 CODE_SPOOL_SUFFIX = ".code-ran"
@@ -290,14 +290,15 @@ def _read(kind, path):
 
 
 def _wrote(path):
+    write_claims.wrote(path)
     for rec in _ACTIVE:
         rec.wrote(path)
 
 
 def touch(path, kind="f"):
     """A read of `path` named by the code that makes it for its caller (a loader's cache serving it from memory, a runner function handed the
-    path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "s" whether it is there, "v" the found
-    layer's view of it (viewed()): its sum_of(), which stands for the file's bytes and stat, or a part of a keyed table
+    path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "l" a folder's names, "s" whether it is there,
+    "v" the found layer's view of it (viewed()): its sum_of(), which stands for the file's bytes and stat, or a part of a keyed table
     (bake/shared/keyed_table.py `<file>#<selector>`)."""
     if _ACTIVE:
         _add(kind, path)
@@ -325,8 +326,9 @@ def _audit(event, args):
             _wrote(path)
             return
         _read("f", path)
-    elif event == "os.rename":
-        if len(args) > 1 and args[1] is not None and not isinstance(args[1], int):
+    elif event in write_claims.PATHS:
+        write_claims.moved(event, args)
+        if event == "os.rename" and args[1] is not None and not isinstance(args[1], int):
             _wrote(args[1])
     elif event in ("os.listdir", "os.scandir"):
         path = args[0] if args else "."

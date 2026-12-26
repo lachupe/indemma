@@ -2,7 +2,7 @@ class_name JoinedWalls
 extends RefCounted
 
 const PIER_REACH: float = 1.0
-const DETAIL: String = "wall_detail"
+const DETAIL: String = ClosedBays.DETAIL
 
 var bays: ClosedBays
 var inner: bool = false
@@ -37,7 +37,7 @@ func over(groups: Dictionary) -> Dictionary:
 	for group: String in groups:
 		var row := TypedRead.arr(groups, group)
 		var mesh_name := str(row[0])
-		var plain := plain_of(mesh_name) if inner else mesh_name
+		var plain := bays.plain_of(mesh_name) if inner else mesh_name
 		var poses := SideKitDraw.poses_of(row[4])
 		var kept := poses
 		if not gone.is_empty() and is_pier(mesh_name):
@@ -53,24 +53,9 @@ func over(groups: Dictionary) -> Dictionary:
 func stays(pose: Transform3D) -> bool:
 	return gone.all(func(corner: Vector3) -> bool: return RectIndex.flat(pose.origin - corner, false).length() > PIER_REACH)
 
-func plain_of(mesh_name: String) -> String:
-	var file := mesh_name.trim_prefix(ClosedBays.KIT).get_slice(":", 0)
-	if file.begins_with(ClosedBays.LOOKS):
-		return bays.made_as(file.get_base_dir() + "/wall", mesh_name) if file.get_file() == DETAIL else mesh_name
-	for kit: String in bays.kits + WallKits.kits().keys():
-		var files := TypedRead.dict(WallKits.row(kit), "files")
-		var details := [TypedRead.text(files, DETAIL)] + WallKits.variants_of(kit, DETAIL)
-		var plain := TypedRead.text(files, "wall")
-		if not plain.is_empty() and not WallKits.windows().has(plain) and names(details, file):
-			return bays.made_as(WallKits.kit_file(plain), mesh_name)
-	return mesh_name
-
-static func names(own: Array, file: String) -> bool:
-	return own.any(func(piece: Variant) -> bool: return not str(piece).is_empty() and WallKits.kit_file(str(piece)) == file)
-
 static func is_pier(mesh_name: String) -> bool:
 	var file := mesh_name.trim_prefix(ClosedBays.KIT).get_slice(":", 0)
 	for kit: String in WallKits.kits():
-		if names([TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), "corner")] + WallKits.variants_of(kit, "corner"), file):
+		if ClosedBays.names([TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), "corner")] + WallKits.variants_of(kit, "corner"), file):
 			return true
 	return false

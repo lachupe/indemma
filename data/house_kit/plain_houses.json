@@ -31,8 +31,8 @@
  "own_walls": {"cabin": "plank", "hut": "plank", "barn": "plank", "tower": "plank", "ruin": "stone", "shed": "plank", "roundhouse": "daub", "hall": "daub", "byre": "plank", "cottage": "limewash", "farmhouse": "limewash"},
  "old_states": ["worn", "neglected", "abandoned", "ruined", "defiled"],
  "old_names": ["overgrown"],
- "said_kinds": {"shed": ["open-air building", "open-sided", "sliding wall"]},
- "said_airy": ["open-air", "open-sided"],
+ "said_kinds": {"shed": ["open-air building", "open-sided", "sliding wall", "walls is open"]},
+ "said_airy": ["open-air", "open-sided", "walls is open", "entirely open on"],
  "roof_there": ["roof is still", "ceiling is"],
  "ramshackle": {
   "names": ["shack", "shanty", "hovel"],

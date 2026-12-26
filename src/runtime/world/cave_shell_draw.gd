@@ -10,7 +10,7 @@ var _holes_for: Array = []
 var _materials: Dictionary[String, Material] = {}
 var _tops: Dictionary[String, ShaderMaterial] = {}
 var _inside: bool = false
-var _regime: StringName = ViewRegime.MAP
+var regime: StringName = ViewRegime.MAP
 var _formations := CaveFormationDraw.new()
 var _secrets := CaveSecretDraw.new()
 var _cells := CaveShellCells.new()
@@ -24,9 +24,6 @@ const TAKEN_A_FRAME: int = 2
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
 const GROUND_SHARE: float = 0.5
 const GROUND_LIFT: float = 0.05
-const CUT_RADIUS: float = 4.0
-const THIRD_CUT_SHARE: float = 0.2
-const CUT_RADIUS_MOST: float = 9.0
 
 func _init() -> void:
 	name = "CaveShellDraw"
@@ -35,8 +32,8 @@ func _init() -> void:
 
 func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
 	FrameBudget.begin(&"cave_shell")
-	_regime = window.view_regime() if window != null else ViewRegime.MAP
-	var inside: bool = _regime != ViewRegime.MAP
+	regime = window.view_regime() if window != null else ViewRegime.MAP
+	var inside: bool = regime != ViewRegime.MAP
 	_jobs.poll(TAKEN_A_FRAME)
 	var changed: bool = shells != file
 	if changed:
@@ -154,6 +151,7 @@ func attach(meshes: Array, key: String) -> void:
 		var part := MeshInstance3D.new()
 		part.name = layer[0]
 		part.mesh = layer[1]
+		part.layers |= RenderLayers.PAINTED_ROCK_LAYER
 		DrawReach.none(part)
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		part.set_instance_shader_parameter(&"shell_storey", float(key.get_slice("|", 1)))
@@ -178,6 +176,14 @@ func bed_of(colour: String) -> Material:
 		_materials[key] = RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers())
 	return _materials[key]
 
+func end_dark_of(colour: String) -> Material:
+	var key: String = colour + " end"
+	if not _materials.has(key):
+		var end: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
+		CaveLight.lose_face(end)
+		_materials[key] = end
+	return _materials[key]
+
 func material_for(batch: int, colour: String) -> Material:
 	match batch:
 		CaveShellMeshes.FLOOR:
@@ -188,6 +194,8 @@ func material_for(batch: int, colour: String) -> Material:
 			return dark_material()
 		CaveShellMeshes.BED:
 			return bed_of(colour)
+		CaveShellMeshes.END, CaveShellMeshes.END_HIGH:
+			return end_dark_of(colour)
 	return material_of(colour)
 
 func forget(frame: String) -> void:
@@ -274,24 +282,26 @@ func clear_to(focus: Vector3) -> void:
 	for colour: String in _tops:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
-	var radius: float = third_cut(camera.global_position.distance_to(focus)) if camera != null and _regime == ViewRegime.THIRD else 0.0
+	var radius: float = SightCone.Cave.third_radius(camera.global_position.distance_to(focus)) if camera != null and regime == ViewRegime.THIRD else 0.0
+	var on_map: bool = regime == ViewRegime.MAP
 	for key: String in _materials:
 		if key.begins_with("#"):
 			continue
 		var wall := _materials[key] as ShaderMaterial
 		if wall != null:
 			wall.set_shader_parameter("cut_focus", focus)
-			wall.set_shader_parameter("cut_radius", radius)
-
-static func third_cut(distance: float) -> float:
-	return clampf(distance * THIRD_CUT_SHARE, CUT_RADIUS, CUT_RADIUS_MOST)
+			wall.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS if on_map else radius)
+			wall.set_shader_parameter("cut_near_only", on_map)
+	RenderingServer.global_shader_parameter_set("held_cut_focus", focus)
+	RenderingServer.global_shader_parameter_set("held_cut_radius", radius if regime == ViewRegime.THIRD else SightCone.Cave.RADIUS)
 
 func top_of(colour: String) -> ShaderMaterial:
 	if not _tops.has(colour):
 		var top: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
 		top.shader = RockMass.SHELL_SHADER
 		top.set_shader_parameter("lift", 0.06)
-		top.set_shader_parameter("cut_radius", CUT_RADIUS)
+		top.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS)
+		top.set_shader_parameter("cut_near_only", false)
 		_tops[colour] = top
 	return _tops[colour]
 
