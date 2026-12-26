@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-26
+
+A player's report through the user, 2026-12-26: 200 fps but 2-3 s lag from room to room in the Blue Mountains, online. In 0.4.0, 0.4.1 and 0.4.2 (8183a298c5 brought the 50 crowd sizes). Cause: Navigator.place_people() called set_spots() and set_room_scale() before set_viewer() gave the new floor. Fix on fix/step-crowd-layout-1226: RoomOccupants.await_floor(). Measured on the test machine, headless, one person: 1692-2861 ms a step before, 15-165 ms after. Green: crowd, notables, group_figures, occupant_spots, crowd_wells smokes. Still due: independent review, landing gate, a live look. Evidence: <storage>/perf/online-bm-1226/.
