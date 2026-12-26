@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY Stage E"
 verification: {"test": "test_room_tile_shards.py"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "test_room_tile_shards.py"
 deep_check: "Local fake process tests and room tile contracts"
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
+stage: "in-progress"
+branch: "fix/agy-e-batch"
+worktree: "mume3d-agy-e-batch"
+stage_note: "Verified failure paths, isolated regression work"
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage E", "machine": "archalpha", "worktree": "mume3d-agy-e-batch", "branch": "fix/agy-e-batch", "started": "2026-12-26T09:31:03Z"}
 ---
 
 # FIX.1824 — Reap room tile shards on every producer exit
