@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, seen by a worker on FIX.1683's pictures; details and pictures at the end of storage/topics/bugfixing-1224b/1683-findings.md. I have not looked at it myself.
+
+## Decisions and evidence
+
+Two parts. Right furrow and thin line: earth 13.8 m high under walkable roofs, cured at 6c205219ea (needs step 7s). Left furrow: FIX.1918. The hut on the north gate is NO fault (Bugfixing, 26 Dec): it is part of the gate tower the user chose ('Yes, big tower', MAPEDIT.1522), modelled by hand in tools/house_lab/city_towers.py, as are the turrets on the corner towers. If the user wants it off, it is a map edit of one line and a rebuilt model.
