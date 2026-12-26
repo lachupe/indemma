@@ -234,11 +234,7 @@ static func collect_meshes(ports: Contexts, thing_card: ThingCard, ground_loot: 
 			var map_win: MapWindow = ports.map.window() if ports.map != null else null
 			var room_view: MapRoomView = map_win.view_of(room) if map_win != null and not room.is_empty() else null
 			if room_view != null:
-				for leaf: MeshInstance3D in WayLid.shown_leaves(room_view, dir):
-					out.append(leaf)
-				for frame_mesh: MeshInstance3D in WayObject.meshes_at(room_view, dir):
-					if frame_mesh.is_visible_in_tree():
-						out.append(frame_mesh)
+				out.append_array(WayLid.door_parts(room_view, dir))
 		"item":
 			if context.has("thing") and thing_card != null and thing_card.containers != null:
 				var cview: Node = thing_card.containers
