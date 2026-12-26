@@ -260,6 +260,45 @@ class BreeLandmarksTest(unittest.TestCase):
                 if rid == "117652":
                     self.assertGreater(abs(y) - d_rot * 0.5, 2.5, item)
 
+    def test_b7_civic_and_named_houses(self):
+        keys = _room_keys({"117645", "117649", "117705"})
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+
+        expected = {
+            "117645": ({"wall_painting"}, ["bree_guard_maps_board"]),
+            "117649": (set(), ["bree_ferny_grimy_table"]),
+            "117705": (set(), ["bree_white_timber_wall_cross", "bree_white_timber_wall_cross", "bree_white_timber_ceiling"]),
+        }
+        for rid, (sups, pieces) in expected.items():
+            entry = readings[keys[rid]]
+            self.assertEqual(overlay_check.patch_error(entry), "", rid)
+            for s in sups:
+                self.assertIn(s, entry.get("suppress", []), rid)
+            hand = entry.get("hand", [])
+            self.assertEqual([item["pieces"][0] for item in hand], pieces, rid)
+            for item in hand:
+                self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
+                kind_pieces = rules[item["prop"]]["pieces"]
+                self.assertEqual(len(kind_pieces), 1, item)
+                first = kind_pieces[0]
+                self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
+                row = catalogue[item["pieces"][0]]
+                self.assertAlmostEqual(item["height"], row["height"], places=3)
+                if item["anchor"] == "wall":
+                    self.assertGreaterEqual(float(item["up"]), 3.5, item)
+                    continue
+                yaw = math.radians(float(item.get("facing", 0.0)))
+                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
+                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
+                x, y = item["at"]
+                self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                if rid == "117705":
+                    self.assertGreater(abs(x), 7.0, item)
+
 
 if __name__ == "__main__":
     unittest.main()

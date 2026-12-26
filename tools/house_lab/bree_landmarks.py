@@ -32,6 +32,9 @@ GOLD_TRIM = "c49a42"
 ASH_PALE = "c8b48e"
 EMBER = "e0521c"
 COAL = "242224"
+PARCHMENT = "d8c9a3"
+MAP_GREEN = "5e7a52"
+GRIME_WOOD = "3b332b"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -214,6 +217,68 @@ def fletcher_shaft_rack() -> MeshBuilder:
     return mesh
 
 
+def guard_maps_board() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.72, 0.0, -0.18, 1.72, 0.14, 0.18, WOOD_DARK)
+    _box(mesh, -1.66, 0.14, -0.12, 1.66, 2.34, 0.08, WOOD)
+    _box(mesh, -1.72, 2.34, -0.16, 1.72, 2.44, 0.14, WOOD_DARK)
+    for mx, my in ((-1.10, 1.78), (0.0, 1.82), (1.10, 1.76), (-0.55, 1.18), (0.60, 1.20)):
+        _box(mesh, mx - 0.44, my - 0.24, 0.08, mx + 0.44, my + 0.24, 0.13, PARCHMENT)
+        _box(mesh, mx - 0.34, my - 0.14, 0.13, mx + 0.26, my + 0.12, 0.155, MAP_GREEN)
+        _box(mesh, mx - 0.30, my - 0.02, 0.155, mx + 0.32, my + 0.02, 0.175, RED_TARGET)
+    for lx in (-0.90, 0.90):
+        for lz in (0.28, 0.86):
+            _box(mesh, lx - 0.05, 0.0, lz - 0.05, lx + 0.05, 0.74, lz + 0.05, OAK_DARK)
+    _box(mesh, -1.04, 0.74, 0.20, 1.04, 0.82, 0.94, OAK_WARM)
+    _box(mesh, -0.32, 0.82, 0.40, 0.32, 0.88, 0.76, PARCHMENT)
+    return mesh
+
+
+def ferny_grimy_table() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for lx in (-0.78, 0.78):
+        for lz in (-0.36, 0.36):
+            _box(mesh, lx - 0.05, 0.0, lz - 0.05, lx + 0.05, 0.72, lz + 0.05, GRIME_WOOD)
+    _box(mesh, -0.92, 0.72, -0.48, 0.92, 0.80, 0.48, WOOD_DARK)
+    _cylinder(mesh, (-0.34, 0.80, 0.10), (-0.34, 0.96, 0.10), 0.065, 0.055, EARTH, 8)
+    _cylinder(mesh, (0.28, 0.80, -0.08), (0.28, 0.94, -0.08), 0.032, 0.028, PARCHMENT, 8)
+    _cylinder(mesh, (0.98, 0.18, 0.42), (1.36, 0.18, 0.42), 0.18, 0.18, GRIME_WOOD, 10)
+    _cylinder(mesh, (0.98, 0.18, 0.42), (0.58, 0.34, 0.56), 0.036, 0.030, WOOD_DARK, 6)
+    _cylinder(mesh, (0.98, 0.18, 0.42), (0.58, 0.08, 0.26), 0.036, 0.030, WOOD_DARK, 6)
+    return mesh
+
+
+def white_timber_wall_cross() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -3.40, 0.0, -0.10, 3.40, 0.16, 0.10, WHITE_PAINT)
+    _box(mesh, -3.40, 3.74, -0.10, 3.40, 3.90, 0.10, WHITE_PAINT)
+    for px in (-3.30, 0.0, 3.30):
+        _box(mesh, px - 0.09, 0.16, -0.09, px + 0.09, 3.74, 0.09, WHITE_PAINT)
+    _box(mesh, -3.21, 1.88, -0.08, 3.21, 2.02, 0.08, WHITE_PAINT)
+    for bx0, bx1 in ((-3.22, -0.08), (0.08, 3.22)):
+        _cylinder(mesh, (bx0, 0.16, 0.02), (bx1, 1.88, 0.02), 0.068, 0.068, WHITE_PAINT, 6)
+        _cylinder(mesh, (bx0, 1.88, -0.02), (bx1, 0.16, -0.02), 0.062, 0.062, WHITE_PAINT, 6)
+        _cylinder(mesh, (bx0, 2.02, 0.02), (bx1, 3.74, 0.02), 0.068, 0.068, WHITE_PAINT, 6)
+        _cylinder(mesh, (bx0, 3.74, -0.02), (bx1, 2.02, -0.02), 0.062, 0.062, WHITE_PAINT, 6)
+    return mesh
+
+
+def white_timber_ceiling() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for cz in (-4.4, 4.4):
+        _box(mesh, -4.52, 0.0, cz - 0.12, 4.52, 0.20, cz + 0.12, WHITE_PAINT)
+    for cx in (-4.4, 4.4):
+        _box(mesh, cx - 0.10, 0.02, -4.28, cx + 0.10, 0.22, 4.28, WHITE_PAINT)
+    _box(mesh, -4.30, 0.06, -0.09, 4.30, 0.26, 0.09, WHITE_PAINT)
+    _box(mesh, -0.08, 0.08, -4.30, 0.08, 0.28, 4.30, WHITE_PAINT)
+    _cylinder(mesh, (-4.35, 0.24, -4.35), (4.35, 0.24, 4.35), 0.085, 0.085, WHITE_PAINT, 6)
+    _cylinder(mesh, (-4.35, 0.28, 4.35), (4.35, 0.28, -4.35), 0.075, 0.075, WHITE_PAINT, 6)
+    for a, b in (((0.0, 0.20, -4.32), (4.32, 0.20, 0.0)), ((4.32, 0.22, 0.0), (0.0, 0.22, 4.32)),
+                 ((0.0, 0.20, 4.32), (-4.32, 0.20, 0.0)), ((-4.32, 0.22, 0.0), (0.0, 0.22, -4.32))):
+        _cylinder(mesh, a, b, 0.072, 0.072, WHITE_PAINT, 6)
+    return mesh
+
+
 PARTS = {
     "archery-targets-row": archery_targets_row,
     "archery-distance-logs": archery_distance_logs,
@@ -225,6 +290,10 @@ PARTS = {
     "long-anvil": long_anvil,
     "twin-furnaces": twin_furnaces,
     "fletcher-shaft-rack": fletcher_shaft_rack,
+    "guard-maps-board": guard_maps_board,
+    "ferny-grimy-table": ferny_grimy_table,
+    "white-timber-wall-cross": white_timber_wall_cross,
+    "white-timber-ceiling": white_timber_ceiling,
 }
 
 

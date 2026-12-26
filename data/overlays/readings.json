@@ -5646,7 +5646,7 @@
 			"curated": true,
 			"suppress": ["counter", "barrel", "table"],
 			"hand": [
-				{"prop": "workbench", "pieces": ["bree_taphouse_bar"], "anchor": "floor", "at": [-4.8, 0.4], "facing": 180.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): \"A long, varnished bar runs from the northern wall toward the south... Four stools sit under the long bar. Steel hooped oak barrels are stacked behind the bar with taps installed.\""},
+				{"prop": "workbench", "pieces": ["bree_taphouse_bar"], "anchor": "floor", "at": [-4.8, 0.4], "facing": 0.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): \"A long, varnished bar runs from the northern wall toward the south... Four stools sit under the long bar. Steel hooped oak barrels are stacked behind the bar with taps installed.\""},
 				{"prop": "workbench", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-0.8, 4.0], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): \"Four small, round tables sit next to the bar with three stools around each.\""},
 				{"prop": "workbench", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-0.8, 1.4], "facing": 60.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): second round table with three stools."},
 				{"prop": "workbench", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-0.8, -1.4], "facing": 120.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): third round table with three stools."},
@@ -5660,7 +5660,7 @@
 			"hand": [
 				{"prop": "workbench", "pieces": ["bree_long_anvil"], "anchor": "floor", "at": [-2.6, 3.8], "facing": 0.0, "height": 1.02, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117652 Weapon Shop): \"Several large anvils are the first things that catch the eyes when entering, each longer than the smith is tall.\""},
 				{"prop": "workbench", "pieces": ["bree_long_anvil"], "anchor": "floor", "at": [2.6, 3.8], "facing": 180.0, "height": 1.02, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117652 Weapon Shop): second oversized weapon-smithing anvil clearing the east-west passage."},
-				{"prop": "workbench", "pieces": ["bree_twin_furnaces"], "anchor": "floor", "at": [0.0, -6.9], "facing": 0.0, "height": 2.48, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117652 Weapon Shop): \"Two stone furnaces blaze the room with heat, fuelled by air blowing over coal.\""}
+				{"prop": "workbench", "pieces": ["bree_twin_furnaces"], "anchor": "floor", "at": [0.0, -6.9], "facing": 180.0, "height": 2.48, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117652 Weapon Shop): \"Two stone furnaces blaze the room with heat, fuelled by air blowing over coal.\""}
 			],
 			"note": "Bree B6: Weapon Shop (117652) oversized long anvils and twin blazing stone coal-furnaces."
 		},
@@ -5668,9 +5668,33 @@
 			"curated": true,
 			"suppress": ["lumber"],
 			"hand": [
-				{"prop": "shelf", "pieces": ["bree_fletcher_shaft_rack"], "anchor": "floor", "at": [-1.0, -7.2], "facing": 0.0, "height": 3.0813, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117654 Fletcher's Workshop): \"Long sticks, the straightest the Bree saw can deliver, stand tall along the southern wall. Boxes of arrowheads...\""}
+				{"prop": "shelf", "pieces": ["bree_fletcher_shaft_rack"], "anchor": "floor", "at": [-1.0, -7.2], "facing": 180.0, "height": 3.0813, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117654 Fletcher's Workshop): \"Long sticks, the straightest the Bree saw can deliver, stand tall along the southern wall. Boxes of arrowheads...\""}
 			],
 			"note": "Bree B6: Fletcher's Workshop (117654) south-wall upright arrow-shaft rack and arrowhead boxes."
+		},
+		"mume:9504238": {
+			"curated": true,
+			"suppress": ["wall_painting"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["bree_guard_maps_board"], "anchor": "floor", "at": [-2.2, -7.0], "facing": 180.0, "height": 2.44, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B7, 117645 Tower Administrative Office): \"The southern wall in small maps of Bree and the surrounding areas.\""}
+			],
+			"note": "Bree B7: Tower Administrative Office (117645) south-wall Bree/Breeland map board and clerk desk clearing east stairs."
+		},
+		"mume:557048": {
+			"curated": true,
+			"hand": [
+				{"prop": "workbench", "pieces": ["bree_ferny_grimy_table"], "anchor": "floor", "at": [-1.8, -2.4], "facing": 14.0, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B7, 117649 Bill Ferny's House): \"Grimy and dirty, this house stands out in the Bree eastern area.\""}
+			],
+			"note": "Bree B7: Bill Ferny's House (117649) grimy sparse table and overturned stool clearing north entrance."
+		},
+		"mume:7722841": {
+			"curated": true,
+			"hand": [
+				{"prop": "shelf", "pieces": ["bree_white_timber_wall_cross"], "anchor": "floor", "at": [-7.4, 0.0], "facing": 90.0, "height": 3.9, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B7, 117705 White Timber House): \"The white timber creates a double cross on each wall\"."},
+				{"prop": "shelf", "pieces": ["bree_white_timber_wall_cross"], "anchor": "floor", "at": [7.4, 0.0], "facing": 270.0, "height": 3.9, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B7, 117705 White Timber House): east-wall white-timber double-cross frame."},
+				{"prop": "column", "pieces": ["bree_white_timber_ceiling"], "anchor": "wall", "side": "south", "along": 0.5, "off": 8.0, "up": 3.74, "facing": 0.0, "height": 0.355, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B7, 117705 White Timber House): \"and a more intricate pattern of triangles in the ceiling.\""}
+			],
+			"note": "Bree B7: White Timber House (117705) east/west double-cross wall frames and high overhead triangular ceiling truss."
 		}
 	},
 	"schema": 2,

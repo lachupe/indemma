@@ -16766,6 +16766,50 @@
 			"kit": "bree-landmarks-1226",
 			"item": 10,
 			"what": "tall upright arrow-shaft rack with open steel-arrowhead boxes for Fletcher's Workshop (117654)"
+		},
+		"bree_guard_maps_board": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/guard-maps-board.glb",
+			"width": 3.44,
+			"depth": 1.12,
+			"height": 2.44,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 11,
+			"what": "framed south-wall Bree and Breeland map board with guard clerk desk for Tower Administrative Office (117645)"
+		},
+		"bree_ferny_grimy_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/ferny-grimy-table.glb",
+			"width": 2.28,
+			"depth": 1.08,
+			"height": 0.96,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 12,
+			"what": "grimy weathered timber table with overturned stool for Bill Ferny's House (117649)"
+		},
+		"bree_white_timber_wall_cross": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/white-timber-wall-cross.glb",
+			"width": 6.8,
+			"depth": 0.2,
+			"height": 3.9,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 13,
+			"what": "white-painted timber double-cross wall frame bay for White Timber House (117705)"
+		},
+		"bree_white_timber_ceiling": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/bree_landmarks/white-timber-ceiling.glb",
+			"width": 9.04,
+			"depth": 9.04,
+			"height": 0.355,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 14,
+			"what": "overhead white-painted timber triangular ceiling truss for White Timber House (117705)"
 		}
 	}
 }
