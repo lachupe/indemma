@@ -894,6 +894,9 @@ def room_units_side(P, world, e, g, rec, ground, near):
     gv = virtual(P, g, s)
     rv = in_units(P, g, gv, rec, s)
     land = Scaled(ground, g, gv, s)
+    slabs = {k: dict(f, slab=land.mid + (f["slab"] - land.mid) / s) for k, f in (rv.get("faces") or {}).items() if "slab" in f}
+    if slabs:
+        rv = dict(rv, faces=dict(rv["faces"], **slabs))
     mine = [w for w in [P.corridor_of(gv, rv, leaf=P.leaf_way(world, e)) if "entrance" in rv else None] if w]
     if is_front(e):
         mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]

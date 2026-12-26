@@ -29,6 +29,7 @@ func run() -> void:
 	check(WayShape.shell_cut(WayRecords.decode(moved, "down")) and not WayShape.shell_cut(back), "The cave shell's cut is read off the record")
 	mouth_checks(anchor)
 	ground_mouth_checks()
+	stretched_ground_checks()
 	check(not WayRules.rules_on(), "The game reads the records: the rules' mode is a bake step's alone")
 	var made_up := MapCatalogue.new()
 	check(not WayRules.records_apply(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
@@ -95,6 +96,29 @@ func ground_mouth_checks() -> void:
 			check((spot.x - float(case[2])) * float(case[5]) > 1.0 and absf(spot.z) < 0.02,
 				"%s: a traveller of a way over the ground arrives past its end, not on the way: %s" % [direction, spot])
 
+
+func stretched_ground_checks() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2"}},
+		"2": {"cell": Vector3i(3, 0, 1), "exits": {"down": "1"}}})
+	var dims := Vector3(2.0, 1.0, 4.0)
+	map.layout.rects.sizes["1"] = Vector2(dims.x, dims.z)
+	var low := Vector3(4.0, 0.0, -8.0)
+	var high := Vector3(-2.0, 2.0, -2.0)
+	var record: Dictionary = WayRecords.encode("up", {"at": [low.x / dims.x, -low.z / dims.z, 0.0], "facing": 45.0, "size": [1.6, 2.0],
+		"way": "stairs", "placed_by": "ground", "ground_way": {"piece": "steps"}, "ground_route": PackedVector3Array([high / dims, low / dims])})
+	var read: Dictionary = WayRecords.decode(JSON.parse_string(JSON.stringify(record)), "up")
+	var end: Dictionary = RoomAnchors.sized(map.layout, map, "1", {"up": read})["up"]
+	var onward: Vector3 = (low - high) * Vector3(1.0, 0.0, 1.0)
+	var out: Vector3 = (WayShape.in_room("up", end, WayShape.mouth(end)) - WayShape.point(end)) * dims
+	check(out.length() > 0.5 and out.normalized().dot(onward.normalized()) > 0.99,
+		"A stretched room's traveller arrives on past the drawn stair's foot: %s along %s" % [out, onward])
+	var faced: Vector3 = WayShape.turned("up", end) * WayShape.climb_facing(end, "up") * dims
+	check(faced.normalized().dot(-onward.normalized()) > 0.99, "The climb faces up the drawn stair: %s against %s" % [faced, -onward])
+	var walked: PackedVector3Array = WayShape.route(end, "up")
+	for i: int in walked.size():
+		var spot: Vector3 = WayShape.in_room("up", end, walked[i]) * dims
+		var drawn: Vector3 = [high, low][i]
+		check(spot.distance_to(drawn) < 0.02, "The walk's path lies on the drawn stair: %s, drawn %s" % [spot, drawn])
 
 
 func deck_ladder_checks() -> void:

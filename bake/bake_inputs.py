@@ -125,6 +125,7 @@ ARGUMENT_INPUTS = {"map": "read", "arda": "fit",
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve",
 }
+MAP_TABLE_STEP = "8m"
 
 
 def source_arguments(map_path=None):
@@ -212,7 +213,11 @@ def write_release(release, out, say=None, project=PROJECT):
     from bake import recipe, step_folders
     done = os.path.join(release, step_folders.DONE_LINKS)
     code = step_folders.ran_records(done)
-    return _write(out, step_folders.sources_of(done, recipe.LAND_STEP), code, [release, out], say, project)
+    inputs = step_folders.sources_of(done, recipe.LAND_STEP)
+    if MAP_TABLE_STEP in code and step_folders.sources_of(done, MAP_TABLE_STEP).get("arg:map") != inputs.get("arg:map"):
+        raise step_folders.Broke("step %s made map.var from another map seed than the land step %s read: the seed changed during the bake, run "
+                                 "it again" % (MAP_TABLE_STEP, recipe.LAND_STEP))
+    return _write(out, inputs, code, [release, out], say, project)
 
 
 @code_ran.for_caller
