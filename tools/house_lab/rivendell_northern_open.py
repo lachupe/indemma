@@ -13,7 +13,12 @@ if not __package__:
 from tools.house_lab.rivendell_landmarks import ROOT, WatertightMesh, regular_ring, srgb_hex, write_glb
 
 DEFAULT_OUT_DIR = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
-PAVILION_NAME = "white-pavilion"
+PAVILION_PLATFORM_NAME = "white-pavilion-platform"
+PAVILION_CORNER_NE_NAME = "white-pavilion-corner-ne"
+PAVILION_CORNER_NW_NAME = "white-pavilion-corner-nw"
+PAVILION_CORNER_SE_NAME = "white-pavilion-corner-se"
+PAVILION_CORNER_SW_NAME = "white-pavilion-corner-sw"
+PAVILION_ROOF_NAME = "white-pavilion-roof"
 HARP_NAME = "marble-harp"
 HEDGE_NAME = "bridge-hedge"
 
@@ -54,50 +59,60 @@ def _octagon_ring(flat_half: float, diag_cut: float) -> list[tuple[float, float]
     ]
 
 
-def build_white_pavilion() -> WatertightMesh:
+def build_white_pavilion_platform() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_prism(_octagon_ring(3.80, 1.35), 0.0, 0.08, WHITE_WOOD_SHADE, WHITE_WOOD)
+    mesh.add_prism(_octagon_ring(3.66, 1.30), 0.08, 0.14, WHITE_WOOD, WHITE_WOOD * 1.03)
+    return mesh
+
+
+def build_white_pavilion_corner(sx: float, sz: float) -> WatertightMesh:
+    mesh = WatertightMesh()
+    leaf_cols = (LEAF_PINE, LEAF_MID, LEAF_LIT)
+    bloom_cols = (BLOOM_CREAM, BLOOM_BLUSH, BLOOM_MAUVE, GOLD_TRIM)
+    cx, cz = sx * 3.00, sz * 3.00
+    posts = ((cx, cz, 0.085), (sx * 2.84, sz * 3.20, 0.058), (sx * 3.20, sz * 2.84, 0.058))
+    for px, pz, pr in posts:
+        mesh.add_prism(regular_ring(px, pz, pr, 6, math.pi / 6.0), 0.14, 2.86, FILIGREE_WOOD, FILIGREE_DARK)
+        mesh.add_prism(regular_ring(px, pz, pr * 1.32, 6, math.pi / 6.0), 0.14, 0.24, WHITE_WOOD, WHITE_WOOD_SHADE)
+        mesh.add_prism(regular_ring(px, pz, pr * 1.38, 6, math.pi / 6.0), 2.74, 2.86, FILIGREE_DARK, WHITE_WOOD)
+
+    for y0, y1 in ((0.60, 1.30), (1.35, 2.05), (2.10, 2.72)):
+        a = np.array([sx * 2.84, y0, sz * 3.20])
+        b = np.array([sx * 3.20, y1, sz * 2.84])
+        c_pt = np.array([sx * 3.20, y0, sz * 2.84])
+        d_pt = np.array([sx * 2.84, y1, sz * 3.20])
+        mesh.add_tube([a, b], [0.024, 0.024], 4, lambda _s, _i: FILIGREE_WOOD)
+        mesh.add_tube([c_pt, d_pt], [0.024, 0.024], 4, lambda _s, _i: FILIGREE_WOOD)
+
+    bx0, bx1 = sorted((sx * 2.82, sx * 3.44))
+    bz0, bz1 = sorted((sz * 2.82, sz * 3.44))
+    mesh.add_box(bx0, 0.14, bz0, bx1, 0.48, bz1, WHITE_WOOD_SHADE, SOIL_DARK)
+    mesh.add_box(bx0 - 0.04, 0.44, bz0 - 0.04, bx1 + 0.04, 0.54, bz1 + 0.04, WHITE_WOOD, WHITE_WOOD * 1.03)
+    mesh.add_box(bx0 + 0.05, 0.46, bz0 + 0.05, bx1 - 0.05, 0.55, bz1 - 0.05, SOIL_DARK)
+    for k in range(5):
+        lx = sx * (2.94 + 0.10 * k)
+        lz = sz * (3.32 - 0.09 * k)
+        mesh.add_octa_cluster(np.array([lx, 0.68 + 0.06 * (k % 2), lz]), 0.13, 0.12, 0.12, leaf_cols[k % 3], yaw=k * 0.8 * sx)
+        if k % 2 == 0:
+            mesh.add_octa_cluster(np.array([lx, 0.84, lz]), 0.06, 0.06, 0.06, bloom_cols[k % 4])
+
+    mesh.add_tube(
+        [np.array([sx * 3.00, 2.58, sz * 3.00]), np.array([sx * 3.22, 2.88, sz * 3.22])],
+        [0.032, 0.028],
+        5,
+        lambda _s, _i: FILIGREE_DARK,
+    )
+    return mesh
+
+
+def build_white_pavilion_roof() -> WatertightMesh:
     mesh = WatertightMesh()
     leaf_cols = (LEAF_PINE, LEAF_MID, LEAF_LIT)
     bloom_cols = (BLOOM_CREAM, BLOOM_BLUSH, BLOOM_MAUVE, GOLD_TRIM)
 
-    mesh.add_prism(_octagon_ring(3.80, 1.35), 0.0, 0.08, WHITE_WOOD_SHADE, WHITE_WOOD)
-    mesh.add_prism(_octagon_ring(3.66, 1.30), 0.08, 0.14, WHITE_WOOD, WHITE_WOOD * 1.03)
-
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
-            cx, cz = sx * 3.00, sz * 3.00
-            posts = ((cx, cz, 0.085), (sx * 2.84, sz * 3.20, 0.058), (sx * 3.20, sz * 2.84, 0.058))
-            for px, pz, pr in posts:
-                mesh.add_prism(regular_ring(px, pz, pr, 6, math.pi / 6.0), 0.14, 2.86, FILIGREE_WOOD, FILIGREE_DARK)
-                mesh.add_prism(regular_ring(px, pz, pr * 1.32, 6, math.pi / 6.0), 0.14, 0.24, WHITE_WOOD, WHITE_WOOD_SHADE)
-                mesh.add_prism(regular_ring(px, pz, pr * 1.38, 6, math.pi / 6.0), 2.74, 2.86, FILIGREE_DARK, WHITE_WOOD)
-
-            for y0, y1 in ((0.60, 1.30), (1.35, 2.05), (2.10, 2.72)):
-                a = np.array([sx * 2.84, y0, sz * 3.20])
-                b = np.array([sx * 3.20, y1, sz * 2.84])
-                c_pt = np.array([sx * 3.20, y0, sz * 2.84])
-                d_pt = np.array([sx * 2.84, y1, sz * 3.20])
-                mesh.add_tube([a, b], [0.024, 0.024], 4, lambda _s, _i: FILIGREE_WOOD)
-                mesh.add_tube([c_pt, d_pt], [0.024, 0.024], 4, lambda _s, _i: FILIGREE_WOOD)
-
-            bx0, bx1 = sorted((sx * 2.82, sx * 3.44))
-            bz0, bz1 = sorted((sz * 2.82, sz * 3.44))
-            mesh.add_box(bx0, 0.14, bz0, bx1, 0.48, bz1, WHITE_WOOD_SHADE, SOIL_DARK)
-            mesh.add_box(bx0 - 0.04, 0.44, bz0 - 0.04, bx1 + 0.04, 0.54, bz1 + 0.04, WHITE_WOOD, WHITE_WOOD * 1.03)
-            mesh.add_box(bx0 + 0.05, 0.46, bz0 + 0.05, bx1 - 0.05, 0.55, bz1 - 0.05, SOIL_DARK)
-            for k in range(5):
-                lx = sx * (2.94 + 0.10 * k)
-                lz = sz * (3.32 - 0.09 * k)
-                mesh.add_octa_cluster(np.array([lx, 0.68 + 0.06 * (k % 2), lz]), 0.13, 0.12, 0.12, leaf_cols[k % 3], yaw=k * 0.8 * sx)
-                if k % 2 == 0:
-                    mesh.add_octa_cluster(np.array([lx, 0.84, lz]), 0.06, 0.06, 0.06, bloom_cols[k % 4])
-
-            mesh.add_tube(
-                [np.array([sx * 3.00, 2.58, sz * 3.00]), np.array([sx * 3.22, 2.88, sz * 3.22])],
-                [0.032, 0.028],
-                5,
-                lambda _s, _i: FILIGREE_DARK,
-            )
-
             px, pz = sx * 3.10, sz * 3.10
             pot_rings = [
                 [np.array([px + r * math.cos(2.0 * math.pi * k / 8), y, pz + r * math.sin(2.0 * math.pi * k / 8)]) for k in range(8)]
@@ -233,7 +248,12 @@ def build_bridge_hedge() -> WatertightMesh:
 
 def generate(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, dict]:
     return {
-        PAVILION_NAME: write_glb(out_dir / f"{PAVILION_NAME}.glb", build_white_pavilion(), PAVILION_NAME, "indemma-rivendell-northern-open", roughness=0.84),
+        PAVILION_PLATFORM_NAME: write_glb(out_dir / f"{PAVILION_PLATFORM_NAME}.glb", build_white_pavilion_platform(), PAVILION_PLATFORM_NAME, "indemma-rivendell-northern-open", roughness=0.84),
+        PAVILION_CORNER_NE_NAME: write_glb(out_dir / f"{PAVILION_CORNER_NE_NAME}.glb", build_white_pavilion_corner(1.0, 1.0), PAVILION_CORNER_NE_NAME, "indemma-rivendell-northern-open", roughness=0.84),
+        PAVILION_CORNER_NW_NAME: write_glb(out_dir / f"{PAVILION_CORNER_NW_NAME}.glb", build_white_pavilion_corner(-1.0, 1.0), PAVILION_CORNER_NW_NAME, "indemma-rivendell-northern-open", roughness=0.84),
+        PAVILION_CORNER_SE_NAME: write_glb(out_dir / f"{PAVILION_CORNER_SE_NAME}.glb", build_white_pavilion_corner(1.0, -1.0), PAVILION_CORNER_SE_NAME, "indemma-rivendell-northern-open", roughness=0.84),
+        PAVILION_CORNER_SW_NAME: write_glb(out_dir / f"{PAVILION_CORNER_SW_NAME}.glb", build_white_pavilion_corner(-1.0, -1.0), PAVILION_CORNER_SW_NAME, "indemma-rivendell-northern-open", roughness=0.84),
+        PAVILION_ROOF_NAME: write_glb(out_dir / f"{PAVILION_ROOF_NAME}.glb", build_white_pavilion_roof(), PAVILION_ROOF_NAME, "indemma-rivendell-northern-open", roughness=0.84),
         HARP_NAME: write_glb(out_dir / f"{HARP_NAME}.glb", build_marble_harp(), HARP_NAME, "indemma-rivendell-northern-open", roughness=0.45),
         HEDGE_NAME: write_glb(out_dir / f"{HEDGE_NAME}.glb", build_bridge_hedge(), HEDGE_NAME, "indemma-rivendell-northern-open", roughness=0.92),
     }

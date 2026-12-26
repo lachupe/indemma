@@ -14,14 +14,18 @@ from bake.layout_py import overlay_check
 from tools.house_lab import part_mesh, rivendell_landmarks, rivendell_overgrown_arch
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCH_GLB = ROOT / "assets" / "house_parts" / "rivendell_landmarks" / "overgrown-arch-bay.glb"
-BAN_GLB = ROOT / "assets" / "house_parts" / "rivendell_landmarks" / "overgrown-banister.glb"
-ARCH_RES = "res://assets/house_parts/rivendell_landmarks/overgrown-arch-bay.glb"
-BAN_RES = "res://assets/house_parts/rivendell_landmarks/overgrown-banister.glb"
+LANDMARKS = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
 ROOM_KEY = "mume:4790553"
-ARCH_KEY = "rivendell_overgrown_arch_bay"
-BAN_KEY = "rivendell_overgrown_banister"
 CELL_UNITS = 16.0
+
+ARCH_PARTS = (
+    ("rivendell_overgrown_arch_pier_west", "overgrown-arch-pier-west.glb", "post"),
+    ("rivendell_overgrown_arch_pier_east", "overgrown-arch-pier-east.glb", "post"),
+    ("rivendell_overgrown_arch_span", "overgrown-arch-span.glb", "arch"),
+)
+ARCH_KEYS = [row[0] for row in ARCH_PARTS]
+BAN_ENTRY = ("rivendell_overgrown_banister", "overgrown-banister.glb", "fence")
+ALL_PARTS = (*ARCH_PARTS, BAN_ENTRY)
 
 
 def _room_text(file_rel: str, room_key: str) -> str:
@@ -34,22 +38,14 @@ def _room_text(file_rel: str, room_key: str) -> str:
     raise AssertionError(f"missing {room_key} in {file_rel}")
 
 
-def _world_points(pts: np.ndarray, lo_y: float, hi_y: float, item: dict, dims: list[float]) -> np.ndarray:
-    room_scale = min(1.0, math.sqrt(float(dims[0]) * float(dims[1])))
-    rendered_scale = (float(item["height"]) / float(hi_y - lo_y)) * room_scale
-    yaw = math.radians(180.0 - float(item["facing"]))
-    c, s = math.cos(yaw), math.sin(yaw)
-    tx = float(item["at"][0]) * float(dims[0])
-    tn = float(item["at"][1]) * float(dims[1])
-    rx = (c * pts[:, 0] + s * pts[:, 2]) * rendered_scale
-    rz = (-s * pts[:, 0] + c * pts[:, 2]) * rendered_scale
-    return np.column_stack((tx + rx, (pts[:, 1] - lo_y) * rendered_scale, tn - rz))
-
-
 def _header(path: Path) -> dict:
     raw = path.read_bytes()
     size = struct.unpack_from("<I", raw, 12)[0]
     return json.loads(raw[20:20 + size])
+
+
+def _piece_bounds() -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    return {key: part_mesh.bounds(part_mesh.read(LANDMARKS / fname)) for key, fname, _shape in ALL_PARTS}
 
 
 class RivendellOvergrownArchTest(unittest.TestCase):
@@ -57,30 +53,31 @@ class RivendellOvergrownArchTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp)
             rivendell_overgrown_arch.generate(out_dir)
-            self.assertEqual((out_dir / ARCH_GLB.name).read_bytes(), ARCH_GLB.read_bytes())
-            self.assertEqual((out_dir / BAN_GLB.name).read_bytes(), BAN_GLB.read_bytes())
+            for _key, fname, _shape in ALL_PARTS:
+                self.assertEqual((out_dir / fname).read_bytes(), (LANDMARKS / fname).read_bytes(), fname)
 
-    def test_meshes_are_closed_single_node_and_arch_has_clearance(self) -> None:
-        for path in (ARCH_GLB, BAN_GLB):
+    def test_meshes_are_closed_single_node_with_zero_floor_clear_and_high_span(self) -> None:
+        for _key, fname, _shape in ALL_PARTS:
+            path = LANDMARKS / fname
             mesh = part_mesh.read(path)
             doc = _header(path)
-            self.assertEqual((len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"])), (1, 1, 1), path.name)
-            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), path.name)
-            lo, _hi = part_mesh.bounds(mesh)
-            self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=path.name)
+            self.assertEqual((len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"])), (1, 1, 1), fname)
+            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), fname)
+            self.assertEqual(rivendell_landmarks.floor_clear_lift_for_mesh(mesh), 0.0, fname)
 
-        arch_mesh = part_mesh.read(ARCH_GLB)
-        pts = np.concatenate([s["vertices"] for s in arch_mesh])
-        self.assertEqual(len(pts[(np.abs(pts[:, 0]) < 2.80) & (pts[:, 1] < 2.85)]), 0)
-        self.assertGreaterEqual(float(pts[np.abs(pts[:, 0]) <= 1.80][:, 1].min()), 3.20)
+        for fname in ("overgrown-arch-pier-west.glb", "overgrown-arch-pier-east.glb", "overgrown-banister.glb"):
+            lo, _hi = part_mesh.bounds(part_mesh.read(LANDMARKS / fname))
+            self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=fname)
+
+        s_lo, _s_hi = part_mesh.bounds(part_mesh.read(LANDMARKS / "overgrown-arch-span.glb"))
+        self.assertGreater(float(s_lo[1]) * math.sqrt(0.5), rivendell_landmarks.STAND_HIGH)
 
     def test_catalogue_stand_ins_and_provenance_match(self) -> None:
         pieces = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]
-        for key, path, res_path, shape in (
-            (ARCH_KEY, ARCH_GLB, ARCH_RES, "arch"),
-            (BAN_KEY, BAN_GLB, BAN_RES, "fence"),
-        ):
+        for key, fname, shape in ALL_PARTS:
+            path = LANDMARKS / fname
+            res_path = f"res://assets/house_parts/rivendell_landmarks/{fname}"
             lo, hi = part_mesh.bounds(part_mesh.read(path))
             size = hi - lo
             row = pieces[key]
@@ -89,15 +86,17 @@ class RivendellOvergrownArchTest(unittest.TestCase):
             self.assertAlmostEqual(row["height"], float(size[1]), delta=0.001)
             self.assertAlmostEqual(row["depth"], float(size[2]), delta=0.001)
             self.assertEqual(stand_ins[res_path], rivendell_landmarks.model_stand_in_row(path, shape))
-
+        self.assertNotIn("rivendell_overgrown_arch_bay", pieces)
+        self.assertFalse((LANDMARKS / "overgrown-arch-bay.glb").exists())
         packs = json.loads((ROOT / "data/asset-provenance.json").read_text(encoding="utf-8"))["packs"]
-        matching = [p for p in packs if p.get("imported") == "assets/house_parts/rivendell_landmarks"]
-        self.assertEqual(len(matching), 1)
+        self.assertEqual(len([p for p in packs if p.get("imported") == "assets/house_parts/rivendell_landmarks"]), 1)
 
-    def test_room_105220_preserves_materials_roof_and_passages(self) -> None:
+    def test_room_105220_preserves_materials_roof_and_stand_clear(self) -> None:
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
         roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
+        rules_kinds = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        imported = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         entry = readings[ROOM_KEY]
         self.assertEqual(overlay_check.patch_error(entry), "")
         self.assertIn("materials", entry)
@@ -113,29 +112,35 @@ class RivendellOvergrownArchTest(unittest.TestCase):
             if p["part"] == "gable"
         )
         roof_limit = gable_min * room_scale
+        pbounds = _piece_bounds()
 
-        by_key = {}
-        for key, path in ((ARCH_KEY, ARCH_GLB), (BAN_KEY, BAN_GLB)):
-            mesh = part_mesh.read(path)
-            lo, hi = part_mesh.bounds(mesh)
-            by_key[key] = (np.concatenate([s["vertices"] for s in mesh]), float(lo[1]), float(hi[1]))
-
+        all_boxes = []
         for item in items:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+            self.assertEqual(rivendell_landmarks.exact_item_piece_scales(item, rules_kinds, imported), [1.0] * len(item["pieces"]))
             quote = re.search(r'the words: "(.+)"$', item["evidence"])
             self.assertIsNotNone(quote)
             self.assertIn(quote.group(1), room_text)
-            pts, lo_y, hi_y = by_key[item["pieces"][0]]
-            wpts = _world_points(pts, lo_y, hi_y, item, dims)
-            wmin = wpts.min(axis=0)
-            wmax = wpts.max(axis=0)
-            self.assertGreaterEqual(float(wmin[0]), -7.50)
-            self.assertLessEqual(float(wmax[0]), 7.50)
-            self.assertGreaterEqual(float(wmin[2]), -3.50)
-            self.assertLessEqual(float(wmax[2]), 3.50)
-            self.assertLess(float(wmax[1]), roof_limit)
-            self.assertEqual(len(wpts[(np.abs(wpts[:, 2]) <= 1.80) & (wpts[:, 1] < 2.00)]), 0)
-            self.assertEqual(len(wpts[(np.abs(wpts[:, 0]) <= 1.60) & (wpts[:, 1] < 2.80)]), 0)
+            boxes = rivendell_landmarks.exact_item_world_aabbs(item, dims, pbounds, rules_kinds, imported)
+            for _name, wmin, wmax in boxes:
+                self.assertGreaterEqual(float(wmin[0]), -7.50)
+                self.assertLessEqual(float(wmax[0]), 7.50)
+                self.assertGreaterEqual(float(-wmax[2]), -3.50)
+                self.assertLessEqual(float(-wmin[2]), 3.50)
+                self.assertLess(float(wmax[1]), roof_limit)
+            all_boxes.extend(boxes)
+
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(all_boxes, (0.0, 0.0, 0.0)))
+        for east in np.linspace(-6.5, 6.5, 27):
+            for north in (-1.6, -0.8, 0.0, 0.8, 1.6):
+                self.assertTrue(rivendell_landmarks.stand_clear_is_free(all_boxes, (float(east), 0.0, -north)), (east, north))
+        for east in (-4.6, 4.6):
+            for north in (-2.5, 2.5):
+                self.assertFalse(rivendell_landmarks.stand_clear_is_free(all_boxes, (east, 0.0, -north)), (east, north))
+        for east in (-4.6, 4.6):
+            for north in (-3.0, 3.0):
+                self.assertFalse(rivendell_landmarks.stand_clear_is_free(all_boxes, (east, 0.0, -north)), (east, north))
 
 
 if __name__ == "__main__":

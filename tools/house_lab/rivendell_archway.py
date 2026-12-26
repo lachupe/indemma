@@ -12,8 +12,10 @@ if not __package__:
 
 from tools.house_lab.rivendell_landmarks import ROOT, WatertightMesh, regular_ring, srgb_hex, write_glb
 
-DEFAULT_OUT = ROOT / "assets" / "house_parts" / "rivendell_landmarks" / "carved-archway.glb"
-NAME = "carved-archway"
+DEFAULT_OUT_DIR = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
+PIER_WEST_NAME = "carved-archway-pier-west"
+PIER_EAST_NAME = "carved-archway-pier-east"
+SPAN_NAME = "carved-archway-span"
 
 STONE_WHITE = srgb_hex("#f2ede0")
 STONE_CARVED = srgb_hex("#f7f3ea")
@@ -157,83 +159,96 @@ def _add_arch_span(mesh: WatertightMesh) -> None:
     mesh.add_loft(finial_rings, lambda _s, _i: STONE_CARVED)
 
 
-def _add_vines_and_foliage(mesh: WatertightMesh) -> None:
+def _add_pier_vines(mesh: WatertightMesh, side: float) -> None:
     leaf_cols = (LEAF_DARK, LEAF_MID, LEAF_LIT, LEAF_GOLD)
-    for side in (-1.0, 1.0):
-        stem_pts: list[np.ndarray] = []
-        stem_r: list[float] = []
-        for i in range(13):
-            t = i / 12.0
-            y = 0.25 + 3.25 * t
-            ang = t * math.pi * 2.4 + (0.0 if side > 0 else math.pi * 0.6)
-            x = side * (4.16 + 0.44 * math.cos(ang))
-            z = 0.46 * math.sin(ang)
-            if y < 3.60 and abs(x) < 3.55:
-                x = side * 3.55
-            z = max(-0.46, min(0.46, z))
-            stem_pts.append(np.array([x, y, z], dtype=np.float64))
-            stem_r.append(0.036 * (1.0 - 0.35 * t))
-        mesh.add_tube(stem_pts, stem_r, 5, lambda _s, _i: VINE_STEM, up_hint=np.array([0.0, 1.0, 0.0]))
+    stem_pts: list[np.ndarray] = []
+    stem_r: list[float] = []
+    for i in range(13):
+        t = i / 12.0
+        y = 0.25 + 3.25 * t
+        ang = t * math.pi * 2.4 + (0.0 if side > 0 else math.pi * 0.6)
+        x = side * (4.16 + 0.44 * math.cos(ang))
+        z = 0.46 * math.sin(ang)
+        if y < 3.60 and abs(x) < 3.55:
+            x = side * 3.55
+        z = max(-0.46, min(0.46, z))
+        stem_pts.append(np.array([x, y, z], dtype=np.float64))
+        stem_r.append(0.036 * (1.0 - 0.35 * t))
+    mesh.add_tube(stem_pts, stem_r, 5, lambda _s, _i: VINE_STEM, up_hint=np.array([0.0, 1.0, 0.0]))
 
-        for idx in range(1, 13):
-            pt = stem_pts[idx]
-            col = leaf_cols[(idx + (1 if side > 0 else 0)) % len(leaf_cols)] if idx % 5 == 0 else leaf_cols[idx % 3]
-            rx, ry, rz = 0.14, 0.085, 0.075
-            reach_z = max(rx, rz) + 0.005
-            cx = pt[0]
-            cy = pt[1] + 0.05
-            cz = max(-(MAX_Z - reach_z), min(MAX_Z - reach_z, pt[2] + (0.04 if pt[2] >= 0 else -0.04)))
-            if cy < 3.60 and abs(cx) - rx < 3.44:
-                cx = side * (3.44 + rx)
-            if abs(cx) + rx > MAX_X:
-                cx = side * (MAX_X - rx)
-            mesh.add_octa_cluster(np.array([cx, cy, cz]), rx, ry, rz, col, yaw=idx * 0.9 * side, pitch=0.25)
-            if idx in (3, 7, 11):
-                bcol = BLOSSOM_CREAM if idx % 2 == 1 else BLOSSOM_BLUSH
-                bx = cx + side * 0.06
-                if abs(bx) + 0.055 > MAX_X:
-                    bx = side * (MAX_X - 0.055)
-                bz = max(-(MAX_Z - 0.065), min(MAX_Z - 0.065, cz + (0.04 if cz >= 0 else -0.04)))
-                mesh.add_octa_cluster(np.array([bx, cy + 0.06, bz]), 0.055, 0.055, 0.055, bcol, yaw=idx * 0.5)
-
-        haunch_pts = []
-        haunch_r = []
-        for i in range(9):
-            t = i / 8.0 * 0.72
-            ax, ay = _arch_point(side, t, HALF_SPAN + 0.48, SPRING_Y, EXTRADOS_APEX_Y)
-            az = 0.40 * math.sin(i * 0.9 + (0.0 if side > 0 else 1.2))
-            haunch_pts.append(np.array([ax, ay + 0.04, az], dtype=np.float64))
-            haunch_r.append(0.028 * (1.0 - 0.4 * (i / 8.0)))
-        mesh.add_tube(haunch_pts, haunch_r, 5, lambda _s, _i: VINE_STEM, up_hint=np.array([0.0, 0.0, 1.0]))
-        for idx in (1, 3, 5, 7):
-            pt = haunch_pts[idx]
-            col = LEAF_GOLD if idx == 5 else leaf_cols[idx % 3]
-            bz = max(-0.41, min(0.41, pt[2]))
-            mesh.add_octa_cluster(np.array([pt[0], pt[1] + 0.03, bz]), 0.13, 0.075, 0.075, col, yaw=idx * 0.7 * side)
-            if idx in (3, 7):
-                mesh.add_octa_cluster(np.array([pt[0], pt[1] + 0.08, bz + (0.035 if bz >= 0 else -0.035)]), 0.052, 0.052, 0.052, BLOSSOM_BLUSH if idx == 3 else BLOSSOM_CREAM)
+    for idx in range(1, 13):
+        pt = stem_pts[idx]
+        col = leaf_cols[(idx + (1 if side > 0 else 0)) % len(leaf_cols)] if idx % 5 == 0 else leaf_cols[idx % 3]
+        rx, ry, rz = 0.14, 0.085, 0.075
+        reach_z = max(rx, rz) + 0.005
+        cx = pt[0]
+        cy = min(SPRING_Y - ry, pt[1] + 0.05)
+        cz = max(-(MAX_Z - reach_z), min(MAX_Z - reach_z, pt[2] + (0.04 if pt[2] >= 0 else -0.04)))
+        if abs(cx) - rx < 3.44:
+            cx = side * (3.44 + rx)
+        if abs(cx) + rx > MAX_X:
+            cx = side * (MAX_X - rx)
+        mesh.add_octa_cluster(np.array([cx, cy, cz]), rx, ry, rz, col, yaw=idx * 0.9 * side, pitch=0.25)
+        if idx in (3, 7, 11):
+            bcol = BLOSSOM_CREAM if idx % 2 == 1 else BLOSSOM_BLUSH
+            bx = cx + side * 0.06
+            if abs(bx) + 0.055 > MAX_X:
+                bx = side * (MAX_X - 0.055)
+            bz = max(-(MAX_Z - 0.065), min(MAX_Z - 0.065, cz + (0.04 if cz >= 0 else -0.04)))
+            mesh.add_octa_cluster(np.array([bx, min(SPRING_Y - 0.055, cy + 0.06), bz]), 0.055, 0.055, 0.055, bcol, yaw=idx * 0.5)
 
 
-def build_archway() -> WatertightMesh:
+def _add_haunch_vines(mesh: WatertightMesh, side: float) -> None:
+    leaf_cols = (LEAF_DARK, LEAF_MID, LEAF_LIT, LEAF_GOLD)
+    haunch_pts = []
+    haunch_r = []
+    for i in range(9):
+        t = i / 8.0 * 0.72
+        ax, ay = _arch_point(side, t, HALF_SPAN + 0.48, SPRING_Y, EXTRADOS_APEX_Y)
+        az = 0.40 * math.sin(i * 0.9 + (0.0 if side > 0 else 1.2))
+        haunch_pts.append(np.array([ax, ay + 0.04, az], dtype=np.float64))
+        haunch_r.append(0.028 * (1.0 - 0.4 * (i / 8.0)))
+    mesh.add_tube(haunch_pts, haunch_r, 5, lambda _s, _i: VINE_STEM, up_hint=np.array([0.0, 0.0, 1.0]))
+    for idx in (1, 3, 5, 7):
+        pt = haunch_pts[idx]
+        col = LEAF_GOLD if idx == 5 else leaf_cols[idx % 3]
+        bz = max(-0.41, min(0.41, pt[2]))
+        mesh.add_octa_cluster(np.array([pt[0], pt[1] + 0.03, bz]), 0.13, 0.075, 0.075, col, yaw=idx * 0.7 * side)
+        if idx in (3, 7):
+            mesh.add_octa_cluster(np.array([pt[0], pt[1] + 0.08, bz + (0.035 if bz >= 0 else -0.035)]), 0.052, 0.052, 0.052, BLOSSOM_BLUSH if idx == 3 else BLOSSOM_CREAM)
+
+
+def build_archway_pier(side: float) -> WatertightMesh:
     mesh = WatertightMesh()
-    _add_pier(mesh, -1.0)
-    _add_pier(mesh, 1.0)
-    _add_arch_span(mesh)
-    _add_vines_and_foliage(mesh)
+    _add_pier(mesh, side)
+    _add_pier_vines(mesh, side)
     mesh.verts = [(x, y, z + Z_SHIFT) for x, y, z in mesh.verts]
     return mesh
 
 
-def generate(out_path: Path = DEFAULT_OUT) -> dict:
-    return write_glb(out_path, build_archway(), NAME, "indemma-rivendell-archway", roughness=0.84)
+def build_archway_span() -> WatertightMesh:
+    mesh = WatertightMesh()
+    _add_arch_span(mesh)
+    _add_haunch_vines(mesh, -1.0)
+    _add_haunch_vines(mesh, 1.0)
+    mesh.verts = [(x, y, z + Z_SHIFT) for x, y, z in mesh.verts]
+    return mesh
+
+
+def generate(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, dict]:
+    return {
+        PIER_WEST_NAME: write_glb(out_dir / f"{PIER_WEST_NAME}.glb", build_archway_pier(-1.0), PIER_WEST_NAME, "indemma-rivendell-archway", roughness=0.84),
+        PIER_EAST_NAME: write_glb(out_dir / f"{PIER_EAST_NAME}.glb", build_archway_pier(1.0), PIER_EAST_NAME, "indemma-rivendell-archway", roughness=0.84),
+        SPAN_NAME: write_glb(out_dir / f"{SPAN_NAME}.glb", build_archway_span(), SPAN_NAME, "indemma-rivendell-archway", roughness=0.84),
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     args = parser.parse_args(argv)
-    info = generate(args.out)
-    print(f"{args.out}: tris={info['triangles']} min={info['min']} max={info['max']} size={info['size']} sha={info['sha256_16']}")
+    for name, info in generate(args.out_dir).items():
+        print(f"{args.out_dir / (name + '.glb')}: tris={info['triangles']} min={info['min']} max={info['max']} size={info['size']} sha={info['sha256_16']}")
     return 0
 
 

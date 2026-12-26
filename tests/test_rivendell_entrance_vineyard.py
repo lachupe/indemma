@@ -16,8 +16,15 @@ from tools.house_lab import part_mesh, rivendell_entrance_vineyard, rivendell_la
 ROOT = Path(__file__).resolve().parents[1]
 LANDMARKS = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
 RAIL_GLB = LANDMARKS / "vineyard-railing.glb"
-ENT_GLB = LANDMARKS / "entrance-archway.glb"
 CELL_UNITS = 16.0
+
+ENT_PARTS = (
+    ("rivendell_entrance_archway_pier_west", "entrance-archway-pier-west.glb", "post"),
+    ("rivendell_entrance_archway_pier_east", "entrance-archway-pier-east.glb", "post"),
+    ("rivendell_entrance_archway_span", "entrance-archway-span.glb", "arch"),
+)
+ENT_KEYS = [row[0] for row in ENT_PARTS]
+ALL_PARTS = (("rivendell_vineyard_railing", "vineyard-railing.glb", "fence"), *ENT_PARTS)
 
 
 def _room_text(file_rel: str, room_key: str) -> str:
@@ -61,35 +68,41 @@ def _line_height(world_north: float, room_centre_cell_y: float, pts: list[list[f
     return float(pts[-1][1])
 
 
+def _piece_bounds() -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    return {key: part_mesh.bounds(part_mesh.read(LANDMARKS / fname)) for key, fname, _shape in ALL_PARTS}
+
+
 class RivendellEntranceVineyardTest(unittest.TestCase):
     def test_regeneration_is_deterministic(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp)
             rivendell_entrance_vineyard.generate(out_dir)
-            for path in (RAIL_GLB, ENT_GLB):
-                self.assertEqual((out_dir / path.name).read_bytes(), path.read_bytes(), path.name)
+            for _key, fname, _shape in ALL_PARTS:
+                self.assertEqual((out_dir / fname).read_bytes(), (LANDMARKS / fname).read_bytes(), fname)
 
-    def test_meshes_are_closed_single_node_and_archway_is_clear(self) -> None:
-        for path in (RAIL_GLB, ENT_GLB):
+    def test_meshes_are_closed_single_node_with_zero_floor_clear_and_high_span(self) -> None:
+        for _key, fname, _shape in ALL_PARTS:
+            path = LANDMARKS / fname
             mesh = part_mesh.read(path)
             doc = _header(path)
-            self.assertEqual((len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"])), (1, 1, 1), path.name)
-            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), path.name)
-            lo, _hi = part_mesh.bounds(mesh)
-            self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=path.name)
+            self.assertEqual((len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"])), (1, 1, 1), fname)
+            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), fname)
+            self.assertEqual(rivendell_landmarks.floor_clear_lift_for_mesh(mesh), 0.0, fname)
 
-        ent_pts = np.concatenate([s["vertices"] for s in part_mesh.read(ENT_GLB)])
-        self.assertEqual(len(ent_pts[(np.abs(ent_pts[:, 0]) < 2.25) & (ent_pts[:, 1] < 3.60)]), 0)
-        self.assertGreaterEqual(float(ent_pts[np.abs(ent_pts[:, 0]) <= 1.80][:, 1].min()), 3.85)
+        for fname in ("vineyard-railing.glb", "entrance-archway-pier-west.glb", "entrance-archway-pier-east.glb"):
+            lo, _hi = part_mesh.bounds(part_mesh.read(LANDMARKS / fname))
+            self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=fname)
+
+        s_lo, s_hi = part_mesh.bounds(part_mesh.read(LANDMARKS / "entrance-archway-span.glb"))
+        self.assertGreater(float(s_lo[1]), rivendell_landmarks.STAND_HIGH)
+        self.assertAlmostEqual(float(s_hi[1]), 5.40, places=3)
 
     def test_catalogue_stand_ins_and_provenance_match(self) -> None:
         pieces = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]
-        for key, path, shape in (
-            ("rivendell_vineyard_railing", RAIL_GLB, "fence"),
-            ("rivendell_entrance_archway", ENT_GLB, "arch"),
-        ):
-            res_path = f"res://assets/house_parts/rivendell_landmarks/{path.name}"
+        for key, fname, shape in ALL_PARTS:
+            path = LANDMARKS / fname
+            res_path = f"res://assets/house_parts/rivendell_landmarks/{fname}"
             lo, hi = part_mesh.bounds(part_mesh.read(path))
             size = hi - lo
             row = pieces[key]
@@ -98,13 +111,16 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
             self.assertAlmostEqual(row["height"], float(size[1]), delta=0.001)
             self.assertAlmostEqual(row["depth"], float(size[2]), delta=0.001)
             self.assertEqual(stand_ins[res_path], rivendell_landmarks.model_stand_in_row(path, shape))
-
+        self.assertNotIn("rivendell_entrance_archway", pieces)
+        self.assertFalse((LANDMARKS / "entrance-archway.glb").exists())
         packs = json.loads((ROOT / "data/asset-provenance.json").read_text(encoding="utf-8"))["packs"]
         self.assertEqual(len([p for p in packs if p.get("imported") == "assets/house_parts/rivendell_landmarks"]), 1)
 
-    def test_101335_sloped_railing_posts_seat_without_air_gap(self) -> None:
+    def test_101335_sloped_railing_posts_seat_and_stand_clear(self) -> None:
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         layout_doc = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))
+        rules_kinds = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        imported = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         entry = readings["mume:11512999"]
         self.assertEqual(overlay_check.patch_error(entry), "")
         items = entry["hand"]
@@ -118,8 +134,11 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
         mesh = part_mesh.read(RAIL_GLB)
         lo, hi = part_mesh.bounds(mesh)
         pts = np.concatenate([s["vertices"] for s in mesh])
+        pbounds = _piece_bounds()
+        all_boxes = []
         for item in items:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(rivendell_landmarks.exact_item_piece_scales(item, rules_kinds, imported), [1.0])
             quote = re.search(r'the words: "(.+)"$', item["evidence"])
             self.assertIsNotNone(quote)
             self.assertIn(quote.group(1), room_text)
@@ -139,28 +158,51 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
                     gap = holder_y + float(row[1]) - ground_y
                     self.assertLessEqual(gap, 0.001, (item["at"], z0, row.tolist(), gap))
                     self.assertGreaterEqual(gap, -0.08, (item["at"], z0, row.tolist(), gap))
+            all_boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, dims, pbounds, rules_kinds, imported, holder_y=holder_y))
 
-    def test_8037_painted_archway_clears_all_four_exits(self) -> None:
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(all_boxes, (0.0, _line_height(0.0, cy, ramp_pts), 0.0)))
+        for north in np.linspace(-30.0, 20.0, 11):
+            gy = _line_height(float(north), cy, ramp_pts)
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(all_boxes, (0.0, gy, -float(north))), north)
+        for _name, bmin, bmax in all_boxes:
+            mid_x = 0.5 * float(bmin[0] + bmax[0])
+            mid_z = 0.5 * float(bmin[2] + bmax[2])
+            self.assertFalse(
+                rivendell_landmarks.stand_clear_is_free(all_boxes, (mid_x, _line_height(-mid_z, cy, ramp_pts), mid_z)),
+                (mid_x, mid_z),
+            )
+
+    def test_8037_painted_archway_stand_clear_and_corridor(self) -> None:
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        rules_kinds = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        imported = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         entry = readings["mume:10942769"]
         self.assertEqual(overlay_check.patch_error(entry), "")
         self.assertEqual(len(entry["hand"]), 1)
         item = entry["hand"][0]
         self.assertEqual(overlay_check.exact_hand_error(item), "")
+        self.assertEqual(item["prop"], "wall_relief")
+        self.assertEqual(item["pieces"], ENT_KEYS)
+        self.assertEqual(rivendell_landmarks.exact_item_piece_scales(item, rules_kinds, imported), [1.0] * len(ENT_KEYS))
         quote = re.search(r'the words: "(.+)"$', item["evidence"])
         self.assertIsNotNone(quote)
         self.assertIn(quote.group(1), _room_text("data/map/rooms/008.txt", "mume:10942769"))
 
-        mesh = part_mesh.read(ENT_GLB)
-        lo, hi = part_mesh.bounds(mesh)
-        pts = np.concatenate([s["vertices"] for s in mesh])
-        wpts = _world_points(pts, float(lo[1]), float(hi[1]), item, [1.0, 1.0])
-        self.assertGreaterEqual(float(wpts[:, 0].min()), -8.0)
-        self.assertLessEqual(float(wpts[:, 0].max()), 8.0)
-        self.assertGreaterEqual(float(wpts[:, 2].min()), -8.0)
-        self.assertLessEqual(float(wpts[:, 2].max()), 8.0)
-        self.assertEqual(len(wpts[(np.abs(wpts[:, 2]) < 2.25) & (wpts[:, 1] < 3.60)]), 0)
-        self.assertEqual(len(wpts[np.abs(wpts[:, 0]) <= 2.20]), 0)
+        boxes = rivendell_landmarks.exact_item_world_aabbs(item, [1.0, 1.0], _piece_bounds(), rules_kinds, imported)
+        self.assertEqual(len(boxes), len(ENT_PARTS))
+        for _name, wmin, wmax in boxes:
+            self.assertGreaterEqual(float(wmin[0]), -8.0)
+            self.assertLessEqual(float(wmax[0]), 8.0)
+            self.assertGreaterEqual(float(-wmax[2]), -8.0)
+            self.assertLessEqual(float(-wmin[2]), 8.0)
+            self.assertTrue(float(wmax[0]) < -2.20 or float(wmin[0]) > 2.20)
+
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        for east in np.linspace(-7.5, 7.5, 31):
+            for north in (-1.95, -1.0, 0.0, 1.0, 1.95):
+                self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (float(east), 0.0, -north)), (east, north))
+        self.assertFalse(rivendell_landmarks.stand_clear_is_free(boxes, (-5.6, 0.0, -2.85)))
+        self.assertFalse(rivendell_landmarks.stand_clear_is_free(boxes, (-5.6, 0.0, 2.85)))
 
 
 if __name__ == "__main__":

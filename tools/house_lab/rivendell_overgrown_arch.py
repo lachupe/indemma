@@ -13,7 +13,9 @@ if not __package__:
 from tools.house_lab.rivendell_landmarks import ROOT, WatertightMesh, regular_ring, srgb_hex, write_glb
 
 DEFAULT_OUT_DIR = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
-ARCH_NAME = "overgrown-arch-bay"
+ARCH_PIER_WEST_NAME = "overgrown-arch-pier-west"
+ARCH_PIER_EAST_NAME = "overgrown-arch-pier-east"
+ARCH_SPAN_NAME = "overgrown-arch-span"
 BANISTER_NAME = "overgrown-banister"
 
 STONE_WHITE = srgb_hex("#f0eadc")
@@ -111,47 +113,54 @@ def _add_hanging_pot(mesh: WatertightMesh, cx: float, top_y: float, pot_bottom_y
             mesh.add_octa_cluster(np.array([lx * 1.0 + 0.03 * math.cos(ang), pot_bottom_y + 0.06, lz + 0.03 * math.sin(ang)]), 0.055, 0.04, 0.04, BLOSSOM_BLUSH if k == 0 else BLOSSOM_CREAM)
 
 
-def build_overgrown_arch_bay() -> WatertightMesh:
+def build_overgrown_arch_pier(side: float) -> WatertightMesh:
+    mesh = WatertightMesh()
+    leaf_cols = (LEAF_DARK, LEAF_MID, LEAF_LIT)
+    bloom_cols = (BLOSSOM_CREAM, BLOSSOM_BLUSH, BLOSSOM_MAUVE)
+
+    x_in = min(side * ARCH_HALF_SPAN, side * ARCH_OUTER_X)
+    x_out = max(side * ARCH_HALF_SPAN, side * ARCH_OUTER_X)
+    mesh.add_box(min(side * ARCH_HALF_SPAN, side * ARCH_MAX_X), 0.0, -0.44, max(side * ARCH_HALF_SPAN, side * ARCH_MAX_X), 0.22, 0.44, STONE_SHADE, STONE_WARM)
+    mesh.add_box(x_in, 0.22, -0.39, x_out, 0.42, 0.39, STONE_WARM, STONE_WHITE)
+    mesh.add_box(x_in + 0.08, 0.42, -0.34, x_out - 0.08, 2.52, 0.34, STONE_WHITE, STONE_WARM)
+    mesh.add_box(x_in, 2.52, -0.40, x_out, 2.74, 0.40, STONE_WARM, STONE_WHITE)
+    mesh.add_box(min(side * ARCH_HALF_SPAN, side * ARCH_MAX_X), 2.74, -0.44, max(side * ARCH_HALF_SPAN, side * ARCH_MAX_X), ARCH_SPRING_Y, 0.44, STONE_WHITE, STONE_CARVED)
+
+    for col_x in (side * 3.06, side * 4.02):
+        for col_z in (-0.29, 0.29):
+            mesh.add_prism(regular_ring(col_x, col_z, 0.068, 6, math.pi / 6.0), 0.42, 2.52, STONE_WHITE, STONE_CARVED)
+            mesh.add_prism(regular_ring(col_x, col_z, 0.095, 6, math.pi / 6.0), 2.52, 2.74, STONE_CARVED, STONE_WHITE)
+
+    stem_pts = []
+    stem_r = []
+    for i in range(12):
+        t = i / 11.0
+        y = 0.22 + 2.54 * t
+        ang = t * math.pi * 2.5 + (0.0 if side > 0 else 1.4)
+        x = side * (3.55 + 0.48 * math.cos(ang))
+        z = 0.44 * math.sin(ang)
+        if y < ARCH_SPRING_Y and abs(x) < 2.95:
+            x = side * 2.95
+        stem_pts.append(np.array([x, y, max(-0.46, min(0.46, z))], dtype=np.float64))
+        stem_r.append(0.038 * (1.0 - 0.3 * t))
+    mesh.add_tube(stem_pts, stem_r, 5, lambda _s, _i: VINE_STEM, up_hint=np.array([0.0, 1.0, 0.0]))
+    for idx, pt in enumerate(stem_pts[1:], 1):
+        col = LEAF_GOLD if idx % 5 == 0 else leaf_cols[idx % 3]
+        _clamped_leaf(mesh, float(pt[0]), float(pt[1]) + 0.04, float(pt[2]) + (0.04 if pt[2] >= 0 else -0.04), 0.145, 0.095, 0.08, col, idx * 0.8 * side, 0.2, side, 2.84, ARCH_MAX_X, ARCH_SPRING_Y, ARCH_MAX_Z)
+        if idx % 2 == 0:
+            bcol = bloom_cols[(idx // 2) % 3]
+            _clamped_leaf(mesh, float(pt[0]) + side * 0.07, float(pt[1]) + 0.08, float(pt[2]) + (0.08 if pt[2] >= 0 else -0.08), 0.058, 0.058, 0.058, bcol, idx * 0.5, 0.1, side, 2.84, ARCH_MAX_X, ARCH_SPRING_Y, ARCH_MAX_Z)
+    return mesh
+
+
+def build_overgrown_arch_span() -> WatertightMesh:
     mesh = WatertightMesh()
     leaf_cols = (LEAF_DARK, LEAF_MID, LEAF_LIT)
     bloom_cols = (BLOSSOM_CREAM, BLOSSOM_BLUSH, BLOSSOM_MAUVE)
 
     for side in (-1.0, 1.0):
-        x_in = min(side * ARCH_HALF_SPAN, side * ARCH_OUTER_X)
-        x_out = max(side * ARCH_HALF_SPAN, side * ARCH_OUTER_X)
-        mesh.add_box(min(side * ARCH_HALF_SPAN, side * ARCH_MAX_X), 0.0, -0.44, max(side * ARCH_HALF_SPAN, side * ARCH_MAX_X), 0.22, 0.44, STONE_SHADE, STONE_WARM)
-        mesh.add_box(x_in, 0.22, -0.39, x_out, 0.42, 0.39, STONE_WARM, STONE_WHITE)
-        mesh.add_box(x_in + 0.08, 0.42, -0.34, x_out - 0.08, 2.52, 0.34, STONE_WHITE, STONE_WARM)
-        mesh.add_box(x_in, 2.52, -0.40, x_out, 2.74, 0.40, STONE_WARM, STONE_WHITE)
-        mesh.add_box(min(side * ARCH_HALF_SPAN, side * ARCH_MAX_X), 2.74, -0.44, max(side * ARCH_HALF_SPAN, side * ARCH_MAX_X), ARCH_SPRING_Y, 0.44, STONE_WHITE, STONE_CARVED)
-
-        for col_x in (side * 3.06, side * 4.02):
-            for col_z in (-0.29, 0.29):
-                mesh.add_prism(regular_ring(col_x, col_z, 0.068, 6, math.pi / 6.0), 0.42, 2.52, STONE_WHITE, STONE_CARVED)
-                mesh.add_prism(regular_ring(col_x, col_z, 0.095, 6, math.pi / 6.0), 2.52, 2.74, STONE_CARVED, STONE_WHITE)
-
         mesh.add_box(min(side * 3.44, side * ARCH_OUTER_X), ARCH_SPRING_Y, -0.33, max(side * 3.44, side * ARCH_OUTER_X), 3.42, 0.33, STONE_WHITE, STONE_WARM)
         mesh.add_box(min(side * 3.36, side * ARCH_MAX_X), 3.42, -0.38, max(side * 3.36, side * ARCH_MAX_X), 3.55, 0.38, STONE_WARM, STONE_WHITE)
-
-        stem_pts = []
-        stem_r = []
-        for i in range(12):
-            t = i / 11.0
-            y = 0.22 + 2.54 * t
-            ang = t * math.pi * 2.5 + (0.0 if side > 0 else 1.4)
-            x = side * (3.55 + 0.48 * math.cos(ang))
-            z = 0.44 * math.sin(ang)
-            if y < 2.86 and abs(x) < 2.95:
-                x = side * 2.95
-            stem_pts.append(np.array([x, y, max(-0.46, min(0.46, z))], dtype=np.float64))
-            stem_r.append(0.038 * (1.0 - 0.3 * t))
-        mesh.add_tube(stem_pts, stem_r, 5, lambda _s, _i: VINE_STEM, up_hint=np.array([0.0, 1.0, 0.0]))
-        for idx, pt in enumerate(stem_pts[1:], 1):
-            col = LEAF_GOLD if idx % 5 == 0 else leaf_cols[idx % 3]
-            _clamped_leaf(mesh, float(pt[0]), float(pt[1]) + 0.04, float(pt[2]) + (0.04 if pt[2] >= 0 else -0.04), 0.145, 0.095, 0.08, col, idx * 0.8 * side, 0.2, side, 2.84, ARCH_MAX_X, ARCH_FINIAL_Y, ARCH_MAX_Z)
-            if idx % 2 == 0:
-                bcol = bloom_cols[(idx // 2) % 3]
-                _clamped_leaf(mesh, float(pt[0]) + side * 0.07, float(pt[1]) + 0.08, float(pt[2]) + (0.08 if pt[2] >= 0 else -0.08), 0.058, 0.058, 0.058, bcol, idx * 0.5, 0.1, side, 2.84, ARCH_MAX_X, ARCH_FINIAL_Y, ARCH_MAX_Z)
 
     soffit = _arch_chain(ARCH_HALF_SPAN, ARCH_SPRING_Y, ARCH_SOFFIT_APEX_Y, steps=9)
     extrados = _arch_chain(ARCH_HALF_SPAN + 0.44, ARCH_SPRING_Y, ARCH_EXTRADOS_APEX_Y, steps=9)
@@ -231,7 +240,9 @@ def build_overgrown_banister() -> WatertightMesh:
 
 def generate(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, dict]:
     return {
-        ARCH_NAME: write_glb(out_dir / f"{ARCH_NAME}.glb", build_overgrown_arch_bay(), ARCH_NAME, "indemma-rivendell-overgrown-arch", roughness=0.86),
+        ARCH_PIER_WEST_NAME: write_glb(out_dir / f"{ARCH_PIER_WEST_NAME}.glb", build_overgrown_arch_pier(-1.0), ARCH_PIER_WEST_NAME, "indemma-rivendell-overgrown-arch", roughness=0.86),
+        ARCH_PIER_EAST_NAME: write_glb(out_dir / f"{ARCH_PIER_EAST_NAME}.glb", build_overgrown_arch_pier(1.0), ARCH_PIER_EAST_NAME, "indemma-rivendell-overgrown-arch", roughness=0.86),
+        ARCH_SPAN_NAME: write_glb(out_dir / f"{ARCH_SPAN_NAME}.glb", build_overgrown_arch_span(), ARCH_SPAN_NAME, "indemma-rivendell-overgrown-arch", roughness=0.86),
         BANISTER_NAME: write_glb(out_dir / f"{BANISTER_NAME}.glb", build_overgrown_banister(), BANISTER_NAME, "indemma-rivendell-overgrown-arch", roughness=0.86),
     }
 

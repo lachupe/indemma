@@ -496,6 +496,168 @@ def write_glb(path: Path, mesh: WatertightMesh, name: str, generator: str, rough
     }
 
 
+STAND_BODY = 0.3
+STAND_LOW = 0.25
+STAND_HIGH = 1.5
+STAND_UNDER = 0.6
+STAND_TOO_WIDE = 14.0
+FLOOR_CLEAR_REACH = 0.022
+FLOOR_CLEAR_UP = 0.98
+FLOOR_CLEAR_GRAIN = 0.0001
+EXACT_PIECE_KEYS = ("dx", "dy", "dz", "yaw", "roll", "height", "width", "stretch", "centred")
+
+
+def _snap(value: float, grain: float) -> float:
+    return round(value / grain) * grain
+
+
+def floor_clear_lift_for_mesh(mesh_surfaces: list[dict]) -> float:
+    tops: set[float] = set()
+    for surface in mesh_surfaces:
+        verts = surface["vertices"]
+        for i0, i1, i2 in surface["triangles"]:
+            a = np.array([_snap(float(v), FLOOR_CLEAR_GRAIN) for v in verts[i0]], dtype=np.float64)
+            b = np.array([_snap(float(v), FLOOR_CLEAR_GRAIN) for v in verts[i1]], dtype=np.float64)
+            c = np.array([_snap(float(v), FLOOR_CLEAR_GRAIN) for v in verts[i2]], dtype=np.float64)
+            normal = np.cross(b - a, c - a)
+            length = float(np.linalg.norm(normal))
+            if length < 1e-12 or float(normal[1]) / length < FLOOR_CLEAR_UP:
+                continue
+            tops.add(_snap(max(float(a[1]), float(b[1]), float(c[1])), FLOOR_CLEAR_GRAIN))
+    sorted_tops = sorted(tops)
+    if not sorted_tops:
+        return 0.0
+    tries = [0.0]
+    for height in sorted_tops:
+        if FLOOR_CLEAR_REACH - height > 0.0:
+            tries.append(FLOOR_CLEAR_REACH - height)
+    tries.sort()
+    for lift in tries:
+        clear = True
+        for height in sorted_tops:
+            if -FLOOR_CLEAR_REACH - lift + 1e-6 < height < FLOOR_CLEAR_REACH - lift - 1e-6:
+                clear = False
+                break
+        if clear:
+            return float(lift)
+    return float(tries[-1])
+
+
+def _effective_piece_cfg(item: dict, index: int, rules_kinds: dict) -> dict:
+    kind = str(item["prop"]).split(":", 1)[0]
+    own = rules_kinds.get(kind, {}).get("pieces", [])
+    cfg: dict = {}
+    if index < len(own) and isinstance(own[index], dict):
+        for key in EXACT_PIECE_KEYS:
+            if key in own[index]:
+                cfg[key] = own[index][key]
+    return cfg
+
+
+def exact_item_piece_scales(item: dict, rules_kinds: dict, imported_pieces: dict) -> list[float]:
+    scales: list[float] = []
+    for index, name in enumerate(item["pieces"]):
+        cfg = _effective_piece_cfg(item, index, rules_kinds)
+        entry = imported_pieces[name]
+        native_h = float(entry.get("height", 0.0))
+        native_w = float(entry.get("width", 0.0))
+        drawn = float(entry.get("drawn", 0.0))
+        scale = 1.0
+        if drawn > 0.0 and native_h > 0.0:
+            scale = drawn / native_h
+        elif "height" in cfg and native_h > 0.0:
+            scale = float(cfg["height"]) / native_h
+        elif "width" in cfg and native_w > 0.0:
+            scale = float(cfg["width"]) / native_w
+        if "tallest" in cfg and native_h > 0.0:
+            scale = min(scale, float(cfg["tallest"]) / native_h)
+        scales.append(scale)
+    return scales
+
+
+def exact_item_world_aabbs(
+    item: dict,
+    dims: list[float],
+    piece_bounds: dict[str, tuple[np.ndarray, np.ndarray]],
+    rules_kinds: dict,
+    imported_pieces: dict,
+    holder_y: float = 0.0,
+) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    scales = exact_item_piece_scales(item, rules_kinds, imported_pieces)
+    child_boxes: list[tuple[str, np.ndarray, np.ndarray]] = []
+    extent_lo: np.ndarray | None = None
+    extent_hi: np.ndarray | None = None
+    for index, name in enumerate(item["pieces"]):
+        cfg = _effective_piece_cfg(item, index, rules_kinds)
+        lo, hi = piece_bounds[name]
+        scale = scales[index]
+        stretch = float(cfg.get("stretch", 1.0))
+        base = float(imported_pieces[name].get("base", 0.0))
+        dx = float(cfg.get("dx", 0.0))
+        dy = float(cfg.get("dy", 0.0))
+        dz = float(cfg.get("dz", 0.0))
+        piece_yaw = float(cfg.get("yaw", 0.0))
+        pc, ps = math.cos(piece_yaw), math.sin(piece_yaw)
+        corners = []
+        for x in (float(lo[0]), float(hi[0])):
+            for y in (float(lo[1]), float(hi[1])):
+                for z in (float(lo[2]), float(hi[2])):
+                    lx = x * scale * stretch
+                    ly = y * scale - base * scale
+                    lz = z * scale
+                    corners.append((pc * lx + ps * lz + dx, ly + dy, -ps * lx + pc * lz + dz))
+        arr = np.array(corners, dtype=np.float64)
+        clo = arr.min(axis=0)
+        chi = arr.max(axis=0)
+        child_boxes.append((name, clo, chi))
+        extent_lo = clo if extent_lo is None else np.minimum(extent_lo, clo)
+        extent_hi = chi if extent_hi is None else np.maximum(extent_hi, chi)
+    if extent_lo is None or extent_hi is None:
+        return []
+    extent_h = float(extent_hi[1] - extent_lo[1])
+    if extent_h <= 0.0:
+        return []
+    holder_scale = float(item["height"]) / extent_h
+    room_scale = min(1.0, math.sqrt(float(dims[0]) * float(dims[1])))
+    rendered_scale = holder_scale * room_scale
+    yaw = math.radians(180.0 - float(item["facing"]))
+    c, s = math.cos(yaw), math.sin(yaw)
+    tx = float(item["at"][0]) * float(dims[0])
+    tz = -float(item["at"][1]) * float(dims[1])
+    shift_y = float(extent_lo[1])
+    out: list[tuple[str, np.ndarray, np.ndarray]] = []
+    for name, clo, chi in child_boxes:
+        corners = []
+        for x in (float(clo[0]), float(chi[0])):
+            for y in (float(clo[1]), float(chi[1])):
+                for z in (float(clo[2]), float(chi[2])):
+                    rx = (c * x + s * z) * rendered_scale
+                    ry = (y - shift_y) * rendered_scale + holder_y
+                    rz = (-s * x + c * z) * rendered_scale
+                    corners.append((tx + rx, ry, tz + rz))
+        arr = np.array(corners, dtype=np.float64)
+        wmin = arr.min(axis=0)
+        wmax = arr.max(axis=0)
+        if float(wmax[0] - wmin[0]) < STAND_TOO_WIDE or float(wmax[2] - wmin[2]) < STAND_TOO_WIDE:
+            out.append((name, wmin, wmax))
+    return out
+
+
+def stand_clear_is_free(boxes: list[tuple[str, np.ndarray, np.ndarray]], point: tuple[float, float, float]) -> bool:
+    px, py, pz = float(point[0]), float(point[1]), float(point[2])
+    for _name, bmin, bmax in boxes:
+        if float(bmin[1]) > py + STAND_HIGH or float(bmax[1]) < py + STAND_LOW or float(bmin[1]) < py - STAND_UNDER:
+            continue
+        if (
+            px > float(bmin[0]) - STAND_BODY
+            and px < float(bmax[0]) + STAND_BODY
+            and pz > float(bmin[2]) - STAND_BODY
+            and pz < float(bmax[2]) + STAND_BODY
+        ):
+            return False
+    return True
+
+
 def model_stand_in_row(path: Path, shape: str) -> list:
     data = path.read_bytes()
     size = struct.unpack_from("<I", data, 12)[0]
