@@ -33,7 +33,7 @@ HELD_ELSEWHERE = {
     "data/creature_catalogue.gd": "figure materials, held by the figure rows of the census",
     "features/far_ways.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "houses/sentry_box.gd": "its slits are a plain course (HouseKitCrown.add_course sets normals only: format 7), held by the plain rows",
-    "render/cave_light.gd": "a factory: lost_toned and lost_veil are declared by RoomCeiling.warm_drawn, lost_ceiling by CaveShellDraw",
+    "render/cave_light.gd": "a factory: lost_toned, lost_face and lost_veil are declared by RoomCeiling.warm_drawn, lost_ceiling by CaveShellDraw",
     "render/stand_in_mesh.gd": "declared by StandIns.warm_drawn",
     "rooms/barrier_opening.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
     "rooms/barrier_rocks.gd": "plain StandardMaterial3D on a mesh with uv and normals (format 23), held by the plain rows",

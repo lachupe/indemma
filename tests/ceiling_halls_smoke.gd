@@ -72,7 +72,8 @@ func no_open_strip(built: MeshInstance3D, side: int, seam: Vector2) -> void:
 	var spans: Array[Vector2] = [Vector2(INF, -INF), Vector2(INF, -INF)]
 	for i: int in range(0, vertices.size(), 3):
 		var corners: Array[Vector3] = [vertices[i], vertices[i + 1], vertices[i + 2]]
-		if corners.any(func(v: Vector3) -> bool: return absf(v.dot(normal) - (Grid.SIZE / 2.0 - 0.02)) > 0.005):
+		var depth: float = corners[0].dot(normal)
+		if depth < Grid.SIZE / 2.0 - 0.35 or corners.any(func(v: Vector3) -> bool: return absf(v.dot(normal) - depth) > 0.005):
 			continue
 		var facing: int = int((corners[1] - corners[0]).cross(corners[2] - corners[0]).dot(normal) > 0.0)
 		for v: Vector3 in corners:
@@ -81,6 +82,80 @@ func no_open_strip(built: MeshInstance3D, side: int, seam: Vector2) -> void:
 	var roof: float = seam.y / float(plan["scale"])
 	check(spans.all(func(span: Vector2) -> bool: return span.x <= bottom), "the side towards the shell is faced both ways down to its jambs: %s" % [spans])
 	check(spans.any(func(span: Vector2) -> bool: return span.y >= roof), "and up to the shell's roof, with no open strip: %s" % [spans])
+	var ceiling: float = minf(roof, float(plan["edge"]))
+	check(spans.all(func(span: Vector2) -> bool: return span.y >= ceiling), "and from its room up to that room's ceiling: %s under %.2f" % [spans, ceiling])
+
+func dark_shell(map: MapCatalogue) -> void:
+	var shells := TileStore.new()
+	shells.owned["3"] = true
+	shells.rock_of["3"] = "6a6058"
+	shells.set("seams", {"2": {"2": [4.5, 17.0]}})
+	map.set_meta(&"cave_shells", shells)
+	var dark := MapOverlay.new()
+	for id: String in ["1", "2"]:
+		dark.set_room_entry(id, {"ceiling_hall": "h4", "ceiling_unseen": true, "masonry": "natural"})
+	dark.set_room_entry("3", {"masonry": "natural"})
+	check_eq(BakedFixture.layout(map, dark), "", "the made-up map's layout is baked under dark")
+	check_eq(BakedFixture.ways(map, dark), "", "the made-up map's edges are baked")
+	var view := MapRoomView.new()
+	view.id = "2"
+	view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
+	var built: MeshInstance3D = RoomCeiling.build(view, map, dark)
+	view.free()
+	var plan: Dictionary = built.get_meta("ceiling_plan")
+	check(bool(plan.get("unseen", false)), "the hall beside the shell has its ceiling out of sight")
+	no_open_strip(built, 2, Vector2(4.5, 17.0))
+	var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+	seam_looks(closing, map, "3", Vector2(4.5, 17.0))
+	built.free()
+	map.remove_meta(&"cave_shells")
+
+func seam_looks(closing: MeshInstance3D, map: MapCatalogue, cave: String, seam: Vector2) -> void:
+	check(closing != null, "the seam of the hall out of sight has its face")
+	if closing == null:
+		return
+	var rock: Material = RockMass.shell_face(map, cave)
+	var cave_rock: bool = true
+	var hall_dark: bool = true
+	var hall_low: float = INF
+	var cave_low: float = INF
+	var hall_reach: float = -INF
+	var soffit_back: float = -INF
+	var soffit_low: float = INF
+	var plan: Dictionary = (closing.get_parent() as Node).get_meta("ceiling_plan")
+	var toward_cave: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[2]).round()
+	for surface: int in range(closing.mesh.get_surface_count()):
+		var look: Material = closing.get_surface_override_material(surface)
+		look = closing.material_override if closing.material_override != null else look
+		var arrays: Array = closing.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in range(0, points.size(), 3):
+			var low: float = minf(points[i].y, minf(points[i + 1].y, points[i + 2].y))
+			var facing: Vector3 = (points[i + 1] - points[i]).cross(points[i + 2] - points[i])
+			var under: bool = facing.normalized().dot(Vector3.UP) > 0.9
+			var deepest: float = maxf(points[i].dot(toward_cave), maxf(points[i + 1].dot(toward_cave), points[i + 2].dot(toward_cave)))
+			if under:
+				soffit_back = maxf(soffit_back, deepest)
+				soffit_low = minf(soffit_low, low)
+			elif facing.dot(toward_cave) > 0.0:
+				hall_reach = maxf(hall_reach, deepest)
+			if under or facing.dot(toward_cave) > 0.0:
+				var flat := look as BaseMaterial3D
+				hall_dark = hall_dark and flat != null and flat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
+					and flat.cull_mode == BaseMaterial3D.CULL_BACK and flat.vertex_color_use_as_albedo
+				for tone: Color in arrays[Mesh.ARRAY_COLOR] as PackedColorArray:
+					hall_dark = hall_dark and tone.get_luminance() <= CaveLight.BACKDROP.get_luminance() + 0.004
+				hall_low = minf(hall_low, low)
+			else:
+				cave_rock = cave_rock and look != null and look == rock
+				cave_low = minf(cave_low, low)
+	var scale: float = float(plan["scale"])
+	check(rock != null and cave_rock and cave_low <= seam.x / scale, "from the shell the face is the shell's own rock, down to the jambs")
+	check(hall_dark, "from the hall the face is the dark its other walls vanish into: no lit face, and seen from that side only")
+	check(hall_low <= RoomCeiling.standard_edge(), "and that dark starts no higher than the hall's walls end, over the jambs' torn tops: %.2f" % hall_low)
+	check(hall_reach <= Grid.SIZE / 2.0 - 0.28, "the dark stands before the shell's rock, which may bulge into the hall: %.2f" % hall_reach)
+	check(is_equal_approx(soffit_low, hall_low) and soffit_back >= Grid.SIZE / 2.0 - 0.03,
+		"and is closed from below back to the side: %.2f %.2f" % [soffit_low, soffit_back])
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -127,6 +202,7 @@ func run() -> void:
 	check(float(joined_room["lift"]) + float(joined_room["rise"]) > float(alone["lift"]) + float(alone["rise"]),
 		"it rises with its hall: %.2f over %.2f alone" % [float(joined_room["lift"]) + float(joined_room["rise"]), float(alone["lift"]) + float(alone["rise"])])
 	shell_rooms(map)
+	dark_shell(map)
 	var dark_high := MapOverlay.new()
 	dark_high.set_room_entry("8", {"masonry": "natural", "ceiling_unseen": true, "ceiling_rise": 20.0})
 	check_eq(BakedFixture.layout(map, dark_high), "", "the made-up map's layout is baked under dark_high")

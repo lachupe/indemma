@@ -71,6 +71,7 @@ var model_seat := Transform3D.IDENTITY
 const ENTRANCE_PIECE: String = "entrance_piece"
 const ENTRANCE_TALL: String = "entrance_tall"
 const ENTRANCE_META: StringName = &"entrance"
+const DOOR_LEAF_MIDDLE: StringName = &"door_leaf_middle"
 
 static func named_model(record: Dictionary) -> String:
 	var path: String = str(record.get("model", ""))
@@ -275,7 +276,21 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		set_meta("model", path)
 		model_path = path
 		model_seat = seat
+		mark_door_leaf(path, found, seat)
 	return true
+
+func mark_door_leaf(path: String, found: Array[Array], seat: Transform3D) -> void:
+	var designs: Dictionary = OverlaySchema.plain_designs()
+	var key: String = path.trim_prefix("res://assets/").get_basename()
+	var front: Array = TypedRead.arr(TypedRead.dict(TypedRead.dict(TypedRead.dict(designs, key), "faces"), "front"), "leaves")
+	var box := AABB()
+	for each: Array in found:
+		var leaf: String = each[3]
+		if not leaf.is_empty() and (leaf in front or not designs.has(key)):
+			var part: AABB = (each[1] as Transform3D) * (each[0] as Mesh).get_aabb()
+			box = part if box.size == Vector3.ZERO else box.merge(part)
+	if box.size != Vector3.ZERO:
+		set_meta(DOOR_LEAF_MIDDLE, (seat * box.get_center()).x)
 
 func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 	var plan: Dictionary = JsonFile.fixed(path)
