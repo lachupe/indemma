@@ -54,7 +54,7 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	check(solid_bark.end.y >= RoomTrees.HEAD_ROOM * 0.75, "its bark goes up past the figure's head (%s)" % area)
 	check(corners_of(bark.mesh) < corners_of(whole.mesh), "and is the wood alone, without the leaves (%s)" % area)
 	var bough: float = whole.transform.origin.y + (whole.transform.basis * Vector3(0.0, whole.mesh.get_aabb().position.y + float(row["crown"]), 0.0)).y
-	check(solid_bark.end.y >= minf(bough + size, RoomTrees.TRUNK_TALL * 0.75), "the wood runs on into the crown with no gap over the trunk (%s)" % area)
+	check(solid_bark.end.y >= bough + size, "the wood runs on into the crown with no gap over the trunk (%s)" % area)
 	check((core.material_override as ShaderMaterial).shader == Palette.SHADER and (bark.get_surface_override_material(0) as ShaderMaterial).shader == Palette.SHADER, "the trunk never opens to show the figure (%s)" % area)
 	check_eq(tree.get_child_count(), 3, "one tree and no boughs of their own round the deck (%s)" % area)
 	var said: Array = row["trunk"]
