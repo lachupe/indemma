@@ -28,6 +28,7 @@ on it, whatever the seeded laying did (drop_keys(), FIX.439).
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import os
@@ -123,6 +124,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
         rows = (py >= y0) & (py <= y1)
         grid[np.ix_(rows, cols)] = rooms[rid]["floor"]
         closed[np.ix_(rows, cols)] = sw.PIT if rooms[rid].get("deathtrap") else sw.WATER if rooms[rid].get("terrain") in SURFACE_WATER else 0
+    beneath = grid.copy()
     if deck > 0:
         own = [rid for rid in sorted(rooms) if rooms[rid].get("deck", 0) == deck]
         for rid in sorted(own, key=lambda r: rooms[r]["floor"]):
@@ -133,6 +135,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
         for rid in sorted(own, key=lambda r: -rooms[r]["floor"]):
             x0, y0, x1, y1 = rooms[rid]["rect"]
             grid[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = rooms[rid]["floor"]
+    spread = grid.copy()
     roomed = ~np.isnan(grid)
     if land is not None and land.hillside is not None:
         on_slope(grid, rooms, deck, land, storey, px, py, west, north)
@@ -151,9 +154,30 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     grid = np.where(np.isnan(grid), low, grid)
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
     ground.closed = closed if closed.any() else None
+    ground.beneath = beneath
+    ground.covered = (grid == spread) & ~np.isnan(beneath) & (spread > beneath)
+    ground.per_room = {rid: np.ix_((py >= r["rect"][1]) & (py <= r["rect"][3]), (px >= r["rect"][0]) & (px <= r["rect"][2])) for rid, r in rooms.items()}
     ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
     ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
+
+
+def floors_beside(ground, rids):
+    """`ground` with `floors` (what side_kits.ground_sides() reads a side's floors on): inside the rectangles of the side's own rooms `rids` without the
+    higher floor its deck's walls stand on past their own rooms (flat_ground(), DECK_PAST), so a room of a deck below reads its own floor there
+    (FIX.1754: Moria 96979 east saw no drop and got no course under the higher room's wall). `ground` itself, the pieces' footing, is as it was."""
+    fine = None
+    for rid in rids:
+        at = ground.per_room.get(rid)
+        if at is not None and ground.covered[at].any():
+            fine = ground.fine.copy() if fine is None else fine
+            fine[at] = np.where(ground.covered[at], ground.beneath[at], fine[at])
+    if fine is None:
+        return ground
+    out = copy.copy(ground)
+    out.floors = copy.copy(ground)
+    out.floors.fine = fine.astype(np.float32)
+    return out
 
 
 def side_grounds(rooms, deck=0, land=None, storey=0, support=None):
@@ -161,7 +185,7 @@ def side_grounds(rooms, deck=0, land=None, storey=0, support=None):
     None without one). Each answers side_pieces.Ground.of(key) with the side's own ground: without the rooms stacked over another room
     (pw.stacked()) that stand a storey over its highest face (pw.storey_apart()), a floor over a room and no ground under the side (FIX.1906: the
     wall of a room beside such a floor hung half way up to it). A higher room over none is a step of the land, and keeps its course (FIX.1754)."""
-    made = {}
+    made, beside = {}, {}
     upper = {rid for rid, r in rooms.items() if any(r["floor"] > q["floor"] and pw.stacked(r, q) for q in rooms.values())}
 
     def on(over):
@@ -178,7 +202,12 @@ def side_grounds(rooms, deck=0, land=None, storey=0, support=None):
         return frozenset(rid for rid in upper if rooms[rid]["floor"] > top["floor"] and pw.storey_apart(top, rooms[rid]))
 
     ground, footing = on(frozenset())
-    ground.by_key = lambda key: on(over(key))[0]
+    def of(key):
+        if key not in beside:
+            beside[key] = floors_beside(on(over(key))[0], [r for r, _ in side_key.sides_of(key)])
+        return beside[key]
+
+    ground.by_key = of
     if footing is not None:
         footing.by_key = lambda key: on(over(key))[1]
     return ground, footing

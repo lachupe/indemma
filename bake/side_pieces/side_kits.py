@@ -482,12 +482,13 @@ def on_slab(lows, faces):
 
 def ground_sides(g, ground, u, half, faces=None):
     """[a's floor, b's floor, the lowest ground under it] of a segment at u (half its width along): each room's floor FLOOR_IN beside the line
-    (face a's room at v < 0), the lowest ground within ACROSS of the line either side. A face of `faces` with a `slab` has that floor."""
+    (face a's room at v < 0), the lowest ground within ACROSS of the line either side. A face of `faces` with a `slab` has that floor. Read on
+    `ground.floors` where the ground has one (side_frames.floors_beside())."""
     us = [u + t * 2.0 * half for t in ALONG]
     out = []
     groups = ([-FLOOR_IN], [FLOOR_IN], [s * v for v in ACROSS for s in (-1.0, 1.0)])
     pts = [g.xy(x, v) for across in groups for x in us for v in across]
-    every = ground.at([p[0] for p in pts], [p[1] for p in pts])
+    every = getattr(ground, "floors", ground).at([p[0] for p in pts], [p[1] for p in pts])
     k = 0
     for across in groups:
         heights = every[k:k + len(us) * len(across)]
