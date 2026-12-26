@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1561"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "4c30a988fe13ae1960a55d436d82e6b4"
 requested_at: "2026-12-26T22:24:18Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+closed: "2026-12-27"
+superseded_by: "MAPEDIT.1557"
 ---
 
 # MAPEDIT.1561 — Where s the giant natural cavern? :-/
@@ -126,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1561.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-27 by MAPEDIT.1557
+
+the same client request 4c30a988, already in work as MAPEDIT.1557
