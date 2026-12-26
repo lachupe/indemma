@@ -8,7 +8,7 @@ renamed_from: []
 owner: "Bugfixing laptop"
 verification: {"scenario": "No closed water bank stands over ground behind it that lies under its water"}
 topic_plan: "self"
-fast_check: "tests/test_hand_floor_water.py"
+fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of such banks, before and after"
 implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
