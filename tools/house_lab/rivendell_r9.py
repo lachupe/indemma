@@ -323,6 +323,27 @@ def temple_oculus_roof() -> dict:
     }
 
 
+def bruinen_overhang(plan: dict) -> dict:
+    x, z = (8.0 * span for span in plan["size"])
+    y = plan["wall_top"]
+    stone = "58585a"
+    rings = [
+        [(-x, y, -z), (x, y, -z), (x, y, z), (-x, y, z)],
+        [(-x, y + 0.63, -z), (x, y + 0.71, -z), (x, y + 0.38, z), (-x, y + 0.24, z)],
+        [(-x + 0.14, y + 1.17, -z), (x - 0.24, y + 1.09, -z),
+         (x - 0.39, y + 0.67, z - 1.02), (-x + 0.22, y + 0.83, z - 0.58)],
+        [(-x + 0.58, y + 1.62, -z + 0.18), (x - 0.71, y + 1.57, -z + 0.22),
+         (x - 0.62, y + 1.25, z - 3.21), (-x + 0.91, y + 1.31, z - 2.64)],
+    ]
+    faces = [[0, 1, 2, 3], [12, 13, 14], [12, 14, 15]]
+    for base in range(0, 12, 4):
+        for side in range(4):
+            a, b = base + side, base + (side + 1) % 4
+            faces.extend([[a, b, b + 4], [a, b + 4, a + 4]])
+    ledge = _hull_row("cliff/overhang", "rock", "rock", [p for ring in rings for p in ring], faces, stone)
+    return {**plan, "wall_head": {**plan["wall_head"], "material": "rock", "colour": stone}, "placements": [ledge]}
+
+
 def apply_elven_roofs(roofs: dict[str, dict]) -> dict[str, dict]:
     roofs["8058"] = observatory_roof()
     roofs["8015"] = temple_oculus_roof()

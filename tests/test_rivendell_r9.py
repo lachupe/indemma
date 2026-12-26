@@ -104,6 +104,22 @@ def _hull_top_poly_xz(row: dict) -> list[tuple[float, float]]:
 
 
 class RivendellR9Test(unittest.TestCase):
+    def test_cliff_has_a_closed_stone_mass_over_the_entire_ledge(self):
+        plan = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text())["roofs"]["111187"]
+        self.assertFalse(plan.get("clear_ceiling"))
+        rock, = plan["placements"]
+        self.assertEqual((rock["role"], rock["material"], rock["shape"]), ("cutaway", "rock", "hull"))
+        self.assertGreater(_hull_signed_volume(rock), 0.0)
+        edges = [(a, b) for f in rock["faces"] for a, b in zip(f, f[1:] + f[:1], strict=True)]
+        self.assertEqual(len(edges), len(set(edges)))
+        self.assertEqual(set(edges), {(b, a) for a, b in edges})
+        points = np.asarray(rock["points"]) + rock["origin"]
+        self.assertAlmostEqual(points[:, 1].min(), plan["wall_top"])
+        x, z = (8.0 * span for span in plan["size"])
+        for dx in (-x, x):
+            for dz in (-z, z):
+                self.assertTrue(np.any(np.all(np.isclose(points, (dx, plan["wall_top"], dz)), axis=1)))
+
     def test_8058_observatory_glass_dome_and_clear_ceiling(self):
         roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
         self.assertTrue(roofs["1704"]["clear_ceiling"])

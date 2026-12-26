@@ -283,7 +283,9 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
         out[room] = small_roof(world, frame, rows, room, {**held, **small}, homes, profile, finish, names.wearer(room, room))
     clear = set(place.get("clear_ceilings", ()))
     for room, roof in out.items():
-        if names.stable.get(room) in clear:
+        if names.stable.get(room) == "mume:11934536":
+            out[room] = rivendell_r9.bruinen_overhang(roof)
+        elif names.stable.get(room) in clear:
             out[room] = havens_lookouts.glass_roof(roof)
     if frame == "space:rivendell-2":
         rivendell_r9.apply_elven_roofs(out)
