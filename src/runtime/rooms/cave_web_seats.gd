@@ -155,10 +155,12 @@ static func finish_all(catalogue: MapCatalogue) -> void:
 		job.wait_done()
 	desk.running.clear()
 
-static func why_none(room: Node) -> String:
+static func why_none(room: MapRoomView, spec: Dictionary, side: int, toward: String, near: Vector3 = Vector3.INF) -> String:
 	var job: CaveWebSeats = of(room)
 	if job != null and job.unread:
 		return "the drawn rock could not be read, so no web was measured"
+	if not take(room, spec, [] as Array[Vector3], side, toward, near).is_empty():
+		return "every seat the drawn rock holds here is taken"
 	return "no drawn rock holds a web here"
 
 static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], side: int, toward: String, near: Vector3 = Vector3.INF) -> Dictionary:
