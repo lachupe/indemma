@@ -33,7 +33,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if holder != null:
 		look = str(holder.get_meta("appearance", ""))
 	var natural: bool = look.begins_with("natural") or look.contains("log") or look.contains("trunk")
-	var stone: Material = LandRock.skin_of(LandRock.under(view)) if natural \
+	var stone: Material = LandRock.skin_of(LandRock.at(catalogue, view)) if natural \
 		else Palette.shade(null, colour_for(look), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)

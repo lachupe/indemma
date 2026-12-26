@@ -2,10 +2,12 @@ class_name LandRock
 extends RefCounted
 
 static func under(view: MapRoomView) -> Color:
-	var catalogue: MapCatalogue = view.catalogue_of()
+	return at(view.catalogue_of(), view)
+
+static func at(catalogue: MapCatalogue, view: MapRoomView) -> Color:
 	if catalogue == null or catalogue.land_inputs == null or catalogue.layout == null or view.in_rock() or catalogue.layout.space_of(view.id) != MapLayout.WORLD:
 		return Color.TRANSPARENT
-	return catalogue.land_inputs.rock_at(view.cell())
+	return catalogue.land_inputs.rock_at(view.ground_facts.cell() if view.ground_facts.has_cell() else catalogue.layout.cell_of(view.id))
 
 static func lit(rock: Color, tone: Color) -> Color:
 	var cliff: Color = NatureKit.ROCK_TONES["cliff"]
