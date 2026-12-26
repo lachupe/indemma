@@ -179,3 +179,7 @@ Fixed on mapedit/1536-deck-1226 @ 2b746d9736, waits for the second review, landi
 ## Follow-up 2026-12-26
 
 The deck branch f76642c911 (replaces 2b746d9736, one lint line) is in bake nb1226. The follow-up mapedit/1536-mallorn-1226 @ 48eea8ff58 is handed over to land after it, no bake of its own: the mallorn trunks of Lorien no longer open 6.4 over the boards and no inner wood shows through the bark. Reviewed (land), gated, pictures of 22494, 22498 and 118067 looked at.
+
+## Picture 2026-12-27
+
+Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>/ticket-shots/mapedits-1227/: deck-in.png, deck-low.png (118067), lonely-in.png (22494), talan-in.png (22498): ragged railed deck with one whole tree through it; in Lorien whole pale trunks through eight-sided boards, no split trunk. Left: a few large loose leaf cards hang by the trunk of 118067 seen from inside; bush leaves poke through the boards of 118067 and 22494.
