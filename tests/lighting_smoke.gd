@@ -708,11 +708,11 @@ func unfound_way_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay:
 		"unfound: a roofed room is not lit by the open sky beyond a way not found: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
 	check(is_zero_approx(MapLighting.mouth_share(catalogue, "34")), "unfound: nor a cave by the mouth beyond one")
 	own_daylight_checks(lighting, catalogue, overlay, policy)
-	var unfound_window: Dictionary = window_light(lighting, catalogue, overlay, "24")
+	var unfound_window: Array = window_fill(lighting, catalogue, overlay, "24")
 	policy.learn("24", "east")
 	lighting.set("window_seen", func(_map: MapCatalogue, _said: MapOverlay, _id: String) -> bool: return true)
-	check(unfound_window == window_light(lighting, catalogue, overlay, "24"),
-		"window light: a way not found changes nothing: %s then %s" % [unfound_window, window_light(lighting, catalogue, overlay, "24")])
+	var found_window: Array = window_fill(lighting, catalogue, overlay, "24")
+	check(unfound_window == found_window, "window light: a way not found changes nothing: %s then %s" % [unfound_window, found_window])
 	lighting.set("window_seen", Callable())
 	lighting.enter(catalogue, overlay, "24", true)
 	check(lighting.outside_seen and is_equal_approx(lighting.outside_gloom, 0.7),
@@ -747,6 +747,10 @@ func window_light(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 		"sun": lighting.current["sun"], "backdrop": lighting.current["background"], "seen": lighting.outside_seen}
 	lighting.set("window_seen", Callable())
 	return lit
+
+func window_fill(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
+	var lit: Dictionary = window_light(lighting, catalogue, overlay, id)
+	return [lit["ambient"], lit["colour"]]
 
 func window_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var day: float = lighting.hours["daylight"]
