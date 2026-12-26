@@ -413,11 +413,12 @@ class ClosedSideBanks(unittest.TestCase):
         land[crest + 2, 12] = 27.0
         cuts = np.zeros(land.shape, np.uint8)
         cuts[crest + 2, 11] = CUT_EAST
+        core = [[9, 14, crest + 1, 3 * sb.FINE - 2]]
         levels = wv.reach_levels(doc)
-        bank_backs.raise_backs(land, box, plates, doc, levels, [], cuts=cuts)
+        bank_backs.raise_backs(land, box, plates, doc, levels, core, cuts=cuts)
         self.assertEqual((float(land[crest + 2, 11]), float(land[crest + 2, 12])), (28.0, 27.0), "both ends of the cut edge keep their height")
         self.assertGreater(float(land[crest + 2, 9]), 28.0, "the back stands beside the face")
-        self.assertEqual(bank_backs.owed(land, box, plates, doc, levels, [], cuts=cuts)[0], {})
+        self.assertEqual(bank_backs.owed(land, box, plates, doc, levels, core, cuts=cuts)[0], {})
 
     def test_no_bank_on_a_side_with_an_exit(self):
         """Room 2's north side has an exit: nothing raised over its land there."""
