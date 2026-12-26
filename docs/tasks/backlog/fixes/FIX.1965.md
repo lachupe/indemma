@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1549"]
-owner: "unassigned"
+owner: "doors session"
 request_id: "4e967e90ba40c29cd2c39f017d401842"
 requested_at: "2026-12-26T21:49:36Z"
 verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
+implementers: ["740882d6-588e-4702-9566-9050322204ac", "doors session"]
+stage: "in-progress"
+branch: "claude/fix-doors-1539-1542-1549-eb6911"
+worktree: "modest-hermann-129dbc"
+assignment: {"session": "740882d6-588e-4702-9566-9050322204ac", "name": "doors session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "claude/fix-doors-1539-1542-1549-eb6911", "started": "2026-12-26T22:56:13Z"}
 ---
 
 # FIX.1965 — the door north is no highlighted
