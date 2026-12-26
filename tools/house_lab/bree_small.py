@@ -871,12 +871,71 @@ def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
         builder.add_box(x0, y0, z0, x1, yridge, z1, wall, roof)
 
 
+def add_landmarks(builder: MeshBuilder, data: dict, lod: int) -> None:
+    if lod == 2:
+        return
+    by_id = {p["id"]: p for p in data["plots"]}
+    scale = data["scale"]
+    vscale = scale * STEEP
+    oak = srgb_hex("6b4b30")
+    shingle = srgb_hex("4e463e")
+    stone = srgb_hex("88837a")
+    stone_hi = srgb_hex("9d978d")
+    water = srgb_hex("58899c")
+    straw = srgb_hex("c9a85c")
+    red_t = srgb_hex("b82b24")
+
+    def room_centre(rid: str) -> tuple[float, float, float] | None:
+        p = by_id.get(rid)
+        if not p:
+            return None
+        bx, bz = town_to_bed(data, 0.5 * (p["x0"] + p["x1"]), 0.5 * (p["z0"] + p["z1"]))
+        return bx, ground_height(data, bx, bz), bz
+
+    if pos := room_centre("117667"):
+        bx, by, bz = pos
+        span = 3.35 * scale
+        pw = 0.42 * scale
+        pd = 0.55 * scale
+        pier_h = 3.2 * vscale
+        cap_h = 4.9 * vscale
+        for sx in (-span, span):
+            builder.add_box(bx + sx - pw, max(0.0, by - 0.04), bz - pd, bx + sx + pw, by + pier_h, bz + pd, oak, shingle)
+        builder.add_box(bx - span - pw, by + pier_h, bz - pd * 1.1, bx + span + pw, by + cap_h, bz + pd * 1.1, oak, shingle)
+
+    if pos := room_centre("117618"):
+        bx, by, bz = pos
+        ew_h = 3.1 * vscale
+        ww_h = 1.05 * vscale
+        t = 0.55 * scale
+        builder.add_box(bx + 1.8 * scale, max(0.0, by - 0.04), bz - t, bx + 6.2 * scale, by + ew_h, bz + t, stone, stone_hi)
+        builder.add_box(bx - 6.2 * scale, max(0.0, by - 0.04), bz - t, bx - 1.8 * scale, by + ww_h, bz + t, stone, stone_hi)
+
+    if lod != 0:
+        return
+
+    if pos := room_centre("117639"):
+        bx, by, bz = pos
+        d = 2.4 * scale
+        f = 1.25 * scale
+        builder.add_box(bx - d, max(0.0, by - 0.02), bz - d, bx + d, by + 0.34 * vscale, bz + d, stone, stone_hi)
+        builder.add_box(bx - f, by + 0.34 * vscale, bz - f, bx + f, by + 1.04 * vscale, bz + f, stone_hi, water)
+        sp = 0.32 * scale
+        builder.add_box(bx - sp, by + 1.04 * vscale, bz - sp, bx + sp, by + 2.05 * vscale, bz + sp, stone, stone_hi)
+
+    if pos := room_centre("117616"):
+        bx, by, bz = pos
+        ex = bx + 7.1 * scale
+        builder.add_box(ex - 0.25 * scale, max(0.0, by - 0.02), bz - 5.2 * scale, ex + 0.25 * scale, by + 1.75 * vscale, bz + 5.2 * scale, straw, red_t)
+
+
 def build_lod0(data: dict) -> MeshBuilder:
     for min_area in (0.0005, 0.001, 0.002, 0.004, 0.008, 0.015):
         b = MeshBuilder()
         add_ground_grid(b, data, GROUND_GRID_STEPS[0])
         add_ring_wall(b, data, coarse=False)
         add_houses_lod0(b, data, min_area)
+        add_landmarks(b, data, 0)
         if b.tri_count() <= LOD0_LIMIT:
             return b
     return b
@@ -887,6 +946,7 @@ def build_lod1(data: dict) -> MeshBuilder:
     add_ground_grid(b, data, GROUND_GRID_STEPS[1])
     add_ring_wall(b, data, coarse=True)
     add_houses_lod1(b, data)
+    add_landmarks(b, data, 1)
     return b
 
 
