@@ -10,11 +10,12 @@ verification: {"scenario": "whole-map count before and after, red test first", "
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1782-covers-and-panels-1226"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T12:00:25Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "5987b4fac76d", "verdict": "land", "check": ["way_object_rows_smoke"], "remaining": "a landing gate on the joint branch; three houses with an open door too still show a painted shut door (own ticket); 106521 W step not settled", "source": "storage/topics/bugfixing-1224b/review-independent-1893.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1893 — An unfound hidden way in a house or behind a leaf cover still shows a door
@@ -68,3 +69,15 @@ First to cure, because they give the way away today (from FIX.1782): the 14 hidd
 ## Decisions and evidence
 
 Built at 5987b4fac7, no bake. Hidden faces showing a doorway before being found: 51 before (14 where a model draws the door, 37 indoor walls), 0 of 411 after. Seen by Bugfixing in pictures: 1648 S, 13226, 17292. Ruling by Bugfixing from ADR 0504: a house with ONLY hidden doors keeps its painted shut door (leaf covers); to be checked that all 32 such faces are of that kind. The earlier note about a model's own door standing behind the cover at 2546 and 11009 was a misreading. No changelog line for this ticket: it would hint at hidden ways.
+
+## Independent review 2026-12-26 · 5987b4fac76d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 5987b4fac76d
+- verdict: land
+- check: way_object_rows_smoke
+- remaining: a landing gate on the joint branch; three houses with an open door too still show a painted shut door (own ticket); 106521 W step not settled
+- source: storage/topics/bugfixing-1224b/review-independent-1893.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
