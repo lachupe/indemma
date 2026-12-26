@@ -1,4 +1,5 @@
-"""FIX.657: the shipped cave shell file reads whole as the game reads it.
+"""FIX.657: the shipped cave shell file reads whole as the game reads it. FIX.1769: the shell's roof clears every doorway of a built room
+on the real map.
 
     python3 -m unittest tests.test_cave_shell_shipped
 """
@@ -7,17 +8,53 @@ import os
 import sys
 import unittest
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.cave_shell import checks  # noqa: E402
+from bake.cave_shell import checks, field, mesh, rooms as R, secrets  # noqa: E402
+from bake.tools import cave_shell_census as census  # noqa: E402
 
 SHIPPED = os.path.join(ROOT, "data", "world", "cave_shell.bin")
+EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
+PILOT = os.path.join(ROOT, "data", "cave_shell_pilot.json")
+
+
+def built_doorways(place, storey):
+    rows = field.opening_rows(place, storey)
+    main = field.StoreyField(place, storey) if rows else None
+    for room, other, side in rows:
+        ways = field.crossings(place, room, other, side)
+        if not ways:
+            continue
+        step = field.inward(place, room, side)
+        hidden = [way for way in place.secrets if way[0] == room and way[3] == other]
+        f = secrets.field_of(place, room, hidden[0][1], other, main)[0] if hidden else main
+        x0, y0, x1, y1 = side
+        along = np.array(ways) / np.hypot(x1 - x0, y1 - y0)
+        px = x0 + (x1 - x0) * along + step[0] * mesh.JAMB_OFF
+        py = y0 + (y1 - y0) * along + step[1] * mesh.JAMB_OFF
+        yield room, other, f, px, py
 
 
 class Shipped(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(SHIPPED), "no shipped cave shell")
     def test_the_shipped_shell_file_reads_whole(self):
         self.assertEqual(checks.file_faults(SHIPPED)[:10], [])
+
+    @unittest.skipUnless(os.path.exists(SHIPPED) and os.path.exists(EDGES), "no shipped cave shell")
+    def test_the_shells_roof_clears_every_doorway_of_a_built_room_on_the_map(self):
+        low = []
+        for frame in sorted(census.ShellFile(SHIPPED).frames):
+            place = R.load(frame, EDGES, None, PILOT)
+            for storey in place.storeys():
+                for room, other, f, px, py in built_doorways(place, storey):
+                    _floor, ceiling = mesh.heights(f, px, py)
+                    roof = mesh.roof_field(f, px, py, f(px, py), ceiling, mesh.SEED)
+                    least = np.minimum(place.rooms[other].floor + field.CROWN_LEAST, mesh.headroom(f, px, py))
+                    if (roof < least - 0.01).any():
+                        low.append((room, other, round(float((least - roof).max()), 2)))
+        self.assertEqual(low, [], "cave room, built room, units the roof hangs into the doorway")
 
 
 if __name__ == "__main__":

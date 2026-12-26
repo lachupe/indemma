@@ -24,7 +24,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import outline
+from bake.cave_shell import joins, outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell.space import PLAN_MOST
@@ -603,7 +603,7 @@ def lofts(place, ways):
         x0, y0, x1, y1 = side
         built = place.rooms[str(other)]
         window = window_of(framed, r.id, step, built)
-        tall = max(r.way_frame.shape(float((window or {}).get("height") or 0.0)), CROWN_LEAST)
+        tall = max(r.way_frame.shape(float((window or {}).get("height") or 0.0)), CROWN_LEAST + (0.0 if window else joins.LIP_CROWN))
         deep_x, deep_y = -step[0] * LOFT_DEEP, -step[1] * LOFT_DEEP
         row = ((min(x0, x1, x0 + deep_x), min(y0, y1, y0 + deep_y), max(x0, x1, x1 + deep_x), max(y0, y1, y1 + deep_y)), built.floor + tall)
         if row not in out:
