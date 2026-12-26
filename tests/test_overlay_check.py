@@ -21,6 +21,7 @@ PIECE = next(iter(oc.imported_pieces()))
 WAY = next(iter(oc.way_shape.names("kinds")))
 MODEL = next("res://" + os.path.relpath(os.path.join(folder, name), ROOT) for folder, _, names in os.walk(os.path.join(ROOT, "assets"))
              for name in names if name.endswith(".glb"))
+DARK_RAIL = "rivendell_dark_rail"
 EXACT = {"prop": PROP, "pieces": [PIECE], "anchor": "floor", "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "seen", "at": [1.0, 2.0]}
 ENVELOPE = {"place": "p", "preset": "cavern", "reach": 10.0, "edge": "dark", "origin": "hand", "evidence": "e"}
 
@@ -180,10 +181,14 @@ class PatchChecks(unittest.TestCase):
                       {"kind": "fence", "make": oc.RAIL_MAKES[0]}):
             self.assertFalse(oc.valid_value("side_kinds", {"east": entry}), entry)
 
+    def test_a_room_can_state_either_elven_covering(self):
+        for covering in ("white_tile", "weathered_shingle"):
+            self.assertTrue(oc.valid_value("elven_roof", covering))
+
     def test_a_hand_may_name_every_balustrade_of_the_wall_kits_and_no_other(self):
         rails = {row["rail"] for row in wall_kits.table()["kits"].values() if row.get("rail")}
-        self.assertEqual(set(oc.RAIL_MAKES), rails)
-        self.assertLessEqual(rails, side_kits.RAILS)
+        self.assertEqual(set(oc.RAIL_MAKES), rails | {DARK_RAIL})
+        self.assertLessEqual(rails | {DARK_RAIL}, side_kits.RAILS)
 
     def test_a_waterfall_down_a_wall_names_its_side(self):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))

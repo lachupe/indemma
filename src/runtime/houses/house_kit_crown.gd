@@ -542,13 +542,14 @@ static func turf_material() -> Material:
 	return MaterialLibrary.shaded_with(TURF_SHADER, maps)
 
 
-static func _crown_material(kind: String, colour: String) -> Material:
+static func crown_material(kind: String, colour: String) -> Material:
 	if kind == "turf":
 		return turf_material()
 	var mat := HouseScans.material_for(kind, colour)
 	var entry := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
 	if TypedRead.flag(entry, "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+		(mat as ShaderMaterial).set_shader_parameter("scatter", TypedRead.num(entry, "scatter"))
 		(mat as ShaderMaterial).set_shader_parameter("course_height", TypedRead.num(entry, "course_height"))
 	if TypedRead.flag(entry, "own_grain") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("own_grain", true)
@@ -601,7 +602,7 @@ class Pour:
 
 	func material_of(key: String) -> Material:
 		if not materials.has(key):
-			materials[key] = HouseKitCrown._crown_material(kinds[key][0], kinds[key][1])
+			materials[key] = HouseKitCrown.crown_material(kinds[key][0], kinds[key][1])
 		return materials[key]
 
 	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools) -> SurfaceTool:

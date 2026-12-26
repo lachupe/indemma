@@ -9,7 +9,7 @@ func run() -> void:
 	field()
 	curved()
 	var roof := MapRoof.new()
-	var surface := HouseKitCrown._crown_material("shingle", "")
+	var surface := HouseKitCrown.crown_material("shingle", "")
 	roof.add_mesh(BoxMesh.new(), surface, "HouseKitCrown")
 	var piece := roof.pieces.front() as MeshInstance3D
 	roof.set_faded(true)
@@ -114,9 +114,10 @@ func field() -> void:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i: int in points.size():
 		check(coords[i].is_equal_approx(Vector2(points[i].y - 2, 6 - points[i].y)), "Exposure describes distances from eave and ridge")
-	for material: String in ["shingle", "thatch", "thatch_comb", "slate", "ridge", "plaster", "timber"]:
-		var mat := HouseKitCrown._crown_material(material, "") as ShaderMaterial
+	for material: String in ["weathered_shingle", "shingle", "thatch", "thatch_comb", "slate", "ridge", "plaster", "timber"]:
+		var mat := HouseKitCrown.crown_material(material, "") as ShaderMaterial
 		check(mat != null and (mat.get_shader_parameter("roof_courses") == true) == (material not in ["plaster", "timber"]), "Weather follows only roof materials")
+		check(mat != null and (TypedRead.num_of(mat.get_shader_parameter("scatter")) > 0.0) == (material == "weathered_shingle"), "Only weathered shingles vary their course offset")
 		check(mat != null and (TypedRead.num_of(mat.get_shader_parameter("course_height")) > 0.0) == (material in ["thatch", "thatch_comb"]), "Only thatch shows laid courses")
 
 func painted_faces() -> void:
@@ -131,5 +132,5 @@ func painted_faces() -> void:
 	check_eq(points.size(), 12, "Both windings of a painted quad yield two triangles")
 	for i: int in points.size():
 		check_eq(marks[i], Vector2(points[i].x, points[i].y), "A painted face retains its grain when turned outward")
-	var finish := HouseKitCrown._crown_material("oak_bark", "") as StandardMaterial3D
+	var finish := HouseKitCrown.crown_material("oak_bark", "") as StandardMaterial3D
 	check(finish != null and finish.albedo_texture != null and finish.albedo_texture.get_width() == 1024, "The felled oak uses its bark picture")

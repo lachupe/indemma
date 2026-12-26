@@ -21,6 +21,25 @@ func the_homes(laid: BakedMapLoad.Loaded) -> void:
 		place.free()
 	check(not homes.is_empty() and wrong.is_empty(), "every player's home of an elven town wears its planned roof: %d of %d do not: %s" % [wrong.size(), homes.size(), wrong])
 
+func the_place_wears_its_look(laid: BakedMapLoad.Loaded, plans: Dictionary) -> void:
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	for room: String in plans:
+		var place := TypedRead.dict(places, TypedRead.text(TypedRead.dict(plans, room), "frame"))
+		var key := RoomKey.of(laid.catalogue, room, RoomKey.Purpose.PORTABLE)
+		var own := TypedRead.dict(place, "own")
+		for stated: String in OverlaySchema.ELVEN_ROOFS:
+			var expected := str(own.get(key, TypedRead.dict(place, "wears").get(stated, stated)))
+			check_eq(MapRoof.look_of_place(room, stated, laid.catalogue), expected, "A room's covering takes precedence over its town's")
+
+func wears_shingle(roof: MapRoof) -> bool:
+	for child: Node in roof.find_children("Roof*", "MeshInstance3D", true, false):
+		var worn := (child as MeshInstance3D).material_override as ShaderMaterial
+		if worn == null:
+			worn = (child as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		if worn != null and worn.get_shader_parameter("roof_courses") == true:
+			return true
+	return false
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -41,6 +60,8 @@ func run() -> void:
 	var drawn: Dictionary[String, bool] = {}
 	var wrong: Array[String] = []
 	var parted: Array[String] = []
+	var old_lids := 0
+	var unlike: Array[String] = []
 	for id: String in laid.catalogue.room_table.ids():
 		var key: String = index.key_of(id)
 		if key.is_empty() or seen.has(key):
@@ -64,6 +85,10 @@ func run() -> void:
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
+		if roof.elven_look == "weathered_shingle" and not roof.kit.is_empty():
+			old_lids += 1
+			if not wears_shingle(roof):
+				unlike.append(key)
 		var over := HouseKitRoofs.over(roof)
 		for at: int in over.size():
 			var room := roof.rooms[roof.cells.find(roof.covered_cells[at])]
@@ -80,7 +105,9 @@ func run() -> void:
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
 	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))
 	check(not plans.is_empty() and missed.is_empty(), "every room with a planned roof draws it: %d of %d do not: %s" % [missed.size(), plans.size(), missed])
+	check(old_lids > 0 and unlike.is_empty(), "an older lid of Rivendell wears the shingle of the planned roofs: %d of %d do not: %s" % [unlike.size(), old_lids, unlike])
 	check(parted.is_empty(), "with everything known, every room of a joined house draws its share of the one roof: %s" % [parted])
 	the_homes(laid)
+	the_place_wears_its_look(laid, plans)
 	holder.queue_free()
 	end_test(1 if failed else 0)

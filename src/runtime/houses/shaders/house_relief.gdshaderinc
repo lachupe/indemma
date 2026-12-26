@@ -45,6 +45,9 @@ uniform bool own_grain = false;
 uniform float wear_foot = 0.0;
 uniform float wear_moss = 0.0;
 uniform float wear_soot = 0.0;
+uniform float scatter = 0.0;
+global uniform bool ground_fine;
+const float ROOF_RELIEF_REACH = 70.0;
 varying vec3 course_position;
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -211,7 +214,11 @@ void fragment() {
 		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
 		bool whole_fall = UV.y != 0.0;
-		vec2 at = hs_pom(uv, look, whole_fall ? min(pdepth, 0.04 / scale_m) : pdepth, slice_index);
+		bool in_reach = ground_fine && distance(CAMERA_POSITION_WORLD, world_position) < ROOF_RELIEF_REACH;
+		if (scatter > 0.0) {
+			uv.x += 0.43 * step(0.5, scatter * hs_noise(courses / vec2(2.3, 5.1) + 31.0));
+		}
+		vec2 at = in_reach ? hs_pom(uv, look, whole_fall ? min(pdepth, 0.04 / scale_m) : pdepth, slice_index) : uv;
 		at.y = whole_fall ? hs_whole_courses(at.y) : at.y;
 		a = texture(albedo_height, vec3(at, slice_index));
 		m = texture(normal_rough, vec3(at, slice_index));
@@ -329,7 +336,7 @@ void fragment() {
 	if (pitch) {
 		float wash = hs_noise(courses * vec2(0.88, 0.19));
 		float runnel = hs_noise(courses * vec2(3.1, 0.26) + wash);
-		float gully = smoothstep(0.6, 2.0, UV.x + 0.5 * runnel);
+		float gully = UV.y != 0.0 ? smoothstep(0.6, 2.0, UV.x + 0.5 * runnel) : 0.0;
 		float low = max(1.0 - smoothstep(0.04, 0.45 + 1.35 * wash, UV2.x), gully);
 		float crest = 1.0 - smoothstep(0.0, 1.0 + 1.4 * runnel, UV2.y);
 		float runoff = mix(wash, runnel, 0.42);

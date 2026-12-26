@@ -2528,8 +2528,9 @@
 			"size": {"cells": [0.5, 0.5], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
 		"mume:11934536": {
+			"elven_roof": "white_tile",
 			"local": {"at": [392.0, -30.75, -3.0], "evidence": "111187 A Ledge above the Bruinen: 390, -8, 1x1 (in the place of the path over the Bruinen) -> 391.75, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The ledge above the Bruinen, open to the river. \"a natural roof\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)", "origin": "hand", "space": "space:rivendell-2", "was": [388.0, -7.0, -3.0]},
-			"side_kinds": {"south": {"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side", "kind": "railing", "make": "rivendell_rail"}},
+			"side_kinds": {"south": {"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side 111187, the ledge's words: \"A low railing, dark in colour to match the walls, has been added for safety\": built, no ledge of rock: Rivendell's balustrade in dark grey-green stone (balustrade-dark, FEAT.766). Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; the dark make 2026-12-24. Undo: drop this side (rows rivendell-rails-1223)", "kind": "railing", "make": "rivendell_dark_rail"}},
 			"size": {"cells": [0.5, 0.5], "evidence": "111187 A Ledge above the Bruinen; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"}
 		},
 		"mume:11935458": {
@@ -2974,6 +2975,10 @@
 		},
 		"mume:12439849": {
 			"position": {"at": [403.0, -60.0, 0.0], "evidence": "Tributary of the Bruinen (7689) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [404.0, -60.0, 0.0]}
+		},
+		"mume:12442799": {
+			"elven_roof": "white_tile",
+			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile"
 		},
 		"mume:12445060": {
 			"local": {"at": [354.5, -20.0, -5.0], "evidence": "MAPEDIT.1221 (the user, 2026-11-25, at Rancid Pond 109832: \"place where it belongs, below up exit\"): the tunnel \"makes its way from south to north\" between the two stacked ends of the strip, three cells long, half under each, so that both ways up stack and none has to slope. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [366.0, -3.0, -5.0]},
@@ -3687,6 +3692,7 @@
 			"suppress": ["altar"]
 		},
 		"mume:13273723": {
+			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -194.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Venerable Rotunda, the shaft west of 13326 (537) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 1.0]}
 		},
 		"mume:13274441": {
@@ -5809,6 +5815,7 @@
 			"size": {"cells": [0.5, 3.0], "evidence": "114373 The Courtyard; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mume:15871453": {
+			"elven_roof": "white_tile",
 			"local": {"at": [391.5, -30.75, -3.0], "evidence": "111186 On a Graceful Bridge: 389, -8, 1x1 (in the place of the path over the Bruinen) -> 391.25, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The graceful bridge on the ledge, white tile. \"covered by an arched roof of white tile\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)", "origin": "hand", "space": "space:rivendell-2", "was": [387.0, -7.0, -3.0]},
 			"side_kinds": {"south": {"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side", "kind": "railing", "make": "rivendell_rail"}},
 			"size": {"cells": [0.5, 0.5], "evidence": "111186 On a Graceful Bridge; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"}
@@ -7247,6 +7254,10 @@
 		"mume:2823044": {
 			"elevation": 2.3,
 			"local": {"at": [110.0, -207.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (113.5, -193.5) at -9.2 to (110, -207) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:16281]", "origin": "reading", "space": "space:moria", "was": [113.5, -193.5, -2.0]}
+		},
+		"mume:2824012": {
+			"elven_roof": "white_tile",
+			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile"
 		},
 		"mume:2825336": {
 			"local": {"at": [29.0, -46.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -46.0, 0.0]}
@@ -9112,6 +9123,7 @@
 			"position": {"at": [582.0, -86.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111770 two cells north (582,-86). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [582.0, -88.0, 0.0]}
 		},
 		"mume:5166687": {
+			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -194.0, -1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Toppled Stacks, the shaft's foot (537 names it); its hidden door north to 13350 (the House of Mirdain) stays a jump (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, -1.0]}
 		},
 		"mume:5174791": {
@@ -9769,6 +9781,7 @@
 			"note": "from ways reading U004 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:5948995": {
+			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -193.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): A Dismantled Shop, straight over the Armoury (13318), between 13331 and 13325 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -193.0, 1.0]}
 		},
 		"mume:5949803": {
@@ -10302,7 +10315,9 @@
 			"position": {"at": [249.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Bend in the Road 116550 one north (249,-81) to (249,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [249.0, -81.0, 0.0]}
 		},
 		"mume:6656530": {
+			"elven_roof": "white_tile",
 			"local": {"at": [392.5, -30.75, -3.0], "evidence": "111188 A Narrow Ledge over the Bruinen: 391, -8, 1x1 (in the place of the path over the Bruinen) -> 392.25, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The narrow ledge over the Bruinen, open to the river. \"beneath an overhanging mass of stone\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)", "origin": "hand", "space": "space:rivendell-2", "was": [389.0, -7.0, -3.0]},
+			"note": "FEAT.766 (2026-12-24): the houses of Rivendell wear shingles; the bridge keeps white tile, its room says 'covered by an arched roof of white tile'",
 			"side_kinds": {"south": {"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side", "kind": "railing", "make": "rivendell_rail"}},
 			"size": {"cells": [0.5, 0.5], "evidence": "111188 A Narrow Ledge over the Bruinen; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"}
 		},
@@ -10487,6 +10502,10 @@
 		"mume:6883933": {
 			"elevation": 0.8,
 			"local": {"at": [98.0, -209.0, 4.0], "evidence": "from ways reading S20 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S20 (flat today): \"following an ascending path to the west.\" (stated: up gentle, mume:1118949 west mume:6883933) [from (98, -209) at +18.4 to (98, -209) at +19.2, units over the main floor; Pandora's line: pandora:mume2015:16177]", "origin": "reading", "space": "space:moria", "was": [98.0, -209.0, 4.0]}
+		},
+		"mume:6885436": {
+			"elven_roof": "white_tile",
+			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile"
 		},
 		"mume:6890226": {
 			"local": {"at": [366.0, -137.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -137.0, -1.0]}
@@ -11753,6 +11772,7 @@
 			"position": {"at": [454.0, -58.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Deep Gully (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "was": [453.0, -60.0, 0.0]}
 		},
 		"mume:8533530": {
+			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -194.0, 0.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Raided Lower Gallery, the shaft under the Rotunda, in the free cell between the Emporium (13313) and the steps (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 0.0]}
 		},
 		"mume:8540828": {
@@ -12645,6 +12665,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:957287": {
+			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -194.0, 2.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Forsaken Council Chamber, the shaft over the Rotunda (FIX.125: stacked the right way round) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -192.0, 2.0]}
 		},
 		"mume:9584891": {
