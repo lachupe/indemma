@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Built 2026-12-27
+
+fix/land-under-tree-rooms-1227 @ e21724bdff: land_under_aloft() in land_draws(), same rule in ground_choice.py and ground_owners.py. Python tests red before, 122 green after; 8 Godot smokes green on the tip (their red without the fix not shown). In review; picture of 109989 next (views ready: arch storage/tmp-mapedit-shots1980.sh). Left to look at: the land under the deck may lie 0.3 lower than around it.
