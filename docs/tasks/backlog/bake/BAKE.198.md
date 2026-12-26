@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "the next bakes' pool lines show each pool sized by its measured need"}
+topic_plan: "self"
+fast_check: "tests/test_side_frames_pool.py, tests/test_piece_runner.py"
+deep_check: "pool lines of the next two bakes"
 ---
 
 # BAKE.198 — Bake pools: storeys, surface tiles, planes tiles and cave shells run on 2-3 of 12 threads, because of old one-off memory peaks and a 10 GB reserve
