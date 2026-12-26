@@ -191,7 +191,8 @@ PY
 store_stale() { ! tools/store.sh check > /dev/null 2>&1; }
 if [[ -f data/store.json ]] && grep -q '"packs"' data/store.json && store_stale; then
   pull=(tools/store.sh pull); (( local_pull )) && pull+=(--local)
-  pull_log="$(mktemp)"
+  if [[ -f tools/machine.sh ]]; then source tools/machine.sh; fi
+  pull_log="$(mktemp "${SCRATCH:-${TMPDIR:?}}/sync-pull.XXXXXXXX")" || exit 1
   if "${pull[@]}" > "$pull_log" 2>&1; then
     rm -f "$pull_log"
     say "store pull done"
@@ -218,13 +219,13 @@ fi
 
 if (( import )) && { matches "$asset_re" || classes_changed; }; then
   mkdir -p .godot
-  run_import() { flock .godot/import.lock tools/godot_slot.sh --exclusive ./run.sh --headless --import > .godot/land-import.log 2>&1; }
+  import_command=(flock .godot/import.lock bash -c 'exec tools/godot_slot.sh --exclusive ./run.sh --headless --import > .godot/land-import.log 2>&1')
   if (( background )); then
     source tools/lib/detach.sh
-    detach bash -c 'flock .godot/import.lock tools/godot_slot.sh --exclusive ./run.sh --headless --import > .godot/land-import.log 2>&1' >/dev/null 2>&1
+    detach "${import_command[@]}" >/dev/null 2>&1
     say "import started in the background (.godot/land-import.log)"
   else
-    run_import; code=$?
+    "${import_command[@]}"; code=$?
     if (( code == 0 )); then say "import done"
     elif (( code == 75 )); then say "no Godot slot for the import (not a failure: run again) NOT FINISHED" >&2; (( status )) || status=75
     else say "the import failed with $code (.godot/land-import.log) NOT FINISHED" >&2; status=1; fi
