@@ -61,3 +61,7 @@ fronts.log, retry-files and side/report.md. The source comparison is a screening
 
 Study only. First reproduce which files each step actually records after a proposed split and
 how many inputs still change. Keep the fix only if total retry time improves.
+
+## Implementation and retry evidence, 2026-12-26
+
+At d909554f31, 459 focused tests passed after asset setup. Step 7s now records front_rules.py separately from the terrain fitter. The sampled helper outputs matched across 75427 real edge rows (selection and rock classification, non-town boxes and a synthetic water-body check). On a two-frame shore-fit retry, first-pass sides reused both before and after the patch in the isolated call. Frame recomputes 2 to 0, packed outputs identical. Shared size change still recomputes both frames. Moving an existing footprint recomputes one of two sides and one of two frames, with matching cold results. Adding the first footprint to an empty synthetic world exposes a pre-existing off_building_rows zero-count difference on both versions, with the same shipped bytes. Arch storage/topics/performance-laptop-1226/build345/216.md indexes checks and omissions. Check real caller invalidation, cold and retry elapsed time, memory, full outputs and read sets in package.
