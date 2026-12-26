@@ -1,26 +1,5 @@
 extends SceneTree
 
-# The helper of tools/place_by_hand.py. Headless, read only, the shipped layers alone (no user overlay):
-#
-#   ./run.sh --headless --no-header --script tools/place_by_hand_probe.gd -- --map=$(tools/store_paths.py map) 1637 101440
-#
-# The layout as the game lays it out, and for each room asked its key,
-# frame, space, rectangle in its frame (float cells: the middle's east and north, its width and depth), storey,
-# elevation, storey in its miniature, the stale hand lines naming it, and every exit with the room it leads to and
-# whether the two meet (across a side for north, east, south and west: MapLayout.beside(); over or under for up and
-# down: RectIndex.above() and below(); between frames: a reciprocal drawn Portal on the edge table, agreeing with the
-# current layout); with the spaces those rooms are in (display, scale, footprint, anchor) and
-# the layout's warnings that name a space, and the hand space entries that bind no room (`unbound`,
-# SpaceRulesLoad.unbound_entries()). As JSON on stdout.
-#
-# Each room's `base` is the cell its lines' `was` must name: RoomPositions.base_cell(), where it stands without a hand,
-# in `base_frame`, the frame its lines are read in ("" the world; a miniature's own) -- the one base the editor writes
-# (OpsRooms.write_centre()) and the layout checks a line against (MapLayout.base_moved), never the place a rule or a
-# line draws it (FIX.501: a spec's own `was`, the drawn place or the line's old `at`, left the line lost at once).
-# Its `lost` lines (OpsWhere.lost(): the hand's line not applied, or applied over a base that moved) and its
-# `clashes` (OpsClashes.find(): a hand's line that leaves two rooms in one place), each in words; its `dead` lines
-# (MapOverlay.dead_positions(): field, frame made in, reason).
-
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
