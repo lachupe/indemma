@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Fornost's cliff reads as rock by day with an even slope edge, by picture"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures"
 ---
 
 # FIX.1953 — Fornost's high cliff is nearly black and its slope has a saw-toothed edge
