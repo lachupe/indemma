@@ -56,7 +56,8 @@
 	],
 	"elsewhere": "\\b(?:(?:to|in|on|at|from|towards?) the (?:\\w+ ){0,2}(?:north|south|east|west|northeast|northwest|southeast|southwest|distance)(?:ern)?\\b|(?:north|south|east|west)(?:ern)? (?:side|end|part|of)\\b|nearby|next door|across the\\b(?! (?:\\w+ ){0,2}?(?:valley|plains?|land(?:scape)?|ground|floor|area|hills?)\\b)|beyond the\\b|neighbou?r\\w*)",
 	"lying_tree": "\\bremains of [^.!?]{0,60}?\\btree\\b[^.!?]{0,20}?\\b(?:lie|lies|lying|torn from the ground)\\b|\\b(?:trees?|trunks?) (?:and \\w+ )?(?:still )?(?:(?:lie|lies|lying) (?:rotten|rotting|strewn|among|on the ground|across|here|in the)|strewn)\\b|\\b(?:fallen|uprooted) (?:and \\w+ )?(?:trees?|trunks?|logs)\\b|\\blies? (?:(?:a|an) (?:(?:massive|great|huge|large|giant|old|ancient|dead|fallen|rotten) )*(?:oak |pine |beech )?|(?:burned-out|burnt|charred|blackened) (?:shrubs and )?)(?:tree|trunk)s?\\b(?! of)|\\btrees?(?:, [^.!?,]{0,40},)? (?:have|has) fallen\\b|\\b(?:trees?|trunks?)\\b[^.!?]{0,80}\\b(?:left here to (?:rot|decay)|felled outward)\\b",
-	"lying_not": "\\b(?:stumps?|boughs?|branches|roots|leaves|bones|pieces) of (?:(?!and\\b)[\\w-]+ ){0,4}?(?:trees?|trunks?)\\b",
+	"lying_not": "\\b(?:stumps?|boughs?|branches|roots|leaves|bones|pieces) of (?:(?!and\\b)[\\w-]+ ){0,4}?(?:trees?|trunks?)\\b|\\btree[ -]stumps?\\b",
+	"lying_denied": "\\bno (?:[\\w-]+ ){0,2}(?:fallen|toppled|uprooted|felled)\\b|\\b(?:has|have|had) been removed\\b|\\bno longer (?:there|here|lies?)\\b|\\bopposite (?:shore|bank|side)\\b|\\bdeeper (?:in|into)(?: the)? (?:forest|woods?)\\b|\\bshort way into\\b|\\bfallen (?:victim|prey)\\b|\\bonly (?:[\\w-]+ ){0,3}stumps? remains?\\b|\\bimpossible to tell\\b|\\bbottom of the (?:river|stream|lake)\\b|\\btree.?house\\b|\\byou(?: can)?(?: still)? remember\\b|\\b(?:your|my) memor(?:y|ies)\\b|\\bfirewood\\b|\\bcarved (?:from|out of|of|into)\\b|\\bcarved (?:[\\w-]+ )?(?:logs?|trunks?)\\b",
 	"standing": "\\bstand(?:s|ing)?\\b",
 	"pieces": [
 		{"accent": "burned_house", "own": true, "size": "whole", "states": ["ruined", "razed"], "marks": ["burned"],
@@ -66,9 +67,10 @@
 		{"accent": "charred_beams", "size": "patches", "states": ["ruined", "razed"], "marks": ["burned"], "words": null},
 		{"accent": "debris", "size": "patches", "states": ["ruined", "razed"], "marks": [],
 			"words": "\\b(?:house|farmhouse|home|homestead|hut|cottage|hovel|cabin|dwelling|shack|farm|farmstead|barn|byre|stable|boards?|planks?|beams?|timbers?|debris|furniture)s?\\b"},
-		{"accent": "burned_trees", "size": "patches", "states": [], "marks": ["burned"], "words": null, "terrains": ["FOREST", "BRUSH"]},
+		{"accent": "burned_trees", "size": "patches", "states": [], "marks": ["burned"], "lying": false, "words": null, "terrains": ["FOREST", "BRUSH"]},
 		{"accent": "burned_trees", "size": "few", "states": [], "marks": ["burned"], "lying": false, "words": "\\b(?:trees?|trunks?|stumps?|oaks?|pines?|woods?|orchards?|groves?)\\b"},
-		{"accent": "fallen_trees", "size": "few", "states": [], "marks": ["burned"], "own": true, "lying": true, "words": null}
+		{"accent": "fallen_trees", "size": "few", "states": [], "marks": ["burned"], "own": true, "lying": true, "words": null},
+		{"accent": "fallen_trees", "size": "few", "states": [], "kept": true, "without": ["burned"], "unless": "\\bthis (?:pier|bridge)\\b|\\bbridges the (?:river|stream)\\b|\\binside the\\b[^.!?]{0,40}\\btrunk\\b|\\bexit from (?:a|an|the)\\b", "own": true, "lying": true, "words": null}
 	],
 	"farm_parts": "\\b(?:yard|farmyard|field|fields|pen|pens|barn|byre|stable|stables|orchard|paddock|pasture|garden|farmland)\\b",
 	"built": "\\b(?:planks?|boards?|beams?|roofs?|thatch\\w*|walls?(?! of)|fences?|palisades?|doors?|gates?|houses?|huts?|cabins?|shacks?|bridges?|piers?|jett(?:y|ies)|boats?|wagons?|carts?|furniture|roads?|roadways?|thoroughfares?|buildings?|hovels?|sheds?|barns?|towers?|stairs?|steps|docks?|cottages?|mills?|ships?|hulks?|walkways?|ladders?|trails?|paths?|footpaths?|tracks?|wooden posts?|fortress|hall|village|farmstead|stables?|cities|city|ruined)\\b",

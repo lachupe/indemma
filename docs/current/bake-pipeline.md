@@ -407,7 +407,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7 | the edge table with the land's answers, and the side plan on it; opens no land grid (BAKE.102) | Python | store begin (`room`) 3 5 6e | edges.json.gz/var, sides.json, `world_edges` | 68 s |
 | 7p | the paint on the final plates, the walks' ends on the final land | Python | 5; store 3 (side rows, exit doors, room ids) 5 (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds, paint.secret | |
 | 7v | the ways through a gem's ring gate | Python | store 5 (surface.json) 6e (sides) | way_gate | |
-| 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 5; store 5 7p (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
+| 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 5; store 2p (props_room) 5 7p (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
 | 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 5 7 7p 7c; the hand's places and side lines | verdict pieces | 53 s |
 | 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 5 7; store 2p 5 6c 7 (edge table, shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
 | 7sy | verify the sides: the frames' water, the hidden doors, what stands on the land; counts of the sides nothing holds | Python | 5 7 7c 7s | verdict pieces | not timed; its checks take 13 s one by one |
