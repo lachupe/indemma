@@ -10,13 +10,13 @@ verification: {"measurement": "Reduce cave outline search CPU and temporary memo
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py and tests/test_cave_shell_closed.py with tie, zero, signed zero, empty and distant samples"
 deep_check: "Compare real unquantized positions, closed shells and complete cave_shell.bin bytes and measure step 7k and peak worker memory."
-stage: "in-progress"
-branch: "perf/212-1226"
-worktree: "mume3d-perf212-1226"
-stage_note: "User 2026-12-26 \u201cOh boy, go on\u201d on implementing BAKE.211 and BAKE.212 concurrently then BAKE.213. Focused Arch tests then package verification."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf212-1226", "branch": "perf/212-1226", "started": "2026-12-26T09:43:43Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
 review: {"reviewer": "reviewcaves", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "9ad118704c09", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_closed.py"], "measured": "5 storeys, coordinate bytes equal, CPU 30.264 to 0.105 s, peak RSS 1233616 to 47460 KiB", "remaining": "Package comparison of complete shell bytes, openings, step 7k time and worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review-cave.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "handed-over"
+branch: "perf/213-1226@9ad118704c"
+worktree: "mume3d-perf213-1226"
+stage_note: "Both cave changes on one reviewed and pushed tip. Landing gate passed 34 modules in 47 s. Package to check step 7k output and timing."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf213-1226", "branch": "perf/213-1226@9ad118704c", "started": "2026-12-26T09:56:01Z"}
 ---
 
 # BAKE.212 — Share and spatially limit nearest outline searches for cave floors and ceilings in step 7k
