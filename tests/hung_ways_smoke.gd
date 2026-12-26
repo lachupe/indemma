@@ -29,6 +29,8 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for id: String in catalogue.room_table.ids():
 		if overlay.room_props(catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in HUNG_KINDS):
 			ids.append(id)
+	for id: String in ["106136", "107038"]:
+		flat_probe(catalogue, overlay, id)
 	var found: Dictionary = {"pieces": 0, "rooms": {}, "reaching": 0, "unplaced": 0}
 	for id: String in ids:
 		var view := MapRoomView.new()
@@ -36,6 +38,7 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		view.build_map_room(catalogue, overlay, id)
 		MapProps.build(view, catalogue, overlay)
 		check_room(view, id, found)
+		print("freeing room %s" % id)
 		view.free()
 	print("hung pieces on the map: %d rooms asked, %d pieces, %d reach into a way in %d rooms, %d of their props found no place" % [
 		ids.size(), found["pieces"], found["reaching"], (found["rooms"] as Dictionary).size(), found["unplaced"]])
@@ -67,3 +70,20 @@ func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 				found["reaching"] += 1
 				found["rooms"][id] = true
 				print("in a way: room %s %s side %d, %.2f along, at %s" % [id, child.get_meta("kind", ""), side, along, str(at)])
+
+func flat_probe(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(catalogue, overlay, id)
+	MapProps.build(view, catalogue, overlay)
+	print("flat %s open %s props %s unplaced %s" % [id, str(view.open_sides), str(overlay.room_props(catalogue, id)), str(view.get_node("Props").get_meta("unplaced", [])) if view.has_node("Props") else "none"])
+	if view.has_node("Props"):
+		for child: Node in view.get_node("Props").get_children():
+			var at: Vector3 = (child as Node3D).position
+			var side: int = (0 if at.x < 0.0 else 2) if absf(at.x) >= absf(at.z) else (1 if at.z < 0.0 else 3)
+			var tangent := Vector3(-view.normals[side].z, 0.0, view.normals[side].x)
+			for node: Node in child.find_children("*", "MeshInstance3D", true, false):
+				var drawn := node as MeshInstance3D
+				var box: AABB = NatureMeshes.relative_transform(drawn, view) * drawn.get_aabb()
+				print("flat %s %s side %d open %s at %s along %.2f reach %.2f low %.2f high %.2f" % [id, child.get_meta("kind", ""), side, view.open_sides[side], str(at), box.get_center().dot(tangent), absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5, box.position.y, box.end.y])
+	view.free()
