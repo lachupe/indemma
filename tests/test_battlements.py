@@ -103,6 +103,8 @@ class Rule(unittest.TestCase):
                             desc="The battlements stand as high as four feet along all the walls.", loadflags=()),
             SimpleNamespace(id="3", x=0, y=0, z=0, terrain="INDOORS", name="North Tower", area="Rohan",
                             desc="Above the battlements, leather strips are tied about the posts.", loadflags=()),
+            SimpleNamespace(id="4", x=1, y=0, z=0, terrain="INDOORS", name="Walled Watchtower", area="Rohan",
+                            desc="Above the battlements, its walls are made of thick planks.", loadflags=()),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             ov = os.path.join(tmp, "ov")
@@ -112,14 +114,16 @@ class Rule(unittest.TestCase):
                 "1": {"wall_look": "earth", "watch_platform": False},
                 "2": {"wall_look": "earth", "watch_platform": False},
                 "3": {"wall_look": "earth", "watch_platform": True},
+                "4": {"wall_look": "timber", "watch_platform": True},
             }
             with mock.patch("bake.shared.mapxml.rooms_of", return_value=fake_rooms), \
                  mock.patch("bake.inputs.room_reading.load", return_value={}):
-                loaded = pw.load_world(tmp, {"1": 4.6, "2": 4.6, "3": 9.2}, ov, None, set(), set(), facts=facts)
+                loaded = pw.load_world(tmp, {"1": 4.6, "2": 4.6, "3": 9.2, "4": 9.2}, ov, None, set(), set(), facts=facts)
         loaded["frame_rows"] = {
             "1": [0.0, 0.0, 1.0, 1.0, 0, 4.6, 1.0, "----", "open", "INDOORS", "", ""],
             "2": [0.0, -1.0, 1.0, 1.0, 0, 4.6, 1.0, "----", "open", "INDOORS", "", ""],
             "3": [0.0, 0.0, 1.0, 1.0, 0, 9.2, 1.0, "kkkk", "open", "INDOORS", "", ""],
+            "4": [1.0, 0.0, 1.0, 1.0, 0, 9.2, 1.0, "kkkk", "open", "INDOORS", "", ""],
         }
         e1 = bl.with_facts(loaded, closed("1", "north"))["kit_a"]
         self.assertEqual(e1["face_kit"], "earth_stakes")
@@ -129,8 +133,13 @@ class Rule(unittest.TestCase):
         self.assertIn("earth-wall-crest", bl.piece_of(e2["face_kit"], False)[0])
         e3 = bl.with_facts(loaded, closed("3", "north", kit_a=dict(stone(), look="earth", roofed=True)))["kit_a"]
         self.assertEqual(e3["crest"], bl.WATCH_RAIL)
+        self.assertEqual(bl.WATCH_RAIL, "woodsman_rail")
         self.assertAlmostEqual(e3["low"], bl.WATCH_LOW)
         self.assertFalse(e3["roofed"])
+        walled_edge = closed("4", "north", kit_a=dict(stone(), look="timber", roofed=True))
+        e4 = bl.with_facts(loaded, walled_edge)["kit_a"]
+        self.assertNotIn("crest", e4)
+        self.assertTrue(e4["roofed"])
 
     def test_earth_fort_front_with_stone_cause_is_not_demoted_to_field_wall(self):
         world, _ = fort(name="Fort Road", storey=0, sky="open")

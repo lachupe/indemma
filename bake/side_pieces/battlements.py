@@ -7,7 +7,7 @@ with the Last Bridge fort 5633/5634 as the trial?").
   which rooms   a battlement room: its NAME names battlements, a rampart, a parapet, crenellations or a wall walk (NAME), or its words say
                 that you lean on one (LEAN; no other sentence of its words, which as often look up at the wall: "the battlements above you"),
                 it stands a storey or more over its
-                frame's ground (its frame row's storey > 0: a street called Rampart Road is no walk) and it is open to the sky (its frame row's
+                frame's ground (its frame row's storey > 0 or floor >= LEVEL_HEIGHT - 0.5: a street called Rampart Road is no walk) and it is open to the sky (its frame row's
                 sky, KitFace.outdoors() on the edge, or a face the edge bake left unroofed).
   which side    a closed side of such a room (no way through it) faces IN where the strip of one cell beyond it holds a room of the same frame,
                 lower down, open to the sky and named as the place's inside (YARD: its courtyard, bailey, ward, the road inside the walls):
@@ -40,8 +40,9 @@ ELEVATED_WALK = grid.LEVEL_HEIGHT - 0.5
 OPEN = "open"
 YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|(?:inside|within) the walls?)\b", re.I)
 SPIKE_WORDS = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b", re.I)
-WATCH_RAIL = "rivendell_wood_rail"
-WATCH_LOW = 1.0
+WATCH_RAIL_WORDS = re.compile(r"\b(?:rails?|railings?|leather\s+strips?)\b", re.I)
+WATCH_RAIL = "woodsman_rail"
+WATCH_LOW = 0.98
 CLOSED_KINDS = ("closed", "void")
 SIDES = vocab.directions(4)
 OPPOSITE = vocab.opposite(4)
@@ -139,7 +140,8 @@ def with_facts(world, e):
         how = side_of(world, e, k)
         room_rec = (world.get("rooms") or {}).get(e.get(k)) or {}
         if how is None:
-            if e.get("kind") in CLOSED_KINDS and e.get(k) and room_rec.get("watch_platform"):
+            if (e.get("kind") in CLOSED_KINDS and e.get(k) and room_rec.get("watch_platform")
+                    and WATCH_RAIL_WORDS.search(room_rec.get("text") or "")):
                 facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
                 facts["crest"] = WATCH_RAIL
                 facts["low"] = WATCH_LOW
@@ -148,7 +150,7 @@ def with_facts(world, e):
                 out["kit_" + k] = facts
             continue
         facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
-        earth_walk = str(room_rec.get("wall_look") or "") == "earth" or str(facts.get("look") or "") == "earth"
+        earth_walk = str(room_rec.get("wall_look") or "") == "earth"
         if earth_walk:
             earth_kit = "earth_stakes" if SPIKE_WORDS.search(room_rec.get("text") or "") else "earth"
             facts["kit"] = facts["face_kit"] = earth_kit
