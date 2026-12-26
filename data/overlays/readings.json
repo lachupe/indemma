@@ -1316,6 +1316,31 @@
 			"suppress": ["fountain"],
 			"note": "hand entry, 2026-10-08 (the prominent statues; docs/statues/prominent-statues.md section 4): The Courtyard (8005, Rivendell): \"You see a magnificent fountain to the north\" is the one fountain of the Fountain Square (8006) beside it, where the copper Ulmo stands; none here."
 		},
+		"mume:16630917": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): The Courtyard (8010): \"You see a magnificent fountain to the south-west\" refers to Fountain Square (8006), none here. Undo: drop this entry"
+		},
+		"mume:14627220": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): The Courtyard (8013): \"You see a magnificent fountain to the north-west\" refers to Fountain Square (8006), none here. Undo: drop this entry"
+		},
+		"mume:8979223": {
+			"curated": true,
+			"suppress": ["crops"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): Peaceful Stretch in the River Bruinen (7987, water): \"To the south a few crop fields lie\" refers to the southern bank, not crops in the river. Undo: drop this entry"
+		},
+		"mume:11214676": {
+			"curated": true,
+			"suppress": ["crops"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): Bottom of a Steep Path (7997, road): \"Eastwards it passes through some fields\" refers to the fields east of the path, none on the trail. Undo: drop this entry"
+		},
+		"mume:7743079": {
+			"curated": true,
+			"suppress": ["flowers"],
+			"note": "FEAT.633 (Rivendell, 2026-12-26): Muezza's Sanctuary (113475, indoors): \"Flowerbeds surround the windows\" are outside the windows, not inside the room. Undo: drop this entry"
+		},
 		"mume:2674694": {
 			"curated": true,
 			"ceiling_rise": 6,
@@ -2059,7 +2084,8 @@
 		"mume:10640846": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Rivendell Tailor Shop (8011, rivendell), a building: proofreading class A1 (I1), \"The back of this spacious room\"; roofed and indoors."
+			"suppress": ["anvil", "shield"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Rivendell Tailor Shop (8011, rivendell), a building: proofreading class A1 (I1), \"The back of this spacious room\"; roofed and indoors. FEAT.633 (2026-12-26): suppress stray armour-shop anvil and shield in the tailor shop."
 		},
 		"mume:10664016": {
 			"add": ["bridge_cross"],
@@ -3509,7 +3535,8 @@
 		"mume:8861838": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Imladris Private Guest Rooms (8046, rivendell), a building: proofreading class A1 (I1), \"private room here\"; roofed and indoors."
+			"suppress": ["ale_barrels"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Imladris Private Guest Rooms (8046, rivendell), a building: proofreading class A1 (I1), \"private room here\"; roofed and indoors. FEAT.633 (2026-12-26): suppress stray inn ale_barrels in quiet guest chambers."
 		},
 		"mume:8875886": {
 			"sky": "roofed",
