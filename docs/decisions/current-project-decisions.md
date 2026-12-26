@@ -157,6 +157,8 @@ Check the ticket and later decisions before reopening an old item.
 
 ## Loading, streaming, graphics
 
+- Detailed trees retain the original wood with new foliage aligned across distance levels. Light stays unchanged during the laptop trial (0560).
+
 - Every model loads before play and is never released; constructed rooms get a 4-8 GB cache (0469). The minimap's starting view
   and the room data the map mode allows are ready before play (0469).
 - Shader kinds whose feature is on compile before entry (0478); a changed choice compiles on Apply (0478). LET ME IN is hidden,

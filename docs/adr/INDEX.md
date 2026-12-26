@@ -227,6 +227,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0440 — A miniature named for one tree stands in a trunk with its opening at the way](0440-a-miniature-named-for-one-tree-stands-in-a-trunk-with-its-opening-at-t.md) · accepted · trees, miniatures, bake, models
 - [0530 — Elven roofs are steep with a slight curve](0530-elven-roofs-are-steep-with-a-slight-curve.md) · accepted, revised in part by 0548 · cities, roofs, kits, houses, elven
 - [0548 — Rivendell wears weathered shingles, patina and open gables](0548-rivendell-wears-weathered-shingles-patina-and-open-gables.md) · accepted · cities, roofs, kits, houses, elven
+- [0560 — Detailed tree crowns keep the original wood and align across distance levels](0560-detailed-tree-crowns-keep-the-original-wood-and-align-across-distance.md) · accepted · trees, models, graphics
 
 ## Look, view and interface
 
@@ -352,7 +353,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **fonts**: 0489
 - **gems**: 0318
 - **goals**: 0417
-- **graphics**: 0478, 0527, 0536, 0553
+- **graphics**: 0478, 0527, 0536, 0553, 0560
 - **ground**: 0498
 - **growth**: 0498
 - **guide**: 0489
@@ -385,7 +386,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **meshy**: 0484, 0485
 - **miniatures**: 0180, 0187, 0440, 0500, 0502, 0505
 - **mmapper**: 0120, 0255, 0265, 0470, 0473, 0520
-- **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496, 0540
+- **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496, 0540, 0560
 - **mountains**: 0499
 - **naming**: 0192
 - **native**: 0361, 0470, 0474
@@ -447,7 +448,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522, 0537, 0549, 0550
 - **tools**: 0220
 - **transcript**: 0433
-- **trees**: 0432, 0440, 0503
+- **trees**: 0432, 0440, 0503, 0560
 - **tripo**: 0484
 - **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491, 0539, 0541, 0556
 - **variety**: 0331
