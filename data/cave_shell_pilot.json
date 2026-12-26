@@ -207,7 +207,21 @@
     "9443": 8.0,
     "9432": 12.0,
     "9301": 5.0,
-    "9307": 5.0
+    "9307": 5.0,
+    "118894": 3.4,
+    "118881": 2.6,
+    "119285": 2.8,
+    "118886": 7.0,
+    "118901": 5.6,
+    "118907": 14.0,
+    "119133": 12.0,
+    "119213": 10.0,
+    "119275": 7.0,
+    "119274": 5.0,
+    "119272": 5.0,
+    "119278": 8.0,
+    "119144": 6.0,
+    "119143": 7.0
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -323,7 +337,21 @@
     "9443": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hall of the Arcane, the words: \"Tall pillars of smooth carved stone stretch upwards\". Undo: drop 9443 from ceiling and this line.",
     "9432": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Midst of a Quarry, the words: \"illuminating the high ceiling\". Undo: drop 9432 from ceiling and this line.",
     "9301": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Kennels, the words: \"the westernmost part of a large room\". Undo: drop 9301 from ceiling and this line.",
-    "9307": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Kennels, the words: \"This is the central part of a large room\". Undo: drop 9307 from ceiling and this line."
+    "9307": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Kennels, the words: \"This is the central part of a large room\". Undo: drop 9307 from ceiling and this line.",
+    "118894": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Enormous Troll Home, the words: \"A low ceiling covers the cave\". Undo: drop 118894 from ceiling and this line.",
+    "118881": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Damp Tunnel, the words: \"The ceiling of this tunnel is quite low\". Undo: drop 118881 from ceiling and this line.",
+    "119285": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Goblin Kitchens, the words: \"a low overhead ceiling\". Undo: drop 119285 from ceiling and this line.",
+    "118886": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Wide Cavern, the words: \"a large hole in the ceiling\". Undo: drop 118886 from ceiling and this line.",
+    "118901": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Ominous Tunnel, the words: \"this high east-west tunnel\". Undo: drop 118901 from ceiling and this line.",
+    "118907": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Luminous Cave, the words: \"This high vaulted cavern spans hundreds of yards in every direction\". Undo: drop 118907 from ceiling and this line.",
+    "119133": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Guano-filled Cavern, the words: \"Far above, a broad crack in the mountainside\". Undo: drop 119133 from ceiling and this line.",
+    "119213": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Natural Throne, the words: \"Huge, troll-shaped pillars the size of small towers support the cave ceiling\". Undo: drop 119213 from ceiling and this line.",
+    "119275": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Great Hall, the words: \"illuminate this large cavern\". Undo: drop 119275 from ceiling and this line.",
+    "119274": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Crude Chamber, the words: \"This chamber ... is large\". Undo: drop 119274 from ceiling and this line.",
+    "119272": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Security Checkpoint, the words: \"this well-lit and spacious cavern\". Undo: drop 119272 from ceiling and this line.",
+    "119278": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Chieftain's Throneroom, the words: \"the domed ceiling\". Undo: drop 119278 from ceiling and this line.",
+    "119144": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Shattered Forge, the words: \"this large, square chamber\". Undo: drop 119144 from ceiling and this line.",
+    "119143": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Ornate Hall, the words: \"a large, square feasting hall\". Undo: drop 119143 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
@@ -342,6 +370,14 @@
     }
   },
   "domes": {
+    "the Chieftain's Throneroom": {
+      "rooms": [
+        "119278"
+      ],
+      "height": 14.0,
+      "hole": 0.0,
+      "why": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); the words: \"Intricate designs carved into the domed ceiling\". Undo: drop this row."
+    },
     "the Great Hall": {
       "rooms": ["9316", "9317", "9318", "9242", "9312", "9322", "9319", "9243", "9313", "9321", "9320", "9244", "9309", "9310", "9311", "9245"],
       "height": 30.0,
