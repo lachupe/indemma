@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "c62371a849ef", "verdict": "hold", "check": ["test_frame_land.py"], "remaining": "facts rows frame.land_height and frame.far_plane state the old rule; an unused variable in the smoke; pictures of the cured state", "source": "storage/topics/bugfixing-1224b/review-independent-27.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1918 — The land round a city falls to the river's level on every side, so a dark zigzag bank runs through the field north of Tharbad
@@ -60,3 +61,16 @@ Survey 2026-12-26 (nothing built): of 408 frames compared, 38 have their outer l
 ## Survey and decision
 
 Corrected 2026-12-26: the rule 'only dry rooms open to the sky set the level' is DROPPED. Simulated over 619 frames it leaves Tharbad's step (the river bank sets -3.1) and makes 26 of 27 changed frames worse. Next: no single level per frame, the land follows each bordering dry room (t1918/variant.py: 65 frames change); it is built only if the same count finds no frame worse. Tables: storage/topics/bugfixing-1224b/1918-findings.md, t1918/table.txt.
+
+## Independent review 2026-12-26 · c62371a849ef · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: c62371a849ef
+- verdict: hold
+- check: test_frame_land.py
+- remaining: facts rows frame.land_height and frame.far_plane state the old rule; an unused variable in the smoke; pictures of the cured state
+- source: storage/topics/bugfixing-1224b/review-independent-27.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
