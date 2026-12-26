@@ -586,9 +586,8 @@ func check_socket_runs_down() -> void:
 	check(field[3 * 8 + 7] == 9.0, "No higher land is moved by the fall")
 	field.fill(-7.0)
 	FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, water, PackedByteArray(), levels, 4.6)
-	check(is_equal_approx(field[4], grade), "The margin still carries the floor over land far below (%.2f)" % field[4])
-	for column: int in range(6, 8):
-		check(field[column] == -7.0, "Land more than a storey below the floor is not raised into a slope (column %d)" % column)
+	for column: int in range(4, 8):
+		check(field[column] == -7.0, "Land more than a storey below the floor is raised neither as margin nor slope (column %d)" % column)
 	field.fill(-2.0)
 	FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, water, PackedByteArray(), levels, 4.6)
 	check(is_equal_approx(field[5], grade - 2.0 + FrameLand.SLIVER), "Land within a storey of the floor still slopes (%.2f)" % field[5])
@@ -600,6 +599,44 @@ func check_socket_runs_down() -> void:
 		for next: int in [k + 1, k + 8]:
 			if next < 64 and (next - k == 8 or k % 8 < 7) and water[k] + water[next] + plots[k] + plots[next] == 0 and maxf(field[k], field[next]) < 9.0:
 				check(absf(field[k] - field[next]) <= 2.0, "Every dry neighbour is near enough to join (%d, %d)" % [k, next])
+
+func check_socket_margin_bound() -> void:
+	var holes: Array[Dictionary] = [{"rect": Rect2(-8, -8, 8, 8), "floor": 0.0, "socket": true}]
+	var entry := {"west": 0, "north": 0, "wide": 1, "deep": 1}
+	var grade: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	for case: String in ["diagonal corner", "north edge"]:
+		var field := PackedFloat32Array()
+		field.resize(64)
+		var plots := PackedByteArray()
+		plots.resize(64)
+		if case == "diagonal corner":
+			field.fill(-13.8)
+			for row: int in 4:
+				for column: int in 4:
+					field[row * 8 + column] = -4.6
+			plots[4 * 8 + 3] = FrameLand.ROOM
+		else:
+			field.fill(-9.2)
+		var bare := field.duplicate()
+		var sockets := PackedByteArray()
+		sockets.resize(64)
+		FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, PackedByteArray(), sockets, PackedByteArray(), 4.6)
+		check(is_equal_approx(field[0], grade) and is_equal_approx(field[3 * 8 + 3], grade), "The footprint is levelled (%s)" % case)
+		for k: int in [4, 4 * 8 + 4, 4 * 8]:
+			check(field[k] == bare[k] and sockets[k] == 0, "A margin point more than a storey below the floor is not lifted (%s, %d: %.2f)" % [case, k, field[k]])
+		var pillars: Array[int] = []
+		for row: int in 8:
+			for column: int in 8:
+				var k: int = row * 8 + column
+				if (row < 4 and column < 4) or field[k] <= bare[k]:
+					continue
+				var highest: float = -INF
+				for n: int in [k - 1, k + 1, k - 8, k + 8]:
+					if n >= 0 and n < 64 and (absi(n - k) == 8 or (n >> 3) == row) and plots[n] == FrameLand.OPEN:
+						highest = maxf(highest, field[n])
+				if field[k] - highest > 4.6:
+					pillars.append(k)
+		check_eq(pillars, [] as Array[int], "No raised point stands more than a storey over all its open neighbours (%s)" % case)
 
 func run() -> void:
 	var stacked := FrameLandFile.new()
@@ -615,6 +652,7 @@ func run() -> void:
 	check_dry_profile()
 	check_socket()
 	check_socket_runs_down()
+	check_socket_margin_bound()
 	check_open_corners()
 	check_ground_under_walls()
 	check_wall_foot_at_joined_soil()
