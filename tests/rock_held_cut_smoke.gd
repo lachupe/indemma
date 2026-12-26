@@ -67,6 +67,9 @@ func run() -> void:
 		MapProps.dress(holder, PropNames.kind_row(kind), "", {"position": Vector3.ZERO, "yaw": 0.0}, room, false)
 		var deaf: PackedStringArray = deaf_to_the_cut(holder, radius)
 		check(deaf.is_empty(), "every material of a hung %s goes with the rock (%s)" % [kind, ", ".join(deaf)])
+	var once: WeakRef = twin_of_a_freed_prop(room)
+	shell.clear_to(FOCUS)
+	check(once.get_ref() == null, "a freed prop's own material leaves no twin behind")
 	viewport.queue_free()
 	end_test(1 if failed else 0)
 
@@ -76,6 +79,20 @@ func prop(room: MapRoomView, spec: Dictionary, at: Vector3) -> Node3D:
 	room.add_child(holder)
 	MapProps.dress(holder, spec, "", {"position": at, "yaw": 0.0}, room, false)
 	return holder
+
+func twin_of_a_freed_prop(room: MapRoomView) -> WeakRef:
+	var holder := Node3D.new()
+	holder.set_meta("hung", true)
+	holder.set_meta("extent", AABB(Vector3(-0.5, 0.0, -0.5), Vector3.ONE))
+	var shape := MeshInstance3D.new()
+	shape.mesh = BoxMesh.new()
+	shape.material_override = StandardMaterial3D.new()
+	holder.add_child(shape)
+	room.add_child(holder)
+	RockHeld.hold(holder, room)
+	var made: WeakRef = weakref(shape.material_override)
+	holder.free()
+	return made
 
 func deaf_to_the_cut(holder: Node3D, radius: float) -> PackedStringArray:
 	var deaf := PackedStringArray()
