@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1554"
-kind: "mapedit"
+id: "FIX.1969"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1554"]
 owner: "unassigned"
 request_id: "0b838dc2f0e835815c12b32848592e81"
 requested_at: "2026-12-26T21:58:27Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1554 — At this point i was moved to hallf of mandos, but the room name did not arrive. this is a very speci
+# FIX.1969 — At this point i was moved to hallf of mandos, but the room name did not arrive. this is a very speci
 
 ## Request and captured context
 
