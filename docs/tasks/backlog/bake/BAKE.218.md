@@ -45,3 +45,7 @@ Fast: tests/test_water_bake.py. Deep: `banks.py` (storage/bake-review-1221/bake-
 ## Handoff / resume
 
 Implemented: perf/closed-banks-1226. Next action: review, landing gate, hand over for the next bake (the code of step 5 changes).
+
+## Note 2026-12-26
+
+2026-12-26: second commit 7884084027 after the review (its point: the same walk over every dry room's stand box, middle and line per side), reviewed LAND too. 54.7 s before, 3.4 s now at load 12, equal land, labels and report. An exit without targets now raises for any room; none of the 66,769 exits of the real inputs is one.
