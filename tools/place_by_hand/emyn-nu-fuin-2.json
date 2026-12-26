@@ -1,0 +1,35 @@
+{
+ "name": "emyn-nu-fuin-2",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:112081",
+   "frame": "space:emyn-nu-fuin-2",
+   "at": [
+    609.0,
+    -65.75,
+    -1
+   ],
+   "size": [
+    3,
+    0.5
+   ],
+   "evidence": "FEAT.776 Emyn-nu-Fuin hold layout (the user, 2026-12-26: \"start work on other orcish places too\"): Bare Sleeping Chamber (112081), its words: \"This oblong chamber is dozens of yards long east-to-west, yet only at most three yards wide north to south.\". today x 608.5 y -66.5 1x1 storey -1 floor 0; after x 607.5 y -66 3x0.5 storey -1 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112064",
+   "frame": "space:emyn-nu-fuin-2",
+   "at": [
+    605.5,
+    -63.0,
+    0
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "FEAT.776 Emyn-nu-Fuin hold layout (the user, 2026-12-26: \"start work on other orcish places too\"): Vast Cavern (112064), its words: \"The tall stone walls veer outward here to form a truly massive unlit cavern.\". today x 605.5 y -63.5 1x1 storey 0 floor 0; after x 604.5 y -63.5 2x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ],
+ "watch": []
+}

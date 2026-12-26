@@ -67,6 +67,11 @@ def _play_zones(map_path, root):
     play_zones.hand_records(hand_layers.read(path).get("play_zones") or [])
 
 
+def _space_lists(map_path, root):
+    from bake.verification import space_lists
+    space_lists.refuse_unknown(root)
+
+
 def _readings(map_path, root):
     from bake.land import readings
     with open(os.path.join(root, "data", "world", "bake.json"), encoding="utf-8") as handle:
@@ -80,6 +85,7 @@ GUARDS = (
     ("found facts.chamber", "read", "bake.cave_shell.masonry", _chambers),
     ("hand layers", "read", "bake.inputs.hand_layers", _hand_layers),
     ("play zones", "write", "bake.play_zones", _play_zones),
+    ("spaces the hand lists name", "read", "bake.verification.space_lists", _space_lists),
 )
 
 

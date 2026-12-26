@@ -445,6 +445,13 @@ static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform
 	tool.append_from(CpuMesh.new(held, PackedInt32Array([_primitive(mesh, surface)])), 0, place)
 	_timed(13, Time.get_ticks_usec() - at)
 
+static func triangles_of(surfaces: Array[Array]) -> TriangleMesh:
+	var primitives: PackedInt32Array = []
+	primitives.resize(surfaces.size())
+	primitives.fill(Mesh.PRIMITIVE_TRIANGLES)
+	var found: TriangleMesh = CpuMesh.new(surfaces, primitives).generate_triangle_mesh() if not surfaces.is_empty() else null
+	return found if found != null else TriangleMesh.new()
+
 static func faces(mesh: Mesh) -> PackedVector3Array:
 	return triangles(mesh).get_faces()
 

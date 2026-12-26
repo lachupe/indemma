@@ -179,7 +179,6 @@
 			"res://src/runtime/bodies/object_variety.gd": 2,
 			"res://src/runtime/rooms/room_ground_frame.gd": 6,
 			"res://src/runtime/rooms/room_sides.gd": 7,
-			"res://src/runtime/rooms/side_kind_bands.gd": 1,
 			"res://src/runtime/bodies/afloat_bob.gd": 1,
 			"res://src/runtime/features/container_view.gd": 2,
 			"res://src/runtime/data/creature_catalogue.gd": 2,
@@ -264,7 +263,7 @@
 			"res://src/runtime/rooms/barrier_opening.gd": 2,
 			"res://src/runtime/rooms/edge_layer.gd": 2,
 			"res://src/runtime/rooms/ground_way_builder.gd": 3,
-			"res://src/runtime/rooms/room_bands.gd": 8,
+			"res://src/runtime/rooms/room_bands.gd": 2,
 			"res://src/runtime/rooms/room_borders.gd": 4,
 			"res://src/runtime/rooms/room_cliffs.gd": 21,
 			"res://src/runtime/rooms/room_faces.gd": 13,
@@ -557,7 +556,6 @@
 			"res://src/runtime/rooms/town_kit.gd": 1,
 			"res://src/runtime/rooms/way_material.gd": 1,
 			"res://src/runtime/world/barrier_preload.gd": 1,
-			"res://src/runtime/world/map_window.gd": 1,
 			"res://src/runtime/world/side_dial.gd": 1,
 			"res://src/runtime/world/world_terrain.gd": 1,
 			"res://tools/found_gd/layout/layout_pipeline.gd": 1
@@ -730,7 +728,6 @@
 			"res://tools/terrain_faults_probe.gd": "The ground audit measures relief_height() itself (checks a and h)."
 		},
 		"place_read": {
-			"res://src/runtime/rooms/room_bands.gd": "How far two rooms' floors stand apart (the band's calm and the room across's frame): built on a worker from ctx, where GroundField cannot be asked; the foot itself reads the drawn ground (site_ground()).",
 			"res://src/runtime/rooms/room_plinths.gd": "A plinth's height from the floor and the land under it: builds the plinth (its ground_beyond() reads the drawn ground).",
 			"res://src/runtime/rooms/terrain_dressing.gd": "Dressing heights between a room's floor and its neighbours' (built with the floor).",
 			"res://src/runtime/rooms/bridge_abutment.gd": "The abutments' heights from the deck's and the banks' floors: builds the walls a bridge's ends stand on.",
@@ -760,7 +757,6 @@
 			"res://src/runtime/bodies/object_variety.gd": "Model-local: an object's parts over its own floor (settle()).",
 			"res://src/runtime/rooms/room_ground_frame.gd": "In the room's own frame: wall courses over the floor, a side's lift for its ground twins, and the relief-frame hedge of rooms the land does not hold.",
 			"res://src/runtime/rooms/room_sides.gd": "Side shells and wall courses in the room's own frame (a side's lift, a course's stretch over the floor); goes with the side pieces (part D).",
-			"res://src/runtime/rooms/side_kind_bands.gd": "A band body's box lifted in the band's frame; goes with the band bodies (part D).",
 			"res://src/runtime/bodies/afloat_bob.gd": "Animation: a boat's heave on its water.",
 			"res://src/runtime/features/container_view.gd": "Model-local: a container's label and its mesh over its own origin.",
 			"res://src/runtime/data/creature_catalogue.gd": "Model-local: a creature's own rise (its look) over where it is placed.",
@@ -810,7 +806,7 @@
 			"res://src/runtime/core/quit_clock.gd": "The quit's clock [the close request's usec, the last mark's usec, the steps marked] (no static state): written as the quit proceeds, read by its report.",
 			"res://src/runtime/core/quit_exit.gd": "Whether the quit ends without the free, decided once by plan() as the quit goes ahead and read where the exit is chosen.",
 			"res://src/runtime/core/saved_store.gd": "The registry of SavedStores (weak references) QuitExit flushes: appended on the main thread as stores are made; Engine's meta so that it outlives the nodes.",
-			"res://src/runtime/rooms/band_bodies.gd": "The C++ band body library (or false) and why it is missing: loaded once on the main thread, read by every band; Engine's meta because it must not be freed before the extension unloads (the release build's double free at exit).",
+			"res://src/runtime/rooms/band_bodies.gd": "The native tile library (or false) and why it is missing: loaded once on the main thread, read by the room plans and RoomFill; Engine's meta because it must not be freed before the extension unloads (the release build's double free at exit).",
 			"res://tools/export_runner.gd": "Keeps the tool's helper (and the script it runs) alive: a Callable does not keep its object alive; one process, a tool."
 		},
 		"item_classifier": {},
@@ -879,7 +875,6 @@
 			"res://src/runtime/rooms/town_kit.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/rooms/way_material.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/barrier_preload.gd": "drain(): the exit path, waiting for its worker to stop while the server is synced.",
-			"res://src/runtime/world/map_window.gd": "_exit_tree(): KitLoad.settle(false) on the exit path: the reads under way are dropped, never waited for (FIX.1196 review).",
 			"res://src/runtime/world/side_dial.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/world_terrain.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://tools/found_gd/layout/layout_pipeline.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload."

@@ -189,7 +189,7 @@ bool shell_left_out(vec2 uv, vec3 camera, vec3 camera_dir, vec2 frag, out float 
 		float along = dot(offset, axis);
 		if (along > cut_away.x * 0.5 && along < eye_distance) {
 			vec3 on_line = look_at + axis * along;
-			float radius = (orthographic > 0.5 ? CUT_RADIUS * 2.0 : CUT_RADIUS + along * CUT_WIDENS) * cutaway;
+			float radius = (orthographic > 0.5 ? cut_width.x * cut_width.z : cut_width.x + along * cut_width.y) * cutaway;
 			float off = length(offset - axis * along);
 			float round_line = 1.0 - smoothstep(radius * 0.4, radius, off);
 			float over_line = smoothstep(-cut_under, 0.4, world_at.y - on_line.y + (cut_wander - 0.5) * cut_under);

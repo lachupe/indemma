@@ -11,12 +11,11 @@ var skirts_deferred: bool = OS.get_environment("INDEMMA_SKIRT_DEFER") != "0"
 var deferring: bool = false
 var lane := Mutex.new()
 var queue := JobQueue.new()
-var native: Object = BandBodies.native_if_wanted()
 var workers: int = BandBodies.workers_wanted()
 var held_back: bool = false
 
 func _init() -> void:
-	FastRooms.announce(native != null, BandBodies.native_wanted(), workers, BandBodies.native_missing())
+	FastRooms.announce(BandBodies.native_if_wanted() != null, BandBodies.native_wanted(), workers, BandBodies.native_missing())
 var waiting: Dictionary[int, Dictionary] = {}
 var ready: Array[int] = []
 var _urgent: Array[int] = []

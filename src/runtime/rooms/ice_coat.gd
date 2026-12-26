@@ -93,9 +93,9 @@ static func _coat_under(node: Node, over: ShaderMaterial) -> void:
 			continue
 		var shape := child as GeometryInstance3D
 		if shape != null and shape.material_overlay == null:
-			shape.material_overlay = over
+			shape.material_overlay = RockHeld.overlay(shape, over)
 		_coat_under(child, over)
 
 static func coated(shape: GeometryInstance3D) -> bool:
 	var over := shape.material_overlay as ShaderMaterial
-	return over != null and over.shader == SHADER
+	return over != null and over.shader in [SHADER, RockHeld.ICE]

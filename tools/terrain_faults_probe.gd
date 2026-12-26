@@ -392,8 +392,6 @@ static func named_class(node: Node) -> String:
 	if name == "Mouth": return "cave mouth"
 	if name == "Seam": return "cave seam"
 	if name == "Frontage": return "frontage"
-	if name.begins_with("Band") and node is MultiMeshInstance3D:
-		return "band " + str(node.get_meta("band", "?"))
 	if name.begins_with("TerrainSurface") or name.begins_with("Terrain_") or name.begins_with("ExitWarning") \
 			or name.begins_with("Hatch_") or name.begins_with("Furniture") or name.begins_with("MouthLight") or name in NOT_PIECES:
 		return "-"

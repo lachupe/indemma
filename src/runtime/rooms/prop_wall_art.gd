@@ -322,10 +322,15 @@ static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[
 	var off: Array = entry.get("props_off", [])
 	var moved: Dictionary = entry.get("props_to", {})
 	var kept: Array[Dictionary] = []
+	var baked_faded: bool = false
+	var baked_few: bool = false
 	for item: Dictionary in items:
 		var hands: bool = bool(item.get("authored", false)) or bool(item.get("by_hand", false))
 		var kind: String = PropNames.kind_of(str(item["prop"]))
 		if not hands and (kind in WALL_ART_KINDS or str(item["id"]) in off):
+			if kind in WALL_ART_KINDS:
+				baked_faded = baked_faded or bool(item.get("faded", false))
+				baked_few = baked_few or bool(item.get("few", false))
 			continue
 		if not hands and moved.has(str(item["id"])):
 			item = item.duplicate()
@@ -335,7 +340,11 @@ static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[
 		return kept
 	var index: int = 0
 	for piece: Variant in entry.get("pieces", []):
-		var art: Dictionary = piece
+		var art: Dictionary = (piece as Dictionary).duplicate()
+		if baked_faded:
+			art["faded"] = true
+		if baked_few:
+			art["few"] = true
 		var evidence: String = "FEAT.17 reading of the words (data/props/murals.json walls): \"%s\"" % str(art.get("quote", ""))
 		var named: Array = art.get("sides", ["any"])
 		var medium: String = str(art.get("medium", "fresco"))

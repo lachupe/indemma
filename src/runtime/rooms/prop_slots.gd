@@ -2,6 +2,7 @@ class_name PropSlots
 extends "res://src/shared/rooms/prop_plan.gd"
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const GROUND_COVER: float = 0.4
@@ -308,6 +309,8 @@ static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dict
 			if bool((room.anchors.get(key, {}) as Dictionary).get("by_hand", false)):
 				return false
 	var slot: Dictionary = saved["slot"]
+	if bool(spec.get("holds", false)) and not MapProps.held_at(room, slot):
+		return false
 	if place == "wall":
 		if room.cave or CaveRoomField.of(room) != null or room.normals != ActiveArea.SIDE_NORMALS:
 			return false
@@ -373,15 +376,20 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			continue
 		if walled and not MapProps.walled_slot(room, candidate):
 			continue
+		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate):
+			continue
 		if usable(room, candidate, spec, taken):
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
 	if place == "corner" and bool(spec.get("between_trees", false)):
 		var trunks: Array[Vector3] = []
+		var wooded: bool = false
 		for circle: Vector3 in taken:
+			wooded = wooded or circle.z > CROWN
 			trunks.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE if circle.z > CROWN else circle.z))
-		for candidate: Dictionary in gap_slots(radius):
-			if usable(room, candidate, spec, trunks):
-				return candidate
+		if wooded:
+			for candidate: Dictionary in gap_slots(radius):
+				if usable(room, candidate, spec, trunks):
+					return candidate
 	return {}
 
 static func way_through(room: MapRoomView, side: int) -> bool:
@@ -393,10 +401,65 @@ const HANG_HIGHEST: float = 3.6
 const HEAD_HEIGHT: float = 1.9
 const WIDE_OPENING_HALF: float = 4.2
 const HANG_GAP: float = 0.05
+const WAY_SLACK: float = 0.3
+const SEAT_STEP: float = 0.4
+const SEAT_APART: float = 1.2
+const HELD_LEAST: float = 0.8
+const HUNG_LEAST: float = 0.5
+const SPAN_GAP: float = 0.12
 const MOUNT_IRON := Color(0.2, 0.23, 0.25)
 
 static func model_hangs(model: String) -> bool:
 	return bool(NatureKit.entry_of(model).get("hangs", false))
+
+const FACES_META: StringName = &"held_faces"
+
+static func hold_faces(room: MapRoomView, catalogue: MapCatalogue, sides: Array[Dictionary]) -> void:
+	var drawn: Array[float] = UNIT_FACES
+	if catalogue != null and catalogue.layout != null and catalogue.layout.room_table.has(room.id):
+		drawn = wall_faces(catalogue.layout, room.id)
+	var faces: Array[float] = []
+	for side: int in range(4):
+		var rough: bool = room.cave or CaveRoomField.of(room) != null or str(sides[side]["kind"]) != "stone" \
+			or (side < room.cave_sides.size() and not room.cave_sides[side].is_empty())
+		faces.append(Grid.SIZE / 2.0 if rough else drawn[side] - HANG_GAP)
+	room.set_meta(FACES_META, faces)
+
+static func held_face(room: MapRoomView, side: int) -> float:
+	if room == null or side < 0 or side >= 4 or not room.has_meta(FACES_META):
+		return Grid.SIZE / 2.0
+	var faces: Array[float] = room.get_meta(FACES_META)
+	return faces[side]
+
+static func on_face(room: MapRoomView, slot: Dictionary) -> Dictionary:
+	var side: int = int(slot.get("side", -1))
+	if side < 0 or room == null or slot.has("off_wall"):
+		return slot
+	var face: float = held_face(room, side)
+	if face >= Grid.SIZE / 2.0:
+		return slot
+	var back: Vector3 = room.normals[side]
+	var at: Vector3 = slot["position"]
+	var seated: Dictionary = slot.duplicate()
+	seated["position"] = at + back * (face - at.dot(back))
+	return seated
+
+static func corner_touched(room: MapRoomView, slot: Dictionary, width: float) -> Dictionary:
+	var at: Vector3 = slot["position"]
+	if int(slot.get("side", -1)) >= 0 or slot.has("hang_clear") or absf(at.x) < 0.01 or absf(at.z) < 0.01:
+		return slot
+	var face: float = minf(held_face(room, side_towards(room, Vector3(signf(at.x), 0.0, 0.0))), held_face(room, side_towards(room, Vector3(0.0, 0.0, signf(at.z)))))
+	var back: float = face - width / (2.0 * sqrt(2.0)) - SPAN_GAP
+	var touched: Dictionary = slot.duplicate()
+	touched["position"] = Vector3(signf(at.x) * back, at.y, signf(at.z) * back)
+	return touched
+
+static func held_top(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, slot: Dictionary) -> float:
+	if room == null or catalogue == null or overlay == null or room.sky == BakedRooms.OPEN or room.aloft:
+		return 0.0
+	var at: Vector3 = slot["position"]
+	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(at.x, 0.0, at.z)) - at.y
+	return top - HANG_GAP if top > HELD_LEAST else 0.0
 
 static func hang_top(wanted: float) -> float:
 	return minf(wanted, minf(HANG_HIGHEST, MapRoof.BASE - MapRoof.CLEARANCE))
@@ -413,6 +476,99 @@ static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: 
 		return RoomBuild.wall_run(facts, along - radius, along + radius)
 	var wide: bool = room != null and side < room.wide_sides.size() and room.wide_sides[side]
 	return beside_opening(sides, slot, normal, radius, WIDE_OPENING_HALF if wide else OPENING_HALF)
+
+static func nearest_side(room: MapRoomView, at: Vector3) -> int:
+	var side: int = 0
+	for other: int in range(1, room.normals.size()):
+		if at.dot(room.normals[other]) > at.dot(room.normals[side]):
+			side = other
+	return side
+
+static func into_way(catalogue: MapCatalogue, room: MapRoomView, seat: Vector3, centre: Vector3, reach: float) -> bool:
+	var side: int = nearest_side(room, seat)
+	if side >= room.open_sides.size() or not (room.open_sides[side] \
+			or bool(BakedEdges.closure_on(catalogue, room.id, side)["opening"])):
+		return false
+	var normal: Vector3 = room.normals[side]
+	var wide: bool = side < room.wide_sides.size() and room.wide_sides[side]
+	return absf(centre.dot(Vector3(-normal.z, 0.0, normal.x))) - reach < (WIDE_OPENING_HALF if wide else OPENING_HALF) - WAY_SLACK
+
+static func reaches_way(catalogue: MapCatalogue, room: MapRoomView, holder: Node3D) -> bool:
+	if room == null:
+		return false
+	var side: int = nearest_side(room, holder.position)
+	var tangent := Vector3(-room.normals[side].z, 0.0, room.normals[side].x)
+	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		var drawn := node as MeshInstance3D
+		if not drawn.has_meta("hung"):
+			continue
+		var box: AABB = NatureMeshes.relative_transform(drawn, room) * drawn.get_aabb()
+		if into_way(catalogue, room, holder.position, box.get_center(), absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5):
+			return true
+	return false
+
+static func in_turn(by_side: Array[Array], longer: bool) -> Array[Dictionary]:
+	var rounds: int = 4
+	for slots: Array in by_side:
+		rounds = maxi(rounds, slots.size() if longer else 4)
+	var queue: Array[Dictionary] = []
+	for i: int in range(rounds):
+		for slots: Array in by_side:
+			if i < slots.size():
+				queue.append(slots[i])
+	return queue
+
+static func kept_clear(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView,
+		taken: Array[Vector3], holder: Node3D, catalogue: MapCatalogue, records: Array[Dictionary]) -> Node3D:
+	if not reaches_way(catalogue, room, holder):
+		return holder
+	holder.free()
+	return reseat(group, spec, appearance, slot, item, room, taken, records, catalogue)
+
+static func tried(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView) -> Node3D:
+	var holder: Node3D = MapProps.place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
+	if (MapProps.mounted(holder) and not MapProps.walled_slot(room, slot)) or MapProps.floor_piece_in_air(room, holder, slot, float(spec.get("footprint", 0.5))):
+		holder.free()
+		return null
+	holder.scale = Vector3.ONE * MapProps.under_eaves(room, holder, float(item.get("scale", 1.0)))
+	return holder
+
+static func reseat(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView,
+		taken: Array[Vector3], records: Array[Dictionary], catalogue: MapCatalogue) -> Node3D:
+	var side: int = int(slot.get("side", -1))
+	if side < 0:
+		side = nearest_side(room, slot["position"])
+	var normal: Vector3 = room.normals[side]
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var from: Vector3 = slot["position"]
+	var radius: float = float(spec.get("footprint", 0.5))
+	for offset: float in seats_beside(from.dot(tangent)):
+		var seat: Dictionary = wall_slot(room, normal, offset, Grid.SIZE / 2 - from.dot(normal), {"side": side, "lane_ok": true})
+		if seat.is_empty() or way_through(room, side) or not clear_of_opening(room, [], seat, radius) or in_stairwell(room, seat["position"], radius) \
+				or not MapProps.unoccupied_by(footprints(spec, seat), taken) or not apart(records, item, seat["position"]):
+			continue
+		var holder: Node3D = tried(group, spec, appearance, seat, item, room)
+		if holder == null:
+			continue
+		if not reaches_way(catalogue, room, holder):
+			slot.merge(seat, true)
+			return holder
+		holder.free()
+	return null
+
+static func apart(records: Array[Dictionary], item: Dictionary, at: Vector3) -> bool:
+	return records.all(func(record: Dictionary) -> bool:
+		return record["item"] != item["id"] or (record["position"] as Vector3).distance_to(at) >= SEAT_APART)
+
+static func seats_beside(offset: float) -> Array[float]:
+	var found: Array[float] = []
+	var own: float = -1.0 if offset < 0.0 else 1.0
+	for way: float in [own, -own]:
+		var from: float = absf(offset) - (SEAT_STEP if way == own else 0.0)
+		while from >= 0.0:
+			found.append(way * from)
+			from -= SEAT_STEP
+	return found
 
 static func add_mount(parent: Node3D, mount: String, top: Vector3) -> void:
 	if not mount in ["plate", "arm"]:
