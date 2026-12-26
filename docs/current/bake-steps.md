@@ -190,7 +190,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7sy | verify of the sides | Python | not timed | 7s's files, 5's and 7c's land, 7's edges | verdict pieces |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
-| 7ky | verify of the caves | Python | not timed | `cave_shell.bin` | verdict pieces |
+| 7ky | verify of the caves | Python | not timed | `cave_shell.bin`, `edges.json.gz` | verdict pieces |
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, `heights_report`, 7s's receipt book, the surface piece | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
@@ -200,7 +200,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8y | verify of the pieces | Python | not timed | 3r's rooms, 8w's and 8x's files, 5's, 7's, 7c's and 7k's; store baked layout, `baked_export` | verdict pieces |
 | 8g | far rasters | Godot (`bake/steps/far_rasters.gd`) | 4 s; 170 s with a cold Godot start | world files; store baked layout | store `far_rasters.layer`, `.meta` |
 | 8f | far levels | Python + Godot (`bake/steps/far_tiles.gd`) | 368-1055 s | world files; store layout, land tiles, paint tiles, rasters | `far_levels.0-3.bin` **E**; tile kinds, `land_drawn` kinds |
-| 8n | place pictures | Python | not timed | store `land_drawn` kinds, paint tiles, `paint.secret`, land tiles, rasters, layout | `land_place.bin` **E**; store `land_place.tile` |
+| 8n | place pictures | Python | not timed | store `land_drawn` kinds, paint tiles, `paint.secret`, land tiles, rasters, layout | `land_place.N.bin` **E**; store `land_place.tile` |
 | 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.floor_numbers`, `.file`, `.held` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
@@ -334,7 +334,9 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: decides every side of every room once: closed, open, opening, door, way up or down, its wall kit and door model
   (`bake/edges/transform_edges.py`; per room `bake/edges/per_room.py:392`). A side whose answer depends on the land (a
-  river's bank, a shore) is listed under every possible answer (`land_if`); 6e answers it later.
+  river's bank, a shore) is listed under every possible answer (`land_if`); 6e answers it later. Two faces of one way carry
+  their window in one place (`bake/edges/way_sides.py`): the middle of the stretch two touching rooms share, else (across a
+  gap or apart) the middle of the room's own side.
 - **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props; the data files of row `edges`.
 - **Writes**: `edges.json.gz`/`.var` (read by 5) and 14 kinds (`edge`, `door`, `exit_door`, `side_row`, `frame`,
   `edge_land`, `edge_room`, `edge_reads`...), read by 6e and through it by everything after.
@@ -604,7 +606,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 ### 8n: the near land as place pictures
 
-- **Does** (`bake/far/land_place.py`, the format in `bake/far/land_place_file.py`, version 2): makes 12 layers for every tile of
+- **Does** (`bake/far/land_place.py`, the format in `bake/far/land_place_file.py`, version 4): makes 12 layers for every tile of
   256 units that has land within 16 cells of an outdoor room: shares of 12 materials, water and snow facts, the cliff's tone, shares of 12
   spot kinds with their reach, the ways and the marks, the near tone (one whole picture of 528 half-unit texels a side, the tile with its apron) and the far tone and the cliff (1 unit); all
   three are WebP pictures (`TONE_QUALITY` 96). Beside a tile stand its patches: what the game lays when it shows a secret walk or a

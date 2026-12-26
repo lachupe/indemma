@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from bake.room_rules.room_facts import reads, words
-from bake.shared import dry_ground
+from bake.shared import dry_ground, wood_city
 
 ROCK_FLOOR = "CAVERN"
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")
@@ -53,7 +53,7 @@ class Floors:
         if rid in self.rock_floors:
             return ROCK_FLOOR
         own = self.catalogue.field(rid, "terrain", "FIELD")
-        if own != "INDOORS" and own not in dry_ground.WATERS:
+        if own not in ("INDOORS", wood_city.CITY) and own not in dry_ground.WATERS:
             return own
         natural = self.natural_terrain(rid)
         return own if not natural else natural
@@ -81,7 +81,7 @@ class Floors:
 
     def water_terrain(self, rid, fallback=""):
         own = self.catalogue.field(rid, "terrain", fallback)
-        return own if own not in dry_ground.WATERS else self.natural_terrain(rid) or own
+        return own if own != wood_city.CITY and own not in dry_ground.WATERS else self.natural_terrain(rid) or own
 
     def dry(self, rid):
         return self.dry_rooms.get(rid, "") if self.catalogue.field(rid, "terrain") in dry_ground.WATERS else ""
@@ -95,10 +95,19 @@ class Floors:
             return self.way_land(self.catalogue.rooms[rid]["exits"])
         if rid in self.laid_floors:
             return ""
+        if self.city_lawn(rid):
+            return wood_city.GROUND
         found = self.table_terrain(rid)
         if found and self.catalogue.field(rid, "terrain") == "INDOORS" and self.built_space(rid):
             return ""
         return found
+
+    def city_lawn(self, rid):
+        space = self.layout.space_of(rid)
+        if self.catalogue.field(rid, "terrain") != wood_city.CITY or space == self.layout.WORLD:
+            return False
+        terrains = [self.catalogue.field(other, "terrain") for other in self.layout.space_rooms(space) if other in self.catalogue.rooms]
+        return wood_city.is_lawn(wood_city.CITY, self.catalogue.rooms[rid]["name"], terrains)
 
     def build(self):
         c = self.catalogue

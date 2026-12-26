@@ -99,7 +99,7 @@ func surface(x: float, z: float, y_hint: float, water: bool = true) -> Dictionar
 	var ground: float = float(found.get("y", NAN))
 	if room == null:
 		room = level_room(point)
-		if room != null and (room.surfaced or CaveRoomField.of(room) != null) and not room.bridge:
+		if room != null and (room.roof_walk != null or room.surfaced or CaveRoomField.of(room) != null) and not room.bridge:
 			# A room the land holds is stood on the land under the point (DrawnGround.in_room(): the land it kept), not
 			# on its level: where the land slopes across the room, figures off its middle floated or sank (BUGHUNT 1.2).
 			# A cave's room, on its shell's floor (DrawnGround.in_room() reads it, FEAT.212), not on its level: what lay on
@@ -656,7 +656,8 @@ func level_candidates(point: Vector3) -> Array:
 			var low := Vector2(INF, INF)
 			var high := Vector2(-INF, -INF)
 			for corner: Vector3 in [Vector3(-8, 0, -8), Vector3(8, 0, -8), Vector3(8, 0, 8), Vector3(-8, 0, 8)]:
-				var world: Vector3 = view.global_transform * corner
+				var room := view as MapRoomView
+				var world: Vector3 = view.global_transform * (room.roof_walk.reach(corner) if room != null and room.roof_walk != null else corner)
 				low = Vector2(minf(low.x, world.x), minf(low.y, world.z))
 				high = Vector2(maxf(high.x, world.x), maxf(high.y, world.z))
 			for cx: int in range(floori((low.x - 0.05) / LEVEL_CELL), floori((high.x + 0.05) / LEVEL_CELL) + 1):
@@ -684,13 +685,13 @@ func level_room(point: Vector3) -> MapRoomView:
 		if view == null or not view.is_inside_tree() or not view.is_visible_in_tree():
 			continue
 		var local: Vector3 = view.global_transform.affine_inverse() * point
-		if maxf(absf(local.x), absf(local.z)) > Grid.SIZE * 0.5:
+		if not (view.roof_walk.holds(local) if view.roof_walk != null else maxf(absf(local.x), absf(local.z)) <= Grid.SIZE * 0.5):
 			continue
 		var off: float = absf(view.global_position.y + floor_offset(view) - point.y)
 		# A room the land holds is found from near its drawn ground too (surface() stands it there): a closed side drawn
 		# as a bank 3.4 over the river's level (Bend in the River, 7721) was more than half a storey off the level, and a
 		# figure standing on it found no room and swam on the bank's top.
-		if (view.surfaced or CaveRoomField.of(view) != null) and not view.bridge:
+		if (view.roof_walk != null or view.surfaced or CaveRoomField.of(view) != null) and not view.bridge:
 			off = minf(off, absf(view.global_position.y + DrawnGround.in_room(view, view.to_local(point)) - point.y))
 		if view.bridge and view.has_meta(DrawnGround.DECK_ARCH):
 			# An arched deck (BridgeArch) is stood on anywhere from its level up to the arch there.

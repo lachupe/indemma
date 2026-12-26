@@ -1251,10 +1251,10 @@ func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if view == null:
 		return {}
 	for one: Dictionary in ports.ui.hud.doors.doors():
-		var parts: Array[MeshInstance3D] = WayLid.door_leaves(view, str(one["dir"]))
+		var parts: Array[MeshInstance3D] = WayLid.shown_leaves(view, str(one["dir"]))
 		parts.append_array(WayObject.meshes_at(view, str(one["dir"])))
 		for part: MeshInstance3D in parts:
-			if part.is_inside_tree() and part.visible and box_on_screen(part, camera).has_point(point):
+			if part.is_visible_in_tree() and box_on_screen(part, camera).has_point(point):
 				return one
 	return {}
 

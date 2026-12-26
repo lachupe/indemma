@@ -86,7 +86,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | `sea_mask.bin`, `sea_mask.json` | `WorldSurface.load_sea_mask()` | the same read; ignored if its `classes_sha256` does not match `classes.bin` |
 | `heights.json` | `WorldSurface`, `HeightStory` | the same read |
 | `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | `LandPaint.take()` | when the land is configured |
-| `land_place.bin` | `LandPlace.open()`, tiles on workers | when the land is configured; tiles as the camera moves |
+| `land_place.N.bin` | `LandPlace.open()`, tiles on workers | when the land is configured; tiles as the camera moves |
 | `exits.json`, `features.json.gz`, `rule_settings.json` | `ExitDatabase`, `FeatureLayer`, `RuleSettings` | on their first use |
 
 Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`MapBake.fits()`) it is

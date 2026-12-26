@@ -32,7 +32,7 @@ from __future__ import annotations
 import math
 
 from bake.coarse_plan import plan_world as pw
-from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump
+from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump, from_walked_roof
 from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
@@ -116,7 +116,7 @@ def one_face(e, k, doors=None, landing=False):
     if isinstance(p, dict) and p.get("face") in ("a", "b"):
         out["portal"] = dict(p, face="a" if p["face"] == k else ACROSS)
     if landing and not e.get("exit_" + k) and e.get("exit_" + o):
-        for field in ("portal", "doorway", "door", "discovery", "passage", "way_kind", "one_way", "one_way_kind", "high_face", "narrows", "kit_across"):
+        for field in ("portal", "doorway", "door", "discovery", "passage", "way_kind", "one_way", "one_way_kind", "high_face", "narrows", "kit_across", "climb_doorway", "doorway_prop", "arch"):
             out.pop(field, None)
         classes = str(e.get("class_pair", "")).split("/")[0].split(">")
         out.update(kind="closed", kind_by="no exit", class_pair="%s>/none" % (classes[0 if k == "a" else -1]))
@@ -212,7 +212,7 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
                     through.setdefault(face_key(*f), face_key(*faces(e)[1 if k == "a" else 0]))
                 continue
             laid.add(f)
-            out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off)))
+            out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off) or from_walked_roof(e, k)))
     return side_wall_openings.mark(world, out)
 
 
