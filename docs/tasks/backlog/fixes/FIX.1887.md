@@ -48,7 +48,7 @@ test_edges_houses.py for the rule; tools/quick_gate.sh --landing; the shipped la
 ## Handoff / resume
 
 Updated: 2026-12-26
-Commit: b9cfebfb0172a3d1b84fc154183ce0b743b6d821 on fix/no-roof-over-shell-rooms-1226, on top of MAPEDIT.891's branch
+Commit: a43ef063f06417e7f9a1278b84502bde876f43c9 on fix/no-roof-over-shell-rooms-1226, on top of MAPEDIT.891's branch (the reviewed b9cfebfb01 plus one commit that changes no file)
 Implemented: MapBuildings.housed() asks the cave shell's own record; 120746, 7593, 98628, 17282 and 110128 lose their building, 112597 keeps it.
 Validation: test_edges_houses.py; quick_gate --landing passed on the rented machine; independent review: land (<storage>/topics/six-lids-1226/review-1887.md).
 Next action: land after MAPEDIT.891, in a bake.
