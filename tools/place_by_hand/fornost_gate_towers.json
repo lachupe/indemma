@@ -33,22 +33,6 @@
 				"wall_kit": "old_stone_blind"
 			},
 			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): A Dimly-lit Sanctuary, the tower room over the chapel. Undo: drop this line (spec fornost-gate-towers)."
-		},
-		{
-			"room": "map:17856",
-			"frame": "space:fornost-erain",
-			"fields": {
-				"wall_kit": "old_stone_ruined"
-			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Tower at the Gate, \"the top of this old, crumbling tower ... heavily patched\": the worn battlement. Undo: drop this line (spec fornost-gate-towers)."
-		},
-		{
-			"room": "map:17860",
-			"frame": "space:fornost-erain",
-			"fields": {
-				"wall_kit": "old_stone_ruined"
-			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Tower at the Gate, the western top, the same words: the worn battlement. Undo: drop this line (spec fornost-gate-towers)."
 		}
 	]
 }
