@@ -101,3 +101,7 @@ The user: "Well, dressing is fine, we need the walls, layout, room scales etc do
 ## Scale study of the orc caves (12-26)
 
 Study of 18 orc cave places (360 rooms, 197 to change): storage topics/goblin-shape/round-1226/scale/study-caves.md. Decided by the session on its recommendation, to be judged by the user in pictures: a narrow tunnel is 4 to 5 m wide (today 7, or 15 with a stair), a low roof 2.2 to 2.6; Goblin-town's cave 9417 keeps its cell. Building: job 36 sizes, roofs, vaults and rock walls (feat/orc-shape-776-1226), job 37 narrow ways and chamber rule in the cave shell (feat/cave-narrow-ways-776-1226). First sample for the user: emyn-nu-fuin-2. Outposts and troll caves: study job 35 runs.
+
+## Sizes and roofs of 18 cave places built (2026-12-26)
+
+Branch feat/orc-shape-776-1226 @ 483d32f99d, pushed, not baked: room sizes, roofs, vaults and rock walls of the orc caves outside Moria by the words of their rooms (study scale/study-caves.md in storage/topics/goblin-shape/round-1226). The Nether Route's hold is back up one storey so 112166 down to 112167 meets. 631 tests OK. Open: overlay_check lets floor pieces stand only up to 8 units from a room's middle, so in halls wider than one cell wall pieces stop short of the wall (limit should come from the room's own size); chamber and narrow-way rows wait for the cave shell change (job 37); 71 rooms of outposts, holds and troll caves follow.
