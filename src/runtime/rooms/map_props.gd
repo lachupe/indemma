@@ -339,7 +339,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			size = under_eaves(room, holder, size)
 		holder.scale = Vector3.ONE * size
 		if not fixed:
-			holder = PropSlots.kept_clear(group, spec, appearance, slot, item, room, taken, holder)
+			holder = PropSlots.kept_clear(group, spec, appearance, slot, item, room, taken, holder, catalogue, records)
 			if holder == null:
 				fates.erase(str(item["id"]))
 				PropAmounts.unplaced(item, name, unplaced, fates, "no free wall clear of a way")
@@ -602,7 +602,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 	var by_side: Array[Array] = []
 	for side: int in range(4):
 		var slots: Array[Dictionary] = []
-		var closure: Dictionary = KnownExits.closure_on(catalogue, room.id, side)
+		var closure: Dictionary = BakedEdges.closure_on(catalogue, room.id, side)
 		var open: bool = (side < room.open_sides.size() and room.open_sides[side]) or bool(closure["opening"])
 		if side < room.boundary_styles.size() and (room.boundary_styles[side] != "none" or room.bridge) \
 				and RoomSides.walled(room, side, open, room.doors.has(Grid.SIDES[side]) or bool(closure["door"])):
@@ -627,11 +627,11 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		var slot: Dictionary = queue.pop_front()
 		var holder: Node3D = null
 		if slot.has("refused"):
-			holder = PropSlots.reseat(group, spec, appearance, slot, item, room, taken)
+			holder = PropSlots.reseat(group, spec, appearance, slot, item, room, taken, records, catalogue)
 		elif PropSlots.clear_of_opening(room, [], slot, radius) and not PropSlots.way_through(room, slot["side"]) and not PropSlots.in_stairwell(room, slot["position"], radius) \
 				and unoccupied_by(PropSlots.footprints(spec, slot), taken):
 			holder = PropSlots.tried(group, spec, appearance, slot, item, room)
-			if holder != null and PropSlots.reaches_way(room, holder):
+			if holder != null and PropSlots.reaches_way(catalogue, room, holder):
 				queue.append(slot.merged({"refused": true}))
 				holder.free()
 				continue

@@ -34,7 +34,7 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id)
 		MapProps.build(view, catalogue, overlay)
-		check_room(view, id, found)
+		check_room(catalogue, view, id, found)
 		view.free()
 	print("hung pieces on the map: %d rooms asked, %d pieces, %d reach into a way in %d rooms, %d of their props found no place" % [
 		ids.size(), found["pieces"], found["reaching"], (found["rooms"] as Dictionary).size(), found["unplaced"]])
@@ -42,7 +42,7 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(int(found["reaching"]) == 0, "No hung piece reaches into the way through a side: %d do, in rooms %s" % [
 		found["reaching"], str((found["rooms"] as Dictionary).keys())])
 
-func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
+func check_room(catalogue: MapCatalogue, view: MapRoomView, id: String, found: Dictionary) -> void:
 	if not view.has_node("Props"):
 		return
 	var props: Node = view.get_node("Props")
@@ -53,7 +53,7 @@ func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 			continue
 		var hung: int = child.find_children("*", "MeshInstance3D", true, false).filter(func(node: Node) -> bool: return node.has_meta("hung")).size()
 		found["pieces"] += hung
-		if hung > 0 and PropSlots.reaches_way(view, child as Node3D):
+		if hung > 0 and PropSlots.reaches_way(catalogue, view, child as Node3D):
 			found["reaching"] += 1
 			found["rooms"][id] = true
 			print("in a way: room %s %s at %s" % [id, child.get_meta("kind", ""), str((child as Node3D).position)])

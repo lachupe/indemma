@@ -423,15 +423,16 @@ static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 			side = other
 	return side
 
-static func into_way(room: MapRoomView, seat: Vector3, centre: Vector3, reach: float) -> bool:
+static func into_way(catalogue: MapCatalogue, room: MapRoomView, seat: Vector3, centre: Vector3, reach: float) -> bool:
 	var side: int = nearest_side(room, seat)
-	if side >= room.open_sides.size() or not room.open_sides[side]:
+	if side >= room.open_sides.size() or not (room.open_sides[side] \
+			or bool(BakedEdges.closure_on(catalogue, room.id, side)["opening"])):
 		return false
 	var normal: Vector3 = room.normals[side]
 	var wide: bool = side < room.wide_sides.size() and room.wide_sides[side]
 	return absf(centre.dot(Vector3(-normal.z, 0.0, normal.x))) - reach < (WIDE_OPENING_HALF if wide else OPENING_HALF) - WAY_SLACK
 
-static func reaches_way(room: MapRoomView, holder: Node3D) -> bool:
+static func reaches_way(catalogue: MapCatalogue, room: MapRoomView, holder: Node3D) -> bool:
 	if room == null:
 		return false
 	var side: int = nearest_side(room, holder.position)
@@ -441,7 +442,7 @@ static func reaches_way(room: MapRoomView, holder: Node3D) -> bool:
 		if not drawn.has_meta("hung"):
 			continue
 		var box: AABB = NatureMeshes.relative_transform(drawn, room) * drawn.get_aabb()
-		if into_way(room, holder.position, box.get_center(), absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5):
+		if into_way(catalogue, room, holder.position, box.get_center(), absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5):
 			return true
 	return false
 
@@ -457,11 +458,11 @@ static func in_turn(by_side: Array[Array], longer: bool) -> Array[Dictionary]:
 	return queue
 
 static func kept_clear(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView,
-		taken: Array[Vector3], holder: Node3D) -> Node3D:
-	if not reaches_way(room, holder):
+		taken: Array[Vector3], holder: Node3D, catalogue: MapCatalogue, records: Array[Dictionary]) -> Node3D:
+	if not reaches_way(catalogue, room, holder):
 		return holder
 	holder.free()
-	return reseat(group, spec, appearance, slot, item, room, taken)
+	return reseat(group, spec, appearance, slot, item, room, taken, records, catalogue)
 
 static func tried(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView) -> Node3D:
 	var holder: Node3D = MapProps.place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
@@ -472,7 +473,7 @@ static func tried(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	return holder
 
 static func reseat(group: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, item: Dictionary, room: MapRoomView,
-		taken: Array[Vector3]) -> Node3D:
+		taken: Array[Vector3], records: Array[Dictionary], catalogue: MapCatalogue) -> Node3D:
 	var side: int = int(slot.get("side", -1))
 	if side < 0:
 		side = nearest_side(room, slot["position"])
@@ -483,20 +484,20 @@ static func reseat(group: Node3D, spec: Dictionary, appearance: String, slot: Di
 	for offset: float in seats_beside(from.dot(tangent)):
 		var seat: Dictionary = wall_slot(room, normal, offset, Grid.SIZE / 2 - from.dot(normal), {"side": side, "lane_ok": true})
 		if seat.is_empty() or way_through(room, side) or not clear_of_opening(room, [], seat, radius) or in_stairwell(room, seat["position"], radius) \
-				or not MapProps.unoccupied_by(footprints(spec, seat), taken) or not apart(group, item, seat["position"]):
+				or not MapProps.unoccupied_by(footprints(spec, seat), taken) or not apart(records, item, seat["position"]):
 			continue
 		var holder: Node3D = tried(group, spec, appearance, seat, item, room)
 		if holder == null:
 			continue
-		if not reaches_way(room, holder):
+		if not reaches_way(catalogue, room, holder):
 			slot.merge(seat, true)
 			return holder
 		holder.free()
 	return null
 
-static func apart(group: Node3D, item: Dictionary, at: Vector3) -> bool:
-	return group.get_children().all(func(other: Node) -> bool:
-		return str(other.get_meta("item", "")) != str(item["id"]) or (other as Node3D).position.distance_to(at) >= SEAT_APART)
+static func apart(records: Array[Dictionary], item: Dictionary, at: Vector3) -> bool:
+	return records.all(func(record: Dictionary) -> bool:
+		return record["item"] != item["id"] or (record["position"] as Vector3).distance_to(at) >= SEAT_APART)
 
 static func seats_beside(offset: float) -> Array[float]:
 	var found: Array[float] = []
