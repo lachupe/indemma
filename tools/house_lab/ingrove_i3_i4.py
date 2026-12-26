@@ -50,6 +50,29 @@ SIGN_AMBER = srgb_hex("#a67c46")
 POTTERY_CLAY = srgb_hex("#9e6244")
 POTTERY_GLAZE = srgb_hex("#527477")
 REED_GOLD = srgb_hex("#b89d5b")
+FLOUR_WHITE = srgb_hex("#ddd8cc")
+FLOUR_DUST = srgb_hex("#c7bfb0")
+GLASS_TEAL = srgb_hex("#699392")
+GLASS_AMBER = srgb_hex("#b68646")
+GLASS_GREEN = srgb_hex("#6d8b63")
+LANTERN_GLOW = srgb_hex("#f7cc78")
+BRASS = srgb_hex("#b99249")
+WOOL_RED = srgb_hex("#874138")
+WOOL_BLUE = srgb_hex("#455a6f")
+WOOL_OCHRE = srgb_hex("#b28b4a")
+SMOKED_MEAT = srgb_hex("#52312a")
+MEAT_DARK = srgb_hex("#3e241f")
+BRICK_WARM = srgb_hex("#8f5944")
+BREAD_CRUST = srgb_hex("#b68042")
+EMBER_GLOW = srgb_hex("#ff7b24")
+STOVE_BROWN = srgb_hex("#5e3926")
+STOVE_RUSSET = srgb_hex("#77462d")
+QUILT_ROSE = srgb_hex("#9c5856")
+QUILT_CREAM = srgb_hex("#d9ceb8")
+BABY_BLUE = srgb_hex("#89a6b8")
+BABY_ROSE = srgb_hex("#c5969c")
+BABY_SAGE = srgb_hex("#8ea48b")
+DIAPER_WHITE = srgb_hex("#e4e0d6")
 
 
 def _collar(
@@ -295,6 +318,259 @@ def build_curio_shelves_relics() -> WatertightMesh:
     return mesh
 
 
+def build_flask_table() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            lx = sx * 0.52
+            lz = sz * 0.27
+            mesh.add_box(lx - 0.045, 0.0, lz - 0.045, lx + 0.045, 0.72, lz + 0.045, OAK_DARK)
+    for sz in (-1.0, 1.0):
+        mesh.add_box(-0.49, 0.60, sz * 0.27 - 0.028, 0.49, 0.68, sz * 0.27 + 0.028, ELM_BARK)
+        mesh.add_box(-0.48, 0.16, sz * 0.27 - 0.024, 0.48, 0.22, sz * 0.27 + 0.024, OAK_DARK)
+    for sx in (-1.0, 1.0):
+        mesh.add_box(sx * 0.52 - 0.028, 0.61, -0.25, sx * 0.52 + 0.028, 0.67, 0.25, ELM_BARK)
+    mesh.add_box(-0.62, 0.70, -0.36, 0.62, 0.78, 0.36, ELM_WOOD, FLOUR_DUST, OAK_DARK)
+    flask_cols = (GLASS_TEAL, GLASS_AMBER, GLASS_GREEN, POTTERY_CLAY)
+    for row in range(3):
+        for col_i in range(6):
+            fx = -0.46 + col_i * 0.184 + (0.03 if row % 2 else -0.02)
+            fz = -0.22 + row * 0.21
+            h = 0.11 + ((row * 3 + col_i) % 4) * 0.025
+            r = 0.040 + ((row + col_i) % 2) * 0.008
+            fc = flask_cols[(row + col_i) % 4]
+            _collar(mesh, fx, fz, 0.76, 0.76 + h, r, fc, 8)
+            _collar(mesh, fx, fz, 0.75 + h, 0.79 + h, r * 0.42, OAK_DARK, 6)
+    return mesh
+
+
+def build_door_lantern_cluster() -> tuple[list[tuple[WatertightMesh, dict]], list[str]]:
+    opaque = WatertightMesh()
+    glow = WatertightMesh()
+    opaque.add_box(-1.45, 0.46, -0.05, 1.45, 0.56, 0.14, OAK_DARK, ELM_BARK, OAK_DARK)
+    for bx in (-1.15, 0.0, 1.15):
+        opaque.add_box(bx - 0.06, 0.41, -0.045, bx + 0.06, 0.49, 0.18, IRON_DARK)
+    specs = (
+        (-1.18, 0.00, 0.10, 0.19, 0.11),
+        (-0.78, 0.12, 0.12, 0.16, 0.09),
+        (-0.38, 0.04, 0.09, 0.22, 0.12),
+        (0.02, 0.14, 0.13, 0.17, 0.10),
+        (0.42, 0.02, 0.10, 0.21, 0.11),
+        (0.82, 0.10, 0.11, 0.18, 0.095),
+        (1.18, 0.05, 0.10, 0.20, 0.105),
+    )
+    for idx, (lx, y0, cz, lh, rad) in enumerate(specs):
+        rod_col = BRASS if idx % 2 else IRON_DARK
+        opaque.add_box(lx - 0.018, y0 + lh + 0.02, cz - 0.018, lx + 0.018, 0.50, cz + 0.018, rod_col)
+        _collar(opaque, lx, cz, y0 + lh, y0 + lh + 0.055, rad * 1.15, rod_col, 8)
+        _collar(opaque, lx, cz, y0, y0 + 0.04, rad * 1.05, rod_col, 8)
+        for k in range(3):
+            ang = math.tau * k / 3.0 + idx * 0.4
+            px = lx + rad * 0.88 * math.cos(ang)
+            pz = cz + rad * 0.88 * math.sin(ang)
+            opaque.add_box(px - 0.012, y0 + 0.03, pz - 0.012, px + 0.012, y0 + lh + 0.01, pz + 0.012, IRON_DARK)
+        _collar(glow, lx, cz, y0 + 0.03, y0 + lh + 0.01, rad * 0.72, LANTERN_GLOW, 8)
+    mat_opaque = {
+        "name": "ingrove_door_lantern_cluster",
+        "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": 0.25, "roughnessFactor": 0.76},
+    }
+    mat_glow = {
+        "name": "ingrove_door_lantern_cluster_glow",
+        "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.24},
+        "emissiveFactor": [1.0, 0.84, 0.52],
+        "extensions": {"KHR_materials_emissive_strength": {"emissiveStrength": 1.6}},
+    }
+    return [(opaque, mat_opaque), (glow, mat_glow)], ["KHR_materials_emissive_strength"]
+
+
+def build_flour_shop_counter() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-1.34, 0.0, -0.39, 1.34, 0.10, 0.39, OAK_DARK)
+    mesh.add_box(-1.30, 0.08, -0.36, 1.30, 0.91, 0.36, ELM_BARK, FLOUR_DUST, OAK_DARK)
+    for px in (-1.00, -0.34, 0.34, 1.00):
+        mesh.add_box(px - 0.05, 0.12, 0.33, px + 0.05, 0.88, 0.40, OAK_DARK)
+    mesh.add_box(-1.40, 0.90, -0.43, 1.40, 0.98, 0.43, ELM_WOOD, FLOUR_WHITE, OAK_DARK)
+    mesh.add_box(-1.22, 0.954, -0.26, -0.68, 1.24, 0.22, OAK_LIGHT, FLOUR_WHITE, ELM_BARK)
+    _collar(mesh, -0.24, 0.02, 0.956, 1.15, 0.21, REED_GOLD, 10)
+    mesh.add_box(0.18, 0.952, -0.24, 0.72, 1.18, 0.20, SACKCLOTH, FLOUR_WHITE, SACKCLOTH)
+    _collar(mesh, 1.04, 0.04, 0.958, 1.22, 0.14, POTTERY_CLAY, 8)
+    mesh.add_box(0.88, 0.960, -0.28, 1.20, 1.12, -0.06, IRON_DULL)
+    return mesh
+
+
+def build_wall_blanket_meat_rack() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for px in (-1.22, 0.0, 1.22):
+        mesh.add_box(px - 0.075, 0.0, -0.34, px + 0.075, 0.12, 0.34, OAK_DARK)
+        mesh.add_box(px - 0.055, 0.10, -0.07, px + 0.055, 2.20, 0.07, ELM_BARK)
+    mesh.add_box(-1.26, 0.20, -0.06, 1.26, 0.28, 0.06, OAK_DARK)
+    mesh.add_box(-1.30, 2.08, -0.08, 1.30, 2.25, 0.08, ELM_WOOD, FLOUR_DUST, OAK_DARK)
+    mesh.add_box(-1.26, 1.18, -0.065, 1.26, 1.26, 0.065, OAK_DARK)
+    mesh.add_box(-1.14, 0.62, 0.03, -0.64, 2.12, 0.13, WOOL_RED)
+    mesh.add_box(-1.06, 0.98, 0.06, -0.72, 1.14, 0.155, WOOL_OCHRE)
+    mesh.add_box(-0.56, 0.56, 0.035, -0.08, 2.12, 0.135, WOOL_BLUE)
+    mesh.add_box(-0.48, 1.46, 0.065, -0.16, 1.64, 0.16, FLOUR_DUST)
+    for k in range(5):
+        mx = 0.20 + k * 0.21
+        my0 = 1.44 if k % 2 == 0 else 1.52
+        mc = SMOKED_MEAT if k % 2 == 0 else MEAT_DARK
+        mesh.add_box(mx - 0.055, my0, 0.025, mx + 0.055, 2.14, 0.125, mc)
+        my1 = 0.64 if k % 2 == 0 else 0.72
+        mesh.add_box(mx - 0.050, my1, 0.03, mx + 0.050, 1.24, 0.13, mc)
+    return mesh
+
+
+def build_bread_stove() -> tuple[list[tuple[WatertightMesh, dict]], list[str]]:
+    opaque = WatertightMesh()
+    glow = WatertightMesh()
+    opaque.add_box(-1.60, 0.0, -0.62, 1.60, 0.18, 0.62, FIELDSTONE_DARK, FLOUR_DUST, FIELDSTONE_DARK)
+    opaque.add_box(-1.48, 0.16, -0.58, -0.68, 1.46, 0.46, BRICK_WARM, FLOUR_WHITE, FIELDSTONE_DARK)
+    opaque.add_box(0.68, 0.16, -0.58, 1.48, 1.46, 0.46, BRICK_WARM, FLOUR_WHITE, FIELDSTONE_DARK)
+    opaque.add_box(-0.74, 0.165, -0.57, 0.74, 1.44, -0.16, SOOT)
+    opaque.add_box(-0.75, 0.155, -0.17, 0.75, 0.42, 0.42, FIELDSTONE)
+    opaque.add_box(-1.54, 1.02, -0.60, 1.54, 1.18, 0.56, FIELDSTONE_LIGHT, FLOUR_WHITE, FIELDSTONE_DARK)
+    opaque.add_box(-1.38, 1.16, -0.56, 1.38, 1.88, 0.42, BRICK_WARM, FLOUR_WHITE, BRICK_WARM)
+    opaque.add_box(-0.72, 1.84, -0.52, 0.72, 2.28, 0.28, FIELDSTONE)
+    opaque.add_box(-0.48, 2.24, -0.44, 0.48, 2.65, 0.20, IRON_DARK)
+    for gx in (-0.42, -0.21, 0.0, 0.21, 0.42):
+        opaque.add_box(gx - 0.025, 0.40, 0.24, gx + 0.025, 0.86, 0.30, IRON_DARK)
+    opaque.add_box(-0.52, 0.82, 0.22, 0.52, 0.90, 0.33, IRON_DARK)
+    for lx in (-1.22, -0.94, 0.96, 1.24):
+        opaque.add_octa_cluster(np.array([lx, 1.24, 0.36], dtype=np.float64), 0.14, 0.08, 0.11, BREAD_CRUST, yaw=0.2)
+    opaque.add_box(-0.56, 1.32, 0.36, 0.56, 1.66, 0.46, IRON_DARK)
+    glow.add_box(-0.48, 0.40, -0.10, 0.48, 0.56, 0.20, EMBER_GLOW)
+    for ex, ey in ((-0.28, 0.58), (0.02, 0.62), (0.28, 0.57)):
+        glow.add_octa_cluster(np.array([ex, ey, 0.06], dtype=np.float64), 0.16, 0.09, 0.13, EMBER_GLOW, yaw=0.35)
+    mat_opaque = {
+        "name": "ingrove_bread_stove",
+        "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": 0.1, "roughnessFactor": 0.86},
+    }
+    mat_glow = {
+        "name": "ingrove_bread_stove_glow",
+        "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.3},
+        "emissiveFactor": [1.0, 0.44, 0.12],
+        "extensions": {"KHR_materials_emissive_strength": {"emissiveStrength": 2.0}},
+    }
+    return [(opaque, mat_opaque), (glow, mat_glow)], ["KHR_materials_emissive_strength"]
+
+
+def build_flour_kitchen_counter() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            lx = sx * 1.40
+            lz = sz * 0.41
+            mesh.add_box(lx - 0.065, 0.0, lz - 0.065, lx + 0.065, 0.82, lz + 0.065, OAK_DARK)
+    mesh.add_box(-1.46, 0.14, -0.44, 1.46, 0.22, 0.44, ELM_BARK, FLOUR_WHITE, OAK_DARK)
+    for sx in (-0.92, -0.34, 0.24):
+        mesh.add_box(sx - 0.20, 0.20, -0.26, sx + 0.20, 0.56, 0.26, FLOUR_WHITE)
+    mesh.add_box(-1.55, 0.80, -0.52, 1.55, 0.88, 0.52, FLOUR_DUST, FLOUR_WHITE, OAK_DARK)
+    _collar(mesh, -1.16, -0.06, 0.86, 1.12, 0.15, POTTERY_CLAY, 10)
+    _collar(mesh, -0.78, 0.12, 0.86, 1.07, 0.13, FLOUR_DUST, 10)
+    _collar(mesh, 1.14, -0.08, 0.86, 1.10, 0.14, POTTERY_CLAY, 10)
+    mesh.add_box(-0.34, 0.865, -0.24, 0.46, 0.915, 0.26, OAK_LIGHT, FLOUR_WHITE, OAK_DARK)
+    _add_rod(mesh, (-0.18, 0.94, 0.08), (0.34, 0.94, 0.10), 0.036, ELM_WOOD, 8)
+    mesh.add_octa_cluster(np.array([0.74, 0.94, 0.04], dtype=np.float64), 0.17, 0.09, 0.15, FLOUR_WHITE, yaw=0.2)
+    return mesh
+
+
+def build_family_clothesline() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        px = sx * 2.12
+        mesh.add_box(px - 0.04, 0.88, -0.04, px + 0.04, 2.52, 0.04, REED_GOLD)
+    _add_rod(mesh, (-2.20, 0.91, 0.0), (2.20, 0.91, 0.0), 0.025, REED_GOLD, 8)
+    garments = (
+        (-1.68, -0.96, 0.00, 0.94, WOOL_BLUE, 0.055),
+        (-0.84, -0.26, 0.18, 0.935, LINEN_CREAM, 0.062),
+        (-0.14, 0.36, 0.36, 0.945, WOOL_RED, 0.058),
+        (0.48, 0.92, 0.42, 0.93, BABY_BLUE, 0.060),
+        (1.04, 1.44, 0.48, 0.94, BABY_ROSE, 0.056),
+        (1.56, 1.88, 0.56, 0.935, BABY_SAGE, 0.058),
+    )
+    for x0, x1, y0, y1, col, hz in garments:
+        mesh.add_box(x0, y0, -hz, x1, y1, hz, col)
+        mid_x = (x0 + x1) * 0.5
+        mesh.add_box(mid_x - 0.025, 0.89, -hz - 0.02, mid_x + 0.025, 0.98, hz + 0.02, OAK_DARK)
+    return mesh
+
+
+def build_huge_brown_stove() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-1.80, 0.0, -1.20, 1.80, 0.24, 1.20, FIELDSTONE_DARK, STOVE_BROWN, FIELDSTONE_DARK)
+    mesh.add_box(-1.72, 0.22, -1.12, 1.72, 1.54, 1.10, STOVE_BROWN, STOVE_RUSSET, STOVE_BROWN)
+    mesh.add_box(-1.78, 1.48, -1.18, 1.78, 1.62, 1.16, STOVE_RUSSET, STOVE_BROWN, OAK_DARK)
+    for cx, cz in ((-0.92, 0.08), (0.0, -0.06), (0.92, 0.12)):
+        _collar(mesh, cx, cz, 1.57, 1.68, 0.34, IRON_DARK, 12)
+    mesh.add_box(-1.26, 0.56, 1.06, -0.32, 1.26, 1.18, IRON_DARK)
+    mesh.add_box(-0.46, 0.84, 1.15, -0.38, 1.00, 1.20, BRASS)
+    mesh.add_box(0.32, 0.52, 1.06, 1.28, 1.22, 1.18, IRON_DARK)
+    mesh.add_box(0.40, 0.82, 1.15, 0.48, 0.98, 1.20, BRASS)
+    mesh.add_box(-1.12, 1.585, -0.82, 1.12, 2.18, 0.62, STOVE_RUSSET)
+    mesh.add_box(-0.56, 2.14, -0.58, 0.56, 2.95, 0.34, STOVE_BROWN)
+    for k in range(4):
+        zoff = k * 0.008
+        _add_rod(mesh, (-1.73, 0.34 + k * 0.14, -0.66 - zoff), (-1.73, 0.34 + k * 0.14, 0.58 - zoff), 0.068, ELM_DARK, 6)
+    return mesh
+
+
+def build_cosy_oak_bed() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        lx = sx * 0.89
+        mesh.add_box(lx - 0.07, 0.0, -1.09, lx + 0.07, 1.18, -0.95, OAK_DARK)
+        mesh.add_box(lx - 0.07, 0.0, 0.95, lx + 0.07, 0.78, 1.09, OAK_DARK)
+        mesh.add_box(lx - 0.055, 0.24, -0.97, lx + 0.055, 0.42, 0.97, ELM_WOOD)
+    mesh.add_box(-0.92, 0.26, -1.10, 0.92, 1.12, -0.96, ELM_BARK)
+    mesh.add_box(-0.92, 0.22, 0.96, 0.92, 0.74, 1.10, ELM_BARK)
+    mesh.add_box(-0.88, 0.36, -0.98, 0.88, 0.62, 0.98, QUILT_CREAM)
+    mesh.add_box(-0.95, 0.46, -0.18, 0.95, 0.66, 0.99, QUILT_ROSE)
+    for px in (-0.42, 0.42):
+        mesh.add_box(px - 0.32, 0.58, -0.92, px + 0.32, 0.78, -0.50, LINEN_CREAM)
+    mesh.add_box(-0.62, 0.56, 0.78, 0.14, 0.80, 1.106, BABY_BLUE)
+    mesh.add_box(0.18, 0.60, 0.82, 0.72, 0.81, 1.095, BABY_ROSE)
+    return mesh
+
+
+def build_nursery_clutter_chest() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.72, 0.0, -0.44, 0.28, 0.54, 0.34, OAK_DARK, ELM_WOOD, OAK_DARK)
+    mesh.add_box(-0.70, 0.50, -0.46, 0.30, 0.60, 0.36, ELM_WOOD)
+    mesh.add_box(-0.56, 0.56, -0.26, -0.02, 0.74, 0.28, BABY_BLUE)
+    mesh.add_box(-0.18, 0.55, -0.18, 0.26, 0.76, 0.365, BABY_ROSE)
+    mesh.add_box(0.30, 0.0, -0.34, 0.72, 0.36, 0.16, ELM_BARK)
+    mesh.add_box(0.28, 0.34, -0.36, 0.715, 0.42, 0.18, OAK_LIGHT)
+    mesh.add_box(0.18, 0.40, -0.24, 0.66, 0.548, 0.14, BABY_SAGE)
+    mesh.add_box(-0.22, 0.004, 0.26, 0.255, 0.58, 0.46, QUILT_CREAM)
+    return mesh
+
+
+def build_baby_blanket_pile() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.58, 0.0, -0.44, 0.54, 0.09, 0.46, BABY_BLUE)
+    mesh.add_box(-0.44, 0.075, -0.48, 0.58, 0.16, 0.36, BABY_ROSE)
+    mesh.add_box(-0.28, 0.14, -0.26, 0.34, 0.22, 0.28, BABY_SAGE)
+    mesh.add_box(-0.52, 0.08, 0.06, -0.12, 0.18, 0.48, DIAPER_WHITE)
+    return mesh
+
+
+def build_diaper_clothesline() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        px = sx * 1.35
+        mesh.add_box(px - 0.09, 0.0, -0.28, px + 0.09, 0.14, 0.28, OAK_DARK)
+        mesh.add_box(px - 0.055, 0.12, -0.06, px + 0.055, 1.72, 0.06, ELM_WOOD)
+    for ly in (1.56, 1.02):
+        _add_rod(mesh, (-1.45, ly, 0.0), (1.45, ly, 0.0), 0.022, REED_GOLD, 8)
+    for row_i, ly in enumerate((1.56, 1.02)):
+        for k in range(5):
+            dx = -1.04 + k * 0.52
+            hz = 0.048 if (k + row_i) % 2 == 0 else 0.042
+            mesh.add_box(dx - 0.21, ly - 0.44, -hz, dx + 0.21, ly + 0.03, hz, DIAPER_WHITE)
+            mesh.add_box(dx - 0.025, ly - 0.02, -hz - 0.02, dx + 0.025, ly + 0.07, hz + 0.02, OAK_DARK)
+    return mesh
+
+
 def _spec_single(piece_id: str, filename: str, shape: str, batch: str, builder) -> tuple:
     return (piece_id, filename, shape, batch, "single", builder)
 
@@ -313,6 +589,18 @@ SPECS = (
     _spec_single("ingrove_simple_chair", "simple-chair.glb", "block", "I3", build_simple_chair),
     _spec_single("ingrove_curio_shelves_fornost", "curio-shelves-fornost.glb", "panel", "I3", build_curio_shelves_fornost),
     _spec_single("ingrove_curio_shelves_relics", "curio-shelves-relics.glb", "panel", "I3", build_curio_shelves_relics),
+    _spec_single("ingrove_flask_table", "flask-table.glb", "block", "I4", build_flask_table),
+    _spec_multi("ingrove_door_lantern_cluster", "door-lantern-cluster.glb", "panel", "I4", build_door_lantern_cluster),
+    _spec_single("ingrove_flour_shop_counter", "flour-shop-counter.glb", "block", "I4", build_flour_shop_counter),
+    _spec_single("ingrove_wall_blanket_meat_rack", "wall-blanket-meat-rack.glb", "block", "I4", build_wall_blanket_meat_rack),
+    _spec_multi("ingrove_bread_stove", "bread-stove.glb", "block", "I4", build_bread_stove),
+    _spec_single("ingrove_flour_kitchen_counter", "flour-kitchen-counter.glb", "block", "I4", build_flour_kitchen_counter),
+    _spec_single("ingrove_family_clothesline", "family-clothesline.glb", "panel", "I4", build_family_clothesline),
+    _spec_single("ingrove_huge_brown_stove", "huge-brown-stove.glb", "block", "I4", build_huge_brown_stove),
+    _spec_single("ingrove_cosy_oak_bed", "cosy-oak-bed.glb", "block", "I4", build_cosy_oak_bed),
+    _spec_single("ingrove_nursery_clutter_chest", "nursery-clutter-chest.glb", "block", "I4", build_nursery_clutter_chest),
+    _spec_single("ingrove_baby_blanket_pile", "baby-blanket-pile.glb", "block", "I4", build_baby_blanket_pile),
+    _spec_single("ingrove_diaper_clothesline", "diaper-clothesline.glb", "block", "I4", build_diaper_clothesline),
 )
 
 

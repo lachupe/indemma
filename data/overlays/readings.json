@@ -5971,6 +5971,50 @@
 				{"prop": "shelf", "pieces": ["ingrove_curio_shelves_relics"], "anchor": "wall", "side": "west", "along": 0.76, "off": 0.5, "up": 0.96, "facing": 0.0, "height": 1.68, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I3, 9555 Traveller's Hut, 2026-12-26): \"A varied assortment of items line the shelves, haphazardly nailed to the wall.\""}
 			],
 			"note": "FEAT.633 Ingrove I3: Traveller's Hut (9555) haphazard curio shelves clear of the west window and east doorway, keeping the Tales notice board."
+		},
+		"mume:10836235": {
+			"suppress": ["lamp", "table", "drying_herbs", "banner", "counter", "shelf"],
+			"hand": [
+				{"prop": "table", "pieces": ["ingrove_flask_table"], "anchor": "floor", "at": [-2.45, 6.95], "facing": 180, "height": 0.975, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"A small table by the wooden front door has dozens of tiny flasks resting upon it.\""},
+				{"prop": "lamp", "pieces": ["ingrove_door_lantern_cluster"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.5, "up": 3.46, "facing": 0.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"Above and around the door frame, lanterns of every shape and size hang ready for use.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_shop_counter"], "anchor": "floor", "at": [-6.95, 0.0], "facing": 90, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"On every bit of counter or cabinet or floor space in this home, some collection of goods sits covered in a light film of dust and what appears to be flour.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_shop_counter"], "anchor": "floor", "at": [-4.4, -7.4], "facing": 0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"On every bit of counter or cabinet or floor space in this home, some collection of goods sits covered in a light film of dust and what appears to be flour.\""},
+				{"prop": "banner", "pieces": ["ingrove_wall_blanket_meat_rack"], "anchor": "floor", "at": [0.0, -7.45], "facing": 0, "height": 2.25, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"Blankets hang from the walls like tapestries with racks of dried meat sitting nearby.\""},
+				{"prop": "banner", "pieces": ["ingrove_wall_blanket_meat_rack"], "anchor": "floor", "at": [4.2, -7.45], "facing": 0, "height": 2.25, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9553 In the Home of a Rotund Couple, 2026-12-26): \"Blankets hang from the walls like tapestries with racks of dried meat sitting nearby.\""}
+			],
+			"note": "FEAT.633 Ingrove I4: Rotund Couple home (9553) tiny flask table, north-door lantern cluster, flour-dusted counters and blanket/dried-meat racks keeping north and east doors clear."
+		},
+		"mume:12347571": {
+			"suppress": ["stove", "pottery", "counter", "shelf", "chest"],
+			"hand": [
+				{"prop": "stove", "pieces": ["ingrove_bread_stove"], "anchor": "floor", "at": [0.0, -7.3], "facing": 0, "height": 2.65, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"A large stove, built into the southern wall, stays lit day and night. The smell of baking bread fills the room.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [-3.4, 6.88], "facing": 180, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"Every item in this room is a strange shade of white, from the floor to the clay jars that sit on the wide counters.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [3.4, 6.88], "facing": 180, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"Every item in this room is a strange shade of white, from the floor to the clay jars that sit on the wide counters.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [-4.4, -7.35], "facing": 0, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"Every item in this room is a strange shade of white, from the floor to the clay jars that sit on the wide counters.\""},
+				{"prop": "counter", "pieces": ["ingrove_flour_kitchen_counter"], "anchor": "floor", "at": [4.4, -7.35], "facing": 0, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9554 Rotund Couple's Kitchen, 2026-12-26): \"Every item in this room is a strange shade of white, from the floor to the clay jars that sit on the wide counters.\""}
+			],
+			"note": "FEAT.633 Ingrove I4: Rotund Couple kitchen (9554) lit south bread stove and four flour-whitened clay-jar counters (below 1.17 m window sill) clearing west and east doors."
+		},
+		"mume:4059881": {
+			"suppress": ["table", "clothesline", "stove"],
+			"hand": [
+				{"prop": "table", "pieces": ["ingrove_simple_table"], "anchor": "floor", "at": [-4.2, 2.35], "facing": 90, "height": 0.78, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-4.2, 3.6], "facing": 180, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "chair", "pieces": ["ingrove_simple_chair"], "anchor": "floor", "at": [-5.25, 2.35], "facing": 90, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"As soon as leaving the doorway, the dining table blocks the path.\""},
+				{"prop": "banner", "pieces": ["ingrove_family_clothesline"], "anchor": "ceiling", "at": [-1.0, 0.0], "facing": 90, "drop": 0.0, "height": 2.52, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"a clothes line threatens to decapitate anyone taller than a hobbit... clothes on the line clearly belong to children as well as adults.\""},
+				{"prop": "stove", "pieces": ["ingrove_huge_brown_stove"], "anchor": "floor", "at": [4.2, 0.0], "facing": 270, "height": 2.95, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9557 Simple Abode, 2026-12-26): \"a huge, brown stove takes up most of the room.\""}
+			],
+			"note": "FEAT.633 Ingrove I4: Simple Abode (9557) offset dining table/chairs, rafter-hung family clothesline (bottom 1.63 m > StandClear.HIGH) and huge brown stove clearing west doorway and stand (0,0)."
+		},
+		"mume:6456255": {
+			"suppress": ["bed", "clothesline"],
+			"hand": [
+				{"prop": "bedroll", "pieces": ["ingrove_cosy_oak_bed"], "anchor": "floor", "at": [-3.2, 6.1], "facing": 180, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9567 Cosy Home, 2026-12-26): \"A sturdy bed made from solid oak lies here, covered in warm blankets.\""},
+				{"prop": "chest", "pieces": ["ingrove_nursery_clutter_chest"], "anchor": "floor", "at": [-2.8, -6.5], "facing": 0, "height": 0.76, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9567 Cosy Home, 2026-12-26): \"Baby clothes and blankets are flung over the furniture and on the floor.\""},
+				{"prop": "rug", "pieces": ["ingrove_baby_blanket_pile"], "anchor": "floor", "at": [-2.4, 1.8], "facing": 45, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9567 Cosy Home, 2026-12-26): \"Baby clothes and blankets are flung over the furniture and on the floor.\""},
+				{"prop": "banner", "pieces": ["ingrove_diaper_clothesline"], "anchor": "floor", "at": [-7.1, 0.0], "facing": 90, "height": 1.72, "tint": "none", "evidence": "by hand: FEAT.633 (Ingrove I4, 9567 Cosy Home, 2026-12-26): \"Hanging in the back of the house are diapers, drying from a recent washing.\""}
+			],
+			"note": "FEAT.633 Ingrove I4: Cosy Home (9567) solid oak bed with baby blankets, overflowing chest/stool, low floor blanket pile (0.22 m < StandClear.LOW) and rear diaper drying frame clearing east doorway."
 		}
 	},
 	"schema": 2,

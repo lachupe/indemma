@@ -27,9 +27,21 @@ PARTS = (
     ("ingrove_simple_chair", "simple-chair.glb", "block", "I3"),
     ("ingrove_curio_shelves_fornost", "curio-shelves-fornost.glb", "panel", "I3"),
     ("ingrove_curio_shelves_relics", "curio-shelves-relics.glb", "panel", "I3"),
+    ("ingrove_flask_table", "flask-table.glb", "block", "I4"),
+    ("ingrove_door_lantern_cluster", "door-lantern-cluster.glb", "panel", "I4"),
+    ("ingrove_flour_shop_counter", "flour-shop-counter.glb", "block", "I4"),
+    ("ingrove_wall_blanket_meat_rack", "wall-blanket-meat-rack.glb", "block", "I4"),
+    ("ingrove_bread_stove", "bread-stove.glb", "block", "I4"),
+    ("ingrove_flour_kitchen_counter", "flour-kitchen-counter.glb", "block", "I4"),
+    ("ingrove_family_clothesline", "family-clothesline.glb", "panel", "I4"),
+    ("ingrove_huge_brown_stove", "huge-brown-stove.glb", "block", "I4"),
+    ("ingrove_cosy_oak_bed", "cosy-oak-bed.glb", "block", "I4"),
+    ("ingrove_nursery_clutter_chest", "nursery-clutter-chest.glb", "block", "I4"),
+    ("ingrove_baby_blanket_pile", "baby-blanket-pile.glb", "block", "I4"),
+    ("ingrove_diaper_clothesline", "diaper-clothesline.glb", "block", "I4"),
 )
 
-EMISSIVE_PIECES: set[str] = set()
+EMISSIVE_PIECES: set[str] = {"ingrove_door_lantern_cluster", "ingrove_bread_stove"}
 FLOOR_PIECES = {
     "ingrove_watchtower_leaf_blind",
     "ingrove_watch_post_bench",
@@ -37,11 +49,25 @@ FLOOR_PIECES = {
     "ingrove_warrior_cot",
     "ingrove_simple_table",
     "ingrove_simple_chair",
+    "ingrove_flask_table",
+    "ingrove_flour_shop_counter",
+    "ingrove_wall_blanket_meat_rack",
+    "ingrove_bread_stove",
+    "ingrove_flour_kitchen_counter",
+    "ingrove_huge_brown_stove",
+    "ingrove_cosy_oak_bed",
+    "ingrove_nursery_clutter_chest",
+    "ingrove_baby_blanket_pile",
+    "ingrove_diaper_clothesline",
 }
 
 PLOT_FILES = {
     "mume:5627725": ("house-plank-kept-beorning-2.1.3.0.1-s1-100x100-0.0.e275x340.w275x340.xn-n_in.held0to1600-e_in.corner1600.up460-s_corner1600.json", "0.0", (0.0, 0.0)),
     "mume:8643013": ("hut-plank-kept-beorning-0.2.1.2.1-s1-100x100-0.0.e275x340.xns-n_in.held0to1600.corner0-w_corner0.json", "0.0", (0.0, 0.0)),
+    "mume:10836235": ("house-plank-kept-beorning-2.2.0.1.1-s1-100x100-0.0.n275x340-1.0.e275x340.xs-s_in.held0to1600.corner1600.json", "0.0", (0.0, 0.0)),
+    "mume:12347571": ("house-plank-kept-beorning-2.2.0.1.1-s1-100x100-0.0.n275x340-1.0.e275x340.xs-s_in.held0to1600.corner1600.json", "1.0", (16.0, 0.0)),
+    "mume:4059881": ("house-plank-kept-beorning-3.1.0.1.0-s1-100x100-0.0.w275x340.xs-n_in.corner1600-e_corner0.json", "0.0", (0.0, 0.0)),
+    "mume:6456255": ("house-plank-kept-beorning-0.2.1.1.0-s1-100x100-0.0.e275x340.xns-s_in.held0to800.corner0-w_in.corner1600.json", "0.0", (0.0, 0.0)),
 }
 
 OUT = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
@@ -179,14 +205,19 @@ class IngroveI3I4Test(unittest.TestCase):
                 kind = spec_map[piece_id][4]
                 if kind == "single":
                     parts = parts_of(spec_map[piece_id][5]())
-                    joined, waiting = {0}, [0]
-                    while waiting:
-                        cur = parts[waiting.pop()]
-                        for other in set(range(len(parts))) - joined:
-                            if pierces(cur, parts[other]) or pierces(parts[other], cur):
-                                joined.add(other)
-                                waiting.append(other)
-                    self.assertEqual(len(joined), len(parts), f"{filename} has disconnected parts")
+                else:
+                    plist, _exts = spec_map[piece_id][5]()
+                    parts = []
+                    for pm, _mat in plist:
+                        parts.extend(parts_of(pm))
+                joined, waiting = {0}, [0]
+                while waiting:
+                    cur = parts[waiting.pop()]
+                    for other in set(range(len(parts))) - joined:
+                        if pierces(cur, parts[other]) or pierces(parts[other], cur):
+                            joined.add(other)
+                            waiting.append(other)
+                self.assertEqual(len(joined), len(parts), f"{filename} has disconnected parts")
                 res_key = f"res://assets/house_parts/ingrove_i3_i4/{filename}"
                 expected = rivendell_residual_c.model_stand_in_row(path, shape)
                 self.assertEqual(stand_ins.get(res_key), expected, res_key)
@@ -254,6 +285,58 @@ class IngroveI3I4Test(unittest.TestCase):
         ok, bad = _sample_route_free(boxes, (8.6, 0.0), (0.0, 0.0), 0.0)
         self.assertTrue(ok, bad)
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+
+    def test_i4_emissive_separation(self) -> None:
+        expected = {
+            "door-lantern-cluster.glb": ([1.0, 0.84, 0.52], 1.6),
+            "bread-stove.glb": ([1.0, 0.44, 0.12], 2.0),
+        }
+        for fname, (efactor, estrength) in expected.items():
+            header = _header(ASSETS / fname)
+            self.assertIn("KHR_materials_emissive_strength", header.get("extensionsUsed", []), fname)
+            prims = header["meshes"][0]["primitives"]
+            self.assertEqual(len(prims), 2, fname)
+            mat0 = header["materials"][prims[0]["material"]]
+            mat1 = header["materials"][prims[1]["material"]]
+            self.assertNotIn("emissiveFactor", mat0, fname)
+            self.assertEqual(mat1["emissiveFactor"], efactor, fname)
+            self.assertEqual(mat1["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"], estrength, fname)
+
+    def _assert_room_routes(self, key: str, exits: tuple[str, ...]) -> list[tuple[str, np.ndarray, np.ndarray]]:
+        entry = _load("data/overlays/readings.json")["rooms"][key]
+        self.assertEqual(overlay_check.patch_error(entry), "", key)
+        for item in entry["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "", (key, item["pieces"]))
+        self._assert_plot_walls_and_windows(key)
+        boxes = _room_boxes(key, floor_y=0.0)
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                self.assertFalse(_boxes_overlap_3d(boxes[i], boxes[j]), (key, boxes[i][0], boxes[j][0]))
+        for side in exits:
+            sx, sz = OUT[side]
+            ok, bad = _sample_route_free(boxes, (sx * 8.6, sz * 8.6), (0.0, 0.0), 0.0)
+            self.assertTrue(ok, (key, side, bad))
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), key)
+        return boxes
+
+    def test_room_9553_rotund_home(self) -> None:
+        self._assert_room_routes("mume:10836235", ("north", "east"))
+
+    def test_room_9554_rotund_kitchen(self) -> None:
+        boxes = self._assert_room_routes("mume:12347571", ("east", "west"))
+        for name, _lo, hi in boxes:
+            if name == "ingrove_flour_kitchen_counter":
+                self.assertLess(float(hi[1]), 1.17, name)
+
+    def test_room_9557_simple_abode(self) -> None:
+        boxes = self._assert_room_routes("mume:4059881", ("west",))
+        line = next(b for b in boxes if b[0] == "ingrove_family_clothesline")
+        self.assertGreater(float(line[1][1]), 1.50)
+
+    def test_room_9567_cosy_home(self) -> None:
+        boxes = self._assert_room_routes("mume:6456255", ("east",))
+        pile = next(b for b in boxes if b[0] == "ingrove_baby_blanket_pile")
+        self.assertLess(float(pile[2][1]), 0.25)
 
 
 if __name__ == "__main__":

@@ -17210,6 +17210,140 @@
 			"kit": "ingrove-i3-i4-1226",
 			"item": 9,
 			"what": "haphazardly nailed wall shelves holding pottery shards, rusted iron relics, river stone and bundled reeds for Traveller's Hut (9555)"
+		},
+		"ingrove_flask_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/flask-table.glb",
+			"width": 1.24,
+			"depth": 0.72,
+			"height": 0.975,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 10,
+			"what": "flour-dusted timber table crowded with tiny tinted glass and clay flasks for In the Home of a Rotund Couple (9553)"
+		},
+		"ingrove_door_lantern_cluster": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/door-lantern-cluster.glb",
+			"width": 2.9,
+			"depth": 0.295,
+			"height": 0.56,
+			"centre": false,
+			"keep_emission": true,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 11,
+			"what": "timber lintel rail with seven varied hanging amber-glowing travel lanterns above the front door for In the Home of a Rotund Couple (9553)"
+		},
+		"ingrove_flour_shop_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/flour-shop-counter.glb",
+			"width": 2.8,
+			"depth": 0.86,
+			"height": 1.24,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 12,
+			"what": "flour-dusted wooden counter stocked with travel goods, rope coil, flour sack and jars for In the Home of a Rotund Couple (9553)"
+		},
+		"ingrove_wall_blanket_meat_rack": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/wall-blanket-meat-rack.glb",
+			"width": 2.6,
+			"depth": 0.68,
+			"height": 2.25,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 13,
+			"what": "timber display frame hanging woven blankets like tapestries beside smoked dried meat strips for In the Home of a Rotund Couple (9553)"
+		},
+		"ingrove_bread_stove": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/bread-stove.glb",
+			"width": 3.2,
+			"depth": 1.24,
+			"height": 2.65,
+			"centre": false,
+			"keep_emission": true,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 14,
+			"what": "large flour-dusted stone and brick baking stove with glowing embers, chimney flue and cooling bread loaves for Rotund Couple's Kitchen (9554)"
+		},
+		"ingrove_flour_kitchen_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/flour-kitchen-counter.glb",
+			"width": 3.1,
+			"depth": 1.04,
+			"height": 1.12,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 15,
+			"what": "wide flour-whitened kitchen counter with clay jars, dough board, rolling pin and sacks underneath for Rotund Couple's Kitchen (9554)"
+		},
+		"ingrove_family_clothesline": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/family-clothesline.glb",
+			"width": 4.4,
+			"depth": 0.164,
+			"height": 2.52,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 16,
+			"what": "rafter-hung hemp clothesline bearing adult and children's garments for Simple Abode (9557)"
+		},
+		"ingrove_huge_brown_stove": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/huge-brown-stove.glb",
+			"width": 3.6,
+			"depth": 2.4,
+			"height": 2.95,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 17,
+			"what": "massive russet-brown cast-iron and clay stove with cooking rings, brass handles and side firewood logs for Simple Abode (9557)"
+		},
+		"ingrove_cosy_oak_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/cosy-oak-bed.glb",
+			"width": 1.92,
+			"depth": 2.206,
+			"height": 1.18,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 18,
+			"what": "sturdy solid-oak bed with warm patchwork quilt and pastel baby blankets draped over the footboard for Cosy Home (9567)"
+		},
+		"ingrove_nursery_clutter_chest": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/nursery-clutter-chest.glb",
+			"width": 1.44,
+			"depth": 0.92,
+			"height": 0.76,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 19,
+			"what": "low wooden chest and stool overflowing with flung baby clothes and swaddling blankets for Cosy Home (9567)"
+		},
+		"ingrove_baby_blanket_pile": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/baby-blanket-pile.glb",
+			"width": 1.16,
+			"depth": 0.96,
+			"height": 0.22,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 20,
+			"what": "low floor pile of folded pastel baby blankets and white cloth garments for Cosy Home (9567)"
+		},
+		"ingrove_diaper_clothesline": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/diaper-clothesline.glb",
+			"width": 2.9,
+			"depth": 0.56,
+			"height": 1.72,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 21,
+			"what": "freestanding double hemp drying frame hung with clean white cloth diapers for Cosy Home (9567)"
 		}
 	}
 }
