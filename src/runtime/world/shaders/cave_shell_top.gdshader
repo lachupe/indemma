@@ -30,8 +30,8 @@ const float ROCK_TILE = 13.0;
 const float ROCK_GRAIN = 0.9;
 const float ROCK_TONE = 0.8;
 const float ROCK_BUMP = 0.8;
-const float STONE_RELIEF[16] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05, 1.0, 0.12, 1.0, 1.0, 1.0, 1.0, 0.65, 1.0};
-const float STONE_GRAIN[16] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.86, 0.63, 0.66, 1.0, 1.0, 0.69, 0.85, 0.8, 1.0, 1.0};
+const float STONE_RELIEF[16] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05, 0.85, 0.12, 1.0, 1.0, 1.0, 1.0, 0.65, 1.0};
+const float STONE_GRAIN[16] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.86, 0.63, 1.0, 1.0, 1.0, 0.69, 0.85, 0.8, 1.0, 1.0};
 const float STONE_OWN[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 0.5, 0.9, 0.85, 0.9, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85};
 const float STONE_SMOOTH[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.85};
 const float SMOOTH_ROUGH = 0.3;
@@ -171,6 +171,13 @@ void fragment() {
 		albedo = mix(albedo, read.rgb * max(stone_own(two.x), stone_own(two.y)), own);
 		albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
 		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP * mix(stone_relief(two.y), stone_relief(two.x), share));
+		if (surface_mark > 0.0) {
+			vec4 cut = stone_read(rock_world, rock_x, rock_y, w, 2.0);
+			vec3 cut_mean = textureLod(stone_maps, vec3(0.5, 0.5, 2.0), 12.0).rgb;
+			float cut_light = dot(cut.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(cut_mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
+			albedo *= mix(1.0, cut_light, surface_mark);
+			bent = normalize(bent + stone_tilt(rock_world, rock_x, rock_y, w, 2.0) * surface_mark * ROCK_BUMP * stone_relief(2.0));
+		}
 		vec3 stain = rock_world * STAIN_SCALE;
 		float n = 0.0;
 		if (dirt_crystal.x != 0.0 || overlays.z != 0.0 || overlays.w != 0.0) {

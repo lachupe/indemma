@@ -11,13 +11,19 @@ const COVER_WHOLE: float = 0.75
 const COVER_NODE: String = "WayCover"
 const LEAF_NODE: String = "WayLeaf"
 const LEAF_KIND: StringName = &"leaf"
+const LEAF_FOUND: StringName = &"found"
 const FRAME_NODE: String = "WayFrame"
+const SUPPORT_NODE: String = "WaySupport"
 const HOLDER: String = "Ways"
 const LEAF_DEPTH: float = 0.12
 const DRAWER: String = "way_object"
 const GATE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate"]
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
+const SUPPORT_THICKNESS: float = 0.30
+const SUPPORT_CLEARANCE: float = 0.005
+const SUPPORT_BEAM_SPAN: float = 1.1
+const SUPPORT_BEAM_HEIGHT: float = 1.0 / 3.0
 
 var row: Dictionary = {}
 var face: String = "a"
@@ -27,6 +33,7 @@ var label: Label3D = null
 var held_open: bool = false
 var over_wall: String = ""
 var kept_back: bool = false
+var support_kept: bool = false
 
 var _whole: Dictionary[MeshInstance3D, Mesh] = {}
 var _catalogue: MapCatalogue = null
@@ -164,11 +171,24 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 				% [str(row_in.get("key", "")), why])
 		return null
 	var way := WayObject.new()
-	way.row = portal_gate(row_in, f)
+	var stood := MallornFrames.gate_of(TypedRead.text(row_in, "key"))
+	way.row = city_gate(row_in, stood) if not stood.is_empty() else portal_gate(row_in, f)
 	way.face = f
 	way.name = "Way_%s_%s" % [str((faces[f] as Dictionary).get("room", "")), str((faces[f] as Dictionary).get("dir", ""))]
-	way.transform = window_transform(faces[f], tall)
+	way.transform = window_transform(faces[f], tall) * placed_in_city(stood, f)
 	return way
+
+static func city_gate(source: Dictionary, stood: Dictionary) -> Dictionary:
+	var local := source.duplicate(true)
+	TypedRead.dict(local, "leaf").merge(TypedRead.dict(stood, "leaf"), true)
+	return local
+
+static func placed_in_city(stood: Dictionary, f: String) -> Transform3D:
+	var seat := TypedRead.dict(TypedRead.dict(stood, "seats"), f)
+	if seat.is_empty():
+		return Transform3D.IDENTITY
+	var at := MallornFrames.pair(seat["at"])
+	return Transform3D(Basis(Vector3.UP, TypedRead.num(seat, "turn")), Vector3(at.x, 0.0, at.y))
 
 static func portal_gate(source: Dictionary, f: String) -> Dictionary:
 	if source.get("kind") != "portal" or source.get("drawer") != DRAWER or not WayRecords.shuts(source) or TypedRead.dict(source, "leaf").get("kind") != "none":
@@ -442,10 +462,12 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 
 func draw_state(open: bool, found: bool) -> void:
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
+	support_kept = keeps_to_own_room(row, face, open, found)
+	show_support(now)
 	if now == shown:
 		if now != LEAF:
 			return
-		if open or hung_kind() == leaf_kind():
+		if open or (hung_kind() == leaf_kind() and (not secret_way() or hung_found() == found)):
 			keep_to_own_room(keeps_to_own_room(row, face, open, found))
 			swing(open, true)
 			return
@@ -457,7 +479,7 @@ func draw_state(open: bool, found: bool) -> void:
 	kept_back = false
 	_whole.clear()
 	for child: Node in get_children():
-		if child == label or child.name == FRAME_NODE:
+		if child == label or child.name == FRAME_NODE or child.name == SUPPORT_NODE:
 			continue
 		remove_child(child)
 		child.queue_free()
@@ -470,7 +492,7 @@ func draw_state(open: bool, found: bool) -> void:
 		COVER:
 			fade_with_side(cover_node())
 		LEAF:
-			fade_with_side(leaf_node())
+			fade_with_side(leaf_node(found))
 			keep_to_own_room(keeps_to_own_room(row, face, open, found))
 			if ajar:
 				swing(true, false)
@@ -481,6 +503,10 @@ func draw_state(open: bool, found: bool) -> void:
 func hung_kind() -> String:
 	var node: Node = get_node_or_null(LEAF_NODE)
 	return str(node.get_meta(LEAF_KIND)) if node != null else ""
+
+func hung_found() -> bool:
+	var node: Node = get_node_or_null(LEAF_NODE)
+	return bool(node.get_meta(LEAF_FOUND, false)) if node != null else false
 
 func stands_open() -> bool:
 	var leaves: Array[MeshInstance3D] = hung_leaves(self)
@@ -837,6 +863,160 @@ func frame_node(ground: Callable) -> void:
 		node.add_child(tower)
 	fade_with_side(node)
 
+static func support_usable(box: AABB) -> bool:
+	return box.size.x > 0.0 and box.size.y > 0.0 and box.size.z > 0.0
+
+static func support_cross(sizes: Vector3) -> float:
+	return SUPPORT_THICKNESS / maxf(sizes.x, sizes.z)
+
+static func post_scale(sizes: Vector3, height: float) -> Vector3:
+	var cross: float = support_cross(sizes)
+	return Vector3(cross, height / sizes.y, cross)
+
+static func post_transform(box: AABB, height: float, width: float, side: float, z_offset: float) -> Transform3D:
+	var scaled: Vector3 = post_scale(box.size, height)
+	return Transform3D(Basis.from_scale(scaled), Vector3(side * width * 0.5 - box.get_center().x * scaled.x,
+			-box.position.y * scaled.y, z_offset - box.get_center().z * scaled.z))
+
+static func post_depth(box: AABB) -> float:
+	return box.size.z * support_cross(box.size)
+
+static func beam_lies(sizes: Vector3) -> bool:
+	return sizes.x >= sizes.y and sizes.x >= sizes.z
+
+static func beam_span(opening: Vector2) -> float:
+	return opening.x * SUPPORT_BEAM_SPAN
+
+static func beam_scale(sizes: Vector3, opening: Vector2, count: int) -> float:
+	return beam_span(opening) / (float(count) * sizes.x)
+
+static func beam_count(sizes: Vector3, opening: Vector2) -> int:
+	var count: int = 1
+	while sizes.y * beam_scale(sizes, opening, count) > opening.y * SUPPORT_BEAM_HEIGHT:
+		count += 1
+	return count
+
+static func beam_depth(box: AABB, opening: Vector2) -> float:
+	var sizes: Vector3 = box.size
+	if beam_lies(sizes):
+		return sizes.z * beam_scale(sizes, opening, beam_count(sizes, opening))
+	return sizes.z * support_cross(sizes)
+
+static func support_depth(post_box: AABB, beam_box: AABB, opening: Vector2) -> float:
+	return maxf(post_depth(post_box), beam_depth(beam_box, opening))
+
+static func support_offset(leaf_far: float, side_sign: float, depth: float) -> float:
+	return side_sign * (leaf_far + SUPPORT_CLEARANCE + depth * 0.5)
+
+static func standing_beam_transform(box: AABB, opening: Vector2, z_offset: float) -> Transform3D:
+	var sizes: Vector3 = box.size
+	var cross: float = support_cross(sizes)
+	var stretch: float = opening.x / sizes.y
+	var beam_basis := Basis(Vector3(0.0, -cross, 0.0), Vector3(stretch, 0.0, 0.0), Vector3(0.0, 0.0, cross))
+	return Transform3D(beam_basis, Vector3(-stretch * box.get_center().y,
+			opening.y - sizes.x * cross * 0.5 + cross * box.get_center().x, z_offset - cross * box.get_center().z))
+
+static func lying_beam_transforms(box: AABB, opening: Vector2, z_offset: float) -> Array[Transform3D]:
+	var sizes: Vector3 = box.size
+	var count: int = beam_count(sizes, opening)
+	var even: float = beam_scale(sizes, opening, count)
+	var span: float = beam_span(opening)
+	var length: float = sizes.x * even
+	var beam_basis := Basis.from_scale(Vector3.ONE * even)
+	var center: Vector3 = box.get_center()
+	var out: Array[Transform3D] = []
+	for index: int in count:
+		var middle := Vector3(-span * 0.5 + (float(index) + 0.5) * length, opening.y - sizes.y * even * 0.5, z_offset)
+		out.append(Transform3D(beam_basis, middle - beam_basis * center))
+	return out
+
+static func beam_transforms(box: AABB, opening: Vector2, z_offset: float) -> Array[Transform3D]:
+	if beam_lies(box.size):
+		return lying_beam_transforms(box, opening, z_offset)
+	var out: Array[Transform3D] = []
+	out.append(standing_beam_transform(box, opening, z_offset))
+	return out
+
+func support_plane(post_box: AABB, beam_box: AABB, opening: Vector3) -> float:
+	var depth: float = support_depth(post_box, beam_box, Vector2(opening.x, opening.y))
+	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+	var leaf_kind: String = str(leaf.get("kind", "none"))
+	if leaf_kind == "none" or leaf_kind.is_empty():
+		return 0.0
+	var leaf_face: String = hinge_of(row)
+	if leaf_face.is_empty() or not TypedRead.dict(row, "faces").has(leaf_face):
+		leaf_face = face
+	var leaf_window: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), leaf_face), "window")
+	var leaf_depth: float = TypedRead.num(leaf_window, "depth", opening.z)
+	var leaf_far: float = leaf_depth * 0.5 + thickness_of(row, leaf_face) * 0.5
+	var side_sign: float = 1.0 if leaf_face == face else -1.0
+	return support_offset(leaf_far, side_sign, depth)
+
+func add_support_posts(node: Node3D, mesh: Mesh, box: AABB, opening: Vector3, z_offset: float) -> void:
+	for side: float in [-1.0, 1.0]:
+		var post := MeshInstance3D.new()
+		post.name = "Post%d" % (1 if side < 0.0 else 2)
+		post.mesh = mesh
+		post.transform = post_transform(box, opening.y, opening.x, side, z_offset)
+		node.add_child(post)
+
+func add_support_beam(node: Node3D, mesh: Mesh, box: AABB, opening: Vector3, z_offset: float) -> void:
+	var made: Array[Transform3D] = beam_transforms(box, Vector2(opening.x, opening.y), z_offset)
+	for index: int in made.size():
+		var beam := MeshInstance3D.new()
+		beam.name = "Beam" if index == 0 else "Beam%d" % (index + 1)
+		beam.mesh = mesh
+		beam.transform = made[index]
+		node.add_child(beam)
+
+func skin_support(node: Node3D) -> void:
+	var view: MapRoomView = room_view()
+	if view != null:
+		for part: Node in node.get_children():
+			var piece: MeshInstance3D = part as MeshInstance3D
+			var skin: ShaderMaterial = view.kit_material(piece.mesh)
+			piece.material_override = skin
+			piece.set_meta("opaque_material", skin)
+	fade_with_side(node)
+
+func show_support(now: String) -> void:
+	var support: Node3D = get_node_or_null(SUPPORT_NODE) as Node3D
+	if support == null:
+		return
+	var stands: bool = now != WALLED and now != COVER
+	if stands and support_kept:
+		support.set_meta(InsideOnly.STANDING, true)
+		InsideOnly.tag(support, PackedStringArray([own_room()]))
+		return
+	InsideOnly.untag(support)
+	support.visible = stands
+
+func support_node() -> void:
+	if get_node_or_null(SUPPORT_NODE) != null:
+		return
+	var support: Dictionary = TypedRead.dict(row, "support")
+	if support.is_empty() or face != TypedRead.text(support, "face"):
+		return
+	var post_mesh: Mesh = NatureMeshes.installed(TypedRead.text(support, "post"))
+	var beam_mesh: Mesh = NatureMeshes.installed(TypedRead.text(support, "beam"))
+	if post_mesh == null or beam_mesh == null:
+		return
+	var post_box: AABB = post_mesh.get_aabb()
+	var beam_box: AABB = beam_mesh.get_aabb()
+	if not support_usable(post_box) or not support_usable(beam_box):
+		return
+	var opening: Vector3 = window_size()
+	if opening.x <= 0.0 or opening.y <= 0.0:
+		return
+	var z_offset: float = support_plane(post_box, beam_box, opening)
+	var node := Node3D.new()
+	node.name = SUPPORT_NODE
+	add_child(node)
+	show_support(shown)
+	add_support_posts(node, post_mesh, post_box, opening, z_offset)
+	add_support_beam(node, beam_mesh, beam_box, opening, z_offset)
+	skin_support(node)
+
 func marker() -> Node3D:
 	var view: MapRoomView = room_view()
 	if view != null and view.get_node_or_null(RoomExits.WAY_OUT + direction()) != null:
@@ -852,6 +1032,7 @@ func follow(catalogue: MapCatalogue, doors: Node, discovery: DiscoveryPolicy) ->
 	_catalogue = catalogue
 	_doors = doors
 	_discovery = discovery
+	support_node()
 	if _doors != null and _doors.has_method(&"watch"):
 		_watched = door_keys()
 		_doors.call(&"watch", self, _watched)
@@ -891,8 +1072,7 @@ func is_open() -> bool:
 	return false
 
 func is_found() -> bool:
-	return _discovery != null and (_discovery.row_known(row) \
-			or (_discovery.row_sighted(row) and HouseDoor.in_house_wall(_catalogue, row, own_room())))
+	return _discovery != null and _discovery.row_shown(row, func() -> bool: return HouseDoor.in_house_wall(_catalogue, row, own_room()))
 
 func own_room() -> String:
 	return TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), face), "room")
@@ -1293,7 +1473,7 @@ static func seat_near(leaf: Dictionary, window: Dictionary, mouth: Dictionary, p
 	elif window.has("near") and not planned:
 		leaf["near"] = window["near"]
 
-func leaf_node() -> Node3D:
+func leaf_node(found: bool = false) -> Node3D:
 	var size: Vector3 = window_size()
 	var leaf: Dictionary = seated_leaf(row, face)
 	var kind: String = leaf_kind()
@@ -1307,6 +1487,7 @@ func leaf_node() -> Node3D:
 	var node := Node3D.new()
 	node.name = LEAF_NODE
 	node.set_meta(LEAF_KIND, kind)
+	node.set_meta(LEAF_FOUND, found)
 	add_child(node)
 	if WayRecords.hangs_own_gate(row, face):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"))
@@ -1333,7 +1514,7 @@ func leaf_node() -> Node3D:
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()
 	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), leaf, kind, leaf_material(),
-			Vector2(board.x, board.y), wall_family(view), secret_way(), _catalogue):
+			Vector2(board.x, board.y), wall_family(view), secret_way(), _catalogue, found):
 		pass
 	elif mesh != null:
 		var box: AABB = mesh.get_aabb()

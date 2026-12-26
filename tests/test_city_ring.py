@@ -261,7 +261,14 @@ class Kinds(unittest.TestCase):
         walls = {"r%d" % i: "The city wall rises to the north." for i in range(3)}
         self.assertEqual(self.kind(walls), ring.STONE)
         self.assertEqual(self.kind({"r0": "A palisade of logs.", "r1": "The stockade stands here."}), ring.PALISADE)
-        self.assertEqual(self.kind(walls, place="space:lorien"), "hedge")   # a hand's word wins (HAND)
+
+    def test_a_city_in_a_wood_has_no_ring(self):
+        rows = {"c%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""] for i in range(5)}
+        rows.update({"w%d" % i: [float(i), 1.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "FOREST", "", ""] for i in range(6)})
+        facts = {rid: {"terrain": row[9], "name": "The Green", "text": ""} for rid, row in rows.items()}
+        self.assertEqual(town_ring.towns({"frames": {"space:city": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"], {})
+        rows.pop("w5"), rows.pop("w4")
+        self.assertIn("space:city", town_ring.towns({"frames": {"space:city": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"])
 
     def test_a_camp_on_open_ground_is_a_settlement_by_its_names_and_a_single_yard_with_huts_too(self):
         rows = {"c%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open" if i < 3 else "roofed", "FIELD", "", ""] for i in range(4)}
@@ -1686,6 +1693,49 @@ class TownCourse(unittest.TestCase):
         self.assertFalse(self.lay(dict(world, deck=1), edges)[0].get("course"))
         world["frame_rows"] = {"a": [9.5, 9.5, 1.0, 1.0, 0, 0.0], "b": [10.5, 9.5, 1.0, 1.0, 0, 4.6], "c": [11.5, 9.5, 1.0, 1.0, 1, 0.0]}
         self.assertEqual([rid for rid in "abcd" if ring.course_storey(world, rid)], ["a", "d"])
+
+    def test_ring_gate_faces_match_between_step_5_and_step_7s(self):
+        from bake.inputs import ring_course
+        key = "r:west|out:east"
+
+        def run_case(beyond="", assembly=True, leafless_b=False):
+            world, edges = town({"r": (10, 10)}, others={"out": (9, 10)})
+            world["ring"]["frame"]["out"] = beyond or "world"
+            world["gem_walls"] = {"space:town": dict(self.CURTAIN)}
+            world["frame_rows"] = {"r": [9.5, 9.5, 1.0, 1.0, 0], "out": [8.5, 9.5, 1.0, 1.0, 0]}
+            edges = [e for e in edges if {e["a"], e.get("b")} != {"r", "out"}]
+            edges.append({"key": key, "a": "r", "b": "out", "dir_a": "west", "dir_b": "east", "kind": "drawn",
+                          "door": {"leaf": "palisade_gate"}})
+            if assembly:
+                self.logged(world, self.palisade([(9.5, 9.5), (9.5, 10.5)], **({"beyond": beyond} if beyond else {})))
+            else:
+                world["ring_courses"] = {"space:town": [self.course(self.square(10, 10, 11, 11))]}
+            row = {"key": key, "leaf": {"kind": "palisade_gate"},
+                   "faces": {"a": {"room": "r", "dir": "west", "secret": False, "covered": False, "window": {"height": 2.6, "width": 1.1}},
+                             "b": {"room": "out", "dir": "east", "secret": False, "covered": False,
+                                   "leafless": leafless_b, "window": {"height": 2.6, "width": 1.1}}}}
+            world["way_sides"] = {key: row}
+            R, pieces, _, _ = self.lay(world, edges)
+            answers, _, _ = self.wall_answers(R, pieces, world, edges)
+            step7s = tuple(sorted(((answers.get(key) or {}).get("hung") or {}).get("stands") or ()))
+            frames = {"space:town": {"rooms": {"r": [9.5, 9.5, 1.0, 1.0, 0]}}}
+            if beyond:
+                frames[beyond] = {"rooms": {"out": [8.5, 9.5, 1.0, 1.0, 0]}}
+                self.assertTrue(ring_course.walls_on_face(world["ring_courses"], beyond, [8.5, 9.5, 1.0, 1.0, 0], "east"))
+            step5 = ring_course.gate_faces(row, ring_course.frame_rooms(frames), world["ring_courses"])
+            return step5, step7s
+
+        for name, kw, expected in (
+            ("both_faces", {"assembly": True}, ("a", "b")),
+            ("one_leafless", {"assembly": True, "leafless_b": True}, ("a",)),
+            ("no_assembly", {"assembly": False}, ()),
+            ("neighbouring_town", {"beyond": "space:west", "assembly": True}, ("a", "b")),
+        ):
+            with self.subTest(case=name):
+                step5, step7s = run_case(**kw)
+                self.assertEqual(step5, expected)
+                self.assertEqual(step7s, expected)
+                self.assertEqual(step5, step7s)
 
 
 class FrameCourseSidePass(unittest.TestCase):

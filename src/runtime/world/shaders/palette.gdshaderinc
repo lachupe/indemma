@@ -104,6 +104,7 @@ varying vec4 surface_weights_2;
 varying vec4 surface_weights_3;
 varying vec4 surface_overlays;
 varying vec2 surface_dirt_crystal;
+varying float surface_mark;
 vec4 surface_weight(int part, int a, int b, float share) {
 	vec4 w = vec4(0.0);
 	if (a / 4 == part) {
@@ -136,6 +137,7 @@ void vertex() {
 	surface_weights_3 = surface_weight(3, surface_a, surface_b, CUSTOM0.b);
 	surface_overlays = vec4(CUSTOM0.a, CUSTOM1.rgb);
 	surface_dirt_crystal = vec2(CUSTOM1.a, CUSTOM2.r);
+	surface_mark = CUSTOM2.g;
 #endif
 	dial_class = INSTANCE_CUSTOM.g;
 	vec3 anchor = MODEL_MATRIX[3].xyz;

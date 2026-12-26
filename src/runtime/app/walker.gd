@@ -125,7 +125,18 @@ func doors_of(id: String) -> Dictionary:
 			result[direction] = stair_point(id, direction)
 	return result
 
+func knob_mouth(id: String, side: int) -> Vector3:
+	for space: LocalSpaceRoot in ports.map.window().local_spaces.space_roots.values():
+		var mouth: Dictionary = space.get_meta(ModelFooting.KNOB_MOUTH, {})
+		if not mouth.is_empty() and mouth["room"] == id and mouth["side"] == side:
+			var at: Vector3 = mouth["at"]
+			return at
+	return Vector3.INF
+
 func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
+	var stood: Vector3 = knob_mouth(id, side)
+	if stood != Vector3.INF:
+		return stood
 	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
 		else RectIndex.side_normal(side) * Grid.SIZE * 0.5
 	var middle: Vector3 = WayObject.middle_of(view, side) if view != null else Vector3.INF
@@ -139,6 +150,9 @@ func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
 func step_way(from: String, to: String, walked: String = "") -> String:
 	if ports.map.catalogue() == null or from.is_empty() or not ports.map.catalogue().room_table.has(from):
 		return ""
+	var over: String = roof_way(from, to)
+	if not over.is_empty():
+		return over
 	var crossing: Dictionary = RectIndex.crossing(ports.map.catalogue().layout, from, to) if ports.map.catalogue().room_table.has(to) else {}
 	if not crossing.is_empty():
 		if TypedRead.flag(crossing, "jump"):
@@ -205,8 +219,33 @@ func passage_way(from: String, to: String) -> String:
 			return direction
 	return ""
 
+func roof_way(from: String, to: String) -> String:
+	var catalogue := ports.map.catalogue()
+	if RoofWalk.of(catalogue, from) == null or RoofWalk.of(catalogue, to) == null:
+		return ""
+	for direction: String in catalogue.room_table.exits(from):
+		if to not in catalogue.room_table.leads(from, direction):
+			continue
+		var flags: Array = catalogue.room_table.exit_of(from, direction)["flags"]
+		if not ("FALL" in flags or "RANDOM" in flags or "SPECIAL" in flags):
+			return direction
+	return ""
+
+func roof_route(from: String, to: String) -> PackedVector3Array:
+	var window := ports.map.window()
+	if window == null or roof_way(from, to).is_empty():
+		return PackedVector3Array()
+	var catalogue := ports.map.catalogue()
+	return RoofWalk.route(RoofWalk.of(catalogue, from), RoofWalk.of(catalogue, to), window.center(from), window.center(to))
+
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)
+	var ridge := roof_route(from, to)
+	if not ridge.is_empty():
+		var ahead := RectIndex.flat(ridge[-1] - figure.position)
+		figure.face_towards(ahead)
+		figure.move_path(ridge, duration)
+		return ahead
 	var way: String = step_way(from, to, walked)
 	if way == "enter" or way == "leave":
 		var arrive: String = arrival_side(from, to)
@@ -246,7 +285,9 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		figure.face_towards(inward, 0.0)
 		figure.move_path(ground_path(door, goal), duration)
 		return inward.normalized() if inward.length() > 0.01 else facing_of(figure)
-	var doors: PackedVector3Array = road_stops(from, to, way, figure.position, goal)
+	var doors: PackedVector3Array = city_stops(from, to)
+	if doors.is_empty():
+		doors = road_stops(from, to, way, figure.position, goal)
 	if doors.is_empty():
 		doors = doorways(from, to, way, figure.position, goal)
 	if not doors.is_empty():
@@ -257,6 +298,19 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	size_at_door(figure, to, duration * side_crossed(from, way, figure.position, goal))
 	figure.move_path(ground_path(figure.position, goal), duration)
 	return towards.normalized() if towards.length() > 0.01 else facing_of(figure)
+
+func city_stops(from: String, to: String) -> PackedVector3Array:
+	var stops := PackedVector3Array()
+	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from) or ports.map.window() == null:
+		return stops
+	var space := StringName(ports.map.catalogue().layout.frame_of(from))
+	var row := MallornFrames.row_of(space)
+	if row.is_empty():
+		return stops
+	var middle := MallornFrames.middle_of(row, ports.map.window().origin)
+	for spot: Vector3 in MallornFrames.walk_between(from, to):
+		stops.append(middle + spot)
+	return stops
 
 const ROAD_WALK_STEP: float = 0.5
 const ROAD_WALK_CUT: float = 0.06
@@ -615,6 +669,11 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if ports.map.catalogue() == null or ports.map.window() == null:
 		return point
 	var view: MapRoomView = ports.map.window().views.get(room) if not room.is_empty() else null
+	var roof := (view.roof_walk if view != null else RoofWalk.of(ports.map.catalogue(), room)) if not room.is_empty() else null
+	if roof != null:
+		var centre := ports.map.window().center(room)
+		point.y = centre.y + roof.height(point - centre)
+		return point
 	if view != null and view.ground_facts.has_relief():
 		point.y = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(point))
 		return point
@@ -640,10 +699,15 @@ func street_arrival(id: String) -> bool:
 			and StreetDressing.is_street(catalogue, id) and not PlayZone.has(catalogue, id)
 
 func spot_in_room(id: String, came_from: String) -> Vector3:
+	if RoofWalk.of(ports.map.catalogue(), id) != null:
+		return ports.map.window().center(id)
 	var anchor: Dictionary = ports.map.window().places(id).get("spot:player", {})
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
 		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "player")
 	var from_side: int = Grid.SIDES.find(came_from)
+	var mouth: Vector3 = knob_mouth(id, from_side) if from_side >= 0 else Vector3.INF
+	if mouth != Vector3.INF:
+		return ports.map.window().in_room(id, mouth - RectIndex.side_normal(from_side) * PLAYER_INSET * 0.6)
 	if from_side >= 0 and ports.map.catalogue() != null:
 		var inner: Dictionary = SpaceRead.inner_footprint(ports.map.catalogue().layout, id, from_side)
 		if not inner.is_empty():
@@ -661,7 +725,7 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 		var end: Dictionary = ports.map.window().places(id).get("exit:" + came_from, {})
 		if not end.has("way"):
 			return stair_point(id, came_from)
-		return ports.map.window().in_ground(id, WayShape.in_room(came_from, end, WayShape.arrive(end)))
+		return ports.map.window().in_ground(id, WayShape.walk_in_room(came_from, end, WayShape.arrive(end)))
 	var side: int = Grid.SIDES.find(came_from)
 	if side < 0:
 		return ports.map.window().spot(id, "player")
@@ -749,7 +813,7 @@ func stair_point(id: String, direction: String) -> Vector3:
 	if anchors.has("exit:" + direction):
 		var anchor: Dictionary = anchors["exit:" + direction]
 		if anchor.has("way"):
-			var mouth: Vector3 = ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, WayShape.mouth(anchor)))
+			var mouth: Vector3 = ports.map.window().in_ground(id, WayShape.walk_in_room(direction, anchor, WayShape.mouth(anchor)))
 			if anchor.has("border"):
 				mouth.y = ports.map.window().shaped.surface_at(mouth, mouth.y)
 			return mouth
@@ -812,11 +876,11 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		if WayShape.drawn_room_end(drawn) and not drawn.has("ground_route"):
 			var out_of: PackedVector3Array = WayShape.route(drawn, back)
 			for k: int in range(out_of.size() - 1, -1, -1):
-				points.append(ports.map.window().in_ground(far, WayShape.in_room(back, drawn, out_of[k])))
+				points.append(ports.map.window().in_ground(far, WayShape.walk_in_room(back, drawn, out_of[k])))
 			climb_anchor = drawn
 			climb_direction = back
 	for local: Vector3 in WayShape.route(anchor, direction):
-		points.append(ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, local)))
+		points.append(ports.map.window().in_ground(id, WayShape.walk_in_room(direction, anchor, local)))
 	var route_count: int = points.size()
 	var reached: Array[float] = [0.0]
 	for i: int in range(1, route_count):

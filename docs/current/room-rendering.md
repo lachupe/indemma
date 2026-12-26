@@ -95,7 +95,7 @@ binds the pack's palette texture itself.
 `MapPresentation.local_boundary()`), room-high as a building's (`KitFace.of()`, `built`); round an open place of the town
 (`Settlements.open_place()`: a balcony, a terrace, a garden, a rampart, by the room's name) it is a waist-high one (`low`).
 That wall is a default: a row on the side, or what the room across states, wins (`Settlements.merge_side()`). The side stays
-open only for a reason the edge table records on the closure (`open_by`: waterfront, bridge, hand, sea, bank, palisade);
+open only for a reason the edge table records on the closure (`open_by`: waterfront, bridge, hand, sea, bank, palisade, lawn: a wood city's grass and wall tops, whose wall its own kit draws);
 `EdgeTable.problems()` stops the edge bake on a town side with neither, and the side pass holds a side open (`unstated`) only
 where the table says why. "Nothing closes a side under the sky unless something states it" (Fable E1) is the open country's
 rule, where the land's course closes the side. An archway or portcullis the props layer stands on a way makes the way an
@@ -318,6 +318,10 @@ Both rooms read it the same way, so their copies agree. The looks: `growth` a ga
 tall flanks and two halves of the growth (or cut branches, `BRANCH_DOOR`) as leaves, shaped by `growth_look()`; `rock`
 a boulder between two shoulder stones that rolls aside; `ground` a low earth mound with a dark mouth;
 `fence` a post-and-rail fence with a timber field gate; `log` a fallen trunk. Nothing gets a frame unless built.
+A way in that stands a house model (a portal with a `model`) is drawn by that model, which hangs its leaf on its inside face only. Where
+a hand states the look `fence` on the outside room's side of that way, the portal says `gated`: the way draws that gate with its own
+leaf on the outside, the portal's model stands behind it, and the side pass lays the way as a course gate's (`portal_look.fence_gate()`,
+`WaySides.model_of()`): the fence runs from the gate to both corners (`building_fronts.beyond()` gives no front for it) and the house stands at least the course gate's gap (5.0) behind the fence line. No other look and no unstated look does this.
 
 **Secrets.** With Discovery mode on, a secret door not found is not in `exits_of()`, so its side is a side with no way
 out: no gap, leaf, frame or label, and `door_look()` is never asked. Found (`search`), the side is built again with its

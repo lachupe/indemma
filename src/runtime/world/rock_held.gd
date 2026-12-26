@@ -54,9 +54,8 @@ static func overlay(shape: GeometryInstance3D, over: ShaderMaterial) -> ShaderMa
 static func warm_drawn() -> Array[Dictionary]:
 	var fire: FireView = FireView.make("brazier", 1.0, 1.0)
 	_hold_under(fire, fire, Vector3.ZERO)
-	var plain := StandardMaterial3D.new()
-	var both := StandardMaterial3D.new()
-	both.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var plain: StandardMaterial3D = MaterialLibrary.standard(Color.WHITE)
+	var both: StandardMaterial3D = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.CULL_OFF)
 	var on: Array[String] = [ShaderWarmup.ON_KITS, ShaderWarmup.ON_WALKED]
 	return [{"piece": fire}, {"material": _twin(Palette.shade(null, Color.WHITE, 1.0)), "on": [Palette.SHADER.resource_path]},
 		{"material": _twin(plain), "on": on}, {"material": _twin(both), "on": on},
@@ -78,8 +77,6 @@ static func _hold(shape: GeometryInstance3D, offset: Vector3) -> void:
 			var own: Material = piece.get_active_material(surface)
 			if own != null:
 				piece.set_surface_override_material(surface, _held_or_kept(own))
-	if shape.material_overlay != null:
-		shape.material_overlay = _held_or_kept(shape.material_overlay)
 	shape.set_instance_shader_parameter(HELD_AT, Vector4(offset.x, offset.y, offset.z, 1.0))
 	shape.set_meta(HELD_AT, true)
 
