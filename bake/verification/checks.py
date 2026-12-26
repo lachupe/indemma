@@ -128,9 +128,9 @@ class _World:
 
     def _load(self, key, fn):
         if key not in self._memo:
-            with reads.recording() as seen:
+            with surface_resume.making("checks %s" % (key,)) as (made, _record):
                 value = fn()
-            self._memo[key] = (value, seen.rows())
+            self._memo[key] = (value, made.rows())
         value, rows = self._memo[key]
         for kind, path in rows:
             reads.touch(path, kind)
