@@ -44,19 +44,23 @@ func run() -> void:
 	_add_room(catalogue, "10", "Wooden Wharf", "CITY", Vector3i(0, 0, 0), {"south": ["20"], "east": ["30"]})
 	_add_room(catalogue, "20", "The River", "WATER", Vector3i(0, -1, 0), {"north": ["10"]})
 	_add_room(catalogue, "30", "Dry Quay", "CITY", Vector3i(1, 0, 0), {"west": ["10"]})
+	_add_room(catalogue, "40", "Instance Quay", "CITY", Vector3i(2, 0, 0), {"west": ["30"]})
 	catalogue.layout.grounds = {
 		"10": {"floor": 0.0},
 		"20": {"floor": -1.2},
 		"30": {"floor": 0.0},
+		"40": {"floor": 0.0},
 	}
 	var wharf_front: Dictionary = {"kind": "dock", "deck": "planks", "water_sides": ["south"]}
 	var dry_front: Dictionary = {"kind": "quay", "deck": "stone", "water_sides": []}
+	var instance_quay: Dictionary = {"kind": "quay", "deck": "stone", "water_sides": ["south"]}
 	BakedRooms.install(catalogue, _baked_rows({
-		"10": {"wharf": true, "waterfront": wharf_front, "look": {"boat_ashore": true}},
+		"10": {"wharf": true, "waterfront": wharf_front},
 		"20": {"natural_terrain": "WATER"},
 		"30": {"waterfront": dry_front},
+		"40": {"waterfront": instance_quay},
 	}))
-	var spec: Dictionary = {"place": "edge", "footprint": 0.5, "length": 3.0}
+	var spec: Dictionary = {"place": "water", "footprint": 0.5, "length": 3.0}
 	var vessel_spec: Dictionary = {"place": "water", "footprint": 1.26, "length": 6.5}
 
 	var wharf_view := MapRoomView.new()
@@ -94,17 +98,21 @@ func run() -> void:
 	dry_view.id = "30"
 	dry_view.deck_front = dry_front
 	var no_mooring: Dictionary = PropSlots.water_slot(dry_view, catalogue, spec, [], rng)
-	check(no_mooring.is_empty(), "A waterfront room with no adjacent water has no mooring, so caller falls back to land")
+	check(no_mooring.is_empty(), "A waterfront room with no adjacent water and empty water_sides has no mooring")
 
-	var overlay := MapOverlay.new()
-	overlay.looks = BakedRooms.looks(catalogue)
-	check(bool(overlay.resolve(catalogue, "10").get("boat_ashore", false)),
-		"A room with boat_ashore stays on land by explicit overlay data")
+	var instance_view := MapRoomView.new()
+	instance_view.id = "40"
+	instance_view.deck_front = instance_quay
+	var declared_slot: Dictionary = PropSlots.water_slot(instance_view, catalogue, spec, [], rng)
+	check(not declared_slot.is_empty() and absf(Vector3(declared_slot["position"]).z) > Grid.SIZE * 0.5,
+		"A quay with declared water_sides moors beyond its water edge even without an adjacent water room")
+
 	check(OverlaySchema.patch_error({"boat_ashore": true}).is_empty()
 		and not OverlaySchema.patch_error({"boat_ashore": "yes"}).is_empty(),
 		"OverlaySchema validates boat_ashore as a boolean flag")
 
 	wharf_view.free()
 	dry_view.free()
+	instance_view.free()
 	print("Waterfront boat smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

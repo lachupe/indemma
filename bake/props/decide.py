@@ -502,6 +502,7 @@ def kind_of(name):
 
 
 UNDER_A_ROOF_NOT = {'tree', 'boat_afloat'}
+MOORED_WATERFRONT_KINDS = frozenset(('dock', 'pier', 'jetty', 'quay', 'wharf', 'landing'))
 CAVE_TERRAIN = {'CAVERN', 'TUNNEL'}
 CAVE_ONLY = {'crystals'}
 SHELL_CARVES = {'archway'}
@@ -706,17 +707,10 @@ class Baker:
         if ctx['roofed'] or ctx['seen'].get('boat_ashore'):
             return False
         wf = ctx['seen'].get('waterfront') or {}
-        wf_kind = str(wf.get('kind') or '')
-        if wf_kind == 'vessel':
-            return False
-        if wf_kind:
-            return True
-        water_terrains = vocab.terrain('water')
-        for targets in (ctx['room'].get('exs') or {}).values():
-            for t in targets or ():
-                if (self.mm.get(t) or {}).get('terrain') in water_terrains:
-                    return True
-        return False
+        return str(wf.get('kind') or '') in MOORED_WATERFRONT_KINDS and bool(wf.get('water_sides'))
+
+    def boat_kind(self, ctx, kind):
+        return 'boat_afloat' if kind == 'boat' and self.moored_waterfront(ctx) else kind
 
     def grown(self, ctx, end, said):
         """Whether the reread's answer `said` is the fruit, berries or roots of the plant the registry row `end` stands for, in a room that
@@ -882,7 +876,7 @@ class Baker:
             if 'boat' in seen.get('suppress', ()):
                 decide('hand')
                 return
-            kind = 'boat_afloat'
+            kind = self.boat_kind(ctx, kind)
             r.kinds[at] = kind
             spec = self.kinds[kind]
         if seen.get('add') or seen.get('props') or kind in seen.get('suppress', ()):
@@ -1011,6 +1005,11 @@ class Baker:
         r, seen = ctx['r'], ctx['seen']
         for w in ctx['answer'].get('words', ()):
             kind, side = w['kind'], w.get('side', '')
+            if kind == 'boat' and 'boat' in seen.get('suppress', ()):
+                self.words['dropped'][(kind, 'a hand layer suppresses the kind')] += 1
+                r.dropped.append((kind, 'hand'))
+                continue
+            kind = self.boat_kind(ctx, kind)
             have = next((it for it in r.items if kind_of(it['prop']) == kind
                          and (it['origin'] == 'reading' or it['prop'].split('@')[-1] == side)), None)
             if have is not None:
@@ -1061,6 +1060,7 @@ class Baker:
             'a hand layer owns the room' if seen.get('add') or seen.get('props') else ''
 
         def place(flag, kind, look):
+            kind = self.boat_kind(ctx, kind)
             row = self.row_of(kind)
             if row['decision'] != 'draw' or kind not in self.kinds:
                 raise BakeError('flag set %s names %r, which is not a drawn kind' % (flag, kind))

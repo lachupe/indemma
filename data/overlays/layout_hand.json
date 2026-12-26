@@ -4,8 +4,12 @@
 	"regions": {},
 	"rooms": {
 		"mume:15891832": {
-			"waterfront": {"kind": "quay", "deck": "stone", "water_sides": ["north"]},
-			"note": "FEAT.633 (2026-12-26): 1802 Lamplit Quays of Avallone has stone harbour, waves and docked ferry; north cell (27,-89) is open water."
+			"waterfront": {"kind": "quay", "deck": "stone", "water_sides": ["south"]},
+			"note": "FEAT.633 (2026-12-26): 1802 Lamplit Quays of Avallone is a stone harbour below the cliff with the White Ship (1814) moored south across the water."
+		},
+		"mume:3921340": {
+			"waterfront": {"kind": "landing", "deck": "logs", "water_sides": ["north"]},
+			"note": "FEAT.633 (2026-12-26): 119474 A Landing on the south bank of Celebrant; ferry on rope north into river 21449."
 		},
 		"mume:115051": {
 			"masonry": "natural",

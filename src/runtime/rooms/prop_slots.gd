@@ -955,6 +955,12 @@ static func moorings(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 				or not layout.cell_free(MapLayout.WORLD, cell) or not LandClasses.is_boat_water(LandRead.land_kind(layout, cell)):
 			continue
 		result.append({"side": side, "rank": 2, "level": layout.ground.at_cell(cell) - own, "across": ""})
+	var declared: Array = TypedRead.arr(BakedRooms.record(catalogue, id, "waterfront"), "water_sides")
+	for side_name: Variant in declared:
+		var side: int = Grid.SIDES.find(str(side_name))
+		if side < 0 or result.any(func(entry: Dictionary) -> bool: return int(entry["side"]) == side):
+			continue
+		result.append({"side": side, "rank": 3, "level": water_of(layout, id) - layout.ground.room_floor(id), "across": id})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	return result
 

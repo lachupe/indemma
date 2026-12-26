@@ -1398,19 +1398,22 @@ class WallArt(unittest.TestCase):
 class MooredBoats(unittest.TestCase):
     DESC = 'A small wooden boat is tied beside the edge.'
 
-    def bake_boat(self, hand=None, terrain='CITY', exs=None, extra_mm=None):
-        mm = {1: {'name': 'Dock', 'desc': self.DESC, 'contents': '', 'terrain': terrain, 'exs': exs or {}}}
+    def bake_boat(self, hand=None, terrain='CITY', exs=None, extra_mm=None, words=None, reading_props=None, contents_text='', contents_cfg=None):
+        mm = {1: {'name': 'Dock', 'desc': self.DESC, 'contents': contents_text, 'terrain': terrain, 'exs': exs or {}}}
         if extra_mm:
             mm.update(extra_mm)
-        reading = {'props': [prop('boat', 'small wooden boat', what='a small wooden boat')], 'features': [], 'exits': {}}
-        dump = {rid: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []} for rid in mm}
-        rooms, _, _ = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading}, dump, REG, RULES, hand=hand or {}, sets=SETS)
+        props = [prop('boat', 'small wooden boat', what='a small wooden boat')] if reading_props is None else reading_props
+        reading = {'props': props, 'features': [], 'exits': {}}
+        dump = {rid: {'words': list(words or ()) if rid == 1 else [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []} for rid in mm}
+        rooms, _, _ = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading}, dump, REG, RULES, hand=hand or {}, sets=SETS, contents=contents_cfg)
         return names(rooms['mume:1'])
 
-    def test_waterfront_and_quay_boats_become_boat_afloat_unless_ashore_vessel_or_roofed(self):
-        for kind in ('dock', 'pier', 'quay'):
+    def test_waterfront_with_water_sides_becomes_boat_afloat_and_no_mooring_stays_boat(self):
+        for kind in ('dock', 'pier', 'jetty', 'quay', 'landing'):
             hand = {'mume:1': {'waterfront': {'kind': kind, 'deck': 'planks', 'water_sides': ['north']}}}
             self.assertEqual(self.bake_boat(hand=hand), ['boat_afloat'], kind)
+        no_mooring = {'mume:1': {'waterfront': {'kind': 'quay', 'deck': 'stone', 'water_sides': []}}}
+        self.assertEqual(self.bake_boat(hand=no_mooring), ['boat'])
         ashore = {'mume:1': {'waterfront': {'kind': 'dock', 'deck': 'planks', 'water_sides': ['east']}, 'boat_ashore': 'readings.json'}}
         self.assertEqual(self.bake_boat(hand=ashore), ['boat'])
         vessel = {'mume:1': {'waterfront': {'kind': 'vessel', 'deck': 'planks', 'water_sides': ['north']}}}
@@ -1418,10 +1421,19 @@ class MooredBoats(unittest.TestCase):
         roofed = {'mume:1': {'waterfront': {'kind': 'dock', 'deck': 'planks', 'water_sides': ['north']}, 'roofed': 'layout_hand.json'}}
         self.assertEqual(self.bake_boat(hand=roofed), ['boat'])
 
-    def test_water_adjacent_landing_moors_its_boat_afloat(self):
+    def test_non_waterfront_room_with_water_exit_keeps_boat_on_land(self):
         got = self.bake_boat(
             exs={'north': [2]},
             extra_mm={2: {'name': 'River', 'desc': 'Water flows.', 'contents': '', 'terrain': 'WATER', 'exs': {'south': [1]}}},
         )
-        self.assertEqual(got, ['boat_afloat'])
-        self.assertEqual(self.bake_boat(), ['boat'])
+        self.assertEqual(got, ['boat'])
+
+    def test_word_rule_and_contents_boats_follow_the_same_moored_decision(self):
+        hand = {'mume:1': {'waterfront': {'kind': 'quay', 'deck': 'stone', 'water_sides': ['south']}}}
+        got_words = self.bake_boat(hand=hand, reading_props=[], words=[{'kind': 'boat', 'rule': 'test', 'evidence': 'boat', 'fill': True}])
+        self.assertEqual(got_words, ['boat_afloat'])
+        self.assertEqual(self.bake_boat(hand={}, reading_props=[], words=[{'kind': 'boat', 'rule': 'test', 'evidence': 'boat', 'fill': True}]), ['boat'])
+        cfg = {'lines': {'A small boat rests here.': ['fixture', 'boat', 'boat']}, 'kinds': {'boat': 'boat'}}
+        got_contents = self.bake_boat(hand=hand, reading_props=[], contents_text='A small boat rests here.', contents_cfg=cfg)
+        self.assertEqual(got_contents, ['boat_afloat'])
+        self.assertEqual(self.bake_boat(hand={}, reading_props=[], contents_text='A small boat rests here.', contents_cfg=cfg), ['boat'])

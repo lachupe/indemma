@@ -19876,7 +19876,7 @@
   {
    "id": "props.moored_boat",
    "stage": "props",
-   "sees": "whether a reading boat on a waterfront (dock, pier, quay, wharf) or water-adjacent landing floats in the water (`boat_afloat`) instead of standing on land (`boat`): decided once in the props bake (bake/props/decide.py moored_waterfront), overridden ashore only by explicit `boat_ashore: true`, skipped for roofed rooms and vessel rooms; the client only draws `boat_afloat` through PropSlots.water_slot",
+   "sees": "whether a boat (from reading, word rules, contents or flags) on a waterfront (dock, pier, jetty, quay, wharf, landing) with at least one declared water_side floats in the water (`boat_afloat`) instead of standing on land (`boat`): decided once in the props bake (bake/props/decide.py moored_waterfront), overridden ashore only by explicit `boat_ashore: true`, skipped for roofed rooms, vessel rooms, and waterfronts with no water_sides; the client only draws `boat_afloat` through PropSlots.water_slot (falling back to declared water_sides when no adjacent water room exists)",
    "owner": "bake/props/decide.py",
    "record": "props_room baked_props (kind boat_afloat)",
    "readers": [
@@ -19888,7 +19888,7 @@
     "tests/test_props_bake.py",
     "tests/waterfront_boat_smoke.gd"
    ],
-   "drawn_check": "tests/waterfront_boat_smoke.gd (moored vessel/boat afloat beyond water edge, crowded fallback, boat_ashore flag)",
+   "drawn_check": "tests/waterfront_boat_smoke.gd (moored vessel/boat afloat beyond water edge, declared water_side mooring without water room, crowded fallback, OverlaySchema boat_ashore flag)",
    "ticket": "FEAT.633",
    "state": "settled"
   }

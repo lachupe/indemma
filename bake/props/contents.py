@@ -74,7 +74,7 @@ def fill(self, ctx, read, kind_of, item_name):
         drawn = pr.drawn_kinds(end)
         if len(drawn) != 1 or drawn[0] not in self.kinds:
             continue
-        kind, look = drawn[0], ''
+        kind, look = self.boat_kind(ctx, drawn[0]), ''
         if kind in ('corpse', 'bones'):
             kind, look = sys.modules[type(self).__module__].corpse_look(kind, {'kind': noun, 'what': line}, ctx['key'])
         elif kind in ('wagon', 'cart'):
