@@ -8,6 +8,7 @@ const MESH_AT: int = 21
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0
+const INWARD: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0)]
 const LENT: String = "stretch"
 const POST: String = "kit_post"
 
@@ -892,3 +893,40 @@ static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
 		return WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
 	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").get_slice(":", 1), str(facts.get("path", "")))
+
+static func opened_door(catalogue: MapCatalogue, id: String, side: int) -> Vector3:
+	var layout: MapLayout = catalogue.layout
+	var door: Vector3 = RectIndex.door_local(layout, id, side)
+	if not WayRecords.ours(catalogue):
+		return door
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret"):
+			continue
+		var ways: BakedEdges = BakedEdges.of(catalogue)
+		var centre: float = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, id, id, side, window)
+		var size: Vector2 = layout.rect_of(id).size
+		var axis: int = 0 if side % 2 == 1 else 2
+		var length: float = size.x if axis == 0 else size.y
+		door[axis] = centre / length
+		var gate: Vector3 = gem_gate(layout, id, side)
+		if gate.is_finite() and not is_zero_approx(centre) and str(TypedRead.dict(rows, str(pair[0])).get("drawer", "")).begins_with("model:"):
+			var reach: float = maxf(0.0, length * Grid.SIZE - float(window.get("width", 0.0))) * 0.5
+			door[axis] = clampf(gate[axis] * length, -reach, reach) / length
+		break
+	return door
+
+static func gem_gate(layout: MapLayout, id: String, side: int) -> Vector3:
+	if layout.ground == null or layout.ground.land.surface == null:
+		return Vector3.INF
+	for approach: Dictionary in TypedRead.arr(layout.ground.land.surface.socket_of(id), "approaches"):
+		var out: Array = approach.get("out", [0.0, 0.0])
+		if str(approach.get("room", "")) != id or TypedRead.flag(approach, "climb") or Vector2(float(out[0]), float(out[1])) != INWARD[side]:
+			continue
+		var at: Array = approach["at"]
+		var cell: Vector3i = layout.cell_of(id)
+		var own := Transform3D(RectIndex.size_basis(layout, id), RectIndex.size_offset(layout, id))
+		return own.affine_inverse() * Vector3((float(at[0]) - cell.x) * Grid.SIZE, 0.0, -(float(at[1]) - cell.y) * Grid.SIZE)
+	return Vector3.INF

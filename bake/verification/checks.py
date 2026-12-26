@@ -68,6 +68,12 @@ STAGES = {
 }
 
 
+def mouth_doors(seats):
+    """The doors of mouth_seats.json (`seats`) whose land a cave mouth laid, so no threshold is asked of them. A house front and a small piece
+    (`markers`: a waymark, a thicket) lay land too, and their doors keep their thresholds: one left out gives its ground to the door next to it."""
+    return set(seats.get("laid") or {}) - set(seats.get("buildings") or {}) - set(seats.get("markers") or {})
+
+
 def verify_bands():
     """data/count_bands.json and, over it, the rows only the verify reads (data/verify_bands.json)."""
     shared, own = count_bands.load(), count_bands.load(OWN_BANDS)
@@ -447,7 +453,7 @@ def _verify_fine(folder, pieces, exported=False):
                     seats = json.load(handle)
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
-                mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
+                mouths = mouth_doors(seats)
             from bake.edges.door_sites import game_floors
             decks = {}
             if os.path.exists(os.path.join(folder, "water.json")):
@@ -660,7 +666,7 @@ def verify_way_records(w, expect):
     faults = way_rules.stand_faults(ends, rects)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
     carried = {room: float(row["floor"]) for room, row in floors.items() if "core" in row}
-    expect.note("ways_stand", told("a way down's lid lies at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
+    expect.note("ways_stand", told("a way down's lid and a way up's foot lie at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
     faults = way_rules.arrive_faults(ends)
     expect(not faults, told("a traveller arrives beside his way, off every way", faults), "ways_arrive", len(faults))
     faults = way_rules.column_faults(ends, rects)
@@ -797,7 +803,7 @@ def verify_masonry(w, expect):
     from bake.verification import world_rules
     frames = json.loads(pack.read_header(os.path.join(w.folder, "cave_shell.bin"))[0]).get("frames") or {}
     hand = {room: form for form, rooms in (paths.read_json(os.path.join(PROJECT, "data", "cave_shell_pilot.json")).get("finish") or {}).items() for room in rooms}
-    faults = world_rules.masonry_faults(frames, hand, masonry.forms(mapxml.default_map()))
+    faults = world_rules.masonry_faults(frames, hand, masonry.forms(w.edges(), mapxml.default_map()))
     expect(not faults, told("a cave room is drawn in its owner's form", faults), "masonry", len(faults))
 
 
@@ -827,7 +833,7 @@ SHIPPED = (
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
-    ("masonry", ("cave_shell.bin",), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
+    ("masonry", ("cave_shell.bin", EDGE_FILE), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
     ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes))
 
 

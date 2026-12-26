@@ -51,6 +51,7 @@
     "shutter": {"layer": "old_planks_02", "metres": 1.4, "tint": "5c6e52", "rough": 0.85, "bump": 0.9, "coat": 0.5},
     "white_tile": {"layer": "roof_slates_03", "metres": 6.0, "tint": "f4f1ea", "gain": 1.6, "rough": 0.8, "bump": 1.1, "coat": 0.15, "courses": true},
     "white_plaster": {"layer": "worn_mossy_plasterwall", "metres": 3.0, "tint": "f0ede6", "rough": 0.9, "bump": 0.2, "coat": 0.96},
+    "pale_ashlar": {"layer": "medieval_blocks_03", "metres": 3.0, "tint": "f0ede6", "rough": 0.9, "bump": 0.5, "coat": 0.75},
     "even_plaster": {"layer": "worn_mossy_plasterwall", "metres": 3.0, "tint": "e7e4df", "gain": 1.25, "rough": 0.8, "bump": 0.1, "coat": 1.0, "even": 0.85},
     "carved_wood": {"layer": "weathered_brown_planks", "metres": 1.8, "tint": "e4dfd2", "rough": 0.8, "bump": 0.5, "coat": 0.6},
     "home_thatch": {"layer": "ThatchedRoof002A", "metres": 2.0, "tint": "d6d2c4", "gain": 1.2, "rough": 1.0, "bump": 1.4, "coat": 0.3, "own_grain": true},

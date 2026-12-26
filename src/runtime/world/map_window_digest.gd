@@ -85,10 +85,7 @@ static func frame_digest(window: MapWindow, parts: Dictionary = {}) -> String:
 	parts["window"] = lines[0]
 	return "\n".join(lines).md5_text()
 
-## Counts the nodes under `node` and sums the sizes of their meshes' boxes into `census` ([nodes, sizes]). The batches
-## of a side's band of growth or rock (RoomBands, "Band<n>_<piece>") are counted with the rest since 2026-10-02: which
-## plants a band was made of differed between two builds of one room (BandGrowth.band_steep() appended to the list
-## NatureKit.present() remembers), and they were left out until that was found.
+## Counts the nodes under `node` and sums the sizes of their meshes' boxes into `census` ([nodes, sizes]).
 static func count_nodes(node: Node, census: Array, except: Node = null) -> void:
 	for child: Node in node.get_children():
 		if child == except:

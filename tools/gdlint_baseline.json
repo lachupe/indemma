@@ -138,9 +138,6 @@
   "src/runtime/rooms/room_arches.gd": {
    "max-line-length": 1
   },
-  "src/runtime/rooms/room_bands.gd": {
-   "unused-argument": 1
-  },
   "src/runtime/rooms/room_borders.gd": {
    "max-line-length": 6
   },

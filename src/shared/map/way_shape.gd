@@ -46,6 +46,9 @@ static func open_air_faced() -> Array[String]:
 static func overhead_marks() -> Array[String]:
 	return _names("overhead_marks")
 
+static func standing_over_marks() -> Array[String]:
+	return _names("standing_over_marks")
+
 static func built_spaces() -> Array[String]:
 	return _names("built_spaces")
 
@@ -186,7 +189,7 @@ static func climb_facing(anchor: Dictionary, direction: String) -> Vector3:
 	var uphill := Vector3(high.x - low.x, 0.0, high.z - low.z)
 	if uphill.length() < _number("flat_climb"):
 		return upright_facing()
-	return (Basis(Vector3.UP, exit_turn(direction, anchor)).inverse() * uphill).normalized()
+	return (turned(direction, anchor).inverse() * uphill).normalized()
 
 static func size_of(anchor: Dictionary) -> Vector2:
 	var stated: Array = anchor.get("size", [])
@@ -254,6 +257,9 @@ static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Ve
 
 static func frame(direction: String, anchor: Dictionary) -> Transform3D:
 	return Transform3D(turned(direction, anchor), point(anchor) * Vector3(1.0, 0.0, 1.0) + Vector3.UP * foot_of(anchor))
+
+static func walk_in_room(direction: String, anchor: Dictionary, local: Vector3) -> Vector3:
+	return in_room(direction, anchor, local) if anchor.has("ground_route") else frame(direction, anchor) * local
 
 static func ground_in_frame(way_frame: Transform3D, room_height: float, local: Vector3) -> float:
 	var at: Vector3 = way_frame * local
@@ -414,7 +420,10 @@ static func walked(way: Dictionary) -> PackedVector3Array:
 	return out
 
 static func ground_route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
+	var dims: Vector2 = layout.dims_of(id)
 	var points: PackedVector3Array = local_points(layout, id, walked(way))
+	for i: int in points.size():
+		points[i] /= Vector3(dims.x, 1.0, dims.y)
 	if str(way["lo"]) == id:
 		points.reverse()
 	return points

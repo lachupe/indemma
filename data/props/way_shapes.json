@@ -4,6 +4,7 @@
 	"climbed": ["ladder", "rope", "rope_ladder", "trapdoor", "climb", "tree", "hole"],
 	"open_air_faced": ["climb", "hole"],
 	"overhead_marks": ["aloft", "bridge", "built", "indoor", "watch_platform", "wall_top", "earth_wall_top", "house_inside", "one_tree", "house_model", "deck_over"],
+	"standing_over_marks": ["aloft", "bridge", "watch_platform", "wall_top", "earth_wall_top", "one_tree", "house_model", "deck_over"],
 	"titles": {
 		"stairs": "stairs", "winding": "winding stair", "ladder": "ladder", "rope": "rope", "rope_ladder": "rope ladder",
 		"trapdoor": "trapdoor and ladder", "slope": "slope", "climb": "climb over rock", "tree": "tree", "hole": "hole",

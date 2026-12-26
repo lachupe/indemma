@@ -207,7 +207,7 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 	var side: int = Grid.SIDES.find(direction)
 	if side >= 0:
 		var normal: Vector3 = RectIndex.side_normal(side)
-		var door: Vector3 = RectIndex.door_local(window.catalogue.layout, id, side)
+		var door: Vector3 = SidePieces.opened_door(window.catalogue, id, side)
 		var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
 		extent = AABB(door - along * DOORWAY.x * 0.5, Vector3.ZERO).expand(door - normal * DOORWAY.z + along * DOORWAY.x * 0.5 + Vector3.UP * DOORWAY.y)
 		label_at = door - normal * 1.5 + Vector3.UP * OVER_DOOR
@@ -235,7 +235,7 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 		extent = AABB(Vector3(rect.position.x, bottom, rect.position.y), Vector3(rect.size.x, top - bottom, rect.size.y))
 		var mouth: Vector3 = WayShape.point(anchor)
 		if anchor.has("way"):
-			mouth = WayShape.in_room(direction, anchor, WayShape.mouth(anchor))
+			mouth = WayShape.walk_in_room(direction, anchor, WayShape.mouth(anchor))
 		label_at = mouth + Vector3.UP * OVER_WAY
 	node.set_meta("extent", extent)
 	node.set_meta("tooltip", text)

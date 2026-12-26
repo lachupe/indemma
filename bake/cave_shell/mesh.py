@@ -922,6 +922,25 @@ def jambs(f, seed=SEED, wall=None):
     return tuple((np.concatenate(vs), np.concatenate(ts)) if vs else empty for vs, ts, _at in (low, high))
 
 
+def seam_roofs(f):
+    """{built room id: {side index (rooms.SIDES): [units over its floor the shell's jambs and lintel rise to (jambs()), the highest the cave's
+    roof stands over the hollow along that side]}} of the storey's closing rows: between the two the built room's own ceiling closes its side
+    (room_ceiling.gd plan_for())."""
+    out = {}
+    for step, (x0, y0, x1, y1), built, _ways in fields.closing_rows(f.place, f.storey):
+        t = np.linspace(0.0, 1.0, int(np.ceil(np.hypot(x1 - x0, y1 - y0) / JAMB_STEP)) + 1)
+        px, py = x0 + (x1 - x0) * t + step[0] * JAMB_OFF, y0 + (y1 - y0) * t + step[1] * JAMB_OFF
+        F = f(px, py)
+        if not (F < 0.0).any():
+            continue
+        roof = roof_field(f, px, py, F, heights(f, px, py)[1], seed_of(f))
+        side = str(next(i for i, name in enumerate(rooms.SIDES) if rooms.STEP[name] == (int(step[0]), int(step[1]))))
+        sides = out.setdefault(str(built.id), {})
+        high = max(float(roof[F < 0.0].max()) - built.floor, sides.get(side, [0.0, 0.0])[1])
+        sides[side] = [BUILT_CEILING, round(high, 2)]
+    return out
+
+
 def open_quads(first, rows, n):
     """quads() of a strip that does not close on itself: no quad from its last column back to its first."""
     tri = quads(first, rows, n)
