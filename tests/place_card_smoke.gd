@@ -76,7 +76,7 @@ func ui_and_entrance_checks() -> void:
 	map.index_room({"room_id": "24", "server_id": "24", "name": "Dwarven King's Hall",
 		"map_position_enu": [0, 3, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
 	map.index_room({"room_id": "900002", "server_id": "900002", "name": "Echo Chamber",
-		"map_position_enu": [2, 0, 0], "fields": {"terrain": ["INDOORS"], "space": "echo-space"}, "exits": {}})
+		"map_position_enu": [2, 0, 0], "fields": {"terrain": ["INDOORS"], "space": ["echo-space"]}, "exits": {}})
 	map.room_table.set_exit("5616", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["CLOSED"], "door_name": "gate", "outgoing": ["103161"]})
 	map.room_table.set_exit("5616", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["900001"]})
 	map.room_table.set_exit("103161", "west", {"flags": ["EXIT", "DOOR"], "door_flags": ["CLOSED"], "door_name": "gate", "outgoing": ["5616"]})
