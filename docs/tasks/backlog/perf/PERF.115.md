@@ -69,3 +69,7 @@ The user in Performance: “Go on with the 4”. Measurement reliability include
 ## Reliability and walking evidence, 2026-12-26
 
 perf/115-tour-evidence-1226 @ eed699b896. Checks the requested room and actual room, refuses incomplete measurements, separates walking from settling and times route, move and synthetic output. 109 Python checks including 62 tour checks passed. Reviews in <storage>/topics/performance-laptop-1226/review115.md and changes-review.md. Next: headless collision 2621 vs mume:2621, repeated local, stay duration, overrun and missing room. No laptop repeat yet.
+
+## Measured 2026-12-26
+
+perf/115-tour-evidence-1226 @ fe08014d4f (eed699b896 plus origin/main 28ba318a07, no code change since the review). Headless on arch with tools/perf_tour.gd: startup leg 2621 and later local:2621 both open room 2621; mume:2621 opens local 114074; a 60 s stay measured 60.000761 s (leg override over the global 1 s); a 20-step walk has 916 walk frames over 5.002 s and still legs have none; a one-step overrun keeps its walking frame (1 frame, 0.031 s). A missing room as first leg (startup fell back to room 1) and as later leg ends with TOUR_FAIL, exit 1, and perf_tour.py add publishes no table. 62 tour tests and the landing gate pass, handover_check ok. Not run: tools/perf_tour.sh end to end (it refuses while a package job runs), a GPU run, a laptop tour; arch was loaded, so the timings are no baseline. Logs: <storage>/topics/performance-check-1226/tm on arch.
