@@ -60,12 +60,23 @@ class UnlitTest(unittest.TestCase):
                                   ('campfire', 'an old fireplace with a recent fire', 'an old fireplace')):
             self.assertEqual(item_fields({'what': what, 'e': quote}, kind).get('state'), 'out', what)
 
+    def test_what_was_thrown_away_or_left_to_moss_burns_nothing(self):
+        said = (('lamp', 'discarded lanterns', 'and discarded lanterns, which'),
+                ('lamp', 'completely rusted lantern', 'a completely rusted lantern'),
+                ('torch', 'ancient torches, oils evaporated', 'ancient torches hang useless'),
+                ('campfire', 'a small circle of mossy rocks', 'collection of rocks covered by moss'),
+                ('campfire', 'blackened fire circles', 'a dozen blackened fire'))
+        for kind, what, quote in said:
+            state = item_fields({'what': what, 'e': quote}, kind).get('state')
+            self.assertIn(state, self.rules['unlit_states'], what)
+
     def test_what_still_burns_is_not_put_out(self):
         said = (('lamp', 'finely crafted lamp with cold white-blue light'), ('torch', 'dying torches'),
                 ('torch', 'guttering torches'), ('campfire', 'smouldering pile of charred wood and ashes'),
                 ('campfire', 'huge smoking campfire'), ('hearth', 'a makeshift stone hearth with glowing embers'),
                 ('torch', 'iron-shod torch brackets, unlit or neglected'), ('hearth', 'old fireplace with iron bars'),
-                ('barrel', 'cold empty barrels'))
+                ('barrel', 'cold empty barrels'), ('hearth', 'blackened fire pit'),
+                ('torch', 'rusted iron torch holders'), ('campfire', 'scorched stones'))
         for kind, what in said:
             state = item_fields({'what': what}, kind).get('state')
             self.assertNotIn(state, self.rules['unlit_states'], what)
