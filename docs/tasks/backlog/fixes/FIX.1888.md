@@ -12,13 +12,13 @@ topic_plan: "self"
 fast_check: "startup_monitor_smoke"
 deep_check: "rented.sh gate"
 requests: ["FEAT.796"]
-stage: "in-progress"
-branch: "fix/loading-details-1226"
-worktree: "mume3d-loading-cleanup"
-stage_note: "Drop ETA/time-left and unify StartupDetails steps in execution order"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-cleanup", "branch": "fix/loading-details-1226", "started": "2026-12-26T11:25:04Z"}
-implementers: ["Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "7e10fc3343ff", "verdict": "land", "check": ["startup_monitor_smoke", "startup_in_game_smoke", "loading_panel_let_in_hidden_smoke", "scripts_compile_smoke"], "source": "storage/small-fixes-1225/review-loading-cleanup.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "fix/loading-details-1226@7e10fc3343ffd64091cfabbec3e82de5aba12e3f"
+worktree: "mume3d-loading-cleanup"
+stage_note: "reviewed LAND, 4/4 smokes + gate green on vast-9950x, sent to coordinator"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-cleanup", "branch": "fix/loading-details-1226@7e10fc3343ffd64091cfabbec3e82de5aba12e3f", "started": "2026-12-26T11:39:09Z"}
 ---
 
 # FIX.1888 — Start-up bar and details: drop time-left estimates and unify step list in execution order
