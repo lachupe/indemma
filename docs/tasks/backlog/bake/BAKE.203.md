@@ -12,10 +12,10 @@ fast_check: "tests/test_verify_pieces.py, tests/test_pits_reach.py"
 deep_check: "whole map compared (done 2026-12-25); next bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 stage: "handed-over"
-branch: "perf/bake-203-1225@d647ffed7f"
+branch: "perf/bake-203-1225@3856d25ce0"
 worktree: "mume3d-bake-203"
-stage_note: "waits for the coordinator, needs a bake (step 5 once)"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-203", "branch": "perf/bake-203-1225@d647ffed7f", "started": "2026-12-26T00:18:01Z"}
+stage_note: "main merged, landing gate passed; waits for the coordinator, needs a bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-203", "branch": "perf/bake-203-1225@3856d25ce0", "started": "2026-12-26T08:35:59Z"}
 ---
 
 # BAKE.203 — The verify steps of the land and the pieces take 41 and 28 seconds, mostly on one core
