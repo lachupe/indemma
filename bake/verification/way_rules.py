@@ -138,8 +138,9 @@ def ground_faults(ends, rects, land_at, surfaces=None):
             out.append("%s: a room of no place" % name)
             continue
         x, y = frame_of(rect).centre
-        if not end.get("spiral") and max(abs(here[0] - x - at[0]), abs(-here[2] - y - at[1])) > SPOT_SLACK:
-            out.append("%s: stands at %s, its way ends at %s" % (name, at[:2], [round(here[0] - x, 2), round(-here[2] - y, 2)]))
+        spot = way_records.RoomFrame((x, y), rect[2:4]).from_plan((here[0], -here[2]))
+        if not end.get("spiral") and max(abs(spot[0] - at[0]), abs(spot[1] - at[1])) > SPOT_SLACK:
+            out.append("%s: stands at %s, its way ends at %s" % (name, at[:2], [round(spot[0], 2), round(spot[1], 2)]))
         over = LADDER_OUT if way.get("deck_ladder") else 0.0
         past = max(abs(here[0] - x) - float(rect[2]) * HALF, abs(-here[2] - y) - float(rect[3]) * HALF)
         if past > over + SNAP:

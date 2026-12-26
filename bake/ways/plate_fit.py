@@ -185,9 +185,9 @@ def walled_floor(walls, frame=rs.UNIT):
     return {"r": radii, "c": (F(0.0), F(0.0))}
 
 
-def fit_on_plate(layout, rid, placed, finish, walls=None):
+def fit_on_plate(layout, rid, placed, finish, walls=None, keep=None):
     """The way down on the ground its room stands on: the land's plate, or the floor inside `walls` where the land does not hold the room,
-    and never over a river led under it."""
+    never over a river led under it, and only where `keep` lets it stand."""
     if "at" not in placed:
         return placed
     entry = layout.plate(rid)
@@ -197,7 +197,7 @@ def fit_on_plate(layout, rid, placed, finish, walls=None):
     plate = walled_floor(walls, frame) if walls is not None else plate_rim.plate_from(entry, layout.centre_of(rid))
 
     def dry(at):
-        return not over_channel(layout, rid, at)
+        return not over_channel(layout, rid, at) and (keep is None or keep(at))
     fitted = fit_once(plate, placed, dry, frame)
     if str(fitted["plate_fit"]) != NOWHERE:
         return fitted

@@ -100,7 +100,7 @@ from bake.land.relief_land import exit_verdict, raise_summits, relief_land, reli
 from bake.land.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_facts, order_states,  # noqa: E402,F401
                            reading_pass, readings_settings)
 from bake.land.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
-                             solve_area, texel_runs, tie_rooms)
+                             solve_area, tie_rooms)
 from bake.land.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, fine_field,  # noqa: E402,F401
                        land_with_detail, natural_places, realised_over_cellars, side_kinds, stamped_rooms, under_water_of, width_of_b)
 from bake.paint import paint_stage

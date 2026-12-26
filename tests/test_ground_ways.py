@@ -33,6 +33,7 @@ from bake.ways import (  # noqa: E402
     placed_ways,
     room_clear,
     way_lean,
+    way_records,
     way_refusals,
 )
 
@@ -574,6 +575,17 @@ class Anchor(unittest.TestCase):
         self.assertEqual((other["facing"], other["drawn_here"], other["facing_way"]), (270.0, False, "arrow"))
         self.assertEqual(list(other["ground_route"][0]), [-12.0, 0.0, 0.0])
         self.assertEqual(list(anchor["ground_route"][0]), [12.0, 2.0, 0.0])
+
+    def test_a_stretched_rooms_end_and_route_are_written_in_the_rooms_own_frame(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0), "size": (2.0, 4.0)}, "2": {"cell": (3, 0, 0)}})
+        way = {"a": (4.0, 0.0, -8.0), "b": (40.0, 2.0, -8.0), "lo": "1", "hi": "2", "piece": "steps", "builder": "1", "rise": 2.0,
+               "profile": [(4.0, 0.0, -8.0), (40.0, 2.0, -8.0)]}
+        anchor = ground_anchor.anchor_for(laid, "1", way)
+        frame = way_records.RoomFrame.of(laid, "1")
+        foot = anchor["ground_route"][-1]
+        for name, spot in (("spot", frame.in_plan(anchor["at"])), ("route", frame.in_plan((foot[0], -foot[2])))):
+            self.assertAlmostEqual(spot[0], 4.0, delta=0.05, msg=name)
+            self.assertAlmostEqual(spot[1], 8.0, delta=0.05, msg=name)
 
     def test_a_ladder_up_the_land_is_held_by_its_face_turned_away_from_it(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}})
