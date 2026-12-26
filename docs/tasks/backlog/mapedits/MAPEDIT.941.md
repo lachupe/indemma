@@ -91,3 +91,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: an even floor is t
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1372 (What a reading says about a side does not reach the side's pieces).
+
+## 2026-12-27
+
+Released: waits on FIX.1372 (a reading's side kind does not reach the pieces; too wide for one rule without the user's look, 2026-12-24) and on the land solve for an even floor.
