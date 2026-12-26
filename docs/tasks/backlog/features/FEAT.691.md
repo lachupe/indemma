@@ -91,3 +91,7 @@ feat/towns-dense-1226 @ 6fbf9e22a2 combines the three. Independent review (stora
 ## All four combined, 2026-12-27
 
 feat/towns-dense-1226 @ 01feb326df: Vale, Havens, Rivendell, Lorien (great mallorn, the user's choice). Reviewed; Python tests green on arch; far_levels_smoke green (1,104 checks), with Lorien's new row flag levels_by_side that keeps its old level distances. Waits for House kit's final SHA after nb2-1226, then: rebase, tests again, .import files, provenance record, one quick_gate --landing, handover_check, PLEASE LAND. After landing: look at all four and Bree in the game, Rivendell's seat, Bree's loading time (MAPEDIT.1541).
+
+## Rivendell seen in the game, 2026-12-27
+
+Four off-screen captures of feat/towns-dense-1226 @ 01feb326df from 7492 (storage/miniatures-1226/afar/game): the new model is drawn, sits on its shelf, nothing floats in these views. In the game the roofs are olive green and darker than in the Blender pictures the user judged; the Blender script read the vertex colours as linear, so its pictures of all six models were too pale. Shown to the user, asked whether the green roofs stay.
