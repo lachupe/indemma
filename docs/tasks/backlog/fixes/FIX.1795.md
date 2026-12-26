@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "15689:south at eye height"}
+topic_plan: "self"
+fast_check: "doors_smoke"
+deep_check: "model_door_passage_smoke"
 ---
 
 # FIX.1795 — Portal 15689 south: a closed boulder door in an earthwork, with a dark panel in it that never opens
