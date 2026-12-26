@@ -1,4 +1,3 @@
-import gzip
 import json
 import os
 import sys
@@ -7,7 +6,8 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.layout_py import godot_math as gm, map_layout, space_doors, space_schema  # noqa: E402
+from bake.layout_py import godot_math as gm  # noqa: E402
+from bake.layout_py import map_layout, space_doors, space_schema
 from bake.layout_py.godot_values import GodotObject, Vector2  # noqa: E402
 from bake.shared import game_file, grid, mapxml  # noqa: E402
 from tools import house_drawers  # noqa: E402
@@ -96,11 +96,11 @@ class TheHouseStandingBeforeAWay(unittest.TestCase):
                 scale, move = row["scale"], row["move"]
                 into = gm.Transform3D(scale, 0.0, 0.0, 0.0, scale, 0.0, 0.0, 0.0, scale, move[0], 0.0, move[1])
                 found = space_doors.in_room_units(into, Vector2(*row["centre"]), Vector2(*row["own"]), Vector2(*row["at"]), Vector2(*row["size"]))
-                for found_value, expected in zip((*found["at"], *found["size"]), (*row["want_at"], *row["want_size"])):
+                for found_value, expected in zip((*found["at"], *found["size"]), (*row["want_at"], *row["want_size"]), strict=True):
                     self.assertAlmostEqual(found_value, expected, places=4)
 
     def test_the_new_fact_changes_nothing_else_the_side_records_are_read_from(self):
-        with mock.patch.object(space_doors, "write_way_fronts", lambda _layout: None, create=True):
+        with mock.patch.object(space_doors, "write_way_fronts", return_value=None, create=True):
             before = made_up((0.0, 0.5))
             old = placed(before)
         after = made_up((0.0, 0.5))

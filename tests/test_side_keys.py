@@ -99,7 +99,7 @@ class MemoComputesWhatChanged(unittest.TestCase):
         ground = sp.Ground(fine, 0, 10, 40, 20, 8)
         return types.SimpleNamespace(world={"rooms": {}}, ground=ground, geos=geos, by_key={k: {"key": k} for k in geos}, sides=recs,
                                      trimmed={}, taken={}, towered={}, gate_yield=frozenset(), tower_gate=frozenset(), materials={},
-                                     index={}, walls={}, rims=rims or {})
+                                     index={}, walls={}, openings={}, rims=rims or {})
 
     def module(self):
         calls = self.calls
