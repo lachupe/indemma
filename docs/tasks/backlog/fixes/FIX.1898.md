@@ -15,7 +15,7 @@ branch: "fix/1782-covers-and-panels-1226"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T12:29:08Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ae629d9e90f0", "verdict": "land", "check": ["lighting_smoke"], "remaining": "lands together with the ticket on roofed rooms' own daylight, so 1763, 581, 9169 and 9714 do not go dark in between", "source": "storage/topics/bugfixing-1224b/review-independent-1898.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "af8832b89150", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Look at 1763 and 581 after the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-32.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1898 — A roofed room's light counts a hidden, unfound way to open sky as a view outside
@@ -62,4 +62,16 @@ Blockers / unverified: <explicit, or none>
 - check: lighting_smoke
 - remaining: lands together with the ticket on roofed rooms' own daylight, so 1763, 581, 9169 and 9714 do not go dark in between
 - source: storage/topics/bugfixing-1224b/review-independent-1898.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · af8832b89150 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: af8832b89150
+- verdict: land
+- check: lighting_smoke
+- remaining: Look at 1763 and 581 after the bake.
+- source: storage/topics/bugfixing-1224b/review-independent-32.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
