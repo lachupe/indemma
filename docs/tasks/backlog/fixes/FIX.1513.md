@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "with Discovery on and the way not found nothing of the leaf passes into the covered room"}
 topic_plan: "self"
 fast_check: "covered_side_leaf_smoke"
 deep_check: "pictures of the eight ways"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/546-green-banks-separator-1226"
+worktree: "mume3d-bf-546"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/546-green-banks-separator-1226", "started": "2026-12-26T00:15:59Z"}
 ---
 
 # FIX.1513 — A hidden door's leaf comes through into the room it is secret from
