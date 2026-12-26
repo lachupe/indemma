@@ -5,18 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1545"]
-owner: "people-menu"
+owner: "Person menu: nod, follow, friend marks, Thurn"
 request_id: "5e0c216bfbdecf3c1d3cc09a666a0036"
 requested_at: "2026-12-26T21:43:49Z"
 verification: {"test": "smoke test"}
 topic_plan: "self"
 fast_check: "rented smoke tests"
 deep_check: "review and landing gate"
-implementers: ["64208652-83f0-4452-8229-dd427c229837", "people-menu"]
-stage: "in-progress"
-branch: "claude/feat-people-menu-1545-1547-1555-1556-caf994"
+implementers: ["64208652-83f0-4452-8229-dd427c229837", "Person menu: nod, follow, friend marks, Thurn", "people-menu"]
+stage: "handed-over"
+branch: "claude/feat-people-menu-1545-1547-1555-1556-caf994@b664df9a71"
 worktree: "feat-people-menu-1545-1547-1555-1556-caf994"
-assignment: {"session": "64208652-83f0-4452-8229-dd427c229837", "name": "people-menu", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-people-menu-1545-1547-1555-1556-caf994", "branch": "claude/feat-people-menu-1545-1547-1555-1556-caf994", "started": "2026-12-26T22:59:40Z"}
+stage_note: "ready for coordinator"
+assignment: {"session": "64208652-83f0-4452-8229-dd427c229837", "name": "Person menu: nod, follow, friend marks, Thurn", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-people-menu-1545-1547-1555-1556-caf994", "branch": "claude/feat-people-menu-1545-1547-1555-1556-caf994@b664df9a71", "started": "2026-12-26T23:16:48Z"}
 ---
 
 # FEAT.807 — Add option to nod in the action menu on click
