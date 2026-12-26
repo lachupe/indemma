@@ -48,6 +48,7 @@ HARNESS_BOOT_S = 300
 HARNESS_TILE_S = 60
 MACHINE_KEY = "FAR_TILES"
 AHEAD = 8
+ROUNDS_AHEAD = 4
 POLL_S = 0.05
 STOP_S = 20.0
 NEAR_LAND = 3
@@ -278,15 +279,19 @@ class Feed:
     def drawn(self, row):
         return os.path.join(self.folder, "drawn_%s.bin" % row.name)
 
+    def workers(self):
+        return pool_size.workers_for(STEP, len(self.rows))
+
     def pooled(self, what, call, rows, take):
         started = time.monotonic()
-        workers = pool_size.workers_for(STEP, len(self.rows))
+        workers = self.workers()
         piece_runner.as_done(call, rows, workers, take, step=STEP, isolate=workers > 1)
         self.spent[what] += time.monotonic() - started
 
     def give(self):
-        wanting = [row for row in self.left[:AHEAD] if not os.path.exists(self.cover(row))]
-        if wanting:
+        soon = self.left[:max(AHEAD, ROUNDS_AHEAD * self.workers())]
+        wanting = [row for row in soon if not os.path.exists(self.cover(row))]
+        if wanting and 2 * len(wanting) >= len(soon):
             self.pooled("given", lambda row: row.given(), wanting, lambda row, data: publish(self.cover(row), data))
 
     def reduced(self, row):

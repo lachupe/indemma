@@ -543,6 +543,24 @@ class FarLevels(unittest.TestCase):
         self.assertEqual(sorted(rest.calls[0]), sorted(every[10:]))
         self.assertEqual(sorted(blobs), sorted(every))
 
+    def test_inputs_are_given_in_full_rounds_and_the_next_tile_always_has_its_own(self):
+        rows = [fl.Row(n, "row_%d" % n, {}, 1, lambda: b"given", lambda raw: raw, lambda data: None) for n in range(100)]
+        rounds = []
+        with tempfile.TemporaryDirectory() as folder, workers(12):
+            feed = fl.Feed(folder, rows, "test driver")
+
+            def pooled(what, call, given, take):
+                rounds.append(len(given))
+                for row in given:
+                    take(row, call(row))
+            with mock.patch.object(feed, "pooled", pooled):
+                for row in rows:
+                    feed.give()
+                    self.assertTrue(os.path.exists(feed.cover(row)), row.name)
+                    feed.left.remove(row)
+        self.assertEqual(sum(rounds), len(rows))
+        self.assertGreaterEqual(min(rounds[:-1]), 24)
+
     def test_the_packed_tiles_read_back_through_the_format(self):
         blobs = self.base_blobs
         with tempfile.TemporaryDirectory() as folder:

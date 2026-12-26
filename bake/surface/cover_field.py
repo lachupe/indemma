@@ -36,7 +36,7 @@ ACCENT_COUNT = 32
 STATE_COUNT = 8
 UNSEEN = 1 << 20
 PATCH_GRAIN_UNITS = 2.5
-BLOCK = 2048
+BLOCK = 4096
 
 CROP = np.zeros(32, bool)
 CROP[[cc.B[k] for k in cc.CROP_KINDS]] = True
@@ -63,6 +63,8 @@ class Window:
         rows, cols = texels.shape[:2]
         cx, cs = x - self.left, s - self.top
         inside = (cx >= 0) & (cs >= 0) & (cx < cols) & (cs < rows)
+        if inside.all():
+            return texels.reshape(-1, 4).take(cs * cols + cx, axis=0).astype(np.int64)
         out = np.zeros(x.shape + (4,), np.int64)
         out[inside] = texels[cs[inside], cx[inside]]
         return out
@@ -117,31 +119,35 @@ def edge_kind(base):
     return np.where(is_crop(base), EDGE_OPEN, (base[..., 1] >> cc.EDGE_KIND_SHIFT) & cc.EDGE_KIND_MASK)
 
 
+def add(table, at, key, weight):
+    table.reshape(-1)[at * table.shape[1] + key] += weight
+
+
 class Mix:
-    def __init__(self, count):
+    def __init__(self, count, keys=KEY_COUNT):
         self.at = np.arange(count)
-        self.kinds = np.zeros((count, KEY_COUNT))
+        self.kinds = np.zeros((count, keys))
         self.states = np.zeros((count, STATE_COUNT))
         self.bloom = np.zeros(count)
         self.open = np.zeros(count)
         self.total = np.zeros(count)
         self.shares = np.zeros((count, ACCENT_COUNT))
         self.few = np.zeros((count, ACCENT_COUNT), bool)
-        self.seen = np.full((count, ACCENT_COUNT), UNSEEN, np.int64)
+        self.seen = np.full((count, ACCENT_COUNT), UNSEEN, np.int32)
         self.grass = np.zeros((count, len(GRASS)))
         self.grass_states = np.zeros((count, STATE_COUNT))
         self.pull = np.zeros(count)
         self.pull_kind = np.full(count, EDGE_OPEN, np.int64)
 
     def kind(self, key, weight):
-        np.add.at(self.kinds, (self.at, key), weight)
+        add(self.kinds, self.at, key, weight)
 
     def grass_kind(self, kind, weight, alpha):
-        np.add.at(self.grass, (self.at, kind), weight)
-        np.add.at(self.grass_states, (self.at, alpha & cc.STATE_MASK), weight)
+        add(self.grass, self.at, kind, weight)
+        add(self.grass_states, self.at, alpha & cc.STATE_MASK, weight)
 
     def state(self, alpha, weight):
-        np.add.at(self.states, (self.at, alpha & cc.STATE_MASK), weight)
+        add(self.states, self.at, alpha & cc.STATE_MASK, weight)
         self.bloom += np.where((alpha & cc.BLOOM_BIT) != 0, weight, 0.0)
 
     def accent(self, kind, share, few, order):
@@ -161,7 +167,11 @@ class Mix:
 
 
 def kept(weights, count):
-    order = np.argsort(-weights, axis=1, kind="stable")[:, :count]
+    at, left = np.arange(len(weights)), weights.copy()
+    order = np.empty((len(weights), count), np.int64)
+    for place in range(count):
+        order[:, place] = left.argmax(axis=1)
+        left[at, order[:, place]] = -np.inf
     top = np.take_along_axis(weights, order, axis=1)
     held = top.sum(axis=1)
     boost = np.where(held > 0.0, weights.sum(axis=1) / np.maximum(held, 1e-12), 0.0)
@@ -210,7 +220,8 @@ def edge_pull(window, r, r_u, pe, ps):
 
 def natural(window, pe, ps, r_u, fade):
     count = len(pe)
-    mix = Mix(count)
+    cracked = bool((variant_of(window.base) == cc.VARIANT_CRACKED).any())
+    mix = Mix(count, KEY_COUNT if cracked else 1 << VARIANT_AT)
     we, ws = wander(pe, ps)
     r = np.stack([(pe + we) / CELL + 0.5, (ps + ws) / CELL + 0.5], -1)
     home = np.floor(r).astype(np.int64)
@@ -249,7 +260,7 @@ def natural(window, pe, ps, r_u, fade):
     mix.pull, mix.pull_kind = pull, pull_kind
     region_w = region_w * (1.0 - pull)
     p_scale = p_scale * (1.0 - pull)
-    seen = Mix(count)
+    seen = np.zeros_like(mix.kinds)
     for k in range(4):
         w = rw4[k] * region_w
         ra, rb = kind_of(reg4[k][..., 0]), kind_of(reg4[k][..., 1])
@@ -260,8 +271,8 @@ def natural(window, pe, ps, r_u, fade):
         named = ra > 0
         mix.grass_kind(np.where(grassy, own, ra), np.where(named & GRASS[ra], w * share, 0.0), alpha[k])
         mix.grass_kind(np.where(grassy, own, rb), np.where(named & GRASS[rb], w * (1.0 - share), 0.0), alpha[k])
-        seen.kind(ra, wa)
-        seen.kind(rb, wb)
+        add(seen, mix.at, ra, wa)
+        add(seen, mix.at, rb, wb)
         mix.state(alpha[k], wa + wb)
         pw = pw4[k] * p_scale
         ka, kb = kind_of(base4[k][..., 0]), kind_of(base4[k][..., 1])
@@ -270,13 +281,13 @@ def natural(window, pe, ps, r_u, fade):
         wa, wb = np.where(GRASS[ka], 0.0, pw * share), np.where(GRASS[kb], 0.0, pw * (1.0 - share))
         mix.grass_kind(ka, np.where(GRASS[ka], pw * share, 0.0), alpha[k])
         mix.grass_kind(kb, np.where(GRASS[kb], pw * (1.0 - share), 0.0), alpha[k])
-        seen.kind(ka + crack, wa)
-        seen.kind(kb + crack, wb)
+        add(seen, mix.at, ka + crack, wa)
+        add(seen, mix.at, kb + crack, wb)
         mix.state(alpha[k], wa + wb)
-    order, top = kept(seen.kinds, cc.RADIAL_KINDS)
+    order, top = kept(seen, cc.RADIAL_KINDS)
     for n in range(cc.RADIAL_KINDS):
         mix.kind(order[:, n], top[:, n])
-    mix.total = seen.kinds.sum(axis=1)
+    mix.total = seen.sum(axis=1)
     toward_base = window.read(window.base, toward[:, 0], toward[:, 1])
     toward_region = window.read(window.region, toward[:, 0], toward[:, 1])
     bare = kind_of(toward_region[..., 0]) == 0
@@ -346,11 +357,6 @@ def planted(window, r_u):
     return mix
 
 
-def pick(crop, planted_value, natural_value):
-    shaped = crop.reshape((-1,) + (1,) * (planted_value.ndim - 1))
-    return np.where(shaped, planted_value, natural_value)
-
-
 def weight_bytes(weights, total):
     scaled = weights * 255.0
     low = np.floor(scaled + 1e-9)
@@ -404,11 +410,13 @@ def block_at(window, pe, ps, fade):
     r_u = np.stack([pe / CELL + 0.5, ps / CELL + 0.5], -1)
     home = np.floor(r_u).astype(np.int64)
     crop = is_crop(window.read(window.base, home[:, 0], home[:, 1]))
-    wild, field = natural(window, pe, ps, r_u, fade), planted(window, r_u)
-    mix = Mix(len(pe))
-    for name in ("kinds", "states", "bloom", "open", "total", "shares", "few", "seen", "grass", "grass_states", "pull", "pull_kind"):
-        setattr(mix, name, pick(crop, getattr(field, name), getattr(wild, name)))
-    return pack(mix)
+    out = np.empty((len(pe), BYTES), np.uint8)
+    if crop.any():
+        out[crop] = pack(planted(window, r_u[crop]))
+    if not crop.all():
+        wild = ~crop
+        out[wild] = pack(natural(window, pe[wild], ps[wild], r_u[wild], fade))
+    return out
 
 
 def tile_points(tile_x, tile_s):
