@@ -2314,9 +2314,9 @@
   },
   {
    "id": "cave.built_footprint",
-   "sees": "beside a cave, a built room keeps the cave's rock and faces out of its footprint only where it stands at the cave's height or a way leads into it; one wholly above or below shuts nothing, and the rock over the cave stays under the floor of one above",
+   "sees": "beside a cave, a built room keeps the cave's rock and faces out of its footprint where it stands at the cave's height or a way leads into it; where a cave room beside it passes wholly over or under it, that part of the footprint is the cave's, and the rock there stays under the floor of a room above",
    "stage": "cave shell",
-   "owner": "bake/cave_shell/field.py:standing_built",
+   "owner": "bake/cave_shell/field.py:built_beside",
    "record": "data/world/cave_shell.bin",
    "readers": [
     "bake/cave_shell/mesh.py"

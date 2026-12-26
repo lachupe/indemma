@@ -660,6 +660,21 @@ class Rules(unittest.TestCase):
             if inside.any():
                 self.assertLess(float(used[inside, 1].max()), house.floor, name)
 
+    def test_a_house_level_with_one_cave_still_lets_a_lower_way_beside_it_pass(self):
+        low, level = room(1, 10, 10), room(3, 11, 11)
+        low.floor = -6.0
+        house = R.Room("2", "House", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False)
+        p = place([low, level, house])
+        p.stubs.append(("1", R.STEP["north"], "open", "9"))
+        f = StoreyField(p, 0)
+        bx, by = R.side_point(low, R.STEP["north"])
+        x, y = np.array([bx]), np.array([by + STUB_PAST / 2])
+        self.assertLess(float(f(x, y)[0]), 0.0, "the lower way runs on under the house")
+        self.assertLess(float(mesh.heights(f, x, y)[1][0]), house.floor)
+        (cx, cy), (hx, _hy) = house.centre, house.half
+        x, y = np.array([cx + hx - 0.3]), np.array([cy])
+        self.assertGreater(float(f(x, y)[0]), 0.0, "the house stays shut to the cave level with it")
+
     def test_the_room_a_way_leads_into_shuts_it_at_any_height(self):
         cave = room(1, 10, 10)
         house = R.Room("2", "House", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, -9.0, "dwarven", "built", False)

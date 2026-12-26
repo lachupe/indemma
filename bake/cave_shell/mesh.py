@@ -187,15 +187,21 @@ def own_cell(f, x, y):
 
 def roof_limit(f, px, py):
     over = [o for o in f.place.rooms.values() if o.storey > f.storey and not o.shell and o not in f.place.voids]
-    return under_rooms(f, px, py, over + f.above)
-
-
-def under_rooms(f, px, py, over):
     top = np.full(np.shape(px), np.inf)
     for o in over:
         (cx, cy), (hx, hy) = o.centre, o.half
         covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
         top = np.where(covered, np.minimum(top, under(o, f.storey)), top)
+    return np.minimum(top, under_passed(f, px, py))
+
+
+def under_passed(f, px, py):
+    """The highest the rock stands over a cave passing under a built room of its own storey: under its floor, where it keeps no rock."""
+    top = np.full(np.shape(px), np.inf)
+    for built, level, passing in f.above:
+        (cx, cy), (hx, hy) = built.centre, built.half
+        covered = (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy) & (fields.shut_by(px, py, built, level, passing) >= 0.0)
+        top = np.where(covered, np.minimum(top, under(built, f.storey)), top)
     return top
 
 
@@ -296,11 +302,7 @@ def in_built(f, px, py):
     """Whether plan points lie inside a built room of the storey (its builder's kit walls and floor stay there): the shell lays no rock over one,
     no cap, rim or bed (5591 Storage Room in the Last Bridge Fortress: the cap and the rim of the tunnels beside it ran across its floor as
     room-high slabs, the user, 2026-11-25)."""
-    inside = np.zeros(np.shape(px), bool)
-    for r in f.built:
-        (cx, cy), (hx, hy) = r.centre, r.half
-        inside |= (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy)
-    return inside
+    return f.shut(px, py) < 0.0
 
 
 def off_built(f, part):
@@ -860,7 +862,7 @@ def rock_top(f, X, Y, CF, seed, floor=None, CE=None):
     top = np.minimum(floor + f.place.top, CE) + CAP_OVER + value_noise(X / 3.1 + 2.2, Y / 3.1 + seed) * 0.5
     edge = np.clip((M + EDGE_IN) / (EDGE_IN + EDGE_OUT), 0.0, 1.0)      # the rock's outer edge rolls down to below the floor
     top = top + (floor - SINK - top) * edge * edge * (3 - 2 * edge)
-    return np.minimum(top, under_rooms(f, X, Y, f.above)), M, floor, CE
+    return np.minimum(top, under_passed(f, X, Y)), M, floor, CE
 
 
 def rock_edge(f, X, Y):
