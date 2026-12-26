@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Cause B of FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md): foot_course leaves out everything above ground. Do not just remove that filter: it would lay 827 stretches on 320 sides, many already walled. First find the one owner of 'another layer already walls this side above ground'. Seen in pictures by Bugfixing: strips to see through and earth patches under the wall. Needs a bake.
