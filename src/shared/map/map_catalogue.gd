@@ -204,8 +204,9 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 	if not MapSeed.is_seed(path):
 		return fail("Cannot open map: " + path)
 	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files(path)
-	source_hash = seed_hash(files)
-	loaded_from = PACKED if take_packed(bake_folder.path_join(BakeFolder.MAP_TABLE)) else TEXT
+	source_hash = MapSeed.sum(files, parallel)
+	var packed: bool = take_packed(bake_folder.path_join(BakeFolder.MAP_TABLE), bake_folder.path_join(RoomTable.MANIFEST))
+	loaded_from = PACKED if packed else TEXT
 	if loaded_from == TEXT and not read_text(files, counter, parallel):
 		return false
 	if counter.is_valid():
@@ -217,15 +218,8 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 	print("Map: %d rooms from %s in %d ms" % [room_table.size(), loaded_from, load_ms])
 	return true
 
-static func seed_hash(files: Dictionary[String, PackedByteArray]) -> String:
-	var hashing := HashingContext.new()
-	hashing.start(HashingContext.HASH_SHA256)
-	for name: String in files:
-		_hash_file(hashing, name, files[name])
-	return hashing.finish().hex_encode()
-
-func take_packed(path: String) -> bool:
-	var head: Dictionary = room_table.take_file(path, source_hash)
+func take_packed(path: String, manifest: String) -> bool:
+	var head: Dictionary = room_table.take_file(path, manifest, source_hash)
 	if head.is_empty():
 		return false
 	xml_version = head["map_version"]
@@ -289,11 +283,6 @@ func _index_file(file: String, parsed: MapSeed.Parsed, counter: Callable) -> boo
 
 static func _parse_file(index: int, names: PackedStringArray, texts: Array[PackedByteArray], parsed: Array[MapSeed.Parsed]) -> void:
 	parsed[index] = MapSeed.parse_rooms(texts[index].get_string_from_utf8(), names[index])
-
-static func _hash_file(hashing: HashingContext, name: String, bytes: PackedByteArray) -> void:
-	hashing.update((name + "\n" + str(bytes.size()) + "\n").to_utf8_buffer())
-	if not bytes.is_empty():
-		hashing.update(bytes)
 
 func index_room(room: Dictionary) -> bool:
 	if not room.has("map_position_enu"):

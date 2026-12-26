@@ -263,7 +263,7 @@ RELEASE_STEPS = {
     "7c": Code(sources=MASONRY, rows=("cover_field",), data=(os.path.relpath(hand_layer_files.path_of("growth"), PROJECT),),
                entry="bake.surface.cover_stage",
                reads=world_files(("heights.json", "planes_faces.json")) + (WORLD_META,)
-               + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
+               + tuple(("store", kind) for kind in ("props_room", paint_files.ENTRY % "world") + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
     "7y": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES),
                writes=verdicts("land") + (("store", "verify.sheet.code"), ("store", "verify.sheet.window"))),

@@ -19,8 +19,11 @@ var clients_port := SpinBox.new()
 var clients_row: SettingsWindow.Row = null
 var mmapper_on := CheckBox.new()
 var mmapper_prefix := LineEdit.new()
+var shared_status := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+var hide_console_shared := CheckBox.new()
 var client_port: ClientPort = null
 var mmapper: MmapperCommands = null
+var hud: Hud = null
 var remember: Callable
 var _filling: bool = false
 
@@ -143,6 +146,47 @@ func bind_clients(port: ClientPort, layer: MmapperCommands, keep: Callable) -> v
 	client_port.changed.connect(refresh_clients)
 	refresh_clients()
 
+func bind_shared_layout(hud_node: Hud, keep: Callable) -> void:
+	hud = hud_node
+	if keep.is_valid():
+		remember = keep
+	section("My client + Indemma")
+	shared_status.name = "SharedInputStatus"
+	shared_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	shared_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(SettingsWindow.row("Shared input", shared_status))
+	hide_console_shared.name = "HideConsoleInShared"
+	hide_console_shared.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(hide_console_shared)
+	hide_console_shared.toggled.connect(func(_on: bool) -> void: apply_shared_layout())
+	add_child(SettingsWindow.row("Hide Log & command line in shared mode", hide_console_shared,
+		"Keep the 3D view, room panel, minimap, vitals and group while your classic client holds the text log"))
+	refresh_shared_layout()
+
+func apply_shared_layout() -> void:
+	if _filling or hud == null:
+		return
+	hud.set_hide_console_in_shared(hide_console_shared.button_pressed)
+	if remember.is_valid():
+		remember.call()
+
+func refresh_shared_layout() -> void:
+	if hud == null:
+		return
+	var was: bool = _filling
+	_filling = true
+	hide_console_shared.set_pressed_no_signal(hud.hide_console_in_shared)
+	var link: MumeLink = session.link_now() if session != null else null
+	if link == null or not link.is_open():
+		shared_status.text = "Not connected"
+	elif link.role == "shared":
+		shared_status.text = "Shared with your client"
+	elif link.role == "driving":
+		shared_status.text = "Driving alone"
+	else:
+		shared_status.text = "Observing only"
+	_filling = was
+
 func apply_clients() -> void:
 	if _filling or client_port == null:
 		return
@@ -242,3 +286,4 @@ func refresh() -> void:
 	_filling = false
 	update_preview()
 	refresh_clients()
+	refresh_shared_layout()

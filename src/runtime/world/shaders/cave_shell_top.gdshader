@@ -102,8 +102,10 @@ vec3 stone_tilt(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
 	return vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
 }
 
+#include "res://src/runtime/world/shaders/rock_cut.gdshaderinc"
 uniform vec3 cut_focus = vec3(0.0);
 uniform float cut_radius = 0.0;
+uniform bool cut_near_only = false;
 uniform vec4 floor_holes[16];
 uniform int floor_hole_count = 0;
 uniform vec4 secret_cuts[24];
@@ -112,20 +114,11 @@ instance uniform float uncut = 0.0;
 uniform bool lost_face = false;
 uniform vec3 lost_colour : source_color;
 
-bool cut_away(vec3 world, vec3 eye, vec2 lens, float pixel) {
-	vec3 line = cut_focus - eye;
-	float len = length(line);
-	if (cut_radius <= 0.0 || len < 5.0) {
+bool cut_away(vec3 world, vec3 face, vec3 eye, vec2 lens, float pixel) {
+	if (cut_near_only && dot(face.xz, world.xz - eye.xz) <= 0.0) {
 		return false;
 	}
-	float along = dot(world - eye, line) / len;
-	if (along <= 0.0 || along >= len) {
-		return false;
-	}
-	float reach = cut_radius * (0.2 + 0.8 * along / len);
-	float off = length(world - (eye + line * (along / len)));
-	float amount = 1.0 - smoothstep(0.72 * reach, reach, off);
-	return leaves_out(amount, lens, pixel);
+	return leaves_out(cut_amount(world, eye, cut_focus, cut_radius), lens, pixel);
 }
 
 void fragment() {
@@ -134,7 +127,7 @@ void fragment() {
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(cut_focus, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5);
 	float lens_pixel = pixel_width(lens);
-	if (cut_away(world, eye, lens, lens_pixel)) {
+	if (cut_away(world, face, eye, lens, lens_pixel)) {
 		discard;
 	}
 	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz)) {

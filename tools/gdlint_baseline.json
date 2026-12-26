@@ -138,9 +138,6 @@
   "src/runtime/rooms/room_arches.gd": {
    "max-line-length": 1
   },
-  "src/runtime/rooms/room_bands.gd": {
-   "unused-argument": 1
-  },
   "src/runtime/rooms/room_borders.gd": {
    "max-line-length": 6
   },
@@ -250,9 +247,6 @@
   },
   "src/runtime/world/side_draw.gd": {
    "max-line-length": 2
-  },
-  "src/runtime/world/sight_clear.gd": {
-   "max-line-length": 1
   },
   "src/runtime/world/water_reaches.gd": {
    "unused-argument": 3

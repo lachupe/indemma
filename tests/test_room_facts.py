@@ -391,6 +391,70 @@ class Rules(unittest.TestCase):
         self.assertTrue(presentation.stands_aloft(self.w, "8"))
         self.assertFalse(presentation.stands_aloft(self.w, "7"))
 
+    def test_an_indoor_room_up_a_tree_stands_aloft_when_its_look_sky_is_open(self):
+        from bake.room_rules.room_facts import presentation
+        rooms = {
+            81: ["181", "Cobwebbed Tube", "Mirkwood", "TUNNEL", (0, 0, 1), {}, {}, "A tunnel in the trees."],
+            82: ["182", "Closed Canopy Tunnel", "Mirkwood", "TUNNEL", (1, 0, 1), {}, {}, "A covered tunnel in the trees."],
+            83: ["183", "Within an Oak", "Mirkwood", "INDOORS", (2, 0, 1), {}, {}, "Inside the hollow trunk."],
+            84: ["184", "Open Tunnel Not in Trees", "Mirkwood", "TUNNEL", (3, 0, 0), {}, {}, "A ground tunnel."],
+        }
+        tmp = tempfile.mkdtemp(prefix="room_facts_aloft_open_")
+        try:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            for rid in ("81", "82", "84"):
+                catalogue.rooms[rid]["sundeath"] = "NO_SUNDEATH"
+            views = layout_views(catalogue)
+            views.pop("meta")
+            overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+            overlay.data["rooms"]["81"] = {"sky": "open", "up_a_tree": True}
+            overlay.data["rooms"]["82"] = {"sky": "open", "look_sky": "roofed", "up_a_tree": True}
+            overlay.data["rooms"]["83"] = {"sky": "roofed", "up_a_tree": True}
+            overlay.data["rooms"]["84"] = {"sky": "open", "up_a_tree": False}
+            w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            self.assertTrue(presentation.is_indoor(w, "81"))
+            self.assertEqual(w.sky.look_sky("81"), "open")
+            self.assertTrue(presentation.stands_aloft(w, "81"))
+            self.assertEqual(w.sky.look_sky("82"), "roofed")
+            self.assertFalse(presentation.stands_aloft(w, "82"))
+            self.assertFalse(presentation.stands_aloft(w, "83"))
+            self.assertFalse(presentation.stands_aloft(w, "84"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_a_tree_tunnel_drops_from_stands_aloft_when_its_lid_lands(self):
+        from bake.room_rules.room_facts import presentation
+        from tools import readings_skies
+        rooms = {
+            85: ["185", "Webbed Tube", "Mirkwood", "TUNNEL", (0, 0, 1), {}, {}, "A webbed tube in the trees."],
+        }
+        tmp = tempfile.mkdtemp(prefix="room_facts_lid_waits_")
+        try:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            catalogue.rooms["85"]["sundeath"] = "NO_SUNDEATH"
+            views = layout_views(catalogue)
+            views.pop("meta")
+            overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+            write = {"sky": "open", "up_a_tree": True}
+            self.assertTrue(readings_skies.closed_over({"terrain": "TUNNEL", "flags": {"sundeath": "NO_SUNDEATH"}}, write))
+            self.assertTrue(readings_skies.LID_WAITS)
+            overlay.data["rooms"]["85"] = dict(write)
+            w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            self.assertTrue(presentation.stands_aloft(w, "85"))
+            overlay.data["rooms"]["85"] = dict(write, look_sky="roofed")
+            w_lidded = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w_lidded.prepare()
+            self.assertEqual(w_lidded.sky.look_sky("85"), "roofed")
+            self.assertFalse(presentation.stands_aloft(w_lidded, "85"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_an_overlay_tree_edit_without_a_found_refresh_is_one_answer_for_every_layout_reader(self):
         import types
         from bake.layout_py import rule_views

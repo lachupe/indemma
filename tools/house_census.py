@@ -64,7 +64,7 @@ BUILDING_ICONS = {"house", "hut", "cabin", "chapel", "tower", "dark_tower", "leg
 # The dwellings the words name besides a house (FEAT.271 step 1 (i)): a home in or of a tree, a hive, a tent (before a house's words: an Ent-home is a tree's,
 # and in a description before all, as a barracks "in this long flat tent ... of the fort" is a tent, not a tower). A crypt is a building whose model is the
 # user's choice (house_exceptions.json).
-TREE_HOME = r"\b(inside|within|belly of)\b(?:[\w' -]+?)?\b(tree|oak|trunk)\b|\bhollow(?:ed)?(?: out)?\b(?:[\w' -]+?)?\b(tree|oak|trunk)\b|\bent-?home\b"
+TREE_HOME = r"\b(inside|within|belly of)\b(?:[\w' -]+?)?\b(tree|oak|trunk)\b|\bhollow(?:ed)?(?: out)?\b(?:[\w' -]+?)?\b(tree|oak|trunk)\b(?!\s+used\s+as\b)|\bent-?home\b"
 DWELLINGS = (
     ("tree home", TREE_HOME),
     ("hive", r"\b(bee-?)?hive\b"),

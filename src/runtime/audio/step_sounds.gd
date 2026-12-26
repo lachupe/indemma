@@ -162,13 +162,14 @@ func tick() -> void:
 			continue
 		var room: MapRoomView = window.view_of(window.room_of(view))
 		var own: bool = view == you or (you != null and you.saddle.mount == view)
+		FrameBudget.begin(&"audio.steps.shot")
 		var shot: ShotVoices.Shot = step_shot(HOOF if hoofed else FOOT, room.terrain if room != null else "", view.swims(),
 			view.gait(), own, own and not hoofed and sneaking(), shots.sounding())
-		if shot == null:
-			continue
-		if view != you:
-			shot.place = SoundPlace.point(view.global_position)
-		shots.play(shot)
+		if shot != null:
+			if view != you:
+				shot.place = SoundPlace.point(view.global_position)
+			shots.play(shot)
+		FrameBudget.end(&"audio.steps.shot")
 	phases = seen
 	climbing = climbs
 	dry = dries

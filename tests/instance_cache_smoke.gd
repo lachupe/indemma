@@ -81,11 +81,7 @@ func check(condition: bool, message: String) -> void:
 	else:
 		print("  ok: ", message)
 
-## The nodes alive. With the batches of the sides' bands of growth (RoomBands, "Band<n>_<piece>") since 2026-10-02:
-## which plants a band was made of, and so how many batches, differed between two builds of one room until
-## BandGrowth.band_steep() stopped appending to the list NatureKit.present() remembers, and they were left out here and
-## in MapWindowDigest.count_nodes() until then.
-## With the reach on, less what the reach holds out of sight (reach_nodes()): how much of that stands at a place
+## The nodes alive. With the reach on, less what the reach holds out of sight (reach_nodes()): how much of that stands at a place
 ## follows the memory the machine gives at the moment and where the body has been (the budget is read again every few
 ## seconds, and rooms linger at rest until the pool is full), so two counts at one place may differ by it. What the
 ## counts here are for -- that crossing into a frame and out again, or dropping the cache, leaves no node behind --

@@ -431,6 +431,14 @@ class InTheCopy(Red, unittest.TestCase):
         self.assertIn("[c] left out: it reads what b never made", found)
         self.assertIn("[f] held", found)
 
+    def test_an_earlier_step_the_red_one_overtook_is_looked_at_too(self):
+        """d was red beside b, which never ended: b and c are run for their own faults, and neither is called lost."""
+        found = self.inside(first="d")
+        self.assertIn("b is crooked", found)
+        self.assertIn("c leans on b", found)
+        self.assertIn("[d] CRASHED: the bake's own failure, not run again", found)
+        self.assertNotIn("[a]", found)
+
     def test_a_held_step_hands_the_mark_of_the_first_fault_on(self):
         """c reads b's file and holds, z reads c's pieces and is red: z may follow from b."""
         work = look_ahead.work_of(self.one)
@@ -580,7 +588,7 @@ class Places(unittest.TestCase):
     def test_the_side_pieces(self):
         cases = (({"dikes": ["space:t: whole ground"]}, "side pieces: a town's dike is not dug as stated: space:t: whole ground"),
                  ({"failures": {"T1": [("1:east", "hangs")]}},
-                  "side pieces: 1 rule failures (T0/T1/T3/T7/T8/T9/T10/T11), 0 in frames; see the report above"),
+                  "side pieces: 1 rule failures (T0/T1/T3/T7/T8/T9/T10/T11/T12), 0 in frames; see the report above"),
                  ({"unseated": ["1:east", "2:east"]},
                   "side pieces: 2 leaf ways whose seat stands no wall, over the ceiling 1 (%s: it only falls)" % os.path.join("tests", "leaf_seat_ratchet.json")))
         for result, words in cases:

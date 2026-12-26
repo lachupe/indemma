@@ -251,6 +251,31 @@ class Refuses(unittest.TestCase):
     def test_no_hand_layer_at_all_passes(self):
         self.assertEqual(self.verdicts()["hand layers"], "")
 
+    def made_up_spaces(self):
+        os.makedirs(os.path.join(self.root, "data", "props"))
+        self.write("data/overlays/found.json", json.dumps({"spaces": {"space:here": {}, "space:joined": {}}}))
+        self.write("data/overlays/layout_hand.json", json.dumps({"spaces": {"space:joined": {"state": "rejected"},
+                                                                           "space:hand": {"rooms": ["1"]}}}))
+
+    def test_a_wave_list_naming_unknown_spaces_is_refused_with_every_name(self):
+        self.made_up_spaces()
+        self.write("data/cave_shell_waves.json", json.dumps({"waves": [{"frames": ["space:here", "space:gone"]},
+                                                                       {"frames": ["space:hand", "space:joined"]}]}))
+        said = "\n".join(why for why in self.verdicts().values() if "cave_shell_waves.json" in why)
+        self.assertIn("space:gone", said)
+        self.assertIn("space:joined", said)
+        self.assertNotIn("space:here", said)
+        self.assertNotIn("space:hand", said)
+
+    def test_another_hand_list_naming_an_unknown_space_is_refused_the_same_way(self):
+        self.made_up_spaces()
+        self.write("data/props/wall_kits.json", json.dumps({"places": {"space:here": {}, "space:gone": {}}}))
+        said = "\n".join(why for why in self.verdicts().values() if "wall_kits.json" in why)
+        self.assertIn("space:gone", said)
+
+    def test_the_trees_hand_lists_name_only_spaces_that_exist(self):
+        self.assertEqual([why for _name, _stage, why in input_guards.run(self.map, input_guards.ROOT) if "space:" in why], [])
+
 
 if __name__ == "__main__":
     unittest.main()

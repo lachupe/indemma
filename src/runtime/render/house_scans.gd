@@ -3,7 +3,10 @@ extends RefCounted
 
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
-const BOARDS: Dictionary[String, Texture2D] = {"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp")}
+const BOARDS: Dictionary[String, Texture2D] = {
+	"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp"),
+	"oak_bark": preload("res://assets/house_parts/oak-bark.webp"),
+}
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
 const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]
@@ -57,7 +60,10 @@ static func scan_values(kind: String, painted: String = "") -> Dictionary:
 		"metres": TypedRead.num_of(entry.get("metres", 2.0), 2.0), "tint": tint,
 		"rough": TypedRead.num_of(entry.get("rough", 0.9), 0.9), "bump": TypedRead.num_of(entry.get("bump", 1.0), 1.0),
 		"painted_coat": TypedRead.num_of(entry.get("coat")) if not painted.is_empty() else 0.0,
-		"even": TypedRead.num(entry, "even")}
+		"even": TypedRead.num(entry, "even"),
+		"wear_foot": TypedRead.num(entry, "wear_foot"),
+		"wear_moss": TypedRead.num(entry, "wear_moss"),
+		"wear_soot": TypedRead.num(entry, "wear_soot")}
 
 
 static func plain_for(kind: String, painted: String) -> Material:
