@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Ring-0 tile meshes with their room cuts are read from the bake (0 built on the main thread after Play); the zone map image is ready when Play opens (the 393 ms first-frame cost is gone)", "scenario": "Walk and relocation in Bree and the forest: the land near the player is never built live"}
 fast_check: "Contract check forbids the runtime ring-0 tile builder when a baked tile exists; smoke that the zone map exists after the Loading step"
 deep_check: "The study probe before and after; land pictures in Bree and the forest; a coordinator bake"
 topic_plan: "docs/plan/loading-track.md"
-implementers: ["6dcf8b93-6b54-4f01-84b5-ab0b2cac9c99", "Near terrain (Performance)"]
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "6dcf8b93-6b54-4f01-84b5-ab0b2cac9c99", "Near terrain (Performance)", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/142-runtime-1227"
+worktree: "mume3d-perf142-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf142-1227", "branch": "perf/142-runtime-1227", "started": "2026-12-26T23:48:58Z"}
 ---
 
 # PERF.142 — Ring-0 land tiles from the bake; zone map built in the Loading step
