@@ -193,7 +193,8 @@
     "111732": 6.0,
     "14219": 7.0,
     "107801": 8.0,
-    "107802": 2.6
+    "107802": 2.6,
+    "107215": 4.3
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -295,7 +296,8 @@
     "111732": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Scorched Chamber, the words: \"the surfaces of a large, circular chamber\". Undo: drop 111732 from ceiling and this line.",
     "14219": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Gaping Mountain-Chamber, the words: \"tells of great force being used in the construction\". Undo: drop 14219 from ceiling and this line.",
     "107801": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Large Grotto, the words: \"A wide, high cavity has formed beneath the hills here\". Undo: drop 107801 from ceiling and this line.",
-    "107802": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); In a Natural Cavern, the words: \"The coarse, jagged stone ceiling is very low in this natural cavern\". Undo: drop 107802 from ceiling and this line."
+    "107802": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); In a Natural Cavern, the words: \"The coarse, jagged stone ceiling is very low in this natural cavern\". Undo: drop 107802 from ceiling and this line.",
+    "107215": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Rough Tunnel, the words: \"The ceiling is relatively high\". Undo: drop 107215 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

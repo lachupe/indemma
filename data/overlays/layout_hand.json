@@ -59,6 +59,10 @@
 			"position": {"at": [531.0, -84.75, 0.0], "evidence": "MAPEDIT.1059 (the user, 2026-11-18, at Deep in the Mirkwood Tangle 106086: \"lets try to swap two rooms squeezed in this room, this one goes to the northern border and 123140 goes to the southern\"): Deep in the Mirkwood Tangle 106086 in the north half of the cell (531,-85). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [531.0, -85.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1059 (the user, 2026-11-18, at Deep in the Mirkwood Tangle 106086; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand"}
 		},
+		"mm:107223": {
+			"local": {"at": [563.0, -91.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"the other end of this small passageway\". today x 562.5 y -91.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, escape-passage)", "origin": "hand", "space": "space:escape-passage", "was": [563.0, -91.0, -1.0]},
+			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, escape-passage)", "in": "local", "origin": "hand"}
+		},
 		"mm:109117": {
 			"position": {"at": [552.0, -79.0, 0.0], "evidence": "arrow census A024 (2026-10-10): the part shifted by [1, -4, 0] into free cells [arrow:A024, move; removes 2 arrows (109115 west->109117, 109117 east->109115); undo: take the lines tagged arrow:A024 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [551.0, -75.0, 0.0]}
 		},
@@ -2075,6 +2079,10 @@
 			"masonry": "natural",
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.555 (the user, 2026-11-09, at Gully 14934; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"},
 			"sky": "underground"
+		},
+		"mume:11523554": {
+			"local": {"at": [562.125, -89.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"This is a small room with arched ceiling\". today x 561.5 y -89.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, escape-passage)", "origin": "hand", "space": "space:escape-passage", "was": [562.0, -89.0, -1.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, escape-passage)", "in": "local", "origin": "hand"}
 		},
 		"mume:11523958": {
 			"road_style": "dirt"
@@ -5248,6 +5256,10 @@
 			"elevation": 2.3,
 			"local": {"at": [93.0, -194.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (93, -194.5) at -9.2 to (93, -194.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:22184]", "origin": "reading", "space": "space:moria", "was": [93.0, -194.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:15275839": {
+			"local": {"at": [563.8125, -88.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"line the walls of this small, damp room\". today x 563.5 y -88.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, escape-passage)", "origin": "hand", "space": "space:escape-passage", "was": [564.0, -88.0, -1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, escape-passage)", "in": "local", "origin": "hand"}
 		},
 		"mume:15279034": {
 			"local": {"at": [419.975, -144, 0.0], "evidence": "FIX.212: The Golden Forest (21968) where it was, its rectangle reaching 0.05 of a cell under the wall room over its side (22522, on the city's ring), so that its way up meets it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [420.0, -144.0, 0.0]},

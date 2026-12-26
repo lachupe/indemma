@@ -6769,10 +6769,10 @@
 		},
 		"mume:15275839": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.0, -1.75], "facing": 0.0, "height": 3.66, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-1.5, 2.0], "facing": 0.0, "height": 3.95, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.0, -1.75], "facing": 0.0, "height": 3.65, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.25, 1.75], "facing": 0.0, "height": 3.81, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-0.9, -0.6], "facing": 0.0, "height": 3.66, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-1.5, 0.9], "facing": 0.0, "height": 3.95, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.0, -0.6], "facing": 0.0, "height": 3.65, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.2, 0.6], "facing": 0.0, "height": 3.81, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"}
 			]
 		},
 		"mume:8197412": {
