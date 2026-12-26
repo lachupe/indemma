@@ -4850,6 +4850,31 @@
 				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.0, -5.0], "facing": 300.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Supply Room (20785): \"along with the bones of uncooperative miners\": a miner's bones. Undo: drop this line"}
 			]
 		},
+		"mume:13708690": {
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["town_marble_curve"], "anchor": "floor", "at": [-7.055, 6.11], "facing": 135.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (Arvedui's Memoir Chamber 119654, 2026-12-26); the words: \"on the north end where the straight walls begin to curve. The curved section of the wall was made with a beautiful white marble, with black and silver specks\": the west end of the curve. Undo: drop this line"},
+				{"prop": "wall_relief", "pieces": ["town_marble_curve"], "anchor": "floor", "at": [7.055, 6.11], "facing": 225.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (Arvedui's Memoir Chamber 119654, 2026-12-26); the words: \"on the north end where the straight walls begin to curve. The curved section of the wall was made with a beautiful white marble, with black and silver specks\": the east end of the curve. Undo: drop this line"}
+			]
+		},
+		"mume:8414000": {
+			"suppress": ["hearth", "bed", "chair"],
+			"hand": [
+				{"prop": "hide_screen", "pieces": ["town_canvas_corner"], "anchor": "floor", "at": [-6.8033, 6.564], "facing": 135.0, "height": 4.138, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"this octagonal tent\": the north-west corner cut to a side of the octagon. Undo: drop this line"},
+				{"prop": "hide_screen", "pieces": ["town_canvas_corner"], "anchor": "floor", "at": [6.8033, 6.564], "facing": 225.0, "height": 4.138, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"this octagonal tent\": the north-east corner cut to a side of the octagon. Undo: drop this line"},
+				{"prop": "hide_screen", "pieces": ["town_canvas_corner"], "anchor": "floor", "at": [-6.8033, -6.564], "facing": 45.0, "height": 4.138, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"this octagonal tent\": the south-west corner cut to a side of the octagon. Undo: drop this line"},
+				{"prop": "hide_screen", "pieces": ["town_canvas_corner"], "anchor": "floor", "at": [6.8033, -6.564], "facing": 315.0, "height": 4.138, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"this octagonal tent\": the south-east corner cut to a side of the octagon. Undo: drop this line"},
+				{"prop": "hall_hearth", "pieces": ["beorn_hearth"], "anchor": "floor", "at": [0, -1.92], "facing": 0.0, "height": 0.5364, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"In the middle of the tent a large open fireplace allows for cooking\": the low open hearth. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["town_hammock_stand"], "anchor": "floor", "at": [-5.6, -0.4], "facing": 0.0, "height": 1.75, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"Two timber framed stands hold four hammocks for sleeping\": the west stand with two of them. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["town_hammock_stand"], "anchor": "floor", "at": [5.6, -0.4], "facing": 0.0, "height": 1.75, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"Two timber framed stands hold four hammocks for sleeping\": the east stand with two of them. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["made_bed_box"], "anchor": "floor", "at": [-1.8667, -6.32], "facing": 180.0, "height": 1.0365, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"A sturdy bed made from solid oak lies here, covered in warm blankets\": the bed, its head to the south side. Undo: drop this line"},
+				{"prop": "chair:fur", "pieces": ["bmh_fur_armchair"], "anchor": "floor", "at": [2.2667, -5.28], "facing": 330.0, "height": 1.2, "tint": "none", "evidence": "by hand: FEAT.633 (Heavy Wool Marquee 117693, 2026-12-26); the words: \"a giant bear fur has been carefully put on a deep chair\": the deep chair, turned to the fire. Undo: drop this line"}
+			]
+		},
+		"mume:2290925": {
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["town_red_pattern"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.581, "up": 1.1, "facing": 0.0, "height": 1.5, "tint": "none", "evidence": "by hand: FEAT.633 (Mayor's Office 117702, 2026-12-26); the words: \"with the northern wall featuring a red-painted pattern\": the pattern across the north boards. Undo: drop this line"}
+			]
+		},
 		"mume:13019343": {
 			"hand": [
 				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [6.0, 3.0], "facing": 270.0, "height": 2.4, "tint": "none", "evidence": "FEAT.776: Inside the Camp (114382): \"A pair of skulls spiked to the end of poles flank the hole leading out onto the trail\": a skull pole by the way out. Undo: drop this line"},

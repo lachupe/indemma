@@ -33516,18 +33516,20 @@
 		{
 			"id": "house-parts-town-finish",
 			"name": "Finishes of single houses in Bree and Fornost: painted plaster and boards, stalls, log posts, wool, hangings, mahogany, soot, silver and marble",
-			"author": "modelled by the project with tools/house_lab/town_finish_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0)",
+			"author": "modelled by the project with tools/house_lab/town_finish_parts.py and town_room_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0)",
 			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
 			"license": "CC0 1.0",
 			"attribution_required": false,
 			"redistribution_allowed": true,
 			"imported": "assets/house_parts/town_finish",
 			"imported_formats": [
-				"glb"
+				"glb",
+				"png"
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"72 pieces, 48,314 triangles, 74 to 1,700 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish."
+				"72 pieces, 48,314 triangles, 74 to 1,700 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
+				"Four single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand), 3,289 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
 		{

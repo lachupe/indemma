@@ -175,7 +175,17 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_drape`, `finish_mahogany`, `finish_sooty_brick` | the guards' kitchen 117642, the Grand Hall of Eriador 119463/119464, the forge 117653 |
 | `finish_gapped_board`, `finish_silver_stone` | Fornost's animal market 3859, Arvedui's Memoir Chamber 119654 |
 
-Not drawn: the red pattern on the north wall of the Mayor's Office (a kit dresses all walls alike: it needs a picture and a row in `data/props/murals.json`), the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690, the eight sides of the marquee (a kit has one corner piece, which its neighbours share), the curved marble north end of 119654 and its specks (marble shows only at the doorways there; the murals, portrait, plaque and pillars come from `data/props/murals.json`). A missing plank of the barn is a dark gap, not a hole one sees through.
+Not drawn: the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690. A missing plank of the barn is a dark gap, not a hole one sees through.
+
+What a kit cannot say, because it dresses all walls alike and shares its corner piece, stands as single pieces, each in one room by a hand line of `data/overlays/readings.json`. `python3 -m tools.house_lab.town_room_parts` models them, painted by `beorn_paint.py`: a prop is not drawn in the kits' scans and shows no vertex colour, so its tones lie in a small picture inside the file.
+
+| Piece | Room |
+| --- | --- |
+| `town_marble_curve` | the two curved corners at the north end of Arvedui's Memoir Chamber 119654, white marble with black and silver specks. Its murals, portrait, plaque and pillars come from `data/props/murals.json` and the words |
+| `town_canvas_corner`, `town_hammock_stand` | the marquee 117693: a canvas over each corner makes eight sides. Hearth, hammocks, bed and chair stand by hand too, since the corner places of the words lie behind the canvas |
+| `town_red_pattern` | the north wall of the Mayor's Office 117702 |
+
+A floor place of a hand line is stretched with a room of more or less than one cell, the piece is not: metres are divided by the room's cells.
 
 ## The streets of Tharbad
 
