@@ -430,6 +430,14 @@ class FallenRoof(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(kit_house.state_of(self.place("Ruined Kitchen", text, "INDOORS"), ["1"], "ruin"), state)
 
+    def test_a_room_whose_words_say_it_is_intact_is_no_ruin_for_its_name_alone(self):
+        text = "As opposed to the rest of these ruins, this room is intact. The ceiling is white."
+        step = self.place("Ruined Kitchen", text, "INDOORS")
+        self.assertEqual(kit_house.house_type.kind_of(kit_house.told_by(step, ["1"])), "ruin")
+        step.catalogue.keys["1"] = "mume:2565337"
+        self.assertEqual((kit_house.told_by(step, ["1"]).type, kit_house.told_by(step, ["1"]).by), ("house", "decided"))
+        self.assertNotEqual(kit_house.house_type.kind_of(kit_house.told_by(step, ["1"])), "ruin")
+
     def test_timber_lies_under_a_broken_roof_and_under_no_other(self):
         for state, texts in self.SAID.items():
             for text in texts:

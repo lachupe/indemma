@@ -3930,6 +3930,10 @@
 		"cobweb": {
 			"scatter_max": 8,
 			"place": "corner",
+			"holds": true,
+			"hold_words": "webs?|cobwebs?",
+			"spans": true,
+			"between_trees": true,
 			"footprint": 1.0,
 			"max": 2,
 			"pieces": [
@@ -3943,6 +3947,8 @@
 			"scatter_max": 6,
 			"_comment": "Webbed cocoons (TODO 3.10), the cobweb's larder, built: three man-sized silk-wrapped bundles hanging on threads from a tangle of web 3.2 up; `ground` three lying on the floor, one burst; `eggs` a clump of egg-sacs in a web sheet and one hanging. In a corner, as the cobweb; where a dark wood's trunks take all four corners, in a gap between them (between_trees).",
 			"place": "corner",
+			"holds": true,
+			"hold_words": "cocoons?|egg sacs?|webs?",
 			"footprint": 0.6,
 			"between_trees": true,
 			"max": 2,

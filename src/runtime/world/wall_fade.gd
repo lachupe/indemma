@@ -228,26 +228,21 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	window.tooltip.update(camera, window.views, window.catalogue, window.overlay, window.extra_tooltip_targets)
 	window.budget.close()
 
-## How deep in front of the camera a wall can still stand tall enough on screen to fade
-## (Chamber.FADE_SHARE): 0 where none can, INF where it cannot be told. Generous, so that it only
-## ever leaves out rooms that could not fade. In perspective a wall's height on screen falls with
-## its depth; it is bounded here for a wall anywhere across the view, allowing for the slant of
-## the view out at its corners. Orthographic, it does not depend on depth at all.
 func fade_reach(camera: Camera3D) -> float:
 	if not window.transparent_walls:
 		return 0.0
 	var screen: Vector2 = camera.get_viewport().get_visible_rect().size
 	var aspect: float = screen.x / maxf(1.0, screen.y)
-	var tall: float = Chamber.FADE_HEIGHT
+	var tall: float = SightCone.Wall.HEIGHT
 	match camera.projection:
 		Camera3D.PROJECTION_ORTHOGONAL:
-			return INF if tall * maxf(1.0, aspect) / maxf(camera.size, 0.001) > Chamber.FADE_SHARE else 0.0
+			return INF if tall * maxf(1.0, aspect) / maxf(camera.size, 0.001) > SightCone.Wall.SCREEN_SHARE else 0.0
 		Camera3D.PROJECTION_PERSPECTIVE:
 			var upright: float = tan(deg_to_rad(camera.fov) * 0.5)
 			if camera.keep_aspect == Camera3D.KEEP_WIDTH:
 				upright /= maxf(aspect, 0.001)
 			var corner: float = upright * sqrt(1.0 + aspect * aspect)
-			return tall * 2.0 * (2.0 + corner) / (2.0 * maxf(upright, 0.001) * Chamber.FADE_SHARE) + tall
+			return tall * 2.0 * (2.0 + corner) / (2.0 * maxf(upright, 0.001) * SightCone.Wall.SCREEN_SHARE) + tall
 	return INF
 
 ## Looks at one room's walls for the fade pass, unless it has been (update_walls()).
@@ -286,7 +281,7 @@ func moved_past(moving: Array) -> bool:
 func may_fade(view: MapRoomView) -> bool:
 	if _fade_reach <= 0.0:
 		return false
-	var middle: Vector3 = view.global_position + Vector3.UP * (Chamber.FADE_HEIGHT * 0.5)
+	var middle: Vector3 = view.global_position + Vector3.UP * (SightCone.Wall.HEIGHT * 0.5)
 	var turn: Basis = view.global_transform.basis
 	if absf(turn.x.z) < 0.001 or absf(turn.x.x) < 0.001:
 		var reach: float = ROOM_REACH * maxf(turn.x.length(), turn.z.length())

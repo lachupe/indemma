@@ -98,6 +98,7 @@ presentation_smoke fast
 protocol_smoke fast
 link_frame_size_smoke fast
 render_layers_smoke fast
+rock_held_cut_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 room_chars_smoke fast
 creature_entrances_smoke fast
 rooster_death_smoke fast
@@ -374,7 +375,6 @@ ledge_rock_smoke fast
 lockpick_examine_smoke fast
 log_rent_smoke fast
 log_settings_smoke fast
-native_bands_smoke fast
 occupant_bodies_smoke fast
 occupant_spots_smoke fast
 offline_avatar_smoke fast
@@ -886,6 +886,7 @@ dressing_roofed_keep_out_smoke fast
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
 way_rules_smoke fast
+cobweb_holds_smoke fast
 top_strip_smoke fast
 face_opening_smoke map
 bridge_air_rules_smoke fast
@@ -901,6 +902,8 @@ heap_return_smoke fast
 profile_knowledge_invalid_smoke fast
 profile_pending_smoke fast
 stones_buried_smoke fast
+ground_entry_smoke fast
+way_models_walk_smoke map
 plan_foot_smoke fast
 roof_walk_smoke fast
 mallorn_city_smoke fast
@@ -909,3 +912,5 @@ pk_switch_smoke fast
 core_fault_recovery_smoke fast own
 embedded_connecting_smoke fast own
 websocket_reconnect_smoke fast
+rock_held_cut_smoke capture
+hung_ways_smoke map

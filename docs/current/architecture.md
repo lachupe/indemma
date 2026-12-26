@@ -203,7 +203,7 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
 | `Protocol` | `src/runtime/session/protocol.gd` | Package names as String constants, `MumeLink`'s subscriptions, `room_id_of()` |
 | `MaterialLibrary` | `src/runtime/render/material_library.gd` | `standard()`, `shaded()`, `shaded_with()`, `see_through()`: one shared material per look; `keep()`/`pin()` for those warmed |
 | `RenderLayers` | `src/runtime/render/layers.gd` | The visual layer bits and node groups light and rock read |
-| `FastRooms` | `src/runtime/core/fast_rooms.gd` | One switch for the native band body, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
+| `FastRooms` | `src/runtime/core/fast_rooms.gd` | One switch for the native tile unpacker, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
 | `QuitClock`, `QuitExit` | `src/runtime/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
 | `script_keeper.gd` | `src/shared/core/` and `src/runtime/core/` | Holds every loaded script to engine exit, so the exit clears them all; preloaded first by `tests/test_support.gd` |
 
@@ -216,21 +216,16 @@ load (no `.so`, another OS or CPU, the web export) or a switch turns it off. The
 
 | Native | Library | Twin | Switch | Held equal by |
 |---|---|---|---|---|
-| `NativeBands` | `native/band_body/`, `native/bin/libband_body.so` | `RoomBands.band_body()` and `SideKindBands`, chosen in `src/runtime/rooms/band_bodies.gd` | `--native-bands`, `INDEMMA_NATIVE_BANDS=0/1`, fast rooms | `tests/native_bands_smoke.gd` (map tier) |
+| `NativeBands` | `native/band_body/`, `native/bin/libband_body.so` | `TileStore`'s tile arrays unpacked in GDScript, chosen in `src/runtime/rooms/band_bodies.gd` | `--native-bands`, `INDEMMA_NATIVE_BANDS=0/1`, fast rooms | `tests/tile_store_smoke.gd` (fast) |
 
 `INDEMMA_NATIVE_LIBRARY=res://...` loads another `.gdextension`. `tests/native_fallback_smoke.gd` (fast) uses a missing
 one to check the fallback. The start log names which body is in use.
 
 Both twins load through `NativeLoader` (`src/runtime/core/native_loader.gd`: platform test, environment override, load, class
-check, the reason kept; `INDEMMA_NATIVE_LIBRARY` for the bands). The C++
-bands hold no kit piece name: `NativeBandConfig` (`src/runtime/rooms/native_band_config.gd`) hands over the lists from the
-GDScript consts that own them and the band numbers C++ keeps, and `NativeBands.configure()` refuses a mismatch, so the
-library is then not used and the start line says why. Renaming a kit piece needs no C++ edit; a changed band number
-needs both sides. The ctx keys C++ reads (`NativeBandConfig.CTX_KEYS`) and the nine side-kind names it dispatches on
-(`SideKindBands.STYLE_*`) are handed over the same way, so C++ holds no key or kind string; `native_bands_smoke` holds the
-config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the noises are one definition per language
-(`ValueHash`, `terrain.cpp`, `bake/shared/noise.py`) from `data/vocab/hash_noise.json`, held by `test_vocab_parity.py`,
-`vocab_parity_smoke` and `native_bands_smoke`. `native_bands_smoke` fails, not skips, on Linux x86_64 where the library is unusable.
+check, the reason kept; `INDEMMA_NATIVE_LIBRARY` for the tile unpacker).
+The CPU hashes behind the
+noises are one definition per language (`ValueHash`, `bake/shared/noise.py`) from `data/vocab/hash_noise.json`, held by
+`test_vocab_parity.py` and `vocab_parity_smoke`.
 
 ## How subsystems talk
 
@@ -325,7 +320,7 @@ not a gate.
 | Render layers | `tests/render_layers_smoke.gd` | fast |
 | Jobs, budget, writer | `tests/job_queue_smoke.gd` (fast, serial), `tests/frame_budget_smoke.gd`, `tests/io_queue_smoke.gd` | fast |
 | Protocol, materials | `tests/protocol_smoke.gd`, `tests/material_library_smoke.gd` | fast |
-| Native twins | `tests/native_fallback_smoke.gd` (fast); `tests/native_bands_smoke.gd` (map) | |
+| Native twins | `tests/native_fallback_smoke.gd`, `tests/tile_store_smoke.gd` (fast) | |
 
 ## History
 

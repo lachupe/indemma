@@ -15260,13 +15260,13 @@
 		},
 		"space:eur-s-chamber": {
 			"display": "instance",
-			"evidence": "Eur's Chamber (110004) a legend home: one room, entered from The Bees' Garden (105226) by its north way, drawn only as a door there; the user, 2026-11-16, at 110004 (MAPEDIT.867): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry (the user, 2026-11-16 (MAPEDIT.861-874: Rivendell's legend homes)) (tools/place_by_hand.py, mapedit854-rivendell-legend-homes); The home stands south of the garden's east home: the bank under the vineyard lane takes the plot north of the garden. Undo: drop `at` and `size` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
+			"evidence": "Eur's Chamber (110004) a legend home: one room, entered from The Bees' Garden (105226) by its north way, drawn only as a door there; the user, 2026-11-16, at 110004 (MAPEDIT.867): \"legendhome\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry (the user, 2026-11-16 (MAPEDIT.861-874: Rivendell's legend homes)) (tools/place_by_hand.py, mapedit854-rivendell-legend-homes); The bank under the vineyard lane takes the plot north of the garden 105226, so no house stands there; the home is a door in the north edge of the garden. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"family": "legend",
 			"front": "mume:11263752 north",
 			"name": "Eur's Chamber",
 			"number": 1535,
 			"origin": "hand",
-			"portals": {"mume:11263752 north": {"at": [397.0, -22.0], "size": [1.0, 1.0]}},
+			"portals": {"mume:11263752 north": {"facing": 180.0, "look": "door"}},
 			"rooms": ["mume:8915901"]
 		},
 		"space:expansive-farmhouse": {
@@ -17863,13 +17863,13 @@
 		},
 		"space:living-room-4": {
 			"display": "instance",
-			"evidence": "Living Room (95144) a legend home: 95145 Snuggery, entered from Vineyards (8020) by its north way, drawn only as a door there; the user, 2026-10-18: \"95144 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); The home stands west of the upper end of the vineyards 8020, whose north side the steep path takes. Undo: drop `at` and `size` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
+			"evidence": "Living Room (95144) a legend home: 95145 Snuggery, entered from Vineyards (8020) by its north way, drawn only as a door there; the user, 2026-10-18: \"95144 legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); The steep path 101335 takes the plot north of the vineyards 8020, so no house stands there; the home is a door in the north edge of the vineyards. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"family": "legend",
 			"front": "mume:14818248 north",
 			"name": "Living Room",
 			"number": 1054,
 			"origin": "hand",
-			"portals": {"mume:14818248 north": {"at": [397.0, -26.0], "size": [1.0, 1.0]}},
+			"portals": {"mume:14818248 north": {"facing": 180.0, "look": "door"}},
 			"rooms": ["mume:10213067", "mume:13771928"]
 		},
 		"space:living-room-5": {
