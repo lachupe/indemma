@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "whole-map count before and after, red test first", "visual": "the capture rooms look right"}
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1770-ground-needles-1226"
+worktree: "mume3d-bf-1770"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1770-ground-needles-1226", "started": "2026-12-26T10:53:18Z"}
 ---
 
 # FIX.1886 — A square block of earth stands along a house wall where the ground beside it is lower
