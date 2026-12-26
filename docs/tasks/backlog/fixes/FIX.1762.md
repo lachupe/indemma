@@ -18,18 +18,18 @@ worktree: "mume3d-combat1728"
 assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/charmed-side-late-name-1226", "started": "2026-12-26T01:04:42Z"}
 ---
 
-# FIX.1762 — A name learned late in a fight must not make a charmed creature change sides
+# FIX.1762 — A name lost and found again in a fight must not make a charmed creature change sides
 ## Goal and scope
 
 Request: findings N6 and N7 of the independent review of FIX.1728, 2026-12-25 (no user request); the user, 2026-12-26, when offered this work: "Otherwise - go on".
-Outcome: sides already settled in a fight are worked out anew for a changed known side only when it differs from the side the person stands on and from the one known before. A name lost, or one that fits, changes nothing. Not covered: a charmed creature whose own side becomes known for the first time after the player has left off.
+Outcome: sides already settled in a fight are worked out anew for a changed known side only when it differs from the side the person stands on and from the one known before. A name lost, or one that fits, changes nothing. Not covered: somebody whose side becomes known for the first time in the fight. While the orc has no known side, the known side of the troll decides, also under the player's own blow, so there is no kept side to hold; the player's next blow after the name puts it right.
 Depends on: FIX.1728.
 
 Fact and owner: fight.side, src/runtime/session/friend_rules.gd:whose
 
 ## Acceptance
 
-- A friend's troll fights an orc, the player has hit the orc and left off: the orc's name is learned, lost and learned again, the troll's name is lost and comes back: both keep their sides each time.
+- A friend's troll fights an orc, the player has hit the orc and left off: the orc's name and the troll's are lost and come back: both keep their sides each time.
 - Two orcs on an ally who also hit each other: the lower id stands opposite, the other on the flank.
 
 ## Validation
