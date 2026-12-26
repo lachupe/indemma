@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1545"
-kind: "mapedit"
+id: "FEAT.807"
+kind: "feature"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1545"]
 owner: "unassigned"
 request_id: "5e0c216bfbdecf3c1d3cc09a666a0036"
 requested_at: "2026-12-26T21:43:49Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1545 — Add option to nod in the action menu on click
+# FEAT.807 — Add option to nod in the action menu on click
 
 ## Request and captured context
 
