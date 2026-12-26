@@ -3,6 +3,10 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:7764429": {
+			"wall_kit": "old_stone",
+			"note": "FEAT.633 (2026-12-26): 5625 In the Bell-Tower (\"the four windows look out in the four directions\"); old_stone kit gives stone window openings on all four walls."
+		},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
