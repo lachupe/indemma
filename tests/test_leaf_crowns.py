@@ -5,8 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import leaf_crown_sources as sources
 import leaf_crowns as crowns
 
 
@@ -104,3 +106,20 @@ class LeafCrowns(unittest.TestCase):
                 raw = path.read_bytes()
                 self.assertIn(dict(path=f"assets/props/leaf-crowns/{path.name}", bytes=len(raw),
                                    sha256=hashlib.sha256(raw).hexdigest()), files)
+
+    def test_archive_round_trip_requires_distant_pair_and_rejects_changed_input(self):
+        archive = self.folder / "inputs.zip"
+        extracted = self.folder / "unpacked"
+        with patch.object(sources, "SPECIES", crowns.SPECIES):
+            self.prepare()
+            with self.assertRaisesRegex(ValueError, "missing distant"):
+                sources.pack(self.manifest, archive)
+            self.packet("sample_far", False)
+            self.prepare()
+            sources.pack(self.manifest, archive)
+            with ZipFile(archive) as packed:
+                packed.extractall(extracted)
+            sources.verify(extracted)
+            (extracted / "sample/leaves.png").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "changed input"):
+                sources.verify(extracted)

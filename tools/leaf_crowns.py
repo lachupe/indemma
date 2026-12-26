@@ -106,7 +106,7 @@ def record(folder):
     if pack is None:
         pack = dict(id=PACK, name="Indemma leaf crowns", author="Indemma, derived from the user's Meshy tree kits",
                     license="Original procedural atlases. Tree geometry derives from paid Meshy outputs, user checks licence before publication.",
-                    attribution_required=False, imported_formats=["res", "png"], added="2026-12-26",
+                    redistribution_allowed=False, attribution_required=False, imported_formats=["res", "png"], added="2026-12-26",
                     notes=["Built by tools/leaf_crowns.py and tools/build_leaf_crowns.gd from authored crown pairs.",
                            "Original source and distance levels in data/props/imported_pieces.json. Existing GLBs and bark sheets retained."],
                     imported=OUT.relative_to(ROOT).as_posix(), files=[])

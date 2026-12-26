@@ -21,10 +21,9 @@ def inputs(manifest):
         if Path(job["source"]).stem != SPECIES[key]:
             raise ValueError(f"{key}: wrong source model")
         for field in ("near", "middle", "distant"):
-            if not job[field] and field == "distant":
-                continue
+            if not job[field]:
+                raise ValueError(f"{key}: missing {field} packet")
             path = Path(job[field])
-            # The prepared name is canonical. A symlink may select a differently named revision.
             name = path.relative_to(root).as_posix()
             if not re.fullmatch(r"[a-z0-9_]+/[a-z0-9_]+\.json", name) or name in paths:
                 raise ValueError(f"{key}: unexpected packet {name}")
@@ -63,8 +62,8 @@ def verify(folder):
         raise ValueError("recipe and supported trees disagree")
     for key in keys:
         far = f"{key}_far/{key}_far.json"
-        if (folder / far).exists() and far not in recipe["sha256"]:
-            raise ValueError(f"unexpected distant packet {far}")
+        if far not in recipe["sha256"]:
+            raise ValueError(f"missing distant packet {far}")
     print(" ".join(keys))
 
 
