@@ -12,36 +12,25 @@ verification: {}
 # FIX.1941 — 104256 west: a black upright gap stands open between the wall right of the stair and the wall piece in front of it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen by the session lead on a FIX.1909 picture, 2026-12-26, not reported by the user.
+Outcome: at 104256 west no black upright gap stands between the wall right of the stair and the wall piece that stands
+in front of it. Cause not investigated.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 104256 west: the wall right of the stair is closed, seen from the room's middle.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Picture of 104256 west from eye height before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Picture: `<storage>/bugfix-1226/1909-pics/after/bk104256w.png`. The right-hand wall piece stands forward of the wall
+beside the stair and a dark upright slot shows between them. FIX.1922 is about rubble-kit pieces in one wall that do
+not meet (102075 north, 9204 east) and does not name this room; whether the cause is shared is not known.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Next action: find which pieces stand there and why they are not on one line.
