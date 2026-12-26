@@ -40,6 +40,8 @@ func run() -> void:
 		for kind: String in ["thicket", "branches", "boulder"]:
 			check_over_cover(kind, shown)
 		check_low_leaf(shown)
+		check_hidden_behind("numenorean", shown)
+		check_hidden_behind("", shown)
 		check_seen_through(shown)
 	check_when()
 	print("covered_side_leaf_smoke: %s" % ("FAILED" if failed else "ok"))
@@ -125,6 +127,40 @@ func check_kept(said: String, open_way: WayObject, covered_way: WayObject) -> AA
 	check(cover.end.z <= -kept.end.z + NEAR, "%s: the leaf ends before the other room's cover begins (leaf to %.3f, cover from %.3f)" % [said, kept.end.z, -cover.end.z])
 	check(collider_end(open_way) <= maxf(kept.end.z, 0.0) + NEAR, "%s: its collider stands on its own side too (%.3f)" % [said, collider_end(open_way)])
 	return kept
+
+## The baked bookcase door of a worked house: from the other room, every line of sight at the kept leaf meets the cover first.
+func check_hidden_behind(kit: String, shown: String) -> void:
+	var said: String = "bookcase behind the '%s' cover, seen from %s" % [kit, shown]
+	policy.configure(map, {}, true)
+	var row: Dictionary = row_of(shown, {"kind": "furniture", "material": "timber", "family": "furniture",
+			"furniture": {"piece": "shelf", "width": 0.9, "height": 3.2, "depth": 0.4, "lie": 0}, "size": [4.0, 4.15]})
+	for f: String in ROOMS:
+		row["faces"][f]["window"].merge({"width": 4.0, "height": 4.15, "depth": 0.15 if f != shown else 0.5, "near": 0.5 if f != shown else 0.15}, true)
+	row["faces"][other(shown)]["cover"] = {"family": "worked", "kit": kit, "of": "kit", "reach": [0.5, 0.15]}
+	var open_way: WayObject = hang(row, shown)
+	var covered_way: WayObject = hang(row, other(shown))
+	var kept: AABB = extent(open_way, WayObject.LEAF_NODE)
+	var cover: AABB = extent(covered_way, WayObject.COVER_NODE)
+	var faces: PackedVector3Array = []
+	var home: Transform3D = covered_way.global_transform.affine_inverse()
+	for piece: MeshInstance3D in WayFixture.pieces(covered_way, WayObject.COVER_NODE):
+		var at: Transform3D = home * piece.global_transform
+		for point: Vector3 in piece.mesh.get_faces():
+			faces.append(at * point)
+	var open_lines: int = 0
+	for i: int in range(20):
+		for j: int in range(20):
+			var x: float = lerpf(-kept.end.x, -kept.position.x, (i + 0.5) / 20.0)
+			var y: float = lerpf(maxf(kept.position.y, 0.0), kept.end.y, (j + 0.5) / 20.0)
+			var hit: bool = false
+			for k: int in range(0, faces.size(), 3):
+				if Geometry3D.ray_intersects_triangle(Vector3(x, y, -5.0), Vector3.BACK, faces[k], faces[k + 1], faces[k + 2]) != null:
+					hit = true
+					break
+			open_lines += 0 if hit else 1
+	print("%s: leaf %s, cover %s, %d of 400 lines pass the cover" % [said, kept, cover, open_lines])
+	check(open_lines == 0, "%s: the cover hides the whole leaf (%d of 400 lines pass it)" % [said, open_lines])
+	drop([open_way, covered_way] as Array[WayObject])
 
 func check_deep(kind: String, shown: String) -> void:
 	var said: String = "%s seen from %s" % [kind, shown]
