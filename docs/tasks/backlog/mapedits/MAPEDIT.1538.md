@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Open mapedit tickets"
 verification: {"visual": "Each of the three Moria ways shows an open doorway from both sides, with no wall or floor edge standing in it"}
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of 37927, 37926, 37905, 37906, 37201, 37255 after a bake"
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
+stage: "in-progress"
+branch: "mapedit/1538-1557-1226"
+worktree: "mume3d-moria-felak-1226"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-moria-felak-1226", "branch": "mapedit/1538-1557-1226", "started": "2026-12-26T22:59:13Z"}
 ---
 
 # MAPEDIT.1538 — Three Moria ways whose passage is blocked by the corridor lying between their doorways: 37926/37927, 37905/37906, 37201/37255
