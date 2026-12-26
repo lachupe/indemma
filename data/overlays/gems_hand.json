@@ -1111,7 +1111,7 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"reason": "Ingrove in the Vale of Anduin (east of 104493): pre-built single-draw miniature from space:homestead-road (13 timber houses inside timber palisade with west gate). Undo: drop this row.",
+			"reason": "Ingrove in the Vale of Anduin (east of 104493): pre-built single-draw miniature from space:homestead-road (13 timber houses inside a closed living thorn wall). Undo: drop this row.",
 			"author": "House kit, 2026-12-25",
 			"made": "2026-12-25",
 			"request": "city-icons-1225"

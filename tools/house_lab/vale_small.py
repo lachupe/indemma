@@ -66,6 +66,11 @@ LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
 GROUND_STEPS = (24, 14, 4)
 WALL_HALF = 4.522
+HEDGE_BEND = .24
+HEDGE_CREST = 4.75
+HEDGE_BUSHES, HEDGE_SIDES, HEDGE_BLOSSOMS = 72, 5, 24
+HEDGE_CORE_ROWS = ((small_greenery.THORN * .6, 0.0, 1.2), (small_greenery.THORN * .8, 3.6, .7), (small_greenery.VINE * .8, 3.6, -.6), (small_greenery.VINE * .6, 0.0, -1.1))
+HEDGE_BUSH = ((0.0, .92, .66), (.45, 1.0, .94), (.84, .76, 1.10))
 PARK_ELMS = ((-4.4, -3.6, 0.27), (4.6, -4.2, 0.24), (1.6, 4.4, 0.29))
 
 
@@ -86,7 +91,7 @@ def hash2(x: float, z: float) -> float:
 
 def input_fingerprint() -> str:
     h = hashlib.sha256()
-    h.update(b"vale-small-v3\n")
+    h.update(b"vale-small-v4\n")
     for rel in ("data/vocab/ground_colours.json", "tools/house_lab/small_log_house.py", "tools/house_lab/small_greenery.py", "tools/house_lab/log_houses.py"):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes().replace(b"\r\n", b"\n"))
@@ -640,7 +645,104 @@ def add_streets(builder: MeshBuilder, data: dict, lod: int) -> None:
                     builder.add_tri(corners[0], corners[k], corners[k + 1], tone, tone, tone, leans[0], leans[k], leans[k + 1])
 
 
+def hedge_shares() -> tuple[float, float]:
+    straight, arc = 2 * (WALL_HALF - HEDGE_BEND), HEDGE_BEND * math.pi / 2
+    return straight / (straight + arc) / 4, .25
+
+
+def hedge_spot(along: float) -> tuple[np.ndarray, np.ndarray]:
+    straight, arc = 2 * (WALL_HALF - HEDGE_BEND), HEDGE_BEND * math.pi / 2
+    quarter, rest = divmod(along % 1.0 * 4 * (straight + arc), straight + arc)
+    turn = quarter * math.pi / 2
+    out, ahead = np.array([math.cos(turn), math.sin(turn)]), np.array([-math.sin(turn), math.cos(turn)])
+    if rest < straight:
+        return out * WALL_HALF + ahead * (rest - straight / 2), out
+    tilt = turn + (rest - straight) / HEDGE_BEND
+    way = np.array([math.cos(tilt), math.sin(tilt)])
+    return (out + ahead) * straight / 2 + way * HEDGE_BEND, way
+
+
+def add_hedge_core(builder: MeshBuilder, data: dict) -> None:
+    across, upright = data["scale"], upright_scale(data)
+    points, tones = [], []
+    bend, side = hedge_shares()
+    marks = [k * side + part for k in range(4) for part in (bend / 2, bend, (bend + side) / 2, side)]
+    for along in marks:
+        spot, out = hedge_spot(along)
+        for tone, tall, reach in HEDGE_CORE_ROWS:
+            x, z = spot + out * across * reach
+            points.append((x, max(0.0, ground_height(data, x, z) + tall * upright - .03 * (tall == 0)), z))
+            tones.append(tone)
+    deep = len(HEDGE_CORE_ROWS)
+    faces = []
+    for i in range(len(marks)):
+        for k in range(deep - 1):
+            a, b, c, d = i * deep + k, i * deep + k + 1, (i + 1) % len(marks) * deep + k + 1, (i + 1) % len(marks) * deep + k
+            faces += [(a, b, c), (a, c, d)]
+    small_greenery.smooth_mesh(builder, np.array(points), faces, np.array(tones))
+
+
+def add_hedge_bush(builder: MeshBuilder, data: dict, along: float, long: float, rng: random.Random) -> None:
+    across, upright = data["scale"], upright_scale(data)
+    spot, out = hedge_spot(along)
+    ahead = np.array([-out[1], out[0]])
+    swell = small_greenery.growth(math.atan2(spot[1], spot[0]))
+    tall = HEDGE_CREST * (1 + .10 * swell + rng.uniform(-.09, .09))
+    shade, start = rng.uniform(.86, 1.14), rng.uniform(0.0, math.tau)
+    aside = rng.uniform(-.22, .22)
+    points, tones = [], []
+
+    def put(ahead_by: float, out_by: float, high: float, bright: float) -> None:
+        x, z = spot + ahead * ahead_by + out * across * out_by
+        points.append((x, max(0.0, ground_height(data, x, z) + high * upright - .03 * (high == 0)), z))
+        blend = min(1.0, max(0.0, .5 + out_by / 2.4))
+        tones.append((small_greenery.THORN * blend + small_greenery.VINE * (1 - blend)) * shade * bright * rng.uniform(.90, 1.10))
+
+    for ring, (share, reach, bright) in enumerate(HEDGE_BUSH):
+        for k in range(HEDGE_SIDES):
+            turn = start + math.tau * (k + .5 * (ring % 2)) / HEDGE_SIDES
+            rough = 1.0 + rng.uniform(-.12, .12)
+            put(long * reach * rough * math.cos(turn), aside + 1.55 * reach * rough * math.sin(turn), tall * share * (1.0 + rng.uniform(-.08, .08)), bright)
+    put(rng.uniform(-.10, .10), aside + rng.uniform(-.3, .3), tall, 1.2)
+    points = np.array(points)
+    faces = []
+    for ring in range(len(HEDGE_BUSH) - 1):
+        for k in range(HEDGE_SIDES):
+            a, b = ring * HEDGE_SIDES + k, ring * HEDGE_SIDES + (k + 1) % HEDGE_SIDES
+            up = (ring + 1) * HEDGE_SIDES
+            if ring % 2:
+                faces += [(a, up + k, up + (k + 1) % HEDGE_SIDES), (a, up + (k + 1) % HEDGE_SIDES, b)]
+            else:
+                faces += [(a, up + k, b), (b, up + k, up + (k + 1) % HEDGE_SIDES)]
+    last = (len(HEDGE_BUSH) - 1) * HEDGE_SIDES
+    faces += [(last + k, len(points) - 1, last + (k + 1) % HEDGE_SIDES) for k in range(HEDGE_SIDES)]
+    heart = points.mean(axis=0)
+    turned = [(a, b, c) if np.cross(points[b] - points[a], points[c] - points[a]) @ (points[[a, b, c]].mean(axis=0) - heart) > 0 else (a, c, b) for a, b, c in faces]
+    small_greenery.smooth_mesh(builder, points, turned, np.array(tones))
+
+
+def add_bushy_hedge(builder: MeshBuilder, data: dict) -> None:
+    rng = random.Random("ingrove-hedge")
+    add_hedge_core(builder, data)
+    corner = sum(hedge_shares()) / 2
+    for i in range(HEDGE_BUSHES):
+        turned = i % (HEDGE_BUSHES // 4) == 0
+        sway, long = (0.0, .19) if turned else (rng.uniform(-.3, .3), rng.uniform(.34, .54))
+        add_hedge_bush(builder, data, corner + (i + sway) / HEDGE_BUSHES, long, rng)
+    for i in range(HEDGE_BLOSSOMS):
+        spot, out = hedge_spot((i + rng.uniform(.1, .9)) / HEDGE_BLOSSOMS)
+        ahead = np.array([-out[1], out[0]])
+        x, z = spot - out * data["scale"] * 1.85
+        heart = np.array([x, ground_height(data, x, z) + rng.uniform(1.6, 2.8) * upright_scale(data), z])
+        run = np.array([ahead[0], 0.0, ahead[1]]) * .017
+        fall = np.array([0.0, -.017, 0.0])
+        builder.add_fan([heart - run - fall, heart + fall - run, heart + run + fall, heart + run - fall], small_greenery.BLOSSOMS[rng.randrange(4)])
+
+
 def add_living_wall(builder: MeshBuilder, data: dict, lod: int) -> None:
+    if lod == 0:
+        add_bushy_hedge(builder, data)
+        return
     small_greenery.living_wall(builder, WALL_HALF, data["scale"], upright_scale(data), lambda x, z: ground_height(data, x, z), lod)
 
 
