@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, split from FIX.1473 (Bugfixing). Proven: the land draws them (gone with '#hide land', there with every other layer hidden; storage/rented/results/main-1226-011723-4062971/pics). Guess, not traced: height_fine.bin around 1197, 1378, 1381 steps several metres inside one 2 m plan cell beside a stream channel. First step: a whole-map count of such steps and the bake step that writes them. FIX.1770 (pyramid at 5706) and FIX.1694 (pyramid at 111064) may be the same thing. Notes: storage/topics/bugfixing-1224b/1473-findings.md.
