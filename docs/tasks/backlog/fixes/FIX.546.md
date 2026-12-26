@@ -5,12 +5,8 @@ status: "open"
 priority: "P2"
 area: "bake/sides"
 renamed_from: []
-owner: "fixer-546"
+owner: "unassigned"
 implementers: ["fixer-546"]
-stage: "in-progress"
-branch: "fix/546-green-banks-separator-1226"
-worktree: "mume3d-bf-546"
-assignment: {"session": "fixer-546", "name": "fixer-546", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/546-green-banks-separator-1226", "started": "2026-12-25T23:09:36Z"}
 ---
 
 # FIX.546 — Green banks as default room separators between open rooms
