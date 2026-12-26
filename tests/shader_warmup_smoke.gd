@@ -117,6 +117,25 @@ func shader_text() -> void:
 	check(ShaderCatalogue.text_hash(folder) == before, "and the old text has the old hash")
 	write.call("inner/shared.gdshaderinc", "")
 	check(ShaderCatalogue.text_hash(folder).is_empty(), "a text that cannot be read gives none")
+	write.call("inner/shared.gdshaderinc", "float a;")
+	write.call("one.gdshader", "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"")
+	write.call("two.gdshader", "shader_type spatial;")
+	var one: String = folder.path_join("one.gdshader")
+	var two: String = folder.path_join("two.gdshader")
+	var first_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	write.call("inner/shared.gdshaderinc", "float b;")
+	var second_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	check(first_each[one] != second_each[one] and first_each[two] == second_each[two] and first_each[""] == second_each[""],
+		"a changed include changes the kinds of the shaders that include it, and no other's")
+	write.call("inner/deep.gdshaderinc", "float c;")
+	write.call("inner/shared.gdshaderinc", "#include \"deep.gdshaderinc\"")
+	var third_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	write.call("inner/deep.gdshaderinc", "float d;")
+	check(third_each[one] != ShaderCatalogue.kind_hashes(folder)[one], "an include of an include changes them too")
+	DirAccess.remove_absolute(folder.path_join("inner/deep.gdshaderinc"))
+	var lacking: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	check(not lacking.has(one) and lacking.has(two), "a shader with an include that cannot be read has no hash, so it is never counted as compiled")
+	DirAccess.remove_absolute(two)
 	for name: String in ["one.gdshader", "inner/shared.gdshaderinc", "inner/notes.txt", "inner"]:
 		DirAccess.remove_absolute(folder.path_join(name))
 	DirAccess.remove_absolute(folder)
@@ -352,6 +371,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var files: Array[int] = [50]
 	var text: Array[String] = ["t1"]
 	var saves: Array[int] = [0]
+	var edited: Dictionary[String, String] = {}
 	var save := func() -> void:
 		saves[0] += 1
 		queued_write(cache, 16 + saves[0], 0)
@@ -371,6 +391,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.seal.drain_ms = 0
 		made.cache_files = func() -> int: return files[0]
 		made.shader_text = func() -> String: return text[0]
+		made.shader_hashes = func() -> Dictionary: return hashes_of(list, text[0], edited)
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
@@ -429,6 +450,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	warm.queue_free()
 	await two_starts(make, stamp, text, files, wanted)
 	await quit_saves(make, stamp, cache, saves)
+	await updated_shader(make, list, stamp, edited, wanted)
 	await late_and_lost_saves(make, stamp, cache)
 	await quit_gives_up(make, stamp, cache)
 	await let_in_during_save(make, stamp, cache, saves)
@@ -530,6 +552,120 @@ func two_starts(make: Callable, stamp: String, text: Array[String], files: Array
 	await run_through(second)
 	check(not second.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == after, "and it asks for nothing new")
 	second.queue_free()
+
+func hashes_of(list: String, text: String, edited: Dictionary[String, String]) -> Dictionary:
+	var found: Dictionary = {}
+	for shipped: String in ShaderCatalogue.files():
+		found[shipped] = edited.get(shipped, text)
+	for kind: Dictionary in ShaderWarmup.read_file(list):
+		var material: String = str(kind["m"])
+		var path: String = material if material.begins_with("res://") else ""
+		found[path] = edited.get(path, text)
+	return found
+
+func updated_shader(make: Callable, list: String, stamp: String, edited: Dictionary[String, String], wanted: int) -> void:
+	var path: String = ""
+	var of_path: int = 0
+	for kind: Dictionary in ShaderWarmup.read_file(list):
+		var material: String = str(kind["m"])
+		if path.is_empty() and material.begins_with("res://") and ResourceLoader.exists(material):
+			path = material
+		if material == path:
+			of_path += 1
+	var before: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+	var proven: Dictionary = TypedRead.dict(before, "proven")
+	check(of_path > 0 and proven.size() > of_path, "the stamp names what each kind was compiled from (%d)" % proven.size())
+	var older: Dictionary = before.duplicate()
+	older["build"] = "the last release"
+	older["shaders"] = "the last release"
+	ShaderWarmup.write_stamp(stamp, "test|device", older)
+	edited[path] = "edited"
+	var after: ShaderWarmup = make.call()
+	after.begin(true)
+	await verdict(after)
+	check(not after.warm_start and after.resumed and after.holding_load() and after.holds_play(), "an update that edited one shader still holds the world")
+	var frames: int = 0
+	while after.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	var held: int = after.shown + after.skipped
+	var of_shader := func(kind: Dictionary) -> bool: return str(kind.get("m", "")) == path
+	check(held >= 1 and after.left_for_later().filter(of_shader).is_empty() and held < wanted and int(after.progress()["left"]) == wanted - held,
+		"for that shader's kinds alone, every one of them: %d held of %d, %d left for after the view" % [held, wanted, int(after.progress()["left"])])
+	await run_through(after)
+	while after.keeps_compiled() and frames < 6000:
+		await process_frame
+		frames += 1
+	var written: Dictionary = TypedRead.dict(ShaderWarmup.read_stamps(stamp).get("test|device", {}), "proven")
+	check(str(written.values()).contains("edited"), "and its stamp names the edited shader's new text")
+	after.queue_free()
+	await process_frame
+	var whole: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+	var unlike: Dictionary[String, Array] = {"another engine": ["engine", "another engine"], "other view settings": ["view", "msaa=9"],
+		"a shrunk pipeline cache": ["pipeline_cache_bytes", 1000000000], "another warm-up recipe": ["recipe", 0],
+		"a lighting group switched since": ["features", Array(TypedRead.strings(whole, "features")) + [FeatureGroups.SDFGI]]}
+	for what: String in unlike:
+		var changed: Dictionary = whole.duplicate()
+		changed["build"] = "the last release"
+		changed[unlike[what][0]] = unlike[what][1]
+		ShaderWarmup.write_stamp(stamp, "test|device", changed)
+		DirAccess.remove_absolute(WarmNote.path_of(stamp))
+		var moved: ShaderWarmup = make.call()
+		moved.begin(true)
+		await verdict(moved)
+		check(not moved.resumed and moved.holding_load() and int(moved.progress()["left"]) == wanted, "%s holds for every kind" % what)
+		moved.queue_free()
+		await process_frame
+	var recipe_only: Dictionary = whole.duplicate()
+	recipe_only["recipe"] = 0
+	ShaderWarmup.write_stamp(stamp, "test|device", recipe_only)
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var redrawn: ShaderWarmup = make.call()
+	redrawn.begin(true)
+	await verdict(redrawn)
+	check(not redrawn.warm_start and not redrawn.resumed and int(redrawn.progress()["left"]) == wanted,
+		"a raised recipe number alone holds for every kind")
+	redrawn.queue_free()
+	await process_frame
+	var wrong: Dictionary = whole.duplicate()
+	wrong["build"] = "the last release"
+	ShaderWarmup.write_stamp(stamp, "test|device", wrong)
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var trusted: ShaderWarmup = make.call()
+	trusted.begin(true)
+	await verdict(trusted)
+	frames = 0
+	while trusted.holding_load() and frames < 4000:
+		await process_frame
+		frames += 1
+	trusted.view_opening(root)
+	while not trusted.tail and not trusted.done() and frames < 6000:
+		await process_frame
+		frames += 1
+	var count: Callable = trusted.cache_files
+	trusted.cache_files = func() -> int: return int(count.call()) + 1
+	await run_through(trusted)
+	while trusted.keeps_compiled() and frames < 8000:
+		await process_frame
+		frames += 1
+	check(trusted.resumed and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+		"a kind trusted and then compiled after the view leaves no stamp")
+	trusted.queue_free()
+	await process_frame
+	var old: Dictionary = whole.duplicate()
+	old.erase("proven")
+	old.erase("recipe")
+	ShaderWarmup.write_stamp(stamp, "test|device", old)
+	var matching: ShaderWarmup = make.call()
+	matching.begin(true)
+	await verdict(matching)
+	await run_through(matching)
+	check(matching.warm_start and not TypedRead.dict(ShaderWarmup.read_stamps(stamp).get("test|device", {}), "proven").is_empty(),
+		"a matching stamp with no record of its kinds gets one once they are drawn")
+	matching.queue_free()
+	await process_frame
+	edited.clear()
+	ShaderWarmup.write_stamp(stamp, "test|device", before)
 
 func quit_saves(make: Callable, stamp: String, cache: String, saves: Array[int]) -> void:
 	for grown: bool in [false, true]:

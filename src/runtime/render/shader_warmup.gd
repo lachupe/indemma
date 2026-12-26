@@ -73,6 +73,7 @@ const SHADER_CACHE: String = "user://shader_cache"
 const STAMP: String = "user://warm_up_stamp.json"
 const TEXT_UNREAD: String = "shaders_unread"
 const FEATURES_NEW: String = "features_new"
+const RECIPE: int = 1
 ## Where the engine keeps its pipeline cache (one file a renderer and device: pipelines.*.cache).
 const PIPELINE_CACHE: String = "user://vulkan"
 const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cache/enable"
@@ -186,6 +187,10 @@ var _stamped: bool = false
 var cache_evidence: Dictionary = {}
 var stamp_stale: bool = false
 var shader_text: Callable = ShaderCatalogue.text_hash
+var shader_hashes: Callable = ShaderCatalogue.kind_hashes
+var _hashes: Dictionary = {}
+var _drawn_ids: Dictionary[String, bool] = {}
+var _stamp_barred: bool = false
 var _text: Array[String] = []
 var _text_task: int = -1
 var _growth: Array[int] = []
@@ -1008,6 +1013,7 @@ func begin(force: bool = false) -> void:
 	_queue = parts[0]
 	dropped = int(parts[1])
 	total = _queue.size()
+	_drawn_ids.clear()
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick))
 	if pass_mode == Pass.PLAIN:
@@ -1035,9 +1041,14 @@ func begin(force: bool = false) -> void:
 
 func _read_text() -> void:
 	var into: Array[String] = []
+	var hashes: Dictionary = {}
 	var read: Callable = shader_text
+	var read_each: Callable = shader_hashes
 	_text = into
-	_text_task = Workers.start(func() -> void: into.append(str(read.call())), null, true, "the shaders' text")
+	_hashes = hashes
+	_text_task = Workers.start(func() -> void:
+		into.append(str(read.call()))
+		hashes.merge(TypedRead.dict_of(read_each.call())), null, true, "the shaders' text")
 
 func _text_known() -> bool:
 	if _text_task < 0:
@@ -1055,7 +1066,7 @@ func _judge() -> void:
 	var warm: bool = warm_by(_saved, _observed, cache_evidence)
 	var reason: String = TypedRead.text(cache_evidence, "reason")
 	var note_reason: String = stamp_reason(_noted, _observed) if not warm and not _noted.is_empty() else "none"
-	if TEXT_UNREAD in [reason, note_reason] and _text_task >= 0 and pass_mode == Pass.BACKGROUND:
+	if pass_mode == Pass.BACKGROUND and _text_task >= 0 and (TEXT_UNREAD in [reason, note_reason] or not warm and _saved.has("proven")):
 		stage = Stage.JUDGE
 		return
 	report_shader("verdict", "reason=%s note=%s" % [reason, note_reason])
@@ -1065,19 +1076,67 @@ func _judge() -> void:
 		_begin_warm()
 		return
 	stage = Stage.PUMP
-	if note_reason == "match" and pass_mode == Pass.BACKGROUND:
-		_resume()
-	elif not note_reason in ["match", "none"]:
+	if not note_reason in ["match", "none"]:
 		pass_note.drop()
+		var fresh := WarmNote.new()
+		fresh.path = pass_note.path
+		pass_note = fresh
+	if pass_mode != Pass.BACKGROUND:
+		return
+	var proven: Dictionary[String, bool] = _proven_by_stamp()
+	if note_reason == "match":
+		for id: String in TypedRead.strings(_noted, "sealed"):
+			proven[id] = true
+	if not proven.is_empty():
+		_resume(proven)
 
-func _resume() -> void:
-	var sealed: Dictionary[String, bool] = {}
-	for id: String in TypedRead.strings(_noted, "sealed"):
-		sealed[id] = true
+static func reusable(saved: Dictionary, now: Dictionary) -> bool:
+	var then: PackedStringArray = TypedRead.strings(saved, "features")
+	var here: PackedStringArray = TypedRead.strings(now, "features")
+	for group: String in FeatureGroups.GROUPS:
+		if (group in then) != (group in here):
+			return false
+	var rebased: Dictionary = saved.duplicate()
+	for key: String in ["build", "shaders", "features"]:
+		rebased[key] = now.get(key)
+	return warm_by(rebased, now)
+
+func _hash_of(id: String) -> String:
+	var material: String = id.get_slice("#", 0)
+	return TypedRead.text(_hashes, material if material.begins_with("res://") else "")
+
+func _proven_by_stamp() -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	if not reusable(_saved, _observed):
+		return found
+	var saved: Dictionary = TypedRead.dict(_saved, "proven")
+	for id: String in saved:
+		if not _hash_of(id).is_empty() and str(saved[id]) == _hash_of(id):
+			found[id] = true
+	return found
+
+func _add_proven() -> void:
+	if sentinel_key.is_empty() or _saved.is_empty() or view_words() != str(_observed.get("view", "")):
+		return
+	var stamp: Dictionary = _saved.duplicate()
+	stamp["recipe"] = RECIPE
+	stamp["proven"] = _proven_now()
+	write_stamp(stamp_path, sentinel_key, stamp)
+
+func _proven_now() -> Dictionary:
+	var found: Dictionary = {}
+	for id: String in _proven_by_stamp():
+		found[id] = _hash_of(id)
+	for id: String in _drawn_ids:
+		if not _hash_of(id).is_empty():
+			found[id] = _hash_of(id)
+	return found
+
+func _resume(proven: Dictionary[String, bool]) -> void:
 	var rest: Array[Dictionary] = []
 	for kind: Dictionary in _queue:
 		var id: String = kind_id(kind)
-		if sealed.has(id):
+		if proven.has(id):
 			_trusted[id] = true
 			_later.append(kind)
 		else:
@@ -1091,7 +1150,7 @@ func _resume() -> void:
 	var trusted_materials: Array[String] = materials_of(_later, needs)
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick + trusted_materials))
-	print("Shader warm-up: the last start was cut short; %d of its kinds are noted as compiled and saved and come after the view, %d are held for." % [
+	print("Shader warm-up: %d kinds were compiled here before and are unchanged, and come after the view; %d are held for." % [
 		_later.size(), _queue.size()])
 
 func _begin_warm() -> void:
@@ -1375,6 +1434,9 @@ func _say_step(word: String, far: float, frame_ms: float) -> void:
 		seen[0], seen[1], seen[2], frame_ms, Time.get_ticks_msec() - _started_ms, pipelines_all()])
 	say_now(step_lines[step_lines.size() - 1])
 
+func left_for_later() -> Array[Dictionary]:
+	return _later.duplicate()
+
 func progress() -> Dictionary:
 	var waiting: bool = stage in [Stage.MARK, Stage.HOLD, Stage.OPEN, Stage.STEP]
 	return {"active": stage != Stage.OFF, "left": _queue.size() + _batch.size() + _showing.size() + _unfade.size() + _later.size(), "warmed": begun, "wanted": true,
@@ -1426,6 +1488,7 @@ func _count_drawn() -> bool:
 		var kind: Dictionary = piece.get_meta(&"warm_kind")
 		_note_shown(kind)
 		_shown_ids.append(kind_id(kind))
+		_drawn_ids[kind_id(kind)] = true
 		shown += 1
 	return WarmMaterials.unfade(_unfade)
 
@@ -1794,6 +1857,8 @@ func _close() -> void:
 	if features_compiled.is_valid():
 		features_compiled.call(feature_groups)
 	stage = Stage.OFF
+	if warm_start and not stamp_stale and not capped and not _saved.has("proven"):
+		_add_proven()
 	if not capped and not sentinel_key.is_empty() and _stamps_anew() and not _stamp_saved:
 		_stamp_owed = true
 		if pipeline_cache_state(cache_file()) == "off":
@@ -1809,13 +1874,15 @@ func _begin_seal() -> void:
 
 func _stamp_through() -> bool:
 	if view_words() == str(_observed.get("view", "")):
-		write_stamp(stamp_path, sentinel_key, stamp_now())
+		var stamp: Dictionary = stamp_now()
+		stamp["proven"] = _proven_now()
+		write_stamp(stamp_path, sentinel_key, stamp)
 		return true
 	remove_stamp(stamp_path, sentinel_key)
 	return false
 
 func _stamps_anew() -> bool:
-	return not warm_start or stamp_stale
+	return (not warm_start or stamp_stale) and not _stamp_barred
 
 func leaving() -> bool:
 	return _leaving_since_ms >= 0
@@ -1825,7 +1892,7 @@ func keeps_compiled() -> bool:
 		return false
 	var now: int = clock_ms.call()
 	if not leaving():
-		if warm_start:
+		if _trusting():
 			_tail_compiled()
 		var compiling: bool = stage != Stage.OFF and not warm_start
 		if not (compiling or seal.running() or _stamp_owed or seal.grew()):
@@ -1885,6 +1952,8 @@ func _begin_tail() -> void:
 	_bind_ms = SLOW_MS
 	_show = 1
 	_step = 2
+	if resumed and not let_in_pressed:
+		_cache_files0 = int(cache_files.call())
 	_tail_started_ms = Time.get_ticks_msec()
 	_tail_pipelines0 = pipelines_all()
 	_wait_frames = 0
@@ -1902,7 +1971,7 @@ func unlisted(kicked: Array[String]) -> Array[String]:
 	return found
 
 func _end_tail() -> void:
-	if warm_start:
+	if _trusting():
 		_tail_compiled()
 	tail_ms = Time.get_ticks_msec() - _tail_started_ms
 	tail_pipelines = pipelines_all() - _tail_pipelines0
@@ -1918,7 +1987,7 @@ func _tail_compiled() -> bool:
 	return stamp_stale
 
 func _watch_growth() -> void:
-	if not warm_start or stamp_stale:
+	if not _trusting() or stamp_stale:
 		return
 	if _growth_task >= 0:
 		if not Workers.is_done(_growth_task):
@@ -1937,10 +2006,15 @@ func _judge_growth(files: int) -> void:
 	if not cold_by(true, _cache_files0, files):
 		return
 	stamp_stale = true
-	_stamp_owed = true
-	_kept_features = []
 	remove_stamp(stamp_path, sentinel_key)
 	pass_note.drop()
+	if not warm_start:
+		_stamp_barred = true
+		_stamp_owed = false
+		print("Shader warm-up: a kind counted as compiled here before was compiled after the view; no stamp is written and the next start holds the world.")
+		return
+	_stamp_owed = true
+	_kept_features = []
 	print("Shader warm-up: the stamp said warm but a shader was compiled in the tail; the stamp is deleted, and a true one is written once the pass is through.")
 
 ## Whether the pass is over, its tail included, or not running (before begin() too: begin() is called as the load
@@ -1988,7 +2062,7 @@ func stamp_now() -> Dictionary:
 	return {"engine": str(Engine.get_version_info().get("hash", "")), "build": build, "device": sentinel_key,
 		"view": view_words(), "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(cache_file()),
 		"pipeline_cache_bytes": int(PipelineCacheSeal.state_of(cache_file())[0]), "kinds": total,
-		"shaders": _text_hash(), "features": _features_warmed()}
+		"shaders": _text_hash(), "features": _features_warmed(), "recipe": RECIPE}
 
 func view_words() -> String:
 	var root: Viewport = get_tree().root if is_inside_tree() else null
@@ -2023,6 +2097,8 @@ static func stamp_reason(saved: Dictionary, now: Dictionary) -> String:
 			return key + "_changed"
 		if key != "view" and str(saved[key]).is_empty():
 			return key + "_missing"
+	if TypedRead.int_of(saved, "recipe", 1) != TypedRead.int_of(now, "recipe", 1):
+		return "recipe_changed"
 	var files_then: int = TypedRead.int_of(saved, "shader_cache_files", -1)
 	var files_now: int = TypedRead.int_of(now, "shader_cache_files", -1)
 	if files_then >= 0 and files_now < files_then:
@@ -2096,7 +2172,7 @@ func summary() -> String:
 	if warm_start:
 		said += "; proven warm by its stamp, nothing held"
 	if resumed:
-		said += "; went on where the last start was cut short, %d kinds not held for" % _trusted.size()
+		said += "; %d kinds not held for, compiled before and unchanged" % _trusted.size()
 	if tail_done:
 		said += "; after LET ME IN, or on a warm or resumed start, %d kinds in play: %d pipelines in %.1f s" % [tail_kinds,
 			tail_pipelines, tail_ms / 1000.0]
