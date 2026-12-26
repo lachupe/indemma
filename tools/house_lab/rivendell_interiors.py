@@ -101,6 +101,66 @@ def tree(silver: bool) -> WatertightMesh:
     return mesh
 
 
+
+ROCK = srgb_hex("8e8d81")
+CARVED = srgb_hex("aaa79a")
+RECESS = srgb_hex("585952")
+
+
+def alcove(mesh: WatertightMesh, x: float, y: float, figure: int) -> None:
+    arch = [(x - .21, y + .05), (x + .21, y + .05), (x + .21, y + .69),
+            (x + .17, y + .79), (x + .10, y + .86), (x, y + .93),
+            (x - .10, y + .86), (x - .17, y + .79), (x - .21, y + .69)]
+    mesh.add_extruded_xy(arch, -.035, .018, RECESS, ROCK)
+    rim = [np.array([px, py, .060]) for px, py in arch[2:]]
+    mesh.add_tube(rim, [.024] * len(rim), 7, lambda _l, span: CARVED * (.86 + .05 * (span % 3)))
+    for sign in (-1, 1):
+        xx = x + sign * .21
+        mesh.add_box(xx - .022, y + .045, .012, xx + .022, y + .70, .091, ROCK)
+        mesh.add_box(xx - .031, y + .055, .025, xx + .031, y + .12, .103, CARVED)
+    mesh.add_box(x - .215, y + .045, -.010, x + .215, y + .09, .111, CARVED)
+    robe = [(x - .115, y + .13), (x - .102, y + .29), (x - .08, y + .46),
+            (x - .13, y + .58), (x - .06, y + .63), (x + .06, y + .63),
+            (x + .13, y + .58), (x + .08, y + .46), (x + .105, y + .26),
+            (x + .115, y + .13)]
+    coat = CARVED * (.87 + .025 * (figure % 5))
+    mesh.add_extruded_xy(robe, .012, .098, coat, ROCK)
+    for k in (-1, 0, 1):
+        base = np.array([x + k * .055, y + .15, .101])
+        waist = np.array([x + k * .027, y + .43, .122])
+        mesh.add_tube([base, waist], [.009, .004], 5, lambda _l, _s: coat * .83)
+    ellipsoid(mesh, (x, y + .64, .074), (.035, .045, .035), coat, 7, 4)
+    hair = CARVED * (.72 + .045 * (figure % 4))
+    for sign in (-1, 1):
+        ellipsoid(mesh, (x + sign * .058, y + .705, .074), (.035, .101 - .013 * (figure % 3), .043), hair, 8, 4)
+    ellipsoid(mesh, (x, y + .720, .093), (.064, .088, .047), coat, 10, 5)
+    ellipsoid(mesh, (x, y + .708, .144), (.015, .023, .017), coat * 1.04, 6, 4)
+    for sign in (-1, 1):
+        ellipsoid(mesh, (x + sign * .027, y + .735, .132), (.016, .007, .009), hair, 6, 3)
+    if figure % 3 == 0:
+        hands = [(x - .03, y + .43, .148), (x + .04, y + .43, .148)]
+    elif figure % 3 == 1:
+        hands = [(x - .07, y + .35, .140), (x + .07, y + .54, .140)]
+        mesh.add_box(x + .035, y + .39, .104, x + .075, y + .56, .139, ROCK)
+    else:
+        hands = [(x + .04, y + .48, .153), (x - .02, y + .38, .145)]
+        mesh.add_box(x - .04, y + .37, .105, x + .044, y + .47, .138, ROCK)
+    for sign, hand in zip((-1, 1), hands, strict=True):
+        arm = [np.array([x + sign * .105, y + .55, .077]), np.array([x + sign * .098, y + .45, .123]), np.asarray(hand)]
+        mesh.add_tube(arm, [.035, .026, .016], 7, lambda _l, _s: coat)
+        ellipsoid(mesh, tuple(hand), (.023, .030, .018), coat * 1.05, 7, 4)
+    mesh.add_box(x - .13, y + .09, .02, x + .13, y + .13, .112, CARVED)
+
+
+def carved_alcoves(offset: int) -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-.51, 0.0, -.085, .51, .045, .07, ROCK)
+    mesh.add_box(-.51, 3.04, -.085, .51, 3.09, .07, CARVED)
+    for row in range(3):
+        for column, x in enumerate((-.25, .25)):
+            alcove(mesh, x, .065 + row * .99, offset + row * 2 + column)
+    return mesh
+
 def write(path: Path, mesh: WatertightMesh, name: str, metal: float = 0.0, luminous: bool = False) -> None:
     write_glb(path, mesh, name, "indemma-rivendell-interiors", .4 if metal else .8)
     doc, binary = glb_share_picture.read(path.read_bytes())
@@ -118,6 +178,8 @@ def generate(out: Path = OUT) -> None:
     write(out / "sword-display.glb", swords(), "Six swords of the elven smiths", metal=.65)
     write(out / "silver-tree.glb", tree(True), "Small silver tree")
     write(out / "gold-tree.glb", tree(False), "Small golden tree")
+    write(out / "carved-alcoves-west.glb", carved_alcoves(0), "Six carved statues in west cliff alcoves")
+    write(out / "carved-alcoves-east.glb", carved_alcoves(6), "Six carved statues in east cliff alcoves")
 
 
 def main() -> None:

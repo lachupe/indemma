@@ -1931,6 +1931,9 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Dark Cellar (96837, rivendell), a building: proofreading class A1 (I1), \"disused cellar holds a murky\"; roofed and indoors."
 		},
 		"mume:11934536": {
+			"curated": true,
+			"suppress": ["statue", "fence_run"],
+			"hand": [{"prop": "wall_relief", "pieces": ["rivendell_carved_alcoves_west"], "anchor": "wall", "side": "north", "along": 0.153125, "off": 0.32, "up": 0.4, "facing": 0.0, "height": 3.09, "tint": "none", "evidence": "FEAT.633 (111187): “A dozen statues are carved into the wall, each bearing great detail in their solemn gaze over the river below”; six recessed figures on the west flank of the north way, clear of the doorway and corner post; the south dark railing is already the authored side."}, {"prop": "wall_relief", "pieces": ["rivendell_carved_alcoves_east"], "anchor": "wall", "side": "north", "along": 0.846875, "off": 0.32, "up": 0.4, "facing": 0.0, "height": 3.09, "tint": "none", "evidence": "FEAT.633 (111187): “A dozen statues are carved into the wall, each bearing great detail in their solemn gaze over the river below”; six recessed figures on the east flank of the north way, clear of the doorway and corner post; the south dark railing is already the authored side."}],
 			"note": "hand entry, 2026-09-30 (the bridge survey: black rock round On a Graceful Bridge, the sky rule putting the cliff path and its ledges under rock by \"carved into\"; the user approved): A Ledge above the Bruinen (111187), under the cliff's natural roof, its statues carved into the wall: sky roofed.",
 			"sky": "roofed"
 		},

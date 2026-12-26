@@ -1,5 +1,6 @@
 import gzip
 import json
+import math
 import os
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from bake.side_pieces import side_pieces_file
 from tools.blender import glb_share_picture
 from tools.house_lab import part_mesh
 from tools.house_lab import rivendell_interiors as art
@@ -28,7 +30,8 @@ def installed(piece):
 
 class RivendellInteriors(unittest.TestCase):
     def test_artwork_is_reproducible_closed_and_catalogued(self):
-        names = ("rivendell_crystal_inlay", "rivendell_sword_display", "rivendell_silver_tree", "rivendell_gold_tree")
+        names = ("rivendell_crystal_inlay", "rivendell_sword_display", "rivendell_silver_tree", "rivendell_gold_tree",
+                 "rivendell_carved_alcoves_west", "rivendell_carved_alcoves_east")
         stand_ins = data("data/render/model_stand_ins.json")["models"]
         with tempfile.TemporaryDirectory() as folder:
             art.generate(Path(folder))
@@ -92,6 +95,70 @@ class RivendellInteriors(unittest.TestCase):
             self.assertTrue(all(abs(v) < 7.4 for v in box))
             bounds.append(box)
         self.assertGreater(bounds[1][0] - bounds[0][2], 2.0)
+
+
+    def test_cliff_alcoves_fit_actual_north_lining_without_occupying_gate_or_posts(self):
+        authored = data("data/overlays/readings.json")["rooms"]["mume:11934536"]
+        self.assertEqual(set(authored["suppress"]), {"statue", "fence_run"})
+        self.assertEqual(data("data/overlays/layout_hand.json")["rooms"]["mume:11934536"]["side_kinds"]["south"]["make"], "rivendell_dark_rail")
+        edges_path = WORLD / "edges.json.gz"
+        pieces_path = WORLD / "side_pieces.bin"
+        if not edges_path.is_file() or not pieces_path.is_file():
+            self.skipTest("no baked side geometry")
+        edges = json.loads(gzip.decompress(edges_path.read_bytes()))
+        room = edges["frames"]["space:rivendell-2"]["rooms"]["111187"]
+        width, depth = room[2] * 16, room[3] * 16
+        centre = np.array([(room[0] + room[2] / 2) * 16, -(room[1] + room[3] / 2) * 16])
+        head, records = side_pieces_file.read(str(pieces_path))
+        north = [index for index, key in enumerate(head["edges"]) if key.startswith("111187:north|")]
+        if not north:
+            self.fail("no baked north side")
+        bounds = {"kit_door": [], "kit_post": [], "kit_lining": []}
+        for index in np.flatnonzero(np.isin(records["edge"], north)):
+            record = records[index]
+            role = head["roles"][int(record["role"]) & 127]
+            if role not in bounds:
+                continue
+            tile = next(row for row in head["tiles"] if row[2] <= index < row[2] + row[3])
+            coords = record["xy"] if "xy" in records.dtype.names else (record["x"], record["y"])
+            pos = (np.array(tile[:2]) + np.asarray(coords, dtype=float) / 65535) * float(head["tile"])
+            at = np.array([pos[0], -pos[1]]) - centre
+            name = head["meshes"][int(record["mesh"])]
+            kit = head["kits"]["meshes"][name]
+            glb = ROOT / kit["path"].removeprefix("res://")
+            lo, hi = part_mesh.bounds(part_mesh.read(glb))
+            sx = float(record["w"]) / 100 / kit["width"]
+            sz = float(kit.get("flat", kit["depth"]))
+            angle = int(record["yaw"]) * math.tau / 65535
+            corners = []
+            for x in (lo[0], hi[0]):
+                for z in (lo[2], hi[2]):
+                    local_x = (-x if kit.get("mirror") else x) * sx
+                    local_z = z * sz
+                    corners.append(at + np.array([math.cos(angle) * local_x + math.sin(angle) * local_z,
+                                                     -math.sin(angle) * local_x + math.cos(angle) * local_z]))
+            bounds[role].append((np.min(corners, axis=0), np.max(corners, axis=0)))
+        self.assertTrue(bounds["kit_door"])
+        self.assertEqual(len(bounds["kit_lining"]), 2)
+        self.assertTrue(bounds["kit_post"])
+        for item in authored["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["side"], "north")
+            row, path = installed(item["pieces"][0])
+            lo, hi = part_mesh.bounds(part_mesh.read(path))
+            scale = item["height"] / row["height"] * room[6]
+            x = (item["along"] - .5) * width
+            z = -depth / 2 + item["off"] * depth / 16
+            left, right = x + lo[0] * scale, x + hi[0] * scale
+            back, front = z + lo[2] * scale, z + hi[2] * scale
+            self.assertLess(item["up"] + item["height"], 4.15)
+            for near, far in bounds["kit_door"] + bounds["kit_post"]:
+                self.assertTrue(right < near[0] or left > far[0])
+            lining = [(near, far) for near, far in bounds["kit_lining"] if left > near[0] and right < far[0]]
+            self.assertEqual(len(lining), 1)
+            self.assertLess(back, lining[0][1][1])
+            self.assertGreater(front, lining[0][1][1])
+            self.assertLess(front, -depth / 2 + .40)
 
 
 if __name__ == "__main__":
