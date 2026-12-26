@@ -236,10 +236,12 @@ func wanted_ways(window: MapWindow) -> Array:
 			if text.is_empty():
 				continue
 			var view: MapRoomView = window.views[id]
-			var flight: bool = direction in Grid.SIDES and catalogue.layout.storey_of(to) != catalogue.layout.storey_of(id)
+			var side: int = Grid.SIDES.find(direction)
+			var door: Vector3 = SidePieces.opened_door(catalogue, id, side) if side >= 0 else Vector3.ZERO
+			var flight: bool = side >= 0 and catalogue.layout.storey_of(to) != catalogue.layout.storey_of(id)
 			wanted.append([id, way, text, view, view.wall_kit if view != null else "", built(view), id == window.current,
-				catalogue.layout.version, BedStair.stands(view, Grid.SIDES.find(direction)) if flight else false,
-				flight_reads(catalogue.layout, view, id, Grid.SIDES.find(direction)) if flight and built(view) else []])
+				catalogue.layout.version, door, BedStair.stands(view, side) if flight else false,
+				flight_reads(view, side, door) if flight and built(view) else []])
 	return wanted
 
 func jumps_of(catalogue: MapCatalogue, id: String) -> Array:
@@ -267,7 +269,7 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 	var side: int = Grid.SIDES.find(direction)
 	if side >= 0:
 		var normal: Vector3 = RectIndex.side_normal(side)
-		var door: Vector3 = RectIndex.door_local(window.catalogue.layout, id, side)
+		var door: Vector3 = SidePieces.opened_door(window.catalogue, id, side)
 		var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
 		extent = AABB(door - along * DOORWAY.x * 0.5, Vector3.ZERO).expand(door - normal * DOORWAY.z + along * DOORWAY.x * 0.5 + Vector3.UP * DOORWAY.y)
 		label_at = door - normal * 1.5 + Vector3.UP * OVER_DOOR
@@ -355,13 +357,12 @@ static func flight_frame(side: int, door: Vector3, hole: Vector2) -> Transform3D
 	var across: Vector3 = Vector3.UP.cross(normal)
 	return Transform3D(Basis(across, Vector3.UP, normal), normal * door.dot(normal) - across * (hole.x + hole.y) * 0.5)
 
-static func flight_reads(layout: MapLayout, view: MapRoomView, id: String, side: int) -> Array:
-	var door: Vector3 = RectIndex.door_local(layout, id, side)
+static func flight_reads(view: MapRoomView, side: int, door: Vector3) -> Array:
 	var hole: Vector2 = opening(view, side, door)
 	var at: Transform3D = flight_frame(side, door, hole)
 	var wide: float = hole.y - hole.x + PASSAGE_TUCK * 2.0
 	var tread: float = PASSAGE_FROM / PASSAGE_STEPS
-	var reads: Array = [hole, door]
+	var reads: Array = [hole]
 	for index: int in range(PASSAGE_STEPS):
 		reads.append(floor_span(at, view, wide, -PASSAGE_FROM + tread * index, -PASSAGE_FROM + tread * (index + 1)))
 	reads.append(floor_span(at, view, wide, -PASSAGE_FROM, -PASSAGE_FROM))
@@ -382,9 +383,9 @@ func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, ris
 		lay_falling(flight, view, wide)
 	var waits: PackedStringArray = KitLoad.paths_of(KitStair.step_of(view.wall_kit))
 	if not waits.is_empty():
-		KitLoad.when_in(waits, _draw_again)
+		KitLoad.when_in(waits, draw_again)
 
-func _draw_again() -> void:
+func draw_again() -> void:
 	_version = -1
 	_remake = true
 
