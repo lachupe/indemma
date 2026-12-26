@@ -545,7 +545,7 @@ class RoofBuilder:
         count = max(1, round((hi - lo) / P.STRAW_BLOCK))
         wide = (hi - lo) / count
         lean = math.sqrt(1 + tan * tan)
-        sag = 0.24 if self.fixture.old and self.fixture.broken and hi - lo >= 6.0 else 0.0
+        sag = 0.24 if self.fixture.old and self.broken is not None and not self.broken.stays_whole and hi - lo >= 6.0 else 0.0
 
         def dip(u: float) -> float:
             return sag * math.sin(math.pi * (u - lo) / (hi - lo)) if sag else 0.0
