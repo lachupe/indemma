@@ -294,6 +294,33 @@ def covered(ps, length):
     return max(gap, length - reach)
 
 
+class LoneWallBesideHigherLand(unittest.TestCase):
+    """FIX.1920: a room's wall with nobody across stands on its room's floor, however high the land outside it is."""
+
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": KIT_TABLE})
+        self.addCleanup(sk.use, {"edges": []})
+
+    def lay(self, rise, **north):
+        rooms = {"h": room(0, 0, "INDOORS")}
+        face = stone(kit="dwarven", built=False)
+        edges = [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven", **(north if s == "north" else {}))
+                 for s in ("north", "east", "south", "west")]
+        _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
+        return result["pieces"]["h:north|"]
+
+    def test_the_wall_and_its_posts_stand_on_the_rooms_floor(self):
+        for rise in (0.0, 1.0, 3.0, 8.0):
+            for name, way in (("closed", {}), ("doorway", {"kind": "opening", "doorway": {"piece": "gate", "file": "dungeonkit/gate"}, "door": {}})):
+                with self.subTest(rise=rise, side=name):
+                    feet = {}
+                    for p in self.lay(rise, **way):
+                        at = (p.role, round(p.u, 1), round(p.x, 1), round(p.y, 1))
+                        feet[at] = min(p.z, feet.get(at, p.z))
+                    self.assertIn("kit_wall", {at[0] for at in feet})
+                    self.assertEqual({at: round(z, 2) for at, z in feet.items() if z > 10.02}, {})
+
+
 class UnderRock(unittest.TestCase):
     def test_no_window_panel_under_the_rock_but_the_kits_solid_wall(self):
         # Block B2 rule c (MAPEDIT.1289, 13399 Hall of Celebration): a house kit under the rock lays its solid panel, never a window
