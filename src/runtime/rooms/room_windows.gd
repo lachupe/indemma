@@ -35,7 +35,7 @@ static func inhabited(catalogue: MapCatalogue, id: String) -> bool:
 static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	if catalogue == null or catalogue.layout == null:
 		return false
-	if not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty():
+	if not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty() and not WayObject.reads_as_wall(catalogue, id, Grid.SIDES[side]):
 		return false
 	var neighbours: Array = catalogue.layout.beside(id, side)
 	if neighbours.is_empty():

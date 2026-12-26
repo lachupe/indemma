@@ -337,7 +337,7 @@ both house walls; a spur of its own stone, 6 m high, runs from it to the town wa
 
 Bree's outer line is made of the parts in `assets/house_parts/bree_line/`. `python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line` makes
 the stone wall (three lengths), pier, arch, iron leaf, the stone slabs in and before the arch, palisade (two lengths), timber gate and post; `tools.house_lab.hedge_parts` makes the four hedge
-lengths, whose leaves reach over each joint; `blender -b -P tools/blender/bree_line.py` draws the hedge's leaf picture and its normals. The stones have the
+lengths, whose leaves reach over each joint, and two of a garden's low hedge; `blender -b -P tools/blender/bree_line.py` draws the hedge's leaf picture and its normals. The stones have the
 courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
 
@@ -491,6 +491,38 @@ A room of an upper storey takes the roof off the house under it when it is known
 
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.
+
+## Hobbit houses
+
+`tools/house_lab/hobbit_parts.py` makes the hobbit family from `data/house_kit/hobbit_houses.json` into
+`assets/house_parts/hobbit/`. Each house is whitewashed or bare stone with round corners and sloped feet, under a loaf of thatch or turf whose low
+eave rises over the door; a `burrow` is a stone front that bends back into its own hill. A row of `looks` swaps white for bare stone or straw for
+turf. A doorway is always a frame with its door in a wall; the family has no free-standing arch.
+
+| House | What it is |
+|---|---|
+| `great-house` | the largest: 16 x 32 m, whitewashed, thatched, a wing and a long back, a carved oak door, two great windows in its east side |
+| `stone-hall` | 16 x 8 m, bare stone and thatch, few small windows, a round door at the ground |
+| `stone-cottage` | bare stone and turf, one hearth |
+| `burrow` | a hole in its own hill |
+
+| File | What it holds |
+|---|---|
+| `<house>-walls-near`, `-middle`, `-far` | walls, frames, steps, chimneys; far keeps the steps as one block and the openings as paint |
+| `<house>-roof-near`, `-middle`, `-far` | the covering, its comb and the pots; near a turf roof carries tufts of grass |
+| `<house>-leaf` | the door, one surface with its paint, iron and brass in the vertex tones |
+| `<house>-glass` | the panes the lab shows; a plan lays its own `window_pane` rows |
+
+The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge-a` and `-b`, two metres of the great hedge's leaf cards on a waist-high body with a broken top.
+
+The covering's coordinates run down the slope and along the eave, so its material carries `own_grain`.
+
+`python3 -m tools.house_lab.hobbit_plans` writes `data/house_kit/hobbit/`: three houses as plans, each part once a level (`only`), a pane for each window, one door in the front. The game reads them in Michel Delving two ways. The great house (Mayor's Office) and the stone hall (Mathom-house) stand over their rooms through a `house_model` line in `data/overlays/layout_hand.json`, the rows in `tools/house_lab/hobbit_rows.json` (`rows.rooms`). The stone cottage stands at the front of the Pawn Shop's space, `space:house-110144`: the same tool writes it, turned so its door lies on the north side as the shop's way enters, into `data/house_kit/outer/hobbit.json` (one of `HouseKitCrown.OUTER_FILES`), hung on the way `1881:south|110144:north` the row names, with that way's held opening `way_opening` and leaf kind, so `HouseKitCrown.portal_fits` takes it as it takes a home's. A room that names a house plan draws it around its own rooms; a space's front draws it by the outer row, and the room inside the instance then draws its own room. A leaf cut from a file is one leaf at any width, never the pair a plank door of that width would be (`HouseKitCrown.leaf_count`). The outer file is read by the game only: the bake does not read it, so it levels no land under the cottage. `tests/test_hobbit_plans.py` measures the rows against the rooms, the row against the way the world holds, and keeps the way from door to lane free.
+
+See the lab views with `tools/house_lab/ring_view.gd` and
+`--scene=res://tools/house_lab/hobbit_ring_view.json`, a scene `python3 -m tools.house_lab.hobbit_view` writes together with its views; `NAME@2` and
+`NAME@3` in a view ask for a level. `tests/test_hobbit_parts.py` holds the meshes closed, their size at each level, their height under a room's
+8.35 m, and every doorway filled.
 
 ## Homes of Men in the open land
 

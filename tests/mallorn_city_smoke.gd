@@ -57,24 +57,24 @@ func check_gate() -> void:
 func check_rails() -> void:
 	var open: Array[bool] = [true, false, false, true]
 	var trunk := Vector2(1.0, -1.0)
-	var lines := MallornFlet.runs(open, trunk)
+	var lines := TreeDeck.runs(open, trunk)
 	for side: int in 4:
-		var middle := MallornFlet.AHEAD[side] * MallornFlet.RAIL_AT
+		var middle := TreeDeck.AHEAD[side] * TreeDeck.RAIL_AT
 		var nearest: float = INF
 		for line: PackedVector2Array in lines:
 			nearest = minf(nearest, Geometry2D.get_closest_point_to_segment(middle, line[0], line[1]).distance_to(middle))
-		check(nearest >= MallornFlet.GAP - 0.01 if open[side] else nearest < 0.01, "side %d: the rail opens at a way out and nowhere else (%.2f m)" % [side, nearest])
-	var bole := trunk * MallornFlet.RAIL_AT * 0.82
+		check(nearest >= TreeDeck.GAP - 0.01 if open[side] else nearest < 0.01, "side %d: the rail opens at a way out and nowhere else (%.2f m)" % [side, nearest])
+	var bole := trunk * TreeDeck.RAIL_AT * 0.82
 	for line: PackedVector2Array in lines:
 		check(line[0].lerp(line[1], 0.5).distance_to(bole) > 1.0, "no rail runs across the bole")
 
 
 func check_deck() -> void:
-	var whole := MallornFlet.mesh_of(MallornFlet.DECK)
+	var whole := TreeDeck.mesh_of(MallornFlet.FOLDER + MallornFlet.DECK)
 	check(whole != null, "the deck of a flet is in the kit")
 	if whole == null:
 		return
-	var cut := MallornFlet.cut(whole, HOLE)
+	var cut := TreeDeck.cut(whole, [TreeDeck.box(HOLE)])
 	var before := area(whole, Rect2())
 	var gone := area(whole, HOLE)
 	check(absf(area(cut, Rect2()) - (before - gone)) < 0.02 * before, "the deck loses the stair's opening and no more")
@@ -115,7 +115,7 @@ func check_table() -> void:
 		check(rail.is_empty() or not TypedRead.text(row, "said").is_empty(), "%s: a rail only where the room's words give one" % id)
 		check(TypedRead.arr(row, "trunk").size() == 2, "%s: a bole stands at a corner of the flet" % id)
 		var standing := TypedRead.text(row, "stands")
-		check(standing.is_empty() or MallornFlet.mesh_of(standing) != null, "%s: what stands on the flet is in the kit" % id)
+		check(standing.is_empty() or TreeDeck.mesh_of(MallornFlet.FOLDER + standing) != null, "%s: what stands on the flet is in the kit" % id)
 		check(frames.has(TypedRead.text(row, "frame")), "%s: in a frame the city is drawn round" % id)
 
 
@@ -131,7 +131,7 @@ func check_city() -> void:
 			if batch == null:
 				continue
 			check(batch.count() > 0, "%s stands somewhere" % batch.file)
-			check(batch.wear == "picture" or MallornFlet.mesh_of(batch.file.get_file()) != null, "%s is a model of the kit" % batch.file)
+			check(batch.wear == "picture" or TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file()) != null, "%s is a model of the kit" % batch.file)
 			if batch.from > 0.0:
 				begins[batch.from] = true
 			if batch.until > 0.0:

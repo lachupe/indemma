@@ -58,7 +58,7 @@ const MAP_FRAME_NEAR: float = 8.0
 ## How wide a person of the crowd stands on the floor's rule (FigureFloor.allows(): off a prop's footprint past its own
 ## radius, out of the wells; the ways in are FigureFloor.DOOR_CLEARANCE off), and how far a place keeps from a
 ## keeper's or the group's spot.
-const PROP_CLEARANCE: float = 0.6
+const PROP_CLEARANCE: float = PropSlots.BODY_CLEARANCE
 const ROLE_CLEARANCE: float = 1.2
 ## How much floor round one standing keeps others' places off it: a person, a mount (a horse is
 ## over two units long), a corpse lying full length.

@@ -170,6 +170,15 @@ static func drawn_in(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.drawn_side(ways, id, side)
 
+static func closed_arrival(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var edge: EdgeWay = ways.record_at(id, side) if ways != null and ways.loaded() else null
+	if edge == null or not edge.one_way or not edge.far_of(id).is_empty():
+		return false
+	var pieces: SidePieces = SidePieces.of(ways)
+	var key: String = "%s:%s|" % [id, Grid.SIDES[side]]
+	return pieces != null and not pieces.entrances.has(key) and not pieces.wall_layout(key).is_empty()
+
 static func in_interface(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
@@ -235,6 +244,13 @@ func covered_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
 		if id in listed and fronts.has(id):
 			return PackedStringArray()
 	return shared_viewers(catalogue, rooms, PackedStringArray(listed))
+
+func inside_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
+	var covered := covered_rooms(catalogue, edge)
+	if not covered.is_empty():
+		return covered
+	var rooms := PackedStringArray(sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
+	return shared_viewers(catalogue, rooms, HouseKitCrown.owned_in(rooms))
 
 static func shared_viewers(catalogue: MapCatalogue, rooms: PackedStringArray, owners: PackedStringArray) -> PackedStringArray:
 	if owners.is_empty() or rooms.size() != 2 or catalogue == null or catalogue.layout == null:

@@ -1,9 +1,9 @@
 """The bake's input guards, callable without baking (Fable's exits3 review R4 (a), 2026-12-04).
 
 A bake stage that cannot trust an input stops with a refusal (a SystemExit naming the file and what to run): found.json without its
-`bake` section (bake/inputs/spaces.py found_bake()), without `facts.masonry` or `facts.chamber` (bake/cave_shell/masonry.py NoRecord), a
+`bake` section (bake/inputs/spaces.py found_bake()), without `facts.masonry` or `facts.chamber` (bake/inputs/masonry.py NoRecord), a
 broken hand layer (bake/inputs/hand_layers.py HandLayerError, bake/play_zones.py). Inside the bake such a refusal came minutes in (exits3 attempt
-2, 2026-12-03: found.json held no facts.masonry; bake/cave_shell/masonry.py said so after the edges and most of stage 1, 13 minutes in). Here every
+2, 2026-12-03: found.json held no facts.masonry; bake/inputs/masonry.py said so after the edges and most of stage 1, 13 minutes in). Here every
 guard runs at once, in a second: tools/preflight.sh runs this right after the package's found refresh, so the same refusal stops the
 package before its bake.
 
@@ -42,12 +42,12 @@ def _spaces(map_path, root):
 
 
 def _masonry(map_path, root):
-    from bake.cave_shell import masonry
+    from bake.inputs import masonry
     masonry.recorded(_found(root))
 
 
 def _chambers(map_path, root):
-    from bake.cave_shell import masonry
+    from bake.inputs import masonry
     masonry.recorded_chambers(_found(root))
 
 
@@ -81,8 +81,8 @@ def _readings(map_path, root):
 GUARDS = (
     ("found bake section", "read", "bake.inputs.spaces", _spaces),
     ("bake.json heights.readings", "solve", "bake.land.readings", _readings),
-    ("found facts.masonry", "read", "bake.cave_shell.masonry", _masonry),
-    ("found facts.chamber", "read", "bake.cave_shell.masonry", _chambers),
+    ("found facts.masonry", "read", "bake.inputs.masonry", _masonry),
+    ("found facts.chamber", "read", "bake.inputs.masonry", _chambers),
     ("hand layers", "read", "bake.inputs.hand_layers", _hand_layers),
     ("play zones", "write", "bake.play_zones", _play_zones),
     ("spaces the hand lists name", "read", "bake.verification.space_lists", _space_lists),

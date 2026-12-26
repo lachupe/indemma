@@ -43,11 +43,11 @@ def what_it_gives(shots_dir, _by_cmd):
 def a_new_way_to_see(shots_dir, _by_cmd):
     s = g.blank(15)
     land = shot_path(shots_dir, "inst-outside.png") or shot_path(shots_dir, "world-high.png")
-    eye = shot_path(shots_dir, "world-first.png") or shot_path(shots_dir, "world-third.png")
+    eye = shot_path(shots_dir, "world-third.png") or shot_path(shots_dir, "world-high.png")
     if land:
-        g.pin(s, land, (260, 80, 1660, 960), 46, 42, 560, 362, -1.2, "the lie of the land", 2, true_colour=True)
+        g.pin(s, land, (260, 80, 1660, 985), 46, 42, 560, 362, -1.2, "the lie of the land", 2, true_colour=True)
     if eye:
-        g.pin(s, eye, (240, 60, 1680, 960), 664, 62, 560, 362, 1.2, "shown instead of told", 3, true_colour=True)
+        g.pin(s, eye, (260, 80, 1660, 985), 664, 62, 560, 362, 1.2, "shown instead of told", 3, true_colour=True)
     g.note(s, (66, 514), "terrain, zones, buildings and roads — a fresh look at Middle-earth", 25, 0.4)
     g.mascot(s, 1170, 560, 0.9, "wave", seed=4)
     return s
@@ -55,12 +55,12 @@ def a_new_way_to_see(shots_dir, _by_cmd):
 
 def instances(shots_dir, _by_cmd):
     s = g.blank(23)
-    out_src = shot_path(shots_dir, "inst-outside.png")
-    in_src = shot_path(shots_dir, "world-high.png")
+    out_src = shot_path(shots_dir, "moria-gate.png") or shot_path(shots_dir, "inst-outside.png")
+    in_src = shot_path(shots_dir, "moria-inside.png") or shot_path(shots_dir, "world-high.png")
     if out_src:
-        g.pin(s, out_src, (260, 80, 1660, 960), 400, 36, 540, 338, -0.9, "its entrance on the land", 2, true_colour=True)
+        g.pin(s, out_src, (260, 80, 1660, 960), 400, 36, 540, 338, -0.9, "West Gate of Moria: entrance on the land", 2, true_colour=True)
     if in_src:
-        g.pin(s, in_src, (300, 120, 1620, 940), 960, 260, 290, 180, 2.2, "inside, a place of its own", 3, true_colour=True)
+        g.pin(s, in_src, (300, 120, 1620, 940), 960, 260, 290, 180, 2.2, "inside Moria: a place of its own", 3, true_colour=True)
 
     g.note(s, (42, 32), "entrances drawn small\non the land:", 26, 1.5)
     rock = (150, 140, 124)

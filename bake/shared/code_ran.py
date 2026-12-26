@@ -912,33 +912,33 @@ def _data_held(run, data):
         _spool(run.spool, "data\t" + json.dumps(added))
 
 
-def _handed(data):
-    """The data files a memo's entry holds, handed on at a fill and at every hit: to every running record's data
-    channel and to the module being imported (IMPORT_DATA)."""
+def _handed(data, parts=None):
     if not data:
         return
     module = _importing(sys._getframe(1)) if _import_running() else None
     for run in _handoff_receivers(module):
         _data_held(run, data)
     _import_data(data, module)
-    _parts_read(data)
+    _parts_read(data, parts)
 
 
 _LOOSE = []
 
 
-def _parts_read(data):
-    """The parts of keyed tables in `data` are read by the room whose reads are open (bake/room_rules/room_facts/reads.py), else by the
-    step as a whole: the loose reads of the compute that runs (loose_parts())."""
-    from bake.shared.data_sums import parted
-    names = [name for name in map(name_of, data) if parted(name)]
-    if not names:
-        return
+def _parts_read(data, parts=None):
     reads = sys.modules.get("bake.room_rules.room_facts.reads")
-    if reads is not None and reads._STACK:
-        reads.touch_all(names)
-    elif _LOOSE:
-        _LOOSE[-1].update(names)
+    active = reads is not None and bool(reads._STACK)
+    if not active and not _LOOSE:
+        return
+    if parts is None:
+        from bake.shared.data_sums import parted
+        parts = [name for name in map(name_of, data) if parted(name)]
+    if not parts:
+        return
+    if active:
+        reads.touch_all(parts)
+    else:
+        _LOOSE[-1].update(parts)
 
 
 @contextlib.contextmanager
@@ -1429,20 +1429,26 @@ class _Memo:
         key = self.key(*args, **kwargs) if self.key else (args, tuple(sorted(kwargs.items())))
         entry = self.entries.get(key)
         if entry is not None:
-            self.entries.move_to_end(key)
+            if self.maxsize is not None:
+                self.entries.move_to_end(key)
             self.hits += 1
             saw(entry[2], once=True)
-            _handed(entry[3])
+            _handed(entry[3], entry[4])
             return entry[1]
         self.misses += 1
         with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False, callers=False, data=True) as fill:
             value = self.fn(*args, **kwargs)
         files = frozenset(fill.hand_up())
         data = fill.data_sums()
+        if data:
+            from bake.shared.data_sums import parted
+            parts = tuple(name for name in map(name_of, data) if parted(name))
+        else:
+            parts = ()
         if CHANGED not in data.values():
-            self.entries[key] = ((args, kwargs), value, files, data)
+            self.entries[key] = ((args, kwargs), value, files, data, parts)
         saw(files, once=True)
-        _handed(data)
+        _handed(data, parts)
         if self.maxsize is not None:
             while len(self.entries) > self.maxsize:
                 self.entries.popitem(last=False)

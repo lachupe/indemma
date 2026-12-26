@@ -11,6 +11,8 @@ const CRYSTAL_TONES: Dictionary = {"black": Color(0.25, 0.24, 0.28), "smoky": Co
 	"white": Color.WHITE, "glowing": Color(0.75, 1.0, 0.95)}
 const COCOON_TOP: float = 3.2
 const COCOON_LEAST: float = 0.3
+const COCOON_HALF: float = 0.47
+const COCOON_DEEP: float = 0.42
 const COCOON_HANGING: Array[Vector4] = [Vector4(-0.22, 0.0, -0.15, 1.5), Vector4(0.24, 0.0, 0.0, 1.25), Vector4(0.0, 0.0, 0.22, 1.4)]
 const COCOON_BACK: Array[Vector2] = [Vector2(-0.45, -0.3), Vector2(-0.3, -0.4), Vector2(-0.15, -0.38), Vector2(0.0, -0.1), Vector2(0.15, -0.18), Vector2(0.3, -0.2), Vector2(0.45, -0.15)]
 ## The map-variety kinds RoomObjectView builds (the map-variety plan, package 1, and TODO 3.10's small kinds): what the

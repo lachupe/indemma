@@ -52,6 +52,18 @@ def segment_hits(p0, p1, v, tri):
     return C.segment_hits(p0, p1, v, tri)
 
 
+def heights_over(part, x, y):
+    """The heights at which the vertical over plan point (x, y) crosses mesh part (points, normals, triangles)."""
+    v, tri = part[0], part[-1]
+    hit = tri[segment_hits((x, 1000.0, -y), (x, -1000.0, -y), v, tri)]
+    out = []
+    for a, b, c in v[hit]:
+        n = np.cross(b - a, c - a)
+        if abs(n[1]) > 1e-9:
+            out.append(float(a[1] - (n[0] * (x - a[0]) + n[2] * (-y - a[2])) / n[1]))
+    return out
+
+
 def broken(f):
     xs, ys = f.grid()
     X, Y = np.meshgrid(xs, ys)
@@ -166,6 +178,30 @@ class Rules(unittest.TestCase):
                 self.assertTrue(q.inside(x, y, 1.0))
         self.assertTrue(heart["veils"])
         self.assertGreater(heart["range"], float(np.hypot(heart["x"] - p.rooms["1"].centre[0], heart["y"] - p.rooms["1"].centre[1])))
+
+    def test_the_rocks_top_cut_away_shows_the_bed_under_it_and_never_a_hole(self):
+        """FIX.1932: wherever the cap or the rim covers no floor, the bed lies under it, so no cut through them looks into nothing."""
+        caves = (place([room(1, 10, 10)]), place([room(1, 10, 10), room(2, 11, 10), room(3, 11, 11)], [("1", "2"), ("2", "3")]),
+                 place([room(1, 10, 10, owner="finished"), room(2, 12, 11, owner="rough")]))
+        for n, p in enumerate(caves):
+            f = StoreyField(p, 0)
+            parts = mesh.build(f)
+            xs, ys = f.grid()
+            holes, above, seen = [], [], 0
+            for x in np.arange(xs[0] + 0.137, xs[-1], 0.9):
+                for y in np.arange(ys[0] + 0.291, ys[-1], 0.9):
+                    over = heights_over(parts["cap"], x, y) + heights_over(parts["rim"], x, y)
+                    if not over or heights_over(parts["floor"], x, y):
+                        continue
+                    seen += 1
+                    bed = heights_over(parts["bed"], x, y)
+                    if not bed:
+                        holes.append((round(float(x), 1), round(float(y), 1)))
+                    elif heights_over(parts["cap"], x, y) and max(bed) > max(over):
+                        above.append((round(float(x), 1), round(float(y), 1), round(max(bed) - max(over), 2)))
+            self.assertGreater(seen, 50, n)
+            self.assertEqual((len(holes), holes[:5]), (0, []), n)
+            self.assertEqual((len(above), above[:5]), (0, []), n)
 
     def test_a_packed_tile_comes_back_and_tiles_meet_on_the_same_points(self):
         p = place([room(1, 10, 10), room(2, 11, 10)])

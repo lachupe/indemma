@@ -50,6 +50,7 @@ from bake.side_pieces import crown_cells
 from bake.side_pieces import side_open
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
+from bake.side_pieces import mouth_opening
 from bake.side_pieces import piece_footing
 from bake.side_pieces import gap_rule
 from bake.side_pieces import walk_step
@@ -1139,12 +1140,13 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     rims = rim.rims(sys.modules[__name__], world, edges, by_key, sides, geos, ground)
     for key, edge in rims.items():
         geos[key].seen(rise.on_rim(geos[key].look, edge["kind"]))
+    openings = mouth_opening.near(mouth_opening.boxes(world, edges, world.get("mouth_openings") or {}), by_key, geos)
     return types.SimpleNamespace(
         bodies=bodies, bridge_sides=bridge_sides, bridges=bridges, buildings=buildings, by_key=by_key, by_kind=by_kind, by_role=by_role,
         city=city, closed_lines=closed_lines, counts=counts, deck=deck, doc=doc, edges=edges, entered=entered, failures=failures,
         flat=flat, framed_lines=framed_lines, gate_yield=gate_yield, gem_lines=gem_lines, gems=gems, geos=geos, ground=ground, support=ground if support is None else support,
         handed=handed, held=held, index=index, inside=inside, interface=interface, joined=joined, knobs=knobs, laid_inside=laid_inside,
-        landed=landed, lone=lone, made_fine=made_fine, materials=materials, model_boxes=model_boxes, mouth_laid=mouth_laid, over=over,
+        landed=landed, lone=lone, made_fine=made_fine, materials=materials, model_boxes=model_boxes, mouth_laid=mouth_laid, openings=openings, over=over,
         over_wall=over_wall, pieces=pieces, plot_spans=plot_spans, plots=plots, rims=rims, runs=runs, seated=seated, sides=sides, taken=taken,
         takers=takers, to_outside=to_outside, touch=touch, tower_gate=tower_gate, towered=towered, trimmed=trimmed, unproven=unproven,
         unreached=unreached, wall_extra=wall_extra, walls=walls, ways=ways, why=why, world=world)
@@ -1318,6 +1320,9 @@ def candidates(c, key, given=()):
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         out["stones"] = ps
         break
+    if c.openings.get(key) and out["stones"]:
+        out["stones"], spans = mouth_opening.clear(sys.modules[__name__], out["g"], out["stones"], c.openings[key], c.support)
+        out["wall_extra"] = list(out["wall_extra"]) + spans
     out["ways_on"] = exempt_spans(out["g"], [w for w in corridors_near(index, *box_of(out["g"])) if w.get("key") != key])
     return out
 
@@ -2341,7 +2346,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         keys = [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()]
         if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or (gates and any(k in gate_cuts for k in keys)):
             through_wall = max(a["through"] for a in stands.values())
-            cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts)
+            screened_seat = hinge is not None and walls[hinge] == "course:city" and str(faces[hinge].get("room", "")) in screened
+            cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts, screened_seat)
             if cut:
                 answers[key]["opening"] = cut
     result["concealed_frames"], result["frame_ways"], result["shell_take"] = concealed_frames, frame_ways, take
@@ -2358,7 +2364,7 @@ def house_doorway(row, depth):
     return {"width": round(float(window["width"]), 2), "height": round(float(window["height"]), 2), "shape": SQUARE, "depth": round(depth, 3)}
 
 
-def cut_of(row, entrances, pieces, depth, gate_cuts=None):
+def cut_of(row, entrances, pieces, depth, gate_cuts=None, screened=False):
     """FIX.922 slice 2: the opening the side stage cut for way row `row` where no doorway piece stands (the edge's doorway names no `opening`):
     {width, height, shape, depth}, or None where no cut was made (no entrance row: the folk's door stays the window). Read off the entrance row
     the stage wrote (`entrances` {key: [along, width, type, mesh, look]}, side_bodies.entrances_of(), side_frames' plank doors): the gap's
@@ -2384,7 +2390,7 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
         stood = [p.h for p in pieces.get(k, ()) if p.role not in CLOSING_OFF and p.h > 0.0]
         if stood and float(ent[1]) > 0.0:
             return {"width": round(float(ent[1]), 2), "height": round(max(stood), 2), "shape": OPEN_TOP, "depth": round(depth, 3)}
-    return None
+    return dict(aloft_tree.screen_opening(), depth=round(depth, 3)) if screened else None
 
 
 def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, given=None, people=None, facts=None):
@@ -2423,6 +2429,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     free_laid_rock(doc, table["edges"], world["building_laid"])
     world["takers"] = st.boxes_of(folder, world["rooms"])
     world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(out_dir), sm.mouth_knobs_of(out_dir)
+    world["mouth_openings"] = mouth_opening.openings_of(out_dir, heights, world["mouth_laid"])
     flat = flat_of(out_dir, edges)
     from bake.side_pieces import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)

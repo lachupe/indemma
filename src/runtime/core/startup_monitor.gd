@@ -7,10 +7,6 @@ signal changed
 const LOADING: String = "loading"
 const SETTLING: String = "settling"
 const GRAPHICS: String = "graphics"
-const HEADINGS: Dictionary[String, String] = {
-	LOADING: "Loading (you cannot move yet)",
-	SETTLING: "Settling (you can move; frames may hitch until done)",
-}
 const STAGES: Array[Dictionary] = [
 	{"id": "boot", "name": "Starting the program", "part": LOADING,
 		"short": "Engine and screens · before first frame",
@@ -29,41 +25,19 @@ const STAGES: Array[Dictionary] = [
 	{"id": "layout", "name": "Reading the layout", "part": LOADING, "unit": "spaces",
 		"short": "Baked room positions",
 		"explain": "Where every room and space stands, as the bake laid them out."},
-	{"id": "ground", "name": "Working out the roads of the ground", "part": LOADING, "unit": "roads",
+	{"id": "ground", "name": "Road crossings", "part": LOADING, "unit": "roads",
 		"short": "Ground road crossings · once per load",
 		"explain": "Where each road of the world's ground floor crosses into the room beside it, for the land to draw:"
 			+ " worked out here once, not on the first step out."},
-	{"id": "edges", "name": "Reading the sides of the rooms", "part": LOADING,
+	{"id": "edges", "name": "Walls & doors", "part": LOADING,
 		"short": "Baked wall and door table",
 		"explain": "The bake's table of every room's sides (walls, doors, openings), read here so that the first room"
 			+ " built does not stop the screen to read it."},
-	{"id": "view", "name": "Opening the view", "part": LOADING, "unit": "rooms",
-		"short": "Open 3D view · pauses one frame",
-		"explain": "One frame on the main thread: the window of rooms, the minimap, the land. The screen stands still.",
-		"why": "One long frame; the screen and this clock stand still. On the first start after an update or a shader"
-			+ " change it compiles the shaders for your graphics card, which can take a minute; later starts reuse them.",
-		"why_at_once": true},
-	{"id": "minimap", "name": "Preparing the minimap", "part": SETTLING, "unit": "rooms",
-		"short": "Room colours, roads and exits",
-		"explain": "Prepare the rooms this character can see and draw the starting area before play."},
-	{"id": "rooms", "name": "Building the rooms around you", "part": SETTLING, "unit": "rooms",
-		"short": "Detailed nearby rooms · you can move",
-		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
-	{"id": "tiles", "name": "Filling the rooms' tiles", "part": SETTLING, "unit": "floors",
-		"short": "Room floor meshes · background threads",
-		"explain": "Every room tile of the bake read into memory on worker threads, nearest you first, and every room's"
-			+ " floor made from it once and kept, so that no step or relocation reads or builds them while you play."},
 	{"id": "models", "name": "Loading models", "part": SETTLING, "unit": "models",
 		"short": "Props, walls and bodies · kept for session",
 		"explain": "Every model the world can use (walls, kits, props, bodies, animation libraries, room pictures), read"
 			+ " beside the shaders and kept for the whole session. Play waits for it; shaders may finish later (ADR 0404).",
 		"why": "Reading every model once before play; they are kept, so nothing is read from disk once you play."},
-	{"id": "distant", "name": "Drawing the distant map", "part": SETTLING, "unit": "rooms",
-		"short": "Flat level overview · built in slices",
-		"explain": "The flat map of the whole level, out to the edge: thousands of rooms, made a slice a frame."},
-	{"id": "mask", "name": "Preparing the land's mask", "part": SETTLING, "unit": "roads",
-		"short": "Land-to-room cutouts · background",
-		"explain": "Where the land gives way to the rooms, worked out ahead so the first step out finds it ready."},
 	{"id": "graphics", "name": "Compiling shaders", "part": SETTLING, "unit": "shaders",
 		"short": "GPU shaders · slow on first start only",
 		"explain": "Every kind of surface the game draws is made once off screen, so that the graphics card's programs for"
@@ -75,6 +49,28 @@ const STAGES: Array[Dictionary] = [
 			+ " take several minutes on an integrated one; later starts reuse them. Where they are compiled ahead, the"
 			+ " view opens when they are ready, however long that takes. If you quit meanwhile, the finished ones are"
 			+ " kept and the next start goes on from there."},
+	{"id": "view", "name": "Opening the view", "part": LOADING, "unit": "rooms",
+		"short": "Open 3D view · pauses one frame",
+		"explain": "One frame on the main thread: the window of rooms, the minimap, the land. The screen stands still.",
+		"why": "One long frame; the screen and this clock stand still. On the first start after an update or a shader"
+			+ " change it compiles the shaders for your graphics card, which can take a minute; later starts reuse them.",
+		"why_at_once": true},
+	{"id": "minimap", "name": "Preparing the minimap", "part": SETTLING, "unit": "rooms",
+		"short": "Room colours, roads and exits",
+		"explain": "Prepare the rooms this character can see and draw the starting area before play."},
+	{"id": "rooms", "name": "Nearby rooms", "part": SETTLING, "unit": "rooms",
+		"short": "Detailed nearby rooms · you can move",
+		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
+	{"id": "tiles", "name": "Room floors", "part": SETTLING, "unit": "floors",
+		"short": "Room floor meshes · background threads",
+		"explain": "Every room tile of the bake read into memory on worker threads, nearest you first, and every room's"
+			+ " floor made from it once and kept, so that no step or relocation reads or builds them while you play."},
+	{"id": "distant", "name": "Drawing the distant map", "part": SETTLING, "unit": "rooms",
+		"short": "Flat level overview · built in slices",
+		"explain": "The flat map of the whole level, out to the edge: thousands of rooms, made a slice a frame."},
+	{"id": "mask", "name": "Land cutouts", "part": SETTLING, "unit": "roads",
+		"short": "Land-to-room cutouts · background",
+		"explain": "Where the land gives way to the rooms, worked out ahead so the first step out finds it ready."},
 	{"id": "horizon", "name": "Drawing the horizon", "part": SETTLING,
 		"short": "Far mountains and landmarks · background",
 		"explain": "The mountains and landmarks the eyes see far off, built once per map on a worker thread."},
@@ -500,6 +496,8 @@ func snapshot() -> Dictionary:
 		row["elapsed_ms"] = now - TypedRead.int_of(row, "t0_ms", 0) if row["state"] == "running" else TypedRead.int_of(row, "ms", 0)
 		row["live"] = str(_live.get(stage["id"], ""))
 		row["typical_ms"] = TypedRead.int_of(_typical, stage["id"], TypedRead.int_of(DEFAULT_MS, stage["id"], 1000))
+		if stage["id"] == "graphics" and row["state"] == "running":
+			row["cold_frames"] = _warm_cold
 		stages.append(row)
 	var shot: Dictionary = {"run": _run, "active": _active, "elapsed_ms": now if not _settled else _settled_ms,
 		"loaded": _loaded, "loaded_ms": _loaded_ms, "settled": _settled, "settled_ms": _settled_ms, "error": _error,

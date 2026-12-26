@@ -35,9 +35,9 @@ from collections import Counter
 
 import numpy as np
 
-from bake.side_pieces import walk_step
 from bake.shared.common import is_deck
 from bake.shared.grid import CELL_UNITS, FINE
+from bake.side_pieces import walk_step
 
 CELL, PER = CELL_UNITS, FINE
 STEP = 0.5
@@ -698,7 +698,8 @@ def cores_mask(shape, rooms):
 def bank_strips(shape, box, plates, doc):
     """float32: the floor of the strip of points just across each closed side the water lists (water.json `closed_sides`), the land
     water_ends.closed_faults() reads for R6: the room's water level + CLOSED_BANK (a float16 step over it); NaN elsewhere."""
-    from bake.water import bank_ways, water_verdict as V
+    from bake.water import bank_ways
+    from bake.water import water_verdict as V
     out = np.full(shape, np.nan, np.float32)
     levels, reach = V.reach_levels(doc), doc.get("rooms") or {}
     for rid, side in V.listed_sides(doc):

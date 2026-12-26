@@ -20,6 +20,11 @@ static func head_of(drawn: MeshInstance3D, at: float) -> Vector3:
 static func flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
+static func point_of(t, name: String, drawn: MeshInstance3D, point: Array) -> Vector3:
+	var source := Vector3(float(point[0]), float(point[1]), float(point[2]))
+	t.check(drawn.mesh.get_aabb().grow(NEAR).has_point(source), "%s: its flame's point lies on the model" % name)
+	return source
+
 static func burning_pieces() -> Dictionary:
 	var burning: Dictionary = MapProps.FIRE_PIECES.duplicate()
 	for name: String in ImportedPieces.names():
@@ -40,7 +45,9 @@ static func on_models(t) -> void:
 		var flames: Array[Node] = node.find_children("*", "FireView", true, false)
 		t.check(flames.size() == 1, "%s burns with one flame: %d" % [name, flames.size()])
 		if flames.size() == 1:
-			var apart: float = flat((flames[0] as Node3D).position * node.scale, head_of(node, float((burning[name] as Dictionary)["at"])) * node.scale)
+			var spec: Dictionary = burning[name]
+			var head: Vector3 = point_of(t, name, node, spec["point"] as Array) if spec.has("point") else head_of(node, float(spec["at"]))
+			var apart: float = flat((flames[0] as Node3D).position * node.scale, head * node.scale)
 			if apart > NEAR:
 				off.append("%s %.3f m" % [name, apart])
 		node.free()

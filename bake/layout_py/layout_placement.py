@@ -202,6 +202,7 @@ def place_spaces(layout, space_types):
     space_doors.place_side_doors(layout)
     from bake.layout_py import layout_seat
     layout_seat.realise(layout)
+    space_doors.write_way_fronts(layout)
 
 
 def placing_order(layout):

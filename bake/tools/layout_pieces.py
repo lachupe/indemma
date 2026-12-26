@@ -85,15 +85,17 @@ def differences(rows, seated, laid, coords):
 LAYOUT_FIELDS = ("frames", "places", "rects")
 
 
-def of_folder(folder, map_path=None, store_file=None):
+def of_folder(folder, map_path=None, store_file=None, edges=None, coords=None, store=None):
     from bake.layout import baked_layout, transform_layout
     from bake.shared import paths
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.shared.store import NoStore, Store, store_path
-    try:
-        store = Store(store_file or store_path(), create=False)
-    except NoStore:
-        return None
+    owned = store is None
+    if owned:
+        try:
+            store = Store(store_file or store_path(), create=False)
+        except NoStore:
+            return None
     try:
         tx = store.reader()
         if not transform_layout.exported(tx, folder):
@@ -101,11 +103,17 @@ def of_folder(folder, map_path=None, store_file=None):
         laid = Laid(baked_layout.read(tx, LAYOUT_FIELDS))
         seated = Laid(baked_layout.read(baked_layout.Staged(tx, baked_layout.SEAT), LAYOUT_FIELDS))
     finally:
-        store.close()
-    catalogue = Catalogue.read(map_path or paths.map_path())
-    with gzip.open(os.path.join(folder, "edges.json.gz"), "rt", encoding="utf-8") as handle:
-        rows = json.load(handle)["world"]
-    return differences(rows, seated, laid, {room: record["coord"] for room, record in catalogue.rooms.items()})
+        if owned:
+            store.close()
+    if coords is None:
+        catalogue = Catalogue.read(map_path or paths.map_path())
+        coords = {room: record["coord"] for room, record in catalogue.rooms.items()}
+    if edges is None:
+        with gzip.open(os.path.join(folder, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+            rows = json.load(handle)["world"]
+    else:
+        rows = edges["world"]
+    return differences(rows, seated, laid, coords)
 
 
 def main(argv=None):

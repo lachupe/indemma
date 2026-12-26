@@ -104,7 +104,7 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None,
         high = level + V.CLOSED_BANK * (1.0 + W.CLOSED_CREST) + W.water_verdict.step_of(level + V.CLOSED_BANK)
         dj, di = AWAY[side]
         lacking = 0
-        for j0, i0, part in zip(J.tolist(), I.tolist(), share.tolist()):
+        for j0, i0, part in zip(J.tolist(), I.tolist(), share.tolist(), strict=True):
             top, low = float(land[j0, i0]), whole if part >= 1.0 else level
             if not low <= top <= high:
                 continue

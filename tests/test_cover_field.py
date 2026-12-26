@@ -270,6 +270,25 @@ class InBlocks(unittest.TestCase):
                     self.assertEqual(cf.at_points(window, pe, ps, fade).tobytes(), whole.tobytes())
 
 
+class ManyPointsAtOnce(unittest.TestCase):
+    def test_crop_and_wild_points_of_one_block_are_what_each_is_alone(self):
+        window = cf.tile_window(made_up(17, 24, 24, -4, -4, crops=0.5), 0, 0)
+        pe, ps = (at.ravel()[::97] for at in cf.tile_points(0, 0))
+        home = np.floor(np.stack([pe, ps], -1) / cf.CELL + 0.5).astype(np.int64)
+        crop = cf.is_crop(window.read(window.base, home[:, 0], home[:, 1]))
+        self.assertTrue(crop.any() and not crop.all())
+        alone = np.concatenate([cf.block_at(window, pe[n:n + 1], ps[n:n + 1], NEAR) for n in range(len(pe))])
+        self.assertTrue(np.array_equal(cf.block_at(window, pe, ps, NEAR), alone))
+
+    def test_cracked_earth_elsewhere_in_the_window_changes_no_point(self):
+        plain = uniform(NATURAL[0], 16, 16)
+        cracked = uniform(NATURAL[0], 16, 16)
+        cracked.base[15, 15, 3] |= cc.VARIANT_CRACKED << cc.VARIANT_SHIFT
+        along = (np.arange(64) + 0.5) / 64 * 4 * cf.CELL + 4 * cf.CELL
+        pe, ps = (at.ravel() for at in np.meshgrid(along, along))
+        self.assertTrue(np.array_equal(cf.block_at(plain, pe, ps, NEAR), cf.block_at(cracked, pe, ps, NEAR)))
+
+
 class TheFile(unittest.TestCase):
     def test_what_is_written_is_what_is_read_and_bare_tiles_take_no_room(self):
         window = made_up(9, 40, 40, -4, -4)

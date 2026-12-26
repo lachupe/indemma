@@ -232,7 +232,7 @@ const ENVELOPE_STRENGTH_MOST: float = 2.0
 const ENVELOPE_SIDE_EDGES: Array[String] = ["wall", "rim", "drop", "open"]
 const ENVELOPE_RECESSES_MOST: int = 6
 const ENVELOPE_DOORS: Array[String] = ["boulder"]
-const LAMP_KINDS: Array[String] = ["torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches"]
+const LAMP_KINDS: Array[String] = ["torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches", "great_fire"]
 const LAMP_FROM: Array[String] = ["north", "east", "south", "west", "northeast", "northwest", "southeast", "southwest",
 	"above", "below"]
 const SPACE_KINDS: Array[String] = ["dark tower", "tower", "gate", "keep", "temple", "barrow", "mine", "cave", "inn", "hut",
@@ -638,7 +638,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			var path := str(value)
 			if path.begins_with("res://src/runtime/houses/") and path.ends_with(".tscn"):
 				return house_designs().has(path) and ResourceLoader.exists(path, "PackedScene")
-			if path.begins_with("res://data/house_kit/plain/"):
+			if path.begins_with("res://data/house_kit/plain/") or path.begins_with("res://data/house_kit/hobbit/"):
 				return path.ends_with(".json") and plain_designs().has(path) and FileAccess.file_exists(path)
 			return path.ends_with(".glb") and ResourceLoader.exists(path)
 		"house_in_place":

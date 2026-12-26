@@ -643,6 +643,12 @@ func line_sent(line: String) -> String:
 	noticed.emit(StringName("move." + direction), found)
 	return WALK_WARNING
 
+func external_command(line: String) -> void:
+	_last_press = {}
+	var trimmed: String = line.strip_edges()
+	if not trimmed.is_empty():
+		line_sent(trimmed)
+
 ## The refusal still standing for the action under these facts, or {}.
 func refusal_of(id: String, facts: ActionFacts, target: Dictionary = {}) -> Dictionary:
 	if not _refusals.has(id):

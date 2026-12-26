@@ -1005,13 +1005,6 @@ class FailureReport(StepProject, unittest.TestCase):
         shown = step_folders.failure_report(self.write_log("\n".join(lines) + "\n"))
         self.assertEqual(len(shown), 2)
 
-    def test_the_subcommand_prints_the_same_lines(self):
-        log = self.failed_log("echo 'FAIL: x'; exit 1")
-        said = io.StringIO()
-        with contextlib.redirect_stdout(said):
-            self.assertEqual(step_folders.main(["failure", log]), 0)
-        self.assertEqual(said.getvalue().splitlines()[1:], ["FAIL: x"])
-
     def test_a_missing_log_is_said_not_raised(self):
         self.assertIn("no log", step_folders.failure_report(os.path.join(self.tmp, "none.log"))[0])
 

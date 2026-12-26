@@ -33,11 +33,11 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func drawn(hud: Hud) -> bool:
-	return not hud.gate.veil.is_visible_in_tree() and hud.minimap.visible and hud.game_clock.visible
+	return not hud.gate.veil.is_visible_in_tree() and hud.minimap.visible and hud.map_clock.visible
 
 ## Every in-game panel the rule holds back, and the ones it must leave alone.
 func held_back(hud: Hud) -> Array[CanvasItem]:
-	return [hud.frame, hud.info, hud.stats, hud.system, hud.fight_row, hud.bars, hud.minimap, hud.compass, hud.game_clock, hud.console]
+	return [hud.frame, hud.info, hud.stats, hud.system, hud.fight_row, hud.bars, hud.minimap, hud.compass, hud.map_clock, hud.console]
 
 func hidden(hud: Hud) -> bool:
 	for panel: CanvasItem in held_back(hud):

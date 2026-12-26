@@ -326,6 +326,16 @@ func now() -> float:
 func playing() -> bool:
 	return gate != null and gate.playing()
 
+func external_command(line: String) -> void:
+	if pending.is_empty():
+		return
+	var words: PackedStringArray = line.strip_edges().to_lower().split(" ", false)
+	if words.is_empty():
+		return
+	if words[0] in ["flee", "order", "ord", "orde"]:
+		pending.clear()
+		refresh()
+
 # -- Whom the orders go to --------------------------------------------------------------------
 
 ## The followers an order reaches: every follower still bound that takes orders (FollowersState.takes_orders():
