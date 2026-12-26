@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"scenario": "props_smoke passes with the FEAT.794 crowns in the pack"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "props_smoke"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "in-progress"
+branch: "fix/two-surface-trees-1226"
+worktree: "mume3d-two-surface-trees"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-two-surface-trees", "branch": "fix/two-surface-trees-1226", "started": "2026-12-26T19:47:14Z"}
 ---
 
 # FIX.1944 — The props test demands one surface of a tree, and the new crowns have two: every landing gate that runs it is red
