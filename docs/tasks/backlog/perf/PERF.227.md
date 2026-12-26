@@ -10,38 +10,23 @@ verification: {}
 ---
 
 # PERF.227 — Separate first-view, loading and playable pipeline requests in tour evidence
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 2026-12-26 · “Ok, go ahead. Write down exact implementation details. Spread the tickets amongst claude sessions. You control, they implement”. The requested outcome is reliable evidence for “the fact that shaders keep compiling on the fly”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Extend tools/perf_tour.py and tests/test_perf_tour.py. Read an individual raw Godot log offline. Keep the existing proof gate and its strict zero rule unchanged. No runtime edits or privileged probes. The five counters measure submitted work. Do not infer driver misses, stalls or CPU wait time from them.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Parse ordered SHADER phase rows. Partition play_compile deltas by view_shown, tail and the measured START settlement boundary, preserving row order even when timestamps match. Report before-view, early view, tail, settled tour and unknown as appropriate. Report totals by source with phase and frame context. A leg summary arrives after its leg. Never use it as its beginning.
+- Reconcile totals to TOUR_WARM when available, explain possible suppression of explained SURFACE and never report incomplete evidence as clean. Detect missing, malformed, reset, multi-run and truncated input. Keep observed counts even for partial evidence. No proof from a zero initial pass summary.
+- Separate clock time from overlapping activity. Report observed elapsed intervals only with valid same-clock endpoints. Report any available wait markers separately from actual driver cost. Preserve all old commands and exit codes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use synthetic log fixtures including a late tail, events on the same frame and an incomplete trace. Check the existing 01:28 Forward+ raw log under storage/topics/performance-laptop-1226/2026-12-26-0128-*/godot.log. It contains 17 surface requests before the tail and none later, 8 mesh, 56 specialization and zero DRAW across play_compile rows. The cold 01:13 log has 57 specializations. These are cross-checks, never fixture constants. No new game run.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Godot 4.7.2 pipeline_hash_map_rd.h:109–152 increments on submission and :179–204 can wait on previously submitted work. This tool cannot measure that wait. Direct tracing is a separate diagnostic step in the shader plan.
