@@ -186,6 +186,17 @@ func codec() -> void:
 	check(range(1, 32).all(func(code: int) -> bool: return not written.contains(char(code))), "a message holds no bare control character: %s" % written)
 	check(JSON.parse_string(written) == {"a": odd}, "and reads back as it was: %s" % written)
 	check(written.contains("\\u000b") and written.contains("\\u0001"), "each is written as JSON writes it")
+	var port := ClientPort.new()
+	check(not port.accept_read([FAILED, PackedByteArray()]) and not port.accept_read([OK, PackedByteArray()]), "empty and failed reads close the client")
+	port.free()
+	var long_line := TelnetLines.new()
+	long_line.feed("x".repeat(ClientPort.LINE_MOST).to_ascii_buffer())
+	check(long_line.feed("x\n".to_ascii_buffer()).is_empty() and long_line.invalid, "a terminator cannot evade the line limit")
+	for sequence: Array in [[192, 128], [237, 160, 128], [244, 144, 128, 128], [226]]:
+		var bad := TelnetLines.new()
+		bad.utf8 = true
+		bad.feed(PackedByteArray(sequence) + PackedByteArray([10]))
+		check(bad.invalid, "invalid UTF-8 is rejected after negotiation")
 	var telnet := TelnetLines.new()
 	check(Array(telnet.feed("one\r\ntwo\nth".to_ascii_buffer())) == ["one", "two"], "lines end as clients end them")
 	check(Array(telnet.feed(PackedByteArray([255, 253]))) == [] and Array(telnet.feed(PackedByteArray([1]) + "ree\r".to_ascii_buffer() + PackedByteArray([0]))) == ["three"], "a command cut in two is no text")

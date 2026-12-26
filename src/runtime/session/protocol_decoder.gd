@@ -220,17 +220,20 @@ static func _is_wire_word(constant: String) -> bool:
 ## a frame that is not UTF-8, or holds a NUL (no JSON text does), is dropped and counted (DROP_BAD_UTF8) instead. The
 ## check is native work: the bytes as one character each (Latin-1, silent), the valid multi-byte sequences taken
 ## out by one expression, and what is left must be ASCII; an ASCII frame, nearly every one, needs only the first step.
-func frame_text(packet: PackedByteArray) -> bool:
-	text = ""
+static func valid_utf8(packet: PackedByteArray) -> bool:
 	var bytes: String = packet.get_string_from_ascii()
 	if bytes.length() != packet.size():
-		drop(DROP_BAD_UTF8, "a NUL byte at %d of %d" % [bytes.length(), packet.size()])
 		return false
-	if bytes.to_utf8_buffer().size() != packet.size():
-		var rest: String = WordLists.compiled(UTF8_SEQUENCE).sub(bytes, "", true)
-		if rest.to_utf8_buffer().size() != rest.length():
-			drop(DROP_BAD_UTF8, "%d bytes" % packet.size())
-			return false
+	if bytes.to_utf8_buffer().size() == packet.size():
+		return true
+	var rest: String = WordLists.compiled(UTF8_SEQUENCE).sub(bytes, "", true)
+	return rest.to_utf8_buffer().size() == rest.length()
+
+func frame_text(packet: PackedByteArray) -> bool:
+	text = ""
+	if not valid_utf8(packet):
+		drop(DROP_BAD_UTF8, "%d bytes" % packet.size())
+		return false
 	text = packet.get_string_from_utf8()
 	return true
 
