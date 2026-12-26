@@ -171,8 +171,6 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 		var height: float = seat["height"]
 		var raised: bool = seat["raised"]
 		var whole: bool = not raised and is_equal_approx(height, FULL)
-		if spans and seat.has("roofed"):
-			continue
 		if not spans:
 			var behind: float = seat["behind"]
 			if behind > MIDDLE_GAP:
@@ -363,36 +361,29 @@ func _measure() -> void:
 		if _enough(wanted):
 			break
 	if bundle > 0.0:
-		_hang_from_roof(wanted - seats.filter(_takes_bundle).size())
+		_seek_bundle(wanted)
 	_points = PackedVector3Array()
 	_facing = PackedVector2Array()
 	_slices.clear()
 	_bins.clear()
 
-func _hang_from_roof(wanted: int) -> void:
-	for seat: Dictionary in seats.duplicate():
-		if wanted <= 0:
+func _seek_bundle(wanted: int) -> void:
+	var held: Array[Vector3] = []
+	for seat: Dictionary in seats.filter(_takes_bundle):
+		held.append(seat["position"])
+	for rung: Vector2 in RUNGS:
+		if held.size() >= wanted:
 			return
-		if _takes_bundle(seat):
-			continue
-		var out: Vector3 = seat["out"]
-		var at: Vector3 = (seat["position"] as Vector3) - out * float(seat["behind"])
-		at.y = _field.floor_at(at.x, at.z)
-		var clear: float = PropSlots.HEAD_HEIGHT + OVER_HEAD
-		var height: float = minf(FULL, _roof(at + Vector3.UP * clear) - at.y - clear - PropSlots.HANG_GAP)
-		if height < PropSlots.HUNG_LEAST:
-			continue
-		seats.append({"position": at, "out": out, "behind": 0.0, "crossed": 0, "raised": true, "roofed": true,
-			"height": height, "top": clear + height, "sill": at.y})
-		wanted -= 1
-
-func _roof(from: Vector3) -> float:
-	var lowest: float = INF
-	for first: int in range(0, _points.size(), 3):
-		var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.UP, _points[first], _points[first + 1], _points[first + 2])
-		if hit != null:
-			lowest = minf(lowest, (hit as Vector3).y)
-	return lowest if lowest < INF else -INF
+		for candidate: Dictionary in _found(rung.x, rung.y > 0.0):
+			if held.size() >= wanted:
+				return
+			var at: Vector3 = candidate["position"]
+			if held.any(func(other: Vector3) -> bool: return Vector2(at.x - other.x, at.z - other.z).length() < APART):
+				continue
+			var exact: Dictionary = _exact(candidate, rung.x, rung.y > 0.0)
+			if not exact.is_empty() and _takes_bundle(exact):
+				seats.append(exact)
+				held.append(exact["position"])
 
 func _enough(wanted: int) -> bool:
 	var clear: int = 0
@@ -416,8 +407,8 @@ func _takes_bundle(seat: Dictionary) -> bool:
 			return false
 	return true
 
-func _climb(height: float, raised: bool) -> void:
-	var top: float = PropSlots.HEAD_HEIGHT + OVER_HEAD + height if raised else EYE
+func _found(height: float, raised: bool) -> Array[Dictionary]:
+	var top: float = _top_of(height, raised)
 	var found: Array[Dictionary] = []
 	for x: float in ORIGINS:
 		for z: float in ORIGINS:
@@ -436,22 +427,31 @@ func _climb(height: float, raised: bool) -> void:
 					if not seat.is_empty():
 						found.append(seat)
 	found.sort_custom(_better)
+	return found
+
+func _exact(candidate: Dictionary, height: float, raised: bool) -> Dictionary:
+	var top: float = _top_of(height, raised)
+	var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + top, candidate["floor"], height, raised)
+	if not exact.is_empty():
+		exact["behind"] = _behind(exact)
+		exact["crossed"] = _crossed(exact)
+		exact["top"] = top
+		exact["sill"] = _sill(exact)
+	return exact
+
+static func _top_of(height: float, raised: bool) -> float:
+	return PropSlots.HEAD_HEIGHT + OVER_HEAD + height if raised else EYE
+
+func _climb(height: float, raised: bool) -> void:
 	var tries: int = 0
-	for candidate: Dictionary in found:
+	for candidate: Dictionary in _found(height, raised):
 		if tries >= MOST_TRIES:
 			break
 		if not _wanted(candidate["position"], _crossed(candidate)):
 			continue
 		tries += 1
-		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + top, candidate["floor"], height, raised)
-		if exact.is_empty():
-			continue
-		var crossed: int = _crossed(exact)
-		if _wanted(exact["position"], crossed):
-			exact["behind"] = _behind(exact)
-			exact["crossed"] = crossed
-			exact["top"] = top
-			exact["sill"] = _sill(exact)
+		var exact: Dictionary = _exact(candidate, height, raised)
+		if not exact.is_empty() and _wanted(exact["position"], exact["crossed"]):
 			seats.append(exact)
 
 func _sill(seat: Dictionary) -> float:
