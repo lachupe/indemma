@@ -1,22 +1,20 @@
 ---
 id: "FIX.1728"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
+owner: "unassigned"
 verification: {"scenario": "crowd_smoke charmed_beside_its_owner: the troll keeps our side 11 s after the last blow, and stands with the ally when the player only watches"}
 topic_plan: "self"
 fast_check: "tests/crowd_smoke.gd"
 deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke, fight_wells_smoke"
-review: {"reviewer": "indemma-reviewer (fresh context, looks after its HOLD)", "model": "opus", "day": "2026-12-25", "sha": "e1ef9a205502", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-1728.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-stage: "baking"
-branch: "fix/1728-charmed-keeps-side@e1ef9a205502283a5c666f6a2821ea26887ba5c0"
-worktree: "mume3d-combat1728"
-stage_note: "package nq0245"
-assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/1728-charmed-keeps-side@e1ef9a205502283a5c666f6a2821ea26887ba5c0", "started": "2026-12-25T22:11:30Z"}
+landed: "813e88e99391 2026-12-26"
+landed_work: "e1ef9a205502"
+review: {"reviewer": "indemma-reviewer (fresh context, looks after its HOLD)", "model": "opus", "day": "2026-12-25", "sha": "e1ef9a205502", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-1728.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "landed": "813e88e99391 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FIX.1728 — A charmed mob outside the group changes sides in a fight when the player's blow runs out
