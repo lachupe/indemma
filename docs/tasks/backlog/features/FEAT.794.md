@@ -29,3 +29,7 @@ Compare keep/showcase/alpha/img/m1.jpg and candidate c-m1a-shire.jpg, room 1882,
 ## Decisions and evidence
 
 The Full shot uses orchard cover. Visual match suggests Orchard_Apple_Tree_B, A and C. Confirm the individual placement before changing a model. These pieces lack authored levels. Named fruit trees also use A and B. See storage/graphics-abc-1225/shire.md. The previous broadleaf study FEAT.321 was closed on 2026-12-25. This is a new finding against the showcase.
+
+## Note 2026-12-26
+
+Capture rooms: 1882
