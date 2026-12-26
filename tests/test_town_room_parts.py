@@ -19,7 +19,9 @@ from tools.plant_levels import Model
 ROOT = Path(__file__).resolve().parents[1]
 MEMOIR, MARQUEE, MAYOR = "mume:13708690", "mume:8414000", "mume:2290925"
 SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
-DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west")}
+LANE, SMUGGLERS, YARD = "mume:7308041", "mume:8085904", "mume:16383457"
+DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west"),
+         LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east")}
 CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
 
 
