@@ -59,3 +59,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Request and cause
+
+The user, 2026-12-26 (request 4c30a988fe13ae1960a55d436d82e6b4), viewing Felak Mahal 25, camera heading 0, looking down 45.8, position 128, 14.82, 77.11: "Where s the giant natural cavern? :-/". The picture: laid pale stone walls with corner stones, a grey flagstone floor, three Mahal stalagmites, gem stalactites. The words of 22 and 25: "This giant natural cavern spreads out before you". Cause: ComplexRule.verdict() finds "carved" (said of the statues) before "natural cavern", so both keep the halls' dwarven kit; and in a complex whose people cut stone a proven cave would still be cut rock (ADR 0490, 3). 22 and 25 are the only rooms of a complex holding both words. Cure by ADR 0490, 6 and 9 and the current decisions: a natural cave inside a complex is stated natural by hand, as Gabil Felak is.
