@@ -166,11 +166,10 @@ def denied(text, start, end):
         return True
     if rx("denial.NONE_OF").search(before) and rx("denial.NOT_HERE").match(text, end):
         return True
-    said = None
-    for said in rx("denial.NEGATOR").finditer(before):
-        pass
-    if said is None:
+    negators = list(rx("denial.NEGATOR").finditer(before))
+    if not negators:
         return False
+    said = negators[-1]
     gap = before[said.end():]
     if DENIAL_BREAKS.search(gap):
         return False
