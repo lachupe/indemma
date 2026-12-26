@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "34381 east and 34382 west at eye height"}
+topic_plan: "self"
+fast_check: "tests/test_edges_sides.py"
+deep_check: "tests/test_side_compose.py"
 ---
 
 # FIX.1768 — Great hall 34381 looking east: the rock wall to the cave 34382 ends far below the hall's ceiling, torn at its top, with black above it
