@@ -114,3 +114,7 @@ Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224
 - source: storage/topics/bugfixing-1224b/review-independent-1741.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/a*.png (4020 5114 987 99390 113342 113714 115474 115894 115919 119131). The rooms stand between their walls with rock or earth beside them; none reads as a floating slab in the ones opened full size (987, 113714, 115474). Left: flat black angular faces beside 987 and 115474. 5113 still to be looked at.
