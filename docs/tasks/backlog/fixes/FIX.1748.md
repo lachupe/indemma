@@ -5,16 +5,11 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fixer-1748"
+owner: "unassigned"
 verification: {"test": "way_models_walk_smoke fails on misaligned footprint fronts and passes with 0 bad fronts"}
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures after bake"
-stage: "handed-over"
-branch: "fix/1748-house-front-walk-1225@ab800d69a1"
-worktree: "mume3d-bf-1748"
-stage_note: "stacked on fix/bugfixing-joint-1225g; ready to merge into joint-1225g for 13:00 bake"
-assignment: {"session": "fixer-1748", "name": "fixer-1748", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225@ab800d69a1", "started": "2026-12-25T22:49:37Z"}
 implementers: ["fixer-1748"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ab800d69a115", "verdict": "hold", "check": ["way_models_walk_smoke"], "remaining": "a placed front's opening recorded only with its face in the room or a real door, never a spot outside the room; the smoke fails on the raw place", "source": "storage/topics/bugfixing-1224b/review-independent-1748.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
