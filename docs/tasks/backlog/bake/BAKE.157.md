@@ -62,3 +62,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a worker of the Bake session after BAKE.154 and BAKE.102 have landed
 Blockers / unverified: the seconds are from the study of 21 December
+
+## Note 2026-12-26
+
+Independent review of 41c2689330: HOLD. A file absent when the entry was made gives a stale hit (desolation.record(): 791 records read back, 1490 fresh). Back with the worker: record failed lookups and folder listings, raise VERSION, two tests. Review: storage/bake-review-1221/review-157.md
