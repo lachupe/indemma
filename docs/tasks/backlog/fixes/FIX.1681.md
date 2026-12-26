@@ -10,12 +10,13 @@ verification: {"visual": "118675's east and north walls show no daylight between
 topic_plan: "self"
 fast_check: "a unit test: no far level of a kit wall piece opens more of its face than its finest level"
 deep_check: "pictures of 118675 from the ticket's four cameras"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/bugfixing-joint-1225k"
 worktree: "mume3d-bf-1776"
 stage_note: "built, not merged; waits for the answer of session 98eadd96, nobody works on it now"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T08:30:36Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ec66f3f9a9e8", "verdict": "land", "check": ["test_wall_kit_culling.py"], "remaining": "only together with the eight turned models, their stand-ins and a green run", "source": "storage/topics/bugfixing-1224b/review-independent-26.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1681 — Open slits between the wall panels of 118675 (Ancient Broken Road), and half of its east wall not drawn
@@ -108,3 +109,15 @@ Asked whether the repaired wall pieces may go in, with 1681-before-after.png: "Y
 ## 26 December
 
 FIX.1922 is the same cause at more places; its branch fix/1922-wall-gaps-1226 carries this cure and the low copies. Models are installed with the next joint branch.
+
+## Independent review 2026-12-26 · ec66f3f9a9e8 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: ec66f3f9a9e8
+- verdict: land
+- check: test_wall_kit_culling.py
+- remaining: only together with the eight turned models, their stand-ins and a green run
+- source: storage/topics/bugfixing-1224b/review-independent-26.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
