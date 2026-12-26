@@ -444,7 +444,7 @@
 		"mume:4127540": {
 			"suppress": ["table"],
 			"hand": [
-				{"prop": "table", "pieces": ["made_table_trestle"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Troll Lair (8513): \"You can spot a huge table in the middle of the room\": the huge table. Undo: drop this line"},
+				{"prop": "table", "pieces": ["made_table_trestle"], "anchor": "floor", "at": [0.0, 0.0], "facing": 90.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Troll Lair (8513): \"You can spot a huge table in the middle of the room\": the huge table. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.8, 5.8], "facing": 40.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Troll Lair (8513): \"heaps of broken bones lying all over the earthfloor\": a heap of broken bones. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.8, -5.8], "facing": 220.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Troll Lair (8513): \"heaps of broken bones lying all over the earthfloor\": a heap of broken bones. Undo: drop this line"}
 			]
@@ -3169,7 +3169,7 @@
 			"note": "hand entry, 2026-10-07 (TODO B.6, place readings; the user, 2026-10-07, who saw the before and after pictures and chose the recommended ones): Quarters (escape-passage-12541023): place reading pr-1 (data/world/readings/places/escape-passage-12541023.json): under_rock, hewn (implied: \"carved with more skill or care\"); sky underground (the sky rule drew it roofed).",
 			"suppress": ["table", "chair", "mural", "mailbox"],
 			"hand": [
-				{"prop": "table", "pieces": ["made_table_trestle"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: Quarters (7881): \"a table stands in the centre of the room, flanked by a pair of chairs. A larger chair sits at the head\": the table. Undo: drop this line"},
+				{"prop": "table", "pieces": ["made_table_trestle"], "anchor": "floor", "at": [0.0, 0.0], "facing": 90.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: Quarters (7881): \"a table stands in the centre of the room, flanked by a pair of chairs. A larger chair sits at the head\": the table. Undo: drop this line"},
 				{"prop": "chair", "pieces": ["img_chair_plain_oak"], "anchor": "floor", "at": [0.0, 1.2], "facing": 180.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Quarters (7881): \"a table stands in the centre of the room, flanked by a pair of chairs. A larger chair sits at the head\": a chair beside it. Undo: drop this line"},
 				{"prop": "chair", "pieces": ["img_chair_plain_oak"], "anchor": "floor", "at": [0.0, -1.2], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Quarters (7881): \"a table stands in the centre of the room, flanked by a pair of chairs. A larger chair sits at the head\": the other chair. Undo: drop this line"},
 				{"prop": "chair", "pieces": ["img_chair_plain_oak"], "anchor": "floor", "at": [-1.9, 0.0], "facing": 90.0, "height": 1.35, "tint": "none", "evidence": "FEAT.776: Quarters (7881): \"a table stands in the centre of the room, flanked by a pair of chairs. A larger chair sits at the head\": the larger chair at the head. Undo: drop this line"},
