@@ -97,7 +97,7 @@ WrongRecords = way_records.WrongRecords
 class Ways:
     def __init__(self, w, land, laid, shell, ground, front=None, ends=None):
         self.w, self.land, self.laid, self.ground = w, land, laid, ground
-        self.shell = reads.Keyed(SHELL, {rid: True for rid in shell})
+        self.shell = reads.Keyed(SHELL, shell)
         if front is not None:
             check_records(front, w.catalogue, "front stair records", allow_empty=True)
         self.front = front or {}
@@ -228,7 +228,7 @@ class Ways:
             way = self.passage(room, onward)
             if way:
                 box = tuple(F(part * grid.CELL_UNITS) for part in room_clear.piece_rect(self.laid, rid, direction, anchor))
-                if ground_passage.climbs_through(way, box, self.laid.stand_height(room)):
+                if ground_passage.climbs_through(way, box, self.laid.stand_height(room), self.shell[room]):
                     return room
         return ""
 

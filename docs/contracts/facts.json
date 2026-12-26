@@ -11462,19 +11462,20 @@
   },
   {
    "id": "shell.way_width",
-   "sees": "how wide a plain cave's narrow way is (the radius its hollow is cut by and within which the shell lifts the ground onto a side passage's ramp; the shell multiplies it by the folk's way size of data/folk_sizes.json, StoreyField.way_radius()) and how wide a way's arrow is: the shell cuts and lifts by them, and the ways' rules keep every other way that far off a side passage (ground_passage.lift_reach())",
+   "sees": "how wide a cave's narrow way is: a plain one's, or the narrower one's of a way whose room's own words call it narrow, cramped, tight or a crawl (bake/cave_shell/tight_ways.py; between a narrow and a wide room the narrow one's, and a tight passage's own hollow is as wide) (the radius its hollow is cut by and within which the shell lifts the ground onto a side passage's ramp; the shell multiplies it by the folk's way size of data/folk_sizes.json, Room.way; step 6c's `shell_room` pieces hand it to the ways' rules) and how wide a way's arrow is: the shell cuts and lifts by them, and the ways' rules keep every other way that far off a side passage (ground_passage.lift_reach())",
    "stage": "3 bake Python",
    "owner": "bake/shared/cave_way_size.py",
    "record": "",
    "readers": [
-    "bake/cave_shell/field.py",
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/shell_members.py",
     "bake/cave_shell/ways.py",
     "bake/ways/ground_passage.py"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "^\\s*(WAY_NARROW|ARROW_HALF)\\s*=\\s*[\\d.]",
+     "pattern": "^\\s*(WAY_NARROW|WAY_TIGHT|ARROW_HALF)\\s*=\\s*[\\d.]",
      "paths": [
       "bake/*.py",
       "bake/*/*.py",
@@ -11488,7 +11489,8 @@
     }
    ],
    "guards": [
-    "tests/test_ground_ways.py"
+    "tests/test_ground_ways.py",
+    "tests/test_cave_way_widths.py"
    ],
    "ticket": "FIX.1355",
    "state": "settled"

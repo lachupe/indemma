@@ -44,7 +44,7 @@ def ways_on(tx, world, land, front, stage=baked_layout.LAND):
     positions = {rid: tuple(catalogue.rooms[rid]["coord"]) for rid in catalogue.keys}
     laid = land_layout.LandLayout.of_store(tx, stage, land, positions)
     asked = land_ask.Asked(tx.all("land_answer"))
-    shell = shell_members.record(tx.keys(shell_members.ROOM), ())["rooms"]
+    shell = shell_members.way_radii(tx)
     return placed_ways.Ways(world, asked, laid, shell, ground_placed.Ground(), front)
 
 

@@ -30,7 +30,6 @@ from bake.cave_shell.rooms import CELL
 from bake.cave_shell.space import PLAN_MOST
 from bake.cave_shell.ways import SEAT_CLEAR
 from bake.side_pieces.shell_rock import EDGE_OUT, MASSIF_GROW
-from bake.shared.cave_way_size import WAY_NARROW
 from bake.shared.meet import MEET_WITHIN
 from bake.shared.noise import value_noise
 
@@ -291,7 +290,7 @@ def through(room, direction, past):
 def stub(room, direction, end=R.OUT_END):
     """The hollow of a way out of `room` (a row of Hollows): along its walking line, ended flat STUB_PAST beyond the room's side; toward an
     open room a round mouth MOUTH_REACH beyond it, through the rock's whole edge."""
-    radius = WAY_NARROW * room.size.way
+    radius = room.way
     if end == R.OPEN_END:
         return through(room, direction, max(MOUTH_REACH - radius, 0.0)), radius, False, None
     bx, by = R.side_point(room, direction)
@@ -315,13 +314,13 @@ def passage_hollow(room, foot, head, span=(0.0, 1.0)):
     dx, dy = bx - ax, by - ay
     n = max(float(np.hypot(dx, dy)), 1e-6)
     ux, uy = dx / n * PASSAGE_PAST, dy / n * PASSAGE_PAST
-    return ([(ax - ux, ay - uy), (bx + ux, by + uy)], WAY_NARROW * room.size.way,
+    return ([(ax - ux, ay - uy), (bx + ux, by + uy)], room.way,
             room.form not in ROUND_FORMS and (abs(dx) < 1e-6 or abs(dy) < 1e-6), None)
 
 
 def path_hollow(ra, rb, path):
     """The hollow (a row of Hollows) of a hidden way along `path` [(x, y)] between rooms `ra` and `rb`: narrow, square in dug rock."""
-    return path, WAY_NARROW * max(ra.size.way, rb.size.way), ra.form not in ROUND_FORMS and rb.form not in ROUND_FORMS, None
+    return path, level_radius(ra, rb), ra.form not in ROUND_FORMS and rb.form not in ROUND_FORMS, None
 
 
 def passage_line(foot, head, span=(0.0, 1.0)):
@@ -412,7 +411,7 @@ def way_end(room, direction):
     bx, by = R.side_point(room, direction)
     dx, dy = direction
     ex, ey = bx + dx * STUB_PAST, by + dy * STUB_PAST
-    wide = WAY_NARROW * room.size.way + 0.6
+    wide = room.way + 0.6
     return (ex - abs(dy) * wide, ey - abs(dx) * wide, ex + abs(dy) * wide, ey + abs(dx) * wide)
 
 
@@ -455,12 +454,17 @@ NECK_PAST = 0.5
 SWELL, SWELL_FROM, SWELL_TO = 2.6, 0.4, 2.4
 
 
+def level_radius(ra, rb):
+    """The radius of the narrow way between two rooms: the wider room's own (Room.way), but where either is tight the narrower's."""
+    return min(ra.way, rb.way) if ra.tight or rb.tight else max(ra.way, rb.way)
+
+
 def link_radius(ra, rb):
-    """(radius, melt, square) of the way between two shell rooms."""
+    """(radius, melt, square) of the way between two shell rooms: between two natural chambers a wide one, unless either is tight."""
     bored = ra.bore > 0 and rb.bore > 0
     natural = ra.form in ROUND_FORMS and rb.form in ROUND_FORMS
-    wide = natural and ra.chamber and rb.chamber
-    radius = (WAY_CHAMBERS if wide else WAY_NARROW) * max(ra.size.way, rb.size.way)
+    wide = natural and ra.chamber and rb.chamber and not (ra.tight or rb.tight)
+    radius = WAY_CHAMBERS * max(ra.size.way, rb.size.way) if wide else level_radius(ra, rb)
     melt = MELT_WIDE if wide else min(FINISHES[ra.form].melt, FINISHES[rb.form].melt) + (0.0 if natural else 0.3)
     if bored:
         return min(ra.bore, rb.bore) / 2, melt, False
@@ -484,7 +488,7 @@ def level_ways(place, storey):
         r = place.rooms[k]
         if r.storey == storey:
             step = (int(step[0]), int(step[1]))
-            out.append((k, step, place.rooms.get(str(other)), WAY_NARROW * r.size.way, R.side_point(r, step)))
+            out.append((k, step, place.rooms.get(str(other)), r.way, R.side_point(r, step)))
     return out
 
 
@@ -909,6 +913,7 @@ class StoreyField:
         self.lines = [tuple(p[i]) + tuple(p[i + 1]) for _, _, _, p in self.links for i in range(len(p) - 1)]
         self._guarded = None
         self.way_rooms = {row[0] for row in place.vertical}
+        self.walked = {k for a, b, _w, _p in self.links for k in (a, b)} | {r.id for r, _d, _w, _o in self.stubs}
         self.kept_seats = kept_seats(place, storey)
         self.collars = collars(place, storey)
         self.kept_collars = collars(place, storey, kept=True)
@@ -952,8 +957,8 @@ class StoreyField:
         return self.kept("shapes", lambda: Shapes(self))
 
     def way_radius(self, r):
-        """The radius of a narrow way of room `r`, one a folk and size of room (rooms.Room.size)."""
-        return self.kept(("way", r.folk, r.big), lambda: WAY_NARROW * r.size.way)
+        """The radius of a narrow way of room `r`, one a folk and size of room (rooms.Room.way)."""
+        return self.kept(("way", r.folk, r.big, r.tight), lambda: r.way)
 
     def near_lines(self, px, py, lines):
         """The distance from plan points to the nearest of `lines` [(x0, y0, x1, y1)]; 1e9 where there are none."""
@@ -1017,7 +1022,7 @@ class StoreyField:
         return x + fade * (fine * fx - share * we), y + fade * (fine * fy - share * wn)
 
     def shape(self, r):
-        """Room `r`'s hollow, which depends on the room and the seed alone: (True, x, y, radius, 0, 0) a circle, or (False, x, y, half width,
+        """Room `r`'s hollow, which depends on the room, whether a level way meets it, and the seed alone: (True, x, y, radius, 0, 0) a circle, or (False, x, y, half width,
         half depth, corner) a rounded rectangle."""
         made = self._shapes.get(r.id)
         if made is None:
@@ -1025,14 +1030,18 @@ class StoreyField:
         return made
 
     def make_shape(self, r):
+        """shape() made. A tight passage is no wider than its ways (Room.way): they melt into it by a quarter of its finish's melt either
+        side (smin()), which its own hollow leaves them where it has any."""
         cx, cy = r.centre
         hx, hy = r.half
         f = FINISHES[r.form]
         s = self.seed
-        share = min((f.chamber if r.chamber else f.passage) * r.size.plan, PLAN_MOST)
-        grow = 1.0 + f.jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
-        ox = f.jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
-        oy = f.jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
+        bore = r.tight and not r.chamber
+        share = min((r.way - (f.melt / 4.0 if r.id in self.walked else 0.0)) / min(hx, hy) if bore else (f.chamber if r.chamber else f.passage) * r.size.plan, PLAN_MOST)
+        jitter = 0.0 if bore else f.jitter
+        grow = 1.0 + jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
+        ox = jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
+        oy = jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
         if r.shape == "circle":
             return True, cx, cy, min(hx, hy) * 0.78, 0.0, 0.0
         if r.bore and r.id not in self.way_rooms:
