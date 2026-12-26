@@ -92,9 +92,10 @@ class Shipped(unittest.TestCase):
                 if shut_by_a_footprint(f, room, step):
                     shut += 1
                 else:
-                    hits = [first_hit(parts, (sx - dx * 1.5, room.floor + h, -(sy - dy * 1.5)), (sx + dx * 3.0, room.floor + h, -(sy + dy * 3.0)))
+                    far = field.STUB_PAST + mesh.CAP_WANDER
+                    hits = [first_hit(parts, (sx - dx * 1.5, room.floor + h, -(sy - dy * 1.5)), (sx + dx * far, room.floor + h, -(sy + dy * far)))
                             for h in (1.1, 1.8)]
-                    hollow_past = f(np.array([sx + dx * 3.0]), np.array([sy + dy * 3.0]))[0] < 0
+                    hollow_past = mesh.hollow_beyond(f, (sx, sy), step)
                     if any(hit not in ("end", "end_high", None) or (hit is None and not hollow_past) for hit in hits):
                         lit.append((room.id, step, other))
                     elif None in hits:
@@ -103,7 +104,7 @@ class Shipped(unittest.TestCase):
                     if name in parts:
                         v, tri = parts[name]
                         mid = v[tri].mean(axis=1)
-                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > mesh.CAP_WANDER).any():
+                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > np.hypot(mesh.CAP_WANDER, mesh.CAP_ASIDE)).any():
                             stray.append((room.id, step, other))
         print("blind ways: %d, shut at the side by a room's footprint: %d, hollow carries on: %d, lit or holed: %d" % (ways, shut, on, len(lit)))
         self.assertEqual(stray, [], "dark away from any blind end")
