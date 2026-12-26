@@ -118,6 +118,25 @@ class Runner(unittest.TestCase):
         with self.assertRaises(BrokenProcessPool):
             list(piece_runner.imap(fn, range(16), 4))
 
+    def test_failed_sink_is_not_reused_and_worker_error_survives_salvage(self):
+        from concurrent.futures import Future
+        for worker_error in (False, True):
+            first = RuntimeError("first")
+            sink = mock.Mock(side_effect=ValueError("sink") if worker_error else first)
+            pool = mock.Mock()
+            futures = [Future(), Future()]
+            if worker_error:
+                futures[0].set_exception(first)
+            else:
+                futures[0].set_result(([0], 0))
+            futures[1].set_result(([1], 0))
+            pool.submit.side_effect = futures
+            with mock.patch.object(piece_runner, "_executor", return_value=pool), mock.patch.object(piece_runner, "as_completed", return_value=futures):
+                with self.assertRaises(RuntimeError) as caught:
+                    piece_runner.as_done(int, [0, 1], 2, sink, min_items=2)
+            self.assertIs(caught.exception, first)
+            self.assertEqual(sink.call_count, 1)
+
     def test_a_stop_takes_every_result_finished_in_a_worker_and_ends_the_rest(self):
         import time
         took, stopped = [], []

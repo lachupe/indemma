@@ -116,10 +116,6 @@ class pooled:
 
 
 def as_done(fn, items, workers, take, step="pmap", isolate=False, min_items=MIN_KEYS):
-    """take(item, fn(item)) for every item, each the moment its worker finishes it (in no set order): for a step that puts each result in
-    the store as it comes, so a stopped run keeps every one finished (bake/shared/dirty.py checkpoint()). When the run ends early (a stop's
-    KeyboardInterrupt, an error in fn or take), the workers are killed and every result they had already finished is taken before the
-    error goes on. One item a part; the rest as imap()."""
     items = list(items)
     t0 = time.time()
     if not items:
@@ -150,11 +146,15 @@ def as_done(fn, items, workers, take, step="pmap", isolate=False, min_items=MIN_
         if manager is not None:
             manager.join()
         if current is not None and not isinstance(error, KeyboardInterrupt):
-            taken.add(current)
+            raise
         for future, index in futures.items():
             if future not in taken and future.done() and not future.cancelled() and future.exception() is None:
                 taken.add(future)
-                take(items[index], future.result()[0][0])
+                try:
+                    take(items[index], future.result()[0][0])
+                except Exception as secondary:
+                    error.add_note(f"Taking completed work also failed: {secondary!r}")
+                    break
         raise
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
