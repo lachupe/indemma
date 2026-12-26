@@ -78,7 +78,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 			if layout.ground.is_aloft(room):
 				row["aloft"] = true
 				row["deck_doorway"] = shown.get_node_or_null(BuildingFront.DECK_DOOR_NAME) != null
-				var own: float = own_way(str(row["model"]), float(row["tall"]))
+				var own: float = BuildingFront.own_way(str(row["model"]), float(row["tall"]))
 				if own > 0.0:
 					row["way_over_deck"] = snappedf(own + float(row["base_over_floor"]) + float(row["rise"]), 0.01)
 			var stood: Variant = shown.get_meta(&"front_stand", {})
@@ -115,9 +115,6 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		by[2] += int(spike)
 		counts["by_piece"][row["piece"]] = by
 	return {"rows": rows, "counts": counts}
-
-static func own_way(file: String, tall: float) -> float:
-	return BuildingFront.own_way(file, tall)
 
 ## Where `icon` (a model of root `made`) stands against side `dir` of `room`: off, aside, half (the side's half length), facing_error,
 ## foot, rise, base_over_floor (the floor its threshold stands at: the room's and the row's `rise`), base_over_land (over the lowest land

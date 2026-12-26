@@ -190,8 +190,8 @@ static func stand_deck_doorway(icon: PortalIcon, front: Dictionary, look: Dictio
 	timber.generate_normals()
 	dark.generate_normals()
 	var bark: Color = (look.get("tint", Palette.COUNTRY) as Color) * PortalIcon.BARK
-	icon.add_piece(timber.commit(), Transform3D.IDENTITY, PortalIcon.plain_material(WayPalette.WOOD), DECK_DOOR_NAME)
-	icon.add_piece(dark.commit(), Transform3D.IDENTITY, OpeningDark.flat(bark), DECK_DOOR_DARK_NAME)
+	icon.add_piece(GpuReadback.made(timber), Transform3D.IDENTITY, PortalIcon.plain_material(WayPalette.WOOD), DECK_DOOR_NAME)
+	icon.add_piece(GpuReadback.made(dark), Transform3D.IDENTITY, OpeningDark.flat(bark), DECK_DOOR_DARK_NAME)
 	icon.refresh_extent()
 	return true
 
