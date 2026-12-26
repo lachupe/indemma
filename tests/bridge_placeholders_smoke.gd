@@ -447,4 +447,8 @@ func check_picks() -> void:
 		check(PropLooks.catalogue_look(key, "covered_marble") == "covered_marble" and PropLooks.catalogue_look(key, "silver") == "silver",
 			"a covered or a silver bridge keeps its build (%s)" % rooms[key]["name"])
 		break
+	for key: String in rooms:
+		if str(rooms[key]["kind"]) == "natural_rock":
+			check(PropLooks.catalogue_look(key, "stone") == "natural" and PropLooks.catalogue_look(key, "") == "natural",
+				"%s is the land's rock, not a built deck: %s" % [rooms[key]["name"], PropLooks.catalogue_look(key, "stone")])
 	check(PropLooks.catalogue_look("mume:no-such-room", "stone") == "stone", "a room the catalogue lacks keeps its look")
