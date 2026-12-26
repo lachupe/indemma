@@ -5651,7 +5651,7 @@
 			"curated": true,
 			"suppress": ["sign_trade"],
 			"hand": [
-				{"prop": "lamp", "pieces": ["fornost_crown_inn_sign"], "anchor": "floor", "at": [-2.4, -6.2], "facing": 0.0, "height": 3.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 119803 Market Square): \"You stand under a big red sign which proclaims that you are at the entrance to the well-known inn called 'The Crown of Arnor'\"."}
+				{"prop": "lamp", "pieces": ["fornost_crown_inn_sign"], "anchor": "floor", "at": [-1.5, -6.2], "facing": 0.0, "height": 3.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 119803 Market Square): \"You stand under a big red sign which proclaims that you are at the entrance to the well-known inn called 'The Crown of Arnor'\"."}
 			],
 			"note": "Fornost F6: Market Square (119803) big red Crown of Arnor inn sign outside south entrance."
 		},
