@@ -54,3 +54,7 @@ Implemented: none
 Validation: none
 Next action: sort the ways by destination.
 Blockers / unverified: the counts above.
+
+## Note 2026-12-26
+
+way_beyond_smoke also misses every kit layer (SideKitDraw sets MultiMesh.buffer without SideDraw.META_ROW or BatchPoses), so kit doors and walls were not in its geometry: its bake counts in particular are wrong. Read multimesh.buffer for those.
