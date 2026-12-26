@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1552"
-kind: "mapedit"
+id: "FIX.1960"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1552"]
 owner: "unassigned"
 request_id: "36199b8d34623ed1fdfcadd938419fcb"
 requested_at: "2026-12-26T21:55:14Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1552 — backriding is not shown
+# FIX.1960 — backriding is not shown
 
 ## Request and captured context
 
