@@ -68,6 +68,21 @@ class BankKept(unittest.TestCase):
         self.assertLess(floor["1"], 35.0, floor)
         self.assertLessEqual(floor["2"] - floor["1"], 1.05, floor)
 
+    def over_a_low_spot(self, flags=()):
+        rooms = self.pulled()
+        rooms[0]["exits"] = [("north", ["5"], list(flags))]
+        return rooms + [room("5", 9, 9, 30.0, "WATER", exits=[("north", ["6"], [])]), room("6", 9, 10, 40.0, "WATER")]
+
+    def test_a_bank_does_not_rise_to_water_that_stands_over_a_low_spot(self):
+        levels, report = {"1": 38.0, "5": 30.0, "6": 40.0}, {}
+        floor = solve(self.over_a_low_spot(), levels, hold={"3"}, report=report)
+        self.assertAlmostEqual(floor["2"], solve(self.over_a_low_spot(), levels, hold={"3"}, banked=False)["2"], delta=0.05)
+        self.assertEqual(report["banks_uphill"], [("2", "1")])
+
+    def test_a_bank_of_the_water_a_flow_exit_leads_down_from_is_kept(self):
+        floor = solve(self.over_a_low_spot(["FLOW"]), {"1": 38.0, "5": 30.0, "6": 40.0}, hold={"3"})
+        self.assertGreaterEqual(floor["2"], 36.9, floor)
+
     def test_the_neighbour_a_room_walks_to_comes_up_with_the_kept_room(self):
         rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], []), ("south", ["4"], [])]),
                  room("3", 4, 5, 33.0), room("4", 5, 4, 31.0)]
