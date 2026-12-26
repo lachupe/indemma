@@ -11,28 +11,31 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "tools/play_server.py check trading and tools/play_server.py check news on the stand-in"
+track: "Testing track"
 ---
 
 # FEAT.795 — Add repeatable stand-in play test plans for Trading (Inn, Trophies, Shop, Guild) and News
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Testing track roadmap step 5 ("Saved plans. Turn the sessions of steps 1 and 2 worth repeating into `tools/play_tests/` files.").
+Outcome: Add two repeatable stand-in play test plans under `tools/play_tests/`:
+1. `tools/play_tests/trading.txt`: logs into stand-in, verifies Inn (`offer`), Trophies (`trop`), Shop (`list` with `world person a shopkeeper`), Guild (`world room 71` + mismatched keeper description -> `"Glorfindel teaches skills"` with `Bash`, guarding FIX.1744), and leaving the guild room (`world room 3926` -> `"No teacher answered here"`, guarding FIX.1731).
+2. `tools/play_tests/news.txt`: logs into stand-in, opens News (`#window news`), fetches unread/all posts (`send news`), verifies `GlobalReaderWindow` lists `#21002` / `#21003`, and opens/reads a post (`send news 21002`).
+Depends on: FEAT.787, FIX.1731, FIX.1744
+Constraints: Plans must follow `tools/play_server/plans.py` syntax (validated by `tests/test_play_server.py`) and pass live via `tools/play_server.py check trading` and `tools/play_server.py check news`.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/play_server.py plans` lists `trading` and `news` cleanly with valid headers.
+- `tools/play_server.py check trading` and `tools/play_server.py check news` both pass end-to-end on the stand-in with 0 Godot errors.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_play_server.py`
+- `tools/play_server.py check trading`
+- `tools/play_server.py check news`
 
 ## Decisions and evidence
 
