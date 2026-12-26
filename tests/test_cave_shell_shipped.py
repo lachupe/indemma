@@ -39,7 +39,48 @@ def built_doorways(place, storey):
         yield room, other, f, px, py
 
 
+def blind_ways(place):
+    for room, step, _word, other in place.stubs:
+        if R.end_of(place, room, other, step) == R.OUT_END:
+            yield place.rooms[room], step, other
+
+
+def lit_first(parts, start, end):
+    a, d = np.asarray(start, float), np.subtract(end, start)
+    best = (np.inf, None)
+    for name, (v, _n, tri) in parts.items():
+        for p, q, r in v[tri[census.segment_hits(start, end, v, tri)]]:
+            normal = np.cross(q - p, r - p)
+            best = min(best, (float(np.dot(p - a, normal) / np.dot(d, normal)), name), key=lambda row: row[0])
+    return best[1] in ("walls", "walls_high")
+
+
 class Shipped(unittest.TestCase):
+    @unittest.skipUnless(os.path.exists(SHIPPED) and os.path.exists(EDGES), "no shipped cave shell")
+    def test_no_blind_way_of_the_map_ends_in_lit_rock(self):
+        ways, lit, stray = 0, [], []
+        for frame in sorted(census.ShellFile(SHIPPED).frames):
+            place = R.load(frame, EDGES, None, PILOT)
+            for room, step, other in blind_ways(place):
+                (sx, sy), (dx, dy) = R.side_point(room, step), step
+                f = field.StoreyField(place, room.storey, window=(sx - R.CELL, sy - R.CELL, sx + R.CELL, sy + R.CELL))
+                if f.beside_shell(room, other, step):
+                    continue
+                ways += 1
+                parts = mesh.build(f)
+                if any(lit_first(parts, (sx - dx * 1.5, room.floor + h, -(sy - dy * 1.5)), (sx + dx * 1.5, room.floor + h, -(sy + dy * 1.5)))
+                       for h in (1.1, 1.8)):
+                    lit.append((room.id, step, other))
+                for name in ("end", "end_high"):
+                    if name in parts:
+                        v, _n, tri = parts[name]
+                        mid = v[tri].mean(axis=1)
+                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > 0.5).any():
+                            stray.append((room.id, step, other))
+        print("blind ways: %d, ending in lit rock: %d" % (ways, len(lit)))
+        self.assertEqual(stray, [], "dark away from any blind end")
+        self.assertEqual(lit, [], "cave room, direction, the room the way leads to")
+
     @unittest.skipUnless(os.path.exists(SHIPPED), "no shipped cave shell")
     def test_the_shipped_shell_file_reads_whole(self):
         self.assertEqual(checks.file_faults(SHIPPED)[:10], [])
