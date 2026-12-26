@@ -367,19 +367,21 @@ class ClosedSideBanks(unittest.TestCase):
             self.assertGreaterEqual(float(fine[crest, way[0]]), self.full(), flag)
 
     def test_a_back_cut_short_by_a_middle_comes_down_evenly(self):
-        """FIX.1773: the room's middle keeps its height and lies too near for the bank's own fall: the back is steeper over the whole way to
-        it, never the bank's fall and then a wall at the middle."""
-        banks = {}
-        fine, (ci, cj) = self.across(exits=("east",), seen=banks)
-        crest = math.ceil((self.box["north"] + 0.5 - 4.5) * sb.FINE - 0.5)
-        i = int(ci)
-        low = crest + 1
-        while float(fine[low, i]) != float(self.before_fine[low, i]):
-            low += 1
-        drops = [float(fine[j, i] - fine[j + 1, i]) for j in range(crest, low)]
-        self.assertGreaterEqual(len(drops), 2)
-        self.assertLessEqual(max(drops), sum(drops) / len(drops) + 0.25, "even steps: %s" % drops)
-        self.assertIn(["2", "south"], [s[:2] for s in banks["backs"]["steeper"]])
+        """FIX.1773: a room's middle keeps its height and lies too near for the bank's own fall: the back is steeper over the whole way to it,
+        never the bank's fall and then a wall at the middle."""
+        from bake.water import bank_backs
+        box = {"west": 0, "east": 3, "south": 0, "north": 3}
+        plates = {"1": {"c": [1, 2]}, "3": {"c": [1, 1]}}
+        doc = {"reaches": [{"id": 1, "level": 30.0}], "rooms": {"1": 1}, "closed_sides": [["1", "south"]]}
+        land = np.full((4 * sb.FINE, 4 * sb.FINE), 28.0, np.float32)
+        crest = 2 * sb.FINE
+        land[crest, 8:16] = 30.0 + wb.water_verdict.CLOSED_BANK + 0.1
+        core = [[9, 14, crest + 1, 3 * sb.FINE - 2]]
+        done = bank_backs.raise_backs(land, box, plates, doc, wv.reach_levels(doc), core)
+        first, second = float(land[crest, 11] - land[crest + 1, 11]), float(land[crest + 1, 11] - land[crest + 2, 11])
+        self.assertEqual(float(land[crest + 2, 11]), 28.0, "the middle keeps its height")
+        self.assertAlmostEqual(first, second, delta=0.1)
+        self.assertEqual([s[:2] for s in done["steeper"]], [["1", "south"]])
 
     def test_a_back_that_makes_a_crest_of_another_side_gets_that_back_too(self):
         """FIX.1773: one side's back can raise points of another side's strip to its bank's height: that bank owes its back then."""
