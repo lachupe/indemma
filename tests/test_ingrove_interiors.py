@@ -28,6 +28,17 @@ def installed(piece):
 
 
 class IngroveInteriors(unittest.TestCase):
+    def check_mount(self, edges, rid, item, stretch):
+        plot = next(p for p in edges["plots"] if rid in p["rooms"])
+        design = json.loads((ROOT / "data/house_kit/plots" / (plot["design"] + ".json")).read_text())
+        key = design["rooms"][plot["rooms"].index(rid)]
+        plane = design["frames"][key][item["side"]]["out"]
+        row, _ = installed(item["pieces"][0])
+        bounds = json.loads((ROOT / "data/render/model_stand_ins.json").read_text())["models"][row["path"]]
+        back = item["off"] * stretch + bounds[1][2]
+        self.assertLessEqual(back, plane)
+        self.assertGreater(back + bounds[2][2], plane)
+
     def test_smithy_models_are_closed_catalogued_and_reproducible(self):
         names = ("vale_bronze_sword_bear", "vale_smith_wall_hooks", "vale_stable_saddle_row", "vale_stable_bucket_row", "vale_stable_door_sign")
         stands = json.loads((ROOT / "data/render/model_stand_ins.json").read_text())["models"]
@@ -55,13 +66,14 @@ class IngroveInteriors(unittest.TestCase):
         self.assertEqual(bear["at"], [0.0, 0.0])
         self.assertAlmostEqual(bear["height"], 10 * .3048, delta=.01)
         self.assertEqual(hooks["anchor"], "wall")
-        self.assertEqual(hooks["side"], "north")
+        self.assertEqual(hooks["side"], "west")
         if not (WORLD / "edges.json.gz").is_file():
             self.skipTest("no baked edges")
         edges = json.loads(gzip.decompress((WORLD / "edges.json.gz").read_bytes()))
         room = edges["frames"]["space:homestead-road"]["rooms"]["9552"]
         width, depth = room[2] * 16, room[3] * 16
         self.assertEqual(room[6], 1.0)
+        self.check_mount(edges, "9552", hooks, room[2])
         for item in (bear, hooks):
             piece, _ = installed(item["pieces"][0])
             scale = item["height"] / piece["height"]
@@ -93,6 +105,7 @@ class IngroveInteriors(unittest.TestCase):
             self.skipTest("no baked edges")
         edges = json.loads(gzip.decompress((WORLD / "edges.json.gz").read_bytes()))
         room = edges["frames"]["space:homestead-road"]["rooms"]["9560"]
+        self.check_mount(edges, "9560", sign, room[2])
         width = room[2] * 16
         plan = next(p for p in edges["plots"] if "9560" in p["rooms"])
         ceiling = json.loads((ROOT / "data/house_kit/plots" / (plan["design"] + ".json")).read_text())["wall_top"]
