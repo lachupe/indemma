@@ -10,11 +10,12 @@ verification: {"visual": "109697 from the map view"}
 topic_plan: "self"
 fast_check: "rock_held_cut_smoke"
 deep_check: "wall_fade_cone_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1787-rock-cut-leftovers-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1787-rock-cut-leftovers-1226", "started": "2026-12-26T06:16:31Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "03c6a84306ad", "verdict": "land", "check": ["rock_held_cut_smoke"], "remaining": "top_of() resets cut_near_only", "source": "storage/topics/bugfixing-1224b/review-independent-1786.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1786 — A thin pale strip of cave rock hangs across the opened room 109697
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from FIX.1708: a sliver of the cave shell (proven by tinting its shader), left when the camera cuts the rock away; it crosses the figure. Same before and after FIX.1708. Picture /home/aza/mume/storage/rented/results/fix-1708c-cut-with-the-rock-1226-1226-053429-2407030/pics/low_109697_225.png. 111849 at 228 has a small pale upright sliver on the far wall, not identified.
+
+## Independent review 2026-12-26 · 03c6a84306ad · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 03c6a84306ad
+- verdict: land
+- check: rock_held_cut_smoke
+- remaining: top_of() resets cut_near_only
+- source: storage/topics/bugfixing-1224b/review-independent-1786.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
