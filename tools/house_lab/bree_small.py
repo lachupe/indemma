@@ -871,12 +871,97 @@ def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
         builder.add_box(x0, y0, z0, x1, yridge, z1, wall, roof)
 
 
+def lod_ground_height(data: dict, x: float, z: float, steps: int) -> float:
+    x0, x1 = -BED_HALF, BED_HALF
+    z0, z1 = -NORTH_JOIN, BED_HALF
+    fx = max(0.0, min(steps - 1e-9, (x - x0) / (x1 - x0) * steps))
+    fz = max(0.0, min(steps - 1e-9, (z - z0) / (z1 - z0) * steps))
+    i, j = int(fx), int(fz)
+    u, v = fx - i, fz - j
+    dx, dz = (x1 - x0) / steps, (z1 - z0) / steps
+    gx0, gx1 = x0 + i * dx, x0 + (i + 1) * dx
+    gz0, gz1 = z0 + j * dz, z0 + (j + 1) * dz
+    h00 = ground_height(data, gx0, gz0)
+    h10 = ground_height(data, gx1, gz0)
+    h01 = ground_height(data, gx0, gz1)
+    h11 = ground_height(data, gx1, gz1)
+    if u + v >= 1.0:
+        return h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11)
+    return h00 + u * (h10 - h00) + v * (h01 - h00)
+
+
+def add_landmarks(builder: MeshBuilder, data: dict, lod: int) -> None:
+    if lod == 2:
+        return
+    steps = GROUND_GRID_STEPS[lod]
+    by_id = data["by_id"]
+    scale = data["scale"]
+    vscale = scale * STEEP
+    oak = srgb_hex("6b4b30")
+    shingle = srgb_hex("4e463e")
+    stone = srgb_hex("88837a")
+    stone_hi = srgb_hex("9d978d")
+    straw = srgb_hex("c9a85c")
+    red_t = srgb_hex("b82b24")
+
+    def room_bed(rid: str) -> tuple[float, float] | None:
+        p = by_id.get(rid)
+        if not p:
+            return None
+        bx, bz = town_to_bed(data, 0.5 * (p["x0"] + p["x1"]), 0.5 * (p["z0"] + p["z1"]))
+        return hill_place(bx, bz)
+
+    def foot_span(x0: float, z0: float, x1: float, z1: float) -> tuple[float, float]:
+        xm, zm = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
+        pts = ((x0, z0), (x1, z0), (x0, z1), (x1, z1), (xm, zm), (xm, z0), (xm, z1), (x0, zm), (x1, zm))
+        hs = [lod_ground_height(data, px, pz, steps) for px, pz in pts]
+        return max(0.0, min(hs) - 0.05), max(hs)
+
+    if pos := room_bed("117667"):
+        bx, bz = pos
+        az = bz + 7.0 * scale
+        span = 2.85 * scale
+        pw = 0.42 * scale
+        pd = 0.55 * scale
+        pier_h = 3.6 * vscale
+        cap_h = 1.8 * vscale
+        _, top_base = foot_span(bx - span - pw, az - pd, bx + span + pw, az + pd)
+        header_y0 = top_base + 3.2 * vscale
+        for sx in (-span, span):
+            px0, px1 = bx + sx - pw, bx + sx + pw
+            y0, _ = foot_span(px0, az - pd, px1, az + pd)
+            builder.add_box(px0, y0, az - pd, px1, top_base + pier_h, az + pd, oak, shingle)
+        builder.add_box(bx - 3.38 * scale, header_y0, az - pd * 1.1, bx + 3.38 * scale, header_y0 + cap_h, az + pd * 1.1, oak, shingle)
+
+    if pos := room_bed("117618"):
+        bx, bz = pos
+        wz = bz + 2.2 * scale
+        t = 0.55 * scale
+        ex0, ex1 = bx + 3.3 * scale, bx + 7.1 * scale
+        ey0, ey_hi = foot_span(ex0, wz - t, ex1, wz + t)
+        builder.add_box(ex0, ey0, wz - t, ex1, ey_hi + 3.45 * vscale, wz + t, stone, stone_hi)
+        wx0, wx1 = bx - 7.1 * scale, bx - 3.3 * scale
+        wy0, wy_hi = foot_span(wx0, wz - t, wx1, wz + t)
+        builder.add_box(wx0, wy0, wz - t, wx1, wy_hi + 2.25 * vscale, wz + t, stone, stone_hi)
+
+    if lod != 0:
+        return
+
+    if pos := room_bed("117616"):
+        bx, bz = pos
+        tx0, tx1 = bx + 6.95 * scale, bx + 7.45 * scale
+        tz0, tz1 = bz - 5.25 * scale, bz + 5.25 * scale
+        ty0, ty_hi = foot_span(tx0, tz0, tx1, tz1)
+        builder.add_box(tx0, ty0, tz0, tx1, ty_hi + 1.76 * vscale, tz1, straw, red_t)
+
+
 def build_lod0(data: dict) -> MeshBuilder:
     for min_area in (0.0005, 0.001, 0.002, 0.004, 0.008, 0.015):
         b = MeshBuilder()
         add_ground_grid(b, data, GROUND_GRID_STEPS[0])
         add_ring_wall(b, data, coarse=False)
         add_houses_lod0(b, data, min_area)
+        add_landmarks(b, data, 0)
         if b.tri_count() <= LOD0_LIMIT:
             return b
     return b
@@ -887,6 +972,7 @@ def build_lod1(data: dict) -> MeshBuilder:
     add_ground_grid(b, data, GROUND_GRID_STEPS[1])
     add_ring_wall(b, data, coarse=True)
     add_houses_lod1(b, data)
+    add_landmarks(b, data, 1)
     return b
 
 

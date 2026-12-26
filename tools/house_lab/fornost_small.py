@@ -398,8 +398,43 @@ def add_landmarks(builder: MeshBuilder, town: dict, lod: int) -> None:
     for dx, dz in ((-0.18, 0.12), (0.18, -0.17), (-0.19, -0.21)):
         cylinder(builder, x + dx, z + dz, 0.0, 0.44, 0.035, 5, WOOD)
         cylinder(builder, x + dx, z + dz, 0.25, 0.68, 0.23, 6, GRASS, False, 0.025)
+    if "3877" in town["rooms"]:
+        gx, gz = point(town, centre(town["rooms"]["3877"]))
+        px = gx + (-5.2 / CELL_UNITS) * SCALE
+        dz = (3.6 / CELL_UNITS) * SCALE
+        ph = 3.6 * VERTICAL
+        lh = 4.80 * VERTICAL
+        for sz in (-dz, dz):
+            builder.add_box(px - 0.026, GROUND_LIFT, gz + sz - 0.026, px + 0.026, GROUND_LIFT + ph, gz + sz + 0.026, STONE, CAP)
+        builder.add_box(px - 0.028, GROUND_LIFT + ph - 0.005, gz - 0.165, px + 0.028, GROUND_LIFT + lh - 0.025, gz + 0.165, STONE, CAP)
+        if lod == 0:
+            for cz_off, ch in ((-0.12, 0.028), (0.0, 0.020), (0.12, 0.030)):
+                builder.add_box(px - 0.024, GROUND_LIFT + lh - 0.025, gz + cz_off - 0.024, px + 0.024, GROUND_LIFT + lh - 0.025 + ch, gz + cz_off + 0.024, CAP, STONE)
     if lod != 0:
         return
+    if "3874" in town["rooms"]:
+        jx, jz = point(town, centre(town["rooms"]["3874"]))
+        kx = jx + (-4.0 / CELL_UNITS) * SCALE
+        kz = jz + (4.6 / CELL_UNITS) * SCALE
+        ch = 3.05 * VERTICAL
+        red = srgb_hex("9e2a28")
+        gold = srgb_hex("cfa03a")
+        for ox in (-0.082, 0.082):
+            for oz in (-0.072, 0.072):
+                builder.add_box(kx + ox - 0.008, GROUND_LIFT, kz + oz - 0.008, kx + ox + 0.008, GROUND_LIFT + ch, kz + oz + 0.008, WOOD)
+        builder.add_box(kx - 0.097, GROUND_LIFT + ch, kz - 0.085, kx + 0.097, GROUND_LIFT + ch + 0.035, kz + 0.085, red, gold)
+        builder.add_box(kx - 0.062, GROUND_LIFT + ch + 0.035, kz - 0.052, kx + 0.062, GROUND_LIFT + ch + 0.072, kz + 0.052, gold, red)
+    if "3930" in town["rooms"]:
+        cx, cz = point(town, centre(town["rooms"]["3930"]))
+        px = cx + (-3.4 / CELL_UNITS) * SCALE
+        pz = cz - (3.4 / CELL_UNITS) * SCALE
+        cylinder(builder, px, pz, GROUND_LIFT, GROUND_LIFT + 0.055, 0.085, 8, WOOD, False)
+        cylinder(builder, px, pz, GROUND_LIFT, GROUND_LIFT + 0.025, 0.072, 8, srgb_hex("bfa97c"))
+    if "3915" in town["rooms"]:
+        tx, tz = point(town, centre(town["rooms"]["3915"]))
+        pz = tz - (1.4 / CELL_UNITS) * SCALE
+        cylinder(builder, tx, pz, GROUND_LIFT, GROUND_LIFT + 0.032, 0.125, 8, STONE, False)
+        cylinder(builder, tx, pz, GROUND_LIFT, GROUND_LIFT + 0.022, 0.105, 8, srgb_hex("c8c27a"))
     if "3895" in town["rooms"]:
         lx, lz = point(town, centre(town["rooms"]["3895"]))
         door_x = lx - 0.25 * SCALE
