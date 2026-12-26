@@ -1791,7 +1791,7 @@
   },
   {
    "id": "kit.course_height",
-   "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers()) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
+   "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); under the rock the built lower room has it with or without a way through, FIX.1754) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_kits.py:seat",
    "record": "data/world/side_pieces.bin",
