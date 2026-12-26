@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Reduce traversal CPU while preserving probe order. Record loop visits, probes, query time and walking frame tails."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "exit_lines_smoke and a reference square traversal comparing actual room lists for radius zero, negative positions, overlaps, empty cells and clipped windows."
 deep_check: "ordered near and far queries on the full map, including local frames, changed cells and truncated windows during walking."
+implementers: ["433b1448-0a78-46f6-8f12-cf87da295a9b", "Performance neighbours"]
+stage: "in-progress"
+branch: "claude/perf-neighbours-1226-ee03f7"
+worktree: "perf-neighbours-1226-ee03f7"
+stage_note: "After PERF.232"
+assignment: {"session": "433b1448-0a78-46f6-8f12-cf87da295a9b", "name": "Performance neighbours", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-neighbours-1226-ee03f7", "branch": "claude/perf-neighbours-1226-ee03f7", "started": "2026-12-26T19:28:01Z"}
 ---
 
 # PERF.234 — Visit only the perimeter of each RectIndex.near_point ring
