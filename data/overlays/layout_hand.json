@@ -2011,8 +2011,8 @@
 		},
 		"mume:11485967": {
 			"elevation": 2.3,
-			"local": {"at": [449.0, -34.0, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Warm Ledge (8618), its words: \"To the south a tunnel slopes sharply downward into the depths of the mountain.\", \"Looking down, one can see a large forge cave below.\". today x 448.5 y -34.5 1x1 storey 0 floor 0; after x 448.5 y -34.5 1x1 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -35.0, -1.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+			"local": {"at": [449.0, -33.75, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Warm Ledge (8618), its words: \"The warm floor of this ledge slopes slightly inwards to the middle.\", \"To the south a tunnel slopes sharply downward into the depths of the mountain.\", \"Looking down, one can see a large forge cave below.\". today x 448.5 y -34.5 1x1 storey 0 floor 0; after x 448.5 y -34.5 1x1.5 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -35.0, -1.0]},
+			"size": {"cells": [1.0, 1.5], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:11489126": {
 			"elevation": -1.0
@@ -3481,6 +3481,9 @@
 		},
 		"mume:13149498": {
 			"local": {"at": [505.0, -170.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Vast Dragon's Hoard 116212. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -136.0, 0.0]}
+		},
+		"mume:13156908": {
+			"elevation": 4.5
 		},
 		"mume:13159286": {
 			"local": {"at": [29.0, -40.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak-Narag 15 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -41.0, -2.0]},
