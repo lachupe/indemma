@@ -5,13 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Picture run with #view NAME:13343:eyes:0 completes without timeout and fast test covers rooms_ready cause"}
 topic_plan: "self"
 fast_check: "fast test of rooms_ready cause"
 deep_check: "capture of 13343 and 13355"
-review: {"reviewer": "reviewer-1751-cc02761f", "model": "Gemini", "day": "2026-12-25", "sha": "b9313a076d", "verdict": "land", "check": ["capture_console_smoke", "architecture_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1751.md", "topic": {}, "recorded_by": "unregistered"}
-implementers: ["fixer-1751"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1751"]
+stage: "in-progress"
+branch: "fix/1751-mirdain-ready-1225"
+worktree: "mume3d-bf-1751"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1751", "branch": "fix/1751-mirdain-ready-1225", "started": "2026-12-26T00:14:35Z"}
 ---
 
 # FIX.1751 — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy
