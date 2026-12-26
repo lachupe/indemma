@@ -64,3 +64,7 @@ Findings: storage/topics/bugfixing-1224b/1782-findings.md.
 ## Decisions and evidence
 
 First to cure, because they give the way away today (from FIX.1782): the 14 hidden faces whose door a model draws: 11008 N|11009 S, 11964 W|17795 E, 12400 S|12495 N, 14881 E|15006 W, 1647 N|1648 S (seen: a carved arch round a plain fill), 17242 S|17246 N, 2262 S|2263 N, 2426 N|2430 S, 2545 E|2625 W, 2545 N|2546 S, 2775 E|2777 W, 3130 N|3131 S, 4641 N|4668 S, 9686 E|9714 W. Our cover, the arch and the model's door have to go together until the way is found.
+
+## Decisions and evidence
+
+Built at 5987b4fac7, no bake. Hidden faces showing a doorway before being found: 51 before (14 where a model draws the door, 37 indoor walls), 0 of 411 after. Seen by Bugfixing in pictures: 1648 S, 13226, 17292. Ruling by Bugfixing from ADR 0504: a house with ONLY hidden doors keeps its painted shut door (leaf covers); to be checked that all 32 such faces are of that kind. The earlier note about a model's own door standing behind the cover at 2546 and 11009 was a misreading. No changelog line for this ticket: it would hint at hidden ways.
