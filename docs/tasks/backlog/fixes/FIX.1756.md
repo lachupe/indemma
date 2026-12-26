@@ -25,6 +25,8 @@ Outcome: behind an open doorway underground there is a passage or rock to see, n
 
 A fast test of the count; the two rooms from the eyes, with a strong light and a bright background (nothing drawn shows as the background).
 
+Named checks: face_opening_smoke.
+
 ## Decisions and evidence
 
 116587 (130,-229) leads north to 96671 at (129,-228): no room stands on the cell straight north. 38534 leads south to 38078, far off on the map. Before FIX.1725 the surround's earth filled both openings; main shows the same gap with the surround hidden.
