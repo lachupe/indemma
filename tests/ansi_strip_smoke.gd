@@ -24,6 +24,13 @@ const WORDS: String = "The innkeeper tells you 'It will cost you 26 copper penni
 var failed: bool = false
 
 func run() -> void:
+	var prefix: String = ESC + "[38;5;196;48;2;1;31;0m"
+	var expected: String = "[bgcolor=#011f00][color=#ff0000]X[/color][/bgcolor]"
+	for split_at: int in range(1, prefix.length() + 1):
+		var stream := AnsiText.new()
+		check(stream.to_bbcode(prefix.left(split_at)).is_empty()
+			and stream.to_bbcode(prefix.substr(split_at) + "X") == expected
+			and stream.to_bbcode(ESC + "[0m[2]") == "[lb]2]", "split extended SGR at %d" % split_at)
 	var tell: String = ESC + "[32mThe " + ESC + "[1minnkeeper" + ESC + "[0;32m tells you 'It will cost you 26 copper pennies per day.'" + ESC + "[0m"
 	var bare: String = tell.replace(ESC, "")
 
