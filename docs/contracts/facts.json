@@ -5949,7 +5949,7 @@
   },
   {
    "id": "sight.in_the_way",
-   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), land cutaway (Land: RADIUS 4.0 / WIDENS 0.06 / low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2)",
+   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0; its width is land_vertex.gdshaderinc's CUT_RADIUS / CUT_WIDENS), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2)",
    "stage": "game runtime",
    "owner": "src/runtime/ground/sight_cone.gd",
    "record": "",

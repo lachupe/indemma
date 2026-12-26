@@ -1303,4 +1303,4 @@ func show_glows() -> void:
 		glow.visible = not faded
 
 func blocks(from: Vector3, to: Vector3) -> bool:
-	return SightCone.Model.blocks(pieces, extent, global_transform, from, to)
+	return not pieces.is_empty() and SightCone.Model.blocks(pieces, extent, global_transform, from, to)

@@ -31,11 +31,8 @@ class Model:
 	const MARGIN: float = 0.3
 	const CAP_MARGIN: float = 1.5
 
-	static func middle(feet: Vector3, scale: float = 1.0) -> Vector3:
-		return SightCone.figure(feet, scale)
-
-	static func covers(pieces: Array, from: Vector3, feet: Vector3, scale: float = 1.0) -> bool:
-		var aim: Vector3 = middle(feet, scale)
+	static func covers(pieces: Array, from: Vector3, feet: Vector3) -> bool:
+		var aim: Vector3 = SightCone.figure(feet)
 		for piece: Variant in pieces:
 			if not piece is MeshInstance3D:
 				continue
@@ -48,16 +45,14 @@ class Model:
 				return true
 		return false
 
-	static func blocks(pieces: Array, extent: AABB, placement: Transform3D, from: Vector3, to: Vector3, scale: float = 1.0) -> bool:
-		if pieces.is_empty():
-			return false
+	static func blocks(pieces: Array, extent: AABB, placement: Transform3D, from: Vector3, to: Vector3) -> bool:
 		var inverse: Transform3D = placement.affine_inverse()
 		var margin: float = MARGIN / maxf(placement.basis.get_scale().x, 0.001)
 		var box := AABB(extent.position - Vector3(margin, 0.0, margin), extent.size + Vector3(margin * 2.0, 0.0, margin * 2.0))
-		return box.has_point(inverse * from) or (box.intersects_segment(inverse * from, inverse * middle(to, scale)) != null and covers(pieces, from, to, scale))
+		return box.has_point(inverse * from) or (box.intersects_segment(inverse * from, inverse * SightCone.figure(to)) != null and covers(pieces, from, to))
 
-	static func blocks_box(box: AABB, from: Vector3, to: Vector3, margin: float = CAP_MARGIN) -> bool:
-		var grown: AABB = box.grow(margin)
+	static func blocks_box(box: AABB, from: Vector3, to: Vector3) -> bool:
+		var grown: AABB = box.grow(CAP_MARGIN)
 		return grown.has_point(from) or grown.intersects_segment(from, to) != null
 
 class Wall:
@@ -81,8 +76,6 @@ class Wall:
 		return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
 
 class Land:
-	const RADIUS: float = 4.0
-	const WIDENS: float = 0.06
 	const UNDER_LOW: float = 0.3
 	const FROM_LOW: float = 1.0
 	const FULL_LOW: float = 2.5

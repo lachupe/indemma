@@ -70,11 +70,7 @@ func leaves_rule(rng: RandomNumberGenerator) -> void:
 	check(not SightCone.covers_box(eye, middle, lid_radius, beside), "A lid beside the line is not covered")
 	check(not SightCone.covers_box(eye, middle, 0.0, in_front), "With the rule off no lid is covered")
 	check(SightCone.radius(1.0, true) == 0.0, "Out of the figure's eyes no leaf is left out")
-	var feet := Vector3(3.0, 1.5, -2.0)
-	check(SightCone.Model.middle(feet).is_equal_approx(SightCone.figure(feet)),
-		"A model's line of sight aims at the figure's one middle: %s, %s" % [SightCone.Model.middle(feet), SightCone.figure(feet)])
-	check(SightCone.Model.middle(feet, 0.5).is_equal_approx(SightCone.figure(feet, 0.5)),
-		"A scaled model's line of sight scales the figure's middle")
+	model_aim()
 	var cap := AABB(Vector3(-2.0, 0.0, 6.0), Vector3(4.0, 4.0, 4.0))
 	check(SightCone.Model.blocks_box(cap, Vector3(0.0, 2.0, 16.0), Vector3.ZERO), "A cap between the camera and the figure blocks sight")
 	check(not SightCone.Model.blocks_box(cap, Vector3(20.0, 2.0, 16.0), Vector3(20.0, 0.0, 0.0)), "A cap beside the line does not block sight")
@@ -85,6 +81,20 @@ func leaves_rule(rng: RandomNumberGenerator) -> void:
 	SightCone.Land.cut(mat, false)
 	check(is_equal_approx(float(mat.get_shader_parameter("cut_under")), SightCone.Land.UNDER_HIGH), "Land cut high sets UNDER_HIGH")
 	check((mat.get_shader_parameter("cut_away") as Vector2).is_equal_approx(Vector2(SightCone.Land.FROM_HIGH, SightCone.Land.FULL_HIGH)), "Land cut high sets FROM_HIGH and FULL_HIGH")
+
+func model_aim() -> void:
+	var feet := Vector3(3.0, 1.5, -2.0)
+	var sliver := BoxMesh.new()
+	sliver.size = Vector3(1.0, 0.02, 0.02)
+	var view := MeshInstance3D.new()
+	view.mesh = sliver
+	root.add_child(view)
+	view.global_position = SightCone.figure(feet) + Vector3(0.0, 0.0, 5.0)
+	var from: Vector3 = SightCone.figure(feet) + Vector3(0.0, 0.0, 10.0)
+	check(SightCone.Model.covers([view], from, feet), "A model on the line to the figure's one middle covers it")
+	view.global_position += Vector3.UP * 0.05
+	check(not SightCone.Model.covers([view], from, feet), "A model just over that line does not cover the figure")
+	view.free()
 
 func leaves_materials() -> void:
 	var plain: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)
