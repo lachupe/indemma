@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the whole-map count of walls starting above both floors is 0 or named"}
+topic_plan: "self"
+fast_check: "test_side_frames.py"
+deep_check: "landing gate"
 ---
 
 # FIX.1906 — A wall between two ground rooms hangs in the air where another room stands above one of them (102808 south, 8 walls, most in Angmar)
