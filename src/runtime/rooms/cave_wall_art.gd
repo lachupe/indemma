@@ -30,6 +30,8 @@ static func project(holder: Node3D, middle_local: Vector3, size: Vector2, textur
 	decal.normal_fade = NORMAL_FADE
 	decal.size = Vector3(size.x, REACH * 2.0, size.y)
 	decal.transform = seated if seated != null else Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), middle_local)
+	if seated != null:
+		decal.cull_mask = RenderLayers.PAINTED_ROCK_LAYER
 	holder.add_child(decal)
 	var prepared: String = prepared_for(texture)
 	if prepared.is_empty():
