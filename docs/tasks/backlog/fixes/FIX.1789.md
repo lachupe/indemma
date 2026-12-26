@@ -29,9 +29,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- The step that leaves the ground behind the bank south of 262 under its water level is named.
-- No hand floor puts a dry room under the water beside it: 87 and 760 before, none after (tests/test_hand_floor_water.py). The next bake shows the ground behind the bank south of 262 above 40.875.
-- Closed sides with land under the water level behind the crest: 20 before, 18 after (the next bake confirms). Of the 18, 7 lie within 0.6 of the level or above it, 7 are fall, cliff and valley sides by design, and 4 are faults of other causes, filed apart: 71268, 708, 110809 (dry room sharing no side with the water) and 118771 (side room far under).
+- The cause of the low ground behind the bank south of 262 is named: the hand floors of 87 and 760 (HS.719, HS.725).
+- No hand floor puts a dry room under the water beside it: 87 and 760 before, none after (tests/test_hand_floor_water.py).
+- Closed sides with land under the water level behind the crest: 20 before. 261 and 262 south are cured (their floors are now 41.0, over the water at 40.875); 18 are left. Of those 14 are right as they are (7 within 0.6 of the level or over it, 7 fall, cliff and valley sides) and 4 have other causes, in tickets of their own: 71268, 708, 110809 (a dry room sharing no side with the water) and 118771 (a side room far under).
 
 ## Validation
 
