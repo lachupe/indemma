@@ -553,11 +553,12 @@ func run() -> void:
 	check_rock_cap(land)
 	check_edge()
 	check_far_runs()
+	check_far_bumps()
 	check_far_river()
 	check_rock_kinds()
 	end_test()
 
-func made_up_wide(rock_east: bool = false, sea_east_band: bool = false, kind: String = "sea") -> PackedByteArray:
+func made_up_wide(rock_east: bool = false, sea_east_band: bool = false, kind: String = "sea", dip: bool = false) -> PackedByteArray:
 	var wide: int = 24
 	var deep: int = 20
 	var count: int = wide * deep
@@ -595,6 +596,8 @@ func made_up_wide(rock_east: bool = false, sea_east_band: bool = false, kind: St
 				h = -1.5
 				kinds[k] = FrameLandFile.WATER
 				water[k] = 1
+			if dip and i >= 6 and i < 9 and j < 4:
+				h = 0.0
 			heights.encode_s16(2 * k, int(round(h * 100.0)))
 	raw.append_array(heights)
 	raw.append_array(kinds)
@@ -619,8 +622,6 @@ func check_edge() -> void:
 	var east: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 24)
 	var north: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 0)
 	var south: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 20)
-	var cell: float = (east - west) / 12.0
-	var edge: Dictionary = {}
 	var highest: float = -INF
 	var room_floor: bool = false
 	var farthest: float = 0.0
@@ -628,23 +629,17 @@ func check_edge() -> void:
 		highest = maxf(highest, v.y)
 		farthest = maxf(farthest, maxf(maxf(west - v.x, v.x - east), maxf(north - v.z, v.z - south)))
 		var inside: bool = v.x > west + 0.01 and v.x < east - 0.01 and v.z > north + 0.01 and v.z < south - 0.01
-		var border: bool = not inside and v.x >= west - 0.01 and v.x <= east + 0.01 and v.z >= north - 0.01 and v.z <= south + 0.01
-		if border:
-			var at := Vector2i(roundi(v.x * 100.0), roundi(v.z * 100.0))
-			if not edge.has(at):
-				edge[at] = []
-			(edge[at] as Array).append(v.y)
 		if inside and absf(v.y - (3.0 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND))) < 0.001 and v.x >= west + 10.0 * Grid.SIZE / 2.0 - 0.01 \
 				and v.x <= west + 14.0 * Grid.SIZE / 2.0 + 0.01:
 			room_floor = true
 	var loose: int = 0
-	for v: Vector3 in verts:
-		if v.x >= west - 0.01 and v.x <= east + 0.01 and v.z >= north - 0.01 and v.z <= south + 0.01:
-			continue
-		var at := Vector2i(roundi(clampf(v.x, west, east) * 100.0), roundi(clampf(v.z, north, south) * 100.0))
-		if not (edge.get(at, []) as Array).any(func(y: float) -> bool: return absf(y - v.y) < 0.01):
-			loose += 1
-	check_eq(loose, 0, "past the border the land's own edge goes straight on: no step or gap there")
+	for side: int in range(4):
+		for t: int in range(24 if side < 2 else 20):
+			var along: float = (float(t) + 0.5) * Grid.SIZE / 2.0
+			var at: Vector2 = [Vector2(west + along, north), Vector2(west + along, south), Vector2(west, north + along), Vector2(east, north + along)][side]
+			var out: Vector2 = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT][side]
+			loose += 1 if absf(height_under(verts, at + out * 0.001) - height_under(verts, at - out * 0.001)) > 0.02 else 0
+	check_eq(loose, 0, "past the border the land starts at its own edge's height: no step or gap there")
 	var mid := Vector2(west + east, north + south) * 0.5
 	var far_out: float = FrameLand.FAR * 0.5
 	var north_y: float = height_under(verts, Vector2(mid.x + 0.1, north - far_out))
@@ -721,6 +716,30 @@ func check_far_runs() -> void:
 	check(east_sea, "the sea on four rows of the east border goes on to the horizon along them")
 	check_eq(outside_band, 0, "past the east border, neither the land stretches nor the land corners carry sea")
 	check(nw_corner_sea and sw_corner_sea, "corners whose border point is sea still carry sea to the horizon")
+
+func check_far_bumps() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up_wide(false, true, "sea", true)), "the made-up file with a dip on the north border decodes (%s)" % land.reason)
+	var verts: PackedVector3Array = (FrameLand.make(land, &"w", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], 0)["ground"] as Array)[0]
+	var e: Dictionary = land.entry(&"w")
+	var west: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 0)
+	var east: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 24)
+	var north: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 0)
+	var point: float = Grid.SIZE / 2.0
+	var run: float = float(FrameLand.edge_band(2, 24, 20)) * point
+	var dip_x: float = west + 7.5 * point
+	var at_edge: float = height_under(verts, Vector2(dip_x, north - 0.001))
+	check(absf(at_edge) < 0.05, "a dip on the border starts the far land at its own height (%.2f)" % at_edge)
+	for out: float in [run + 0.5, FrameLand.FAR * 0.5, FrameLand.FAR - 1.0]:
+		var found: Array[float] = []
+		for t: int in range(3, 23):
+			var y: float = height_under(verts, Vector2(west + (float(t) + 0.5) * point, north - out))
+			if absf(y - 3.5) > 0.05:
+				found.append(y)
+		check(found.is_empty(), "no bump of the border is carried %.0f out, past its run-out of %.0f: %s" % [out, run, found])
+	var bank: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + 8.5 * point))
+	var dry: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + 10.5 * point))
+	check(bank > -1.4 and bank < dry - 0.1, "beside water carried on, the far land comes down to it by a bank (%.2f, the land %.2f)" % [bank, dry])
 
 func check_far_river() -> void:
 	var land := FrameLandFile.new()
