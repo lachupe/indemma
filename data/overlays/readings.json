@@ -30,7 +30,7 @@
 			"suppress": ["bed", "crate"],
 			"hand": [
 				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: A Captain's Corner (112243): \"a thick mat of pelts in the centre of the room might serve as a bed\": the mat of pelts where the words put it. Undo: drop this line"},
-				{"prop": "trophy_rack", "pieces": ["orc_trophy_rack"], "anchor": "floor", "at": [0.0, 4.1], "facing": 0.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: A Captain's Corner (112243): \"Several furs, skulls, and other trophies hang on the walls\": the trophies against the north wall. Undo: drop this line"}
+				{"prop": "trophy_rack", "pieces": ["orc_trophy_rack"], "anchor": "floor", "at": [0.0, 6.6], "facing": 180.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: A Captain's Corner (112243): \"Several furs, skulls, and other trophies hang on the walls\": the trophies against the north wall. Undo: drop this line"}
 			]
 		},
 		"mume:9136716": {
@@ -43,7 +43,7 @@
 		},
 		"mume:4267589": {
 			"hand": [
-				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [3.6, 3.6], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Hidden Orkish Outpost (114113): \"A bucket stands in the northeastern corner, filled with a pile of animal bones\": the bones in the north-east corner. Undo: drop this line"}
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [6.2, 6.2], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Hidden Orkish Outpost (114113): \"A bucket stands in the northeastern corner, filled with a pile of animal bones\": the bones in the north-east corner. Undo: drop this line"}
 			]
 		},
 		"mume:10965007": {
@@ -66,20 +66,20 @@
 		},
 		"mume:3832069": {
 			"hand": [
-				{"prop": "weapon_rack:orcish", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [2.2, -4.0], "facing": 180.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Musty Armoury (115606): \"Many of them are filled with various weapons\": weapons stood in a rack on the south wall. Undo: drop this line"}
+				{"prop": "weapon_rack:orcish", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [2.2, -6.8], "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Musty Armoury (115606): \"Many of them are filled with various weapons\": weapons stood in a rack on the south wall. Undo: drop this line"}
 			]
 		},
 		"mume:4776386": {
 			"hand": [
-				{"prop": "weapon_rack:orcish", "pieces": ["outpost_spear_rack"], "anchor": "floor", "at": [-1.8, 4.2], "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"a recess in the northern cliff shelters a stash of food and weapons\": the stash at the north cliff. Undo: drop this line"},
-				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [0.2, 4.3], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"a recess in the northern cliff shelters a stash of food and weapons\": the stash at the north cliff. Undo: drop this line"},
-				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [1.4, 4.3], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"a recess in the northern cliff shelters a stash of food and weapons\": the stash at the north cliff. Undo: drop this line"}
+				{"prop": "weapon_rack:orcish", "pieces": ["outpost_spear_rack"], "anchor": "floor", "at": [-1.8, 6.2], "facing": 180.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"a recess in the northern cliff shelters a stash of food and weapons\": the stash at the north cliff. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [0.2, 6.1], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"a recess in the northern cliff shelters a stash of food and weapons\": the stash at the north cliff. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [1.4, 6.1], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"a recess in the northern cliff shelters a stash of food and weapons\": the stash at the north cliff. Undo: drop this line"}
 			]
 		},
 		"mume:12135575": {
 			"hand": [
-				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [4.2, -1.8], "facing": 0.0, "height": 2.6, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111720): \"A few charred trunks rest against the cliffs\": a charred trunk by the cliff. Undo: drop this line"},
-				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [1.8, -4.2], "facing": 140.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111720): \"A few charred trunks rest against the cliffs\": a charred trunk by the cliff. Undo: drop this line"}
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [5.8, -1.8], "facing": 0.0, "height": 4.5, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111720): \"A few charred trunks rest against the cliffs\": a charred trunk by the cliff. Undo: drop this line"},
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [1.8, -5.8], "facing": 140.0, "height": 4.5, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111720): \"A few charred trunks rest against the cliffs\": a charred trunk by the cliff. Undo: drop this line"}
 			]
 		},
 		"mume:11549047": {
@@ -103,8 +103,8 @@
 				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [2.8, -2.4], "facing": 270.0, "height": 2.8, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111710): \"Scorched giant skulls are impaled on blackened poles lining a cleared path\": a skull on a pole beside the path. Undo: drop this line"},
 				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [-2.0, 2.0], "facing": 90.0, "height": 2.8, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111710): \"Scorched giant skulls are impaled on blackened poles lining a cleared path\": a skull on a pole beside the path. Undo: drop this line"},
 				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [-2.0, -2.4], "facing": 90.0, "height": 2.8, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111710): \"Scorched giant skulls are impaled on blackened poles lining a cleared path\": a skull on a pole beside the path. Undo: drop this line"},
-				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-3.8, 0.8], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111710): \"Charred stumps rise from a valley floor\": a charred stump. Undo: drop this line"},
-				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [1.0, -4.0], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111710): \"Charred stumps rise from a valley floor\": a charred stump. Undo: drop this line"}
+				{"prop": "stumps", "pieces": ["grove_stump_splintered"], "anchor": "floor", "at": [-3.8, 0.8], "facing": 0.0, "height": 0.8, "tint": "#55565c", "evidence": "FEAT.776: Blackened Outpost (111710): \"Charred stumps rise from a valley floor\": a charred stump. Undo: drop this line"},
+				{"prop": "stumps", "pieces": ["grove_stump_cut"], "anchor": "floor", "at": [1.0, -4.0], "facing": 90.0, "height": 0.8, "tint": "#55565c", "evidence": "FEAT.776: Blackened Outpost (111710): \"Charred stumps rise from a valley floor\": a charred stump. Undo: drop this line"}
 			]
 		},
 		"mume:7456347": {
