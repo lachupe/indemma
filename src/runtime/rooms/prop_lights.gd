@@ -1,6 +1,8 @@
 class_name PropLights
 extends RefCounted
 
+const SOURCE_POINT: StringName = &"prop_lamp_source"
+
 const GLOW_SHADER: Shader = preload("res://src/runtime/world/shaders/lamp_glow.gdshader")
 
 const COLOR_STREET := Color(1.0, 0.74, 0.36)
@@ -53,6 +55,7 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"dungeon_hanging_lantern_chain_b": "wall_lantern",
 	"bmh_dwarven_torch_bracket": "torch",
 	"made_torch_sconce": "torch",
+	"beorn_pillar": "torch",
 	"night_torch_post": "torch",
 	"procedural:torch": "torch",
 	"night_brazier": "brazier",
@@ -72,6 +75,7 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"night_troll_cooking_pit": "campfire",
 	"procedural:campfire": "campfire",
 	"single_hearth_stone": "hearth",
+	"beorn_hearth": "hearth",
 	"bmh_dwarven_fireplace": "hearth",
 	"next_hut_hearth_fire_pit": "hearth",
 	"procedural:hearth": "hearth",
@@ -105,6 +109,10 @@ static func kind_of(laid: Array[String]) -> String:
 			return PIECE_KINDS[name]
 	return ""
 
+static func source_effect(mesh: Node) -> bool:
+	var fire := mesh.get_parent() as FireView
+	return fire != null and fire.has_meta(SOURCE_POINT)
+
 static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapRoomView, item_state: String) -> void:
 	if holder == null or extent.size == Vector3.ZERO:
 		return
@@ -118,7 +126,12 @@ static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapR
 	var night_only: bool = bool(spec["night"]) and sky == BakedRooms.OPEN
 	var center: Vector3 = extent.get_center()
 	var at := Vector3(center.x, extent.position.y + extent.size.y * float(spec["at"]), center.z)
-	if spec.has("fire") and holder.find_children("*", "FireView", true, false).is_empty():
+	var fires: Array[Node] = holder.find_children("*", "FireView", true, false)
+	for child: Node in fires:
+		if child.has_meta(SOURCE_POINT):
+			at = NatureMeshes.relative_transform(child as Node3D, holder).origin
+			break
+	if spec.has("fire") and fires.is_empty():
 		var span: float = clampf(maxf(extent.size.x, extent.size.z), 0.25, 1.4)
 		var fire_kind: String = str(spec["fire"])
 		var scale_w: float = 0.42 if fire_kind == "campfire" else (0.36 if fire_kind == "hearth" else 0.45)

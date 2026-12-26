@@ -33794,8 +33794,8 @@
 		},
 		{
 			"id": "house-parts-beorn-farm",
-			"name": "Beorn's farm: stable, barn, byre, shed, granary and straw skep, each with a near, a middle and a far model",
-			"author": "modelled by the project with tools/house_lab/beorn_farm.py and beorn_yard.py",
+			"name": "Beorn's farm: stable, barn, byre, shed, granary, straw skep, hearth, torch pillar and sleeping platform, each with a near, a middle and a far model",
+			"author": "modelled by the project with tools/house_lab/beorn_farm.py, beorn_yard.py and beorn_interior.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
@@ -33806,7 +33806,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Geometry and original vertex colours baked into an embedded palette texture shared by all three levels of each model (tools/house_lab/beorn_paint.py). Every trunk is 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm; python3 -m tools.house_lab.beorn_yard"
+				"Geometry and original vertex colours baked into an embedded palette texture shared by all three levels of each model (tools/house_lab/beorn_paint.py). The outbuilding wall trunks are 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm; python3 -m tools.house_lab.beorn_yard; python3 -m tools.house_lab.beorn_interior"
 			]
 		},
 		{
