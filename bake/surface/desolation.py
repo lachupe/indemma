@@ -248,6 +248,7 @@ def census_line(census):
         census["unmapped"])
 
 
+@code_ran.memo(2, key=lambda records: id(records))
 def states(records):
     return {str(rid): (r["state"], tuple(r["marks"])) for rid, r in records.items()}
 

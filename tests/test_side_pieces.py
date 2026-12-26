@@ -1836,3 +1836,31 @@ class CrownCells(unittest.TestCase):
         world = pw.make_world(rooms)
         with mock.patch("bake.side_pieces.crown_cells.crowned", return_value={}):
             self.assertEqual(crown_cells.faced(world, edges), set())
+
+
+class SidePlanCacheAndWords(unittest.TestCase):
+    def test_sky_stamp_does_not_mutate_loaded_rooms(self):
+        from bake.inputs import sky as room_sky
+        mm = {1: {"name": "Field", "desc": "Grass.", "terrain": "FIELD", "server": "1", "exs": {}, "xf": {}}}
+        stamped = room_sky.stamp(mm)
+        self.assertNotIn("sky", mm[1])
+        self.assertEqual(stamped[1]["sky"], room_sky.OPEN)
+
+    def test_words_of_matches_cached_and_unpunctuated_texts(self):
+        rooms = {
+            "a": room(0, 0, "FIELD", "A sheer cliff rises to the north. Boulders lie scattered."),
+            "b": room(0, 1, "FIELD", "Thick brambles crowd the ground."),
+            "c": room(1, 0, "FIELD", "Loose fallen"),
+            "d": room(1, 1, "FIELD", "trees block the path."),
+        }
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        e1 = closed("a", "north", "b", "south")
+        w1, s1 = sc.words_of(world, e1)
+        self.assertIn("cliff_face", w1)
+        self.assertIn("boulder_field", w1)
+        self.assertIn("bramble", w1)
+        self.assertEqual(sc.words_of(world, e1), (w1, s1))
+        e2 = closed("c", "north", "d", "south")
+        w2, _ = sc.words_of(world, e2)
+        self.assertIn("deadfall", w2)

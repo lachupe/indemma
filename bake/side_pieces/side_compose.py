@@ -158,6 +158,10 @@ WORD_KINDS = [
     ("gully", r"gullys?|gullies|" + HOLLOW_GROUND),
 ]
 WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in WORD_KINDS]
+_WORD_ANY = re.compile("|".join(r"\b(?:%s)\b" % rx for _, rx in WORD_KINDS))
+_NONBUILT_RES = [(i, k, rx) for i, (k, rx) in enumerate(WORD_RES) if k not in BUILT]
+_NONBUILT_ANY = re.compile("|".join(r"\b(?:%s)\b" % rx for k, rx in WORD_KINDS if k not in BUILT))
+_PUNCT_END = (".", "!", "?", ";", ":", ",")
 ORNAMENTS = [("keystone", r"keystones?"), ("sign", r"signs?|signboards?"), ("lantern", r"lanterns?|lamps?"), ("skulls", r"skulls?"),
              ("carving", r"carv\w+|carved")]
 ORNAMENT_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in ORNAMENTS]
@@ -338,21 +342,40 @@ def faces_of(world, e):
     return out
 
 
+def _whole_matches(cache, text):
+    found = cache.get(text)
+    if found is None:
+        found = {k: 2.0 - 0.01 * i for i, k, rx in _NONBUILT_RES if rx.search(text)} if text and _NONBUILT_ANY.search(text) else {}
+        cache[text] = found
+    return found
+
+
 def words_of(world, e):
     """({kind: weight} of the words, the sentences). Side sentences of either face count strong, the descriptions weak; built kinds only from
     the side sentences (D4)."""
-    side_text, whole = [], []
+    side_text, whole_parts = [], []
     for _, room, side in faces_of(world, e):
         side_text.append(sentences_for(room, side))
-        whole.append((room.get("text") or "").lower())
+        whole_parts.append((room.get("text") or "").lower())
     side_text.append((e.get("portal") or {}).get("told") or "")
-    side_text, whole = " ".join(side_text).strip(), " ".join(whole)
+    side_text = " ".join(side_text).strip()
     found = {}
-    for i, (kind, rx) in enumerate(WORD_RES):
-        if rx.search(side_text):
-            found[kind] = 8.0 - 0.1 * i
-        elif kind not in BUILT and rx.search(whole):
-            found[kind] = 2.0 - 0.01 * i
+    if side_text and _WORD_ANY.search(side_text):
+        for i, (kind, rx) in enumerate(WORD_RES):
+            if rx.search(side_text):
+                found[kind] = 8.0 - 0.1 * i
+    if len(whole_parts) == 1 or all(not p.strip() or p.rstrip().endswith(_PUNCT_END) for p in whole_parts[:-1]):
+        cache = world.setdefault("_whole_words", {})
+        for part in whole_parts:
+            for kind, weight in _whole_matches(cache, part).items():
+                if kind not in found:
+                    found[kind] = weight
+    else:
+        whole = " ".join(whole_parts)
+        if whole and _NONBUILT_ANY.search(whole):
+            for i, kind, rx in _NONBUILT_RES:
+                if kind not in found and rx.search(whole):
+                    found[kind] = 2.0 - 0.01 * i
     return found, side_text
 
 
@@ -1382,7 +1405,7 @@ def write_sides(result, path, off=()):
            "counts": result["counts"], "runs": result["runs"], "sides": result["sides"], "off": sorted(str(r) for r in off)}
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
-        json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
+        handle.write(json.dumps(doc, separators=(",", ":"), sort_keys=True))
 
 
 def load_plates(map_path, world):

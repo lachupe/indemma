@@ -1188,7 +1188,7 @@ def write(path, result, framed=(), memo=None):
     with open(path, "wb") as handle:
         handle.write(data)
     with gzip_writer(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt") as handle:
-        json.dump(ways_doc(result, framed), handle, separators=(",", ":"))
+        handle.write(json.dumps(ways_doc(result, framed), separators=(",", ":")))
     return data
 
 
