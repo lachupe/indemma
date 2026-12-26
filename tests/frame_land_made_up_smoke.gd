@@ -314,6 +314,61 @@ func check_ground_under_walls() -> void:
 		check_eq(teeth, 0, "No wedge stands or falls along a wall")
 		check(is_equal_approx(foot, across), "The step down from a room's floor reaches the ground (%s, floor %s)" % [foot, plate])
 
+func socket_file(low: float) -> PackedByteArray:
+	var frames: Dictionary = {"f": {"west": 0, "north": 0, "wide": 2, "deep": 3, "offset": 0, "count": 384, "base": -8.0, "storeys": [0, 0],
+			"bodies": []}}
+	var head: PackedByteArray = JSON.stringify({"schema": FrameLandFile.SCHEMA, "per": 8, "level_height": 4.6, "families": ["rock"],
+			"frames": frames}).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("FLND".to_ascii_buffer())
+	var size := PackedByteArray()
+	size.resize(4)
+	size.encode_u32(0, head.size())
+	raw.append_array(size)
+	raw.append_array(head)
+	var heights := PackedByteArray()
+	heights.resize(768)
+	var kinds := PackedByteArray()
+	for row: int in range(24):
+		for column: int in range(16):
+			var open: bool = column < 8
+			heights.encode_s16(2 * (row * 16 + column), roundi((low - 0.25 * (row - 8)) * 100.0) if open else 0)
+			kinds.append(FrameLand.OPEN if open else FrameLand.ROOM)
+	raw.append_array(heights)
+	raw.append_array(kinds)
+	var none := PackedByteArray()
+	none.resize(384 * 3)
+	raw.append_array(none)
+	return raw
+
+func check_ground_beside_socket() -> void:
+	for low: float in [-4.0, -1.0]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(socket_file(low)), "the socket file decodes (%s)" % land.reason)
+		var entry: Dictionary = land.entry(&"f")
+		var near: float = FrameLand.window_x(entry, 8, Vector3i.ZERO, 6)
+		var lifted: float = FrameLand.window_x(entry, 8, Vector3i.ZERO, 7)
+		var side: float = FrameLand.window_x(entry, 8, Vector3i.ZERO, 8)
+		var first: float = FrameLand.window_z(entry, 8, Vector3i.ZERO, 9)
+		var last: float = FrameLand.window_z(entry, 8, Vector3i.ZERO, 15)
+		var holes: Array[Dictionary] = [{"rect": Rect2(side, FrameLand.window_z(entry, 8, Vector3i.ZERO, 0), 16.0, 48.0), "floor": 0.0,
+				"socket": true}]
+		var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, FrameLand.floors_of(holes))["ground"]
+		var verts: PackedVector3Array = ground[0]
+		var norms: PackedVector3Array = ground[1]
+		var wedges: int = 0
+		var faces: int = 0
+		for start: int in range(0, verts.size(), 3):
+			var middle: Vector3 = (verts[start] + verts[start + 1] + verts[start + 2]) / 3.0
+			if middle.z < first or middle.z > last or absf(norms[start].y) > 0.5:
+				continue
+			if absf(norms[start].z) > 0.5 and middle.x > near and middle.x < side:
+				wedges += 1
+			elif absf(norms[start].x) > 0.5 and is_equal_approx(middle.x, lifted):
+				faces += 1
+		check_eq(wedges, 0, "No wedge stands or falls beside a socket's graded ground (land %s)" % low)
+		check_eq(faces > 0, low < -2.0, "A step too high to join stands as a face, a lower one is a slope (land %s)" % low)
+
 func check_socket() -> void:
 	var plots := PackedByteArray([FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROOM, FrameLand.OPEN])
 	var heights := PackedFloat32Array([-2.0, 6.0, -0.5, 3.0])
@@ -416,6 +471,7 @@ func run() -> void:
 	check_socket()
 	check_open_corners()
 	check_ground_under_walls()
+	check_ground_beside_socket()
 	check_plot_datum()
 	check_dry_shore()
 	check_step_seam()
