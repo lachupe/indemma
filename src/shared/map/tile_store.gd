@@ -55,6 +55,7 @@ var rock_of: Dictionary[String, String] = {}
 var formation_kinds: Array = []
 var layers: Array = [""]
 var opened: FileAccess = null
+var faults: int = 0
 var variant: bool = false
 var strings: PackedStringArray = []
 var tile_rows := PackedByteArray()
@@ -66,6 +67,10 @@ var _fields_lock := Mutex.new()
 var _fields: Dictionary[String, Dictionary] = {}
 var _tiles_lock := Mutex.new()
 var _tiles: Dictionary[String, Dictionary] = {}
+var _faces_lock := Mutex.new()
+var _faces: Dictionary[String, TriangleMesh] = {}
+var _faces_alive: Dictionary[String, WeakRef] = {}
+var faces_made_on_main: int = 0
 var _tile_order: PackedStringArray = []
 
 static func of(catalogue: Object) -> TileStore:
@@ -224,6 +229,7 @@ func material_key(index: int) -> String:
 
 func fault(why: String) -> void:
 	_read_lock.lock()
+	faults += 1
 	var first: bool = not _warned.has(why)
 	_warned[why] = true
 	_read_lock.unlock()
@@ -279,6 +285,34 @@ func kept_tile(key: String, row: Array, most: int, tags: Array[int] = EVERY_SECT
 		_tile_order.remove_at(0)
 	_tiles_lock.unlock()
 	return found
+
+func held_faces(key: String) -> TriangleMesh:
+	_faces_lock.lock()
+	var held: TriangleMesh = _faces.get(key)
+	if held == null and _faces_alive.has(key):
+		held = _faces_alive[key].get_ref()
+	_faces_lock.unlock()
+	return held
+
+## Every tile's triangles let go, as in a fresh run; a test starts its measure from here.
+func forget_faces() -> void:
+	_faces_lock.lock()
+	_faces.clear()
+	_faces_alive.clear()
+	_faces_lock.unlock()
+
+func kept_faces(key: String, most: int, make: Callable) -> TriangleMesh:
+	var held: TriangleMesh = held_faces(key)
+	if held != null:
+		return held
+	held = make.call()
+	_faces_lock.lock()
+	_faces[key] = held
+	_faces_alive[key] = weakref(held)
+	while _faces.size() > most:
+		_faces.erase(_faces.keys()[0])
+	_faces_lock.unlock()
+	return held
 
 static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Array[int] = EVERY_SECTION,
 		unpack: Callable = Callable()) -> Dictionary:

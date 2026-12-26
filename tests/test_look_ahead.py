@@ -431,6 +431,14 @@ class InTheCopy(Red, unittest.TestCase):
         self.assertIn("[c] left out: it reads what b never made", found)
         self.assertIn("[f] held", found)
 
+    def test_an_earlier_step_the_red_one_overtook_is_looked_at_too(self):
+        """d was red beside b, which never ended: b and c are run for their own faults, and neither is called lost."""
+        found = self.inside(first="d")
+        self.assertIn("b is crooked", found)
+        self.assertIn("c leans on b", found)
+        self.assertIn("[d] CRASHED: the bake's own failure, not run again", found)
+        self.assertNotIn("[a]", found)
+
     def test_a_held_step_hands_the_mark_of_the_first_fault_on(self):
         """c reads b's file and holds, z reads c's pieces and is red: z may follow from b."""
         work = look_ahead.work_of(self.one)

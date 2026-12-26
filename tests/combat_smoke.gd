@@ -913,16 +913,16 @@ func bash_checks() -> void:
 	var lines: Array[String] = []
 	director.step_refused.connect(func(words: String) -> void: lines.append(words))
 	feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "door-closed", "target": "door"})
-	check(actor.actions.acting == "stumble" and lines == ["Closed"], "a closed door balks and gives the line its words")
+	check(actor.actions.acting == "stumble" and lines == ["The door is closed"], "a closed door balks and gives the line its words")
 	check(not actor.action_clips.get("stumble") in hits, "with no hit clip: %s" % str(actor.action_clips.get("stumble")))
 	check("Closed" in words_of(director), "which also float beside the player")
 	await until_idle(actor)
 	vitals.receive("Char.Vitals", {"position": "sleeping"})
 	await until_idle(actor)
 	feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "sleeping"})
-	check(actor.actions.acting != "stumble" and lines.back() == "Asleep", "asleep, the figure does not jump up to stagger")
+	check(actor.actions.acting != "stumble" and lines.back() == "Wake up first", "asleep, the figure does not jump up to stagger")
 	feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "fighting"})
-	check(lines.back() == "Engaged!", "the engaged refusal gives the line its word too")
+	check(lines.back() == "Engaged — flee to leave", "the engaged refusal gives the line its word too")
 	await end_fight(room)
 
 func cast_checks() -> void:

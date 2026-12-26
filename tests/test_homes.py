@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import math
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 
-from tools.house_lab import homes, part_mesh
+from tools.house_lab import homes, outer_homes, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 PIECES = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
@@ -91,6 +92,15 @@ class HomesTest(unittest.TestCase):
                                     inside = abs(x - at[0]) < row["size"][0] / 2 and abs(z - at[1]) < row["size"][2] / 2
                                     self.assertFalse(inside, (kind, side, row["key"], turn))
 
+    def test_open_gables_get_a_gable_window_and_doors_clear_the_thatch_eave(self):
+        for kind in ("hut", "cabin"):
+            spec = homes.table()["types"][kind]
+            self.assertGreaterEqual(spec["high"], homes.table()["doors"]["home"][1] + 0.35, kind)
+        doc = homes.laid(homes.Look("cabin", 7.8, 4.8, 2.5, "long", "home", 0.0, "log", "", "6e5644", "5f7358", "", ("gable", "gable"), False, False, "ridge", "", ("back", "left", "right")), "space:test", "south")
+        gable_windows = [row for row in doc["placements"] if row["key"].endswith(("gable_window/xn", "gable_window/xp"))]
+        self.assertEqual(len(gable_windows), 2)
+        self.assertTrue(any(row["key"].endswith("/door-hood") for row in doc["placements"]))
+
     def test_only_the_foot_reaches_below_the_floor_and_it_goes_deep(self):
         for kind in homes.table()["types"]:
             for seed in SEEDS[:6]:
@@ -105,6 +115,85 @@ class HomesTest(unittest.TestCase):
                 for part, low in deep.items():
                     if part not in GROUND:
                         self.assertGreaterEqual(low, SILLS.get(part, 0.0), (kind, seed, part))
+
+    def test_described_rough_home_windows_follow_rooms_and_cut_all_wall_layers(self):
+        rooms = {
+            "entry": {"text": "Old house . The wooden home has seen its best times. A fireplace stands on the western wall connected to the chimney.",
+                      "exits": {"north": {"target": "kitchen"}, "up": {"target": "bedroom"}}},
+            "kitchen": {"text": "Kitchen . Two small windows open onto a view of the front yard.", "exits": {"south": {"target": "entry"}}},
+            "bedroom": {"text": "Bedroom . A window on the northern wall provides a view to the yard.", "exits": {"down": {"target": "entry"}}},
+        }
+        look = replace(homes.look_of("cabin", "test", rooms["entry"]["text"]), length=8.6, depth=4.6, shift=1.0)
+        look = outer_homes.rough_room_windows(look, "entry", rooms, "east")
+        self.assertEqual(look.window_groups, (homes.WindowGroup("front", 2, 1, 0), homes.WindowGroup("right", 1, 0, 1)))
+        self.assertEqual(look.chimney, "back")
+        doc = outer_homes.open_home_plan(look, "space:test", True, list(rooms), "east")
+        saved = json.loads(json.dumps(doc["look"]))
+        restored = homes.Look.from_saved(saved)
+        self.assertEqual(restored, look)
+        self.assertEqual(homes.laid(restored, saved["seed"], doc["door_side"])["placements"], homes.laid(look, saved["seed"], "east")["placements"])
+        rows = doc["placements"]
+        self.assertFalse(any(row["part"] == "door_leaf" for row in rows))
+        self.assertTrue(all(row["origin"][0] < -look.depth / 2 for row in rows if row["part"] == "chimney"))
+        frames = [row for row in rows if "/window/" in row["key"]]
+        self.assertEqual(len(frames), 12)
+        centers = [np.mean([row["origin"] for row in frames[i:i + 4]], axis=0) for i in range(0, len(frames), 4)]
+        self.assertTrue(all(center[2] < doc["door_foot"][2] for center in centers[:2]))
+        self.assertGreater(centers[2][1], look.high)
+        self.assertLess(centers[2][2], -look.length / 2)
+        triangles = []
+        for row in rows:
+            if row["shape"] != "hull":
+                continue
+            points = np.array([homes.turned(point, row["yaw"]) for point in row["points"]]) + row["origin"]
+            triangles.extend((points[face[0]], points[face[i]], points[face[i + 1]]) for face in row["faces"] for i in range(1, len(face) - 1))
+        a, b, c = np.array(triangles).transpose(1, 0, 2)
+        u, v = b - a, c - a
+
+        def clear(start, direction):
+            q = np.cross(direction, v)
+            det = (u * q).sum(axis=1)
+            valid = np.abs(det) > 1e-8
+            inv = np.divide(1, det, out=np.zeros_like(det), where=valid)
+            delta = start - a
+            x = (delta * q).sum(axis=1) * inv
+            q = np.cross(delta, u)
+            y = (q * direction).sum(axis=1) * inv
+            t = (v * q).sum(axis=1) * inv
+            return not np.any(valid & (x >= 0) & (y >= 0) & (x + y <= 1) & (t > 0) & (t < 1))
+
+        for i, center in enumerate(centers):
+            direction = np.array((1, 0, 0) if i < 2 else (0, 0, -1))
+            along = np.array((0, 0, 1) if i < 2 else (1, 0, 0))
+            for x in (-0.2, 0.0, 0.2):
+                for y in (-0.2, 0.0, 0.2):
+                    start = center - direction * 0.5 + along * x + np.array((0, y, 0))
+                    self.assertTrue(clear(start, direction), (center, x, y))
+        for y in (0.6, 1.0, 1.5, 1.9):
+            self.assertTrue(clear(np.array(doc["door_foot"]) + np.array((-0.5, y, 0)), np.array((1, 0, 0))))
+
+    def test_words_govern_windows_chimney_mud_patch_and_wear(self):
+        hut = homes.plan("hut", "space:test-8558", "west", "has no windows or other exits except from the broken door. very primitive")
+        self.assertFalse([r for r in hut["placements"] if r["part"] in ("home_window", "window_pane", "home_chimney")])
+        self.assertTrue([r for r in hut["placements"] if r["part"] == "home_broken_door"])
+        cab = homes.plan("cabin", "space:test-8527", "west", "no windows here, except a small one on the northern side. floor is rotten")
+        panes = [r for r in cab["placements"] if r["part"] == "window_pane"]
+        self.assertEqual(len(panes), 1)
+        self.assertEqual(panes[0]["yaw"], 180.0)
+        pair = homes.plan("cabin", "space:test-109566", "west", "one window each on the northern and southern walls")
+        self.assertEqual(sorted(r["yaw"] for r in pair["placements"] if r["part"] == "window_pane"), [0.0, 180.0])
+        mud = homes.plan("hut", "space:test-18765", "north", "coarse timbers form the frame. between the timbers lies mud")
+        self.assertEqual(mud["look"]["wall"], "mud")
+        self.assertTrue([r for r in mud["placements"] if r["material"] == "clay"])
+        shack = homes.plan("hut", "space:test-14358", "east", "tiny shack built in a hurry, with pieces of wood in different stages of decay. several holes in the wall. floor is made of dirt")
+        self.assertEqual(shack["look"]["wall"], "patch")
+        self.assertFalse([r for r in shack["placements"] if r["part"] in ("home_foot", "home_chimney", "home_window", "plinth")])
+        self.assertTrue([r for r in shack["placements"] if r["part"] == "board" and r["shape"] == "hull"])
+        holed = homes.plan("cabin", "space:test-13880", "west", "holes in the roof and rotted walls of wood")
+        self.assertTrue([r for r in holed["placements"] if "rafter" in r["key"] and r["shape"] == "hull"])
+        self.assertFalse([r for r in holed["placements"] if r["part"] in ("home_hole", "home_roof_patch")])
+        byre = homes.laid(homes.Look("byre", 9.4, 4.4, 3.0, "long", "barn", 0.0, "log", "", "6e5644", "5f7358", "", ("half", "half"), False, False, "", "", ("back", "right")), "space:test-1390", "north")
+        self.assertFalse([r for r in byre["placements"] if "brace" in r["key"]])
 
 
 if __name__ == "__main__":

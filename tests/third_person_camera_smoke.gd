@@ -1,24 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The third-person camera's rules against the land (FIX.558; the user, 2026-11-18: "I would expect I can lower the camera
-# to have a view upwards the slope", "It should be possible to zoom in almost to the char and rotate around"; FEAT.309
-# job A, 2026-11-17: "aggressively zooms in as soon as there is some object pushing it inside"), on made-up land and
-# pieces, no map:
-#   - A thin thing in the line (a tree, a side's rock pieces) moves the camera no way: its distance and tilt stay as the
-#     player set them over a walk past it (they are cleared from sight, SightClear).
-#   - The land in the line (a hill, a cliff close behind) moves it in along its own line, never lifts it: the tilt stays
-#     the player's; it waits for the land to stay (no pumping past a row of hillocks), its eye never inside the land on
-#     the way in (where the way passes through it the eye is put in front at once), and stands in front of the land with
-#     its line to the figure clear; the land gone, it goes back out no faster than its speed.
-#   - No fixed least tilt over the local ground: walking up a slope the player tilts the camera below the figure's level
-#     and it stands there at its distance, looking up the slope; over any land, at any tilt and zoom the player has, the
-#     eye is never in the ground and the line to the figure is clear or the land's cut is on.
-#   - The wheel comes in to about a body length off the figure, where it still turns freely; and it stops at the wall:
-#     held in by a cliff, a notch out grows no zoom, and a notch in comes in at once.
-#
-#   ./run.sh --headless --script tests/third_person_camera_smoke.gd
-
 const DT: float = 1.0 / 60.0
 const TILT: float = 0.27
 const SIZE: float = 36.0
