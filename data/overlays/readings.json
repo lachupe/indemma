@@ -3,6 +3,182 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:6345230": {
+			"suppress": ["shackles"],
+			"hand": [
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "south", "along": 0.12, "off": 0.3, "up": 1.4, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42146): \"A half dozen sets of chains and manacles hang from the southern wall\": one of the six sets of chains. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "south", "along": 0.27, "off": 0.3, "up": 1.4, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42146): \"A half dozen sets of chains and manacles hang from the southern wall\": one of the six sets of chains. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "south", "along": 0.42, "off": 0.3, "up": 1.4, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42146): \"A half dozen sets of chains and manacles hang from the southern wall\": one of the six sets of chains. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "south", "along": 0.58, "off": 0.3, "up": 1.4, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42146): \"A half dozen sets of chains and manacles hang from the southern wall\": one of the six sets of chains. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "south", "along": 0.73, "off": 0.3, "up": 1.4, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42146): \"A half dozen sets of chains and manacles hang from the southern wall\": one of the six sets of chains. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["arcane_chain_hanging_a"], "anchor": "wall", "side": "south", "along": 0.88, "off": 0.3, "up": 1.4, "facing": 0.0, "height": 0.95, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42146): \"A half dozen sets of chains and manacles hang from the southern wall\": one of the six sets of chains. Undo: drop this line"}
+			]
+		},
+		"mume:6680356": {
+			"hand": [
+				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42150): \"Small niches in the walls hold the skulls of vanquished foes\": a niche of skulls. Undo: drop this line"},
+				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42150): \"Small niches in the walls hold the skulls of vanquished foes\": a niche of skulls. Undo: drop this line"},
+				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "south", "along": 0.3, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42150): \"Small niches in the walls hold the skulls of vanquished foes\": a niche of skulls. Undo: drop this line"},
+				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "south", "along": 0.7, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Uruk Cave (42150): \"Small niches in the walls hold the skulls of vanquished foes\": a niche of skulls. Undo: drop this line"}
+			]
+		},
+		"mume:9151319": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.0, 4.6], "facing": 25.0, "height": 0.3, "tint": "none", "evidence": "FEAT.799: Foul Chamber (42149): \"The entire floor is littered with remains of orkish meals\": bones of orc meals. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [3.6, 5.2], "facing": 110.0, "height": 0.3, "tint": "none", "evidence": "FEAT.799: Foul Chamber (42149): \"The entire floor is littered with remains of orkish meals\": bones of orc meals. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.4, -4.2], "facing": 200.0, "height": 0.3, "tint": "none", "evidence": "FEAT.799: Foul Chamber (42149): \"The entire floor is littered with remains of orkish meals\": bones of orc meals. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [4.8, -4.6], "facing": 320.0, "height": 0.3, "tint": "none", "evidence": "FEAT.799: Foul Chamber (42149): \"The entire floor is littered with remains of orkish meals\": bones of orc meals. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [0.6, 3.2], "facing": 70.0, "height": 0.3, "tint": "none", "evidence": "FEAT.799: Foul Chamber (42149): \"The entire floor is littered with remains of orkish meals\": bones of orc meals. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-6.0, 2.6], "facing": 100.0, "height": 0.5, "tint": "none", "evidence": "FEAT.799: Foul Chamber (42149): \"with the trophies - mostly small, worthless items - the Uruks have taken from their victims\": a heap of trophies. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [2.4, -5.8], "facing": 350.0, "height": 0.5, "tint": "none", "evidence": "FEAT.799: Foul Chamber (42149): \"with the trophies - mostly small, worthless items - the Uruks have taken from their victims\": a heap of trophies. Undo: drop this line"}
+			]
+		},
+		"mume:15942217": {
+			"hand": [
+				{"prop": "corpse", "pieces": ["skeleton_lying_humanoid"], "anchor": "floor", "at": [-4.6, 3.8], "facing": 65.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37850): \"There are bloated troll corpses, and some others which look more like orcs\": one of the dead. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["skeleton_lying_humanoid"], "anchor": "floor", "at": [4.2, 4.4], "facing": 150.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37850): \"There are bloated troll corpses, and some others which look more like orcs\": one of the dead. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["skeleton_lying_humanoid"], "anchor": "floor", "at": [-4.8, -3.6], "facing": 20.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37850): \"There are bloated troll corpses, and some others which look more like orcs\": one of the dead. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-1.8, 5.6], "facing": 40.0, "height": 0.7, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37850): \"Everywhere there are bones and the remains of carcasses\": bones and remains. Undo: drop this line"}
+			]
+		},
+		"mume:14770799": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.0, 4.4], "facing": 35.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37851): \"Bones and pieces of orc and troll carcasses are scattered everywhere\": scattered bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [4.6, -4.2], "facing": 125.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37851): \"Bones and pieces of orc and troll carcasses are scattered everywhere\": scattered bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.2, -4.8], "facing": 300.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37851): \"Bones and pieces of orc and troll carcasses are scattered everywhere\": scattered bones. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["skeleton_lying_humanoid"], "anchor": "floor", "at": [4.2, 4.6], "facing": 110.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37851): \"Bones and pieces of orc and troll carcasses are scattered everywhere\": part of a carcass. Undo: drop this line"}
+			]
+		},
+		"mume:620843": {
+			"hand": [
+				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "south", "along": 0.16, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: The Royal Way (37976): \"On the southern wall, among the foul scratches and coal marks, a relief has survived\": foul scratches beside the relief. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "south", "along": 0.84, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: The Royal Way (37976): \"On the southern wall, among the foul scratches and coal marks, a relief has survived\": foul scratches beside the relief. Undo: drop this line"}
+			]
+		},
+		"mume:11364407": {
+			"hand": [
+				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "north", "along": 0.16, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: The Royal Way (37977): \"A large carving on the northern wall seems to have attracted the \"attentions\" of the Uruks\": scratches about the carving. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "north", "along": 0.84, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: The Royal Way (37977): \"A large carving on the northern wall seems to have attracted the \"attentions\" of the Uruks\": scratches about the carving. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_defaced-dwarven-relief"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.25, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.799: The Royal Way (37977): \"crude scratches which utterly ruined the former beauty of this place\": ruined Dwarven work. Undo: drop this line"}
+			]
+		},
+		"mume:2847601": {
+			"suppress": ["archway"],
+			"hand": [
+				{"prop": "mural", "pieces": ["mural_defaced-dwarven-relief"], "anchor": "wall", "side": "east", "along": 0.18, "off": 0.25, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.799: The Royal Way (37947): \"the wanton destruction which was perpetrated on the Dwarven artwork that once filled this corridor\": destroyed artwork. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_defaced-dwarven-relief"], "anchor": "wall", "side": "east", "along": 0.82, "off": 0.25, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.799: The Royal Way (37947): \"the wanton destruction which was perpetrated on the Dwarven artwork that once filled this corridor\": destroyed artwork. Undo: drop this line"}
+			]
+		},
+		"mume:7140775": {
+			"suppress": ["archway"],
+			"hand": [
+				{"prop": "mural", "pieces": ["mural_defaced-dwarven-relief"], "anchor": "wall", "side": "south", "along": 0.15, "off": 0.25, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.799: The Royal Way (37995): \"amid the wanton destruction, some of the original carvings have survived\": destruction beside the surviving carving. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_defaced-dwarven-relief"], "anchor": "wall", "side": "south", "along": 0.85, "off": 0.25, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.799: The Royal Way (37995): \"amid the wanton destruction, some of the original carvings have survived\": destruction beside the surviving carving. Undo: drop this line"}
+			]
+		},
+		"mume:3906517": {
+			"suppress": ["hearth"]
+		},
+		"mume:12045328": {
+			"suppress": ["archway", "barrel"],
+			"hand": [
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [3.8, 3.6], "facing": 35.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: A Supply Room (37081): \"there seems to be nothing left save for bits of shattered barrels and some tattered bits of flour sacks\": staves of a shattered barrel. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [-1.6, -4.4], "facing": 160.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: A Supply Room (37081): \"there seems to be nothing left save for bits of shattered barrels and some tattered bits of flour sacks\": staves of a shattered barrel. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [4.2, -3.0], "facing": 250.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: A Supply Room (37081): \"there seems to be nothing left save for bits of shattered barrels and some tattered bits of flour sacks\": staves of a shattered barrel. Undo: drop this line"}
+			]
+		},
+		"mume:10066931": {
+			"suppress": ["table", "rug"],
+			"hand": [
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-4.8, 4.4], "facing": 15.0, "height": 0.32, "tint": "none", "evidence": "FEAT.799: Northern Guardroom (37760): \"Smelly rags and furs are strewn haphazardly about\": rags and furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-4.4, -4.6], "facing": 140.0, "height": 0.32, "tint": "none", "evidence": "FEAT.799: Northern Guardroom (37760): \"Smelly rags and furs are strewn haphazardly about\": rags and furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [3.8, -4.8], "facing": 250.0, "height": 0.32, "tint": "none", "evidence": "FEAT.799: Northern Guardroom (37760): \"Smelly rags and furs are strewn haphazardly about\": rags and furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [1.2, 4.8], "facing": 80.0, "height": 0.32, "tint": "none", "evidence": "FEAT.799: Northern Guardroom (37760): \"Smelly rags and furs are strewn haphazardly about\": rags and furs. Undo: drop this line"},
+				{"prop": "table", "pieces": ["orc_table"], "anchor": "floor", "at": [-1.8, 1.0], "facing": 20.0, "height": 0.85, "tint": "none", "evidence": "FEAT.799: Northern Guardroom (37760): \"a crude wooden table carries the remnant of a recent repast\": the crude table and its leavings. Undo: drop this line"}
+			]
+		},
+		"mume:3537325": {
+			"suppress": ["bones"],
+			"hand": [
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.6, 5.6], "facing": 40.0, "height": 1.0, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a large pile of bones stashed in one corner\": the pile in the corner. Undo: drop this line"},
+				{"prop": "table", "pieces": ["orc_table"], "anchor": "floor", "at": [-1.8, 2.0], "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a table of the dining hall. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.8, 2.0], "facing": 90.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [0.2, 2.0], "facing": 270.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"},
+				{"prop": "table", "pieces": ["orc_table"], "anchor": "floor", "at": [-1.8, -2.6], "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a table of the dining hall. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.8, -2.6], "facing": 90.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [0.2, -2.6], "facing": 270.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"}
+			]
+		},
+		"mume:4583718": {
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-3.2, 6.1], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Guard Chamber (34310): \"There are three straw pallets in the back of the room\": one of the three pallets. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [0.0, 6.1], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Guard Chamber (34310): \"There are three straw pallets in the back of the room\": one of the three pallets. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [3.2, 6.1], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Guard Chamber (34310): \"There are three straw pallets in the back of the room\": one of the three pallets. Undo: drop this line"}
+			]
+		},
+		"mume:10177597": {
+			"suppress": ["bones"],
+			"hand": [
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [-4.8, -6.4], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Chamber of Skulls (34293): \"The skulls seem to have been deliberately placed\": skulls of orcs set in order. Undo: drop this line"},
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [-1.6, -6.4], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Chamber of Skulls (34293): \"The skulls seem to have been deliberately placed\": skulls of orcs set in order. Undo: drop this line"},
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [1.6, -6.4], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Chamber of Skulls (34293): \"The skulls seem to have been deliberately placed\": skulls of orcs set in order. Undo: drop this line"},
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [4.8, -6.4], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Chamber of Skulls (34293): \"The skulls seem to have been deliberately placed\": skulls of orcs set in order. Undo: drop this line"},
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [-6.4, -2.8], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Chamber of Skulls (34293): \"The skulls seem to have been deliberately placed\": skulls of orcs set in order. Undo: drop this line"},
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [-6.4, 0.4], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Chamber of Skulls (34293): \"The skulls seem to have been deliberately placed\": skulls of orcs set in order. Undo: drop this line"},
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [-6.4, 3.6], "facing": 90.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Chamber of Skulls (34293): \"The skulls seem to have been deliberately placed\": skulls of orcs set in order. Undo: drop this line"}
+			]
+		},
+		"mume:16670455": {
+			"suppress": ["wall_painting", "bedroll"],
+			"hand": [
+				{"prop": "mural", "pieces": ["mural_orc-frieze-crimson-runes"], "anchor": "wall", "side": "east", "along": 0.25, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"walls painted black and inscribed with strange runes of flaming crimson\": crimson runes on the wall. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_orc-frieze-crimson-runes"], "anchor": "wall", "side": "east", "along": 0.75, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"walls painted black and inscribed with strange runes of flaming crimson\": crimson runes on the wall. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_orc-frieze-crimson-runes"], "anchor": "wall", "side": "south", "along": 0.6, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"walls painted black and inscribed with strange runes of flaming crimson\": crimson runes on the wall. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_orc-frieze-crimson-runes"], "anchor": "wall", "side": "north", "along": 0.15, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"walls painted black and inscribed with strange runes of flaming crimson\": crimson runes on the wall. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-4.3, -6.1], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"A straw pallet lies in the southwest corner\": the straw pallet. Undo: drop this line"}
+			]
+		},
+		"mume:4837815": {
+			"suppress": ["bedroll"],
+			"hand": [
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [3.9, 3.9], "facing": 225.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Chamber of Meditation (34289): \"This circular chamber is lined with pallets for seating\": a pallet of the circle. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-3.9, 3.9], "facing": 315.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Chamber of Meditation (34289): \"This circular chamber is lined with pallets for seating\": a pallet of the circle. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-4.0, -3.6], "facing": 42.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Chamber of Meditation (34289): \"This circular chamber is lined with pallets for seating\": a pallet of the circle. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [0.0, -5.8], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Chamber of Meditation (34289): \"This circular chamber is lined with pallets for seating\": a pallet of the circle. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [4.0, -3.6], "facing": 138.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Chamber of Meditation (34289): \"This circular chamber is lined with pallets for seating\": a pallet of the circle. Undo: drop this line"}
+			]
+		},
+		"mume:543074": {
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "roof_timbers", "pieces": ["desolation_models_charred_beams_heap"], "anchor": "floor", "at": [-2.0, 4.8], "facing": 20.0, "height": 0.4, "tint": "none", "evidence": "FEAT.799: Abandoned Barracks (37079): \"numerous charred wooden frames hint of Dwarven beds\": a charred bed frame. Undo: drop this line"},
+				{"prop": "roof_timbers", "pieces": ["desolation_models_charred_beams_heap"], "anchor": "floor", "at": [2.0, 3.2], "facing": 105.0, "height": 0.4, "tint": "none", "evidence": "FEAT.799: Abandoned Barracks (37079): \"numerous charred wooden frames hint of Dwarven beds\": a charred bed frame. Undo: drop this line"},
+				{"prop": "roof_timbers", "pieces": ["desolation_models_charred_beams_heap"], "anchor": "floor", "at": [-2.2, -2.6], "facing": 75.0, "height": 0.4, "tint": "none", "evidence": "FEAT.799: Abandoned Barracks (37079): \"numerous charred wooden frames hint of Dwarven beds\": a charred bed frame. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [0.8, 5.6], "facing": 30.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: Abandoned Barracks (37079): \"The room is strewn with ragged bits of cloth resembling blankets\": ragged cloth. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-2.2, 0.8], "facing": 200.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: Abandoned Barracks (37079): \"The room is strewn with ragged bits of cloth resembling blankets\": ragged cloth. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [1.6, -4.6], "facing": 115.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: Abandoned Barracks (37079): \"The room is strewn with ragged bits of cloth resembling blankets\": ragged cloth. Undo: drop this line"}
+			]
+		},
+		"mume:11106432": {
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [-3.4, 3.6], "facing": 30.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: Mess Hall (37080): \"Pieces of tables and cracked little stools sprawled all over\": pieces of a table. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [2.6, -3.8], "facing": 140.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: Mess Hall (37080): \"Pieces of tables and cracked little stools sprawled all over\": pieces of a table. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [-2.8, -3.2], "facing": 260.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: Mess Hall (37080): \"Pieces of tables and cracked little stools sprawled all over\": pieces of a table. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [3.2, 3.6], "facing": 75.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: Mess Hall (37080): \"Pieces of tables and cracked little stools sprawled all over\": pieces of a table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["single_stool_timber"], "anchor": "floor", "at": [-1.2, 2.0], "facing": 40.0, "height": 0.45, "tint": "none", "evidence": "FEAT.799: Mess Hall (37080): \"Pieces of tables and cracked little stools sprawled all over\": a little stool. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["single_stool_timber"], "anchor": "floor", "at": [1.0, -5.6], "facing": 300.0, "height": 0.45, "tint": "none", "evidence": "FEAT.799: Mess Hall (37080): \"Pieces of tables and cracked little stools sprawled all over\": a little stool. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["single_stool_timber"], "anchor": "floor", "at": [-4.4, -0.6], "facing": 165.0, "height": 0.45, "tint": "none", "evidence": "FEAT.799: Mess Hall (37080): \"Pieces of tables and cracked little stools sprawled all over\": a little stool. Undo: drop this line"}
+			]
+		},
+		"mume:12202377": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-3.0, 5.8], "facing": 30.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: The Latrine (116484): \"solid waste litters the northern end of the room\": waste and rotting junk. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [0.4, 6.0], "facing": 160.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: The Latrine (116484): \"solid waste litters the northern end of the room\": waste and rotting junk. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.2, 5.4], "facing": 285.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: The Latrine (116484): \"solid waste litters the northern end of the room\": waste and rotting junk. Undo: drop this line"}
+			]
+		},
 		"mume:4456630": {
 			"suppress": ["chair", "bed"],
 			"hand": [
@@ -2215,6 +2391,12 @@
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Mustering Hall (37305), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"The hall is square with a raised platform\""
 		},
 		"mume:1335104": {
+			"suppress": ["shield"],
+			"hand": [
+				{"prop": "shield", "pieces": ["single_shield_gilded_kite"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.2, "up": 1.6, "facing": 0.0, "height": 0.95, "tint": "#2b2320", "evidence": "FEAT.799: Uruk Barracks (37531): \"Some black rusty shields hang on the walls too\": a shield on the wall, its metal blackened. Undo: drop this line"},
+				{"prop": "shield", "pieces": ["single_shield_gilded_kite"], "anchor": "wall", "side": "north", "along": 0.7, "off": 0.2, "up": 1.6, "facing": 0.0, "height": 0.95, "tint": "#2b2320", "evidence": "FEAT.799: Uruk Barracks (37531): \"Some black rusty shields hang on the walls too\": a shield on the wall, its metal blackened. Undo: drop this line"},
+				{"prop": "shield", "pieces": ["single_shield_gilded_kite"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.2, "up": 1.6, "facing": 0.0, "height": 0.95, "tint": "#2b2320", "evidence": "FEAT.799: Uruk Barracks (37531): \"Some black rusty shields hang on the walls too\": a shield on the wall, its metal blackened. Undo: drop this line"}
+			],
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Uruk Barracks (37531), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"You are standing in the second Uruk-Urgingurz barracks\""
@@ -2225,6 +2407,16 @@
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Antechamber (96970), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"You stand between two horrid worlds. An engulfing,\""
 		},
 		"mume:14876218": {
+			"suppress": ["rubble"],
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-4.2, 5.0], "facing": 25.0, "height": 0.6, "tint": "none", "evidence": "FEAT.799: Entrance to Barracks (37530): \"Various pieces of broken armour, mostly of orkish manufacture, have been tossed haphazardly about\": broken orkish armour. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [3.8, 4.6], "facing": 160.0, "height": 0.5, "tint": "none", "evidence": "FEAT.799: Entrance to Barracks (37530): \"Various pieces of broken armour, mostly of orkish manufacture, have been tossed haphazardly about\": broken orkish armour. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.4, -4.4], "facing": 285.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Entrance to Barracks (37530): \"Various pieces of broken armour, mostly of orkish manufacture, have been tossed haphazardly about\": broken orkish armour. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-0.8, -5.4], "facing": 70.0, "height": 0.45, "tint": "none", "evidence": "FEAT.799: Entrance to Barracks (37530): \"Various pieces of broken armour, mostly of orkish manufacture, have been tossed haphazardly about\": broken orkish armour. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.8, 2.6], "facing": 40.0, "height": 0.18, "tint": "none", "evidence": "FEAT.799: Entrance to Barracks (37530): \"the butchered carcasses of several large rats lie decomposing near the entrance\": a stripped carcass by the entrance. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.6, -2.8], "facing": 130.0, "height": 0.18, "tint": "none", "evidence": "FEAT.799: Entrance to Barracks (37530): \"the butchered carcasses of several large rats lie decomposing near the entrance\": a stripped carcass by the entrance. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.6, -4.2], "facing": 75.0, "height": 0.18, "tint": "none", "evidence": "FEAT.799: Entrance to Barracks (37530): \"the butchered carcasses of several large rats lie decomposing near the entrance\": a stripped carcass by the entrance. Undo: drop this line"}
+			],
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Entrance to Barracks (37530), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"This small foyer for the room to the\""
@@ -2250,6 +2442,16 @@
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Lowly-Lit Hall (96476), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"The rancorous smell of troll and decay mixes\""
 		},
 		"mume:9358418": {
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [4.3, 4.2], "facing": 270.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Uruk-Moragog Barracks (37529): \"Dirty pallets and cots are everywhere\": a dirty pallet. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [4.3, 0.0], "facing": 270.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Uruk-Moragog Barracks (37529): \"Dirty pallets and cots are everywhere\": a dirty pallet. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [4.3, -4.2], "facing": 270.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Uruk-Moragog Barracks (37529): \"Dirty pallets and cots are everywhere\": a dirty pallet. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-2.4, 6.1], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Uruk-Moragog Barracks (37529): \"Dirty pallets and cots are everywhere\": a dirty pallet. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [0.8, 6.1], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Uruk-Moragog Barracks (37529): \"Dirty pallets and cots are everywhere\": a dirty pallet. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-2.4, -6.1], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Uruk-Moragog Barracks (37529): \"Dirty pallets and cots are everywhere\": a dirty pallet. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [0.8, -6.1], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Uruk-Moragog Barracks (37529): \"Dirty pallets and cots are everywhere\": a dirty pallet. Undo: drop this line"}
+			],
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Uruk-Moragog Barracks (37529), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"This room is obviously used as a base\""
@@ -2364,6 +2566,7 @@
 			"note": "hand entry, 2026-10-08 (the prominent statues; docs/statues/prominent-statues.md section 4): The Courtyard (8005, Rivendell): \"You see a magnificent fountain to the north\" is the one fountain of the Fountain Square (8006) beside it, where the copper Ulmo stands; none here."
 		},
 		"mume:2674694": {
+			"suppress": ["archway"],
 			"curated": true,
 			"ceiling_rise": 6,
 			"remove": ["baked:statue@north#0"],
@@ -2386,6 +2589,14 @@
 			"note": "hand entry, 2026-10-08 (the prominent statues; the user: \"Do all memorials! This is worth it!\"; docs/statues/prominent-statues.md): Blackened Hall (42131, north of the Obsidian Statue 42138): \"a massive, dark figure stands, frozen in its place, towards the centre of the room\" is the one statue of the hall's middle room; the hall's vault raised 6 m as over the statue, so it is seen whole from here."
 		},
 		"mume:5124038": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.2, -5.2], "facing": 30.0, "height": 0.4, "tint": "none", "evidence": "FEAT.799: Blackened Hall (42141): \"the leftover seems to become less sparse as one walks towards the enormous frozen shape to the southwest\": remains of meals, thicker to the southwest. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-2.4, -5.6], "facing": 115.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Blackened Hall (42141): \"the leftover seems to become less sparse as one walks towards the enormous frozen shape to the southwest\": remains of meals, thicker to the southwest. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.6, -2.2], "facing": 250.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Blackened Hall (42141): \"the leftover seems to become less sparse as one walks towards the enormous frozen shape to the southwest\": remains of meals, thicker to the southwest. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-2.6, -2.8], "facing": 70.0, "height": 0.3, "tint": "none", "evidence": "FEAT.799: Blackened Hall (42141): \"the leftover seems to become less sparse as one walks towards the enormous frozen shape to the southwest\": remains of meals, thicker to the southwest. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [1.0, -1.6], "facing": 160.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Blackened Hall (42141): \"the leftover seems to become less sparse as one walks towards the enormous frozen shape to the southwest\": remains of meals, thicker to the southwest. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [3.4, 2.8], "facing": 305.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: Blackened Hall (42141): \"the leftover seems to become less sparse as one walks towards the enormous frozen shape to the southwest\": remains of meals, thicker to the southwest. Undo: drop this line"}
+			],
 			"curated": true,
 			"ceiling_rise": 6,
 			"note": "hand entry, 2026-10-08 (the prominent statues; the user: \"Do all memorials! This is worth it!\"; docs/statues/prominent-statues.md): Blackened Hall (42141, north-east of the Obsidian Statue 42138): \"the enormous frozen shape to the southwest\" is the one statue of the hall's middle room; the hall's vault raised 6 m as over the statue, so it is seen whole from here."
