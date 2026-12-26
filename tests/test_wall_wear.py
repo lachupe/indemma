@@ -374,7 +374,10 @@ class TheTownKits(unittest.TestCase):
         kits = wall_kits.kits()
         smooth, ruined = kits["fornost_blind"], kits["fornost_ruined"]
         self.assertEqual((smooth["files"]["wall"], smooth["detail_share"], smooth.get("variants")), (smooth["files"]["wall_detail"], 0, None))
-        self.assertNotEqual(ruined["files"]["wall"], smooth["files"]["wall"])
+        for piece in ("wall", "wall_detail"):
+            self.assertNotIn(ruined["files"][piece], smooth["files"].values(), piece)
+        self.assertGreater(ruined["detail_share"], 0)
+        self.assertGreater(kits["fornost_mended"]["detail_share"], 0)
 
     def test_only_the_bree_kit_with_windows_shows_a_window(self):
         self.assertTrue(wall_kits.windowed("bree_house"))
@@ -389,6 +392,12 @@ class TheTownKits(unittest.TestCase):
 
     def test_a_hand_kit_on_a_house_room_is_worn_by_every_room_of_its_house_and_no_room_outside_it(self):
         w = World({"1": {"wall_kit": "tharbad_town"}, "2": {}, "3": {}}, houses=[("1", "2")], terrains={"1": "CITY", "2": "CITY", "3": "CITY"})
+        got = worn(w)
+        self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_town", "tharbad_town"))
+        self.assertNotEqual(got["3"][0], "tharbad_town")
+
+    def test_a_hand_kit_on_a_room_without_a_house_is_worn_by_every_such_room_of_its_space(self):
+        w = World({"1": {"wall_kit": "tharbad_town"}, "2": {}, "3": {}}, houses=[("3",)], terrains={"1": "CITY", "2": "CITY", "3": "CITY"})
         got = worn(w)
         self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_town", "tharbad_town"))
         self.assertNotEqual(got["3"][0], "tharbad_town")
