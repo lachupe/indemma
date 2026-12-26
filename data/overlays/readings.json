@@ -3859,6 +3859,8 @@
 			]
 		},
 		"mume:15653542": {
+			"culture": "orcish",
+			"note": "FEAT.776: people by the room's own words, so its flag and word furniture takes the orc look: Orc Sleeping Warrens (9328), \"niches about the size of an Orc\"; \"Takhr the orkish warden is standing here\". Undo: drop these two lines",
 			"hand": [
 				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [-6.4, 3.8], "facing": 90.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orc Sleeping Warrens (9328): \"On each side of the tunnel are small niches about the size of an Orc with large padlocks on them.\": two-tier orc bunks in the northwest sleeping niche. Undo: drop this line"},
 				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [-6.4, -3.8], "facing": 90.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orc Sleeping Warrens (9328): \"On each side of the tunnel are small niches about the size of an Orc with large padlocks on them.\": two-tier orc bunks in the southwest sleeping niche. Undo: drop this line"},
@@ -4648,6 +4650,8 @@
 			]
 		},
 		"mume:2389319": {
+			"culture": "orcish",
+			"note": "FEAT.776: people by the room's own words, so its flag and word furniture takes the orc look: Battle Training Cave (8614), \"Gorkolung the Zaugurz master warrior is standing here\"; the Zaugurz are orcs by 8617, \"A Zaugurz orc soldier\". Undo: drop these two lines",
 			"hand": [
 				{"prop": "training_dummy", "pieces": ["outpost_training_dummy"], "anchor": "floor", "at": [-4.6, -5.8], "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Battle Training Cave (8614): \"Wooden targets resembling elves and orcs have been lined up on the far southern side\": one of the lined-up targets. Undo: drop this line"},
 				{"prop": "training_dummy", "pieces": ["outpost_training_dummy"], "anchor": "floor", "at": [4.6, -5.8], "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Battle Training Cave (8614): \"Wooden targets resembling elves and orcs have been lined up on the far southern side\": one of the lined-up targets. Undo: drop this line"}
@@ -4673,7 +4677,17 @@
 				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [5.0, 5.0], "facing": 210.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: A Guardroom (15281): \"some broken pieces of furniture\": the broken furniture. Undo: drop this line"}
 			]
 		},
+		"mume:4570780": {
+			"culture": "orcish",
+			"note": "FEAT.776: people by the room's own words, so its flag and word furniture takes the orc look: A Kennel (15285), \"A large grizzled orc bares his yellow teeth at the sight of you\". Undo: drop these two lines"
+		},
+		"mume:7262178": {
+			"culture": "orcish",
+			"note": "FEAT.776: people by the room's own words, so its flag and word furniture takes the orc look: A Dark Grotto (15316), \"The corpse of a small suspicious orc is lying here\". Undo: drop these two lines"
+		},
 		"mume:2408342": {
+			"culture": "orcish",
+			"note": "FEAT.776: people by the room's own words, so its flag and word furniture takes the orc look: Sleeping Quarters (15311), \"A wiry and furtive-looking orc crouches here\". Undo: drop these two lines",
 			"suppress": ["bedroll"],
 			"hand": [
 				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-5.4, 4.6], "facing": 120.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"Bundles of blankets and rugs are lying all around\": a bundle of blankets and rugs. Undo: drop this line"},
