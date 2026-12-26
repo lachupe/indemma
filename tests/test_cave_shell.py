@@ -60,6 +60,55 @@ def broken(f):
     return {k: v for k, v in bad.items() if v}
 
 
+class WallDrag(unittest.TestCase):
+    def check_plans(self, pts, line, moves):
+        inner = np.ones(len(pts), bool)
+        inner[line] = False
+        wall = pts[line]
+        targets = [np.column_stack((wall[:, 0] + dx, np.zeros(len(line)), -wall[:, 1] - dy)) for dx, dy in moves]
+        plans = mesh.drag(pts, inner, line, targets)
+        for target, (x, y) in zip(targets, plans, strict=True):
+            expected = pts.copy()
+            if len(line):
+                delta = pts[inner, None] - wall
+                distances = np.hypot(delta[:, :, 0], delta[:, :, 1])
+                nearest = distances.argmin(axis=1)
+                distance = distances.min(axis=1)
+                end = np.column_stack((target[:, 0], -target[:, 2]))
+                movement = end - wall
+                extent = 2.0 * np.hypot(*movement.T) + mesh.DRAG
+                weight = np.clip(1.0 - distance / extent[nearest], 0.0, 1.0)
+                expected[inner] += movement[nearest] * weight[:, None]
+                expected[line] = end
+            self.assertEqual(x.tobytes(), expected[:, 0].tobytes())
+            self.assertEqual(y.tobytes(), expected[:, 1].tobytes())
+
+    def test_empty_and_coincident_points(self):
+        pts = np.array([[-0.0, 1.0], [1.0, 1.0], [1.0, 1.0]])
+        for line in ([], [1], [2, 1, 0]):
+            self.check_plans(pts, np.array(line, int), [(0.0, 0.0), (1.0, -1.0)])
+
+    def test_first_outline_point_wins_across_bins_and_dense_blocks(self):
+        n = mesh.DRAG_BLOCK + 3
+        pts = np.full((2 * n, 2), -8.0)
+        pts[:n, 0] = -10.0
+        pts[0, 0] = -9.0
+        pts[1] = [-9.0, 99.0]
+        pts[n - 1, 0] = -7.0
+        pts[n:n + 6] = [[-7.0, -8.0], [-4.0, -8.0], [-0.0, 100.0],
+                        [-17.0, -8.0], [-16.5, -8.0], [-9.0, -0.0]]
+        line = np.arange(n)[::-1]
+        sign = np.where(line == n - 1, -1.0, 1.0)
+        self.check_plans(pts, line, [(sign, 0.0), (-sign * 3.5, sign * 0.0)])
+
+    def test_binned_search_matches_the_full_outline_for_different_reaches(self):
+        rng = np.random.default_rng(9984)
+        pts = rng.integers(-400, 401, size=(1000, 2)) * 0.25
+        line = rng.permutation(len(pts))[:300]
+        moves = [rng.uniform(-scale, scale, size=(2, len(line))) for scale in (0.25, 6.0)]
+        self.check_plans(pts, line, moves)
+
+
 class Rules(unittest.TestCase):
     def test_every_finish_keeps_walks_in_the_hollow_and_ribs_in_rock(self):
         for owner in ("natural", "rough", "finished"):

@@ -1422,9 +1422,9 @@ def hollow(f, pts, tri, loops, feet, heads, seed):
     inner = np.ones(len(pts), bool)
     inner[line] = False
     out = []
-    for edge, height in ((feet, "ground"), (heads, "roof")):
-        to = np.concatenate(edge) if edge else np.zeros((0, 3))
-        px, py = drag(pts, inner, line, to)
+    targets = [np.concatenate(edge) if edge else np.zeros((0, 3)) for edge in (feet, heads)]
+    plans = drag(pts, inner, line, targets)
+    for to, height, (px, py) in zip(targets, ("ground", "roof"), plans, strict=True):
         x, y = untangle.untangled(pts, tri, inner, px, py)
         left = in_neck(f, px, py) & ~in_neck(f, x, y)
         hx, hy = np.where(left, x, px), np.where(left, y, py)
@@ -1440,29 +1440,74 @@ def hollow(f, pts, tri, loops, feet, heads, seed):
     return out[0], out[1]
 
 
-def drag(pts, inner, line, to, chunk=4096):
-    """(x, y) of `pts` with the outline's points where the walls stand (`to`), and each inner point near the outline moved as its nearest
-    outline point moved (from its plan point to `to`, the
-    wall's), by a share that falls to 0 at twice that move and DRAG: monotonic along the way in, and a point next to the
-    outline keeps at least half its way off it. Where the nearest outline point changes the move jumps, and cells there turn over."""
-    px, py = pts[:, 0].copy(), pts[:, 1].copy()
+def plan_bins(points, width):
+    cells = np.floor(points / width).astype(np.int64)
+    order = np.lexsort((cells[:, 1], cells[:, 0]))
+    x, y = cells[order].T
+    cuts = np.flatnonzero((x[1:] != x[:-1]) | (y[1:] != y[:-1])) + 1
+    return {tuple(cells[group[0]]): group for group in np.split(order, cuts) if len(group)}
+
+
+DRAG_BLOCK = 512
+
+
+def nearest_outline(points, wall, reach):
+    """First nearest wall index and distance, exact within reach and wherever adding a signed zero can change the plan."""
+    near = np.zeros(len(points), np.intp)
+    dist = np.full(len(points), np.inf, dtype=points.dtype)
+
+    def search(rows, candidates):
+        for start in range(0, len(rows), DRAG_BLOCK):
+            row = rows[start:start + DRAG_BLOCK]
+            x, y = points[row].T
+            for offset in range(0, len(candidates), DRAG_BLOCK):
+                block = candidates[offset:offset + DRAG_BLOCK]
+                lx, ly = wall[block].T
+                d = np.hypot(x[:, None] - lx, y[:, None] - ly)
+                local = np.argmin(d, axis=1)
+                best = d[np.arange(len(row)), local]
+                closer = best < dist[row]
+                near[row[closer]] = block[local[closer]]
+                dist[row[closer]] = best[closer]
+
+    if len(points) * len(wall) <= 65536:
+        search(np.arange(len(points)), np.arange(len(wall)))
+    else:
+        width = max(8.0, reach)
+        grid = plan_bins(wall, width)
+        for (x, y), rows in plan_bins(points, width).items():
+            groups = [grid[cell] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                      if (cell := (x + dx, y + dy)) in grid]
+            if groups:
+                search(rows, np.sort(np.concatenate(groups)))
+        signed = np.flatnonzero((dist >= reach) & ((points == 0) & np.signbit(points)).any(axis=1))
+        if len(signed):
+            dist[signed] = np.inf
+            search(signed, np.arange(len(wall)))
+    return near, dist
+
+
+def drag(pts, inner, line, targets):
+    """Floor and roof plans follow the same nearest wall point, each up to twice its own movement plus DRAG."""
     if not len(line):
-        return px, py
-    lx, ly = pts[line, 0], pts[line, 1]
-    mx, my = to[:, 0] - lx, -to[:, 2] - ly
-    size = np.hypot(mx, my)
+        return [(pts[:, 0].copy(), pts[:, 1].copy()) for _ in targets]
+    wall = pts[line]
     idx = np.flatnonzero(inner)
-    reach = 2.0 * float(size.max()) + DRAG
-    for s in range(0, len(idx), chunk):
-        k = idx[s:s + chunk]
-        d = np.hypot(px[k, None] - lx[None, :], py[k, None] - ly[None, :])
-        near = np.argmin(d, axis=1)
-        dist = d[np.arange(len(k)), near]
+    moves = []
+    for to in targets:
+        mx, my = to[:, 0] - wall[:, 0], -to[:, 2] - wall[:, 1]
+        size = np.hypot(mx, my)
+        moves.append((mx, my, size, 2.0 * float(size.max()) + DRAG))
+    near, dist = nearest_outline(pts[idx], wall, max(move[3] for move in moves))
+    plans = []
+    for to, (mx, my, size, reach) in zip(targets, moves, strict=True):
+        px, py = pts[:, 0].copy(), pts[:, 1].copy()
         share = np.clip(1.0 - dist / (2.0 * size[near] + DRAG), 0.0, 1.0) * (dist < reach)
-        px[k] += mx[near] * share
-        py[k] += my[near] * share
-    px[line], py[line] = to[:, 0], -to[:, 2]
-    return px, py
+        px[idx] += mx[near] * share
+        py[idx] += my[near] * share
+        px[line], py[line] = to[:, 0], -to[:, 2]
+        plans.append((px, py))
+    return plans
 
 
 # Parts that are one face of the rock, cut in two only for drawing (packing.BATCHES: the wall seen from above and the wall above its top,
