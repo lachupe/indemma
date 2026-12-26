@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
+track: "UX & UI track"
 ---
 
 # FIX.1889 — Guide: focus fighting slide on core combat and remove help_with_keys slide
