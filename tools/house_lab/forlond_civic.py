@@ -34,6 +34,14 @@ LEAF_LIGHT = "639148"
 LEAF_DARK = "446b32"
 WATER_BLUE = "5c9cb5"
 PLUSH_BLUE = "3a5275"
+GLASS_PALE = "c6dce6"
+VELVET_NAVY = "26334d"
+GEM_RUBY = "c72e3a"
+GEM_EMERALD = "2fa366"
+GEM_SAPPHIRE = "3266c4"
+IRON_DARK = "3a4046"
+EMBER = "e05b24"
+LINEN = "ddd5c5"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -185,6 +193,140 @@ def court_fountain() -> MeshBuilder:
     return mesh
 
 
+def gem_case() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.30, 0.0, -0.46, 1.30, 0.86, 0.46, PALE_WOOD)
+    _box(mesh, -1.24, 0.84, -0.40, 1.24, 0.90, 0.40, VELVET_NAVY)
+    for k, (gx, col) in enumerate(((-0.90, GEM_RUBY), (-0.45, GEM_SAPPHIRE), (0.0, GOLD), (0.45, GEM_EMERALD), (0.90, GEM_RUBY))):
+        _box(mesh, gx - 0.14, 0.89, -0.18, gx + 0.14, 0.96, 0.18, MARBLE)
+        _cylinder(mesh, (gx, 0.95, 0.0), (gx, 1.04 + 0.008 * (k % 3), 0.0), 0.08, 0.03, col, 6)
+    for sx in (-1.26, 1.26):
+        for sz in (-0.42, 0.42):
+            _box(mesh, sx - 0.03, 0.83, sz - 0.03, sx + 0.03, 1.19, sz + 0.03, SILVER)
+    _box(mesh, -1.25, 1.14, -0.44, 1.25, 1.175, -0.40, SILVER)
+    _box(mesh, -1.25, 1.14, 0.40, 1.25, 1.175, 0.44, SILVER)
+    _box(mesh, -1.22, 1.135, -0.415, 1.22, 1.165, 0.415, GLASS_PALE)
+    return mesh
+
+
+def potion_shelf() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.30, 0.0, -0.28, 1.30, 0.12, 0.28, OAK_DARK)
+    _box(mesh, -1.30, 2.34, -0.28, 1.30, 2.45, 0.28, OAK_DARK)
+    for sx in (-1.24, 1.24):
+        _box(mesh, sx - 0.055, 0.10, -0.26, sx + 0.055, 2.36, 0.26, OAK)
+    _box(mesh, -1.22, 0.11, -0.27, 1.22, 2.35, -0.19, OAK_DARK)
+    cols = (GEM_EMERALD, GEM_SAPPHIRE, GEM_RUBY, MALLORN_GOLD, LEAF_DARK)
+    for s_idx, sy in enumerate((0.64, 1.22, 1.80)):
+        _box(mesh, -1.20, sy - 0.03, -0.21, 1.20, sy + 0.03, 0.24, PALE_WOOD)
+        for b in range(7):
+            bx = -0.96 + b * 0.32
+            h = 0.24 + 0.025 * ((b + s_idx) % 4)
+            _cylinder(mesh, (bx, sy + 0.02, 0.02), (bx, sy + 0.02 + h, 0.02), 0.065, 0.028, cols[(b + s_idx) % len(cols)], 7)
+    for b in range(6):
+        bx = -0.88 + b * 0.35
+        _box(mesh, bx - 0.11, 0.11, -0.12, bx + 0.11, 0.34 + 0.02 * (b % 3), 0.14, LEAF_DARK if b % 2 else PALE_WOOD)
+    return mesh
+
+
+def arcane_table() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for sx in (-1.08, 1.08):
+        for sz in (-0.44, 0.44):
+            _box(mesh, sx - 0.06, 0.0, sz - 0.06, sx + 0.06, 0.80, sz + 0.06, OAK_DARK)
+    _box(mesh, -1.12, 0.20, -0.46, 1.12, 0.26, 0.46, OAK_DARK)
+    _box(mesh, -1.20, 0.78, -0.55, 1.20, 0.88, 0.55, OAK)
+    for k, (fx, fz, h, col) in enumerate((
+        (-0.82, -0.16, 0.34, GEM_SAPPHIRE),
+        (-0.46, 0.14, 0.28, GEM_EMERALD),
+        (-0.12, -0.18, 0.38, GEM_RUBY),
+        (0.24, 0.16, 0.30, MALLORN_GOLD),
+    )):
+        _cylinder(mesh, (fx, 0.87, fz), (fx, 0.87 + h, fz), 0.095, 0.034, col, 8)
+    _box(mesh, -0.92, 0.875, 0.06, -0.56, 0.905, 0.40, PARCHMENT)
+    _box(mesh, -0.22, 0.875, 0.04, 0.12, 0.905, 0.38, PARCHMENT)
+    _cylinder(mesh, (0.76, 0.87, 0.0), (0.76, 1.12, 0.0), 0.18, 0.24, IRON_DARK, 8)
+    _cylinder(mesh, (0.76, 1.06, 0.0), (0.76, 1.18, 0.0), 0.18, 0.12, EMBER, 8)
+    return mesh
+
+
+def mail_sorting_table() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for sx in (-1.26, 1.26):
+        for sz in (-0.44, 0.44):
+            _box(mesh, sx - 0.06, 0.0, sz - 0.06, sx + 0.06, 0.80, sz + 0.06, OAK_DARK)
+    _box(mesh, -1.40, 0.78, -0.55, 1.40, 0.88, 0.55, PALE_WOOD)
+    _box(mesh, -1.32, 0.86, -0.52, 1.32, 1.48, -0.24, OAK)
+    for px in (-0.88, -0.44, 0.0, 0.44, 0.88):
+        _box(mesh, px - 0.03, 0.87, -0.26, px + 0.03, 1.47, -0.18, OAK_DARK)
+    for k, (mx, mz, mh) in enumerate(((-1.02, 0.16, 0.22), (-0.54, 0.22, 0.30), (-0.08, 0.14, 0.18), (0.42, 0.20, 0.26))):
+        _box(mesh, mx - 0.16, 0.87, mz - 0.14, mx + 0.16, 0.87 + mh, mz + 0.14, PARCHMENT)
+    _box(mesh, 0.86, 0.87, 0.04, 1.26, 0.94, 0.26, OAK_DARK)
+    _box(mesh, 0.90, 0.92, 0.12, 1.22, 1.32, 0.18, PARCHMENT)
+    return mesh
+
+
+def garrison_bunk_partition() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.40, 0.0, -0.68, 1.40, 1.94, -0.56, OAK_DARK)
+    _box(mesh, -1.38, 0.0, -0.54, -1.26, 1.92, 0.68, OAK)
+    _box(mesh, 1.26, 0.0, -0.54, 1.38, 1.92, 0.68, OAK)
+    _box(mesh, -1.34, 1.72, -0.60, 1.34, 1.82, -0.48, OAK_DARK)
+    for sx in (-1.06, 0.40):
+        for sz in (-0.40, 0.40):
+            _box(mesh, sx - 0.06, 0.0, sz - 0.06, sx + 0.06, 0.56, sz + 0.06, OAK_DARK)
+    _box(mesh, -1.16, 0.36, -0.50, 0.50, 0.48, 0.50, OAK)
+    _box(mesh, -1.08, 0.46, -0.44, 0.42, 0.64, 0.44, PLUSH_BLUE)
+    _box(mesh, -1.04, 0.62, -0.36, -0.68, 0.74, 0.36, LINEN)
+    _box(mesh, 0.62, 0.0, -0.36, 1.18, 0.46, 0.36, OAK_DARK)
+    _box(mesh, 0.60, 0.44, -0.38, 1.20, 0.52, 0.38, IRON_DARK)
+    return mesh
+
+
+def garrison_dining_table() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for sx in (-1.92, 0.0, 1.92):
+        _box(mesh, sx - 0.08, 0.0, -0.44, sx + 0.08, 0.80, 0.44, OAK_DARK)
+    _box(mesh, -1.96, 0.22, -0.06, 1.96, 0.30, 0.06, OAK_DARK)
+    _box(mesh, -2.30, 0.78, -0.56, 2.30, 0.90, 0.56, OAK)
+    for sz in (-0.82, 0.82):
+        for bx in (-1.75, 0.0, 1.75):
+            _box(mesh, bx - 0.06, 0.0, sz - 0.12, bx + 0.06, 0.46, sz + 0.12, OAK_DARK)
+        _box(mesh, -2.10, 0.44, sz - 0.15, 2.10, 0.52, sz + 0.15, OAK)
+    for k, mx in enumerate((-1.55, -0.80, 0.10, 0.95, 1.65)):
+        _cylinder(mesh, (mx, 0.89, -0.18 if k % 2 else 0.18), (mx, 1.05 + 0.008 * (k % 3), -0.18 if k % 2 else 0.18), 0.065, 0.058, SILVER, 8)
+    return mesh
+
+
+def commander_bed() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for sx in (-0.98, 0.98):
+        _box(mesh, sx - 0.07, 0.0, -1.36, sx + 0.07, 1.42, -1.22, PALE_WOOD)
+        _box(mesh, sx - 0.07, 0.0, 1.22, sx + 0.07, 0.96, 1.36, PALE_WOOD)
+    _box(mesh, -0.94, 0.42, -1.34, 0.94, 1.34, -1.24, OAK)
+    _box(mesh, -0.94, 0.34, 1.24, 0.94, 0.86, 1.34, OAK)
+    _box(mesh, -1.02, 0.32, -1.26, 1.02, 0.52, 1.26, OAK_DARK)
+    _box(mesh, -0.94, 0.50, -1.20, 0.94, 0.76, 1.20, PLUSH_BLUE)
+    _box(mesh, -0.82, 0.74, -1.16, 0.82, 0.92, -0.68, LINEN)
+    return mesh
+
+
+def commander_armory_rack() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.40, 0.0, -0.23, 1.40, 0.14, 0.23, OAK_DARK)
+    for sx in (-1.28, 1.28):
+        _box(mesh, sx - 0.06, 0.12, -0.18, sx + 0.06, 2.24, 0.18, OAK)
+    _box(mesh, -1.32, 0.96, -0.14, 1.32, 1.08, 0.14, OAK_DARK)
+    _box(mesh, -1.32, 1.88, -0.14, 1.32, 2.00, 0.14, OAK_DARK)
+    for sx in (-0.96, -0.58, 0.58, 0.96):
+        _box(mesh, sx - 0.025, 0.12, 0.04, sx + 0.025, 1.72, 0.10, SILVER)
+        _box(mesh, sx - 0.11, 1.48, 0.03, sx + 0.11, 1.54, 0.11, GOLD)
+    for sx in (-0.22, 0.22):
+        _box(mesh, sx - 0.18, 1.02, 0.06, sx + 0.18, 1.92, 0.15, PLUSH_BLUE)
+        _box(mesh, sx - 0.12, 1.14, 0.13, sx + 0.12, 1.80, 0.18, GOLD)
+    return mesh
+
+
 PARTS = {
     "lore-bookcase": lore_bookcase,
     "reading-desk": reading_desk,
@@ -192,6 +334,14 @@ PARTS = {
     "foyer-tree": foyer_tree,
     "study-table": study_table,
     "court-fountain": court_fountain,
+    "gem-case": gem_case,
+    "potion-shelf": potion_shelf,
+    "arcane-table": arcane_table,
+    "mail-sorting-table": mail_sorting_table,
+    "garrison-bunk-partition": garrison_bunk_partition,
+    "garrison-dining-table": garrison_dining_table,
+    "commander-bed": commander_bed,
+    "commander-armory-rack": commander_armory_rack,
 }
 
 

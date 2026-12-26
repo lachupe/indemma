@@ -1698,6 +1698,12 @@
 		"mume:11932516": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["bed", "weapon_rack"],
+			"hand": [
+				{"prop": "bread_shelf", "pieces": ["forlond_commander_bed"], "anchor": "floor", "at": [-5.4, 5.0], "facing": 0.0, "height": 1.42, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1735 Commander's Office): \"he has a bed more than large enough for his tall frame.\""},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_commander_armory_rack"], "anchor": "floor", "at": [1.4, 7.35], "facing": 0.0, "height": 2.24, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1735 Commander's Office): \"the walls are covered with weapons such as bows and longswords. there are also several intricately designed shields used as decorations.\""},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_commander_armory_rack"], "anchor": "floor", "at": [-7.35, -1.6], "facing": 90.0, "height": 2.24, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1735 Commander's Office): west-wall weapon and shield display rack keeping south Gulf and lighthouse window view completely clear."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Commander's Office (1735, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
 		},
 		"mume:8271073": {
@@ -1839,6 +1845,12 @@
 		"mume:4433931": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "apothecary_shelf", "pieces": ["forlond_garrison_bunk_partition"], "anchor": "floor", "at": [-4.0, 6.4], "facing": 0.0, "height": 1.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1734 Garrison): \"it is sectioned off into many small areas so each guard has some private space.\""},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_garrison_bunk_partition"], "anchor": "floor", "at": [4.0, 6.4], "facing": 0.0, "height": 1.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1734 Garrison): north-east partitioned guard cubicle."},
+				{"prop": "bread_shelf", "pieces": ["forlond_garrison_dining_table"], "anchor": "floor", "at": [0.0, -4.6], "facing": 0.0, "height": 1.066, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1734 Garrison): \"there is also a common dining area with an enormous oak table.\""}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Garrison (1734, grey-havens), a building: proofreading class A1 (I1), \"This very large building\"; roofed and indoors."
 		},
 		"mm:18151": {
@@ -2441,6 +2453,13 @@
 		"mume:1184731": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["shelf", "table"],
+			"hand": [
+				{"prop": "apothecary_shelf", "pieces": ["forlond_potion_shelf"], "anchor": "floor", "at": [-3.2, 7.25], "facing": 0.0, "height": 2.45, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): \"shelves here are stocked with numerous potions and rare herbs.\""},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_potion_shelf"], "anchor": "floor", "at": [-7.25, 0.0], "facing": 90.0, "height": 2.45, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): west-wall potion and herb shelf."},
+				{"prop": "bread_shelf", "pieces": ["forlond_arcane_table"], "anchor": "floor", "at": [-2.8, 3.2], "facing": 0.0, "height": 1.25, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): \"these items are mixed together in the many flasks and vials resting on the tables here... numerous sheets of paper are lying around... small iron braziers probably used for heating liquids.\""},
+				{"prop": "bread_shelf", "pieces": ["forlond_arcane_table"], "anchor": "floor", "at": [-2.8, -3.2], "facing": 180.0, "height": 1.25, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1736 Guild of the Arcane): second arcane alchemy table clearing east exit and up stair."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Guild of the Arcane (1736, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
 		},
 		"mume:11935458": {
@@ -2946,6 +2965,11 @@
 		"mume:15020456": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["counter"],
+			"hand": [
+				{"prop": "bread_shelf", "pieces": ["forlond_gem_case"], "anchor": "floor", "at": [2.2, 5.8], "facing": 0.0, "height": 1.19, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1722 Forlond's Fine Jewelry): \"although the gems and jewelry are stored under a glass cover, the owner will let you look more closely at a specific item if you wish.\""},
+				{"prop": "bread_shelf", "pieces": ["forlond_gem_case"], "anchor": "floor", "at": [5.8, 1.4], "facing": 270.0, "height": 1.19, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1722 Forlond's Fine Jewelry): east glass-covered gem display case keeping the S-W corner route open."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Forlond's Fine Jewelry (1722, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
 		},
 		"mume:15078090": {
@@ -3562,6 +3586,11 @@
 		"mume:5460537": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "bread_shelf", "pieces": ["forlond_mail_sorting_table"], "anchor": "floor", "at": [3.4, 3.2], "facing": 0.0, "height": 1.48, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1751 Post Office): \"letters are piled everywhere and it is really quite a mess... there is a sign resting on a table here.\""},
+				{"prop": "bread_shelf", "pieces": ["forlond_mail_sorting_table"], "anchor": "floor", "at": [3.4, -3.2], "facing": 180.0, "height": 1.48, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F2, 1751 Post Office): second mail sorting table clearing west door and up stair."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Post Office (1751, grey-havens), a building: proofreading class A1 (I1), \"Just outside the building\"; roofed and indoors."
 		},
 		"mume:5470287": {

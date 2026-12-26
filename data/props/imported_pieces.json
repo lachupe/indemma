@@ -17177,6 +17177,94 @@
 			"kit": "forlond-civic-1226",
 			"item": 6,
 			"what": "large octagonal white-marble tiered fountain with cerulean water basin for Fountain Court (1756)"
+		},
+		"forlond_gem_case": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/gem-case.glb",
+			"width": 2.6,
+			"depth": 0.92,
+			"height": 1.19,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 7,
+			"what": "glass-covered pale-wood and silver gem display counter for Forlond's Fine Jewelry (1722)"
+		},
+		"forlond_potion_shelf": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/potion-shelf.glb",
+			"width": 2.6,
+			"depth": 0.56,
+			"height": 2.45,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 8,
+			"what": "arcane wall shelf stocked with colourful potions and dried herbs for Guild of the Arcane (1736)"
+		},
+		"forlond_arcane_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/arcane-table.glb",
+			"width": 2.4,
+			"depth": 1.1,
+			"height": 1.25,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 9,
+			"what": "mage alchemy table with flasks, spell sheets and small iron heating brazier for Guild of the Arcane (1736)"
+		},
+		"forlond_mail_sorting_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/mail-sorting-table.glb",
+			"width": 2.8,
+			"depth": 1.1,
+			"height": 1.48,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 10,
+			"what": "mail sorting table with pigeonholes, piled letters and counter sign for Forlond Post Office (1751)"
+		},
+		"forlond_garrison_bunk_partition": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/garrison-bunk-partition.glb",
+			"width": 2.8,
+			"depth": 1.36,
+			"height": 1.94,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 11,
+			"what": "partitioned guard cubicle with bunk cot and footlocker for Forlond Garrison (1734)"
+		},
+		"forlond_garrison_dining_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/garrison-dining-table.glb",
+			"width": 4.6,
+			"depth": 1.94,
+			"height": 1.066,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 12,
+			"what": "enormous oak common dining table with benches and tankards for Forlond Garrison (1734)"
+		},
+		"forlond_commander_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/commander-bed.glb",
+			"width": 2.1,
+			"depth": 2.72,
+			"height": 1.42,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 13,
+			"what": "extra-long carved pale-oak bed for tall garrison commander in Commander's Office (1735)"
+		},
+		"forlond_commander_armory_rack": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/forlond_civic/commander-armory-rack.glb",
+			"width": 2.8,
+			"depth": 0.46,
+			"height": 2.24,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 14,
+			"what": "wall-mounted display rack of bows, longswords and ornate shields for Commander's Office (1735)"
 		}
 	}
 }
