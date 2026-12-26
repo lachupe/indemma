@@ -10,12 +10,12 @@ verification: {"scenario": "an area in the second window is reported with its ro
 topic_plan: "self"
 fast_check: "tests/test_solve_regions.py"
 deep_check: "next normal bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "949ef7d18fc7 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "c412d436e2b6", "verdict": "land", "check": ["test_solve_regions.py"], "remaining": "bake 5 5h; heights.table md5 unchanged unless another ticket moves heights; data/world/bake.json line 831 still names consumed_exits", "source": "storage/topics/bugfixing-1224b/review-independent-1652.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "949ef7d18fc7 2026-12-26"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: bake 5 5h; heights.table md5 unchanged unless another ticket moves heights; data/world/bake.json line 831 still names consumed_exits; a review of what landed (40 commit(s) with changes after the judged c412d436e2b6) \u00b7 planned: scenario \u00b7 an area in the second window is reported with its rooms, or the report is gone"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # BAKE.162 — The land report of an area comes from the first window, which may hold none of its rooms: redhorn and misty-block report nothing
