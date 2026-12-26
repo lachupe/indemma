@@ -77,15 +77,9 @@ static func done(key: StringName) -> void:
 		dog.release(key)
 
 
-static func settle_writes() -> void:
-	var queue: IoQueue = IoQueue.shared()
-	if queue == null:
-		return
-	queue.hurry()
-	var until: int = Time.get_ticks_msec() + FLUSH_MOST_MS
-	while queue.pending() and Time.get_ticks_msec() < until:
-		if not WorkerPause.usec(10000):
-			return
+static func _report(words: String) -> void:
+	printerr(words)
+	IoQueue.flush_shared()
 
 
 func finish() -> void:
@@ -216,9 +210,13 @@ func stalled(silent_ms: int, frame: int, budget: FrameBudget, holds: PackedStrin
 	words += "\n  the main thread: " + main_words(silent_ms, ran_at_beat)
 	if not holds.is_empty():
 		words += "\n  busy: " + ", ".join(holds)
-	printerr(words)
 	UncleanExit.mark(UncleanExit.STALLED, first + " " + the_frame, marker_path)
-	settle_writes()
+	var until: int = Time.get_ticks_msec() + FLUSH_MOST_MS
+	var reporter: Thread = Workers.thread(_report.bind(words))
+	while reporter.is_alive() and Time.get_ticks_msec() < until:
+		WorkerPause.usec(10000)
+	if reporter.is_started() and not reporter.is_alive():
+		reporter.wait_to_finish()
 	OS.kill(OS.get_process_id())
 
 

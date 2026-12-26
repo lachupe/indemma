@@ -33,6 +33,13 @@ func run() -> void:
 	check(str(marker.get("why", "")).contains("no frame for"), "the marker says why: %s" % str(marker.get("why", "")))
 	check(str(marker.get("log", "")) == blocked["log_path"], "the marker names the run's log")
 
+	var locked := child("queue_locked")
+	var locked_marker: Dictionary = TypedRead.dict_of(locked["marker"])
+	check(locked["code"] != 0 and locked_marker.get("state") == UncleanExit.STALLED,
+		"a writer mutex held across the deadline cannot block a stall marker or termination")
+	check(str(locked_marker.get("why", "")).contains("test.writer_locked"), "the independent marker names the blocked frame")
+	check(not str(locked_marker.get("log", "")).is_empty(), "the marker retains the name of the pending game log")
+
 	var held: Dictionary = child("hold")
 	var held_silent: float = silence(str(held["log"]))
 	check(held_silent >= HOLD_S and held_silent < HOLD_S + 2.0, "a busy hold lets the frame last its own limit (%.1f s, hold %.0f s)" % [held_silent, HOLD_S])

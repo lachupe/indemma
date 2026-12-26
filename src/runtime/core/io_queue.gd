@@ -392,13 +392,12 @@ static func write_append(path: String, parts: Array) -> bool:
 	file.close()
 	return true
 
-static func write_replace(path: String, text: String) -> bool:
+static func write_replace(path: String, text: String, warn: bool = true) -> bool:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var written: Error = AtomicFile.write_text(path, text)
-	if written != OK:
+	if written != OK and warn:
 		push_warning("IoQueue: could not write %s (%s)" % [path, error_string(written)])
-		return false
-	return true
+	return written == OK
 
 static func rotate_file(path: String, limit: int) -> void:
 	if not FileAccess.file_exists(path):

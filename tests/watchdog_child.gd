@@ -19,7 +19,7 @@ func _initialize() -> void:
 			logs = argument.get_slice("=", 1)
 		elif argument.begins_with("--hold-s="):
 			hold_s = argument.get_slice("=", 1).to_float()
-	if mode == "killed":
+	if mode in ["killed", "block", "queue_locked"]:
 		IoQueue.install(root)
 	var game_log: GameLog = GameLog.made(logs)
 	OS.add_logger(game_log)
@@ -55,6 +55,13 @@ func _process(_delta: float) -> bool:
 				Watchdog.busy(&"test", "a test's hold", hold_s)
 			FrameBudget.begin(&"test.block", "the loop")
 			print("watchdog_child: blocking the main thread")
+			if mode == "queue_locked":
+				var queue: IoQueue = IoQueue.shared()
+				queue._mutex.lock()
+				FrameBudget.begin(&"test.writer_locked")
+				OS.delay_msec(15000)
+				DirAccess.remove_absolute(marker)
+				OS.kill(OS.get_process_id())
 			var spins: int = 0
 			while true:
 				spins += 1
