@@ -29,13 +29,21 @@ SCALE = 0.82
 VERTICAL = 0.105
 SOUTH = 7.05
 BED = 7.5
+GROUND_LIFT = 0.025
 WALL_HEIGHT = 1.02
 WALL_THICK = 0.19
 PALISADE_HEIGHT = 0.49
 LEAF_SCALE = 0.27
 LEAF_RECORD = json.loads(PIECES.read_text(encoding="utf-8"))["pieces"][LEAF_PIECE]
 LEAF_WIDTH = LEAF_RECORD["width"] * LEAF_SCALE
-GATE_WIDTH = 2 * LEAF_WIDTH + 0.02
+LEAF_DEPTH = LEAF_RECORD["depth"] * LEAF_SCALE
+LEAF_HEIGHT = LEAF_RECORD["height"] * LEAF_SCALE
+GATE_CLEARANCE = 0.02
+GATE_HALF = LEAF_WIDTH + LEAF_DEPTH / 2 + GATE_CLEARANCE
+GATE_WIDTH = 2 * GATE_HALF
+GATE_SWEEP = (-GATE_HALF, SOUTH - math.hypot(LEAF_WIDTH, LEAF_DEPTH / 2) - GATE_CLEARANCE,
+              GATE_HALF, SOUTH + LEAF_DEPTH / 2 + GATE_CLEARANCE)
+GATE_LINTEL = 0.9
 STONE = srgb_hex("aea99d")
 CAP = srgb_hex("ccc6b7")
 WOOD = srgb_hex("77634b")
@@ -165,8 +173,8 @@ def add_ground(builder: MeshBuilder, town: dict, lod: int) -> None:
                 left, bottom = point(town, (x0, y0))
                 right, top = point(town, (x1, y1))
                 paint = ground_colour(town, middle) if lod < 2 else EARTH
-                quad(builder, left, top, right, bottom, 0.0, paint)
-    quad(builder, -GATE_WIDTH / 2, SOUTH, GATE_WIDTH / 2, BED, 0.0, PAVING)
+                quad(builder, left, top, right, bottom, GROUND_LIFT, paint)
+    quad(builder, -GATE_WIDTH / 2, SOUTH, GATE_WIDTH / 2, BED, GROUND_LIFT, PAVING)
 
 
 def box_run(builder, a, b, low, high, thick, paint, top=None):
@@ -215,8 +223,9 @@ def add_wall_run(builder, a, b, kind, lod):
             cylinder(builder, *p, PALISADE_HEIGHT, PALISADE_HEIGHT + 0.12, radius, 4, WOOD, False, 0.0)
 
 
-def add_tower(builder, x, z, height, lod):
-    radius = 0.25 if height > 1.5 else 0.20
+def add_tower(builder, x, z, height, lod, radius=None):
+    if radius is None:
+        radius = 0.25 if height > 1.5 else 0.20
     sides = 10 if lod == 0 else 6 if lod == 1 else 4
     cylinder(builder, x, z, 0.0, height - 0.12, radius, sides, STONE)
     if lod != 2:
@@ -254,7 +263,7 @@ def add_ring(builder: MeshBuilder, town: dict, lod: int) -> None:
                 if start - WALL_THICK / 2 > lo:
                     add_wall_run(builder, at(lo), at(start - WALL_THICK / 2), wall["kind"], lod)
                 if room == "3855":
-                    box_run(builder, at(start), at(end), 0.9, WALL_HEIGHT + 0.24, WALL_THICK + 0.13, STONE, CAP)
+                    box_run(builder, at(start), at(end), GATE_LINTEL, WALL_HEIGHT + 0.24, WALL_THICK + 0.13, STONE, CAP)
                 elif wall["kind"] == "palisade":
                     box_run(builder, at(start), at(end), 0.0, PALISADE_HEIGHT, 0.09, WOOD)
                 else:
@@ -264,7 +273,13 @@ def add_ring(builder: MeshBuilder, town: dict, lod: int) -> None:
                 add_wall_run(builder, at(lo), at(hi), wall["kind"], lod)
         for tower in ring_course.towers(course):
             x, z = point(town, tower)
-            add_tower(builder, x, z, 2.4 if abs(z - SOUTH) < 0.01 else 1.62, lod)
+            if abs(z - SOUTH) < 0.01:
+                radius = min(0.25, abs(x) - GATE_HALF)
+                if radius <= 0.0:
+                    raise ValueError("A stated gate tower stands within the gate sweep")
+                add_tower(builder, x, z, 2.4, lod, radius)
+            else:
+                add_tower(builder, x, z, 1.62, lod)
         for corner in ring_course.corners(course):
             if corner.outer and "stone" in (corner.before["kind"], corner.after["kind"]) and lod < 2:
                 x, z = point(town, corner.at)
@@ -332,7 +347,18 @@ def add_houses(builder: MeshBuilder, town: dict, lod: int) -> None:
                 continue
             for rid in rooms:
                 x0, z0, x1, z1 = bounds(town, rid)
-                builder.add_box(x0, 0.0, z0 + 0.06, x1, WALL_HEIGHT - 0.09, z1 - WALL_THICK / 2, STONE, CAP)
+                add_walk(builder, (x0, z0 + 0.06, x1, z1 - WALL_THICK / 2))
+
+
+def add_walk(builder: MeshBuilder, rect: tuple[float, float, float, float]) -> None:
+    x0, z0, x1, z1 = rect
+    left, inside, right, outside = GATE_SWEEP
+    spans = [(x0, x1)]
+    if z0 < outside and z1 > inside and x0 < right and x1 > left:
+        spans = [(x0, min(x1, left)), (max(x0, right), x1)]
+    for low, high in spans:
+        if high > low:
+            builder.add_box(low, 0.0, z0, high, WALL_HEIGHT - 0.09, z1, STONE, CAP)
 
 
 def add_landmarks(builder: MeshBuilder, town: dict, lod: int) -> None:
@@ -348,7 +374,7 @@ def add_landmarks(builder: MeshBuilder, town: dict, lod: int) -> None:
         a, b = 2 * math.pi * i / count, 2 * math.pi * (i + 1) / count
         builder.add_fan([np.array([x + r * math.cos(theta), 0.13, z + r * math.sin(theta)])
                          for r, theta in [(radius, a), (radius * 0.64, a), (radius * 0.64, b), (radius, b)]], CAP)
-    quad(builder, x - 0.09, z - 0.09, x + 0.09, z + 0.09, 0.025, WATER)
+    quad(builder, x - 0.09, z - 0.09, x + 0.09, z + 0.09, GROUND_LIFT + 0.01, WATER)
     x, z = point(town, centre(town["rooms"]["116183"]))
     for dx, dz in ((-0.18, 0.12), (0.18, -0.17), (-0.19, -0.21)):
         cylinder(builder, x + dx, z + dz, 0.0, 0.44, 0.035, 5, WOOD)

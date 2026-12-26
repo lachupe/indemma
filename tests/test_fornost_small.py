@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import struct
 import unittest
 from pathlib import Path
@@ -67,9 +68,50 @@ class FornostSmallTests(unittest.TestCase):
             self.assertAlmostEqual(f.SOUTH, -half["at"][1])
             self.assertAlmostEqual(f.LEAF_WIDTH / 2, abs(half["at"][0]), places=4)
             self.assertLess(abs(half["at"][0]) + f.LEAF_WIDTH / 2, f.GATE_WIDTH / 2)
-            self.assertLess(f.LEAF_RECORD["height"] * half["scale"], 0.9)
+            self.assertLess(f.LEAF_RECORD["height"] * half["scale"], f.GATE_LINTEL)
+        self.assertAlmostEqual(f.GATE_WIDTH, resolved[0]["doors"][0]["width"], places=5)
         self.assertFalse(row.get("curtain"))
         self.assertEqual(row["piece"], "fornost_small")
+
+    def test_closed_and_swinging_gate_leaves_fit_the_reserved_clearance(self):
+        town = next(g for g in f.load(ROOT / "data/overlays/gems_hand.json")["gems"] if g.get("space") == f.SPACE)
+        left, inside, right, outside = f.GATE_SWEEP
+        for half in town["parts"]:
+            record = f.load(f.PIECES)["pieces"][half["piece"]]
+            width = record["width"] * half["scale"]
+            thickness = record["depth"] * half["scale"] / 2
+            x, north = half["at"]
+            sign = math.copysign(1.0, x)
+            hinge = x + sign * width / 2
+            for angle in range(81):
+                theta = math.radians(angle)
+                for distance in (0.0, width):
+                    for across in (-thickness, thickness):
+                        swept_x = hinge - sign * distance * math.cos(theta) + sign * across * math.sin(theta)
+                        swept_z = -north - distance * math.sin(theta) + across * math.cos(theta)
+                        self.assertGreater(swept_x, left)
+                        self.assertLess(swept_x, right)
+                        self.assertGreater(swept_z, inside)
+                        self.assertLess(swept_z, outside)
+        low = np.array([left, f.GROUND_LIFT, -outside]) + 0.00001
+        high = np.array([right, f.LEAF_HEIGHT, -inside]) - 0.00001
+        record = f.load(f.PIECES)["pieces"]["fornost_small"]
+        for path in [record["path"], *record["lod"]]:
+            _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
+            triangles = verts[indices]
+            overlaps = np.all(triangles.max(axis=1) > low, axis=1) & np.all(triangles.min(axis=1) < high, axis=1)
+            self.assertFalse(np.any(overlaps), path)
+
+    def test_ground_and_approach_are_lifted_above_the_bed(self):
+        record = f.load(f.PIECES)["pieces"]["fornost_small"]
+        for path in [record["path"], *record["lod"]]:
+            _, verts, normals, indices = geometry(ROOT / path.removeprefix("res://"))
+            heights = verts[indices][:, :, 1]
+            upward = np.all(normals[indices][:, :, 1] > 0.99, axis=1)
+            at_bed = np.all(np.abs(heights) < 0.00001, axis=1)
+            raised = np.all(np.abs(heights - f.GROUND_LIFT) < 0.00001, axis=1)
+            self.assertFalse(np.any(at_bed & upward), path)
+            self.assertTrue(np.any(raised & upward), path)
 
     def test_ring_leaves_the_stated_cliff_unwalled(self):
         course, = f.ring_course.read(str(f.LAYOUT_FILE.parent))[f.SPACE]
