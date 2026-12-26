@@ -15,36 +15,34 @@ deep_check: "tests/startup_in_game_smoke.gd"
 # FEAT.796 — Loading details: clear stage order, status marks, remaining-time ETA, less clutter
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-26): "Also review the loading details. They do not have order, it is not clear what is loaded and what is going to load. It is not clear how much time it will take. There is too much text and clutter."
+Outcome: Make `LoadingPanel`'s `StartupDetails` window and `StartupMonitor` clean, ordered, scannable, and honest about remaining time:
+1. Add `StartupMonitor.remaining_ms(shot)` and `StartupMonitor.format_remaining(ms)` (summing remaining time across `running` and `waiting` stages excluding `renderer`, extrapolating from `done/total` once `elapsed_ms >= 500`, returning `-1` while cold shader compilation runs with `done == 0`).
+2. Tighten verbose stage display names while preserving all `STAGES` IDs and `HEADINGS` for `startup.jsonl` compatibility.
+3. Redesign `LoadingPanel.build_details()` & `refresh()`: narrower `420 px` panel, scannable 1-line rows (`mark` `✓`/`▶`/`○`/`–`/`!` + `name` + right-aligned compact duration/progress/estimate), inline `short` prose removed and moved with full explanation into the row `tooltip_text`, `explain` shown only when `state == "failed"`, compact 1-line `why` notice only when slow, `renderer` moved from the step list to a muted footer, and live ETA in both the details summary line and the slim loading bar clock.
+Depends on: none.
+Constraints: Follow GDScript style (`skills/gdscript/indemma-gdscript/SKILL.md`), zero comments in new/changed `.gd` code, no absolute paths, keep `StartupMonitor.STAGES` IDs and `HEADINGS` intact for `startup.jsonl` and existing tests.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `src/runtime/core/startup_monitor.gd`, `src/runtime/hud/loading_panel.gd`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Details window shows clear ordered sections (`LOADING` / `SETTLING`) with status marks (`✓`, `▶`, `○`, `–`, `!`), compact duration/progress/typical estimate on the right, and no inline `short` clutter.
+- Row `tooltip_text` carries the short + full explanation; inline `explain` is hidden unless `state == "failed"`.
+- `Renderer` renders as a muted footer line instead of a settling step.
+- Remaining-time ETA (`remaining_ms` / `format_remaining`) displays in both the details summary line and the slim bar clock (showing `"estimating…"` / elapsed-only when `-1`).
+- `tests/startup_monitor_smoke.gd`, `tests/startup_in_game_smoke.gd`, and `tests/loading_panel_let_in_hidden_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: startup_monitor_smoke
+- check: startup_in_game_smoke
+- check: loading_panel_let_in_hidden_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+User (2026-12-26) requested the loading details review & redesign alongside re-checking `FEAT.781`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: implement in worktree `mume3d-loading-details` (`feat/loading-details-1226`), review, gate, and hand over.
