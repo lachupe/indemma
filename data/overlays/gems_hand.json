@@ -1143,7 +1143,8 @@
 			"piece": "lorien_small",
 			"space": "space:lorien",
 			"rooms": {"mume:10036531": "away"},
-			"cells": [[440, -157]],
+			"cells": [1, 1],
+			"offset": [8.0, 22.0],
 			"turn": 0,
 			"size": [15.0, 15.0],
 			"base": "pad",
@@ -1151,7 +1152,7 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"reason": "Caras Galadhon (Lorien, north of 21821): pre-built single-draw miniature from space:lorien (green hill, green wall ring, south white bridge and gate, golden mallorns with flets), replacing the bought Caras_Galadhon_City.glb. Undo: drop this row.",
+			"reason": "Caras Galadhon (Lorien, north of 21821, the middle of its four fosse rooms, MAPEDIT.1526): pre-built single-draw miniature from space:lorien (green hill, green wall ring, south white bridge and gate, golden mallorns with flets), replacing the bought Caras_Galadhon_City.glb. Undo: drop this row.",
 			"author": "House kit, 2026-12-25",
 			"made": "2026-12-25",
 			"request": "city-icons-1225"
