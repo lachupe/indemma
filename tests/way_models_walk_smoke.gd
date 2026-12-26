@@ -105,12 +105,13 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
 	var window: Vector3 = baked_window(catalogue, room, side)
 	var faced: bool = bake or real or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
-	var target: Vector3 = drawn if faced else window if window.is_finite() else opening
+	var half: float = Grid.SIZE * scale * 0.5
+	var past: bool = face > half + OFF and absf(along(drawn, side)) * scale >= half - BuildingFront.OPENING_IN_PLACE * scale
+	var target: Vector3 = opening if past else drawn if faced else window if window.is_finite() else opening
 	var missed: float = along(walk - target, side) * scale
 	var middle: bool = absf(along(walk, side)) * scale <= OFF and absf(along(opening, side)) * scale <= OFF
 	if absf(apart) <= OFF and middle and end <= face + OFF and absf(missed) <= OFF and not room in KNOWN:
 		return
-	var half: float = Grid.SIZE * scale * 0.5
 	var front: Dictionary = BuildingFront.of(catalogue, {"room": room, "dir": way["dir"]})
 	var stood: String = "bake" if bake else "side" if icon.has_meta(ModelFooting.AT_SIDE) else "placed"
 	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f real=%s opening=%.2f window=%.2f" % [
@@ -119,26 +120,6 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end, real, along(opening, side) * scale,
 		along(window, side) * scale if window.is_finite() else NAN]
 	print("front: " + line)
-	for pair: Array in WayRecords.sides_of(catalogue, room):
-		var probe: Dictionary = TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))
-		var probed: Dictionary = TypedRead.dict(TypedRead.dict(probe, "faces"), str(pair[1]))
-		if str(probed.get("dir", "")) == way["dir"]:
-			print("front face: %s %s %s drawer=%s kind=%s leaf=%s exit=%s secret=%s window=%s" % [room, pair[0], pair[1], probe.get("drawer"),
-				probe.get("kind"), TypedRead.dict(probe, "leaf").get("kind"), probed.get("exit"), probed.get("secret"), probed.get("window")])
-	var probed_pieces: SidePieces = SidePieces.of(BakedEdges.of(catalogue))
-	var probed_key: String = probed_pieces.key_of(BakedEdges.of(catalogue), room, side)
-	print("front piece: %s %s key=%s draws=%s middle=%s parts=%s" % [room, way["dir"], probed_key, probed_pieces.draws(probed_key),
-		probed_pieces.way_middle(layout, probed_key, room, side) if not probed_key.is_empty() else Vector3.INF,
-		probed_pieces.wall_parts(BakedEdges.of(catalogue), layout, room, side).slice(0, 12)])
-	var probed_rect: Rect2 = layout.rect_of(room)
-	var probed_tangent := Vector3(normal.z, 0.0, -normal.x)
-	var probed_rows: Array[String] = []
-	if probed_pieces.draws(probed_key):
-		for row: int in probed_pieces.side_rows(room, probed_pieces.edge_index[probed_key]):
-			var at: Vector3 = probed_pieces.place_of_row(room, row) - Vector3(probed_rect.get_center().x, 0.0, -probed_rect.get_center().y) * Grid.SIZE
-			probed_rows.append("%s@%.1f/%.1f w=%.1f" % [probed_pieces.meshes[probed_pieces.data.decode_u16(row * SidePieces.RECORD + SidePieces.MESH_AT)].get_file(),
-				at.dot(probed_tangent), at.dot(normal), probed_pieces.data.decode_u16(row * SidePieces.RECORD + 10) / 100.0])
-	print("front rows: %s %s rect=%s %s" % [room, way["dir"], probed_rect, probed_rows.slice(0, 60)])
 	if stood == "side":
 		return
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
