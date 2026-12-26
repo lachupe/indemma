@@ -185,8 +185,8 @@ func filled_as_an_undisturbed_side() -> void:
 			if str(own).is_empty() or file == plain:
 				continue
 			check_eq(bay_beside_bay(kit, str(own), false), [file, plain, plain, file], "%s: a detail bay is not laid a second time beside itself (%s)" % [kit, file.get_file()])
-			var shown := file if front.has(file) else plain
-			check_eq(bay_beside_bay(kit, str(own), true), [file, shown, shown, file], "%s: towards the open the front bays go on (%s)" % [kit, file.get_file()])
+			var shown := file if not front.is_empty() and front[0] == file else plain
+			check_eq(bay_beside_bay(kit, str(own), true), [file, shown, shown, file], "%s: towards the open the kit's first front bay goes on (%s)" % [kit, file.get_file()])
 
 func under_skies(map: MapCatalogue, lane: String) -> void:
 	BakedFixture.room_rows(map, {"home": {"sky": BakedRooms.ROOFED}, "lane": {"sky": lane}, "yard": {"sky": BakedRooms.OPEN}})

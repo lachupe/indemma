@@ -8,6 +8,8 @@ const LAPPED: float = 1.02
 const NEAR: float = 0.3
 const KIT: String = "kit:"
 const LOOKS: String = "look/"
+const DETAIL: String = "wall_detail"
+const CAVE: String = "cavekit/"
 
 var middle := Vector3.ZERO
 var tangent := Vector3.RIGHT
@@ -42,8 +44,10 @@ func over(groups: Dictionary) -> Dictionary:
 		if mesh_name == door:
 			continue
 		var whole := whole_of(mesh_name)
+		var bay := fill_of(mesh_name)
 		var kept: Array = []
 		var grown: Array = []
+		var beside: Array = kept if bay == mesh_name else []
 		for pose: Transform3D in SideKitDraw.poses_of(row[4]):
 			var along := (pose.origin - middle).dot(tangent)
 			var wide := width_of(mesh_name) * pose.basis.x.length() / LAPPED
@@ -52,14 +56,42 @@ func over(groups: Dictionary) -> Dictionary:
 				kept.append(pose)
 			elif wide >= WIDE:
 				kept.append(pose)
-				kept.append_array(filled(pose, along, inner, width_of(mesh_name)))
+				beside.append_array(filled(refitted(pose, mesh_name, bay), along, inner, width_of(bay)))
 			elif inner + wide > half - NEAR:
 				grown.append_array(filled(pose, along, half, width_of(whole)))
 		if not kept.is_empty():
 			closed[group] = laid(row, mesh_name, kept)
+		if not beside.is_empty() and bay != mesh_name:
+			closed[group + "|" + bay] = laid(row, bay, beside)
 		if not grown.is_empty():
 			closed[group + "|" + whole] = laid(row, whole, grown)
 	return closed
+
+func fill_of(mesh_name: String) -> String:
+	var file := mesh_name.trim_prefix(KIT).get_slice(":", 0)
+	if outer:
+		for kit: String in kits + WallKits.kits().keys():
+			var front := TypedRead.arr(WallKits.row(kit), "front")
+			if not front.is_empty() and names([TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), str(front[0]))], file):
+				return mesh_name
+	return plain_of(mesh_name)
+
+func plain_of(mesh_name: String) -> String:
+	var file := mesh_name.trim_prefix(KIT).get_slice(":", 0)
+	if file.begins_with(LOOKS):
+		return made_as(file.get_base_dir() + "/wall", mesh_name) if file.get_file() == DETAIL else mesh_name
+	if file.begins_with(CAVE) and file.contains("-detail"):
+		return made_as(file.get_slice("-detail", 0), mesh_name)
+	for kit: String in kits + WallKits.kits().keys():
+		var files := TypedRead.dict(WallKits.row(kit), "files")
+		var details := [TypedRead.text(files, DETAIL)] + WallKits.variants_of(kit, DETAIL)
+		var plain := TypedRead.text(files, "wall")
+		if not plain.is_empty() and not WallKits.windows().has(plain) and names(details, file):
+			return made_as(WallKits.kit_file(plain), mesh_name)
+	return mesh_name
+
+static func names(own: Array, file: String) -> bool:
+	return own.any(func(piece: Variant) -> bool: return not str(piece).is_empty() and WallKits.kit_file(str(piece)) == file)
 
 func width_of(mesh_name: String) -> float:
 	return TypedRead.num(TypedRead.dict(meshes, mesh_name), "width", GAP)
