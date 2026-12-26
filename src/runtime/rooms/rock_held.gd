@@ -53,7 +53,7 @@ static func _hold_under(node: Node, holder: Node3D, point: Vector3) -> void:
 	for child: Node in node.get_children():
 		var shape := child as GeometryInstance3D
 		if shape != null:
-			var cap: float = SightCone.Cave.RADIUS if str(holder.get_meta("anchor", "")) == "ceiling" else SightCone.Cave.RADIUS_MOST
+			var cap: float = SightCone.Cave.RADIUS if MapProps.on_ceiling(holder) else SightCone.Cave.RADIUS_MOST
 			_hold(shape, point - holder.basis * NatureMeshes.relative_transform(shape, holder).origin, cap)
 		_hold_under(child, holder, point)
 

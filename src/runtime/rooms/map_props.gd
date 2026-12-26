@@ -346,7 +346,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			anchor.level = ceiling - extent.size.y * size
 			Placement.place(holder, anchor, Placement.Footing.HANG)
 			holder.set_meta("hung", true)
-			holder.set_meta("anchor", "ceiling")
+			holder.set_meta(ANCHOR_META, "ceiling")
 			holder.set_meta("standing", false)
 			slot["position"] = holder.position
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
@@ -447,7 +447,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	mark(holder, kind, name, PropNames.appearance_of(name), -1, item, float(spec["footprint"]), "")
 	holder.set_meta("pinned", true)
 	holder.set_meta("exact", true)
-	holder.set_meta("anchor", str(item["anchor"]))
+	holder.set_meta(ANCHOR_META, str(item["anchor"]))
 	if bool(resolved["hung"]):
 		holder.set_meta("hung", true)
 	if str(item["anchor"]) == "wall" and CaveRoomField.of(room) != null:
@@ -460,6 +460,7 @@ static func fit_exact(holder: Node3D, extent: AABB) -> void:
 			(child as Node3D).position -= Vector3(0.0, extent.position.y, 0.0)
 	holder.set_meta("extent", extent_of(holder))
 
+const ANCHOR_META: String = "anchor"
 const EXACT_PIECE_KEYS: Array[String] = ["dx", "dy", "dz", "yaw", "roll", "height", "width", "stretch", "centred"]
 
 const ROCK_KINDS: Array[String] = ["boulder"]
@@ -764,6 +765,9 @@ const MOUNTED_OFF: float = 0.25
 
 static func extent_kept(holder: Node3D) -> AABB:
 	return holder.get_meta("extent", AABB())
+
+static func on_ceiling(holder: Node3D) -> bool:
+	return str(holder.get_meta(ANCHOR_META, "")) == "ceiling"
 
 static func mounted(holder: Node3D) -> bool:
 	var extent: AABB = extent_kept(holder)
