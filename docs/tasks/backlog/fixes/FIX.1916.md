@@ -53,3 +53,7 @@ From the review of FIX.1893 (review-independent-1893.md, point 3): kit piece man
 ## Likely the same cause
 
 26 Dec (Bugfixing): FIX.1922 proved that the mannish panels have stones wound inside out; look at this one again once the turned models are in, before any other work.
+
+## Orcish panels have it too, 2026-12-26
+
+Found by the FIX.1909 session: at 113256 north a strip of sky shows beside the door because the stone of the orcish wall panels stops up to 0.19 short of the edge they are meant to fill. Same kind of fault as the mannish pieces of this ticket: count every wall kit, cure where the pieces are made or fitted, not per room. Not measured for other kits yet.
