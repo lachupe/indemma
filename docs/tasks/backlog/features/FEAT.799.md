@@ -46,7 +46,6 @@ Updated: 2026-12-26 CET
 Implemented: study; first package in work
 Next action: proofread the first package
 
+## Work
 
-## Acceptance
-
-- Each dressed room shows what its words name, and nothing the words do not name. - The throne, forge, barracks and pit are recognised at a glance in pictures after the bake.
+26 December: study proofread; stronghold package started on feat/orc-moria-799-1226.
