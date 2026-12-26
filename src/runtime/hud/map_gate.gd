@@ -71,9 +71,10 @@ func refresh() -> void:
 			veil.get_viewport().update_mouse_cursor_state()
 	hud.base.visible = in_game
 	hud.log_layer.visible = in_game or terminal_login
-	hud.game_clock.visible = in_game
+	hud.map_clock.visible = in_game
 	hud.menu.visible = in_game
 	hud.top_strip.status.visible = in_game
+	hud.transcript_chip.visible = in_game and hud.transcript_covers_screen()
 	hud.pregame_bar.visible = not in_game
 	login_chip.visible = terminal_login
 	apply_minimap_option(minimap_option)

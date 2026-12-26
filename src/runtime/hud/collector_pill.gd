@@ -1,14 +1,10 @@
 class_name CollectorPill
-extends Button
-
-# The collector's state on the top row (FEAT.462; the user, 2026-12-02: "Capture has state (should show above)"):
-# Developer, Careful, Shunned m:ss (counting down), Disabled, as Collector.pill_text() words it. A click on an active
-# mode gives Disabled, a click on Disabled the last mode (Collector.toggle()). It only reads and sets the collector:
-# the mode is the collector's alone. Shown to every player, beside LiveCapture's developer-only capture mark.
+extends MarkButton
 
 const NAME: String = "CollectorPill"
 const MENU_MODE_BASE: int = 10
 const MENU_KIND_BASE: int = 30
+const CLICK_HELP: String = "Click toggles on/off · right-click picks mode and targets"
 
 var collector: Collector = null
 var menu := PopupMenu.new()
@@ -26,10 +22,9 @@ static func attach(hud: Hud, bound: Collector) -> CollectorPill:
 	return made
 
 func _init() -> void:
+	super(&"eye")
 	name = NAME
-	HudStyle.bare_button(self, "", HudStyle.SMALL_SIZE)
-	focus_mode = Control.FOCUS_NONE
-	tooltip_text = "Auto-examine: click toggles on/off · right-click picks mode and targets"
+	tooltip_text = "Auto-examine\n" + CLICK_HELP
 	pressed.connect(func() -> void:
 		if collector != null:
 			collector.toggle())
@@ -78,15 +73,14 @@ func bind(bound: Collector) -> void:
 	collector = bound
 	refresh()
 
-## The words and colour for the state; cheap when nothing changed, so it runs each frame for the countdown.
 func refresh() -> void:
 	if collector == null:
 		return
-	var words: String = "examine: " + collector.pill_text()
+	var words: String = "Auto-examine: " + collector.pill_text()
 	if words == _shown:
 		return
 	_shown = words
-	text = words
+	tooltip_text = words + "\n" + CLICK_HELP
 	var token: StringName = &"text_dim"
 	if collector.shunned():
 		token = &"warning"
@@ -94,7 +88,7 @@ func refresh() -> void:
 		token = &"danger"
 	elif collector.mode == Collector.CAREFUL:
 		token = &"good"
-	HudStyle.tint(self, token)
+	look(token, false, collector.mode == Collector.DISABLED)
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
