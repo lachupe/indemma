@@ -12,9 +12,9 @@ fast_check: "props_unlit_drawn_smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "fix/1791-open-strips-1226"
+branch: "fix/1754-rest-1226"
 worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1791-open-strips-1226", "started": "2026-12-26T12:28:58Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-26T18:23:42Z"}
 ---
 
 # FIX.1897 — A new burning model can still stand for an unlit lamp: the lit kinds accept untagged models, and the dwarven stone bowl lamp is untagged
