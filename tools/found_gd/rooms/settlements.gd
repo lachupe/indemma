@@ -345,6 +345,8 @@ static func town_open(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	return ""
 
 static func own_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String, terrain: String, kind: String, laid: MapLayout) -> Dictionary:
+	if kind == "none" and PlaceFloor.city_lawn(catalogue, id):
+		return {"kind": "none", "open_by": "lawn"}
 	if kind != "none" or not terrain in TOWN_SIDE:
 		return {}
 	var why: String = town_open(catalogue, overlay, id, laid)
