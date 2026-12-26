@@ -194,7 +194,10 @@
     "14219": 7.0,
     "107801": 8.0,
     "107802": 2.6,
-    "107215": 4.3
+    "107215": 4.3,
+    "20796": 8.0,
+    "20786": 5.6,
+    "20790": 5.0
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -297,7 +300,10 @@
     "14219": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Gaping Mountain-Chamber, the words: \"tells of great force being used in the construction\". Undo: drop 14219 from ceiling and this line.",
     "107801": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Large Grotto, the words: \"A wide, high cavity has formed beneath the hills here\". Undo: drop 107801 from ceiling and this line.",
     "107802": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); In a Natural Cavern, the words: \"The coarse, jagged stone ceiling is very low in this natural cavern\". Undo: drop 107802 from ceiling and this line.",
-    "107215": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Rough Tunnel, the words: \"The ceiling is relatively high\". Undo: drop 107215 from ceiling and this line."
+    "107215": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Rough Tunnel, the words: \"The ceiling is relatively high\". Undo: drop 107215 from ceiling and this line.",
+    "20796": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Sullen Cave, the words: \"The ceiling is mostly open\". Undo: drop 20796 from ceiling and this line.",
+    "20786": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Exit from the Mines, the words: \"The cave reaches upwards in a ragged arc\". Undo: drop 20786 from ceiling and this line.",
+    "20790": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Enlarged Tunnel, the words: \"The tunnel here has been enlarged greatly\". Undo: drop 20790 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

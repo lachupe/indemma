@@ -6110,7 +6110,7 @@
 		},
 		"mm:20790": {
 			"hand": [
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [5.4, -4.6], "facing": 80.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Enlarged Tunnel (20790): \"disarrayed piles of broken cups and other rubbish\": the rubbish. Undo: drop this line"}
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [8, -4.6], "facing": 80.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Enlarged Tunnel (20790): \"disarrayed piles of broken cups and other rubbish\": the rubbish. Undo: drop this line"}
 			]
 		},
 		"mm:20786": {

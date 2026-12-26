@@ -482,6 +482,14 @@
 			"local": {"at": [32.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Khazad-Baruk 19 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [30.0, -38.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mm:20790": {
+			"local": {"at": [350.0, -227.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"The tunnel here has been enlarged greatly\". today x 349.5 y -227.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, mines)", "origin": "hand", "space": "space:mines", "was": [350.0, -227.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mines)", "in": "local", "origin": "hand"}
+		},
+		"mm:20793": {
+			"local": {"at": [350.0, -224.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"the sides of the roughened tunnel slowly start to narrow at the middle\". today x 349.5 y -224.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, mines)", "origin": "hand", "space": "space:mines", "was": [350.0, -224.0, 0.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mines)", "in": "local", "origin": "hand"}
+		},
 		"mm:2473": {
 			"local": {"at": [164.0, -59.0, 0.0], "space": "space:a-mill-yard", "was": [165.0, -61.0, 0.0]}
 		},
@@ -6456,6 +6464,10 @@
 		},
 		"mume:16760413": {
 			"local": {"at": [366.0, -127.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -127.0, -2.0]}
+		},
+		"mume:16765254": {
+			"local": {"at": [352.25, -223.25, 0.0], "evidence": "FEAT.776 room scale: its words: \"The cave expands until it reaches a small underground lake\". today x 351.5 y -223.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, mines)", "origin": "hand", "space": "space:mines", "was": [352.0, -223.0, 0.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mines)", "in": "local", "origin": "hand"}
 		},
 		"mume:16767404": {
 			"local": {"at": [511.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -173.0, 1.0]}
