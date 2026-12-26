@@ -83,3 +83,7 @@ Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics
 ## Note 2026-12-26
 
 26 Dec, fresh Opus review of exactly dcb0c00f18 AS A PART: LAND, nothing made worse found; not a verdict on closing, the HOLD stays. Non-blocking: no test fails if level_step omits a level side; no pictures at this SHA (79982 S dark is gone and unseen since). Report <storage>/bugfix-1226/review-1756-dcb0c00f18.md
+
+## Note 2026-12-26
+
+26 Dec, gate --landing on dcb0c00f18 itself: red only in way_models_walk_smoke and python test_step_folders, both red on the base; run fix-1756-doorway-part-1226-1226-143807-2584006.
