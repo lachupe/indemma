@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "the next bake makes the planes tiles and their windows in one shared pool, faster than step 5's former tiles"}
+topic_plan: "self"
+fast_check: "tests/test_planes_tiles.py, tests/test_planes_keep.py, tests/test_piece_runner.py"
+deep_check: "next bake that runs step 5"
 ---
 
 # BAKE.199 — Planes tiles: 3 of 12 threads at a charge of 1,700 MB, while the processes that make their windows are charged to nobody
