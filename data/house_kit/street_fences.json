@@ -2,5 +2,9 @@
   "117091:east|117661:west": {
     "height": 3.65,
     "source": "MAPEDIT.1517. Old East Road describes a fence above mounted head height. Open Yard calls the west side a tall wooden fence."
+  },
+  "9569:west|9573:east": {
+    "height": 0.0,
+    "source": "FEAT.633 (Ingrove, 2026-12-26). Bear Trap (9573) is an open iron cage yard beside Chieftain's Home (9568) and Homestead Road (9569), visible from Watering Hole (9570); no solid stone wall stands between 9569 and 9573."
   }
 }

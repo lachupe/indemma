@@ -61,5 +61,37 @@ class MirroredHallwayTest(unittest.TestCase):
             self.assertLessEqual(abs(y), 7.5)
 
 
+class BearTrapTest(unittest.TestCase):
+    def test_bear_trap_east_boundary_open_in_street_fences(self):
+        fences = json.loads((ROOT / "data" / "house_kit" / "street_fences.json").read_text(encoding="utf-8"))
+        self.assertIn("9569:west|9573:east", fences)
+        self.assertEqual(fences["9569:west|9573:east"]["height"], 0.0)
+
+        skd = (ROOT / "src" / "runtime" / "world" / "side_kit_draw.gd").read_text(encoding="utf-8")
+        self.assertIn("if height <= 0.0:", skd)
+        self.assertIn("if fence_height > 0.0:", skd)
+
+        sd = (ROOT / "src" / "runtime" / "houses" / "street_dressing.gd").read_text(encoding="utf-8")
+        self.assertIn('TypedRead.num(TypedRead.dict(fences, edge), "height") > 0.0', sd)
+
+    def test_bear_trap_cage_and_hidden_exit_preserved(self):
+        readings = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
+        entry = readings["mume:7949030"]
+        cages = [item for item in entry["hand"] if item["pieces"] == ["vale_bear_cage"]]
+        self.assertEqual(len(cages), 1)
+        self.assertEqual(cages[0]["facing"], 180.0)
+        barrels = [item for item in entry["hand"] if item["pieces"] == ["rustic_barrel"]]
+        self.assertEqual(len(barrels), 3)
+
+        plot_path = (
+            ROOT
+            / "data"
+            / "house_kit"
+            / "plots"
+            / "house-plank-kept-beorning-0.1.2.1.0-s1-50x100-0.0.s275x340.xnw.he275x340-n_in.held0to800-w_in.held0to1600.json"
+        )
+        self.assertTrue(plot_path.is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

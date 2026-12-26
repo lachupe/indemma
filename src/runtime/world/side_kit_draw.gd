@@ -1101,6 +1101,8 @@ static func stand_fence(holder: Node3D, pieces: SidePieces, edge: String, tile: 
 	var side := StreetDressing.fence_side(catalogue, edge, room)
 	if side < 0:
 		return false
+	if height <= 0.0:
+		return true
 	var line := wall_line(pieces, edge, {room: true}, layout, tile)
 	var centre := Vector3(line.x, line.y, line.z)
 	var normal := -RectIndex.side_normal(side)
@@ -1185,9 +1187,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_normal", line[2])
 			holder.set_meta("plane_span", [foot + run * float(line[4]), foot + run * float(line[5])])
 		var tile: Vector4i = prepared.get("tile", Vector4i.ZERO)
-		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, TypedRead.num(TypedRead.dict(fences, edge), "height")):
-			node.add_child(holder)
-			made += Vector2i(2, 2)
+		var fence_height := TypedRead.num(TypedRead.dict(fences, edge), "height") if fences.has(edge) else -1.0
+		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, fence_height):
+			if fence_height > 0.0:
+				node.add_child(holder)
+				made += Vector2i(2, 2)
+			else:
+				holder.free()
 			continue
 		var finishes := HouseWays.finishes_on(catalogue, edge, house_finishes)
 		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
