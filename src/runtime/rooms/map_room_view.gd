@@ -1031,7 +1031,7 @@ func set_ceiling(on: bool) -> void:
 		return
 	if ceiling == null:
 		if not on: return
-		if open_over: return
+		if open_over or _catalogue != null and BakedRooms.roofless(_catalogue, id): return
 		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var holder: Node = get_parent()
 		var map: MapCatalogue = holder.get("catalogue") as MapCatalogue if holder != null else null
