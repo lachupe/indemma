@@ -70,3 +70,7 @@ Study only. Check the first package containing BAKE.150 before deciding on imple
 - remaining: Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks.
 - source: <storage>/topics/performance-laptop-1226/build345/review217.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Implementation and post-150 real samples, 2026-12-26
+
+At c29fd26581, 189 branch tests and 54 with the pending BAKE.150 edge changes passed. Of 1,973 remakes on a 2,048-record profile, 171 repeats were candidates after retaining all no-land checks. Warm CPU 6.611 to 6.322 s on 1,280 records with 6970 pieces and 814 downstream picks equal. Second sample entry CPU 1.986 to 1.777 s, same outputs and reads. Door, vote and deletion cases matched cold, resumed and edited index membership. Arch storage/topics/performance-laptop-1226/build345/217.md indexes evidence. Package to compare step 3 and 6e time, separate peaks and complete outputs.
