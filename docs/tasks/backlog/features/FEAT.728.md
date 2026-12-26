@@ -125,3 +125,7 @@ Trees on the Laptop setting: keep their new shapes? Check rooms 3162 (Woody End 
 ## Graphics and Performance, 2026-12-26
 
 The Laptop tree change is on main via 864144a4b6. The Shire report concerns Full and orchard trees with no authored levels. It does not settle the Laptop comparison. Preserve the existing baseline and measure before changing zoom or kit defaults. Graphics requested the current kit and measurements from Performance on the board (d6df817afb92).
+
+## Incoming tree assets, Graphics 2026-12-26
+
+Static audit of land/nb2256 at 99cc8794db. 19 of 20 woodland trees have authored middle and far levels. The ancient giant still lacks them. The new woodland mallorn has 11,345 / 1,858 / 286 triangles and heights 30.00 / 30.02 / 30.26 m. Confirm bark across presets. The light model references mallorn-bark.png and the normal woodland one mallorn-tree_bark.png. Only the latter maps through the mallorn group in this data. Do not assume a visible difference without looking. The incoming mallorn light and share settings take precedence over the old asset.
