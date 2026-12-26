@@ -10,13 +10,13 @@ verification: {"test": "item_notes_smoke: key uses and herb names show on item c
 topic_plan: "self"
 fast_check: "tests/item_notes_smoke.gd"
 deep_check: "tests/item_stats_smoke.gd"
-stage: "in-progress"
-branch: "feat/587-reading-aids-1225"
-worktree: "mume3d-reading-aids-587"
-stage_note: "Dedicated worker for FEAT.587"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-reading-aids-587", "branch": "feat/587-reading-aids-1225", "started": "2026-12-25T23:00:55Z"}
-implementers: ["Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "4eeb7d41b9a2", "verdict": "land", "check": ["item_notes_smoke", "item_stats_smoke", "test_spell_table.py"], "source": "storage/small-fixes-1225/review-587.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "feat/587-reading-aids-1225@4eeb7d41b9a202efa32839cc7ab14268c3f85c4a"
+worktree: "mume3d-reading-aids-587"
+stage_note: "reading aids moved to item_notes.json and spells.json; merged with main, reviewed LAND, gated"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-reading-aids-587", "branch": "feat/587-reading-aids-1225@4eeb7d41b9a202efa32839cc7ab14268c3f85c4a", "started": "2026-12-26T08:25:50Z"}
 ---
 
 # FEAT.587 — Reading aids move from the core template into the game: key uses and herb names on the item card, spell words named in the Log
