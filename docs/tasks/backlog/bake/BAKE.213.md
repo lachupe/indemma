@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance height reduction"
 verification: {"measurement": "Less wall construction CPU with identical ordered surfaces, folds and packed geometry"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py and tests/test_cave_shell_ways.py including sharp bends, jambs and alternating directions"
 deep_check: "Compare all wall and rim arrays, feet and heads on real inputs. Check cave_shell.bin identity, openings and elapsed time."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "in-progress"
+branch: "perf/213-1226"
+worktree: "mume3d-perf213-1226"
+stage_note: "User \u201cOh boy, go on\u201d to implement BAKE.213 after BAKE.212. Stacked on 889e155e22."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf213-1226", "branch": "perf/213-1226", "started": "2026-12-26T09:46:08Z"}
 ---
 
 # BAKE.213 — Reuse the two cave rim measurements when choosing mixed wall normals in step 7k
