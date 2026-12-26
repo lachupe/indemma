@@ -910,4 +910,3 @@ core_fault_recovery_smoke fast own
 embedded_connecting_smoke fast own
 websocket_reconnect_smoke fast
 hung_ways_smoke map
-hung_census_smoke map

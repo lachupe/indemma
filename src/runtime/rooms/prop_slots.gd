@@ -395,7 +395,6 @@ const HANG_GAP: float = 0.05
 const WAY_SLACK: float = 0.3
 const SEAT_STEP: float = 0.4
 const SEAT_APART: float = 1.2
-static var census_mode: int = 2
 const MOUNT_IRON := Color(0.2, 0.23, 0.25)
 
 static func model_hangs(model: String) -> bool:
@@ -433,7 +432,7 @@ static func into_way(room: MapRoomView, seat: Vector3, centre: Vector3, reach: f
 	return absf(centre.dot(Vector3(-normal.z, 0.0, normal.x))) - reach < (WIDE_OPENING_HALF if wide else OPENING_HALF) - WAY_SLACK
 
 static func reaches_way(room: MapRoomView, holder: Node3D) -> bool:
-	if room == null or census_mode == 0:
+	if room == null:
 		return false
 	var side: int = nearest_side(room, holder.position)
 	var tangent := Vector3(-room.normals[side].z, 0.0, room.normals[side].x)
@@ -481,10 +480,7 @@ static func reseat(group: Node3D, spec: Dictionary, appearance: String, slot: Di
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var from: Vector3 = slot["position"]
 	var radius: float = float(spec.get("footprint", 0.5))
-	var census: String = ""
-	for offset: float in seats_beside(from.dot(tangent), 0.0):
-		var probe: Dictionary = wall_slot(room, normal, offset, Grid.SIZE / 2 - from.dot(normal), {"side": side, "lane_ok": true})
-		census += " %.1f=%s" % [offset, "noseat" if probe.is_empty() else "ownway" if not clear_of_opening(room, [], probe, radius) else "stair" if in_stairwell(room, probe["position"], radius) else "occupied" if not MapProps.unoccupied_by(footprints(spec, probe), taken) or not apart(group, item, probe["position"]) else "tried"]
+	for offset: float in seats_beside(from.dot(tangent)):
 		var seat: Dictionary = wall_slot(room, normal, offset, Grid.SIZE / 2 - from.dot(normal), {"side": side, "lane_ok": true})
 		if seat.is_empty() or way_through(room, side) or not clear_of_opening(room, [], seat, radius) or in_stairwell(room, seat["position"], radius) \
 				or not MapProps.unoccupied_by(footprints(spec, seat), taken) or not apart(group, item, seat["position"]):
@@ -496,20 +492,18 @@ static func reseat(group: Node3D, spec: Dictionary, appearance: String, slot: Di
 			slot.merge(seat, true)
 			return holder
 		holder.free()
-	if census_mode == 2:
-		print("NOSEAT room %s item %s side %d from %.2f through %s:%s (tried = reaches the way or unwalled)" % [room.id, item["id"], side, from.dot(tangent), str(way_through(room, side)), census])
 	return null
 
 static func apart(group: Node3D, item: Dictionary, at: Vector3) -> bool:
 	return group.get_children().all(func(other: Node) -> bool:
 		return str(other.get_meta("item", "")) != str(item["id"]) or (other as Node3D).position.distance_to(at) >= SEAT_APART)
 
-static func seats_beside(offset: float, least: float) -> Array[float]:
+static func seats_beside(offset: float) -> Array[float]:
 	var found: Array[float] = []
 	var own: float = -1.0 if offset < 0.0 else 1.0
 	for way: float in [own, -own]:
 		var from: float = absf(offset) - (SEAT_STEP if way == own else 0.0)
-		while from >= least:
+		while from >= 0.0:
 			found.append(way * from)
 			from -= SEAT_STEP
 	return found
