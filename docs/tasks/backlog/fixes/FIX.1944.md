@@ -12,17 +12,12 @@ verification: {}
 # FIX.1944 — The props test demands one surface of a tree, and the new crowns have two: every landing gate that runs it is red
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+FEAT.794 draws 18 trees with two surfaces, wood and leaf cards. `tests/props_smoke.gd` still asked every tree of the kit trial for one, so seven checks (trees_1119_*) were red in every gate that ran it, also on branches that touch no tree.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `props_smoke` passes with the FEAT.794 crowns in the pack.
+- A tree without the crown mark must still have exactly one surface.
 
 ## Validation
 
