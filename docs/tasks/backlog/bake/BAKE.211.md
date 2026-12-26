@@ -64,3 +64,7 @@ one-time read. 182 of 193 improved. Each matching stamp reused one piece, includ
 one process. The kept bytes total about 56 MB before dictionary overhead. Recheck peak and
 copy-on-write memory, the owner's code freshness, input dependencies, and benefit on top of the
 reduced path. Never inherit a live database connection into a worker.
+
+## All 193 windows with both changes, 2026-12-26
+
+Rotating order in study/combined-all.py, input af0d8d0028b4e3a7. Summed CPU 87.92 s original, 50.33 s planes only, 29.77 s planes only with fresh readback plus 0.81 s to preload. Combined was faster on all 193. Mean serialized sizes 5.35, 2.02 and 2.07 MB. Retained window fields and non-cut lookups matched directly and separately through pickle round trips against the corresponding baseline. The old local assignments (152 or 95 windows) account for 48.57 or 36.02 CPU seconds of savings. Dividing by six suggests 8 or 6 s as a scale, before preload, scheduling and changing the share made ahead. Never use as measured elapsed savings. See study/combined-summary.log and study/README.md. Prove through planes_region.run before landing.
