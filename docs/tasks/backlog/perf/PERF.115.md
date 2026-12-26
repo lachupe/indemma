@@ -16,7 +16,7 @@ worktree: "perf-tour-memory-1226-21a8ed"
 stage_note: "taken over from Codex by the laptop Performance session"
 assignment: {"session": "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "name": "Performance tour and memory", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tour-memory-1226-21a8ed", "branch": "perf/115-tour-evidence-1226", "started": "2026-12-26T19:34:27Z"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance tour", "Performance tour and memory"]
-review: {"reviewer": "Independent review 115-169", "model": "claude-opus-5-6", "day": "2026-12-26", "sha": "fe08014d4f7c", "verdict": "land", "check": ["test_perf_tour.py"], "measured": "headless on arch: 60.000761 s stay of 60 asked; 916 walking frames in 5.002 s = 183.1 FPS, still legs 0; 2621 opens the same room as first and later leg; missing room first or later gives no total", "remaining": "one tools/perf_tour.sh run end to end including a road leg with a destination; walk_fps of older table rows counted settling frames, so re-measure the before", "source": "<storage>/topics/performance-check-1226/review-115-169.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+review: {"reviewer": "Independent review 115-169", "model": "claude-opus-5-6", "day": "2026-12-26", "sha": "8af3d2595de5", "verdict": "land", "check": ["test_perf_tour.py"], "measured": "Default tour through perf_tour.sh exit 0: 3 road legs, 275 steps, 3001 walking frames in 68.78 s = 43.6 walking_fps; altered logs refused", "remaining": "old walk_fps baselines need re-measuring as walking_fps", "source": "<storage>/topics/performance-check-1226/review-115-169.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.115 — Verify the actual spawn before timing a tour leg with a local room ID
@@ -95,3 +95,16 @@ tools/perf_tour.sh --mode=headless ran end to end on arch at fe08014d4f: two wal
 ## Review findings fixed 2026-12-26
 
 perf/115-tour-evidence-1226 @ 8af3d2595d (review of fe08014d4f: review-115-169.md). The walking rate is a new column walking_fps; compare refuses to set it against the old walk_fps (the old table rows are untouched). check and add hold the plan against the tour file and --legs and check the stay rate and total; a road leg reports its end room and must end in its 'to' room. Column list and flags restored, --display=window needs the user's yes. 66 tour tests (the reviewer's three altered logs among them). Default headless tour end to end on arch through tools/perf_tour.sh: exit 0, 4 rows (discarded, not a baseline), three road legs of 123, 61 and 91 steps ending in 5549, 15932, 115460; copies of its log with a shortened plan, lost stay frames, a wrong total stay or a wrong end room are refused. Landing gate and handover_check pass. Changed since the review, not re-reviewed. Not run: GPU run, laptop tour, --every-place.
+
+## Independent review 2026-12-26 · 8af3d2595de5 · Independent review 115-169
+
+- reviewer: Independent review 115-169
+- model: claude-opus-5-6
+- day: 2026-12-26
+- sha: 8af3d2595de5
+- verdict: land
+- check: test_perf_tour.py
+- measured: Default tour through perf_tour.sh exit 0: 3 road legs, 275 steps, 3001 walking frames in 68.78 s = 43.6 walking_fps; altered logs refused
+- remaining: old walk_fps baselines need re-measuring as walking_fps
+- source: <storage>/topics/performance-check-1226/review-115-169.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
