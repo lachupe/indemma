@@ -5,10 +5,11 @@ extends "res://tests/test_support.gd"
 func run() -> void:
 	check(IoQueue.shared() == null, "the first pass writes immediately")
 	exercise("direct")
-	failed_index()
+	failed_index("direct")
 	var queue := IoQueue.install(root)
 	await process_frame
 	exercise("queued")
+	failed_index("queued")
 	queue.close()
 	end_test()
 
@@ -33,6 +34,8 @@ func exercise(label: String) -> void:
 	store.set_field(removed, "mode", "explorer")
 	store.set_field(edited, "group_view", {"core_places": 2})
 	check(store.delete("walker") == OK, label + " delete a profile with changes waiting")
+	IoQueue.flush_shared()
+	check(ProfileStore.new(store.root).row("walker").is_empty(), label + " older index writes cannot undo a deletion")
 	reopened = flush_and_reopen(store)
 	check(reopened.row("walker").is_empty() and not DirAccess.dir_exists_absolute(store.folder("walker")), label + " the flush cannot restore a deleted row or folder")
 	check(reopened.load_profile("broga").get("group_view") == {"core_places": 2}, label + " deleting another profile preserves pending changes")
@@ -53,17 +56,18 @@ func exercise(label: String) -> void:
 	check(reopened.last_slug() == "walker" and reopened.load_profile("walker").get("mode") == "explorer", label + " the original profile remains writable")
 
 
-func failed_index() -> void:
-	var store := ProfileStore.new(test_path("profile-blocked-index"))
+func failed_index(label: String) -> void:
+	var store := ProfileStore.new(test_path("profile-blocked-index-" + label))
 	var played := store.create({"name": "Broga"})
+	IoQueue.flush_shared()
 	store.set_field(played, "mode", "explorer")
 	var blocked := store.root.path_join(ProfileStore.INDEX_FILE + ".tmp")
-	check(DirAccess.make_dir_recursive_absolute(blocked) == OK, "block the index write after the folder moves")
-	check(store.delete("broga") != OK and store.pending(), "a failed index write keeps the pending changes")
-	check(store.last_slug() == "broga" and not store.load_profile("broga").is_empty(), "a failed index write restores the original folder and row")
-	check(DirAccess.remove_absolute(blocked) == OK, "restore index writes")
+	check(DirAccess.make_dir_recursive_absolute(blocked) == OK, label + " block the index write after the folder moves")
+	check(store.delete("broga") != OK and store.pending(), label + " a failed index write keeps the pending changes")
+	check(store.last_slug() == "broga" and not store.load_profile("broga").is_empty(), label + " a failed index write restores the original folder and row")
+	check(DirAccess.remove_absolute(blocked) == OK, label + " restore index writes")
 	var reopened := flush_and_reopen(store)
-	check(reopened.last_slug() == "broga" and reopened.load_profile("broga").get("mode") == "explorer", "pending changes remain recoverable after a failed index write")
+	check(reopened.last_slug() == "broga" and reopened.load_profile("broga").get("mode") == "explorer", label + " pending changes remain recoverable after a failed index write")
 
 
 func flush_and_reopen(store: ProfileStore) -> ProfileStore:

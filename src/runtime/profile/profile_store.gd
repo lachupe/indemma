@@ -214,8 +214,13 @@ func put_row(slug: String, profile: Dictionary) -> void:
 	rows.append(fresh)
 	index["profiles"] = rows
 
-func save_index() -> Error:
-	return write_json(root.path_join(INDEX_FILE), index)
+func save_index(confirm: bool = false) -> Error:
+	var path := root.path_join(INDEX_FILE)
+	if confirm and persist and IoQueue.shared() != null:
+		var job := IoQueue.run(JsonFile.write.bind(path, index.duplicate(true), JsonFile.Style.TAB), path)
+		var result: Error = job.wait_to_finish()
+		return result
+	return write_json(path, index)
 
 # -- Profiles ---------------------------------------------------------------------------
 
@@ -528,7 +533,7 @@ func delete(slug: String) -> Error:
 	if str(index.get(last_key(offline), "")) == slug:
 		var remaining: Array[Dictionary] = rows_of(offline)
 		index[last_key(offline)] = str(remaining[0]["slug"]) if not remaining.is_empty() else ""
-	var saved: Error = save_index()
+	var saved: Error = save_index(true)
 	if saved != OK:
 		index = previous
 		error = "Could not save the profile index (%s)" % error_string(saved)
