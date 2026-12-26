@@ -1257,6 +1257,13 @@ static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, si
 		var leaf := icon.add_piece(mesh, hung, material, "HouseKitDoor")
 		leaf.set_meta(HouseDoor.LEAF, part[3])
 		leaf.set_meta(HouseDoor.AXIS, part[4])
+		var way := TypedRead.arr(piece, "way")
+		if way.size() == 2:
+			leaf.set_meta(HouseDoor.OUT, part[5])
+			var adopted: Array[MeshInstance3D] = [leaf]
+			var catalogue := icon.catalogue_of()
+			if catalogue != null:
+				HouseDoor.adopt_leaves(catalogue, icon, str(way[0]), str(way[1]), icon.drop_piece, adopted)
 
 
 static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: Transform3D) -> Array[Array]:

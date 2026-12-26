@@ -68,11 +68,15 @@ func run() -> void:
 
 func _beorn_portals() -> void:
 	var map := MapCatalogue.new()
+	for id: String in ["9705", "9706", "103153"]:
+		map.index_room({"room_id": id, "server_id": id, "name": "Room " + id, "map_position_enu": [0, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	for way: Array in [["9705", "south", "9706"], ["9706", "north", "9705"], ["9706", "south", "103153"], ["103153", "north", "9706"]]:
+		map.room_table.set_exit(str(way[0]), str(way[1]), {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [way[2]]})
 	var records := WayRecords.new()
 	records.side_rows = {
-		"court|hall": {"faces": {"a": {"room": "9705", "dir": "south", "exit": true, "secret": true, "covered": true},
+		"court|hall": {"states": ["closed"], "faces": {"a": {"room": "9705", "dir": "south", "exit": true, "secret": true, "covered": true},
 			"b": {"room": "9706", "dir": "north", "exit": true, "secret": true, "covered": true}}},
-		"hall|porch": {"faces": {"a": {"room": "9706", "dir": "south", "exit": true, "secret": true, "covered": true},
+		"hall|porch": {"states": ["closed"], "faces": {"a": {"room": "9706", "dir": "south", "exit": true, "secret": true, "covered": true},
 			"b": {"room": "103153", "dir": "north", "exit": true, "secret": true, "covered": true}}},
 	}
 	map.set_meta(WayRecords.HELD, records)
@@ -86,27 +90,43 @@ func _beorn_portals() -> void:
 	rear.catalogue = map
 	rear.entry = {"room": "9709", "dir": "north"}
 	root.add_child(rear)
-	for state: Array in [[false, false], [true, false], [true, true]]:
-		knowledge.secrets.clear()
-		if state[0]:
-			knowledge.secrets["9705"] = {"south": true}
-		if state[1]:
-			knowledge.secrets["9706"] = {"south": true}
-		check(WayRecords.side_concealed(map, "9705", "south") != bool(state[0]), "the north bay's way record follows its discovery")
-		check(WayRecords.side_concealed(map, "9706", "south") != bool(state[1]), "the south bay's way record follows its discovery")
-		var icon := PortalIcon.new()
-		front.add_child(icon)
-		icon.kind = "house"
-		check(HouseKitCrown.build_portal(icon, "space:beorns-hall"), "the farm front builds its hall")
-		check(_bay_filled(icon, 0.0, -2.0) != bool(state[0]), "the north bay's drawn centre follows discovery")
-		check(_bay_filled(icon, 0.0, 8.0) != bool(state[1]), "the south bay's drawn centre follows discovery")
-		check(_bay_filled(icon, 4.0, -2.0) and _bay_filled(icon, 4.0, 8.0), "the log walls beside either bay remain drawn")
-		var marker := PortalIcon.new()
-		rear.add_child(marker)
-		marker.kind = PortalIcon.WAYMARK
-		check(not HouseKitCrown.build_portal(marker, "space:beorns-hall") and marker.pieces.is_empty(), "the rear waymark owns no duplicate hall while the front is drawn")
-		marker.free()
-		icon.free()
+	for covered: bool in [true, false]:
+		for row: Dictionary in records.side_rows.values():
+			for face: Dictionary in TypedRead.dict(row, "faces").values():
+				face["covered"] = covered
+		for state: Array in [[false, false], [true, false], [true, true]]:
+			knowledge.secrets.clear()
+			if state[0]:
+				knowledge.secrets["9705"] = {"south": true}
+			if state[1]:
+				knowledge.secrets["9706"] = {"south": true}
+			var icon := PortalIcon.new()
+			front.add_child(icon)
+			icon.kind = "house"
+			check(HouseKitCrown.build_portal(icon, "space:beorns-hall"), "the farm front builds its hall")
+			for at: int in 2:
+				var bay: String = ["north", "south"][at]
+				var z: float = [-2.0, 8.0][at]
+				var concealed: bool = covered and not bool(state[at])
+				check(WayRecords.side_concealed(map, ["9705", "9706"][at], "south") == concealed, bay + " bay follows discovery")
+				check(_bay_filled(icon, 0.0, z), bay + " bay is closed when drawn")
+				var leaves: Array[MeshInstance3D] = []
+				leaves.assign(icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta(HouseDoor.LEAF, "")).begins_with("doorbay/" + bay)))
+				check(leaves.is_empty() == concealed, bay + " bay has logs when covered, a leaf when visible")
+				if not leaves.is_empty():
+					check(leaves.all(func(leaf: MeshInstance3D) -> bool: return leaf.has_meta(HouseDoor.WAY)), bay + " leaf is bound to its own way")
+					if state[at]:
+						WayLid.swing_leaves(null, leaves, true, false)
+						check(not _bay_filled(icon, 0.0, z), bay + " bay has a usable opening when its own door swings open")
+						check(_bay_filled(icon, 0.0, 8.0 if at == 0 else -2.0), "the other bay stays closed")
+						WayLid.swing_leaves(null, leaves, false, false)
+				check(_bay_filled(icon, 4.0, z), bay + " log wall beside the bay remains drawn")
+			var marker := PortalIcon.new()
+			rear.add_child(marker)
+			marker.kind = PortalIcon.WAYMARK
+			check(not HouseKitCrown.build_portal(marker, "space:beorns-hall") and marker.pieces.is_empty(), "the rear waymark owns no duplicate hall while the front is drawn")
+			marker.free()
+			icon.free()
 	rear.free()
 	front.free()
 

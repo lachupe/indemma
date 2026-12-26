@@ -206,6 +206,9 @@ def door_bays(rows: Rows) -> None:
         for i, side in enumerate((-1, 1)):
             rows.log(f"doorbay/{name}/jamb/{i}", (side * JAMB_X, DOOR_HEIGHT / 2, z), DOOR_HEIGHT, 0.0, JAMB_THICK * rows.rng.uniform(1.0, 1.1), roll=90.0, pitch=rows.rng.uniform(-0.6, 0.6))
         rows.log(f"doorbay/{name}/lintel", (0.0, DOOR_HEIGHT + LINTEL_THICK / 2, z), DOOR_WIDTH + 2 * JAMB_THICK + 0.5, 0.0, LINTEL_THICK)
+        yaw = 180.0 if name == "north" else 0.0
+        rows.add(f"doorbay/{name}/leaf", "door_leaf", "box", (0.0, DOOR_HEIGHT / 2, z), (DOOR_WIDTH, DOOR_HEIGHT, 0.12), yaw, "plank", "382b20",
+                 role="leaf", pivot=[DOOR_WIDTH / 2 if name == "north" else -DOOR_WIDTH / 2, 0.0, z], axis=1, way=bay["way"])
 
 
 def shut_twins() -> list[dict]:
@@ -498,7 +501,7 @@ def bounds(rows: list[dict]) -> tuple[list[float], list[float]]:
 def plan() -> dict:
     rows = exterior()
     lows, highs = bounds(rows)
-    return {"key": "beorns-hall", "family": "beorning_hall", "old": False, "rooms": ROOMS, "door_foot": [0.0, 0.0, -HALF], "door_side": "north", "leaf_kind": "none",
+    return {"key": "beorns-hall", "family": "beorning_hall", "old": False, "rooms": ROOMS, "door_foot": [0.0, 0.0, -HALF], "door_side": "north", "leaf_kind": "kit",
             "low": [rnd(v) for v in lows], "size": [rnd(h - l) for l, h in zip(lows, highs, strict=True)], "placements": rows, "shut": shut_twins()}
 
 

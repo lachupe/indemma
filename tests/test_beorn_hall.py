@@ -61,9 +61,14 @@ class BeornHallTest(unittest.TestCase):
 
     def test_the_wings_are_closed_scenery(self) -> None:
         for row in hall.exterior():
-            self.assertNotIn(row["part"], ("door", "door_leaf", "window", "shutter", "chimney", "sign", "gate_arch", "portal", "door_frame"), row["key"])
+            if row["part"] == "door_leaf":
+                self.assertIn(row["key"].split("/")[1], hall.BAYS)
+                self.assertEqual(row["way"], hall.BAYS[row["key"].split("/")[1]]["way"])
+            else:
+                self.assertNotIn(row["part"], ("door", "window", "shutter", "chimney", "sign", "gate_arch", "portal", "door_frame"), row["key"])
             self.assertNotIn(row["material"], ("iron", "wrought_iron", "brass", "glass", "home_stone", "rubble"), row["key"])
-        self.assertEqual(hall.plan()["leaf_kind"], "none")
+        self.assertEqual(hall.plan()["leaf_kind"], "kit")
+        self.assertEqual(sum(row["part"] == "door_leaf" for row in hall.exterior()), len(hall.BAYS))
 
     def test_no_archway_and_no_stone_ceiling(self) -> None:
         for row in all_rows():
