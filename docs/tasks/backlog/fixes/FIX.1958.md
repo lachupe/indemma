@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Lava lies level in its room; none shows between or over the steps of a stair, or rises along a ramp or bank.
+- Counted over all lava rooms, before and after; the stairs themselves stay as they are.
 
 ## Validation
 
