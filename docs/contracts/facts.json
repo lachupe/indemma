@@ -6985,6 +6985,25 @@
    "state": "settled"
   },
   {
+   "id": "words.denied",
+   "sees": "whether the words round a named thing say it is not there (\"No torches light it\"): a denied mention asks for no prop",
+   "stage": "room words",
+   "owner": "bake/room_rules/room_facts/words.py:denied",
+   "record": "",
+   "readers": [
+    "bake/props/word_rules.py:derive",
+    "bake/props/decide.py:quote_denies"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_denied_props.py"
+   ],
+   "drawn_check": "tests/test_denied_props.py",
+   "ticket": "FIX.1902",
+   "state": "settled"
+  },
+  {
    "id": "prop.frozen_contents",
    "sees": "which lines of a room's frozen contents can seed static props. Dropped and portable objects supply no candidates, while fixture and structure evidence can feed the prop rules",
    "stage": "props bake",

@@ -110,6 +110,11 @@ def normalize(text):
     return _SPACES.sub(" ", text.lower()).strip(" \t\n\r\x0b\x0c")
 
 
+def said_present(pattern, text):
+    """The matches of `pattern` in `text` that name a thing the words do not deny."""
+    return (found for found in pattern.finditer(text) if not denied(text, found.start(), found.end()))
+
+
 def room_words(catalogue, rid):
     from bake.room_rules.room_facts.reads import touch
     touch(rid)
@@ -146,6 +151,33 @@ def way_sentences(text):
     if rest:
         result.append(rest)
     return result
+
+
+DENIAL_BREAKS = re.compile(r"[.;:!?()]|--", re.ASCII)
+DENIAL_WORD = re.compile(r"[a-z'-]+", re.ASCII)
+
+
+def denied(text, start, end):
+    """Whether the words before or after `text[start:end]` (lower case) say the thing named there is not there."""
+    before = text[:start]
+    if rx("denial.NOT_THE_THING").match(text, start) or rx("denial.BUT_SOME").match(text, end):
+        return False
+    if rx("denial.GONE_AFTER").match(text, end) and not rx("denial.ONLY_WHILE").search(before):
+        return True
+    said = None
+    for said in rx("denial.NEGATOR").finditer(before):
+        pass
+    if said is None:
+        return False
+    gap = before[said.end():]
+    if DENIAL_BREAKS.search(gap):
+        return False
+    listing = rx("denial.LIST_AND" if said.group("of") else "denial.LIST")
+    parts = listing.split(rx("denial.OF_A_SIGN").sub(" ", gap))
+    if "," in gap and not rx("denial.LIST_GOES_ON").search(gap + " " + text[end:]):
+        return False
+    stop = rx("denial.STOP_WORD")
+    return all(len(DENIAL_WORD.findall(part)) <= 3 and not stop.search(part) for part in parts)
 
 
 BANK_SIDES = ("west", "north", "east", "south")
