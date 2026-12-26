@@ -141,6 +141,10 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 	return seen
 
 func behind(cases: Array) -> Array:
+	if draw == null:
+		draw = Fill.filled(map, pieces)
+		root.add_child(draw)
+		draw.catalogue = map
 	var out: Array = []
 	for one: Array in cases:
 		var view := MapRoomView.new()
