@@ -69,7 +69,7 @@ func run() -> void:
 		var extent: AABB = holder.get_meta("extent")
 		var top: Vector3 = extent.get_center()
 		top.y = extent.end.y
-		holder.position = EYE.lerp(FOCUS, HELD_ON_THE_LINE) - top
+		holder.position = EYE.lerp(FOCUS, HELD_ON_THE_LINE) - holder.basis * top
 		shell.clear_to(ASIDE)
 		await settle(10)
 		var there: int = painted(viewport.get_texture().get_image())
