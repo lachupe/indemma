@@ -196,7 +196,8 @@ pipeline_cache_smoke capture
 land_foam_smoke capture
 land_foam_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 land_foam_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan
-crystal_facet_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
+crystal_facet_smoke capture
+crystal_facet_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 pipeline_cache_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan timeout=900
 presentation_smoke@capture capture xvfb --rendering-driver opengl3 -- --capture
 terrain_facts_smoke fast
