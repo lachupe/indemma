@@ -153,3 +153,7 @@ NOT fixed yet, partly improved on mapedit/1536-deck-1226 @ 2b746d9736 (MAPEDIT.1
 ## Picture 2026-12-27
 
 Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>/ticket-shots/mapedits-1227/: branch.png: NOT fixed: the garden 109990 under the platform is a flat dark rectangle one room large; cause being looked for (<storage>/topics/mapedits-1226/dark-square-1354.md). The deck itself is whole and the tree stands through it; its back edge still meets the hollow trunk (109988).
+
+## Cause 2026-12-27
+
+The dark square is FIX.1980 (27 rooms up a tree cut a hole in the land under them), being fixed on fix/land-under-tree-rooms-1227, no bake needed. This ticket waits for its picture.
