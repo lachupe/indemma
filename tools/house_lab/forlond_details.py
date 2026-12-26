@@ -33,6 +33,10 @@ SAPPHIRE_GOLD = srgb_hex("#d4af4c")
 JET = srgb_hex("#15161a")
 CRYSTAL_LAMP = srgb_hex("#d8ecff")
 RUDDER_BLACK = srgb_hex("#23252a")
+MARBLE_WHITE = srgb_hex("#e8eae6")
+MARBLE_VEIN = srgb_hex("#c9d0d2")
+CUSHION_BLUE = srgb_hex("#7f9db5")
+CUSHION_LIGHT = srgb_hex("#9bb6cb")
 
 
 def _ring_xy(cx: float, cy: float, rx: float, ry: float, sides: int = 8) -> list[tuple[float, float]]:
@@ -293,6 +297,65 @@ def build_white_ship_prow() -> WatertightMesh:
     return mesh
 
 
+def build_crystal_tree_column() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.46, 0.0, -0.46, 0.46, 0.20, 0.46, MARBLE_VEIN, MARBLE_WHITE, MARBLE_VEIN)
+    mesh.add_box(-0.36, 0.18, -0.36, 0.36, 0.34, 0.36, MARBLE_WHITE, MARBLE_WHITE, MARBLE_VEIN)
+    for i in range(4):
+        ang = math.tau * i / 4.0 + math.pi * 0.25
+        ca, sa = math.cos(ang), math.sin(ang)
+        root_pts = [
+            np.array([ca * 0.42, 0.16, sa * 0.42], dtype=np.float64),
+            np.array([ca * 0.28, 0.50, sa * 0.28], dtype=np.float64),
+            np.array([ca * 0.14, 0.88, sa * 0.14], dtype=np.float64),
+        ]
+        mesh.add_tube(root_pts, [0.10, 0.11, 0.125], 6, lambda _s, _i: MARBLE_VEIN)
+    trunk_pts = [
+        np.array([0.0, 0.18, 0.0], dtype=np.float64),
+        np.array([0.03, 0.96, -0.02], dtype=np.float64),
+        np.array([-0.03, 1.78, 0.03], dtype=np.float64),
+        np.array([0.02, 2.52, -0.02], dtype=np.float64),
+        np.array([0.0, 3.12, 0.0], dtype=np.float64),
+    ]
+    mesh.add_tube(trunk_pts, [0.25, 0.215, 0.195, 0.21, 0.235], 10, lambda s, _i: MARBLE_WHITE if s % 2 == 0 else MARBLE_VEIN)
+    for i in range(4):
+        ang = math.tau * i / 4.0
+        ca, sa = math.cos(ang), math.sin(ang)
+        bough_pts = [
+            np.array([ca * 0.10, 2.86, sa * 0.10], dtype=np.float64),
+            np.array([ca * 0.34, 3.36, sa * 0.34], dtype=np.float64),
+            np.array([ca * 0.52, 3.86, sa * 0.52], dtype=np.float64),
+        ]
+        mesh.add_tube(bough_pts, [0.125, 0.095, 0.068], 7, lambda _s, _i: MARBLE_WHITE)
+        mesh.add_octa_cluster(
+            np.array([ca * 0.50, 3.84, sa * 0.50], dtype=np.float64),
+            0.20,
+            0.22,
+            0.20,
+            MARBLE_VEIN if i % 2 == 0 else MARBLE_WHITE,
+            yaw=ang + 0.3,
+        )
+    mesh.add_octa_cluster(np.array([0.0, 3.88, 0.0], dtype=np.float64), 0.28, 0.20, 0.28, MARBLE_WHITE, yaw=0.4)
+    return mesh
+
+
+def build_crystal_bench() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        px = sx * 0.82
+        mesh.add_box(px - 0.13, 0.0, -0.33, px + 0.13, 0.10, 0.33, MARBLE_VEIN, MARBLE_WHITE, MARBLE_VEIN)
+        mesh.add_box(px - 0.095, 0.08, -0.285, px + 0.095, 0.40, 0.285, MARBLE_WHITE, MARBLE_WHITE, MARBLE_VEIN)
+    mesh.add_box(-0.74, 0.18, -0.08, 0.74, 0.28, 0.08, MARBLE_VEIN)
+    mesh.add_box(-1.05, 0.38, -0.34, 1.05, 0.46, 0.34, MARBLE_WHITE, MARBLE_WHITE, MARBLE_VEIN)
+    for idx, (x0, x1, top_y, col) in enumerate((
+        (-0.98, -0.34, 0.572, CUSHION_BLUE),
+        (-0.32, 0.32, 0.58, CUSHION_LIGHT),
+        (0.34, 0.98, 0.572, CUSHION_BLUE),
+    )):
+        mesh.add_box(x0, 0.44, -0.285 + (idx % 2) * 0.005, x1, top_y, 0.285 - (idx % 2) * 0.005, col)
+    return mesh
+
+
 SPECS: dict[str, list[tuple[str, str, str, object]]] = {
     "N1": [
         ("forlond_white_ship_mainmast", "white-ship-mainmast.glb", "post", build_white_ship_mainmast),
@@ -300,6 +363,10 @@ SPECS: dict[str, list[tuple[str, str, str, object]]] = {
         ("forlond_white_ship_helm", "white-ship-helm.glb", "bench", build_white_ship_helm),
         ("forlond_white_ship_foremast", "white-ship-foremast.glb", "post", build_white_ship_foremast),
         ("forlond_white_ship_prow", "white-ship-prow.glb", "post", build_white_ship_prow),
+    ],
+    "N2": [
+        ("forlond_crystal_tree_column", "crystal-tree-column.glb", "post", build_crystal_tree_column),
+        ("forlond_crystal_bench", "crystal-bench.glb", "bench", build_crystal_bench),
     ],
 }
 
