@@ -11,7 +11,7 @@ uniform sampler2DArray land_slope : filter_linear_mipmap_anisotropic, repeat_ena
 uniform vec4 land_tile[64];
 uniform vec4 land_mean[64];
 uniform vec4 spot_row[75];
-uniform vec4 way_row[360];
+uniform vec4 way_row[384];
 uniform vec4 earth_base;
 uniform vec4 leaf_base;
 uniform vec4 mud_base;
@@ -228,7 +228,7 @@ struct Bed {
 	vec4 nC;
 };
 
-vec4 way_look(int row, Eye e, Bed b, out vec2 slope) {
+vec4 way_look(int row, Eye e, Bed b, out vec2 slope, out float pool) {
 	vec4 r0 = way_row[row];
 	vec4 r1 = way_row[row + 1];
 	vec4 r2 = way_row[row + 2];
@@ -289,7 +289,7 @@ float road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue + torn)) * min(1.0,
 		* (1.0 - smoothstep(1.5, 2.2, ue)) * smoothstep(0.35, 0.6, b.nA.r * 0.5 + b.nB.b * 0.5) * b.sand * 0.9);
 	vec3 wet = way_row[row + 4].xyz + max(1.0 - paved, 0.0) * vec3(0.2, 0.25, 0.4) * b.pool;
 	float damp = wet.z * (1.0 - smoothstep(0.9, 1.4, u));
-	float pool = 0.0;
+	pool = 0.0;
 	if (wet.x + wet.y > 0.0 && u <= 1.1 && e.pixel < 0.18) {
 		vec4 mB = grain(e, 3.3, vec2(0.23, 0.57));
 		vec4 mC = grain(e, 0.85, vec2(0.61, 0.17));
@@ -330,7 +330,8 @@ int road_at(ivec2 cell) {
 	return r.x > 0 ? r.x * 4 + r.y : 0;
 }
 
-float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e, vec4 m0, vec4 facts, float slope, float face, out float marsh) {
+float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e, vec4 m0, vec4 facts, float slope, float face, out float marsh, out float water) {
+	water = 0.0;
 	vec4 m1 = quarter(layer + P_WAYS, at, 3);
 	vec4 way = quarter(layer + P_WAYS, at, 1);
 	marsh = m1.a;
@@ -395,16 +396,20 @@ float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e,
 			continue;
 		}
 		vec2 s;
-		laid += way_look((k == 0 ? here : there) * 6, e, b, s) * w;
+		float stands;
+		laid += way_look((k == 0 ? here : there) * 6, e, b, s, stands) * w;
 		way_lean += s * w;
+		water += stands * w;
 	}
 	float t = laid.a * show;
 	c = mix(c, mix(laid.rgb, vec3(0.30, 0.26, 0.20), soaked * 0.7), t);
 	bump += (vec3(way_lean.x, 0.0, way_lean.y)) * t;
+	water *= t;
 	return t;
 }
 
-float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 camera) {
+float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 camera, out float water) {
+	water = 0.0;
 	vec2 tile = floor(field / place_shape.x);
 	vec2 turn3 = tile - 3.0 * floor(tile / 3.0);
 	int slot = int(turn3.y * 3.0 + turn3.x);
@@ -474,7 +479,7 @@ float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 c
 	}
 	vec3 c = tone * ratio * (1.0 - facts.r * (0.07 - 0.12 * textureLod(noise_map, e.xz / 23.0 + vec2(0.0, land_clock * 0.01), 0.0).r));
 	c = mix(c, SEA_CAP, told.a * water_detail);
-	near.road = ways(c, near.bump, layer, at, field, e, m0, facts, slope, face, near.marsh);
+	near.road = ways(c, near.bump, layer, at, field, e, m0, facts, slope, face, near.marsh, water);
 	near.colour = c;
 	return use;
 }

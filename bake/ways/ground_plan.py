@@ -24,6 +24,11 @@ def drawer(w, low, high):
     return low if leads(w, low, high) or not leads(w, high, low) else high
 
 
+def builder_of(w, lo, hi, a, b):
+    """The room that draws the way of `lo` and `hi`, whose ends lie at `a` and `b`: asked from the end that lies lower."""
+    return drawer(w, lo, hi) if a[1] <= b[1] else drawer(w, hi, lo)
+
+
 def side_joined(w, laid, a, b):
     return any(there in w.catalogue.targets(here, SIDES[side_toward(laid, here, there)]) for here, there in ((a, b), (b, a)))
 
@@ -64,8 +69,7 @@ def _model_way(w, laid, lo, hi, a, b, hand, model):
     way["model"] = model
     way["lo"] = lo
     way["hi"] = hi
-    lower = ends[0][1] <= ends[1][1]
-    way["builder"] = drawer(w, lo if lower else hi, hi if lower else lo)
+    way["builder"] = builder_of(w, lo, hi, *ends)
     return way
 
 
@@ -84,7 +88,7 @@ def _open_way(w, laid, lo, hi):
         ends.append(v.v3(px * grid.CELL_UNITS, laid.floor_at(rid, px, py), -py * grid.CELL_UNITS))
     way = ground_between.between(laid, ends[0], ends[1], False)
     ground_between.as_piece(way, "arrow", "hillside")
-    way["lo"], way["hi"], way["builder"] = lo, hi, drawer(w, lo, hi)
+    way["lo"], way["hi"], way["builder"] = lo, hi, builder_of(w, lo, hi, *ends)
     return way
 
 
@@ -151,7 +155,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     result["lo"] = lo
     result["hi"] = hi
     ground_look.look_of(result, hand, text, key)
-    result["builder"] = drawer(w, lo if a[1] <= b[1] else hi, hi if a[1] <= b[1] else lo)
+    result["builder"] = builder_of(w, lo, hi, a, b)
     if "stages" in result:
         result["stages"] = ground_between.land_stages(laid, result, max(laid.stand_height(lo), laid.stand_height(hi)))
     return result

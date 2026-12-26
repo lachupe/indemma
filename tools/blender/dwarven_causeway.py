@@ -33,7 +33,7 @@ SHAPES = {
 LEVELS = {
     "": {"along": 2.0, "rise": 2.0, "paving": True, "kerb": 1.3, "chamfer": True, "dust": 0.55, "stones": 90, "band": True},
     "_LOD1": {"along": 4.0, "rise": 2.0, "paving": True, "kerb": 1.3, "chamfer": False, "dust": 1.6, "stones": 20, "band": True},
-    "_LOD2": {"along": 16.0, "rise": 4.0, "paving": False, "kerb": 16.0, "chamfer": False, "dust": 0.0, "stones": 0, "band": False},
+    "_LOD2": {"along": 16.0, "rise": 7.0, "paving": False, "kerb": 16.0, "chamfer": False, "dust": 0.0, "stones": 0, "band": False},
 }
 
 

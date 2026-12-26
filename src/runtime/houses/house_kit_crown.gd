@@ -6,14 +6,17 @@ const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
+const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const DETAIL_PATH: String = "res://data/house_kit/detail_levels.json"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
+const PLAN_FOOT_META: StringName = &"house_kit_plan_foot"
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const PROUD: float = 0.46
+const OLD: float = 0.55
 const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack"]
 const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
@@ -139,29 +142,44 @@ static func ironwork(size: Vector3, bars: int) -> ArrayMesh:
 	return mesh
 
 
-static func _outer_spaces() -> Dictionary:
-	var raw: Variant = JsonFile.fixed(OUTER_PATH)
-	if raw is Dictionary:
-		var root: Dictionary = raw
-		var table: Variant = root.get("spaces")
-		if table is Dictionary:
-			var d: Dictionary = table
-			return d
+static func outer_row(key: String) -> Dictionary:
+	for path: String in OUTER_FILES:
+		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
+		if spaces.has(key):
+			return TypedRead.dict(spaces, key)
 	return {}
 
 
-static func portal_plan(space_id: String) -> Dictionary:
-	return TypedRead.dict(_outer_spaces(), space_id)
+static func portal_plan(space_id: String, way: String = "") -> Dictionary:
+	var of_way := outer_row(space_id + "|" + way)
+	return of_way if not of_way.is_empty() else outer_row(space_id)
+
+
+static func gem_plan(space_id: String) -> Dictionary:
+	var src := outer_row(space_id)
+	return src if TypedRead.flag(src, "gem") else {}
 
 
 static func portal_ids() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(_outer_spaces().keys())
+	for path: String in OUTER_FILES:
+		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
+		for key: String in spaces:
+			if not TypedRead.flag(TypedRead.dict(spaces, key), "gem"):
+				found.append(key)
+	return found
+
+
+static func way_ids() -> Array[String]:
+	var found: Array[String] = []
+	for key: String in portal_ids():
+		if not key.contains("|") and portal_plan(key).has("way"):
+			found.append(key)
 	return found
 
 
 static func has_space(space_id: String) -> bool:
-	return _outer_spaces().has(space_id)
+	return not outer_row(space_id).is_empty()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
@@ -540,6 +558,7 @@ class Pour:
 	var waits := PackedStringArray()
 	var lanterns := PackedVector3Array()
 	var only_shown: bool = false
+	var lod_scale: float = 1.0
 
 	func _init(shown: bool = false) -> void:
 		only_shown = shown
@@ -612,6 +631,7 @@ class Sheet:
 	var tones := PackedColorArray()
 	var arrays: Array = []
 	var levels: Dictionary = {}
+	var lod: float = 1.0
 
 	func _init(pour: Pour, key: String) -> void:
 		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key) or pour.only_near.has(key) or pour.near_middle.has(key)):
@@ -652,6 +672,7 @@ class Sheet:
 		return PackedInt32Array([0, 0, 0]) if index.is_empty() else index
 
 	func layer(pour: Pour, key: String) -> void:
+		lod = pour.lod_scale
 		var whole := boxes(pour.tools, key)
 		var held_middle := boxes(pour.near_middle, key)
 		var held_near := boxes(pour.only_near, key)
@@ -692,7 +713,7 @@ class Sheet:
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
 		var under := drawable(near).size()
-		for level: Array in [[MIDDLE_ERROR, drawable(middle)], [FAR_ERROR, drawable(far)]]:
+		for level: Array in [[MIDDLE_ERROR * lod, drawable(middle)], [FAR_ERROR * lod, drawable(far)]]:
 			var index: PackedInt32Array = level[1]
 			if index.size() < under:
 				levels[level[0]] = index
@@ -1128,8 +1149,9 @@ static func warm_drawn() -> Array[Dictionary]:
 			leaves.add_child(leaf)
 	drawn.append({"piece": leaves})
 	var portal := PortalIcon.new()
-	for space_id: String in _outer_spaces():
-		build_portal(portal, space_id)
+	for path: String in OUTER_FILES:
+		for space_id: String in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces"):
+			build_portal(portal, space_id)
 	for file: String in DirAccess.get_files_at(SHELL_FOLDER):
 		if file.get_extension() == "json":
 			portal.place_shell(SHELL_FOLDER + file, null, "Shell")
@@ -1209,7 +1231,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var first: bool = true
 	for node: MeshInstance3D in pour.nodes():
 		if is_old:
-			node.set_instance_shader_parameter("house_age", 0.55)
+			node.set_instance_shader_parameter("house_age", OLD)
 		node.set_instance_shader_parameter("house_shade", shade_of(anchor_id))
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
@@ -1344,8 +1366,109 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 	return inside and faces.size() == 2
 
 
+const GEM_LOD: float = 0.5
+static func gem_draft(kept: Dictionary, space_id: String) -> HouseDraft:
+	if not kept.has(space_id):
+		var src := gem_plan(space_id)
+		if src.is_empty():
+			return null
+		var made := HouseDraft.new(space_id, plan_walls(src), false)
+		made.lay_scale = GEM_LOD
+		made.meshes_ahead = true
+		kept[space_id] = made
+	return kept[space_id]
+
+
+static func warm_gems(kept: Dictionary, until: int) -> bool:
+	var ready := true
+	for space_id: String in gem_ids():
+		var draft := gem_draft(kept, space_id)
+		if draft != null and not draft.step(until):
+			ready = false
+	return ready
+
+
+static func gem_ids() -> Array[String]:
+	var found: Array[String] = []
+	for path: String in OUTER_FILES:
+		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
+		for key: String in spaces:
+			if not key.contains("|") and TypedRead.flag(TypedRead.dict(spaces, key), "gem"):
+				found.append(key)
+	return found
+
+
+class Hang:
+	extends Node3D
+
+	const BUDGET: StringName = &"gem.hang"
+	var draft: HouseDraft
+	var aged: bool = false
+
+	func start(held: HouseDraft, old: bool) -> void:
+		draft = held
+		aged = old
+		set_process(not _hung())
+
+	func _process(_delta: float) -> void:
+		var began: int = Time.get_ticks_usec()
+		if _hung():
+			set_process(false)
+		FrameBudget.charge(BUDGET, Time.get_ticks_usec() - began)
+
+	func _hung() -> bool:
+		if not draft.step(Time.get_ticks_usec() + FrameBudget.left_now(BUDGET)):
+			return false
+		for node: MeshInstance3D in draft.pour.nodes():
+			if aged:
+				node.set_instance_shader_parameter("house_age", HouseKitCrown.OLD)
+			add_child(node)
+		return true
+
+
+static func stand_gem(kept: Dictionary, space_id: String) -> Node3D:
+	var src := gem_plan(space_id)
+	if src.is_empty():
+		return null
+	var holder := Hang.new()
+	holder.name = "Fort"
+	holder.start(gem_draft(kept, space_id), TypedRead.flag(src, "old"))
+	return holder
+
+
+static func plan_foot_depth(src: Dictionary) -> float:
+	var deep := 0.0
+	for item: Variant in TypedRead.arr(src, "placements"):
+		var row := TypedRead.dict_of(item)
+		if TypedRead.text(row, "part") != "plinth":
+			continue
+		var origin := _as_vec3(row.get("origin"))
+		var size := _as_vec3(row.get("size"))
+		if origin.y + size.y * 0.5 <= 0.05:
+			deep = maxf(deep, size.y * 0.5 - origin.y)
+	return deep
+
+
+static func sink_plan_foot(icon: PortalIcon, depth: float) -> void:
+	for child: Node in icon.get_children():
+		if child is MeshInstance3D and Placement.is_foot(child) and child.has_meta(PLAN_FOOT_META):
+			var node := child as MeshInstance3D
+			node.scale.y = maxf(1.0, depth / _as_float(node.get_meta(PLAN_FOOT_META)))
+
+
+static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
+	for prop: Variant in TypedRead.arr(src, "props"):
+		if not prop is Dictionary:
+			continue
+		var row: Dictionary = prop
+		var at: Array = TypedRead.arr(row, "at")
+		var shift := Vector2(_as_float(at[0]), _as_float(at[1])) if at.size() >= 2 else Vector2.ZERO
+		icon.place_model(TypedRead.text(row, "model"), TypedRead.num(row, "across"), TypedRead.num(row, "deep"),
+			TypedRead.num(row, "tall"), 0.0, false, "Prop", shift, false)
+
+
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
-	var src := portal_plan(space_id)
+	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")])
 	if src.is_empty():
 		return false
 	if src.has("way") and icon.catalogue_of() != null:
@@ -1366,7 +1489,8 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, body.material_of(mkey), "HouseKit")
 		DrawReach.cast(node)
 		if is_old:
-			node.set_instance_shader_parameter("house_age", 0.55)
+			node.set_instance_shader_parameter("house_age", OLD)
+	var sunk := plan_foot_depth(src)
 	for mkey: String in foot.kinds:
 		var mesh := foot.mesh_of(mkey)
 		if mesh.get_surface_count() == 0:
@@ -1379,10 +1503,14 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		plinth.set_meta("label", Placement.FOOT)
 		DrawReach.cast(plinth)
 		if is_old:
-			plinth.set_instance_shader_parameter("house_age", 0.55)
+			plinth.set_instance_shader_parameter("house_age", OLD)
 		icon.add_child(plinth)
+		if sunk > 0.0:
+			plinth.set_meta(PLAN_FOOT_META, sunk)
+			icon.set_meta(PLAN_FOOT_META, sunk)
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
+	_place_props(icon, src)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))

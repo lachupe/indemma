@@ -32,6 +32,13 @@ func run() -> void:
 	kinds.sort()
 	var schema_kinds: Array = Array(OverlaySchema.LAMP_KINDS).duplicate()
 	schema_kinds.sort()
+	var green: Dictionary = {"kind": "lamp", "tint": "#7fd873", "night": true}
+	var night_light := OmniLight3D.new()
+	RoomLamps.mark(night_light, lamp_settings(SkyRule.OPEN, green))
+	check(OverlaySchema.valid_value("lamp", green) and not OverlaySchema.valid_value("lamp", {"kind": "lamp", "tint": "green"})
+			and (lamp_settings(SkyRule.OPEN, green)["color"] as Color).is_equal_approx(Color.html("#7fd873"))
+			and bool(night_light.get_meta("night_only", false)), "A lamp may have its own colour and burn at night only")
+	night_light.free()
 	check(kinds == schema_kinds, "RoomLamps draws every kind the schema allows: %s vs %s" % [kinds, schema_kinds])
 	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not laid.error.is_empty():

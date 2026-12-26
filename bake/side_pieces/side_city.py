@@ -175,6 +175,11 @@ def town_cells(meta):
     return {(int(c[0]), int(c[1])) for d in doors if d.get("icon") in TOWN_ICONS for c in d.get("cells") or ()}
 
 
+def laid_keys(edges, rooms):
+    """The keys of the sides of `rooms`, whose floor, walls and gate a dressed city draws itself (aloft_tree.laid_rooms())."""
+    return {e["key"] for e in edges if e.get("a") in rooms or e.get("b") in rooms}
+
+
 def footprints(world, out_dir):
     """Reads what stands on the land on its own footprint into `world`: the town miniatures' cells (town_cells(), world.json) and the drawn gems
     that draw their own sides (gem_sides(), surface.json `sockets`, FEAT.287)."""

@@ -140,6 +140,24 @@ class Owner(unittest.TestCase):
                 "data/overlays/readings_instances.json": {"rows": {"space:x": reading("village", "elven", ["mume:1", "mume:2"])}}}
         self.assertEqual(people(mm, docs, {"space:x": ["mume:1"]})["ids"], {"2": "elven"})
 
+    def test_a_legend_home_with_no_people_inherits_its_front_rooms_people(self):
+        mm = {1: room("Rivendell", "1"), 2: room("", "2"), 3: room("the Shire", "3"), 4: room("", "4"), 5: room("", "5")}
+        regions = {"areas": {"Rivendell": {"culture": "elven"}, "the Shire": {"region": "shire"}}, "regions": {}}
+        hand_spaces = {
+            "space:old-hive": {"family": "legend", "front": "mume:1 south", "rooms": ["mume:2"]},
+            "space:pine-grove": {"family": "legend", "front": "mume:3 east", "rooms": ["mume:4"]},
+            "space:natural-home": {"family": "legend", "front": "mume:1 west", "rooms": ["mume:5"]},
+        }
+        docs = {
+            "data/overlays/regions.json": regions,
+            "data/overlays/layout_hand.json": {"spaces": hand_spaces, "rooms": {"mume:5": {"culture": "natural"}}},
+        }
+        got = folk.build_people(mm, docs, {})
+        self.assertEqual(got["ids"], {"1": "elven", "2": "elven", "3": "hobbit", "4": "hobbit"})
+        self.assertEqual(got["by"]["mume:2"], "legend front")
+        self.assertEqual(got["by"]["mume:4"], "legend front")
+        self.assertNotIn("5", got["ids"])
+
     def test_a_hand_line_no_room_takes_is_reported_never_dropped_silently(self):
         mm = {1: room("", "1")}
         docs = {"data/overlays/instances_hand.json": {"spaces": {"space:nowhere": {"type": "house", "culture": "dwarven"}}},
