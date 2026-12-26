@@ -562,7 +562,8 @@ def pocket(land, ex, ny, seat, facing, floor, reach, keep=None, least=None, most
     lo = floor if least is None else np.maximum(floor, np.minimum(land, least))
     level = np.where(inside | threshold, lo, level)
     free = np.ones(land.shape, bool) if keep is None else ~keep
-    return np.where(free, level, land), wall, inside | threshold | (raised & free)
+    level = blunt(np.where(free, level, land), land, raised & free & ~(inside | threshold | (wall > 0.0)))
+    return level, wall, inside | threshold | (raised & free)
 
 
 def rim_most(value, band=False, crawl=False):
@@ -1596,7 +1597,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
 
 
 from bake.planes.mouth_held import Held, laid_mask, laid_of, ring, runs_of, stored  # noqa: E402,F401
-from bake.planes.mouth_body import HOLLOW_LEFT, canyon_rim, canyon_sunk, close_hollows, floor_points, mouth_rim, rim_steps, stood_of  # noqa: E402,F401
+from bake.planes.mouth_body import HOLLOW_LEFT, blunt, canyon_rim, canyon_sunk, close_hollows, floor_points, mouth_rim, rim_steps, stood_of  # noqa: E402,F401
 from bake.planes.mouth_deck import deck_roof, own_deck, roofed, under_roof  # noqa: E402,F401
 from bake.water.mouth_water import SHORE_BAND, shore_of  # noqa: E402,F401
 from bake.planes.mouth_choice import RIM_EASE, SET_IN, grade, hand_seats, rim_margin, seats_to_try  # noqa: E402,F401

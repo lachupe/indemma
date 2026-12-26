@@ -10,6 +10,7 @@ import math
 import numpy as np
 
 from bake.planes import abrupt_face as af
+from bake.shared import needles
 from bake.shared.grid import FINE
 
 HOLLOW_DEEPER = 1.0
@@ -54,6 +55,21 @@ def close_hollows(before, after, free, drain):
     rest = deep & ~free
     left = float((now - b)[rest].max()) if rest.any() else 0.0
     return out.astype(np.asarray(after).dtype), filled, left
+
+
+def blunt(level, land, raised):
+    """`level` (rows, columns) with no point of `raised` (bool) more than needles.NEEDLE over its second highest 4-neighbour, none under
+    its `land`: the body's round outline has corners one point wide beside the opening it never stands before (FIX.1770: a pyramid over
+    three of its four neighbours beside 5706 W's mouth). Only lowers, until no point moves. Pure."""
+    out = np.asarray(level, np.float64)
+    pick = raised & (out > land)
+    while True:
+        pad = np.pad(out, 1, mode="edge")
+        second = np.sort(np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]), axis=0)[2]
+        new = np.where(pick, np.maximum(land, np.minimum(out, second + needles.NEEDLE)), out)
+        if np.array_equal(new, out):
+            return out
+        out = new
 
 
 def floor_points(plate, box, win):
