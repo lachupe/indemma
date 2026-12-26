@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "way_models_walk_smoke: the way in at 14094 east lies at its baked opening and road and the walk goes in; 117802 east cured or its reason named"}
+topic_plan: "self"
+fast_check: "a rule test over every footprint front against its way's opening"
+deep_check: "pictures of 14094 and 117802 from above after the bake"
 ---
 
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road
