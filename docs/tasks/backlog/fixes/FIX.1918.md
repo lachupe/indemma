@@ -56,3 +56,7 @@ Left furrow of FIX.1774 (1774-findings.md): the north edge of space:tharbad's fl
 ## Survey and decision
 
 Survey 2026-12-26 (nothing built): of 408 frames compared, 38 have their outer land 1 or more below the way in, 35 set by the lowest room's floor, 3 by water; at 9 frames the client's far plane falls further than its usual 1.0. Two owners: bake/side_pieces/frame_land.py (one base = the lowest floor, for all sides) and frame_land.gd far_level() (the single lowest border point). Tharbad: the underwater room 11600 at -4.6 gives -3.12 on every side. Decided by Bugfixing: NOT 'never below the entrance' (it would wall in frames that slope down to real low places, Dunland), but: only dry rooms open to the sky set the level. The user gets a look at the pictures. Pictures: storage/rented/results/fix-1774-bree-fronts-gate-hut-1226-1226-163316-170872/pics (tharbad-in, tharbad-in-north, dunland-in).
+
+## Survey and decision
+
+Corrected 2026-12-26: the rule 'only dry rooms open to the sky set the level' is DROPPED. Simulated over 619 frames it leaves Tharbad's step (the river bank sets -3.1) and makes 26 of 27 changed frames worse. Next: no single level per frame, the land follows each bordering dry room (t1918/variant.py: 65 frames change); it is built only if the same count finds no frame worse. Tables: storage/topics/bugfixing-1224b/1918-findings.md, t1918/table.txt.
