@@ -106,7 +106,11 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var window: Vector3 = baked_window(catalogue, room, side)
 	var faced: bool = bake or real or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
 	var half: float = Grid.SIZE * scale * 0.5
-	var past: bool = face > half + OFF and absf(along(drawn, side)) * scale >= half - BuildingFront.OPENING_IN_PLACE * scale
+	var past: bool = face > Grid.SIZE * deep * 0.5 + OFF and absf(along(drawn, side)) * scale >= half - BuildingFront.OPENING_IN_PLACE * scale \
+			and own_opening(catalogue, room, side, along(opening, side) * scale)
+	if past:
+		print("front exempt: %s %s %s drawn=%.2f face=%.2f walk=%.2f opening=%.2f" % [made.space, room, way["dir"], along(drawn, side) * scale, face,
+			along(walk, side) * scale, along(opening, side) * scale])
 	var target: Vector3 = opening if past else drawn if faced else window if window.is_finite() else opening
 	var missed: float = along(walk - target, side) * scale
 	var middle: bool = absf(along(walk, side)) * scale <= OFF and absf(along(opening, side)) * scale <= OFF
@@ -138,6 +142,42 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		outside.append(line)
 	if end > face + OFF:
 		walls.append(line)
+
+static func own_opening(catalogue: MapCatalogue, room: String, side: int, at: float) -> bool:
+	var layout: MapLayout = catalogue.layout
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var need: float = EntityView.BODY_WIDTH * 0.5
+	var middle: Vector2 = layout.rect_of(room).get_center()
+	var centre := Vector3(middle.x, 0.0, -middle.y) * Grid.SIZE
+	var before: bool = false
+	var after: bool = false
+	for key: String in pieces.keys_along(ways, layout, room, side):
+		if key.is_empty() or not pieces.draws(key):
+			continue
+		for row: int in pieces.side_rows(room, pieces.edge_index[key]):
+			var stands: float = along(pieces.place_of_row(room, row) - centre, side)
+			if absf(stands - at) < pieces.data.decode_u16(row * SidePieces.RECORD + 10) / 200.0 + need:
+				return false
+			before = before or stands < at
+			after = after or stands > at
+	return (before and after) or gate_stands(catalogue, room, side, at)
+
+static func gate_stands(catalogue: MapCatalogue, room: String, side: int, at: float) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, room):
+		var row: Dictionary = TypedRead.dict(rows, str(pair[0]))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret"):
+			continue
+		if str(row.get("drawer", "")) != WayObject.DRAWER or not str(TypedRead.dict(row, "leaf").get("kind", "")) in WayObject.GATE_LEAVES:
+			continue
+		var stands: float = MapRoomView.opening_centre(catalogue.layout, SidePieces.of(ways), ways, room, room, side, window)
+		if absf(stands - at) <= OFF and float(window.get("width", 0.0)) >= EntityView.BODY_WIDTH:
+			return true
+	return false
 
 static func baked_window(catalogue: MapCatalogue, room: String, side: int) -> Vector3:
 	var rows: Dictionary = WayRecords.sides(catalogue)
