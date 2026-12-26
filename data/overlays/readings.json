@@ -1261,6 +1261,17 @@
 		},
 		"mm:95615": {
 			"curated": true,
+			"suppress": ["cloth_bolts", "column"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["harlond_berth_partition"], "anchor": "floor", "at": [-4.6, 6.4], "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): \"partitions of embroidered cloth provide privacy to those who want it\"."},
+				{"prop": "shelf", "pieces": ["harlond_berth_partition"], "anchor": "floor", "at": [4.6, 6.4], "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): north-east embroidered berth partition."},
+				{"prop": "shelf", "pieces": ["harlond_berth_partition"], "anchor": "floor", "at": [-4.6, -6.4], "facing": 180.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): south-west embroidered berth partition."},
+				{"prop": "shelf", "pieces": ["harlond_berth_partition"], "anchor": "floor", "at": [4.6, -6.4], "facing": 180.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): south-east embroidered berth partition."},
+				{"prop": "bread_shelf", "pieces": ["harlond_spice_dunnage"], "anchor": "floor", "at": [-6.4, 0.0], "facing": 270.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): \"smelling of spices and fragrant foods... dunnage provides good stowage for cargo during carriage\"."},
+				{"prop": "bread_shelf", "pieces": ["harlond_spice_dunnage"], "anchor": "floor", "at": [6.4, 0.0], "facing": 90.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): starboard spice chest and cargo dunnage crib."},
+				{"prop": "apothecary_shelf", "pieces": ["harlond_mast_shaft"], "anchor": "floor", "at": [0.0, 4.2], "facing": 0.0, "height": 3.6, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): \"the piercing timber shafts of the masts above\"."},
+				{"prop": "apothecary_shelf", "pieces": ["harlond_mast_shaft"], "anchor": "floor", "at": [0.0, -4.2], "facing": 0.0, "height": 3.6, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 95615 Below Decks): aft piercing timber mast shaft keeping centre and up ladder clear."}
+			],
 			"materials": {"evidence": "by hand (TODO FIX.77, the user: the decks below as a hull's inside): Below Decks (95615), under the White Ship's Aftdeck at the Grey Havens", "floor": "planks", "walls": "timber"},
 			"note": "FIX.77: the hold of the White Ship, planks and timber, not a paved stone room"
 		},
@@ -2383,6 +2394,10 @@
 			"environment": "interior",
 			"curated": true,
 			"suppress": ["anvil"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["harlond_armour_display"], "anchor": "floor", "at": [0.0, 7.25], "facing": 0.0, "height": 2.36, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1634 Kevlar's Fine Armour): \"specializes in leather and chain mail... the wall behind the counter is covered by shiny pieces for sale\"."},
+				{"prop": "shelf", "pieces": ["harlond_armour_display"], "anchor": "floor", "at": [7.25, 0.0], "facing": 90.0, "height": 2.36, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1634 Kevlar's Fine Armour): east-wall elven chain-mail and leather display rack keeping west door 1681 clear."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Kevlar's Fine Armour (1634, grey-havens), a building: proofreading class A1 (I1), \"Kevlar's armour shop which specializes\"; roofed and indoors. FEAT.633 (2026-12-26): forge is in a back room, suppress stray showroom anvil."
 		},
 		"mume:11396600": {
@@ -3241,6 +3256,13 @@
 		"mume:2738595": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["table", "wall_painting"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["harlond_sea_artefact_shelf"], "anchor": "floor", "at": [-4.4, -6.8], "facing": 180.0, "height": 2.24, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): \"richly decorated by paintings and many old artefacts from the sea\"."},
+				{"prop": "shelf", "pieces": ["harlond_sea_artefact_shelf"], "anchor": "floor", "at": [4.4, -6.8], "facing": 180.0, "height": 2.24, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): south-east marine painting and sea-artefact display cabinet."},
+				{"prop": "bread_shelf", "pieces": ["harlond_inn_dining_table"], "anchor": "floor", "at": [-4.4, 0.0], "facing": 0.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): \"a number of people are sitting at tables here enjoying their meal.\""},
+				{"prop": "bread_shelf", "pieces": ["harlond_inn_dining_table"], "anchor": "floor", "at": [4.4, 0.0], "facing": 0.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1702 Inner Room): east dining table keeping centre and north exit 1701 free."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Inner Room (1702, grey-havens), a building: proofreading class A1 (I1), \"This room is richly decorated\"; roofed and indoors."
 		},
 		"mume:2776598": {
@@ -6005,6 +6027,17 @@
 				{"prop": "signpost", "pieces": ["rivendell_pet_stand_sign"], "anchor": "wall", "side": "west", "along": 0.28, "off": 1.04, "up": 0.36, "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 8043 Pet Stand, 2026-12-26): \"There is a sign posted on the wall.\""}
 			],
 			"note": "Rivendell S3: Pet Stand (8043) open-sided timber stand, hitching rail with water trough/manger and west-wall notice board preserving PET_SHOP cage, east vistas, dims [0.25, 1.0] and east exit to 96836."
+		},
+		"mume:8640173": {
+			"curated": true,
+			"suppress": ["cobweb"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [-3.6, 6.8], "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): \"the nets here are not fishing-tackle, but real cobwebs... glistening with morning dew\"."},
+				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [3.6, 6.8], "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): north-east dew-glistening cobweb trellis."},
+				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [-3.6, -6.8], "facing": 180.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): south-west dew-glistening cobweb trellis."},
+				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [3.6, -6.8], "facing": 180.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): south-east dew-glistening cobweb trellis preserving open E-W garden sight-line."}
+			],
+			"note": "Harlond H3: Spider Garden (1666) dew-glistening cobweb garden trellises along N/S edges preserving open E-W sight-line and garden trees."
 		}
 	},
 	"schema": 2,
