@@ -15,7 +15,7 @@ branch: "fix/1778-walls-to-lower-floor-1226"
 worktree: "mume3d-bf-1778"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1778", "branch": "fix/1778-walls-to-lower-floor-1226", "started": "2026-12-26T04:22:47Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "a9b84aa4111e", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "landing; bake 7s and followers; look at 34358 90 and 0, 116602 180, 37915 270, 96002", "source": "storage/topics/bugfixing-1224b/review-independent-1778.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "accbe42919c3", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "test_look_ahead on arch at the landing; pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1778.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1778 — 17 closed sides underground still have no wall at the lower room's floor, and the check of the side pieces passes them
@@ -88,4 +88,16 @@ Blockers / unverified: <explicit, or none>
 - remaining: landing; bake 7s and followers; look at 34358 90 and 0, 116602 180, 37915 270, 96002
 - source: storage/topics/bugfixing-1224b/review-independent-1778.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · accbe42919c3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: accbe42919c3
+- verdict: land
+- check: test_side_frames.py
+- remaining: test_look_ahead on arch at the landing; pictures after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1778.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
