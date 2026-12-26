@@ -49,18 +49,17 @@ class Laid(NamedTuple):
 def cuts(f, tall):
     """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW lower than the room
     and which stands on the field's plan with its crossing. A framed one's mouth is its band's face, a bare one's where the room's own hollow
-    begins; a hidden way (Place.secrets) has none, nor has a mouth no rock closes on both sides. Where a kept way up or down cuts the rock
-    beside it open (field.collars()), that second hollow between the two rooms is a mouth too (beside()), if the room across is the lower. If
-    it is not, that hollow keeps the room's own roof, and a passage that runs round into it (reached()) is not closed: its roof comes down to
-    the frame's crown without a brow (mesh.crowned())."""
+    begins or the neck behind it (open_between()); a hidden way (Place.secrets) has none, nor has a mouth no rock closes on both sides. Where
+    a kept way up or down cuts the rock beside it open (field.collars()), that second hollow between the two rooms is a mouth too (beside()),
+    if the room across is the lower. If it is not, that hollow keeps the room's own roof, and a passage that runs round into it (reached())
+    is not closed: its roof comes down to the frame's crown without a brow (mesh.crowned())."""
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
     hidden = {(room, tuple(way), str(other)) for room, way, _word, other in f.place.secrets}
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]
     xs, ys = f.grid()
     out = []
-    level = fields.level_ways(f.place, f.storey)
-    for k, step, other, _radius, (x, y) in level:
+    for k, step, other, _radius, (x, y) in fields.level_ways(f.place, f.storey):
         if other is not None and (k, step, other.id) in hidden:
             continue
         r, i = f.place.rooms[k], at[k]
@@ -77,11 +76,9 @@ def cuts(f, tall):
         if not ((px > xs[1]) & (px < xs[-2]) & (py > ys[1]) & (py < ys[-2])).all():
             continue
         half = r.half[1] if step[0] else r.half[0]
-        ends = open_between(f, cut, half, [entry(f, framed, r, to, room, at) for near, to, room, _radius, at in level
-                                             if near == k and room is not None and to[0] * step[0] + to[1] * step[1] == 0])
-        if ends is None:
+        cut = open_between(f, cut, half)
+        if cut is None:
             continue
-        cut = cut._replace(lo=ends[0], hi=ends[1])
         if j >= 0 and tall[j] < tall[i]:
             out += [cut, *beside(f, cut, half)]
         elif not reached(f, cut, half, np.arange(max(cut.deep - SCAN, 0.0), -cut.deep, -SCAN), -2.0 * half, cut.lo) \
@@ -117,26 +114,24 @@ def hollows(f, cut, reach):
     return [(float(along[a]), float(along[b])) for a, b in pairwise(solid) if b > a + 1]
 
 
-def entry(f, framed, r, step, other, at):
-    """Where on the plan the way over the crossing `at` along `step` out of room `r` comes into the hollow of the room `other` across it: a built
-    room's begins at its side."""
-    if not other.shell:
-        return at
-    back = (-step[0], -step[1])
-    into = mouth(f, other, back, *at, fields.window_of(framed, other.id, back, r), 0)
-    return at[0] + step[0] * into, at[1] + step[1] * into
+def closed(f, cut, half):
+    """A `cut` with the two ends of the hollow along the side at its mouth, which may bulge past the room's side: it is followed as far as the
+    middle of a room beside it. None where it runs on there."""
+    return next((cut._replace(lo=lo, hi=hi) for lo, hi in hollows(f, cut, 2.0 * half) if lo < 0.0 < hi), None)
 
 
-def open_between(f, cut, half, entries):
-    """The two ends of the hollow along the side at a cut's mouth, which may bulge past the room's side: it is followed as far as the middle
-    of a room beside it. None where the way there is closed, the hollow runs on, or it runs on into the hollow of a room beside it, whose
-    ways out of the cut's room come into them at `entries` [(x, y)]: the rock that ends it there is that room's, not the mouth's."""
+def open_between(f, cut, half):
+    """A `cut` with the two ends of its mouth (closed()). Where a bare one's hollow runs on at the line the room's own begins at, its mouth is
+    the neck behind that line: where the way is narrowest between there and the crossing. None where the way is shut, or open to a side all
+    along."""
     d = np.arange(0.0, cut.deep + SCAN, SCAN)
     if (solid_at(f, *cut.at(d, 0.0 * d)) >= 0.0).any():
         return None
-    ends = next((ends for ends in hollows(f, cut, 2.0 * half) if ends[0] < 0.0 < ends[1]), None)
-    past = [cut.seen(x, y)[1] for x, y in entries]
-    return None if ends is None or any(ends[0] < along < ends[1] for along in past) else ends
+    mouth = closed(f, cut, half)
+    if mouth is not None or cut.crown is not None:
+        return mouth
+    necks = [closed(f, cut._replace(deep=float(deep)), half) for deep in d[d < cut.deep][::-1]]
+    return min((neck for neck in necks if neck is not None), key=lambda neck: round((neck.hi - neck.lo) / SCAN), default=None)
 
 
 def beside(f, cut, half):
@@ -222,32 +217,21 @@ def crossed(a, b, p, q):
     return (side(a, b, p) * side(a, b, q) <= 0.0) & (side(p, q, a) * side(p, q, b) <= 0.0)
 
 
-def nearest_edge(p, q, x, y):
-    """The index of the edge `p` to `q` [(x, y)] nearest the plan point (x, y)."""
-    at, run = np.array([x, y]) - p, q - p
-    share = np.clip((at * run).sum(axis=1) / np.maximum((run * run).sum(axis=1), 1e-12), 0.0, 1.0)
-    return int(np.argmin(((at - share[:, None] * run) ** 2).sum(axis=1)))
-
-
 def ends_of(cut, pts, rings, stood):
-    """The points nearest a cut's two ends on the outline of the rock that closes it there, with nothing but hollow on the straight line
-    between them; None where there are none.
+    """The outline's points nearest a cut's two ends with nothing but hollow on the straight line between them; None where there are none.
     `stood` [(start, end)]: the brows already laid. Where two mouths meet at a room's corner the later brow ends on a point of its own past
     the other's, so that the two lines neither cross nor share an end and a stretch of the room's wall stands between them."""
     fore = np.concatenate(rings)
-    after = np.concatenate([np.roll(ring, -1) for ring in rings])
+    rim = np.stack([fore, np.concatenate([np.roll(ring, -1) for ring in rings])], axis=1)
     reach = max(cut.hi - cut.lo, rooms.CELL / 4)
     d, along = cut.seen(pts[fore, 0], pts[fore, 1])
     near = (np.abs(d - cut.deep) < reach) & (along > cut.lo - reach) & (along < cut.hi + reach)
-    ring = np.repeat(np.arange(len(rings)), [len(ring) for ring in rings])
-    at = max(cut.deep - SCAN, 0.0)
-    left, right = (ring[nearest_edge(pts[fore], pts[after], *cut.at(at, end))] for end in (cut.lo, cut.hi))
-    fore, ring, d, along = fore[near], ring[near], d[near], along[near]
-    low, high = np.flatnonzero((along < 0.0) & (ring == left)), np.flatnonzero((along > 0.0) & (ring == right))
+    fore, d, along = fore[near], d[near], along[near]
+    low, high = np.flatnonzero(along < 0.0), np.flatnonzero(along > 0.0)
     if not len(low) or not len(high):
         return None
     taken = np.array(stood, int).reshape(-1, 2)
-    walls = np.concatenate([np.stack([np.concatenate(rings), np.concatenate([np.roll(ring, -1) for ring in rings])], axis=1), taken])
+    walls = np.concatenate([rim, taken])
     far = np.hypot(d[low] - cut.deep, along[low] - cut.lo)[:, None] + np.hypot(d[high] - cut.deep, along[high] - cut.hi)[None, :]
     for pick in np.argsort(far, axis=None, kind="stable"):
         i, j = np.unravel_index(pick, far.shape)
