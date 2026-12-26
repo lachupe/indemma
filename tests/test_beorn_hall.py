@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import math
 import os
 import unittest
 
@@ -137,12 +138,41 @@ class BeornHallTest(unittest.TestCase):
         trunk = [row for row in hall.exterior() if row["part"] == "felled_oak"]
         self.assertEqual(len(trunk), 1)
         row = trunk[0]
-        self.assertEqual((row["shape"], row["material"]), ("hull", "home_timber"))
+        self.assertEqual((row["shape"], row["material"]), ("hull", "oak_bark"))
+        self.assertEqual(len(row["face_uv"]), len(row["faces"]))
+        for face, marks in zip(row["faces"], row["face_uv"], strict=True):
+            self.assertEqual(len(marks), len(face))
+            self.assertTrue(all(0 <= value <= 1 for pair in marks for value in pair))
+        left, right, *wrap = row["face_uv"]
+        self.assertLess(max(u for u, _ in left), min(u for u, _ in right))
+        self.assertLess(max(v for strip in wrap for _, v in strip), min(v for _, v in left + right))
+        for strip, after in itertools.pairwise(wrap):
+            self.assertEqual(strip[1:3], [after[0], after[3]])
+        self.assertGreater(wrap[-1][1][1] - wrap[0][0][1], 0.65)
+        self.assertGreater(wrap[0][3][0] - wrap[0][0][0], 0.95)
         self.assertGreaterEqual(row["size"][1], 1.2)
         self.assertLessEqual(row["size"][1], 1.3)
         self.assertGreaterEqual(row["size"][2], 1.2)
         self.assertLessEqual(row["size"][2], 1.3)
         self.assertNotIn("detail", row)
+
+    def test_bark_reaches_the_branches_and_the_stubs_join_the_trunk(self) -> None:
+        pieces = [p for p in hall.exterior() if p["key"].startswith(("courtyard/branch/", "courtyard/trunk/stub/"))]
+        self.assertEqual(len(pieces), 8)
+        radius = hall.TRUNK["radius"]
+        for piece in pieces:
+            self.assertEqual(piece["material"], "oak_bark")
+            self.assertEqual(len(piece["face_uv"]), len(piece["faces"]))
+            if piece["part"] == "branch_stub":
+                _, y, z = piece["origin"]
+                _, dy, dz = hall.turned((piece["size"][0] / 2, 0, 0), 0, piece["yaw"], piece["roll"])
+                depths = [math.hypot(y - radius + sign * dy, z - hall.TRUNK["z"] + sign * dz) for sign in (-1, 1)]
+                self.assertLess(min(depths), radius - 0.1)
+                self.assertGreater(max(depths), radius + 0.1)
+            else:
+                points = hall.corners(piece)
+                self.assertAlmostEqual(min(y for _, y, _ in points), 0.0, delta=0.001)
+                self.assertGreater(min(z for _, _, z in points), hall.TRUNK["z"] + radius)
 
     def test_the_game_row_holds_no_second_interior(self) -> None:
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:

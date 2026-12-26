@@ -13,29 +13,66 @@ from tests.test_beorn_farm import fitted_rects, HALL_GROUND, farm_ways, far_from
 from tools.house_lab.beorn_farm import CELL, FARM_SPACE, reach_of
 from tools.house_lab import beorn_farm as farm
 from tools.house_lab import beorn_yard as yard
-from tools.house_lab.beorn_paint import painted_levels
+from tools.house_lab import beorn_straw as straw
 from tools.plant_levels import Model
 
 
 class Apiary(unittest.TestCase):
-    def test_skeps_have_bell_profiles_and_three_painted_levels(self):
-        shapes = [yard.hive(level) for level in range(3)]
+    def test_skeps_have_bell_profiles_and_three_woven_levels(self):
         self.assertGreater(yard.hive_radius(0.25), yard.hive_radius(0.9))
         self.assertGreater(yard.hive_radius(0.9), yard.hive_radius(1.49))
         images, counts = [], []
-        for level, data in enumerate(painted_levels(shapes)):
+        for level, data in enumerate(yard.hive_levels()):
             path = farm.FOLDER / f"beorn-skep{farm.SUFFIX[level]}.glb"
             self.assertEqual(path.read_bytes(), data)
             model = Model(data)
             primitive, = model.primitives()
             counts.append(model.doc["accessors"][primitive["indices"]]["count"] // 3)
-            images.append(model.picture(0).tobytes())
+            images.append([model.image_bytes(i) for i in range(2)])
+            spec = model.doc["materials"][0]
+            self.assertEqual(model.sheet(0, "color"), 0)
+            self.assertEqual(model.sheet(0, "normal"), 1)
+            self.assertGreater(spec["normalTexture"]["scale"], 0.0)
+            self.assertNotIn("COLOR_0", primitive["attributes"])
+            verts = model.read(primitive["attributes"]["POSITION"])
+            uv = model.read(primitive["attributes"]["TEXCOORD_0"])
+            basket = uv[:, 1] < straw.STRAW_ROWS / straw.HEIGHT
+            self.assertTrue(basket.any())
+            np.testing.assert_allclose(uv[basket, 1], (0.5 + (yard.HEIGHT - verts[basket, 1]) / (yard.HEIGHT - 0.13) * (straw.STRAW_ROWS - 1)) / straw.HEIGHT, atol=1e-6)
+            circumference = basket & (np.hypot(verts[:, 0], verts[:, 2]) > 0.001)
+            turns = (uv[circumference, 0] * math.tau - math.pi)
+            angle = np.arctan2(verts[circumference, 0], verts[circumference, 2])
+            np.testing.assert_allclose(np.sin(turns), np.sin(angle), atol=1e-6)
+            np.testing.assert_allclose(np.cos(turns), np.cos(angle), atol=1e-6)
+            self.assertTrue((uv[:, 1] >= straw.DARK_FROM / straw.HEIGHT).any())
         self.assertGreater(counts[0], counts[1])
         self.assertGreater(counts[1], counts[2])
         self.assertLess(counts[0], 1500)
         self.assertLess(counts[1], 280)
         self.assertEqual(images[0], images[1])
         self.assertEqual(images[0], images[2])
+
+    def test_woven_texture_has_fibres_dark_grooves_and_staggered_bindings(self):
+        model = Model(yard.hive_levels()[0])
+        colour = np.array(model.picture(0))[:straw.STRAW_ROWS, :, :3].astype(float)
+        normal = np.array(model.picture(1))[:straw.STRAW_ROWS, :, :3].astype(float)
+        self.assertEqual(colour.shape, (straw.STRAW_ROWS, straw.WIDTH, 3))
+        light = colour.mean(axis=2)
+        step = straw.STRAW_ROWS // straw.COURSES
+        rows = np.arange(straw.STRAW_ROWS)
+        phase = ((straw.STRAW_ROWS - rows - 0.5) / step) % 1
+        self.assertGreater(np.median(light[abs(phase - 0.4) < 0.12]) - np.median(light[abs(phase - 0.91) < 0.07]), 45)
+        self.assertGreater(np.std(normal[:, :, 0]), 8)
+        self.assertGreater(np.std(normal[:, :, 1]), 8)
+        ties = []
+        for course in range(straw.COURSES):
+            band = light[course * step + 7:course * step + step - 6]
+            bound = (band < 107).mean(axis=0) > 0.30
+            self.assertGreater(np.count_nonzero(bound), 10)
+            self.assertGreater(np.std(band), 15)
+            ties.append(bound)
+        for a, b in zip(ties, ties[1:]):
+            self.assertLess(float((a & b).sum()) / max(1, int((a | b).sum())), 0.65)
 
     def test_identical_skeps_form_rows_off_all_ways(self):
         entry = read("data/overlays/readings.json")["rooms"][yard.HIVE_ROOM]

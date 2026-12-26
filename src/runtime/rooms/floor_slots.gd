@@ -123,6 +123,8 @@ static func ground_share(part: Dictionary, colour: Vector3) -> Vector3:
 static func slot(name: String, ground: Color, weights: Vector3, hollow: float, data: Dictionary) -> Dictionary:
 	var line: Dictionary = TypedRead.dict(TypedRead.dict(data, "materials"), name)
 	var stain: float = float(TypedRead.int_of(line, "stain", -1))
+	if name in ["grass", "grass_worn"]:
+		ground = PlantColours.calmed(ground)
 	var colour := Vector3(ground.r, ground.g, ground.b)
 	var base: Dictionary = TypedRead.dict(line, "base")
 	var tint: Dictionary = TypedRead.dict(line, "tint")

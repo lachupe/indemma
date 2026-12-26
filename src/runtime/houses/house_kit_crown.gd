@@ -212,7 +212,7 @@ static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw
 	_hull_faces(tool, verts, faces, pose, size.x)
 
 
-static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D, fall: Dictionary = {}) -> void:
+static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D, fall: Dictionary, face_uv: Array) -> void:
 	if not points_v is Array or not faces_v is Array:
 		return
 	var points_arr: Array = points_v
@@ -220,10 +220,10 @@ static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant,
 	for pv: Variant in points_arr:
 		at.append(_as_vec3(pv))
 	var faces: Array = faces_v
-	_hull_faces(tool, at, faces, xform, 0.0, fall)
+	_hull_faces(tool, at, faces, xform, 0.0, fall, face_uv)
 
 
-static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float, fall: Dictionary = {}) -> void:
+static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float, fall: Dictionary = {}, face_uv: Array = []) -> void:
 	if at.is_empty():
 		return
 	var centre := Vector3.ZERO
@@ -232,12 +232,16 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 	centre /= float(at.size())
 	var ties := maxf(1.0, roundf(cap_length / 0.92))
 	var basis: Basis = xform.basis
-	for fv: Variant in faces_arr:
+	for index: int in faces_arr.size():
+		var fv: Variant = faces_arr[index]
 		if not fv is Array:
 			continue
 		var face: Array = fv
 		if face.size() < 3:
 			continue
+		var marks: Array = []
+		if not face_uv.is_empty():
+			marks = face_uv[index]
 		var mid := Vector3.ZERO
 		var low := INF
 		var high := -INF
@@ -263,7 +267,8 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 			if not outward:
 				normal = -normal
 			var wn: Vector3 = (basis * normal).normalized()
-			for pt: Vector3 in [first, c if outward else b, b if outward else c]:
+			for corner: int in [0, k + 1 if outward else k, k if outward else k + 1]:
+				var pt: Vector3 = at[_as_int(face[corner])]
 				tool.set_normal(wn)
 				if cap_length > 0.0:
 					tool.set_uv2(Vector2(-1, (pt.x / cap_length + 0.5) * ties))
@@ -271,9 +276,12 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 					tool.set_uv2(Vector2(pt.y - low, high - pt.y))
 				if not fall.is_empty():
 					tool.set_uv(_course_mark(fall, pt, xform * pt, top, wn))
+				elif not marks.is_empty():
+					var mark: Array = marks[corner]
+					tool.set_uv(Vector2(_as_float(mark[0]), _as_float(mark[1])))
 				tool.add_vertex(xform * pt)
 	tool.set_uv2(Vector2.ZERO)
-	if not fall.is_empty():
+	if not fall.is_empty() or not face_uv.is_empty():
 		tool.set_uv(Vector2.ZERO)
 
 
@@ -553,7 +561,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 		else:
 			_append_box(tool, sz, xform)
 	elif kind in ["hull", "profile"]:
-		_append_hull(tool, p.get("points"), p.get("faces"), xform, TypedRead.dict(p, "fall"))
+		_append_hull(tool, p.get("points"), p.get("faces"), xform, TypedRead.dict(p, "fall"), TypedRead.arr(p, "face_uv"))
 	else:
 		_append_primitive(tool, stock.solid(p, sz), xform)
 
