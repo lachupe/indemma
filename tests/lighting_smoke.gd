@@ -29,6 +29,18 @@ func add_sky_rooms(catalogue: MapCatalogue) -> void:
 	catalogue.index_room(linked("21", "FIELD", "A meadow under the sky.", "SUNDEATH", [41, 0, 0], {"west": "20"}))
 	catalogue.index_room(linked("22", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [60, 0, 0], {"east": "23"}))
 	catalogue.index_room(linked("23", "FIELD", "A meadow under the sky.", "SUNDEATH", [61, 0, 0], {"west": "22"}))
+	catalogue.index_room(linked("24", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [80, 0, 0], {"east": "25"}, ["east"]))
+	catalogue.index_room(linked("25", "FIELD", "A meadow under the sky.", "SUNDEATH", [81, 0, 0], {"west": "24"}, ["west"]))
+	catalogue.index_room(linked("34", "CAVERN", "A cave.", "", [0, 60, 0], {"east": "35"}, ["east"]))
+	catalogue.index_room(linked("35", "CAVERN", "A cave.", "", [1, 60, 0], {"west": "34", "east": "36"}, ["west"]))
+	catalogue.index_room(linked("36", "FIELD", "Grass.", "", [2, 60, 0], {"west": "35"}))
+	catalogue.index_room(linked("61", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [90, 0, 0], {"east": "62"}, ["east"]))
+	catalogue.index_room(linked("62", "FIELD", "A meadow under the sky.", "SUNDEATH", [91, 0, 0], {"west": "61"}, ["west"]))
+	catalogue.index_room(room("63", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [100, 0, 0]))
+	var black: Dictionary = room("64", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [104, 0, 0])
+	black["fields"]["light"] = ["DARK"]
+	catalogue.index_room(black)
+	catalogue.index_room(room("65", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [108, 0, 0]))
 
 
 func add_lamp_town(catalogue: MapCatalogue) -> Array[String]:
@@ -51,6 +63,11 @@ func run() -> void:
 	overlay.set_room_entry("10", {"gloom": 0.85})
 	overlay.set_room_entry("11", {"gloom": 0.85})
 	overlay.set_room_entry("23", {"gloom": 0.55})
+	overlay.set_room_entry("25", {"gloom": 0.7})
+	overlay.set_room_entry("61", {"daylight": true})
+	overlay.set_room_entry("63", {"roof_state": "gone"})
+	overlay.set_room_entry("64", {"roof_state": "gone"})
+	overlay.set_room_entry("65", {"roof_state": "holed", "daylight": false})
 	bake_made_up(catalogue, overlay)
 	if failed:
 		end_test(1)
@@ -158,6 +175,7 @@ func run() -> void:
 	dark_sight_checks(lighting, catalogue, overlay)
 	gloom_checks(lighting, catalogue, overlay)
 	house_walk_checks(lighting, catalogue, overlay)
+	unfound_way_checks(lighting, catalogue, overlay)
 	backdrop_checks(lighting, catalogue, overlay)
 	await shadow_checks(lighting, catalogue, overlay)
 	await atmosphere_checks(lighting, catalogue, overlay)
@@ -185,10 +203,12 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func linked(id: String, terrain: String, description: String, sundeath: String, position: Array,
-		ways: Dictionary) -> Dictionary:
+		ways: Dictionary, hidden: Array = []) -> Dictionary:
 	var entry: Dictionary = room(id, terrain, description, sundeath, position)
 	for direction: String in ways:
 		entry["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [ways[direction]]}
+		if direction in hidden:
+			entry["exits"][direction].merge({"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "door"}, true)
 	return entry
 
 func baked_sky_fixture(source: MapCatalogue, overrides: Dictionary = {}) -> MapCatalogue:
@@ -672,6 +692,46 @@ func house_state(lighting: MapLighting) -> Dictionary:
 	state["environment_fog"] = lighting.environment.fog_light_color
 	state["environment_density"] = lighting.environment.fog_density
 	return state
+
+func unfound_way_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var was: bool = policy.enabled
+	check(KnownWays.secret_of(catalogue, "24", "east") and KnownWays.secret_of(catalogue, "34", "east")
+		and not KnownWays.secret_of(catalogue, "22", "east"), "unfound: the fixture's ways are baked hidden and plain")
+	policy.enabled = false
+	lighting.enter(catalogue, overlay, "24", true)
+	check(lighting.outside_seen and is_equal_approx(MapLighting.mouth_share(catalogue, "34"), MapLighting.NEAR_MOUTH_SHARE),
+		"unfound: with nothing to find, both are lit by what lies beyond")
+	policy.enabled = true
+	lighting.enter(catalogue, overlay, "24", true)
+	check(not lighting.outside_seen and is_zero_approx(lighting.outside_gloom),
+		"unfound: a roofed room is not lit by the open sky beyond a way not found: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
+	check(is_zero_approx(MapLighting.mouth_share(catalogue, "34")), "unfound: nor a cave by the mouth beyond one")
+	own_daylight_checks(lighting, catalogue, overlay, policy)
+	policy.learn("24", "east")
+	check(lighting.outside_seen and is_equal_approx(lighting.outside_gloom, 0.7),
+		"unfound: found where one stands, the room is lit as it is: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
+	policy.learn("34", "east")
+	check(is_equal_approx(MapLighting.mouth_share(catalogue, "34"), MapLighting.NEAR_MOUTH_SHARE), "unfound: and the cave")
+	lighting.enter(catalogue, overlay, "22", true)
+	check(lighting.outside_seen and is_equal_approx(lighting.outside_gloom, 0.55),
+		"unfound: a way that was never hidden lights the room while discovering: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
+	policy.enabled = was
+
+
+func own_daylight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, policy: DiscoveryPolicy) -> void:
+	for told: Array in [["61", true, "words that tell of daylight"], ["63", true, "no roof"],
+			["64", false, "no roof but the game's DARK"], ["65", false, "a holed roof but words that call it dim"]]:
+		lighting.enter(catalogue, overlay, told[0], true)
+		check(lighting.outside_seen == told[1], "own light: a roofed room with %s has daylight of its own: %s" % [told[2], lighting.outside_seen])
+	lighting.enter(catalogue, overlay, "61", true)
+	var before: Array = [lighting.outside_seen, lighting.outside_gloom]
+	policy.learn("61", "east")
+	check(before == [lighting.outside_seen, lighting.outside_gloom],
+		"own light: finding a way changes nothing in a room lit by its own words: %s then %s" % [before,
+			[lighting.outside_seen, lighting.outside_gloom]])
+	lighting.enter(catalogue, overlay, "24", true)
+
 
 func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var door: String = "20"
