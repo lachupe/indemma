@@ -156,11 +156,11 @@ def crowned(f, px, py, fl, ce, way=None):
 
 
 def rounded(f, px, py, fl, ce, way):
-    """The ceiling round between the walls of each framed passage behind a brow (`way`), springing no lower than its walls do at an opening
-    without one (arch_push()); the walls stand no nearer than the opening is wide, so rock across the way's end does not press it down. A bare neck's is the lower room's own, over its whole width."""
+    """The ceiling round between the walls of each framed passage behind a brow (`way`) as far as its crossing, not in the room past it,
+    springing no lower than its walls do at an opening without one (arch_push()); the walls stand no nearer than the opening is wide, so rock across the way's end does not press it down. A bare neck's is the lower room's own, over its whole width."""
     ce = np.array(ce, float)
     for k, cut in enumerate(brow_cuts(f)):
-        mine = way == k
+        mine = (way == k) & ((cut.other < 0) | (cut.seen(px, py)[0] >= 0.0))
         if cut.crown is None or not mine.any():
             continue
         _d, along = cut.seen(px[mine], py[mine])

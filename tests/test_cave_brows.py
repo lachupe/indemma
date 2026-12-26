@@ -114,6 +114,17 @@ class Brows(unittest.TestCase):
                     inner, outer = (clear(parts, r.centre[0] + off, line + d) for d in (-0.25, 0.25))
                     self.assertGreater(outer, inner - 0.1, "%s at %s, %s: %.2f, %.2f" % (owner, (x, y), off, inner, outer))
 
+    def test_a_passages_arch_ends_at_its_crossing_and_does_not_press_the_room_past_it(self):
+        along = np.linspace(-0.95, 0.95, 9)
+        for said, f, _parts, _x, _line in openings():
+            if said.startswith("framed"):
+                for k, cut in enumerate(mesh.brow_cuts(f)):
+                    side = np.where(along < 0.0, -cut.lo, cut.hi) * along
+                    for d, pressed in ((cut.deep / 2.0, True), (-1.0, False), (-3.0, False)):
+                        px, py = cut.at(np.full(9, d), side)
+                        ce = mesh.rounded(f, px, py, np.zeros(9), np.full(9, LOW), np.full(9, k))
+                        self.assertEqual(bool((ce < LOW).any()), pressed, "%s, %s from the crossing" % (said, d))
+
     def test_the_floor_under_a_brow_lies_where_it_lies_without_one(self):
         for said, f, parts, _x, _line in openings():
             with mock.patch.object(brows, "cuts", lambda *_: []):
