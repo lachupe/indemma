@@ -6,7 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing laptop"
-verification: {"scenario": "Counted over the whole map: no rock of the cave shell stands across the opening of a way seen from a built room; hall 96469 east reads open"}
+verification: {"scenario": "Counted over the whole map: the cave shell's rock stands across no doorway of a built room; hall 96469 east reads open"}
 topic_plan: "self"
 fast_check: "test_cave_shell"
 deep_check: "eye-height picture of 96469 east after the bake"
