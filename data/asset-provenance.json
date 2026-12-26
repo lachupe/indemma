@@ -36787,6 +36787,35 @@
 					"sha256": "aefc2ddf9bf5f2e1649be246e9cea1764832bbb1c204efa6c4907412ed6abe50"
 				}
 			]
+		},
+		{
+			"id": "white-tower-place-art",
+			"name": "White Tower place and room illustrations",
+			"author": "Indemma (AI-generated, separate from Freyja's zone paintings)",
+			"license": "Generated for Indemma from room descriptions; user checks terms before public release.",
+			"redistribution_allowed": false,
+			"attribution_required": true,
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Converted from mume3d-knowledge/readings/white-tower-2026-12-26/pictures/{hall,exterior}.png (prompts archived beside sources).",
+				"Wired in data/places/room_art.json (113019 / server 5857329) and data/places/places.json (approach 112849, space:stone-walled-corridor-2); non-spoiler, credited separately from Freyja."
+			],
+			"imported": "assets/places/rooms",
+			"files": [
+				{
+					"path": "assets/places/rooms/white-tower-main-hall.webp",
+					"bytes": 83798,
+					"sha256": "c27156a9d7c8c567ca6d3d3631c5c907e6f3fa99346513a1e567ab768ac598a6"
+				},
+				{
+					"path": "assets/places/rooms/white-tower-exterior.webp",
+					"bytes": 135078,
+					"sha256": "bd2c7801a15264888397bd0f75f98d99c75f58b303a5503b6cce166107114512"
+				}
+			]
 		}
 	],
 	"_staged": {

@@ -266,7 +266,10 @@ func place_for_entrance(catalogue: MapCatalogue, from_id: String, dir: String) -
 	if catalogue.layout != null:
 		for portal: Dictionary in catalogue.layout.portals_from(from_id):
 			if str(portal.get("dir", "")) == dir:
-				return places.for_portal_room(from_id)
+				var target_space: String = str(portal.get("space", ""))
+				var matched: String = places.for_entrance(from_id, "", target_space)
+				if not matched.is_empty():
+					return matched
 	return ""
 
 func place_for_context_room(catalogue: MapCatalogue, id: String) -> String:

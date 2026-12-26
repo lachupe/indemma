@@ -48,7 +48,7 @@ func for_room(room_id: String, server_id: String = "", zone_book: ZoneBook = nul
 				"title": zone_book.title_of(zone_key),
 				"subtitle": "Region artwork",
 				"kind": "zone",
-				"credit": "Indemma Zones",
+				"credit": zone_book.credit,
 				"source": "zone",
 			}
 	return {}

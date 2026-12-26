@@ -39,6 +39,35 @@
         "Outsiders who stand at the threshold feel the weight of old craft and quiet watchfulness, and learn to speak plainly before the seat of stone."
       ],
       "credit": "Dwarven Halls"
+    },
+    {
+      "slug": "white-tower",
+      "name": "The White Tower",
+      "portal_room": "112849",
+      "space": "space:stone-walled-corridor-2",
+      "rooms": [
+        "113019",
+        "113020",
+        "113021",
+        "113022",
+        "113023",
+        "113024",
+        "113025",
+        "113026",
+        "113027",
+        "113028",
+        "113029",
+        "113030",
+        "113031",
+        "113760"
+      ],
+      "image": "res://assets/places/rooms/white-tower-exterior.webp",
+      "text": [
+        "A tall round tower of smooth white and pale grey stones rises above the rocky escarpment of the Tower Hills, catching the slanting light along its dressed masonry. An old cobblestone path, thick with wild grasses between the stones, winds up from the south to a sturdy oak door set in the tower wall.",
+        "Inside, polished stone walls encircle a quiet hall where a frayed red carpet leads straight to a wide spiral staircase beneath a dusty wrought-iron candelabra. Above the lower storeys, an open turret ringed by a tall parapet of hard grey rock looks far across the rolling hills and the shimmering creek in the valley below.",
+        "Long since left to the wind and the hill-grass, the tower still keeps its watch over the western ridges, a solitary landmark visible from miles along the broken road."
+      ],
+      "credit": "Indemma (generated art)"
     }
   ]
 }

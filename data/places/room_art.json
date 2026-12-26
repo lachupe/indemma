@@ -245,6 +245,18 @@
       "rooms": [
         "102658"
       ]
+    },
+    {
+      "slug": "white-tower-main-hall",
+      "image": "res://assets/places/rooms/white-tower-main-hall.webp",
+      "title": "The White Tower \u00b7 Main Hall",
+      "subtitle": "Polished white stone, frayed red runner & spiral stair",
+      "kind": "interior",
+      "credit": "Indemma (generated art)",
+      "rooms": [
+        "113019",
+        "5857329"
+      ]
     }
   ],
   "rooms": {
@@ -272,6 +284,8 @@
     "117064": 19,
     "106113": 20,
     "20790": 20,
-    "102658": 21
+    "102658": 21,
+    "113019": 22,
+    "5857329": 22
   }
 }

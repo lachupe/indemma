@@ -101,8 +101,14 @@ func for_entrance(from_room_id: String, to_room_id: String, to_space_key: String
 		if not direct.is_empty():
 			return direct
 	if not from_room_id.is_empty() and _by_portal.has(from_room_id):
-		if to_room_id.is_empty() or not to_space_key.is_empty():
-			return _by_portal[from_room_id]
+		var slug: String = _by_portal[from_room_id]
+		var own_space: String = TypedRead.text(entry_of(slug), "space").strip_edges()
+		if not to_space_key.is_empty():
+			if own_space.is_empty() or own_space == to_space_key:
+				return slug
+			return ""
+		if to_room_id.is_empty():
+			return slug
 	return ""
 
 func load_image(slug: String, on_ready: Callable = Callable()) -> Texture2D:

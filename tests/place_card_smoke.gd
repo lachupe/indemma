@@ -15,8 +15,22 @@ func run() -> void:
 
 func book_checks() -> void:
 	var book: PlaceBook = PlaceBook.load_from()
-	check(book.has_place("east-temple") and book.has_place("dwarven-kings-hall"),
-		"places.json seeds east-temple and dwarven-kings-hall")
+	check(book.has_place("east-temple") and book.has_place("dwarven-kings-hall") and book.has_place("white-tower"),
+		"places.json seeds east-temple, dwarven-kings-hall, and white-tower")
+	check(book.title_of("white-tower") == "The White Tower"
+		and book.portal_room_of("white-tower") == "112849"
+		and book.for_room("113019") == "white-tower"
+		and book.for_room("999999", "", "space:stone-walled-corridor-2") == "white-tower"
+		and book.for_entrance("112849", "113019", "space:stone-walled-corridor-2") == "white-tower"
+		and book.for_entrance("112849", "", "space:unrelated-other").is_empty()
+		and book.credit_of("white-tower") == "Indemma (generated art)",
+		"white-tower resolves by room, space, and matching portal without mismatching other spaces")
+	var art := PlaceArt.new()
+	var hall_art: Dictionary = art.for_room("113019", "5857329")
+	check(str(hall_art.get("slug", "")) == "white-tower-main-hall"
+		and str(hall_art.get("credit", "")) == "Indemma (generated art)"
+		and str(art.for_room("999999", "5857329").get("slug", "")) == "white-tower-main-hall",
+		"room_art.json maps White Tower main hall by room 113019 and server 5857329")
 	check(book.title_of("east-temple") == "The Temple of the East"
 		and book.portal_room_of("east-temple") == "5616"
 		and book.text_of("east-temple").size() >= 2
