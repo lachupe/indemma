@@ -79,6 +79,7 @@ func off_a_deck(row: Dictionary) -> void:
 
 const FLUSH: float = 0.25
 const BARK_ABOVE: float = 1.0
+const RECEDE: float = 0.5
 
 func deck_doorway_rule(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var trunk: String = "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
@@ -119,6 +120,8 @@ func deck_doorway_rule(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				check(absf(door_foot_y - deck_y) <= 0.1, "%s %s (%s): deck doorway foot %.3f stands at deck %.3f" % [room, way["dir"], id, door_foot_y, deck_y])
 				var proud: float = furthest_before_bark(made.icon, [door_node, dark_node])
 				check(proud <= FLUSH, "%s %s (%s): deck doorway lies in the bark, %.3f before it" % [room, way["dir"], id, proud])
+				var sunk: float = sunk_under_face(made.icon, [door_node, dark_node])
+				check(sunk <= 0.01, "%s %s (%s): deck doorway keeps to the face over a hollow, sinks %.3f" % [room, way["dir"], id, sunk])
 			var pivot: Vector3 = BuildingFront.door_of(made.icon, box)[0]
 			check(absf((placed * pivot).y - deck_y) <= 0.1, "%s %s (%s): dial pivot %.3f stands at deck %.3f" % [room, way["dir"], id, (placed * pivot).y, deck_y])
 			BuildingFront.mark_structure(made)
@@ -156,6 +159,24 @@ func furthest_before_bark(icon: PortalIcon, door: Array) -> float:
 						z = minf(z, (xform * (hit["position"] as Vector3)).z)
 				nearest = minf(nearest, (z - at.z) * scale)
 			worst = maxf(worst, nearest)
+	return worst
+
+func sunk_under_face(icon: PortalIcon, door: Array) -> float:
+	var scale: float = icon.transform.basis.y.length()
+	var worst: float = 0.0
+	for part: MeshInstance3D in door:
+		var columns: Dictionary = {}
+		for vertex: Vector3 in part.mesh.get_faces():
+			var at: Vector3 = part.transform * vertex
+			var key: float = snappedf(at.x, 0.001)
+			var column: Array = columns.get_or_add(key, [])
+			column.append(at)
+		for column: Array in columns.values():
+			column.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y > b.y)
+			for i: int in range(1, column.size()):
+				var above: Vector3 = column[i - 1]
+				var at: Vector3 = column[i]
+				worst = maxf(worst, (at.z - above.z - RECEDE * (above.y - at.y)) * scale)
 	return worst
 
 func towns_alone(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
