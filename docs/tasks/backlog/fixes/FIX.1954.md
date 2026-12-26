@@ -16,36 +16,35 @@ deep_check: "rented.sh gate --landing"
 # FIX.1954 — Guide: replace old hobbit mascot on leave_it_behind, how_the_world_is_drawn, and help_the_map_grow
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-26 (chat): "And second thing, just noticed that some slides still feature the old mascott"
+Outcome: Port the 3 remaining legacy guide slides (`leave_it_behind`, `how_the_world_is_drawn`, `help_the_map_grow`) from the old render script to `tools/guide_pages_d.py` using the wizard mascot (`guide_canvas.mascot()`), preserving exact image dimensions (`1340x692`, `1340x692`, `612x648` via `export_sheet()` reading `sheet.w`/`sheet.h`), and install refreshed `.webp` assets in `assets/guide/`.
+Depends on: none (follows `FIX.1889`).
+Constraints: Keep `.webp.import` files untouched, keep exact dimensions (`help_the_map_grow.webp` stays `612x648` for `guide_page_view.gd:_layout_question`), zero new comments, zero absolute paths.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `data/guide/pages.json` (`GuideBook`) and `assets/guide/`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `leave_it_behind.webp` (`1340x692`), `how_the_world_is_drawn.webp` (`1340x692`), and `help_the_map_grow.webp` (`612x648`) show the wizard mascot instead of the old hobbit mascot.
+- All 3 slides render cleanly from `tools/guide_render.py` with no clipped or overlapping text/arrows.
+- `tests/test_guide_keys.py`, `tests/test_file_sizes.py`, and `guide_smoke` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check: `test_guide_keys.py` and `test_file_sizes.py`.
+- Deep check: `rented.sh gate --landing` including `guide_smoke`.
+- Visual check: inspect all 3 rendered `.webp` files directly.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Audited all 34 `.webp` files in `assets/guide/`: 31 were already rendered by `tools/guide_render.py`; only `leave_it_behind`, `how_the_world_is_drawn`, `help_the_map_grow`, and `two_keyboards` pre-dated it, and only the first 3 carried the old hobbit mascot (`two_keyboards` has no mascot).
+- Source screenshots used: Dec 26 `guide_capture` run (`<storage>/rented/results/fix-guide-fighting-keymap-1226-1226-131800-1314687/`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26 CET
+Commit: in progress in `mume3d-guide-mascot` (`fix/guide-old-mascot-1226`)
+Implemented: porting the 3 slides in `tools/guide_canvas.py` and `tools/guide_pages_d.py`
+Validation: pending render, visual inspection, review, and landing gate
+Next action: render, inspect, review, gate, and hand over
+Blockers / unverified: none
