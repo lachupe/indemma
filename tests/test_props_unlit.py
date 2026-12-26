@@ -3,7 +3,7 @@ import os
 import re
 import unittest
 
-from bake.props.fields import STATES, bare_holder, item_fields
+from bake.props.fields import STATES, item_fields
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -59,7 +59,6 @@ class UnlitTest(unittest.TestCase):
                                   ('campfire', 'old fireplaces', 'a few old fireplaces along the path'),
                                   ('campfire', 'an old fireplace with a recent fire', 'an old fireplace')):
             self.assertEqual(item_fields({'what': what, 'e': quote}, kind).get('state'), 'out', what)
-        self.assertTrue(bare_holder('torch', {'what': 'chopped-off torch mount, too decrepit to use'}))
 
     def test_what_still_burns_is_not_put_out(self):
         said = (('lamp', 'finely crafted lamp with cold white-blue light'), ('torch', 'dying torches'),
@@ -71,12 +70,16 @@ class UnlitTest(unittest.TestCase):
             state = item_fields({'what': what}, kind).get('state')
             self.assertNotIn(state, self.rules['unlit_states'], what)
 
-    def test_an_empty_holder_is_no_light_at_all(self):
+    def test_an_empty_holder_stays_and_burns_nothing(self):
+        self.assertIn('empty', self.rules['unlit_states'])
         for what in ('brass sconces with carved statues, empty', 'empty torch holders', 'old empty torch brackets',
-                     'rusty torch supports, empty', 'a twisted empty sconce', 'empty lampholders'):
-            self.assertTrue(bare_holder('lamp' if 'lamp' in what else 'torch', {'what': what}), what)
+                     'rusty torch supports, empty', 'a twisted empty sconce', 'empty lampholders',
+                     'chopped-off torch mount, too decrepit to use'):
+            kind = 'lamp' if 'lamp' in what else 'torch'
+            for reread in ('whole', 'worn', 'broken'):
+                self.assertEqual(item_fields({'what': what, '_fields': {'state': reread}}, kind).get('state'), 'empty', what)
         for kind, what in (('torch', 'torch brackets'), ('torch', 'broken torch-brackets'), ('barrel', 'empty barrel holder')):
-            self.assertFalse(bare_holder(kind, {'what': what}), what)
+            self.assertNotEqual(item_fields({'what': what}, kind).get('state'), 'empty', what)
 
 
 if __name__ == '__main__':

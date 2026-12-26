@@ -15,8 +15,18 @@ func run() -> void:
 	var spec: Dictionary = MapProps.standing(PropNames.kind_row("torch"), PropNames.kind_row("torch"))
 	check(flames_of(spec, "") > 0, "A whole torch draws a flame")
 	for state: String in PropNames.unlit_states():
-		check_eq(flames_of(spec, state), 0, "A %s torch burns no flame" % state)
+		if state != "empty":
+			check_eq(flames_of(spec, state), 0, "A %s torch burns no flame" % state)
+	check_holder()
 	end_test(1 if failed else 0)
+
+func check_holder() -> void:
+	var holder: Node3D = stand(PropNames.kind_row("torch"), "empty")
+	var drawn: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)
+	var names: Array = drawn.map(func(node: Node) -> String: return String(node.name).rstrip("0123456789"))
+	names.sort()
+	check_eq(names, ["Mount", "MountArm"], "An empty holder draws its plate and arm and nothing else")
+	holder.get_parent().free()
 
 func stand(spec: Dictionary, state: String) -> Node3D:
 	var group := Node3D.new()

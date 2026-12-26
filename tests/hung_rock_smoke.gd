@@ -6,6 +6,8 @@ const HUNG_KINDS: Array[String] = ["lamp", "torch", "vine", "shackles"]
 const HAND: float = 0.1
 const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP, CaveShellMeshes.HIGH]
 const OFF_ROCK: float = 0.02
+const HOLDER_ROOMS: Array[String] = ["5095", "13422", "13424", "17480", "37854", "37969", "38009", "79973", "79990",
+	"102814", "112623", "113024", "113402", "120746", "122411"]
 
 var failed: bool = false
 
@@ -25,6 +27,7 @@ func run() -> void:
 	var loaded: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if loaded.error.is_empty():
 		check_rock(loaded.catalogue, loaded.overlay)
+		check_holders(loaded.catalogue, loaded.overlay)
 	end_test(1 if failed else 0)
 
 func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -52,6 +55,53 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		for case: String in cases:
 			rooms[case.get_slice(" ", 0)] = true
 		check(cases.is_empty(), "No hung piece is %s: %d are, in %d rooms, the first %s" % [key, cases.size(), rooms.size(), str(cases.slice(0, 8))])
+
+func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
+	for id: String in HOLDER_ROOMS:
+		var asked: int = empty_the_holders(catalogue, overlay, id)
+		check(asked > 0, "%s has a holder its words name" % id)
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(catalogue, overlay, id)
+		MapProps.build(view, catalogue, overlay)
+		var stood: int = 0
+		var group: Node = view.get_node_or_null("Props")
+		for holder: Node3D in (group.get_children() if group != null else []):
+			if not str(holder.get_meta("kind", "")) in ["torch", "lamp"]:
+				continue
+			stood += 1
+			var other: Array = holder.find_children("*", "MeshInstance3D", true, false).filter(
+				func(node: Node) -> bool: return not node.name.begins_with("Mount"))
+			check(holder.find_children("MountArm*", "MeshInstance3D", true, false).size() == 1 and other.is_empty(),
+				"%s draws the holder alone: %s" % [id, str(holder.get_children().map(func(node: Node) -> String: return node.name))])
+			check(holder.find_children("*", "FireView", true, false).is_empty()
+				and holder.find_children("*", "Light3D", true, false).is_empty(), "%s burns nothing" % id)
+		check(stood > 0, "%s keeps the holder its words name" % id)
+		if CaveRoomField.in_shell(TileStore.of(catalogue), id) != null:
+			check_room(view, catalogue, id, found)
+		view.free()
+	CaveWebSeats.finish_all(catalogue)
+	print("empty holders: %d in shell rooms, floating %s %s, covered %s" % [
+		found["pieces"], str(found["floating"]), str(found["mounts floating"]), str(found["covered"])])
+	for key: String in ["covered", "floating", "mounts floating"]:
+		check((found[key] as Array).is_empty(), "No empty holder is %s: %s" % [key, str(found[key])])
+
+func empty_the_holders(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
+	var props: Array = []
+	var asked: int = 0
+	for item: Dictionary in overlay.room_items(catalogue, id, false):
+		var one: Dictionary = item.duplicate(true)
+		if PropNames.kind_of(str(one["prop"])) in ["torch", "lamp"]:
+			one["state"] = "empty"
+			asked += 1
+		for field: String in ["id", "authored", "by_hand", "stale"]:
+			one.erase(field)
+		props.append(one)
+	var entry: Dictionary = TypedRead.dict_of((overlay.data["rooms"] as Dictionary).get(id, {})).duplicate(true)
+	entry["props"] = props
+	overlay.set_room_entry(id, entry)
+	return asked
 
 func check_room(view: MapRoomView, catalogue: MapCatalogue, id: String, found: Dictionary) -> void:
 	var group: Node = view.get_node_or_null("Props")
