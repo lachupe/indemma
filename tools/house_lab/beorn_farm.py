@@ -451,7 +451,8 @@ def farm_scene() -> tuple[dict, list[str]]:
         for row in readings.get(key, {}).get("hand", []):
             if row.get("anchor") == "floor":
                 x, z = here(key)
-                props.append(prop_row(row["pieces"][0], x + row["at"][0], z - row["at"][1], 180.0 - row["facing"]))
+                cells = layout["rooms"][key].get("size", {}).get("cells", [1.0, 1.0])
+                props.append(prop_row(row["pieces"][0], x + row["at"][0] * cells[0], z - row["at"][1] * cells[1], 180.0 - row["facing"]))
     spots = [here(key) for key in layout["spaces"][FARM_SPACE]["rooms"] if key in layout["rooms"]] + [here("mume:714704")]
     tracks = [(a, b) for a in spots for b in spots if a < b and abs(math.hypot(a[0] - b[0], a[1] - b[1]) - CELL) < 0.5]
     views = ["plan:0,60,0,0,0,0,90,0", "from-south:6,70,0,2.5,-5,20,6,0", "from-west:-70,-4,0,2.5,0,20,6,0", "from-east:70,-6,0,2.5,0,20,6,0", "track:-30,2,0,2.5,0,20,0,0", "hall-side:0,40,10,3,-4,20,0,0"]

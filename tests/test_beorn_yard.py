@@ -138,7 +138,8 @@ class OldOaks(unittest.TestCase):
                 vertices = model.read(primitive["attributes"]["POSITION"]) * (row["height"] / spec["height"])
                 angle = math.radians(180 - row["facing"])
                 c, s = math.cos(angle), math.sin(angle)
-                spot = np.array((row["at"][0], -row["at"][1]))
+                cells = layout["rooms"].get(key, {}).get("size", {}).get("cells", [1.0, 1.0])
+                spot = np.array((row["at"][0] * cells[0], -row["at"][1] * cells[1]))
                 if key in places:
                     spot += np.array(places[key]) - origin
                 x = vertices[:, 0] * c + vertices[:, 2] * s + spot[0]
