@@ -20,16 +20,45 @@ def run_godot(command, **kwargs):
         signal.setitimer(signal.ITIMER_REAL, remaining)
 
 
+class ModuleResult(unittest.TextTestResult):
+    completed = False
+
+    def addSuccess(self, test):
+        self.completed = True
+        super().addSuccess(test)
+
+    def addSubTest(self, test, subtest, err):
+        if err is None:
+            self.completed = True
+        super().addSubTest(test, subtest, err)
+
+
+def run_tests(module, proof=None):
+    if proof:
+        sys.path.insert(0, os.path.abspath("tests"))
+        argv = ["unittest", module]
+    else:
+        argv = ["unittest", "discover", "-s", "tests", "-p", module]
+    runner = unittest.TextTestRunner(resultclass=ModuleResult)
+    result = unittest.main(module=None, argv=argv, testRunner=runner, exit=False).result
+    if not result.wasSuccessful():
+        return 1
+    if any(reason.startswith("NO SLOT: ") for _, reason in result.skipped):
+        return 75
+    if result.skipped and not (result.completed or result.expectedFailures):
+        return 77
+    if not result.testsRun:
+        return 5
+    if proof and not result.skipped:
+        open(proof, "x").close()
+    return 0
+
+
 def run_module(module, limit):
     os.setsid()
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
     signal.setitimer(signal.ITIMER_REAL, limit)
-    result = unittest.main(module=None, argv=["unittest", "discover", "-s", "tests", "-p", module], exit=False).result
-    if not result.wasSuccessful():
-        sys.exit(1)
-    if any(reason.startswith("NO SLOT: ") for _, reason in result.skipped):
-        sys.exit(75)
-    sys.exit(0 if result.testsRun or result.skipped else 5)
+    sys.exit(run_tests(module))
 
 
 def main(module, limit):
@@ -45,4 +74,6 @@ def main(module, limit):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--plain":
+        sys.exit(run_tests(*sys.argv[2:]))
     sys.exit(main(*sys.argv[1:]))

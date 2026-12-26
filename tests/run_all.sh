@@ -418,7 +418,12 @@ if (( python )); then
     tools/py_tests.sh "$out/python" "${selected[@]}" > "$out/python/runner.log" 2>&1; code=$?
     cp "$out/python/python.log" "$out/python_unittests.log" 2>/dev/null
     cat "$out/python/runner.log" >> "$out/python_unittests.log" 2>/dev/null
-    echo "python_unittests $code $(( $(date +%s) - started ))s$( (( code != 75 )) || echo ' NOSLOT')" >> "$out/results.txt" ) &
+    mark=""
+    (( code != 75 )) || mark=" NOSLOT"
+    if (( code == 0 )) && [[ -s "$out/python/skipped.txt" ]] && ! grep -vxF -f "$out/python/skipped.txt" <(printf '%s\n' "${selected[@]}") > /dev/null; then
+      mark=" SKIPPED"
+    fi
+    echo "python_unittests $code $(( $(date +%s) - started ))s$mark" >> "$out/results.txt" ) &
   python_pid=$!
 fi
 schedule_bad=0

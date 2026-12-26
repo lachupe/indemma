@@ -257,6 +257,11 @@ def python_reds(output: Path) -> list[str]:
     return sorted(names)
 
 
+def python_skipped(output: Path) -> set[str]:
+    path = output.parent / "python" / "skipped.txt"
+    return set(path.read_text().split()) if path.is_file() else set()
+
+
 def python_passes(output: Path) -> set[str]:
     selection = output.parent / "python-modules.txt"
     if not selection.is_file():
@@ -264,7 +269,6 @@ def python_passes(output: Path) -> set[str]:
     selected = {name.removeprefix("tests.") + ".py" for name in selection.read_text().splitlines()}
     folder = output.parent / "python"
     timed = folder / "times.txt"
-    failed = folder / "failed.txt"
     passed = set()
     if timed.is_file():
         for line in timed.read_text().splitlines():
@@ -275,9 +279,7 @@ def python_passes(output: Path) -> set[str]:
         reused = output.parent / name / "reused.txt"
         if reused.is_file():
             passed.update(reused.read_text().splitlines())
-    if failed.is_file():
-        passed.difference_update(failed.read_text().splitlines())
-    return passed.intersection(selected)
+    return passed.intersection(selected).difference(python_reds(output), python_skipped(output))
 
 
 def record_gate(args: argparse.Namespace) -> Path:
@@ -292,12 +294,15 @@ def record_gate(args: argparse.Namespace) -> Path:
     reds = reds_of(verdicts)
     named = args.named.split()
     passed = {name for name, code in verdicts.items() if code == 0}
+    skipped_tests = set(skipped_names(content))
+    if args.output:
+        skipped_tests.update(python_skipped(Path(args.output)))
     if args.output and not args.dirty and (named or not args.checks_failed) and not args.phase:
         passed.update(python_passes(Path(args.output)))
     record = {
         "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
         "line": args.line, "dirty": args.dirty, "main": base, "main_known": known, "recorded": int(time.time()),
-        "skipped": skipped_names(content), "reds": reds, "not_run": sorted(name for name, code in verdicts.items() if code == 75), "passed": sorted(passed),
+        "skipped": sorted(skipped_tests), "reds": reds, "not_run": sorted(name for name, code in verdicts.items() if code == 75), "passed": sorted(passed),
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
         "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],

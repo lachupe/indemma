@@ -1,4 +1,4 @@
-# guards: tests/test_support.gd tests/run_all.sh tests/shared_split.py tools/test_cache.py tools/py_tests.sh tools/part_cache.py tools/gate_results.py tools/gate_json.py
+# guards: tests/test_support.gd tests/run_all.sh tests/shared_split.py tools/test_cache.py tools/py_tests.sh tools/part_cache.py tools/gate_results.py tools/gate_json.py tools/verify_tickets.py tools/python_test_timeout.py
 # preflight: change-only
 import json
 import os
@@ -7,7 +7,7 @@ from unittest import mock
 
 from tests import part_cache_support
 from tests.quick_gate_support import ENGINE, Scratch, test_cache
-from tools import gate_results
+from tools import gate_results, verify_tickets
 
 
 class Outcomes(Scratch):
@@ -76,6 +76,9 @@ class NativeInputs(Scratch):
         self.assert_retested()
         self.assert_held("fine")
         self.assert_held("coarse")
+        for setting in ("INDEMMA_NATIVE_BANDS", "INDEMMA_PLAN_WORKERS"):
+            self.env[setting] = "1" if self.env.get(setting) != "1" else "0"
+            self.assert_retested()
         stamp = binary.stat().st_mtime_ns
         binary.write_text("other")
         os.utime(binary, ns=(stamp, stamp))
@@ -151,12 +154,29 @@ class TestInputs(unittest.TestCase):
                 self.check_module(1, 0)
                 path.write_bytes(good)
 
-    def test_traced_skip_is_not_held(self):
+    def test_skipped_modules_are_neither_reused_nor_ticket_proof(self):
         part_cache_support.install(self.tmp / "bin")
-        self.env["TEST_RECORD"] = "1"
-        self.script.write_text("import unittest\nclass Case(unittest.TestCase):\n    def test_it(self): self.skipTest('not available')\n")
-        for _ in range(2):
+        (self.tmp / "python-modules.txt").write_text("tests.test_fine\n")
+        record = self.tmp / "record.json"
+        skip = "import unittest\nclass Case(unittest.TestCase):\n    def test_it(self): self.skipTest('not available')\n"
+        self.script.write_text(skip)
+        self.assertFalse(verify_tickets.run_test(self.script.name, self.repo))
+        for mode in ("0", "1", "1"):
+            self.env["TEST_RECORD"] = mode
             self.check_module(0, 0)
+            self.assertEqual(gate_results.python_skipped(record), {self.script.name})
+            self.assertEqual(gate_results.python_passes(record), set())
+            self.assertEqual(gate_results.python_reds(record), [])
+        done, rows = self.run_all("python_unittests")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("SKIPPED", rows["python_unittests"])
+        self.script.write_text(skip + "    def test_real(self): self.assertEqual(2 + 2, 4)\n")
+        self.assertTrue(verify_tickets.run_test(self.script.name, self.repo))
+        for mode in ("0", "1", "1"):
+            self.env["TEST_RECORD"] = mode
+            self.check_module(0, 0)
+            self.assertEqual(gate_results.python_skipped(record), set())
+            self.assertEqual(gate_results.python_passes(record), {self.script.name})
 
     def check_module(self, code, held):
         done = self.run_in("tools/py_tests.sh", str(self.tmp / "python"), self.script.name)
