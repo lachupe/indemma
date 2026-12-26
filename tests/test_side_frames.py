@@ -651,6 +651,14 @@ class KitWalls(unittest.TestCase):
             for p in pieces[e["key"]]:
                 self.assertAlmostEqual(p.z, 4.6, delta=0.1, msg=e["key"])
 
+    def test_a_higher_room_that_stands_over_no_room_still_counts_for_the_walls_ground(self):
+        """FIX.1754: such a room is a step of the land, so a side below it keeps reading its floor and lays the course under it."""
+        rooms = {"low": {"rect": [200.0, 80.0, 201.0, 81.0], "floor": 0.0, "deck": 0},
+                 "step": {"rect": [201.0, 80.0, 202.0, 81.0], "floor": 4.6, "deck": 0}}
+        ground, _ = sf.side_grounds(rooms)
+        x, y = sp.plan_to_world([201.5, 80.5])
+        self.assertAlmostEqual(float(ground.of("low:east|").at(x, y)), 4.6, delta=0.01)
+
     def test_a_door_in_a_kit_wall_is_its_arch_and_the_leafs_entrance(self):
         table, facts = house_frame()
         key = "h0r0:east|h0r1:west"
