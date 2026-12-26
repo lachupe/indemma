@@ -14,7 +14,7 @@ branch: "fix/935-space-across-way-1225"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/935-space-across-way-1225", "started": "2026-12-26T00:14:47Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "a4102f34aeaa", "verdict": "hold", "check": ["house_door_point_smoke", "model_door_passage_smoke"], "remaining": "facts rows, concealed ways, crossing_door; then 106718 S and 15689 S", "source": "storage/topics/bugfixing-1224b/review-independent-935.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "5d948e021953", "verdict": "land", "check": ["house_door_point_smoke", "model_door_passage_smoke"], "remaining": "J1: the player's own arrival at an unfound hidden way must stand clear of the house", "source": "storage/topics/bugfixing-1224b/review-independent-935.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
@@ -223,4 +223,17 @@ Where a house or portal model stands in the host's cell before the way's window 
 - remaining: facts rows, concealed ways, crossing_door; then 106718 S and 15689 S
 - source: storage/topics/bugfixing-1224b/review-independent-935.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 5d948e021953 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 5d948e021953
+- verdict: land
+- check: house_door_point_smoke, model_door_passage_smoke
+- remaining: J1: the player's own arrival at an unfound hidden way must stand clear of the house
+- source: storage/topics/bugfixing-1224b/review-independent-935.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
