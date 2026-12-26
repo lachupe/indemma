@@ -10,10 +10,11 @@ topic_plan: "docs/plan/shader-track.md"
 verification: {"measurement": "proof216/size_drawn.py newnear unlit Mobile at most 6000", "judgement": "border and water sheets judged against today by the fixer"}
 fast_check: "proof216/size_drawn.py"
 deep_check: "one drawing run on the rented machine"
-implementers: ["fbdd83b1-4529-51e6-b165-46e239402316"]
 landed: "ba8245b462e0 2026-12-26"
+implementers: ["fbdd83b1-4529-51e6-b165-46e239402316"]
+review: {"reviewer": "independent reviewer aa11abc9b993b8f6e (read only)", "day": "2026-12-25", "sha": "263fdf463c", "verdict": "land", "check": ["land_place_smoke", "shader_compile_smoke", "test_land_place.py"], "measured": "82,241 instructions before; 5,905 (Mobile), 5,720 (lit, Mobile), 5,662 (Compatibility) on main ca7a9daceb, tools/land_shader_size.py --gate, limit 6,000", "remaining": "Commits after the reviewed one were not reviewed: the store pin, the memo and data-file declaration of step 8n, the tier of warm_kinds_smoke. Old land_place.bin still lies in checkouts.", "source": "<storage>/topics/shaders-1221/land-painter/land-2-review.md", "landed": "ba8245b462e0 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
 stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 proof216/size_drawn.py newnear unlit Mobile at most 6000"
+stage_note: "Missing to close: the rest of the work: Commits after the reviewed one were not reviewed: the store pin, the memo and data-file declaration of step 8n, the tier of warm_kinds_smoke. Old land_place.bin still lies in checkouts.; a review of what landed (5 commit(s) with changes after the judged 263fdf463c) \u00b7 planned: measurement \u00b7 proof216/size_drawn.py newnear unlit Mobile at most 6000"
 ---
 
 # PERF.216 — The land painter is the biggest shader left: prepare its patterns offline
@@ -73,3 +74,15 @@ Decided by Fable (the one judge), from two independent designs: no painter ships
 ## The user's look, 2026-12-25 morning
 
 On four side-by-side pictures of the real game (Bree crossroads, Swanfleet, a Misty Mountains peak, a field near Bree) the user said: "Diagonal fields were also cool. But you can land it like that and fix afterwards". Accepted for the 13:00 bake. Owed afterwards: crop rows run in their own directions again (diagonal, north to south), within the 6,000 limit; the brown wet patches of the Swanfleet; a check that rivers beside a marsh stay blue on the map view. The user also saw that the road into Bree stops short in the picture: the picture used the bake of 12-23, whose data lacks one cell of it; the shipped data has it whole. To be checked on the full trial before the hand-over.
+
+## Independent review 2026-12-25 · 263fdf463c · independent reviewer aa11abc9b993b8f6e (read only)
+
+- reviewer: independent reviewer aa11abc9b993b8f6e (read only)
+- day: 2026-12-25
+- sha: 263fdf463c
+- verdict: land
+- check: land_place_smoke, shader_compile_smoke, test_land_place.py
+- measured: 82,241 instructions before; 5,905 (Mobile), 5,720 (lit, Mobile), 5,662 (Compatibility) on main ca7a9daceb, tools/land_shader_size.py --gate, limit 6,000
+- remaining: Commits after the reviewed one were not reviewed: the store pin, the memo and data-file declaration of step 8n, the tier of warm_kinds_smoke. Old land_place.bin still lies in checkouts.
+- source: <storage>/topics/shaders-1221/land-painter/land-2-review.md
+- recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
