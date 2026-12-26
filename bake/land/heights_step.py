@@ -51,6 +51,7 @@ class Pass:
     settle: Any
     pass_name: str | None = None
     story_shifts: dict | None = None
+    initials: dict | None = None
     started: float = dataclasses.field(default_factory=time.time)
     stage_marks: list = dataclasses.field(default_factory=lambda: [("start", stage_clocks.note_mark("start") or time.monotonic())])
     recipe: Any = None
@@ -99,17 +100,17 @@ class Pass:
         stage_clocks.note_mark(name)
 
 
-def solved(args, objects, settle, pass_name, shifts):
+def solved(args, objects, settle, pass_name, shifts, initials=None):
     """The Pass after its stages: the heights and the coarse land of `pass_name`, allowing for `shifts`."""
-    one = Pass(args, objects, settle, pass_name, shifts)
+    one = Pass(args, objects, settle, pass_name, shifts, initials)
     for stage in STAGES:
         stage(one)
     return one
 
 
-def trial(args, objects, settle, pass_name, shifts):
+def trial(args, objects, settle, pass_name, shifts, initials):
     """A trial pass: {room: its floor minus its solved height}."""
-    one = solved(args, objects, settle, pass_name, shifts)
+    one = solved(args, objects, settle, pass_name, shifts, initials)
     off = sorted(set(one.story["storeys"]) & set(one.story["solved"]), key=int)
     if off:
         sys.exit("step 5h: rooms off storey 0 that the solve stood on the land, whose floors a trial pass cannot give: %s" % ", ".join(off[:12]))
@@ -140,9 +141,10 @@ def bake(args, objects):
     settle = settle_of(args.map)
     log("  land objects: %s" % land_compile.compile_into(args.map, objects, settle, map_spaces.FOUND_PATH))
     named = {"map": args.map, "arda": args.arda or store_paths.arda()}
+    initials = {}
     shifts = story_cache.kept_shifts(named, settle, landform_field.sums(objects), heights_pieces.TRIALS,
-                                     lambda name, before: trial(args, objects, settle, name, before), log)
-    last = solved(args, objects, settle, heights_pieces.REAL, shifts)
+                                     lambda name, before: trial(args, objects, settle, name, before, initials), log)
+    last = solved(args, objects, settle, heights_pieces.REAL, shifts, initials)
     report_lines(last)
     last.mark("report")
     heights_pieces.write_ground(args.out, last.ground_mume)

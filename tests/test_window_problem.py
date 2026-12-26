@@ -301,18 +301,44 @@ class CutFromTheWhole(unittest.TestCase):
 
     def test_the_sums_are_taken_before_the_solve_and_stand_after_it(self):
         before = window_pieces.window_sums(self.problem)
-        window_pieces.recorded_solve(self.problem)
+        window_pieces.recorded_solve(self.problem, before)
         self.assertEqual(window_pieces.window_sums(self.problem), before)
 
     def test_a_second_solve_in_the_same_process_names_the_same_code_and_files(self):
-        window_pieces.window_sums(self.problem)
-        first, second = window_pieces.recorded_solve(self.problem), window_pieces.recorded_solve(self.problem)
+        sums = window_pieces.window_sums(self.problem)
+        first, second = window_pieces.recorded_solve(self.problem, sums), window_pieces.recorded_solve(self.problem, sums)
         self.assertEqual(first, second)
-        _solved, code, seen = first
+        code, seen = first.code, first.files
         self.assertEqual([path for path in code if path.startswith(warm.PREPARING)], [])
         self.assertIn("bake/shared/story_sweeps.c" if native.kernel_status("story_sweeps")["kernel"] == "c" else "bake/shared/solver.py", code)
         self.assertTrue(seen)
         self.assertEqual([row[1] for row in seen if not row[1].startswith(warm.WORD_LISTS) and row[1] != warm.RECIPE], [])
+
+    def test_each_adjustment_takes_a_clean_first_solve(self):
+        def run(problem, **options):
+            return window_pieces.recorded_solve(problem, window_pieces.window_sums(problem), **options)
+
+        captured = run(dataclasses.replace(self.problem, shifts=None), capture=True)
+        self.assertEqual(captured[:3], run(dataclasses.replace(self.problem, shifts=None))[:3])
+        initial = pickle.loads(pickle.dumps(captured.initial))
+        shifted = dataclasses.replace(self.problem, shifts=Asked("floor shifts", {at(4, 0): 2.5}, self.problem.stood))
+        self.assertNotEqual(run(shifted).result, captured.result)
+        for problem in (self.problem, shifted, self.problem):
+            fresh = run(problem)
+            with mock.patch.object(window_solve, "room_heights", side_effect=AssertionError("repeated first solve")):
+                reused = run(problem, initial=initial, capture=True)
+            self.assertTrue(reused.initial_reused)
+            self.assertIsNone(reused.initial)
+            self.assertEqual(reused[:3], fresh[:3])
+
+    def test_only_shifts_may_change_between_uses(self):
+        sums = window_pieces.window_sums(self.problem)
+        initial = window_pieces.recorded_solve(self.problem, sums, capture=True).initial
+        for name in ("rooms", "story.needs", "kernel", "switches", "python and numpy"):
+            stale = initial._replace(sums={**initial.sums, name: "stale"})
+            solved = window_pieces.recorded_solve(self.problem, sums, initial=stale)
+            self.assertFalse(solved.initial_reused, name)
+            self.assertIsNone(solved.initial, name)
 
     def test_a_field_of_a_room_the_problem_leaves_out_stops_the_solve(self):
         room = self.problem.rooms[at(1, 1)]

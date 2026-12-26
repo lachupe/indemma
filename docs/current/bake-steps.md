@@ -375,8 +375,11 @@ the function step 5 stamps with; what the land did to them is what the next pass
 - **Redo**: the shifts of the trial passes are read back from the story cache (`bake/shared/story_cache.py`). The heights are solved in windows
   (`bake/land/solve_regions.py`), three passes: every window prepares its problem from this bake's inputs, and is solved again only where a
   value of the problem, the code that ran inside its solve, or a file that solve used (word lists and `bake.json`) moved
-  (`bake/land/window_pieces.py`). The log says per pass how many windows were prepared, solved and read back, and for each solved one the
-  field that moved or the file of code. The coarse land is laid again each run.
+  (`bake/land/window_pieces.py`). Each pass checks its own complete window first. A trial worker that runs `room_heights` keeps a copy
+  of all four results before the story adjusts them and sends it to the parent. Later misses for that block can use a fresh copy if only the
+  floor shifts differ and the code and files of the initial solve still match. The worker passes those dependencies on and runs the
+  whole adjustment with the new shifts. The final pass discards the copies. Each pass lays its own coarse land.
+  The log counts complete windows read back and initial solves reused separately, and names what changed for each solved window.
 - **What wakes step 5 after it**: a height, a row or a line of the report that moved. A run of `5h` that moves none leaves step 5 asleep.
 
 ### 5: the land

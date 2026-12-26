@@ -152,9 +152,9 @@ class Fixture:
         raise WindowsBegun()
 
     @classmethod
-    def trial(cls, args, objects, settle, pass_name, shifts):
+    def trial(cls, args, objects, settle, pass_name, shifts, initials):
         try:
-            heights_step.solved(args, objects, settle, pass_name, shifts)
+            heights_step.solved(args, objects, settle, pass_name, shifts, initials)
         except WindowsBegun:
             return {"1": 0.25 * len(cls.seen)}
         raise AssertionError("the pass %s ended without its windows" % pass_name)
@@ -280,6 +280,9 @@ class WarmReadBack(Fixture, unittest.TestCase):
             cold, warm = self.cold[name], self.warm[name]
             self.assertGreater(len(cold[0].blocks), 2, name)
             self.assertEqual(cold[0].solving, cold[0].blocks, name)
+            self.assertEqual(cold[0].initial_reused, [] if name == PASSES[0] else cold[0].blocks, name)
+            self.assertEqual(warm[0].initial_reused, [], name)
+            self.assertEqual(cold[0].initials, {})
             self.assertEqual((warm[0].solving, warm[0].reused), ([], cold[0].blocks), name)
 
     def test_a_window_read_back_gives_what_its_solve_gave(self):
@@ -419,6 +422,7 @@ class KeyedByValue(Fixture, unittest.TestCase):
         self.assert_solving(kept, self.holding(60), "rooms")
         for name in PASSES:
             self.assertEqual(cold[0][name][0].reused, [], name)
+            self.assertEqual(kept[0][name][0].initial_reused, [] if name == PASSES[0] else self.holding(60), name)
             for block, payload in cold[0][name][1].items():
                 self.assertEqual(value_bytes(kept[0][name][1][block]), value_bytes(payload), (name, block))
         self.assertEqual(kept[1], cold[1])

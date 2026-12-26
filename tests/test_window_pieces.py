@@ -104,7 +104,7 @@ class Fixture(unittest.TestCase):
 
     def run_pass(self, step=STEP):
         with mock.patch.object(window_solve, "solve", self.solve):
-            regions = sr.Regions(self.prepare, completed, types.SimpleNamespace(rooms=self.rooms), self.rooms, set(self.rooms), step=step,
+            regions = sr.Regions(self.prepare, completed, types.SimpleNamespace(rooms=self.rooms, initials=None), self.rooms, set(self.rooms), step=step,
                                  store=self.store if step else None)
             return regions, regions.take()
 
@@ -158,6 +158,15 @@ class KeptWindows(Fixture):
         self.shifts = None
         self.assertEqual(self.run_pass(OTHER_STEP)[0].solving, [])
 
+    def test_a_complete_window_skips_even_the_initial_lookup(self):
+        regions, solved = self.run_pass()
+        block = regions.blocks[0]
+        was = window_pieces.kept(self.piece(block), lambda name: code_ran.load(self.store.reader(), STEP, name))
+        ctx = types.SimpleNamespace(rooms=self.rooms)
+        hit = window_pieces.window(self.prepare, completed, ctx, block, was, initial=object(), capture=True)
+        self.assertEqual(hit.payload, solved[block])
+        self.assertEqual((hit.piece, hit.initial, hit.initial_reused), (None, None, False))
+
     def test_a_pass_without_a_step_solves_all_and_keeps_nothing(self):
         for _ in range(2):
             regions, results = self.run_pass(None)
@@ -194,8 +203,10 @@ class KeptWindows(Fixture):
                 raise ValueError("broken")
             return solve(problem)
         self.solve = breaks
+        outer = code_ran.current()
         with self.assertRaises(ValueError):
             self.run_pass()
+        self.assertIs(code_ran.current(), outer)
         self.assertEqual(self.rows(), rows)
         self.solve = solve
         self.assertIn(block, self.run_pass()[0].solving)
@@ -299,6 +310,48 @@ class FilesAndCode(Fixture):
                 failed = window_pieces.kernel_running()
         self.assertEqual((loop["kernel"], loop["library"], failed["kernel"], failed["library"]), ("python", None, "python", None))
         self.assertEqual((built["kernel"], built["library"].startswith("story_sweeps-")), ("c", True))
+
+    def test_initial_heights_hand_on_reads_and_reject_stale_files_or_code(self):
+        self.scratch_apart()
+        path = self.file("rise")
+        problem = self.prepare(types.SimpleNamespace(rooms=self.rooms), (0, 0))[0]
+        sums = window_pieces.window_sums(problem)
+
+        def initial(_problem):
+            with open(path, encoding="utf-8") as handle:
+                return handle.read()
+
+        def adjust(problem, first):
+            return dict(solve(problem), height=first)
+
+        with mock.patch.object(window_solve, "initial", initial), mock.patch.object(window_solve, "solve", adjust):
+            captured = window_pieces.recorded_solve(problem, sums, capture=True)
+            saved = captured.initial
+            self.assertIn(path, {row[1] for row in saved.files})
+            with surface_resume.making("story", callers=False) as (made, record):
+                reused = window_pieces.recorded_solve(problem, sums, initial=saved)
+                code = record.code()
+            self.assertTrue(reused.initial_reused)
+            self.assertEqual(reused[:3], captured[:3])
+            self.assertIn(path, {row[1] for row in made.fingerprint()})
+            self.assertLessEqual(saved.code.keys(), code.keys())
+            for stale in (saved._replace(code=dict.fromkeys(saved.code, "changed")), saved._replace(files=None)):
+                rebuilt = window_pieces.recorded_solve(problem, sums, initial=stale, capture=True)
+                self.assertEqual(rebuilt, captured)
+            self.file("rise", "22")
+            rebuilt = window_pieces.recorded_solve(problem, sums, initial=saved, capture=True)
+            self.assertFalse(rebuilt.initial_reused)
+            self.assertNotEqual(rebuilt.initial.files, saved.files)
+            self.assertEqual(pickle.loads(rebuilt.result)["height"], "22")
+
+    def test_code_changed_during_the_first_solve_stays_changed_in_the_completed_window(self):
+        problem = self.prepare(types.SimpleNamespace(rooms=self.rooms), (0, 0))[0]
+        sums = window_pieces.window_sums(problem)
+        name = "bake/land/room_heights.py"
+        with mock.patch.object(window_solve, "initial", return_value={}), mock.patch.object(window_solve, "solve", return_value={}), \
+                mock.patch.object(code_ran.Run, "code", side_effect=[{name: code_ran.CHANGED}, {name: "new"}]):
+            solved = window_pieces.recorded_solve(problem, sums, capture=True)
+        self.assertEqual(solved.code[name], code_ran.CHANGED)
 
     def test_a_file_only_the_preparing_opens_wakes_nothing(self):
         self.prepared_from = self.file("map.txt")

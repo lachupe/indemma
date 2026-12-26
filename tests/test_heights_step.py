@@ -171,7 +171,9 @@ class TrialShifts(unittest.TestCase):
                 json.dump({"rooms": {}}, handle)
             return "made up"
 
-        def trial(_args, _objects, _settle, name, _before):
+        def trial(_args, _objects, _settle, name, _before, initials):
+            self.assertEqual(list(initials), ran)
+            initials[name] = True
             ran.append(name)
             return {"1": 0.5}
 
@@ -179,10 +181,11 @@ class TrialShifts(unittest.TestCase):
         args = types.SimpleNamespace(map=os.path.join(folder, "map"), arda=os.path.join(folder, "arda"), out=folder)
         with mock.patch.dict(os.environ, environ), mock.patch.object(heights_step, "settle_of", return_value={}), \
                 mock.patch.object(heights_step.land_compile, "compile_into", compile_into), mock.patch.object(heights_step, "trial", trial), \
-                mock.patch.object(heights_step, "solved", side_effect=StopIteration):
+                mock.patch.object(heights_step, "solved", side_effect=StopIteration) as real:
             objects = store_paths.scratch_dir("land-objects-")
             with self.assertRaises(StopIteration):
                 heights_step.bake(args, objects)
+            self.assertEqual(list(real.call_args.args[-1]), ran)
         return ran
 
     def test_objects_compiled_otherwise_run_the_trial_passes_again(self):
