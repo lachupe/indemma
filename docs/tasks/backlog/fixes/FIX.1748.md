@@ -90,3 +90,7 @@ Source: storage/topics/bugfixing-1224b/review-independent-1740b.md and 1740-find
 - source: storage/topics/bugfixing-1224b/review-independent-1748b.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-26: taken out of the joint landing. Merged with main 608a33c999 the walk smoke also fails at 21821 north and 3268 south, and test_hillside.py at naron-s-mansion (FIX.1749). Back with the worker; the LAND of 50fd103c86 does not hold for the merged tree.
