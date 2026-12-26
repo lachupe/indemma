@@ -232,6 +232,7 @@ const SIDE_ENDS: Array[Vector2i] = [Vector2i(3, 1), Vector2i(0, 2), Vector2i(3, 
 func settle_eaves(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if catalogue == null or covering == "turf":
 		return
+	var settled: Dictionary[Vector3i, Array] = {}
 	for i: int in range(mini(cells.size(), rooms.size())):
 		var room: String = rooms[i]
 		if not catalogue.room_table.has(room):
@@ -240,7 +241,14 @@ func settle_eaves(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var reach: Array = (_eaves[cell] as Array).duplicate()
 		if framed and overlay != null and catalogue.layout.realised(room):
 			reach = drawn_eaves(catalogue, room, cell, _present)
-		_eaves[cell] = shut_over(catalogue, room, cell, reach)
+		reach = shut_over(catalogue, room, cell, reach)
+		if settled.has(cell):
+			var held := settled[cell]
+			for side: int in range(4):
+				reach[side] = bool(reach[side]) and bool(held[side])
+		settled[cell] = reach
+	for cell: Vector3i in settled:
+		_eaves[cell] = settled[cell]
 
 func shut_over(catalogue: MapCatalogue, room: String, cell: Vector3i, reach: Array) -> Array:
 	var depth: float = EAVE * catalogue.layout.scale_of(room) / Grid.SIZE

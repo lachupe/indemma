@@ -42,55 +42,63 @@ func process_frame_work(delta: float) -> void:
 		_since = 0.0
 		migrate()
 
-## Moves the buttons not yet moved into the free cells; the number moved.
 func migrate() -> int:
 	if engine == null or rows.size() < 3 or rows[0].character().is_empty():
 		return 0
-	# Not before the first fill from `prac` (a choice exists for the skills' and the spells' row).
 	if rows[0].choice() == null or rows[1].choice() == null:
 		return 0
+	var initial: bool = rows[0].extra("migrated", null) == null
 	var done: Array = rows[0].extra("migrated", []) if rows[0].extra("migrated", []) is Array else []
-	var fresh: Array = []
+	var slotted: Array = []
+	var unslotted: Array = []
 	for button: Array in engine.effective_buttons():
 		var label: String = str(button[0])
 		if InputProfile.is_section(label) or label in done:
 			continue
-		fresh.append(button)
-	if fresh.is_empty():
+		var wanted_slot: int = int(button[4]) if button.size() > 4 else 0
+		if wanted_slot > 0:
+			slotted.append(button)
+		else:
+			unslotted.append(button)
+	if slotted.is_empty() and unslotted.is_empty():
 		return 0
 	var lists: Array = []
 	for row: ActionButtons in rows:
 		lists.append(row.saved_items())
 	var moved: int = 0
 	var changed: Array = [false, false, false]
-	for button: Array in fresh:
+	var ordered: Array = slotted + unslotted
+	for button: Array in ordered:
+		var wanted_slot: int = int(button[4]) if button.size() > 4 else 0
 		var placed: bool = false
-		for at: int in range(rows.size()):
-			var list: Array = lists[at]
-			# The first free cell: an empty one between held ones (FIX.238), else the next after them.
-			var free: int = list.find("")
-			if free < 0 and list.size() < rows[at].places:
-				free = list.size()
-			if free >= 0:
-				var taken: Array = []
-				for item: Variant in list:
-					taken.append(str((item as Dictionary).get("label", "")) if item is Dictionary else str(item))
-				var label: String = str(button[0])
-				var unique: String = label
-				var number: int = 2
-				while unique in taken:
-					unique = "%s %d" % [label, number]
-					number += 1
-				var item: Dictionary = {"label": unique, "command": str(button[1])}
-				if not str(button[3]).is_empty():
-					item["icon"] = str(button[3])
-				if free < list.size():
-					list[free] = item
-				else:
-					list.append(item)
-				changed[at] = true
-				placed = true
-				break
+		if wanted_slot > 0:
+			for at: int in range(rows.size()):
+				var row: ActionButtons = rows[at]
+				if wanted_slot >= row.first_slot and wanted_slot < row.first_slot + row.places:
+					var place: int = wanted_slot - row.first_slot
+					var list: Array = lists[at]
+					if is_empty_cell(list, place) or (initial and is_default_cell(row, list, place)):
+						while list.size() <= place:
+							list.append("")
+						list[place] = button_item(button, list, place)
+						changed[at] = true
+						placed = true
+					break
+		if not placed:
+			for at: int in range(rows.size()):
+				var list: Array = lists[at]
+				var free: int = list.find("")
+				if free < 0 and list.size() < rows[at].places:
+					free = list.size()
+				if free >= 0:
+					var item: Dictionary = button_item(button, list, free)
+					if free < list.size():
+						list[free] = item
+					else:
+						list.append(item)
+					changed[at] = true
+					placed = true
+					break
 		if placed:
 			done.append(str(button[0]))
 			moved += 1
@@ -101,3 +109,30 @@ func migrate() -> int:
 			rows[at].set_choice(lists[at])
 	rows[0].set_extra("migrated", done)
 	return moved
+
+static func is_empty_cell(list: Array, place: int) -> bool:
+	return place >= list.size() or (list[place] is String and str(list[place]).is_empty())
+
+static func is_default_cell(row: ActionButtons, list: Array, place: int) -> bool:
+	if is_empty_cell(list, place):
+		return true
+	var defaults: Array = row.default_names()
+	return place < defaults.size() and JSON.stringify(list[place]) == JSON.stringify(defaults[place])
+
+static func button_item(button: Array, list: Array, skip: int) -> Dictionary:
+	var taken: Array[String] = []
+	for index: int in range(list.size()):
+		if index == skip:
+			continue
+		var item: Variant = list[index]
+		taken.append(str((item as Dictionary).get("label", "")) if item is Dictionary else str(item))
+	var label: String = str(button[0])
+	var unique: String = label
+	var number: int = 2
+	while unique in taken:
+		unique = "%s %d" % [label, number]
+		number += 1
+	var entry: Dictionary = {"label": unique, "command": str(button[1])}
+	if not str(button[3]).is_empty():
+		entry["icon"] = str(button[3])
+	return entry

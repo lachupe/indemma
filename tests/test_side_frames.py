@@ -530,7 +530,7 @@ class SideIndex(unittest.TestCase):
             rec["h"][n] = height
             rec["mesh"][n] = sp.MESHES.index("mound") if bank else 0
             return sf.side_index([str(i) for i in range(n + 1)], roles, [[1, 2, 0, n, 0, 0], [3, 4, n, 1, 1, 1]],
-                                 rec, {}, {}, [], ["", "cave"], cache)
+                                 rec, {}, {}, [], lambda key, kit, entrance: 0, ["", "cave"], cache)
 
         self.assertEqual(index(1, memo, 100), index(1, None, 100))
         self.assertEqual(index(2, memo, 100), index(2, None, 100))
@@ -554,8 +554,9 @@ class SideIndex(unittest.TestCase):
         rec["h"] = [400, 420, 400, 320, 410, 20]
         index = sf.side_index(["kit", "plain", "join", "other", "room"], ["kit_wall", "kit_seam", "kit_plain", "join"],
                               [[0, 0, 0, 4, 1, -2], [0, 0, 4, 2, 1, 1]], rec, {"plain": [0, 3, "door"]},
-                              {"other": "world", "room": "inside"}, ["inside"])
+                              {"other": "world", "room": "inside"}, ["inside"], lambda key, kit, entrance: int(kit) + 2 * int(entrance))
         self.assertEqual(index["flags"], [5, 9, 3, 1, 0])
+        self.assertEqual(index["shell"], [1, 2, 0, 0, 0])
         self.assertEqual(index["tile_edges"], [[0, 1], [0, 2]])
         self.assertEqual(index["tile_ends"], [[3, 4], [1, 2]])
         self.assertEqual(index["walls"][2:], [-1] * 3)

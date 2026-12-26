@@ -11,6 +11,7 @@ SIZES = {("waymark", True): (2.0, 1.6), ("waymark", False): (2.0, 1.6), ("thicke
 KNOBS = ("knob", "free_rock")
 BACK = 0.25
 STEPS_IN = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5)
+FURTHER = (3.0, 3.5)
 LETTER = vocab.letters(4)
 FILL = 0.5
 GRADE = 0.5
@@ -79,12 +80,22 @@ def fall(land, plate, letter, box, win, piece, inside, extra):
     return float(np.median(under) - under.min())
 
 
-def step_in(land, plate, letter, box, win, piece, inside):
-    """How far further in than its place at the side the piece stands: the first step where the land under it falls no more than FILL under
-    its middle height (a side line at a cliff's edge), else the step where it falls least."""
-    falls = [fall(land, plate, letter, box, win, piece, inside, extra) for extra in STEPS_IN]
-    fit = [extra for extra, drop in zip(STEPS_IN, falls, strict=True) if drop <= FILL]
-    return fit[0] if fit else STEPS_IN[int(np.argmin(falls))]
+def clear_of(plate, letter, box, win, piece, inside, extra, cores):
+    """Whether the piece `extra` further in stays off the room's standing spot (knob_rows()) and off its `cores` (c0, c1, d0, d1 fine)."""
+    deep = (plate.get("part") or [ml.CELL, ml.CELL])[0 if letter in "ew" else 1] / 2.0
+    j, i = footprint(plate, letter, box, win, piece, inside, extra)[1]
+    j, i = j + win[0], i + win[2]
+    return span(piece, inside, extra)[0][0] >= 1.0 - deep and not any(
+        ((j >= d0) & (j <= d1 - 1) & (i >= c0) & (i <= c1 - 1)).any() for c0, c1, d0, d1 in cores)
+
+
+def step_in(land, plate, letter, box, win, piece, inside, further=()):
+    """How far further in than its place at the side the piece stands: the first step of STEPS_IN, then of `further`, where the land under it
+    falls no more than FILL under its middle height (a side line at a cliff's edge), else the step of STEPS_IN where it falls least."""
+    steps = STEPS_IN + tuple(further)
+    falls = [fall(land, plate, letter, box, win, piece, inside, extra) for extra in steps]
+    fit = [extra for extra, drop in zip(steps, falls, strict=True) if drop <= FILL]
+    return fit[0] if fit else STEPS_IN[int(np.argmin(falls[:len(STEPS_IN)]))]
 
 
 def pad(before, foot, spots, wet, keep):
@@ -128,7 +139,9 @@ def lay(edges, plates, fine, box, wet, cores, corridors, held):
             if str(other) != room and c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
                 keep[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True
         before = fine[j0:j1, i0:i1].astype(float)
-        extra = step_in(before, plate, letter, box, win, piece, inside)
+        own = [rect for other, rect in cores if str(other) == room]
+        further = [more for more in FURTHER if clear_of(plate, letter, box, win, piece, inside, more, own)]
+        extra = step_in(before, plate, letter, box, win, piece, inside, further)
         row["back"] = extra + (BACK if inside else 0.0)
         after, seat = pad(before, *footprint(plate, letter, box, win, piece, inside, extra), wet_here, keep)
         moved = np.abs(after - before) > 0.005

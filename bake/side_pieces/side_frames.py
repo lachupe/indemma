@@ -837,7 +837,8 @@ def lay_storeys(base, common, jobs, memo=None):
 
     def compute(js):
         from bake.shared import piece_runner, pool_size
-        return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, pool_size.workers_for("frame_storeys", len(js)), "frame_storeys")
+        step = "frame_storeys" if all(fid for fid, _storey, _deck, _rids in js) else "world_storeys"
+        return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, pool_size.workers_for(step, len(js)), step)
     if memo is None:
         packed = compute(jobs)
     else:
@@ -1261,7 +1262,7 @@ def index_parts(bits, tiles, rec, names, memo):
         yield offset, storey, parts[key]
 
 
-def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None, memo=None, line_spans=None):
+def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, take, names=None, memo=None, line_spans=None):
     from bake.side_pieces.side_stretches import KIT_ROLES
 
     courses = {"core", "hero", "cover", "small", "filler", "kit_plain"} | KIT_ROLES
@@ -1300,7 +1301,8 @@ def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None
             lookup[layout] = len(layouts)
             layouts.append(layout)
         walls[edge] = lookup[layout]
-    return {"role_flags": bits.tolist(), "flags": flags.tolist(), "tile_edges": tile_edges, "tile_ends": tile_ends,
+    taken = [take(key, bool(flags[i] & EDGE_KIT), key in entrances) for i, key in enumerate(edges)]
+    return {"role_flags": bits.tolist(), "flags": flags.tolist(), "shell": taken, "tile_edges": tile_edges, "tile_ends": tile_ends,
             "tile_banks": tile_banks, "walls": walls, "layouts": layouts, "shapes": shapes}
 
 
@@ -1367,7 +1369,7 @@ def encode(result, framed=(), memo=None):
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
     line_spans = {k: v for _, _, r in parts for k, v in (r.get("line_spans") or {}).items() if k in drawn}
-    index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, names, memo, line_spans)
+    index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, result.get("shell_take") or sp.shell_take(frozenset(), {}), names, memo, line_spans)
     kit_names = sk.names(ps)
     kits = sk.table(kit_names)
     sizes = [kit_batches.kit_size(kits["meshes"][name]) for name in kit_names]

@@ -86,7 +86,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | `sea_mask.bin`, `sea_mask.json` | `WorldSurface.load_sea_mask()` | the same read; ignored if its `classes_sha256` does not match `classes.bin` |
 | `heights.json` | `WorldSurface`, `HeightStory` | the same read |
 | `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | `LandPaint.take()` | when the land is configured |
-| `land_place.bin` | `LandPlace.open()`, tiles on workers | when the land is configured; tiles as the camera moves |
+| `land_place.N.bin` | `LandPlace.open()`, tiles on workers | when the land is configured; tiles as the camera moves |
 | `exits.json`, `features.json.gz`, `rule_settings.json` | `ExitDatabase`, `FeatureLayer`, `RuleSettings` | on their first use |
 
 Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`MapBake.fits()`) it is
@@ -476,8 +476,10 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
   setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
   (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
-  outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
-  CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
+  outside the warm-up's pass, and in the frames where the player already sees the world and the pass only closes or
+  reveals it step by step (`ShaderWarmup.warming()`); in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
+  CANVAS, MESH and SPECIALIZATION compiles are counted (tallies `play_canvas`, `play_mesh`,
+  `play_specialization`) but are never an escape in play. The tour prints one `TOUR_WARM` line
   at its end (`draw`, `draw_long`, `draw_ms`, `surface`, `surface_long`, `surface_ms`, `canvas`,
   `running`, `unheld`; `*_ms` is the longest frame with such a compile); `tools/perf_tour.py add`
   refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
@@ -534,7 +536,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never
-hides a light (`IDLE_ENERGY`) and keeps fog on at zero density.
+hides a light it needs for that (`IDLE_ENERGY`) and keeps fog on at zero density.
 
 `StartupMonitor.follow_graphics()` counts pipelines on Forward+ and Mobile ("Compiling shaders · N so far"). The step
 ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.

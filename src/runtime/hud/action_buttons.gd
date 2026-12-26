@@ -121,6 +121,7 @@ var _lit: Dictionary[int, float] = {}
 var known: KnownSkills
 var table: Dictionary = {}
 var defaults: Array = []
+var default_slots: Dictionary = {}
 var store: ProfileStore = null
 var profile: Dictionary = {}
 var _unkept: Dictionary = {}
@@ -414,9 +415,32 @@ func load_table() -> void:
 	table = data.get("entries", {}) if data.get("entries") is Dictionary else {}
 	var steps: Variant = (data["defaults"] as Dictionary).get(kind) if data.get("defaults") is Dictionary else null
 	defaults = steps if steps is Array else []
+	var fixed: Variant = (data["default_slots"] as Dictionary).get(kind) if data.get("default_slots") is Dictionary else null
+	default_slots = fixed if fixed is Dictionary else {}
 	starters = data.get("starters", {}) if data.get("starters") is Dictionary else {}
 
 var starters: Dictionary = {}
+
+func with_default_slots(fill: Array) -> Array:
+	if not cells or default_slots.is_empty():
+		return fill
+	var out: Array = []
+	out.resize(places)
+	out.fill("")
+	for key: Variant in default_slots:
+		var at: int = int(str(key))
+		if at >= 0 and at < places:
+			var item: Variant = default_slots[key]
+			out[at] = (item as Dictionary).duplicate(true) if item is Dictionary else item
+	var cursor: int = 0
+	for item: Variant in fill:
+		while cursor < places and not (out[cursor] is String and str(out[cursor]).is_empty()):
+			cursor += 1
+		if cursor >= places:
+			break
+		out[cursor] = item
+		cursor += 1
+	return trimmed(out)
 
 func starter_names() -> Array:
 	var lists: Dictionary = starters.get("classes", {}) if starters.get("classes") is Dictionary else {}
@@ -426,7 +450,8 @@ func starter_names() -> Array:
 	var of_class: String = str(own.get("class", starters.get("fallback", "")))
 	var base: Dictionary = lists.get(of_class, {}) if lists.get(of_class) is Dictionary else {}
 	var found: Variant = own.get(kind) if own.get(kind) is Array else base.get(kind)
-	return (found as Array).slice(0, places) if found is Array else []
+	var picked: Array = (found as Array).slice(0, places) if found is Array else []
+	return with_default_slots(picked)
 
 static func read_dummy(which: String) -> Array:
 	var parsed: Variant = JsonFile.read(DUMMY_PATH)
@@ -559,10 +584,19 @@ func hint_of(place: int) -> String:
 static func key_in(keys: InputBindings, entry: Dictionary, number: int) -> String:
 	if keys == null:
 		return ""
-	var own: String = keys.hint(str(entry["command"])) if is_command(entry) else ""
-	if not own.is_empty() or number <= 0:
-		return own
-	return keys.hint(FightKeys.slot_command(number))
+	if is_command(entry):
+		var own: String = keys.own_hint(str(entry["command"]))
+		if not own.is_empty():
+			return own
+	if number > 0:
+		var slot_cmd: String = FightKeys.slot_command(number)
+		var own_slot: String = keys.own_hint(slot_cmd)
+		if not own_slot.is_empty():
+			return own_slot
+		var slot_key: String = keys.hint(slot_cmd)
+		if not slot_key.is_empty():
+			return slot_key
+	return keys.hint(str(entry["command"])) if is_command(entry) else ""
 
 func mark_of(entry: Dictionary) -> String:
 	var switch: Array[String] = CommandEngine.switch_of(str(entry["command"]) if is_command(entry) else "")
@@ -970,7 +1004,7 @@ func default_names() -> Array:
 	for skill: String in passed:
 		if found.size() < places and not skill in found:
 			found.append(skill)
-	return found
+	return with_default_slots(found)
 
 func entry_of(skill: String) -> Dictionary:
 	var info: Dictionary = table.get(skill, {})

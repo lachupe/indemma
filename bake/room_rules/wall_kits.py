@@ -317,6 +317,11 @@ def look_row(look):
     return part("look_leaves").get(look, {})
 
 
+def plain_leaves():
+    reads.touch(part_token("plain_leaves"))
+    return table().get("plain_leaves", [])
+
+
 def leaf_of(kit, name="", gate=""):
     held = row(kit)
     made_for = held.get("gate_leaves", {}).get(gate)

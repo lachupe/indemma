@@ -249,6 +249,8 @@ var kinds: Array[Dictionary] = []
 var shipped_count: int = 0
 var unheld: int = 0
 var play: WarmPlayCount = WarmPlayCount.new()
+var play_line: String = ""
+var place: Callable = func() -> String: return "-"
 ## How the pass went, for the log's line and the tests: the kinds to show, kinds shown, kinds that could not be
 ## made, the frames it ran, the longest of them (ms), the most of one frame its own script took (usec), the pipelines asked for meanwhile.
 var total: int = 0
@@ -954,8 +956,45 @@ func note(kind: Dictionary) -> bool:
 	FrameBudget.tally(&"unheld_kinds", unheld)
 	return true
 
+func warming() -> bool:
+	return stage != Stage.OFF and stage != Stage.CLOSE and not (stage == Stage.STEP and _stepping)
+
 func count_play(rose: Dictionary[String, int], frame_ms: float) -> PackedStringArray:
-	return play.count_rise(rose, WarmPlayCount.explained_by(stage != Stage.OFF), frame_ms, FrameBudget.long_frame_usec())
+	var lines := play.count_rise(rose, WarmPlayCount.explained_by(warming()), frame_ms, FrameBudget.long_frame_usec())
+	play_line = ""
+	if WarmPlayCount.rose_any(rose) and (not warming() or rose.get("draw", 0) > 0):
+		play_line = _catalogue_line(rose, frame_ms)
+		print(play_line)
+	return lines
+
+func _catalogue_line(rose: Dictionary[String, int], frame_ms: float) -> String:
+	var fresh: PackedStringArray = []
+	var listed: PackedStringArray = []
+	var pieces: int = 0
+	var until: int = Time.get_ticks_usec() + 500
+	var index: int = _pending.size() - 1
+	while index >= 0 and _pending_frame[index] >= _frame - 3 and Time.get_ticks_usec() <= until:
+		var piece := instance_from_id(_pending[index]) as GeometryInstance3D
+		index -= 1
+		if piece == null or not piece.is_inside_tree():
+			continue
+		pieces += 1
+		for kind: Dictionary in kinds_of(piece):
+			var id: String = kind_id(kind)
+			var unseen: bool = not known.has(id)
+			var words: String = WarmPlayCount.piece_words(piece, id, unseen)
+			if unseen and not fresh.has(words):
+				fresh.append(words)
+			elif not unseen and not listed.has(words):
+				listed.append(words)
+	fresh.append_array(listed)
+	return WarmPlayCount.catalogue_line(rose, frame_ms, str(place.call()), _scene_words(), pieces, fresh)
+
+func _scene_words() -> String:
+	var world: World3D = get_viewport().find_world_3d() if is_inside_tree() else null
+	var around: Environment = world.environment if world != null else null
+	return "fog=%d vfog=%d shadows=%s" % [int(around != null and around.fog_enabled),
+		int(around != null and around.volumetric_fog_enabled), GraphicsSettings.live_shadows()]
 
 func save_walk() -> void:
 	if _dirty_since_ms < 0 or walk_path.is_empty():
@@ -1424,9 +1463,9 @@ func process_frame_work(_delta: float) -> void:
 	_last_usec = began
 	_frame += 1
 	_drawing = bool(draws.call())
-	_examine()
 	if play.running:
 		count_play(play.read(), frame_ms)
+	_examine()
 	if seal.running():
 		_tick_seal()
 	if leaving():

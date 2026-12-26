@@ -60,17 +60,23 @@ def is_mov(path):
         return True
     with open(path, encoding="utf-8", errors="replace") as handle:
         for line in handle:
-            raw = line.rstrip("\r\n")
+            had_nul = line.startswith("\x00")
+            raw = line.lstrip("\x00").rstrip("\r\n")
             if not raw:
                 continue
             if raw.lstrip().startswith("{"):
                 return False
-            return raw in ("line", "prompt") or raw.startswith(("sleep ", "line ", "prompt "))
+            if raw in ("line", "prompt") or raw.startswith(("sleep ", "line ", "prompt ")):
+                return True
+            if had_nul:
+                continue
+            return False
     return False
 
 
 def parse_mov_line(raw_line):
-    raw = raw_line.rstrip("\r\n")
+    had_nul = raw_line.startswith("\x00")
+    raw = raw_line.lstrip("\x00").rstrip("\r\n")
     if not raw:
         return None
     if raw.startswith("line "):
@@ -85,10 +91,14 @@ def parse_mov_line(raw_line):
         try:
             ms = int(raw[6:].strip())
         except ValueError:
+            if had_nul:
+                return None
             raise ValueError("bad sleep duration: %r" % raw[6:]) from None
         if ms < 0:
             raise ValueError("negative sleep duration: %d" % ms)
         return "sleep", ms
+    if had_nul:
+        return None
     raise ValueError("unknown .mov line: %r" % raw[:80])
 
 

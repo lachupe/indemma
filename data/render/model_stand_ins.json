@@ -1486,6 +1486,8 @@
     "res://assets/props/meshy-orcish/Bunks_Hide.glb": ["block",[-0.5,0.0,-0.319],[1.0,0.9838,0.6381],"6d2ac39ef58ed302"],
     "res://assets/props/meshy-orcish/Cage_Iron_Bars.glb": ["block",[-0.4147,0.0,-0.4214],[0.8293,1.0,0.8428],"3384310cef83c2e3"],
     "res://assets/props/meshy-orcish/Cauldron_Black.glb": ["block",[-0.5,0.0,-0.5],[1.0,0.9704,1.0],"1053238303c8ab3d"],
+    "res://assets/props/meshy-orcish/Cave_Support_Beam.glb": ["block",[-0.4788,0.0,-0.1135],[0.9575,0.3267,0.2271],"c7b611a654df9989"],
+    "res://assets/props/meshy-orcish/Cave_Support_Post.glb": ["post",[-0.1096,0.0,-0.0762],[0.2192,0.9521,0.1523],"aebdd968f6b5c012"],
     "res://assets/props/meshy-orcish/Firepit_Skulls.glb": ["block",[-0.5,0.0,-0.5],[1.0,0.4584,1.0],"439064d6b5b5359b"],
     "res://assets/props/meshy-orcish/Fur_Heap.glb": ["block",[-0.4759,0.0,-0.5],[0.9518,0.4813,1.0],"fe517ce1638c7e82"],
     "res://assets/props/meshy-orcish/Junk_Heap_Loot.glb": ["block",[-0.5,0.0,-0.4227],[1.0,0.5066,0.8454],"eb5e93a50b77adf0"],

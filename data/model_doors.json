@@ -759,6 +759,8 @@
   "props/meshy-orcish/Bunks_Hide": {"doorways": [], "faces": {}, "size": [1.0, 0.98, 0.64]},
   "props/meshy-orcish/Cage_Iron_Bars": {"doorways": [], "faces": {}, "size": [0.83, 1.0, 0.84]},
   "props/meshy-orcish/Cauldron_Black": {"doorways": [], "faces": {}, "size": [1.0, 0.97, 1.0]},
+  "props/meshy-orcish/Cave_Support_Beam": {"doorways": [], "faces": {}, "size": [0.96, 0.33, 0.23]},
+  "props/meshy-orcish/Cave_Support_Post": {"doorways": [], "faces": {}, "size": [0.22, 0.95, 0.15]},
   "props/meshy-orcish/Firepit_Skulls": {"doorways": [], "faces": {}, "size": [1.0, 0.46, 1.0]},
   "props/meshy-orcish/Fur_Heap": {"doorways": [], "faces": {}, "size": [0.95, 0.48, 1.0]},
   "props/meshy-orcish/Junk_Heap_Loot": {"doorways": [], "faces": {}, "size": [1.0, 0.51, 0.85]},

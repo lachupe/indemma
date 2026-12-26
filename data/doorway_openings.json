@@ -103,6 +103,18 @@
    "shape": "arch",
    "width": 2.4
   },
+  "props/meshy-openings/Door_Leaf_Planks": {
+   "depth": 0.31,
+   "height": 2.2,
+   "shape": "square",
+   "width": 1.1
+  },
+  "props/meshy-openings/Door_Leaf_Stone_Slab": {
+   "depth": 0.29,
+   "height": 2.4,
+   "shape": "square",
+   "width": 1.35
+  },
   "wallkits/dwarven/door-leaf": {
    "depth": 0.25,
    "height": 2.69,
