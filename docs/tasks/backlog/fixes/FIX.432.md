@@ -5,9 +5,12 @@ status: "open"
 priority: "P1"
 area: "rooms/exits"
 renamed_from: []
-owner: "unassigned"
-review: {"reviewer": "reviewer-432-25ff32f0", "model": "Gemini", "day": "2026-12-25", "sha": "0cba3afbb6", "verdict": "land", "check": ["test_cave_shell.py", "door_leaf_fit_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.432.md", "topic": {}, "recorded_by": "unregistered"}
-implementers: ["fixer-432"]
+owner: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-432"]
+stage: "in-progress"
+branch: "fix/432-exit-5532-1225"
+worktree: "mume3d-bf-432"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-432", "branch": "fix/432-exit-5532-1225", "started": "2026-12-26T00:14:41Z"}
 ---
 
 # FIX.432 — The exit out of 5532 is unrecognisable: only some rock on the ground
