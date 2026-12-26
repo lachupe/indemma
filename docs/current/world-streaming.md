@@ -446,10 +446,13 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
 - The engine writes the whole pipeline cache file each time the cache has grown by
   `rendering_device/pipeline_cache/save_chunk_size_mb`, several hundred MB on one write (PERF.225). On every adapter the
-  chunk is 64 MB while a start lasts (the project's setting; `--pipeline-cache-chunk` overrides it), never reached once
-  the start has settled, and small only for the one call with which `PipelineCacheSeal` asks for a save: after a held
-  pass, and at the quit when pipelines were made since the last save. A crash or a kill loses what was made since.
-  A stamp a warm or resumed start owes is written with the quit's save.
+  chunk is 64 MB while the world is held (the project's setting; `--pipeline-cache-chunk` overrides it), never reached once
+  the world has been shown, and small only for the one call with which `PipelineCacheSeal` asks for a save: after a held
+  pass, before the world is shown, and at the quit when pipelines were asked for since the last confirmed save. The held
+  save compiles one new pipeline so that there is always something to write. A save counts only when the file changed and
+  is whole; unconfirmed, it writes no stamp. The engine says nothing of whether the cache grew, and its counts include
+  cache hits, so a quit after pipelines were asked waits, out of sight, for up to 10 s of no write. A crash or a kill in
+  play loses the pipelines made since the world was shown, and a stamp a tail or a warm start still owes.
 - The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
@@ -468,7 +471,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   and no stamp is written. From 10 s on the loading line says what is waited for, or that nothing moves.
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
   the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
-  at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.
+  at that moment is lost. A crash or a kill keeps only what the engine saved by itself, every 64 MB, which a small cache never reaches.
 - A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
   after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.
   A noted kind is `waiting` until its pipelines are proven to be in the engine's saved cache (two saves seen after the

@@ -17652,7 +17652,7 @@
   },
   {
    "id": "render.pipeline_cache_saved",
-   "sees": "when the engine writes the whole pipeline cache file: every 64 MB of growth while a start lasts, never while playing, once after a held pass, once at the quit when pipelines were made since the last save (PERF.225)",
+   "sees": "when the engine writes the whole pipeline cache file: every 64 MB of growth while the world is held, never once it is shown, once after a held pass before the world shows, once at the quit when pipelines were asked for since the last confirmed save (PERF.225)",
    "stage": "game runtime",
    "owner": "src/runtime/render/pipeline_cache_seal.gd:PipelineCacheSeal",
    "record": "user://vulkan/pipelines.*.cache",
