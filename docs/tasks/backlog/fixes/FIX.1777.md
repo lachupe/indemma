@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.1748: after the bake the walk ends 0.81 off the leaf's middle, just inside the jamb. Other models with a leaf off the middle of their box are not counted. Owner of the rule: BuildingFront / SidePieces.window_spot. Notes: storage/topics/bugfixing-1224b/1748-findings.md, review-independent-1748b.md.
