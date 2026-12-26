@@ -10,11 +10,12 @@ verification: {"test": "words that lay trees on a water room's banks draw them o
 topic_plan: "self"
 fast_check: "test_desolation.py"
 deep_check: "whole-map count of water rooms naming fallen trees"
-implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1793-1794-fallen-trees-bf3e13"
 worktree: "fix-1793-1794-fallen-trees-bf3e13"
 assignment: {"session": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1793-1794-fallen-trees-bf3e13", "branch": "claude/fix-1793-1794-fallen-trees-bf3e13", "started": "2026-12-26T08:31:51Z"}
+implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "Bugfixing laptop"]
+review: {"reviewer": "independent subagent", "model": "opus", "day": "2026-12-26", "sha": "bc7e19d8d59f", "verdict": "land", "check": ["cover_trunk_way_smoke", "test_desolation.py"], "remaining": "no bake was run: after the next bake look at 18606 and count pieces in every room lay_banks wrote to", "source": "storage/bugfix-1226/1793-1794-review.md", "topic": {}, "recorded_by": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06"}
 ---
 
 # FIX.1794 — Water rooms 18606 and 22340 name fallen trees on their banks and draw none, because a water room has no cover record
@@ -55,3 +56,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from FIX.1779 (storage/topics/bugfixing-1224b/1779-findings.md): 18606 has trees on the stream banks; 22340 is to be checked with it.
+
+## Independent review 2026-12-26 · bc7e19d8d59f · independent subagent
+
+- reviewer: independent subagent
+- model: opus
+- day: 2026-12-26
+- sha: bc7e19d8d59f
+- verdict: land
+- check: cover_trunk_way_smoke, test_desolation.py
+- remaining: no bake was run: after the next bake look at 18606 and count pieces in every room lay_banks wrote to
+- source: storage/bugfix-1226/1793-1794-review.md
+- recorded_by: 13c354b5-cca4-4e4d-95bf-bf3309e5ab06
