@@ -15,7 +15,7 @@ branch: "fix/1748-house-front-walk-1225"
 worktree: "mume3d-bf-1748"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225", "started": "2026-12-26T00:14:17Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "7c5e93026bf9", "verdict": "land", "check": ["way_models_walk_smoke"], "remaining": "found_refresh and its bake, then way_models_walk_smoke green for 105226 and 8020, and a picture.", "source": "storage/topics/bugfixing-1224b/review-independent-1748.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "71e682b28a9b", "verdict": "land", "check": ["test_hillside.py"], "remaining": "bake, then the doors of 8020 and 105226 north in pictures", "source": "storage/topics/bugfixing-1224b/review-independent-1748c.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1749 — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way
@@ -72,4 +72,16 @@ Source: storage/topics/bugfixing-1224b/review-independent-1740b.md and 1740-find
 - check: way_models_walk_smoke
 - remaining: found_refresh and its bake, then way_models_walk_smoke green for 105226 and 8020, and a picture.
 - source: storage/topics/bugfixing-1224b/review-independent-1748.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 71e682b28a9b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 71e682b28a9b
+- verdict: land
+- check: test_hillside.py
+- remaining: bake, then the doors of 8020 and 105226 north in pictures
+- source: storage/topics/bugfixing-1224b/review-independent-1748c.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
