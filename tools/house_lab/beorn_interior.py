@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 from dataclasses import replace
 from pathlib import Path
 
@@ -59,6 +60,12 @@ def box(made: Yard, row: dict, origin: np.ndarray) -> None:
     made.prism(bottom, top, linear(tone))
 
 
+def crest_of(made: Yard, key: str) -> float:
+    if made.level != 1 or not key.startswith("hearth/log/"):
+        return 1.0
+    return max(math.sin(math.tau * k / made.look.sides) for k in range(made.look.sides))
+
+
 def build(name: str, level: int) -> Yard:
     made = Yard(replace(SPECS["shed"], name="beorn-" + name), level)
     rows, at = selected_rows(name)
@@ -69,7 +76,8 @@ def build(name: str, level: int) -> Yard:
         if row["shape"] == "anchor":
             middle = np.array(row["origin"]) - origin
             along = np.array(hall.turned((row["size"][0] / 2, 0.0, 0.0), row["pitch"], row["yaw"], row.get("roll", 0.0)))
-            made.trunk(middle - along, middle + along, row["size"][1], row["key"], row["colour"])
+            thick = row["size"][1] / crest_of(made, row["key"])
+            made.trunk(middle - along, middle + along, thick, row["key"], row["colour"])
         else:
             box(made, row, origin)
     return made

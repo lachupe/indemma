@@ -21,18 +21,21 @@ class Apiary(unittest.TestCase):
     def test_skeps_have_bell_profiles_and_three_woven_levels(self):
         self.assertGreater(yard.hive_radius(0.25), yard.hive_radius(0.9))
         self.assertGreater(yard.hive_radius(0.9), yard.hive_radius(1.49))
-        images, counts = [], []
+        full, counts = None, []
         for level, data in enumerate(yard.hive_levels()):
             path = farm.FOLDER / f"beorn-skep{farm.SUFFIX[level]}.glb"
             self.assertEqual(path.read_bytes(), data)
             model = Model(data)
             primitive, = model.primitives()
             counts.append(model.doc["accessors"][primitive["indices"]]["count"] // 3)
-            images.append([model.image_bytes(i) for i in range(2)])
-            spec = model.doc["materials"][0]
-            self.assertEqual(model.sheet(0, "color"), 0)
-            self.assertEqual(model.sheet(0, "normal"), 1)
-            self.assertGreater(spec["normalTexture"]["scale"], 0.0)
+            if level == 0:
+                full = model
+                self.assertEqual(model.sheet(0, "color"), 0)
+                self.assertEqual(model.sheet(0, "normal"), 1)
+                self.assertGreater(model.doc["materials"][0]["normalTexture"]["scale"], 0.0)
+            else:
+                self.assertFalse({"images", "textures", "samplers"} & set(model.doc))
+                self.assertEqual([m["name"] for m in model.doc["materials"]], [m["name"] for m in full.doc["materials"]])
             self.assertNotIn("COLOR_0", primitive["attributes"])
             verts = model.read(primitive["attributes"]["POSITION"])
             uv = model.read(primitive["attributes"]["TEXCOORD_0"])
@@ -49,8 +52,6 @@ class Apiary(unittest.TestCase):
         self.assertGreater(counts[1], counts[2])
         self.assertLess(counts[0], 1500)
         self.assertLess(counts[1], 280)
-        self.assertEqual(images[0], images[1])
-        self.assertEqual(images[0], images[2])
 
     def test_woven_texture_has_fibres_dark_grooves_and_staggered_bindings(self):
         model = Model(yard.hive_levels()[0])

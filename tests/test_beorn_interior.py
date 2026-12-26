@@ -7,7 +7,7 @@ from collections import Counter
 import numpy as np
 
 from bake.layout_py.overlay_check import patch_error
-from tests.test_beorn_farm import read
+from tests.test_beorn_farm import assert_levels_draw_the_full_picture, read
 from tools.house_lab import beorn_hall as hall
 from tools.house_lab import beorn_interior as inside
 from tools.house_lab.beorn_farm import FOLDER, SUFFIX
@@ -40,7 +40,7 @@ class HallFurniture(unittest.TestCase):
         catalog = read("data/props/imported_pieces.json")["pieces"]
         for name in inside.NAMES:
             spec = catalog[inside.PIECES[name]]
-            images, counts = [], []
+            counts = []
             for level in range(3):
                 model = model_of(name, level)
                 primitive, = model.primitives()
@@ -48,15 +48,14 @@ class HallFurniture(unittest.TestCase):
                 self.assertAlmostEqual(float(verts[:, 1].min()), 0.0, places=4)
                 self.assertNotIn("COLOR_0", primitive["attributes"])
                 self.assertIn("TEXCOORD_0", primitive["attributes"])
-                self.assertEqual(len(model.doc["textures"]), 1)
                 counts.append(model.doc["accessors"][primitive["indices"]]["count"] // 3)
-                images.append(model.picture(0).tobytes())
                 if level == 0:
                     np.testing.assert_allclose(np.ptp(verts, axis=0), [spec["width"], spec["height"], spec["depth"]], atol=0.0001)
             self.assertGreater(counts[0], counts[1], name)
             self.assertGreater(counts[1], counts[2], name)
-            self.assertEqual(images[0], images[1])
-            self.assertEqual(images[1], images[2])
+            models = [model_of(name, level) for level in range(3)]
+            self.assertEqual(len(models[0].doc["textures"]), 1)
+            assert_levels_draw_the_full_picture(self, models, [inside.build(name, level).shape for level in range(3)], name)
 
     def test_furniture_draws_at_the_authored_spots_with_both_ways_clear(self):
         row = read("data/overlays/readings.json")["rooms"][inside.ROOM]
