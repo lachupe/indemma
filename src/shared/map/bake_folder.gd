@@ -37,13 +37,14 @@ const SIDE_PIECES: String = "side_pieces.bin"
 const SIDE_WAYS: String = "side_ways.json.gz"
 const ROOMS: String = "rooms.json.gz"
 const PLAY_ZONES: String = "play_zones.json"
+const PEOPLE_FLOORS: String = "people_floors.json"
 const FEATURES: String = "features.json.gz"
 const ROOM_NOTES: String = "room_notes.json.gz"
 const LAYOUT: String = "layout.var"
 const OVERLAY: String = "overlay.var"
 const MAP_TABLE: String = "map.var"
 const MAP_FILES: Array[String] = [CAVE_SHELL, WAYS, FRONT_STAIRS, MOUTH_SEATS, ROOM_FLOORS, FRAME_LAND, PEOPLE, EDGES, SIDE_PIECES, SIDE_WAYS,
-	ROOMS, PLAY_ZONES, FEATURES, ROOM_NOTES, LAYOUT, OVERLAY]
+	ROOMS, PLAY_ZONES, PEOPLE_FLOORS, FEATURES, ROOM_NOTES, LAYOUT, OVERLAY]
 
 const WORLD_FINE_ENV: String = "MUME_WORLD_FINE"
 const HEIGHTS_ENV: String = "INDEMMA_HEIGHTS"

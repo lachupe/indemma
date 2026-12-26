@@ -88,6 +88,7 @@
     "bake.shared.tile_pieces",
     "bake.shared.touched",
     "bake.shared.vocab",
+    "bake.shared.wading",
     "bake.shared.vec32",
     "bake.shared.volatile",
     "bake.shared.walk_opening",
@@ -1199,6 +1200,14 @@
     }
    }
   },
+  "people_floor": {
+   "modules": [
+    "bake.people_floor"
+   ],
+   "imports": {
+    "bake.play_zones": "the zone outline geometry, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
+   }
+  },
   "cave_shell": {
    "modules": [
     "bake.cave_shell",
@@ -1970,6 +1979,7 @@
   "bake.tools.materials_census",
   "bake.tools.open_sides_census",
   "bake.tools.pandora_survey",
+  "bake.tools.people_floor_census",
   "bake.tools.part_wakes_proof",
   "bake.tools.pieces_proof",
   "bake.tools.place_walls_census",

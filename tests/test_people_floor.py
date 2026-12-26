@@ -1,7 +1,11 @@
 """The floor people can stand on in one room (bake/people_floor.py, FEAT.768), on made-up ground."""
+import json
 import os
 import sys
+import tempfile
 import unittest
+import zlib
+from unittest import mock
 
 import numpy as np
 
@@ -10,6 +14,8 @@ sys.path.insert(0, ROOT)
 
 from bake import people_floor
 from bake.play_zones import FIGURE_ROOM, area2, edge_distance, inside, simple
+from bake.shared import fineio, godot_variant, land_codecs, land_surface_pieces
+from bake.shared.store import Store
 
 SIZE = (16.0, 16.0)
 NORTH, EAST, SOUTH, WEST = (0.0, -8.0), (8.0, 0.0), (0.0, 8.0), (-8.0, 0.0)
@@ -94,6 +100,59 @@ class PeopleFloorTest(unittest.TestCase):
         self.assertEqual(people_floor.floor_of(flat, SIZE, 5.0, (0.0, 0.0), []), {"none": people_floor.OFF_STAND})
         self.assertEqual(people_floor.floor_of(lambda xs, zs: 2.0 * xs, SIZE, 0.0, (0.0, 0.0), []),
                          {"none": people_floor.STEEP_STAND})
+
+    def test_a_small_room_keeps_an_eighth_of_its_size_clear_not_the_whole_margin(self):
+        zone = people_floor.floor_of(flat, (4.0, 4.0), 0.0, (0.0, 0.0), [])["zone"]
+        self.assertEqual((max(x for x, _ in zone), min(x for x, _ in zone)), (1.5, -1.5))
+
+    def test_deep_water_is_not_floor(self):
+        found = people_floor.floor_of(flat, SIZE, 0.0, (0.0, 0.0), [], deep=lambda xs, zs: xs > 3)
+        self.assertLessEqual(max(x for x, _ in found["zone"]), 3.3)
+        self.assertEqual(people_floor.floor_of(flat, SIZE, 0.0, (0.0, 0.0), [], deep=lambda xs, zs: xs < 3),
+                         {"none": people_floor.DEEP_STAND})
+
+
+class WriterTest(unittest.TestCase):
+    BOX = {"west": 0, "north": 3}
+    FIELD, INDOOR, BRIDGE, ZONED, WATER, FLOODED = range(1, 7)
+
+    def test_only_outdoor_dry_land_rooms_without_an_owner_get_a_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store_file = os.path.join(folder, "pieces.sqlite")
+            self.tiny_world(store_file)
+            said = []
+            with mock.patch.object(people_floor, "hand_records", return_value={str(self.ZONED): {}}):
+                people_floor.write(folder, store_file, said.append)
+            with open(os.path.join(folder, people_floor.FILE), encoding="utf-8") as handle:
+                rooms = json.load(handle)["rooms"]
+            self.assertTrue(os.path.exists(os.path.join(folder, "people_floors.var")))
+        self.assertEqual(list(rooms), [str(self.FIELD)])
+        self.assertTrue(inside(rooms[str(self.FIELD)]["zone"], (0.0, 0.0)))
+        self.assertIn(people_floor.DEEP_STAND, said[0])
+
+    def tiny_world(self, store_file):
+        land = np.zeros((32, 48), np.float32)
+        runs = np.array([[row, 32, 16, 1] for row in range(32)], np.int32)
+        water = np.full(32 * 16, 2.0, np.float32)
+        dry = {"floor": 0.0, "sides": "OOOO", "core": [8, 16, 8, 16], "inset": [0, 0, 0, 0]}
+        flooded = dict(dry, core=[36, 44, 8, 16])
+        meta = {"box": self.BOX, "height_fine": {"file": "height_fine.bin", "codec": "zstd", "width": 48, "height": 32},
+                "surface": {"water_sheet": {"file": "water_sheet.bin", "runs_count": len(runs), "points": len(water)}}}
+        ids = (self.FIELD, self.INDOOR, self.BRIDGE, self.ZONED, self.WATER, self.FLOODED)
+        heights = {str(rid): flooded if rid == self.FLOODED else dry for rid in ids}
+        blobs = {"world.var": godot_variant.file_bytes(meta), "heights.var": godot_variant.file_bytes({"rooms": heights}),
+                 "height_fine.bin": fineio.encode_fine(land), "water_sheet.bin": zlib.compress(land_codecs.encode_sheet(runs, water))}
+        store = Store(store_file)
+        try:
+            with store.tx() as tx:
+                for name, data in blobs.items():
+                    tx.put_bytes(land_surface_pieces.kind("land"), name, data, "test")
+                for rid in ids:
+                    tx.put("room_fact", str(rid), {"id": rid, "indoor": rid == self.INDOOR, "bridge": rid == self.BRIDGE,
+                                                   "sides": {"found": [], "hidden": []}}, "test")
+                    tx.put("room.pm", str(rid), {"terrain": "WATER" if rid == self.WATER else "FIELD"}, "test")
+        finally:
+            store.close()
 
 
 if __name__ == "__main__":

@@ -20,11 +20,10 @@ import numpy as np
 from bake import people_floor, play_zones
 from bake.inputs import pandora_survey
 from bake.layout_py import world_surface
-from bake.shared import game_file, keys, land_samples, paths
+from bake.shared import game_file, keys, land_samples, paths, vocab
 from bake.side_plan import closed_sides
 
-WATER = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
-NORMALS = ((-1, 0), (0, -1), (1, 0), (0, 1))
+WATER = vocab.terrain("water_and_under")
 RADIUS, WAY_HALF, GRID = play_zones.DISC_RADIUS, 1.0, 0.5
 LOST_BEYOND = 0.5
 
@@ -49,24 +48,6 @@ def from_segment(xs, zs, a, b):
     ux, uz = b[0] - a[0], b[1] - a[1]
     t = np.clip(((xs - a[0]) * ux + (zs - a[1]) * uz) / max(ux * ux + uz * uz, 1e-12), 0.0, 1.0)
     return np.hypot(xs - a[0] - t * ux, zs - a[1] - t * uz)
-
-
-def ways_of(entry, centre, size):
-    ways, seen = [], set()
-    for known in ("found", "hidden"):
-        for side, facts in enumerate(entry.get("sides", {}).get(known, [])):
-            if not facts.get("targets") or side in seen:
-                continue
-            seen.add(side)
-            nx, nz = NORMALS[side]
-            east, north = centre
-            x, z = nx * size[0] / 2, nz * size[1] / 2
-            if side % 2 == 0:
-                z = -(facts.get("along", north) - north) * 16
-            else:
-                x = (facts.get("along", east) - east) * 16
-            ways.append((x, z))
-    return ways
 
 
 def shares(values, points=(10, 50, 90, 99, 100)):
@@ -165,7 +146,7 @@ def census(world, limits, every):
         counts["land with a stand point by hand"] += bool(placed)
         counts["land with a road, whose stand point the game moves onto it"] += bool(rooms[rid].get("roads"))
         stand = tuple(placed["at"][:2]) if placed else (0.0, 0.0)
-        ways = ways_of(rooms[rid], (east, north), size)
+        ways = people_floor.ways_of(rooms[rid].get("sides", {}), (east, north), size)
         before = time.perf_counter()
         found = people_floor.floor_of(height, size, floor, stand, ways, limits)
         spent += time.perf_counter() - before

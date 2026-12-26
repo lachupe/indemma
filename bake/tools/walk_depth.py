@@ -21,7 +21,7 @@ ROOT = store_paths.ROOT
 
 SWUM = vocab.terrain('water_deep_and_under')
 from bake.shared.grid import CELL_UNITS as CELL
-WADE_MOST = 0.8             # units: SHALLOW's channel depth (bake/planes_faces.CHANNEL, 0.7) and a hair for the float16 land
+from bake.shared.wading import WADE_MOST, depths
 
 
 def deep_rooms(world=None, map_path=None):
@@ -44,14 +44,11 @@ def deep_rooms(world=None, map_path=None):
             continue
         spots = [(east, north)] + [(east + dx * PLAYER_INSET * sx / CELL, north + dy * PLAYER_INSET * sz / CELL)
                                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-        depths = []
-        for e, n in spots:
-            fx = int(round((e - box['west'] + 0.5) * 8 - 0.5))
-            fy = int(round((box['north'] + 0.5 - n) * 8 - 0.5))
-            if 0 <= fy < land.shape[0] and 0 <= fx < land.shape[1] and np.isfinite(sheet[fy, fx]):
-                depths.append(float(sheet[fy, fx]) - float(land[fy, fx]))
-        if depths and max(depths) > WADE_MOST:
-            out.append((round(max(depths), 2), rid, room.get('terrain'), room.get('name')))
+        easts, norths = zip(*spots)
+        wet = depths(land, sheet, box, easts, norths)
+        wet = wet[np.isfinite(wet)]
+        if wet.size and wet.max() > WADE_MOST:
+            out.append((round(float(wet.max()), 2), rid, room.get('terrain'), room.get('name')))
     return sorted(out, reverse=True)
 
 

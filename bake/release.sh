@@ -219,6 +219,7 @@ mapfile -t command < <(python3 -m bake.recipe heights "--map=$map" "--arda=$arda
 step 5h "the heights of the rooms and the coarse land" "${command[@]}"
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "the land, laid once, and the pieces later steps read of it" "${command[@]}"
+step 5p "the floor of each outdoor room that people can stand on" python3 -m bake.people_floor "--out=$(out_of 5p)"
 step 6e "edges on the land (the edge table's land-dependent sides answered)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested
 step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--map=$map"
 step 6w "the land's layout, then every way end decided on it, as pieces" python3 -m bake.ways.land_ways \

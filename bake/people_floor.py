@@ -1,13 +1,18 @@
-"""The floor of one room that people can stand on (FEAT.768), measured from the ground's heights.
+"""The floor of each outdoor land room that people can stand on (FEAT.768), measured from the ground's heights.
 
-    floor_of(height, size, floor, stand, ways, limits) -> {"zone", "stand", "unreached", "climbing"} or {"none": why}
+    python3 -m bake.people_floor --out=DIR [--store=FILE]    release step 5p: people_floors.json and its twin, from the piece store
+    floor_of(height, size, floor, stand, ways, limits, deep) -> {"zone", "stand", "unreached", "climbing"} or {"none": why}
+
+The step reads pieces only (the laid land of step 5, the rooms' facts, the map's rooms, the hand's layout) and the hand's play zones. A
+room with a play zone, a bridge and a room of water get no record.
 
 Every place is in the room's own frame as bake/play_zones.py's records: x east, z south of the room's middle, in room units.
 `height(xs, zs)` gives the ground at arrays of places, `size` is the room's (width, depth), `floor` its floor height, `stand` the
 point the figure stands on and `ways` the door points of its exits on the cell's sides.
 
-The room is sampled `step` apart. A sample is walkable where the ground's slope is at most `slope`, and floor where it is also
-within `off` of the room's floor; a side no exit leaves by keeps `margin` clear. The floor is the piece of it the stand point is
+The room is sampled `step` apart. A sample is walkable where the ground's slope is at most `slope` and it is not `deep` (under more
+water than a figure wades, bake/shared/wading.py), and floor where it is also within `off` of the room's floor; a side no exit leaves
+by keeps `margin` clear, at most an eighth of the room's size across it. The floor is the piece of it the stand point is
 on. An exit it does not come within `way_half` of gets the shortest walkable way there, `way_half` to each side, however high it
 climbs (`climbing` lists these exits, `unreached` those no walkable way leads to). The result is one simple outline, counter-
 clockwise: a hole in the floor is opened to the outside by a slit one sample wide. A room gets none where the stand point is not
@@ -15,34 +20,48 @@ on floor or has no room for one figure round it; it then keeps the game's active
 """
 from __future__ import annotations
 
+import argparse
 import collections
+import json
 import math
+import os
+import zlib
 
 import numpy as np
 
-from bake.play_zones import FIGURE_ROOM, area2, edge_distance, inside, mask_outline, simple
+from bake.inputs import hand_layers, input_view
+from bake.play_zones import FIGURE_ROOM, area2, edge_distance, hand_records, inside, mask_outline, simple
+from bake.shared import game_rows, grid, land_codecs, land_samples, land_surface_pieces, vocab, wading
+from bake.shared.store import Store, store_path
+from bake.shared.world_io import WorldFolder
+from bake.side_plan import closed_sides
+
+FILE = "people_floors.json"
 
 Limits = collections.namedtuple("Limits", "off slope step margin way_half tolerance")
 LIMITS = Limits(off=1.5, slope=0.75, step=0.5, margin=1.0, way_half=1.0, tolerance=0.4)
 
 STEEP_STAND = "the stand point is on a slope"
 OFF_STAND = "the stand point is off the floor's height"
+DEEP_STAND = "the stand point is in deep water"
 CRAMPED = "no room for a figure round the stand point"
 AROUND = ((1, 0), (-1, 0), (0, 1), (0, -1))
+NORMALS = ((-1, 0), (0, -1), (1, 0), (0, 1))
 
 
-def floor_of(height, size, floor, stand, ways, limits=LIMITS):
+def floor_of(height, size, floor, stand, ways, limits=LIMITS, deep=None):
     width, depth = size
     nx, nz = max(2, round(width / limits.step)), max(2, round(depth / limits.step))
     dx, dz = width / nx, depth / nz
     xs, zs = np.meshgrid((np.arange(nx) + 0.5) * dx - width / 2, (np.arange(nz) + 0.5) * dz - depth / 2)
     ground = np.asarray(height(xs, zs), np.float64)
-    walkable = (np.hypot(_rise(ground, 1) / dx, _rise(ground, 0) / dz) <= limits.slope) & _clear(xs, zs, size, ways, limits)
+    wet = np.zeros(xs.shape, bool) if deep is None else deep(xs, zs)
+    walkable = (np.hypot(_rise(ground, 1) / dx, _rise(ground, 0) / dz) <= limits.slope) & _clear(xs, zs, size, ways, limits) & ~wet
     level = walkable & (np.abs(ground - floor) <= limits.off)
     from_stand = np.hypot(xs - stand[0], zs - stand[1])
     start = np.unravel_index(np.argmin(from_stand), from_stand.shape)
     if not level[start]:
-        return {"none": OFF_STAND if walkable[start] else STEEP_STAND}
+        return {"none": DEEP_STAND if wet[start] else OFF_STAND if walkable[start] else STEEP_STAND}
     piece = piece_of(level, start)
     climbing = []
     for k, (x, z) in enumerate(ways):
@@ -76,7 +95,7 @@ def _clear(xs, zs, size, ways, limits):
     for axis, places in enumerate((xs, zs)):
         for sign in (-1, 1):
             if not any(abs(way[axis] - sign * half[axis]) < limits.step for way in ways):
-                out &= sign * places <= half[axis] - limits.margin
+                out &= sign * places <= half[axis] - min(limits.margin, size[axis] / 8)
     return out
 
 
@@ -196,3 +215,93 @@ def _thinned(line, tolerance):
     if off(line[k]) <= tolerance:
         return [line[0], line[-1]]
     return _thinned(line[:k + 1], tolerance)[:-1] + _thinned(line[k:], tolerance)
+
+
+def ways_of(sides, centre, size):
+    ways, seen = [], set()
+    for known in ("found", "hidden"):
+        for side, facts in enumerate(sides.get(known, [])):
+            if not facts.get("targets") or side in seen:
+                continue
+            seen.add(side)
+            nx, nz = NORMALS[side]
+            east, north = centre
+            x, z = nx * size[0] / 2, nz * size[1] / 2
+            if side % 2 == 0:
+                z = -(facts.get("along", north) - north) * grid.CELL_UNITS
+            else:
+                x = (facts.get("along", east) - east) * grid.CELL_UNITS
+            ways.append((x, z))
+    return ways
+
+
+def records(reader, limits=LIMITS):
+    """({room id: {"zone"}}, {why: how many land rooms got none}) of the laid land and the rooms `reader`'s store holds."""
+    world = WorldFolder(".", surface=land_surface_pieces.of_reader(reader, "land"))
+    meta = world.load("world.json")
+    box, fine, cuts = meta["box"], land_samples.load_fine(world), land_samples.load_cuts(world)
+    spec = meta["surface"]["water_sheet"]
+    runs, levels = land_codecs.decode_sheet(zlib.decompress(world.read_bytes(spec["file"])), int(spec["runs_count"]), int(spec["points"]))
+    reach, sheet = land_codecs.sheet_points(runs, levels, fine.shape)
+    sheet[reach <= 0] = np.nan
+    heights = world.load("heights.json")["rooms"]
+    blocks = closed_sides.blocks_of(heights, box)
+    survey = reader.all("room.pm")
+    zoned = hand_records(hand_layers.read("play_zones").get("play_zones") or ())
+    water = vocab.terrain("water_and_under")
+    out, none = {}, collections.Counter()
+    for key, facts in reader.all("room_fact").items():
+        rid = str(facts["id"])
+        if (facts["indoor"] or facts["bridge"] or key in zoned or survey[key]["terrain"] in water or rid not in blocks
+                or "floor" not in heights[rid]):
+            continue
+        east, north, wide, long = blocks[rid][:4]
+        size = (wide * grid.CELL_UNITS, long * grid.CELL_UNITS)
+
+        def place(xs, zs):
+            return east + xs / grid.CELL_UNITS, north - zs / grid.CELL_UNITS
+
+        def height(xs, zs):
+            return land_samples.sample_drawn_many(fine, cuts, box, *place(xs, zs))
+
+        def deep(xs, zs):
+            return wading.depths(fine, sheet, box, *place(xs, zs)) > wading.WADE_MOST
+
+        hand = reader.get("entry", input_view.LAYOUT_ROOM + key) or {}
+        placed = hand.get("place", {}).get("spot:player")
+        found = floor_of(height, size, float(heights[rid]["floor"]), tuple(placed["at"][:2]) if placed else (0.0, 0.0),
+                         ways_of(facts["sides"], (east, north), size), limits, deep)
+        if "none" in found:
+            none[found["none"]] += 1
+        else:
+            out[rid] = {"zone": found["zone"]}
+    return out, dict(none)
+
+
+def write(out, store_file=None, say=print):
+    store = Store(store_file or store_path(), create=False)
+    try:
+        rooms, none = records(store.reader())
+    finally:
+        store.close()
+    document = {"schema": 1, "rooms": {rid: rooms[rid] for rid in sorted(rooms, key=int)}}
+    path = os.path.join(out, FILE)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(document, handle, separators=(",", ":"))
+        handle.write("\n")
+    game_rows.write(path, document)
+    say("  people's floor: %d rooms; none for %s" % (len(rooms), ", ".join("%d (%s)" % (n, why) for why, n in sorted(none.items())) or "none"))
+    return document
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", required=True, help="the bake folder")
+    parser.add_argument("--store", help="another piece store (a test's)")
+    a = parser.parse_args(argv)
+    write(a.out, a.store)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
