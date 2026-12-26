@@ -15,7 +15,7 @@ branch: "claude/fix-1772-1789-bridge-bank-d041b1"
 worktree: "fix-1772-1789-bridge-bank-d041b1"
 assignment: {"session": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1772-1789-bridge-bank-d041b1", "branch": "claude/fix-1772-1789-bridge-bank-d041b1", "started": "2026-12-26T09:29:00Z"}
 implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "fc21a57cc970", "verdict": "land", "check": ["test_hand_floor_water.py"], "remaining": "after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264", "source": "review of claude/fix-1789-tower-1226; gate green on the judged SHA (rented run claude-fix-1789-tower-1226-1226-104746-1625481)", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d"}
+review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "988ee8eceeeb", "verdict": "land", "check": ["test_hand_floor_water.py"], "remaining": "after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264", "source": "the fc21a57cc9 review, the same diff cherry-picked on main; gate --landing green on 988ee8ece", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d"}
 ---
 
 # FIX.1789 — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level
@@ -90,4 +90,16 @@ Confirmed by the user, 2026-12-26: "Keep 41.0", after being told that the tower 
 - check: test_hand_floor_water.py
 - remaining: after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264
 - source: review of claude/fix-1789-tower-1226; gate green on the judged SHA (rented run claude-fix-1789-tower-1226-1226-104746-1625481)
+- recorded_by: 94d0fc3b-99c8-4447-9ed6-97f2287e419d
+
+## Independent review 2026-12-26 · 988ee8eceeeb · independent review subagent
+
+- reviewer: independent review subagent
+- model: opus
+- day: 2026-12-26
+- sha: 988ee8eceeeb
+- verdict: land
+- check: test_hand_floor_water.py
+- remaining: after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264
+- source: the fc21a57cc9 review, the same diff cherry-picked on main; gate --landing green on 988ee8ece
 - recorded_by: 94d0fc3b-99c8-4447-9ed6-97f2287e419d
