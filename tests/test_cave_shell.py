@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import play_zones  # noqa: E402
 from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, tone, zones  # noqa: E402, packing
-from bake.cave_shell.field import STUB_PAST, StoreyField  # noqa: E402
+from bake.cave_shell.field import BUILT_CEILING, STUB_PAST, StoreyField  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 from bake.cave_shell.query import STAND, CaveQuery  # noqa: E402
 
@@ -627,6 +627,64 @@ class Rules(unittest.TestCase):
                 under = mesh.LEVEL + lift - (mesh.LEVEL - mesh.UNDER_ROOM)
                 self.assertTrue(np.allclose(ceiling, under), "cave at %.1f under a room lifted %.1f: its ceiling stands at %s, not %.2f"
                                 % (floor, lift, np.round(np.unique(ceiling), 2), under))
+
+    def test_a_built_room_shuts_a_blind_way_only_where_it_stands_at_the_ways_height(self):
+        for floor, stands in ((-15.3, False), (-6.0, False), (-2.0, True), (0.0, True), (2.0, True), (4.6, False), (6.0, False)):
+            cave = room(1, 10, 10)
+            house = R.Room("2", "House", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, floor, "dwarven", "built", False)
+            p = place([cave, house])
+            p.stubs.append(("1", R.STEP["north"], "open", "9"))
+            f = StoreyField(p, 0)
+            (bx, by) = R.side_point(cave, R.STEP["north"])
+            x, y = np.array([bx]), np.array([by + STUB_PAST / 2])
+            self.assertEqual(float(f(x, y)[0]) > 0.0, stands, "a house at %.1f: the field past the side is %.2f" % (floor, float(f(x, y)[0])))
+            self.assertEqual(bool(mesh.in_built(f, x, y)[0]), stands, "a house at %.1f keeps the shell's faces out" % floor)
+            parts = mesh.build(f)
+            hit = first_hit(parts, (bx, 1.1, -(by - 1.5)), (bx, 1.1, -(by + STUB_PAST + mesh.CAP_WANDER)))
+            if not stands:
+                self.assertIn(hit, ENDS, "a house at %.1f: the way ends in the dark" % floor)
+
+    def test_no_rock_of_a_cave_passing_under_or_over_a_built_room_reaches_into_it(self):
+        for cave_floor, told in ((0.0, 3.5), (0.0, 5.0), (0.0, 8.3), (9.2, 3.5), (9.2, 8.3)):
+            with self.subTest(floor=cave_floor, ceiling=told):
+                cave = room(1, 10, 10)
+                cave.floor, cave.ceiling = cave_floor, told
+                house = R.Room("2", "House", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, 4.6, "dwarven", "built", False)
+                p = place([cave, house])
+                p.stubs.append(("1", R.STEP["north"], "open", "9"))
+                parts = mesh.build(StoreyField(p, 0))
+                (cx, cy), (hx, hy) = house.centre, house.half
+                for name, (v, _n, tri) in parts.items():
+                    if not len(tri):
+                        continue
+                    a, b, c = (v[tri[:, k]] for k in range(3))
+                    pts = np.concatenate([u * a + w * b + (1.0 - u - w) * c
+                                          for u, w in ((1 / 3, 1 / 3), (0.9, 0.05), (0.05, 0.9), (0.05, 0.05), (0.475, 0.475), (0.475, 0.05), (0.05, 0.475))])
+                    inside = (np.abs(pts[:, 0] - cx) < hx - 0.05) & (np.abs(-pts[:, 2] - cy) < hy - 0.05)
+                    within = inside & (pts[:, 1] > house.floor) & (pts[:, 1] < house.floor + BUILT_CEILING - 0.05)
+                    self.assertFalse(within.any(), "%s at %s" % (name, pts[within][:3].round(2).tolist()))
+
+    def test_a_house_level_with_one_cave_still_lets_a_lower_way_beside_it_pass(self):
+        low, level = room(1, 10, 10), room(3, 11, 11)
+        low.floor = -6.0
+        house = R.Room("2", "House", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False)
+        p = place([low, level, house])
+        p.stubs.append(("1", R.STEP["north"], "open", "9"))
+        f = StoreyField(p, 0)
+        bx, by = R.side_point(low, R.STEP["north"])
+        x, y = np.array([bx]), np.array([by + STUB_PAST / 2])
+        self.assertLess(float(f(x, y)[0]), 0.0, "the lower way runs on under the house")
+        self.assertLess(float(mesh.heights(f, x, y)[1][0]), house.floor)
+        (cx, cy), (hx, _hy) = house.centre, house.half
+        x, y = np.array([cx + hx - 0.3]), np.array([cy])
+        self.assertGreater(float(f(x, y)[0]), 0.0, "the house stays shut to the cave level with it")
+
+    def test_the_room_a_way_leads_into_shuts_it_at_any_height(self):
+        cave = room(1, 10, 10)
+        house = R.Room("2", "House", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, -9.0, "dwarven", "built", False)
+        p = place([cave, house])
+        p.stubs.append(("1", R.STEP["north"], "open", "2"))
+        self.assertIn(house, StoreyField(p, 0).built)
 
     def test_a_water_worn_wall_is_smooth_and_notched_where_the_water_stood(self):
         """FEAT.453 step 4: a water-worn wall carries little of a plain cave's bump and is cut back in grooves at the water's lines."""

@@ -62,8 +62,8 @@ def blind_ways(place):
 
 def shut_by_a_footprint(f, room, step):
     (sx, sy), (dx, dy) = R.side_point(room, step), step
-    x, y = sx + dx * field.STUB_PAST, sy + dy * field.STUB_PAST
-    return any(abs(x - r.centre[0]) <= r.half[0] and abs(y - r.centre[1]) <= r.half[1] for r in f.built)
+    x, y = np.array([sx + dx * field.STUB_PAST]), np.array([sy + dy * field.STUB_PAST])
+    return bool(f.shut(x, y)[0] < 0.0)
 
 
 def rock_over_floor(f, side, step, floor):
