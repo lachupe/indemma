@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "Mapedit orphans"
 verification: {"scenario": "The palisade ways out at 12855 south and 12862 north have a gate, a wooden leaf and one palisade; the made-up case passes"}
 topic_plan: "self"
 fast_check: "unit rule test"
 deep_check: "bake and picture"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"]
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedit workers session"]
 stage: "in-progress"
-branch: "fix/me1223-palisade-gates"
-worktree: "mume3d-me1223-gates"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-gates", "branch": "fix/me1223-palisade-gates", "started": "2026-12-23T16:14:37Z"}
+branch: "claude/mapedit-orphans-1227-abd506"
+worktree: "mapedit-orphans-1227-abd506"
+assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:31:16Z"}
 ---
 
 # FIX.1356 — Palisade ways out: every one stands as the culture's palisade gate with a wooden leaf

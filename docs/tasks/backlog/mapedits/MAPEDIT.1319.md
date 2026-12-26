@@ -5,12 +5,12 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
-implementers: ["Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f"]
+owner: "Mapedit orphans"
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "Mapedit orphans", "Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f"]
 stage: "in-progress"
-branch: "claude/me-793-walls-0939a7"
-worktree: "pb29-tusks-37d0ab"
-assignment: {"session": "db435289-2b2c-4487-84a3-18a69660c81f", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "pb29-tusks-37d0ab", "branch": "claude/me-793-walls-0939a7", "started": "2026-12-23T22:26:38Z"}
+branch: "claude/mapedit-orphans-1227-abd506"
+worktree: "mapedit-orphans-1227-abd506"
+assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:31:01Z"}
 ---
 
 # MAPEDIT.1319 — Overlapping miniatures: Hobbiton square inside road-to-the-hill and a-mill-yard; white-square 2463; shepherdess-home vs majestic-trees 580/619
