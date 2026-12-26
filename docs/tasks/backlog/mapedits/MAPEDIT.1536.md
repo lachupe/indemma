@@ -12,11 +12,12 @@ verification: {"visual": "Every requested change seen in the reported room, whol
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
-implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226"]
 stage: "in-progress"
 branch: "mapedit/1536-deck-1226"
 worktree: "mume3d-tree-deck-1226"
 assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Mapedits 1226", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-deck-1226", "branch": "mapedit/1536-deck-1226", "started": "2026-12-25T23:37:29Z"}
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226"]
+review: {"reviewer": "deck-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "2b746d973612", "verdict": "land", "check": ["tree_deck_set_smoke"], "remaining": "bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look", "source": "<storage>/topics/mapedits-1226/review-1536-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
@@ -162,3 +163,15 @@ Asked where the one that stays should stand: "I mean the main branch or main pie
 ## Status 2026-12-26
 
 Fixed on mapedit/1536-deck-1226 @ 2b746d9736, waits for the second review, landing and the bake. The deck has one central tree; trunk and boughs are one whole piece that never opens, the leaves do (user: 'Keep it whole'; 'the trunk of the tree is split in pieces. Fixable?'). Captures of 118067, 109989 and 1379 looked at. Gate: only named_trees_smoke red, on main f1f09e6ed2 too. Open: the tree is squashed on one axis in half-size rooms 2734, 2735, 17171, 17175, 22618, 110296.
+
+## Independent review 2026-12-26 · 2b746d973612 · deck-reviewer-1226
+
+- reviewer: deck-reviewer-1226
+- model: opus
+- day: 2026-12-26
+- sha: 2b746d973612
+- verdict: land
+- check: tree_deck_set_smoke
+- remaining: bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look
+- source: <storage>/topics/mapedits-1226/review-1536-second.md
+- recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
