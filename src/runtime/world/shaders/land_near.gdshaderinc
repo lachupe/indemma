@@ -329,13 +329,11 @@ int road_at(ivec2 cell) {
 	return r.x > 0 ? r.x * 4 + r.y : 0;
 }
 
-float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e, vec4 m0, vec4 facts, float slope, float face, out float marsh, out float water) {
+float ways(inout vec3 c, inout vec3 bump, int layer, vec2 at, vec2 field, Eye e, vec4 m0, vec4 facts, float slope, float face, vec4 way, float turn, out float marsh, out float water) {
 	water = 0.0;
 	vec4 m1 = quarter(layer + P_WAYS, at, 3);
-	vec4 way = quarter(layer + P_WAYS, at, 1);
 	marsh = m1.a;
 	vec2 toward = way.rg * 255.0 - 128.0;
-	float turn = length(fwidth(toward / max(length(toward), 0.16))) / e.pixel;
 	if (way.a <= 0.5) {
 		return 0.0;
 	}
@@ -419,15 +417,19 @@ float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 c
 	vec2 inside = (field - place_first * place_shape.x) / (place_shape.x * 3.0);
 	vec2 rim = min(inside, 1.0 - inside);
 	float use = smoothstep(0.0, 0.01, min(rim.x, rim.y)) * (1.0 - smoothstep(0.5, 1.0, pixel)) * (1.0 - atlas_amount);
-	if (use <= 0.0 || ((place_held >> slot) & 1) == 0) {
-		return 0.0;
-	}
+	bool held = use > 0.0 && ((place_held >> slot) & 1) != 0;
 	int layer = slot * int(place_shape.w);
 	vec2 units = field - tile * place_shape.x + place_shape.y;
+	vec2 at = units / place_shape.z;
+	vec4 way = held ? quarter(layer + P_WAYS, at, 1) : vec4(0.0);
+	vec2 toward = way.rg * 255.0 - 128.0;
+	float turn = length(fwidth(toward / max(length(toward), 0.16))) / e.pixel;
+	if (!held) {
+		return 0.0;
+	}
 	vec2 bay = units - 0.5 + (textureLod(noise_map, e.xz / 3.3, 4.0).rg - vec2(0.475, 0.469)) * 5.0 * (1.0 - place(layer + P_FACTS, units / place_shape.z).r);
 	float sharp = min(0.1 + 0.6 * e.pixel, 0.5);
 	vec2 edge_at = (floor(bay) + smoothstep(0.5 - sharp, 0.5 + sharp, fract(bay)) + 0.5) / place_shape.z;
-	vec2 at = units / place_shape.z;
 	vec2 fine = (bay + 0.5 - 4.0) * 2.0 - 0.5;
 	float cut = min(0.1 + 1.2 * e.pixel, 0.5);
 	fine = floor(fine) + smoothstep(0.5 - cut, 0.5 + cut, fract(fine)) + 0.5;
@@ -478,7 +480,7 @@ float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 c
 	}
 	vec3 c = tone * ratio * (1.0 - facts.r * (0.07 - 0.12 * textureLod(noise_map, e.xz / 23.0 + vec2(0.0, land_clock * 0.01), 0.0).r));
 	c = mix(c, SEA_CAP, told.a * water_detail);
-	near.road = ways(c, near.bump, layer, at, field, e, m0, facts, slope, face, near.marsh, water);
+	near.road = ways(c, near.bump, layer, at, field, e, m0, facts, slope, face, way, turn, near.marsh, water);
 	near.colour = c;
 	return use;
 }

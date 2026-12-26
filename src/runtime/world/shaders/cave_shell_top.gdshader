@@ -132,24 +132,6 @@ void fragment() {
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(cut_focus, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5);
 	float lens_pixel = pixel_width(lens);
-	if (cut_away(world, eye, lens, lens_pixel)) {
-		discard;
-	}
-	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz)) {
-		discard;
-	}
-	for (int i = 0; i < floor_hole_count; i++) {
-		if (world.x > floor_holes[i].x && world.z > floor_holes[i].y && world.x < floor_holes[i].z && world.z < floor_holes[i].w) {
-			discard;
-		}
-	}
-	if (uncut < 0.5) {
-		for (int i = 0; i < secret_cut_count; i++) {
-			if (world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
-				discard;
-			}
-		}
-	}
 	vec3 albedo = palette_albedo(UV).rgb;
 	vec4 overlays = one_surface < 0 ? surface_overlays : vec4(0.0);
 	vec2 dirt_crystal = one_surface < 0 ? surface_dirt_crystal : vec2(0.0);
@@ -235,6 +217,24 @@ void fragment() {
 	}
 	albedo *= mix(1.0, WET_DARK, wet);
 	ALBEDO = to_output(dusting(albedo, world, face));
+	if (cut_away(world, eye, lens, lens_pixel)) {
+		discard;
+	}
+	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz)) {
+		discard;
+	}
+	for (int i = 0; i < floor_hole_count; i++) {
+		if (world.x > floor_holes[i].x && world.z > floor_holes[i].y && world.x < floor_holes[i].z && world.z < floor_holes[i].w) {
+			discard;
+		}
+	}
+	if (uncut < 0.5) {
+		for (int i = 0; i < secret_cut_count; i++) {
+			if (world.x > secret_cuts[i].x && world.z > secret_cuts[i].y && world.x < secret_cuts[i].z && world.z < secret_cuts[i].w) {
+				discard;
+			}
+		}
+	}
 	ROUGHNESS = mix(mix(mix(0.94, SMOOTH_ROUGH, smooth_share), WET_ROUGH, wet), CRYSTAL_ROUGH, crystal);
 	SPECULAR = mix(mix(mix(0.12, SMOOTH_SPECULAR, smooth_share), 0.35, wet), CRYSTAL_SPECULAR, crystal);
 }

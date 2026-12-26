@@ -54,12 +54,20 @@ void fragment() {
 		margin = has_where ? where_at(local_point).a * 10.0 - 2.0 : 8.0;
 	}
 	float open = room_look ? smoothstep(-0.25, 0.15, margin) : 1.0;
-	if (open <= 0.0) {
-		discard;
-	}
 	float icing = cover_icing(cover.z);
 	vec2 flow_direction = water_flow_at(local_point, flow_north, flow_south);
 	float pace = length(flow_direction);
+	vec2 along = pace > 0.001 ? flow_direction / pace : vec2(0.0, 1.0);
+	vec2 streak_at = vec2(dot(p, vec2(-along.y, along.x)) * 1.9, dot(p, along) * 0.38);
+	float streak_level = wave_tile_level(streak_at);
+	vec2 sea_grain = vec2(0.0);
+	if (open_sea > 0.5) {
+		sea_grain.x = sea_noise_at(world_point.xz / 23.0 + vec2(0.0, TIME * 0.01)).r;
+		sea_grain.y = sea_noise_at(world_point.xz / 3.1).a;
+	}
+	if (open <= 0.0) {
+		discard;
+	}
 	vec3 swell = vec3(0.5, 0.0, 0.0);
 	vec3 chop = vec3(0.5, 0.0, 0.0);
 	if (open_sea != 1.0 || !FRONT_FACING) {
@@ -92,9 +100,7 @@ void fragment() {
 		float swift = smoothstep(1.05, 1.8, pace);
 		float seam = foam_gain * mix(mix(0.15, 0.0, still) + 0.2 * swift, 1.0, peat);
 		if (seam > 0.0 || rapids > 0.0) {
-			vec2 along = pace > 0.001 ? flow_direction / pace : vec2(0.0, 1.0);
-			vec2 streak_at = vec2(dot(p, vec2(-along.y, along.x)) * 1.9, dot(p, along) * 0.38);
-			float lines = carried_waves(streak_at, vec2(0.0, pace * 0.38), 1.0, 2.4, TIME, wave_tile_level(streak_at)).x;
+			float lines = carried_waves(streak_at, vec2(0.0, pace * 0.38), 1.0, 2.4, TIME, streak_level).x;
 			foam = smoothstep(SEAM_LOW - 0.065 * swift, SEAM_HIGH - 0.04 * swift, lines) * seam;
 			foam = max(foam, smoothstep(0.62, 0.78, lines + (chop.x - 0.5) * 0.39) * 0.4 * swift * (1.0 - rapids));
 			if (rapids > 0.001) {
@@ -110,10 +116,8 @@ void fragment() {
 		water = mix(water, FOAM * water_light, foam * 0.85);
 	}
 	if (open_sea > 0.5) {
-		vec2 sea_uv = world_point.xz / 23.0 + vec2(0.0, TIME * 0.01);
-		vec2 grain_uv = world_point.xz / 3.1;
-		water = srgb_in(sea_color) * mix(0.92, 1.06, sea_noise_at(sea_uv).r);
-		water *= mix(0.94, 1.04, sea_noise_at(grain_uv).a);
+		water = srgb_in(sea_color) * mix(0.92, 1.06, sea_grain.x);
+		water *= mix(0.94, 1.04, sea_grain.y);
 		vec2 sea_wave = sea_waves(world_point.xz, TIME, SEA_CALM);
 		water = mix(water * sea_wave.x, SEA_CAP, sea_wave.y * water_light);
 	}

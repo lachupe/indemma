@@ -22,5 +22,5 @@ bool shell_cell_hidden(vec3 local) {
 	}
 	float north = clamp(-local.z / 16.0 - shell_cells_grid.y + 0.5, 0.5, shell_cells_grid.w - 0.5);
 	vec2 at = vec2(local.x / 16.0 - shell_cells_grid.x + 0.5, floor(row + 0.5) * shell_cells_grid.w + north);
-	return texture(shell_cells, at / vec2(shell_cells_grid.z, shell_cells_grid.w * shell_cells_storeys.y)).r < 0.5;
+	return textureLod(shell_cells, at / vec2(shell_cells_grid.z, shell_cells_grid.w * shell_cells_storeys.y), 0.0).r < 0.5;
 }
