@@ -471,7 +471,7 @@ class BetweenRooms(Rules, unittest.TestCase):
     def test_a_narrow_strip_keeps_the_step_at_the_higher_rooms_side(self):
         high = row(1.25, 0, 1, sky="roofed")
         profile = self.strip(self.land(high), high)[0]
-        self.assertAlmostEqual(float(profile[0]), -UNDER_ROOM, delta=0.02)
+        self.assertAlmostEqual(float(profile[0]), -UNDER_ROOM + self.GRADE, delta=0.02)
         self.assertLessEqual(float(profile.max()), len(profile) * self.GRADE, "a wedge against the higher room")
 
     def test_a_wide_enough_gap_leaves_no_step_at_either_rooms_edge(self):
