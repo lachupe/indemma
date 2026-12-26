@@ -11,7 +11,7 @@ branch: "fix/808-one-sight-rule-1226"
 worktree: "mume3d-bf-808"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/808-one-sight-rule-1226", "started": "2026-12-26T00:12:50Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-808"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "269840f2242a", "verdict": "hold", "check": ["landscape_view_rules_smoke", "foliage_clear_rules_smoke", "wall_fade_cone_smoke"], "remaining": "The land cut's width outside SightCone, no parity test of script and shader numbers, pictures.", "source": "storage/topics/bugfixing-1224b/review-independent-808.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "65bd5c5af3cf", "verdict": "land", "check": ["test_sight_parity.py", "foliage_clear_rules_smoke", "landscape_view_rules_smoke"], "remaining": "Before/after pictures: bush, land cut, cave cut, opened house. The house cutaway's own four numbers.", "source": "storage/topics/bugfixing-1224b/review-independent-808.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.808 — What clears between the camera and the figure: one sight rule, not five tests
@@ -123,4 +123,17 @@ the land hides the figure. Next: a session takes the four shapes as named classe
 - remaining: The land cut's width outside SightCone, no parity test of script and shader numbers, pictures.
 - source: storage/topics/bugfixing-1224b/review-independent-808.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 65bd5c5af3cf · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 65bd5c5af3cf
+- verdict: land
+- check: test_sight_parity.py, foliage_clear_rules_smoke, landscape_view_rules_smoke
+- remaining: Before/after pictures: bush, land cut, cave cut, opened house. The house cutaway's own four numbers.
+- source: storage/topics/bugfixing-1224b/review-independent-808.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
