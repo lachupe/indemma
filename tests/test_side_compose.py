@@ -926,7 +926,8 @@ class FieldRules(unittest.TestCase):
             self.assertNotIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
         for text in ("The trail has found its way into a small grassy hollow.", "Little hollows pockmark the moor to the north.", "A gully runs beside the tree.",
                      "The old hollow road runs through the grass.", "A deep, hollow way has been carved here.", "The ground descends into a hollow, where some trees grow.",
-                     "The bottom of the hollow are brown forest soil.", "A strange hollow covered with bushes lies west.", "The trees surround a natural hollow."):
+                     "The bottom of the hollow are brown forest soil.", "A strange hollow covered with bushes lies west.", "The trees surround a natural hollow.",
+                     "In the centre of the low green hollow stands a single white basin.", "At the bottom of the hollow the air is moist."):
             rooms, edges = field_with_border("FIELD", text, 4)
             world, _ = run(rooms, edges)
             self.assertIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
