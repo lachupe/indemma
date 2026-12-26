@@ -41,14 +41,36 @@ const START_GRACE_MS: int = 15000
 const PIPELINE_CACHE_DIR: String = "user://vulkan"
 ## The engine's header before the cache's data (RenderingDevice's PipelineCacheHeader): magic, the data's size (u32 at
 ## 4), its hash (u64), vendor, device, driver version (u32 each), the device's UUID (16 bytes), the driver's ABI, padded.
+const CACHE_MAGIC: int = 869
 const CACHE_HEADER_BYTES: int = 48
 const CACHE_RECENT_S: int = 60
 const CACHE_WAIT_MOST_MS: int = 30000
 const CACHE_STILL_MS: int = 500
-## What a pipeline cache file is: WHOLE (as long as its header says), SHORT (less: a save is writing it, or one was cut
-## off; an empty file a save has just opened is short too), LONG (more: the save that named less than it held, see the
-## header), or MISSING (no file).
-enum CacheState { MISSING, WHOLE, SHORT, LONG }
+enum CacheState { MISSING, WHOLE, SHORT, LONG, INVALID }
+
+class CacheHeader:
+	var length: int = -1
+	var named: int = 0
+	var state: CacheState = CacheState.MISSING
+
+	func _init(file: FileAccess) -> void:
+		if file == null:
+			return
+		length = file.get_length()
+		if length < CACHE_HEADER_BYTES:
+			state = CacheState.SHORT
+			return
+		var bytes: PackedByteArray = file.get_buffer(CACHE_HEADER_BYTES)
+		if file.get_error() != OK or bytes.size() != CACHE_HEADER_BYTES \
+				or bytes.decode_u32(0) != CACHE_MAGIC or bytes.decode_u32(12) != 0:
+			state = CacheState.INVALID
+			return
+		var size: int = bytes.decode_u32(4)
+		if size == 0:
+			state = CacheState.INVALID
+			return
+		named = CACHE_HEADER_BYTES + size
+		state = CacheState.WHOLE if length == named else CacheState.SHORT if length < named else CacheState.LONG
 
 ## The quit goes ahead: decides whether it ends without the free. Returns the decision.
 static func plan() -> bool:
@@ -96,17 +118,15 @@ static func now(root: Node, at_end: Callable = Callable()) -> void:
 static func cache_whole(path: String) -> bool:
 	return cache_state(path) == CacheState.WHOLE
 
-## What the engine's pipeline cache file at `path` is (CacheState).
 static func cache_state(path: String) -> CacheState:
-	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		return CacheState.MISSING
-	var length: int = file.get_length()
-	if length < CACHE_HEADER_BYTES:
-		return CacheState.SHORT
-	file.seek(4)
-	var named: int = CACHE_HEADER_BYTES + file.get_32()
-	return CacheState.WHOLE if length == named else CacheState.SHORT if length < named else CacheState.LONG
+	return _read_cache(path).state
+
+static func _read_cache(path: String) -> CacheHeader:
+	var file := FileAccess.open(path, FileAccess.READ)
+	var header := CacheHeader.new(file)
+	if file != null:
+		file.close()
+	return header
 
 ## The cache files under `dir` written within CACHE_RECENT_S and short of their header's size: those a save may be
 ## writing now. (A save writes the file from its start, header first, so while it writes the file is short.)
@@ -118,20 +138,14 @@ static func caches_being_written(dir: String) -> PackedStringArray:
 			found.append(path)
 	return found
 
-## Cuts every cache file under `dir` that holds more than its header names to the header's size: the engine's next
-## start takes it then (the header's size and hash are those of the driver's whole entries at the file's start), where
-## it would throw the whole file away. Returns the files cut.
 static func mend_pipeline_caches(dir: String) -> PackedStringArray:
 	var mended := PackedStringArray()
 	for path: String in cache_files(dir):
-		if cache_state(path) != CacheState.LONG:
-			continue
-		var file: FileAccess = FileAccess.open(path, FileAccess.READ_WRITE)
+		var file := FileAccess.open(path, FileAccess.READ_WRITE)
 		if file == null:
 			continue
-		file.seek(4)
-		var named: int = CACHE_HEADER_BYTES + file.get_32()
-		if file.resize(named) == OK:
+		var header := CacheHeader.new(file)
+		if header.state == CacheState.LONG and file.get_length() == header.length and file.resize(header.named) == OK:
 			mended.append(path)
 		file.close()
 	return mended
@@ -139,10 +153,11 @@ static func mend_pipeline_caches(dir: String) -> PackedStringArray:
 ## The pipeline cache files under `dir`.
 static func cache_files(dir: String) -> PackedStringArray:
 	var found := PackedStringArray()
-	if not DirAccess.dir_exists_absolute(dir):
+	var directory := DirAccess.open(dir)
+	if directory == null:
 		return found
-	for file_name: String in DirAccess.get_files_at(dir):
-		if file_name.ends_with(".cache"):
+	for file_name: String in directory.get_files():
+		if file_name.begins_with("pipelines.") and file_name.ends_with(".cache") and not directory.is_link(file_name):
 			found.append(dir.path_join(file_name))
 	return found
 
@@ -157,11 +172,11 @@ static func wait_for_pipeline_caches(paths: PackedStringArray, most_ms: int, sti
 	while not left.is_empty() and Time.get_ticks_msec() - began < most_ms:
 		var now_ms: int = Time.get_ticks_msec()
 		for path: String in left.duplicate():
-			if cache_state(path) in [CacheState.WHOLE, CacheState.LONG]:
+			var header: CacheHeader = _read_cache(path)
+			if header.state in [CacheState.WHOLE, CacheState.LONG]:
 				left.remove_at(left.find(path))
 				continue
-			var file: FileAccess = FileAccess.open(path, FileAccess.READ)
-			var length: int = file.get_length() if file != null else -1
+			var length: int = header.length
 			if not lengths.has(path) or lengths[path] != length:
 				lengths[path] = length
 				changed_ms[path] = now_ms

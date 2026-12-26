@@ -5,8 +5,8 @@ const IN_FLIGHT_MS: int = 10000
 const QUIET_MS: int = 5000
 const SETTLE_MS: int = 1000
 const CHUNK_MB: float = 0.000001
-const VULKAN_MAGIC: int = 869
-const VULKAN_HEADER_BYTES: int = 48
+const VULKAN_MAGIC: int = QuitExit.CACHE_MAGIC
+const VULKAN_HEADER_BYTES: int = QuitExit.CACHE_HEADER_BYTES
 
 enum Step { IDLE, WAIT, TRIGGERED, SEALED }
 
