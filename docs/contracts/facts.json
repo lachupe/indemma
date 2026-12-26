@@ -2275,6 +2275,44 @@
    "state": "settled"
   },
   {
+   "id": "cave.doorway_loft",
+   "sees": "a doorway from a built room into a cave is open at the built room's own floor: the cave's roof rises to the door's height there, however far below the cave lies, stopping under a built room of the storey above",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/field.py:lofts",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
+   "readers": [
+    "bake/cave_shell/mesh.py:lofted"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (no shell face stands in a built room's doorway, over drops of 0 to 9 units)",
+   "ticket": "FIX.1769",
+   "state": "settled"
+  },
+  {
+   "id": "cave.under_built",
+   "sees": "a cave's roof stands under the floor of the built room above it, measured from the storeys' base and that room's lift, not from the cave's own floor: a sunk cave under a hall rises to the hall's floor, a raised one stops below it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:under",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
+   "readers": [
+    "bake/cave_shell/mesh.py:under_built",
+    "bake/cave_shell/mesh.py:roof_limit",
+    "bake/cave_shell/mesh.py:own_height"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor)",
+   "ticket": "FIX.1769",
+   "state": "settled"
+  },
+  {
    "id": "cave.opening_crown",
    "sees": "the shape of the rock at a cave's opening: where a side between two rooms the shell draws is open, framed or shut by a leaf, the hollow ends at the opening's own height (its way record's) under a rounded, ragged crown of rock and narrows there to its width, so no square slot runs up to the roof; and the ground of a room lies level up to the rock toward a neighbour with no way between them",
    "stage": "cave shell",
@@ -11605,19 +11643,20 @@
   },
   {
    "id": "shell.way_width",
-   "sees": "how wide a plain cave's narrow way is (the radius its hollow is cut by and within which the shell lifts the ground onto a side passage's ramp; the shell multiplies it by the folk's way size of data/folk_sizes.json, StoreyField.way_radius()) and how wide a way's arrow is: the shell cuts and lifts by them, and the ways' rules keep every other way that far off a side passage (ground_passage.lift_reach())",
+   "sees": "how wide a cave's narrow way is: a plain one's, or the narrower one's of a way whose room's own words call it narrow, cramped, tight or a crawl (bake/cave_shell/tight_ways.py; between a narrow and a wide room the narrow one's, and a tight passage's own hollow is as wide) (the radius its hollow is cut by and within which the shell lifts the ground onto a side passage's ramp; the shell multiplies it by the folk's way size of data/folk_sizes.json, Room.way; step 6c's `shell_room` pieces hand it to the ways' rules) and how wide a way's arrow is: the shell cuts and lifts by them, and the ways' rules keep every other way that far off a side passage (ground_passage.lift_reach())",
    "stage": "3 bake Python",
    "owner": "bake/shared/cave_way_size.py",
    "record": "",
    "readers": [
-    "bake/cave_shell/field.py",
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/shell_members.py",
     "bake/cave_shell/ways.py",
     "bake/ways/ground_passage.py"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "^\\s*(WAY_NARROW|ARROW_HALF)\\s*=\\s*[\\d.]",
+     "pattern": "^\\s*(WAY_NARROW|WAY_TIGHT|ARROW_HALF)\\s*=\\s*[\\d.]",
      "paths": [
       "bake/*.py",
       "bake/*/*.py",
@@ -11631,7 +11670,8 @@
     }
    ],
    "guards": [
-    "tests/test_ground_ways.py"
+    "tests/test_ground_ways.py",
+    "tests/test_cave_way_widths.py"
    ],
    "ticket": "FIX.1355",
    "state": "settled"

@@ -575,6 +575,44 @@ class Rules(unittest.TestCase):
             self.assertTrue(under.any(), wear)
             self.assertLessEqual(float(v[under, 1].max()), mesh.UNDER_ROOM + 1e-6, wear)
 
+    def test_a_doorways_height_is_kept_to_its_own_width_and_leaves_another_openings_crown_alone(self):
+        window = {"width": 2.8, "height": 3.45, "depth": 0.5, "at": [-8.0, 0.0]}
+        for drop in (2.3, 9.0):
+            cave, beside = room(1, 10, 10), room(3, 9, 10)
+            hall = R.Room("2", "Great Hall", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, drop, "dwarven", "built", True)
+            alone = place([room(1, 10, 10), room(3, 9, 10)], [("1", "3")])
+            p = place([cave, beside, hall], [("1", "3")])
+            p.stubs.append(("1", R.STEP["north"], "open", "2"))
+            for each in (p, alone):
+                each.windows = [("1", "west", window, "3")]
+            with_hall, without = StoreyField(p, 0), StoreyField(alone, 0)
+            self.assertTrue(with_hall.crowns, "the framed opening has a crown")
+            for (x0, y0, x1, y1), _height in with_hall.crowns:
+                x, y = np.array([(x0 + x1) / 2.0]), np.array([(y0 + y1) / 2.0])
+                for name, read in (("smooth", lambda f: mesh.heights(f, x, y)[1]),
+                                   ("rough", lambda f: mesh.roof_field(f, x, y, f(x, y), mesh.heights(f, x, y)[1], mesh.SEED))):
+                    self.assertAlmostEqual(float(read(with_hall)[0]), float(read(without)[0]), 6, "%s roof, hall %.1f above" % (name, drop))
+        (cx, cy), (hx, hy) = cave.centre, cave.half
+        x, y = np.array([cx - hx * 0.9, cx + hx * 0.9]), np.full(2, cy + hy - 0.1)
+        p.windows = alone.windows = []
+        hall.floor = 2.3
+        self.assertTrue(np.allclose(mesh.heights(StoreyField(p, 0), x, y)[1], mesh.heights(StoreyField(alone, 0), x, y)[1]),
+                        "a doorway lifts no roof at its side's far corners")
+
+    def test_a_cave_under_a_built_room_reaches_up_to_that_rooms_floor_however_low_or_high_its_own_floor_lies(self):
+        for floor in (-4.6, -2.0, 0.0, 2.0):
+            for lift in (0.0, 2.3):
+                cave = room(1, 10, 10)
+                cave.ceiling, cave.floor = 30.0, floor
+                over = R.Room("2", "Hall", "INDOORS", 9.5, 9.5, 1.0, 1.0, 1, lift, "", "built", False)
+                p = place([cave, over])
+                (cx, cy), (hx, hy) = over.centre, over.half
+                xs, ys = np.meshgrid(np.linspace(cx - hx * 0.8, cx + hx * 0.8, 5), np.linspace(cy - hy * 0.8, cy + hy * 0.8, 5))
+                _floor, ceiling = mesh.heights(StoreyField(p, 0), xs.ravel(), ys.ravel())
+                under = mesh.LEVEL + lift - (mesh.LEVEL - mesh.UNDER_ROOM)
+                self.assertTrue(np.allclose(ceiling, under), "cave at %.1f under a room lifted %.1f: its ceiling stands at %s, not %.2f"
+                                % (floor, lift, np.round(np.unique(ceiling), 2), under))
+
     def test_a_water_worn_wall_is_smooth_and_notched_where_the_water_stood(self):
         """FEAT.453 step 4: a water-worn wall carries little of a plain cave's bump and is cut back in grooves at the water's lines."""
         from bake.cave_shell import field as Fd
@@ -921,6 +959,27 @@ class Rules(unittest.TestCase):
                 self.assertLess(float(mid[on, 1].max()), lift + mesh.BUILT_CEILING - 0.5, "what stands over the cap is seen only from inside")
                 hall.kit = "dwarven"
                 self.assertGreater(len(mesh.jambs(StoreyField(p, 0))[0][1]), 0, "%s at %s: the face stands whatever the kit" % (owner, (x, y)))
+
+    def test_no_rock_stands_across_a_doorway_of_a_built_room_however_far_below_the_cave_lies(self):
+        window = {"width": 2.8, "height": 3.45, "depth": 0.5, "at": [0.0, 8.0]}
+        for owner in ("natural", "rough", "finished"):
+            for x, y, drop in ((10, 10, 0.0), (23, 7, 2.3), (41, 30, 4.6), (15, 52, 9.0)):
+                for framed, tall in ((True, 3.2), (False, 2.3)):
+                    cave = room(1, x, y, owner=owner)
+                    hall = R.Room("2", "Great Hall", "INDOORS", x - 0.5, y + 0.5, 1.0, 1.0, 0, drop, "dwarven", "built", True)
+                    p = place([cave, hall])
+                    p.stubs.append(("1", R.STEP["north"], "open", "2"))
+                    if framed:
+                        p.windows = [("1", "north", window, "2")]
+                    parts = mesh.build(StoreyField(p, 0))
+                    (cx, _cy), (_hx, hy) = hall.centre, hall.half
+                    side = hall.centre[1] - hy
+                    for across in (-1.0, 0.0, 1.0):
+                        for up in (0.3, 1.2, tall):
+                            a, b = (cx + across, drop + up, -(side + 0.6)), (cx + across, drop + up, -(side - 0.6))
+                            shut = [name for name, (v, _n, tri) in parts.items() if len(tri) and segment_hits(a, b, v, np.asarray(tri)).any()]
+                            self.assertEqual(shut, [], "%s at %s, %.1f below, framed %s: the shell's rock stands in the doorway %.1f across, %.1f up"
+                                             % (owner, (x, y), drop, framed, across, up))
 
     def test_a_shell_room_keeps_its_floor_to_its_side_into_a_room_it_does_not_draw(self):
         for sky, lift in (("open", -0.8), ("open", 2.4), ("roofed", -1.5), ("roofed", 1.0)):
