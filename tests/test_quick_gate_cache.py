@@ -209,7 +209,7 @@ class Cache(Scratch):
                 os.environ["TEST_ROOM_BUDGET_GB"] = value
                 self.assertEqual(keys(), direct)
             os.environ["TEST_ROOM_BUDGET_GB"] = "3"
-            for left, right in zip(direct, keys()):
+            for left, right in zip(direct, keys(), strict=True):
                 self.assertNotEqual(left, right)
 
     def test_room_and_water_settings_change_both_keys(self):
