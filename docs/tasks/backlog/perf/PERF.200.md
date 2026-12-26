@@ -1,21 +1,20 @@
 ---
 id: "PERF.200"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Shader"
+owner: "unassigned"
 verification: {"measurement": "Switching the sun's shadows on Mobile and Forward+ compiles no surface pipeline; on Compatibility graphics_settings_smoke shows the notice before the switch"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_fact_owners.py"
 deep_check: "graphics_settings_smoke"
 implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
-stage: "handed-over"
-branch: "perf/200-207-switch-warm-1226"
-worktree: "mume3d-216-p2"
-stage_note: "At eca043cb2fcbbc8a91a2f06d929839a24a06fc57: landing gate passed; reviewed LAND at e4ee935814, then one variable renamed. No bake."
-assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "perf/200-207-switch-warm-1226", "started": "2026-12-26T04:17:40Z"}
+landed: "eca043cb2fcb 2026-12-26"
+landed_work: "eca043cb2fcb"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Switching the sun's shadows on Mobile and Forward+ compiles no surface pipeline; on Compatibility graphics_settings_smoke shows the notice before the switch"
 ---
 
 # PERF.200 — The sun's shadow switch moves into GraphicsSettings, as a FeatureGroups group that FeatureWarm compiles before it shows
