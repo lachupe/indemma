@@ -343,7 +343,7 @@ func _measure() -> void:
 		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + EYE, candidate["floor"])
 		if _crossed(candidate) == 0:
 			tmp_seen.append([candidate["from"], candidate["bearing"], snappedf(candidate["position"].x, 0.1), snappedf(candidate["position"].z, 0.1),
-				snappedf(candidate["position"].y, 0.01), tmp_no if exact.is_empty() else str([_crossed(exact), exact["position"]])])
+				snappedf(candidate["position"].y, 0.01), tmp_no if exact.is_empty() else str([_crossed(exact), exact["position"]]), "cand_eye", candidate["eye"], _across(candidate["from"], candidate["bearing"], candidate["eye"]), "up", _across(candidate["from"], candidate["bearing"], candidate["eye"] + 0.25), "floor", snappedf(candidate["floor"], 0.01)])
 		if exact.is_empty():
 			continue
 		var crossed: int = _crossed(exact)
@@ -444,7 +444,7 @@ func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionar
 			return {}
 	var stand: Vector2 = seat - way * FOOT_BACK
 	return {"position": Vector3(seat.x, _field.floor_at(stand.x, stand.y), seat.y), "out": Vector3(-way.x, 0.0, -way.y),
-		"corner": corner, "from": from, "bearing": bearing, "floor": floor_y}
+		"corner": corner, "from": from, "bearing": bearing, "floor": floor_y, "eye": eye}
 
 func _slice(height: float, key: int) -> PackedFloat32Array:
 	if _slices.has(key):
