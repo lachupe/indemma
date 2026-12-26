@@ -300,11 +300,12 @@ def publish(folder, bucket, apply=False, pem=None, url=None, budget_gb=delta_too
             write_journal(journal, uploaded)
             bucket.put(os.path.join(folder, name), name)
             say(f"  uploaded {name}")
+        write_journal(journal, uploaded | set(deletes))
         for name in writes:
             bucket.put(os.path.join(folder, name + sign.SUFFIX), name + sign.SUFFIX)
             bucket.put(os.path.join(folder, name), name)
             say(f"  switched: {name} names {describe(local[name])}")
-        write_journal(journal, set(pending) - set(uploads))
+        write_journal(journal, deletes)
         for name in deletes:
             bucket.delete(name)
             say(f"  deleted {name}")
