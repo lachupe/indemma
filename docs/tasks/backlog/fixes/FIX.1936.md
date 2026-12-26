@@ -10,11 +10,12 @@ verification: {"scenario": "no doorway of an unfound covered way is drawn for th
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "pictures of 1590 and 1691, unfound and found"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1922-wall-gaps-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T18:03:22Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "c71329bbe3e3", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "435 faces in no whole wall; the kerb opened by StreetDressing after a visit next door.", "source": "storage/topics/bugfixing-1224b/review-independent-34.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1936 — A hidden way gives itself away: its doorway arch shows through the faded near wall before it is found (1590 south, 1691 north)
@@ -62,3 +63,15 @@ Blockers / unverified: <explicit, or none>
 ## First part cured, 2026-12-26
 
 fix/1922-wall-gaps-1226 @ c71329bbe3: 178 faces in a whole wall no longer show the way from the other room before it is found (177 changed by a visit next door before, 0 after). 435 faces in no whole wall not judged yet; 827 east draws nothing even when found. Pictures storage/topics/bugfixing-1224b/seen-1936/sheet.png, notes 1936-findings.md.
+
+## Independent review 2026-12-26 · c71329bbe3e3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: c71329bbe3e3
+- verdict: land
+- check: hidden_way_other_room_smoke
+- remaining: 435 faces in no whole wall; the kerb opened by StreetDressing after a visit next door.
+- source: storage/topics/bugfixing-1224b/review-independent-34.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
