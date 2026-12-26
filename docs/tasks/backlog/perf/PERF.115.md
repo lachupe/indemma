@@ -55,3 +55,7 @@ Implemented: recorded the reproduction. No production code change.
 Validation: the original tour log shows the unexpected starting location.
 Next action: unify first and later leg resolution in the tour and verify the actual start.
 Blockers / unverified: old first-leg measurements need their start location checked before reuse.
+
+## Tour evidence, 2026-12-26
+
+The user in Performance: “Go on with the 4”. Measurement reliability includes room, duration and sample window. The first laptop tour skipped Bree and the second measured much less than the requested 60 s. See <storage>/topics/performance-laptop-1226/tour-analysis.md. Verify per-leg stay overrides with global fallback, report actual stay and starting room, reject missing legs, count only walking frames for walk FPS, keep proof routes and overall percentiles intact. Preserve evidence of scenery filling during the stay.
