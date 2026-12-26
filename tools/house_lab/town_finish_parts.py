@@ -41,6 +41,7 @@ class Kind:
     trim: float = OAK
     corner: Callable | None = None
     flush: bool = False
+    woodless: bool = False
 
 
 class Build(B.Build):
@@ -72,7 +73,8 @@ class Build(B.Build):
 
     def dress(self, put, low, high, posts, hole=None) -> None:
         self.kind.skin(self, put, low, high, hole)
-        self.post(put, low, high, B.HEAD, B.HIGH)
+        if not self.kind.woodless:
+            self.post(put, low, high, B.HEAD, B.HIGH)
         for bar in sorted({0.0, self.kind.rail}) if self.kind.posts else ():
             for x0, x1, y0, y1 in O.cut_round((low, high, bar, bar + 0.16), hole):
                 self.post(put, x0, x1, y0, y1, 0.05)
@@ -190,6 +192,104 @@ def argent_corner(build, out) -> None:
             build.made.round(path, (0.95, 0.96, 1.0), SILVER, build.seed(), sides=10)
 
 
+def panelled(build, put, low, high, hole) -> None:
+    count = max(1, round((high - low) / 0.8))
+    bars = np.linspace(low, high, count + 1)
+    rows = (0.0, 0.2, 1.0, 1.12, 2.3, 2.42, 3.62, B.HEAD)
+    for a, b in ((rows[k], rows[k + 1]) for k in (0, 2, 4, 6)):
+        for x0, x1, y0, y1 in O.cut_round((low, high, a, b), hole):
+            build.block(put, x0, x1, y0, y1, -0.02, 0.05, GOLDEN_OAK, OAK, 0.012)
+    for x in bars:
+        for x0, x1, y0, y1 in O.cut_round((max(low, x - 0.07), min(high, x + 0.07), 0.2, 3.62), hole):
+            build.block(put, x0, x1, y0, y1, -0.02, 0.044, GOLDEN_OAK, OAK, 0.012)
+    for left, right in pairwise(bars):
+        shade = build.made.rng.uniform(0.9, 1.04)
+        for a, b in ((0.2, 1.0), (1.12, 2.3), (2.42, 3.62)):
+            for inset, deep, tone in ((0.07, 0.008, 0.82), (0.16, 0.028, 0.96)):
+                for x0, x1, y0, y1 in O.cut_round((left + inset, right - inset, a + inset - 0.07, b - inset + 0.07), hole):
+                    build.block(put, x0, x1, y0, y1, -0.02, deep, tuple(c * shade * tone for c in GOLDEN_OAK), PLANK, 0.014)
+
+
+def hollow(y: float) -> float:
+    return 1.3 * (1.0 - math.sqrt(max(0.0, 1.0 - ((y - 1.9) / 2.25) ** 2)))
+
+
+def lined(build, put, low, high, hole, shade: Callable, columns: float) -> None:
+    steps = np.linspace(0.0, B.HIGH, 13)
+    curve = hollow if hole is None and high - low > 1.9 else lambda _y: 0.0
+    for a, b in pairwise(np.linspace(low, high, max(1, round((high - low) / columns)) + 1)):
+        for y0, y1 in pairwise(steps):
+            for x0, x1, v0, v1 in O.cut_round((a, b, y0, y1), hole):
+                build.face(put, [(x0, v0, 0.004 + curve(v0)), (x1, v0, 0.004 + curve(v0)), (x1, v1, 0.004 + curve(v1)), (x0, v1, 0.004 + curve(v1))], shade((a + b) / 2, (y0 + y1) / 2), PAINT)
+    for x, way in ((low, -1.0), (high, 1.0)):
+        for y0, y1 in pairwise(steps):
+            if curve(y0) + curve(y1) > 0.02:
+                spots = [np.asarray(put(*p), float) for p in ((x, y0, 0.0), (x, y0, 0.004 + curve(y0)), (x, y1, 0.004 + curve(y1)), (x, y1, 0.0))]
+                build.made.quad(spots if way > 0 else spots[::-1], shade(x, y0), PAINT, 0.0)
+
+
+def blotch(build, put, x, y, wide, high, off, tone, slot=PAINT) -> None:
+    rng, count = build.made.rng, 12
+    ring = [(x + wide * math.cos(math.tau * k / count) * rng.uniform(0.74, 1.0), max(0.01, y + high * math.sin(math.tau * k / count) * rng.uniform(0.74, 1.0))) for k in range(count)]
+    for (a, b), (c, d) in zip(ring, ring[1:] + ring[:1], strict=True):
+        build.face(put, [(x, y, off + build.bow(y)), (a, b, off + build.bow(b)), (c, d, off + build.bow(d))], tuple(v * rng.uniform(0.92, 1.06) for v in tone), slot)
+
+
+def scattered(build, put, low, high, hole, count: int, sizes, tones, off: float, slot=PAINT, reach=(0.2, 3.9)) -> None:
+    rng = build.made.rng
+    build.bow = hollow if hole is None and slot == PAINT and high - low > 1.9 else lambda _y: 0.0
+    for k in range(count):
+        wide, tall = rng.uniform(*sizes), rng.uniform(*sizes) * 1.3
+        if high - low < 2 * wide + 0.05:
+            continue
+        x, y = rng.uniform(low + wide, high - wide), rng.uniform(*reach)
+        if hole and x + wide > hole[0] and x - wide < hole[1] and y - tall < hole[3]:
+            continue
+        blotch(build, put, x, min(y, B.HIGH - tall - 0.02), wide, tall, off + 0.002 * (k % 6), tones[rng.randrange(len(tones))], slot)
+
+
+def tube(build, put, low, high, hole) -> None:
+    rng = build.made.rng
+    plates = [rng.uniform(0.82, 1.12) for _ in range(12)]
+    lined(build, put, low, high, hole, lambda x, y: tuple(c * plates[int((x - low) / 1.0) % 4 + 4 * int(y / 1.4)] * rng.uniform(0.94, 1.05) for c in RUST[0]), 0.5)
+    scattered(build, put, low, high, hole, 12 if high - low > 1.9 else 3, (0.1, 0.36), RUST[1:], 0.012)
+    curve = hollow if hole is None and high - low > 1.9 else lambda _y: 0.0
+    if high - low < 1.9:
+        return
+    for x in np.arange(low + 1.0, high, 2.0):
+        for y0, y1 in pairwise(np.linspace(0.0, B.HIGH, 10)):
+            for x0, x1, v0, v1 in O.cut_round((x - 0.09, x + 0.09, y0, y1), hole):
+                near, far = [(x0, v0), (x1, v0), (x1, v1), (x0, v1)], 0.055
+                build.face(put, [(u, v, far + curve(v)) for u, v in near], RUST[3], PAINT)
+                for u, way in ((x0, -1.0), (x1, 1.0)):
+                    spots = [np.asarray(put(*p), float) for p in ((u, v0, curve(v0)), (u, v0, far + curve(v0)), (u, v1, far + curve(v1)), (u, v1, curve(v1)))]
+                    build.made.quad(spots if way > 0 else spots[::-1], RUST[2], PAINT, 0.0)
+        for y in np.arange(0.35, B.HIGH - 0.2, 0.55):
+            if hole is None or x + 0.1 < hole[0] or x - 0.1 > hole[1] or y > hole[3] + 0.1:
+                build.block(put, x - 0.028, x + 0.028, y - 0.028, y + 0.028, 0.04 + curve(y), 0.085 + curve(y), RUST[2], PAINT, 0.01)
+
+
+def mouldy(build, put, low, high, hole) -> None:
+    rng = build.made.rng
+    lined(build, put, low, high, hole, lambda x, y: tuple(c * (0.9 + 0.08 * math.sin(2.1 * x + y)) * rng.uniform(0.95, 1.04) for c in MOULD[0]), 0.5)
+    scattered(build, put, low, high, hole, 26 if high - low > 1.9 else 6, (0.16, 0.55), MOULD[1:], 0.012)
+
+
+def old_bricks(build, put, low, high, hole) -> None:
+    rng = build.made.rng
+    for _ in range(round((high - low) * 5)):
+        x, y = rng.uniform(low + 0.16, high - 0.16), 0.083 * round(rng.uniform(1.0, B.HIGH - 0.3) / 0.083)
+        if hole is None or x + 0.16 < hole[0] or x - 0.16 > hole[1] or y > hole[3]:
+            build.block(put, x - 0.13, x + 0.13, y, y + 0.075, -0.02, rng.uniform(0.02, 0.07), tuple(c * rng.uniform(0.7, 1.0) for c in OLD_BRICK), BRICK, 0.012)
+    for x0, x1, y0, y1 in O.cut_round((low, high, 0.0, 0.16), hole):
+        build.block(put, x0, x1, y0, y1, -0.02, 0.05, (0.42, 0.4, 0.37), FOOT, 0.02)
+
+
+def mossy(build, put, low, high, hole) -> None:
+    old_bricks(build, put, low, high, hole)
+    scattered(build, put, low, high, hole, 22 if high - low > 1.9 else 5, (0.2, 0.6), MOSS, 0.074, FOOT)
+
+
 def even(tone: Tone, slot=PAINT):
     return ((B.HIGH, tone, slot),)
 
@@ -205,6 +305,11 @@ def painted(tone: Tone, window=False, skin=boards) -> Kind:
 BLUE, PALE_YELLOW, PALE_BLUE = (0.16, 0.29, 0.46), (0.78, 0.7, 0.46), (0.46, 0.57, 0.62)
 BRIGHT_YELLOW, BRIGHT_GREEN, OCHRE, DARK_OCHRE = (0.74, 0.56, 0.18), (0.24, 0.4, 0.18), (0.62, 0.4, 0.16), (0.42, 0.26, 0.11)
 DAUBED = (0.33, 0.05, 0.04)
+GOLDEN_OAK = (0.86, 0.7, 0.5)
+RUST = ((0.29, 0.155, 0.09), (0.36, 0.18, 0.085), (0.17, 0.1, 0.07), (0.22, 0.125, 0.08), (0.12, 0.085, 0.07))
+MOULD = ((0.25, 0.27, 0.22), (0.3, 0.35, 0.25), (0.2, 0.26, 0.17), (0.36, 0.39, 0.32), (0.17, 0.2, 0.15))
+OLD_BRICK = (0.62, 0.55, 0.5)
+MOSS = ((0.22, 0.27, 0.12), (0.3, 0.29, 0.15), (0.17, 0.21, 0.1))
 NATURAL = even(SHADOW, PLANK)
 KINDS = {
     "blue-plaster": Kind("town_paint", even(BLUE), bare, posts=True),
@@ -225,6 +330,11 @@ KINDS = {
     "mahogany": Kind("town_paint", even(BURGUNDY), pillars),
     "sooty-brick": Kind("bree_brick", tuple((high, (tone, tone * 0.95, tone * 0.93), BRICK) for high, tone in SOOT), soot_foot),
     "silver-stone": Kind("fornost_silver", even((0.96, 0.96, 0.95), STONE), silver_bands, trim=SILVER, corner=argent_corner),
+    "oak-panel": Kind("town_paint", even((0.3, 0.2, 0.12)), panelled),
+    "rust-tube": Kind("town_paint", even(RUST[2]), tube, flush=True, woodless=True),
+    "mould": Kind("town_paint", even(MOULD[0]), mouldy, flush=True, woodless=True),
+    "old-brick": Kind("bree_brick", even(OLD_BRICK, BRICK), old_bricks, flush=True, woodless=True),
+    "mossy-brick": Kind("bree_brick", even(OLD_BRICK, BRICK), mossy, flush=True, woodless=True),
 }
 
 
@@ -255,6 +365,12 @@ def corner(name: str, kind: Kind) -> Build:
     if kind.corner:
         build.slab((-out, 0.0, -out), (out, B.HIGH - 0.005, out), tone=(1.0, 1.0, 1.0), slot=MARBLE)
         kind.corner(build, out)
+    elif kind.woodless:
+        build.core((-out, 0.0, -out), (out, B.HIGH, out))
+        for way in (-1, 1):
+            for put in (R.front(out, way), R.flank(out, way)):
+                kind.skin(build, put, -out + 0.02, out - 0.02, None)
+        return build
     else:
         build.core((-out, 0.0, -out), (out, B.HIGH, out))
         for way in (-1, 1):

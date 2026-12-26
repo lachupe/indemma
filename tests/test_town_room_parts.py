@@ -23,16 +23,19 @@ SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
 LANE, SMUGGLERS, YARD = "mume:7308041", "mume:8085904", "mume:16383457"
 OFFICE, WORKSHOP, CHANNEL = "mume:7515738", "mume:12282911", "mume:12054246"
 PIT, CORRIDOR, RECEPTION, LANDING = "mume:10680866", "mume:7291808", "mume:16134547", "mume:1391659"
+WAITING, ALLEY, BEND, CHAPMAN, HEAP, ARMOURY = "mume:1535923", "mume:16542074", "mume:12634163", "mume:9636846", "mume:13191146", "mume:2476211"
 SIDES = ("north", "south", "east", "west")
 WALLS = {MEMOIR: ("finish_silver_stone", ("north", "south", "east")), MARQUEE: ("finish_wool", SIDES), MAYOR: ("finish_ochre_board", ("south", "east", "west")),
          RECEPTION: ("tharbad_town", ("south",)), CORRIDOR: ("tharbad_town", ("west",)), WORKSHOP: ("tharbad_town", ()), LANE: ("tharbad_town", ("north", "east", "west")),
-         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("numenorean", ("north",)), PIT: ("numenorean", ()), LANDING: ("mannish", ())}
+         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("numenorean", ("north",)), PIT: ("numenorean", ()), LANDING: ("mannish", ()),
+         WAITING: ("finish_oak_panel", ("west",)), ALLEY: ("numenorean", ()), BEND: ("tharbad_town", ()), ARMOURY: ("tharbad_house", ())}
 WINDOWED = {(OFFICE, "north")}
 LEAVES = {name for name in parts.PARTS if name.startswith("tharbad-leaf-")}
 DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west"),
          LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east"),
          OFFICE: ("west",), WORKSHOP: ("east",), CHANNEL: ("east", "west"),
-         PIT: ("east", "south"), CORRIDOR: ("west",), RECEPTION: ("south",), LANDING: ("north", "south")}
+         PIT: ("east", "south"), CORRIDOR: ("west",), RECEPTION: ("south",), LANDING: ("north", "south"),
+         WAITING: ("north", "south", "west"), ALLEY: ("east", "west"), BEND: SIDES, CHAPMAN: ("north", "east"), HEAP: ("south", "east", "west"), ARMOURY: ("west",)}
 SEWERS = {"mume:16372448": (-1, 0), "mume:13081657": (0, -1), "mume:16528630": (0, 1),
           "mume:7921682": (0, 1), "mume:5132041": (0, 0), "mume:8732902": (0, 0),
           "mume:9322897": (0, 0), "mume:895637": (1, 0), "mume:9380602": (0, 0), "mume:1198024": (-1, 0)}

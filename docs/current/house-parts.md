@@ -190,6 +190,10 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_drape`, `finish_mahogany`, `finish_sooty_brick` | the guards' kitchen 117642, the Grand Hall of Eriador 119463/119464, the forge 117653 |
 | `finish_red_plaster` | the red rooms under Tharbad 11702, 11703, 11704, 11705, 11707. The rooms of a space with no walls of their own words wear the kit of its lowest room with a hand line, so 11614 states the sewers' own `numenorean`. A wall between two rooms is one piece: 11701 sees its north wall red too. The leaf is red plaster and so is the frame of the doorway, flush with the wall, for the hidden door of 11704 |
 | `finish_gapped_board`, `finish_silver_stone` | Fornost's animal market 3859, Arvedui's Memoir Chamber 119654 |
+| `finish_oak_panel` | the Waiting Room 11568 in Tharbad: panels in frames from floor to ceiling, its `outside` the street wall of the town |
+| `finish_rust_tube` | the Tube under Tharbad, 11677 to 11680, 11698 and 11699: rusted plates that curve in at foot and head, with riveted hoops; the south end of 11699 is `finish_old_brick` (`wall_kits_by_side`) |
+| `finish_mould` | the Long, Low-Roofed Tunnel 11617 and 11618: the same curve, grey-green with mould |
+| `finish_old_brick`, `finish_mossy_brick` | the Dead-end Tunnel 11619 and the Intersection 11684, whose green and black doors the kit names too; the shaft 11620 |
 
 Not drawn: the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690. A missing plank of the barn is a dark gap, not a hole one sees through.
 
@@ -203,6 +207,10 @@ What a kit cannot say, because it dresses all walls alike and shares its corner 
 | `town_coach_shed` | the coach shed at the city wall west of West Alley 119658 in Tharbad, its painted timetable above the door |
 | `town_pigeon_holes` | seventeen, side by side, line the four walls of Tharbad's Mail Office 11566 from floor to ceiling. The desk stands by hand too, since the room is 8 m wide |
 | `town_knife_wall` | the north wall of the Humble Workshop 11580 |
+| `town_blue_tapestry` | the east wall of the Waiting Room 11568 |
+| `town_blood_streaks` | the walls of the Black Blood Alley 11515 and 11500: streaks without a backing |
+| `town_weapon_heap` | the north-east corner of a Small Yard 11555 |
+| `town_armour_wall` | the wall behind the counter of the Armoury 11497 |
 | `town_drain_pipe` | the south wall of the channel under Tharbad's East Gate 11590, sewage falling from it to the water |
 | `town_window` | the north wall of Tharbad's Reception 11559 |
 | `town_dock`, `town_canoe` | the Small Landing 11640: the dock stands dry at the south wall beside the arch to the water, two canoes before it |
