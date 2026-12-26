@@ -84,3 +84,7 @@ Caras Galadhon at feat/lorien-city-1224 @ bc85e492e4 (pushed, main merged). Chec
 ## The user's word on bridge 21966, 2026-12-25
 
 Asked in chat: "may the Graceful Bridge in Lórien (room 21966) become the white stone bridge? Its text says cut out of white stone, polished and inlaid with silver strands. I recommend yes." The user: "Sure". So 21966 gets lorien_stone_bridge in place of br1219_elven_ornate (ADR 0332). Only this room.
+
+## Main and miniature, 26 Dec
+
+Full-size Lórien city work including open sides at 1472ee94eb is on main. The separate miniature on feat/lorien-small-1225 @ bf0d4ffeb7 is with the coordinator for assembly. Kept open pending visual acceptance.
