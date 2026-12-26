@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY Stage C"
 verification: {"test": "fill_facts_wait_smoke"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "fill_facts_wait_smoke"
 deep_check: "frame_land_made_up_smoke"
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage C"]
+stage: "in-progress"
+branch: "fix/agy-stage-c"
+worktree: "mume3d-agy-stage-c"
+stage_note: "Verified ownership paths, isolated regression work"
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage C", "machine": "archalpha", "worktree": "mume3d-agy-stage-c", "branch": "fix/agy-stage-c", "started": "2026-12-26T08:09:43Z"}
 ---
 
 # FIX.1806 — Protect worker-visible world caches and build counters
