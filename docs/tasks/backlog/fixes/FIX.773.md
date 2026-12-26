@@ -88,3 +88,7 @@ Capture lines: `mapedit679:104164:side:north`
 ## Hedges 2026-12-23 (Stabilize)
 
 Five sides whose rooms name a hedge get a hand line on fix/1547-hand-sides-lay-1223 @ fc231f8afc: 116831 west, 5954 south, 5955 south, 98768 east, 98768 north. No general rule: it would change 12 sides, 2 against their words, 2 doubtful (storage topics/stabilize-1223/hedge-sides.md). Still open: 104163 north (a line re-chains 104164, 104165 and 3413, which lay the hedge today, so it needs a line that keeps its own course), 15742 south (re-chains a long run, fences become marsh pools), 118011 north (MAPEDIT.678 already names it).
+
+## 2026-12-27
+
+Released by the mapedit-orphans session: the room-hedge part (MAPEDIT.679) is on branch claude/mapedit-orphans-1227-abd506; the one drawn dike body of this ticket is not started.
