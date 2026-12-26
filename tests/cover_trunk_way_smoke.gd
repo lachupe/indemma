@@ -7,6 +7,9 @@ const WEST: int = -4
 const NORTH: int = 3
 const CELLS: int = 8
 const PATH_X: float = 3.0
+const SECOND_X: float = -4.0
+const SECOND_HALF: float = 1.0
+const SECOND_HOLD: float = 1.5
 const TOLERANCE: float = 0.05
 const WATER_EDGE: float = -2.0
 const WATER_LEVEL: float = 1.5
@@ -38,6 +41,7 @@ func run() -> void:
 	check(stood == rows, "a trunk near a path lies beside it and is not lost: %d of %d stand" % [stood, rows])
 	check_walked_line(settle)
 	check_water_edge(settle_on_path(true))
+	check_second_route(settle_on_path(false, true))
 	print("Cover trunk way smoke: %d checks" % checks_run)
 	end_test(0)
 
@@ -77,7 +81,23 @@ func check_water_edge(settle: CoverSettle) -> void:
 	check(wet == 0, "no lying trunk reaches into the water: %d of %d do" % [wet, stood])
 	check(stood == 49, "a trunk near the water lies on the bank: %d of 49 stand" % stood)
 
-func settle_on_path(flooded: bool = false) -> CoverSettle:
+func check_second_route(settle: CoverSettle) -> void:
+	var across: int = 0
+	var stood: int = 0
+	for i: int in range(7):
+		for j: int in range(7):
+			var made: Array = settle.settle_row(trunk_at(Vector2(i * 0.5 - 2.5, j - 3.0), (i * 7 + j) * 0.6, ValueHash.cell(i, j, 11)))
+			if made.is_empty():
+				continue
+			stood += 1
+			for at: Vector2 in ground_points(made):
+				if absf(at.x - SECOND_X) < SECOND_HALF - TOLERANCE:
+					across += 1
+					break
+	check(across == 0, "no lying trunk reaches a second route its centre cannot see: %d of %d do" % [across, stood])
+	check(stood > 0, "a trunk between two routes lies between them")
+
+func settle_on_path(flooded: bool = false, second: bool = false) -> CoverSettle:
 	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
 	surface.west = WEST
 	surface.south = NORTH - CELLS + 1
@@ -99,23 +119,25 @@ func settle_on_path(flooded: bool = false) -> CoverSettle:
 	var layout := MapLayout.new(MapCatalogue.new())
 	layout.ground = GroundHeight.new()
 	layout.ground.land = GroundLand.of_surface(surface)
-	var painted: Array = [null, Vector2i.ZERO] if flooded else path_images(per)
+	var painted: Array = [null, Vector2i.ZERO] if flooded else path_images(per, second)
 	return CoverSettle.new("cover", layout, {}, surface, painted, Vector3i.ZERO, Vector3.ZERO, false, CoverSettle.look_table(), {})
 
-func path_images(per: int) -> Array:
+func path_images(per: int, second: bool = false) -> Array:
 	var size: int = CELLS * per
 	var paint := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
 	var ways := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
 	var half: float = CoverSettle.PATH_TRAIL_HALF
 	for u: int in range(size):
 		var x: float = ((u + 0.5) / per + WEST - 0.5) * Grid.SIZE
-		var away: float = PATH_X - x
-		var share: float = clampf(absf(away) / (CoverSettle.PATH_SPREAD * half), 0.0, 1.0)
+		var other: bool = second and absf(SECOND_X - x) < SECOND_HOLD
+		var away: float = (SECOND_X if other else PATH_X) - x
+		var wide: float = SECOND_HALF if other else half
+		var share: float = clampf(absf(away) / (CoverSettle.PATH_SPREAD * wide), 0.0, 1.0)
 		var held: bool = absf(away) <= 7.0
 		for v: int in range(size):
 			paint.set_pixel(u, v, Color(0.0, share, 0.5 if share < 1.0 else 0.0, 0.0))
 			ways.set_pixel(u, v, Color((CoverSettle.PATH_WAY_CENTRE + away * CoverSettle.PATH_WAY_OFFSET) / 255.0 if held else 1.0,
-				CoverSettle.PATH_WAY_CENTRE / 255.0 if held else 1.0, half * CoverSettle.PATH_WAY_WIDTH / 255.0 if held else 0.0,
+				CoverSettle.PATH_WAY_CENTRE / 255.0 if held else 1.0, wide * CoverSettle.PATH_WAY_WIDTH / 255.0 if held else 0.0,
 				1.0 if held else 0.0))
 	return [paint, Vector2i.ZERO, ways]
 
