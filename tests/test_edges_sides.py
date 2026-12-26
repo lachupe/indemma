@@ -408,6 +408,18 @@ class TheFinishTheWordsName(MadeUpSides):
         self.assertEqual([model["finish"] for model in shown], [[0.5, 0.6, 0.7]] * 2)
         self.assertEqual(self.models(a="tin", secret=True), shown)
 
+    def test_a_shared_metal_finish_applies_to_a_kits_own_leaf_and_to_material_iron(self):
+        shared = dict(KITS, finishes={"iron": [0.38, 0.4, 0.43], "bronze": [0.62, 0.53, 0.4]})
+        with mock.patch.object(wall_kits, "table", return_value=shared):
+            for said, mat, expected in (({"a": "iron"}, "iron", [0.38, 0.4, 0.43]),
+                                        ({"b": "bronze"}, "iron", [0.62, 0.53, 0.4]),
+                                        ({}, "iron", [0.38, 0.4, 0.43])):
+                found = lambda step, rid, direction, s=said: {"kind": "door", "look": "", "material": s.get("a" if rid == "1" else "b", ""), "said": "stated"}
+                with mock.patch.object(way_sides.doors, "door_read", found):
+                    row = self.row(way_kind="door", doorway={"piece": "gate", "of": "gate", "kit": "hall", "opening": SQUARE},
+                                   kit_a=WEAR, kit_b=WEAR, door=door(leaf="kit", material=mat))
+                self.assertEqual([row["leaf"]["per_face"][f]["model"]["finish"] for f in ("a", "b")], [expected] * 2, (said, mat))
+
 
 class TheLeafFittedToTheOpening(MadeUpSides):
     def gated(self, opening, stands="gate", **more):

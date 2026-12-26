@@ -47,6 +47,7 @@ FURNITURE_PIECES = (
 )
 LEAF_MATERIAL = {"thicket": "growth", "branches": "growth", "log": "growth", "growth": "growth", "boulder": "rock", "heap": "rock",
                  "plug": "rock", "inlay": "rock", "rockdoor": "rock", "burrow": "earth", "cloth": "cloth", "carpet": "cloth"}
+METAL_MATERIALS = ("iron", "metal", "steel", "bronze", "brass", "silver", "copper", "gold")
 WAY_ONLY_NAMES = "^passage(?:way)?s?$"
 WORD_LEAVES = {"growth": "thicket", "cloth": "cloth", "rock": "boulder"}
 BUILT_LEAVES = ("plank", "kit", "pair", "timber_gate", "slab")
@@ -419,6 +420,11 @@ def material_of(facts, leaf, by):
     if made:
         by["material"] = "the leaf %s" % leaf
         return made
+    said_metal = next((str(row.get("material", "")).lower() for row in facts.get("words", ())
+                       if str(row.get("material", "")).lower() in METAL_MATERIALS), "")
+    if said_metal:
+        by["material"] = "a metal in the rooms' words (%s, door_reads)" % said_metal
+        return "iron"
     if leaf in ("slab", "kit", "pair") and (str(kit.get("family", "")) == "natural" or str(door.get("family", "")) == "rock"):
         by["material"] = "a leaf of the wall's natural rock (the face's kit family)"
         return "rock"

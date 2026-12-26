@@ -48,7 +48,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 				(not secret or found) and not material in STONY and not material in ["iron", "metal"])
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
-				kind, material, seat_depth(leaf))
+				kind, material, seat_depth(leaf), found)
 		"slab":
 			# The wall it is cut from: the row's leaf.slab (its face's kit and family), else the side's own.
 			var wall: Dictionary = leaf.get("slab", {}) as Dictionary if leaf.get("slab") is Dictionary else {}
@@ -116,7 +116,7 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
-		material: String, depth: float) -> bool:
+		material: String, depth: float, found: bool = false) -> bool:
 	if leaf == "portcullis" and model.has("lift_frame"):
 		var gate := MeshInstance3D.new()
 		gate.name = "LeafPiece"
@@ -154,7 +154,10 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true
 	if leaf == "kit" and CaveKit.door_leaf() != null:
-		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony)
+		var kit_finish: Array = TypedRead.arr(model, "finish")
+		if kit_finish.is_empty() and (not secret or found) and material in ["iron", "metal"]:
+			kit_finish = [0.38, 0.4, 0.43]
+		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony, kit_finish)
 		return true
 	return false
 

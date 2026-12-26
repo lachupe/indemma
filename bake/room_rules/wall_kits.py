@@ -322,6 +322,11 @@ def plain_leaves():
     return table().get("plain_leaves", [])
 
 
+def finishes():
+    reads.touch(part_token("finishes"))
+    return table().get("finishes", {})
+
+
 def leaf_of(kit, name="", gate=""):
     held = row(kit)
     made_for = held.get("gate_leaves", {}).get(gate)

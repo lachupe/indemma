@@ -37,10 +37,21 @@
 		"iron_gate": {"file": "mannish/gate-leaf-iron", "size": [1.32, 2.8, 0.12], "pair": true},
 		"timber_gate": {"file": "timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
 	},
+	"finishes": {
+		"iron": [0.38, 0.4, 0.43],
+		"metal": [0.42, 0.44, 0.47],
+		"steel": [0.56, 0.59, 0.63],
+		"bronze": [0.62, 0.53, 0.4],
+		"brass": [0.72, 0.62, 0.38],
+		"silver": [0.8, 0.83, 0.86],
+		"copper": [0.68, 0.45, 0.36],
+		"gold": [0.82, 0.72, 0.4]
+	},
 	"plain_leaves": [
 		{"cave": true, "people": ["orc"], "materials": ["timber", ""], "file": "orcish/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
 		{"cave": true, "materials": ["rock", "stone"], "file": "../props/meshy-openings/Door_Leaf_Stone_Slab", "size": [1.35, 2.4, 0.29], "pair": false},
-		{"materials": ["timber"], "file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
+		{"materials": ["timber", "iron"], "file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
+		{"materials": ["iron"], "file": "dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false},
 		{"materials": ["timber"], "file": "../props/meshy-openings/Door_Leaf_Planks", "size": [1.1, 2.2, 0.31], "pair": false}
 	],
 	"look_leaves": {"timber": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}, "logs": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}},

@@ -206,9 +206,15 @@ def gate_of(e):
     return str(part(e, "doorway").get("of", ""))
 
 
-def finish_of(step, e, leaf):
+def finish_of(step, e, leaf, material=""):
+    finishes = leaf.get("finishes") or wall_kits.finishes()
+    if not finishes:
+        return None
     said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
-    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
+    found = next((finishes[metal] for metal in said if metal in finishes), None)
+    if found is not None:
+        return found
+    return finishes.get(material) if material else None
 
 
 def in_cave(e):
@@ -276,12 +282,12 @@ def plain_leaf(step, leaf, opening, door, e):
     return None
 
 
-def model_entry(step, kit, own, gate, e):
+def model_entry(step, kit, own, gate, e, material=""):
     model = {"kit": kit, "file": wall_kits.leaf_path(own), "size": [kit_face.written(float(np.float32(v))) for v in own["size"]],
              "pair": bool(own.get("pair", False))}
     if gate:
         model["gate"] = gate
-    finish = finish_of(step, e, own)
+    finish = finish_of(step, e, own, material)
     if finish:
         model["finish"] = finish
     return model
@@ -330,24 +336,24 @@ def square_leaf(step, leaf, opening, e):
             continue
         width = kit_face.written(round(height * float(got["width"]) / float(got["height"]), 2))
         if height >= SQUARE_LEAST_HEIGHT and width >= SQUARE_LEAST_WIDTH:
-            return {"opening": dict(opening, shape=SQUARE_SHAPE, width=width), "model": model_entry(step, "", own, "", e),
+            return {"opening": dict(opening, shape=SQUARE_SHAPE, width=width), "model": model_entry(step, "", own, "", e, material),
                     "by": "WallKits.plain_leaves() by people and material: a square leaf where the cave shell draws the door"}
     return None
 
 
-def seat_details(step, kind, named, door, e, f, by, fallback=None):
+def seat_details(step, kind, named, door, e, f, by, fallback=None, material=""):
     wear = part(e, "kit_" + f)
     got = {}
     if kind == "kit":
         if fallback is not None:
-            got["model"] = model_entry(step, fallback["kit"], fallback["leaf"], fallback["gate"], e)
+            got["model"] = model_entry(step, fallback["kit"], fallback["leaf"], fallback["gate"], e, material)
             by["leaf_model"] = fallback["by"]
         else:
             kit = door_kit(door, wear)
             gate = gate_of(e)
             own = wall_kits.leaf_of(kit, named, gate)
             if own is not None:
-                got["model"] = model_entry(step, kit, own, gate if gate in wall_kits.row(kit).get("gate_leaves", {}) else "", e)
+                got["model"] = model_entry(step, kit, own, gate if gate in wall_kits.row(kit).get("gate_leaves", {}) else "", e, material)
                 by["leaf_model"] = "WallKits.leaf_of() of the kit and the door's name, per face"
     elif kind == "slab":
         got["slab"] = {"kit": str(wear.get("kit", "")), "family": str(wear.get("family", ""))}
@@ -370,7 +376,8 @@ def leaf_details(step, leaf, door, e, by, fallback=None):
             leaf["growth"] = {"style": str(growth.get("style", "")), "tall": growth.get("tall", 0.0), "thorny": bool(growth.get("thorny", False))}
     if kind in SEATED:
         plain = bool(leaf.get("plain", False))
-        leaf["per_face"] = {f: {} if plain else seat_details(step, kind, named, door, e, f, by, fallback) for f in FACES if str(e.get(f, ""))}
+        material = str(leaf.get("material", ""))
+        leaf["per_face"] = {f: {} if plain else seat_details(step, kind, named, door, e, f, by, fallback, material) for f in FACES if str(e.get(f, ""))}
     if kind in CARVED and str(door.get("model", "")):
         leaf["carved"] = {"file": str(door["model"]), "named": named}
         by["leaf_carved"] = "data/door_models.json by the door's name (EdgeWays' door record `model`)"

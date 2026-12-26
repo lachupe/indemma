@@ -224,7 +224,7 @@ static func door_open(view: MapRoomView, direction: String) -> bool:
 ## In a cave's mouth it hangs in the hole of the rock, cut to what that leaves clear (`clear`, as
 ## WayOpening gives it: half the width, the leaf's top, and half the depth).
 static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D, secret: bool,
-		clear: Vector3, own_colour: bool = false) -> void:
+		clear: Vector3, own_colour: bool = false, finish: Array = []) -> void:
 	var mesh: Mesh = CaveKit.door_leaf()
 	# Shut, jamb to jamb and up to the crown of the opening (shut_clear()): a rebate's width of gap at every edge showed as
 	# a lit slot round the door (FIX.261); an arched opening's round keeps the leaf's top corners in its stone.
@@ -239,7 +239,9 @@ static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 	# its iron banding, which the pack colours lavender.
 	var source := mesh.surface_get_material(0) as StandardMaterial3D
 	var material: ShaderMaterial = Palette.shade(source, view.kit_tint * Color(1.0, 0.88, 0.74), view.kit_saturation)
-	if secret:
+	if finish.size() == 3:
+		material = Palette.shade(source, Color(finish[0], finish[1], finish[2]), 0.0)
+	elif secret:
 		material = Palette.shade(source, (WallKits.OWN_COLOUR if own_colour else view.kit_tint) * Color(0.74, 0.80, 0.80), 0.0)
 	var leaf := MeshInstance3D.new()
 	leaf.name = "DoorLeaf"
