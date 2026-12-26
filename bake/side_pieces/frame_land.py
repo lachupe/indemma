@@ -697,8 +697,8 @@ def course_cliffs(course, rooms, beyond, x, y):
             free = max(min((stop - end) * sign for stop in stops), 0.0) * cell
             wander = np.minimum((face_line.WANDER + face_line.toward(x * cell, y * cell, low)) / 2.0, free)
             gone = np.maximum((run - end) * sign * cell - wander, 0.0)
-            fall = max(FACE_BACK, seg["rise"] / max(free - face_line.WANDER, 1e-6))
-            by = np.where((gone > 0.0) & (out * cell <= lip), -np.inf, by - gone * fall)
+            sheer = max(seg["rise"] - FACE_BACK * (free - face_line.WANDER), 0.0)
+            by = np.where((gone > 0.0) & (out * cell <= lip), -np.inf, by - gone * FACE_BACK - np.where(gone > 0.0, sheer, 0.0))
         rock = np.where(past > 0.0, by - np.maximum(past - FACE_HOLD, 0.0) * FACE_BACK, np.minimum(by, 0.0))
         lift = np.where(out > foot, np.maximum(lift, rock), lift)
     return lift
