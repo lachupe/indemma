@@ -85,3 +85,7 @@ Built on feat/orc-pit-chasm-776-1226 @ 0298e0fcae, pushed, not gated, not review
 ## Further orc places, 26 December
 
 Orc places measured twice: by the rooms' words and, at the user's wish ("Check places where orc mobs are known to be, just in case"), by recorded mobs (knowledge readings/orc-caves-2026-12-25/mob-census.txt). In work: outposts (orkish, hidden, blackened), holds (dilapidated hut, Ettenmoors barracks, small dens), the troll caves with goblins in 18 rooms, seven homes found only by mobs (savage-garden, concealed-fort-in-the-rock, small-cave-5, entering-a-damp-chamber, ruins-of-a-building, smelly-chamber, dirty-cave, and the wolf-rider's den a-wolf-den), four models (forge, anvil, alarm bell, rack), and a study of Moria's orc quarters (120 rooms with orcs seen, 145 named in words).
+
+## Orc places round, 26 December 14:10
+
+feat/orc-places-776-1226 @ 1c25643812 (on dress-3 358960903c): outposts, holds and dens, troll caves, homes found by mobs, four new models. Proofread row by row by the main session; 418 readings and props tests green. Open: model_stand_ins.json for the four models (needs one Godot run after the package), store push of the four models, independent review, landing gate, pictures after the bake. In work: job 27 forges and racks plus rock check, job 28 Goblin-town's rest, FEAT.799 Moria. Rule faults filed: FIX.1899, FIX.1901, FIX.1902, FIX.1903.
