@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings from FIX.1789
+
+Found 2026-12-26 by the laptop session on FIX.1789, from the kept bake (no fault of a hand height). Water room, side, level, ground behind: 71268 east 9.30, 8.21 (forest road 8777 at 8.20); 708 east 25.39, 24.47 (forest 693 at 21.75); 110809 east 24.25, 22.93 (forest 110801 at 20.12; the words say a steep gorge, so read them first). Cause as found, to be checked: bake/land/bank_levels.py bank_floors() looks only at rooms that share a side with the water, so these rooms never count as its bank. Done when: no dry room beside a water reach stands under its level unless the words say so, with the whole-map count before and after. Table: laptop storage/bugfix-1226/1789-findings.md.
