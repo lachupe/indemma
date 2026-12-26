@@ -11439,7 +11439,7 @@
    "sees": "the figure walks through the door that is drawn: where a drawer stood an opening away from the side's middle or inside the room (a front stood by the bake or placed by the layout footprint, a mouth or door stood at its side and then set aside along it at the bake's seat, a model seated in a knob of rock), the walk out, the arrival and the doorway of a walk between two spaces go to that door; a hidden way tells nothing before it is found",
    "stage": "game runtime",
    "owner": "src/runtime/world/model_footing.gd",
-   "record": "the meta `drawn_opening` (ModelFooting.DRAWN_OPENING) {room, side, at: the room's own units} on the drawer's space root, never shipped: written by src/runtime/world/model_footing.gd:stand_back (a model seated in a knob) and src/runtime/world/building_front.gd:keep_opening (called by stand() for bake-stood fronts and record_opening() for layout-footprint fronts and for a cave's or door's model stood at its side (ModelFooting.AT_SIDE, kinds ModelFooting.INSET_ICONS) whose door is not in the side's middle, an inset's door being its opening's middle, not its box's, and a model with a door leaf's the leaf's middle (PortalIcon.DOOR_LEAF_MIDDLE: the front face's leaves as data/model_doors.json names them, measured on the placed mesh), where such a model stood at its side is recorded too; no record where its door is in the middle and outside the walk's reach, where its place lies outside the room, or for a layout-footprint front with no real door or mouth whose face is not inside the walk's reach and whose face's window.at does not lie at the drawn door (SidePieces.window_spot()): its walk keeps way.window_at; and none where the drawn door lies at or past the side's corner, which is no door to walk beside: the walk keeps the side's own opening, SidePieces.opened_door()). It holds only while the space is built; else the reader (walker.gd:way_opening, asked by the walk out, the arrival and crossing_door()) takes way.house_front, and where there is none way.window_at; at a hidden way not yet found it takes neither record nor front, except for the player's own arrival (walker.gd:own_opening), who came through it. The bake form (the bake writes the face's opening from the drawn final place) is not made",
+   "record": "the meta `drawn_opening` (ModelFooting.DRAWN_OPENING) {room, side, at: the room's own units} on the drawer's space root, never shipped: written by src/runtime/world/model_footing.gd:stand_back (a model seated in a knob) and src/runtime/world/building_front.gd:keep_opening (called by stand() for bake-stood fronts and record_opening() for layout-footprint fronts and for a cave's or door's model stood at its side (ModelFooting.AT_SIDE, kinds ModelFooting.INSET_ICONS) whose door is not in the side's middle, an inset's door being its opening's middle, not its box's, and a model with a door leaf's the leaf's middle (PortalIcon.DOOR_LEAF_MIDDLE: the front face's leaves as data/model_doors.json names them, measured on the placed mesh), where such a model stood at its side is recorded too; no record where its door is in the middle and outside the walk's reach, where its place lies outside the room, or for a layout-footprint front with no real door or mouth whose face is not inside the walk's reach and whose face's window.at does not lie at the drawn door (SidePieces.window_spot()): its walk keeps way.window_at; and none where the drawn door lies at or past the side's corner, which is no door to walk beside: the walk keeps the side's own opening, SidePieces.opened_door()). It holds only while the space is built; else the reader (walker.gd:way_opening, asked by the walk out, the arrival and crossing_door()) takes way.house_front, and where there is none way.window_at; a house front that a body coming from the room's middle meets before the drawn opening wins over it (the opening lies behind the house); at a hidden way not yet found it takes neither record nor front, except for the player's own arrival (walker.gd:own_opening), who came through it. The bake form (the bake writes the face's opening from the drawn final place) is not made",
    "readers": [
     "src/runtime/app/walker.gd"
    ],
@@ -11454,11 +11454,29 @@
    "state": "settled"
   },
   {
+   "id": "way.house_before",
+   "sees": "a house that stands before a side's window has its front in the layout wherever its drawn middle falls, inside the room's cell, on its edge or past it",
+   "stage": "bake layout",
+   "owner": "bake/layout_py/space_doors.py:write_way_fronts",
+   "record": "data/world layout doors.way_fronts {room: {side: {space, at, size: the room's own units from its middle}}}: every front way and further way of a space that is not hidden, no legend door and not footprinted by its own cells, whose front fit stands on the way's line, before the room's middle and starting inside the room's cell, the room being of the space's frame by the layout's room space. It stands beside the record's `inside` clause (space_doors.py:inner_footprint), which still alone decides the side records, the side doors and the floor kept clear",
+   "readers": [
+    "src/shared/map/space_claims_read.gd:house_front"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_window_clear.py"
+   ],
+   "drawn_check": "tests/test_way_window_clear.py: on the baked layout every way into a house standing before it has a way front or an inner footprint; tests/house_door_point_smoke.gd: the figure's walk to the named doors stops before the house",
+   "ticket": "FIX.1814",
+   "state": "settled"
+  },
+  {
    "id": "way.house_front",
    "sees": "where a house stands inside its room before a side's window and no drawer wrote where it drew the opening, the walk out, the arrival and the doorway of a walk between two spaces stop at the house's front, not behind it at the window; a hidden way tells nothing about others before it is found, while the player's own arrival, who came through it, stops at the front",
    "stage": "game runtime",
    "owner": "src/runtime/app/walker.gd:footprint_front",
-   "record": "data/world layout frames: the fronting space's inner footprint (src/shared/map/space_claims_read.gd:inner_footprint)",
+   "record": "the house before the window (src/shared/map/space_claims_read.gd:house_front): the fronting space's inner footprint (inner_footprint), else the layout's way front (way.house_before)",
    "readers": [
     "src/runtime/app/walker.gd:own_opening",
     "tools/model_door_check.gd"

@@ -25,6 +25,7 @@ PATHS = {
     "meta/water_flow/flows": ROOM, "meta/water_pace": ROOM,
     "layout/buildings/clusters": ROOM, "layout/buildings/keys": ROOM, "layout/buildings/holes": SPACE,
     "layout/doors/door_only": ROOM, "layout/doors/portals_from": ROOM, "layout/doors/side_doors": ROOM, "layout/doors/way_doors": ROOM,
+    "layout/doors/way_fronts": ROOM,
     "layout/falls": ROOM, "layout/found_moves/under": ROOM, "layout/framed_sides": ROOM,
     "layout/frames/frame_of": ROOM, "layout/frames/fronts_from": ROOM, "layout/frames/group_of": ROOM, "layout/frames/incoming": ROOM,
     "layout/land/bridges": ROOM, "layout/land/decks": ROOM, "layout/land/elevation": ROOM, "layout/land/elevation_records": ROOM,
@@ -81,6 +82,7 @@ TYPES = {
     "SpaceDoors": {
         "side_doors": {EACH: {EACH: {"space": NAME}}}, "side_cells": {EACH: {EACH: NAME}},
         "way_doors": {EACH: {EACH: {"space": NAME}}}, "door_only": {EACH: {EACH: NAME}}, "portals": _PORTAL, "portals_from": _PORTAL,
+        "way_fronts": {EACH: {EACH: {"space": NAME}}},
     },
 }
 _TUPLES = {gv.Vector2: "v2", gv.Vector2i: "v2i", gv.Vector3: "v3", gv.Vector3i: "v3i", gv.Vector4: "v4", gv.Color: "c", gv.Rect2: "r2",

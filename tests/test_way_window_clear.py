@@ -46,8 +46,8 @@ class TheHouseStandingBeforeAWay(unittest.TestCase):
         self.assertEqual(list(found), ["1"])
         entry = found["1"][SIDES.index("north")]
         self.assertEqual(entry["space"], SPACE)
-        self.assertEqual((entry["at"].x, entry["at"].y), (0.0, 0.5 * grid.CELL_UNITS))
-        self.assertEqual((entry["size"].x, entry["size"].y), (0.5 * grid.CELL_UNITS, 0.4 * grid.CELL_UNITS))
+        for found_value, expected in ((entry["at"].x, 0.0), (entry["at"].y, 0.5), (entry["size"].x, 0.5), (entry["size"].y, 0.4)):
+            self.assertAlmostEqual(found_value, expected * grid.CELL_UNITS, places=5)
 
     def test_a_house_not_before_the_way_is_not(self):
         for name, at, said in (("past the cell", (0.0, 0.75), {}), ("behind the middle", (0.0, -0.3), {}), ("off the line", (0.3, 0.4), {}),
@@ -102,6 +102,8 @@ class EveryWayIntoAHouseOnTheMap(unittest.TestCase):
             self.skipTest("no baked world")
         layout = stored()
         frames, doors, rects = layout["frames"], layout["doors"], layout["rects"]
+        if "way_fronts" not in doors:
+            self.skipTest("the world was baked before the way fronts (NEEDS BAKE)")
         local = {str(k): v for k, v in layout["places"]["local"].items()}
         rooms = {str(room.id): room for room in mapxml.rooms_of(mapxml.default_map())}
         frame_of = {str(k): world_name(v) for k, v in frames["frame_of"].items()}

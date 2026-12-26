@@ -102,6 +102,10 @@ static func inner_footprint(layout: MapLayout, id: String, side: int) -> Diction
 			return {"space": space, "at": -(fit["toward"] as Vector2), "size": (fit["size"] as Vector2) * Grid.SIZE}
 	return {}
 
+static func house_front(layout: MapLayout, id: String, side: int) -> Dictionary:
+	var inner: Dictionary = inner_footprint(layout, id, side)
+	return inner if not inner.is_empty() else (layout.doors.way_fronts.get(id, {}) as Dictionary).get(side, {})
+
 static func building_beside(layout: MapLayout, id: String, side: int) -> bool:
 	if layout.frames.spaces.is_empty():
 		return false

@@ -17,6 +17,7 @@ var way_doors: Dictionary[String, Dictionary] = {}
 ## The sides of rooms that are nothing but a door into a legend's home (SpaceSchema.door_only(),
 ## SpaceEntries.place_side_doors()): {room: {side: space}}.
 var door_only: Dictionary[String, Dictionary] = {}
+var way_fronts: Dictionary[String, Dictionary] = {}
 ## The Portals of each space, the front first (SpaceEntries.list_portals(), portals_of()), and the same Portals by the
 ## room outside each is taken from (portals_from()).
 var portals: Dictionary[StringName, Array] = {}
@@ -32,6 +33,7 @@ func reset() -> void:
 	portals.clear()
 	portals_from.clear()
 	front_ways.clear()
+	way_fronts.clear()
 
 ## What place_side_doors() starts from.
 func clear_doors() -> void:
@@ -39,6 +41,7 @@ func clear_doors() -> void:
 	side_cells.clear()
 	way_doors.clear()
 	door_only.clear()
+	way_fronts.clear()
 
 ## A space's main way in, as apply_spaces() read it (record["front"]).
 func set_front_way(space: StringName, way: Dictionary) -> void:
