@@ -640,6 +640,17 @@ class KitWalls(unittest.TestCase):
             self.assertTrue(all(p.role in sk.ROLES for p in r["pieces"].get(key) or ()), key)
         self.assertEqual(r["course"], [])
 
+    def test_a_kit_wall_stands_on_its_own_rooms_floor_beside_a_room_a_wall_higher(self):
+        rows = {"low": (201, 4.6), "high": (200, 9.2), "under_low": (201, 0.0), "under_high": (200, 0.0)}
+        rooms = {rid: [x - 0.5, 80 - 0.5, 1.0, 1.0, 0, floor, 1.0, "kkkk"] for rid, (x, floor) in rows.items()}
+        edges = [dict(closed("low", side), kit_a=tk.face(built=False)) for side in ("north", "south", "west")]
+        framed = laid({"frames": {HOUSE: {"kind": "portal", "rooms": rooms}}, "edges": edges}, {rid: fact("FOREST") for rid in rows})
+        pieces = kit_pieces(framed)
+        for e in edges:
+            self.assertTrue(pieces.get(e["key"]), e["key"])
+            for p in pieces[e["key"]]:
+                self.assertAlmostEqual(p.z, 4.6, delta=0.1, msg=e["key"])
+
     def test_a_door_in_a_kit_wall_is_its_arch_and_the_leafs_entrance(self):
         table, facts = house_frame()
         key = "h0r0:east|h0r1:west"
