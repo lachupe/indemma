@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "instance_cache_smoke passes with the objects left at exit back near 19"}
+topic_plan: "self"
+fast_check: "a smoke that frees a session's readers and sees them gone"
+deep_check: "instance_cache_smoke"
 ---
 
 # FIX.1767 — The PK switch and its callbacks hold each other alive, so the session's readers leak at exit
