@@ -548,6 +548,29 @@ def lined(parts, cut, whole, rects, direction):
     return out
 
 
+def without_flaps(parts):
+    """`parts` without the triangles that lie back to back on the same three points of the file's grid: cut_shafts() draws two corners of the
+    opening's edge onto one spot at its corner, and the two triangles between them close on each other and bound nothing."""
+    from bake.tiles import pack
+    out = {}
+    for name, (v, n, tri) in parts.items():
+        tri = np.asarray(tri).reshape(-1, 3)
+        used, at = np.unique(tri, return_inverse=True)
+        spot = np.unique(np.rint(v[used] * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)[at].reshape(-1, 3)
+        whole = np.flatnonzero((spot[:, 0] != spot[:, 1]) & (spot[:, 1] != spot[:, 2]) & (spot[:, 2] != spot[:, 0]))
+        _u, first, count = np.unique(np.sort(spot[whole], axis=1), axis=0, return_inverse=True, return_counts=True)
+        first, drop = first.reshape(-1), []
+        for k in np.flatnonzero(count > 1):
+            sides = {True: [], False: []}
+            for t in whole[first == k]:
+                a, b, c = spot[t]
+                sides[bool((a < b) ^ (b < c) ^ (c < a))].append(t)
+            for pair in zip(*sides.values(), strict=False):
+                drop.extend(pair)
+        out[name] = (v, n, np.delete(tri, drop, axis=0)) if drop else parts[name]
+    return out
+
+
 def opened(whole, place, storey):
     """`whole`, mesh parts of `storey` or of a piece of it, with a way down's shaft cut through ground and lid and a way up's opening through
     the ceiling (cut_shafts(), B10b, B10c, ADR 0185: the one place the vertical ways' footprint is cut, at the spot the way records give),
@@ -555,7 +578,7 @@ def opened(whole, place, storey):
     downs = [box for _k, box in shaft_boxes(place, storey)]
     ups = [box for _k, box in up_boxes(place, storey)] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
     parts = cut_shafts(cut_shafts(whole, downs), ups, CEILING_PARTS)
-    return lined(lined(parts, parts, whole, downs, "down"), parts, whole, ups, "up")
+    return without_flaps(lined(lined(parts, parts, whole, downs, "down"), parts, whole, ups, "up"))
 
 
 def seated(place):

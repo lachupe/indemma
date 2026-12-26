@@ -112,6 +112,14 @@ class SmallHoles(unittest.TestCase):
             f = StoreyField(p, 0)
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], at)
 
+    def test_two_triangles_back_to_back_bound_nothing_and_go(self):
+        v = np.array([(0.0, 3.0, 0.0), (2.0, 3.0, 0.0), (0.0, 3.0, 2.0), (2.001, 3.001, 0.0), (5.0, 3.0, 5.0)])
+        flap, twice, other = [(0, 1, 2), (0, 2, 3)], [(0, 1, 2), (0, 3, 2)], (1, 4, 2)
+        for tri, left in ((flap + [other], [other]), (twice, twice), ([(0, 1, 2), other], [(0, 1, 2), other]), ([(2, 0, 1), (3, 0, 2)], []),
+                          ([(1, 3, 0), (3, 1, 0)], [(1, 3, 0), (3, 1, 0)])):
+            kept = ways.without_flaps({"ceiling": (v, v, np.array(tri))})["ceiling"][-1]
+            self.assertEqual([tuple(row) for row in kept.tolist()], left, tri)
+
 
 if __name__ == "__main__":
     unittest.main()
