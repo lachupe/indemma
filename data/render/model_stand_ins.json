@@ -447,7 +447,7 @@
     "res://assets/house_parts/ingrove_i3_i4/warrior-cot.glb": ["block",[-0.48,0.0,-1.0],[0.96,0.68,2.0],"75daf54b3e501bef"],
     "res://assets/house_parts/ingrove_i3_i4/warrior-mantle.glb": ["block",[-1.4,0.0,-0.44],[2.8,1.62,0.88],"35af9a03c43ccdb4"],
     "res://assets/house_parts/ingrove_i3_i4/watch-post-bench.glb": ["block",[-0.8,0.0,-0.28],[1.6,0.52,0.56],"9c5d44f5734fcee9"],
-    "res://assets/house_parts/ingrove_i3_i4/watchtower-leaf-blind.glb": ["bush",[-2.3,0.0,-0.28],[4.5918,2.05,0.6086],"3fba4dd671d52ff5"],
+    "res://assets/house_parts/ingrove_i3_i4/watchtower-bough-blind.glb": ["bush",[-2.3,0.0,-0.28],[4.5918,2.05,0.6086],"3fba4dd671d52ff5"],
     "res://assets/house_parts/inn-sign.glb": ["post",[-0.75,-1.42,-0.0136],[2.0094,1.5857,1.0028],"e2917d9ac3be8d51"],
     "res://assets/house_parts/lorien/bole-far-stair.glb": ["deck",[-4.5,-0.07,-4.5],[9.0,30.07,9.0],"e38ee080c8ed08dd"],
     "res://assets/house_parts/lorien/bole-far.glb": ["block",[-3.9,0.0,-3.7091],[7.8,30.0,7.4182],"064336f8d5c58f0e"],

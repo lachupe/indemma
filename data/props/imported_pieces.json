@@ -17537,7 +17537,7 @@
 		},
 		"ingrove_watchtower_leaf_blind": {
 			"stand_in": "bush",
-			"path": "res://assets/house_parts/ingrove_i3_i4/watchtower-leaf-blind.glb",
+			"path": "res://assets/house_parts/ingrove_i3_i4/watchtower-bough-blind.glb",
 			"width": 4.5918,
 			"depth": 0.6086,
 			"height": 2.05,
