@@ -57,3 +57,7 @@ feat/orc-moria-799-1226 @ f7b4987f3c3f79219e43f63f49759004f76b5074: 34 rooms, ab
 ## Prison and Burzruth halls dressed (12-26)
 
 feat/orc-moria-799-1226 @ 1a8e4a26f6: garrison and prison (6 rooms, 26 rows), Burzruth and Uruk-Moragog halls, outpost, kitchen and barracks (20 rooms, 79 rows), proofread; not baked or seen. Orc corpses are stand-ins: the two cloaked face-down human bodies. Model candidates (paid, ask the user first): dead orc, scalp trellis, basin of organs, red granite throne, wall spikes. Black Chasm, Red Avenue barracks and militia run on feat/orc-moria-2-799-1226.
+
+## All main districts dressed (12-26)
+
+Moria's Durghash stronghold, garrison and prison, Burzruth and Uruk-Moragog halls, Black Chasm, Royal Way, barracks and militia: 85 rooms with changes, all merged into feat/orc-places-776-1226 @ 79f84d8b48 (one hand-over with FEAT.776). 418 dressing tests pass there. Under review; not baked or seen. Optional rest: the dark-orc dining hall (37815-37836), the west Durghash outpost (38097-38115).
