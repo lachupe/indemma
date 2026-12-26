@@ -21,8 +21,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No block or ledge of bare earth stands beside a house wall where the open ground lies lower; the ground runs up to the wall as it lies.
+- No gap or daylight under a house wall on a slope, and no floor of a house shows from outside through the ground.
+- Counted over the whole map before and after (roofed rooms and mouth sockets).
+
+Capture rooms: 11597
 
 ## Validation
 
@@ -45,3 +48,8 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-26 (FIX.1775)
+
+Tharbad's docks (11597): a brown earth block, one ground point (2 units) wide and 2.6 to 4.3 high, stands along the east house wall. Cause: under_floors in src/runtime/world/frame_land.gd raises all ground within 1.5 of a roofed room to the house's floor, then it drops. Way to a cure, not yet counted: raise only the points under the house's footprint and let the ring outside follow the open ground, with the wall's foot closed by the wall or its base course.
+Pictures: storage/rented/results/fix-1770-ground-needles-1226-1226-112638-2658595/d_top.png and d_orb.png. Findings: storage/topics/bugfixing-1224b/1770-findings.md.
