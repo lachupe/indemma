@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "the eight modules pass in at most 134 s together and catch the reviewers' planted faults"}
+topic_plan: "self"
+fast_check: "tests/test_map_rekey.py, tests/test_readings_shipped_plain_run.py, tests/test_floor_tiles.py, tests/test_family_parts.py, tests/test_task_index.py, tests/test_house_framing.py, tests/test_bree_crowns.py, tests/test_bake_manifest.py"
+deep_check: "planted faults of the review"
 ---
 
 # BAKE.204 — Eight more slow Python test modules: 534 seconds of a gate
