@@ -131,20 +131,28 @@ if [[ -n "$refusal_since" ]]; then
   exit
 fi
 
+owns_slot() {
+  local slot="$dir/slot.$1" pid=$$ info
+  while [[ "$pid" =~ ^[0-9]+$ ]] && (( pid > 1 )); do
+    for info in /proc/"$pid"/fdinfo/*; do
+      [[ "/proc/$pid/fd/${info##*/}" -ef "$slot" ]] || continue
+      grep -qE '^lock:[[:space:]]+[0-9]+:[[:space:]]+FLOCK[[:space:]]+ADVISORY[[:space:]]+WRITE[[:space:]]' "$info" 2>/dev/null && return 0
+    done
+    pid="$(proc_parent "$pid")"
+  done
+  return 1
+}
 nested=() inside=0
 if (( $# && ! show_limit && ! package_status )) && [[ "${GODOT_SLOT_HELD:-}" =~ ^[0-9]+(\ [0-9]+)*$ ]]; then
-  inside=1
   for i in $GODOT_SLOT_HELD; do
-    exec {fd}>> "$dir/slot.$i"
-    flock -n "$fd" && inside=0
-    exec {fd}>&-
+    [[ " ${nested[*]} " != *" $i "* ]] && owns_slot "$i" && nested+=("$i")
   done
-  if (( inside )); then
+  if (( ${#nested[@]} )); then
+    inside=1
     if (( ! exclusive )) || [[ -n "$package" ]]; then
       echo "godot_slot.sh: command already holds a slot; run ${GODOT_SLOT_COMMAND:-the outer command} directly, without tools/godot_slot.sh" >&2
       exit 2
     fi
-    nested=($GODOT_SLOT_HELD)
   fi
 fi
 
@@ -547,7 +555,7 @@ attempt() {
     if (( ! exclusive )); then
       for i in "${!held[@]}"; do echo "$$ $(born $$) $charge_gb" > "$dir/.charge.$i.$$" && mv -f "$dir/.charge.$i.$$" "$dir/charge.$i"; done
     fi
-  elif (( ! exclusive || ! inside )); then
+  else
     release
   fi
   exec {lock}>&-

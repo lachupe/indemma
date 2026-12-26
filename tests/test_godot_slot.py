@@ -503,6 +503,67 @@ class GodotSlot(unittest.TestCase):
         self.assertEqual(outer.returncode, 0)
         self.assertIn("inner slot 0", outer.stdout.read())
 
+    def test_a_nested_exclusive_waiter_releases_new_slots_when_a_gate_refuses(self):
+        self.limit(2)
+        meminfo = self.root / "nested-memory"
+        meminfo.write_text("MemAvailable: 0 kB\n")
+        outer = self.start("sh", "-c", 'GODOT_SLOT_MEM_GB=1 GODOT_SLOT_MEMINFO="$1" "$2" --exclusive true',
+                           "nested", str(meminfo), HELPER)
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            records = list((self.root / "run-records").glob("*.json"))
+            if any(json.loads(path.read_text()).get("for") == "memory" for path in records):
+                break
+            time.sleep(0.02)
+        else:
+            self.fail("nested exclusive never reported waiting for memory")
+        busy = 0
+        with (self.slots / "start.lock").open("a") as start_lock:
+            fcntl.flock(start_lock, fcntl.LOCK_EX)
+            for path in self.slots.glob("slot.*"):
+                with path.open("a") as slot:
+                    try:
+                        fcntl.flock(slot, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        busy += 1
+        meminfo.write_text("MemAvailable: 2097152 kB\n")
+        self.finish(outer, within=10)
+        self.assertEqual(busy, 1, "only the outer caller owns a slot while the nested waiter is refused")
+        self.assertEqual(outer.returncode, 0, outer.stderr.read())
+
+    def test_an_unrelated_locked_slot_does_not_make_a_stale_environment_nested(self):
+        self.limit(1)
+        release = self.release_file()
+        holder = self.held("unrelated", release)
+        self.until_logged("unrelated", "start")
+        for flags in (("--exclusive",), ()):
+            stale = self.start(*flags, "true", GODOT_SLOT_WAIT="0.3", GODOT_SLOT_HELD="0")
+            self.finish(stale, within=10)
+            self.assertEqual(stale.returncode, 75, stale.stderr.read())
+        release.touch()
+        self.finish(holder)
+        following = self.start("true", GODOT_SLOT_HELD="0")
+        self.finish(following)
+        self.assertEqual(following.returncode, 0, following.stderr.read())
+
+    def test_a_nested_exclusive_uses_ancestor_locks_and_ignores_unrelated_claims(self):
+        self.limit(2)
+        release = self.release_file()
+        holder = self.held("unrelated", release)
+        self.until_logged("unrelated", "start")
+        code = ('import os, subprocess, sys; '
+                'os.environ["GODOT_SLOT_HELD"] += " 0 9"; '
+                'sys.exit(subprocess.run([sys.argv[1], "--exclusive", "sh", "-c", "echo $GODOT_SLOT_HELD"]).returncode)')
+        outer = self.start(sys.executable, "-c", code, HELPER)
+        self.finish(outer, within=10)
+        self.assertEqual(outer.returncode, 0, outer.stderr.read())
+        slots = outer.stdout.read().split()
+        self.assertIn("1", slots)
+        self.assertNotIn("0", slots)
+        self.assertNotIn("9", slots)
+        release.touch()
+        self.finish(holder)
+
     def test_wrapped_slot_taking_command_is_told_to_run_directly(self):
         self.limit(1)
         command = self.bin / "slot-taking-tests"
