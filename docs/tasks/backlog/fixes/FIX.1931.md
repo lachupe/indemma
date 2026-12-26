@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b318-4a37-79e0-95ef-ec1dca0e0de5"
 verification: {"test": "tests/far_levels_smoke.gd"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_beorn_farm"
 deep_check: "tests/far_levels_smoke.gd"
 requests: ["FEAT.633"]
+implementers: ["01a2b318-4a37-79e0-95ef-ec1dca0e0de5"]
+stage: "in-progress"
+branch: "fix/beorn-far-1931"
+worktree: "mume3d-beorn-far-1931"
+assignment: {"session": "01a2b318-4a37-79e0-95ef-ec1dca0e0de5", "name": "01a2b318-4a37-79e0-95ef-ec1dca0e0de5", "machine": "archalpha", "worktree": "mume3d-beorn-far-1931", "branch": "fix/beorn-far-1931", "started": "2026-12-26T16:06:08Z"}
 ---
 
 # FIX.1931 — Beorn farm far models exceed the triangle budget and lose furniture width
