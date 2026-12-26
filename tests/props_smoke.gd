@@ -849,7 +849,8 @@ func check_placement() -> void:
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
 	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})
 	PropsLayerFixture.lay(overlay, map)
-	overlay.set_room_entry("88", {"baked_props": [{"prop": "hanging_roots", "origin": "reading", "builder": "props", "evidence": "roots dangling from the roof"}]})
+	overlay.set_room_entry("88", {"baked_props": [{"prop": "hanging_roots", "origin": "reading", "builder": "props", "evidence": "roots dangling from the roof"},
+		{"prop": "gem_stalactite", "origin": "reading", "builder": "props", "evidence": "stalactites hang down from the roof"}]})
 	PropsOnChecks.seed_kitchen(self, map, overlay)
 	bake_made_up(map, overlay)
 	var expected: Array[String] = overlay.room_props(map, "4")
@@ -1115,14 +1116,17 @@ func check_package_one_placement() -> void:
 		check(height > 1.6 and height < 2.0, "The clothesline's posts stand above head height of a hobbit: %.2f" % height)
 	check_relief_placement()
 	check_cocoon_placement()
-	var roots: Node3D = prop_in("88", "hanging_roots")
-	check(roots != null, "ceiling roots draw in the tunnel")
-	if roots != null:
+	for kind: String in ["hanging_roots", "gem_stalactite"]:
+		var hung: Node3D = prop_in("88", kind)
+		check(hung != null, "%s draws in the tunnel" % kind)
+		if hung == null:
+			continue
 		var room: MapRoomView = app.window.views["88"]
-		var over: float = RoomCeilingScript.height_over(room, app.catalogue, app.overlay, roots.position)
-		var extent: AABB = MapProps.extent_of(roots)
-		check(is_equal_approx(roots.position.y + extent.end.y * roots.scale.y, over), "the roots meet the ceiling at their slot")
-		check(roots.position.y + extent.position.y * roots.scale.y > 0.0, "the roots end above the floor")
+		var over: float = RoomCeilingScript.height_over(room, app.catalogue, app.overlay, hung.position)
+		var extent: AABB = MapProps.extent_of(hung)
+		check(is_equal_approx(hung.position.y + extent.end.y * hung.scale.y, over), "%s meets the ceiling at its slot" % kind)
+		check(hung.position.y + extent.position.y * hung.scale.y > 0.0, "%s ends above the floor" % kind)
+		check(MapProps.on_ceiling(hung), "%s is anchored on the ceiling" % kind)
 	check_hung_placement()
 	check_drawbridge_placement()
 	check(app.window.views.has("53"), "The open fixture room is built")
