@@ -10,12 +10,13 @@ import time
 from contextlib import nullcontext
 
 from bake.room_tiles import kinds, table_versions
-from bake.shared import code_ran, game_file, keyed_table, manifest, paths, reads, step_record
+from bake.shared import code_ran, dirty, game_file, keyed_table, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
 
 STEP = "room_tiles"
 SHARDS_MOST = 5
 POLL_S = 1.0
+STOP_S = 60.0
 STARTED = "Godot Engine"
 
 
@@ -235,8 +236,31 @@ def shard_command(map_path, folder, stamps, shard, shards):
 
 
 def log_text(log):
-    with open(log.name, encoding="utf-8", errors="replace") as handle:
+    with open(log, encoding="utf-8", errors="replace") as handle:
         return handle.read()
+
+
+def stop_shards(runs, failure):
+    active = [(shard, run) for shard, run, _ in runs if run.returncode is None]
+    for shard, run in active:
+        try:
+            run.terminate()
+        except ProcessLookupError:
+            pass
+        except OSError as error:
+            failure.add_note("terminating shard %d: %s" % (shard, error))
+    for shard, run in active:
+        try:
+            try:
+                run.wait(timeout=STOP_S)
+            except subprocess.TimeoutExpired:
+                try:
+                    run.kill()
+                except ProcessLookupError:
+                    pass
+                run.wait()
+        except OSError as error:
+            failure.add_note("reaping shard %d: %s" % (shard, error))
 
 
 def end_waiting(runs, ended):
@@ -329,18 +353,23 @@ def run(world, map_path, shards, store, say=print):
         parts_folder = os.path.join(folder, "parts")
         env = keyed_table.godot_env(parts_folder, dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world)))
         runs, unneeded = [], set()
-        for shard in range(shards):
-            log = open(os.path.join(folder, "shard_%d.log" % shard), "w")
-            runs.append((shard, subprocess.Popen(shard_command(map_path, folder, stamps, shard, shards), cwd=manifest.PROJECT, env=env,
-                                                 stdout=log, stderr=subprocess.STDOUT), log))
-        while any(run.poll() is None for _, run, _ in runs):
-            if scope is None:
-                produced += take_chunks(store, folder, code, seen, token, None, numbers_seen)
-            end_waiting(runs, unneeded)
-            time.sleep(POLL_S)
+        try:
+            for shard in range(shards):
+                log = os.path.join(folder, "shard_%d.log" % shard)
+                with open(log, "w") as output:
+                    command = shard_command(map_path, folder, stamps, shard, shards)
+                    run = subprocess.Popen(command, cwd=manifest.PROJECT, env=env, stdout=output, stderr=subprocess.STDOUT)
+                    runs.append((shard, run, log))
+            while any(run.poll() is None for _, run, _ in runs):
+                if scope is None:
+                    produced += take_chunks(store, folder, code, seen, token, None, numbers_seen)
+                end_waiting(runs, unneeded)
+                time.sleep(POLL_S)
+        except BaseException as failure:
+            stop_shards(runs, failure)
+            raise
         failed, dial = [], set()
         for shard, run, log in runs:
-            log.close()
             if shard in unneeded:
                 continue
             lines = log_text(log).splitlines()
@@ -395,6 +424,7 @@ def main(argv=None):
     parser.add_argument("--shards", type=int, default=0)
     parser.add_argument("--store", default=None)
     args = parser.parse_args(argv)
+    dirty.stop_on()
     store = Store(args.store or store_path())
     try:
         run(args.world, args.map, args.shards or shards_default(), store)
