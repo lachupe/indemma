@@ -5607,6 +5607,31 @@
 				{"prop": "banner", "pieces": ["forlond_hanging_sails_rack"], "anchor": "floor", "at": [-4.2, 2.8], "facing": 180.0, "height": 3.15, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1730 Fishermen's Supply Shop, 2026-12-26): \"There are also many sails hanging here wavering in the wind... piles of rope used for a ship's rigging\""}
 			],
 			"note": "FEAT.633 (Forlond N3, 2026-12-26): place hanging sails display rack with coiled rope and fishing poles clear of south and east ways. Undo: drop this entry"
+		},
+		"mume:57263": {
+			"curated": true,
+			"suppress": ["target", "log"],
+			"hand": [
+				{"prop": "barricade", "pieces": ["bree_archery_targets_row"], "anchor": "floor", "at": [7.2, 0.0], "facing": 180.0, "height": 1.7645, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B5, 117616 Archery Range): \"Along the eastern wall, six large targets made from packed straw stand out with their painted red circlular stripes.\""},
+				{"prop": "rug", "pieces": ["bree_archery_distance_logs"], "anchor": "floor", "at": [-1.2, -0.8], "facing": 0.0, "height": 0.11, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B5, 117616 Archery Range): \"On the ground, immersed white logs mark out three different distances to the targets.\""}
+			],
+			"note": "Bree B5: Archery Range (117616) six straw targets along east wall and three white distance marker logs."
+		},
+		"mume:16476236": {
+			"curated": true,
+			"suppress": ["fountain", "stone_blocks"],
+			"hand": [
+				{"prop": "rug", "pieces": ["bree_highbluff_dais"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.36, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B5, 117639 Highbluff Plaza): \"Well-maintained grass stretches about the plaza around a wide stone dais raised in the centre. The masonry of the dais seems to be fairly rudimentary with many of the stone blocks being of slightly varying dimensions.\""}
+			],
+			"note": "Bree B5: Highbluff Plaza (117639) wide central uneven-block stone dais, suppressing stray fountain."
+		},
+		"mume:13490668": {
+			"curated": true,
+			"hand": [
+				{"prop": "crate", "pieces": ["bree_scrap_metal_mound"], "anchor": "floor", "at": [-3.8, -4.4], "facing": 25.0, "height": 0.9714, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B5, 117651 Metalworker's Square): \"dug into mounds supporting pieces of metal. The metal, some new and fresh and some remnants of armour and weapons, is being sorted and stacked for use.\""},
+				{"prop": "crate", "pieces": ["bree_scrap_metal_mound"], "anchor": "floor", "at": [3.8, -4.6], "facing": 330.0, "height": 0.9714, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B5, 117651 Metalworker's Square): southeast scrap-metal sorting mound clearing north/east/west exits."}
+			],
+			"note": "Bree B5: Metalworker's Square (117651) earthen scrap-metal sorting mounds in the south half clearing N/E/W exits."
 		}
 	},
 	"schema": 2,

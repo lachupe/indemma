@@ -16656,6 +16656,50 @@
 			"kit": "forlond-details-1226",
 			"item": 15,
 			"what": "braced A-frame display rack with three hanging canvas sails, coiled hemp rope, and leaning fishing poles for Fishermen's Supply Shop (1730)"
+		},
+		"bree_archery_targets_row": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/archery-targets-row.glb",
+			"width": 0.64,
+			"depth": 10.5,
+			"height": 1.7645,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 1,
+			"what": "six packed-straw archery targets with concentric red painted bullseyes along the east wall of Archery Range (117616)"
+		},
+		"bree_archery_distance_logs": {
+			"stand_in": "log",
+			"path": "res://assets/house_parts/bree_landmarks/archery-distance-logs.glb",
+			"width": 5.08,
+			"depth": 8.2,
+			"height": 0.11,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 2,
+			"what": "three immersed white-painted timber distance marker logs for Archery Range (117616)"
+		},
+		"bree_highbluff_dais": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/highbluff-dais.glb",
+			"width": 4.84,
+			"depth": 4.84,
+			"height": 0.36,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 3,
+			"what": "wide central rudimentary stone dais of slightly varying stone blocks for Highbluff Plaza (117639)"
+		},
+		"bree_scrap_metal_mound": {
+			"stand_in": "mound",
+			"path": "res://assets/house_parts/bree_landmarks/scrap-metal-mound.glb",
+			"width": 2.5108,
+			"depth": 2.64,
+			"height": 0.9714,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 4,
+			"what": "packed-earth sorting mound stacked with fresh iron ingots, blades, and armour remnants for Metalworker's Square (117651)"
 		}
 	}
 }
