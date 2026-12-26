@@ -48,7 +48,16 @@
    "fields": {
     "elevation": 0.5
    },
-   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Stairway 37905 lowered from 2.0: its way north to 37906 passes under Hwain's Way 37889 (floor 4), the doorway is 3.4 high; the words: \"The tunnel to the north is larger than the other, and nearly horizontal, while the eastern tunnel slopes downwards\" Undo: drop this line"
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Stairway 37905 lowered from 2.0: its way north to 37906 passes under Hwain's Way 37889 (floor 4), the doorway is 3.4 high; the words: \"The tunnel to the north is larger than the other, and nearly horizontal, while the eastern tunnel slopes downwards\" Undo: drop this line",
+   "at": [
+    113.625,
+    -209.25,
+    -6
+   ],
+   "size": [
+    1.25,
+    1.5
+   ]
   },
   {
    "room": "map:37904",
