@@ -7,8 +7,9 @@ area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {"measurement": "closed_side_banks in step 5's clock at most 5 s with equal output"}
+topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
-deep_check: "old and new bank pass on a kept bake's land, equal bytes"
+deep_check: "old and new bank pass on the shipped land, equal bytes"
 ---
 
 # BAKE.218 — Step 5: the closed sides' banks take 27 to 33 seconds since FIX.1773, 3 before
