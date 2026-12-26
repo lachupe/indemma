@@ -11,7 +11,7 @@ branch: "fix/432-exit-5532-1225"
 worktree: "mume3d-bf-432"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-432", "branch": "fix/432-exit-5532-1225", "started": "2026-12-26T00:14:41Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-432"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0cba3afbb6e2", "verdict": "hold", "check": ["test_cave_shell.py", "door_leaf_fit_smoke"], "remaining": "On main ca7a9daceb the leaf's height can become the cave's ceiling; measure at the side point and assert it.", "source": "storage/topics/bugfixing-1224b/review-independent-432.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "f0f699cb14fa", "verdict": "land", "check": ["test_cave_shell.py", "door_leaf_fit_smoke"], "remaining": "after the bake pictures from both sides: 5532 east, 17783 west, 17874 west, 119205 west, 8599 west, 38094 south", "source": "storage/topics/bugfixing-1224b/review-independent-432b.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.432 — The exit out of 5532 is unrecognisable: only some rock on the ground
@@ -145,4 +145,17 @@ In work since 2026-12-25 04:40: branch fix/432-cave-way-out-1225, a worker of th
 - remaining: On main ca7a9daceb the leaf's height can become the cave's ceiling; measure at the side point and assert it.
 - source: storage/topics/bugfixing-1224b/review-independent-432.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · f0f699cb14fa · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: f0f699cb14fa
+- verdict: land
+- check: test_cave_shell.py, door_leaf_fit_smoke
+- remaining: after the bake pictures from both sides: 5532 east, 17783 west, 17874 west, 119205 west, 8599 west, 38094 south
+- source: storage/topics/bugfixing-1224b/review-independent-432b.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
