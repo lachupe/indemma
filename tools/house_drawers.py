@@ -15,6 +15,7 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 import house_census  # noqa: E402
 
 from bake.inputs import hand_layers  # noqa: E402
+from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records.kit_house import RUIN_NAMES  # noqa: E402
 from bake.shared import game_file  # noqa: E402
 from bake.shared import paths as store_paths
@@ -24,6 +25,7 @@ ROOT = store_paths.ROOT
 
 KIT, OLD, MODEL, STAYS = "kit", "old", "model", "stays"
 DRAWERS = {
+    "kit_fitted": (KIT, "a registered plain or hobbit house plan drawn by MapRoof.build_turf_model"),
     "kit_crown": (KIT, "HouseKitCrown.build over a plot"),
     "kit_portal": (KIT, "HouseKitCrown.build_portal, one building in the land or a city's miniature"),
     "kit_street": (KIT, "HouseKitCrown.stand_house, sealed houses of the ring, plots and lanes"),
@@ -70,6 +72,9 @@ class Baked:
     def __init__(self, root=ROOT):
         world = os.path.join(root, "data", "world")
         self.kit = kit = os.path.join(root, "data", "house_kit")
+        registered = self.read(os.path.join(root, "data", "model_doors.json"))["models"]
+        self.fitted = {model for model in registered if model.startswith(model_doors.PLANS) and model.endswith(".json")
+                       and os.path.isfile(os.path.join(root, model.removeprefix("res://")))}
         self.rooms = self.read(os.path.join(world, "rooms.json.gz"))["rooms"]
         edges = self.read(os.path.join(world, "edges.json.gz"))
         self.edges = edges["edges"]
@@ -141,7 +146,7 @@ def ruined(world, rooms):
 
 
 FAMILIES = {
-    "roofs": ("kit_crown", "roof_older", "hobbit_hill", "roof_model", "roof_stays"),
+    "roofs": ("kit_crown", "kit_fitted", "roof_older", "hobbit_hill", "roof_model", "roof_stays"),
     "ways in": ("kit_portal", "icon_code", "icon_hobbit", "legend_home", "rooms_small", "icon_model", "icon_stays"),
     "streets": ("kit_street", "standing", "row_model"),
 }
@@ -187,8 +192,8 @@ def split(world, members, roof, people, kit, planned):
         yield "kit_crown", owned
     if not rest:
         return
-    if (roof.get("house") or {}).get("model"):
-        yield "roof_model", rest
+    if model := (roof.get("house") or {}).get("model"):
+        yield ("kit_fitted" if roof.get("model_over") and model in world.fitted else "roof_model"), rest
     elif roof["smial"]:
         yield "hobbit_hill", rest
     elif not planned.issuperset(rest) and stay_reason(world, "", rest, people):

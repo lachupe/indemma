@@ -59,6 +59,14 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), {"1"})), [("roof_older", ["1"])])
         self.assertEqual(list(house_drawers.split(world, ["1"], dict(plain, house={"model": "m"}), "mannish", set(), set())), [("roof_model", ["1"])])
 
+    def test_only_a_registered_drawn_plan_is_a_fitted_house(self):
+        plan = "res://data/house_kit/plain/cottage.json"
+        world = type("World", (), {"fitted": {plan}})()
+        for model, over, drawer in ((plan, True, "kit_fitted"), (plan, False, "roof_model"),
+                                    (plan.replace("cottage", "missing"), True, "roof_model"), ("res://assets/cabin.glb", True, "roof_model")):
+            roof = {"house": {"model": model}, "model_over": over}
+            self.assertEqual(list(house_drawers.split(world, ["1", "2"], roof, "mannish", set(), set())), [(drawer, ["1", "2"])])
+
     def test_a_planned_lid_counts_only_where_it_is_drawn(self):
         house = {"rooms": ["1", "2"], "capped": [False, False]}
         self.assertTrue(house_drawers.lidded(house, {"1", "2"}))
