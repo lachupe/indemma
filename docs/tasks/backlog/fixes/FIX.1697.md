@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "House kit track"
 verification: {"scenario": "Every wall bay foot of sentry house 93651 reaches the ground with no water or sky showing under south wall west end"}
 topic_plan: "self"
 fast_check: "foot height check on 93651 bays"
 deep_check: "rented picture of 93651 from user camera"
-implementers: ["fixer-1697"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
+stage: "in-progress"
+branch: "fix/1697-sentry-house-gaps-1226"
+worktree: "mume3d-bf-1697"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1697", "branch": "fix/1697-sentry-house-gaps-1226", "started": "2026-12-26T00:13:23Z"}
 ---
 
 # FIX.1697 — Sentry house 93651: the south wall's west bay has a short foot and water shows under it
