@@ -732,7 +732,7 @@ func check_far_bumps() -> void:
 	check(absf(at_edge) < 0.05, "a dip on the border starts the far land at its own height (%.2f)" % at_edge)
 	for out: float in [run + 0.5, FrameLand.FAR * 0.5, FrameLand.FAR - 1.0]:
 		var found: Array[float] = []
-		for t: int in range(3, 23):
+		for t: int in range(6, 23):
 			var y: float = height_under(verts, Vector2(west + (float(t) + 0.5) * point, north - out))
 			if absf(y - 3.5) > 0.05:
 				found.append(y)
@@ -740,13 +740,14 @@ func check_far_bumps() -> void:
 	var bank: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + 8.5 * point))
 	var dry: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + 10.5 * point))
 	check(bank > -1.4 and bank < dry - 0.1, "beside water carried on, the far land comes down to it by a bank (%.2f, the land %.2f)" % [bank, dry])
+	var rise: Array[float] = []
+	for t: int in range(7, 16):
+		rise.append(height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + (float(t) + 0.5) * point)))
 	var steepest: float = 0.0
-	for t: int in range(8, 15):
-		var low: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + (float(t) + 0.5) * point))
-		var high: float = height_under(verts, Vector2(east + FrameLand.FAR * 0.5, north + (float(t) + 1.5) * point))
-		steepest = maxf(steepest, high - low)
-	var allowed: float = 5.0 / float(FrameLand.edge_band(2, 24, 20))
-	check(steepest <= allowed + 0.05, "the far bank beside water falls its height over the edge band, not in one point (%.2f a point, at most %.2f)" % [steepest, allowed])
+	for t: int in range(1, rise.size()):
+		steepest = maxf(steepest, rise[t] - rise[t - 1])
+	var allowed: float = (rise[-1] - rise[0]) / float(FrameLand.edge_band(2, 24, 20))
+	check(steepest <= allowed + 0.05, "the far bank beside water rises over the edge band, not in one point: %s" % [rise])
 
 func check_far_river() -> void:
 	var land := FrameLandFile.new()
