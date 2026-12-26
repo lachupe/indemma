@@ -228,6 +228,18 @@ class BeornFarmParts(unittest.TestCase):
             frame += [(c + x, h + 0.1) for x in np.linspace(-w / 2, w / 2, 9)]
             self.assertTrue(all(covered(far, opening["along"], opening["plane"], frame)), name)
 
+    def test_far_gables_reach_both_roof_slopes(self):
+        for name in farm.NAMES:
+            far = self.built[name, farm.FAR]
+            spec = far.spec
+            top = far.course_y(spec.courses - 1, farm.STEP / 2) + 0.3
+            slope = math.tan(math.radians(spec.pitch))
+            edge = spec.width / 2 + 0.3
+            samples = [(sign * x, top + (edge - x) * slope - 0.04)
+                       for sign in (-1, 1) for x in np.linspace(0.0, edge - 0.1, 20)]
+            for side in (-1, 1):
+                self.assertTrue(all(covered(far, "z" if spec.turn else "x", side * spec.depth / 2, samples)), name)
+
     def test_openings_are_square_with_straight_lintels(self):
         for name, (width, height) in SQUARE.items():
             if name not in farm.NAMES:

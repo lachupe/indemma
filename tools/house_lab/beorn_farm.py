@@ -272,13 +272,16 @@ class Yard:
             base, crest = self.trunks[first_trunk], self.trunks[-1]
             del self.shape.rows[first_row:]
             del self.shape.faces[first_face:]
+
             def corners(trunk, height):
-                x0, x1 = trunk["a"][0], trunk["b"][0]
+                half_span = edge - (height - top) / tan
+                x0, x1 = -half_span, half_span
                 radius = trunk["dia"] / 2
                 return [(x0, height, z - radius), (x1, height, z - radius),
                         (x1, height, z + radius), (x0, height, z + radius)]
+
             self.prism(corners(base, base["a"][1] - base["dia"] / 2),
-                       corners(crest, crest["a"][1] + crest["dia"] / 2), linear(BARK[0]))
+                       corners(crest, top + edge * tan - 0.01), linear(BARK[0]))
 
     def thatch(self, s: Spec, edge: float, top: float, tan: float) -> None:
         d, rng = self.look, self.rng
