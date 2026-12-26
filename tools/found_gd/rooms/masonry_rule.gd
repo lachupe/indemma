@@ -69,7 +69,7 @@ static func _has(key: String, text: String) -> bool:
 const LAID_WALLS: Array[String] = ["dressed_stone", "rough_stone", "marble", "brick"]
 
 static func said_built(patch: Dictionary, terrain: String, name: String, description: String) -> bool:
-	if bool(patch.get("building", false)):
+	if CaveRule.said_a_building(patch):
 		return true
 	if bool(patch.get("hewn", false)) or terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_NAME", name):
 		return false

@@ -93,9 +93,10 @@ func check_hollow() -> void:
 		var terrain: String = TypedRead.text(case, "terrain")
 		var sky: String = TypedRead.text(case, "sky")
 		var up_a_tree: bool = bool(case["up_a_tree"])
+		var building: bool = bool(case["building"])
 		var hollow: bool = bool(case["hollow"])
-		check(CaveRule.hollow(terrain, sky, up_a_tree) == hollow, "Hollow or built, as the bake answers it: %s" % [case])
-		check((CaveRule.default_family(terrain, sky, up_a_tree) == "natural") == hollow, "A hollow is natural unless said: %s" % [case])
+		check(CaveRule.hollow(terrain, sky, up_a_tree, building) == hollow, "Hollow or built, as the bake answers it: %s" % [case])
+		check((CaveRule.default_family(terrain, sky, up_a_tree, building) == "natural") == hollow, "A hollow is natural unless said: %s" % [case])
 
 func check_drawer() -> void:
 	check(drawn("", "INDOORS", "Prancing Pony Inn") == "built", "A kitless indoor room is not rock by itself (the Prancing Pony)")
@@ -140,15 +141,15 @@ func check_drawer() -> void:
 	check(drawn("", "TUNNEL", "Sleeping Quarters", "roofed") == "built", "A roofed tunnel not named a cave is built, not rock")
 	check(drawn("", "CAVERN", "Canyon Floor", "open") == "built", "An open-sky cavern not named a cave is not rock")
 	check(drawn("", "CAVERN", "A Damp Cave", "open") == "natural", "An open-sky cavern named a cave stays rock")
-	check(CaveRule.default_family("CAVERN", "roofed", false) == "worked" and CaveRule.default_family("TUNNEL", "roofed", false) == "worked",
+	check(CaveRule.default_family("CAVERN", "roofed", false, false) == "worked" and CaveRule.default_family("TUNNEL", "roofed", false, false) == "worked",
 		"A roofed cavern or tunnel defaults to worked masonry")
-	check(CaveRule.default_family("CAVERN", "underground", false) == "natural" and CaveRule.default_family("TUNNEL", "underground", false) == "natural",
+	check(CaveRule.default_family("CAVERN", "underground", false, false) == "natural" and CaveRule.default_family("TUNNEL", "underground", false, false) == "natural",
 		"An underground cavern or tunnel defaults to natural masonry")
 	for sky: String in ["open", "roofed", "underground"]:
 		check(drawn("", "TUNNEL", "Confusion of Webs", sky, false, "natural", "", "", true) == "natural", "A tunnel up a tree is hollow under any sky: " + sky)
 		check(drawn("mannish", "CAVERN", "Webbed Platform", sky, false, "worked", "", "", true) == "natural",
 			"A cavern up a tree is no house, whatever kit its walls would wear: " + sky)
-		check(CaveRule.default_family("TUNNEL", sky, true) == "natural", "A tunnel up a tree defaults to natural masonry: " + sky)
+		check(CaveRule.default_family("TUNNEL", sky, true, false) == "natural", "A tunnel up a tree defaults to natural masonry: " + sky)
 	check(drawn("mannish", "INDOORS", "A Flet", "roofed", false, "worked", "", "", true) == "built", "A house up a tree stays a house")
 	check(drawn("", "FOREST", "On top of the Highest Tree", "open", false, "worked", "", "", true) == "built", "A wood up a tree is no hollow")
 	check(drawn("", "INDOORS", "Narrow Opening", "underground", false, "natural", "The mining has broken through into another cavern with stalagmites.") == "natural",

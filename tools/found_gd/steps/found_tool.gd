@@ -475,8 +475,8 @@ func masonries() -> Dictionary:
 		var sky: String = reader.sky_name(id)
 		var up_a_tree: bool = RoomFacts.up_a_tree(catalogue, overlay, id)
 		if family.is_empty():
-			family = str(resolved.get("masonry", CaveRule.default_family(terrain, sky, up_a_tree)))
-		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.hollow(terrain, sky, up_a_tree)
+			family = str(resolved.get("masonry", CaveRule.default_family(terrain, sky, up_a_tree, CaveRule.said_a_building(resolved))))
+		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.hollow(terrain, sky, up_a_tree, CaveRule.said_a_building(resolved))
 				and CaveRule.cellar_house(catalogue, overlay, id).is_empty()):
 			family = "natural" if family == "worked" else family
 		var room_walls: Dictionary = KitFace.room_kit(catalogue, overlay, id, resolved, family)

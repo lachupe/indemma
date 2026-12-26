@@ -263,7 +263,7 @@ class Rules(unittest.TestCase):
             cases = json.load(handle)["cases"]
         self.assertTrue(cases)
         for case in cases:
-            asked = (case["terrain"], case["sky"], case["up_a_tree"])
+            asked = (case["terrain"], case["sky"], case["up_a_tree"], case["building"])
             self.assertEqual(look.hollow(*asked), case["hollow"], case)
             self.assertEqual(look.default_family(*asked), "natural" if case["hollow"] else "worked", case)
 
@@ -275,6 +275,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(look.family_of({"look_sky": "open"}, "CAVERN", False), "natural")
         self.assertEqual(look.family_of({"look_sky": "roofed", "masonry": "natural"}, "CAVERN", False), "natural")
         self.assertEqual(look.family_of({"look_sky": "underground"}, "FIELD", False), "worked")
+        self.assertEqual(look.family_of({"look_sky": "roofed", "building": True}, "TUNNEL", True), "worked")
         with self.assertRaises(TypeError):
             look.default_family("CAVERN")
 
