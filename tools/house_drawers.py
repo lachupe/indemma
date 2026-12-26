@@ -15,7 +15,6 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 
 import house_census  # noqa: E402
 
-from bake.inputs import hand_layers  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records.kit_house import RUIN_NAMES  # noqa: E402
 from bake.shared import game_file  # noqa: E402
@@ -107,7 +106,8 @@ class Baked:
             if room_roof_fits(key, plan, self.clusters.get(key, {}), edges["frames"]):
                 self.room_crowns[key] = plan
         self.outer = outer_rows(kit)
-        self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
+        sockets = self.read(os.path.join(world, "surface.json"))["sockets"]["list"]
+        self.town_fronts = town_fronts(sockets, self.read(os.path.join(root, "data", "props", "imported_pieces.json"))["pieces"], root)
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
         self.lanes = self.read(os.path.join(kit, "street_widths.json"))
         self.standing = self.read(os.path.join(kit, "standing.json"))
@@ -252,6 +252,21 @@ def icons(world):
     return found
 
 
+def town_fronts(sockets, pieces, root):
+    found = {}
+    for row in sockets:
+        if row.get("gem") != "instance_front" or not row.get("drawn") or not row.get("space"):
+            continue
+        if row.get("settlement"):
+            found[row["space"]] = "kit_portal"
+            continue
+        piece = pieces.get(row.get("piece")) or {}
+        path = piece.get("path", "")
+        if path.startswith("res://assets/house_parts/small_towns/") and os.path.isfile(os.path.join(root, path.removeprefix("res://"))):
+            found[row["space"]] = "icon_model"
+    return found
+
+
 def icon_drawer(world, space, record, way, front, facts, people):
     display, icon = str(record.get("display")), str(record.get("icon"))
     if display == "hidden" or not front or str(record.get("outside", "")) == "none":
@@ -262,7 +277,9 @@ def icon_drawer(world, space, record, way, front, facts, people):
         return "kit_portal" if str((record.get("front") or {}).get("to", "")) in world.homes else "legend_home"
     if way.get("dir") in ("up", "down"):
         return ""
-    if space in world.outer or space in world.settlements:
+    if space in world.town_fronts:
+        return world.town_fronts[space]
+    if space in world.outer:
         return "kit_portal"
     if icon not in BUILDING_ICONS | FORT_ICONS:
         return ""

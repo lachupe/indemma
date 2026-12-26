@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
@@ -58,6 +59,18 @@ class HouseDrawersRatchet(unittest.TestCase):
 
 
 class HouseDrawersRules(unittest.TestCase):
+    def test_town_front_uses_the_drawn_socket_and_installed_piece(self):
+        front = {"gem": "instance_front", "space": "town", "drawn": True, "piece": "hill"}
+        pieces = {"hill": {"path": "res://assets/house_parts/small_towns/hill.glb"}}
+        with patch("os.path.isfile", return_value=True):
+            self.assertEqual(house_drawers.town_fronts([front], pieces, ROOT), {"town": "icon_model"})
+            self.assertEqual(house_drawers.town_fronts([dict(front, drawn=False)], pieces, ROOT), {})
+            self.assertEqual(house_drawers.town_fronts([dict(front, gem="object_model")], pieces, ROOT), {})
+            self.assertEqual(house_drawers.town_fronts([front], {}, ROOT), {})
+        with patch("os.path.isfile", return_value=False):
+            self.assertEqual(house_drawers.town_fronts([front], pieces, ROOT), {})
+        self.assertEqual(house_drawers.town_fronts([dict(front, settlement=True, piece=None)], {}, ROOT), {"town": "kit_portal"})
+
     def test_a_partly_planned_building_splits_by_room(self):
         plain = {"smial": False, "house": {}}
         world = type("World", (), {"rooms": {"1": {"text": "a kitchen . "}, "2": {"text": "a hall . "}}, "words": house_drawers.Baked.words})()
