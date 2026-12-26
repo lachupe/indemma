@@ -36835,8 +36835,8 @@
 		},
 		{
 			"id": "rivendell-landmarks-1226",
-			"name": "Rivendell landmark structures (wayside shelter and carved archway)",
-			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py and tools/house_lab/rivendell_archway.py",
+			"name": "Rivendell landmark structures (shelter, carved archway, overgrown archway and banister)",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py, tools/house_lab/rivendell_archway.py, and tools/house_lab/rivendell_overgrown_arch.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
@@ -36847,7 +36847,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py and tools/house_lab/rivendell_archway.py."
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, tools/house_lab/rivendell_archway.py, and tools/house_lab/rivendell_overgrown_arch.py."
 			]
 		}
 	],

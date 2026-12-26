@@ -49,6 +49,19 @@ def _header(path: Path) -> dict:
     return json.loads(raw[20:20 + size])
 
 
+def _ramp_height(world_north: float, room_centre_cell_y: float, ramp: list[list[float]]) -> float:
+    cell_y = room_centre_cell_y + world_north / CELL_UNITS
+    if cell_y <= float(ramp[0][0]):
+        return float(ramp[0][1])
+    for i in range(len(ramp) - 1):
+        y0, h0 = float(ramp[i][0]), float(ramp[i][1])
+        y1, h1 = float(ramp[i + 1][0]), float(ramp[i + 1][1])
+        if cell_y <= y1:
+            t = (cell_y - y0) / max(y1 - y0, 1e-9)
+            return h0 + (h1 - h0) * t
+    return float(ramp[-1][1])
+
+
 class RivendellArchwayTest(unittest.TestCase):
     def test_regeneration_is_deterministic(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -133,6 +146,28 @@ class RivendellArchwayTest(unittest.TestCase):
         by_north = sorted(centres, key=lambda pair: pair[1], reverse=True)
         easts = [pair[0] for pair in by_north]
         self.assertTrue(all(easts[i] < easts[i + 1] for i in range(len(easts) - 1)))
+
+    def test_every_pier_base_corner_seats_without_air_gap_on_ramp(self) -> None:
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        layout_doc = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))
+        room_layout = layout_doc["rooms"][ROOM_KEY]
+        dims = room_layout["size"]["cells"]
+        centre_cell_y = float(room_layout["local"]["at"][1])
+        ramp = layout_doc["spaces"]["space:rivendell-2"]["hillside"]["ramps"][ROOM_KEY]
+        mesh = part_mesh.read(GLB)
+        lo, hi = part_mesh.bounds(mesh)
+        pts = np.concatenate([s["vertices"] for s in mesh])
+        base_pts = pts[pts[:, 1] <= 0.01]
+        self.assertGreaterEqual(len(base_pts), 8)
+        for item in readings[ROOM_KEY]["hand"]:
+            holder_north = float(item["at"][1]) * float(dims[1])
+            holder_y = _ramp_height(holder_north, centre_cell_y, ramp)
+            wpts = _world_points(base_pts, float(lo[1]), float(hi[1]), item, dims)
+            for row in wpts:
+                ground_y = _ramp_height(float(row[2]), centre_cell_y, ramp)
+                gap = holder_y - ground_y
+                self.assertLessEqual(gap, 0.0, (item["at"], item["facing"], row.tolist(), gap))
+                self.assertGreaterEqual(gap, -0.14, (item["at"], item["facing"], row.tolist(), gap))
 
 
 if __name__ == "__main__":
