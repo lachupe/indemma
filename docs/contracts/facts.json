@@ -10551,7 +10551,7 @@
   },
   {
    "id": "frame.far_plane",
-   "sees": "what lies past an instance frame's land, out to the horizon: the far plane starts at the border point's height; a dry point's land settles within the edge band (edge_band()) to its side's level (far_levels(), the median of that side's dry border points) and runs on there, so no bump of the border is carried out; a water point carries its bed and its body's sheet straight on, whatever the body's kind, and the dry land beside it comes down to it by a bank; each corner eases the same way; never one answer for a whole side (MAPEDIT.1465: one sea point on the Grey Havens' east border turned the whole east to sea, under Tharbad and Isengard)",
+   "sees": "what lies past an instance frame's land, out to the horizon: the far plane starts at the border point's height; a dry point's land settles within the edge band (edge_band()) to its side's level (far_levels(), the median of that side's dry border points) and runs on there, so no bump of the border is carried out; a water point carries its bed and its body's sheet straight on, whatever the body's kind, and the dry land beside it comes down to it by a bank that takes the edge band along the border to rise, never a wall; each corner eases the same way; never one answer for a whole side (MAPEDIT.1465: one sea point on the Grey Havens' east border turned the whole east to sea, under Tharbad and Isengard)",
    "stage": "game runtime",
    "owner": "src/runtime/world/frame_land.gd:add_far",
    "record": "",
