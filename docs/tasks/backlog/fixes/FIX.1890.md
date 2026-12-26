@@ -12,17 +12,21 @@ verification: {"test": "a rule test on empty banks"}
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split out of FIX.1845 on the lead session's word, 2026-12-26 (cause C of its count).
+Outcome: land in an empty cell beside a river does not stand under the water, unless the words say so.
+Cause as found: outside the mountain share nothing holds empty land up beside water (bake/mountain/field.py bank_floor()), and
+bake/water/water_bake.py closed_side_banks() raises only within water_verdict.DROP_MOST. Which of the two stops 16335 west is not established.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Closed water sides found low over an empty cell on the kept bake (tools/low_banks.py), 36:
+16335 W, 16454 N, 8197 S, 8196 S, 18518 E, 118771 E, 14635 W, 16463 E, 269 S, 7722 S, 16462 E, 262 S, 7704 W, 14707 E, 71268 E,
+13695 N, 14721 W, 5566 N, 21855 W, 13781 W, 11218 S, 118439 W, 7606 W, 96426 N, 118832 E, 21854 W, 1058 N, 118440 W, 11894 W, 8554 N,
+11148 N, 104666 S, 2187 N, 118438 W, 4808 S, 18495 E.
+16464 east is left out: the user's own fall. 262 south is a side the FIX.1789 raise touched.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each listed side has its bank at or over the water, or a named reason from the words; whole-map count before and after.
+- A rule test is red before and green after.
 
 ## Validation
 
