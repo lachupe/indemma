@@ -25,6 +25,7 @@ import os
 import struct
 import sys
 
+MAGIC = 869
 HEADER = 48
 SEED = 0x7F07C65
 
@@ -64,14 +65,27 @@ def murmur3(data: bytes, seed: int = SEED) -> int:
     return h ^ (h >> 16)
 
 
-def state(path: str) -> tuple[str, int, int]:
-    """(verdict, file bytes, header's data size) of one cache file."""
-    with open(path, "rb") as file:
+def state(path: str, mend: bool = False) -> tuple[str, int, int]:
+    if mend and os.path.islink(path):
+        return "LINK", 0, -1
+    with open(path, "r+b" if mend else "rb") as file:
         blob = file.read()
+        verdict, length, size = classify(blob)
+        if mend and verdict == "LONG":
+            file.seek(0)
+            if os.fstat(file.fileno()).st_size != length or file.read(HEADER) != blob[:HEADER]:
+                return "CHANGED", length, size
+            file.truncate(HEADER + size)
+            return "whole", HEADER + size, size
+        return verdict, length, size
+
+
+def classify(blob: bytes) -> tuple[str, int, int]:
     if len(blob) < HEADER:
         return "SHORT", len(blob), -1
-    size = struct.unpack_from("<I", blob, 4)[0]
-    named = struct.unpack_from("<Q", blob, 8)[0]
+    magic, size, named = struct.unpack_from("<IIQ", blob)
+    if magic != MAGIC or not size or named > 0xFFFFFFFF:
+        return "INVALID", len(blob), size
     body = len(blob) - HEADER
     if body < size:
         return "SHORT", len(blob), size
@@ -106,9 +120,8 @@ def main(argv: list[str] | None = None) -> int:
         verdict, length, size = state(path)
         line = f"{verdict:8}  {length} bytes, header names {size}  {path}"
         if verdict == "LONG" and args.mend:
-            os.truncate(path, HEADER + size)
-            verdict = state(path)[0]
-            line += f"  -> mended: {verdict}"
+            verdict = state(path, mend=True)[0]
+            line += f"  -> {verdict}"
         print(line)
         bad += verdict != "whole"
     return 1 if bad else 0
