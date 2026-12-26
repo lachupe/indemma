@@ -103,7 +103,7 @@ func writing() -> bool:
 	if step != Step.TRIGGERED:
 		return false
 	if queued == Queued.ONE:
-		return not Workers.is_done(_task)
+		return true
 	var now_state: Array = state_of(file)
 	return now_state != _seen and (not written(file) or now_state != _last or int(clock_ms.call()) - _changed_ms < settle_ms)
 
@@ -124,13 +124,13 @@ func _ask(now: int) -> void:
 	set_chunk(held)
 	_task = -1
 	queued = Queued.UNKNOWN
-	if not saving and not (made_one is bool and made_one == false):
-		if after == before + 1:
-			queued = Queued.NONE
-		elif after == before + 2:
+	if not (made_one is bool and made_one == false):
+		if after == before + 2:
 			queued = Queued.ONE
 			_task = before + 1
-	_alone = not saving
+		elif after == before + 1 and not saving:
+			queued = Queued.NONE
+	_alone = queued == Queued.ONE or not saving
 	_asks += 1
 	_triggered_ms = int(clock_ms.call())
 	step = Step.TRIGGERED
@@ -147,6 +147,8 @@ func tick() -> bool:
 		return false
 	if step != Step.TRIGGERED:
 		return step == Step.SEALED
+	if queued == Queued.ONE and not Workers.is_done(_task):
+		return false
 	var now_state: Array = state_of(file)
 	if now_state != _last:
 		_last = now_state
@@ -161,8 +163,6 @@ func tick() -> bool:
 		Queued.NONE:
 			confirmed = whole
 		Queued.ONE:
-			if not Workers.is_done(_task):
-				return false
 			confirmed = whole and now_state != _seen
 		Queued.UNKNOWN:
 			var saved: bool = now_state != _seen and now - _changed_ms >= settle_ms and whole
