@@ -10,11 +10,12 @@ verification: {"test": "on a made-up way no lying trunk reaches across it"}
 topic_plan: "self"
 fast_check: "cover_trunk_way_smoke"
 deep_check: "whole-map count of trunks across a way, before and after"
-implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1793-1794-fallen-trees-bf3e13"
 worktree: "fix-1793-1794-fallen-trees-bf3e13"
 assignment: {"session": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1793-1794-fallen-trees-bf3e13", "branch": "claude/fix-1793-1794-fallen-trees-bf3e13", "started": "2026-12-26T08:31:34Z"}
+implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "Bugfixing laptop"]
+review: {"reviewer": "independent subagent", "model": "opus", "day": "2026-12-26", "sha": "bc7e19d8d59f", "verdict": "land", "check": ["cover_trunk_way_smoke"], "source": "storage/bugfix-1226/1793-1794-review.md", "topic": {}, "recorded_by": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06"}
 ---
 
 # FIX.1793 — A lying trunk is kept off paths by its middle only, so its ends can lie across the way
@@ -55,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from the review of FIX.1779 (storage/topics/bugfixing-1224b/review-independent-1779.md): cover_settle.gd tests a trunk against paths at its centre (0.32 m) while the trunk reaches about 1.8 m. Use the piece's reach, as the same file does for roofs. Count after the bake that brings FIX.1779.
+
+## Independent review 2026-12-26 · bc7e19d8d59f · independent subagent
+
+- reviewer: independent subagent
+- model: opus
+- day: 2026-12-26
+- sha: bc7e19d8d59f
+- verdict: land
+- check: cover_trunk_way_smoke
+- source: storage/bugfix-1226/1793-1794-review.md
+- recorded_by: 13c354b5-cca4-4e4d-95bf-bf3309e5ab06
