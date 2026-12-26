@@ -10,12 +10,13 @@ verification: {"scenario": "way_models_walk_smoke: porch lamps hang over their d
 topic_plan: "self"
 fast_check: "way_models_walk_smoke porch lamp line"
 deep_check: "a map-wide rule test that the window and the door leaf are at one spot, after the bake"
-implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1757-1792-fronts-0f35dd"
 worktree: "fix-1757-1792-fronts-0f35dd"
 stage_note: "lamp half built; window half waits for the lead"
 assignment: {"session": "02145e90-a40a-4b1b-9bf0-f117c511578b", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1757-1792-fronts-0f35dd", "branch": "claude/fix-1757-1792-fronts-0f35dd", "started": "2026-12-26T08:47:33Z"}
+implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "9d54eeb03f", "verdict": "land", "check": ["way_models_walk_smoke"], "remaining": "the bake's window at the door leaf (85 of 167 leafed fronts differ): leaf offset per model in data/model_doors.json, the window keeps its one writer, the seat stands the model so the leaf lands on it; 105226, 8020, 8344 green after the bake; do not close", "source": "independent review 2026-12-26, run fix-1757-1792-fronts-1226-1226-103752-1429816", "topic": {}, "recorded_by": "02145e90-a40a-4b1b-9bf0-f117c511578b"}
 ---
 
 # FIX.1792 — The bake puts a house front's window at the middle of the model's box, the game walks to its door leaf; and the porch lamp hangs at the box's middle
@@ -62,3 +63,15 @@ Blockers / unverified: how many seats cannot take the shift (side too short, plo
 ## Decisions and evidence
 
 2026-12-26, from the review of FIX.1777 (storage/topics/bugfixing-1224b/review-independent-1776.md): bake/planes/building_fronts.py uses the box middle, BuildingFront.door_of the measured leaf (85 fronts differ by more than 0.3). No side piece stands at any of the 85 leaves today. Moving the bake's window needs keep_opening changed too: it refuses 105226 and 8020, whose model's middle is at 14 m on a side of half 8 m. attach_inhabited_porch hangs the lamp at the box middle. way_models_walk_smoke's walls line has a second, uncounted excuse (side-stood, no leaf, drawn at the middle): print it.
+
+## Independent review 2026-12-26 · 9d54eeb03f · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: opus
+- day: 2026-12-26
+- sha: 9d54eeb03f
+- verdict: land
+- check: way_models_walk_smoke
+- remaining: the bake's window at the door leaf (85 of 167 leafed fronts differ): leaf offset per model in data/model_doors.json, the window keeps its one writer, the seat stands the model so the leaf lands on it; 105226, 8020, 8344 green after the bake; do not close
+- source: independent review 2026-12-26, run fix-1757-1792-fronts-1226-1226-103752-1429816
+- recorded_by: 02145e90-a40a-4b1b-9bf0-f117c511578b
