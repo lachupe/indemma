@@ -1,0 +1,14 @@
+{
+	"name": "tharbad-tower-kit",
+	"who": "House kit, 2026-12-26, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:11491",
+			"frame": "space:tharbad",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (the old wall kits' census of 2026-12-26): the Old Tower's rooms (11491, 116238 and the cellar 11492, one house) wear the broken old stone the ruined forts wear in place of the numenorean_ruined kit: \"Parts of the walls are missing and a lot of fissures run about in the remaining parts\" (11491), \"very old and in poor repair\" (116238). The town's own street kits are whole walls and do not fit those words. Undo: drop this line (spec tharbad-tower-kit)."
+		}
+	]
+}

@@ -11988,6 +11988,9 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
+		"mume:9183627": {
+			"wall_kit": "old_stone_ruined"
+		},
 		"mume:9185173": {"side_kinds": {"south": {"kind": "parapet", "height": "low", "evidence": "FEAT.633 (our reading, not decided by the user): Valinor Street (1642), its words: \"Connected to the city wall to the south is a spiral staircase leading up to a tower.\" The city wall stands beyond the open ground south of the room, so the room's own south side is the low wall of its neighbour 1624, not a second wall of full height. Undo: drop this side (rows house-kit-join-1223)"}}},
 		"mume:9190530": {
 			"position": {"at": [295.0, -82.0, 0.0], "evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): Ledge Overlooking a Settlement 5409, west of A Wide Plateau 5408 (its only way, east); the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec hand-20261114-hollow-ridge) (the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)) (tools/place_by_hand.py, hand-20261114-hollow-ridge)", "origin": "hand", "was": [297.0, -85.0, 0.0]}
