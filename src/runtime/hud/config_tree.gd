@@ -42,6 +42,23 @@ static func valid(name: String) -> bool:
 static func folder(user_root: String) -> String:
 	return user_root.path_join(FOLDER)
 
+static func automated_path(user_root: String, path: String, writing: bool) -> String:
+	var base: String = ProjectSettings.globalize_path(folder(user_root)).replace("\\", "/").simplify_path()
+	var target: String = ProjectSettings.globalize_path(path).replace("\\", "/").simplify_path()
+	if not target.begins_with(base + "/"):
+		return ""
+	var current: String = base.get_base_dir()
+	for part: String in target.trim_prefix(current + "/").split("/"):
+		if part.is_empty() or ":" in part or part.strip_edges() in [".", ".."]:
+			return ""
+		var parent := DirAccess.open(current)
+		if parent == null and DirAccess.dir_exists_absolute(current):
+			return ""
+		current = current.path_join(part)
+		if parent != null and (parent.is_link(current) or (writing and current == target and parent.is_link(target + ".tmp"))):
+			return ""
+	return target
+
 static func core_path(user_root: String) -> String:
 	return folder(user_root).path_join(CORE + ".txt")
 

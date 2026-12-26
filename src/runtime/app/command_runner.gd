@@ -1450,11 +1450,17 @@ func reload_settled() -> void:
 	if dialog != null:
 		dialog.refresh()
 
-func file_in_folder(args: String, fallback: String) -> String:
+func file_in_folder(args: String, fallback: String, writing: bool) -> String:
 	var name: String = args.strip_edges()
 	if name.is_empty():
 		name = fallback
-	return name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
+	var path: String = name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
+	if engine.by_hand:
+		return path
+	var safe: String = ConfigTree.automated_path(root, path, writing)
+	if safe.is_empty():
+		engine.said.emit("Rules can only import and export files inside the config folder. Type the command yourself to choose another file.", true)
+	return safe
 
 func import_file(args: String) -> void:
 	var into: InputProfile = engine.core
@@ -1465,7 +1471,9 @@ func import_file(args: String) -> void:
 			return
 		into = engine.character
 		text = text.trim_prefix("-char").strip_edges()
-	var path: String = file_in_folder(text, "import.txt")
+	var path: String = file_in_folder(text, "import.txt", false)
+	if path.is_empty():
+		return
 	if not FileAccess.file_exists(path):
 		engine.said.emit("#import: no file %s." % ProjectSettings.globalize_path(path), true)
 		return
@@ -1500,7 +1508,9 @@ func import_file(args: String) -> void:
 
 ## #export [FILE]: every rule of both profiles to one file of Client commands.
 func export_file(args: String) -> void:
-	var path: String = file_in_folder(args, "export.txt")
+	var path: String = file_in_folder(args, "export.txt", true)
+	if path.is_empty():
+		return
 	if path.get_extension().to_lower() != "txt":
 		engine.said.emit("#export writes a .txt file, not %s." % path.get_file(), true)
 		return

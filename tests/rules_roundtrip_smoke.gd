@@ -88,6 +88,48 @@ func round_trip() -> void:
 	typed("#export second.txt")
 	check_eq(read_rules("second.txt"), read_rules("first.txt"), "and the same text again after the rules are read again")
 
+func file_origins() -> void:
+	var folder: String = ConfigTree.folder(ROOT)
+	var beside: String = ROOT.path_join("config-other")
+	var outside: String = beside.path_join("outside.txt")
+	var original: String = "#alias external=say outside\n"
+	DirAccess.make_dir_recursive_absolute(beside)
+	AtomicFile.write_text(outside, original)
+	var absolute: String = ProjectSettings.globalize_path(outside)
+	for path: String in [outside, absolute, "../config-other/outside.txt", "..\\config-other\\outside.txt"]:
+		engine.run_rule("action", "#import -char " + path, {})
+		engine.run_rule("action", "#export " + path, {})
+		check(not engine.has_alias("external") and FileAccess.get_file_as_string(outside) == original,
+			"a rule cannot read or overwrite a file beside config via %s" % path)
+	typed("#alias indirect=#export " + outside)
+	typed("indirect")
+	check(engine.has_alias("indirect") and FileAccess.get_file_as_string(outside) == original, "a typed alias still runs as a rule")
+	var inside: String = folder.path_join("shared")
+	DirAccess.make_dir_recursive_absolute(inside)
+	AtomicFile.write_text(inside.path_join("rules.txt"), "#alias nested=say inside\n")
+	engine.run_rule("action", "#import shared/rules.txt", {})
+	engine.run_rule("action", "#export shared/copy.txt", {})
+	check(engine.has_alias("nested") and read_rules("shared/copy.txt").contains("nested=say inside"),
+		"a rule can still import and export inside a config subfolder")
+	if OS.get_name() == "Linux":
+		var dir := DirAccess.open(ProjectSettings.globalize_path(folder))
+		var linked: String = ProjectSettings.globalize_path(folder.path_join("linked"))
+		var pending: String = ProjectSettings.globalize_path(folder.path_join("safe.txt.tmp"))
+		check(dir.create_link(absolute.get_base_dir(), linked) == OK and dir.create_link(absolute, pending) == OK,
+			"the fixture links both a subfolder and an export stage")
+		engine.run_rule("action", "#import linked/outside.txt", {})
+		engine.run_rule("action", "#export linked/outside.txt", {})
+		engine.run_rule("action", "#export safe.txt", {})
+		check(not engine.has_alias("external") and FileAccess.get_file_as_string(outside) == original
+			and not FileAccess.file_exists(folder.path_join("safe.txt")), "rules refuse linked folders and staging files")
+		DirAccess.remove_absolute(linked)
+		DirAccess.remove_absolute(pending)
+	typed("#import -char " + outside)
+	typed("#export " + absolute)
+	check(engine.has_alias("external") and FileAccess.get_file_as_string(outside).contains("nested=say inside"),
+		"an explicit typed command may select a file outside config")
+	await saved()
+
 func echo_like_line() -> void:
 	typed("#action >echo ^open door=say heard it")
 	typed("open door")
@@ -131,6 +173,7 @@ func capped() -> void:
 func run() -> void:
 	await play()
 	await round_trip()
+	await file_origins()
 	echo_like_line()
 	await half_line()
 	capped()
