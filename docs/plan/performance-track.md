@@ -48,6 +48,46 @@ index-array errors respectively. No measured cost is attributed to those errors.
    and distinguish filling from rest. Check the global stay setting in `tools/perf_tour.gd`.
    No ticket reopened or closed on this evidence.
 
+## Follow-up, 2026-12-26
+
+The user asked to proceed on all four lines. Keep command and transcript latency visible while measuring scenery.
+
+- Movement. The second walk's 20 step frames totalled 3.455 s. Unattributed time before node processing
+  was 981 ms. All eight frames with more than 50 ms there also sampled a kernel page wait. The tour
+  injects output synchronously before starting its latency timer. Time selection, movement and output
+  separately before assigning this cost to the game.
+- Loading. On baking wall facts the user said “Send proposal to the bake session”. Bake maintenance
+  confirmed item 7 and forwarded the proposal to Bake improvements (board 6c6fb714ad0e, 61440d0aebd9).
+  Agree the packed row schema and parity for discovered openings and neighbours before implementation.
+  PERF.108 stays closed. Elapsed time in this phase is an upper bound on the opportunity, not a saving.
+  The two tours do not replace the four dedicated model and wall probes requested in PERF.131.
+- Memory. PERF.169 measures retained world data. Engine allocation growth across the map stages was
+  1,154 and 1,169 MiB. Shared height data, overlay copies and layout need a live accounting check.
+- Measurement. PERF.115 verifies the actual room, stay duration, scenery status and the frame counts
+  used for walking FPS. The raw Dec 26 traces remain available for comparison.
+
+## AGY review opportunities
+
+The user identified this list as the AGY review and said “I am very interested in all of them really”
+on 2026-12-26. AGY proposed the following order after stabilization. These are investigation targets.
+Keep the four active lines above moving.
+
+| Order | Opportunity | First comparison and acceptance |
+|---|---|---|
+| 1 | World height extrema | Compare the sort in `bake/world_bake.py` with min and max on the existing coarse array. Preserve both the manifest rounding and the logged values, including ties. Check the same bake inputs for identical output. |
+| 2 | Console substring processing and history | Time `console_panel.gd` with long plain lines, links, repeated lines and history at capacity. Preserve text, formatting, scroll position and ordering. Isolate simulated output from walking. |
+| 3 | Terrain shader polling | Count unchanged grid reads in `world_terrain.gd` and measure CPU time. Writes already check for changes. Preserve immediate updates and material replacement. |
+| 4 | Minimap preparation | Measure cancellation through `stop_preparation` and the synchronous join in `minimap.gd`. Check repeated load, cancellation and exit with no stale map published. |
+| 5 | Worker tile decoding | Compare native and script paths under real worker contention on the same tiles, with identical decoded arrays and arrival timings. PERF.113 measured warm isolated Bree geometry at 9.282 vs 0.404 ms. Its end-to-end result was inconclusive. Keep that ticket closed. |
+| 6 | SQLite connection churn | Count connections and time batched reads against `bake/shared/store.py:read_piece`. Require equivalent contents and missing keys. No inherited connection may be used after fork. |
+| 7 | Sky and roof rendering | Measure `SkyDome.update` and `WindowRoofs.update_roofs` separately, stationary and moving, across lighting, camera and indoor changes. Preserve visible transitions. PERF.187 covers sky shader arithmetic separately. |
+
+First check on 7f443584cd, local shipped coarse grid, 3,289,136 finite samples, three timings per method.
+Median 213.45 ms sorting the Python list, 28.89 ms with list min and max, 9.41 ms with array reductions.
+All returned the same exact extrema (-11.5234375 and 305). This measures only the extrema calculation.
+The initial writer rounds to two places and the later grid writer to three. No bake was run.
+Raw timings in `<storage>/topics/performance-laptop-1226/agy-height-check.txt`.
+
 ## Order since 2026-12-22
 
 The user: "I am more interested in runtime speed, ram usually is ok", then "Go on with your plan." Speed comes first, memory where it stalls play:
