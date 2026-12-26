@@ -126,7 +126,7 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
         entry = readings["mume:11512999"]
         self.assertEqual(overlay_check.patch_error(entry), "")
         items = entry["hand"]
-        self.assertEqual(len(items), 4)
+        self.assertEqual(len(items), 13)
         room_text = _room_text("data/map/rooms/101.txt", "mume:11512999")
         dims = layout_doc["rooms"]["mume:11512999"]["size"]["cells"]
         cy = float(layout_doc["rooms"]["mume:11512999"]["local"]["at"][1])
@@ -138,6 +138,7 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
         pts = np.concatenate([s["vertices"] for s in mesh])
         pbounds = _piece_bounds()
         all_boxes = []
+        spans = []
         for item in items:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
             self.assertEqual(rivendell_landmarks.exact_item_piece_scales(item, rules_kinds, imported), [1.0])
@@ -149,8 +150,9 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
             wpts = _world_points(pts, float(lo[1]), float(hi[1]), item, dims)
             self.assertGreaterEqual(float(wpts[:, 0].min()), -8.0)
             self.assertLessEqual(float(wpts[:, 0].max()), -6.5)
-            self.assertGreaterEqual(float(wpts[:, 2].min()), -40.0)
-            self.assertLessEqual(float(wpts[:, 2].max()), 36.0)
+            self.assertGreaterEqual(float(wpts[:, 2].min()), -45.0)
+            self.assertLessEqual(float(wpts[:, 2].max()), 39.0)
+            spans.append((float(wpts[:, 2].min()), float(wpts[:, 2].max())))
             for z0 in (0.0, 1.54, 3.08, 4.62, 6.16):
                 post_pts = pts[(pts[:, 2] >= z0 - 0.001) & (pts[:, 2] <= z0 + 0.241)]
                 post_base = post_pts[post_pts[:, 1] <= float(post_pts[:, 1].min()) + 0.01]
@@ -162,10 +164,18 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
                     self.assertGreaterEqual(gap, -0.08, (item["at"], z0, row.tolist(), gap))
             all_boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, dims, pbounds, rules_kinds, imported, holder_y=holder_y))
 
+        spans.sort()
+        for idx in range(len(spans) - 1):
+            self.assertLessEqual(abs(spans[idx + 1][0] - spans[idx][1]), 0.01, (idx, spans[idx], spans[idx + 1]))
+        self.assertGreaterEqual(spans[-1][1] - spans[0][0], 83.0)
+
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(all_boxes, (0.0, _line_height(0.0, cy, ramp_pts), 0.0)))
-        for north in np.linspace(-30.0, 20.0, 11):
+        for north in np.linspace(-44.0, 44.0, 23):
             gy = _line_height(float(north), cy, ramp_pts)
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(all_boxes, (0.0, gy, -float(north))), north)
+        for north in (40.5, 44.0, 47.0):
+            gy = _line_height(north, cy, ramp_pts)
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(all_boxes, (-6.8, gy, -north)), north)
         for _name, bmin, bmax in all_boxes:
             mid_x = 0.5 * float(bmin[0] + bmax[0])
             mid_z = 0.5 * float(bmin[2] + bmax[2])
