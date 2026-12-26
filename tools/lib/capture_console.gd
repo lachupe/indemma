@@ -618,7 +618,28 @@ func _view(args: PackedStringArray, reply: Dictionary) -> String:
 	error = _cam(cam)
 	if not error.is_empty():
 		return error
-	return await _shot(PackedStringArray([parts[0]]), reply)
+	var said: String = await _shot(PackedStringArray([parts[0]]), reply)
+	_probe(parts[0])
+	return said
+
+func _probe(tag: String) -> void:
+	var cam: Camera3D = app.get_viewport().get_camera_3d()
+	var ahead: Vector3 = -cam.global_transform.basis.z
+	for node: Node in app.get_tree().root.find_children("*", "VisualInstance3D", true, false):
+		var seen := node as VisualInstance3D
+		if not seen.is_visible_in_tree():
+			continue
+		var box: AABB = seen.global_transform * seen.get_aabb()
+		var offset: Vector3 = box.get_center() - cam.global_position
+		var depth: float = offset.dot(ahead)
+		if depth < 2.0 or depth > 11.0 or absf(offset.dot(cam.global_transform.basis.x)) > 3.0 or box.size.y < 1.0 or box.size.length() > 30.0:
+			continue
+		var mesh: String = ""
+		if seen is MeshInstance3D and (seen as MeshInstance3D).mesh != null:
+			mesh = (seen as MeshInstance3D).mesh.resource_path + "#" + (seen as MeshInstance3D).mesh.resource_name
+		if seen is MultiMeshInstance3D:
+			mesh = (seen as MultiMeshInstance3D).multimesh.mesh.resource_path + "#" + (seen as MultiMeshInstance3D).multimesh.mesh.resource_name
+		print("PROBE ", tag, " d=", snappedf(depth, 0.1), " size=", box.size.snappedf(0.1), " ", str(seen.get_path()).right(150), " mesh=", mesh.right(90))
 
 ## A feature of the explorer by its node name (Inventory, TradeWindows), or null.
 func feature(name: String) -> Node:
@@ -786,7 +807,8 @@ func _secrets_known(found: bool) -> String:
 		return "no capture profile: %s" % app.profiles.error
 	app.profiles_controller.apply_profile(chosen)
 	for id: String in app.catalogue.room_table.ids():
-		app.knowledge.record_visit(app.catalogue, id, "live")
+		if found or id != "11008":
+			app.knowledge.record_visit(app.catalogue, id, "live")
 		if found:
 			for direction: String in app.catalogue.room_table.exits(id):
 				app.knowledge.record_secret(app.catalogue, id, direction, "listed")

@@ -464,6 +464,8 @@ func draw_state(open: bool, found: bool) -> void:
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
 	support_kept = keeps_to_own_room(row, face, open, found)
 	show_support(now)
+	if str(own_room()) in ["2545", "2546", "11009", "1647", "1648", "4641", "4668", "9714", "9686"]:
+		print("PROBEW ", own_room(), " ", direction(), " face=", face, " drawer=", row.get("drawer"), " now=", now, " found=", found)
 	if now == shown:
 		if now != LEAF:
 			return
