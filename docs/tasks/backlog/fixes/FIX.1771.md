@@ -6,42 +6,39 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "At 1911 the dirt road shows single puddles with closed outlines and no veins"}
+topic_plan: "self"
+fast_check: "test_land_shader.py"
+deep_check: "shader_compile_smoke"
 ---
 
 # FIX.1771 — Puddles on dirt roads are drawn as a net of thin veins (Hobbiton 1911)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Shaders track on the landed world of 2026-12-26 (nb2256): Hobbiton's dirt road (1911) shows a dense blue-grey net of thin veins along its whole length instead of puddles.
+Outcome: a muddy unpaved way stands in single puddles, most of them in its ruts. No other change of the way; no bake.
+Constraints: PERF.216, the land's shaders at most 6,000 instructions; the water's share per road surface and condition stays about what road_wear.gdshaderinc states.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Capture rooms: 1911, 5150, 118037, 117097
+
+- At 1911 from the middle distance the road shows single puddles with closed outlines, no veins.
+- Paved ways (5150, 118037) keep their stones; their wet patches change shape in the same way.
+- tools/land_shader_size.py --gate passes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_land_shader.py, shader_compile_smoke; pictures of 1911, 5150, 118037 and 117097 before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: way_look() cut the pools from the noise's third channel, which is a net of ridges. The old land shader did the same, drawn fainter. Cure: the first channel at 8 units, one height for road and ruts. Drawn offline first: <storage>/topics/shaders-1221/puddles/.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26 (Europe/Berlin)
+Implemented: fix/road-puddles-1226
+Validation: size 5,752 / 5,564 / 5,584; pictures to come
