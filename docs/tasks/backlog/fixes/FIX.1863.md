@@ -36,7 +36,7 @@ Keep detached entity motion safe across retire and reuse. Preserve normal operat
 
 ## Validation
 
-tests/body_action_lifetime_smoke.gd and Exercise failure and recovery in local fixtures and run the combined landing gate.
+tests/body_fade_steps_smoke.gd. Exercise failure and recovery in local fixtures and run the combined landing gate.
 
 ## Decisions and evidence
 
