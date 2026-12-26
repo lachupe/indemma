@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-import copy
-
-from bake.props import decide
+from bake.props import decide, word_rules
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
+from bake.shared import piece_runner
 
 CONTEXT = "props_context"
 TOTALS = "props_totals"
@@ -99,45 +98,73 @@ def report(totals, empty):
     return result
 
 
-def produce(baker, contexts, totals, previous):
-    output, pending, owners = {}, {}, {}
+def produce(baker, contexts, totals, previous, catalogue=None, book=None, pooled=False):
+    output, pending, owners = {}, [], {}
     empty = baker.report(0)
 
-    def finish(key, entry, room, worker):
+    def finish(key, entry, why, contribution):
         context = contexts[key]
-        contribution = {k: v for k, v in worker.report(1).items() if v}
         if key in previous:
             adjust(totals, previous[key]["counts"], context["id"], -1)
         adjust(totals, contribution, context["id"], 1)
-        why = {"records": room.records, "dropped": [list(d) for d in room.dropped]}
-        hand = {k: v for k, v in worker.hand.get(key, {}).items() if v}
-        if hand:
-            why["hand"] = hand
         output[ROOM, key] = entry
         output[WHY, key] = why
         output[CONTEXT, key] = dict(context, counts=contribution)
 
-    for key, context in contexts.items():
+    def why_of(key, room):
+        why = {"records": room.records, "dropped": [list(d) for d in room.dropped]}
+        hand = {k: v for k, v in baker.hand.get(key, {}).items() if v}
+        if hand:
+            why["hand"] = hand
+        return why
+
+    def run_part(part):
+        done = []
+        for key in part:
+            context = contexts[key]
+            rid = context["id"]
+            answer = context["answer"] if "answer" in context else word_rules.answer(catalogue, str(rid), book)
+            baker.reset_counts()
+            entry, room = baker.room(key, rid, answer)
+            own = baker.landmarks(room)
+            sides = {side for values in own.values() for side in values if side}
+            exits = baker.mm[rid].get("exs") or {}
+            targets = {far for side in sides for far in exits.get(decide.SIDE_EXIT[side], ()) if far != rid}
+            target_keys = sorted(baker.keys[t] for t in targets if t in baker.keys)
+            if target_keys:
+                done.append((key, own, target_keys, answer, entry, room, baker.take_counts(), None, None))
+            else:
+                contribution = {k: v for k, v in baker.report(1).items() if v}
+                done.append((key, own, target_keys, answer, entry, None, None, why_of(key, room), contribution))
+        return done
+
+    batches = ([made for _, made in piece_runner.parts("props", contexts, run_part)]
+               if pooled and len(contexts) >= piece_runner.MIN_KEYS else [run_part(sorted(contexts))])
+
+    for batch in batches:
+        for key, own, target_keys, answer, entry, room, counts, why, contribution in batch:
+            context = contexts[key]
+            context["answer"] = answer
+            context["own"] = own
+            context["targets"] = target_keys
+            owners[context["id"]] = own
+            if room is not None:
+                pending.append((key, entry, room, counts))
+            else:
+                finish(key, entry, why, contribution)
+
+    for key, entry, room, counts in pending:
+        context = contexts[key]
         rid = context["id"]
-        baker.reset_counts()
-        entry, room = baker.room(key, rid, context["answer"])
-        own = owners[rid] = context["own"] = baker.landmarks(room)
-        sides = {side for values in own.values() for side in values if side}
-        exits = baker.mm[rid].get("exs") or {}
-        targets = {far for side in sides for far in exits.get(decide.SIDE_EXIT[side], ()) if far != rid}
-        context["targets"] = sorted(baker.keys[t] for t in targets if t in baker.keys)
-        if context["targets"]:
-            pending[key] = copy.copy(baker), entry, room
-        else:
-            finish(key, entry, room, baker)
-    for key, (worker, entry, room) in pending.items():
-        rid = contexts[key]["id"]
-        for target in contexts[key]["targets"]:
+        for target in context["targets"]:
             if target not in contexts:
                 kept = previous[target]
                 owners[kept["id"]] = kept["own"]
-        worker.drop_seen_beyond({key: entry}, {rid: room}, owners)
-        finish(key, entry, room, worker)
+        baker.set_counts(counts)
+        baker.drop_seen_beyond({key: entry}, {rid: room}, owners)
+        contribution = {k: v for k, v in baker.report(1).items() if v}
+        finish(key, entry, why_of(key, room), contribution)
+
     output[TOTALS, REPORT_KEY] = totals
     output[REPORT, REPORT_KEY] = report(totals, empty)
     return output

@@ -39,6 +39,8 @@ FLOOR_MB = {
     "frame_storeys": 600,
     "world_storeys": 3200,
     "people": 200,
+    "props": 400,
+    "layout_rooms": 400,
     "pmap": 1000,
     "rooms": 200,
     "far_levels": 200,

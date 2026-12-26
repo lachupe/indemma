@@ -443,16 +443,3 @@ def answer(catalogue, rid, book=None):
             if "DOOR" in exits[side].get("flags", []):
                 doors.append(side)
     return {"words": words, "tally": tally, "variant": derive_variant(catalogue, rid, book), "doors": doors, "open": open_sides}
-
-
-class Answers:
-    """{MMapper id: answer} made as it is asked, once for each room."""
-
-    def __init__(self, catalogue, book=None):
-        self.catalogue, self.book, self.made = catalogue, book or rules(), {}
-
-    def __getitem__(self, i):
-        rid = str(i)
-        if rid not in self.made:
-            self.made[rid] = answer(self.catalogue, rid, self.book)
-        return self.made[rid]

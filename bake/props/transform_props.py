@@ -98,14 +98,12 @@ def stamped(mm, keys, skies, answers):
 
 
 def whole(tx, got):
-    from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.inputs import room_reading as rr
     mm = stamped(got.mm_rr, got.keys, found_facts(tx, FOUND_SKY), found_facts(tx, FOUND_MASONRY))
-    answers = word_rules.Answers(Catalogue.read(RUN["map"]))
     cities = decide._cities(mm)
     areas = {}
     contexts = {key: dict(id=i, at=mm[i].get("at"), city=cities.get(i), area=rr.area_of(mm, i, areas),
-                          answer=answers[i], directions=list(mm[i].get("exs") or {})) for i, key in got.keys.items()}
+                          directions=list(mm[i].get("exs") or {})) for i, key in got.keys.items()}
     return mm, dict(got.keys), contexts, {}, {}
 
 
@@ -153,7 +151,10 @@ def compute(calls, tx, got):
                          amounts.load_rr7(), contents.load_contents(), {key: str(v.get("people", "")) for key, v in people.items()})
     if not full:
         baker.cells = prop_queue.Cells(tx)
-    return prop_queue.produce(baker, contexts, totals, previous)
+        return prop_queue.produce(baker, contexts, totals, previous)
+    from bake.room_rules.room_facts.catalogue import Catalogue
+    return prop_queue.produce(baker, contexts, totals, previous,
+                              catalogue=Catalogue.read(RUN["map"]), book=word_rules.rules(), pooled=True)
 
 
 def export(tx, got, say=print):
