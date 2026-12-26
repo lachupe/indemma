@@ -36,19 +36,22 @@ class BankKept(unittest.TestCase):
         self.assertGreaterEqual(floor["2"], 35.9, floor)
 
     def test_a_walked_exit_is_not_made_steep_the_bank_yields_and_the_room_is_listed(self):
-        rooms = [room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], [])]), room("3", 4, 5, 32.0)]
-        plain = solve(rooms, {"1": 36.0}, hold={"3"}, banked=False)
+        rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], [])]), room("3", 4, 5, 34.2)]
+        plain = solve(rooms, {"1": 38.0}, hold={"3"}, banked=False)
         report = {}
-        floor = solve(rooms, {"1": 36.0}, hold={"3"}, report=report)
-        self.assertLessEqual(abs(plain["2"] - plain["3"]), 2.4, plain)
+        floor = solve(rooms, {"1": 38.0}, hold={"3"}, report=report)
+        self.assertLessEqual(plain["2"] - plain["3"], 2.4, plain)
         self.assertLessEqual(floor["2"] - floor["3"], 2.45, floor)
         self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
 
     def test_the_neighbour_a_room_walks_to_comes_up_with_the_kept_room(self):
-        rooms = [room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], [])]), room("3", 4, 5, 32.0)]
-        floor = solve(rooms, {"1": 36.0})
-        self.assertGreaterEqual(floor["2"], 35.9, floor)
-        self.assertLessEqual(abs(floor["2"] - floor["3"]), 2.45, floor)
+        rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], []), ("south", ["4"], [])]),
+                 room("3", 4, 5, 33.0), room("4", 5, 4, 31.0)]
+        plain = solve(rooms, {"1": 38.0}, hold={"4"}, banked=False)
+        floor = solve(rooms, {"1": 38.0}, hold={"4"})
+        self.assertGreaterEqual(floor["2"], 36.9, floor)
+        self.assertGreater(floor["3"], plain["3"] + 1.0, (plain, floor))
+        self.assertLessEqual(floor["2"] - floor["3"], 2.45, floor)
 
     def test_a_room_that_came_in_under_the_water_is_neither_lifted_nor_lowered_for_it(self):
         rooms = [room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 33.0)]
