@@ -153,7 +153,6 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None,
 
 
 def _ease(land, box, plates, doc, levels, tight, wet, keep):
-    from bake.water import water_bake as W
     from bake.water import water_verdict as V
     floors = {}
     for _, _, level, J, I, share in _crests(land.shape, box, plates, doc, levels):
