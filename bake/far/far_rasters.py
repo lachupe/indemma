@@ -26,7 +26,7 @@ def file_of(name):
 
 
 def mask_bytes(width, height, texels):
-    if min(width, height, texels) <= 0:
+    if any(type(value) is not int or value <= 0 for value in (width, height, texels)):
         raise ValueError("far rasters: expected positive dimensions")
     w, h = width * texels, height * texels
     size = 0
@@ -38,11 +38,11 @@ def mask_bytes(width, height, texels):
 
 
 def checked(meta, raw):
-    width, height, texels = int(meta["width"]), int(meta["height"]), int(meta["mask_texels"])
+    width, height, texels = meta.get("width"), meta.get("height"), meta.get("mask_texels")
+    expected = mask_bytes(width, height, texels)
     for name in FIELDS:
         if len(raw[name]) != width * height * DEPTH:
             raise ValueError("far rasters: %s is %d bytes, not %d x %d x %d" % (name, len(raw[name]), width, height, DEPTH))
-    expected = mask_bytes(width, height, texels)
     if len(raw[MASK]) != expected:
         raise ValueError("far rasters: the mask chain is %d bytes, expected %d" % (len(raw[MASK]), expected))
     return raw
