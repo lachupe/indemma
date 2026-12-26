@@ -352,7 +352,7 @@ var _fast_rooms_before: Variant = null
 
 func skip(reason: String) -> void:
 	_skipped = true
-	print("skipped: " + reason)
+	print("test_support: SKIPPED " + reason)
 	end_test(0)
 
 static func fixture_layer(path: String) -> InputProfile:
@@ -415,7 +415,7 @@ func _finalize() -> void:
 	if not reasons.is_empty():
 		printerr("test_support: FAIL, exit 1 (%s; %d checks ran)" % [", ".join(reasons), checks_run])
 		end_test(1)
-	else:
+	elif not _skipped:
 		print("test_support: ok, %d checks ran" % checks_run)
 
 static func first_level_box(mesh: Mesh) -> AABB:

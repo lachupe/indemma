@@ -202,16 +202,22 @@ func run() -> void:
 	var left: Rect2 = modes.get_global_rect()
 	var right: Rect2 = stats.get_global_rect()
 	var settings_at: Rect2 = mode_row.get_global_rect()
+	var purse_at: Rect2 = hud.status_corner.purse_money.get_global_rect()
+	var progress_at: Rect2 = hud.status_corner.progress_row.get_global_rect()
+	var xp_at: Rect2 = hud.status_corner.xp_bar.get_global_rect()
+	var tp_at: Rect2 = hud.status_corner.tp_bar.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
 	var right_edge: float = screen.x - Hud.EDGE_PAD
 	check(hud.system.visible and absf(system_at.end.x - right_edge) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
-		and absf(settings_at.end.x - right_edge) < 0.01 and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.01
+		and absf(purse_at.end.x - right_edge) < 0.01 and settings_at.end.x <= purse_at.position.x + 0.01
 		and badges.alertness.get_index() < badges.mood.get_index() and badges.mood.get_index() < stats.effort.get_index()
 		and settings_at.end.y <= system_at.position.y - StatusCorner.GROUP_GAP
-		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - 1.0)) < 0.01
-		and hud.status_corner.rule.visible and hud.status_corner.rule.get_global_rect().position.y >= right.end.y and hud.status_corner.rule.get_global_rect().end.y <= settings_at.position.y,
-		"right-aligned bottom up (HUD v1 round 3, the mockup): the system strip on the bottom inset, the settings (mood, spellcasting), a thin rule (2026-10-15), the figures: %s, %s, %s on %s"
-		% [system_at, settings_at, right, screen])
+		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_HEIGHT)) < 0.01
+		and hud.status_corner.progress_row.visible and progress_at.position.y >= right.end.y and progress_at.end.y <= settings_at.position.y
+		and xp_at.end.x < tp_at.position.x and is_equal_approx(tp_at.position.x - xp_at.end.x, StatusCorner.PROGRESS_GAP)
+		and is_equal_approx(xp_at.size.y, StatusCorner.PROGRESS_HEIGHT) and is_equal_approx(tp_at.size.y, StatusCorner.PROGRESS_HEIGHT),
+		"right-aligned bottom up: system strip, modes + small purse money, thin XP + TP bars side by side, figures: %s, %s, %s, %s on %s"
+		% [system_at, settings_at, purse_at, right, screen])
 	var console_at: Rect2 = console.get_global_rect()
 	check(console_at.encloses(left) and left.end.x <= console.input.get_global_rect().position.x + 0.5,
 		"the switches at the command row's left, inside the console, left of the input: %s in %s" % [left, console_at])
@@ -237,7 +243,7 @@ func run() -> void:
 		"neither group nor the strip takes the pointer: only the cells do")
 
 	# -- Every cell before MUME has said anything --
-	check(words() == "C | R | S | W | OB — | DB — | PB — | " + settings("aggressive", "normal"),
+	check(words() == "C | R | S | W | OB — | DB — | PB — | Arm — | " + settings("aggressive", "normal"),
 		"before reports: the figures are dashes and the modes have display defaults: %s" % words())
 	for letter: String in ["R", "C", "W", "S"]:
 		check(colour(modes.buttons[letter]) == ModeLetters.colour(null, "") and (modes.buttons[letter] as Button).tooltip_text.is_empty(),
@@ -267,22 +273,22 @@ func run() -> void:
 
 	# -- Each state's words --
 	say("Char.Vitals", {"ride": false, "climb": null, "swim": false, "sneak": null, "mood": "normal", "spell-effort": "normal", "alertness": "normal"})
-	say("MMapper.Char.Stat", {"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 20, "affects": [], "wounds": []})
-	check(words() == "C | R | S | W | OB 60 | DB 42 | PB 55 | " + settings("normal", "normal"),
+	say("MMapper.Char.Stat", {"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 20, "gold": 4, "silver": 17, "copper": 3, "affects": [], "wounds": []})
+	check(words() == "C | R | S | W | OB 60 | DB 42 | PB 55 | Arm 66% | " + settings("normal", "normal"),
 		"everything off and normal: %s" % words())
-	# Round 4: the wimpy after the figures, as MUME stated it (the stat's 20), and its mark on the hero's hit points.
 	await settle(2)
+	check(hud.status_corner.purse_money.font_px == HudStyle.TINY_SIZE and hud.status_corner.purse_money.words() == "4g 17s 3c",
+		"small MoneyView in the lower-right updates from CharSheet purse coins: %s" % hud.status_corner.purse_money.words())
 	check(hud.frame.hp.marker > 0.0, "the wimpy marks the hit-point bar: %f" % hud.frame.hp.marker)
-	# The figures: each name at its cell's left in a hue of its own, the number right-aligned at its right, PB's
-	# number ending where the settings' words end (2026-10-15).
-	var flush_cell: Button = stats.figure_cells["pb"]
-	var flush_value: Label = stats.figure_values["pb"]
-	var settings_text_end: float = settings_at.end.x - HudStyle.STATUS_PAD
+	var flush_cell: Button = stats.figure_cells["armour"]
+	var flush_value: Label = stats.figure_values["armour"]
+	var settings_text_end: float = right_edge - HudStyle.STATUS_PAD
 	var flush_font: Font = flush_value.get_theme_font("font")
 	var flush_end: float = flush_value.get_global_rect().end.x
-	check(flush_cell.text == "PB" and flush_cell.alignment == HORIZONTAL_ALIGNMENT_LEFT and flush_value.visible and flush_value.text == "55"
+	check(flush_cell.text == "Arm" and flush_cell.alignment == HORIZONTAL_ALIGNMENT_LEFT and flush_value.visible and flush_value.text == "66%"
 		and flush_value.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT and absf(flush_end - settings_text_end) < 0.51
-		and flush_font != null, "PB's name at the left, its number right-aligned, ending where the settings' words end: %f, %f" % [flush_end, settings_text_end])
+		and flush_cell.tooltip_text.begins_with("Armour absorption")
+		and flush_font != null, "Arm's name at the left, its percentage right-aligned, ending at the right edge: %f, %f" % [flush_end, settings_text_end])
 	var hues: Array[Color] = []
 	for figure: String in StatsBar.FIGURES:
 		var hue: Color = colour(stats.figure_cells[figure])
@@ -297,27 +303,27 @@ func run() -> void:
 		and is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_FRESH), "normal modes green, fresh figures drawn fully")
 	say("Char.Vitals", {"ride": true, "mount-moves": "tired", "climb": "c", "swim": true, "sneak": "s", "mood": "aggressive",
 		"spell-effort": "thorough", "alertness": "paranoid"})
-	say("MMapper.Char.Stat", {"ob": 215, "db": -24, "pb": 108, "affects": [], "wounds": []})
-	check(words() == "C | R | S | W | OB 215 | DB -24 | PB 108 | " + settings("aggressive", "thorough"),
+	say("MMapper.Char.Stat", {"ob": 215, "db": -24, "pb": 108, "armour": 100, "affects": [], "wounds": []})
+	check(words() == "C | R | S | W | OB 215 | DB -24 | PB 108 | Arm 100% | " + settings("aggressive", "thorough"),
 		"on, blocked and the longest values: %s" % words())
 	check(colour(modes.buttons["R"]) == ModeLetters.colour(null, "on") and colour(modes.buttons["C"]) == ModeLetters.colour(null, "on") and colour(modes.buttons["W"]) == ModeLetters.colour(null, "on")
 		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "partial") and colour(badges.mood) == HudStyle.ink(null, &"danger")
 		and not badges.alertness.visible and colour(stats.effort) == HudStyle.ink(null, &"mood_cool"), "aggressive red, paranoid not drawn, thorough casting cool, switches show their states")
-	# A figure's cell (HUD v1 round 3, the mockup's "OB 60 · DB 42 · PB 55"): its name at the cell's left and its number
-	# right-aligned at its right (2026-10-15), the cell wide enough for three digits or a minus and two.
 	var roomy: bool = true
 	for figure: String in StatsBar.FIGURES:
 		var cell: Button = stats.figure_cells[figure]
 		var value: Label = stats.figure_values[figure]
 		var font: Font = cell.get_theme_font("font")
 		var size: int = cell.get_theme_font_size("font_size")
-		for number: String in ["200", "100", "888", "-24", "-888", "-999"]:
-			var wide: float = font.get_string_size("%s %s" % [figure.to_upper(), number], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var shown_name: String = StatsBar.figure_label(figure)
+		var samples: PackedStringArray = PackedStringArray(["0%", "45%", "88%", "100%"]) if figure == "armour" else PackedStringArray(["200", "100", "888", "-24", "-888", "-999"])
+		for number: String in samples:
+			var wide: float = font.get_string_size("%s %s" % [shown_name, number], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 			roomy = roomy and wide <= cell.size.x - 2.0 * HudStyle.STATUS_PAD + 0.01
-		roomy = roomy and stats.compact and cell.text == figure.to_upper() and value.visible and value.text == stats.figure_value(figure)
+		roomy = roomy and stats.compact and cell.text == shown_name and value.visible and value.text == stats.figure_value(figure)
 		roomy = roomy and cell.alignment == HORIZONTAL_ALIGNMENT_LEFT and value.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT
 		roomy = roomy and size == HudStyle.BODY_SIZE and value.get_theme_font_size("font_size") == HudStyle.BODY_SIZE
-	check(roomy, "OB, DB and PB read \"OB 215\" at the body size, each cell holding 200, 100 and a minus so that nothing jumps")
+	check(roomy, "OB, DB, PB and Arm read at the body size with fixed reserves so nothing jumps")
 	# A number that rose is tinted muted green, one that fell muted red, fading back to the text colour.
 	var ob_tint: Color = (stats.figure_values["ob"] as Label).get_theme_color("font_color")
 	var db_tint: Color = (stats.figure_values["db"] as Label).get_theme_color("font_color")
@@ -331,8 +337,23 @@ func run() -> void:
 	check(KeyHints.hint_of(modes.buttons["R"]) == "ride · mount tired" and KeyHints.hint_of(modes.buttons["S"]) == "sneak",
 		"the mount's moves are in Ride's hint: %s" % KeyHints.hint_of(modes.buttons["R"]))
 	await settle(3)
-	check(places() == before and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.01,
-		"the longest values move no cell and widen none, the spellcasting's word still ends at the right edge: %s" % [places()])
+	check(places() == before and absf(hud.status_corner.purse_money.get_global_rect().end.x - right_edge) < 0.01,
+		"the longest values move no cell and widen none, the purse money still ends at the right edge: %s" % [places()])
+	link.feed([["Char.StatusVars", {"level": 10, "next-level-xp": 500}],
+		["Char.Vitals", {"xp": 1500, "tp": 120}],
+		["MMapper.Char.Level", {"level": 10, "xp": 1500, "neededXp": 500, "tp": 120, "neededTp": 80}]])
+	await settle(2)
+	check(hud.status_corner.xp_bar.mouse_filter == Control.MOUSE_FILTER_STOP
+		and hud.status_corner.tp_bar.mouse_filter == Control.MOUSE_FILTER_STOP
+		and hud.status_corner.xp_bar.has_meta(HudStyle.GAME_INFO)
+		and hud.status_corner.tp_bar.has_meta(HudStyle.GAME_INFO)
+		and "1,500 xp" in hud.status_corner.xp_bar.tooltip_text
+		and "500 xp to the next level" in hud.status_corner.xp_bar.tooltip_text
+		and is_equal_approx(hud.status_corner.tp_bar.progress, 0.6)
+		and "120 tp" in hud.status_corner.tp_bar.tooltip_text
+		and "80 tp to the next level" in hud.status_corner.tp_bar.tooltip_text,
+		"XP and TP bars reflect CharVitals progress and hover tooltips: xp=%s tp=%s (%.2f)" % [
+			hud.status_corner.xp_bar.tooltip_text, hud.status_corner.tp_bar.tooltip_text, hud.status_corner.tp_bar.progress])
 	await drag_wimpy(hud)
 	say("Char.Vitals", {"sneak": "S", "mood": "berserk", "hidden": true})
 	await settle(3)
@@ -404,28 +425,32 @@ func run() -> void:
 	var ob: Button = stats.figure_cells["ob"]
 	var db: Button = stats.figure_cells["db"]
 	var pb: Button = stats.figure_cells["pb"]
+	var arm: Button = stats.figure_cells["armour"]
 	await click(db)
 	check(app.hud.status_corner.stat.showing, "a press on the figures shows MUME's stat in the corner (the stat peek)")
 	peek_over()
 	var waiting: bool = stats.waiting(StatsBar.STAT)
-	for cell: Button in [ob, db, pb]:
+	for cell: Button in [ob, db, pb, arm]:
 		waiting = waiting and cell.disabled and is_equal_approx(cell.modulate.a, StatsBar.ALPHA_WAITING)
-	check(sent_since(mark) == ["stat"] and waiting and stats.figure_text("db") == "DB -24", "a click on DB sends stat, and all three are faded and deaf: %s" % [sent_since(mark)])
+	check(sent_since(mark) == ["stat"] and waiting and stats.figure_text("db") == "DB -24", "a click on DB sends stat, and all four are faded and deaf: %s" % [sent_since(mark)])
 	await click(ob)
 	peek_over()
 	await click(pb)
 	peek_over()
+	await click(arm)
+	peek_over()
 	check(sent_since(mark) == ["stat"], "a click on any of them while they wait sends nothing")
-	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "affects": [], "wounds": []})
-	check(not stats.waiting(StatsBar.STAT) and not ob.disabled and stats.figure_text("ob") == "OB 61" and is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH),
+	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "armour": 45, "affects": [], "wounds": []})
+	check(not stats.waiting(StatsBar.STAT) and not ob.disabled and stats.figure_text("ob") == "OB 61"
+		and stats.figure_text("armour") == "Arm 45%" and is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH),
 		"the sheet's figures arriving anew end the wait: %s" % stats.figure_text("ob"))
 	mark = link.sent.size()
-	await click(pb)
+	await click(arm)
 	peek_over()
-	check(sent_since(mark) == ["stat"] and pb.disabled, "PB sends stat too")
+	check(sent_since(mark) == ["stat"] and arm.disabled, "Arm sends stat too")
 	(stats.pending[StatsBar.STAT] as Dictionary)["at"] = stats.now() - StatsBar.AWAIT_SECONDS - 1.0
 	stats.refresh()
-	check(not stats.waiting(StatsBar.STAT) and not pb.disabled and is_equal_approx(pb.modulate.a, StatsBar.ALPHA_FRESH), "and with no answer the wait ends after AWAIT_SECONDS")
+	check(not stats.waiting(StatsBar.STAT) and not arm.disabled and is_equal_approx(arm.modulate.a, StatsBar.ALPHA_FRESH), "and with no answer the wait ends after AWAIT_SECONDS")
 	check(stats.badges.model != null and stats.badges.model == modes.model,
 		"the figures ask the action model the mood and the switches ask")
 
@@ -435,7 +460,7 @@ func run() -> void:
 	stats.refresh()
 	check(is_equal_approx(ob.modulate.a, StatsBar.ALPHA_OLD) and is_equal_approx(db.modulate.a, StatsBar.ALPHA_OLD) and is_equal_approx(pb.modulate.a, StatsBar.ALPHA_FRESH)
 		and stats.figure_text("ob") == "OB 61", "a figure in doubt is drawn as the oldest at once, the others as they were")
-	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "affects": [], "wounds": []})
+	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "armour": 45, "affects": [], "wounds": []})
 	check(is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH), "until a reply states it again")
 	check(StatsBar.figure_alpha(10.0, true) == StatsBar.ALPHA_OLD and StatsBar.figure_alpha(StatsBar.FRESH + 1.0) == StatsBar.ALPHA_AGING
 		and StatsBar.figure_alpha(StatsBar.STALE + 1.0) == StatsBar.ALPHA_OLD, "fainter after two minutes, faint after ten, as before")
@@ -465,7 +490,7 @@ func run() -> void:
 	say("Char.Vitals", {"spell-effort": "normal"})
 	check(not badges.alertness.visible and not badges.dot.visible, "paranoid: the alertness is still not drawn (the play-test, 2026-10-16)")
 	say("Char.Vitals", {"alertness": "normal"})
-	check(words() == "C | R | S | W | OB 61 | DB 43 | PB 56 | " + settings("aggressive", "normal"),
+	check(words() == "C | R | S | W | OB 61 | DB 43 | PB 56 | Arm 45% | " + settings("aggressive", "normal"),
 		"and each follows MUME's answer: %s" % words())
 
 	# The menus open upward, by two clicks or a right click, and send nothing by themselves.
@@ -514,11 +539,13 @@ func run() -> void:
 	for width: float in [1800.0, 1422.0, 1280.0, 1067.0, 800.0]:
 		hud.layout(Vector2(width, 800.0))
 		var rect: Rect2 = badges.get_rect()
+		var purse: Rect2 = hud.status_corner.purse_money.get_rect()
 		var figures: Rect2 = stats.get_rect()
 		check(not badges.labelled and badges.mood.text == "aggressive" and stats.effort.text == "normal"
-			and is_equal_approx(rect.end.x, width - Hud.EDGE_PAD) and is_equal_approx(figures.end.x, width - Hud.EDGE_PAD)
+			and is_equal_approx(purse.end.x, width - Hud.EDGE_PAD) and rect.end.x <= purse.position.x + 0.01
+			and is_equal_approx(figures.end.x, width - Hud.EDGE_PAD)
 			and rect.position.x >= console.get_rect().end.x and figures.position.x >= console.get_rect().end.x,
-			"at %d wide the settings are bare words, right-aligned, clear of the log: %s, %s; %s, %s" % [int(width),
+			"at %d wide the settings and purse money are right-aligned, clear of the log: %s, %s; %s, %s" % [int(width),
 				badges.mood.text, stats.effort.text, rect, figures])
 	hud.layout()
 	await settle(3)

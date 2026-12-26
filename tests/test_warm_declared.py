@@ -30,7 +30,6 @@ HELD_ELSEWHERE = {
     "bodies/nameplate.gd": "two billboard Label3D with no_depth_test, the figure row node:Label3D|1|0|1|1|0|0|0|3, held",
     "demo/creature_gallery.gd": "a billboard Label3D with no_depth_test, the figure row node:Label3D|1|0|1|1|0|0|0|3, held",
     "bodies/entity_view.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
-    "bodies/ground_items_view.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "data/creature_catalogue.gd": "figure materials, held by the figure rows of the census",
     "features/far_ways.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "houses/sentry_box.gd": "its slits are a plain course (HouseKitCrown.add_course sets normals only: format 7), held by the plain rows",
@@ -114,6 +113,39 @@ class MaterialsAreDeclared(unittest.TestCase):
         self.assertEqual(stale, [], (
             "Listed scripts that no longer make a material or now declare warm_drawn(): %s. Remove them from "
             "HELD_ELSEWHERE or NOT_DRAWN." % ", ".join(stale)))
+
+    def test_no_subclass_inherits_warm_drawn_without_naming_it(self):
+        src = os.path.join(ROOT, "src")
+        owner_classes = set()
+        owner_paths = set()
+        all_scripts = []
+        for base, _dirs, files in os.walk(src):
+            for name in files:
+                if not name.endswith(".gd"):
+                    continue
+                full = os.path.join(base, name)
+                rel = os.path.relpath(full, ROOT).replace(os.sep, "/")
+                with open(full, encoding="utf-8") as handle:
+                    text = handle.read()
+                all_scripts.append((rel, text))
+                if "warm_drawn" in text:
+                    owner_paths.add(rel)
+                    match = re.search(r"^class_name\s+(\w+)", text, re.M)
+                    if match:
+                        owner_classes.add(match.group(1))
+        inherited = []
+        for rel, text in all_scripts:
+            if rel in owner_paths:
+                continue
+            match = re.search(r"^extends\s+([^\s]+)", text, re.M)
+            if not match:
+                continue
+            parent = match.group(1).strip('"').removeprefix("res://")
+            if parent in owner_classes or parent in owner_paths:
+                inherited.append(f"{rel} extends {parent}")
+        self.assertEqual(inherited, [], (
+            "These scripts extend a warm_drawn owner without mentioning warm_drawn, so warm_kinds_census.owner_scripts() "
+            "would skip them: %s." % ", ".join(inherited)))
 
 
 if __name__ == "__main__":

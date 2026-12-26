@@ -37,19 +37,15 @@ class Slab extends MeshInstance3D:
 	## Half its width: where the hinge stands.
 	var half: float = 0.0
 
-## Builds the look of leaf `kind` (the row's leaf.kind, or a found secret's found leaf) in `holder`, which stands in the tree under its
-## WayObject (the ground is read through it): `size` the row's leaf.size, `material` its material, `family` the kit family the side's wall
-## is built of ("" for none), `secret` a secret's leaf (greyed, or the barrier's screen while not found). True where it drew; false where
-## the look's pack is not installed here or WayObject draws the kind itself (OWN_LEAVES): the caller draws its plain leaf.
 static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary, kind: String, material: String, size: Vector2,
-		family: String, secret: bool, catalogue: MapCatalogue = null) -> bool:
+		family: String, secret: bool, catalogue: MapCatalogue = null, found: bool = false) -> bool:
 	var turn := Transform3D.IDENTITY
 	var entry: Dictionary = view.door_entries[side] if side < view.door_entries.size() else {}
 	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
 			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y, seat_depth(leaf),
-				not secret and not material in STONY and not material in ["iron", "metal"])
+				(not secret or found) and not material in STONY and not material in ["iron", "metal"])
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
 				kind, material, seat_depth(leaf))
@@ -117,7 +113,7 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 	return holder.get_child_count() > 0
 
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
-const STONY: Array[String] = ["stone", "marble", "granite"]
+const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
 		material: String, depth: float) -> bool:
@@ -151,7 +147,9 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
 			own = WallKits.leaf_of(kit, "", TypedRead.text(model, "gate")) if secret and not kit.is_empty() else leaf_of_row(model)
-			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
+			if own != null:
+				var cache_key: String = "%s/leaf/%s" % [kit, own.path.get_file()] if not kit.is_empty() else "leaf/%s" % own.path.trim_prefix("res://assets/")
+				mesh = CaveKit.loaded(cache_key, own.path)
 	if own != null and mesh != null:
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true

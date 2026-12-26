@@ -129,6 +129,21 @@ def floor_surface_of(room):
     return floor if floor and room.stone != "ice" else surface_of(room)
 
 
+MARK_MIDDLE = 128
+
+
+def mark_of(room, floor=False):
+    """Tool-mark amount 0..255 on hand-cut named stone walls and roof; 0 on floors and other rooms."""
+    if floor or room.owner not in HEWN_FINISHES or surface_of(room) not in ROCKS.values():
+        return 0
+    kind = mark_of_text(getattr(room, "name", ""), getattr(room, "desc", ""))
+    if kind == "smooth":
+        return 0
+    if kind == "rough":
+        return 255
+    return MARK_MIDDLE
+
+
 # FEAT.453 B (census: storage caves/feat453_earth_census.json, 278 rooms by a strict reading; the proposal's keyword count, 389 earth and
 # 151 clay and mud, holds every mention): a room dug through earth. The earth word must be what the hollow is made of: beside what holds the
 # room (EARTH_HOLDERS), dug or burrowed through it, or the room's name ("Earth Tunnel", "Muddy Hole"). Not a likeness ("rock as dark as wet
@@ -319,6 +334,59 @@ def wear_of_text(name, desc):
     return ""
 
 
+MARK_SMOOTH = re.compile(r"\b(?:smooth(?:ly|ness)?|polished|slick(?:ness)?)\b")
+MARK_ROUGH = re.compile(
+    r"\b(?:rough(?:er|est|ness)?|hacked|chisell?ed|jagged)\b"
+    r"|\broughly\b(?=[^.;,]{0,30}?\b(?:carv|hewn|cut|worked|made|shaped|dug|excavated|hack|chisel)\w*)")
+MARK_HANDHOLD = re.compile(
+    r"\bhandholds?\b[^.;]{0,50}?\b(?:carved|cut|hacked|chisell?ed)\b"
+    r"|\b(?:carved|cut|hacked|chisell?ed)\b[^.;]{0,30}?\bhandholds?\b")
+MARK_NOT_SMOOTH = re.compile(
+    r"\b(?:lack|lacks|lacking|lacked|no|not|never|without|far from)\b[^.;,]{0,30}?\b(?:smooth|polished|slick)\w*")
+MARK_HOLDERS = re.compile(
+    r"\b(walls?|ceilings?|roofs?|sides?|rocks?|stones?|caverns?|caves?|tunnels?|passages?|chambers?|halls?|arches?|archways?|surfaces?|"
+    r"floors?|ground|underfoot)\b")
+MARK_FLOOR = {"floor", "floors", "ground", "underfoot"}
+
+
+def _mark_on_wall(sentence, words):
+    holders = [(m.start(), m.end(), m.group(1) not in MARK_FLOOR) for m in MARK_HOLDERS.finditer(sentence)]
+    if not holders:
+        return False
+    spans, start = [], 0
+    for sep in re.finditer(r"[,;]|\bin contrast to\b", sentence):
+        spans.append((start, sep.start()))
+        start = sep.end()
+    spans.append((start, len(sentence)))
+    for lo, hi in spans:
+        clause = sentence[lo:hi]
+        local = [(a - lo, b - lo, wall) for a, b, wall in holders if a >= lo and b <= hi]
+        found = list(words.finditer(clause))
+        if not found:
+            continue
+        for m in found:
+            pool = local or holders
+            at = m.start() if local else lo + m.start()
+            end = m.end() if local else lo + m.end()
+            best = min(pool, key=lambda h: at - h[1] if h[1] <= at else max(h[0] - end, 0))
+            if best[2]:
+                return True
+    return False
+
+
+def mark_of_text(name, desc):
+    """Whether a room's words make its walls 'smooth' or 'rough' for tool marks, else ''."""
+    sentences = [s for s in re.split(r"[.!?]+", " ".join(((name or "") + ". " + (desc or "")).lower().split())) if s]
+    smooth = rough = False
+    for sentence in sentences:
+        sentence = MARK_NOT_SMOOTH.sub(lambda m: " " * len(m.group(0)), sentence)
+        if _mark_on_wall(sentence, MARK_SMOOTH):
+            smooth = True
+        if MARK_HANDHOLD.search(sentence) or _mark_on_wall(sentence, MARK_ROUGH):
+            rough = True
+    return "smooth" if smooth else "rough" if rough else ""
+
+
 TREE_INSIDE = re.compile(TRUNK_INSIDE.pattern + r"|\b(?:inside|interior of|within|hollow(?:ed)?(?: out)?(?: of)?|heart of)\b[^.;]{0,40}?"
                          r"\b(?:trunk|tree|oak|bole|stump)\b|\bhollow (?:trunk|tree|oak|bole|stump)\b|\bwooden walls\b|\bwalls? of (?:\w+ ){0,2}wood\b")
 WEB = re.compile(r"\b(?:web\w*|cobweb\w*|silk\w*|spider-silk|strands?|filaments?|cocoons?)\b")
@@ -436,16 +504,19 @@ def stain_shape(f, px, py, floor):
 
 
 def layers_at(f, px, py, floor=False):
-    """(n, 3 + len(OVERLAYS)) bytes at plan points: the layer (LAYERS index) that weighs most, the next, how much of the first shows (255 all
-    of it), then each overlay's amount; a floor's points take the rooms' floor surfaces. Rooms weigh as their tones do (weights())."""
+    """(n, 4 + len(OVERLAYS)) bytes at plan points: the layer (LAYERS index) that weighs most, the next, how much of the first shows (255 all
+    of it), each overlay's amount and the tool-mark amount; a floor's points take the rooms' floor surfaces. Rooms weigh as their tones do
+    (weights())."""
     rows = weights(f, px, py)
     pick = floor_surface_of if floor else surface_of
     per = np.zeros((len(LAYERS),) + px.shape)
     over = np.zeros((len(OVERLAYS),) + px.shape)
+    mark = np.zeros(px.shape)
     total = np.zeros(px.shape)
     for r, w in rows:
         per[LAYERS.index(pick(r))] += w
         total += w
+        mark += w * mark_of(r, floor)
         for k, name in enumerate(OVERLAYS):
             over[k] += w * (dirt_of(r) if name == "dirt" else getattr(r, "overlays", {}).get(name, 0.0))
     over = over * stain_shape(f, px, py, floor)
@@ -455,8 +526,9 @@ def layers_at(f, px, py, floor=False):
     wb = np.take_along_axis(per, b[None], 0)[0]
     b = np.where(wb > 0, b, a)
     share = np.where(wb > 0, wa / np.maximum(wa + wb, 1e-12), 1.0)
-    out = np.zeros(px.shape + (3 + len(OVERLAYS),), np.int64)
+    out = np.zeros(px.shape + (4 + len(OVERLAYS),), np.int64)
     out[..., 0], out[..., 1] = a, b
     out[..., 2] = np.rint(share * 255)
-    out[..., 3:] = np.rint(np.clip(over / np.maximum(total, 1e-12), 0, 1) * 255).transpose(list(range(1, px.ndim + 1)) + [0])
+    out[..., 3:3 + len(OVERLAYS)] = np.rint(np.clip(over / np.maximum(total, 1e-12), 0, 1) * 255).transpose(list(range(1, px.ndim + 1)) + [0])
+    out[..., 3 + len(OVERLAYS)] = np.rint(np.clip(mark / np.maximum(total, 1e-12), 0, 255))
     return out

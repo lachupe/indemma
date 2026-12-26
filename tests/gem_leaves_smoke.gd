@@ -90,9 +90,28 @@ func run() -> void:
 		check((moved.origin - wall.origin).is_equal_approx(Vector3(0.45, 0.0, -1.2)), "pushed out and aside: %s" % (moved.origin - wall.origin))
 		WayLid.set_door_open(view, "north", false, false, false)
 		check(stone[0].transform.is_equal_approx(wall), "shut, it lies where the wall was")
+	_part_leaf(view, map, row)
 	view.queue_free()
 	await process_frame
 	end_test(1 if failed else 0)
+
+func _part_leaf(view: MapRoomView, map: MapCatalogue, row: Dictionary) -> void:
+	var hut: Dictionary = row.duplicate(true)
+	hut["piece"] = null
+	hut["parts"] = [{"piece": "houses_small_cabin", "at": [2.0, 0.0], "turn": 270.0, "scale": 0.6}]
+	hut["leaves"] = [{"room": "31", "direction": "east", "kind": "from_wall", "piece": "houses_small_cabin",
+		"nodes": [{"node": "leaf_east_101065", "hinge": [-1.205, 0.08, 2.2248], "turn": -80.0}]}]
+	var hung: Array[MeshInstance3D] = GemLeaves.hang(view, GemStand.spot_in(hut, map.layout, "31"), hut)
+	check(hung.size() == 1, "a cut model standing as a part hangs its leaf on the exit the row ties it to (%d)" % hung.size())
+	if hung.size() != 1:
+		return
+	var box: AABB = hung[0].global_transform * hung[0].get_aabb()
+	check(box.size.y > 0.5 and box.size.y < 2.34 * 0.6 + 0.05, "the leaf has the part's scale of 0.6: %.2f m high" % box.size.y)
+	var shut: Vector3 = box.get_center()
+	WayLid.set_door_open(view, "east", true, false, false)
+	check(not (hung[0].global_transform * hung[0].get_aabb()).get_center().is_equal_approx(shut), "the exit's state opens it")
+	WayLid.set_door_open(view, "east", false, false, false)
+	check((hung[0].global_transform * hung[0].get_aabb()).get_center().is_equal_approx(shut), "and shuts it again")
 
 ## The leaves hung by the gem on the exit, not the room's own.
 func _hung(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:

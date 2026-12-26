@@ -85,6 +85,7 @@ const FLOOR_STRETCH: float = 1.5
 ## floor that is a line across the way they face still has places.
 const SPARE_BEHIND: float = 0.5
 const PAIR_GAP: float = 1.4
+const AREAS_KEPT: int = 6
 ## The player's own party (TODO 12.1, party_places()): the players of their group and their followers -- charmed
 ## creatures, a led mount -- stand by the player rather than with the room's crowd, the followers on one side
 ## (PARTY_FOLLOWERS_SIDE: -1 the left of the way the player faces, 1 the right) and the group's players on the
@@ -236,7 +237,6 @@ var fight_rooms: Dictionary[int, float] = {}
 var _overflow: Dictionary[int, Vector3] = {}
 var _grid: Array[Vector3] = []
 var _grid_known: bool = false
-## Where each keyword's group gathers, kept while any of it is in the room.
 var _kind_centre: Dictionary[String, Vector3] = {}
 ## The places on the floor the crowd may stand on (floor_spots()), worked out with the viewer.
 var _spots: PackedVector3Array = PackedVector3Array()
@@ -659,6 +659,18 @@ func forget_places() -> void:
 	field = null
 	_party_at.clear()
 	_party_as.clear()
+
+func keep_areas(standing: Dictionary) -> void:
+	var vacant: Array[String] = []
+	for kind: String in _kind_centre.keys():
+		if standing.has(kind):
+			var centre: Vector3 = _kind_centre[kind]
+			_kind_centre.erase(kind)
+			_kind_centre[kind] = centre
+		else:
+			vacant.append(kind)
+	for index: int in range(vacant.size() - AREAS_KEPT):
+		_kind_centre.erase(vacant[index])
 
 func given_point(id: int, mob: Dictionary) -> Vector3:
 	var rider: EntityView = views.get(id)

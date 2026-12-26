@@ -236,7 +236,8 @@ def course_gate(e):
     """Whether way `e` is a gate of the land's course (its portal's piece DoorLook.PIECE_COURSE, FIX.569) or a way its side draws
     (portal_look.PIECE_SIDE): its course and the way through it are the land's side, laid by the side pass, never held for the miniature behind
     (Birch Gate 10332 east stood with nothing at all)."""
-    return (e.get("portal") or {}).get("piece") in (COURSE, SIDE)
+    portal = e.get("portal") or {}
+    return portal.get("piece") in (COURSE, SIDE) or bool(portal.get("gated", False))
 
 
 def kept(rec):

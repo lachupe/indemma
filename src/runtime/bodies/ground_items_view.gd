@@ -405,31 +405,40 @@ func place_icons(row_node: Node3D, picked: Array[Dictionary]) -> void:
 		icon.name = "Icon%d" % place
 		icon.position = Vector3(centres[place], 0.0, 0.0)
 		icon.set_meta("loot_row", row)
-		var sprite := Sprite3D.new()
-		sprite.texture = rows_maker().picture(row)
-		sprite.shaded = false
-		sprite.double_sided = true
-		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		if sprite.texture != null:
-			sprite.pixel_size = 1.0 / float(maxi(sprite.texture.get_height(), 1))
-		# The picture's bottom over the name, the name's bottom at the row's foot.
-		sprite.position = Vector3(0.0, NAME_PIXELS / ICON_PIXELS + 0.6, 0.0)
-		icon.add_child(sprite)
-		var label := Label3D.new()
-		label.text = str(row.get("short", ""))
-		label.font_size = NAME_FONT
-		label.pixel_size = (NAME_PIXELS / ICON_PIXELS) / float(NAME_FONT)
-		label.outline_size = 8
-		label.outline_modulate = Color(0.04, 0.05, 0.07, 0.85)
-		label.modulate = NAME_COLOUR
-		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		label.position = Vector3(0.0, 0.0, 0.0)
-		label.shaded = false
-		label.double_sided = true
-		icon.add_child(label)
+		icon.add_child(picture_sprite(rows_maker().picture(row)))
+		icon.add_child(name_label(str(row.get("short", ""))))
 		row_node.add_child(icon)
 	row_node.visible = not picked.is_empty()
+
+static func picture_sprite(texture: Texture2D) -> Sprite3D:
+	var sprite := Sprite3D.new()
+	sprite.texture = texture
+	sprite.shaded = false
+	sprite.double_sided = true
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if sprite.texture != null:
+		sprite.pixel_size = 1.0 / float(maxi(sprite.texture.get_height(), 1))
+	# The picture's bottom over the name, the name's bottom at the row's foot.
+	sprite.position = Vector3(0.0, NAME_PIXELS / ICON_PIXELS + 0.6, 0.0)
+	return sprite
+
+static func name_label(short: String) -> Label3D:
+	var label := Label3D.new()
+	label.text = short
+	label.font_size = NAME_FONT
+	label.pixel_size = (NAME_PIXELS / ICON_PIXELS) / float(NAME_FONT)
+	label.outline_size = 8
+	label.outline_modulate = Color(0.04, 0.05, 0.07, 0.85)
+	label.modulate = NAME_COLOUR
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	label.position = Vector3(0.0, 0.0, 0.0)
+	label.shaded = false
+	label.double_sided = true
+	return label
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"piece": picture_sprite(null)}, {"piece": name_label("A")}]
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:

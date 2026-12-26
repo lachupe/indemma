@@ -126,8 +126,8 @@ def seat(fields, place):
     its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same plan
     point in both rooms, each reading it in its own frame (a room of another size or middle has other numbers for it): the down end's mouth is
     read in its own room's frame and storey's field, and the down end follows (follow()). Where the room
-    above does not hold the way's middle at that plan point (109516, half as wide as the room under it) no one point serves both: it
-    keeps the way up's numbers in its own frame. Nothing is carved
+    above does not hold the way's middle at that plan point (a spot the rules did not set under it, bake/ways/way_lean.py)
+    the down end keeps the way up's numbers in its own frame. Nothing is carved
     for a way: one with no clear seat stays where it came closest."""
     from bake.ways import way_records
     clear = mouth_clear()
@@ -523,9 +523,9 @@ def lined(parts, whole, rects, direction):
 def opened(whole, place, storey):
     """`whole`, mesh parts of `storey` or of a piece of it, with a way down's shaft cut through ground and lid and a way up's opening through
     the ceiling (cut_shafts(), B10b, B10c, ADR 0185: the one place the vertical ways' footprint is cut, at the spot the way records give),
-    each opening lined (lined()). Everything the game draws as the shell goes through here, a hidden way's patch as the tiles."""
+    a vault's smoke hole with them, each opening lined (lined()). Everything the game draws as the shell goes through here, a hidden way's patch as the tiles."""
     downs = [box for _k, box in shaft_boxes(place, storey)]
-    ups = [box for _k, box in up_boxes(place, storey)]
+    ups = [box for _k, box in up_boxes(place, storey)] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
     parts = cut_shafts(cut_shafts(whole, downs), ups, CEILING_PARTS)
     return lined(lined(parts, whole, downs, "down"), whole, ups, "up")
 
