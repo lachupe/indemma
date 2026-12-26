@@ -12,17 +12,15 @@ verification: {}
 # FIX.1977 — A lower wall under a higher floor stops at one module height and leaves a gap on taller drops
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the FIX.1907 worker on 2026-12-27 while curing the see-through strip under a house over a Bree street; no words of the user.
+Outcome: a wall between two rooms whose floors stand far apart closes the side over the whole drop, with no gap under the upper course.
+Constraints: ADR 0146 and the FIX.1754/1920/1907 rules in tiers() keep holding; no second wall on a side already closed.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No lower course on a shared side ends below the foot of its upper course; recount over the current world, not the old one.
+- 60217 south and 117690 north read closed from both rooms in a picture.
+- Only sides whose drop is taller than the module change; the list is in the hand-over.
 
 ## Validation
 
