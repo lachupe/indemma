@@ -5055,6 +5055,157 @@
 				{"prop": "lumber", "pieces": ["desolation_models_charred_beams_heap"], "anchor": "floor", "at": [-3.8, 3.6], "facing": 30.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Collapsed Mineshaft (109560): \"A charred skeleton has been crushed underneath scorched timber.\": the scorched timber. Undo: drop this line"},
 				{"prop": "boulder", "pieces": ["cave_rubble"], "anchor": "floor", "at": [3.8, 3.8], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: Collapsed Mineshaft (109560): \"Several large boulders, surrounded by smaller rocks and shattered wooden beams\": a large boulder of the slope. Undo: drop this line"}
 			]
+		},
+		"mume:6489818": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.6, 4.4], "facing": 30.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Demolished Grate in a Cavern (118588): \"Little mounds of broken weapons and bones line the solid, unyielding earthen walls of this cavern.\": a mound of bones by the wall. Undo: drop this line"},
+				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.6, 4.4], "facing": 200.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Demolished Grate in a Cavern (118588): \"Little mounds of broken weapons and bones line the solid, unyielding earthen walls of this cavern.\": a mound of broken gear. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [4.6, -4.4], "facing": 120.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Demolished Grate in a Cavern (118588): \"Little mounds of broken weapons and bones line the solid, unyielding earthen walls of this cavern.\": another mound of bones. Undo: drop this line"}
+			]
+		},
+		"mume:2310622": {
+			"hand": [
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-3.0, 3.2], "facing": 60.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Entrance to a Collapsed Cavern (118592): \"The floor is littered with splintered bones.\": splintered bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [3.4, -3.0], "facing": 240.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Entrance to a Collapsed Cavern (118592): \"The floor is littered with splintered bones.\": more splintered bones. Undo: drop this line"}
+			]
+		},
+		"mume:11096575": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [1.8, 2.0], "facing": 45.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Littered Cavern (118595): \"A massive stone rock is set with bones in the centre of this cave.\": bones at the great rock. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.4, -3.6], "facing": 80.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Littered Cavern (118595): \"the floor is covered in filth and decomposing animal fur\": rotting animal fur. Undo: drop this line"}
+			]
+		},
+		"mume:446617": {
+			"hand": [
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-3.8, -4.2], "facing": 30.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Dead-End in a Large Cavern (118596): \"Rotten wood and rusted meat hooks can be found among the debris on the floor.\": rotten wood among the debris. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [3.0, -4.0], "facing": 110.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Dead-End in a Large Cavern (118596): \"Rotten wood and rusted meat hooks can be found among the debris on the floor.\": a rotten plank. Undo: drop this line"}
+			]
+		},
+		"mume:14415534": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-2.6, 4.8], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Burnt-out Forge in a Collapsed Cavern (118601): \"The cavern's ceiling collapsed to the north\": the fallen ceiling on the north side. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [3.0, 4.8], "facing": 120.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Burnt-out Forge in a Collapsed Cavern (118601): \"The cavern's ceiling collapsed to the north\": more of the fall. Undo: drop this line"}
+			]
+		},
+		"mume:1190327": {
+			"hand": [
+				{"prop": "lumber", "pieces": ["desolation_models_charred_beams_heap"], "anchor": "floor", "at": [-3.2, -4.4], "facing": 20.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Littered Grounds in the Cavern (118602): \"littered with wood debris that has been partially burned into charcoal\": burnt wood debris on the south side. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["desolation_models_charred_beams_heap"], "anchor": "floor", "at": [3.2, -4.6], "facing": 200.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Littered Grounds in the Cavern (118602): \"littered with wood debris that has been partially burned into charcoal\": more charred wood. Undo: drop this line"}
+			]
+		},
+		"mume:15543589": {
+			"hand": [
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [3.6, 3.6], "facing": 0.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Decaying Cages in the Cavern (118605): \"little mounds of bones that are either completely crushed or broken into tiny fragments\": a little mound of bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-3.6, -3.6], "facing": 140.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Decaying Cages in the Cavern (118605): \"little mounds of bones that are either completely crushed or broken into tiny fragments\": another mound of bones. Undo: drop this line"}
+			]
+		},
+		"mume:15915854": {
+			"hand": [
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-4.2, 3.8], "facing": 60.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Shaft in the Corner of a Cavern (118606): \"littered with wooden debris and rusted metal rings that appear to have been used as barrel hoops\": wooden debris by the wall. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [4.2, 3.6], "facing": 250.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Shaft in the Corner of a Cavern (118606): \"littered with wooden debris and rusted metal rings that appear to have been used as barrel hoops\": more wooden debris. Undo: drop this line"}
+			]
+		},
+		"mume:2795723": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-5.2, 0.0], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: Trickle in a Collapsed Cavern (118607): \"dirt and stone rubble left over after a collapse that blocked the west and south entrances to the cave\": the collapse over the west way. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [0.0, -5.2], "facing": 90.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: Trickle in a Collapsed Cavern (118607): \"dirt and stone rubble left over after a collapse that blocked the west and south entrances to the cave\": the collapse over the south way. Undo: drop this line"}
+			]
+		},
+		"mume:1091228": {
+			"hand": [
+				{"prop": "lumber", "pieces": ["desolation_models_timber_debris_heap"], "anchor": "floor", "at": [-3.6, -3.8], "facing": 35.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Ruinous Warg Kennel (118608): \"rusty, twisted cages and broken beams covering the floor\": broken beams. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["desolation_models_timber_debris_heap"], "anchor": "floor", "at": [3.8, 3.6], "facing": 215.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Ruinous Warg Kennel (118608): \"rusty, twisted cages and broken beams covering the floor\": more broken beams. Undo: drop this line"}
+			]
+		},
+		"mume:15668571": {
+			"hand": [
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-3.0, -3.4], "facing": 70.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Collapsed Warg Kennel (119660): \"dusty piles of droppings, gnawed bones, and litter\": gnawed bones. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.6, -3.6], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Collapsed Warg Kennel (119660): \"dusty piles of droppings, gnawed bones, and litter\": droppings and litter. Undo: drop this line"}
+			]
+		},
+		"mume:8237949": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Eastern Edge of the Large Cavern (118502): \"Strewn bones and mould remnants of food that litter the hall\": mouldy remnants of food. Undo: drop this line"}
+			]
+		},
+		"mume:4253192": {
+			"hand": [
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-4.6, 4.2], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: Cauldron in the Cavern (118503): \"Large barrels marked with peculiar markings and stacks of flour are piled up against the cavern's natural wall.\": a great barrel against the wall. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-2.8, 4.8], "facing": 30.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Cauldron in the Cavern (118503): \"Large barrels marked with peculiar markings and stacks of flour are piled up against the cavern's natural wall.\": another barrel. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [4.0, 4.6], "facing": 70.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: Cauldron in the Cavern (118503): \"Large barrels marked with peculiar markings and stacks of flour are piled up against the cavern's natural wall.\": a third barrel. Undo: drop this line"}
+			]
+		},
+		"mume:9373547": {
+			"hand": [
+				{"prop": "cage", "pieces": ["singles_c_iron_prison_cage"], "anchor": "floor", "at": [-2.8, 2.8], "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Slave Cages in the Cavern (118506): \"Several rusting cages with strong lock bars are fixed on the floor at the cavern's centre.\": a rusting slave cage. Undo: drop this line"},
+				{"prop": "cage", "pieces": ["singles_c_iron_prison_cage"], "anchor": "floor", "at": [2.8, -2.8], "facing": 180.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Slave Cages in the Cavern (118506): \"Several rusting cages with strong lock bars are fixed on the floor at the cavern's centre.\": another slave cage. Undo: drop this line"}
+			]
+		},
+		"mume:12619876": {
+			"hand": [
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": -0.7, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": -0.45, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.35, "up": 1.4, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"partially butchered and hung from a row of pointed meat hooks\": a hook of the row. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [-4.4, 4.4], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"Some corpses are stored in large boxes\": one of the large boxes. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [4.4, 4.2], "facing": 20.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Butchery in the Large Cavern (118508): \"Some corpses are stored in large boxes\": another large box. Undo: drop this line"}
+			]
+		},
+		"mume:9106823": {
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-4.6, 4.4], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Sleeping Area in the Cavern (118509): \"The cavern's walls are lined with sturdy beds\": a bed along the wall. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-1.6, 5.2], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Sleeping Area in the Cavern (118509): \"The cavern's walls are lined with sturdy beds\": a bed along the wall. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [1.6, 5.2], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Sleeping Area in the Cavern (118509): \"The cavern's walls are lined with sturdy beds\": a bed along the wall. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [4.6, 4.4], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Sleeping Area in the Cavern (118509): \"The cavern's walls are lined with sturdy beds\": a bed along the wall. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-4.6, -4.4], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Sleeping Area in the Cavern (118509): \"The cavern's walls are lined with sturdy beds\": a bed along the wall. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [4.6, -4.4], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Sleeping Area in the Cavern (118509): \"The cavern's walls are lined with sturdy beds\": a bed along the wall. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-3.4, 0.6], "facing": 40.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Sleeping Area in the Cavern (118509): \"Furs from various animals are scattered all over the floor\": scattered furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [2.0, -3.4], "facing": 200.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Sleeping Area in the Cavern (118509): \"Furs from various animals are scattered all over the floor\": more furs. Undo: drop this line"}
+			]
+		},
+		"mume:41981": {
+			"hand": [
+				{"prop": "lumber", "pieces": ["rustic_log_heap"], "anchor": "floor", "at": [-4.0, 3.6], "facing": 60.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Stone Forge in the Cavern (118511): \"Simple tools and firewood are heaped next to the rough stone forge\": the heaped firewood. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-3.6, -3.8], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Stone Forge in the Cavern (118511): \"Simple tools and firewood are heaped next to the rough stone forge\": the simple tools. Undo: drop this line"}
+			]
+		},
+		"mume:8442572": {
+			"hand": [
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "north", "along": -0.6, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Entrance of a Large Cavern (118513): \"iron brackets that are fastened to the walls\": a light in an iron bracket. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "south", "along": 0.6, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Entrance of a Large Cavern (118513): \"iron brackets that are fastened to the walls\": another bracket light. Undo: drop this line"}
+			]
+		},
+		"mume:6063942": {
+			"hand": [
+				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-4.6, 4.4], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Dirty Intersection in a Cavern (118514): \"pieces of broken furniture, spoiled food, and dirty, muddy brown clothing have all been pushed away\": garbage pushed to the wall. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-4.4, -4.2], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Dirty Intersection in a Cavern (118514): \"pieces of broken furniture, spoiled food, and dirty, muddy brown clothing have all been pushed away\": broken furniture. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.4, 4.4], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Dirty Intersection in a Cavern (118514): \"pieces of broken furniture, spoiled food, and dirty, muddy brown clothing have all been pushed away\": spoiled food and rags. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.4, -4.4], "facing": 160.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Dirty Intersection in a Cavern (118514): \"pieces of broken furniture, spoiled food, and dirty, muddy brown clothing have all been pushed away\": more garbage. Undo: drop this line"}
+			]
+		},
+		"mume:6190653": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-3.4, 3.0], "facing": 200.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Bowl-like Pit (118516): \"The centre of the pit is lined with broken bones, tattered clothing, and shattering armour.\": broken bones in the pit. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [3.0, -3.2], "facing": 0.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Bowl-like Pit (118516): \"The centre of the pit is lined with broken bones, tattered clothing, and shattering armour.\": more broken bones. Undo: drop this line"}
+			]
+		},
+		"mume:14683148": {
+			"hand": [
+				{"prop": "cage", "pieces": ["singles_c_iron_prison_cage"], "anchor": "floor", "at": [-4.8, 2.8], "facing": 90.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Foul-smelling Cavern (118517): \"In front of some cages positioned against the cavern walls\": a cage against the wall. Undo: drop this line"},
+				{"prop": "cage", "pieces": ["singles_c_iron_prison_cage"], "anchor": "floor", "at": [-4.8, -2.8], "facing": 90.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Foul-smelling Cavern (118517): \"In front of some cages positioned against the cavern walls\": another cage. Undo: drop this line"}
+			]
+		},
+		"mume:14274277": {
+			"hand": [
+				{"prop": "hanging_roots", "pieces": ["made_roots_tangled"], "anchor": "floor", "at": [-3.6, 3.0], "facing": 40.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Debris filled Tunnel (118518): \"Broken roots that had been clumsily removed from the tunnels passage emerge from the ceiling, walls, and even the floor\": broken roots from the floor. Undo: drop this line"}
+			]
+		},
+		"mume:12734442": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.4, 4.2], "facing": 80.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Tunnel Intersection (118519): \"heavily littered with chaotic piles of broken bones and other debris\": a chaotic pile of bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [3.6, -4.0], "facing": 250.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Tunnel Intersection (118519): \"heavily littered with chaotic piles of broken bones and other debris\": another pile. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-4.2, -4.0], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Tunnel Intersection (118519): \"heavily littered with chaotic piles of broken bones and other debris\": other debris. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
