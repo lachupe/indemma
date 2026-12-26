@@ -59,6 +59,8 @@ def load_words(path=WORDS):
             "farm": re.compile(t["farm_parts"], re.I),
             "elsewhere": re.compile(t["elsewhere"], re.I) if t.get("elsewhere") else None,
             "lying_tree": re.compile(t["lying_tree"], re.I),
+            "lying_not": re.compile(t["lying_not"], re.I),
+            "standing": re.compile(t["standing"], re.I),
             "pieces": [dict(row, words=re.compile(row["words"], re.I) if row.get("words") else None) for row in t.get("pieces") or ()]}
 
 
@@ -71,17 +73,29 @@ def own_text(text, words):
     of the yard"): the building a room's own pieces (`own` rows) are drawn for must stand in this room, not be a neighbour's."""
     if words.get("elsewhere") is None:
         return text or ""
-    return " ".join(x for x in sentences(text) if not words["elsewhere"].search(x))
+    return " ".join(x for x in sentences(text) if not words["elsewhere"].search(" ".join(x.split())))
+
+
+def lays_a_tree(sentence, words):
+    """Whether `sentence` says a tree lies down (`lying_tree`); what `lying_not` names (stumps or boughs of trees) is cut out first."""
+    return bool(words["lying_tree"].search(words["lying_not"].sub(" ", " ".join(sentence.split()))))
+
+
+def room_text(name, desc):
+    """A room's name and description as its sentences are read for its pieces: the name is a sentence of its own."""
+    return "%s%s\n%s" % (name, "." if name and name[-1] not in ".!?" else "", desc)
 
 
 def pieces_of(rec, text, terrain, words):
     """Step 3: the desolation pieces of a room, [(accent, size)] in order (desolation_words.json `pieces`): every row whose states, marks,
     terrains and words hold for the record `rec` (own_record()) and the room's text and terrain, each accent once, at most PIECES_MOST. A kept room
-    with no mark has none. A row with `lying` reads only the sentences that do (true) or do not (false) lay a tree down (`lying_tree`)."""
+    with no mark has none. A row with `lying` reads only the sentences that do (true) or do not (false) lay a tree down (lays_a_tree()). Where the
+    room's own words lay one down and none says that anything stands (`standing`), a row with `lying` false holds nothing."""
     if rec["state"] == "kept" and not rec["marks"]:
         return []
     out = []
     own = own_text(text, words)
+    down = any(lays_a_tree(s, words) for s in sentences(own)) and not words["standing"].search(own)
     for row in words["pieces"]:
         if row["accent"] in (a for a, _s in out):
             continue
@@ -93,7 +107,9 @@ def pieces_of(rec, text, terrain, words):
             continue
         told = own if row.get("own") else text or ""
         if "lying" in row:
-            told = " ".join(x for x in sentences(told) if bool(words["lying_tree"].search(" ".join(x.split()))) == row["lying"])
+            if down and not row["lying"]:
+                continue
+            told = " ".join(x for x in sentences(told) if lays_a_tree(x, words) == row["lying"])
             if not told:
                 continue
         if row["words"] is not None and not row["words"].search(told):
@@ -192,7 +208,8 @@ def run(mm, keys, readings, materials, say=None, words_path=WORDS):
             continue
         rid = str(number)
         key = keys.get(number) or ""
-        text = "%s\n%s" % (m.get("name") or "", m.get("desc") or "")
+        name = m.get("name") or ""
+        text = "%s\n%s" % (name, m.get("desc") or "")
         lc3 = (((readings or {}).get(key) or {}).get("cover") or {}).get("state")
         rec = own_record((materials.get(key) or {}).get("state"), lc3, text, words, m.get("name") or "")
         natural = False
@@ -212,7 +229,7 @@ def run(mm, keys, readings, materials, say=None, words_path=WORDS):
     lent = lend(records, rooms, words)
     for rid, rec in records.items():
         m = mm[int(rid)]
-        rec["pieces"] = pieces_of(rec, rooms[rid]["text"], m["terrain"], words)
+        rec["pieces"] = pieces_of(rec, room_text(m.get("name") or "", m.get("desc") or ""), m["terrain"], words)
     census = {"rooms": len(records), "lent": lent,
               "states": dict(collections.Counter(r["state"] for r in records.values())),
               "marks": dict(collections.Counter(k for r in records.values() for k in r["marks"])),

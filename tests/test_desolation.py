@@ -231,6 +231,11 @@ class Pieces(unittest.TestCase):
         records, _census = d.run(mm, {1: "k"}, {}, {})
         self.assertIn("fallen_trees", [a for a, _s in records["1"]["pieces"]])
 
+    def test_standing_and_fallen_trunks_in_one_room_are_both_drawn(self):
+        got = self.accents("kept", "A few are still standing, but most are fallen logs.", ["burned"])
+        self.assertIn("burned_trees", got)
+        self.assertIn("fallen_trees", got)
+
     def test_standing_trunks_stay_where_some_words_leave_them_standing(self):
         for text in ("Burnt trees surround you.", "Many burnt trees stand or lie here.",
                      "A fallen tree rots here. Black oaks still stand around it.", "Beyond the burnt trees lies the road."):

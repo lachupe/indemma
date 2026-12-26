@@ -54,8 +54,10 @@
 			"\\bdead (?:grass|trees?|land|vegetation|bushes|plants?|clumps?|undergrowth|branches)\\b|\\bbarren\\b|\\blifeless\\b|\\bwither\\w*|\\bblight\\w*|\\bpoison(?:ed|ous) (?:land|ground|earth|soil|grass)\\b|\\bblasted\\b|\\bbleached bones?\\b|\\bskeletons?\\b|\\bscattered bones\\b|\\bdisease and decay\\b|\\bdecay and disease\\b|\\b(?:land|world|realm|country|place|earth) (?:of|in) (?:decay|rot|death and decay)\\b|\\bsickly (?:plains|land|earth|ground|grass)\\b|\\beverything (?:decays|is decaying|rots)\\b"
 		]
 	],
-	"elsewhere": "\\b(?:(?:to|in|on|at|from|towards?) the (?:\\w+ ){0,2}(?:north|south|east|west|northeast|northwest|southeast|southwest|distance)(?:ern)?\\b|(?:north|south|east|west)(?:ern)? (?:side|end|part|of)\\b|nearby|next door|across the|beyond the|neighbou?r\\w*)",
-	"lying_tree": "\\bremains of [^.!?]{0,60}?\\btree\\b[^.!?]{0,20}?\\b(?:lie|lies|lying|torn from the ground)\\b|\\b(?:trees?|trunks?) (?:still )?(?:lie|lies|lying) (?:rotten|among|on the ground|across|here|in the)\\b|\\bfallen (?:and \\w+ )?(?:trees?|trunks?)\\b",
+	"elsewhere": "\\b(?:(?:to|in|on|at|from|towards?) the (?:\\w+ ){0,2}(?:north|south|east|west|northeast|northwest|southeast|southwest|distance)(?:ern)?\\b|(?:north|south|east|west)(?:ern)? (?:side|end|part|of)\\b|nearby|next door|across the\\b(?! (?:\\w+ ){0,2}?(?:valley|plains?|land(?:scape)?|ground|floor|area|hills?)\\b)|beyond the\\b|neighbou?r\\w*)",
+	"lying_tree": "\\bremains of [^.!?]{0,60}?\\btree\\b[^.!?]{0,20}?\\b(?:lie|lies|lying|torn from the ground)\\b|\\b(?:trees?|trunks?) (?:and \\w+ )?(?:still )?(?:(?:lie|lies|lying) (?:rotten|rotting|strewn|among|on the ground|across|here|in the)|strewn)\\b|\\b(?:fallen|uprooted) (?:and \\w+ )?(?:trees?|trunks?|logs)\\b|\\blies? (?:(?:a|an) (?:(?:massive|great|huge|large|giant|old|ancient|dead|fallen|rotten) )*(?:oak |pine |beech )?|(?:burned-out|burnt|charred|blackened) (?:shrubs and )?)(?:tree|trunk)s?\\b(?! of)|\\btrees?(?:, [^.!?,]{0,40},)? (?:have|has) fallen\\b|\\b(?:trees?|trunks?)\\b[^.!?]{0,80}\\b(?:left here to (?:rot|decay)|felled outward)\\b",
+	"lying_not": "\\b(?:stumps?|boughs?|branches|roots|leaves|bones|pieces) of (?:(?!and\\b)[\\w-]+ ){0,4}?(?:trees?|trunks?)\\b",
+	"standing": "\\bstand(?:s|ing)?\\b",
 	"pieces": [
 		{"accent": "burned_house", "own": true, "size": "whole", "states": ["ruined", "razed"], "marks": ["burned"],
 			"words": "\\b(?:house|farmhouse|home|homestead|hut|cottage|hovel|cabin|hall|dwelling|shack|lodge)s?\\b"},
