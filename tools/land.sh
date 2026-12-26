@@ -615,13 +615,20 @@ retest_gate() {
     quick_gate "$1"; return
   fi
   (( code == 0 )) || return 5
-  mapfile -t names < <(printf '%s\n' scripts_compile_smoke "$said" ${tests//,/ } | awk 'NF && !seen[$0]++')
+  IFS=, read -ra names <<< "$tests"
+  mapfile -t names < <(printf '%s\n' scripts_compile_smoke "$said" "${names[@]}" | awk 'NF && !seen[$0]++')
   result="${#names[@]} test(s) again, the others passed in the whole gate"
   note "tests only, no bake: ${names[*]}"
   GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${names[@]}" 8>&- 9>&- || return "$?"
   said="$(python3 tools/gate_retest.py "--postpone=$postpone")"; code=$?
   while IFS= read -r name; do note "$name"; done <<< "$said"
   return "$code"
+}
+
+run_named_tests() {
+  local -a names=()
+  IFS=, read -ra names <<< "$1"
+  tests/run_all.sh "${names[@]}" 8>&- 9>&-
 }
 
 run_tests() {
@@ -633,9 +640,9 @@ run_tests() {
       tests/run_all.sh --tier=fast 8>&- 9>&- || return
     else
       pick "$1" || return 1
-      tests/run_all.sh ${picked//,/ } 8>&- 9>&- || return
+      run_named_tests "$picked" || return
     fi
-    [[ -z "$tests" ]] || tests/run_all.sh ${tests//,/ } 8>&- 9>&-
+    [[ -z "$tests" ]] || run_named_tests "$tests"
   fi
 }
 result="picked tests"; (( allfast )) && result="fast tier"; (( notests )) && result="no tests"; (( full )) && result="full suite"
@@ -754,7 +761,7 @@ for round in 1 2 3; do
       tests/run_all.sh --tier=fast 8>&- 9>&-
       stop_on "$?" "the fast tier on the moved main" "fast tier failed after merging the moved main; nothing pushed"
     else
-      pick "$base" && tests/run_all.sh ${picked//,/ } 8>&- 9>&-
+      pick "$base" && run_named_tests "$picked"
       stop_on "$?" "the picked tests on the moved main" "picked tests failed after merging the moved main; nothing pushed"
     fi
   fi

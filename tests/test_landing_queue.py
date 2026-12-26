@@ -2,9 +2,11 @@
 
     python3 -m unittest tests.test_landing_queue
 """
+import concurrent.futures
 import contextlib
 import io
 import os
+import shlex
 import signal
 import subprocess
 import sys
@@ -80,6 +82,58 @@ class LandingQueue(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout.splitlines()
 
+    def test_held_arguments_survive_start_and_matching(self):
+        self.memory(2)
+        words = ["--resume", "p", "--changelog-file=/x/John's notes [12]*.md", "--rehearsal=warn:  two words ? *", "fix/a"]
+        self.hold(*words)
+        self.run_tool("began", "--", "--resume", "p", "fix/a")
+        self.assertEqual(len(self.lines()), 1)
+        recorder = self.queue.parent / "write.sh"
+        recorder.write_text("""printf '%s\\n' "$@" > "$STARTED"\n""")
+        self.run_tool("start", running=False, LANDING_QUEUE_START=shlex.join(["sh", str(recorder)]), STARTED=str(self.started))
+        self.assertEqual(self.wait_started(), words)
+        self.run_tool("add", *words, "--no-start")
+        self.run_tool("began", "--", *words)
+        self.assertEqual(self.lines(), [])
+
+    def test_old_lines_are_literal_when_absorbed_with_new_options(self):
+        self.queue.write_text("p --changelog-file=John's\\book.md fix/a\n")
+        self.run_tool("add", "q", "--spec-order= a * [b] ", "fix/b")
+        self.assertEqual(self.run_tool("absorb"), ["from p", "changelog John's\\book.md", "order  a * [b] ", "branch fix/a", "branch fix/b"])
+
+    def test_failed_replace_leaves_the_queue_and_does_not_dispatch(self):
+        self.run_tool("add", "p", "fix/a")
+        original = self.queue.read_bytes()
+        times = landing_queue.load_times(self.queue)
+        replace = os.replace
+
+        def fail_queue(src, dst):
+            if dst == self.queue:
+                raise OSError("no space")
+            replace(src, dst)
+
+        output = io.StringIO()
+        with (mock.patch.object(sys, "argv", ["queue", f"--queue={self.queue}", "pop-argv"]),
+              mock.patch.object(os, "replace", fail_queue), contextlib.redirect_stdout(output), self.assertRaisesRegex(OSError, "no space")):
+            landing_queue.main()
+        self.assertEqual(output.getvalue(), "")
+        self.assertEqual(self.queue.read_bytes(), original)
+        self.assertEqual(landing_queue.load_times(self.queue), times)
+        self.assertEqual(self.run_tool("pop-argv"), [f"{times['p']}\0p\0fix/a\0"])
+
+    def test_concurrent_adds_share_the_lock_across_replacements(self):
+        def enqueue(i):
+            subprocess.run([sys.executable, str(ROOT / "tools/landing_queue.py"), f"--queue={self.queue}",
+                            "add", "--no-start", "p", f"fix/{i}"], capture_output=True, check=True)
+
+        enqueue(0)
+        lock = self.queue.with_name(self.queue.name + ".lock")
+        inode = lock.stat().st_ino
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(enqueue, range(1, 9)))
+        self.assertEqual(lock.stat().st_ino, inode)
+        self.assertCountEqual(self.queue.read_text().split(), ["p", *(f"fix/{i}" for i in range(9))])
+
     def test_add_batches_into_the_waiting_line(self):
         self.run_tool("add", "m1", "fix/a", "fix/b")
         self.run_tool("add", "m2", "--changelog-file=/x/c.md", "fix/b", "feat/c")
@@ -146,7 +200,7 @@ class LandingQueue(unittest.TestCase):
         self.queue.write_text("m1 fix/a\n--resume p\n")
         self.hold("--resume", "p", "--changelog-file=/x/c.md", "--spec-order=/o.txt", "--sides-probe=warn:two words", "--bake-from=6e", "--bake-manual")
         self.run_tool("add", "m2", "fix/b")
-        first = "--resume p --changelog-file=/x/c.md --spec-order=/o.txt --sides-probe=warn:two_words --bake-from=6e --bake-manual"
+        first = "--argv --resume p --changelog-file=/x/c.md --spec-order=/o.txt '--sides-probe=warn:two words' --bake-from=6e --bake-manual"
         self.assertEqual(self.lines(), [first, "m1 fix/a fix/b"])
 
     def test_nothing_starts_while_the_queue_is_held_until_start_now(self):
@@ -237,10 +291,10 @@ class LandingQueue(unittest.TestCase):
         self.hold("--resume", "p", "--bake-from=8f", "--rehearsal=warn:known red of today")
         self.run_tool("add", "m2", "fix/b")
         self.assertEqual(self.queue.read_text(), "m1 fix/a fix/b\n")
-        self.assertEqual(self.lines(), ["--resume p --bake-from=8f --rehearsal=warn:known_red_of_today", "m1 fix/a fix/b"])
+        self.assertEqual(self.lines(), ["--argv --resume p --bake-from=8f '--rehearsal=warn:known red of today'", "m1 fix/a fix/b"])
         self.assertEqual(landing_queue.waiting(self.queue), self.lines())
         self.run_tool("start", "--now")
-        self.assertEqual(self.queue.read_text().splitlines(), ["--resume p --bake-from=8f --rehearsal=warn:known_red_of_today", "m1 fix/a fix/b"])
+        self.assertEqual(self.queue.read_text().splitlines(), ["--argv --resume p --bake-from=8f '--rehearsal=warn:known red of today'", "m1 fix/a fix/b"])
 
     def job_in(self, state, asked_s_ago):
         last = time.time() - asked_s_ago

@@ -408,7 +408,7 @@ class LandQueueOrderTest(LandingScratch):
     def test_a_red_package_starts_the_next_as_before(self):
         for name in "ab":
             self.make_branch("fix/" + name, name + ".txt")
-        (self.storage / "landing-queue.txt").write_text("pb --alone fix/b\n")
+        self.queue_package("add", "--no-start", "pb", "--alone", "--sides-probe=warn:two words * [ab]", "fix/b")
         (self.fail_dir / "land-pa").touch()
         self.ended(self.start_package("pa", "--alone", "fix/a"), 1)
         self.assertIn("FAILED: land.sh exit 1", self.steps("pa"))

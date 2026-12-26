@@ -317,6 +317,16 @@ class LandBase(unittest.TestCase):
 
 
 class LandShTest(LandBase):
+    def test_named_tests_preserve_spaces_and_literal_globs(self):
+        wt = self.worktree("a")
+        output = wt.parent / "arguments"
+        self.commit(wt, "feature", tests__run_all_dot_sh="""#!/bin/bash\nprintf '%s\\n' "$@" >> "$ARGUMENTS"\n""")
+        (wt / "tests/run_all.sh").chmod(0o755)
+        git(wt, "commit", "-qam", "make test recorder executable")
+        done = self.land(wt, "--dry-run", "--all-fast", "--tests=two words,tools/*,last", ARGUMENTS=str(output))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(output.read_text().splitlines(), ["--tier=fast", "two words", "tools/*", "last"])
+
     def test_gate_landing_writes_the_trailer_entry_and_cleans_up(self):
         wt = self.worktree("a")
         self.commit(wt, "feature\n\nChangelog: Feature landed (T.1)\n  - the body", feature_dot_txt="x")

@@ -215,22 +215,16 @@ attempt() { sed -n "s/^$1 //p" "$attempt_file" 2>/dev/null | head -n 1; }
 home="$here"
 (( ! continuing )) || home="$(attempt home)"
 next_package() {
-  local queue="$storage/landing-queue.txt" popped queued_at line stamp turn_dir i
-  if [[ -f "$home/tools/landing_queue.py" ]]; then
-    popped="$(cd "$home" && python3 tools/landing_queue.py "--queue=$queue" pop 2>/dev/null)" || return 0
-    [[ -n "$popped" ]] || return 0
-    queued_at="${popped%% *}"
-    line="${popped#* }"
-  else
-    [[ -s "$queue" ]] || return 0
-    queued_at="$(date +%s%N)"
-    line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
-  fi
-  step "next package: $line"
+  local queue="$storage/landing-queue.txt" queued_at stamp turn_dir i
+  local -a popped=()
+  mapfile -d '' -t popped < <(cd "$home" && python3 tools/landing_queue.py "--queue=$queue" pop-argv)
+  wait "$!" || { step "could not read the landing queue"; return 0; }
+  (( ${#popped[@]} >= 2 )) || return 0
+  queued_at="${popped[0]}"
+  step "next package: ${popped[*]:1}"
   stamp="$(land_turn_stamp "$queued_at")"
   turn_dir="$(land_turns_dir "$home")"
-  # shellcheck disable=SC2086
-  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD -u LAND_TURN_TICKET LAND_PACKAGE_QUEUED_AT="$queued_at" tools/land_package.sh $line 7>&- 8>&- > /dev/null 2>&1)
+  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD -u LAND_TURN_TICKET LAND_PACKAGE_QUEUED_AT="$queued_at" tools/land_package.sh "${popped[@]:1}" 7>&- 8>&- > /dev/null 2>&1)
   for (( i = 0; i < 40; i++ )); do
     compgen -G "$turn_dir/${stamp}-pkg-*" > /dev/null && break
     sleep 0.05
@@ -522,7 +516,9 @@ if (( ! continuing )); then
     < <(cd "$here" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" began -- "${orig[@]}" 2>/dev/null)
   if (( ! alone )); then
     have=(); for b in "${branches[@]}"; do have+=("--have=$b"); done
-    while read -r kind value; do
+    while IFS= read -r row; do
+      kind="${row%% *}"
+      value="${row#* }"
       case "$kind" in
         from) step "batched: the queue's waiting package $value joins this one" ;;
         branch) branches+=("$value") ;;
@@ -628,7 +624,9 @@ if (( ! continuing )); then
   fi
   printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\ndrops %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" "${drops:-no}" > "$attempt_file"
   carried_options
-  while IFS= read -r line; do step "candidate $line"; done < <((cd "$here" && python3 -B tools/bake_candidates.py warn $(cat "$log_dir/merged")) 2> /dev/null)
+  merged_branches=()
+  [[ ! -f "$log_dir/merged" ]] || mapfile -t merged_branches < "$log_dir/merged"
+  while IFS= read -r line; do step "candidate $line"; done < <((cd "$here" && python3 -B tools/bake_candidates.py warn "${merged_branches[@]}") 2> /dev/null)
   step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
   exec "$wt/tools/land_package.sh" --continue "$name" "${carry[@]+"${carry[@]}"}"
   fail "exec of land/$name's own tools/land_package.sh"
