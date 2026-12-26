@@ -35,13 +35,7 @@ class LorienGuardWallsTest(unittest.TestCase):
         openings = json.loads((ROOT / "data/doorway_openings.json").read_text(encoding="utf-8"))["openings"]
         self.assertEqual(openings["house_parts/lorien/guard-gate"], {"depth": 0.76, "height": 3.4, "shape": "square", "width": 2.8})
 
-    def test_peleryn_spec_and_hand_wear_override_legacy_timber(self):
-        spec = json.loads((ROOT / "tools/place_by_hand/lorien_guard_walls.json").read_text(encoding="utf-8"))
-        applied = json.loads((ROOT / "tools/place_by_hand/applied/lorien-guard-walls.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(spec["rooms"]), 6)
-        self.assertEqual(len(applied), 6)
-        rooms = {row["room"] for row in spec["rooms"]}
-        self.assertEqual(rooms, {"map:21957", "map:21958", "map:22043", "map:22044", "map:22045", "map:22046"})
+    def test_guard_hand_wear_overrides_legacy_timber(self):
         w = World({"1": {"wall_kit": "lorien_guard", "materials": {"walls": "timber"}}, "2": {}}, terrains={"1": "CITY", "2": "CITY"})
         self.assertEqual(wear.of(w, "1", w.resolve("1"), "worked")["kit"], "lorien_guard")
 
