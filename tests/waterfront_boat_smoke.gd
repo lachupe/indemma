@@ -29,8 +29,13 @@ func _baked_rows(records: Dictionary) -> WorldRows:
 		i += 1
 	starts.append(bytes.size())
 	var rows := WorldRows.new()
-	rows.fill({"head": {}, "defaults": {}, "tables": {"rooms": {
-		"index": index, "starts": starts, "bytes": bytes, "defaults": "", "nested": {}, "packed": ""}}})
+	var room_defaults: Dictionary = {
+		"water_kinds": [0.0, 0.0, 0.0, 0.0],
+		"natural_terrain": "",
+		"look": {},
+	}
+	rows.fill({"head": {}, "defaults": {"room": room_defaults}, "tables": {"rooms": {
+		"index": index, "starts": starts, "bytes": bytes, "defaults": "room", "nested": {}, "packed": ""}}})
 	return rows
 
 
@@ -39,10 +44,16 @@ func run() -> void:
 	_add_room(catalogue, "10", "Wooden Wharf", "CITY", Vector3i(0, 0, 0), {"south": ["20"], "east": ["30"]})
 	_add_room(catalogue, "20", "The River", "WATER", Vector3i(0, -1, 0), {"north": ["10"]})
 	_add_room(catalogue, "30", "Dry Quay", "CITY", Vector3i(1, 0, 0), {"west": ["10"]})
+	catalogue.layout.grounds = {
+		"10": {"floor": 0.0},
+		"20": {"floor": -1.2},
+		"30": {"floor": 0.0},
+	}
 	var wharf_front: Dictionary = {"kind": "dock", "deck": "planks", "water_sides": ["south"]}
 	var dry_front: Dictionary = {"kind": "quay", "deck": "stone", "water_sides": []}
 	BakedRooms.install(catalogue, _baked_rows({
-		"10": {"wharf": true, "waterfront": wharf_front},
+		"10": {"wharf": true, "waterfront": wharf_front, "look": {"boat_ashore": true}},
+		"20": {"natural_terrain": "WATER"},
 		"30": {"waterfront": dry_front},
 	}))
 	var spec: Dictionary = {"place": "edge", "footprint": 0.5, "length": 3.0}
@@ -84,10 +95,11 @@ func run() -> void:
 	check(no_mooring.is_empty(), "A waterfront room with no adjacent water has no mooring, so caller falls back to land")
 
 	var overlay := MapOverlay.new()
-	overlay.data = {"rooms": {"10": {"boat_ashore": true}}}
+	overlay.looks = BakedRooms.looks(catalogue)
 	check(bool(overlay.resolve(catalogue, "10").get("boat_ashore", false)),
 		"A room with boat_ashore stays on land by explicit overlay data")
-	check(OverlaySchema.valid_value("boat_ashore", true) and not OverlaySchema.valid_value("boat_ashore", "yes"),
+	check(OverlaySchema.patch_error({"boat_ashore": true}).is_empty()
+		and not OverlaySchema.patch_error({"boat_ashore": "yes"}).is_empty(),
 		"OverlaySchema validates boat_ashore as a boolean flag")
 
 	wharf_view.free()
