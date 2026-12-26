@@ -115,3 +115,7 @@ Reviewed LAND at c8a2a27763, merged in fix/bugfixing-joint-1225d. Needs a bake: 
 - remaining: landing gate on this SHA; after the bake a front picture of 106628 east (opening may be half shut)
 - source: storage/topics/bugfixing-1224b/review-independent-1304d.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024312-726413/pics): the rock mouths at 8464 east, 106628, 115326, 120319, 113099, 119025, 112226 and 119310 stand on the ground without a plinth. The hand stands:room seats named in the ticket were not in this set.
