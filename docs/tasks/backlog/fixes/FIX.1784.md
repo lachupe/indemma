@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, seen in /home/aza/mume/storage/rented/results/fix-1708c-cut-with-the-rock-1226-1226-053429-2407030/before: t14190_270 has both flames beside their torch heads; t118520_180 shows a flame with no torch near it, and t118520_0 a torch without a flame. Older than FIX.1708 (same with its cut disabled). Cause unknown. Verify: each hung torch's flame stands on its head, counted over the shell rooms, and the four views above.
