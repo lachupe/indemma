@@ -126,6 +126,29 @@ class Forts(unittest.TestCase):
         self.assertGreater(len(trim), 0)
         self.assertGreater(trim[:, 2].min(), sum(annex["deep"]) / 2)
 
+    def test_earth_forts_face_each_other_with_shut_gates_under_their_spikes(self):
+        shapes = [shape for spec in self.spec.values() for shape in spec["shapes"] if shape["kind"] == "earth_forts"]
+        self.assertGreater(len(shapes), 0)
+        for shape in shapes:
+            share, ground = shape["drawn"], shape["island"]["high"]
+            found = {each["surface"]: each["vertices"][each["triangles"]] / share for each in forts.mesh_of(shape["file"])}
+            north, south = shape["forts"]
+            self.assertLess(north["box"][1], -shape["road"] / 2)
+            self.assertGreater(south["box"][0], shape["road"] / 2)
+            for fort, face in ((north, north["box"][1]), (south, south["box"][0])):
+                x0, x1, z0, z1 = fort["box"]
+                self.assertTrue(struck(found["accent"], 0, (face - 0.3, face + 0.3), 0.3, ground + fort["gate"]["tall"] / 2), shape["file"])
+                for spot in (z0 + 2.0, z1 - 2.0):
+                    self.assertFalse(struck(found["accent"], 0, (face - 0.3, face + 0.3), spot, ground + 1.2), shape["file"])
+                wood = found["accent"].reshape(-1, 3)
+                earth = found["body"].reshape(-1, 3)
+                within = lambda spots, x0=x0, x1=x1: spots[(spots[:, 0] > x0) & (spots[:, 0] < x1)]
+                self.assertGreater(within(wood)[:, 1].max(), within(earth)[:, 1].max() + 0.5, shape["file"])
+            cloth = found["trim"].reshape(-1, 3)
+            flown = cloth[cloth[:, 1] > max(fort["lookout"]["eave"] for fort in shape["forts"])]
+            self.assertGreater(len(flown), 0)
+            self.assertLess(flown[:, 0].max(), north["box"][1])
+
     def test_no_place_tells_of_a_hidden_way(self):
         for space, spec in self.spec.items():
             self.assertIsNone(re.search(r"\b(secret|hidden|flagstone|trap ?door)\b", json.dumps(spec), re.I), space)

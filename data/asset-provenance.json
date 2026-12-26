@@ -33634,6 +33634,23 @@
 			]
 		},
 		{
+			"id": "house-parts-fort-isen-eyot-forts",
+			"name": "The two Rohan earth forts on the eyot in the Isen, seen small from the east bank (18806-18820, 18829)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/isen-eyot-forts.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_isen_eyot_forts). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only isen-eyot-forts"
+			]
+		},
+		{
 			"id": "house-parts-fort-rohan-watchtower",
 			"name": "Rohan brick watchtower with its timber tower and annex (96168-96171)",
 			"author": "modelled by the project with tools/blender/fort_outsides.py",
