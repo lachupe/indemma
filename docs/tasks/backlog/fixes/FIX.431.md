@@ -5,12 +5,8 @@ status: "open"
 priority: "P3"
 area: "props/murals"
 renamed_from: []
-owner: "fixer-431"
+owner: "unassigned"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "fixer-431"]
-stage: "in-progress"
-branch: "fix/431-mural-count-rule-1226"
-worktree: "mume3d-bf-431"
-assignment: {"session": "fixer-431", "name": "fixer-431", "machine": "archalpha", "worktree": "mume3d-bf-431", "branch": "fix/431-mural-count-rule-1226", "started": "2026-12-25T23:09:31Z"}
 ---
 
 # FIX.431 — Too many murals at 5532 and 5533: the words say a few, barely visible
