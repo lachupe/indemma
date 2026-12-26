@@ -44,6 +44,7 @@ class LorienOuterLandmarksTest(unittest.TestCase):
         self.assertGreater(boxes["flet-tarp-shelter"][1][1], 3.0)
         for wall in ("flet-tarp-wall-north", "flet-tarp-wall-east", "flet-tarp-post"):
             low, high = boxes[wall]
+            self.assertGreater(low[0], 0.30, msg=wall)
             self.assertAlmostEqual(low[1], 0.0, places=2, msg=wall)
             self.assertGreater(high[1], 2.5, wall)
             blocks_interior = not (high[0] < 1.0 or low[0] > 5.0 or high[2] < -5.0 or low[2] > 4.0)

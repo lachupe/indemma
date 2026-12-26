@@ -386,7 +386,7 @@ def _tarp_pole(made, rng, px, pz, wall_h, cord):
 def tarp_shelter(name):
     made = Fine(name)
     wall_h = 2.75
-    x_min, x_max = 0.2, 5.8
+    x_min, x_max = 0.65, 5.8
     z_min, z_max = -5.8, 4.8
     tarp = np.array((0.22, 0.46, 0.28))
     tarp_hi = np.array((0.28, 0.54, 0.33))
@@ -420,7 +420,7 @@ def tarp_wall_north(name):
     made = Fine(name)
     rng = made.rng
     wall_h = 2.75
-    x_min, x_max = 0.2, 5.8
+    x_min, x_max = 0.65, 5.8
     z_min = -5.8
     cord = np.array((0.68, 0.58, 0.40))
     for px in (x_min, (x_min + x_max) * 0.5, x_max):
@@ -458,7 +458,7 @@ def tarp_wall_east(name):
 
 def tarp_post(name):
     made = Fine(name)
-    _tarp_pole(made, made.rng, 0.2, 4.8, 2.75, np.array((0.68, 0.58, 0.40)))
+    _tarp_pole(made, made.rng, 0.65, 4.8, 2.75, np.array((0.68, 0.58, 0.40)))
     return made
 
 

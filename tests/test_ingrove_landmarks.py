@@ -38,6 +38,13 @@ class IngroveLandmarksTest(unittest.TestCase):
         l_hand = readings[keys["9561"]].get("hand", [])
         l_pieces = {p for h in l_hand for p in h.get("pieces", [])}
         self.assertTrue({"single_hearth_stone", "mural_man-tall-portrait-regal-woman", "bmh_fur_armchair", "bmh_crimson_drapery"} <= l_pieces)
+        hearth = next(h for h in l_hand if h["prop"] == "hearth")
+        portrait = next(h for h in l_hand if h["prop"] == "mural")
+        drapery = next(h for h in l_hand if h["prop"] == "crimson_drapery")
+        self.assertEqual((portrait["anchor"], portrait["side"], portrait["facing"]), ("wall", "east", 0.0))
+        self.assertAlmostEqual((portrait["along"] - .5) * 16, -hearth["at"][1])
+        self.assertGreaterEqual(portrait["up"], hearth["height"])
+        self.assertEqual((drapery["anchor"], drapery["side"], drapery["facing"]), ("wall", "south", 0.0))
         for item in l_hand:
             self.assertEqual(overlay_check.exact_hand_error(item), "", item)
             for p in item["pieces"]:
