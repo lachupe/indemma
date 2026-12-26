@@ -336,6 +336,7 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 	var normal: Vector3 = input.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var opened: Array[Vector3] = RoomFaces.face_openings(step, plane, tangent)
+	var footed: Array[Vector3] = RoomFaces.face_openings(step, plane, tangent, "footing", 0.0)
 	var run: float = tangent.x + tangent.z
 	var key: String = input.edge_key(side)
 	var height: float = absf(RoomFaces.face_gap(step, rise, grounds))
@@ -497,18 +498,19 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 				var slide: float = rng.randf_range(-CLIFF_SLIDE, CLIFF_SLIDE)
 				if column.is_empty():
 					var shut: bool = RoomFaces.face_in_opening(opened, (at - plane).dot(tangent))
+					var stood: bool = RoomFaces.face_on_wall(footed, (at - plane).dot(tangent))
 					var toe: float = out + scree_run * full * (1.0 if joint else rng.randf_range(0.8, 1.15))
 					var lump: float = out + scree_run * full * (0.5 if joint else rng.randf_range(0.3, 0.7))
-					if shut:
+					if shut or stood:
 						toe = 0.0
 						lump = 0.0
-					if cliffed:
+					if cliffed and not stood:
 						lump = out + (lean_run - out) * (lump - out) / maxf(toe - out, 0.001)
 						toe = lean_run
 					var toe_at: Vector3 = at + way_out * toe
 					var toe_ground: float = RoomFaces.face_ground_near(input, side, step, rise, toe_at, gone) if spreads.is_empty() or cliffed \
 						else (input.floor_at(toe_at) if toward.dot(normal) < 0.0 else RoomFaces.face_land(input, toe_at))
-					column.append(Vector3(toe_at.x, rock_foot if shut else minf(toe_ground, rock_foot) - 0.25, toe_at.z))
+					column.append(Vector3(toe_at.x, rock_foot if shut else (low if stood else minf(toe_ground, rock_foot)) - 0.25, toe_at.z))
 					toes.append(toe_at)
 					column.append(Vector3(at.x, lerpf(low, rock_foot, 0.55 if joint else rng.randf_range(0.35, 0.75)), at.z) + way_out * lump)
 					if first:
@@ -910,7 +912,11 @@ static func build_rib(input: FaceInput, tool: SurfaceTool, side: int, step: Dict
 		var along: float = point.dot(tangent) if at_end else clampf(point.dot(tangent), -half + 0.05, half - 0.05)
 		var across: float = clampf((point - axis).dot(toward), -1.0, CLIFF_REACH.z)
 		return tangent * along + normal * axis.dot(normal) + toward * across
+	var footed: Array[Vector3] = RoomFaces.face_openings(step, normal * half, tangent, "footing", 0.0)
+	var stood: float = footed[0].z if RoomFaces.face_on_wall(footed, clampf(axis.dot(tangent), -half, half)) else -INF
 	var ground := func(point: Vector3) -> float:
+		if stood > -INF:
+			return maxf(RoomFaces.face_ground_near(input, side, step, rise, point, gone), minf(stood, top))
 		if on_seam:
 			var inside := Vector3(clampf(point.x, -half + 0.01, half - 0.01), 0.0, clampf(point.z, -half + 0.01, half - 0.01))
 			return minf(input.floor_at(inside), RoomFaces.face_land(input, point))

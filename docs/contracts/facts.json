@@ -494,6 +494,25 @@
    "state": "open"
   },
   {
+   "id": "room.daylight",
+   "sees": "whether a roofed room has daylight of its own, whatever ways are known: its words' verdict on its light (daylight, or dim, dappled, dark), where they say nothing its open roof (gone, half, holed), never in a DARK room",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:own_daylight",
+   "record": "data/overlays/readings_light.json rooms.daylight, baked into data/world/rooms.json.gz look.daylight",
+   "readers": [
+    "tools/readings_light.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/test_readings_light.py"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd: a roofed room with daylight of its own is lit with its only way hidden, and finding that way changes nothing",
+   "ticket": "FIX.1929",
+   "state": "settled"
+  },
+  {
    "id": "room.under_rock",
    "sees": "whether a room or space is under rock (a cap, not a lid)",
    "stage": "2 found layer",
@@ -1793,6 +1812,25 @@
    ],
    "drawn_check": "tests/side_draw_smoke.gd (a piece of variant i draws its family's model i)",
    "ticket": "FIX.963",
+   "state": "settled"
+  },
+  {
+   "id": "kit.stands_on",
+   "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:stands_on",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_kits.py:modules",
+    "bake/side_pieces/side_kits.py:lay_posts"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py (the pieces laid on made ground)",
+   "ticket": "FIX.1920",
    "state": "settled"
   },
   {
@@ -14548,7 +14586,8 @@
     "src/runtime/world/local_spaces.gd",
     "src/runtime/world/exit_lines.gd",
     "bake/paint/secret_walks.py",
-    "src/runtime/world/land_place.gd"
+    "src/runtime/world/land_place.gd",
+    "src/runtime/render/map_lighting.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -14585,7 +14624,8 @@
    ],
    "guards": [
     "tests/secret_owner_smoke.gd",
-    "tests/discovery_smoke.gd"
+    "tests/discovery_smoke.gd",
+    "tests/lighting_smoke.gd"
    ],
    "drawn_check": "tests/way_object_smoke.gd (a secret way's cover stands while it is unknown and is gone once found, the leaf in its place)",
    "ticket": "hunt/leaves, hunt/ways 2026-12-09 (the user's class \"secrets system misbehaving?\"; ADR 0297 on hunt/frames)",
@@ -14841,15 +14881,16 @@
   },
   {
    "id": "house.side_concealed",
-   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, a room of a house model, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); so does the kit wall between a built room and a cave shell's room (side.rock_wall); so does a wall that is laid round a way WayObject draws where a face has its own kit cover in the kit's doorway (frame `kit_doorway`, HouseDoor.own_cover_in_doorway()). All of these are one piece: seen from the other face, the way is drawn on both sides although its name, exits, labels and paths stay silent until found. A wall none of these names, or one with no wall laid (HouseDoor.wall_laid()), keeps its cover. Props keep clear of the door in every state (FIX.1284)",
+   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, a room of a house model, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); so does the kit wall between a built room and a cave shell's room (side.rock_wall); so does a wall that is laid round a way WayObject draws where a face has its own kit cover in the kit's doorway (frame `kit_doorway`, HouseDoor.own_cover_in_doorway()). All of these are one piece: seen from the other face, the way is drawn on both sides although its name, exits, labels and paths stay silent until found. A wall none of these names, or one with no wall laid (HouseDoor.wall_laid()), keeps its cover. While the figure stands in a room whose secret face is in such a whole wall, nothing built from the other face stands in it (HouseDoor.unseen_from()); once a visit to the other face has shown the way, that room keeps seeing whole wall while every other place sees the way (HouseDoor.walled_for()), and the windows of a house on the other face stay on that wall for that room (FIX.1936, FIX.1930). Props keep clear of the door in every state (FIX.1284)",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:side_concealed",
-   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall that is really laid and that a house, a cave shell's kit wall or our own cover in the kit's doorway makes whole (HouseDoor.in_whole_wall())",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall that is really laid and that a house, a cave shell's kit wall or our own cover in the kit's doorway makes whole (HouseDoor.in_whole_wall()); HouseDoor.walled_for() names the rooms that still see whole wall after the other face showed it, HouseDoor.unseen_from() those from which the other face's work is hidden",
    "readers": [
     "src/shared/map/map_catalogue.gd",
     "src/shared/map/way_records.gd",
     "src/runtime/rooms/house_door.gd",
     "src/runtime/rooms/way_object.gd",
+    "src/runtime/rooms/room_windows.gd",
     "src/runtime/rooms/discovery_neighbours.gd",
     "src/runtime/rooms/room_attach.gd",
     "src/runtime/houses/street_dressing.gd",
@@ -14865,7 +14906,8 @@
    "guards": [
     "tests/hidden_house_side_smoke.gd",
     "tests/closed_bays_smoke.gd",
-    "tests/way_object_rows_smoke.gd"
+    "tests/way_object_rows_smoke.gd",
+    "tests/hidden_way_other_room_smoke.gd"
    ],
    "drawn_check": "tests/hidden_house_side_smoke.gd (the pieces of a hidden side are those of the same house without the way, and with the way found those of Discovery off)",
    "ticket": "FIX.1503 (ADR 0504)",
@@ -17161,7 +17203,7 @@
   },
   {
    "id": "render.room_windows",
-   "sees": "which inhabited roofed rooms place exterior mullioned windows, and where: only in a side's drawn bake wall that owns its stretch, covers the whole window and is not a model's inside (FIX.1203); they glow warm amber at dusk and night and stay dark reflective glass by day",
+   "sees": "which inhabited roofed rooms place exterior mullioned windows, and where: only in a side's drawn bake wall that owns its stretch, covers the whole window and is not a model's inside (FIX.1203); they glow warm amber at dusk and night and stay dark reflective glass by day; a side with a way takes them only while the way reads as wall (WayObject.reads_as_wall: a hidden way not yet found, FIX.1930)",
    "stage": "runtime: rooms",
    "owner": "src/runtime/rooms/room_windows.gd:slots",
    "record": "RoomWindowFrames, RoomWindowPanes and RoomWindowShutters MultiMeshInstance3D driven by global shader uniform night_glow; placed from RoomBuild.side() (the side's wall layout in side_pieces.bin: stretches, foot, top, outside_model)",
