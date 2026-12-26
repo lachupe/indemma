@@ -3,7 +3,7 @@ import os
 import re
 import unittest
 
-from bake.props.fields import STATES
+from bake.props.fields import STATES, bare_holder, item_fields
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -43,6 +43,33 @@ class UnlitTest(unittest.TestCase):
         states = self.rules['unlit_states']
         self.assertTrue(states)
         self.assertTrue(set(states) <= set(STATES), states)
+
+    def test_what_the_words_call_out_burns_nothing(self):
+        said = (('torch', 'burnt-out torches in brackets', 'worn'), ('torch', 'unlit torch bracket', 'whole'),
+                ('torch', 'a single burnt out torch', 'worn'), ('lamp', 'dark lanterns', 'whole'),
+                ('hearth', 'cold dark fireplace', 'worn'), ('hearth', 'pile of black coals and ashes', 'whole'),
+                ('campfire', 'extinguished campfire', 'whole'), ('campfire', 'a long-cold campfire', 'worn'),
+                ('campfire', 'burnt-out fire, still warm', 'worn'))
+        for kind, what, reread in said:
+            state = item_fields({'what': what, '_fields': {'state': reread}}, kind).get('state')
+            self.assertIn(state, self.rules['unlit_states'], what)
+
+    def test_what_still_burns_is_not_put_out(self):
+        said = (('lamp', 'finely crafted lamp with cold white-blue light'), ('torch', 'dying torches'),
+                ('torch', 'guttering torches'), ('campfire', 'smouldering pile of charred wood and ashes'),
+                ('campfire', 'huge smoking campfire'), ('hearth', 'a makeshift stone hearth with glowing embers'),
+                ('torch', 'iron-shod torch brackets, unlit or neglected'), ('hearth', 'old fireplace with iron bars'),
+                ('barrel', 'cold empty barrels'))
+        for kind, what in said:
+            state = item_fields({'what': what}, kind).get('state')
+            self.assertNotIn(state, self.rules['unlit_states'], what)
+
+    def test_an_empty_holder_is_no_light_at_all(self):
+        for what in ('brass sconces with carved statues, empty', 'empty torch holders', 'old empty torch brackets',
+                     'rusty torch supports, empty', 'a twisted empty sconce', 'empty lampholders'):
+            self.assertTrue(bare_holder('lamp' if 'lamp' in what else 'torch', {'what': what}), what)
+        for kind, what in (('torch', 'torch brackets'), ('torch', 'broken torch-brackets'), ('barrel', 'empty barrel holder')):
+            self.assertFalse(bare_holder(kind, {'what': what}), what)
 
 
 if __name__ == '__main__':

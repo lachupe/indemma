@@ -53,7 +53,11 @@ def closed_fields(p):
     return {k: v for k, v in fields.items() if v not in DEFAULT_FIELDS}
 
 
-def item_fields(p):
+def bare_holder(kind, p):
+    return False
+
+
+def item_fields(p, kind=''):
     """The fields a drawn item carries: the first pass, then the reread's (`_fields`) over it; a field at its default is
     left out, also where the reread's default clears the first pass's word."""
     fields = closed_fields(p)
