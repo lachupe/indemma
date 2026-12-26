@@ -72,3 +72,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-26
 
 Checked by the lead 2026-12-26: claude/fix-1793-1794-fallen-trees-bf3e13 @ 3738e2bf91 is ready. Its gate is red only in way_models_walk_smoke (105226 north, 8020 north) and test_step_folders.py; the walk smoke fails on bare f66f798a0d in the same lines. It waits for joint 1225k to land and then goes to the landing with FIX.1802 and FIX.1792's lamp half.
+
+## Note 2026-12-26
+
+26 Dec: this ticket's finished part is merged in fix/bugfixing-laptop-1226d @ 14946d5e74810aee0706fcd5e777e9e8ba2e6358, handed to Bake maintenance for the next bake. The ticket stays open for the rest. Its first working branches were deleted after the merge.
