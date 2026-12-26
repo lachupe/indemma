@@ -25,6 +25,12 @@
    "shape": "arch",
    "width": 3.0
   },
+  "house_parts/bree/door-leaf": {
+   "depth": 0.09,
+   "height": 2.66,
+   "shape": "square",
+   "width": 0.98
+  },
   "house_parts/bree_line/gate-leaf": {
    "depth": 0.27,
    "height": 4.83,
@@ -213,6 +219,12 @@
    "shape": "arch",
    "width": 2.7
   },
+  "house_parts/bree/gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
   "house_parts/bree_line/gate-frame": {
    "depth": 0.42,
    "height": 4.9,
@@ -237,12 +249,6 @@
    "shape": "arch",
    "width": 2.8
   },
-  "house_parts/old_stone/gate": {
-   "depth": 1.27,
-   "height": 3.4,
-   "shape": "arch",
-   "width": 2.8
-  },
   "house_parts/grey_havens/gate": {
    "depth": 1.2,
    "height": 3.6,
@@ -254,6 +260,12 @@
    "height": 2.4,
    "shape": "arch",
    "width": 1.8
+  },
+  "house_parts/old_stone/gate": {
+   "depth": 1.27,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
   },
   "house_parts/rivendell/gate": {
    "depth": 1.2,

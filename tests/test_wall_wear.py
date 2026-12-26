@@ -354,6 +354,23 @@ class TheTownKits(unittest.TestCase):
             self.assertEqual(gate, "../house_parts/tharbad/street-gate", kit)
             self.assertTrue(os.path.exists(os.path.join(self.ROOT, wall_kits.kit_path(gate).replace("res://", ""))), kit)
 
+    def test_the_bree_kits_hang_their_own_pair_of_leaves_in_their_own_doorway(self):
+        with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
+            measured = json.load(handle)
+        for kit in ("bree_house", "bree_blind"):
+            row = wall_kits.kits()[kit]
+            opening = measured["openings"][wall_kits.kit_file(row["files"]["gate"])]
+            leaf = measured["leaves"][wall_kits.kit_file(row["own_leaf"]["file"])]
+            self.assertEqual((opening["shape"], leaf["shape"], row["own_leaf"]["pair"]), ("square", "square", True), kit)
+            self.assertLess(0.0, opening["width"] - 2 * leaf["width"], kit)
+            self.assertLess(opening["width"] - 2 * leaf["width"], 0.1, kit)
+            self.assertLess(0.0, opening["height"] - leaf["height"], kit)
+            self.assertLess(opening["height"] - leaf["height"], 0.1, kit)
+
+    def test_only_the_bree_kit_with_windows_shows_a_window(self):
+        self.assertTrue(wall_kits.windowed("bree_house"))
+        self.assertFalse(wall_kits.windowed("bree_blind"))
+
     def test_a_hand_kit_names_a_kit_the_table_has(self):
         with open(os.path.join(self.ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
             rooms = json.load(handle)["rooms"]

@@ -11168,6 +11168,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "in": "local", "origin": "hand"}
 		},
 		"mume:8115811": {
+			"wall_kit": "bree_house",
 			"elevation": 0.8
 		},
 		"mume:8134134": {

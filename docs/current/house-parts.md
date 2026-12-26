@@ -153,6 +153,10 @@ The three rows say `even`: a front of smooth plaster is one coat, so its bays, d
 A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, and an end standing square on the front shows through the next bay's face as a hairline.
 `pier`, `arch`, `balustrade-post`, `band`, `band-corner` and `eave-strut` are laid by nothing yet: the bake has no fact that says a court's walk is roofed.
 
+## The inside walls of Bree
+
+`assets/house_parts/bree/` holds the walls Bree's plaster and timber houses wear inside: warm lime plaster in an oak frame, its posts, braces and plates as wide as those of the outsides (`tools/house_lab/framing.py`), in the same scans. `blender -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree` models a wall, a half wall, a wall with a shuttered window, a corner pier, a square doorway (2.0 wide, 2.7 high, 1.28 deep, so it covers the ends of the walls beside it) and one plank leaf of its pair. `data/props/wall_kits.json` names them as `bree_house` (now and then a window) and `bree_blind` (none). A house gets one by a hand `wall_kit` on a room of it, where its words fit plaster or timber framing; so far the Timber-framed Cottage (123216, `tools/place_by_hand/bree_house_walls.json`). Rooms whose words tell of stone, brick, logs, boards or dwarven halls keep their own walls.
+
 ## The streets of Tharbad
 
 `streets` in `data/props/wall_kits.json` dresses the walls of Tharbad's own space, and no space inside it (the dungeons, the warehouse, the yard): the closed stone sides of its open street rooms, and the walls of its roofed buildings, whether a wall one owns between two rooms or a lone wall. A house named in the row's `houses` gets `tharbad_house` (stone with window pieces), everything else `tharbad_town` (the same stone, no window, tinted to the town wall), so a side that is the town wall, or has open air, rock or another wall behind it, never carries a window. `keeps` names the two river gate rooms (11590, 11598), whose walls stay as they were. A new house of the town is named in `houses`; nothing else changes. The twin in `found_gd` reads neither table.
