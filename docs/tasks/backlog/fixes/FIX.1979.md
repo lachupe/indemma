@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found while curing FIX.1907
+
+tools/side_closers_census.py (about line 460) answers 'face' from the two floors alone, so it passed the open strips of FIX.1907. It should ask whether the face is drawn. Source: storage/topics/bugfixing-1224b/review-independent-40.md.
