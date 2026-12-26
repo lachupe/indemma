@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no stretch of water rises along its course in the whole-map count; the stream at 118797 falls all the way after the bake"}
+topic_plan: "self"
+fast_check: "python3 tests/test_water_direction.py"
+deep_check: "python3 tools/uphill_water.py on the next kept bake"
 ---
 
 # FIX.1895 — Water runs uphill where no flow fact says which way it goes, the stream at 118794 by 5.9
