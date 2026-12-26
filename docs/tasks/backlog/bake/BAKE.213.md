@@ -10,12 +10,13 @@ verification: {"measurement": "Less wall construction CPU with identical ordered
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py and tests/test_cave_shell_ways.py including sharp bends, jambs and alternating directions"
 deep_check: "Compare all wall and rim arrays, feet and heads on real inputs. Check cave_shell.bin identity, openings and elapsed time."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
 stage: "in-progress"
 branch: "perf/213-1226"
 worktree: "mume3d-perf213-1226"
 stage_note: "User \u201cOh boy, go on\u201d to implement BAKE.213 after BAKE.212. Stacked on 889e155e22."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf213-1226", "branch": "perf/213-1226", "started": "2026-12-26T09:46:08Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+review: {"reviewer": "reviewcaves", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "9ad118704c09", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_ways.py"], "measured": "Goblin-town wall CPU 22.912 to 18.756 s, identical arrays", "remaining": "Package comparison of complete shell bytes, openings, step 7k time and worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review-cave.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # BAKE.213 — Reuse the two cave rim measurements when choosing mixed wall normals in step 7k
@@ -59,3 +60,16 @@ Study only. Replay other shapes, including modified cave openings, before propos
 ## Prototype first, 2026-12-26
 
 Reverse order on the same Goblin-town input gave 23.08 CPU s with reuse and 29.60 s for the original, saving 6.52 s compared with 6.45 s saved in the first order. On Moria 0 the pair was 4.41 versus 5.26 s and on Old-mine -1 it was 4.20 versus 4.74 s. All wall, upper wall, rim, foot and head arrays matched shape, dtype and bytes. Evidence in study/rims-reversed.py and study/rims-reversed.log. The proposed change has no production implementation yet.
+
+## Independent review 2026-12-26 · 9ad118704c09 · reviewcaves
+
+- reviewer: reviewcaves
+- model: gpt-6.3-astra
+- day: 2026-12-26
+- sha: 9ad118704c09
+- verdict: land
+- check: test_cave_shell.py, test_cave_shell_ways.py
+- measured: Goblin-town wall CPU 22.912 to 18.756 s, identical arrays
+- remaining: Package comparison of complete shell bytes, openings, step 7k time and worker memory.
+- source: <storage>/topics/performance-laptop-1226/build/review-cave.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
