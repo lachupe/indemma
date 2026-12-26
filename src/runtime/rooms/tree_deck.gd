@@ -66,14 +66,6 @@ static func box(rect: Rect2) -> PackedVector3Array:
 	return PackedVector3Array([Vector3(1.0, 0.0, rect.position.x), Vector3(-1.0, 0.0, -rect.end.x), Vector3(0.0, 1.0, rect.position.y), Vector3(0.0, -1.0, -rect.end.y)])
 
 
-static func ring(centre: Vector2, apothem: float) -> PackedVector3Array:
-	var bounds := PackedVector3Array()
-	for i: int in 8:
-		var inward := Vector2.from_angle(i * PI / 4.0)
-		bounds.append(Vector3(inward.x, inward.y, centre.dot(inward) - apothem))
-	return bounds
-
-
 static func swung(bounds: PackedVector3Array, angle: float) -> PackedVector3Array:
 	var turn := Basis(Vector3.UP, angle)
 	var out := PackedVector3Array()

@@ -2,22 +2,20 @@ class_name RoomTrees
 extends RefCounted
 
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
-const TRUNK_AT: float = 5.7
-const TRUNK_WIDE: float = 0.95
-const TRUNK_NARROW: float = 0.5
-const TRUNK_TOP: float = 6.2
-const BARK_GAP: float = 0.12
-const CORNERS: Array[Vector3] = [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]
+const DECK_TREE: JSON = preload("res://data/props/deck_tree.json")
+const HEAD_ROOM: float = 3.2
+const TALLEST: float = 1.9
+const BESIDE: float = 1.1
+const STAIR_GAP: float = 0.3
+const DEEPEST: int = 6
+const TRUNK_TURNS: Array[float] = [-0.75, -0.25, 0.75, 0.25, -0.5, 1.0, 0.0, 0.5]
+
+static func kept_area(view: MapRoomView, catalogue: MapCatalogue) -> bool:
+	return (ALOFT.data["kept_areas"] as Array).has(catalogue.field(view.id, "area", ""))
 
 static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holes := TreeDeck.stair_holes(view)
-	if view.tree_model.is_empty():
-		var grounds := side_grounds(view)
-		var foot := tree_foot(view, catalogue, grounds)
-		var trunk := trunk_spot(view, grounds, foot)
-		if not is_nan(trunk.x):
-			holes.append(TreeDeck.ring(Vector2(trunk.x, trunk.z), trunk_girth(foot, DECK_TOP) + BARK_GAP))
-	if (ALOFT.data["kept_areas"] as Array).has(catalogue.field(view.id, "area", "")):
+	if kept_area(view, catalogue):
 		MallornFlet.build(view, {"rail": ""}, holes)
 	else:
 		WoodsmanDeck.build(view, holes)
@@ -25,28 +23,24 @@ static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 static func tree_foot(view: MapRoomView, catalogue: MapCatalogue, grounds: Array[float]) -> float:
 	if raised_by(grounds):
 		return tree_ground_height(grounds) - 0.4
-	return -tree_storeys(view, catalogue) * Grid.LEVEL_HEIGHT - 1.2
+	return -maxi(tree_storeys(view, catalogue), 1) * Grid.LEVEL_HEIGHT - 1.2
 
 static func raised_by(grounds: Array[float]) -> bool:
 	return grounds.any(func(ground: float) -> bool: return not is_nan(ground))
 
-static func fork_spot(view: MapRoomView, grounds: Array[float], foot: float) -> Vector3:
-	if raised_by(grounds) and foot < -2.4:
-		for spot: Vector2 in [Vector2.ZERO, Vector2(2.6, 2.6), Vector2(-2.6, 2.6), Vector2(2.6, -2.6), Vector2(-2.6, -2.6)]:
-			if not RoomExits.in_stairwell(view, Vector3(spot.x, 0.0, spot.y), 1.5):
-				return Vector3(spot.x, -1.4, spot.y)
+static func tree_size(row: Dictionary, mesh: Mesh, foot: float) -> float:
+	var roofs: float = Grid.SIZE / mesh.get_aabb().size.x
+	return clampf((HEAD_ROOM - foot) / float(row["crown"]), roofs, maxf(roofs, TALLEST))
+
+static func trunk_spot(view: MapRoomView, radius: float) -> Vector3:
+	for turn: float in TRUNK_TURNS:
+		var at := Vector3(cos(turn * PI), 0.0, sin(turn * PI)) * (radius + BESIDE)
+		if not RoomExits.in_stairwell(view, at, radius + STAIR_GAP):
+			return at
 	return Vector3(NAN, 0.0, NAN)
 
-static func trunk_spot(view: MapRoomView, grounds: Array[float], foot: float) -> Vector3:
-	if is_nan(fork_spot(view, grounds, foot).x):
-		for corner: Vector3 in CORNERS:
-			var at: Vector3 = corner * TRUNK_AT
-			if tree_clear(view, [at + Vector3.UP * foot, at + Vector3.UP * (4.4 + 1.6)]) and not RoomExits.in_stairwell(view, at, 1.6):
-				return at
-	return Vector3(NAN, 0.0, NAN)
-
-static func trunk_girth(foot: float, height: float) -> float:
-	return lerpf(TRUNK_WIDE, TRUNK_NARROW, clampf(inverse_lerp(foot, TRUNK_TOP, height), 0.0, 1.0))
+static func aloft_at(catalogue: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
+	return catalogue.layout.rooms_at(frame, cell).any(func(room: String) -> bool: return BakedRooms.flag(catalogue, room, "aloft"))
 
 const TREE_BARK := Color(0.42, 0.33, 0.24)
 
@@ -59,78 +53,59 @@ static func mark_tree_steps(steps: Array[Dictionary], catalogue: MapCatalogue, a
 		step["aloft"] = aloft if ours else BakedRooms.flag(catalogue, other, "aloft")
 
 static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(0) + ":tree").hash()
-	var grounds: Array[float] = side_grounds(view)
-	var raised: bool = raised_by(grounds)
-	var foot: float = tree_foot(view, catalogue, grounds)
-	var bark: ShaderMaterial = Palette.shade(null, view.kit_tint * TREE_BARK, view.kit_saturation, 0.0, Palette.DETAIL_NONE)
-	var wood := SurfaceTool.new()
-	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var fork := fork_spot(view, grounds, foot)
-	var central: bool = not is_nan(fork.x)
-	if central:
-		TerrainDressing.limb(wood, Vector3(fork.x, foot, fork.z), fork, 1.05, 0.8)
-		for root: int in range(5):
-			var turn: float = root * TAU / 5.0 + rng.randf_range(-0.3, 0.3)
-			var out := Vector3(cos(turn), 0.0, sin(turn))
-			TerrainDressing.limb(wood, Vector3(fork.x, foot + 0.9, fork.z) + out * 0.5, Vector3(fork.x, foot + 0.1, fork.z) + out * rng.randf_range(1.8, 2.5), 0.42, 0.1)
-	var tops: Array[Vector3] = []
-	var trunk := trunk_spot(view, grounds, foot)
-	if not central:
-		if is_nan(trunk.x):
-			return
-		TerrainDressing.limb(wood, trunk + Vector3.UP * foot, trunk + Vector3.UP * TRUNK_TOP, TRUNK_WIDE, TRUNK_NARROW)
-		for root: int in range(4):
-			var turn: float = root * TAU / 4.0 + rng.randf_range(-0.4, 0.4)
-			var out := Vector3(cos(turn), 0.0, sin(turn))
-			TerrainDressing.limb(wood, trunk + Vector3.UP * (foot + 0.9) + out * 0.5, trunk + Vector3.UP * (foot + 0.1) + out * rng.randf_range(1.2, 1.7), 0.36, 0.1)
-	for corner: Vector3 in CORNERS:
-		var under: Vector3 = corner * 6.6 + Vector3.DOWN * 0.3
-		var bend: Vector3 = corner * rng.randf_range(7.4, 7.8) + Vector3.UP * rng.randf_range(1.8, 2.4)
-		var top: Vector3 = corner * rng.randf_range(8.4, 8.9) + Vector3.UP * (4.4 + rng.randf_range(0.2, 0.8))
-		var twig: Vector3 = corner * 9.6 + Vector3.UP * (4.4 + 1.6)
-		if central:
-			if not tree_clear(view, [fork, under, bend, top]):
-				continue
-			TerrainDressing.limb(wood, fork, under, 0.62, 0.46)
-			TerrainDressing.limb(wood, under, bend, 0.46, 0.36)
-			TerrainDressing.limb(wood, bend, top, 0.36, 0.2)
-		elif trunk.x * corner.x > 0.0 and trunk.z * corner.z > 0.0:
-			top = trunk + Vector3.UP * (4.4 + 1.8)
-		else:
-			var along: bool = absf(trunk.x - corner.x * TRUNK_AT) < 0.1 or absf(trunk.z - corner.z * TRUNK_AT) < 0.1
-			if foot < -1.5:
-				var from: Vector3 = trunk + Vector3.UP * -1.0
-				if not tree_clear(view, [from, under, bend, top]):
-					continue
-				TerrainDressing.limb(wood, from, under, 0.5, 0.36)
-				TerrainDressing.limb(wood, under, bend, 0.36, 0.28)
-				TerrainDressing.limb(wood, bend, top, 0.28, 0.16)
-			elif along:
-				var from: Vector3 = trunk + Vector3.UP * 3.4
-				if not tree_clear(view, [from, top]):
-					continue
-				TerrainDressing.limb(wood, from, top, 0.34, 0.16)
-			else:
-				continue
-		tops.append(top)
-		if tree_clear(view, [top, twig]):
-			TerrainDressing.limb(wood, top, twig, 0.18, 0.07)
-	if central:
-		for side: int in range(4):
-			var mid: Vector3 = view.normals[side] * 7.2 + Vector3.DOWN * 0.35
-			if tree_clear(view, [fork, mid]):
-				TerrainDressing.limb(wood, fork, mid, 0.38, 0.12)
-	if tops.is_empty() and not central:
+	if aloft_at(catalogue, catalogue.layout.frame_of(view.id), view.cell() + Vector3i(0, 0, 1)):
 		return
-	var tree := MeshInstance3D.new()
-	tree.name = "Tree"
-	tree.mesh = GpuReadback.made(wood)
-	tree.material_override = bark
-	tree.set_meta("opaque_material", bark)
-	tree.set_meta("decorative", true)
+	var row: Dictionary = DECK_TREE.data["kept" if kept_area(view, catalogue) else "tree"]
+	var mesh := NatureMeshes.mesh(str(row["model"]))
+	if mesh == null:
+		push_warning("RoomTrees: the tree %s of room %s is not loaded" % [row["model"], view.id])
+		return
+	var foot := tree_foot(view, catalogue, side_grounds(view))
+	var size := tree_size(row, mesh, foot)
+	var said: Array = row["trunk"]
+	var radius: float = float(said[2]) * size
+	var at := trunk_spot(view, radius)
+	if is_nan(at.x):
+		return
+	var tree := Node3D.new()
+	tree.name = TREE_NODE
+	tree.position = at
+	tree.set_meta(TreeStand.TRUNK, radius)
 	view.add_child(tree)
+	var stands: float = maxf(foot, HEAD_ROOM - float(row["crown"]) * size)
+	var middle := Vector3(float(said[0]), 0.0, float(said[1]))
+	var turn := Basis(Vector3.UP, atan2(-at.z, at.x) - atan2(-middle.z, middle.x))
+	var box := mesh.get_aabb()
+	var base := Vector3(box.get_center().x, box.position.y, box.get_center().z) + middle
+	var model := MeshInstance3D.new()
+	model.name = "Whole"
+	model.mesh = mesh
+	model.transform = Transform3D(turn.scaled(Vector3.ONE * size), Vector3.UP * stands) * Transform3D(Basis.IDENTITY, -base)
+	for surface: int in range(mesh.get_surface_count()):
+		var source := mesh.surface_get_material(surface) as StandardMaterial3D
+		var tint: Color = PlantColours.lean(source, view.kit_tint, RegionTint.of(view.region))
+		model.set_surface_override_material(surface, TreeStand.crown_material(model_shade(mesh, surface, tint, view.kit_saturation), "above", mesh, surface))
+	model.set_meta("decorative", true)
+	tree.add_child(model)
+	if stands > foot:
+		var wood := SurfaceTool.new()
+		wood.begin(Mesh.PRIMITIVE_TRIANGLES)
+		TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * (stands + 1.0), radius * 1.2, radius)
+		var below := MeshInstance3D.new()
+		below.name = "Below"
+		below.mesh = GpuReadback.made(wood)
+		below.material_override = Palette.shade(null, view.kit_tint * TREE_BARK, view.kit_saturation, 0.0, Palette.DETAIL_NONE)
+		below.set_meta("decorative", true)
+		tree.add_child(below)
+
+static func trunk_taken(view: MapRoomView) -> Array[Vector3]:
+	var tree := view.get_node_or_null(TREE_NODE) as Node3D
+	if tree == null or not tree.has_meta(TreeStand.TRUNK):
+		return []
+	return [Vector3(tree.position.x, tree.position.z, float(tree.get_meta(TreeStand.TRUNK)))]
+
+static func is_the_tree(item: Dictionary, read: Callable) -> bool:
+	return TreeWords.is_one(item) and item["origin"] != "hand" and str((read.call(item) as Dictionary)["state"]) != TreeWords.LYING
 
 static func side_grounds(view: MapRoomView) -> Array[float]:
 	var grounds: Array[float] = [NAN, NAN, NAN, NAN]
@@ -141,6 +116,7 @@ static func side_grounds(view: MapRoomView) -> Array[float]:
 	return grounds
 
 const MODEL_NODE: String = "TreeModel"
+const TREE_NODE: String = "Tree"
 const DECK_TOP: float = 0.13
 const MODEL_SINK: float = 0.3
 const MODEL_BRIGHTER: float = 1.6
@@ -191,27 +167,26 @@ static func show_up(view: MapRoomView, inside: bool) -> void:
 	if model == null:
 		return
 	model.visible = not inside
-	var deck := view.get_node_or_null("Deck") as Node3D
-	if deck != null:
-		deck.visible = inside
-
-static func tree_clear(view: MapRoomView, points: Array) -> bool:
-	for i: int in range(points.size()):
-		var a: Vector3 = points[i]
-		var b: Vector3 = points[mini(i + 1, points.size() - 1)]
-		for t: float in [0.0, 0.25, 0.5, 0.75, 1.0]:
-			if RoomExits.in_stairwell(view, a.lerp(b, t), 0.7):
-				return false
-	return true
+	view.remove_meta(StandClear.META)
+	for part: String in ["Deck", TREE_NODE]:
+		var node := view.get_node_or_null(part) as Node3D
+		if node != null:
+			node.visible = inside
 
 static func tree_storeys(view: MapRoomView, catalogue: MapCatalogue) -> int:
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = view.cell()
 	var frame: StringName = layout.frame_of(view.id)
-	for down: int in range(1, 3):
-		if not layout.rooms_at(frame, cell - Vector3i(0, 0, down)).is_empty():
+	var passed: int = 0
+	for down: int in range(1, DEEPEST):
+		var under := cell - Vector3i(0, 0, down)
+		if aloft_at(catalogue, frame, under):
+			passed = down
+		elif not layout.rooms_at(frame, under).is_empty():
 			return down
-	return clampi(cell.z, 0, 2) if frame == MapLayout.WORLD else 0
+		elif down > passed + 1:
+			break
+	return maxi(clampi(cell.z, 0, 2) if frame == MapLayout.WORLD else 0, passed + 1 if passed > 0 else 0)
 
 static func tree_ground_height(grounds: Array[float]) -> float:
 	var known: Array[float] = []
