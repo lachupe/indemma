@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A roofed room is as bright as its own words, windows and visible openings say, whether or not its ways are found (1763 581 9169 9714 stay bright).
+- An unfound way neither lights nor darkens a room, so the light gives no hidden way away (ADR 0504).
+- FIX.1898 lands together with this.
 
 ## Validation
 
