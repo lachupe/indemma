@@ -353,7 +353,7 @@ func check_open_and_found(shown: String) -> void:
 	check(way.kept_back and not WayFixture.swung_open(way), "shut again and still unfound: kept back again")
 	var made: int = way.made
 	policy.learn(ROOMS[other(shown)], DIRS[other(shown)])
-	check(not way.kept_back and way.made == made, "found: whole at once, the same leaf")
+	check(not way.kept_back and way.made == made + 1 and way.hung_found(), "found: whole at once, its leaf hung again once as a found door's")
 	drop([way] as Array[WayObject])
 
 func check_when() -> void:
