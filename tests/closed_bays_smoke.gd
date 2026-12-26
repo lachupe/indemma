@@ -204,10 +204,12 @@ func short_side_by_the_sky_beyond() -> void:
 	for kit: String in WallKits.kits():
 		var front := TypedRead.arr(WallKits.row(kit), "front")
 		var files := TypedRead.dict(WallKits.row(kit), "files")
-		if front.is_empty() or not files.has("wall_half"):
+		var odd := front.filter(func(piece: Variant) -> bool: return TypedRead.text(files, str(piece)) != TypedRead.text(files, "wall"))
+		if odd.is_empty() or not files.has("wall_half"):
 			continue
 		var plain := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, "wall"))
-		var shown := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, str(front[0])))
+		var shown := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, str(odd[0])))
+		var leading := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, str(front[0])))
 		var half_panel := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, "wall_half"))
 		check(plain != shown, "%s: its front bay is not its plain wall" % kit)
 		for sky: String in [BakedRooms.OPEN, BakedRooms.ROOFED]:
@@ -223,7 +225,7 @@ func short_side_by_the_sky_beyond() -> void:
 			var closed := bays.over(half_panels(bays, half_panel, RectIndex.side_normal(Grid.SIDES.find("north"))))
 			var names := closed.values().map(func(row: Array) -> String: return str(row[0]))
 			names.sort()
-			var wanted := shown if sky == BakedRooms.OPEN else plain
+			var wanted := leading if sky == BakedRooms.OPEN else plain
 			check_eq(names, [wanted, wanted + ":lining"], "%s: an 8 m side, the room beyond %s" % [kit, sky])
 
 func names_drawn(map: MapCatalogue) -> Array:
