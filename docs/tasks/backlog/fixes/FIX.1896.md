@@ -12,17 +12,14 @@ verification: {}
 # FIX.1896 — Ten house fronts in Bree are missing: the house's frame and its space disagree
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: Ten faces of houses in Bree have no front because the house's frame and its space differ: 2356 N, 2427 E, 2428 W, 2432 N, 2432 W, 2433 S, 2463 E, 2476 S, 2479 E, 2482 E.
+Constraints: the cause is cured where it arises, for every place it affects; no room list, no hand row over a rule.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A figure walking each of the ten ways stops before the house instead of going through it.
+- Marks and labels of these ways stand before the house.
+- The whole map is asked for every way where frame and space differ, not Bree alone.
 
 ## Validation
 

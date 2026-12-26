@@ -12,17 +12,13 @@ verification: {}
 # FIX.1897 — A new burning model can still stand for an unlit lamp: the lit kinds accept untagged models, and the dwarven stone bowl lamp is untagged
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: From the review of FIX.1784: the smoke knows burning models by a fixed list of 21 names, so a new untagged fire model is not refused; bmh_stone_bowl_lamp has a painted glow and is untagged (0 drawn unlit today).
+Constraints: the cause is cured where it arises, for every place it affects; no room list, no hand row over a rule.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A lit kind that lists a model with a painted flame or glow without a state tag is refused by a test, without a list of names in the test.
+- An unlit stone bowl lamp does not glow.
 
 ## Validation
 

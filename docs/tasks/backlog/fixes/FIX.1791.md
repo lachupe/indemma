@@ -12,17 +12,14 @@ verification: {}
 # FIX.1791 — Closed sides with an open strip that FIX.1778 leaves: under two one-way exit doors, on the higher side of four caves, and 15 sides above ground
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: Closed sides that still show an open strip, left over from FIX.1778: caves 116602 S, 116613 N, 37887 W, 120176 E and W, 120177 N, the five known-open sunk sides and the 15 sides above ground.
+Constraints: the cause is cured where it arises, for every place it affects; no room list, no hand row over a rule.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each listed side is either closed over its whole width and height, or named with the words or rule that want it open.
+- Two rooms with different heights: the higher side is closed as the lower one is.
+- The whole-map count of such strips is 0 or every one left is named.
 
 ## Validation
 

@@ -12,17 +12,14 @@ verification: {}
 # FIX.1774 — Tharbad: a hut stands on top of the north gate, and a dark zigzag trench runs beside it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: Tharbad: a hut stands on top of the north gate, and a dark zigzag trench runs beside it (picture a5-11540-town-above-high.png).
+Constraints: the cause is cured where it arises, for every place it affects; no room list, no hand row over a rule.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No building stands on the north gate's top unless the words put one there.
+- The trench is gone, or the room and words that want it are named.
+- The whole map is asked for other buildings standing on a gate or wall.
 
 ## Validation
 

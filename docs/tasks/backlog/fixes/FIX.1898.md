@@ -12,17 +12,14 @@ verification: {}
 # FIX.1898 — A roofed room's light counts a hidden, unfound way to open sky as a view outside
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: MapLighting.sees_outside() counts any exit that leads to open sky. Where the only such exit of a roofed room is hidden and unfound, the room's light tells of it (ADR 0504).
+Constraints: the cause is cured where it arises, for every place it affects; no room list, no hand row over a rule.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the hidden way unfound the room is lit as if it were not there; found, as today.
+- The rooms affected are counted over the whole map.
+- Other light rules that read exits are asked the same question.
 
 ## Validation
 
