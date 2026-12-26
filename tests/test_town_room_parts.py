@@ -28,6 +28,11 @@ DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("nor
          LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east"),
          OFFICE: ("west",), WORKSHOP: ("east",), CHANNEL: ("east", "west"),
          PIT: ("east", "south"), CORRIDOR: ("west",), RECEPTION: ("south",), LANDING: ("north", "south")}
+SEWERS = {"mume:16372448": (-1, 0), "mume:8541907": (0, 0), "mume:13081657": (0, -1), "mume:16528630": (0, 1),
+          "mume:7921682": (0, 1), "mume:5132041": (0, 0), "mume:8732902": (0, 0),
+          "mume:9322897": (0, 0), "mume:895637": (1, 0), "mume:9380602": (0, 0), "mume:1198024": (-1, 0)}
+SEWER_LANDING, SLOPING = "mume:13081657", "mume:9322897"
+LEAST_IN_THE_WAY, PUDDLE_TOP = 0.25, 0.056
 CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
 
 
@@ -46,7 +51,10 @@ class TownRoomParts(unittest.TestCase):
         self.rooms = read("data/overlays/readings.json")["rooms"]
         self.kinds = read("data/props/rules.json")["kinds"]
         sizes = read("data/overlays/layout_hand.json")["rooms"]
-        self.cells = {room: sizes.get(room, {}).get("size", {}).get("cells", [1.0, 1.0]) for room in DOORS}
+        self.cells = {room: sizes.get(room, {}).get("size", {}).get("cells", [1.0, 1.0]) for room in (*DOORS, *self.sewers())}
+
+    def sewers(self) -> dict[str, dict]:
+        return {room: line for room, entry in self.rooms.items() for line in entry.get("hand", []) if line.get("prop") == "pool" and line.get("pieces", [""])[0].startswith("town_sewage")}
 
     def inside(self, room: str) -> np.ndarray:
         return np.array(self.cells[room]) * parts.CELL / 2 - bree.CORE
@@ -89,7 +97,7 @@ class TownRoomParts(unittest.TestCase):
         for key, row in own.items():
             spots = vertices(ROOT / row["path"].removeprefix("res://"))
             np.testing.assert_allclose(np.ptp(spots, axis=0), [row["width"], row["height"], row["depth"]], atol=0.001, err_msg=key)
-        for room in DOORS:
+        for room in (*DOORS, *self.sewers()):
             self.assertEqual(patch_error(self.rooms[room]), "")
 
     def test_everything_stands_in_the_room_and_off_the_way_in(self):
@@ -193,6 +201,37 @@ class TownRoomParts(unittest.TestCase):
         for row in named:
             self.assertEqual(len(row["has"]), 1)
             self.assertIn(row["has"][0], said)
+
+    def test_sewage_lies_in_the_rooms_middle_too_low_to_stand_in_the_way_and_over_the_puddles(self):
+        for room, line in self.sewers().items():
+            spots = self.placed(room, line)
+            self.assertEqual(line["at"], [0.0, 0.0], room)
+            self.assertLess(spots[:, 2].max(), LEAST_IN_THE_WAY, room)
+            self.assertGreater(spots[:, 2].max(), PUDDLE_TOP, room)
+            self.assertLess(np.abs(spots[:, :2]).max(), parts.CELL / 2 + 0.001, room)
+
+    def test_a_dry_shore_lies_on_the_side_the_room_names_and_the_rest_is_covered(self):
+        sewers = self.sewers()
+        for room, dry in SEWERS.items():
+            spots = self.placed(room, sewers[room])
+            for out in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                ahead = spots[:, :2] @ np.array(out)
+                beside = np.abs(spots[:, :2] @ np.array(out[::-1])) < 3.0
+                reach = ahead[beside].max()
+                self.assertTrue(reach < parts.CELL / 2 - 0.8 if out == dry else reach > parts.CELL / 2 - 0.001, (room, out, reach))
+
+    def test_the_landing_rises_out_of_the_pool_and_reaches_the_dry_floor(self):
+        plank, = self.lines(SEWER_LANDING, "town_sewer_landing")
+        water = self.placed(SEWER_LANDING, self.sewers()[SEWER_LANDING])
+        self.assertGreater(plank[:, 2].max(), water[:, 2].max())
+        shore = water[np.abs(water[:, 0]) < parts.LANDING_WIDE / 2][:, 1].min()
+        self.assertLess(plank[:, 1].min(), shore + 0.3)
+        self.assertLess(plank[:, 2].max(), LEAST_IN_THE_WAY)
+
+    def test_the_water_of_the_sloping_tunnel_is_higher_in_the_west(self):
+        spots = self.placed(SLOPING, self.sewers()[SLOPING])
+        west, east = (spots[np.abs(spots[:, 0] - x) < 0.1][:, 2].max() for x in (-8.0, 8.0))
+        self.assertGreater(west, east)
 
     def test_furniture_stands_before_the_canvas_and_apart(self):
         half = self.inside(MARQUEE)

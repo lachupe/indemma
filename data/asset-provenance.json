@@ -33529,7 +33529,7 @@
 			"added": "2026-12-26",
 			"notes": [
 				"76 pieces, 48,900 triangles, 54 to 1,700 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
-				"Nineteen single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered tapestry, a padlocked back door and four door leaves), 10,662 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
+				"Twenty-nine single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered tapestry, a padlocked back door, four door leaves, nine sheets of sewage and a plank landing), 13,210 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
 		{

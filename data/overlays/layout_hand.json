@@ -10036,6 +10036,9 @@
 		"mume:6492510": {
 			"local": {"at": [352.0, -20.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [359.0, -8.0, -4.0]}
 		},
+		"mume:6493003": {
+			"suppress": ["weapon_rack", "anvil"]
+		},
 		"mume:6498290": {
 			"position": {"at": [322.25, -239.0, 0.0], "evidence": "arrow census A051 (2026-10-10): 116170 squashed into the west half of 14337's cell [322, -239, 0] (as 7515/7516 share (398,-62)) [arrow:A051, squash; removes 2 arrows (116167 east->116170, 116170 west->116167); undo: take the lines tagged arrow:A051 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [322.0, -239.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A051 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
@@ -11607,6 +11610,9 @@
 		"mume:854190": {
 			"local": {"at": [424.0, -139.0, 1.0], "evidence": "FIX.212: A Flet (22031) straight over 21988, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [424.0, -136.0, 1.0]}
 		},
+		"mume:8541907": {
+			"suppress": ["barrel"]
+		},
 		"mume:8544951": {
 			"local": {"at": [442.0, -87.0, -4.0], "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Narrow Tunnel (9469), its words: \"From above, this passageway heads onwards towards the east.\". today x 440.5 y -87.5 1x1 storey -4 floor 0; after x 441.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [442.0, -87.0, -4.0]}
 		},
@@ -12301,6 +12307,9 @@
 		},
 		"mume:936834": {
 			"local": {"at": [385.0, -127.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [384.0, -127.0, -1.0]}
+		},
+		"mume:9380602": {
+			"suppress": ["barrel"]
 		},
 		"mume:9383659": {
 			"local": {"at": [505.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dusty Chamber 116210. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -138.0, 0.0]}
