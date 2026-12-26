@@ -96,6 +96,9 @@ const INSTANCE_HAZE: float = 0.0025
 var looking_out: bool = false
 var over_country: bool = false
 var outside_seen: bool = true
+enum Daylight { NONE, WINDOW, FULL }
+var window_seen: Callable
+var window_lit: bool = false
 var _outside_share: float = 1.0
 const LOOKOUT_FOG_BEGIN: float = 30.0
 const LOOKOUT_FOG_DEPTH: float = 170.0
@@ -147,7 +150,7 @@ var _outside_open: float = 1.0
 
 func _init() -> void:
 	HeldNodes.own(self)
-	_skies_probe.resize(9)
+	_skies_probe.resize(10)
 	_state_probe.resize(16)
 
 func _enter_tree() -> void:
@@ -395,7 +398,9 @@ func _stand(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool
 	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
-	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id) or own_daylight(wanted, catalogue, overlay, id)
+	var daylight: Daylight = own_daylight(wanted, catalogue, overlay, id, window_seen)
+	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id) or daylight == Daylight.FULL
+	window_lit = daylight == Daylight.WINDOW
 	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
@@ -443,16 +448,18 @@ static func sees_outside(wanted: String, share: float, looks_out: bool, catalogu
 			return true
 	return false
 
-static func own_daylight(wanted: String, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+static func own_daylight(wanted: String, catalogue: MapCatalogue, overlay: MapOverlay, id: String, windows: Callable) -> Daylight:
 	if wanted != BakedRooms.ROOFED or catalogue == null or overlay == null or not catalogue.room_table.has(id):
-		return false
+		return Daylight.NONE
 	if catalogue.field(id, "light", "") == "DARK":
-		return false
+		return Daylight.NONE
 	var told: Variant = overlay.resolve(catalogue, id).get("daylight", null)
 	if told is bool:
-		return told
+		return Daylight.FULL if told else Daylight.NONE
 	var roof: String = BakedRooms.roof_state(catalogue, id)
-	return not roof.is_empty() and roof != BakedRooms.WHOLE
+	if not roof.is_empty() and roof != BakedRooms.WHOLE:
+		return Daylight.FULL
+	return Daylight.WINDOW if windows.is_valid() and bool(windows.call(catalogue, overlay, id)) else Daylight.NONE
 
 static func open_mouths(catalogue: MapCatalogue, id: String) -> int:
 	if not BakedRooms.flag(catalogue, id, "cave"):
@@ -536,6 +543,10 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["ambient"] = float(roof["ambient"]) * lerpf(0.8, 1.0, outside)
 			roof["sun_color"] = open_now["sun_color"]
 			roof["tint"] = open_now["tint"]
+			if window_lit:
+				var through: float = MOUTH_SHARE * float(hours["daylight"])
+				roof["ambient"] = lerpf(float(roof["ambient"]), maxf(float(open_now["ambient"]), float(roof["ambient"])), through)
+				roof["ambient_color"] = (roof["ambient_color"] as Color).lerp(open_now["ambient_color"] as Color, through)
 			if outside_seen:
 				for key: String in ["background", "zenith", "horizon"]:
 					roof[key] = open_now[key]
@@ -691,6 +702,7 @@ func _skies() -> Array:
 	_skies_probe[6] = 1.0 if outside_seen else 0.0
 	_skies_probe[7] = mouth
 	_skies_probe[8] = 1.0 if over_void else 0.0
+	_skies_probe[9] = 1.0 if window_lit else 0.0
 	if _skies_made.is_empty() or sky != _skies_sky or _skies_probe != _skies_seen or hours != _skies_hours or mix != _skies_mix:
 		_skies_sky = sky
 		_skies_seen = _skies_probe.duplicate()

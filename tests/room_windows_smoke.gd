@@ -47,6 +47,7 @@ func run() -> void:
 		var slots: Array[Dictionary] = RoomWindows.slots(view, map)
 		windowed += 1 if not slots.is_empty() else 0
 		windows += slots.size()
+		check_lit(map, overlay, id, slots)
 		var floor: float = SpaceRead.floor_in_frame(map.layout, id, map.layout.frame_of(id))
 		for slot: Dictionary in slots:
 			var side: int = TypedRead.int_of(slot, "side")
@@ -69,6 +70,15 @@ func run() -> void:
 	print("room_windows_smoke: %d of %d inhabited rooms with a side onto the open keep windows, %d windows; %d under a building model" % [windowed, rooms.size(), windows, modelled])
 	print("room_windows_smoke: building models with their own windows: %s" % ", ".join(dressed))
 	end_test(1 if failed else 0)
+
+func check_lit(map: MapCatalogue, overlay: MapOverlay, id: String, slots: Array[Dictionary]) -> void:
+	var walls: Array[Dictionary] = RoomBuild.new(map, overlay).bake_sides(id)
+	for side: int in range(walls.size()):
+		var drawn: bool = slots.any(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side)
+		check(RoomWindows.drawn_on(map, id, side, walls[side]) == drawn,
+			"%s %s: the light reads the window this wall draws (%s)" % [id, Grid.SIDES[side], drawn])
+		if drawn and not RoomGlazing.faces_room(map, id, side):
+			check(RoomGlazing.seen(map, overlay, id), "%s: a room with a drawn window onto the open is glazed" % id)
 
 func check_stretches(layout: MapLayout, pieces: SidePieces) -> void:
 	for key: String in pieces.edge_index:
