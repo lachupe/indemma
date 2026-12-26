@@ -10,11 +10,12 @@ verification: {"visual": "From the stored camera at 1378 no pale torn shard stan
 topic_plan: "self"
 fast_check: "a made-up bank beside a stream channel"
 deep_check: "whole-map count of steps inside one plan cell, before and after"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1773-bank-shards-1226"
 worktree: "mume3d-bf-1773"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1773", "branch": "fix/1773-bank-shards-1226", "started": "2026-12-26T04:17:42Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "36a0ea949df7", "verdict": "land", "check": ["test_water_bake.py", "test_water_verdict.py"], "remaining": "landing; bake; look at 1378, 1199 north, 14889 west, 101600 east", "source": "storage/topics/bugfixing-1224b/review-independent-1773.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1773 — Pale straight-edged shards of land on the river bank south-east of 1162
@@ -63,3 +64,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26: cause proven by replay on the baked data: closed_side_banks() (bake/water/water_bake.py) raises the bank of a closed water side but skips the dry room's stand box; where the box starts one point behind the strip the bank is one point wide with nothing behind it. 174 of 1134 closed sides, 370 points. Bugfixing decided: give the bank a back (option A), R6 unchanged. Notes: storage/topics/bugfixing-1224b/1773-findings.md.
+
+## Independent review 2026-12-26 · 36a0ea949df7 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 36a0ea949df7
+- verdict: land
+- check: test_water_bake.py, test_water_verdict.py
+- remaining: landing; bake; look at 1378, 1199 north, 14889 west, 101600 east
+- source: storage/topics/bugfixing-1224b/review-independent-1773.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
