@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+Found by the review of FIX.1898, read from the code, not looked at in a picture: room_windows.gd:38 open_outside() returns false when room_table.leads() has a way on that side, also when the player has not found it (ADR 0504). Weak and older than FIX.1898. Ask MapCatalogue.known_targets() as the light does now; then decide what stands there once the way is found, so that no window sits in a door's place. Count the sides first.
