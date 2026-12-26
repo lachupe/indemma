@@ -159,8 +159,10 @@ func walks_to_the_door(id: String, direction: String) -> void:
 	if entry.is_empty():
 		return
 	var stored: Variant = app.catalogue.layout.doors.get("way_fronts")
-	if stored is Dictionary and not (stored as Dictionary).has(id):
-		(stored as Dictionary)[id] = {side: entry}
+	if stored is Dictionary and not ((stored as Dictionary).get(id, {}) as Dictionary).has(side):
+		var sides: Dictionary = (stored as Dictionary).get(id, {})
+		sides[side] = entry
+		(stored as Dictionary)[id] = sides
 	var towards := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 	var at: Vector2 = entry["at"]
 	var size: Vector2 = entry["size"]

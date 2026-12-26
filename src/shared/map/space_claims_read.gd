@@ -104,7 +104,14 @@ static func inner_footprint(layout: MapLayout, id: String, side: int) -> Diction
 
 static func house_front(layout: MapLayout, id: String, side: int) -> Dictionary:
 	var inner: Dictionary = inner_footprint(layout, id, side)
-	return inner if not inner.is_empty() else (layout.doors.way_fronts.get(id, {}) as Dictionary).get(side, {})
+	if not inner.is_empty():
+		return inner
+	var way: Dictionary = (layout.doors.way_fronts.get(id, {}) as Dictionary).get(side, {})
+	var sized: Vector3 = RectIndex.size_basis(layout, id).get_scale()
+	var own := Vector2(sized.x, sized.z)
+	if way.is_empty() or own == Vector2.ONE:
+		return way
+	return {"space": way["space"], "at": (way["at"] as Vector2) / own, "size": (way["size"] as Vector2) / own}
 
 const HOUSE_CLEAR: float = 0.3
 

@@ -11458,7 +11458,7 @@
    "sees": "a house that stands before a side's window has its front in the layout wherever its drawn middle falls, inside the room's cell, on its edge or past it",
    "stage": "bake layout",
    "owner": "bake/layout_py/space_doors.py:write_way_fronts",
-   "record": "data/world layout doors.way_fronts {room: {side: {space, at, size: the room's own units from its middle}}}: every front way and further way of a space that is not hidden, no legend door and not footprinted by its own cells, whose front fit stands on the way's line, before the room's middle and starting inside the room's cell, the room being of the space's frame by the layout's room space. It stands beside the record's `inside` clause (space_doors.py:inner_footprint), which still alone decides the side records, the side doors and the floor kept clear",
+   "record": "data/world layout doors.way_fronts {room: {side: {space, at, size: world units from the room's middle, handed to the walker, marks and labels in the room's own units by space_claims_read.gd:house_front}}}: every front way and further way of a space that is not hidden, no legend door and not footprinted by its own cells, whose front fit stands on the way's line, before the room's middle, starting inside the world cell and not behind the room's far edge, the room being drawn (layout frame_of, not its membership) in the frame the space's house is drawn in, so it is written after layout_seat.py:realise. It stands beside the record's `inside` clause (space_doors.py:inner_footprint), which still alone decides the side records, the side doors and the floor kept clear",
    "readers": [
     "src/shared/map/space_claims_read.gd:house_front"
    ],
