@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "doors_smoke"
 deep_check: "model_door_passage_smoke"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/1782-nobake-1226@9bbcf3eaf7606ebb404440f0dc753fda3ff3ef95"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
 worktree: "mume3d-bf-1776"
-stage_note: "package nr1614"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/1782-nobake-1226@9bbcf3eaf7606ebb404440f0dc753fda3ff3ef95", "started": "2026-12-26T14:16:29Z"}
+stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:30:48Z"}
 ---
 
 # FIX.1782 — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away
