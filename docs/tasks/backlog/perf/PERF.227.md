@@ -23,12 +23,12 @@ assignment: {"session": "worker-fixer-PERF.227-0912c108", "name": "prclaude fixe
 
 User on 2026-12-26 · “Ok, go ahead. Write down exact implementation details. Spread the tickets amongst claude sessions. You control, they implement”. The requested outcome is reliable evidence for “the fact that shaders keep compiling on the fly”.
 
-Extend tools/perf_tour.py and tests/test_perf_tour.py. Read an individual raw Godot log offline. Keep the existing proof gate and its strict zero rule unchanged. No runtime edits or privileged probes. The five counters measure submitted work. Do not infer driver misses, stalls or CPU wait time from them.
+Provide python3 tools/perf_tour_shaders.py LOG and tests/test_perf_tour_shaders.py, sharing the tour parser. The two original target files conflict with PERF.115. Read an individual raw Godot log offline. Keep the existing proof gate and its strict zero rule unchanged. No runtime edits or privileged probes. The five counters measure submitted work. Do not infer driver misses, stalls or CPU wait time from them.
 
 ## Acceptance
 
 - Parse ordered SHADER phase rows. Partition play_compile deltas by view_shown, tail and the measured START settlement boundary, preserving row order even when timestamps match. Report before-view, early view, tail, settled tour and unknown as appropriate. Report totals by source with phase and frame context. A leg summary arrives after its leg. Never use it as its beginning.
-- Reconcile totals to TOUR_WARM when available, explain possible suppression of explained SURFACE and never report incomplete evidence as clean. Detect missing, malformed, reset, multi-run and truncated input. Keep observed counts even for partial evidence. No proof from a zero initial pass summary.
+- Reconcile totals to TOUR_WARM when available, explain possible suppression of explained SURFACE and never report incomplete evidence as clean. Detect missing, malformed, reset, multi-run and truncated input. A missing required source total or a missing tail marker on a known replay must fail closed. Keep observed counts even for partial evidence. No proof from a zero initial pass summary.
 - Separate clock time from overlapping activity. Report observed elapsed intervals only with valid same-clock endpoints. Report any available wait markers separately from actual driver cost. Preserve all old commands and exit codes.
 
 ## Validation
