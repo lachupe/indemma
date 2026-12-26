@@ -10,12 +10,12 @@ verification: {"visual": "34334:south:unfound at eye height"}
 topic_plan: "self"
 fast_check: "doors_smoke"
 deep_check: "model_door_passage_smoke"
-stage: "in-progress"
-branch: "fix/1782-covers-and-panels-1226"
-worktree: "mume3d-bf-1782"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T07:47:18Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "41b4364d6c4f", "verdict": "land", "check": ["closed_bays_smoke", "way_object_rows_smoke"], "remaining": "1648 S and 13 more faces whose door a model draws: FIX.1893", "source": "storage/topics/bugfixing-1224b/review-independent-1782.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "round 2: the filled bay carries on the front bay the bake laid", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k"
+worktree: "mume3d-bf-1776"
+stage_note: "Reviewed LAND; merged into the next joint branch"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T13:52:54Z"}
 ---
 
 # FIX.1782 — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away
