@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Seen on FIX.1791's pictures (storage/topics/bugfixing-1224b/1791-findings.md): the side is closed, but by the ground's cut face instead of the room's own wall. 38541 south (rough cave rock) and 116602's south exit to 96943 look alike. Cause not looked for yet; first ask who decides that a built room's closed side gets no kit wall.
