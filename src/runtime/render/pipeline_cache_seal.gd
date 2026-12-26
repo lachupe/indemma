@@ -4,7 +4,9 @@ extends RefCounted
 const IN_FLIGHT_MS: int = 10000
 const QUIET_MS: int = 5000
 const SETTLE_MS: int = 1000
-const CHUNK_MB: float = 0.000001
+const CHUNK_SETTING: String = "rendering/rendering_device/pipeline_cache/save_chunk_size_mb"
+const SAVE_NOW_MB: float = 0.000001
+const NEVER_MB: float = 1000000000.0
 const VULKAN_MAGIC: int = 869
 const VULKAN_HEADER_BYTES: int = 48
 
@@ -19,6 +21,9 @@ var settle_ms: int = SETTLE_MS
 var step: Step = Step.IDLE
 var bytes: int = -1
 var proves: bool = false
+var made: Callable = ShaderWarmup.pipelines_all
+var asked_at: int = 0
+var _made_at_ask: int = 0
 var _begun_ms: int = 0
 var _triggered_ms: int = 0
 var _changed_ms: int = 0
@@ -31,6 +36,12 @@ var _saves: int = 0
 static func file_of(folder: String) -> String:
 	var adapter: String = RenderingServer.get_video_adapter_name().validate_filename().replace(" ", "_").to_lower()
 	return folder.path_join("pipelines.%s.%s.cache" % [RenderingServer.get_current_rendering_method(), adapter])
+
+static func set_chunk(mb: float) -> void:
+	ProjectSettings.set_setting(CHUNK_SETTING, mb)
+
+func grew() -> bool:
+	return int(made.call()) > asked_at
 
 static func state_of(path: String) -> Array:
 	if path.is_empty() or not FileAccess.file_exists(path):
@@ -84,7 +95,11 @@ func _ask(now: int) -> void:
 	_seen = state_of(file)
 	_last = _seen
 	_changed_ms = now
+	_made_at_ask = int(made.call())
+	var held: float = TypedRead.num_of(ProjectSettings.get_setting(CHUNK_SETTING))
+	set_chunk(SAVE_NOW_MB)
 	trigger.call()
+	set_chunk(held)
 	_alone = state_of(file) == _seen and not cut_off(file)
 	_asks += 1
 	_triggered_ms = now
@@ -118,4 +133,6 @@ func tick() -> bool:
 		return false
 	bytes = int(now_state[0])
 	step = Step.SEALED
+	if bytes > 0:
+		asked_at = _made_at_ask
 	return true

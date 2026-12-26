@@ -12,8 +12,6 @@ extends RefCounted
 #   - headless (the tests and probes end as they always did), unless INDEMMA_FAST_EXIT=1 (tools/quit_probe.gd);
 #   - in the first START_GRACE_MS of a run: run.sh takes a death within 10 s of the start for a renderer that failed;
 #     and a short run frees in a moment anyway.
-# What the engine would still have done and does not: its pipeline cache's last chunk (it saves in chunks while the game
-# runs; the driver keeps its own) and the free's own checks. The process's exit status is that of a kill (137).
 #
 # The pipeline cache (FIX.190 follow-up, 2026-10-16): the engine writes the whole file (623 MB on the user's machine) in
 # place, on a worker, each time the cache has grown by a chunk; Godot 4.7 opens it for writing without a .tmp beside it,

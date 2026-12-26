@@ -1,14 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Where the shader warm-up runs by default and how (ShaderWarmup.default_on(), default_hold(), default_chunk(),
-# forced_by(); docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"): on Mobile and on Forward+ on every adapter; on an Intel one (since 2026-10-09)
-# with the hidden hold and the pipeline cache's chunk at 64 MB; never on
-# Compatibility; and the flags say otherwise. The pass is a stage of the start record (StartLadder; its rules are
-# tests/start_ladder_smoke.gd's). The line's verdict (verdict_words()): a cold pass whose frames were mostly a second
-# long (a window out of sight, FIX.190 follow-up) says so instead of "compiled". The adapter is given by hand: no
-# renderer is needed.
-#
 #   ./run.sh --headless --script tests/warmup_default_smoke.gd
 
 var failed: bool = false
@@ -23,23 +15,20 @@ func run() -> void:
 		for method: String in ["mobile", "forward_plus"]:
 			check(ShaderWarmup.default_on(method, adapter[0], adapter[1]),
 				"on by default on Intel (%s / %s) on %s" % [adapter[0], adapter[1], method])
-			check(ShaderWarmup.default_hold(method, adapter[0], adapter[1]) == ShaderWarmup.Hold.HIDDEN
-				and is_equal_approx(ShaderWarmup.default_chunk(method, adapter[0], adapter[1]), 64.0),
-				"on Intel (%s / %s) on %s the hold is hidden and the chunk 64 MB by default" % [adapter[0], adapter[1], method])
+			check(ShaderWarmup.default_hold(method, adapter[0], adapter[1]) == ShaderWarmup.Hold.HIDDEN,
+				"on Intel (%s / %s) on %s the hold is hidden by default" % [adapter[0], adapter[1], method])
 	# Everything else: on, on both RenderingDevice renderers.
 	for adapter: Array in [["NVIDIA", "NVIDIA GeForce RTX 3060 Ti"], ["AMD", "AMD Radeon RX 6600 (RADV NAVI23)"],
 			["Apple", "Apple M2"], ["", "llvmpipe (LLVM 17.0.6, 256 bits)"], ["", ""]]:
 		for method: String in ["mobile", "forward_plus"]:
 			check(ShaderWarmup.default_on(method, adapter[0], adapter[1]),
 				"on by default on %s / %s on %s" % [adapter[0], adapter[1], method])
-			check(ShaderWarmup.default_hold(method, adapter[0], adapter[1]) == ShaderWarmup.Hold.BLIND
-				and ShaderWarmup.default_chunk(method, adapter[0], adapter[1]) < 0.0,
-				"and there the hold is blind and the chunk the project's, as it was (%s / %s on %s)" % [adapter[0], adapter[1], method])
+			check(ShaderWarmup.default_hold(method, adapter[0], adapter[1]) == ShaderWarmup.Hold.BLIND,
+				"and there the hold is blind (%s / %s on %s)" % [adapter[0], adapter[1], method])
 	# The Compatibility renderer has MapLighting's own pass, whatever the card.
 	check(not ShaderWarmup.default_on("gl_compatibility", "NVIDIA", "NVIDIA GeForce RTX 3060 Ti"), "never on Compatibility")
 	check(not ShaderWarmup.default_on("gl_compatibility", "Intel", "Mesa Intel(R) Graphics (ARL)")
-		and ShaderWarmup.default_hold("gl_compatibility", "Intel", "Mesa Intel(R) Graphics (ARL)") == ShaderWarmup.Hold.BLIND
-		and ShaderWarmup.default_chunk("gl_compatibility", "Intel", "Mesa Intel(R) Graphics (ARL)") < 0.0, "on Intel neither")
+		and ShaderWarmup.default_hold("gl_compatibility", "Intel", "Mesa Intel(R) Graphics (ARL)") == ShaderWarmup.Hold.BLIND, "on Intel neither")
 	check(not ShaderWarmup.default_on("", "NVIDIA", "x"), "nor with no renderer named")
 	# The command line decides over the default, the first word of it that names the warm-up.
 	check(ShaderWarmup.forced_by(PackedStringArray(["--map=x", "--warm-up=on"])) == "on", "--warm-up=on forces it on")
@@ -103,37 +92,41 @@ func modes() -> void:
 	# still overrides its own.
 	var intel := ShaderWarmup.new()
 	intel.adopt("mobile", "Intel", "Intel(R) Graphics (ARL)", PackedStringArray(["--map=x"]))
-	check(intel.hold == ShaderWarmup.Hold.HIDDEN and is_equal_approx(intel.chunk_mb, 64.0) and intel.modes_default()
-		and intel.graphics_extra().is_empty(), "on Intel with no flag: the hidden hold, the chunk 64 MB, and that is the default")
-	check(intel.flags() == "warm-up=on hold=hidden pass=background chunk=64", "its modes in words: %s" % intel.flags())
+	check(intel.hold == ShaderWarmup.Hold.HIDDEN and intel.chunk_mb < 0.0 and intel.modes_default()
+		and intel.graphics_extra().is_empty(), "on Intel with no flag: the hidden hold, the project's chunk, and that is the default")
+	check(intel.flags() == "warm-up=on hold=hidden pass=background", "its modes in words: %s" % intel.flags())
 	intel.adopt("mobile", "Intel", "Intel(R) Graphics (ARL)", PackedStringArray(["--warm-hold=blind", "--pipeline-cache-chunk=0.25"]))
 	check(intel.hold == ShaderWarmup.Hold.BLIND and is_equal_approx(intel.chunk_mb, 0.25) and not intel.modes_default()
 		and str(intel.graphics_extra().get("warm_flags", "")).contains("hold=blind"), "the flags override the adapter's defaults, and the log's line says so")
 	intel.adopt("mobile", "Intel", "Intel(R) Graphics (ARL)", PackedStringArray(["--warm-hold=none"]))
-	check(intel.hold == ShaderWarmup.Hold.NONE and is_equal_approx(intel.chunk_mb, 64.0), "one flag leaves the other default")
+	check(intel.hold == ShaderWarmup.Hold.NONE and intel.chunk_mb < 0.0, "one flag leaves the other default")
 	intel.adopt("mobile", "Intel", "Intel(R) Graphics (ARL)", PackedStringArray(["--warm-pass=plain"]))
 	check(intel.pass_mode == ShaderWarmup.Pass.PLAIN and intel.hold == ShaderWarmup.Hold.NONE, "the plain pass has no hold there either")
-	var bad_there: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=dark"]), ShaderWarmup.Hold.HIDDEN, 64.0)
+	var bad_there: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=dark"]), ShaderWarmup.Hold.HIDDEN)
 	check(bad_there["hold"] == ShaderWarmup.Hold.HIDDEN and str(bad_there["said"][0]).contains("hidden, the default"),
 		"a value that is none of the flag's leaves the adapter's default: %s" % [bad_there["said"]])
 	intel.free()
 	var other_card := ShaderWarmup.new()
 	other_card.adopt("mobile", "NVIDIA", "NVIDIA GeForce RTX 3060 Ti", PackedStringArray())
 	check(other_card.hold == ShaderWarmup.Hold.BLIND and other_card.chunk_mb < 0.0 and other_card.modes_default(),
-		"on another card with no flag: the blind hold and the project's chunk, as it was")
+		"on another card with no flag: the blind hold and the project's chunk")
 	other_card.free()
-	# The chunk: set for the start, the project's own back after it; nothing touched where the flag is not given.
-	var own: Variant = ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)
+	var own: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
+	var warmup := ShaderWarmup.new()
 	warmup.raise_chunk()
-	check(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING) == own, "with no --pipeline-cache-chunk the project's chunk is left alone (%s)" % str(own))
-	warmup.chunk_mb = 64.0
-	warmup.raise_chunk()
-	warmup.raise_chunk()
-	check(is_equal_approx(float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)), 64.0), "with it the chunk is the flag's for the start")
-	check(str(warmup.graphics_extra().get("warm_flags", "")).ends_with("chunk=64"), "and the log's line names it: %s" % [warmup.graphics_extra()])
+	check(own >= 1.0 and is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), own),
+		"while a start lasts the chunk is the project's, a large one on every adapter (%s)" % own)
 	warmup.restore_chunk()
 	warmup.restore_chunk()
-	check(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING) == own, "and the project's own is put back")
+	check(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) >= 1000000.0,
+		"once the start has settled the chunk is never reached: play rewrites nothing")
+	warmup.chunk_mb = 16.0
+	warmup.raise_chunk()
+	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), 16.0), "a new start saves again, at --pipeline-cache-chunk where it is given")
+	check(str(warmup.graphics_extra().get("warm_flags", "")).ends_with("chunk=16"), "and the log's line names it: %s" % [warmup.graphics_extra()])
+	warmup.restore_chunk()
+	warmup.release_chunk()
+	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), own), "and leaving puts the project's own back")
 	warmup.free()
 
 func stage() -> void:

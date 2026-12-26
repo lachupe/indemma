@@ -442,9 +442,14 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   The gate never holds offline play, but the start window opens its Play buttons only once loading and compiling are done.
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
   Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
-- An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
-  adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
+- An Intel adapter defaults to `--warm-hold=hidden`, other adapters to the `blind` hold. Other flags: `--warm-pass`,
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
+- The engine writes the whole pipeline cache file each time the cache has grown by
+  `rendering_device/pipeline_cache/save_chunk_size_mb`, several hundred MB on one write (PERF.225). On every adapter the
+  chunk is 64 MB while a start lasts (the project's setting; `--pipeline-cache-chunk` overrides it), never reached once
+  the start has settled, and small only for the one call with which `PipelineCacheSeal` asks for a save: after a held
+  pass, and at the quit when pipelines were made since the last save. A crash or a kill loses what was made since.
+  A stamp a warm or resumed start owes is written with the quit's save.
 - The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that

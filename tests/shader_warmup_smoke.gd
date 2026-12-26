@@ -373,7 +373,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
-	var chunk_before: float = float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING))
+	var chunk_before: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
 	var first: ShaderWarmup = make.call()
 	first.begin(true)
 	check(first.holding_load() and not first.warm_start and first.holds_play(), "no stamp: the load is held, and online Play")
@@ -394,7 +394,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	check(saves[0] == 1 and int(written.get("pipeline_cache_bytes", -1)) == 65,
 		"its stamp is written once the cache was saved after the pass, with the saved size: %s" % [written])
 	check(str(written.get("shaders", "")) == "t1", "and holds the shaders' text it compiled")
-	check(is_equal_approx(float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)), chunk_before),
+	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), chunk_before),
 		"and the pipeline cache's chunk is put back")
 	first.queue_free()
 	var warm: ShaderWarmup = make.call()
@@ -413,12 +413,15 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	while warm.progress()["active"] and frames < 4000:
 		await process_frame
 		frames += 1
-	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device") and warm.seal.running(),
-		"a warm start whose tail grew the shader cache takes the untrue stamp away before the pipeline cache is saved")
-	await sealed(warm)
+	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device") and not warm.seal.running(),
+		"a warm start whose tail grew the shader cache takes the untrue stamp away, and saves nothing in play")
+	frames = 0
+	while warm.keeps_compiled() and frames < 4000:
+		await process_frame
+		frames += 1
 	var anew: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
 	check(int(anew.get("shader_cache_files", -1)) == 51 and int(anew.get("pipeline_cache_bytes", -1)) == 66,
-		"and writes a true one once it is: %s" % [anew])
+		"and writes a true one with the quit's save: %s" % [anew])
 	var tail_pace: Dictionary = warm.pace["tail"]
 	check(int(tail_pace["batches"]) > 2 and int(tail_pace["marks"]) == 2,
 		"a warm tail of %d batches waits on two markers, its materials' and its last batch's (%d)" % [int(tail_pace["batches"]), int(tail_pace["marks"])])
@@ -427,6 +430,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	print(ShaderWarmup.pace_words("warm tail", tail_pace))
 	warm.queue_free()
 	await two_starts(make, stamp, text, files, wanted)
+	await quit_saves(make, cache, saves)
 	await cut_short(make, stamp, files)
 	note_of_saves(folder)
 	await noted_starts(make, stamp, text, wanted)
@@ -511,6 +515,29 @@ func two_starts(make: Callable, stamp: String, text: Array[String], files: Array
 	await run_through(second)
 	check(not second.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == after, "and it asks for nothing new")
 	second.queue_free()
+
+func quit_saves(make: Callable, cache: String, saves: Array[int]) -> void:
+	for grown: bool in [false, true]:
+		var played: ShaderWarmup = make.call()
+		var made: Array[int] = [0]
+		var write := func() -> void: FileAccess.open(cache, FileAccess.WRITE).store_string("x".repeat(64 + saves[0]))
+		played.seal.made = func() -> int: return made[0]
+		played.seal.trigger = func() -> void:
+			saves[0] += 1
+			write.call_deferred()
+		played.begin(true)
+		await verdict(played)
+		await run_through(played)
+		made[0] = 7 if grown else 0
+		var before: int = saves[0]
+		var frames: int = 0
+		while played.keeps_compiled() and frames < 4000:
+			await process_frame
+			frames += 1
+		check(saves[0] - before == (1 if grown else 0),
+			"a quit %s asks for %s" % ["after pipelines were made" if grown else "with none made", "one save" if grown else "none"])
+		played.queue_free()
+		await process_frame
 
 func cut_short(make: Callable, stamp: String, files: Array[int]) -> void:
 	var quiet: ShaderWarmup = make.call()
@@ -1168,13 +1195,14 @@ func modes(list: String) -> void:
 		await process_frame
 	check(plain.stage == ShaderWarmup.Stage.OFF and plain.summary().contains("pass=plain"), "the plain pass is over: %s" % plain.summary())
 	# The pipeline cache's chunk: the flag's for the start, the project's own after it.
-	var chunk: Variant = ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)
+	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	plain.chunk_mb = 64.0
 	plain.raise_chunk()
-	var raised: float = float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING))
+	var raised: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
 	plain.restore_chunk()
-	check(is_equal_approx(raised, 64.0) and ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING) == chunk,
-		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back" % str(chunk))
+	plain.release_chunk()
+	check(is_equal_approx(raised, 64.0) and ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING) == chunk,
+		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back on leaving" % str(chunk))
 	plain.queue_free()
 	camera.queue_free()
 	other.queue_free()

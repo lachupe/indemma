@@ -17651,6 +17651,24 @@
    "state": "settled"
   },
   {
+   "id": "render.pipeline_cache_saved",
+   "sees": "when the engine writes the whole pipeline cache file: every 64 MB of growth while a start lasts, never while playing, once after a held pass, once at the quit when pipelines were made since the last save (PERF.225)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/pipeline_cache_seal.gd:PipelineCacheSeal",
+   "record": "user://vulkan/pipelines.*.cache",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "guards": [
+    "tests/warmup_default_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (a quit after pipelines were made asks for one save, with none made for none)",
+   "ticket": "PERF.225",
+   "state": "settled"
+  },
+  {
    "id": "render.warm_features",
    "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere, terrain lighting, its word the effective one lighting_for resolves) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
    "stage": "game runtime",
