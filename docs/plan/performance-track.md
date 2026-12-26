@@ -117,6 +117,27 @@ differ. Match by frame name, storey and transformed bounds, never raw tile or fr
   before adding indexes. Keep moving entities, camera culling, text collision and picking live.
   Existing local indexes and small candidate sets make a general world tree a low priority.
 
+#### Spatial backlog
+
+- [PERF.233 — Read packed ground columns and ordered storey ranges directly at load](../tasks/backlog/perf/PERF.233.md)
+- [PERF.142 — Sparse near terrain masks across four origins (existing)](../tasks/backlog/perf/PERF.142.md)
+- [PERF.234 — Visit only the perimeter of each RectIndex.near_point ring](../tasks/backlog/perf/PERF.234.md)
+- [PERF.235 — Prepare seed-side masks and reverse dependencies for the minimap](../tasks/backlog/perf/PERF.235.md)
+- [PERF.236 — Reuse frame lookups and unchanged priorities in the side tile queue](../tasks/backlog/perf/PERF.236.md)
+- [PERF.237 — Read the reverse links from rooms to side tiles without splitting every edge key](../tasks/backlog/perf/PERF.237.md)
+- [PERF.238 — Resolve prop preload requirements by room before loading](../tasks/backlog/perf/PERF.238.md)
+- [PERF.239 — Reduce room tile regrouping, repeated sort decoding and ground batch scans](../tasks/backlog/perf/PERF.239.md)
+- [PERF.240 — Reuse static house reach and ordered space footprints](../tasks/backlog/perf/PERF.240.md)
+- [PERF.241 — Limit label, entrance and marker work to eligible candidates](../tasks/backlog/perf/PERF.241.md)
+- [PERF.242 — Reuse ordered zone inputs and evaluate an unrestricted zone raster](../tasks/backlog/perf/PERF.242.md)
+- [PERF.243 — Update only changed live far cells and measure lamp group scans](../tasks/backlog/perf/PERF.243.md)
+- [PERF.244 — Limit live text collision checks in crowded moving views](../tasks/backlog/perf/PERF.244.md)
+- [PERF.245 — Track marked sound nodes by room while preserving graph hearing](../tasks/backlog/perf/PERF.245.md)
+- [PERF.246 — Measure static cover candidates and land placement reverse membership](../tasks/backlog/perf/PERF.246.md)
+- [BAKE.221 — Reuse ordered banks and openings and batch nearest distances in step 8c](../tasks/backlog/bake/BAKE.221.md)
+- [BAKE.222 — Profile cave centre and ruined-wall membership scans in step 7k](../tasks/backlog/bake/BAKE.222.md)
+- [BAKE.223 — Reduce repeated course corridor tests for town walls in step 7s](../tasks/backlog/bake/BAKE.223.md)
+
 ### Land and cave study, 2026-12-26
 
 The user asked to proceed after the study. Performance implemented all three changes, with
