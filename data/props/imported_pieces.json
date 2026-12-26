@@ -15178,6 +15178,50 @@
 			"kit": "tharbad-stone-1224",
 			"item": 7,
 			"what": "the gate tower of a city wall in cut stone, 30.8 x 17.5 x 23.9 m, a round-arched passage through it, a timber hut on its deck"
+		},
+		"havens_harlond_small": {
+			"path": "res://assets/house_parts/small_towns/havens_harlond.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/havens_harlond_LOD1.glb",
+				"res://assets/house_parts/small_towns/havens_harlond_LOD2.glb"
+			],
+			"width": 10.7,
+			"depth": 10.7,
+			"height": 2.081,
+			"centre": false,
+			"kit": "small-towns-havens-1225",
+			"item": 1,
+			"what": "Grey Havens Harlond miniature rendered once from the eastern half of the real town: 28 white-walled elven halls with slate roofs and spires, 14 harbour quays, east gate wall and rim blended to surrounding land",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
+		},
+		"havens_forlond_small": {
+			"path": "res://assets/house_parts/small_towns/havens_forlond.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/havens_forlond_LOD1.glb",
+				"res://assets/house_parts/small_towns/havens_forlond_LOD2.glb"
+			],
+			"width": 10.7,
+			"depth": 10.7,
+			"height": 1.738,
+			"centre": false,
+			"kit": "small-towns-havens-1225",
+			"item": 2,
+			"what": "Grey Havens Forlond miniature rendered once from the western half of the real town: 17 white-walled elven halls with slate roofs and spires, 7 harbour quays, north gate wall and rim blended to surrounding land",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
 		}
 	}
 }

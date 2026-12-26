@@ -319,13 +319,18 @@ func socket_of(id: String) -> Dictionary:
 func failed_socket_of(id: String) -> Dictionary:
 	return _failed_rooms.get(id, {})
 
-## The drawn gem that is local space `space`'s outside (its row's `space` or one of its `also`: an instance front, a miniature; one model may
-## be the outside of two places, Fornost's town and its Old Castle), {} for none.
 func socket_of_space(space: String) -> Dictionary:
 	for row: Dictionary in sockets:
 		if str(row.get("space", "")) == space or space in (row.get("also", []) as Array):
 			return row
 	return {}
+
+func sockets_of_space(space: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for row: Dictionary in sockets:
+		if str(row.get("space", "")) == space or space in (row.get("also", []) as Array):
+			found.append(row)
+	return found
 
 ## The floor of a room ATOP a drawn gem (its `floors`: the bed and the gem's floor over its sunk base, the bake's); NAN for any other room.
 func atop_floor(id: String) -> float:

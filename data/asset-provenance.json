@@ -33830,6 +33830,23 @@
 			]
 		},
 		{
+			"id": "small-towns-havens-1225",
+			"name": "Pre-built Grey Havens miniature icons (Harlond and Forlond)",
+			"author": "modelled by the project with tools/house_lab/havens_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin, edges.json.gz and elven_roofs.json. Remake: python3 -m tools.house_lab.havens_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
