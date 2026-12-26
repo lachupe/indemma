@@ -115,9 +115,9 @@ func closed_like_a_side_without_a_way() -> void:
 				var whole := walls_in(laid_out(groups_of(side_as_baked(length, false), bays.middle, tangent), bays), lining)
 				check_eq(walls.map(func(piece: Array) -> Array: return [piece[1], piece[2]]), whole.map(func(piece: Array) -> Array: return [piece[1], piece[2]]),
 					said + ": its bays stand where those of a side without a way do%s" % (", the linings too" if lining else ""))
-				var bay := WHOLE if length > 8.0 else PLAIN_BAY
-				var named := "the bay beside it" if length > 8.0 else "the whole piece of its half panels"
-				check(walls.all(func(piece: Array) -> bool: return str(piece[0]).trim_suffix(":lining") == bay), said + ": each is %s" % named)
+				var stood := walls_in(laid_out(groups_of(side_as_baked(length, true), bays.middle, tangent), bays), lining).filter(func(piece: Array) -> bool: return str(piece[0]).trim_suffix(":lining") == WHOLE)
+				check(stood.all(func(piece: Array) -> bool: return walls.has(piece)), said + ": the bays beside it stay as they are")
+				check(walls.all(func(piece: Array) -> bool: return stood.has(piece) or str(piece[0]).trim_suffix(":lining") == PLAIN_BAY), said + ": what fills it is the plain wall")
 
 func closed_in_two_tiles() -> void:
 	for length: float in [8.0, 12.0, 16.0]:
@@ -151,6 +151,42 @@ func short_side_takes_the_front() -> void:
 			check_eq(bays.whole_of(half_panel + finish), plain + finish, "%s: a half panel%s closes with the same finish" % [kit, finish])
 		bays.meshes = {}
 		check_eq(bays.whole_of(half_panel), half_panel, "%s: with no whole piece at hand the half panel stays" % kit)
+
+func bay_beside_bay(kit: String, own: String, open: bool) -> Array:
+	var bays := ClosedBays.new()
+	bays.kits = [kit]
+	bays.door = GATE
+	bays.outer = open
+	var bay := ClosedBays.KIT + WallKits.kit_file(own)
+	var half_panel := ClosedBays.KIT + "made/half"
+	var plain := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), "wall"))
+	bays.meshes = {bay: {"width": 4.0}, plain: {"width": 4.0}, half_panel: {"width": 2.0}, GATE: {"width": 4.0}}
+	var groups: Dictionary = {}
+	for piece: Array in [[bay, [-6.0, 6.0], ClosedBays.LAPPED], [half_panel, [-3.0, 3.0], ClosedBays.LAPPED], [GATE, [0.0], 1.0]]:
+		var poses: Array = (piece[1] as Array).map(func(at: float) -> Transform3D: return Transform3D(Basis(Vector3.RIGHT * float(piece[2]), Vector3.UP, Vector3.BACK), Vector3(at, 0.0, 0.0)))
+		groups[piece[0]] = ClosedBays.laid([piece[0], [], 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], str(piece[0]), poses)
+	bays.half = 8.0
+	var found: Array = []
+	for row: Array in bays.over(groups).values():
+		for pose: Transform3D in SideKitDraw.poses_of(row[4]):
+			found.append([snappedf(pose.origin.x, 0.01), str(row[0]).trim_prefix(ClosedBays.KIT)])
+	found.sort()
+	return found.map(func(piece: Array) -> String: return piece[1])
+
+func filled_as_an_undisturbed_side() -> void:
+	for kit: String in WallKits.kits():
+		var files := TypedRead.dict(WallKits.row(kit), "files")
+		var plain := WallKits.kit_file(TypedRead.text(files, "wall"))
+		var front := TypedRead.arr(WallKits.row(kit), "front").map(func(piece: Variant) -> String: return WallKits.kit_file(TypedRead.text(files, str(piece))))
+		if TypedRead.text(files, "wall").is_empty() or WallKits.windows().has(TypedRead.text(files, "wall")):
+			continue
+		for own: Variant in [files.get("wall_detail", "")] + WallKits.variants_of(kit, "wall_detail"):
+			var file := WallKits.kit_file(str(own))
+			if str(own).is_empty() or file == plain:
+				continue
+			check_eq(bay_beside_bay(kit, str(own), false), [file, plain, plain, file], "%s: a detail bay is not laid a second time beside itself (%s)" % [kit, file.get_file()])
+			var shown := file if front.has(file) else plain
+			check_eq(bay_beside_bay(kit, str(own), true), [file, shown, shown, file], "%s: towards the open the front bays go on (%s)" % [kit, file.get_file()])
 
 func under_skies(map: MapCatalogue, lane: String) -> void:
 	BakedFixture.room_rows(map, {"home": {"sky": BakedRooms.ROOFED}, "lane": {"sky": lane}, "yard": {"sky": BakedRooms.OPEN}})
@@ -333,6 +369,7 @@ func run() -> void:
 	closed_like_a_side_without_a_way()
 	closed_in_two_tiles()
 	short_side_takes_the_front()
+	filled_as_an_undisturbed_side()
 	short_side_by_the_sky_beyond()
 	states_under_a_roof()
 	named_by_one_room()
