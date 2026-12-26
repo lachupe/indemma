@@ -1148,6 +1148,7 @@
 			"local": {"at": [326.0, -67.0, -2.0], "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line (the user, 2026-12-08) (tools/place_by_hand.py, east-temple-crypt-under-stair)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [329.0, -71.0, -2.0]}
 		},
 		"mume:10263419": {
+			"wall_kits_by_side": {"south": "bree_house"},
 			"elevation": 5.0,
 			"instance_grade": 1.2,
 			"local": {"at": [239.0, -104.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [239.0, -102.0, 0.0]}
@@ -3037,6 +3038,7 @@
 			"local": {"at": [213.0, -16.0, 0.0], "evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Night's Bedchamber (102532), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart; north of the Kitchen (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:a-long-hallway", "was": [213.0, -14.0, 0.0]}
 		},
 		"mume:12508776": {
+			"wall_kits_by_side": {"east": "bree_house"},
 			"elevation": 5.6,
 			"instance_grade": 1.4,
 			"local": {"at": [240.0, -104.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [240.0, -102.0, 0.0]}
@@ -5200,6 +5202,7 @@
 			"local": {"at": [383.0, -135.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, -1.0]}
 		},
 		"mume:15151292": {
+			"wall_kits_by_side": {"south": "bree_board"},
 			"elevation": 7.2,
 			"instance_grade": 2.2
 		},
@@ -5542,6 +5545,7 @@
 			"position": {"at": [248.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path around the Cliff 4613 one north (248,-83) to (248,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [248.0, -83.0, 0.0]}
 		},
 		"mume:15525201": {
+			"wall_kits_by_side": {"north": "bree_house", "south": "bree_house"},
 			"elevation": 3.0,
 			"instance_grade": 0.3,
 			"local": {"at": [245.0, -101.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 8 m. Undo: set `at` back to [245, -101], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -100.0, 0.0]},
@@ -10491,6 +10495,7 @@
 			"position": {"at": [461.0, -59.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): In a Valley (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [461.0, -63.0, 0.0]}
 		},
 		"mume:6790524": {
+			"wall_kits_by_side": {"east": "bree_board_blind"},
 			"elevation": 1.6,
 			"local": {"at": [241.25, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -111.0, 0.0]},
 			"scale": 1,
@@ -11687,6 +11692,7 @@
 			"note": "MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): elevation 0.0: L1, the upper branch; was None (MAPEDIT.124) (MAPEDIT.127, mapedit127-steep-slope)"
 		},
 		"mume:8339377": {
+			"wall_kits_by_side": {"north": "bree_house"},
 			"elevation": 4.2,
 			"instance_grade": 0.8,
 			"local": {"at": [245.0, -104.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Cobblestone Avenue, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [245.0, -103.0, 0.0]}
@@ -12966,6 +12972,7 @@
 			"position": {"at": [243.0, -81.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4603 one north (243,-82) to (243,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [243.0, -82.0, 0.0]}
 		},
 		"mume:9896707": {
+			"wall_kits_by_side": {"west": "bree_board"},
 			"elevation": 2.2,
 			"local": {"at": [245.75, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 8 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -108.0, 0.0]},
 			"scale": 1,
@@ -13073,6 +13080,9 @@
 		},
 		"mume:1621419": {
 			"wall_kits_by_side": {"east": "fornost_house"}
+		},
+		"mume:3000869": {
+			"wall_kit": "bree_stone"
 		}
 	},
 	"schema": 4,
