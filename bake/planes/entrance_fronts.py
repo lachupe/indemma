@@ -102,7 +102,7 @@ def said_box(front):
 
 
 def fit_fronts(fronts, pieces, size_of, recs=None, plates=None, culture_of=None):
-    """`fronts` (building_fronts.fronts_of()) with the footprint of each house, hut or chapel whose way has a piece (`pieces`, table()) cut to the piece's own
+    """`fronts` (front_rules.fronts_of()) with the footprint of each house, hut or chapel whose way has a piece (`pieces`, table()) cut to the piece's own
     fit inside the box the front stood in (size_of(): the hand's or its kind's), so the land the seat levels is exactly under the model the game draws there
     (PortalIcon.place_model() fits the model inside the row's width x depth, its front on the row's front: a row wider or deeper than the model left its
     back or side over land the seat only kept within AIR_KEEP, 113777 N floated 0.60). Written to the hand's width and depth (size_of() reads them first;
@@ -175,10 +175,10 @@ def table(edges, recs=None, root=ROOT):
 
 
 def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, plates=None, culture_of=None):
-    """The ways drawn as a model that building_fronts.fronts_of() leaves to the game: [{key, room, side, dir, piece, look, size, hand?, only}]
+    """The ways drawn as a model that front_rules.fronts_of() leaves to the game: [{key, room, side, dir, piece, look, size, hand?, only}]
     one per (room, side) not in `taken` (those fronts and the cave mouths' ways), for the edge portals with an `entrance_model` look that has an
     installed piece, its box fitted to the piece's own bounds. Ways with a hand's `model` are none. `only`: no tower or house pick of the reading."""
-    from bake.planes import building_fronts as bf
+    from bake.planes import front_rules
     letters = vocab.letters(4)
     out = []
     for room, name, p, into in ways_of(edges):
@@ -195,7 +195,7 @@ def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, plates=None, 
         front["size"] = seat_size(near or fit_of(piece, kind, recs, (storeys or {}).get(space, 1)))
         if near:
             front["near_tall"] = near[2]
-        hand = bf.hand_of({"key": front["key"]}, p.get("hand_front"))
+        hand = front_rules.hand_of({"key": front["key"]}, p.get("hand_front"))
         if hand:
             front["hand"] = hand
         out.append(front)

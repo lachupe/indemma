@@ -6,21 +6,26 @@ per-key scans answered (the keys on one line, never another's).
 
     python3 -m unittest tests.test_side_keys
 """
+import json
 import os
 import struct
 import sys
 import tempfile
 import types
 import unittest
+from pathlib import Path
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.coarse_plan import coarse_bodies as cb  # noqa: E402
-from bake.side_pieces import kit_batches, side_keys, side_kits as sk, side_stretches as st
-from bake.side_pieces import side_pieces as sp  # noqa: E402
+from bake.shared import code_ran
 from bake.shared.store import Store  # noqa: E402
+from bake.side_pieces import kit_batches, side_keys
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_pieces as sp  # noqa: E402
+from bake.side_pieces import side_stretches as st
 
 
 def shared(a, da, b, db):
@@ -78,6 +83,58 @@ class Place(unittest.TestCase):
         a = side_keys.canon({"s": {3, 1, 2}, "t": (1, (2, 3)), (4, 5): np.float32(1.5)})
         b = side_keys.canon({(4, 5): 1.5, "t": [1, [2, 3]], "s": {2, 3, 1}})
         self.assertEqual(a, b)
+
+
+class FrontDependencies(unittest.TestCase):
+    def sides(self, folder):
+        from bake.side_pieces import city_ring, side_compose, side_small
+        portal = dict(shared("a", "east", "b", "west"), way_kind="portal",
+                      portal={"face": "a", "piece": "tower", "by": "hand", "look": "model", "model": "res://tower.glb", "space": "space:tower"})
+        door = dict(shared("a", "north", "c", "south"), way_kind="door", door={"face": "a", "look": "rockdoor"})
+        enclosure = {"flank": True}
+        laid = side_small.building_laid_of(folder)
+        sp.free_laid_rock({"sides": {door["key"]: {"enclosure": enclosure}}}, [door], laid)
+        self.assertNotIn("flank", enclosure)
+        rooms = {"a": {"terrain": "WATER", "x": 0, "y": 0}}
+        self.assertEqual(list(side_compose.model_bodies(rooms, [portal]).values()), ["a"])
+        return city_ring.front_of(portal, "a")
+
+    def fit(self):
+        from tests.test_building_fronts import lay
+        _, _, row, _, _, _ = lay(piece="tower")
+        return row["along"], row["width"], row["depth"]
+
+    def test_only_shared_front_edits_invalidate_both_fit_and_sides(self):
+        with tempfile.TemporaryDirectory() as folder:
+            seats = {"buildings": {"a:north": {}}, "laid": {"a:north": "1:2-3"}}
+            Path(folder, "mouth_seats.json").write_text(json.dumps(seats))
+            with code_ran.step("side_fronts") as side:
+                footprint = self.sides(folder)
+            with code_ran.step("fit_front") as fit:
+                self.assertEqual(self.fit(), footprint)
+            sides, fitted = side.code(), fit.code()
+            self.assertIn("bake/planes/mouth_land.py", sides)
+            self.assertIn("bake/layout_py/overlay_check.py", sides)
+            roots = (folder, *code_ran.ROOTS)
+            for name, edit, invalidated in (
+                ("bake/planes/building_fronts.py", "FILL_MOST += 1", []),
+                ("bake/planes/front_rules.py", "SIZES['tower'] = (9., 7.)", ["bake/planes/front_rules.py"]),
+            ):
+                change = Path(folder, name)
+                change.parent.mkdir(exist_ok=True, parents=True)
+                change.write_text(Path(ROOT, name).read_text() + "\n" + edit + "\n")
+                self.assertEqual(code_ran.changed_files(sides, roots), invalidated)
+                self.assertEqual(code_ran.changed_files(fitted, roots), [name])
+                change.unlink()
+                self.assertTrue(code_ran.unchanged(sides, roots))
+                self.assertTrue(code_ran.unchanged(fitted, roots))
+            directions = "data/vocab/directions.json"
+            changed = Path(folder, directions)
+            changed.parent.mkdir(parents=True)
+            changed.write_text("{}")
+            for run in (side, fit):
+                tables = run.tables()
+                self.assertNotEqual(tables[directions], code_ran.tables_now(tables, roots)[directions])
 
 
 class MemoComputesWhatChanged(unittest.TestCase):
@@ -190,6 +247,41 @@ class MemoComputesWhatChanged(unittest.TestCase):
         sk.LOOKS[:] = []
         _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, raised)
         self.assertEqual(calls, ["far"])
+
+    def test_moving_a_front_reuses_the_distant_side_and_frame_and_matches_cold_bytes(self):
+        from contextlib import closing
+
+        from bake.coarse_plan import plan_world
+        from bake.side_pieces import side_compose, side_frames
+        from tests import test_side_frames as fixture
+
+        def packed(store, moved, computed):
+            memo = side_keys.Memo(store)
+            rooms = {rid: dict(fixture.fact("FIELD"), x=x, floor=10.0) for rid, x in (("a", 0), ("b", 25))}
+            world = plan_world.make_world(rooms)
+            world["plates"] = {}
+            world["hand_sides"] = {(room, "north"): ("ruined_wall", "hand") for room in rooms}
+            start = 30 if moved else 36
+            world["building_laid"] = {("a", "n"): {(j, i) for i in range(16, 25) for j in range(start, start + 5)}}
+            edges = [fixture.closed(room, "north") for room in rooms]
+            doc = side_compose.compose(world, edges)
+            ground = sp.Ground(np.full((64, 256), 10.0, np.float32), -2, 4, 32, 8, 8)
+            result = sp.verify(sp.run(world, edges, doc, ground, memo=memo), world, edges, doc, ground)
+            table, facts = fixture.way_frame(models=["s0r0:east"] if moved else ())
+            other, extra = fixture.frame_table(n=1, storeys=(1,))
+            table["frames"]["another"] = other["frames"][fixture.FRAME]
+            table["edges"] += other["edges"]
+            frames = side_frames.lay_frames(plan_world.make_world({**facts, **extra}), table, memo=memo)
+            self.assertEqual((memo.report["computed_first"], memo.report["kept_first"]), (computed, len(rooms) - computed))
+            self.assertEqual(int(memo.report["by_view"]["frame_storeys"].split()[0]), computed)
+            return sp.encode(result, frames), store.reader().all_bytes(side_keys.K_FIRST), store.reader().all_bytes("frame_storeys:out")
+
+        first = packed(self.store, False, 2)
+        self.assertEqual(packed(self.store, False, 0), first)
+        moved = packed(self.store, True, 1)
+        self.assertNotEqual(first[0], moved[0])
+        with closing(Store(os.path.join(self.tmp.name, "fresh.sqlite"))) as fresh:
+            self.assertEqual(moved, packed(fresh, True, 2))
 
     def test_a_rims_floor_or_kind_asks_for_its_side_alone(self):
         fine, recs = np.zeros((160, 320), np.float32), {"near": {"look": "x"}, "far": {"look": "y"}}

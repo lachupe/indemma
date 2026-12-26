@@ -7191,7 +7191,7 @@
    "readers": [
     "tools/found_gd/edges/door_look.gd:building_model",
     "src/shared/map/map_overlay.gd:house_models",
-    "bake/planes/building_fronts.py:fronts_of"
+    "bake/planes/front_rules.py:fronts_of"
    ],
    "mirrors": [],
    "forbid": [

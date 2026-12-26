@@ -11,6 +11,7 @@ from unittest import mock
 from bake.edges import portals, step
 from bake.planes import building_fronts as bf
 from bake.planes import entrance_fronts as ef
+from bake.planes import front_rules
 from bake.room_rules import model_pool
 from bake.side_pieces import side_compose as sc
 from bake.verification import world_rules
@@ -43,14 +44,14 @@ class NoArchFront(unittest.TestCase):
             self.assertTrue(set(model_pool.pieces_of(look)) <= arches(), look)
 
     def test_no_front_stands_an_arch_whatever_its_piece_and_look(self):
-        ways = [decided(piece=piece) for piece in bf.PIECES]
-        for piece in (*bf.PIECES, "", "cut"):
+        ways = [decided(piece=piece) for piece in front_rules.PIECES]
+        for piece in (*front_rules.PIECES, "", "cut"):
             for arch in sorted(arches()):
                 looks = model_pool.records()[arch]["entrance"]["looks"]
                 ways.append(decided(piece=piece, entrance_model=looks[0], entrance_piece=arch))
         for edge in ways:
             said = edge["portal"]
-            fronts = bf.fronts_of([edge]) + ef.extra_fronts([edge], set())
+            fronts = front_rules.fronts_of([edge]) + ef.extra_fronts([edge], set())
             self.assertNotIn(said["entrance_piece"], arches(), said)
             for front in fronts:
                 models = {bf.pick(front["piece"], culture, "", front.get("look", ""), front["key"]) for culture in CULTURES}

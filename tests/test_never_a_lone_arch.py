@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
 from bake.edges import kit_face as kf  # noqa: E402
-from bake.planes import building_fronts as bf  # noqa: E402
+from bake.planes import building_fronts as bf, front_rules  # noqa: E402
 from bake.props import decide as pb  # noqa: E402
 from bake.props import registry as pr  # noqa: E402
 from bake.side_pieces import side_frame as fr  # noqa: E402
@@ -303,7 +303,7 @@ class NeverALoneArch(unittest.TestCase):
         self.assertEqual([p for p in blind_res['pieces'][key] if p.role == 'kit_door'], [])
 
     def test_a_town_seen_from_outside_has_no_arch_before_it(self):
-        towns = [{'key': '1:%s|2:x' % side, 'room': str(n), 'side': side, 'piece': bf.CITY} for n, side in enumerate('nesw')]
+        towns = [{'key': '1:%s|2:x' % side, 'room': str(n), 'side': side, 'piece': front_rules.CITY} for n, side in enumerate('nesw')]
         rows = bf.lay_all(towns, {}, np.zeros((8, 8), np.float32), {'west': 0, 'north': 1}, np.zeros((8, 8), bool), [], [], np.zeros((8, 8), bool))
         self.assertEqual(len(rows), len(towns))
         for row in map(bf.written, rows):
