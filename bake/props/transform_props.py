@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bake.cave_shell import masonry
+from bake.inputs import masonry
 from bake.inputs import sky as room_sky
 from bake.inputs.transform import Step, PER_CALL
 from bake.props import amounts, contents, decide, registry, word_rules, prop_queue

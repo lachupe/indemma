@@ -9,6 +9,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.cave_shell import masonry  # noqa: E402
+from bake.inputs import masonry as masonry_record  # noqa: E402
 
 
 def room(server, name="A Room", terrain="TUNNEL"):
@@ -38,7 +39,7 @@ class Record(unittest.TestCase):
 
     def test_a_room_the_record_does_not_list_is_its_builders(self):
         m = masonry.Masonries.for_map(self.mm, self.found)
-        self.assertEqual(m.of(7)["drawer"], masonry.BUILDER)
+        self.assertEqual(m.of(7)["drawer"], masonry_record.BUILDER)
         self.assertEqual(m.form(7), masonry.BUILT)
 
     def test_an_answer_with_a_builder_is_never_the_shells(self):
@@ -54,13 +55,13 @@ class Record(unittest.TestCase):
     def test_no_chamber_record_stops_the_bake(self):
         with open(self.found, "w", encoding="utf-8") as handle:
             json.dump({"facts": {"masonry": {}}}, handle)
-        with self.assertRaises(masonry.NoRecord):
+        with self.assertRaises(masonry_record.NoRecord):
             masonry.Masonries.for_map(self.mm, self.found)
 
     def test_no_record_stops_the_bake(self):
         with open(self.found, "w", encoding="utf-8") as handle:
             json.dump({"facts": {}}, handle)
-        with self.assertRaises(masonry.NoRecord):
+        with self.assertRaises(masonry_record.NoRecord):
             masonry.Masonries.for_map(self.mm, self.found)
 
 
