@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "7y and 8y print the same verdicts and take about a third of their time in the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_verify_pieces.py, tests/test_pits_reach.py"
 deep_check: "whole map compared (done 2026-12-25); next bake"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/bake-203-1225@d647ffed7f"
+worktree: "mume3d-bake-203"
+stage_note: "waits for the coordinator, needs a bake (step 5 once)"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-203", "branch": "perf/bake-203-1225@d647ffed7f", "started": "2026-12-26T00:18:01Z"}
 ---
 
 # BAKE.203 — The verify steps of the land and the pieces take 41 and 28 seconds, mostly on one core
