@@ -6,10 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "AGY Stage E"
-verification: {"test": "test_quick_gate_cache.py"}
 worker_size: "medium"
 topic_plan: "self"
-fast_check: "test_quick_gate_cache.py"
 deep_check: "Exercise failure and recovery in local fixtures and run the combined landing gate"
 implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
 stage: "in-progress"
@@ -17,6 +15,8 @@ branch: "fix/agy-e-batch"
 worktree: "mume3d-agy-e-batch"
 stage_note: "Verified failure paths, isolated regression work"
 assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage E", "machine": "archalpha", "worktree": "mume3d-agy-e-batch", "branch": "fix/agy-e-batch", "started": "2026-12-26T09:44:17Z"}
+verification: {"test": "test_quick_gate_gate.py"}
+fast_check: "test_quick_gate_gate.py"
 ---
 
 # FIX.1873 — Surface test assertion failures in gate diagnostics
