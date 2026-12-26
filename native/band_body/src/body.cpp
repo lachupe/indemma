@@ -389,11 +389,32 @@ struct Ctx {
 	Out *out = nullptr;
 };
 
-// Every Array and Dictionary is read through a const reference: godot-cpp's non-const operator[] is the engine's write
-// access, which copies an array's storage that is shared (copy on write) -- the kit's lists are shared by every worker,
-// and one body's copying swapped the storage under another's read (1 band in 600 differed on 2 and 3 workers).
-void read_ctx(const Dictionary &d, Ctx &c) {
+template <typename T>
+bool read_palette(const Dictionary &d, const String &key, Variant::Type type, std::vector<T> &values) {
+	const Variant raw = d.get(key, Variant());
+	if (raw.get_type() != Variant::ARRAY) {
+		return false;
+	}
+	const Array palette = raw;
+	if (palette.size() < 2) {
+		return false;
+	}
+	for (int64_t i = 0; i < palette.size(); ++i) {
+		if (palette[i].get_type() != type) {
+			return false;
+		}
+		values.push_back(static_cast<T>(palette[i]));
+	}
+	return true;
+}
+
+bool read_ctx(const Dictionary &d, Ctx &c) {
 	const CtxKeys &k = K();
+	if (!read_palette(d, k.shades, Variant::INT, c.shades) ||
+			!read_palette(d, k.stone_shades, Variant::INT, c.stone_shades) ||
+			!read_palette(d, k.tones, Variant::COLOR, c.tones)) {
+		return false;
+	}
 	c.side = (int)(int64_t)d[k.side];
 	c.kind = d[k.kind];
 	c.key = d[k.key];
@@ -416,18 +437,6 @@ void read_ctx(const Dictionary &d, Ctx &c) {
 	c.abs_high = d.get(k.abs_high, INF);
 	c.abs_low = d.get(k.abs_low, -INF);
 	c.shore = d.get(k.shore, false);
-	const Array shades = d[k.shades];
-	for (int64_t i = 0; i < shades.size(); i++) {
-		c.shades.push_back((int64_t)shades[i]);
-	}
-	const Array stone_shades = d[k.stone_shades];
-	for (int64_t i = 0; i < stone_shades.size(); i++) {
-		c.stone_shades.push_back((int64_t)stone_shades[i]);
-	}
-	const Array tones = d[k.tones];
-	for (int64_t i = 0; i < tones.size(); i++) {
-		c.tones.push_back(tones[i]);
-	}
 	const Array free = d.get(k.free_ends, Array());
 	for (int64_t i = 0; i < free.size(); i++) {
 		c.free_ends.push_back((double)free[i]);
@@ -473,6 +482,7 @@ void read_ctx(const Dictionary &d, Ctx &c) {
 	c.hill_mine = d[k.hill_mine];
 	c.hill_theirs = d[k.hill_theirs];
 	c.kit = d[k.kit];
+	return true;
 }
 
 // --- The kit's table (kit_mesh() and its kin): a body here always reads it as frozen; what it lacks it says. ---
@@ -2349,7 +2359,9 @@ bool band_body(Dictionary ctx) {
 		return false;
 	}
 	Ctx c;
-	read_ctx(ctx, c);
+	if (!read_ctx(ctx, c)) {
+		return false;
+	}
 	Out out;
 	out.dict = ctx[K().out];
 	out.adds = out.dict[K().out_adds];

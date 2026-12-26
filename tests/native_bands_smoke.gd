@@ -32,6 +32,7 @@ func run() -> void:
 		skip("the native bands library (%s) is not built for this platform" % BandBodies.LIBRARY)
 		return
 	configure(native)
+	palettes(Callable(native, &"body"))
 	draws(native)
 	noise(native)
 	hashes(native)
@@ -251,6 +252,26 @@ static func made_ctx(side: int, kind: String, key: String, relief: PackedFloat32
 		"has_relief": true, "relief": relief, "land_edge": edge, "segment": Transform3D.IDENTITY, "across": across,
 		"own_rects": own, "beyond": PackedFloat32Array(), "hill_mine": true, "hill_theirs": variant % 2 == 0,
 		"kit": {}, "frozen": false, "out": {"adds": adds, "depth": 0.0, "missed": false}}
+
+func palettes(body: Callable) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 13
+	var valid: Dictionary = made_ctx(1, "rock", "palette", random_relief(rng, 1), PackedFloat32Array(), 1)
+	for key: String in ["shades", "stone_shades", "tones"]:
+		var missing: Dictionary = valid.duplicate(true)
+		missing.erase(key)
+		reject_palette(body, missing, "missing " + key)
+		var first: Variant = (valid[key] as Array)[0]
+		for malformed: Variant in [null, 3, [], [first], [first, "invalid"]]:
+			var ctx: Dictionary = valid.duplicate(true)
+			ctx[key] = malformed
+			reject_palette(body, ctx, "%s = %s" % [key, malformed])
+	check(bool(body.call(valid)), "a complete palette is accepted after malformed inputs")
+
+func reject_palette(body: Callable, ctx: Dictionary, label: String) -> void:
+	var before: Dictionary = ctx.duplicate(true)
+	check(not bool(body.call(ctx)), "refuses " + label)
+	check(ctx == before, "leaves the context and output intact for " + label)
 
 func bodies(native: Object) -> void:
 	var rng := RandomNumberGenerator.new()
