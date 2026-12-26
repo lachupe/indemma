@@ -1,0 +1,131 @@
+# tier: map
+# world: readonly
+extends "res://tests/test_support.gd"
+
+const HUNG_KINDS: Array[String] = ["lamp", "torch", "vine", "shackles"]
+const HAND: float = 0.1
+const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP, CaveShellMeshes.HIGH]
+const OFF_ROCK: float = 0.02
+
+var failed: bool = false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var map_path: String = ""
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--map="):
+			map_path = argument.trim_prefix("--map=")
+	if map_path.is_empty():
+		print("no --map= given: the whole-map check was skipped")
+		end_test(0)
+		return
+	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
+	var loaded: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if loaded.error.is_empty():
+		check_rock(loaded.catalogue, loaded.overlay)
+	end_test(1 if failed else 0)
+
+func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var store: TileStore = TileStore.of(catalogue)
+	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": 0}
+	for id: String in catalogue.room_table.ids():
+		if CaveRoomField.in_shell(store, id) == null \
+				or not overlay.room_props(catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in HUNG_KINDS):
+			continue
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(catalogue, overlay, id)
+		MapProps.build(view, catalogue, overlay)
+		check_room(view, catalogue, id, found)
+		view.free()
+	CaveWebSeats.finish_all(catalogue)
+	print("hung pieces in shell rooms: %d rooms, %d pieces, %d with no rock behind them, %d mounts" % [
+		found["rooms"], found["pieces"], found["bare"], found["mounts"]])
+	check(int(found["pieces"]) > 100, "The shell rooms hang their pieces: %d" % found["pieces"])
+	for key: String in ["covered", "floating", "mounts floating"]:
+		var cases: Array = found[key]
+		var rooms: Dictionary = {}
+		for case: String in cases:
+			rooms[case.get_slice(" ", 0)] = true
+		check(cases.is_empty(), "No hung piece is %s: %d are, in %d rooms, the first %s" % [key, cases.size(), rooms.size(), str(cases.slice(0, 8))])
+
+func check_room(view: MapRoomView, catalogue: MapCatalogue, id: String, found: Dictionary) -> void:
+	var group: Node = view.get_node_or_null("Props")
+	if group == null:
+		return
+	var rock := PackedVector3Array()
+	var asked: bool = false
+	for holder: Node3D in group.get_children():
+		var hung: Array = holder.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n.has_meta("hung"))
+		if hung.is_empty() or bool(holder.get_meta("exact", false)):
+			continue
+		if not asked:
+			asked = true
+			rock = drawn_rock(catalogue, id)
+			found["rooms"] += 1
+		var out: Vector3 = holder.basis.z.normalized()
+		var label: String = "%s %s" % [id, holder.get_meta("kind", "")]
+		for node: MeshInstance3D in hung:
+			found["pieces"] += 1
+			var local: AABB = NatureMeshes.relative_transform(node, holder) * node.mesh.get_aabb()
+			var flames: Array[Node] = node.find_children("*", "FireView", true, false)
+			var head: Vector3 = NatureMeshes.relative_transform(flames[0] as Node3D, view).origin if not flames.is_empty() \
+				else NatureMeshes.relative_transform(node, view) * node.mesh.get_aabb().get_center()
+			var over: float = proud(rock, head, out)
+			if over > 0.0:
+				found["covered"].append("%s %.2f" % [label, over])
+			var gap: float = INF
+			for u: float in [0.1, 0.5, 0.9]:
+				for v: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
+					var at: Vector3 = holder.transform * Vector3(local.position.x + local.size.x * u, local.position.y + local.size.y * v, local.position.z)
+					gap = minf(gap, -proud(rock, at, out))
+			if gap == INF:
+				found["bare"] += 1
+			elif gap > HAND:
+				found["floating"].append("%s %.2f" % [label, gap])
+		for plate: Node in holder.find_children("Mount*", "MeshInstance3D", true, false):
+			if String(plate.name).begins_with("MountArm"):
+				continue
+			found["mounts"] += 1
+			var at: Vector3 = NatureMeshes.relative_transform(plate as Node3D, view).origin
+			var behind: float = -proud(rock, at, out)
+			if behind > HAND + OFF_ROCK and behind < INF:
+				found["mounts floating"].append("%s %.2f" % [label, behind])
+
+func drawn_rock(catalogue: MapCatalogue, id: String) -> PackedVector3Array:
+	var store: TileStore = TileStore.of(catalogue)
+	var job := CaveWebSeats.new()
+	job.place(catalogue.layout, id)
+	job._store = store
+	job._gather(catalogue.layout, id)
+	var rock := PackedVector3Array()
+	for tile: Array in job._tiles:
+		var decoded: Dictionary = TileStore.decode_tile(store.section(tile[1]), store, [TileStore.GEOMETRY] as Array[int], CaveWebSeats._unpack)
+		for one: Array in (decoded.get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
+			if not CaveShellMeshes.BATCH_OF.get(store.material_key(int(one[1])), -1) in DRAWN:
+				continue
+			var lists: Dictionary = {}
+			CaveWebSeats._bin_batch(store, one[2], lists)
+			for cell: Vector2i in lists:
+				for point: Vector3 in lists[cell] as Array:
+					rock.append(job.into_room * (point + job.lift))
+	var near := PackedVector3Array()
+	var box := AABB(Vector3(-Grid.SIZE, -4.0, -Grid.SIZE), Vector3(2.0 * Grid.SIZE, 14.0, 2.0 * Grid.SIZE))
+	for first: int in range(0, rock.size(), 3):
+		if box.has_point(rock[first]) or box.has_point(rock[first + 1]) or box.has_point(rock[first + 2]):
+			near.append_array(rock.slice(first, first + 3))
+	return near
+
+func proud(points: PackedVector3Array, at: Vector3, out: Vector3) -> float:
+	var from: Vector3 = at + out * 2.5
+	var to: Vector3 = at - out * 3.0
+	var best: float = INF
+	for first: int in range(0, points.size(), 3):
+		if (points[first + 2] - points[first]).cross(points[first + 1] - points[first]).dot(out) <= 0.0:
+			continue
+		var hit: Variant = Geometry3D.segment_intersects_triangle(from, to, points[first], points[first + 1], points[first + 2])
+		if hit != null:
+			best = minf(best, from.distance_to(hit))
+	return 2.5 - best if best < INF else -INF
