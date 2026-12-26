@@ -58,7 +58,10 @@ The user asked to proceed on all four lines. Keep command and transcript latency
   separately before assigning this cost to the game.
 - Loading. On baking wall facts the user said “Send proposal to the bake session”. Bake maintenance
   confirmed item 7 and forwarded the proposal to Bake improvements (board 6c6fb714ad0e, 61440d0aebd9).
-  Agree the packed row schema and parity for discovered openings and neighbours before implementation.
+  Bake opened [BAKE.207, static wall facts](../tasks/backlog/bake/BAKE.207.md). Design response a182088669f4
+  proposes one ShellFacts implementation and WallColumns reader/writer. Preserve Discovery, listed openings,
+  overlay edits, neighbour visibility and building footprints. No implementation or bake requested at this point.
+  The cold wall phase ended after graphics. On the warm run graphics remained active beyond tile completion.
   PERF.108 stays closed. Elapsed time in this phase is an upper bound on the opportunity, not a saving.
   The two tours do not replace the four dedicated model and wall probes requested in PERF.131.
 - Memory. PERF.169 measures retained world data. Engine allocation growth across the map stages was
@@ -87,6 +90,13 @@ Median 213.45 ms sorting the Python list, 28.89 ms with list min and max, 9.41 m
 All returned the same exact extrema (-11.5234375 and 305). This measures only the extrema calculation.
 The initial writer rounds to two places and the later grid writer to three. No bake was run.
 Raw timings in `<storage>/topics/performance-laptop-1226/agy-height-check.txt`.
+
+SQLite check on a temporary store using the current land-input grid, 211 lookups including a deleted
+and a missing key, synthetic 4 KiB values. Five-run median was 29.30 ms opening per key, 1.01 ms using
+one reader and 0.56 ms using `all_bytes`. Both alternatives matched the reference after opening fresh
+connections in two forked children. Measure representative blob sizes, peak memory, concurrent writes
+and transaction visibility before changing the reader. Source and timings in
+`<storage>/topics/performance-laptop-1226/agy-sqlite-check.py` and `agy-sqlite-check.txt`.
 
 ## Order since 2026-12-22
 
