@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause (study of 2026-12-26)
+
+Three causes. A found rock door hung from the cave side lays its recess out over the land (way_looks/inlay_look.gd; ways 112161|112162, 1124|1125, 8713|109276, 98062|98065). The hill's cap is at most 3.3 high while the cave's roof reaches 6.1 (bake/cave_shell/mesh.py rock_top(), rooms.py top 2.6; 62 cave rooms beside open ones). Cave mouths are given only to edges of kind drawn (bake/planes/mouth_choice.py ways_in()), so 73 level ways from open land into a cave inside one place (49 places) have none. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
