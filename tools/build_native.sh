@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the bands' bodies in C++ (native/band_body/, the native-bands experiment of 2026-10-09) into
+# Builds the tiles' array unpacking in C++ (native/band_body/) into
 # native/bin/libband_body.so, which native/band_body.gdextension loads. Release, at most four jobs (the ThinkPad shut
 # down under heavy load), at NICE (machine.conf):
 #

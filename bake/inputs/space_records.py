@@ -3,15 +3,16 @@ from __future__ import annotations
 import os
 
 from bake.inputs.spaces import found_part
+from bake.shared import found_layer
 from bake.shared import paths as store_paths
 
 ROOT = store_paths.ROOT
 
 
-def load_spaces():
-    """Every space: the found layer's, a hand space's fields over it (layout_hand.json)."""
-    found = found_part()['spaces']
-    hand = store_paths.read_json(os.path.join(ROOT, 'data', 'overlays', 'layout_hand.json'))['spaces']
+def load_spaces(root=ROOT):
+    """Every space: the found layer's, a hand space's fields over it (layout_hand.json), of the tree at `root`."""
+    found = found_part(os.path.join(root, found_layer.REL))['spaces']
+    hand = store_paths.read_json(os.path.join(root, 'data', 'overlays', 'layout_hand.json'))['spaces']
     out = {k: dict(v) for k, v in found.items()}
     for k, v in hand.items():
         if v.get('state') == 'rejected':      # a hand turned the rules' space down (its rooms are another place's)

@@ -202,6 +202,48 @@ class Pieces(unittest.TestCase):
     def test_a_kept_room_without_marks_has_none(self):
         self.assertEqual(self.accents("kept", "A barn and a farmhouse."), [])
 
+    def test_a_tree_the_words_lay_down_is_a_fallen_one_not_a_standing_trunk(self):
+        for text in ("The remains of a tall tree lie among the ashes.", "A fallen trunk smoulders here.",
+                     "Charred remains of a young tree lie as a lone sign.", "Scattered trunks still lie\nrotten on the ground.",
+                     "Here are the remains of a tree torn from the ground."):
+            got = self.accents("kept", text, ["burned"])
+            self.assertIn("fallen_trees", got, text)
+            self.assertNotIn("burned_trees", got, text)
+
+    def test_words_of_many_shapes_lay_a_tree_down(self):
+        for text in ("Blackened trunks lie strewn across the valley.",
+                     "Fallen trunks and gnarled roots form natural bridges across these gaps.",
+                     "A burnt stump stands on a mound, next to which lies a massive oak tree.",
+                     "Some blackened tree trunks and bushes strewn about the area.",
+                     "Many of the trees seem to have been felled for no reason, since they have been left here to decay.",
+                     "A fallen tree lies on the ground, rotten. Its stump has begun to decay."):
+            got = self.accents("kept", text, ["burned"])
+            self.assertIn("fallen_trees", got, text)
+            self.assertNotIn("burned_trees", got, text)
+
+    def test_stumps_of_trees_lying_are_no_fallen_tree(self):
+        text = "Many charred stumps of once mighty trees lie on the ground among rocks. Fallen boughs of beech trees lie rotting."
+        self.assertNotIn("fallen_trees", self.accents("kept", text, ["burned"], "FOREST"))
+
+    def test_the_rooms_name_is_a_sentence_of_its_own(self):
+        mm = mini_map("FIELD", "Grass stretches to a forest miles to the southeast. The earth is charred.")
+        mm[1]["name"] = "Fallen Tree upon a Field"
+        records, _census = d.run(mm, {1: "k"}, {}, {})
+        self.assertIn("fallen_trees", [a for a, _s in records["1"]["pieces"]])
+
+    def test_standing_and_fallen_trunks_in_one_room_are_both_drawn(self):
+        got = self.accents("kept", "What were once trees are now blackened husks. A few are still standing, but most are fallen logs.", ["burned"])
+        self.assertIn("burned_trees", got)
+        self.assertIn("fallen_trees", got)
+
+    def test_standing_trunks_stay_where_some_words_leave_them_standing(self):
+        for text in ("Burnt trees surround you.", "Many burnt trees stand or lie here.",
+                     "A fallen tree rots here. Black oaks still stand around it.", "Beyond the burnt trees lies the road."):
+            self.assertIn("burned_trees", self.accents("kept", text, ["burned"]), text)
+
+    def test_a_tree_fallen_elsewhere_lays_none_here(self):
+        self.assertNotIn("fallen_trees", self.accents("kept", "To the north a fallen tree blocks the way.", ["burned"]))
+
     def test_at_most_pieces_most(self):
         self.assertLessEqual(len(self.accents("ruined", "A ruined farmhouse and barn, boards and trees.", ["burned"], "FOREST")), d.PIECES_MOST)
 

@@ -139,6 +139,7 @@ func run() -> void:
 	await player_fight_auto_switch()
 	hud.queue_free()
 	await settle(2)
+	await session_end_frees_the_switch()
 	print("pk switch smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -219,3 +220,43 @@ func player_fight_auto_switch() -> void:
 	pk.set_manual(true)
 	pk.forget()
 	check(not pk.active() and not hud.pk_pill.visible, "forget clears PK switch state")
+
+func session_end_frees_the_switch() -> void:
+	var kept: Array[int] = [0]
+	check(not PkSwitch.holds_nothing(func() -> void: kept[0] += 1), "the switch refuses a lambda")
+	check(not PkSwitch.holds_nothing(say.bind(null)), "the switch refuses a bound Callable")
+	check(PkSwitch.holds_nothing(build), "the switch takes a plain method")
+	var held: Dictionary[String, WeakRef] = await session_built_and_dropped()
+	await settle(3)
+	for what: String in held:
+		check(held[what].get_ref() == null, "the session ended: the %s is freed" % what)
+
+func session_built_and_dropped() -> Dictionary[String, WeakRef]:
+	var host := Node.new()
+	root.add_child(host)
+	var readers := SessionReaders.build(ReactionRules.shipped())
+	for member: Object in readers.members():
+		if member is Node:
+			host.add_child(member as Node)
+	var screen := Hud.new()
+	host.add_child(screen)
+	screen.attach(ConsolePanel.new(), [])
+	screen.bind_pk(readers.pk_switch)
+	var contexts := Contexts.new()
+	contexts.ui.hud = screen
+	contexts.session.readers = readers
+	var texts := TextDialogs.new()
+	texts.bind_contexts(contexts)
+	screen.add_child(texts)
+	await settle(2)
+	var registered: Array[StringName] = readers.pk_switch.registered_features()
+	check(registered.size() == 3, "the session's HUD registers its three PK features: %s" % [registered])
+	for feature: StringName in readers.pk_switch.features:
+		check(PkSwitch.holds_nothing(readers.pk_switch.features[feature]), "%s registers a plain method" % feature)
+	var held: Dictionary[String, WeakRef] = {
+		"readers": weakref(readers),
+		"PK switch": weakref(readers.pk_switch),
+		"rescue offers": weakref(screen.group_calls().offers),
+	}
+	host.queue_free()
+	return held

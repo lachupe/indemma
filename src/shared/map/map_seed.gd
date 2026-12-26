@@ -9,6 +9,7 @@ const LINEAGE_PREFIX: String = "mm:"
 const BLOCK: int = 1000
 const SEED_EXIT_TAGS: Array[String] = ["door_kept"]
 const MARKER_TAGS: Array[String] = ["type", "class", "angle", "pos1", "pos2", "text"]
+const SUM_VERSION: String = "bake-manifest 2"
 
 static func is_seed(path: String) -> bool:
 	return not path.is_empty() and FileAccess.file_exists(path.path_join(MAP_FILE))
@@ -31,6 +32,38 @@ static func read_files(folder: String) -> Dictionary[String, PackedByteArray]:
 	for file: String in room_files(folder):
 		out[ROOMS_FOLDER + "/" + file.get_file()] = FileAccess.get_file_as_bytes(file)
 	return out
+
+static func sum(files: Dictionary[String, PackedByteArray], parallel: bool) -> String:
+	var names: PackedStringArray = PackedStringArray(files.keys())
+	names.sort()
+	var sums: Array[String] = []
+	sums.resize(names.size())
+	if parallel:
+		FanOut.run(MapSeed._sum_file.bind(names, files, sums), names.size(), "MapSeed file sums")
+	else:
+		for at: int in names.size():
+			_sum_file(at, names, files, sums)
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(SUM_VERSION.to_utf8_buffer())
+	for at: int in names.size():
+		var head: PackedByteArray = str(names[at].length()).to_utf8_buffer()
+		head.append(0)
+		head.append_array(names[at].to_utf8_buffer())
+		head.append(0)
+		head.append_array(str(sums[at].length()).to_utf8_buffer())
+		head.append(0)
+		head.append_array(sums[at].to_utf8_buffer())
+		hashing.update(head)
+	return hashing.finish().hex_encode()
+
+static func _sum_file(at: int, names: PackedStringArray, files: Dictionary[String, PackedByteArray], sums: Array[String]) -> void:
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	var bytes: PackedByteArray = files[names[at]]
+	if not bytes.is_empty():
+		hashing.update(bytes)
+	sums[at] = hashing.finish().hex_encode()
 
 class Parsed:
 	extends RefCounted

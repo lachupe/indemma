@@ -60,6 +60,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for side: int in range(4):
 		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
 	stand.sides = sides
+	PropSlots.hold_faces(room, catalogue, sides)
 	var group := Node3D.new()
 	group.name = "Props"
 	room.add_child(group)
@@ -198,8 +199,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var fixed: bool = item.has("at") and place_kind != "span"
 		var floats: bool = bool(spec.get("floats", false))
 		var slot: Dictionary = on_host.duplicate()
+		var measured: bool = bool(spec.get("holds", false)) and room.has_meta(CaveRoomField.SHELL) and not bool(item.get("by_hand", false))
 		if not on_host.is_empty() or floats:
 			pass
+		elif measured:
+			slot = CaveWebSeats.take(room, spec, taken)
+			if slot.is_empty():
+				fates[str(item["id"])] = CaveWebSeats.why_none(room)
+				continue
 		elif fixed and seeded and not bool(item.get("by_hand", false)):
 			slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)
 			if not slot.is_empty() and PropWallArt.art_clears(covered, slot["position"]):
@@ -227,7 +234,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			elif place_kind == "water":
 				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
 			elif item.has("strewn"):
-				slot = PropAmounts.strewn_slot(room, spec, taken, item, key, spaced_memo)
+				slot = PropAmounts.strewn_on_holds(room, sides, spec, taken, item, key, spaced_memo, [catalogue, overlay] if ceiling_named(catalogue, room, items, spec, item, spaced_memo) else [])
 			elif centred:
 				slot = stand.searched(spec, firm, rng, toward)
 			else:
@@ -246,10 +253,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 					slot = cleared
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
-		var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and not floats and place_kind in PropAmounts.STREWN_PLACES else {}
+		var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and not floats and place_kind in PropAmounts.STREWN_PLACES and not measured else {}
 		if not flank.is_empty():
 			slot = stand.between(slot, spec, toward, flank, taken, firm)
-		if on_host.is_empty():
+		if on_host.is_empty() and not measured:
 			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, PropPlan.slot_seed(key, item))
 		if kind == "fence" and not slot.is_empty() and not bool(item.get("by_hand", false)) and item["origin"] != "hand" \
 				and StreetDressing.replaces_fence(catalogue, room.id, slot["position"]):
@@ -273,14 +280,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				fates[str(item["id"])] = "no open water in the room"
 			PropAmounts.unplaced(item, name, unplaced, fates, "no free place in the room")
 			continue
-		if item.has("facing") and place_kind != "span":
+		if item.has("facing") and place_kind != "span" and not measured:
 			slot["yaw"] = Compass.yaw_of(float(item["facing"]))
 		var appearance: String = "" if seeded else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 		if not seeded and PropNames.appearance_of(name).is_empty() and spec.get("facets") is Dictionary:
 			appearance = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
 		if not seeded and kind in PropLooks.BRIDGE_KINDS:
 			appearance = PropLooks.bridge_look(catalogue, room.id, key, kind, appearance, slot)
-		if bool(spec.get("square", false)) and not item.has("facing") and not fixed:
+		if bool(spec.get("square", false)) and not item.has("facing") and not fixed and not measured:
 			slot["yaw"] = snappedf(float(slot["yaw"]), PI / 2.0)
 		if place_kind == "span" and not room.deck_front.is_empty():
 			slot["deck_level"] = deck_level(catalogue, room.id)
@@ -290,6 +297,12 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			if not why.is_empty():
 				moved[str(item["id"])] = why
 			spec = stand.fitted(spec, slot, size, not item.has("facing") and not fixed)
+		if bool(spec.get("holds", false)) and not measured:
+			slot["hang_top"] = PropSlots.held_top(room, catalogue, overlay, slot)
+			var web_width: float = RoomObjectView.cobweb_height(float(slot["hang_top"]), float(slot.get("hang_clear", 0.0))) * RoomObjectView.COBWEB_ASPECT
+			if bool(spec.get("spans", false)):
+				slot = PropSlots.corner_touched(room, slot, web_width)
+			slot = PropSlots.on_face(room, slot)
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if slot.has("fresco"):
 			PropWallArt.lay_fresco(holder, float(slot["fresco"]))
@@ -337,7 +350,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot["position"] = holder.position
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
 			size = under_eaves(room, holder, size)
-		holder.scale = Vector3.ONE * size
+		holder.scale = Vector3.ONE * (1.0 if bool(spec.get("holds", false)) else size)
 		if not fixed:
 			holder = PropSlots.kept_clear(group, spec, appearance, slot, item, room, taken, holder, catalogue, records)
 			if holder == null:
@@ -772,6 +785,39 @@ static func walled_slot(room: MapRoomView, slot: Dictionary, by_hand: bool = fal
 	var side: int = int(slot.get("side", -1)) if by_hand or room == null or int(slot.get("side", -1)) >= 0 or not slot.has("position") 		else PropSlots.side_towards(room, Vector3(signf((slot["position"] as Vector3).x), 0, 0) if absf((slot["position"] as Vector3).x) >= absf((slot["position"] as Vector3).z) else Vector3(0, 0, signf((slot["position"] as Vector3).z)))
 	return room == null or side < 0 or side >= room.open_sides.size() or RoomSides.walled(room, side, room.open_sides[side], room.doors.has(Grid.SIDES[side]))
 
+static func ceiling_named(catalogue: MapCatalogue, room: MapRoomView, items: Array[Dictionary], spec: Dictionary, item: Dictionary,
+		memo: Dictionary) -> bool:
+	var asked: String = "ceiling|" + str(item.get("prop", ""))
+	if not memo.has(asked):
+		memo[asked] = names_ceiling(catalogue, room, items, spec, item)
+	return bool(memo[asked])
+
+static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Array[Dictionary], spec: Dictionary, item: Dictionary) -> bool:
+	if not bool(spec.get("holds", false)) or str(spec.get("hold_words", "")).is_empty():
+		return false
+	var told: String = str(RoomWords.room_texts(catalogue, room.id)["description"])
+	for other: Dictionary in items:
+		if str(other.get("prop", "")) == str(item.get("prop", "")):
+			told += ". " + str(other.get("evidence", "")) + ". " + str(other.get("where", ""))
+	var named: RegEx = WordLists.compiled("\\b(?:" + str(spec["hold_words"]) + ")\\b")
+	var roofed: RegEx = WordLists.rx("map_props.CEILING_WORDS")
+	for sentence: String in RoomWords.normalize(told).split(".", false):
+		if named.search(sentence) != null and roofed.search(sentence) != null:
+			return true
+	return false
+
+const HELD_ENDS: float = RoomObjectView.COBWEB_HEIGHT * RoomObjectView.COBWEB_ASPECT / 2.0
+
+static func held_at(room: MapRoomView, slot: Dictionary) -> bool:
+	if room == null or not slot.has("position"):
+		return true
+	if room.open_sides.is_empty() or room.has_meta(CaveRoomField.SHELL):
+		return false
+	if int(slot.get("side", -1)) >= 0:
+		return walled_slot(room, slot)
+	var at: Vector3 = slot["position"]
+	return walled_slot(room, {"position": Vector3(signf(at.x), 0.0, 0.0)}) and walled_slot(room, {"position": Vector3(0.0, 0.0, signf(at.z))})
+
 static func under_eaves(room: MapRoomView, holder: Node3D, size: float) -> float:
 	if room == null or not room.lidded or not holder.has_meta("extent"):
 		return size
@@ -890,6 +936,10 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		var hung_at: Placement.Spot = Placement.spot(Callable())
 		hung_at.level = holder.position.y
 		Placement.place(holder, hung_at, Placement.Footing.HANG)
+	elif slot.has("measured"):
+		var seated: Placement.Spot = Placement.spot(Callable())
+		seated.level = holder.position.y
+		Placement.place(holder, seated, Placement.Footing.HANG)
 	elif slot.has("fresco"):
 		var on_wall: Placement.Spot = Placement.spot(Callable())
 		on_wall.level = holder.position.y
@@ -966,6 +1016,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
+			view.hang_top = float(slot.get("hang_top", 0.0))
+			view.hang_clear = float(slot.get("hang_clear", 0.0))
 			hand_model(view, str(piece["procedural"]), str(piece.get("model", "")))
 			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
 			PropPrefabs.build(view, str(piece["procedural"]), appearance)
