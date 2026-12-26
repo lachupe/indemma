@@ -45,23 +45,35 @@ def water_banks(water, rooms, at_cell, anywhere, prior_of, channel, silent, spre
     banks = {}
     beds = [i for i in water if dry_bed(rooms[i])]
     for i in beds + [i for i in water if rooms[i]["terrain"] in WATERY]:
-        mine = dry_bed(rooms[i])
-        x, y = drawn_at(rooms[i])            # where it is drawn, as the cell index it is handed (FIX.798 step 4)
         dry = []
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                if not (dx or dy):
-                    continue
-                cell = (x + dx, y + dy)
-                if cell in anywhere:
-                    dry.extend(("bed" if dry_bed(rooms[j]) else "room", j) for j in at_cell.get(cell, [])
-                               if rooms[j]["terrain"] not in WATERY and j not in channel and (j not in silent or i in silent)
-                               and not (mine and dry_bed(rooms[j])))
-                else:
-                    dry.append(("land", prior_of(*cell) + spread[i]))
+        for cell in cells_beside(rooms[i]):
+            if cell in anywhere:
+                dry.extend(("bed" if dry_bed(rooms[j]) else "room", j) for j in dry_rooms_at(i, cell, rooms, at_cell, channel, silent))
+            else:
+                dry.append(("land", prior_of(*cell) + spread[i]))
         if dry:
             banks[i] = dry
     return banks
+
+
+def cells_beside(room):
+    x, y = drawn_at(room)
+    return [(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+
+
+def dry_rooms_at(i, cell, rooms, at_cell, channel, silent):
+    mine = dry_bed(rooms[i])
+    return [j for j in at_cell.get(cell, [])
+            if rooms[j]["terrain"] not in WATERY and j not in channel and (j not in silent or i in silent) and not (mine and dry_bed(rooms[j]))]
+
+
+def bank_rooms(ids, rooms, channel=(), silent=()):
+    at_cell = collections.defaultdict(list)
+    for i in ids:
+        at_cell[drawn_at(rooms[i])].append(i)
+    banks = {i: [j for cell in cells_beside(rooms[i]) for j in dry_rooms_at(i, cell, rooms, at_cell, channel, silent)]
+             for i in ids if rooms[i]["terrain"] in WATERY}
+    return {i: dry for i, dry in banks.items() if dry}
 
 
 def dry_bed(room):
