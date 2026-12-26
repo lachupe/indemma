@@ -14,6 +14,11 @@ class Job:
 	var key: String = ""
 	var held: bool = false
 
+	func join() -> void:
+		if not waited:
+			Workers.wait_and_forget(task, key)
+			waited = true
+
 var _jobs: Array[Job] = []
 var _stamps: Dictionary[StringName, int] = {}
 var _next_handle: int = 1
@@ -69,11 +74,7 @@ func poll(max_results: int = 4) -> int:
 		if wanted and ready.size() >= max_results:
 			index += 1
 			continue
-		if not job.waited:
-			Workers.wait(job.task, job.key)
-			job.waited = true
-		Workers.finished(job.task, job.key)
-		Workers.forget(job.task)
+		job.join()
 		_jobs.remove_at(index)
 		if wanted:
 			ready.append(job)
@@ -122,6 +123,4 @@ func drain(start_held: bool = true) -> void:
 			Workers.wait_first(job.key)
 			Workers.settle(job.key)
 			_start(job, false)
-		if not job.waited:
-			Workers.wait(job.task, job.key)
-			job.waited = true
+		job.join()

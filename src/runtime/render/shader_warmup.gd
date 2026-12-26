@@ -1068,7 +1068,7 @@ func _text_known() -> bool:
 		return true
 	if not Workers.is_done(_text_task):
 		return false
-	Workers.wait(_text_task)
+	Workers.wait_and_forget(_text_task)
 	_text_task = -1
 	return true
 
@@ -1924,7 +1924,7 @@ func _watch_growth() -> void:
 	if _growth_task >= 0:
 		if not Workers.is_done(_growth_task):
 			return
-		Workers.wait(_growth_task)
+		Workers.wait_and_forget(_growth_task)
 		_growth_task = -1
 		_judge_growth(_growth[0])
 		if stamp_stale:
