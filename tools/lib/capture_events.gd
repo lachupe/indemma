@@ -63,16 +63,19 @@ func _turn(part: String, value: bool) -> void:
 		data["after_ms"] = moved_msec - marked_msec
 		fired.emit(part, data)
 
-## Each part as it stands now.
 func parts() -> Dictionary[String, bool]:
 	var window: MapWindow = app.window
 	var goto: bool = not room.is_empty() and window.current == room
 	var rooms: bool = goto and not window.building() and window.plans.pending() == 0 \
-		and window.view_of(room) != null and (window.mobs == null or window.mobs.waiting() == 0)
+		and not room_view_missing() and (window.mobs == null or window.mobs.waiting() == 0)
 	var tiles: bool = window.warmer.busy() == 0 and window.barrier_preload.done and land_idle()
 	var shaders: bool = app.startup_watch.warmup.stage == ShaderWarmup.Stage.OFF and features_idle()
 	return {"goto_done": goto, "rooms_ready": rooms, "tiles_idle": tiles, "shaders_ready": shaders, "camera_settled": camera_settled(),
 		"ui_settled": ui_frames >= 1}
+
+func room_view_missing() -> bool:
+	var window: MapWindow = app.window
+	return not room.is_empty() and room in window.desired and window.view_of(room) == null
 
 func camera_settled() -> bool:
 	return (app.first_person or app.rig.at_rest()) and LabelKinds.at_rest() and app.window.exit_lines.at_rest() \
@@ -92,10 +95,12 @@ func held_choices() -> PackedStringArray:
 			held.append(key)
 	return held
 
-## The counts of work still waiting, by part: what a timeout names, and what the watchdog watches move.
 func work() -> Dictionary:
 	var window: MapWindow = app.window
-	return {"room": window.current, "pending": window.pending.size(), "waking": window.resting_pool.waking.size(),
+	var goto: bool = not room.is_empty() and window.current == room
+	return {"room": window.current, "wanted": room, "goto": not goto, "view_missing": room_view_missing(),
+		"window": window.busy_reasons(),
+		"pending": window.pending.size(), "waking": window.resting_pool.waking.size(),
 		"spaces": window.local_spaces.spaces_waiting.size(), "retiring": window.retiring.size(),
 		"surround": window.surround.building, "horizon": window.horizon.building, "hooks": window.busy_hooks(),
 		"plans": window.plans.pending(),

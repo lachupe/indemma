@@ -265,6 +265,10 @@ def assembly_leaves():
     return {gate_assembly._file(name, row["leaves"]["piece"], pieces) for name, row in gate_assembly._rows(doc).items()}
 
 
+def plain_leaf_files():
+    return {wall_kits.kit_file(str(entry["file"])) for entry in wall_kits.plain_leaves() if entry.get("file")}
+
+
 def leaves(root=HERE):
     """The leaf models' table: file -> leaf()."""
     out = {}
@@ -272,6 +276,7 @@ def leaves(root=HERE):
              for p in glob.glob(os.path.join(root, "assets", pattern))}
     names |= {n for n in LEAF_NODES if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
     names |= {n for n in assembly_leaves() if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
+    names |= {n for n in plain_leaf_files() if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
     for name in sorted(names):
         out[name] = leaf(os.path.join(root, "assets", name + ".glb"), LEAF_NODES.get(name, ""))
     return out

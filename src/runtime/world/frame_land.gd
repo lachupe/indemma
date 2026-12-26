@@ -184,10 +184,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var k: int = j * wide + i
 			if kinds[k] == ROCK or kinds[k + 1] == ROCK:
 				continue
-			if not blocked.is_empty() and blocked[k] != 0 and blocked[k + 1] != 0:
-				continue
 			var step: float = heights[k] - heights[k + 1]
-			if is_zero_approx(step):
+			if is_zero_approx(step) or (not blocked.is_empty() and blocked[k if step > 0.0 else k + 1] != 0):
 				continue
 			var x: float = window_x(e, per, origin, i + 1)
 			var za: float = window_z(e, per, origin, j)
@@ -209,7 +207,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var k: int = j * wide + i
 			var step: float = heights[k] - heights[k + wide]
 			if kinds[k] == ROCK or kinds[k + wide] == ROCK or is_zero_approx(step) \
-					or (not blocked.is_empty() and blocked[k] != 0 and blocked[k + wide] != 0):
+					or (not blocked.is_empty() and blocked[k if step > 0.0 else k + wide] != 0):
 				i += 1
 				continue
 			var run: int = i + 1
@@ -218,7 +216,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var start := verts.size()
 			while run < wide and not edge_tapered(corners, first, first + 1) and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
 					and not edge_tapered(corners, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
-					and (blocked.is_empty() or blocked[j * wide + run] == 0 or blocked[(j + 1) * wide + run] == 0) \
+					and (blocked.is_empty() or blocked[(j if step > 0.0 else j + 1) * wide + run] == 0) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
 					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide] \
 					and retaining_body(j * wide + run, j * wide + run + wide, step, kinds, waters, cover, levels, sockets) == retaining:

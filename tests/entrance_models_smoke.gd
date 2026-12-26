@@ -915,7 +915,7 @@ func drawn_checks() -> void:
 			else:
 				space_wrong.append("%s (census): drawn %s, its line %s" % [id, got if not got.is_empty() else "nothing", want.get_file()])
 			made.free()
-	for id: String in HouseKitCrown.portal_ids():
+	for id: String in HouseKitCrown.way_ids():
 		if id in (lines["spaces"] as Dictionary):
 			continue
 		var made := LocalSpaceRoot.new()
