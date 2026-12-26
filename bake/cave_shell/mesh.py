@@ -467,7 +467,7 @@ def floor_field(f, X, Y, CF, seed):
     tunnel, across, bowl = tunnel_section(f, X, Y, CF)
     ground = base + FLOOR_OVER + free * (1.0 - tunnel) * (roll + foot + mounds + aprons.height(f, X, Y)) \
         + level * tunnel * bowl * (1.0 - across) ** 2
-    return pits.sunk(f, X, Y, out_of_water(f, X, Y, water_bed(f, X, Y, ground)))
+    return pits.sunk(f, X, Y, out_of_water(f, X, Y, water_bed(f, X, Y, ground)), FLOOR_OVER)
 
 
 def out_of_water(f, X, Y, ground):
@@ -1944,6 +1944,10 @@ def build(f, seed=SEED):
         outdoors = in_open(f, roof[0][:, 0], -roof[0][:, 2])[roof[1]].all(axis=1)
         roof, in_dark = (roof[0], roof[1][~outdoors]), in_dark[~outdoors]
     ceiling, sheet = (roof[0], roof[1][~in_dark]), (roof[0], roof[1][in_dark])
+    black = pits.in_black(f, *ground)
+    if black.any():
+        sheet = (np.concatenate([sheet[0], ground[0]]), np.concatenate([sheet[1], ground[1][black] + len(sheet[0])]))
+        ground = (ground[0], ground[1][~black])
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
     cap = cap_mesh(f, CX, CY, CF, top, M, lambda x, y: rock_top(f, x, y, f(x, y), seed)[0])
@@ -1964,18 +1968,19 @@ FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3
 
 
 def finer(f, pts, tri, cell, ids, loops):
-    """The storey's plan mesh cut finer over each pit (pits.py) and round each framed opening (fields.crowns()): the rock over it rises within
-    LINTEL_IN, which the grid of GRID alone smeared over a whole cell, a slanting edge either side of every opening. The line's own
-    points, already softened (`loops`), are cut with it."""
-    boxes = [box for box, _height in getattr(f, "crowns", [])] + pits.boxes(f)
-    if not boxes or not len(tri):
+    """The storey's plan mesh cut finer along the edges of each pit and chasm (pits.py) and round each framed opening (fields.crowns()): the
+    rock over it rises within LINTEL_IN, which the grid of GRID alone smeared over a whole cell, a slanting edge either side of every
+    opening. The line's own points, already softened (`loops`), are cut with it."""
+    boxes = [box for box, _height in getattr(f, "crowns", [])]
+    if not (boxes or pits.on(f)) or not len(tri):
         return pts, tri, cell, ids, loops
     soft = pts.copy()
     for ring, line in zip(ids, loops, strict=True):
         soft[ring] = line
 
     def wanted(x, y, length):
-        return (length > FINE_EDGE) & (np.min([fields.outline_rect(x, y, *box) for box in boxes], axis=0) < FINE_NEAR)
+        near = [fields.outline_rect(x, y, *box) < FINE_NEAR for box in boxes]
+        return (length > FINE_EDGE) & np.logical_or.reduce([*near, pits.edges(f, x, y)])
 
     for _ in range(FINE_PASSES):
         pts, tri, cell, ids, parents = outline.split(pts, tri, cell, ids, wanted)
@@ -2010,7 +2015,7 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
     rings = np.concatenate(mouths.rings) if mouths.rings else np.zeros(0, np.int64)
     flat = np.full(len(pts), -1)
     foot, head = (np.concatenate(edge) if edge else np.zeros((0, 3)) for edge in (feet, heads))
-    ground = spread(f, pts, tri, rings, foot, flat, len(pts), lambda hx, hy, _x, _y: floor_field(f, hx, hy, f(hx, hy), seed))
+    ground = spread(f, pts, tri, rings, foot, flat, len(pts), lambda *at: ground_over(f, *at, seed), lambda x, y: pits.edged(f, x, y))
     if not mouths.cuts:
         roof = spread(f, pts, tri, rings, head, flat, len(pts), lambda *at: roof_over(f, *at, None, seed))
         return (ground, tri[:, ::-1]), (roof, tri)
@@ -2019,13 +2024,22 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
     return (ground, tri[:, ::-1]), (roof, cells)
 
 
-def spread(f, pts, tri, line, to, way, first, height):
+def ground_over(f, hx, hy, x, y, seed):
+    """The ground of the floor's points: of the place the walls moved each to (hx, hy), over a pit (pits.py) of where it stands (x, y): a pit's
+    sides are too steep for the few centimetres between the two."""
+    over = pits.off(f, x, y) < 0.0
+    hx, hy = np.where(over, x, hx), np.where(over, y, hy)
+    return floor_field(f, hx, hy, f(hx, hy), seed)
+
+
+def spread(f, pts, tri, line, to, way, first, height, settle=lambda x, y: (x, y)):
     """The points of a floor's or a roof's plan mesh where they stand between the walls, its outline's (`line`) at `to`: drawn after the walls
-    (drag()), turned cells back (untangle.py; `first`: the points the storey's plan mesh had before a brow cut it), at the `height` of (the place the walls moved each to, where it stands)."""
+    (drag()), turned cells back (untangle.py; `first`: the points the storey's plan mesh had before a brow cut it), `settle`d there, at the
+    `height` of (the place the walls moved each to, where it stands)."""
     inner = np.ones(len(pts), bool)
     inner[line] = False
     px, py = drag(pts, inner, line, to, way)
-    x, y = untangle.untangled(pts, tri, inner, px, py, first)
+    x, y = settle(*untangle.untangled(pts, tri, inner, px, py, first))
     left = in_neck(f, px, py) & ~in_neck(f, x, y)
     v = np.stack([x, height(np.where(left, x, px), np.where(left, y, py), x, y), -y], axis=1)
     v[line] = to

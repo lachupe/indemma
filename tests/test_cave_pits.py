@@ -32,9 +32,9 @@ class Pits(unittest.TestCase):
     def test_the_floor_falls_to_the_pits_own_inside_a_steep_side(self):
         p = dug()
         f, pit = StoreyField(p, 0), p.pits[0]
-        for radius in (0.0, RADIUS - pits.ROUGH - pits.SIDE_RUN - 0.01):
+        for radius in (0.0, RADIUS - pit.rough - pit.run - 0.01):
             low = ground(f, *ring(pit, radius))
-            self.assertLess(float(np.abs(low + DEPTH).max()), pits.ROUGH)
+            self.assertLess(float(np.abs(low + DEPTH).max()), pit.rough)
 
     def test_the_walk_round_a_pit_is_hollow_and_keeps_its_floor(self):
         p, plain = dug(), dug({})
@@ -58,10 +58,19 @@ class Pits(unittest.TestCase):
         parts = step.storey_parts(f, p, 0)
         self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
         v, _n, _tri = parts["floor"]
-        self.assertLess(float(v[:, 1].min()), pits.ROUGH - DEPTH)
+        self.assertLess(float(v[:, 1].min()), pit.rough - DEPTH)
         v, _n, tri = parts["bed"]
         mid = v[tri].mean(axis=1)
         self.assertGreater(float(pit.off(mid[:, 0], -mid[:, 2]).min()), 0.0)
+
+    def test_the_built_floor_is_cut_along_the_rim(self):
+        p = dug()
+        f, pit = StoreyField(p, 0), p.pits[0]
+        v, _n, _tri = step.storey_parts(f, p, 0)["floor"]
+        into = pit.into(v[:, 0], -v[:, 2])
+        on_rim, beside = np.abs(into) < 0.03, (np.abs(into) >= 0.03) & (np.abs(into) < 0.1)
+        self.assertGreater(int(on_rim.sum()), 30)
+        self.assertLess(int(beside.sum()), int(on_rim.sum()) // 10)
 
     def test_a_room_away_from_the_pit_is_drawn_as_it_was(self):
         x, y = np.meshgrid(np.arange(168.0, 184.0, 0.5), np.arange(180.0, 184.0, 0.5))
