@@ -13,10 +13,10 @@ fast_check: "fill_facts_wait_smoke"
 deep_check: "laptop cold and warm start, startup.jsonl tiles row"
 implementers: ["713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "Performance worker A", "Tile preparation after Loading (PERF.131)"]
 stage: "handed-over"
-branch: "claude/perf-tiles-after-loading-1226-99274a@b142aea813"
+branch: "claude/perf-tiles-after-loading-1226-99274a@935f6afe41"
 worktree: "perf-tiles-after-loading-1226-99274a"
-stage_note: "for Performance review; no Godot run, gain unmeasured"
-assignment: {"session": "713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "name": "Tile preparation after Loading (PERF.131)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tiles-after-loading-1226-99274a", "branch": "claude/perf-tiles-after-loading-1226-99274a@b142aea813", "started": "2026-12-26T11:18:51Z"}
+stage_note: "order fix; laptop runs to repeat, gain unproved"
+assignment: {"session": "713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "name": "Tile preparation after Loading (PERF.131)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tiles-after-loading-1226-99274a", "branch": "claude/perf-tiles-after-loading-1226-99274a@935f6afe41", "started": "2026-12-26T12:40:22Z"}
 ---
 
 # PERF.222 — Loading: the walls' facts are made beside the fill's other stages, not after them
