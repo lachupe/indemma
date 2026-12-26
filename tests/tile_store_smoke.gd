@@ -336,6 +336,6 @@ func run() -> void:
 	check(ViewRegime.of(false, 0.27, 40.0) == ViewRegime.THIRD and ViewRegime.of(false, 0.8, 4.0) == ViewRegime.THIRD,
 		"regime: an orbit camera looking across, or low among the walls, is third person")
 	check(ViewRegime.of(false, 0.8, 30.0) == ViewRegime.MAP, "regime: one looking down from high is the map's")
-	check(CaveShellDraw.third_cut(1.0) == CaveShellDraw.CUT_RADIUS and CaveShellDraw.third_cut(1000.0) == CaveShellDraw.CUT_RADIUS_MOST
-		and CaveShellDraw.third_cut(30.0) >= CaveShellDraw.third_cut(20.0), "regime: the third-person cut widens with the eye's distance, within its bounds")
+	check(SightCone.Cave.third_radius(1.0) == SightCone.Cave.RADIUS and SightCone.Cave.third_radius(1000.0) == SightCone.Cave.RADIUS_MOST
+		and SightCone.Cave.third_radius(30.0) >= SightCone.Cave.third_radius(20.0), "regime: the third-person cut widens with the eye's distance, within its bounds")
 	end_test(1 if failed else 0)
