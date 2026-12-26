@@ -466,11 +466,16 @@ func clear_banner() -> void:
 	banner_until = -INF
 	refresh_shown()
 
-func show_line(text: String, colour: String = "") -> void:
+func show_line(text: String, colour: String = "", duration: float = BANNER_SECONDS, bold: bool = false) -> void:
 	told.emit(text, colour)
 	line.text = text
-	line_until = now() + BANNER_SECONDS
-	paint(line, colour, false)
+	line_until = INF if duration <= 0.0 else now() + duration
+	paint(line, colour, bold)
+	refresh_shown()
+
+func clear_line() -> void:
+	line.text = ""
+	line_until = -INF
 	refresh_shown()
 
 static func paint(label: Label, colour: String, bold: bool = false) -> void:

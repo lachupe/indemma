@@ -305,6 +305,42 @@ func play_rows() -> Dictionary[String, Array]:
 		"status": [{"line": "#status green Ready", "holds": func() -> bool:
 				return app.contexts.ui.status.text == "Ready" and app.contexts.ui.status.text_colour == LineFates.PALETTE["green"]},
 			{"line": "#status -clear", "holds": func() -> bool: return app.contexts.ui.status.text.is_empty()}],
+		"tells": [{"line": "#tells -for 0 cyan bold Incoming north", "holds": func() -> bool:
+				var lines: PackedStringArray = app.hud.messages.lines()
+				var marks: PackedStringArray = app.hud.messages.markup()
+				if lines.is_empty() or lines[-1] != "Incoming north" or not marks[-1].contains("[b]"):
+					return false
+				var last_line: RichTextLabel = app.hud.messages.get_child(app.hud.messages.get_child_count() - 1) as RichTextLabel
+				var ink: Color = last_line.get_theme_color("default_color")
+				app.hud.messages.process_frame_work(FloatingMessages.HOLD_SECONDS + FloatingMessages.FADE_SECONDS + 1.0)
+				return app.hud.messages.lines().has("Incoming north") and ink.is_equal_approx(Color.from_string(LineFates.PALETTE["cyan"], ink))},
+			{"line": "#tells -clear", "holds": func() -> bool: return app.hud.messages.lines().is_empty()},
+			{"line": "#tells -for nope hi", "bad": true}],
+		"fight": [{"line": "#fight -for 0 yellow bold Hold east", "holds": func() -> bool:
+				var label: Label = app.hud.group_calls().line
+				var ink: Color = label.get_theme_color("font_color")
+				return app.hud.group_calls().line_text() == "Hold east" and is_inf(app.hud.group_calls().line_until) and label.has_theme_font_override("font") and ink.is_equal_approx(Color.from_string(LineFates.PALETTE["yellow"], ink))},
+			{"line": "#fight -clear", "holds": func() -> bool: return app.hud.group_calls().line_text().is_empty()},
+			{"line": "#fight -for -1 hi", "bad": true}],
+		"gauge": [{"line": "#gauge -for 10 green bold blind=2", "holds": func() -> bool:
+				var entry: Dictionary = app.hud.gauges.entry_of("blind")
+				app.hud.layout()
+				var stacked: bool = app.hud.gauges.visible and app.hud.gauges.size.x <= app.hud.status_corner.size.x and (not app.hud.variables.visible or app.hud.gauges.position.y < app.hud.variables.position.y)
+				return app.hud.gauges.value_of("blind") == "2" and str(entry.get("colour", "")) == LineFates.PALETTE["green"] and bool(entry.get("bold", false)) and not is_inf(float(entry.get("until", INF))) and stacked},
+			{"line": "#gauge", "holds": func() -> bool: return said.any(func(text: String) -> bool: return text.contains("blind=2"))},
+			{"line": "#gauge long=abcdefghijklmnopqrstuvwxyz0123456789abcdefghijkl", "holds": func() -> bool:
+				app.hud.layout()
+				var pill: Button = app.hud.gauges.pills.get("long") as Button
+				return pill != null and pill.clip_text and pill.custom_minimum_size.x <= app.hud.gauges.size.x},
+			{"line": "#gauge blind=", "holds": func() -> bool: return app.hud.gauges.value_of("blind").is_empty()},
+			{"line": "#gauge hp=100", "holds": func() -> bool: return app.hud.gauges.value_of("hp") == "100"},
+			{"line": "#gauge -clear", "holds": func() -> bool:
+				if not app.hud.gauges.entries.is_empty():
+					return false
+				app.hud.gauges.set_gauge("tmp", "1")
+				app.session_controller.forget_features()
+				return app.hud.gauges.entries.is_empty()},
+			{"line": "#gauge nope", "bad": true}],
 		"send": [{"line": "#send say $mob; look", "sends": ["say $mob", "look"]}],
 		"prompt": [{"line": "#prompt tell: tell Bob $0", "holds": answered}],
 	}

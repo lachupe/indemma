@@ -197,6 +197,96 @@ func acceptance_gag_and_zone() -> void:
 		"non-colour first word stays text and -for 0 keeps duration 0: %s" % [notices])
 	typed(made, "#print -to nowhere hello")
 	check(notes.size() == 1 and notes[0].contains("no tab"), "an unknown tab is said: %s" % [notes])
+	var tells_seen: Array[Dictionary] = []
+	var fight_seen: Array[Dictionary] = []
+	var gauges := GaugesRow.new()
+	var gauge_clock: Array[float] = [10.0]
+	gauges.clock = func() -> float: return gauge_clock[0]
+	var gauge_replies: Array[String] = []
+	var tells_cleared: Array[int] = [0]
+	var fight_cleared: Array[int] = [0]
+	zones.tells = func(text: String, colour: String, duration: float, bold: bool) -> void:
+		tells_seen.append({"text": text, "colour": colour, "duration": duration, "bold": bold})
+	zones.tells_clear = func() -> void: tells_cleared[0] += 1
+	zones.fight = func(text: String, colour: String, duration: float, bold: bool) -> void:
+		fight_seen.append({"text": text, "colour": colour, "duration": duration, "bold": bold})
+	zones.fight_clear = func() -> void: fight_cleared[0] += 1
+	zones.gauge_set = func(label: String, value: String, colour: String, duration: float, bold: bool) -> String:
+		return gauges.set_gauge(label, value, colour, duration, bold)
+	zones.gauge_remove = func(label: String) -> void: gauges.remove(label)
+	zones.gauge_clear = func() -> void: gauges.clear()
+	zones.gauge_list = func() -> String: return gauges.listing()
+	made.handlers["tells"] = func(args: String, context: Dictionary) -> void:
+		var why: String = zones.run_tells(args, context)
+		if not why.is_empty():
+			notes.append(why)
+	made.handlers["fight"] = func(args: String, context: Dictionary) -> void:
+		var why: String = zones.run_fight(args, context)
+		if not why.is_empty():
+			notes.append(why)
+	made.handlers["gauge"] = func(args: String, context: Dictionary) -> void:
+		var why: String = zones.run_gauge(args, context, func(text: String) -> void: gauge_replies.append(text))
+		if not why.is_empty():
+			notes.append(why)
+	notes.clear()
+	typed(made, "#action >warn ^&1 shouts 'help'={#tells -for 8 cyan bold $1 needs help}")
+	made.hear("Dwalin shouts 'help'")
+	check(tells_seen.size() == 1 and tells_seen[0]["text"] == "Dwalin needs help"
+		and tells_seen[0]["colour"] == LineFates.PALETTE["cyan"] and float(tells_seen[0]["duration"]) == 8.0
+		and bool(tells_seen[0]["bold"]),
+		"tells carries captures, colour, bold and -for: %s" % [tells_seen])
+	typed(made, "#tells -clear")
+	check(tells_cleared[0] == 1, "tells -clear invokes tells_clear")
+	typed(made, "#action >rally ^&1 rallies={#fight -for 0 orange bold $1 attacks}")
+	made.hear("Balin rallies")
+	check(fight_seen.size() == 1 and fight_seen[0]["text"] == "Balin attacks"
+		and fight_seen[0]["colour"] == LineFates.PALETTE["orange"] and float(fight_seen[0]["duration"]) == 0.0
+		and bool(fight_seen[0]["bold"]),
+		"fight carries captures, colour, bold and -for 0: %s" % [fight_seen])
+	typed(made, "#fight -clear")
+	check(fight_cleared[0] == 1, "fight -clear invokes fight_clear")
+	typed(made, "#gauge -for 5 yellow bold blind=2")
+	check(gauges.value_of("blind") == "2" and str(gauges.entry_of("blind").get("colour", "")) == LineFates.PALETTE["yellow"]
+		and bool(gauges.entry_of("blind").get("bold", false)),
+		"gauge stores value, colour and bold")
+	typed(made, "#gauge")
+	check(gauge_replies.size() == 1 and gauge_replies[0].contains("blind=2"), "bare #gauge lists gauges: %s" % [gauge_replies])
+	gauge_clock[0] = 16.0
+	check(gauges.value_of("blind").is_empty(), "gauge expires after -for duration")
+	for slot: int in range(GaugesRow.MAX_GAUGES):
+		typed(made, "#gauge g%d=%d" % [slot, slot])
+	check(notes.is_empty(), "up to MAX_GAUGES gauges are accepted: %s" % [notes])
+	typed(made, "#gauge g0=updated")
+	check(notes.is_empty() and gauges.value_of("g0") == "updated", "updating an existing gauge at MAX_GAUGES succeeds: %s" % [notes])
+	typed(made, "#gauge extra=1")
+	check(notes.size() == 1 and notes[0].contains("at most"), "exceeding MAX_GAUGES is refused: %s" % [notes])
+	notes.clear()
+	typed(made, "#gauge g0=")
+	check(gauges.value_of("g0").is_empty(), "NAME= removes that gauge")
+	typed(made, "#gauge -for 1 temp=9")
+	check(notes.is_empty(), "filling freed slot with expiring gauge works: %s" % [notes])
+	gauge_clock[0] = 18.0
+	typed(made, "#gauge fresh=1")
+	check(notes.is_empty() and gauges.value_of("fresh") == "1", "set_gauge prunes expired gauges before enforcing MAX_GAUGES: %s" % [notes])
+	typed(made, "#gauge g1=")
+	check(zones.run_gauge("bad;name=1", {}).contains("cannot contain"), "forbidden characters in gauge name are refused")
+	typed(made, "#gauge %s=1" % "a".repeat(GaugesRow.MAX_NAME + 1))
+	check(notes.size() == 1 and notes[0].contains("longer than"), "overlong gauge name is refused: %s" % [notes])
+	notes.clear()
+	typed(made, "#gauge ok=%s" % "v".repeat(GaugesRow.MAX_VALUE + 1))
+	check(notes.size() == 1 and notes[0].contains("longer than"), "overlong gauge value is refused: %s" % [notes])
+	notes.clear()
+	typed(made, "#gauge red=5")
+	check(gauges.value_of("red") == "5", "gauge name matching a colour word stays a name when glued to =")
+	typed(made, "#gauge red =5")
+	check(notes.size() == 1 and notes[0].contains("before ="), "empty name before = after a colour word is rejected: %s" % [notes])
+	notes.clear()
+	typed(made, "#action >badgauge ^test gauge={#gauge red}")
+	made.hear("test gauge")
+	check(notes.size() == 1 and notes[0].contains("NAME=VALUE"), "malformed #gauge in an action never borrows $0: %s" % [notes])
+	typed(made, "#gauge -clear")
+	check(gauges.entries.is_empty(), "gauge -clear empties all gauges")
+	gauges.queue_free()
 	feed.queue_free()
 	console.queue_free()
 	await process_frame

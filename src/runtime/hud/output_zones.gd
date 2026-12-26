@@ -25,6 +25,14 @@ var banner: Callable
 var banner_clear: Callable
 var status: Callable
 var status_clear: Callable
+var tells: Callable
+var tells_clear: Callable
+var fight: Callable
+var fight_clear: Callable
+var gauge_set: Callable
+var gauge_remove: Callable
+var gauge_clear: Callable
+var gauge_list: Callable
 
 static func parse(args: String, context: Dictionary, allow_to: bool, allow_for: bool, allow_clear: bool = false) -> StyledLine:
 	var out := StyledLine.new()
@@ -142,3 +150,69 @@ func run_status(args: String, context: Dictionary) -> String:
 		return "the status is not there"
 	status.call(parsed.text, parsed.colour, parsed.bold)
 	return ""
+
+func run_tells(args: String, context: Dictionary) -> String:
+	var parsed: StyledLine = parse(args, context, false, true, true)
+	if not parsed.error.is_empty():
+		return parsed.error
+	if parsed.clear:
+		if not tells_clear.is_valid():
+			return "the tells area is not there"
+		tells_clear.call()
+		return ""
+	if AnsiText.plain(parsed.text).strip_edges().is_empty():
+		return "nothing to show"
+	if not tells.is_valid():
+		return "the tells area is not there"
+	var duration: float = parsed.seconds if parsed.seconds >= 0.0 else FloatingMessages.HOLD_SECONDS
+	tells.call(parsed.text, parsed.colour, duration, parsed.bold)
+	return ""
+
+func run_fight(args: String, context: Dictionary) -> String:
+	var parsed: StyledLine = parse(args, context, false, true, true)
+	if not parsed.error.is_empty():
+		return parsed.error
+	if parsed.clear:
+		if not fight_clear.is_valid():
+			return "the fight line is not there"
+		fight_clear.call()
+		return ""
+	if parsed.text.strip_edges().is_empty():
+		return "nothing to show"
+	if not fight.is_valid():
+		return "the fight line is not there"
+	var duration: float = parsed.seconds if parsed.seconds >= 0.0 else GroupCalls.BANNER_SECONDS
+	fight.call(parsed.text, parsed.colour, duration, parsed.bold)
+	return ""
+
+func run_gauge(args: String, _context: Dictionary, reply: Callable = Callable()) -> String:
+	if args.strip_edges().is_empty():
+		if not gauge_list.is_valid():
+			return "gauges are not there"
+		if reply.is_valid():
+			reply.call(str(gauge_list.call()))
+		return ""
+	var parsed: StyledLine = parse(args, {}, false, true, true)
+	if not parsed.error.is_empty():
+		return parsed.error
+	if parsed.clear:
+		if not gauge_clear.is_valid():
+			return "gauges are not there"
+		gauge_clear.call()
+		return ""
+	var eq: int = parsed.text.find("=")
+	if eq < 0:
+		return "wants NAME=VALUE, NAME= to remove, or -clear"
+	var label: String = parsed.text.substr(0, eq).strip_edges()
+	var val: String = parsed.text.substr(eq + 1).strip_edges()
+	if label.is_empty():
+		return "wants a name before ="
+	if val.is_empty():
+		if not gauge_remove.is_valid():
+			return "gauges are not there"
+		gauge_remove.call(label)
+		return ""
+	if not gauge_set.is_valid():
+		return "gauges are not there"
+	var duration: float = parsed.seconds if parsed.seconds >= 0.0 else 0.0
+	return str(gauge_set.call(label, val, parsed.colour, duration, parsed.bold))

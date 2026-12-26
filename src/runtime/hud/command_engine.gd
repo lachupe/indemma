@@ -57,7 +57,7 @@ const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias"
 	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "event", "unevent", "gd", "in", "at"]
 const TIMERS: Array[String] = ["in", "at"]
 const BRANCHES: Array[String] = ["if", "else"]
-const NEVER_SENDS: Array[String] = ["notice", "banner", "status", "audio", "quick", "unquick", "in", "at"]
+const NEVER_SENDS: Array[String] = ["notice", "banner", "status", "tells", "fight", "gauge", "audio", "quick", "unquick", "in", "at"]
 enum Branch { NONE, TAKEN, OPEN }
 const KEEPS_COMMANDS: Dictionary[String, bool] = {"quick": true, "aim": false}
 const KEPT: String = "@kept"

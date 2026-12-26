@@ -1142,6 +1142,7 @@ func forget_features() -> void:
 		commands.forget_tellers()
 	hud.group_calls().forget()
 	hud.quick.clear()
+	hud.gauges.clear()
 	ground_cover.forget()
 	for feature: Node in ports.ui.features:
 		if feature.has_method("forget") and not readers.owns(feature):
@@ -1190,6 +1191,7 @@ func leave_game(why: String) -> void:
 		discovery.forget_room_info()
 	if why != "void":
 		hud.messages.clear()
+		hud.gauges.clear()
 	ports.ui.show_away()
 	var words: Array = AwayWords.of(why)
 	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
