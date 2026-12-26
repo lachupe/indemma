@@ -1,4 +1,4 @@
-# guards: tools/py_tests.sh tools/python_test_timeout.py
+# guards: tools/py_tests.sh tests/python_test_timeout.py tools/python_test_timeout.py
 import os
 import shutil
 import subprocess
@@ -18,13 +18,12 @@ class PythonTestTimeout(unittest.TestCase):
     def setUp(self):
         scratch = self.enterContext(tempfile.TemporaryDirectory())
         self.repo = Path(scratch)
-        for name in ("tools/py_tests.sh", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
+        for name in ("tools/py_tests.sh", "tests/python_test_timeout.py", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
                      "tools/status_store.py", "tools/status_harnesses.py", "tools/part_cache.py", "tools/test_cache.py"):
             path = self.repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, path)
         self.tests = self.repo / "tests"
-        self.tests.mkdir()
         self.out = self.repo / "out"
         slot = self.repo / "tools/godot_slot.sh"
         slot.write_text('#!/bin/sh\nsleep "$FAKE_SLOT_WAIT"\nexec timeout "$GODOT_SLOT_TIMEOUT" "$@"\n')
