@@ -15,6 +15,7 @@ const PATH_FAR: float = 1.0 - 0.5 / 255.0
 const RING_SIDES: int = 12
 const RING_STEP_SHARE: float = 0.5
 const DRY_RIM: int = 8
+const RIM_GAP: float = 1.0
 const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
@@ -344,7 +345,13 @@ func clear_of_ways(p: Vector2, reach: float) -> bool:
 	for line: WayLine in way_lines:
 		if Geometry2D.get_closest_point_to_segment(p, line.from, line.to).distance_to(p) < line.half + reach:
 			return false
-	return way_open(p, reach, west, north, paint, paint_origin, ways)
+	if not way_open(p, reach, west, north, paint, paint_origin, ways):
+		return false
+	var sides: int = maxi(RING_SIDES, ceili(TAU * reach / RIM_GAP))
+	for side: int in range(sides):
+		if on_painted_way(p + Vector2.from_angle(TAU * side / sides) * reach, west, north, paint, paint_origin, ways):
+			return false
+	return true
 
 static func stand_clear(p: Vector2, reach: float, over: Array[Rect2]) -> Vector2:
 	for rect: Rect2 in over:
@@ -520,6 +527,21 @@ static func way_open(p: Vector2, reach: float, west: int, north: int, paint: Ima
 	var half: float = PATH_ROAD_HALF if pixel.b >= PATH_ROAD else PATH_TRAIL_HALF
 	var half_span: float = PATH_SPREAD * half
 	return pixel.g * half_span >= half + reach + half_span / 510.0
+
+static func on_painted_way(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i, ways: Image) -> bool:
+	if paint == null:
+		return false
+	var coords: Vector2 = _path_coords(p, west, north, paint_origin)
+	var fallback := Color(1.0, 1.0, 0.0, 0.0)
+	var pixel: Color = _bilinear(paint, coords.x, coords.y, fallback)
+	if pixel.g >= PATH_FAR:
+		return false
+	if ways != null:
+		var way: Color = _bilinear(ways, coords.x, coords.y, fallback)
+		if way.a > 0.5:
+			var half_width: float = way.b * 255.0 / PATH_WAY_WIDTH
+			return _way_offset(way).length() < half_width and pixel.g * PATH_SPREAD * maxf(half_width, 0.5) < half_width
+	return pixel.g * PATH_SPREAD < 1.0
 
 static func look_table() -> Dictionary:
 	var table: Dictionary = {}
