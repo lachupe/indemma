@@ -10,11 +10,12 @@ verification: {"scenario": "no two neighbouring pieces of a wall stand apart, co
 topic_plan: "self"
 fast_check: "rule test on the wall pieces"
 deep_check: "pictures of 102075 north, 9204 east, 37927 north after the bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1922-wall-gaps-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T15:57:44Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ec66f3f9a9e8", "verdict": "land", "check": ["test_wall_kit_culling.py"], "remaining": "only together with the eight turned models, their stand-ins and a green run", "source": "storage/topics/bugfixing-1224b/review-independent-26.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1922 — 102075 north: dark upright gaps stand open between the wall pieces of a closed stone wall
@@ -62,3 +63,15 @@ Blockers / unverified: <explicit, or none>
 ## Seen in the new world
 
 The same upright gap stands at 9204 east, right of the arch (FIX.1669's second acceptance line, storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/f9204_90.png), so it is one fault of the rubble wall kit's pieces in several rooms, not one of room 102075. Count the class first: all sides of this kit where two neighbouring pieces do not meet.
+
+## Independent review 2026-12-26 · ec66f3f9a9e8 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: ec66f3f9a9e8
+- verdict: land
+- check: test_wall_kit_culling.py
+- remaining: only together with the eight turned models, their stand-ins and a green run
+- source: storage/topics/bugfixing-1224b/review-independent-26.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
