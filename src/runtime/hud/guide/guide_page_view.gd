@@ -310,8 +310,6 @@ func _fill_setting(where: String) -> void:
 		return
 	for group: int in range(settings.size()):
 		var setting: GuideSetting = settings[group]
-		if setting == preview_setting:
-			continue
 		if group > 0:
 			var gap := Control.new()
 			gap.custom_minimum_size.x = 24.0
