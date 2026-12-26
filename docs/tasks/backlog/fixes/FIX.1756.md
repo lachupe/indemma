@@ -54,3 +54,7 @@ Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics
 - source: <storage>/bugfix-1226/review-1756-9d9382f58a.md
 - holders: indemma-reviewer
 - recorded_by: 64b7a994-05e7-4325-9ca1-d27dbb25f694
+
+## Note 2026-12-26
+
+26 Dec, pushed, not closed: fix/1756-doorway-onto-nothing-1226 @ 9d9382f58a (on 1225j). Review HOLD on acceptance 2: 254 level-side ways unverified; 116597 W and E cut no hole in the shown copy. The Fixes trailer at 871a899ff8 must not reach the landing.
