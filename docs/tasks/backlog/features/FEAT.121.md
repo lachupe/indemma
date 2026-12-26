@@ -6,11 +6,12 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.121"
 owner: "Testing track"
-implementers: ["Testing track"]
 stage: "in-progress"
 branch: "feat/121-shared-input"
 worktree: "mume3d-feat-121"
 assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-121", "branch": "feat/121-shared-input", "started": "2026-12-26T11:46:57Z"}
+implementers: ["Testing track", "indemma-fixer subagent 5301a4d6"]
+review: {"reviewer": "indemma-reviewer subagent 91f4b2b2", "day": "2026-12-26", "sha": "4dabb4c79cb2", "verdict": "land", "check": ["shared_input_smoke", "menu_smoke"], "remaining": "Live play test with a classic client + Indemma on one character", "source": "subagent 91f4b2b2-7564-4527-9e95-feb82a5fa5cf", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.121 — Shared input: a classic client and Indemma play one character together
@@ -90,3 +91,14 @@ Proposed TODO / changelog text: none yet
 ## Part 1 (MMapper) 2026-12-26
 
 Implemented MMapper shared-input mode on https://github.com/lachupe/MMapper.git feat/121-shared-input @ 30c165e5c833d50a3df376724a2505038c6f85e4: shared role alongside driving/observing, bidirectional live downstream handover (telnet-first, frontend-first, last-quitter), MMapper.Input.Echo with source and non-password guard, > <cmd> echo to classic client (connection.echoFrontendToClient, default on). 6/6 QtTest suites (TestConfigReset, TestProxy, TestFrontend, ProtocolVocab, TestSharedInput, TestSession) passed under ASan/UBSan/LSan; fresh independent review verdict: LAND (subagent ce050cc8). Next: Part 2 in Indemma (protocol spec, shared role + Input.Echo consumer, shared-mode layout).
+
+## Independent review 2026-12-26 · 4dabb4c79cb2 · indemma-reviewer subagent 91f4b2b2
+
+- reviewer: indemma-reviewer subagent 91f4b2b2
+- day: 2026-12-26
+- sha: 4dabb4c79cb2
+- verdict: land
+- check: shared_input_smoke, menu_smoke
+- remaining: Live play test with a classic client + Indemma on one character
+- source: subagent 91f4b2b2-7564-4527-9e95-feb82a5fa5cf
+- recorded_by: unregistered
