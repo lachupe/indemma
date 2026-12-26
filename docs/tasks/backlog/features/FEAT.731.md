@@ -16,10 +16,10 @@ deep_check: "the same plan with a planted window that keeps its old list"
 ## Goal and scope
 
 Request: the user, 2026-12-21: "Review all tests in the project ... Optimize, retire, find uncovered places (check bugreports from before)". Proposed by the Tests session from that review.
-Order, the user, 2026-12-22: "Window test first", to the question "Build the play-through test before the window test (FEAT.711)?" (recommended was the play-through; answered in the session "Wrapping up"). So FEAT.711 is built first, this after it.
+Order, the user, 2026-12-22: "Window test first", to the question "Build the play-through test before the window test (FEAT.711)?" (recommended was the play-through; answered in the session "Wrapping up"). Superseded 2026-12-26: the user replied `"2 go"` to proceeding with FEAT.731 ahead of FEAT.711.
 Outcome: one test plays a short session from end to end, without the real MUME: log in, look at what is carried and worn, sell and buy one thing, rent, log in again. After each step every open window shows the state of now, nothing of the session before.
 Out of scope: windows that do not fit the screen (FEAT.711); an unattended login to the real MUME (its rules forbid it, FEAT.707).
-Depends on: FEAT.711 (built first, by the user's order); FEAT.707 on main (the play server and its stand-in of MUME).
+Depends on: FEAT.707 on main (the play server and its stand-in of MUME). (Order hold on FEAT.711 superseded 2026-12-26 by user `"2 go"`.)
 Constraints: ADR 0021 (a rule, no recorded pictures).
 
 Fact and owner: none
@@ -44,9 +44,9 @@ A plan of the play server (`tools/play_tests/`), run by `tools/play_server.py ch
 
 ## Handoff / resume
 
-Updated: 2026-12-22
+Updated: 2026-12-26
 Commit: none
-Implemented: nothing
-Validation: none
-Next action: none until FEAT.711 is built; then refine and pick up
-Blockers / unverified: FEAT.707 is not on main yet
+Implemented: starting on branch `feat/731-play-through-1226` (worktree `mume3d-play-731`)
+Validation: none yet
+Next action: implement `lacks` assertion, stand-in worn/Rover/bare-`info`, `tools/play_tests/play-through.txt`, and `tests/test_play_server.py`, then run against `vast-9950x` with planted-fault proof
+Blockers / unverified: none (FEAT.707 is on main; FEAT.711 order hold superseded 2026-12-26 by user `"2 go"`)
