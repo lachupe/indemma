@@ -7,6 +7,7 @@ import numpy as np
 
 from tools.blender import glb_share_picture
 from tools.house_lab import havens_small as small
+from tools.house_lab import rivendell_landmarks
 
 WORLD = small.ROOT / "data/world"
 OUT = small.ROOT / "assets/house_parts/small_towns"
@@ -25,6 +26,7 @@ def glb_colours(document, binary):
 class HavensMiniatureLandmarks(unittest.TestCase):
     def test_installed_lods_keep_lighthouse_and_glazed_roof_colours_within_budget(self):
         roofs = json.loads((small.ROOT / "data/house_kit/elven_roofs.json").read_text())["roofs"]
+        stand_ins = json.loads((small.ROOT / "data/render/model_stand_ins.json").read_text())["models"]
         assets = {}
         for half, space in small.LIGHTHOUSE_SPACES.items():
             previous = float("inf")
@@ -33,6 +35,7 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                 doc, binary = glb_share_picture.read(path.read_bytes())
                 extras = doc["asset"]["extras"]
                 self.assertEqual(extras["lighthouse"], space)
+                self.assertEqual(extras["vessels"], small.harbour_vessels_meta(half))
                 self.assertEqual(len(doc["meshes"][0]["primitives"]), 1)
                 count = doc["accessors"][3]["count"] // 3
                 self.assertLess(count, previous, path.name)
@@ -40,6 +43,16 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                 self.assertLessEqual(count, (small.LOD0_LIMIT, small.LOD1_LIMIT, small.LOD2_LIMIT)[lod])
                 colours = glb_colours(doc, binary)
                 self.assertTrue(np.any(np.all(np.isclose(colours, small.havens_beacons.CRYSTAL), axis=1)), path.name)
+                if lod < 2:
+                    wanted_colours = (
+                        (small.WHITE_SHIP, small.SAIL_WHITE, small.SHIP_GOLD)
+                        if half == "harlond"
+                        else (small.SAIL_CREAM, small.BOAT_WOOD, small.WHITE_SHIP, small.SHIP_PATCH)
+                    )
+                    for col in wanted_colours:
+                        self.assertTrue(np.any(np.all(np.isclose(colours, col), axis=1)), (path.name, col))
+                res_path = f"res://assets/house_parts/small_towns/{path.name}"
+                self.assertEqual(stand_ins[res_path], rivendell_landmarks.model_stand_in_row(path, "block"), path.name)
                 for rid in extras["glazed_halls"]:
                     self.assertTrue(np.any(np.all(np.isclose(colours, small.srgb_hex(small.glass_colour())), axis=1)), path.name)
                     if lod < 2:
@@ -81,6 +94,47 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                 x1, z1 = small.town_to_bed(data, q["x1"], q["z1"])
                 self.assertFalse(overlaps(tower, (x0, z0, x1, z1)), (half, q["id"]))
         self.assertGreater(heights["harlond"], heights["forlond"])
+
+    def test_harbour_vessels_sit_clear_of_lighthouses_buildings_and_stay_inside_bed(self):
+        if not (WORLD / "frame_land.bin").is_file():
+            self.skipTest("no baked frame land")
+        for half in small.LIGHTHOUSE_SPACES:
+            data = small.load_havens_data(WORLD, half)
+            lcx, lcz, lrad, _, _ = small.lighthouse_geometry(data)
+            tower = (lcx - lrad, lcz - lrad, lcx + lrad, lcz + lrad)
+            specs = small.harbour_vessel_specs(half)
+            quays_by_id = {}
+            for q in data["quays"]:
+                qx0, qz0 = small.town_to_bed(data, q["x0"], q["z0"])
+                qx1, qz1 = small.town_to_bed(data, q["x1"], q["z1"])
+                quays_by_id[q["id"]] = (qx0, qz0, qx1, qz1)
+            for v in specs["water"]:
+                hx = v["half_beam"] if v["axis"] == "z" else v["half_len"]
+                hz = v["half_len"] if v["axis"] == "z" else v["half_beam"]
+                box = (v["cx"] - hx, v["cz"] - hz, v["cx"] + hx, v["cz"] + hz)
+                self.assertGreaterEqual(box[0], -small.BED_HALF, (half, v["name"]))
+                self.assertLessEqual(box[2], small.BED_HALF, (half, v["name"]))
+                self.assertGreaterEqual(box[1], -small.BED_HALF, (half, v["name"]))
+                self.assertLessEqual(box[3], small.BED_HALF, (half, v["name"]))
+                self.assertFalse(overlaps(tower, box), (half, v["name"]))
+                for x in np.linspace(box[0], box[2], 5):
+                    for z in np.linspace(box[1], box[3], 5):
+                        tx, tz = small.bed_to_town(data, float(x), float(z))
+                        self.assertEqual(small.sample_frame_land(data["fl"], tx, tz)[2], 2, (half, v["name"], x, z))
+                for b in data["buildings"]:
+                    x0, z0, x1, z1, *_ = small.hall_parts(b, data)
+                    self.assertFalse(overlaps(box, (x0 - .05, z0 - .05, x1 + .05, z1 + .05)), (half, v["name"], b["id"]))
+                for qid, qbox in quays_by_id.items():
+                    self.assertFalse(overlaps(box, qbox), (half, v["name"], qid))
+            for v in specs["quay"]:
+                hx = v["half_beam"] if v["axis"] == "z" else v["half_len"]
+                hz = v["half_len"] if v["axis"] == "z" else v["half_beam"]
+                box = (v["cx"] - hx, v["cz"] - hz, v["cx"] + hx, v["cz"] + hz)
+                qbox = quays_by_id[v["quay_id"]]
+                self.assertTrue(
+                    qbox[0] < box[0] < box[2] < qbox[2] and qbox[1] < box[1] < box[3] < qbox[3],
+                    (half, v["name"], box, qbox),
+                )
 
 
 if __name__ == "__main__":

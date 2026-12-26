@@ -43,6 +43,14 @@ ROOF_SLATES = (
 )
 WATER_SEA = np.array([0.24, 0.34, 0.40], dtype=np.float64)
 WATER_LAKE = np.array([0.27, 0.37, 0.42], dtype=np.float64)
+WHITE_SHIP = np.array([0.93, 0.92, 0.89], dtype=np.float64)
+WHITE_DECK = np.array([0.78, 0.79, 0.77], dtype=np.float64)
+SAIL_WHITE = np.array([0.96, 0.95, 0.91], dtype=np.float64)
+SAIL_CREAM = np.array([0.91, 0.88, 0.79], dtype=np.float64)
+BOAT_WOOD = np.array([0.46, 0.35, 0.24], dtype=np.float64)
+BOAT_DECK = np.array([0.60, 0.50, 0.36], dtype=np.float64)
+SHIP_GOLD = np.array([0.82, 0.67, 0.30], dtype=np.float64)
+SHIP_PATCH = np.array([0.36, 0.26, 0.17], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
@@ -513,6 +521,206 @@ def add_quays(builder: MeshBuilder, data: dict) -> None:
         builder.add_box(x0, 0.0, z0, x1, by + 0.08, z1, QUAY_STONE * 0.92, QUAY_STONE)
 
 
+def harbour_vessels_meta(half: str) -> list[str]:
+    if half == "harlond":
+        return ["white_ship_1707"]
+    return ["fishing_boat_1725", "shipyard_1728", "shipyard_1729", "small_boats_1721"]
+
+
+def harbour_vessel_specs(half: str) -> dict:
+    if half == "harlond":
+        return {
+            "water": [
+                {"name": "white_ship_1707", "cx": -4.32, "cz": -0.70, "half_len": 0.98, "half_beam": 0.26, "axis": "z"},
+            ],
+            "quay": [],
+        }
+    return {
+        "water": [
+            {"name": "fishing_boat_1725", "cx": 0.82, "cz": 2.86, "half_len": 0.54, "half_beam": 0.18, "axis": "x"},
+            {"name": "small_boat_1721_a", "cx": 1.48, "cz": 1.98, "half_len": 0.17, "half_beam": 0.075, "axis": "z"},
+            {"name": "small_boat_1721_b", "cx": 1.92, "cz": 2.02, "half_len": 0.16, "half_beam": 0.07, "axis": "z"},
+            {"name": "small_boat_1721_c", "cx": 1.82, "cz": 2.58, "half_len": 0.18, "half_beam": 0.08, "axis": "z"},
+            {"name": "shipyard_1729_launched", "cx": -1.62, "cz": 3.68, "half_len": 0.28, "half_beam": 0.12, "axis": "x"},
+        ],
+        "quay": [
+            {"name": "shipyard_1728_repair", "quay_id": "1728", "cx": -0.83, "cz": 2.84, "half_len": 0.30, "half_beam": 0.14, "axis": "x"},
+            {"name": "shipyard_1729_ribcage", "quay_id": "1729", "cx": -1.65, "cz": 2.86, "half_len": 0.32, "half_beam": 0.14, "axis": "x"},
+        ],
+    }
+
+
+def add_boat_hull(
+    builder: MeshBuilder,
+    cx: float,
+    cz: float,
+    half_len: float,
+    half_beam: float,
+    y0: float,
+    y1: float,
+    hull_col: np.ndarray,
+    deck_col: np.ndarray,
+    axis: str = "z",
+) -> None:
+    def ring(hl: float, hb: float, y: float) -> list[np.ndarray]:
+        if axis == "z":
+            pts = (
+                (cx, cz - hl),
+                (cx - hb, cz - hl * 0.56),
+                (cx - hb, cz + hl * 0.56),
+                (cx, cz + hl),
+                (cx + hb, cz + hl * 0.56),
+                (cx + hb, cz - hl * 0.56),
+            )
+        else:
+            pts = (
+                (cx - hl, cz),
+                (cx - hl * 0.56, cz + hb),
+                (cx + hl * 0.56, cz + hb),
+                (cx + hl, cz),
+                (cx + hl * 0.56, cz - hb),
+                (cx - hl * 0.56, cz - hb),
+            )
+        return [np.array([px, y, pz], dtype=np.float64) for px, pz in pts]
+
+    bot = ring(half_len * 0.86, half_beam * 0.78, y0)
+    top = ring(half_len, half_beam, y1)
+    builder.add_fan(top, deck_col)
+    for i in range(len(top)):
+        j = (i + 1) % len(top)
+        builder.add_fan([bot[i], bot[j], top[j], top[i]], hull_col)
+
+
+def add_mast_sail(
+    builder: MeshBuilder,
+    mx: float,
+    mz: float,
+    y0: float,
+    top_y: float,
+    mast_r: float,
+    yard_y: float,
+    yard_half: float,
+    sail_h: float,
+    sail_billow: float,
+    mast_col: np.ndarray,
+    sail_col: np.ndarray,
+    axis: str = "x",
+    lateen: bool = False,
+) -> None:
+    builder.add_box(mx - mast_r, y0, mz - mast_r, mx + mast_r, top_y, mz + mast_r, mast_col)
+    yr = max(0.010, mast_r * 0.55)
+    thick = max(0.016, sail_billow * 0.5)
+    if lateen:
+        s0 = mz - yard_half
+        s1 = mz + yard_half
+        y_lo = yard_y - sail_h
+        builder.add_box(mx - yr, yard_y - yr, s0, mx + yr, yard_y + yr * 1.6, s1, mast_col)
+        builder.add_box(mx + mast_r, y_lo, s0 + 0.02, mx + mast_r + thick, yard_y - 0.02, s1 - 0.02, sail_col)
+        return
+    if axis == "x":
+        builder.add_box(mx - yard_half, yard_y - yr, mz - yr, mx + yard_half, yard_y + yr, mz + yr, mast_col)
+        builder.add_box(
+            mx - yard_half * 0.90,
+            yard_y - sail_h,
+            mz + mast_r,
+            mx + yard_half * 0.90,
+            yard_y - yr * 0.5,
+            mz + mast_r + thick,
+            sail_col,
+        )
+    else:
+        builder.add_box(mx - yr, yard_y - yr, mz - yard_half, mx + yr, yard_y + yr, mz + yard_half, mast_col)
+        builder.add_box(
+            mx + mast_r,
+            yard_y - sail_h,
+            mz - yard_half * 0.90,
+            mx + mast_r + thick,
+            yard_y - yr * 0.5,
+            mz + yard_half * 0.90,
+            sail_col,
+        )
+
+
+def _quay_top(data: dict, quay_id: str) -> float:
+    for q in data["quays"]:
+        if q["id"] == quay_id:
+            x0, z0 = town_to_bed(data, q["x0"], q["z0"])
+            x1, z1 = town_to_bed(data, q["x1"], q["z1"])
+            return max(0.06, ground_height(data, 0.5 * (x0 + x1), 0.5 * (z0 + z1))) + 0.08
+    return 0.14
+
+
+def add_harbour_vessels(builder: MeshBuilder, data: dict, lod: int) -> None:
+    if data["half"] == "harlond":
+        spec = harbour_vessel_specs("harlond")["water"][0]
+        cx, cz = spec["cx"], spec["cz"]
+        add_boat_hull(builder, cx, cz, spec["half_len"], spec["half_beam"], 0.0, 0.22, WHITE_SHIP, WHITE_DECK, axis="z")
+        builder.add_box(cx - 0.19, 0.20, -1.62, cx + 0.19, 0.26, -1.12, WHITE_SHIP, WHITE_DECK)
+        builder.add_box(cx - 0.19, 0.20, -0.24, cx + 0.19, 0.26, 0.22, WHITE_SHIP, WHITE_DECK)
+        if lod == 0:
+            builder.add_box(cx - 0.06, 0.20, 0.18, cx + 0.06, 0.36, 0.32, WHITE_SHIP)
+            builder.add_box(cx - 0.05, 0.34, 0.28, cx + 0.05, 0.48, 0.40, WHITE_SHIP)
+            builder.add_box(cx - 0.032, 0.42, 0.38, cx + 0.032, 0.48, 0.44, SHIP_GOLD)
+            for bz in (-0.82, -0.58):
+                builder.add_box(cx + spec["half_beam"], 0.16, bz - 0.04, -3.84, 0.20, bz + 0.04, WHITE_DECK)
+        else:
+            builder.add_box(cx - 0.055, 0.20, 0.20, cx + 0.055, 0.46, 0.38, WHITE_SHIP)
+            builder.add_box(cx - 0.032, 0.41, 0.36, cx + 0.032, 0.47, 0.43, SHIP_GOLD)
+        add_mast_sail(builder, cx, -0.70, 0.20, 1.04, 0.024, 0.72, 0.34, 0.34, 0.04, WHITE_SHIP, SAIL_WHITE, axis="x")
+        builder.add_box(cx - 0.03, 1.03, -0.73, cx + 0.03, 1.08, -0.67, SHIP_GOLD)
+        add_mast_sail(builder, cx, 0.02, 0.20, 0.88, 0.020, 0.62, 0.26, 0.26, 0.036, WHITE_SHIP, SAIL_WHITE, axis="x")
+        if lod == 0:
+            builder.add_box(cx - 0.18, 0.76, 0.008, cx + 0.18, 0.785, 0.032, WHITE_SHIP)
+            builder.add_box(cx - 0.16, 0.66, 0.036, cx + 0.16, 0.76, 0.056, SAIL_WHITE)
+        add_mast_sail(builder, cx, -1.36, 0.20, 0.78, 0.018, 0.72, 0.21, 0.36, 0.036, WHITE_SHIP, SAIL_WHITE, lateen=True)
+        return
+
+    specs = harbour_vessel_specs("forlond")
+    fish = specs["water"][0]
+    add_boat_hull(builder, fish["cx"], fish["cz"], fish["half_len"], fish["half_beam"], 0.0, 0.18, BOAT_WOOD, BOAT_DECK, axis="x")
+    for mx, mh, sy, sh in (
+        (0.46, 0.64, 0.54, 0.24),
+        (0.70, 0.78, 0.66, 0.30),
+        (0.94, 0.76, 0.64, 0.28),
+        (1.18, 0.62, 0.52, 0.22),
+    ):
+        add_mast_sail(builder, mx, fish["cz"], 0.16, mh, 0.016, sy, 0.14, sh, 0.032, BOAT_WOOD, SAIL_CREAM, axis="z")
+    if lod == 0:
+        for sz in (-1.0, 1.0):
+            builder.add_box(0.48, 0.12, fish["cz"] + sz * 0.165 - 0.015, 1.16, 0.21, fish["cz"] + sz * 0.165 + 0.015, SHIP_PATCH)
+
+    qy28 = _quay_top(data, "1728")
+    r28 = specs["quay"][0]
+    add_boat_hull(builder, r28["cx"], r28["cz"], r28["half_len"], r28["half_beam"], qy28, qy28 + 0.18, WHITE_SHIP, WHITE_DECK, axis="x")
+    builder.add_box(r28["cx"] - 0.11, qy28 + 0.06, r28["cz"] + 0.125, r28["cx"] + 0.09, qy28 + 0.15, r28["cz"] + 0.16, SHIP_PATCH)
+    builder.add_box(r28["cx"] - 0.02, qy28 + 0.16, r28["cz"] - 0.02, r28["cx"] + 0.02, qy28 + 0.42, r28["cz"] + 0.02, WHITE_SHIP)
+    builder.add_box(-1.06, qy28, 3.02, -0.60, qy28 + 0.06, 3.16, BOAT_DECK)
+    for sx in (-1.04, -0.62):
+        builder.add_box(sx - 0.02, qy28 + 0.05, 3.04, sx + 0.02, qy28 + 0.26, 3.14, BOAT_DECK)
+    builder.add_box(-1.06, qy28 + 0.20, 3.02, -0.60, qy28 + 0.25, 3.16, BOAT_WOOD)
+
+    qy29 = _quay_top(data, "1729")
+    r29 = specs["quay"][1]
+    builder.add_box(r29["cx"] - 0.30, qy29, r29["cz"] - 0.035, r29["cx"] + 0.30, qy29 + 0.08, r29["cz"] + 0.035, BOAT_WOOD)
+    builder.add_box(r29["cx"] + 0.26, qy29 + 0.06, r29["cz"] - 0.03, r29["cx"] + 0.33, qy29 + 0.34, r29["cz"] + 0.03, WHITE_SHIP)
+    rib_offsets = (-0.22, -0.11, 0.0, 0.11, 0.22) if lod == 0 else (-0.20, 0.0, 0.20)
+    for dx in rib_offsets:
+        rx = r29["cx"] + dx
+        for sz in (-1.0, 1.0):
+            builder.add_box(rx - 0.018, qy29 + 0.06, r29["cz"] + sz * 0.10 - 0.022, rx + 0.018, qy29 + 0.22, r29["cz"] + sz * 0.10 + 0.022, BOAT_DECK)
+
+    launched = specs["water"][4]
+    add_boat_hull(builder, launched["cx"], launched["cz"], launched["half_len"], launched["half_beam"], 0.0, 0.15, WHITE_SHIP, WHITE_DECK, axis="x")
+
+    for spec, hull_c, deck_c, sail_c, mh in (
+        (specs["water"][1], WHITE_SHIP, WHITE_DECK, SAIL_WHITE, 0.44),
+        (specs["water"][2], BOAT_WOOD, BOAT_DECK, SAIL_CREAM, 0.42),
+        (specs["water"][3], WHITE_SHIP, WHITE_DECK, SAIL_WHITE, 0.48),
+    ):
+        add_boat_hull(builder, spec["cx"], spec["cz"], spec["half_len"], spec["half_beam"], 0.0, 0.11, hull_c, deck_c, axis="z")
+        add_mast_sail(builder, spec["cx"], spec["cz"], 0.10, mh, 0.013, mh - 0.08, 0.095, 0.18, 0.026, hull_c, sail_c, axis="x")
+
+
 def add_harbour_wall(builder: MeshBuilder, data: dict) -> None:
     h = 0.42
     t = 0.16
@@ -664,6 +872,7 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
     add_ground_grid(b, data, steps)
     if lod < 2:
         add_quays(b, data)
+        add_harbour_vessels(b, data, lod)
     add_harbour_wall(b, data)
     add_buildings(b, data, lod)
     add_lighthouse(b, data, lod)
@@ -717,7 +926,8 @@ def main() -> int:
         fp = input_fingerprint(h)
         extras = {"havens_small_fingerprint": fp, "half": h, "buildings": len(data["buildings"]),
                   "lighthouse": data["lighthouse"]["space"],
-                  "glazed_halls": [b["id"] for b in data["buildings"] if b["glazing"]]}
+                  "glazed_halls": [b["id"] for b in data["buildings"] if b["glazing"]],
+                  "vessels": harbour_vessels_meta(h)}
         r0 = write_glb(out_dir / f"havens_{h}.glb", build_lod(data, 0), extras)
         r1 = write_glb(out_dir / f"havens_{h}_LOD1.glb", build_lod(data, 1), extras)
         r2 = write_glb(out_dir / f"havens_{h}_LOD2.glb", build_lod(data, 2), extras)
