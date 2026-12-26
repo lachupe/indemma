@@ -2879,7 +2879,105 @@
 		"mume:12739953": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Golden Perch (17708, shire), a building: proofreading class A1 (I1), \"Golden Perch Inn\"; roofed and indoors."
+			"suppress": [
+				"sign_trade",
+				"counter",
+				"produce",
+				"barrel"
+			],
+			"hand": [
+				{
+					"prop": "counter",
+					"pieces": [
+						"sp4_golden_perch_bar"
+					],
+					"anchor": "floor",
+					"at": [
+						0.0,
+						6.45
+					],
+					"facing": 180.0,
+					"height": 1.42,
+					"tint": "none",
+					"evidence": "FEAT.633 (17708 The Golden Perch): \"They serve the best beer in the East Farthing\" — celebrated north inn bar with brass-hooped casks."
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_golden_perch_sign"
+					],
+					"anchor": "wall",
+					"side": "west",
+					"along": 0.5,
+					"off": 0.61,
+					"up": 2.25,
+					"facing": 0.0,
+					"height": 0.92,
+					"tint": "none",
+					"evidence": "FEAT.633 (17708 The Golden Perch): \"A sign is attached to the wall here.\""
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						-3.6,
+						1.8
+					],
+					"facing": 25.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (17708 The Golden Perch): \"you hear all sorts of stories being told by the merry hobbits.\""
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						3.6,
+						1.8
+					],
+					"facing": 155.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (17708 The Golden Perch): second storytelling table for merry hobbits."
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						-3.6,
+						-3.2
+					],
+					"facing": 60.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (17708 The Golden Perch): third storytelling table clear of south doorway."
+				},
+				{
+					"prop": "barrel",
+					"pieces": [
+						"sp4_golden_perch_cask_stack"
+					],
+					"anchor": "floor",
+					"at": [
+						5.6,
+						-4.6
+					],
+					"facing": 315.0,
+					"height": 1.24,
+					"tint": "none",
+					"evidence": "FEAT.633 (17708 The Golden Perch): stacked brass-hooped East Farthing beer casks in SE corner."
+				}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Golden Perch (17708, shire), a building: proofreading class A1 (I1), \"Golden Perch Inn\"; roofed and indoors. FEAT.633 (2026-12-26): celebrated bar, golden perch wall sign, three storytelling hobbit tables, and cask stack keeping south door clear."
 		},
 		"mume:1275396": {
 			"add": ["bridge:stone@north"],
@@ -7315,6 +7413,657 @@
 				{"prop": "rubble", "pieces": ["sp3_ruined_roof_collapse"], "anchor": "floor", "at": [-4.8, -4.8], "facing": 45.0, "height": 1.576, "tint": "none", "evidence": "by hand: FEAT.633 (Ruined Farmhouse 119168, 2026-12-26): \"The building's straw roof portion fell in a little corner, leaving that area exposed to the elements, but its stone walls are still standing.\""}
 			],
 			"note": "FEAT.633 Ruined Farmhouse (119168): mannish_ruined stone walls, earth floor, timber roof override (straw thatch collapse), small oak table, two straw pallets, collapsed corner rafters and rubble."
+		},
+		"mume:2154865": {
+			"curated": true,
+			"suppress": [
+				"bed",
+				"bedroll",
+				"weapon_rack"
+			],
+			"hand": [
+				{
+					"prop": "bedroll",
+					"pieces": [
+						"sp4_rohan_guard_bunks"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.4,
+						5.2
+					],
+					"facing": 180.0,
+					"height": 0.78,
+					"tint": "none",
+					"evidence": "FEAT.633 (96168 Inside the Watchtower): \"The interior is furnished sparsely for the use of a few soldiers, with two beds in the corner.\""
+				},
+				{
+					"prop": "weapon_rack",
+					"pieces": [
+						"sp4_rohan_watch_rack"
+					],
+					"anchor": "floor",
+					"at": [
+						-6.95,
+						-3.6
+					],
+					"facing": 90.0,
+					"height": 1.65,
+					"tint": "none",
+					"evidence": "FEAT.633 (96168 Inside the Watchtower): crude guard post spear and shield rack along west wall, clear of south door, east door, and NE stairs."
+				}
+			],
+			"note": "FEAT.633 Rohan Watchtower ground floor (96168): finish_old_brick walls, two sparse soldiers' beds in NW corner, crude spear and shield rack along west wall; south/east doors and NE stairs kept clear."
+		},
+		"mume:12564833": {
+			"curated": true,
+			"suppress": [
+				"crate",
+				"chest"
+			],
+			"hand": [
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_watchtower_arrow_slit"
+					],
+					"anchor": "wall",
+					"side": "north",
+					"along": 0.42,
+					"off": 0.61,
+					"up": 1.45,
+					"facing": 0.0,
+					"height": 1.55,
+					"tint": "none",
+					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): \"Peering out from the arrow slits, would show why its builders chose this particular spot for the watchtower.\""
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_watchtower_arrow_slit"
+					],
+					"anchor": "wall",
+					"side": "west",
+					"along": 0.5,
+					"off": 0.61,
+					"up": 1.45,
+					"facing": 0.0,
+					"height": 1.55,
+					"tint": "none",
+					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): west arrow slit watching the mountain approach."
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_watchtower_arrow_slit"
+					],
+					"anchor": "wall",
+					"side": "south",
+					"along": 0.5,
+					"off": 0.61,
+					"up": 1.45,
+					"facing": 0.0,
+					"height": 1.55,
+					"tint": "none",
+					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): south arrow slit overlooking the road."
+				},
+				{
+					"prop": "crate",
+					"pieces": [
+						"sp4_watchtower_lookout_post"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.8,
+						5.4
+					],
+					"facing": 135.0,
+					"height": 1.1516,
+					"tint": "none",
+					"evidence": "FEAT.633 (96169 Top Floor of the Watchtower): lookout gear chest with quiver, rope, and signal horn in NW corner clear of NE stairs."
+				}
+			],
+			"note": "FEAT.633 Rohan Watchtower top floor (96169): finish_old_brick walls, three brick arrow slits on north/west/south walls, lookout gear chest in NW corner clear of NE stairs."
+		},
+		"mume:9761161": {
+			"curated": true,
+			"suppress": [
+				"lamp",
+				"chair",
+				"column"
+			],
+			"hand": [
+				{
+					"prop": "column",
+					"pieces": [
+						"sp4_meeting_support_beam"
+					],
+					"anchor": "floor",
+					"at": [
+						3.2,
+						3.2
+					],
+					"facing": 0.0,
+					"height": 4.35,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): \"Several of the support beams have been placed throughout the room and along the walls\"."
+				},
+				{
+					"prop": "column",
+					"pieces": [
+						"sp4_meeting_support_beam"
+					],
+					"anchor": "floor",
+					"at": [
+						-3.2,
+						-3.2
+					],
+					"facing": 0.0,
+					"height": 4.35,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): second younger pale-timber support beam."
+				},
+				{
+					"prop": "lamp",
+					"pieces": [
+						"sp4_meeting_wall_lantern"
+					],
+					"anchor": "wall",
+					"side": "east",
+					"along": 0.5,
+					"off": 0.62,
+					"up": 2.15,
+					"facing": 0.0,
+					"height": 0.72,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): \"lanterns are hung around the room to light it during the dark hours.\""
+				},
+				{
+					"prop": "lamp",
+					"pieces": [
+						"sp4_meeting_wall_lantern"
+					],
+					"anchor": "wall",
+					"side": "south",
+					"along": 0.5,
+					"off": 0.62,
+					"up": 2.15,
+					"facing": 0.0,
+					"height": 0.72,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): south-wall hanging lantern lighting the added timber room."
+				},
+				{
+					"prop": "chair",
+					"pieces": [
+						"sp4_meeting_thrown_chairs"
+					],
+					"anchor": "floor",
+					"at": [
+						2.8,
+						-3.4
+					],
+					"facing": 35.0,
+					"height": 0.98,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): \"A few chairs are thrown about the room carelessly, as if perhaps their occupants had to leave in a hurry.\""
+				},
+				{
+					"prop": "chair",
+					"pieces": [
+						"sp4_meeting_thrown_chairs"
+					],
+					"anchor": "floor",
+					"at": [
+						5.4,
+						1.4
+					],
+					"facing": 250.0,
+					"height": 0.98,
+					"tint": "none",
+					"evidence": "FEAT.633 (96170 Meeting Room): second group of overturned and askew meeting chairs clear of west and north doors."
+				}
+			],
+			"note": "FEAT.633 Rohan Watchtower Meeting Room (96170): younger pale-timber support beams, hanging wall lanterns, and carelessly overturned chairs keeping west and north doorways clear."
+		},
+		"mume:9949632": {
+			"curated": true,
+			"suppress": [
+				"chest",
+				"wall_painting",
+				"shelf"
+			],
+			"hand": [
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_closet_nailed_window"
+					],
+					"anchor": "wall",
+					"side": "east",
+					"along": 0.5,
+					"off": 0.61,
+					"up": 2.35,
+					"facing": 0.0,
+					"height": 1.05,
+					"tint": "none",
+					"evidence": "FEAT.633 (96171 Storage Closet): \"The window itself has been painted over and nailed shut to avoid unwanted visitors.\""
+				},
+				{
+					"prop": "shelf",
+					"pieces": [
+						"sp4_closet_rohan_maps"
+					],
+					"anchor": "floor",
+					"at": [
+						7.1,
+						0.0
+					],
+					"facing": 270.0,
+					"height": 1.35,
+					"tint": "none",
+					"evidence": "FEAT.633 (96171 Storage Closet): \"A few maps of Rohan and the surroundings have been placed carefully along the eastern wall below a small window.\""
+				},
+				{
+					"prop": "chest",
+					"pieces": [
+						"sp4_closet_wooden_chest"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.6,
+						5.2
+					],
+					"facing": 145.0,
+					"height": 0.72,
+					"tint": "none",
+					"evidence": "\"A simple wooden chest is here.\" FEAT.633 (96171 Storage Closet): neat wooden storage chest in NW corner."
+				}
+			],
+			"note": "FEAT.633 Rohan Watchtower Storage Closet (96171): painted-shut nailed east window above maps of Rohan ledge, simple wooden chest in NW corner, south doorway clear."
+		},
+		"mume:11188162": {
+			"curated": true,
+			"suppress": [
+				"table",
+				"chair",
+				"lamp"
+			],
+			"hand": [
+				{
+					"prop": "lamp",
+					"pieces": [
+						"sp4_forsaken_huge_lantern"
+					],
+					"anchor": "ceiling",
+					"at": [
+						1.5,
+						-1.2
+					],
+					"drop": 0.0,
+					"facing": 0.0,
+					"height": 1.45,
+					"tint": "none",
+					"evidence": "FEAT.633 (117057 Forsaken Inn): \"A huge lantern hanging from the ceiling throws a flickering light all around the room.\""
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_forsaken_long_table"
+					],
+					"anchor": "floor",
+					"at": [
+						4.6,
+						2.2
+					],
+					"facing": 90.0,
+					"height": 0.98,
+					"tint": "none",
+					"evidence": "FEAT.633 (117057 Forsaken Inn): \"Three long tables and plenty of wooden chairs cover the floor.\""
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_forsaken_long_table"
+					],
+					"anchor": "floor",
+					"at": [
+						3.2,
+						-4.4
+					],
+					"facing": 0.0,
+					"height": 0.98,
+					"tint": "none",
+					"evidence": "FEAT.633 (117057 Forsaken Inn): second long weathered oak tavern table with six chairs."
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_forsaken_long_table"
+					],
+					"anchor": "floor",
+					"at": [
+						-3.8,
+						-4.4
+					],
+					"facing": 0.0,
+					"height": 0.98,
+					"tint": "none",
+					"evidence": "FEAT.633 (117057 Forsaken Inn): third long weathered oak tavern table with six chairs."
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_forsaken_hunting_trophy"
+					],
+					"anchor": "wall",
+					"side": "west",
+					"along": 0.45,
+					"off": 0.61,
+					"up": 2.15,
+					"facing": 0.0,
+					"height": 1.15,
+					"tint": "none",
+					"evidence": "FEAT.633 (117057 Forsaken Inn): \"decorated with hunting trophies of long-forgotten creatures.\""
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_forsaken_hunting_trophy"
+					],
+					"anchor": "wall",
+					"side": "east",
+					"along": 0.55,
+					"off": 0.61,
+					"up": 2.15,
+					"facing": 0.0,
+					"height": 1.15,
+					"tint": "none",
+					"evidence": "FEAT.633 (117057 Forsaken Inn): mounted horned beast trophy on east timber wall."
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_forsaken_hunting_trophy"
+					],
+					"anchor": "wall",
+					"side": "south",
+					"along": 0.5,
+					"off": 0.61,
+					"up": 2.15,
+					"facing": 0.0,
+					"height": 1.15,
+					"tint": "none",
+					"evidence": "FEAT.633 (117057 Forsaken Inn): mounted horned beast trophy on south timber wall."
+				}
+			],
+			"note": "FEAT.633 Forsaken Inn (117057): huge hanging wrought-iron ceiling lantern, three long tables with chairs, three mounted hunting trophies, north doorway kept clear."
+		},
+		"mume:9506489": {
+			"curated": true,
+			"suppress": [
+				"hearth",
+				"table",
+				"counter",
+				"sign_trade",
+				"produce",
+				"barrel"
+			],
+			"hand": [
+				{
+					"prop": "stove",
+					"pieces": [
+						"sp4_shire_stone_fireplace"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.4,
+						-5.4
+					],
+					"facing": 45.0,
+					"height": 2.35,
+					"tint": "none",
+					"evidence": "\"A large stone fireplace with a roaring fire warms the room.\" FEAT.633 (2482 The Green Dragon): \"The fire sparkles softly in the left corner.\""
+				},
+				{
+					"prop": "counter",
+					"pieces": [
+						"sp4_green_dragon_bar"
+					],
+					"anchor": "floor",
+					"at": [
+						-0.8,
+						6.45
+					],
+					"facing": 180.0,
+					"height": 1.48,
+					"tint": "none",
+					"evidence": "FEAT.633 (2482 The Green Dragon): \"The old bar stands on the right side... A small sign stands upright on the bar.\""
+				},
+				{
+					"prop": "column",
+					"pieces": [
+						"sp4_green_dragon_clock"
+					],
+					"anchor": "floor",
+					"at": [
+						-6.85,
+						2.4
+					],
+					"facing": 90.0,
+					"height": 2.45,
+					"tint": "none",
+					"evidence": "\"A huge clock is standing here.\" FEAT.633 (2482 The Green Dragon): carved walnut grandfather clock against west wall."
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						-2.8,
+						1.4
+					],
+					"facing": 20.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (2482 The Green Dragon): \"This large room is filled with lots of tables... empty cups of beer laying on their table.\""
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						2.6,
+						2.6
+					],
+					"facing": 75.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (2482 The Green Dragon): second round hobbit tavern table with beer mugs."
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						1.8,
+						-3.6
+					],
+					"facing": 140.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (2482 The Green Dragon): third round hobbit tavern table with beer mugs."
+				}
+			],
+			"note": "FEAT.633 The Green Dragon (2482): left-corner roaring stone fireplace, north-side old bar with upright sign, huge standing clock, three round hobbit tables with beer mugs, east door kept clear."
+		},
+		"mume:8255297": {
+			"curated": true,
+			"suppress": [
+				"hearth",
+				"notice",
+				"counter",
+				"chest",
+				"sign_trade"
+			],
+			"hand": [
+				{
+					"prop": "stove",
+					"pieces": [
+						"sp4_shire_stone_fireplace"
+					],
+					"anchor": "floor",
+					"at": [
+						-6.65,
+						0.8
+					],
+					"facing": 90.0,
+					"height": 2.35,
+					"tint": "none",
+					"evidence": "\"A large stone fireplace with a roaring fire warms the room.\" FEAT.633 (2480 The Ivy Bush Inn): warm stone hearth against west wall."
+				},
+				{
+					"prop": "counter",
+					"pieces": [
+						"sp4_ivy_bush_bar"
+					],
+					"anchor": "floor",
+					"at": [
+						0.0,
+						6.45
+					],
+					"facing": 180.0,
+					"height": 1.38,
+					"tint": "none",
+					"evidence": "FEAT.633 (2480 The Ivy Bush Inn): \"A small sign is nailed upon the bar.\""
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_free_peoples_board"
+					],
+					"anchor": "wall",
+					"side": "west",
+					"along": 0.78,
+					"off": 0.61,
+					"up": 1.35,
+					"facing": 0.0,
+					"height": 1.42,
+					"tint": "none",
+					"evidence": "FEAT.633 (2480 The Ivy Bush Inn): bulletin board entitled \"Board of the Free Peoples\" mounted on west wall."
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						-2.8,
+						-3.2
+					],
+					"facing": 40.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (2480 The Ivy Bush Inn): storytelling table for weary travellers and hobbits."
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						3.2,
+						2.8
+					],
+					"facing": 110.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (2480 The Ivy Bush Inn): second round hobbit tavern table clear of east and south doors."
+				}
+			],
+			"note": "FEAT.633 The Ivy Bush Inn (2480): roaring stone fireplace, polished oak bar with nailed front sign, Board of the Free Peoples wall bulletin board, two round hobbit tables, east and south doors clear."
+		},
+		"mume:12446398": {
+			"curated": true,
+			"suppress": [
+				"bed",
+				"bedroll",
+				"sign_trade",
+				"counter",
+				"produce",
+				"barrel"
+			],
+			"hand": [
+				{
+					"prop": "bedroll",
+					"pieces": [
+						"sp4_floating_log_bed_pipe"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.8,
+						5.4
+					],
+					"facing": 90.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (2664 The Floating Log): \"There is even a small bed with a pipe lying next to it\"."
+				},
+				{
+					"prop": "counter",
+					"pieces": [
+						"sp4_floating_log_bar"
+					],
+					"anchor": "floor",
+					"at": [
+						6.45,
+						2.4
+					],
+					"facing": 270.0,
+					"height": 1.32,
+					"tint": "none",
+					"evidence": "FEAT.633 (2664 The Floating Log): compact village bar for mixing drinks along east wall."
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"sp4_floating_log_sign"
+					],
+					"anchor": "wall",
+					"side": "north",
+					"along": 0.55,
+					"off": 0.61,
+					"up": 2.35,
+					"facing": 0.0,
+					"height": 0.86,
+					"tint": "none",
+					"evidence": "FEAT.633 (2664 The Floating Log): \"A carved wooden sign hangs here.\""
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"sp4_shire_tavern_table"
+					],
+					"anchor": "floor",
+					"at": [
+						-1.4,
+						2.4
+					],
+					"facing": 15.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "FEAT.633 (2664 The Floating Log): \"a few hobbits sitting nearby discussing everyday topics.\""
+				}
+			],
+			"note": "FEAT.633 The Floating Log (2664): small bed with pipe stool in NW corner, compact east bar, carved north wall sign, round hobbit table, south doorway kept clear."
 		}
 	},
 	"schema": 2,
