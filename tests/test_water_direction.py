@@ -61,6 +61,14 @@ class Direction(unittest.TestCase):
                 seen = down.get(seen)
                 self.assertNotEqual(seen, start, pairs)
 
+    def test_flags_that_close_a_loop_are_refused_and_the_cut_ends(self):
+        ring = [room("1", 2, 2, 30.0, exits=[("east", ["2"], ["FLOW"])]),
+                room("2", 3, 2, 30.0, exits=[("north", ["3"], ["FLOW"])]),
+                room("3", 3, 3, 30.0, exits=[("west", ["1"], ["FLOW"])])]
+        pairs, _, _ = course_of(ring)
+        self.assertLess(len(pairs), 3, pairs)
+        room_planes.cut_course({"1": 24.0, "2": 29.0, "3": 29.0}, {}, pairs, holds=[("1", "2", 0.5)])
+
     def test_two_inferences_that_meet_are_refused(self):
         rooms = stream([30.0] * 5)
         rooms[0]["desc"] = "The stream flows east."
@@ -94,7 +102,7 @@ class Falls(unittest.TestCase):
         report = {}
         floor = solve(rooms, self.levels, report=report)
         self.assertAlmostEqual(floor["3"], 29.0, delta=0.05, msg=str(floor))
-        self.assertEqual(report["course_left_with_its_land"], [["3"]], report)
+        self.assertEqual(report["course_left"], [["3"]], report)
 
     def test_a_stretch_whose_let_down_would_break_a_met_hold_is_left(self):
         levels = {"1": 24.0, "2": 29.0, "3": 29.0}
@@ -102,6 +110,19 @@ class Falls(unittest.TestCase):
         self.assertEqual((cut, left), ({}, [["2", "3"]]))
         cut, left = room_planes.cut_course(levels, {}, {("1", "2"), ("2", "3")})
         self.assertEqual((sorted(cut), left), (["2", "3"], []))
+
+    def test_a_room_kept_by_hand_below_gets_no_new_rise(self):
+        levels = {"1": 24.0, "2": 29.0, "3": 27.0}
+        cut, left = room_planes.cut_course(levels, {}, {("1", "2"), ("2", "3")}, keep={"3"})
+        self.assertEqual((cut, left), ({}, [["2"]]))
+
+    def test_an_order_of_the_solve_holds_the_water(self):
+        rooms = stream([24.0, 29.0], "The stream flows east.") + [room("9", 8, 9, 27.0, "FIELD")]
+        rooms[1]["exits"].append(("down", ["9"], []))
+        report = {}
+        floor = solve(rooms, {"1": 24.0, "2": 29.0}, report=report)
+        self.assertAlmostEqual(floor["2"], 29.0, delta=0.05, msg=str(floor))
+        self.assertEqual(report["course_left"], [["2"]], report)
 
     def test_a_fall_an_order_asks_along_the_course_is_kept(self):
         levels = {"1": 24.0, "2": 29.0, "3": 23.0}

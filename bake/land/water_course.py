@@ -168,7 +168,7 @@ def water_course(ids, rooms):
     near, by_way, flagged = water_near(sorted(ids, key=int), rooms)
     course = Course(near)
     for a, b in sorted(flagged, key=_order):
-        if not course.known(a, b):
+        if not course.known(a, b) and not course.reaches(b, a):
             course.down[a].add(b)
             course.up[b].add(a)
             course.why[(a, b)] = "flag"
