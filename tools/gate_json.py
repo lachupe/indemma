@@ -2,7 +2,7 @@
 """JSON between the gate scripts (AGT.7, FEAT.135): fields, not sentences to grep.
 
   tools/gate_json.py summary DIR --total N --cached N --wall S --waited S --incomplete 0|1 --line TEXT
-      DIR/results.txt (name code seconds [flag ...]) -> DIR/summary.json: passed, failed [names], noslot [names], total,
+      DIR/results.txt (name code seconds [flag ...]) -> DIR/summary.json: passed, failed [names], skipped [names], noslot [names], total,
       cached, wall, waited, incomplete, line (the sentence run_all.sh prints), logs. tests/run_all.sh calls it.
   tools/gate_json.py gate DIR --status N --wall S [--kind K] [--tests-line TEXT] [--changed N] [--dirty]
       -> DIR/gate.json beside gate.line: status (0 passed, 1 failed, 5 not ready, 75 no slot), verdict, line, logs, wall, kind, changed,
@@ -38,7 +38,8 @@ def summary(args) -> dict:
     rows = read_results(Path(args.dir) / "results.txt")
     flag = lambda row: row[3] if len(row) > 3 else ""
     return {
-        "passed": sum(1 for r in rows if len(r) > 1 and r[1] == "0"),
+        "passed": sum(1 for r in rows if len(r) > 1 and r[1] == "0" and flag(r) != "SKIPPED"),
+        "skipped": [r[0] for r in rows if flag(r) == "SKIPPED"],
         "failed": [r[0] for r in rows if len(r) > 1 and r[1] != "0" and flag(r) != "NOSLOT"],
         "noslot": [r[0] for r in rows if flag(r) == "NOSLOT"],
         "total": args.total, "cached": args.cached, "wall": args.wall, "waited": args.waited,

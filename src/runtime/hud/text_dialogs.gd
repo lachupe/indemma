@@ -10,6 +10,8 @@ var comms_drawer: CommsDrawer = null
 var skill_intel: SkillIntelWindow = null
 var track_pill := TrackPill.new()
 var unread_banner := UnreadBanner.new()
+var _hunting_active: bool = false
+var _hunting_info: Dictionary = {}
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -96,8 +98,12 @@ func _ready() -> void:
 			if (skill_intel != null and skill_intel.wanted) or not _in_fight():
 				open_intel(tab))
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
-			track_pill.show_hunting(active, info)
-			hud.queue_layout())
+			_hunting_active = active
+			_hunting_info = info
+			_sync_track_pill(readers.pk_switch, hud))
+	if readers.pk_switch != null:
+		readers.pk_switch.register(&"pursue_helper", func(_on: bool) -> void:
+			_sync_track_pill(readers.pk_switch, hud))
 
 	var windows: WindowRegistry = hud.menu.windows
 	windows.add("news", "News & global boards", open_news_section.bind(""), func() -> void: global_reader.close(), is_news_open)
@@ -233,6 +239,8 @@ func forget() -> void:
 		comms_drawer.close()
 	if skill_intel != null:
 		skill_intel.close()
+	_hunting_active = false
+	_hunting_info = {}
 	track_pill.hide()
 	unread_banner.dismiss()
 
@@ -299,3 +307,9 @@ func _prompt(prefix: String) -> void:
 	console_panel.focus_input()
 	console_panel.input.text = prefix
 	console_panel.input.caret_column = prefix.length()
+
+func _sync_track_pill(pk_switch: PkSwitch, hud: Hud) -> void:
+	var blocked: bool = pk_switch != null and pk_switch.active()
+	track_pill.show_hunting(_hunting_active and not blocked, {} if blocked else _hunting_info)
+	if hud != null:
+		hud.queue_layout()

@@ -14,7 +14,7 @@ static func onto_rock(holder: Node3D, rough: bool = false) -> void:
 		var picture: StandardMaterial3D = (quad.material if quad != null else null) as StandardMaterial3D
 		if quad == null or picture == null or picture.albedo_texture == null:
 			continue
-		if project(holder, panel.transform * quad.center_offset, quad.size, picture.albedo_texture, rough, picture.albedo_color.a):
+		if project(holder, panel.transform * quad.center_offset, quad.size * Vector2(holder.scale.x * panel.scale.x, holder.scale.y * panel.scale.y), picture.albedo_texture, rough, picture.albedo_color.a):
 			panel.visible = false
 
 static func project(holder: Node3D, middle_local: Vector3, size: Vector2, texture: Texture2D, rough: bool = false, strength: float = 1.0) -> bool:

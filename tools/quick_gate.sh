@@ -331,7 +331,7 @@ if (( ${#modules[@]} )); then
     if (( ${#after[@]} )); then
       while [[ ! -e "$out/godot.done" ]] && kill -0 "$$" 2>/dev/null; do sleep 2; done
       py_batch "$out/python-godot" "${after[@]}" || worse "$?"
-      for f in failed.txt killed.txt times.txt noslot.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
+      for f in failed.txt killed.txt times.txt noslot.txt skipped.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
       cp "$out"/python-godot/test_*.py.log "$out/python/" 2>/dev/null
     fi
     exit "$code"
@@ -394,7 +394,9 @@ if [[ -n "$python_pid" ]]; then
   fi
   if (( python_code == 75 )); then python_noslot=1
   elif (( python_code == 0 )); then
-    echo "quick_gate: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
+    skipped=0
+    [[ ! -s "$out/python/skipped.txt" ]] || skipped=$(wc -l < "$out/python/skipped.txt")
+    echo "quick_gate: python: $(( ${#modules[@]} - skipped )) modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
   elif python_bake=() python_real=0; while read -r module; do
          killed="$(awk -v m="$module" '$1 == m { print $2 }' "$out/python/killed.txt" 2>/dev/null | tail -n 1)"
          if [[ -n "$killed" ]] && stopped_red "${module%.py}" "$killed" ""; then

@@ -37,8 +37,7 @@ class Errors extends Logger:
 func run() -> void:
 	var missing: String = CoreTransport.library_missing()
 	if not missing.is_empty():
-		print("core_guard_smoke: 0 checks, passed; skipped: %s" % missing)
-		end_test(0)
+		skip(missing)
 		return
 	await guards()
 	print("core_guard_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])

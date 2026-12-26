@@ -181,7 +181,7 @@ load_settings() {
   budget="$(setting "$cli_budget" "${VERIFIER_MAP_BUDGET:-}" map_budget 900 "$number")"
   serial_mode="$(setting "$cli_serial" "${VERIFIER_SERIAL:-}" serial "$([[ "$map_mode" == whole ]] && echo idle || echo with)" 'with|idle|always|never')"
   serial_every="$(setting "" "${VERIFIER_SERIAL_EVERY:-}" serial_every 3 '[1-9][0-9]*')"
-  poll="$(setting "$cli_poll" "${VERIFIER_POLL:-}" poll 60 "$number")"
+  poll="$(setting "$cli_poll" "${VERIFIER_POLL:-}" poll 60 '[0-9]+([.][0-9]+)?')"
   max_bisects="$(setting "$cli_bisects" "${VERIFIER_BISECTS:-}" bisects 3 "$number")"
   record_budget="$(setting "$cli_record" "${VERIFIER_RECORD_BUDGET:-}" record_budget 600 "$number")"
   groups="$(setting "" "${VERIFIER_GROUPS:-}" groups "$( (( jobs == 1 )) && echo 4)" '[1-9][0-9]*')"
@@ -358,7 +358,7 @@ one_at() {
   line="$(awk -v n="$test" '$1 == n' "$out/results.txt" 2>/dev/null | tail -n 1)"
   [[ -n "$line" ]] || return 2
   case "$line" in
-    *" NOSLOT"*) return 2 ;;
+    *" NOSLOT"*|*" SKIPPED"*) return 2 ;;
     "$test 0 "*) return 0 ;;
     *) return 1 ;;
   esac
@@ -579,7 +579,7 @@ record_lists() {
     return 0
   fi
   map="$(cd "$wt" && bash -c 'source ./map.conf && echo "$MUME_MAP"' 2>/dev/null)"
-  mapfile -t names < <(awk '$2 == 0 && $4 != "CACHED" && $1 != "python_unittests" { print $1 }' "$results" | sort -u)
+  mapfile -t names < <(awk '$2 == 0 && $4 != "SKIPPED" && $4 != "CACHED" && $1 != "python_unittests" { print $1 }' "$results" | sort -u)
   (( ${#names[@]} )) || return 0
   mapfile -t names < <(cd "$wt" && python3 tools/test_cache.py kinds "--map=$map" "${names[@]}" 2>> "$log" | awk '$2 == "coarse" { print $1 }')
   (( ${#names[@]} )) || return 0
@@ -600,7 +600,7 @@ record_lists() {
 
 # How many of the tests named on stdin have a result in all.txt: `done total`; a NOSLOT line is no result.
 counted() {
-  awk 'FILENAME != "-" { if ($4 != "NOSLOT") seen[$1] = 1; next } NF { total++; if ($1 in seen) have++ } END { printf "%d %d\n", have, total }' "$run/all.txt" -
+  awk 'FILENAME != "-" { if ($4 != "NOSLOT" && $4 != "SKIPPED") seen[$1] = 1; next } NF { total++; if ($1 in seen) have++ } END { printf "%d %d\n", have, total }' "$run/all.txt" -
 }
 
 # Verifies one head against a base. 0 nothing red (GREEN or PARTIAL), 1 red, 75 not finished (no slot or no checkout).
@@ -716,13 +716,13 @@ verify() {
   cached="$(awk '$4 == "CACHED"' "$run/all.txt" | wc -l)"
   ran="$(awk '$4 != "CACHED" && $4 != "NOSLOT"' "$run/all.txt" | wc -l)"
   # A test that was red and is green again is no longer red.
-  for test in $(awk '$2 == 0 { print $1 }' "$run/all.txt"); do
+  for test in $(awk '$2 == 0 && $4 != "SKIPPED" { print $1 }' "$run/all.txt"); do
     [[ -f "$state/red/$test" ]] && { rm -f "$state/red/$test"; note "$test is green again"; }
   done
   read -r fd ft <<< "$(counted <<< "$fast_all")"
   read -r md mt <<< "$(counted <<< "$map_all")"
   read -r sd st <<< "$(counted <<< "$serial_all")"
-  { echo "$fast_all"; echo "$map_all"; echo "$serial_all"; } | grep . | grep -v -x -F -f <(awk '$4 != "NOSLOT" { print $1 }' "$run/all.txt") > "$run/not-run.txt"
+  { echo "$fast_all"; echo "$map_all"; echo "$serial_all"; } | grep . | grep -v -x -F -f <(awk '$4 != "NOSLOT" && $4 != "SKIPPED" { print $1 }' "$run/all.txt") > "$run/not-run.txt"
   (( fd == ft && md == mt )) || whole=0
   [[ -z "$only_tests" ]] || whole=0
   if [[ "$serial_mode" == with ]]; then serial_note="serial tests with their tiers"

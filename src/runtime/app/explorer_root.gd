@@ -154,6 +154,8 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.loading_panel.gate = explorer.hud.gate
 	explorer.loading_panel.let_in_offered = explorer.startup_watch.warmup.offers_let_in
 	explorer.loading_panel.let_in = explorer.startup_watch.warmup.let_in
+	explorer.startup_watch.warmup.place = func() -> String:
+		return explorer.body_view.body_room if explorer.body_view != null else "-"
 	explorer.hud.info.place_art.loader = KitLoad.late
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller

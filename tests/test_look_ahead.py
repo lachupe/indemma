@@ -580,6 +580,7 @@ class Places(unittest.TestCase):
         made = (dict({"dikes": [], "failures": {}, "unseated": [], "face_walls": {}}, **result), [], "the report")
         with mock.patch.object(side_pieces, "stage", return_value=made), mock.patch("bake.cave_shell.shell_members.read"), \
                 mock.patch("bake.people.people_pieces.stored_ids"), mock.patch.object(side_pieces, "seat_ceiling", return_value=1), \
+                mock.patch.object(side_pieces, "room_facts_in", return_value={}), \
                 mock.patch("bake.side_pieces.side_frames.write", return_value=b"written"), mock.patch.object(side_pieces.wall_pieces, "step"), \
                 contextlib.redirect_stderr(io.StringIO()):
             return side_pieces.extras("", self.out, "", ways_store="none")

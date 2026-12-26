@@ -352,7 +352,7 @@ func note_frame(ms: float = -1.0) -> float:
 		_finish("view", "done", extra)
 	return ms
 
-func settle_if_done() -> bool:
+func settle_if_done(at_end: Callable = Callable()) -> bool:
 	_lock.lock()
 	var open: bool = not _active or _settled
 	if not open:
@@ -362,10 +362,19 @@ func settle_if_done() -> bool:
 				break
 	_lock.unlock()
 	if not open:
-		settle()
+		var found: Dictionary = at_end.call() if at_end.is_valid() else {}
+		settle(found)
 	return is_settled()
 
-func settle() -> void:
+func note_after(stage: String, found: Dictionary) -> void:
+	if found.is_empty():
+		return
+	var row: Dictionary = {"run": _run, "stage": stage, "state": "done", "t0_ms": 0, "ms": 0}
+	row.merge(memory_now())
+	row.merge(found)
+	_append(row)
+
+func settle(found: Dictionary = {}) -> void:
 	var memory: Dictionary = memory_now()
 	_lock.lock()
 	if not _active or _settled:
@@ -387,6 +396,7 @@ func settle() -> void:
 		"worst_frame_ms": snappedf(_worst_ms, 0.1), "map": _map_path.get_file(), "error": _error,
 		"pipelines": _pipe_count if _pipe_last >= 0 else -1, MODELS_LATE: _models_late}
 	settled.merge(memory)
+	settled.merge(found)
 	memory_said = memory_words(memory)
 	memory_warned = memory_warning(memory, physical_mb if physical_mb > 0 else physical_now())
 	if not memory_warned.is_empty():

@@ -2,6 +2,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -19,7 +20,7 @@ from bake.shared import keyed_table, manifest, pool_size, tile_pieces  # noqa: E
 from test_cover_field import made_up  # noqa: E402
 from far_draw_fake import Drawer, built, packet  # noqa: E402
 
-SMALL = (flf.level(16, 8, 2, 4), flf.level(64, 8, 2, 4))
+SMALL = (flf.level(32, 8, 2, 2), flf.level(64, 8, 2, 2))
 BOX = {"west": -23, "east": 46, "north": 9, "south": -44}
 
 
@@ -30,7 +31,8 @@ def all_land(box=BOX):
 def includes(path):
     found, todo = {path}, [path]
     while todo:
-        text = shader_inputs.strip_comments(open(os.path.join(ROOT, todo.pop()), encoding="utf-8").read())
+        with open(os.path.join(ROOT, todo.pop()), encoding="utf-8") as handle:
+            text = shader_inputs.strip_comments(handle.read())
         for rel in re.findall(r'#include\s+"res://([^"]+)"', text):
             if rel not in found:
                 found.add(rel)
@@ -119,23 +121,69 @@ def workers(count):
 
 
 class FarLevels(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from bake.shared import store as store_mod
+        cls.levels = fl.LEVELS
+        fl.LEVELS = SMALL
+        cls.shared_tmp = tempfile.TemporaryDirectory()
+        cls.static_codes = {step: manifest.static_code(step) for step in (fl.STEP, "far_packed")}
+        cls.step_datas = {step: manifest.step_data(step) for step in (fl.STEP, "far_packed")}
+        cls.manifest_patches = [
+            mock.patch.object(manifest, "static_code", side_effect=cls.static_codes.__getitem__),
+            mock.patch.object(manifest, "step_data", side_effect=cls.step_datas.__getitem__),
+        ]
+        for patch in cls.manifest_patches:
+            patch.start()
+        cls.window = made_up(31, 70, 54, -23, -9)
+        cls.base_world = World(cls.window)
+        cls.base_keys = fl.tiles_of(all_land())
+        cls.base_db = os.path.join(cls.shared_tmp.name, "base.sqlite")
+        first = Drawer()
+        with workers(1):
+            base_store = store_mod.Store(cls.base_db)
+            try:
+                cls.base_blobs = built(cls.base_world.reads(), first, store=base_store, say=lambda line: None)
+            finally:
+                base_store.close()
+            other_store = store_mod.Store(os.path.join(cls.shared_tmp.name, "other.sqlite"))
+            try:
+                cls.other_blobs = built(cls.base_world.reads(), Drawer(driver="another driver"), store=other_store, say=lambda line: None)
+            finally:
+                other_store.close()
+        cls.base_calls = first.calls
+        reads = cls.base_world.reads()
+        cls.base_packets = {k: packet(reads, k) for k in cls.base_keys}
+        cls.base_win_digests = {k: reads.window(k) for k in cls.base_keys}
+
+    @classmethod
+    def tearDownClass(cls):
+        for patch in reversed(cls.manifest_patches):
+            patch.stop()
+        fl.LEVELS = cls.levels
+        cls.shared_tmp.cleanup()
+
     def setUp(self):
         from bake.shared import store as store_mod
         alone = workers(1)
         alone.start()
         self.addCleanup(alone.stop)
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
-        self.levels = fl.LEVELS
-        fl.LEVELS = SMALL
-        self.window = made_up(31, 70, 54, -23, -9)
+        self.addCleanup(self.store.close)
 
-    def tearDown(self):
-        fl.LEVELS = self.levels
-        self.tmp.cleanup()
+    def use_base_store(self):
+        from bake.shared import store as store_mod
+        self.store.close()
+        path = os.path.join(self.tmp.name, "base.sqlite")
+        shutil.copyfile(self.base_db, path)
+        self.store = store_mod.Store(path)
+        self.addCleanup(self.store.close)
 
     def build(self, window, draw):
-        return built(World(window).reads(), draw, store=self.store, say=lambda line: None)
+        world = self.base_world if window is self.window else World(window)
+        return built(world.reads(), draw, store=self.store, say=lambda line: None)
 
     def redrawn(self, world):
         once = Drawer()
@@ -147,7 +195,7 @@ class FarLevels(unittest.TestCase):
         s0 = fl.CELL * -BOX["north"] - fl.CELL / 2
         for index, level in enumerate(SMALL):
             span = fl.span_of(level)
-            keys = [k for k in fl.tiles_of(all_land()) if k[0] == index]
+            keys = [k for k in self.base_keys if k[0] == index]
             self.assertEqual(min(k[1] for k in keys), int(np.floor(e0 / span)))
             self.assertEqual(max(k[1] for k in keys), int(np.ceil(e1 / span)) - 1)
             self.assertEqual(min(k[2] for k in keys), int(np.floor(s0 / span)))
@@ -163,7 +211,7 @@ class FarLevels(unittest.TestCase):
         for key in keys:
             c0, c1, r0, r1 = fl.cell_rect(SMALL[key[0]], key[1], key[2], 1)
             self.assertTrue(c0 <= cell[0] < c1 and r0 <= cell[1] < r1)
-        self.assertLess(len(keys), len(fl.tiles_of(all_land())))
+        self.assertLess(len(keys), len(self.base_keys))
 
     def test_the_far_cover_is_the_field_at_the_far_fade_on_texel_middles(self):
         key = (0, -1, 0)
@@ -175,9 +223,17 @@ class FarLevels(unittest.TestCase):
         want = cf.at_points(self.window, np.full(side, middle[3]), rows, land_table.FAR_FADE)
         self.assertTrue(np.array_equal(got[:, :, 3, :].transpose(1, 0, 2).reshape(side, cf.DRAWN_BYTES), want[:, :cf.DRAWN_BYTES]))
 
-    def packets(self, world, keys):
+    def packets(self, world, keys, prev=None, prev_win=None):
         reads = world.reads()
-        return {k: packet(reads, k) for k in keys}
+        if prev is None:
+            return {k: packet(reads, k) for k in keys}, {k: reads.window(k) for k in keys}
+        out, wins = {}, {}
+        for k in keys:
+            wd = reads.window(k)
+            wins[k] = wd
+            cover = prev[k][0] if prev_win is not None and wd == prev_win[k] else None
+            out[k] = packet(reads, k, cover=cover)
+        return out, wins
 
     def noted(self, call, path):
         def run(*args):
@@ -189,11 +245,12 @@ class FarLevels(unittest.TestCase):
     def made_on(self, count):
         from bake.shared import store as store_mod
         store = store_mod.Store(os.path.join(self.tmp.name, "workers-%d.sqlite" % count))
+        self.addCleanup(store.close)
         notes = {name: os.path.join(self.tmp.name, "%s-%d" % (name, count)) for name in ("cover", "compressed", "packed")}
         with workers(count), mock.patch.object(fl, "cover_pictures", self.noted(fl.cover_pictures, notes["cover"])), \
                 mock.patch.object(fl.TileFiles, "compressed", self.noted(fl.TileFiles.compressed, notes["compressed"])), \
                 mock.patch.object(far_packed, "pack_drawn", self.noted(far_packed.pack_drawn, notes["packed"])):
-            blobs = built(World(self.window).reads(), Drawer(), store=store, say=lambda line: None)
+            blobs = built(self.base_world.reads(), Drawer(), store=store, say=lambda line: None)
         makers = {}
         for name, path in notes.items():
             with open(path) as handle:
@@ -201,7 +258,7 @@ class FarLevels(unittest.TestCase):
         return blobs, {kind: store.reader().all_bytes(kind) for kind in PIECES}, makers
 
     def test_a_pool_makes_the_tiles_one_worker_makes_and_the_parent_only_hands_out(self):
-        count = len(fl.tiles_of(all_land()))
+        count = len(self.base_keys)
         blobs, pieces, alone = self.made_on(1)
         self.assertEqual(len(blobs), count)
         self.assertEqual({name: set(pids) for name, pids in alone.items()}, {name: {os.getpid()} for name in alone})
@@ -213,9 +270,8 @@ class FarLevels(unittest.TestCase):
             self.assertNotIn(os.getpid(), pids, name)
 
     def test_a_field_made_to_compare_a_tile_is_the_one_it_is_drawn_with(self):
-        world = World(self.window)
-        built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
-        after = world.copy()
+        self.use_base_store()
+        after = self.base_world.copy()
         after.window.base[30, 40] ^= 1
         made, real = [], fl.cover_pictures
         drawer = Drawer()
@@ -238,7 +294,7 @@ class FarLevels(unittest.TestCase):
         drawer.driver = taking(7000.0, drawer.driver)
         draw = taking(5000.0, drawer)
         draw.driver, draw.drawer = drawer.driver, drawer
-        count = len(fl.tiles_of(all_land()))
+        count = len(self.base_keys)
         parts = {"named the driver": 7000.0, "cover fields": 1.0 * count, "Godot and the card": 5000.0, "compressed": 0.5 * count,
                  "drawn tiles kept": 300.0, "tiles packed": 2.0 * count, "packed tiles kept": 300.0}
         said, timed = [], SimpleNamespace(monotonic=lambda: clock[0])
@@ -247,7 +303,7 @@ class FarLevels(unittest.TestCase):
                 mock.patch.object(fl.TileFiles, "compressed", taking(0.5, fl.TileFiles.compressed)), \
                 mock.patch.object(tile_pieces.TileRecords, "finish", taking(300.0, tile_pieces.TileRecords.finish)), \
                 mock.patch.object(far_packed, "pack_drawn", taking(2.0, far_packed.pack_drawn)):
-            built(World(self.window).reads(), draw, store=self.store, say=said.append)
+            built(self.base_world.reads(), draw, store=self.store, say=said.append)
         seconds = {line: float(found.group(1)) for line in said for found in [re.search(r" in ([0-9.]+) s\b", line)] if found}
         for part, want in parts.items():
             self.assertEqual([seconds[line] for line in seconds if part in line], [want], part)
@@ -255,7 +311,11 @@ class FarLevels(unittest.TestCase):
         self.assertEqual([seconds[line] for line in seconds if re.search(r"\b(draw|draws|drawing|drew)\b", line)], [5000.0])
 
     def expected(self, before, after, keys):
-        a, b = self.packets(before, keys), self.packets(after, keys)
+        if before is self.base_world:
+            a, wins = self.base_packets, self.base_win_digests
+        else:
+            a, wins = self.packets(before, keys)
+        b, _ = self.packets(after, keys, a, wins)
         return sorted(k for k in keys if not same_packet(a[k], b[k]))
 
     def edits(self, world):
@@ -285,32 +345,35 @@ class FarLevels(unittest.TestCase):
     def lost_cover_cell(self, world):
         reads = world.reads()
         window = world.window
-        for key in fl.tiles_of(all_land()):
+        for key in self.base_keys:
             c0, c1, r0, r1 = fl.cell_rect(fl.LEVELS[key[0]], key[1], key[2], cf.REACH)
             ring = [(r, c) for c in range(c0, c1) for r in (r0, r1 - 1)] + [(r, c) for r in range(r0, r1) for c in (c0, c1 - 1)]
-            before = fl.cover_pictures(window, key)
+            before = self.base_packets[key][0] if world is self.base_world else fl.cover_pictures(window, key)
+            before_win = reads.window(key)
             for r, c in ring:
                 j, i = r - window.top, c - window.left
                 if not (0 <= j < window.base.shape[0] and 0 <= i < window.base.shape[1]):
                     continue
-                edited = world.copy()
-                edited.window.base[j, i] ^= 0xFF
-                if fl.cover_pictures(edited.window, key) == before and edited.reads().window(key) != reads.window(key):
-                    return (j, i), key
+                window.base[j, i] ^= 0xFF
+                try:
+                    if fl.cover_pictures(window, key) == before and reads.window(key) != before_win:
+                        return (j, i), key
+                finally:
+                    window.base[j, i] ^= 0xFF
         self.fail("no cover cell inside a tile's window and outside its pictures")
 
     def test_an_edit_draws_exactly_the_tiles_whose_shader_inputs_changed_and_incremental_equals_cold(self):
-        world = World(self.window)
-        keys = fl.tiles_of(all_land())
-        first = Drawer()
-        built(world.reads(), first, store=self.store, say=lambda line: None)
-        self.assertEqual(sorted(first.calls[0]), sorted(keys))
+        self.use_base_store()
+        world = self.base_world.copy()
+        keys = self.base_keys
+        self.assertEqual(sorted(self.base_calls[0]), sorted(keys))
         self.assertEqual(self.redrawn(world), [])
-        shown = self.packets(world, keys)
-        for name, edit, visible in self.edits(world):
+        shown, wins = self.base_packets, self.base_win_digests
+        for name, edit, visible in self.edits(self.base_world):
             after = world.copy()
             edit(after)
-            was, shown = shown, self.packets(after, keys)
+            was = shown
+            shown, wins = self.packets(after, keys, was, wins)
             want = sorted(k for k in keys if not same_packet(was[k], shown[k]))
             if visible is None:
                 self.assertNotIn(self.unsampled, want, name)
@@ -321,16 +384,17 @@ class FarLevels(unittest.TestCase):
             world = after
         incremental = built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
         from bake.shared import store as store_mod
-        cold = built(world.reads(), Drawer(), store=store_mod.Store(os.path.join(self.tmp.name, "cold.sqlite")), say=lambda line: None)
+        cold_store = store_mod.Store(os.path.join(self.tmp.name, "cold.sqlite"))
+        self.addCleanup(cold_store.close)
+        cold = built(world.reads(), Drawer(), store=cold_store, say=lambda line: None)
         self.assertEqual(sorted(incremental), sorted(cold))
         self.assertTrue(all(incremental[k] == cold[k] for k in cold))
 
     def test_a_stopped_draw_resumes_with_the_tiles_it_did_not_draw(self):
-        world = World(self.window)
-        built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
-        after = world.copy()
+        self.use_base_store()
+        after = self.base_world.copy()
         after.arrays["height"][0][:, :] += np.float16(1.0)
-        want = self.expected(world, after, fl.tiles_of(all_land()))
+        want = self.expected(self.base_world, after, self.base_keys)
         stopped = Drawer(most=3)
         with self.assertRaises(RuntimeError):
             built(after.reads(), stopped, store=self.store, say=lambda line: None)
@@ -339,42 +403,42 @@ class FarLevels(unittest.TestCase):
         self.assertEqual(self.redrawn(after), [])
 
     def cold_on(self, world, driver):
+        if world is self.base_world and driver == "another driver":
+            return self.other_blobs
         from bake.shared import store as store_mod
-        return built(world.reads(), Drawer(driver=driver), store=store_mod.Store(os.path.join(self.tmp.name, "cold-%s.sqlite" % len(driver))),
-                        say=lambda line: None)
+        cold_store = store_mod.Store(os.path.join(self.tmp.name, "cold-%s.sqlite" % len(driver)))
+        self.addCleanup(cold_store.close)
+        return built(world.reads(), Drawer(driver=driver), store=cold_store, say=lambda line: None)
 
     def test_another_driver_at_planning_draws_every_tile_again_though_no_input_changed(self):
-        world = World(self.window)
-        keys = fl.tiles_of(all_land())
-        built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        self.use_base_store()
+        keys = self.base_keys
         other = Drawer(driver="another driver")
-        blobs = built(world.reads(), other, store=self.store, say=lambda line: None)
+        blobs = built(self.base_world.reads(), other, store=self.store, say=lambda line: None)
         self.assertEqual([sorted(call) for call in other.calls], [sorted(keys)])
-        self.assertEqual(blobs, self.cold_on(world, "another driver"))
+        self.assertEqual(blobs, self.cold_on(self.base_world, "another driver"))
         again = Drawer(driver="another driver")
-        built(world.reads(), again, store=self.store, say=lambda line: None)
+        built(self.base_world.reads(), again, store=self.store, say=lambda line: None)
         self.assertEqual(again.calls, [])
 
     def planned(self, said):
         return next(line for line in said if line.startswith("far levels plan: "))
 
     def test_the_plan_on_another_driver_lists_every_tile_and_writes_nothing(self):
-        world = World(self.window)
-        keys = fl.tiles_of(all_land())
-        built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        self.use_base_store()
+        keys = self.base_keys
         seq = self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
         said = []
-        self.assertEqual(built(world.reads(), Drawer(), store=self.store, say=said.append, plan_only=True), [])
+        self.assertEqual(built(self.base_world.reads(), Drawer(), store=self.store, say=said.append, plan_only=True), [])
         said = []
-        dirty = built(world.reads(), Drawer(driver="another driver"), store=self.store, say=said.append, plan_only=True)
+        dirty = built(self.base_world.reads(), Drawer(driver="another driver"), store=self.store, say=said.append, plan_only=True)
         self.assertEqual(sorted(dirty), sorted(keys))
         self.assertIn("ctx driver %d" % len(keys), self.planned(said))
         self.assertIn("draws on another driver; the kept tiles were drawn on test driver", "\n".join(said))
         self.assertEqual(self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), seq)
 
     def test_a_failed_draw_that_wrote_every_tile_on_a_new_driver_keeps_no_old_tile_beside_them(self):
-        world = World(self.window)
-        built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        self.use_base_store()
 
         class Fails(Drawer):
             def __call__(self, feed):
@@ -382,12 +446,12 @@ class FarLevels(unittest.TestCase):
                 return drew, "the harness exited 1"
 
         with self.assertRaises(RuntimeError) as failed:
-            built(world.reads(), Fails(driver="another driver"), store=self.store, say=lambda line: None)
+            built(self.base_world.reads(), Fails(driver="another driver"), store=self.store, say=lambda line: None)
         self.assertIn("the harness exited 1", str(failed.exception))
         rerun = Drawer(driver="another driver")
-        blobs = built(world.reads(), rerun, store=self.store, say=lambda line: None)
+        blobs = built(self.base_world.reads(), rerun, store=self.store, say=lambda line: None)
         self.assertEqual(rerun.calls, [])
-        self.assertEqual(blobs, self.cold_on(world, "another driver"))
+        self.assertEqual(blobs, self.cold_on(self.base_world, "another driver"))
 
     def test_a_tile_written_in_part_is_not_kept(self):
         class Cut(Drawer):
@@ -395,18 +459,16 @@ class FarLevels(unittest.TestCase):
                 made = Drawer.picture(self, row, given)
                 return made[:100] if row.key == self.calls[0][4] else made
 
-        world = World(self.window)
         with self.assertRaises(RuntimeError):
-            built(world.reads(), Cut(), store=self.store, say=lambda line: None)
-        self.assertEqual(self.redrawn(world), [fl.tiles_of(all_land())[4]])
+            built(self.base_world.reads(), Cut(), store=self.store, say=lambda line: None)
+        self.assertEqual(self.redrawn(self.base_world), [self.base_keys[4]])
 
     def test_a_draw_on_another_driver_than_planned_keeps_none_of_its_tiles(self):
-        world = World(self.window)
-        keys = fl.tiles_of(all_land())
-        built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
-        after = world.copy()
+        self.use_base_store()
+        keys = self.base_keys
+        after = self.base_world.copy()
         after.cell("fields.grounds", BOX["west"] + 10, BOX["north"] - 10)[...] = 1
-        want = self.expected(world, after, keys)
+        want = self.expected(self.base_world, after, keys)
         with self.assertRaises(RuntimeError) as failed:
             built(after.reads(), Drawer(drew="a swapped driver"), store=self.store, say=lambda line: None)
         self.assertIn("drew on a swapped driver, the run was planned on test driver", str(failed.exception))
@@ -436,8 +498,8 @@ class FarLevels(unittest.TestCase):
                 self.assertGreaterEqual(reach[name], far, "%s at texel %d" % (name, level["texel"]))
 
     def test_the_plan_names_the_changed_parts_and_rooms_and_writes_nothing(self):
-        world = World(self.window)
-        built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        self.use_base_store()
+        world = self.base_world.copy()
         x, y = BOX["west"] + 3 + 5 * 7, BOX["north"] - 2 - 5 * 5
         world.rows["rooms"]["5"]["tt"] = [0.1, 0.2, 0.3, 1.0]
         world.cell("fields.grounds", x, y)[...] = 7
@@ -465,25 +527,24 @@ class FarLevels(unittest.TestCase):
 
     def test_the_draw_records_no_packing_code(self):
         from bake.shared import code_ran
-        built(World(self.window).reads(), Drawer(), store=self.store, say=lambda line: None)
+        self.use_base_store()
         state = self.store.db.execute("SELECT code FROM step WHERE name=?", (fl.STEP,)).fetchone()[0]
         recorded = code_ran.load(self.store.reader(), fl.STEP, state.partition("|")[0])
         self.assertTrue(any(path.endswith("far_levels.py") for path in recorded))
         self.assertFalse(any("far_packed" in path for path in recorded))
 
     def test_a_harness_that_stops_keeps_what_it_drew_and_the_rerun_draws_the_rest(self):
-        world = World(self.window)
-        every = fl.tiles_of(all_land())
+        every = self.base_keys
         with self.assertRaises(RuntimeError) as stopped:
-            built(world.reads(), Drawer(most=10), store=self.store, say=lambda line: None)
+            built(self.base_world.reads(), Drawer(most=10), store=self.store, say=lambda line: None)
         self.assertIn("stopped after 10", str(stopped.exception))
         rest = Drawer()
-        blobs = built(world.reads(), rest, store=self.store, say=lambda line: None)
+        blobs = built(self.base_world.reads(), rest, store=self.store, say=lambda line: None)
         self.assertEqual(sorted(rest.calls[0]), sorted(every[10:]))
         self.assertEqual(sorted(blobs), sorted(every))
 
     def test_the_packed_tiles_read_back_through_the_format(self):
-        blobs = self.build(self.window, Drawer())
+        blobs = self.base_blobs
         with tempfile.TemporaryDirectory() as folder:
             flf.write(folder, SMALL, blobs)
             self.assertEqual(sorted(flf.read(folder)[1]), sorted(blobs))
@@ -491,16 +552,15 @@ class FarLevels(unittest.TestCase):
                 self.assertEqual(len(flf.passes_of(SMALL[key[0]], blob)), SMALL[key[0]]["passes"])
 
     def test_a_new_packing_rule_repacks_every_tile_and_redraws_none(self):
-        world = World(self.window)
-        first = built(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        self.use_base_store()
         rule = far_packed.MIP_RULE
         far_packed.MIP_RULE = rule + " changed"
         packed = []
         pack = far_packed.pack_drawn
         far_packed.pack_drawn = lambda level, raw: packed.append(1) or pack(level, raw)
         try:
-            self.assertEqual(self.redrawn(world), [])
-            self.assertEqual(len(packed), len(first))
+            self.assertEqual(self.redrawn(self.base_world), [])
+            self.assertEqual(len(packed), len(self.base_blobs))
         finally:
             far_packed.MIP_RULE, far_packed.pack_drawn = rule, pack
 
@@ -544,7 +604,7 @@ class FarLevels(unittest.TestCase):
         self.assertFalse(any(os.path.exists(folder) for folder in folders))
 
     def test_the_harness_names_the_driver_first_then_draws_on_the_table_method_with_time_for_every_tile(self):
-        first = self.build(self.window, Drawer())
+        self.use_base_store()
         edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
         edited.base[30, 40] = edited.base[30, 40] ^ 1
         seen, call = self.harness(7)
@@ -555,7 +615,7 @@ class FarLevels(unittest.TestCase):
                 self.build(edited, fl.GodotDraw(self.tmp.name, {}))
         finally:
             fl.machine_allows, fl.subprocess.Popen = allows, real
-        self.assertTrue(first)
+        self.assertTrue(self.base_blobs)
         self.assertEqual([todo for _, _, todo in seen][0], 0)
         self.assertEqual(len(seen), 2)
         command, env, todo = seen[1]
@@ -565,16 +625,16 @@ class FarLevels(unittest.TestCase):
         self.assertIn("--timeout=%d" % fl.harness_seconds(todo), command)
 
     def test_a_plan_asks_the_harness_for_the_driver_once_and_draws_nothing(self):
-        self.build(self.window, Drawer())
+        self.use_base_store()
         seen, call = self.harness(0, driver="another driver")
         allows, real = fl.machine_allows, fl.subprocess.Popen
         fl.machine_allows, fl.subprocess.Popen = lambda: True, call
         try:
-            dirty = built(World(self.window).reads(), fl.GodotDraw(self.tmp.name, {}), store=self.store, say=lambda line: None, plan_only=True)
+            dirty = built(self.base_world.reads(), fl.GodotDraw(self.tmp.name, {}), store=self.store, say=lambda line: None, plan_only=True)
         finally:
             fl.machine_allows, fl.subprocess.Popen = allows, real
         self.assertEqual([todo for _, _, todo in seen], [0])
-        self.assertEqual(sorted(dirty), sorted(fl.tiles_of(all_land())))
+        self.assertEqual(sorted(dirty), sorted(self.base_keys))
 
     def test_a_harness_that_names_no_driver_stops_the_step_before_it_plans(self):
         seen, call = self.harness(0, driver="")
@@ -589,14 +649,14 @@ class FarLevels(unittest.TestCase):
         self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM step WHERE name=?", (fl.STEP,)).fetchone()[0], 0)
 
     def test_a_machine_without_far_tiles_refuses_in_one_line_before_it_plans(self):
-        self.build(self.window, Drawer())
+        self.use_base_store()
         allows = fl.machine_allows
         fl.machine_allows = lambda: False
         try:
             for plan_only in (False, True):
                 with self.assertRaises(SystemExit) as failed:
-                    built(World(self.window).reads(), fl.GodotDraw(self.tmp.name, {}), store=self.store, say=lambda line: None,
-                             plan_only=plan_only)
+                    built(self.base_world.reads(), fl.GodotDraw(self.tmp.name, {}), store=self.store, say=lambda line: None,
+                          plan_only=plan_only)
                 self.assertIn(fl.MACHINE_KEY, str(failed.exception))
                 self.assertEqual(len(str(failed.exception).splitlines()), 1)
         finally:
@@ -633,8 +693,9 @@ class Rules(unittest.TestCase):
             rel = os.path.relpath(path, ROOT)
             if rel in ("bake/far/far_levels.py", "bake/far/far_packed.py"):
                 continue
-            if re.search(r"far_levels\.(tile|drawn_by)|TileRecords\(\s*[\"']far_levels[\"']", open(path, encoding="utf-8").read()):
-                readers.append(rel)
+            with open(path, encoding="utf-8") as handle:
+                if re.search(r"far_levels\.(tile|drawn_by)|TileRecords\(\s*[\"']far_levels[\"']", handle.read()):
+                    readers.append(rel)
         self.assertEqual(readers, [])
 
     def test_the_step_code_holds_every_file_the_producer_opens_and_no_placer_only_file(self):

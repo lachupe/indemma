@@ -263,8 +263,8 @@ func check_stairwell_marker() -> void:
 	if space_holding(layout, "mm:18070") == layout.space_of("17720"):
 		return
 	var up: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space_holding(layout, "mm:18070"))
-	check(up != null and up.icon != null and up.icon.kind == "stair" and up.icon.has_node("Landing") and not up.icon.has_node("Arch"),
-		"At the Pine Grove the way up to the Guild of Mystics is a landing and no arch: %s" % [
+	check(up != null and up.icon != null and up.icon.kind == "stair" and up.icon.has_meta(PortalIcon.BARE_HEAD) and up.icon.pieces.is_empty(),
+		"At the Pine Grove under the open sky the way up to the Guild of Mystics has no landing in the air and no arch: %s" % [
 			up.icon.get_children().map(func(child: Node) -> String: return str(child.name)) if up != null and up.icon != null else "nothing"])
 
 func side_doors_drawn() -> void:

@@ -5,6 +5,8 @@ extends PanelContainer
 signal shown_changed(on: bool)
 
 const FLEE_TEXT: String = "Flee"
+const LOOK_TEXT: String = "Look"
+const LOOK: StringName = &"look"
 const ASSIST_TEXT: String = "Assist"
 const SAVE_TEXT: String = "Rescue"
 const SAVE_HOLD: float = 1.0
@@ -17,13 +19,14 @@ var targets: TargetState
 var send: Callable
 var gate: SessionGate
 var group: GroupState
+var pk_switch: PkSwitch = null
 var bindings: InputBindings:
 	set(value):
 		bindings = value
 		if inputs != null:
 			inputs.touch()
 const COMMANDS: Dictionary[StringName, String] = {
-	&"flee": "flee", &"attack": "kill $target", &"assist": "#assist", &"save": "#rescue worst", &"rescue": "#rescue",
+	&"flee": "flee", LOOK: "look", &"attack": "kill $target", &"assist": "#assist", &"save": "#rescue worst", &"rescue": "#rescue",
 	&"label.target": "#target label", &"target.label.a": "#target a", &"target.label.b": "#target b",
 	&"target.label.c": "#target c", &"mood.aggressive": "#change mood aggressive", &"mood.wimpy": "#change mood wimpy",
 }
@@ -31,6 +34,7 @@ var model: ActionModel
 
 var row := HFlowContainer.new()
 var flee := Button.new()
+var look := Button.new()
 var held_words: String = ""
 var save := Button.new()
 var saving: Dictionary = {}
@@ -85,10 +89,14 @@ func _init() -> void:
 	inputs.fact(func() -> int: return model.revision if model != null else -1)
 	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
 	inputs.fact(func() -> Variant: return [targets.target_id(), targets.state_words()] if targets != null else null)
+	inputs.fact(pk_active)
 	inputs.fact(target_view_state)
 	HudStyle.soft_button(flee, FLEE_TEXT)
 	flee.name = "Flee"
 	flee.pressed.connect(press_flee)
+	HudStyle.soft_button(look, LOOK_TEXT)
+	look.name = "Look"
+	look.pressed.connect(press_look)
 	HudStyle.soft_button(save, SAVE_TEXT)
 	save.name = "Save"
 	save.visible = false
@@ -116,7 +124,7 @@ func _init() -> void:
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	own_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.visible = false
-	for part: Control in [flee, save, own_health, target, health, buffer]:
+	for part: Control in [flee, save, own_health, target, health, buffer, look]:
 		row.add_child(part)
 	visible = false
 
@@ -154,6 +162,18 @@ func bind_actions(source: ActionModel) -> void:
 		model.noticed.connect(on_noticed)
 	_shown = ""
 
+func bind_pk(switch: PkSwitch) -> void:
+	pk_switch = switch
+	if pk_switch != null:
+		pk_switch.register(&"save_pick", _on_pk_changed)
+	refresh()
+
+func pk_active() -> bool:
+	return pk_switch != null and pk_switch.active()
+
+func _on_pk_changed(_on: bool) -> void:
+	refresh()
+
 func allowed(action: StringName, facts: Dictionary = {}) -> bool:
 	return model == null or model.press(action, facts)
 
@@ -185,11 +205,16 @@ func on_noticed(action: StringName, answer: Dictionary) -> void:
 	match String(action):
 		"attack", "kill", "hit", "assist": ActionNotice.flash(target)
 		"flee": ActionNotice.flash(flee)
+		"look": ActionNotice.flash(look)
 		"rescue", "save": ActionNotice.flash(save if save.visible and not buffer.visible else buffer)
 
 func press_flee() -> void:
 	if allowed(&"flee"):
 		dispatch("flee")
+
+func press_look() -> void:
+	if allowed(LOOK):
+		dispatch(COMMANDS[LOOK])
 
 func press_hit() -> void:
 	if targets == null or targets.aim_held() or targets.target_word().is_empty():
@@ -299,7 +324,7 @@ func request_rescue(word: String, member: int = -1, facts: Dictionary = {}) -> v
 
 
 func save_candidate() -> Dictionary:
-	if group == null or targets == null or targets.chars == null:
+	if pk_active() or group == null or targets == null or targets.chars == null:
 		saving = {}
 		return saving
 	var all: Array[Dictionary] = group.endangered(targets.chars, buffer_name())
@@ -319,7 +344,15 @@ func save_candidate() -> Dictionary:
 
 func press_save() -> void:
 	var playing: bool = gate != null and gate.playing()
-	var one: Dictionary = save_candidate() if playing else {}
+	if not playing:
+		return
+	if pk_active():
+		if not waiting("rescue") and allowed(&"rescue", rescue_about()):
+			if dispatch("rescue"):
+				pending["rescue"] = {"at": now(), "buffer": buffer_name(), "member": -1}
+				refresh()
+		return
+	var one: Dictionary = save_candidate()
 	request_rescue(str(one.get("word", "")), int(one.get("id", -1)), rescue_about(int(one.get("occupant", -1))))
 
 func has_company() -> bool:
@@ -490,10 +523,11 @@ func refresh() -> void:
 	var save_text: String = with_key(&"save", "%s %s" % [SAVE_TEXT, dying["title"]]) if not dying.is_empty() else ""
 	var flee_answer: Dictionary = answer_of(&"flee") if playing else {}
 	var flee_alpha: float = 1.0 if bool(flee_answer.get("held", false)) else minf(1.0, maxf(ActionNotice.alpha_of(flee_answer), ActionNotice.USELESS_ALPHA))
+	var look_alpha: float = maxf(ActionNotice.alpha_of(answer_of(LOOK)), ActionNotice.USELESS_ALPHA) if playing else 1.0
 	var rescue_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about())) if rescuable else 1.0
 	var save_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about(int(dying.get("occupant", -1))))) if not dying.is_empty() else 1.0
 	var seen: String = "|".join(PackedStringArray([str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
-		str(helping), str(waiting("rescue")), flee_text, save_text, key_of(flee_action()), key_of(&"save"), rescue_key,
+		str(helping), str(waiting("rescue")), flee_text, save_text, key_of(flee_action()), key_of(&"save"), rescue_key, key_of(LOOK), str(look_alpha),
 		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, own_graded, str(own_share),
 		str(vitals.estimated("hp") if own_shown else false)]))
 	if timed():
@@ -503,9 +537,11 @@ func refresh() -> void:
 	_shown = seen
 	KeyHints.set_hint(flee, key_of(flee_action()))
 	KeyHints.set_hint(save, key_of(&"save"))
+	KeyHints.set_hint(look, key_of(LOOK))
 	KeyHints.set_hint(buffer, KeyHints.worded(rescue_key, "rescue") if not rescue_key.is_empty() else "")
 	flee.text = flee_text
 	flee.modulate.a = flee_alpha
+	look.modulate.a = look_alpha
 	save.text = save_text
 	save.visible = not save_text.is_empty()
 	save.disabled = waiting("rescue")
