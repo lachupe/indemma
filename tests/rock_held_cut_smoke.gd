@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const EYE := Vector3(0.0, 2.6, 20.0)
 const FOCUS := Vector3(0.0, 2.0, 0.0)
+const ASIDE := Vector3(-8.0, 2.0, 0.0)
 const PAPER := Color(1.0, 0.0, 1.0)
 const SEEN_AT_LEAST: int = 40
 const HUNG: Dictionary = {"place": "wall", "pieces": [{"procedural": "torch"}]}
@@ -54,10 +55,17 @@ func run() -> void:
 	check(seen(drawn, camera, beside) >= SEEN_AT_LEAST, "a torch beside the cut is drawn (%d pixels)" % seen(drawn, camera, beside))
 	check(seen(drawn, camera, standing) >= SEEN_AT_LEAST, "a lamp post standing on the floor stays (%d pixels)" % seen(drawn, camera, standing))
 	shell._regime = ViewRegime.MAP
+	var top: ShaderMaterial = shell.top_of("#808080")
 	shell.clear_to(FOCUS)
 	await settle(10)
 	drawn = viewport.get_texture().get_image()
-	check(seen(drawn, camera, cut) >= SEEN_AT_LEAST, "with no cut the torch is drawn again (%d pixels)" % seen(drawn, camera, cut))
+	check(twin != null and is_equal_approx(twin.get_shader_parameter("cut_radius"), top.get_shader_parameter("cut_radius")),
+		"on the map a held prop is cut as wide as the cave top is")
+	check(seen(drawn, camera, cut) == 0, "on the map a torch whose hold the cave top is cut at is not drawn (%d pixels)" % seen(drawn, camera, cut))
+	shell.clear_to(ASIDE)
+	await settle(10)
+	drawn = viewport.get_texture().get_image()
+	check(seen(drawn, camera, cut) >= SEEN_AT_LEAST, "with the cut moved away the torch is drawn again (%d pixels)" % seen(drawn, camera, cut))
 	shell._regime = ViewRegime.THIRD
 	shell.clear_to(FOCUS)
 	for kind: String in KINDS:
