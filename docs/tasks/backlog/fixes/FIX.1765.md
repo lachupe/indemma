@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY Stage B"
 verification: {"test": "embedded_connecting_smoke"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "embedded_connecting_smoke"
 deep_check: "core_guard_smoke and offline connection checks"
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage B"]
+stage: "in-progress"
+branch: "fix/agy-stage-b"
+worktree: "mume3d-agy-stage-b"
+stage_note: "Offline tests reproduced both defects at 0229d54f3f"
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage B", "machine": "archalpha", "worktree": "mume3d-agy-stage-b", "branch": "fix/agy-stage-b", "started": "2026-12-26T02:16:09Z"}
 ---
 
 # FIX.1765 — Keep accepted embedded input through initial connection without replay
