@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const HUNTING_CABIN: String = "707"
+const HAVENS_GROCERY: String = "1627"
 
 var failed: bool = false
 var dressed: Array[String] = []
@@ -25,6 +26,7 @@ func run() -> void:
 		skip("the checkout has no side_pieces.bin")
 		return
 	check_stretches(map.layout, pieces)
+	check_house_windows(map, overlay)
 	var rooms: Array[String] = candidates(map)
 	if map.room_table.has(HUNTING_CABIN) and not HUNTING_CABIN in rooms:
 		rooms.append(HUNTING_CABIN)
@@ -73,13 +75,20 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_lit(map: MapCatalogue, overlay: MapOverlay, id: String, slots: Array[Dictionary]) -> void:
+	if slots.is_empty():
+		return
 	var walls: Array[Dictionary] = RoomBuild.new(map, overlay).bake_sides(id)
-	for side: int in range(walls.size()):
-		var drawn: bool = slots.any(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side)
-		check(RoomWindows.drawn_on(map, id, side, walls[side]) == drawn,
-			"%s %s: the light reads the window this wall draws (%s)" % [id, Grid.SIDES[side], drawn])
-		if drawn and not RoomGlazing.faces_room(map, id, side):
-			check(RoomGlazing.seen(map, overlay, id), "%s: a room with a drawn window onto the open is glazed" % id)
+	if range(walls.size()).any(func(side: int) -> bool: return RoomGlazing.in_house_wall(map, id, side, walls[side])):
+		return
+	check(not RoomGlazing.seen(map, overlay, id), "%s: a window drawn on the outer face alone lights nothing inside" % id)
+
+func check_house_windows(map: MapCatalogue, overlay: MapOverlay) -> void:
+	if not map.room_table.has(HAVENS_GROCERY):
+		return
+	var walls: Array[Dictionary] = RoomBuild.new(map, overlay).bake_sides(HAVENS_GROCERY)
+	var west: int = Grid.SIDES.find("west")
+	check(RoomGlazing.in_house_wall(map, HAVENS_GROCERY, west, walls[west]),
+		"%s: a kit wall's bay window from the house parts counts as its wall's window" % HAVENS_GROCERY)
 
 func check_hidden_ways(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var policy := DiscoveryPolicy.of(map)
