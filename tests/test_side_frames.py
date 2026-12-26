@@ -754,8 +754,8 @@ class KitWalls(unittest.TestCase):
         else:
             stone = west["kit_a"]
             table["edges"].remove(west)
-            table["edges"].append(dict(closed("up", "east", "h0r0", "west"), kind="opening", way_kind="door", exit_a=True, exit_b=False,
-                                       discovery={}, door=dict({"family": "", "flags": [], "secret": False, "size": 1.0}, **door), kit_a=stone,
+            table["edges"].append(dict(closed("up", "east", "h0r0", "west"), kind="opening", way_kind="door", exit_a=True,
+                                       exit_b=bool(door.get("secret")), discovery={}, door=dict({"family": "", "flags": [], "secret": False, "size": 1.0}, **door), kit_a=stone,
                                        kit_b=stone, side_kit="dwarven",
                                        doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven"}))
         return table, facts
@@ -768,7 +768,7 @@ class KitWalls(unittest.TestCase):
         return [f for f in sf.failures(framed) if f[2] == "T12"]
 
     def report(self, table, framed):
-        return sp.whole_report(land_result(), framed, table)
+        return sp.whole_report(dict(land_result(), receipts={}), framed, table)
 
     def test_a_missing_course_is_reported_by_the_check_without_the_cures_own_reading(self):
         from bake.side_pieces import foot_course
@@ -794,10 +794,14 @@ class KitWalls(unittest.TestCase):
         self.assertIn("h0r0 west", self.report(table, framed))
 
     def test_a_side_below_a_secret_door_is_left_whole_and_not_named(self):
+        from bake.side_pieces import foot_course
+        table, facts = self.below_a_higher_room(door={"secret": True})
+        with unittest.mock.patch.object(foot_course, "lay", return_value={}):
+            without = self.west_of_h0r0(table, laid(table, facts))
         table, facts = self.below_a_higher_room(door={"secret": True})
         framed = laid(table, facts)
         self.assertEqual(self.t12(framed), [])
-        self.assertFalse([f for f in self.west_of_h0r0(table, framed) if f[0] <= 0.5])
+        self.assertEqual(self.west_of_h0r0(table, framed), without)
         self.assertNotIn("h0r0 west", self.report(table, framed))
 
     def test_a_room_stacked_over_another_has_its_walls_on_its_own_floor(self):
