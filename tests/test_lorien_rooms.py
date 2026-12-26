@@ -109,11 +109,14 @@ class LorienRooms(unittest.TestCase):
                     self.assertGreaterEqual(kinds[line["prop"]]["footprint"] + 0.05, np.linalg.norm(body, axis=1).max(), room)
 
     def test_pieces_of_a_room_do_not_stand_in_each_other(self):
+        turns = np.radians(np.arange(0.0, 180.0, 5.0))
+        ways = np.vstack([np.stack([np.cos(turns), np.sin(turns), np.zeros_like(turns)], axis=1), [0.0, 0.0, 1.0]])
         for room, lines in self.rooms.items():
-            boxes = [(spots.min(axis=0), spots.max(axis=0)) for spots in map(self.placed, lines)]
-            for index, (low, high) in enumerate(boxes):
-                for other_low, other_high in boxes[:index]:
-                    self.assertTrue(np.any(low >= other_high) or np.any(high <= other_low), room)
+            shadows = [self.placed(line) @ ways.T for line in lines]
+            spans = [(shadow.min(axis=0), shadow.max(axis=0)) for shadow in shadows]
+            for index, (low, high) in enumerate(spans):
+                for other_low, other_high in spans[:index]:
+                    self.assertTrue(np.any(low >= other_high) or np.any(high <= other_low), (room, lines[index]["pieces"]))
 
     def test_the_words_of_a_line_are_the_words_of_its_room(self):
         blocks = {room: " ".join(re.sub(r"^\|", "", row) for row in block.split("\n")) for room, block in texts().items() if room in self.rooms}
