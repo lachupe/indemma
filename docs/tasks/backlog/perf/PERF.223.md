@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Perf B: walk stalls"
 verification: {"measurement": "Laptop drawn walk, 20 steps, probe scopes: far_ways time per step down, and before.other split into before.flush and the rest"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/far_ways_smoke.gd: a rebuild with no changed way keeps the nodes and reads no room again"
 deep_check: "Unchanged laptop tour walk leg before and after, not swapping"
+implementers: ["91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "Perf B: walk stalls"]
+stage: "in-progress"
+branch: "claude/perf-walk-stalls-1226-6a5891"
+worktree: "perf-walk-stalls-1226-6a5891"
+stage_note: "code prepared, no Godot run; Performance reviews first"
+assignment: {"session": "91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "name": "Perf B: walk stalls", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/perf-walk-stalls-1226-6a5891", "started": "2026-12-26T11:18:57Z"}
 ---
 
 # PERF.223 — An ordinary walking step holds the main thread over 100 ms on the laptop
