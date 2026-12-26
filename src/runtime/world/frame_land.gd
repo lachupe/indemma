@@ -535,6 +535,7 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	var north: float = window_z(e, per, origin, 0)
 	var grades: Dictionary[int, Vector2] = {}
 	var dug: Dictionary[int, bool] = {}
+	var seeds: Dictionary[int, int] = {}
 	for found: Dictionary in floors:
 		var rect: Rect2 = found["rect"]
 		var top: float = float(found["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
@@ -550,7 +551,7 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 		for j: int in range(j0, j1 + 1):
 			for i: int in range(i0, i1 + 1):
 				var k: int = j * wide + i
-				if not levels.is_empty() and levels.decode_s8(k) != storey:
+				if not levels.is_empty() and levels.decode_s8(k) > storey:
 					continue
 				if plots.is_empty() or plots[k] not in [ROOM, OPEN] or (not water.is_empty() and water[k] != 0):
 					continue
@@ -561,8 +562,11 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 						var old := grades.get(k, Vector2(INF, INF)) as Vector2
 						if distance < old.x or (distance == old.x and top < old.y):
 							grades[k] = Vector2(distance, top)
+						if distance <= 1.5 and plots[k] == OPEN:
+							seeds[k] = maxi(storey, seeds.get(k, storey) as int)
 					continue
 				heights[k] = top
+				seeds[k] = storey
 				if not sockets.is_empty():
 					sockets[k] = 1
 	for k: int in grades:
@@ -570,6 +574,30 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
 			if grades[k].x <= 1.5 and not sockets.is_empty() and sockets[k] == 0:
 				sockets[k] = 2
+	run_down(heights, seeds, dug, plots, water, levels, minf(step, 2.0) - SLIVER, wide, deep)
+
+static func run_down(heights: PackedFloat32Array, seeds: Dictionary[int, int], dug: Dictionary[int, bool], plots: PackedByteArray,
+		water: PackedByteArray, levels: PackedByteArray, fall: float, wide: int, deep: int) -> void:
+	var queue: Array[int] = []
+	queue.assign(seeds.keys())
+	var reached: Dictionary[int, int] = seeds.duplicate()
+	var next: int = 0
+	while next < queue.size():
+		var k: int = queue[next]
+		next += 1
+		@warning_ignore("integer_division")
+		var at := Vector2i(k % wide, k / wide)
+		for y: int in range(maxi(at.y - 1, 0), mini(at.y + 2, deep)):
+			for x: int in range(maxi(at.x - 1, 0), mini(at.x + 2, wide)):
+				var n: int = y * wide + x
+				var down: float = heights[k] - fall * Vector2(Vector2i(x, y) - at).length()
+				if seeds.has(n) or down <= heights[n] or plots[n] != OPEN or dug.has(n):
+					continue
+				if (not water.is_empty() and water[n] != 0) or (not levels.is_empty() and levels.decode_s8(n) > reached[k]):
+					continue
+				heights[n] = down
+				reached[n] = reached[k]
+				queue.append(n)
 
 static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug: Dictionary[int, bool], plot: Dictionary, rect: Rect2, top: float,
 		corner: Vector2, step: float, wide: int, deep: int) -> void:
