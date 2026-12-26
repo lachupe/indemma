@@ -28,7 +28,7 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 37927, 37926, 37906, 37905, 37201, 37255
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance

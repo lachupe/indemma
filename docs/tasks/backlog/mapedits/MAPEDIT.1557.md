@@ -14,9 +14,9 @@ requests: ["4c30a988fe13ae1960a55d436d82e6b4"]
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: "Where s the giant natural cavern? :-/" (the user, 2026-12-26)
+Rooms / stable keys: Felak Mahal 25 (mume:10701253), 22 (mume:5573316)
+Expected result: both rooms read as one giant natural cavern: rough rock walls and a rock floor
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -29,7 +29,7 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 25, 22
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
