@@ -6,10 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "startup_monitor_smoke: ordered stages with status marks, remaining_ms ETA on bar and details, compact 1-line rows with explanations in tooltips"}
 worker_size: "medium"
 fast_check: "tests/startup_monitor_smoke.gd"
 deep_check: "tests/startup_in_game_smoke.gd"
+verification: {"test": "startup_monitor_smoke: ordered stages with status marks, remaining_ms ETA on bar and details, compact 1-line rows with explanations in tooltips"}
+topic_plan: "self"
 ---
 
 # FEAT.796 — Loading details: clear stage order, status marks, remaining-time ETA, less clutter
