@@ -5582,14 +5582,14 @@
 				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-2.4, 6.2], "facing": 180.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"now holds all the food and drink the orcs might need\": a barrel of the stores. Undo: drop this line"},
 				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-1.0, 6.2], "facing": 40.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"now holds all the food and drink the orcs might need\": a second barrel of the stores. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [1.4, 6.1], "facing": 180.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"now holds all the food and drink the orcs might need\": a food crate. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-3.4, -5.8], "facing": 20.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"A few orcs also use this as sleeping grounds\": a fur heap to sleep on. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [0.2, -6.0], "facing": 95.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"A few orcs also use this as sleeping grounds\": a fur heap to sleep on. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [3.6, -5.8], "facing": 200.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"A few orcs also use this as sleeping grounds\": a fur heap to sleep on. Undo: drop this line"}
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-3.4, -5.8], "facing": 20.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"A few orcs also use this as sleeping grounds\": a fur heap to sleep on. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [0.2, -6.0], "facing": 95.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"A few orcs also use this as sleeping grounds\": a fur heap to sleep on. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [3.6, -5.8], "facing": 200.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: An Old Cellar (66715): \"A few orcs also use this as sleeping grounds\": a fur heap to sleep on. Undo: drop this line"}
 			]
 		},
 		"mume:12332401": {
 			"hand": [
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.2, -4.2], "facing": 45.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: The Cracked Chamber (66712): \"the orkish shaman resides here\": the shaman's sleeping furs. Undo: drop this line"}
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.2, -4.2], "facing": 45.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: The Cracked Chamber (66712): \"the orkish shaman resides here\": the shaman's sleeping furs. Undo: drop this line"}
 			]
 		},
 		"mume:11523854": {
@@ -5622,10 +5622,10 @@
 				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [0.0, 6.2], "facing": 180.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"Several racks holding crude weapons line the walls\": a rack of crude weapons. Undo: drop this line"},
 				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [3.2, 6.2], "facing": 180.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"Several racks holding crude weapons line the walls\": a rack of crude weapons. Undo: drop this line"},
 				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [6.2, 0.0], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"Several racks holding crude weapons line the walls\": a rack of crude weapons. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-3.3, -5.8], "facing": 10.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"together with a row of mouldy blankets, suggest that this chamber serves as the fort's barracks\": a blanket of the row. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-1.1, -5.8], "facing": 100.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"together with a row of mouldy blankets, suggest that this chamber serves as the fort's barracks\": a blanket of the row. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [1.1, -5.8], "facing": 190.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"together with a row of mouldy blankets, suggest that this chamber serves as the fort's barracks\": a blanket of the row. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [3.3, -5.8], "facing": 280.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"together with a row of mouldy blankets, suggest that this chamber serves as the fort's barracks\": a blanket of the row. Undo: drop this line"}
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-3.3, -5.8], "facing": 10.0, "height": 0.38, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"together with a row of mouldy blankets, suggest that this chamber serves as the fort's barracks\": a blanket of the row. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-1.1, -5.8], "facing": 100.0, "height": 0.38, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"together with a row of mouldy blankets, suggest that this chamber serves as the fort's barracks\": a blanket of the row. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [1.1, -5.8], "facing": 190.0, "height": 0.38, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"together with a row of mouldy blankets, suggest that this chamber serves as the fort's barracks\": a blanket of the row. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [3.3, -5.8], "facing": 280.0, "height": 0.38, "tint": "none", "evidence": "FEAT.776: Barracks (109581): \"together with a row of mouldy blankets, suggest that this chamber serves as the fort's barracks\": a blanket of the row. Undo: drop this line"}
 			]
 		},
 		"mume:3340316": {
@@ -5639,9 +5639,9 @@
 		"mume:6078405": {
 			"suppress": ["bedroll"],
 			"hand": [
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-2.6, 1.8], "facing": 30.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Filthy Living Quarters (101675): \"A few blankets, worn and filthy, are spread over the dirty floor\": a filthy blanket. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [2.6, -0.8], "facing": 120.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Filthy Living Quarters (101675): \"A few blankets, worn and filthy, are spread over the dirty floor\": a filthy blanket. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-2.0, -3.4], "facing": 250.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Filthy Living Quarters (101675): \"A few blankets, worn and filthy, are spread over the dirty floor\": a filthy blanket. Undo: drop this line"}
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-2.6, 1.8], "facing": 30.0, "height": 0.38, "tint": "none", "evidence": "FEAT.776: Filthy Living Quarters (101675): \"A few blankets, worn and filthy, are spread over the dirty floor\": a filthy blanket. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [2.6, -0.8], "facing": 120.0, "height": 0.38, "tint": "none", "evidence": "FEAT.776: Filthy Living Quarters (101675): \"A few blankets, worn and filthy, are spread over the dirty floor\": a filthy blanket. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-2.0, -3.4], "facing": 250.0, "height": 0.38, "tint": "none", "evidence": "FEAT.776: Filthy Living Quarters (101675): \"A few blankets, worn and filthy, are spread over the dirty floor\": a filthy blanket. Undo: drop this line"}
 			]
 		},
 		"mume:8159981": {
@@ -5679,7 +5679,7 @@
 		"mume:1789730": {
 			"hand": [
 				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.6, 3.0], "facing": 30.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Smelly Chamber (98195): \"The basement rock along the ground is flooded with all sorts of rubbish and food leftovers\": rubbish. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, -2.6], "facing": 160.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Smelly Chamber (98195): \"The basement rock along the ground is flooded with all sorts of rubbish and food leftovers\": rubbish. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, -2.6], "facing": 160.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Smelly Chamber (98195): \"The basement rock along the ground is flooded with all sorts of rubbish and food leftovers\": rubbish. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-2.4, -3.6], "facing": 60.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Smelly Chamber (98195): \"The basement rock along the ground is flooded with all sorts of rubbish and food leftovers\": food leftovers. Undo: drop this line"}
 			]
 		},
@@ -5692,15 +5692,15 @@
 				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [2.2, -6.2], "facing": 0.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: Storage Chamber (98623): \"walls are crowded with shelves, which are carrying various junk and garbage\": a laden shelf. Undo: drop this line"},
 				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [6.2, 2.2], "facing": 270.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: Storage Chamber (98623): \"walls are crowded with shelves, which are carrying various junk and garbage\": a laden shelf. Undo: drop this line"},
 				{"prop": "shelf", "pieces": ["single_shelf_weathered_timber"], "anchor": "floor", "at": [6.2, -2.2], "facing": 270.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: Storage Chamber (98623): \"walls are crowded with shelves, which are carrying various junk and garbage\": a laden shelf. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.6, 3.8], "facing": 45.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Storage Chamber (98623): \"piles of some rotting food supplies and fragments of containers\": a rotting pile. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [2.4, -3.8], "facing": 200.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Storage Chamber (98623): \"piles of some rotting food supplies and fragments of containers\": a rotting pile. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.6, 3.8], "facing": 45.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Storage Chamber (98623): \"piles of some rotting food supplies and fragments of containers\": a rotting pile. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [2.4, -3.8], "facing": 200.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Storage Chamber (98623): \"piles of some rotting food supplies and fragments of containers\": a rotting pile. Undo: drop this line"},
 				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-2.8, 3.6], "facing": 80.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Storage Chamber (98623): \"piles of some rotting food supplies and fragments of containers\": a broken container. Undo: drop this line"}
 			]
 		},
 		"mume:4657439": {
 			"hand": [
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.4, 2.8], "facing": 20.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: A Dark Cavern (21417): \"floor is covered with refuse and decaying remains of corpses\": refuse. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.8, -3.4], "facing": 170.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: A Dark Cavern (21417): \"floor is covered with refuse and decaying remains of corpses\": refuse. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.4, 2.8], "facing": 20.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: A Dark Cavern (21417): \"floor is covered with refuse and decaying remains of corpses\": refuse. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.8, -3.4], "facing": 170.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: A Dark Cavern (21417): \"floor is covered with refuse and decaying remains of corpses\": refuse. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [3.6, 3.2], "facing": 100.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: A Dark Cavern (21417): \"floor is covered with refuse and decaying remains of corpses\": decaying remains. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["dungeon_skull_human"], "anchor": "floor", "at": [-2.2, -3.2], "facing": 210.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: A Dark Cavern (21417): \"floor is covered with refuse and decaying remains of corpses\": a skull among the remains. Undo: drop this line"}
 			]
