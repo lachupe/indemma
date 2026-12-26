@@ -12,6 +12,7 @@ const LIFT: float = 0.02
 const TALL: float = 3.0
 const WIDEN: float = 0.12
 const FOOT_STONES: int = 5
+const SHOULDER_DEPTH: float = 0.7
 const STONE_SIZE := Vector2(0.75, 1.35)
 
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0) -> bool:
@@ -41,6 +42,15 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 		twin.set_meta("opaque_material", rock)
 		twin.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(2.0 * foot.x, 0.0, 2.0 * foot.z))
 		leaf.add_child(twin, true)
+	else:
+		var shoulder := MeshInstance3D.new()
+		shoulder.name = "DoorHeap"
+		shoulder.mesh = mesh
+		shoulder.material_override = rock
+		shoulder.set_meta("opaque_material", rock)
+		shoulder.transform = Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, SHOULDER_DEPTH)),
+				Vector3(2.0 * foot.x, 0.0, (1.0 - SHOULDER_DEPTH) * foot.z))
+		leaf.add_child(shoulder, true)
 	foot_stones(view, leaf, side, foot, stretch, clear, ground, depth, colour, face)
 	var toward: float = -1.0 if face < 0 else 1.0
 	var rot := Basis(Vector3.UP, 0.0 if toward > 0.0 else PI)
