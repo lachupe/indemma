@@ -12,17 +12,18 @@ verification: {}
 # FIX.1939 — Land beside water is dug under its level after the surface stage (8197 S, 8196 S, 8554 N, 14635 W, 14721 W)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split out of FIX.1890 on the lead session's word, 2026-12-26.
+Outcome: land beside water that is at or over its level after the surface stage is not dug under it by a later stage.
+Depends on: none
+Constraints: ADR 0033 (drop rivers, not raise banks).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: not known until the digging function is named.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The function that digs each of the five sides (8197 S, 8196 S, 8554 N, 14635 W, 14721 W) is named from the dumps.
+- Each side stands at or over its water in the next bake, or the words say why not.
+- A rule test is red before and green after.
 
 ## Validation
 

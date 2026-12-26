@@ -12,17 +12,17 @@ verification: {}
 # FIX.1940 — 8197's reading turns a wall going up (cutting off passage south) into a cliff down
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split out of FIX.1890 on the lead session's word, 2026-12-26.
+Outcome: 8197's south side is read as rock going up, not a cliff down.
+Depends on: none
+Constraints: ADR 0033 (drop rivers, not raise banks).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the stored room reading (data/world/readings).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 8197's south side fact is way up, or gone, with the room's words quoted.
+- heights.json of the next bake has no side fact down on 8197 south.
 
 ## Validation
 
