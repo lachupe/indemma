@@ -10,11 +10,11 @@ verification: {"measurement": "Switching anti-aliasing compiles no pipeline on M
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_fact_owners.py"
 deep_check: "shader_warmup_smoke"
-implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
 landed: "eca043cb2fcb 2026-12-26"
 landed_work: "eca043cb2fcb"
 stage: "live"
 stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 Switching anti-aliasing compiles no pipeline on Mobile and Forward+; the next start stays warm (shader_warmup_smoke)"
+implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
 ---
 
 # PERF.207 — Screen-space anti-aliasing and debanding switch through FeatureGroups, compiled before they show
