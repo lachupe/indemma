@@ -5,14 +5,10 @@
 packages that are implemented and those that are only proposed; sections 15-19 are the original
 design and plan, with a note at their head on what was built instead. The map request/response
 packages are not implemented.  
-**Not implemented in MMapper (2026-10-29):** the user: "no commits anywhere lying around". These
-are written below as built, but the MMapper side exists in no ref (`db/frontend-protocol-impl`, now `mume3d`, @
-36265ebe and every branch; audit TR-6/C2-7); Indemma's constants and handlers for them wait:
-- `MMapper.Log` (section 37: Log.Line, Rules, SetRule, DeleteRule, Explain);
-- `MMapper.Char.Abilities`;
-- `MMapper.Char.Consider` (FEAT.58);
-- `MMapper.Room.HandRaised` (FEAT.42);
-- `itemCommands` 7 (`empty`, `recite`, `whet`; section 11 and the inventory outcomes).  
+The shared mumeproto library now publishes MMapper.Log, Char.Abilities, Char.Consider
+and Room.HandRaised. See FrontendPublishers, FrontendMessagesChar and ImportantLog.
+Check the session's advertised itemCommands version before sending commands. The
+Indemma session fixture advertises version 8.
 **Date:** 2026-09-20  
 **Changes:** 2026-09-28: a map identity in `MMapper.Session.State` (`mapName`, `mapRooms`,
 `mapGeneration`, sent again when the map changes) and a room `fingerprint` in
