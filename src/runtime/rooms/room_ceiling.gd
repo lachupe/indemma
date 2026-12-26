@@ -1366,12 +1366,14 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 		quad(surface, front[0] + Vector3.UP * from, front[1] + Vector3.UP * from, back[1] + Vector3.UP * from, back[0] + Vector3.UP * from,
 			Vector3.DOWN, CaveLight.BACKDROP, uv)
 	var face: ArrayMesh = GpuReadback.made(surface)
+	var proud: Dictionary = plan.duplicate()
+	proud["inset"] = -SIDE_INSET
 	for side: int in range(bottoms.size()):
 		var bottom: float = float(bottoms[side])
 		var high: float = float(plan["seam_roofs"][side])
 		if bottom < 0.0 or high <= bottom or is_equal_approx(high, bottom):
 			continue
-		var ends: Array[Vector3] = side_ends(plan, side)
+		var ends: Array[Vector3] = side_ends(proud, side)
 		var rock := SurfaceTool.new()
 		rock.begin(Mesh.PRIMITIVE_TRIANGLES)
 		quad(rock, ends[0] + Vector3.UP * bottom, ends[1] + Vector3.UP * bottom, ends[1] + Vector3.UP * high, ends[0] + Vector3.UP * high,
