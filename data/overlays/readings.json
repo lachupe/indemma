@@ -4640,7 +4640,7 @@
 			"hand": [
 				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.0, 5.0], "facing": 120.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Collapsed Inner Cave (17927): \"with strewn bones\": the strewn bones. Undo: drop this line"},
 				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [5.0, -5.4], "facing": 300.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Collapsed Inner Cave (17927): \"mouldy pieces of something even an orc will not eat\": the mouldy pieces. Undo: drop this line"},
-				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [0.0, 6.2], "facing": 180.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Collapsed Inner Cave (17927): \"opening in the northern wall is now completely covered with debris\": the debris over the old opening. Undo: drop this line"}
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [0.0, 6.2], "facing": 180.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Collapsed Inner Cave (17927): \"opening in the northern wall is now completely covered with debris\": the debris over the old opening. Undo: drop this line"}
 			]
 		},
 		"mume:7052402": {
@@ -4656,11 +4656,7 @@
 		},
 		"mume:2389319": {
 			"culture": "orcish",
-			"note": "FEAT.776: people by the room's own words, so its flag and word furniture takes the orc look: Battle Training Cave (8614), \"Gorkolung the Zaugurz master warrior is standing here\"; the Zaugurz are orcs by 8617, \"A Zaugurz orc soldier\". Undo: drop these two lines",
-			"hand": [
-				{"prop": "training_dummy", "pieces": ["outpost_training_dummy"], "anchor": "floor", "at": [-4.6, -5.8], "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Battle Training Cave (8614): \"Wooden targets resembling elves and orcs have been lined up on the far southern side\": one of the lined-up targets. Undo: drop this line"},
-				{"prop": "training_dummy", "pieces": ["outpost_training_dummy"], "anchor": "floor", "at": [4.6, -5.8], "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Battle Training Cave (8614): \"Wooden targets resembling elves and orcs have been lined up on the far southern side\": one of the lined-up targets. Undo: drop this line"}
-			]
+			"note": "FEAT.776: people by the room's own words, so its flag and word furniture takes the orc look: Battle Training Cave (8614), \"Gorkolung the Zaugurz master warrior is standing here\"; the Zaugurz are orcs by 8617, \"A Zaugurz orc soldier\". Undo: drop these two lines"
 		},
 		"mume:9402445": {
 			"hand": [
@@ -4703,13 +4699,11 @@
 		},
 		"mume:4669240": {
 			"hand": [
-				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.0, 5.0], "facing": 40.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: A Smelly Pit (15323): \"quite a lot of separate bones lying strewn about the cave floor\": strewn bones. Undo: drop this line"},
-				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-4.0, -5.2], "facing": 200.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: A Smelly Pit (15323): \"quite a lot of separate bones lying strewn about the cave floor\": strewn bones. Undo: drop this line"}
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.0, 5.0], "facing": 40.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: A Smelly Pit (15323): \"quite a lot of separate bones lying strewn about the cave floor\": strewn bones. Undo: drop this line"}
 			]
 		},
 		"mume:11809087": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [-4.8, 0.0], "facing": 90.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: A Storeroom (15308): \"only a few rough wooden beams support\": a rough beam frame. Undo: drop this line"},
 				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-5.0, -5.0], "facing": 30.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: A Storeroom (15308): \"Dust and debris are everywhere\": the debris. Undo: drop this line"}
 			]
 		},
@@ -4758,13 +4752,12 @@
 		},
 		"mume:11719120": {
 			"hand": [
-				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.2, "up": 1.4, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: The Grey-tiled Tunnel (14186): \"the ominous trophies hanging on the wall\": a trophy on the wall. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [5.2, 0.0], "facing": 90.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: The Grey-tiled Tunnel (14186): \"later supported with wooden beams\": the later beam support. Undo: drop this line"}
+				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.2, "up": 1.4, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: The Grey-tiled Tunnel (14186): \"the ominous trophies hanging on the wall\": a trophy on the wall. Undo: drop this line"}
 			]
 		},
 		"mume:7740460": {
 			"hand": [
-				{"prop": "pool", "pieces": ["img_pool_rock_rim"], "anchor": "floor", "at": [-5.0, 4.8], "facing": 160.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Hall of Rituals (14190): \"A dark pool lies steaming and seething in the northern half of the cavern\": the dark steaming pool. Undo: drop this line"}
+				{"prop": "pool", "pieces": ["img_pool_rock_rim"], "anchor": "floor", "at": [-5.0, 4.8], "facing": 160.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Hall of Rituals (14190): \"A dark pool lies steaming and seething in the northern half of the cavern\": the dark steaming pool. Undo: drop this line"}
 			]
 		},
 		"mume:15819145": {
