@@ -368,6 +368,7 @@
     "res://assets/house_parts/rivendell_green/green-through-rose.glb": ["block",[-0.7628,0.005,-0.5753],[1.5367,4.5949,0.5735],"da58186f86f0a33b"],
     "res://assets/house_parts/rivendell_green/green-wall-ivy.glb": ["wall",[-0.7937,0.0099,-0.5712],[1.5848,3.3518,0.5709],"f015f5aee12f01f1"],
     "res://assets/house_parts/rivendell_green/green-wall-rose.glb": ["wall",[-0.7958,0.0129,-0.5368],[1.5911,3.7057,0.5366],"364343f2cd3351ee"],
+    "res://assets/house_parts/rivendell_landmarks/carved-archway.glb": ["arch",[-4.8,0.0,-0.5419],[9.6,6.2,1.0842],"f4e9c4cad052f892"],
     "res://assets/house_parts/rivendell_landmarks/wayside-shelter.glb": ["house",[-1.8,0.0,-0.68],[3.6,3.35,1.36],"ce754390d14f82c5"],
     "res://assets/house_parts/shutter-left.glb": ["door_leaf",[-0.3775,-0.8789,0.0372],[0.7695,1.7576,0.0964],"0d92b7a5bc427a6c"],
     "res://assets/house_parts/shutter-right.glb": ["door_leaf",[-0.392,-0.8782,0.0372],[0.7695,1.7582,0.0964],"00b70ba2f7e14004"],

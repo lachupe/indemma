@@ -15528,6 +15528,17 @@
 			"kit": "rivendell-landmarks-1226",
 			"item": 1,
 			"what": "elven wayside shelter with pointed lancet arches, vaulted grey-green shingle roof, and wooden rest bench for Path Bordered by Pine Trees (101333)"
+		},
+		"rivendell_carved_archway": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/carved-archway.glb",
+			"width": 9.6,
+			"depth": 1.0842,
+			"height": 6.2,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 2,
+			"what": "soaring white stone elven archway with carved floral and leaf reliefs intermingled with climbing vines and blossoms for Graceful Archway (105212)"
 		}
 	}
 }
