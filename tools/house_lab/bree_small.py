@@ -949,10 +949,27 @@ def add_landmarks(builder: MeshBuilder, data: dict, lod: int) -> None:
 
     if pos := room_bed("117616"):
         bx, bz = pos
-        tx0, tx1 = bx + 6.95 * scale, bx + 7.45 * scale
-        tz0, tz1 = bz - 5.25 * scale, bz + 5.25 * scale
-        ty0, ty_hi = foot_span(tx0, tz0, tx1, tz1)
-        builder.add_box(tx0, ty0, tz0, tx1, ty_hi + 1.76 * vscale, tz1, straw, red_t)
+        # The miniature's thick stockade reaches further in than the live wall.
+        # Leave the six painted faces on the range side of its inner surface.
+        tx = bx + 6.25 * scale
+        for offset in (-4.375, -2.625, -0.875, 0.875, 2.625, 4.375):
+            tz = bz + offset * scale
+            w = 0.18 * scale
+            y0, high = foot_span(tx - w, tz - w, tx + w, tz + w)
+            cy = high + 1.16 * vscale
+            builder.add_box(tx - w * 0.6, y0, tz - w, tx + w * 0.6, cy, tz + w, oak)
+            # Looking west, the red centre and straw rim share a single face.
+            rings = []
+            for x, radius in ((tx - w, 0.34), (tx - w, 0.62), (tx + w, 0.62)):
+                rings.append([np.array([x, cy + radius * vscale * math.cos(a), tz - radius * scale * math.sin(a)])
+                              for a in (i * math.tau / 8 for i in range(8))])
+            centre, front, back = rings
+            builder.add_fan(centre, red_t)
+            builder.add_fan(back[::-1], straw)
+            for i in range(8):
+                j = (i + 1) % 8
+                builder.add_fan([centre[i], front[i], front[j], centre[j]], straw)
+                builder.add_fan([front[i], back[i], back[j], front[j]], straw)
 
 
 def build_lod0(data: dict) -> MeshBuilder:

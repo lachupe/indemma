@@ -22,6 +22,19 @@ ASSETS = ROOT / "assets/house_parts/small_towns"
 
 
 class BreeSmallTests(unittest.TestCase):
+    def test_six_target_faces_clear_the_east_stockade(self):
+        data = {"cx": 0, "cz": 0, "scale": 1.0, "by_id": {"117616": {"x0": -8, "x1": 8, "z0": -8, "z1": 8}}}
+        mesh = small.MeshBuilder()
+        with patch.object(small, "lod_ground_height", return_value=1.0):
+            small.add_landmarks(mesh, data, 0)
+        red = np.all(np.isclose(np.array(mesh.cols)[:, :3], small.srgb_hex("b82b24")), axis=1)
+        # GLB export rotates the bed through 180 degrees.
+        points = np.array(mesh.verts)[red]
+        self.assertTrue(np.all(np.array(mesh.norms)[red, 0] > 0.99))
+        self.assertLess(-min(np.array(mesh.verts)[:, 0]), 6.95)
+        for z in (-4.375, -2.625, -0.875, 0.875, 2.625, 4.375):
+            self.assertTrue(np.any(np.isclose(points[:, 2], z)))
+
     def test_game_reads_the_models_and_the_dike_leaves_the_north_open(self):
         gem = small.load_bree_gem()
         self.assertEqual("", hand_layers.gem_fault(gem))
