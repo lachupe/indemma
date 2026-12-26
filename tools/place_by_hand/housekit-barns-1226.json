@@ -1,0 +1,44 @@
+{
+  "name": "housekit-barns-1226",
+  "who": "the user, 2026-12-26 (FEAT.633)",
+  "rooms": [
+    {
+      "room": "map:2248",
+      "frame": "space:a-wooden-barn",
+      "evidence": "FEAT.633 Wooden Barn in the Shire. Thick dry planks, grain along the south wall, and one north door to 2237. Keep the low interior ceiling.",
+      "fields": {
+        "house_model": "res://data/house_kit/plain/barn-plank-kept-0.0.front.json"
+      }
+    },
+    {
+      "room": "map:98919",
+      "frame": "space:abandoned-barn",
+      "evidence": "FEAT.633 Abandoned Barn near Lórien. Rotting walls and floor in an unused animal shelter, with one north gate to 98911.",
+      "fields": {
+        "house_model": "res://data/house_kit/plain/barn-plank-old-0.0.front.json"
+      }
+    },
+    {
+      "room": "map:117319",
+      "frame": "space:dusty-barn",
+      "evidence": "FEAT.633 Dusty Barn. Weathered but sturdy beams and a large door opposite the western workbench. Its only mapped door leads east to 117315.",
+      "fields": {
+        "house_model": "res://data/house_kit/plain/barn-plank-old-0.0.front.json"
+      }
+    },
+    {
+      "room": "map:116651",
+      "frame": "space:farm-stables",
+      "evidence": "FEAT.633 Farm Stables on the Road to Fornost. A long building with two rows of pens and a single north door to 116650.",
+      "fields": {
+        "house_model": "res://data/house_kit/plain/barn-plank-kept-0.0.front.json"
+      }
+    }
+  ],
+  "watch": [
+    2237,
+    98911,
+    117315,
+    116650
+  ]
+}
