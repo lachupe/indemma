@@ -7,10 +7,3 @@ A separate step after the sides. It reads the finished bake (edges.json.gz) and 
   outline.py  the field's zero line as closed loops
   checks.py   the rules any correct shell holds (walking lines inside, a rock rib where no exit is, rooms at their places)
 """
-
-
-def in_bake(out, map_path, say=print):
-    """A baseline's shell (bake/world_bake.py, after the planes stage): bake/cave_shell/step.py in_bake(). Imported here, not at the package's
-    top, so that importing the package imports no shell module."""
-    from bake.cave_shell import step
-    step.in_bake(out, map_path, say)

@@ -19,7 +19,7 @@ The sources, in order; the first that names a room wins (the others' rows for it
              bake folder BEFORE this one runs: {"rooms": {room id: {"scale": s, "zone": ZONE, "stand": [x, z]?, "why": text}}}, ZONE
              any of the forms above or a floor mask {"mask": {"origin": [x, z], "cell": units, "rows": ["0110", ...]}} (row 0 the
              northmost, a "1" a cell of standing floor), traced to its outline (mask_outline(): the largest piece). cave_row() makes
-             and checks one such entry from the hollow's numbers. The release runs it: cave_shell.in_bake() writes the file, then this again.
+             and checks one such entry from the hollow's numbers. The release runs it: cave_shell/step.py in_bake() writes the file, then this again.
   3. none    no record: scale 1, today's active area.
 
 The record, per room id: {"scale": s, "zone": [[x, z], ...] (one winding, area2() > 0), "stand": [x, z]
