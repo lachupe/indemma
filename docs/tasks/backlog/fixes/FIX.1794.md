@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"test": "words that lay trees on a water room's banks draw them on dry ground"}
 topic_plan: "self"
 fast_check: "test_desolation.py"
 deep_check: "whole-map count of water rooms naming fallen trees"
+implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "claude/fix-1793-1794-fallen-trees-bf3e13"
+worktree: "fix-1793-1794-fallen-trees-bf3e13"
+assignment: {"session": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1793-1794-fallen-trees-bf3e13", "branch": "claude/fix-1793-1794-fallen-trees-bf3e13", "started": "2026-12-26T08:31:51Z"}
 ---
 
 # FIX.1794 — Water rooms 18606 and 22340 name fallen trees on their banks and draw none, because a water room has no cover record
