@@ -50,6 +50,8 @@ WATER_TONE = np.array([0.28, 0.40, 0.42], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
+OUTLINE_CELLS = 24
+OUTLINE_SAMPLES = 4
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -638,6 +640,50 @@ def add_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
     add_gate_crown(builder, geometry, lod)
 
 
+def outline_cells(builder: MeshBuilder, size: float) -> set[tuple[int, int, int]]:
+    if not builder.indices:
+        return set()
+    corners = np.asarray(builder.verts)[np.asarray(builder.indices).reshape(-1, 3)]
+    edge = np.linalg.norm(corners - np.roll(corners, 1, 1), axis=2).max()
+    count = max(1, int(math.ceil(edge / size * OUTLINE_SAMPLES)))
+    shares = np.array([(i, j, count - i - j) for i in range(count + 1) for j in range(count + 1 - i)]) / count
+    cells = np.floor(np.einsum("sk,tkc->tsc", shares, corners).reshape(-1, 3) / size).astype(int)
+    found = set()
+    for view, axes in enumerate(([0, 1], [2, 1], [0, 2])):
+        found.update((view, int(a), int(b)) for a, b in np.unique(cells[:, axes], axis=0))
+    return found
+
+
+def add_tree(builder: MeshBuilder, data: dict, tree: dict, lod: int) -> None:
+    v = anchor_val(tree["id"])
+    by = ground_height(data, tree["bx"], tree["bz"])
+    h = (1.65 + 0.55 * tree["storey"] + 0.35 * v) * (1.15 if tree["flet"] else 0.85)
+    cr = 0.62 + 0.22 * v + (0.14 if tree["flet"] else 0.0)
+    col = LEAF_GOLDS[int(v * len(LEAF_GOLDS)) % len(LEAF_GOLDS)]
+    builder.add_mallorn(tree["bx"], by, tree["bz"], h, cr, col, tree["flet"], lod)
+
+
+def outline_trees(builder: MeshBuilder, data: dict, lod: int, limit: int) -> list[dict]:
+    alone = []
+    for tree in data["trees"]:
+        mesh = MeshBuilder()
+        add_tree(mesh, data, tree, lod)
+        alone.append((tree, mesh))
+    points = np.concatenate([np.asarray(mesh.verts) for mesh in [builder] + [mesh for _, mesh in alone]])
+    size = float(np.ptp(points, axis=0).max()) / OUTLINE_CELLS
+    left = [(tree, mesh.tri_count(), outline_cells(mesh, size)) for tree, mesh in alone]
+    held = outline_cells(builder, size)
+    room = limit - builder.tri_count()
+    chosen = []
+    while fitting := [row for row in left if row[1] <= room]:
+        best = max(fitting, key=lambda row: len(row[2] - held))
+        left.remove(best)
+        chosen.append(best[0])
+        held |= best[2]
+        room -= best[1]
+    return chosen
+
+
 def build_lod(data: dict, lod: int) -> MeshBuilder:
     b = MeshBuilder()
     steps = 26 if lod == 0 else (16 if lod == 1 else 6)
@@ -645,14 +691,8 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
     add_ring(b, data, lod)
     add_bridge(b, lod)
     add_gate(b, data, lod)
-    trees = data["trees"] if lod < 2 else data["trees"][:8]
-    for t in trees:
-        v = anchor_val(t["id"])
-        by = ground_height(data, t["bx"], t["bz"])
-        h = (1.65 + 0.55 * t["storey"] + 0.35 * v) * (1.15 if t["flet"] else 0.85)
-        cr = 0.62 + 0.22 * v + (0.14 if t["flet"] else 0.0)
-        col = LEAF_GOLDS[int(v * len(LEAF_GOLDS)) % len(LEAF_GOLDS)]
-        b.add_mallorn(t["bx"], by, t["bz"], h, cr, col, t["flet"], lod)
+    for tree in data["trees"] if lod < 2 else outline_trees(b, data, lod, LOD2_LIMIT):
+        add_tree(b, data, tree, lod)
     return b
 
 

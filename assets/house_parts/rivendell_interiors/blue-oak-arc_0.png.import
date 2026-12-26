@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvivgmfaq7ykr"
-path="res://.godot/imported/blue-oak-arc_0.png-fb460ce22314b953555b629340880b98.ctex"
+path.s3tc="res://.godot/imported/blue-oak-arc_0.png-fb460ce22314b953555b629340880b98.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "f1247a444be8dd7098a3ebadfb6701a1"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/rivendell_interiors/blue-oak-arc_0.png"
-dest_files=["res://.godot/imported/blue-oak-arc_0.png-fb460ce22314b953555b629340880b98.ctex"]
+dest_files=["res://.godot/imported/blue-oak-arc_0.png-fb460ce22314b953555b629340880b98.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

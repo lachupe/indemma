@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8w7m50su3734"
-path="res://.godot/imported/gate-tall_stone.jpg-3c5be15a94c04116f7d73938225e4270.ctex"
+path.s3tc="res://.godot/imported/gate-tall_stone.jpg-3c5be15a94c04116f7d73938225e4270.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "7cf9a928441bc2f38c54fd37065606b3"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/bree/gate-tall_stone.jpg"
-dest_files=["res://.godot/imported/gate-tall_stone.jpg-3c5be15a94c04116f7d73938225e4270.ctex"]
+dest_files=["res://.godot/imported/gate-tall_stone.jpg-3c5be15a94c04116f7d73938225e4270.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

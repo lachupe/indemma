@@ -297,16 +297,40 @@ def buried(rect, top: float, solids: list, own: int) -> bool:
                for i, ((a, b, c, d), high, _, _) in enumerate(solids))
 
 
+def joined(walls: list) -> list:
+    lines = {}
+    for axis, line, low, high, turn, top, shade in walls:
+        lines.setdefault((axis, round(float(line), 6), turn, round(float(top), 6), tuple(np.round(shade, 6))), []).append((low, high, line, top, shade))
+    result = []
+    for (axis, _, turn, _, _), parts in lines.items():
+        parts.sort(key=lambda part: part[0])
+        start, end, line, top, shade = parts[0]
+        for low, high, *_ in parts[1:]:
+            if low > end + 1e-6:
+                result.append((axis, line, start, end, turn, top, shade))
+                start, end = low, high
+            end = max(end, high)
+        result.append((axis, line, start, end, turn, top, shade))
+    return result
+
+
 def add_solids(mesh: MeshBuilder, solids: list) -> None:
     out = .001
+    walls, caps = [], []
     for own, ((x0, y0, x1, y1), top, shade, cap) in enumerate(solids):
-        sides = (((x0, -y1), (x0, -y0), (x0 - out, y0, x0 - out, y1)), ((x0, -y0), (x1, -y0), (x0, y0 - out, x1, y0 - out)),
-                 ((x1, -y0), (x1, -y1), (x1 + out, y0, x1 + out, y1)), ((x1, -y1), (x0, -y1), (x0, y1 + out, x1, y1 + out)))
-        for (a, b), (c, d), beyond in sides:
+        sides = ((0, x0, y0, y1, -1, (x0 - out, y0, x0 - out, y1)), (1, y0, x0, x1, -1, (x0, y0 - out, x1, y0 - out)),
+                 (0, x1, y0, y1, 1, (x1 + out, y0, x1 + out, y1)), (1, y1, x0, x1, 1, (x0, y1 + out, x1, y1 + out)))
+        for axis, line, low, high, turn, beyond in sides:
             if not buried(beyond, top, solids, own):
-                mesh.add_fan([np.array([a, 0.0, b]), np.array([c, 0.0, d]), np.array([c, top, d]), np.array([a, top, b])], shade)
+                walls.append((axis, line, low, high, turn, top, shade))
         if not buried((x0, y0, x1, y1), top + out, solids, own):
-            mesh.add_fan([np.array([x, top, z]) for x, z in ((x0, -y1), (x0, -y0), (x1, -y0), (x1, -y1))], cap)
+            caps.append(([np.array([x, top, z]) for x, z in ((x0, -y1), (x0, -y0), (x1, -y0), (x1, -y1))], cap))
+    for axis, line, low, high, turn, top, shade in joined(walls):
+        ends = ((line, -high), (line, -low)) if axis == 0 else ((low, -line), (high, -line))
+        (a, b), (c, d) = ends if turn < 0 else ends[::-1]
+        mesh.add_fan([np.array([a, 0.0, b]), np.array([c, 0.0, d]), np.array([c, top, d]), np.array([a, top, b])], shade)
+    for corners, cap in caps:
+        mesh.add_fan(corners, cap)
 
 
 def joint(rects) -> tuple[float, ...]:
@@ -445,8 +469,6 @@ def land_leaves(mesh: MeshBuilder, entry: dict, lod: int) -> None:
 
 
 def river_gates(mesh: MeshBuilder, gem: dict, lod: int) -> None:
-    if lod == 2:
-        return
     for opening in gem["waterway"]["openings"]:
         wall = opening["wall"]
         x, y = wall["at"]
@@ -455,11 +477,18 @@ def river_gates(mesh: MeshBuilder, gem: dict, lod: int) -> None:
         inset = wall["depth"] / 2 + .25
         plane = x - inset if east else y + inset
         centre = y if east else x
-        count = 11 if lod == 0 else 7
-        for offset in np.linspace(-half + .22, half - .22, count):
+        offsets = np.linspace(-half + .22, half - .22, 11 if lod == 0 else 7)
+        tops = opening["crown"] - .35 - .7 * (offsets / half) ** 2
+        if lod == 2:
+            (a, b), (c, d) = [(plane, centre + offset) if east else (centre + offset, plane) for offset in offsets[[0, -1]]]
+            top = float(tops.mean())
+            face = [np.array([a, river.BED, -b]), np.array([c, river.BED, -d]), np.array([c, top, -d]), np.array([a, top, -b])]
+            mesh.add_fan(face, srgb_hex(river.RUST))
+            mesh.add_fan(face[::-1], srgb_hex(river.RUST))
+            continue
+        for offset, top in zip(offsets, tops, strict=True):
             at = centre + offset
             rect = (plane - .045, at - .045, plane + .045, at + .045) if east else (at - .045, plane - .045, at + .045, plane + .045)
-            top = opening["crown"] - .35 - .7 * (offset / half) ** 2
             box(mesh, rect, river.BED, top, srgb_hex(river.RUST))
         rail = (plane - .07, centre - half + .2, plane + .07, centre + half - .2) if east else (centre - half + .2, plane - .07, centre + half - .2, plane + .07)
         for height in (.25, 1.2):
