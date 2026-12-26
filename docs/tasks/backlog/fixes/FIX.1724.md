@@ -72,3 +72,7 @@ Review of FIX.1707: arrange() takes a slot's own facing and never applies shell_
 ## Capture
 
 Capture rooms: 115782, 121126
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): 115782: the stair rises to the east, where 115783's rubble shows. 121126's stair rises to the east; where its far room lies was not checked.
