@@ -89,6 +89,7 @@ class Baked:
         self.drawn_in = objects[str(value["layout/rects"]["@"])]["realised"]
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
+        self.room_crowns = {key: plan for name in ("beorn", "stone") for key, plan in self.read(os.path.join(kit, name + "_crowns.json"))["crowns"].items()}
         self.outer = outer_rows(kit)
         self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
@@ -158,7 +159,7 @@ def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
 
 
 def roofs(world):
-    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    kit = {room for crowns in (world.bree, world.fornost, world.room_crowns) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
@@ -332,7 +333,7 @@ def risen(now, record):
 
 
 def roofed_off_kit(world):
-    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    kit = {room for crowns in (world.bree, world.fornost, world.room_crowns) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
     kit |= {room for space in world.outer.values() if space.get("way") for room in space["rooms"]}
     return sorted((room for room, facts in world.rooms.items() if facts["sky"] == "roofed" and room not in kit), key=int)
 

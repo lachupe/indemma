@@ -34,6 +34,7 @@ FLETS = {"22015": ("low", "encircled by a low railing"), "22016": ("", "wooden s
          "22022": ("low", "low railing"), "22023": ("low", "narrow railing"), "22029": ("low", "low railing"), "22035": ("low", "low wooden railing"), "21983": ("chain", "fine silver chain resting on smooth black iron posts"),
          "21984": ("", ""), "21993": ("", ""), "22028": ("", ""), "22030": ("", ""), "22031": ("", ""), "22032": ("", ""), "22033": ("", ""), "22034": ("", ""), "22528": ("", ""), "22529": ("", ""),
          "22020": ("screen", "screens and curtains hanging from the lower branches"), "22021": ("", "")}
+SCREEN_OPENING = {"width": 4.4, "height": 3.0, "shape": "open"}
 GATE_WAY = "21954:east|21955:west"
 LAID = {"21954": "stretches across the deep, shadowed fosse in a graceful arch ... no pillars ... The low railings are meticulously carved", "21955": "In the deep lane formed between the green walls, the Great Gates of Caras Galadhon are set"}
 STANDS = {"22021": "hall-celeborn"}
@@ -487,7 +488,7 @@ def frames_table(ground, rooms):
             rail, said = FLETS[row["id"]]
             flets[row["id"]] = {"frame": name, "rail": rail, "said": said, "trunk": corners[0] if corners else [], **({"stands": STANDS[row["id"]]} if row["id"] in STANDS else {})}
     return {"_what": "The frames that Caras Galadhon is drawn round and the flets its rooms stand on (FEAT.751), written by tools/house_lab/lorien_city.py. said: the words of the room that give or refuse a rail. laid: rooms whose floor, walls and rails are parts of the city, by their words. gates: how a way's own door hangs in a gate of the city. clear: the ground of a room that the gate's lane keeps free.",
-            "laid": LAID, "gates": {GATE_WAY: gate_seat()}, "walks": walks(), "clear": clear(), "frames": frames, "flets": {key: flets[key] for key in sorted(flets)}}
+            "screen_opening": SCREEN_OPENING, "laid": LAID, "gates": {GATE_WAY: gate_seat()}, "walks": walks(), "clear": clear(), "frames": frames, "flets": {key: flets[key] for key in sorted(flets)}}
 
 
 def scene():
