@@ -4,6 +4,18 @@ Closing the visual gap between the live 3D world and atmospheric medieval RPG pr
 
 The first six changes have landed and await visual acceptance. Continue with the [advanced graphics epic](../tasks/backlog/features/FEAT.624.md), [lighting and shadow controls](../tasks/backlog/features/FEAT.625.md), the [living atlas](living-atlas.md) and [technique guide](graphics-techniques.md).
 
+## Current work, 2026-12-26
+
+Graphics now includes Vegetation and the visual side of model levels. Performance owns the laptop baseline and frame measurements. Compare the same camera, renderer, preset, time and machine before and after each change. Keep geometry, texture memory, GPU time and CPU time separate.
+
+1. Finish the house detail slice of FEAT.633. Low skips parallax, Medium adds relief and High adds local wear. Test the actual renderer handoff at startup and after both manual and preset changes. Keep the original house paint. House Kit still owns the wider epic.
+2. [World and vegetation colour](../tasks/backlog/features/FEAT.793.md). The user chose B for the world and C for vegetation, preserving the real house colours. Use neutral saturation and a single 0.92 factor for living vegetation. Keep the accepted daylight and exposure.
+3. [Shire crowns](../tasks/backlog/features/FEAT.794.md). Start with the foreground group next to room 1882. The camera stands on meadow and grass, with orchards at 2184 one cell north and 2173 northwest. The split trunk resembles Orchard Apple B. Confirm placement before replacing it. The Full kit already draws the near source. The large plates also appear on seven other broadleaves in the December study. No finer apple was found in the catalogue. Test one fine-leaved crown against the current silhouette and cost before considering wider changes.
+4. [Laptop trees](../tasks/backlog/features/FEAT.728.md) reached main through 864144a4b6. The player's comparison and laptop frame times are still open. Reuse the Performance session's measurements where comparable. PERF.178 accounts for the distance dial. Separately, small original instance scales can still keep excess detail, and [PERF.172](../tasks/backlog/perf/PERF.172.md) tracks generic mesh levels that switch too late. Keep the current thresholds until measured.
+5. The small plants, reeds and lily fixes from Vegetation are on main. Keep the accepted heather, nettles and reeds. Check flowers, clover and banks when pictures resume. Remaining vegetation includes hedge repetition, blackthorn, hawthorn and wild rose (FEAT.736), orchard variants and the ancient giant's distant shape. Keep the existing tree-platform limbs and gate work under FEAT.660 and the thatch handover under FEAT.767.
+
+The saved Shire and Bree comparison is in storage/graphics-abc-1225/Indemma.html. The vegetation audit is in storage/topics/vegetation-1221/audit-feat624-1226.md. Previous closed tickets stay closed.
+
 ## Topic acceptance
 
 - Show the affected place at normal gameplay distance and during continuous zoom. Preserve player visibility, routes, discovery and landmark identity. A readable still with a popping or obscured transition fails.
