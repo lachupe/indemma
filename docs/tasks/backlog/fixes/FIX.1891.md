@@ -5,18 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Check six cave rooms for a second roof"
+owner: "Open mapedit tickets"
 verification: {"test": "red before the cure, green after"}
 topic_plan: "self"
 fast_check: "rule test of the drawer decision"
 deep_check: "whole-map drawer count and landing gate"
 review: {"reviewer": "indemma-reviewer agent, combined branch", "model": "opus", "day": "2026-12-26", "sha": "2e152847ce15", "verdict": "land", "check": ["masonry_rule_smoke", "test_room_facts.py"], "source": "storage/topics/six-lids-1226/combined/review.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114"}
-implementers: ["32dd8989-1197-4493-b6b7-8813e331d114", "5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop", "Built rooms drawn as rock caves (FIX.1891)", "Check six cave rooms for a second roof", "a7167d8f-3256-4d8f-98ce-735de6ba0083"]
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "32dd8989-1197-4493-b6b7-8813e331d114", "5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop", "Built rooms drawn as rock caves (FIX.1891)", "Check six cave rooms for a second roof", "Open mapedit tickets", "a7167d8f-3256-4d8f-98ce-735de6ba0083"]
 stage: "handed-over"
-branch: "fix/shell-roofs-and-built-rooms-1226@2e152847ce1577aa05eb90130aeeb107ab2b159a"
-worktree: "modest-hermann-129dbc"
-stage_note: "Combined FIX.1887 + FIX.1891 + MAPEDIT.891; found refresh, then a bake"
-assignment: {"session": "32dd8989-1197-4493-b6b7-8813e331d114", "name": "Check six cave rooms for a second roof", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "fix/shell-roofs-and-built-rooms-1226@2e152847ce1577aa05eb90130aeeb107ab2b159a", "started": "2026-12-26T13:44:34Z"}
+branch: "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334"
+worktree: "mume3d-trunk-inside-1226"
+stage_note: "with nb2-base merged; found refresh, then a bake"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334", "started": "2026-12-26T21:18:25Z"}
 ---
 
 # FIX.1891 — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)
