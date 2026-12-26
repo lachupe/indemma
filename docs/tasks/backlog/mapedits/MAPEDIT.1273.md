@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit refix 1227"
 request_id: "d1c4ab2d33c46f36ae93254c94684c85"
 requested_at: "2026-11-28T00:46:07Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+stage: "in-progress"
+branch: "claude/mapedit-refix-check-1227-326b7a"
+worktree: "mapedit-refix-check-1227-326b7a"
+stage_note: "finishing the 1224 refix branches taken over from Tickets Verification"
+assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:07Z"}
 ---
 
 # MAPEDIT.1273 — the building to the east is long, rectangular, stretches to the east

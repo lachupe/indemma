@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit refix 1227"
 request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "557ccbd3b8", "verdict": "hold", "remaining": "SW hill shape unchanged", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+stage: "in-progress"
+branch: "claude/mapedit-refix-check-1227-326b7a"
+worktree: "mapedit-refix-check-1227-326b7a"
+stage_note: "finishing the 1224 refix branches taken over from Tickets Verification"
+assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:08Z"}
 ---
 
 # MAPEDIT.1152 — why is this a hill?
