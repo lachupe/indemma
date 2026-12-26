@@ -89,3 +89,7 @@ Orc places measured twice: by the rooms' words and, at the user's wish ("Check p
 ## Orc places round, 26 December 14:10
 
 feat/orc-places-776-1226 @ 1c25643812 (on dress-3 358960903c): outposts, holds and dens, troll caves, homes found by mobs, four new models. Proofread row by row by the main session; 418 readings and props tests green. Open: model_stand_ins.json for the four models (needs one Godot run after the package), store push of the four models, independent review, landing gate, pictures after the bake. In work: job 27 forges and racks plus rock check, job 28 Goblin-town's rest, FEAT.799 Moria. Rule faults filed: FIX.1899, FIX.1901, FIX.1902, FIX.1903.
+
+## Burnt outpost 111721: no arch (user, 12-26)
+
+Asked whether to leave out the natural arch or build it as rock, the user answered "Leave natural", then "Stand stand the trophies": no arch, the trophies stand along the cliffs. Five rows on feat/orc-places-776-1226 @ d027fc4fef.
