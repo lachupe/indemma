@@ -19,7 +19,7 @@ UNDER_LEAST = SAME_LEVEL
 
 
 def rect_of(plate):
-    w, h = (v / CELL_UNITS for v in plate["part"])
+    w, h = (v / CELL_UNITS for v in plate.get("part") or (CELL_UNITS, CELL_UNITS))
     return (plate["c"][0] - w / 2.0, plate["c"][1] - h / 2.0, w, h)
 
 
