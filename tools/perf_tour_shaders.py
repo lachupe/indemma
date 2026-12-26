@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 from perf_tour import PLAY_COMPILE, SOURCES, parse_line
@@ -88,7 +89,7 @@ class Trace:
     def check_order(self) -> bool:
         seen = [(name, at) for name, at in (("view_shown", self.view), ("tail", self.tail), ("pass_end pass=tail", self.tail_end),
                                             ("START", self.start), ("TOUR_WARM", self.warm)) if at is not None]
-        wrong = ["%s comes after %s" % (first, second) for (first, at), (second, later) in zip(seen, seen[1:]) if at > later]
+        wrong = ["%s comes after %s" % (first, second) for (first, at), (second, later) in pairwise(seen) if at > later]
         self.gaps += ["out of order: %s" % line for line in wrong]
         return not wrong
 
