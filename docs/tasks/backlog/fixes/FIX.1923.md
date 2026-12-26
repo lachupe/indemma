@@ -57,3 +57,7 @@ fix/1923-rock-look-1226 @ 59238d0cb9: the parallax hit is computed right and no 
 ## Streaks fixed
 
 fix/1923-rock-look-1226 @ f32cdb83cf: the streaks came from the depth effect folding where the smoothed normal swings over a narrow ledge; it now fades there, and no projection the true surface stands edge-on to is read. Looked at: six views and three 2x crops. Left: faint seams only at 2x, a few ribs on one ledge. Frame time still not measured (shared machine, readings 0.8 to 3.5 ms). Needs review and the landing gate.
+
+## Frame time
+
+Room 8610, first person, RTX 5070 Ti, shared machine, two runs per version. GPU ms sits on three levels (about 0.8, 1.7, 3.4) for every version, probably the card's clock; the clock column in gpu.csv is empty, so not proven. On the same level: main 0.78-0.81 against f32cdb83cf 0.82-0.85, and main 3.49-3.56 against 3.39-3.46. No clear cost in this one view; weak cards and other views not measured.
