@@ -61,6 +61,7 @@ const WALK: String = "user://warm_walk.json"
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
 const LEAVE_MOST_MS: int = 30000
+const LEAVE_WAIT_MS: int = 10000
 ## A pass is cold (cold_by()) where no stamp of a pass gone through exists for this device (a first start, a new
 ## driver), or where the engine's shader cache (rendering/shader_compiler/shader_cache/enabled) gained a file during
 ## the set (some shader was compiled from its source: a new Godot, a changed shader). The time a pipeline took is no
@@ -1877,7 +1878,14 @@ func keeps_compiled() -> bool:
 		if not seal.running():
 			_begin_seal(_stamp_owed)
 		seal.in_flight_ms = 0
-	return seal.running() and now - _leaving_since_ms <= LEAVE_MOST_MS
+	if not seal.running():
+		return false
+	var waited: int = now - _leaving_since_ms
+	if waited <= LEAVE_WAIT_MS or seal.writing() and waited <= LEAVE_MOST_MS:
+		return true
+	print("Pipeline cache: no whole write seen %d s after the quit was asked, not counted as saved; no stamp." % (waited / 1000))
+	seal.step = PipelineCacheSeal.Step.IDLE
+	return false
 
 func _tick_seal() -> void:
 	if not seal.tick():

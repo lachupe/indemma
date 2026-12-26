@@ -95,6 +95,12 @@ func begin(path: String) -> void:
 func running() -> bool:
 	return step == Step.WAIT or step == Step.TRIGGERED
 
+func writing() -> bool:
+	if step != Step.TRIGGERED:
+		return false
+	var now_state: Array = state_of(file)
+	return now_state != _seen and (not written(file) or now_state != _last or int(clock_ms.call()) - _changed_ms < settle_ms)
+
 func proven() -> bool:
 	return bytes > 0 and (_alone or _saves >= 2)
 
