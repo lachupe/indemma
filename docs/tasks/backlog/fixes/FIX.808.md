@@ -149,3 +149,7 @@ the land hides the figure. Next: a session takes the four shapes as named classe
 - remaining: Before/after pictures on the new main.
 - source: storage/topics/bugfixing-1224b/review-independent-808.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing: eleven matching pictures of da192565c2 and main 608a33c999, both cold starts (storage/rented/results/fix-808-one-sight-rule-1226-1226-030015-1003001 and main-1226-033639-1755024): mean difference under 0.05 of 255 in every view, only around moving things; trees, house, gate, building, two caves, bush, hill from both sides, field, river. The look is unchanged. Free for the joint branch after 1225h.
