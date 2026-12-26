@@ -10,11 +10,12 @@ verification: {"scenario": "the whole-map count is 0 or named"}
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/935-space-across-way-1225"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/935-space-across-way-1225", "started": "2026-12-26T09:09:55Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "66a919dc9993", "verdict": "land", "check": ["house_marks_smoke", "way_object_rows_smoke"], "remaining": "look at 121458 north once", "source": "storage/topics/bugfixing-1224b/review-independent-1814.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1815 — Exit markers and labels stand inside a house that fills part of its cell
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-26 (review of FIX.935)
 
 Exit markers and labels stand 6.5 from the room's middle (src/runtime/rooms/map_room_view.gd:260 and 271): inside the house at 2224. src/runtime/features/far_ways.gd:210 uses the cell's edge the same way. The house's front as FIX.935's way_opening() gives it is the right place. Five more readers to check are listed in storage/topics/bugfixing-1224b/review-independent-935.md (fourth look).
+
+## Independent review 2026-12-26 · 66a919dc9993 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 66a919dc9993
+- verdict: land
+- check: house_marks_smoke, way_object_rows_smoke
+- remaining: look at 121458 north once
+- source: storage/topics/bugfixing-1224b/review-independent-1814.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
