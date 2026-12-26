@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.1773: another fault. The closed bank stands 41.8 to 44 over a flat at 38.5; the water level is 40.875; no dry room behind it (262 has exits only east 263 and west 261).
