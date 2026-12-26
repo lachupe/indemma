@@ -3352,7 +3352,11 @@
 		"mume:3605071": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance Hall (116181, fornost), a building: the entrance hall to the soldiers' quarters; roofed and indoors."
+			"hand": [
+				{"prop": "shelf", "pieces": ["fornost_briefing_lectern"], "anchor": "floor", "at": [-4.8, 2.6], "facing": 0.0, "height": 1.27, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 116181 Entrance Hall): \"you are standing in the large entrance hall to the soldier quarters. this is the place where the daily briefings are held.\""},
+				{"prop": "shelf", "pieces": ["fornost_briefing_lectern"], "anchor": "floor", "at": [4.8, -2.6], "facing": 180.0, "height": 1.27, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 116181 Entrance Hall): south-east briefing lectern and bench clear of N-S and E-W corridors."}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance Hall (116181, fornost), a building: the entrance hall to the soldiers' quarters; roofed and indoors. Fornost F8: Soldier Quarters Entrance Hall (116181) spartan military briefing lecterns and benches in NW/SE corners clearing all four exits."
 		},
 		"mume:3704111": {
 			"environment": "interior",
@@ -5940,14 +5944,6 @@
 				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
 			],
 			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
-		},
-		"mume:3605071": {
-			"curated": true,
-			"hand": [
-				{"prop": "shelf", "pieces": ["fornost_briefing_lectern"], "anchor": "floor", "at": [-4.8, 2.6], "facing": 0.0, "height": 1.27, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 116181 Entrance Hall): \"you are standing in the large entrance hall to the soldier quarters. this is the place where the daily briefings are held.\""},
-				{"prop": "shelf", "pieces": ["fornost_briefing_lectern"], "anchor": "floor", "at": [4.8, -2.6], "facing": 180.0, "height": 1.27, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 116181 Entrance Hall): south-east briefing lectern and bench clear of N-S and E-W corridors."}
-			],
-			"note": "Fornost F8: Soldier Quarters Entrance Hall (116181) spartan military briefing lecterns and benches in NW/SE corners clearing all four exits."
 		},
 		"mume:11932947": {
 			"curated": true,
