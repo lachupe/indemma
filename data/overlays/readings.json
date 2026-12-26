@@ -1511,7 +1511,7 @@
 			"curated": true,
 			"suppress": ["lamp"],
 			"hand": [
-				{"prop": "lamp", "pieces": ["fornost_sanctuary_chandelier"], "anchor": "ceiling", "at": [0.0, 0.0], "drop": 0.45, "facing": 0.0, "height": 1.15, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17859 A Dimly-lit Sanctuary): \"from which hangs suspended a sparkling crystal chandelier, decked with scented candles\"."}
+				{"prop": "lamp", "pieces": ["fornost_sanctuary_chandelier"], "anchor": "ceiling", "at": [0.0, 0.0], "drop": 0.0, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17859 A Dimly-lit Sanctuary): \"from which hangs suspended a sparkling crystal chandelier, decked with scented candles\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Dimly-lit Sanctuary (17859, fornost), a building: proofreading class A1 (I1), \"This tower room is wide\"; roofed and indoors."
 		},
@@ -1770,8 +1770,8 @@
 			"environment": "interior",
 			"curated": true,
 			"hand": [
-				{"prop": "workbench", "pieces": ["fornost_gatehouse_oil_winch"], "anchor": "floor", "at": [-2.8, 2.2], "facing": 0.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"some winches ... large pot containing a thick fluid, probably oil ... mounted on an axis which allows it to be tilted\"."},
-				{"prop": "rug", "pieces": ["fornost_gatehouse_murder_grate"], "anchor": "floor", "at": [0.0, -2.4], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"poured down through holes in the floor\"."}
+				{"prop": "workbench", "pieces": ["fornost_oil_winch"], "anchor": "floor", "at": [-2.8, 2.2], "facing": 0.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"some winches ... large pot containing a thick fluid, probably oil ... mounted on an axis which allows it to be tilted\"."},
+				{"prop": "rug", "pieces": ["fornost_murder_grate"], "anchor": "floor", "at": [0.0, -2.4], "facing": 0.0, "height": 0.036, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F3, 17857 Above the Gate of Fornost): \"poured down through holes in the floor\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Above the Gate of Fornost (17857, fornost), a building: the machinery room above the gate, with a fireplace; roofed and indoors."
 		},
@@ -2452,7 +2452,7 @@
 			"curated": true,
 			"suppress": ["rug"],
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_ulmo_floor_mosaic"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F2, 3914 Entrance to the Thermal Baths): \"A mosaic picture of Ulmo, lord of the waters, covers the floor\"."}
+				{"prop": "rug", "pieces": ["fornost_ulmo_floor_mosaic"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.05, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F2, 3914 Entrance to the Thermal Baths): \"A mosaic picture of Ulmo, lord of the waters, covers the floor\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance to the Thermal Baths (3914, fornost), a building: the reception area of the thermal baths; roofed and indoors."
 		},
@@ -2461,7 +2461,7 @@
 			"suppress": ["column"],
 			"note": "FEAT.633 (Fornost F1, 3895 Guild Street): wide stone steps and flanking columns centred on the x=-4 south doorway to 3917.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_library_portico_steps"], "anchor": "floor", "at": [-4.0, -6.9], "facing": 0.0, "height": 0.2, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"A short but wide flight of stairs leads up to its entrance\"."},
+				{"prop": "rug", "pieces": ["fornost_library_portico_steps"], "anchor": "floor", "at": [-4.0, -6.9], "facing": 180.0, "height": 0.2, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"A short but wide flight of stairs leads up to its entrance\"."},
 				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-6.8, -6.2], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
 				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-5.6, -6.2], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
 				{"prop": "column", "pieces": ["fornost_library_portico_column"], "anchor": "floor", "at": [-2.4, -6.2], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (3895 Guild Street): \"which lie past a row of massive columns\"."},
@@ -2500,49 +2500,49 @@
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104201 Arnor Lane): inlaid coat-of-arms of House Eketta in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_eketta"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (104201 Arnor Lane): \"The coat-of-arms of the Eketta family ... has been inlaid into the pavement in coloured stones\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_crest_eketta"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104201 Arnor Lane): \"The coat-of-arms of the Eketta family ... has been inlaid into the pavement in coloured stones\"."}
 			]
 		},
 		"mume:16114030": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104206 Arnor Lane): inlaid coat-of-arms of House Noirins in the pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_noirins"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (104206 Arnor Lane): \"The coat-of-arms of the Noirins-family is still visible in the old pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_crest_noirins"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104206 Arnor Lane): \"The coat-of-arms of the Noirins-family is still visible in the old pavement\"."}
 			]
 		},
 		"mume:4669777": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104207 The End of Arnor Lane): inlaid coat-of-arms of House Tarma in the pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_tarma"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (104207 The End of Arnor Lane): \"The coat-of-arms of the Tarma family, inlaid in the pavement of the road\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_crest_tarma"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104207 The End of Arnor Lane): \"The coat-of-arms of the Tarma family, inlaid in the pavement of the road\"."}
 			]
 		},
 		"mume:1666975": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 104228 Arnor Lane): inlaid coat-of-arms of House Orros in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_orros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (104228 Arnor Lane): \"The colourful coat-of-arms of the Orros family ... has been inlaid into the white pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_crest_orros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (104228 Arnor Lane): \"The colourful coat-of-arms of the Orros family ... has been inlaid into the white pavement\"."}
 			]
 		},
 		"mume:11802755": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108501 A Bend in Arnor Lane): inlaid coat-of-arms of House Hyarrs in the white pavement.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_hyarrs"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (108501 A Bend in Arnor Lane): \"The coat-of-arms of the Hyarrs family can be seen here, inlaid into the white pavement\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_crest_hyarrs"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108501 A Bend in Arnor Lane): \"The coat-of-arms of the Hyarrs family can be seen here, inlaid into the white pavement\"."}
 			]
 		},
 		"mume:946555": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108502 Arnor Lane): inlaid coat-of-arms of House Emeries in the roadway.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_emeries"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (108502 Arnor Lane): \"the coat-of-arms of the Emeries family ... has been inlaid into the roadway\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_crest_emeries"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108502 Arnor Lane): \"the coat-of-arms of the Emeries family ... has been inlaid into the roadway\"."}
 			]
 		},
 		"mume:10730154": {
 			"curated": true,
 			"note": "FEAT.633 (Fornost F4, 108503 Arnor Lane): shattered inlaid coat-of-arms of House Foros in front of the broken theatre.",
 			"hand": [
-				{"prop": "rug", "pieces": ["fornost_arnor_crest_foros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (108503 Arnor Lane): \"The now-shattered coat-of-arms of the Foros family is inlaid in the pavement in the road\"."}
+				{"prop": "rug", "pieces": ["fornost_arnor_crest_foros"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.048, "tint": "none", "evidence": "by hand: FEAT.633 (108503 Arnor Lane): \"The now-shattered coat-of-arms of the Foros family is inlaid in the pavement in the road\"."}
 			]
 		},
 		"mume:4486158": {

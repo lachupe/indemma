@@ -398,6 +398,29 @@ def add_landmarks(builder: MeshBuilder, town: dict, lod: int) -> None:
     for dx, dz in ((-0.18, 0.12), (0.18, -0.17), (-0.19, -0.21)):
         cylinder(builder, x + dx, z + dz, 0.0, 0.44, 0.035, 5, WOOD)
         cylinder(builder, x + dx, z + dz, 0.25, 0.68, 0.23, 6, GRASS, False, 0.025)
+    if lod != 0:
+        return
+    if "3895" in town["rooms"]:
+        lx, lz = point(town, centre(town["rooms"]["3895"]))
+        door_x = lx - 0.25 * SCALE
+        south_z = lz + 0.41 * SCALE
+        builder.add_box(door_x - 0.13, GROUND_LIFT, south_z - 0.06, door_x + 0.13, GROUND_LIFT + 0.03, south_z + 0.02, STONE, CAP)
+        for ox in (-0.14, -0.08, 0.08, 0.14):
+            cylinder(builder, door_x + ox, south_z - 0.03, GROUND_LIFT, GROUND_LIFT + 0.34, 0.022, 4, CAP)
+    if "3894" in town["rooms"]:
+        ax, az = point(town, centre(town["rooms"]["3894"]))
+        builder.add_box(ax - 0.07, GROUND_LIFT, az - 0.045, ax + 0.07, GROUND_LIFT + 0.11, az + 0.045, CAP, STONE)
+        builder.add_box(ax - 0.035, GROUND_LIFT + 0.04, az + 0.045, ax + 0.035, GROUND_LIFT + 0.09, az + 0.052, srgb_hex("9e7742"))
+        fx, fz = ax + 0.18, az - 0.14
+        cylinder(builder, fx, fz, GROUND_LIFT, GROUND_LIFT + 0.07, 0.075, 6, CAP, False)
+        quad(builder, fx - 0.045, fz - 0.045, fx + 0.045, fz + 0.045, GROUND_LIFT + 0.06, WATER)
+    for rid, hex_col in (
+        ("104201", "486380"), ("104206", "7d3f3d"), ("104207", "4a6849"), ("104228", "b08a4f"),
+        ("108501", "6a5678"), ("108502", "9c7d52"), ("108503", "784245"),
+    ):
+        if rid in town["rooms"]:
+            cx, cz = point(town, centre(town["rooms"][rid]))
+            quad(builder, cx - 0.07, cz - 0.07, cx + 0.07, cz + 0.07, GROUND_LIFT + 0.008, srgb_hex(hex_col))
 
 
 def build_lod(town: dict, lod: int) -> MeshBuilder:
