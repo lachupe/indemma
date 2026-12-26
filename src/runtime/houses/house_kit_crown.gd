@@ -80,8 +80,7 @@ static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json")))
 		if not plan.is_empty():
 			plans[rooms[0]] = plan
-	for path: String in [ROOM_CROWNS_PATH, STONE_PATH]:
-		plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "crowns"), true)
+	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_CROWNS_PATH)), "crowns"), true)
 	return plans
 
 
@@ -1074,6 +1073,11 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 	if crowns.has(anchor_id):
 		targets.append({"crown": TypedRead.dict(crowns, anchor_id), "shift": Vector3.ZERO})
 	else:
+		var stone := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(STONE_PATH)), "crowns"), anchor_id)
+		if not stone.is_empty() and roof.map_catalogue != null and roof.rooms.size() == 1 and roof.rooms[0] == anchor_id \
+				and roof.covered_cells.size() == 1 and HouseKitRoofs.fits(roof.map_catalogue.layout, anchor_id, stone):
+			targets.append({"crown": stone, "shift": Vector3.ZERO})
+			return targets
 		var legacy: Dictionary = JsonFile.fixed(FORNOST_PATH)
 		var outside := TypedRead.dict(legacy, "crowns")
 		var used: Dictionary[String, bool] = {}
