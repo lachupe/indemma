@@ -56,3 +56,7 @@ User 2026-12-25 to the orc caves session: 'Openings - do it'. Built now on a bra
 ## User decision 2026-12-25 (mine supports)
 
 User (2026-12-25): "I don't know about supports. Probably for now everywhere, later replaced by local versions. Align with the House kit sessions (orcish caves one esp)"
+
+## State 2026-12-26 10:05
+
+Rock over the passages: feat/cave-openings-754-1226 @ aba42ca7f1, on a branch, not landed and not in the 26 December bake. The independent review holds it: 10 of 967 brows are dropped without a report in bake/cave_shell/brows.py laid() and the hanging sheet of rock stays there (9315 to 9297, 109715 to 109714, 12033 to 17895 and others). To be fixed by cause. FIX.1769 and FIX.1796 are with Laptop Bugfixing; they share heights() and blended() in mesh.py.
