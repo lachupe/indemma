@@ -254,6 +254,20 @@ def unseated(docs, keys, space_rooms=None):
     return out
 
 
+def _legend_fronts(docs):
+    spaces = (docs.get(INPUTS[0]) or {}).get("spaces") or {}
+    out = {}
+    for rec in spaces.values():
+        if not isinstance(rec, dict) or rec.get("family") != "legend":
+            continue
+        front = str(rec.get("front") or "").split(" ")[0]
+        if not front:
+            continue
+        for key in rec.get("rooms") or ():
+            out[str(key)] = front
+    return out
+
+
 def build_people(mm, docs=None, space_rooms=None, keys=None):
     """{"people": {overlay key: people}, "ids": {MMapper id: people}, "by": {overlay key: the chain's level that named it}, "census":
     {source: rooms}, "unseated": [why]} of every room of `mm` some source names a people for (the chain, decide()). `mm`: the map, or
@@ -285,11 +299,12 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
     hand_rooms = rooms_of(INPUTS[0])
     area_region = regions_mod.region_of_areas(regions_doc)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
-    out, ids, census, by = {}, {}, {}, {}
+    out, ids, census, by, silent, key_region = {}, {}, {}, {}, [], {}
     for i, room in mm.items():
         key = keys.get(i)
         area = str(room.get("area") or "")
         region = area_region.get(area, "")
+        key_region[key] = region
         said = [("hand", _culture(hand_rooms.get(key))),
                 ("room reading", _culture(rooms_of("data/overlays/readings_materials.json").get(key))
                  or _culture(rooms_of(INPUTS[2]).get(key))),
@@ -300,6 +315,23 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
                 ("area", _culture(areas.get(area))),
                 ("region", _culture(regs.get(region)))]
         people, source = decide(said, region, home=home_named(room.get("name")) or site_home.get(key, False))
+        if people:
+            out[key] = people
+            ids[str(i)] = people
+            by[key] = source
+            census[source] = census.get(source, 0) + 1
+        elif not source:
+            silent.append((i, key, room, region))
+    legend_fronts = _legend_fronts(docs)
+    for i, key, room, region in silent:
+        front = legend_fronts.get(key, "")
+        front_people = out.get(front, "") if front else ""
+        if not front_people:
+            continue
+        people, source = decide(
+            [("legend front", front_people)], region or key_region.get(front, ""),
+            home=home_named(room.get("name")) or site_home.get(key, False),
+        )
         if people:
             out[key] = people
             ids[str(i)] = people

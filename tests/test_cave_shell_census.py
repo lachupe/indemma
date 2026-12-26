@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.cave_shell import mesh, rooms as R  # noqa: E402
+from bake.cave_shell import field as fields, mesh, rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 
@@ -339,6 +339,27 @@ class PlainWindows(unittest.TestCase):
                                   "k3": {"frame": {"kind": "none"}, "leaf": {"kind": "none"}, "faces": faces}}}}
         self.assertEqual([row[0] for row in way_records.plain_windows(doc, ["1"])], ["k3"])
         self.assertEqual(len(way_records.framed_windows(doc, ["1"])), 2)
+
+
+class SquareDoorOpenings(unittest.TestCase):
+    """A door's square opening: its window is marked `upright` (way_records.framed_windows()) and the shell leans no wall to a crown round it
+    (field.throats())."""
+
+    def test_only_a_doors_square_opening_is_upright(self):
+        from bake.ways import way_records
+        faces = {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, 0.0], "width": 1.5}}}
+        held = {"leaf": {"kind": "kit"}, "faces": faces}
+        for kind, shape, upright in (("door", "square", True), ("door", "arch", False), ("portal", "square", False)):
+            doc = {"sides": {"rows": {"k": dict(held, kind=kind, opening={"shape": shape})}}}
+            self.assertEqual(bool(way_records.framed_windows(doc, ["1"])[0][2].get("upright")), upright, (kind, shape))
+
+    def test_no_crown_is_leaned_round_an_upright_window(self):
+        window = {"at": [8.0, 0.0], "width": 1.5, "height": 3.0}
+        for upright, throats in ((False, 1), (True, 0)):
+            p = cave(way_out=False)
+            own = dict(window, upright=True) if upright else window
+            p.windows = [("1", "east", own, "2"), ("2", "west", dict(own, at=[-8.0, 0.0]), "1")]
+            self.assertEqual(len(fields.throats(p, 0)), throats, upright)
 
 
 def side_doc(rows):

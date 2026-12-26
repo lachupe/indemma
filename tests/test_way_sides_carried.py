@@ -145,6 +145,54 @@ class Carried(unittest.TestCase):
             with self.assertRaises(ValueError):
                 way_records.set_walls(doc, {row["key"]: bad})
 
+    def test_the_square_candidate_is_the_row_only_where_the_shell_takes_the_edge(self):
+        arch, square = {"width": 2.7, "height": 3.4, "shape": "arch", "depth": 0.6}, {"width": 1.9, "height": 3.4, "shape": "square", "depth": 0.6}
+        model, was = {"file": "res://assets/a/square.glb"}, {"file": "res://assets/a/arch.glb"}
+        window = {"at": [0.0, 8.0], "width": 2.7, "height": 3.4, "depth": 0.6}
+        row = {"key": "1:south|2:north", "drawer": "way_object", "kind": "door", "by": {}, "opening": arch,
+               "leaf": {"kind": "kit", "material": "timber", "size": [2.7, 3.4], "opening": arch, "plain": True,
+                        "per_face": {"a": {"model": was}, "b": {"model": was}},
+                        "square": {"opening": square, "model": model, "by": "made up"}},
+               "faces": {f: {"room": r, "wall": "kit", "window": dict(window)} for f, r in (("a", "1"), ("b", "2"))}}
+
+        def stamped(**answer):
+            doc = {"sides": {"schema": 1, "rows": {"k": json.loads(json.dumps(row))}}}
+            faces = {f: {"wall": "kit", "depth": 0.6} for f in "ab"}
+            way_records.set_walls(doc, {"k": dict({"faces": faces}, **answer)})
+            return doc["sides"]["rows"]["k"]
+
+        taken = stamped(shell=True)
+        self.assertEqual((taken["opening"], taken["leaf"]["opening"], taken["leaf"]["size"]), (square, square, [1.9, 3.4]))
+        self.assertEqual(taken["leaf"]["per_face"], {"a": {"model": model}, "b": {"model": model}})
+        self.assertEqual({face["window"]["width"] for face in taken["faces"].values()}, {1.9})
+        self.assertNotIn("plain", taken["leaf"])
+        for kept in (stamped(shell=False), stamped()):
+            self.assertEqual((kept["opening"], kept["leaf"]["per_face"]["a"]), (arch, {"model": was}))
+        for got in (taken, stamped(shell=False)):
+            self.assertNotIn("square", got["leaf"])
+            self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [])
+        yarded = json.loads(json.dumps(taken))
+        yarded["leaf"]["per_face"]["a"] = {"kind": "field_gate"}
+        self.assertTrue(way_rules.square_taken(row, yarded)[2], "a face a yard gates keeps its own leaf")
+        other = json.loads(json.dumps(taken))
+        other["leaf"]["per_face"]["a"] = {"model": was}
+        self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": other}}), ["k"])
+
+    def test_the_shell_takes_an_edge_it_draws_but_for_a_built_rooms_kit_wall(self):
+        from bake.side_pieces import side_pieces as sp
+        told = {rid: {"frame": "space:g", "watery": False, "sky": "open"} for rid in ("1", "2")}
+        two, one = "1:south|2:north", "1:south"
+        take = sp.shell_take(frozenset({"1"}), told)
+        self.assertEqual(sp.shell_take(frozenset(), told)(two, True, False), sp.NOT_TAKEN)
+        self.assertEqual(take(two, False, False), sp.TAKEN_SHELL, "no kit piece stands")
+        self.assertEqual(take(one, True, False), sp.TAKEN_SHELL)
+        self.assertEqual(sp.shell_take(frozenset({"1", "2"}), told)(two, True, False), sp.TAKEN_SHELL)
+        self.assertEqual(take(two, True, False), sp.TAKEN_ROCK_WALL)
+        self.assertEqual(take(two, True, True), sp.TAKEN_SHELL, "an entrance under the open sky")
+        for field, value in (("frame", "world"), ("watery", True)):
+            wet = sp.shell_take(frozenset({"1"}), dict(told, **{"2": dict(told["2"], **{field: value})}))
+            self.assertEqual(wet(two, True, False), sp.TAKEN_SHELL, field)
+
     def test_the_reader_takes_the_section(self):
         row = {"key": "1:north|3:south", "faces": {"a": {"room": "1", "window": {"at": [0.0, 8.0], "width": 1.2}}}}
         doc = {"sides": {"schema": 1, "rows": {row["key"]: row}}}
