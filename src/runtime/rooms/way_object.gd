@@ -441,6 +441,7 @@ static func seated_leaf(row_in: Dictionary, f: String = "") -> Dictionary:
 	if seat is Dictionary:
 		leaf.merge(seat as Dictionary, true)
 	leaf.erase("per_face")
+	leaf["turned"] = not f.is_empty() and str(leaf.get("rock_face", f)) != f
 	return leaf
 
 static func unfinished(leaf: Dictionary) -> Dictionary:

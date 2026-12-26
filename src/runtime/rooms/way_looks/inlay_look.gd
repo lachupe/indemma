@@ -80,7 +80,8 @@ static func baked_along(catalogue: MapCatalogue, room: String, dir: String) -> f
 	var row: Dictionary = baked_row(catalogue, room, dir)
 	return float(row.get("along", 0.0)) if bool(row.get("laid", false)) else 0.0
 
-static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, turn: Transform3D, side: int, doorway: Vector2, door_scale: float = 1.0, pictured: bool = true) -> float:
+static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, turn: Transform3D, side: int, doorway: Vector2, door_scale: float = 1.0, pictured: bool = true,
+		turned: bool = false) -> float:
 	var size: float = scale_of(doorway, door_scale, pictured)
 	var opening: Vector2 = opening_of(doorway, door_scale, pictured)
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
@@ -91,7 +92,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 			to_view = (node as Node3D).transform * to_view
 		node = node.get_parent()
 	var inward: Vector3 = (to_view * turn).affine_inverse() * Vector3(0.0, (to_view * turn).origin.y, 0.0)
-	var room_way: float = 1.0 if inward.z >= 0.0 else -1.0
+	var room_way: float = 1.0 if (inward.z >= 0.0) != turned else -1.0
 	var set_back: float = NAN
 	var cut: float = baked_cut(catalogue, view.id, BakedRooms.SIDES[side])
 	if cut > 0.0:
