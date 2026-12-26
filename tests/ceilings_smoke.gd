@@ -650,6 +650,7 @@ func run() -> void:
 				hall_heights[hall_group] = hall_heights.get(hall_group, hall_high)
 			print("Halls as the game lays them: %d groups of one hall and kind" % hall_heights.size())
 			check(not hall_heights.is_empty() and hall_uneven.is_empty(), "The rooms of a hall under one kind of ceiling stand at one height (%d groups): %s" % [hall_heights.size(), hall_uneven])
+			shell_seams(as_laid.catalogue, as_laid.overlay)
 		for centre: String in ["1", "34285", "9232", "747", "37246", "37815", "102655", "9242", "112064"]:
 			if not world.room_table.has(centre):
 				continue
@@ -744,6 +745,48 @@ func run() -> void:
 	print("PASS: rock over caves, vaults over halls, timber under roofs, and none of it for the map's camera")
 	end_test(0)
 
+
+func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var store: TileStore = TileStore.of(catalogue)
+	var sides: int = 0
+	var bare: Array[String] = []
+	for id: Variant in store.seams:
+		if not catalogue.room_table.has(str(id)):
+			continue
+		var view := MapRoomView.new()
+		view.id = str(id)
+		view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
+		var built: MeshInstance3D = RoomCeiling.build(view, catalogue, overlay)
+		view.free()
+		if built == null:
+			continue
+		var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+		if closing != null:
+			var plan: Dictionary = built.get_meta("ceiling_plan")
+			for side: int in range(4):
+				var cave: String = str((plan["seam_across"] as Array)[side])
+				if float((plan["seam_skirts"] as Array)[side]) < 0.0 or not store.owns(cave):
+					continue
+				var toward: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[side]).round()
+				var faces: int = 0
+				var rock: bool = true
+				for surface: int in range(closing.mesh.get_surface_count()):
+					var look := closing.get_active_material(surface) as ShaderMaterial
+					var points: PackedVector3Array = closing.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+					for i: int in range(0, points.size(), 3):
+						var facing: Vector3 = (points[i + 1] - points[i]).cross(points[i + 2] - points[i])
+						if facing.dot(toward) >= 0.0 or points[i].dot(toward) < Grid.SIZE / 2.0 - 0.35:
+							continue
+						faces += 1
+						rock = rock and look != null and look.shader == RockMass.SHELL_SHADER
+				if faces == 0:
+					continue
+				sides += 1
+				if not rock:
+					bare.append("%s %d" % [id, side])
+		built.free()
+	print("Seams seen from a cave shell: %d" % sides)
+	check(sides > 0 and bare.is_empty(), "From a cave every seam over a room shows the shell's rock (%d of %d do not): %s" % [bare.size(), sides, bare.slice(0, 8)])
 
 func buildings_and_neighbours() -> void:
 	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.VAULT, false) == RoomCeiling.VAULT,

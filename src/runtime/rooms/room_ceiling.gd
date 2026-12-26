@@ -81,13 +81,15 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		var closing := MeshInstance3D.new()
 		closing.name = SEAM_FACE
 		closing.mesh = lifted(face, view.ground_facts.relief, int(plan["turn"]), scale)
-		if bool(plan.get("unseen", false)):
-			closing.set_surface_override_material(0, CaveLight.lost_face())
-			for i: int in range(caves.size()):
-				var rock: Material = RockMass.shell_face(catalogue, caves[i])
-				closing.set_surface_override_material(i + 1, rock if rock != null else view.face_material())
-		else:
-			closing.material_override = skirt_look
+		var unseen: bool = bool(plan.get("unseen", false))
+		var first: int = closing.mesh.get_surface_count() - caves.size()
+		for i: int in range(first):
+			closing.set_surface_override_material(i, CaveLight.lost_face() if unseen else skirt_look)
+		for i: int in range(caves.size()):
+			var rock: Material = RockMass.shell_face(catalogue, caves[i])
+			if rock == null:
+				rock = view.face_material() if unseen else skirt_look
+			closing.set_surface_override_material(first + i, rock)
 		DrawReach.none(closing)
 		node.add_child(closing)
 	var veil: ArrayMesh = dark_veil(plan)
@@ -1351,6 +1353,7 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 		return null
 	var unseen: bool = bool(plan.get("unseen", false))
 	var closed: Dictionary = plan.duplicate()
+	closed.erase("seam_roofs")
 	closed["skirts"] = bottoms.map(func(bottom: float) -> float: return minf(bottom, standard_edge()) if unseen else bottom)
 	if unseen:
 		closed["inset"] = SEAM_DARK_INSET
@@ -1367,7 +1370,7 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 		quad(surface, front[0] + Vector3.UP * from, front[1] + Vector3.UP * from, back[1] + Vector3.UP * from, back[0] + Vector3.UP * from,
 			Vector3.DOWN, CaveLight.BACKDROP, uv)
 	var face: ArrayMesh = GpuReadback.made(surface)
-	for side: int in range(bottoms.size() if unseen else 0):
+	for side: int in range(bottoms.size()):
 		var bottom: float = float(bottoms[side])
 		var high: float = float(plan["seam_roofs"][side])
 		if bottom < 0.0 or high <= bottom:
