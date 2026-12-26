@@ -9,7 +9,7 @@ static func hit(from: Vector3, to: Vector3, held: WeakRef, frame: String, storey
 	var file: TileStore = held.get_ref()
 	if file == null:
 		return null
-	var cells: Dictionary = file.frames[frame]["storeys"].get(str(storey), {})
+	var cells := file.frames[frame]["storeys"].get(str(storey), {}) as Dictionary
 	var low: Vector3 = from.min(to) - Vector3.ONE * OVERHANG
 	var high: Vector3 = from.max(to) + Vector3.ONE * OVERHANG
 	var nearest: Variant = null
@@ -18,7 +18,7 @@ static func hit(from: Vector3, to: Vector3, held: WeakRef, frame: String, storey
 			var cell: String = "%d,%d" % [tx, tz]
 			if not cells.has(cell):
 				continue
-			var found: Dictionary = faces_of(file, "%s|%d|%s" % [frame, storey, cell], cells[cell]).intersect_segment(from, to)
+			var found := faces_of(file, "%s|%d|%s" % [frame, storey, cell], cells[cell]).intersect_segment(from, to)
 			if found.is_empty():
 				continue
 			var at: Vector3 = found["position"]
@@ -29,8 +29,8 @@ static func hit(from: Vector3, to: Vector3, held: WeakRef, frame: String, storey
 static func faces_of(file: TileStore, key: String, row: Array) -> TriangleMesh:
 	if file.drawn_faces.has(key):
 		return file.drawn_faces[key]
-	var tile: Dictionary = TileStore.decode_tile(file.section(row), file, [TileStore.GEOMETRY] as Array[int], shape_arrays)
-	var geometry: Dictionary = tile.get(TileStore.GEOMETRY, {})
+	var tile := TileStore.decode_tile(file.section(row), file, [TileStore.GEOMETRY] as Array[int], shape_arrays)
+	var geometry := tile.get(TileStore.GEOMETRY, {}) as Dictionary
 	var held: Array[Array] = []
 	for batch: Array in geometry.get("batches", []):
 		if int(batch[1]) in SURFACES:
