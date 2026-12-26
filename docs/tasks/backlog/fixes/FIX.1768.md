@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_edges_sides.py"
 deep_check: "tests/test_side_compose.py"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225k@0a2fc6f742"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
 worktree: "mume3d-bf-1776"
-stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@0a2fc6f742", "started": "2026-12-26T08:31:43Z"}
+stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:30:21Z"}
 ---
 
 # FIX.1768 — Great hall 34381 looking east: the rock wall to the cave 34382 ends far below the hall's ceiling, torn at its top, with black above it
