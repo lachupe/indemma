@@ -78,17 +78,20 @@
   "dead_wood": {
    "share": 0.7,
    "light": 1.0,
-   "dyed": true
+   "dyed": true,
+   "living": false
   },
   "straw": {
    "share": 0.7,
    "light": 0.85,
-   "dyed": false
+   "dyed": false,
+   "living": false
   },
   "mushrooms": {
    "share": 0.7,
    "light": 1.0,
-   "dyed": true
+   "dyed": true,
+   "living": false
   },
   "young_broadleaf": {
    "share": 0.75,

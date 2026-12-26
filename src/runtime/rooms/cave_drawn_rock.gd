@@ -18,7 +18,7 @@ static func hit(from: Vector3, to: Vector3, held: WeakRef, frame: String, storey
 			var cell: String = "%d,%d" % [tx, tz]
 			if not cells.has(cell):
 				continue
-			var found := faces_of(file, "%s|%d|%s" % [frame, storey, cell], cells[cell]).intersect_segment(from, to)
+			var found := file.kept_faces("%s|%d|%s" % [frame, storey, cell], MOST_TILES, faces_of.bind(file, cells[cell])).intersect_segment(from, to)
 			if found.is_empty():
 				continue
 			var at: Vector3 = found["position"]
@@ -26,20 +26,14 @@ static func hit(from: Vector3, to: Vector3, held: WeakRef, frame: String, storey
 				nearest = at
 	return nearest
 
-static func faces_of(file: TileStore, key: String, row: Array) -> TriangleMesh:
-	if file.drawn_faces.has(key):
-		return file.drawn_faces[key]
+static func faces_of(file: TileStore, row: Array) -> TriangleMesh:
 	var tile := TileStore.decode_tile(file.section(row), file, [TileStore.GEOMETRY] as Array[int], shape_arrays)
 	var geometry := tile.get(TileStore.GEOMETRY, {}) as Dictionary
 	var held: Array[Array] = []
 	for batch: Array in geometry.get("batches", []):
 		if int(batch[1]) in SURFACES:
 			held.append(batch[2])
-	var faces: TriangleMesh = GpuReadback.triangles_of(held)
-	file.drawn_faces[key] = faces
-	while file.drawn_faces.size() > MOST_TILES:
-		file.drawn_faces.erase(file.drawn_faces.keys()[0])
-	return faces
+	return GpuReadback.triangles_of(held)
 
 static func shape_arrays(raw: PackedByteArray, at: int, points: int, count_indices: int, layer_count: int,
 		base: Vector3i, flags: int, _uv_base: Vector2i, _uv2_base: Vector2i) -> Array:

@@ -66,7 +66,8 @@ var _fields_lock := Mutex.new()
 var _fields: Dictionary[String, Dictionary] = {}
 var _tiles_lock := Mutex.new()
 var _tiles: Dictionary[String, Dictionary] = {}
-var drawn_faces: Dictionary[String, TriangleMesh] = {}
+var _faces_lock := Mutex.new()
+var _faces: Dictionary[String, TriangleMesh] = {}
 var _tile_order: PackedStringArray = []
 
 static func of(catalogue: Object) -> TileStore:
@@ -280,6 +281,20 @@ func kept_tile(key: String, row: Array, most: int, tags: Array[int] = EVERY_SECT
 		_tile_order.remove_at(0)
 	_tiles_lock.unlock()
 	return found
+
+func kept_faces(key: String, most: int, make: Callable) -> TriangleMesh:
+	_faces_lock.lock()
+	var held: TriangleMesh = _faces.get(key)
+	_faces_lock.unlock()
+	if held != null:
+		return held
+	held = make.call()
+	_faces_lock.lock()
+	_faces[key] = held
+	while _faces.size() > most:
+		_faces.erase(_faces.keys()[0])
+	_faces_lock.unlock()
+	return held
 
 static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Array[int] = EVERY_SECTION,
 		unpack: Callable = Callable()) -> Dictionary:

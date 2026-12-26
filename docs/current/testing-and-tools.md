@@ -297,14 +297,17 @@ They inform and do not lock; land.sh names a clash.
 ## The result cache
 
 `tools/test_cache.py` (`lookup`, `store`, `explain NAME`, `kinds`) is asked by run_all.sh before a test runs. Passes
-are stored afterwards in `<git common dir>/test-results/<key>`, shared by every worktree. Only passes are stored,
-and results older than 30 days are dropped.
+are stored afterwards in `<git common dir>/test-results/<key>`, shared by every worktree. A skipped smoke has its own result
+and never supplies a pass, whether run alone or in a shared process. Cleanup drops results older than 30 days.
+Both key types account for native and service sources and the installed native binaries.
 - **Fine key**, for a test with a trusted recorded list: its tiers and leaks lines, the map, the engine, the global
   files, and the state now of every file, folder and path it touched. A list is trusted only while nothing it names
   has changed since it was sealed.
 - **Coarse key**, for any other test: the blob hashes of every tracked file under `src/`, `scenes/`, `data/`,
-  `assets/`, `tools/`, `tests/`, plus `project.godot`, `run.sh`, `map.conf` and `export_presets.cfg`. A dirty tree is
+  `assets/`, `bake/`, `native/`, `services/`, `tools/`, `tests/`, plus `project.godot`, `run.sh`, `map.conf` and `export_presets.cfg`. A dirty tree is
   hashed from disk.
+- Python results are reusable per module with recorded dependencies (`TEST_RECORD=1` and `strace`).
+  The full `python_unittests` result cannot stand in for individual modules.
 - Never cached: serial and idle tests, the capture, live and nightly tiers, variants, `--cold` runs.
 - `--no-cache` (or `TEST_CACHE=0`) runs everything and stores again. `--coarse` (or `TEST_CACHE_COARSE=1`) uses the
   coarse key only.
