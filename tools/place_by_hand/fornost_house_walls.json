@@ -280,7 +280,7 @@
 			"fields": {
 				"wall_kit": "finish_silver_stone"
 			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Arvedui's Memoir Chamber, \"made of solid stone\", \"A fine silver has been placed along the top and bottom of the walls as trim\", \"beautiful white marble\", \"two argent pillars\": marble and silver stand at its corners, the curve is not drawn. Undo: drop this line (spec fornost-house-walls)."
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Arvedui's Memoir Chamber, \"made of solid stone\", \"A fine silver has been placed along the top and bottom of the walls as trim\", \"beautiful white marble\", \"two argent pillars\": silver bands and corner columns, marble only at the doorways; the curved marble north end and its specks are not drawn. Undo: drop this line (spec fornost-house-walls)."
 		},
 		{
 			"room": "map:3892",
