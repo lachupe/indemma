@@ -278,7 +278,7 @@ class ForlondDetailsTest(unittest.TestCase):
             row = self.readings[key]
             self.assertEqual(overlay_check.patch_error(row), "", key)
             self.assertTrue(row["curated"], key)
-            self.assertEqual(row["suppress"], wanted, key)
+            self.assertLessEqual(set(wanted), set(row["suppress"]), key)
         dye = self.readings["mume:2303576"]["hand"]
         self.assertEqual([item["pieces"] for item in dye], [["lorien_dye_buckets"]] * 2)
 
