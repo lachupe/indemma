@@ -149,11 +149,11 @@ def observatory_lab_drape() -> MeshBuilder:
         _box(mesh, 0.40, sy, -0.34, 1.45, sy + 0.05, 0.34, WOOD)
         for bx in (0.56, 0.80, 1.04, 1.28):
             _cylinder(mesh, (bx, sy + 0.05, 0.0), (bx, sy + 0.36, 0.0), 0.06, 0.04, WINE, 8)
-    for px in (-1.60, 1.52):
-        _box(mesh, px, 0.0, -0.42, px + 0.08, 2.35, -0.34, WOOD_DARK)
-    _box(mesh, -1.62, 2.28, -0.43, 1.62, 2.35, -0.33, WOOD_DARK)
+    for px in (-1.64, 1.56):
+        _box(mesh, px, 0.0, -0.42, px + 0.08, 2.30, -0.34, WOOD_DARK)
+    _box(mesh, -1.66, 2.28, -0.43, 1.66, 2.36, -0.33, WOOD_DARK)
     for dx in (-1.50, -1.16, 1.16):
-        _box(mesh, dx, 0.04, -0.40, dx + 0.32, 2.28, -0.32, DRAPE)
+        _box(mesh, dx, 0.04, -0.415, dx + 0.32, 2.28, -0.35, DRAPE)
     return mesh
 
 
@@ -187,7 +187,7 @@ def old_statue_plaque() -> MeshBuilder:
     _box(mesh, -0.72, 1.86, -0.72, 0.72, 2.02, 0.72, MARBLE_TRIM)
     _box(mesh, -0.38, 0.88, 0.60, 0.38, 1.46, 0.65, GOLD_DARK)
     _box(mesh, -0.33, 0.93, 0.62, 0.33, 1.41, 0.68, GOLD)
-    _cylinder(mesh, (0.0, 2.02, 0.0), (0.0, 3.18, 0.0), 0.44, 0.28, MARBLE, 10)
+    _cylinder(mesh, (0.0, 2.00, 0.0), (0.0, 3.18, 0.0), 0.44, 0.28, MARBLE, 10)
     _cylinder(mesh, (0.0, 3.14, 0.0), (0.0, 3.84, 0.0), 0.28, 0.34, MARBLE, 10)
     _box(mesh, -0.42, 3.56, -0.22, 0.42, 3.86, 0.20, MARBLE_TRIM)
     _cylinder(mesh, (0.0, 3.84, 0.0), (0.0, 3.98, 0.0), 0.11, 0.10, MARBLE, 8)
@@ -195,7 +195,7 @@ def old_statue_plaque() -> MeshBuilder:
     _ring_wall(mesh, 4.24, 4.30, 0.13, 0.175, 10, GOLD)
     _cylinder(mesh, (-0.36, 3.66, 0.02), (-0.22, 3.24, 0.22), 0.085, 0.07, MARBLE, 8)
     _cylinder(mesh, (0.36, 3.66, 0.04), (0.40, 3.36, 0.18), 0.085, 0.07, MARBLE, 8)
-    _cylinder(mesh, (0.40, 2.02, 0.18), (0.40, 4.46, 0.18), 0.032, 0.032, GOLD_DARK, 8)
+    _cylinder(mesh, (0.40, 1.98, 0.18), (0.40, 4.46, 0.18), 0.032, 0.032, GOLD_DARK, 8)
     _octa_cluster(mesh, (0.40, 4.54, 0.18), 0.12, 0.14, 0.12, GOLD)
     return mesh
 
@@ -227,21 +227,21 @@ def drying_nets() -> MeshBuilder:
         _box(mesh, px - 0.12, 0.0, -0.52, px + 0.12, 0.10, 0.52, WOOD_DARK)
         _cylinder(mesh, (px, 0.08, 0.0), (px, 2.44, 0.0), 0.072, 0.064, WOOD, 8)
         for sz in (-0.42, 0.42):
-            _cylinder(mesh, (px, 0.08, sz), (px, 0.86, 0.0), 0.042, 0.038, WOOD, 6)
+            _cylinder(mesh, (px, 0.08, sz), (px, 0.86, 0.04 if sz > 0 else -0.04), 0.042, 0.036, WOOD, 6)
     _cylinder(mesh, (-2.30, 2.36, 0.0), (2.30, 2.36, 0.0), 0.055, 0.055, WOOD_DARK, 8)
     _cylinder(mesh, (-2.15, 0.42, 0.0), (2.15, 0.42, 0.0), 0.038, 0.038, WOOD, 8)
     for bx0, bx1 in ((-2.15, 0.0), (0.0, 2.15)):
         xm = 0.5 * (bx0 + bx1)
         for row_y, sag, bow in ((2.02, 0.14, 0.12), (1.56, 0.18, 0.16), (1.10, 0.16, 0.12), (0.68, 0.12, 0.08)):
-            _cylinder(mesh, (bx0, row_y, 0.0), (xm, row_y - sag, bow), 0.022, 0.022, NET_CORD, 6)
-            _cylinder(mesh, (xm, row_y - sag, bow), (bx1, row_y, 0.0), 0.022, 0.022, NET_CORD, 6)
-            _cylinder(mesh, (bx0, row_y, 0.0), (xm, row_y - sag, -bow), 0.020, 0.020, NET_CORD, 6)
-            _cylinder(mesh, (xm, row_y - sag, -bow), (bx1, row_y, 0.0), 0.020, 0.020, NET_CORD, 6)
+            _cylinder(mesh, (bx0, row_y, 0.03), (xm, row_y - sag, bow), 0.022, 0.022, NET_CORD, 6)
+            _cylinder(mesh, (xm, row_y - sag, bow), (bx1, row_y, 0.03), 0.020, 0.020, NET_CORD, 6)
+            _cylinder(mesh, (bx0, row_y, -0.03), (xm, row_y - sag, -bow), 0.021, 0.021, NET_CORD, 6)
+            _cylinder(mesh, (xm, row_y - sag, -bow), (bx1, row_y, -0.03), 0.019, 0.019, NET_CORD, 6)
         for u in (0.25, 0.5, 0.75):
             ux = bx0 + u * (bx1 - bx0)
-            uz = 0.14 * (1.0 - abs(2.0 * u - 1.0))
-            _cylinder(mesh, (ux, 2.36, 0.0), (ux, 0.42, uz), 0.018, 0.018, NET_CORD, 6)
-            _cylinder(mesh, (ux, 2.36, 0.0), (ux, 0.42, -uz), 0.018, 0.018, NET_CORD, 6)
+            uz = 0.14 * (1.0 - abs(2.0 * u - 1.0)) + 0.02
+            _cylinder(mesh, (ux, 2.36, 0.03), (ux, 0.42, uz), 0.018, 0.018, NET_CORD, 6)
+            _cylinder(mesh, (ux, 2.36, -0.03), (ux, 0.42, -uz), 0.017, 0.017, NET_CORD, 6)
             _cylinder(mesh, (ux, 0.44, uz), (ux, 0.54, uz), 0.038, 0.038, CORK, 6)
     return mesh
 
@@ -251,12 +251,12 @@ def ship_ribcage() -> MeshBuilder:
     for cx in (-3.2, -1.1, 1.1, 3.2):
         _box(mesh, cx - 0.16, 0.0, -1.05, cx + 0.16, 0.28, 1.05, ELVEN_OAK_DARK)
         for sz in (-0.82, 0.82):
-            _box(mesh, cx - 0.14, 0.28, sz - 0.14, cx + 0.14, 0.54, sz + 0.14, WOOD)
+            _box(mesh, cx - 0.13, 0.26, sz - 0.14, cx + 0.13, 0.54, sz + 0.14, WOOD)
     _box(mesh, -3.95, 0.24, -0.14, 3.95, 0.46, 0.14, ELVEN_OAK_DARK)
-    _cylinder(mesh, (3.85, 0.35, 0.0), (4.45, 1.38, 0.0), 0.14, 0.11, ELVEN_OAK, 8)
-    _cylinder(mesh, (4.45, 1.38, 0.0), (4.72, 2.58, 0.0), 0.11, 0.06, ELVEN_OAK, 8)
-    _cylinder(mesh, (-3.85, 0.35, 0.0), (-4.38, 1.32, 0.0), 0.14, 0.10, ELVEN_OAK, 8)
-    _cylinder(mesh, (-4.38, 1.32, 0.0), (-4.52, 2.30, 0.0), 0.10, 0.065, ELVEN_OAK, 8)
+    _cylinder(mesh, (3.85, 0.35, 0.0), (4.45, 1.38, 0.0), 0.135, 0.105, ELVEN_OAK, 8)
+    _cylinder(mesh, (4.45, 1.38, 0.0), (4.72, 2.58, 0.0), 0.10, 0.06, ELVEN_OAK, 8)
+    _cylinder(mesh, (-3.85, 0.35, 0.0), (-4.38, 1.32, 0.0), 0.135, 0.10, ELVEN_OAK, 8)
+    _cylinder(mesh, (-4.38, 1.32, 0.0), (-4.52, 2.30, 0.0), 0.095, 0.065, ELVEN_OAK, 8)
     rib_xs = (-3.4, -2.72, -2.04, -1.36, -0.68, 0.0, 0.68, 1.36, 2.04, 2.72, 3.4)
     for rx in rib_xs:
         t = abs(rx) / 3.8
@@ -265,16 +265,18 @@ def ship_ribcage() -> MeshBuilder:
         mid_z = beam * 0.72
         mid_y = 0.86
         for s in (-1.0, 1.0):
-            _cylinder(mesh, (rx, 0.36, 0.0), (rx, mid_y, s * mid_z), 0.068, 0.062, ELVEN_OAK, 6)
-            _cylinder(mesh, (rx, mid_y, s * mid_z), (rx, top_y, s * beam), 0.062, 0.052, ELVEN_OAK, 6)
+            _cylinder(mesh, (rx, 0.36, s * 0.06), (rx, mid_y, s * mid_z), 0.068, 0.062, ELVEN_OAK, 6)
+            _cylinder(mesh, (rx, mid_y, s * mid_z), (rx, top_y, s * beam), 0.056, 0.048, ELVEN_OAK, 6)
     for idx in range(len(rib_xs) - 1):
         x0, x1 = rib_xs[idx], rib_xs[idx + 1]
         t0, t1 = abs(x0) / 3.8, abs(x1) / 3.8
         z0 = 1.52 * (1.0 - 0.58 * t0 * t0)
         z1 = 1.52 * (1.0 - 0.58 * t1 * t1)
+        r_low = 0.056 if idx % 2 == 0 else 0.048
+        r_hi = 0.051 if idx % 2 == 0 else 0.043
         for s in (-1.0, 1.0):
-            _cylinder(mesh, (x0, 0.68, s * z0 * 0.55), (x1, 0.68, s * z1 * 0.55), 0.055, 0.055, WOOD, 6)
-            _cylinder(mesh, (x0, 1.02, s * z0 * 0.80), (x1, 1.02, s * z1 * 0.80), 0.050, 0.050, ELVEN_OAK_DARK, 6)
+            _cylinder(mesh, (x0, 0.68, s * z0 * 0.55), (x1, 0.68, s * z1 * 0.55), r_low, r_low, WOOD, 6)
+            _cylinder(mesh, (x0, 1.02, s * z0 * 0.80), (x1, 1.02, s * z1 * 0.80), r_hi, r_hi, ELVEN_OAK_DARK, 6)
     return mesh
 
 
@@ -291,13 +293,13 @@ def fishing_boat_masts() -> MeshBuilder:
         _box(mesh, mx - 0.86, boom_y + 0.04, 0.10, mx + 0.86, yard_y - 0.04, 0.30, SAIL_CREAM)
         for sz in (-0.98, 0.98):
             _box(mesh, mx - 0.10, 0.0, sz - 0.10, mx + 0.10, 0.14, sz + 0.10, WOOD_DARK)
-            _cylinder(mesh, (mx, 0.12, sz), (mx, mh - 0.85, 0.0), 0.022, 0.018, NET_CORD, 6)
+            _cylinder(mesh, (mx, 0.12, sz), (mx, mh - 0.85, 0.04 if sz > 0 else -0.04), 0.022, 0.018, NET_CORD, 6)
     for x0, x1 in ((-4.2, -1.4), (1.4, 4.2)):
         xm = 0.5 * (x0 + x1)
         _cylinder(mesh, (x0, 2.35, -0.35), (x1, 2.35, -0.35), 0.024, 0.024, NET_CORD, 6)
         for ry in (2.05, 1.60, 1.15):
             _cylinder(mesh, (x0, ry, -0.35), (xm, ry - 0.16, -0.46), 0.020, 0.020, NET_CORD, 6)
-            _cylinder(mesh, (xm, ry - 0.16, -0.46), (x1, ry, -0.35), 0.020, 0.020, NET_CORD, 6)
+            _cylinder(mesh, (xm, ry - 0.16, -0.46), (x1, ry, -0.35), 0.018, 0.018, NET_CORD, 6)
         for u in (0.25, 0.5, 0.75):
             ux = x0 + u * (x1 - x0)
             _cylinder(mesh, (ux, 2.35, -0.35), (ux, 0.95, -0.42), 0.016, 0.016, NET_CORD, 6)
@@ -315,12 +317,12 @@ def sailmaker_bench() -> MeshBuilder:
     for sx in (-1.40, -0.50, 0.40):
         _box(mesh, sx - 0.02, 1.00, -0.72, sx + 0.02, 1.025, 0.72, MARBLE_TRIM)
     for rz in (-0.42, 0.0, 0.42):
-        _cylinder(mesh, (-1.85, 0.44, rz), (0.35, 0.44, rz), 0.15, 0.15, SNOW_WHITE, 10)
-    _cylinder(mesh, (1.42, 1.12, -0.70), (1.42, 1.12, 0.70), 0.17, 0.17, SNOW_WHITE, 10)
-    _cylinder(mesh, (1.82, 1.10, -0.70), (1.82, 1.10, 0.70), 0.15, 0.15, SNOW_WHITE, 10)
+        _cylinder(mesh, (-1.85, 0.42, rz), (0.35, 0.42, rz), 0.15, 0.15, SNOW_WHITE, 10)
+    _cylinder(mesh, (1.42, 1.10, -0.70), (1.42, 1.10, 0.70), 0.17, 0.17, SNOW_WHITE, 10)
+    _cylinder(mesh, (1.82, 1.08, -0.70), (1.82, 1.08, 0.70), 0.15, 0.15, SNOW_WHITE, 10)
     _box(mesh, 2.30, 0.0, -0.68, 2.95, 0.12, 0.68, ELVEN_OAK_DARK)
     for rz in (-0.42, 0.0, 0.42):
-        _cylinder(mesh, (2.62, 0.12, rz), (2.62, 2.12, rz), 0.16, 0.16, SNOW_WHITE, 10)
+        _cylinder(mesh, (2.62, 0.10, rz), (2.62, 2.12, rz), 0.16, 0.16, SNOW_WHITE, 10)
     return mesh
 
 
@@ -328,7 +330,7 @@ def swordfish_trophies() -> MeshBuilder:
     mesh = MeshBuilder()
     _box(mesh, -1.90, 0.0, -0.22, 1.90, 0.14, 0.24, WOOD_DARK)
     _box(mesh, -1.86, 0.14, -0.18, 1.86, 2.62, 0.04, WOOD)
-    _box(mesh, -1.92, 0.94, -0.18, 1.92, 1.04, 0.24, WOOD_DARK)
+    _box(mesh, -1.92, 0.94, -0.15, 1.92, 1.04, 0.24, WOOD_DARK)
     _box(mesh, -1.92, 2.58, -0.20, 1.92, 2.68, 0.12, WOOD_DARK)
     _cylinder(mesh, (-0.18, 2.04, 0.10), (0.88, 2.04, 0.10), 0.15, 0.05, FISH_BLUE, 10)
     _cylinder(mesh, (-0.18, 2.04, 0.10), (-0.78, 2.04, 0.10), 0.15, 0.03, FISH_BLUE, 10)
@@ -344,7 +346,7 @@ def swordfish_trophies() -> MeshBuilder:
     for ny in (1.52, 1.86, 2.22):
         _cylinder(mesh, (0.82, ny, 0.10), (1.72, ny - 0.10, 0.12), 0.018, 0.018, NET_CORD, 6)
     for dx in (-0.55, 0.0, 0.55):
-        _cylinder(mesh, (dx, 1.04, 0.12), (dx, 1.28, 0.12), 0.048, 0.028, WOOD, 8)
+        _cylinder(mesh, (dx, 1.02, 0.12), (dx, 1.28, 0.12), 0.048, 0.028, WOOD, 8)
         _cylinder(mesh, (dx, 1.24, 0.12), (dx, 1.32, 0.12), 0.034, 0.034, BRASS, 8)
     return mesh
 
@@ -353,19 +355,19 @@ def hunters_guild_truss() -> MeshBuilder:
     mesh = MeshBuilder()
     for cx in (-4.6, 4.6):
         for cz in (-4.6, 4.6):
-            _box(mesh, cx - 0.24, 0.0, cz - 0.24, cx + 0.24, 0.22, cz + 0.24, WOOD_DARK)
-            _cylinder(mesh, (cx, 0.20, cz), (cx, 4.02, cz), 0.18, 0.16, WOOD, 10)
-            _box(mesh, cx - 0.24, 3.96, cz - 0.24, cx + 0.24, 4.14, cz + 0.24, WOOD_DARK)
+            _box(mesh, cx - 0.25, 0.0, cz - 0.25, cx + 0.25, 0.22, cz + 0.25, WOOD_DARK)
+            _cylinder(mesh, (cx, 0.20, cz), (cx, 3.96, cz), 0.18, 0.16, WOOD, 10)
+            _box(mesh, cx - 0.25, 3.94, cz - 0.25, cx + 0.25, 4.12, cz + 0.25, WOOD_DARK)
     for cz in (-4.6, 4.6):
-        _box(mesh, -4.84, 3.96, cz - 0.16, 4.84, 4.18, cz + 0.16, WOOD_DARK)
+        _box(mesh, -4.80, 4.00, cz - 0.14, 4.80, 4.22, cz + 0.14, WOOD_DARK)
     for cx in (-4.6, 0.0, 4.6):
-        _box(mesh, cx - 0.16, 3.96, -4.84, cx + 0.16, 4.18, 4.84, WOOD_DARK)
-        _cylinder(mesh, (cx, 4.12, -4.6), (cx, 5.64, 0.0), 0.14, 0.14, WOOD, 8)
-        _cylinder(mesh, (cx, 4.12, 4.6), (cx, 5.64, 0.0), 0.14, 0.14, WOOD, 8)
-        _cylinder(mesh, (cx, 4.12, 0.0), (cx, 5.64, 0.0), 0.12, 0.12, WOOD_DARK, 8)
-    _box(mesh, -4.76, 5.54, -0.14, 4.76, 5.76, 0.14, WOOD_DARK)
+        _box(mesh, cx - 0.12, 3.98, -4.76, cx + 0.12, 4.20, 4.76, WOOD_DARK)
+        _cylinder(mesh, (cx, 4.16, -4.6), (cx, 5.64, -0.06), 0.14, 0.13, WOOD, 8)
+        _cylinder(mesh, (cx, 4.16, 4.6), (cx, 5.64, 0.06), 0.135, 0.125, WOOD, 8)
+        _cylinder(mesh, (cx, 4.16, 0.0), (cx, 5.62, 0.0), 0.11, 0.11, WOOD_DARK, 8)
+    _box(mesh, -4.76, 5.56, -0.12, 4.76, 5.78, 0.12, WOOD_DARK)
     for pz in (-2.3, 2.3):
-        _box(mesh, -4.76, 4.78, pz - 0.10, 4.76, 4.96, pz + 0.10, WOOD)
+        _box(mesh, -4.72, 4.78, pz - 0.09, 4.72, 4.96, pz + 0.09, WOOD)
     for sx in (-2.3, 2.3):
         for sz in (-2.3, 2.3):
             _cylinder(mesh, (sx, 4.86, sz), (sx, 5.04, sz), 0.72, 0.72, WOOD_DARK, 12)

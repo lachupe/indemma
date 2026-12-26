@@ -1502,7 +1502,7 @@
 			"hand": [
 				{"prop": "tree", "pieces": ["havens_observatory_planter_tree"], "anchor": "floor", "at": [-0.4, 0.0], "facing": 0.0, "height": 3.22, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1704 A Cluttered Observatory): \"In the centre of the room, a low marble fence surrounds an earthen platform, from which grows a sturdy young tree\"."},
 				{"prop": "workbench", "pieces": ["havens_observatory_telescope"], "anchor": "floor", "at": [-4.8, -1.6], "facing": 270.0, "height": 2.6379, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1704 A Cluttered Observatory): \"A large tubular device is pointed out an opening in the windows towards the sky\"."},
-				{"prop": "shelf", "pieces": ["havens_observatory_lab_drape"], "anchor": "floor", "at": [-1.8, 6.6], "facing": 180.0, "height": 2.35, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1704 A Cluttered Observatory): \"cluttered laboratory partially concealed by drapes against the north wall. One can see a large wine rack\"."}
+				{"prop": "shelf", "pieces": ["havens_observatory_lab_drape"], "anchor": "floor", "at": [-1.8, 6.6], "facing": 180.0, "height": 2.36, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1704 A Cluttered Observatory): \"cluttered laboratory partially concealed by drapes against the north wall. One can see a large wine rack\"."}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Cluttered Observatory (1704, grey-havens), a building: proofreading class A1 (I1), \"constructed of glass panes\"; roofed and indoors."
 		},
@@ -3218,7 +3218,7 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hunter's Guild (1689, grey-havens), a building: proofreading class A1 (I1), \"airy comfortable house\"; roofed and indoors."
 ,
 			"hand": [
-				{"prop": "column", "pieces": ["havens_hunters_guild_truss"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 5.7729, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): \"Solid wooden beams criss-cross the angled ceiling... wooden columns support the roof. During the day, light streams through the many round skylights.\""}
+				{"prop": "column", "pieces": ["havens_hunters_guild_truss"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 5.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): \"Solid wooden beams criss-cross the angled ceiling... wooden columns support the roof. During the day, light streams through the many round skylights.\""}
 			]
 		},
 		"mume:3275877": {
