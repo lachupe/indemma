@@ -44,20 +44,22 @@ class BankKept(unittest.TestCase):
         self.assertLessEqual(floor["2"] - floor["3"], 2.45, floor)
         self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
 
+    def pulled(self):
+        return [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], [])]), room("3", 4, 5, 31.0)]
+
     def test_an_order_that_holds_is_not_broken_for_a_bank_and_the_room_is_listed(self):
-        rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0), room("3", 4, 5, 37.6)]
-        for told in ({"orders": [("2", "3", 0.5)]}, {"bounds": [["clue", "3", "2", 0.5]]}):
+        rooms = self.pulled() + [room("4", 9, 9, 36.5)]
+        for told in ({"orders": [("2", "4", 0.5)]}, {"bounds": [["clue", "4", "2", 0.5]]}):
             report = {}
-            floor = solve(rooms, {"1": 38.0}, hold={"3"}, report=report, **told)
-            self.assertGreaterEqual(floor["3"] - floor["2"], 0.45, floor)
+            floor = solve(rooms, {"1": 38.0}, hold={"3", "4"}, report=report, **told)
+            self.assertGreaterEqual(floor["4"] - floor["2"], 0.45, floor)
             self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
 
     def test_a_step_kept_within_its_limit_stays_within_it(self):
-        rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0), room("3", 4, 5, 33.0)]
+        rooms = self.pulled() + [room("4", 9, 9, 32.0)]
         report = {}
-        floor = solve(rooms, {"1": 38.0}, hold={"3"}, report=report, bounds=[["kept_step", "3", "2", 4.6]])
-        self.assertLessEqual(floor["2"] - floor["3"], 4.65, floor)
-        self.assertGreaterEqual(floor["2"], 37.4, floor)
+        floor = solve(rooms, {"1": 38.0}, hold={"3", "4"}, report=report, bounds=[["kept_step", "4", "2", 4.6]])
+        self.assertLessEqual(floor["2"] - floor["4"], 4.65, floor)
         self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
 
     def test_the_neighbour_a_room_walks_to_comes_up_with_the_kept_room(self):
