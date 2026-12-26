@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1547"]
 owner: "unassigned"
 request_id: "3b93d2a3442318418942532e61eaa83a"
 requested_at: "2026-12-26T21:46:39Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"test": "smoke test"}
+topic_plan: "self"
+fast_check: "rented smoke tests"
+deep_check: "review and landing gate"
 ---
 
 # FEAT.808 — add quick actions on becons to follow, add action in menu to follow
