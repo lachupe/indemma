@@ -10,11 +10,12 @@ verification: {"scenario": "pictures of 9280 and 5113 show a whole floor to the 
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 9280 and 5113"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1922-wall-gaps-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T16:56:25Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0ed13f4a91d9", "verdict": "hold", "check": ["test_cave_shell.py"], "remaining": "the bed must end on the cap's line, two more checks", "source": "storage/topics/bugfixing-1224b/review-independent-28.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1932 — A cave room's floor is torn at its rim and shows a black wedge, seen from above (9280, 5113)
@@ -57,3 +58,16 @@ Blockers / unverified: <explicit, or none>
 ## Seen
 
 2026-12-26, world of nb1226. 9280 from above (storage/rented/results/fix-1787-room-9280-1226-1226-171839-1352212/pics/a9280.png): the lit floor runs out in jagged pieces over the rock on the south and east sides, with a black straight-edged wedge in it; no rock rim stands there. 5113 (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-164928-549136/pics/h5113.png): the same jagged pieces along the north wall. At eye level the walls stand, with narrow dark slits at the foot (n9280, s9280). Cause not looked into; FIX.655 had a torn cave shell elsewhere. Count the class first.
+
+## Independent review 2026-12-26 · 0ed13f4a91d9 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 0ed13f4a91d9
+- verdict: hold
+- check: test_cave_shell.py
+- remaining: the bed must end on the cap's line, two more checks
+- source: storage/topics/bugfixing-1224b/review-independent-28.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
