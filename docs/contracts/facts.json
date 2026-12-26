@@ -2757,6 +2757,24 @@
    "state": "settled"
   },
   {
+   "id": "ground.ring0_tiles",
+   "sees": "which Adaptive near terrain tiles share the lattice and which refine the cut quads and their neighbours",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/ring0_tiles.gd:topology",
+   "record": "cuts.bin",
+   "readers": [
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ring0_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/ring0_tiles_smoke.gd compares worker geometry with the full grid and checks shared edges",
+   "ticket": "PERF.142",
+   "state": "settled"
+  },
+  {
    "id": "ground.ring0_vertex",
    "sees": "where a near-land ring 0 vertex is drawn and at what height: the vertex snapped onto a cut line of its quad and the ground read there (land_vertex.gdshaderinc ring0_snap and ring0_height_known), which the walker's ground height follows so the figure stands on the drawn ground",
    "stage": "game runtime",

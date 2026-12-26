@@ -1,13 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Ring 0's world-fixed tiles (Ring0Tiles.tile_arrays(), Graphics > Land mesh "Adaptive", 2026-10-23): built from a field
-# of cut lattice quads, each tile's surface is whole -- its triangles cover the tile once (their areas add up to it, none
-# of no area, every inner edge between exactly two triangles of opposite winding, every border edge one), all clockwise
-# seen from above, no vertex in the middle of another's edge (a T-junction, a crack once lifted) -- and two tiles side by
-# side put the same vertices on the edge they share. A tile without a cut is the lattice; a cut quad keeps its 4x4. No map.
-#
-#   ./run.sh --headless --script tests/ring0_tiles_smoke.gd
 
 const Ring0TilesScript = preload("res://src/runtime/world/ring0_tiles.gd")
 
@@ -27,9 +20,7 @@ func run() -> void:
 	one[(5 + 1) * row + 7 + 1] = 1
 	var single: Array = Ring0TilesScript.tile_arrays(one)
 	whole(single, "a tile with one cut quad")
-	# One cut quad alone: its 3x3 inner points kept, its edges folded (no neighbour cut).
 	check_eq(surface_vertices(single).size(), side * side + 9, "one cut quad alone adds its nine inner points")
-	# And one of the other parity (its diagonal north-east to south-west), and two beside each other.
 	var odd := none.duplicate()
 	odd[(6 + 1) * row + 7 + 1] = 1
 	whole(Ring0TilesScript.tile_arrays(odd), "a tile with one cut quad of odd parity")
@@ -40,7 +31,6 @@ func run() -> void:
 		for tile: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 2)]:
 			whole(Ring0TilesScript.tile_arrays(field_cuts(tile, seed)), "seed %d tile %s" % [seed, str(tile)])
 		seams(seed)
-	# A tile all cut is ring 0's 4x4 cut (WorldTerrain.ring0_arrays()) over it.
 	var all := PackedByteArray()
 	all.resize(row * row)
 	all.fill(1)
@@ -50,10 +40,11 @@ func run() -> void:
 	check_eq(surface_triangles(full).size(), fine * fine * 2, "a tile all cut has the 4x4 cut's triangles")
 	whole(full, "the tile all cut")
 	shifted()
+	sparse()
+	worker()
 	print("ring0_tiles_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
-## A ground with one cut quad, in the map's frame: the quad's index is its place over the lattice's spacing.
 class OneCut extends GroundHeight:
 	var quad := Vector2i.ZERO
 	func quad_index(x: float, z: float) -> Vector2:
@@ -61,8 +52,6 @@ class OneCut extends GroundHeight:
 	func quad_cut(i: int, j: int) -> bool:
 		return Vector2i(i, j) == quad
 
-## The tiles stand in the land node's frame and the cuts in the map's: with the window's origin off the map's, a tile refines the
-## quads under its own place, where the shift says they are (a cut read unshifted drew as a ramp over the mouth before it).
 func shifted() -> void:
 	var ground := OneCut.new()
 	var shift := Vector2(416.0, 560.0)
@@ -71,7 +60,88 @@ func shifted() -> void:
 	check(Ring0TilesScript.tile_cuts(ground, Vector2i.ZERO, shift)[(7 + 1) * row + 5 + 1] != 0, "a tile refines the cut under it through the window's origin")
 	check(not Ring0TilesScript.any_own_cut(Ring0TilesScript.tile_cuts(ground, Vector2i.ZERO)), "the same cut is not under the tile without the shift")
 
-## A field of cut quads by global lattice quad: clumps along wandering lines, about a quarter cut.
+func fixture() -> GroundHeight:
+	var ground := GroundHeight.new()
+	ground.land.per = 8
+	ground.land.west = -15
+	ground.land.north = 15
+	ground.land.cuts = Image.create_empty(256, 256, false, Image.FORMAT_R8)
+	return ground
+
+func sparse() -> void:
+	var ground := fixture()
+	var cuts: Image = ground.land.cuts
+	check(Ring0TilesScript.snapshot(ground, Vector2i.ZERO, Vector2.ZERO) == null, "skip a blank cut region")
+	for point: Vector2i in [Vector2i.ZERO, Vector2i(255, 255), Vector2i(123, 123), Vector2i(141, 140), Vector2i(140, 141)]:
+		cuts.set_pixel(point.x, point.y, Color8(3, 0, 0))
+	for shift: Vector2 in [Vector2.ZERO, Vector2(16, 0), Vector2(0, 16), Vector2(16, 16)]:
+		for i: int in [-8, -1, 0, 1, 8]:
+			var at := Vector2i(i, i)
+			var cut: PackedByteArray = Ring0TilesScript.tile_cuts(ground, at, shift)
+			var tile: Ring0TilesScript.Tile = Ring0TilesScript.snapshot(ground, at, shift)
+			if Ring0TilesScript.any_own_cut(cut):
+				check(tile != null, "keep a refined tile at %s shift %s" % [at, shift])
+				if tile != null:
+					Ring0TilesScript.topology([tile])
+					check(tile.arrays == Ring0TilesScript.tile_arrays(cut), "clipped snapshot preserves the full halo at %s shift %s" % [at, shift])
+	ground.land.cuts = null
+	check(Ring0TilesScript.snapshot(ground, Vector2i.ZERO, Vector2.ZERO) == null, "absent or disabled cuts share the lattice")
+
+class ObservedTiles extends Ring0TilesScript:
+	var received: Dictionary[Vector2i, Array] = {}
+
+	func _take(batch: Array[Ring0TilesScript.Tile]) -> void:
+		for tile: Ring0TilesScript.Tile in batch:
+			received[tile.at] = tile.arrays
+		super._take(batch)
+
+func worker() -> void:
+	var ground := fixture()
+	for i: int in range(256):
+		ground.land.cuts.set_pixel(i, i, Color8(3, 0, 0))
+	var tiles := ObservedTiles.new()
+	root.add_child(tiles)
+	tiles.setup(null)
+	tiles.use_ground(ground)
+	tiles.show_square(Vector2i.ZERO)
+	var lane := GroundJobs.new()
+	lane.guarded(Callable())
+	var expected: Dictionary[Vector2i, Array] = {}
+	var requested: int = tiles._wanted.size()
+	var started: int = Time.get_ticks_usec()
+	for at: Vector2i in tiles._wanted:
+		var cut: PackedByteArray = Ring0TilesScript.tile_cuts(ground, at)
+		if Ring0TilesScript.any_own_cut(cut):
+			expected[at] = Ring0TilesScript.tile_arrays(cut)
+			tiles._mesh(expected[at])
+	var live: int = Time.get_ticks_usec() - started
+	started = Time.get_ticks_usec()
+	while tiles.build_step(-1, lane):
+		tiles._jobs.drain()
+	var elapsed: int = Time.get_ticks_usec() - started
+	print("Adaptive diagonal cliff, %d requested, %d refined. Synchronous %.2f ms, worker main %.2f ms, drained wall %.2f ms" % [
+		requested, expected.size(), live / 1000.0, tiles.built_ms, elapsed / 1000.0])
+	check(tiles.complete() and tiles.built == requested and not expected.is_empty(), "a worker arrival resolves every requested tile once")
+	for at: Vector2i in tiles.meshes:
+		check((tiles.meshes[at] != tiles.lattice_mesh) == expected.has(at), "share exactly the plain tiles at %s" % at)
+	for at: Vector2i in expected:
+		check(tiles.received.get(at) == expected[at], "the worker preserves vertices, colours and indices at %s" % at)
+	tiles.received.clear()
+	tiles.use_ground(ground, Vector2(16, 0))
+	tiles.build_step(-1, lane)
+	check(tiles._jobs.pending() > 0, "a shift requests new topology")
+	tiles.use_ground(ground, Vector2(0, 16))
+	tiles._jobs.drain()
+	tiles._jobs.poll()
+	check(tiles.received.is_empty() and tiles.meshes.is_empty(), "a second shift rejects old worker results")
+	tiles.build_step(-1, lane)
+	ground.land.cuts = null
+	tiles.use_ground(ground, Vector2(0, 16))
+	tiles._jobs.drain()
+	tiles.build_step(-1, lane)
+	check(tiles.received.is_empty() and tiles.complete() and tiles.meshes.values().count(tiles.lattice_mesh) == requested, "disabling cuts discards outstanding topology")
+	tiles.free()
+
 func field(gx: int, gy: int, seed: int) -> bool:
 	var a: float = sin(gx * 0.37 + seed * 1.7) + sin(gy * 0.29 - seed) + sin((gx + gy) * 0.11 + seed * 0.5)
 	var hash: int = (gx * 73856093) ^ (gy * 19349663) ^ (seed * 83492791)
@@ -88,7 +158,6 @@ func field_cuts(tile: Vector2i, seed: int) -> PackedByteArray:
 			cut[j * row + i] = 1 if field(gx, gy, seed) else 0
 	return cut
 
-## The surface's vertices (not the skirt's) in small grid steps.
 func surface_vertices(arrays: Array) -> Dictionary[Vector2i, bool]:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
@@ -102,7 +171,6 @@ func small(v: Vector3) -> Vector2i:
 	var step: float = Ring0TilesScript.SPACING / float(Ring0TilesScript.SUB)
 	return Vector2i(roundi(v.x / step), roundi(v.z / step))
 
-## The surface's triangles (none of the skirt's), each as three small grid points.
 func surface_triangles(arrays: Array) -> Array[Array]:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
@@ -127,7 +195,6 @@ func whole(arrays: Array, what: String) -> void:
 		var a: Vector2i = tri[0]
 		var b: Vector2i = tri[1]
 		var c: Vector2i = tri[2]
-		# Twice the signed area; clockwise seen from above (x east, z south) is positive here.
 		var twice: int = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
 		if twice == 0:
 			flat += 1
@@ -139,7 +206,6 @@ func whole(arrays: Array, what: String) -> void:
 			var q: Vector2i = e[1]
 			var key := Vector4i(p.x, p.y, q.x, q.y)
 			edges[key] = edges.get(key, 0) + 1
-			# A vertex strictly inside the edge: a T-junction.
 			var d: Vector2i = q - p
 			var g: int = gcd(absi(d.x), absi(d.y))
 			for k: int in range(1, g):
@@ -157,7 +223,6 @@ func whole(arrays: Array, what: String) -> void:
 			bad += 1
 	check(bad == 0, "%s: every inner edge between two triangles of opposite winding, every border edge one (%d not)" % [what, bad])
 
-## Two tiles side by side (east, south) put the same vertices on their shared edge.
 func seams(seed: int) -> void:
 	var span: int = Ring0TilesScript.QUADS * Ring0TilesScript.SUB
 	var here: Dictionary[Vector2i, bool] = surface_vertices(Ring0TilesScript.tile_arrays(field_cuts(Vector2i(0, 0), seed)))
