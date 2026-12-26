@@ -650,6 +650,11 @@ class OnASlab(unittest.TestCase):
                     spans[(key, p.role, round(p.u, 2))] = (min(foot, p.z), max(top, p.z + p.h))
         return spans
 
+    def test_a_way_piece_stands_by_the_course_on_the_slab_not_the_one_under_it(self):
+        from types import SimpleNamespace
+        module = lambda z, held: SimpleNamespace(role=sk.KIT, u=2.0, v=0.0, z=z, lift=0.01 if held else 0.0, held_up=held)
+        self.assertEqual(sk.course_beside(SimpleNamespace(L=4.0), [module(7.0, False), module(9.65, True)])[1], 9.65)
+
     def test_the_wall_stands_to_its_height_over_the_slab_and_reaches_the_land_under_it(self):
         land = ground_of(lambda X, Y: np.where(X > CELL * 0.5, 7.0, 10.0))     # the house's cell lies 3 under its floor
         for scale in (None, 0.559):
