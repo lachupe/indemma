@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.121"
-owner: "unassigned"
+owner: "Testing track"
+implementers: ["Testing track"]
+stage: "in-progress"
+branch: "feat/121-shared-input"
+worktree: "mume3d-feat-121"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-121", "branch": "feat/121-shared-input", "started": "2026-12-26T11:46:57Z"}
 ---
 
 # FEAT.121 — Shared input: a classic client and Indemma play one character together
