@@ -10,38 +10,26 @@ verification: {}
 ---
 
 # PERF.231 — Measure retained Vulkan pipeline cache cost across updates in isolated copies
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 2026-12-26 · “Ok, go ahead. Write down exact implementation details. Spread the tickets amongst claude sessions. You control, they implement”. Shader lead controls integration. Intended session · Performance Claude after cache persistence. Queued pending preceding evidence and file ownership.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Depends on: PERF.225, PERF.226
+
+**Cache growth experiment after 1 and 5.** One measurement session, no player-cache deletion. Compare isolated inherited and empty application caches on identical driver, settings, map and route with controlled driver-cache state. Record size, restart acceptance, misses, memory, copy time and replay cost over two launches. Vulkan's opaque payload offers no supported per-entry deletion. Godot 4.7.2 rendering_device_driver_vulkan.cpp:5269–5364 loads the whole compatible payload without pruning. Growth from 180 to 476 MB alone cannot identify stale bytes. Only propose reversible generation rotation if the controlled gain pays for rebuilding and temporary disk use. No automatic purge or player-visible rebuild without a decision.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare inherited and fresh application cache sizes and restart times with proof of equivalent coverage. No automatic purge or migration.
+- Preserve the launcher, connection and graphics rules in ADRs 0478, 0536 and 0539. Missing measurements stay unknown.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast check · Fixture proves inherited and empty runs use separate application cache roots and never modify the original
+
+Deep check · Two launches per condition, identical build, device, route, settings and controlled driver cache. Record acceptance, file growth, misses, copy time, memory and replay.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+[Shader implementation order](../../../plan/shader-track.md#implementation-order--2026-12-26). Performance board 36b7e34ddc42 and 95b681834b07. These are implementation instructions and baselines, not a result.
