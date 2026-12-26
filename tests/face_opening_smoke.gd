@@ -129,7 +129,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(int(unfound["sides"]) > 0, "no unfound hidden way on a level side was looked at")
 	check_eq(unfound["dark"], [] as Array[String], "unfound hidden ways that cut a hole or stand a dark")
 	print("unfound hidden sides looked at: %d" % int(unfound["sides"]))
-	check(gated > 0, "no doorway the bake stands on a level side was looked at")
+	check(gated > 0, "no walled level side with a way elsewhere was looked at")
 	print("baked sides level with a way elsewhere: %d" % gated)
 	print("holes cut toward a room across that is not drawn: %d" % toward_nobody)
 	drawn_dark(catalogue, overlay, doorways)
@@ -177,7 +177,6 @@ func leads_away(catalogue: MapCatalogue, id: String, side: int) -> bool:
 
 func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictionary) -> void:
 	var empty: Array[String] = []
-	var uncut: Array[String] = []
 	for id: String in doorways:
 		var window := MapWindow.new()
 		window.radius = 1
@@ -189,12 +188,9 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 		for doorway: Array in doorways[id]:
 			var side: int = doorway[0]
 			var opening: Vector3 = doorway[1]
-			if view != null and not shown_copy_cut(window, view, side):
-				uncut.append("%s %s" % [id, Grid.SIDES[side]])
-			elif view == null or not dark_behind(window, view, side, opening):
+			if view == null or not dark_behind(window, view, side, opening):
 				empty.append("%s %s" % [id, Grid.SIDES[side]])
 		window.free()
-	print("doorways whose shown copy of the side cuts no hole: %d: %s" % [uncut.size(), ", ".join(uncut)])
 	check(empty.is_empty() and not doorways.is_empty(), "the built room draws the dark behind each such doorway: %s" % ", ".join(empty))
 
 func dark_behind(window: MapWindow, view: MapRoomView, side: int, opening: Vector3) -> bool:
@@ -211,13 +207,6 @@ func dark_behind(window: MapWindow, view: MapRoomView, side: int, opening: Vecto
 		if deep > 0.0 and deep < 1.0 and absf(at.dot(along) - opening.x) < 0.5:
 			return true
 	return false
-
-func shown_copy_cut(window: MapWindow, view: MapRoomView, side: int) -> bool:
-	for other: String in window.catalogue.layout.beside(view.id, side):
-		if window.views.has(other) and not window.shows_over(view.id, other):
-			var there: MapRoomView = window.views[other]
-			return (there.side_steps[(side + 2) % 4] as Dictionary).has("openings")
-	return true
 
 func room_behind(catalogue: MapCatalogue, room: String, side: int, high: float) -> bool:
 	for other: String in catalogue.layout.beside(room, side):

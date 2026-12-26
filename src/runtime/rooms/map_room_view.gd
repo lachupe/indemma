@@ -717,7 +717,8 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 	if SidePieces.drawer_of(catalogue, id, side) != "bake":
 		return step
 	var ways: BakedEdges = BakedEdges.of(catalogue)
-	if not SidePieces.of(ways).door_stands(ways, id, side):
+	var pieces: SidePieces = SidePieces.of(ways)
+	if pieces.wall_layout(pieces.key_of(ways, id, side)).is_empty():
 		return step
 	var blind: Array[Vector3] = []
 	step["openings"] = own_openings(catalogue, id, side, step, blind)

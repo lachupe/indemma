@@ -19,7 +19,20 @@ static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vec
 static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
 	for opening: Vector3 in step.get("blind", [] as Array[Vector3]):
 		if view.piece_span == Vector2.ZERO or absf(opening.x) <= Grid.SIZE * 0.5:
-			RoomGroundFrame.ground_side(view, surface, side).add_child(blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint))
+			var held: Node3D = RoomGroundFrame.ground_side(view, surface, side)
+			var dark: MeshInstance3D = blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint)
+			if blind_rise(step) > 0.0:
+				hang_on_room(view, held, dark)
+			else:
+				held.add_child(dark)
+
+static func hang_on_room(view: MapRoomView, held: Node3D, dark: Node3D) -> void:
+	var walk: Node = held
+	while walk != null and walk != view:
+		if walk is Node3D:
+			dark.transform = (walk as Node3D).transform * dark.transform
+		walk = walk.get_parent()
+	view.add_child(dark)
 
 static func blind_rise(step: Dictionary) -> float:
 	return float(step.get("ground", step["rise"]))
