@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, left over from the review of FIX.1708 (storage/topics/bugfixing-1224b/review-independent-1708.md, eighth round): gem_stalactite (data/props/rules.json; readings.json lines 565 and 570) hangs from the roof but never gets the ceiling anchor, so it keeps the 9 m cut; whether its two rooms are cave shells is unchecked. RockHeld.hold_room must stay after MapProps.build. Measure the main-thread time per room of hold_room plus the hold() calls in dress(), first visit, over the 165 cave rooms; worst room against 15 ms.
