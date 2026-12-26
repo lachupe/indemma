@@ -16,7 +16,8 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake.shared import grid
+from bake.shared import grid, map_seed
+from tools.house_lab import havens_beacons
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -46,6 +47,8 @@ LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
 
+LIGHTHOUSE_SPACES = {"harlond": "space:inside-the-lighthouse", "forlond": "space:lighthouse-2"}
+
 HALVES = {
     "harlond": {"cell": (61, -76), "x_min": 33.5, "x_max": 48.0, "y_min": -92.0, "y_max": -73.0, "gate_side": "east"},
     "forlond": {"cell": (50, -76), "x_min": 20.0, "x_max": 35.0, "y_min": -85.5, "y_max": -73.0, "gate_side": "north"},
@@ -74,7 +77,7 @@ def anchor_val(key: str) -> float:
 
 def input_fingerprint(half: str) -> str:
     h = hashlib.sha256()
-    h.update(f"havens-small-v1|half={half}\n".encode())
+    h.update(f"havens-small-v2|half={half}\n".encode())
     for rel in (
         "data/house_kit/elven_roofs.json",
         "data/house_kit/elven_looks.json",
@@ -82,7 +85,21 @@ def input_fingerprint(half: str) -> str:
     ):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
+    h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
+    h.update(json.dumps(lighthouse_spec(half), sort_keys=True).encode())
+    h.update(json.dumps(glass_colour(), sort_keys=True).encode())
+    h.update(json.dumps((havens_beacons.BRONZE, havens_beacons.MARBLE, havens_beacons.CRYSTAL)).encode())
     return h.hexdigest()
+
+
+def lighthouse_spec(half: str) -> dict:
+    layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text())
+    space = LIGHTHOUSE_SPACES[half]
+    return layout["spaces"][space]["portals"]
+
+
+def glass_colour() -> str:
+    return json.loads((ROOT / "data/house_kit/materials.json").read_text())["materials"]["clear_glass"]["colour"]
 
 
 def load_frame_land(world_dir: Path) -> dict:
@@ -339,7 +356,8 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
 def load_havens_data(world_dir: Path, half: str) -> dict:
     spec = HALVES[half]
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
-    rows = edges["frames"]["space:the-grey-havens"]["rooms"]
+    frame = edges["frames"]["space:the-grey-havens"]
+    rows = frame["rooms"]
     er = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))
     roofs = er["roofs"]
     ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
@@ -372,6 +390,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
                 "floor": float(r[5]),
                 "wall_top": float(rf.get("wall_top", 4.15)),
                 "wall_col": wcol,
+                "glazing": [p for p in rf["placements"] if p["part"] in ("glass_pane", "glass_frame")],
             })
         elif rid in fl["fronts"]:
             quays.append({"id": rid, "x0": x0, "x1": x1, "z0": z0, "z1": z1, "floor": float(r[5])})
@@ -384,12 +403,26 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
     cx = 0.5 * (bx0 + bx1)
     cz = 0.5 * (bz0 + bz1)
     base_floor = min(0.0, min(p[4] for p in all_pts))
+    portal, site = next(iter(lighthouse_spec(half).items()))
+    child = edges["frames"][LIGHTHOUSE_SPACES[half]]
+    owner, direction = portal.split()
+    mouth = child["front"]
+    keys = {room.key: str(room.id) for room in map_seed.read_cached(ROOT / "data/map").rooms}
+    if mouth["room"] != keys[owner] or mouth["dir"] != direction or f"{mouth['room']}:{direction}" not in frame["models"]:
+        raise ValueError(f"missing lighthouse front {portal}")
+    x, y = site["at"]
+    width, depth = site["size"]
+    x0, x1 = (x - width / 2) * CELL, (x + width / 2) * CELL
+    z0, z1 = -(y + depth / 2) * CELL, -(y - depth / 2) * CELL
+    lighthouse = {"space": LIGHTHOUSE_SPACES[half], "mouth": mouth["room"], "direction": direction,
+                  "rect": (x0, z0, x1, z1)}
 
     return {
         "half": half,
         "cell": spec["cell"],
         "gate_side": spec["gate_side"],
         "buildings": buildings,
+        "lighthouse": lighthouse,
         "quays": quays,
         "ground_colours": ground_colours,
         "fl": fl,
@@ -514,10 +547,90 @@ def hall_parts(b: dict, data: dict) -> tuple:
     return x0, z0, x1, z1, by, by + h_eave, by + h_ridge, wcol, rcol, v > 0.62
 
 
+def add_glazed_hall(builder: MeshBuilder, building: dict, data: dict, lod: int) -> None:
+    x0, z0, x1, z1, by, eave, _, wall, _, _ = hall_parts(building, data)
+    top = eave + max(0.0, building["floor"]) * data["scale"] * STEEP * 1.65
+    panes = [p for p in building["glazing"] if p["part"] == "glass_pane"]
+    frame = next(p for p in building["glazing"] if p["part"] == "glass_frame")
+    glass = srgb_hex(glass_colour())
+    frame_colour = srgb_hex(frame["colour"])
+    builder.add_box(x0, max(0.0, by - .04), z0, x1, top, z1, wall, glass if lod == 2 else frame_colour)
+    if lod == 2:
+        return
+    scale = data["scale"]
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    for pane in panes:
+        x, _, z = pane["origin"]
+        width, _, depth = pane["size"]
+        px0, pz0 = cx + (x - width / 2) * scale, cz + (z - depth / 2) * scale
+        px1, pz1 = cx + (x + width / 2) * scale, cz + (z + depth / 2) * scale
+        y = top + .008
+        builder.add_fan([np.array([px0, y, pz0]), np.array([px0, y, pz1]),
+                         np.array([px1, y, pz1]), np.array([px1, y, pz0])], glass)
+
+
+def lighthouse_geometry(data: dict) -> tuple:
+    a, b, c, d = data["lighthouse"]["rect"]
+    x0, z0 = town_to_bed(data, a, b)
+    x1, z1 = town_to_bed(data, c, d)
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    radius = min(x1 - x0, z1 - z0) * .36
+    by = ground_height(data, cx, cz)
+    height = 2.15 if data["half"] == "harlond" else 1.75
+    return cx, cz, radius, by, height
+
+
+def add_lighthouse(builder: MeshBuilder, data: dict, lod: int) -> None:
+    cx, cz, radius, base, height = lighthouse_geometry(data)
+    sides = (12, 8, 4)[lod]
+    angles = [math.tau * (i + .5) / sides for i in range(sides)]
+    rays = [(math.cos(a), math.sin(a)) for a in angles]
+    marble = np.asarray(havens_beacons.MARBLE)
+    bronze = np.asarray(havens_beacons.BRONZE)
+    crystal = np.asarray(havens_beacons.CRYSTAL)
+    slate = ROOF_SLATES[0]
+
+    def loop(y, r):
+        return [np.array([cx + rx * r, y, cz + rz * r]) for rx, rz in rays]
+
+    def shell(y0, r0, y1, r1, colour, cap=False):
+        low, high = loop(y0, r0), loop(y1, r1)
+        for i in range(sides):
+            j = (i + 1) % sides
+            builder.add_fan([low[i], high[i], high[j], low[j]], colour)
+        if cap and r1 > 0:
+            builder.add_fan(high[::-1], colour)
+
+    def y(fraction):
+        return base + fraction * height
+
+    shell(0.0, radius, y(.09), radius, marble * .88)
+    shell(y(.09), radius, y(.20), radius * .64, marble)
+    shell(y(.20), radius * .64, y(.57), radius * .43, marble)
+    shell(y(.57), radius * .43, y(.65), radius * .63, marble)
+    shell(y(.65), radius * .63, y(.70), radius * .63, slate, cap=True)
+    if lod == 2:
+        shell(y(.70), radius * .50, y(.84), radius * .50, crystal)
+    else:
+        for rx, rz in rays:
+            x, z = cx + rx * radius * .53, cz + rz * radius * .53
+            half = radius * .075
+            builder.add_box(x - half, y(.70), z - half, x + half, y(.84), z + half, marble)
+        support = bronze if data["half"] == "harlond" else marble
+        shell(y(.70), radius * .19, y(.735), radius * .14, support)
+        shell(y(.735), 0.0, y(.775), radius * .24, crystal)
+        shell(y(.775), radius * .24, y(.815), 0.0, crystal)
+    shell(y(.84), radius * .67, y(.89), radius * .67, slate)
+    shell(y(.89), radius * .67, y(1.0), 0.0, slate)
+
+
 def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
     if lod == 2:
         bins: dict[tuple[int, int], list[dict]] = {}
         for b in data["buildings"]:
+            if b["glazing"]:
+                add_glazed_hall(builder, b, data, lod)
+                continue
             x0, z0, x1, z1, by, y_eave, y_ridge, _, rcol, spire = hall_parts(b, data)
             cx, cz = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
             key = (int(math.floor((cx + 5.0) / 2.8)), int(math.floor((cz + 5.0) / 2.8)))
@@ -538,6 +651,9 @@ def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
         return
 
     for b in data["buildings"]:
+        if b["glazing"]:
+            add_glazed_hall(builder, b, data, lod)
+            continue
         x0, z0, x1, z1, by, y_eave, y_ridge, wcol, rcol, spire = hall_parts(b, data)
         builder.add_elven_hall(x0, max(0.0, by - 0.04), z0, x1, y_eave, y_ridge, z1, wcol, rcol, spire=spire)
 
@@ -550,6 +666,7 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
         add_quays(b, data)
     add_harbour_wall(b, data)
     add_buildings(b, data, lod)
+    add_lighthouse(b, data, lod)
     return b
 
 
@@ -598,7 +715,9 @@ def main() -> int:
     for h in halves:
         data = load_havens_data(world_dir, h)
         fp = input_fingerprint(h)
-        extras = {"havens_small_fingerprint": fp, "half": h, "buildings": len(data["buildings"])}
+        extras = {"havens_small_fingerprint": fp, "half": h, "buildings": len(data["buildings"]),
+                  "lighthouse": data["lighthouse"]["space"],
+                  "glazed_halls": [b["id"] for b in data["buildings"] if b["glazing"]]}
         r0 = write_glb(out_dir / f"havens_{h}.glb", build_lod(data, 0), extras)
         r1 = write_glb(out_dir / f"havens_{h}_LOD1.glb", build_lod(data, 1), extras)
         r2 = write_glb(out_dir / f"havens_{h}_LOD2.glb", build_lod(data, 2), extras)
