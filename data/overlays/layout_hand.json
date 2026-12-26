@@ -10140,9 +10140,6 @@
 		"mume:6531051": {
 			"elevation": 1.4
 		},
-		"mume:6532217": {
-			"wall_kit": "lorien_guard"
-		},
 		"mume:6533072": {
 			"local": {"at": [234.5, -50.0, 0.0], "evidence": "MAPEDIT.28 (\"rooms from 117803 to 117935 should be a miniature\"): the Well-trodden Path stretched over the cell Steep-walled Gully left in the camp, so that it reaches the miniature's east side and its way east to 117818 is walked; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)", "origin": "hand", "space": "space:camp-in-the-rolling-hills", "was": [234.0, -50.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.28 (\"rooms from 117803 to 117935 should be a miniature\"); the size its position's evidence gives (tools/place_by_hand.py, mapedit28-decaying-tower)", "in": "local", "origin": "hand"}
