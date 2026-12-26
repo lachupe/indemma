@@ -855,6 +855,10 @@ var rigs: RigPool
 ## Takes the figure away for good: its body goes back to the pool, the rest is freed. What RoomOccupants calls
 ## where it used to call queue_free().
 func retire() -> void:
+	stop_moving(false)
+	for tween: Tween in [turning, _floating]:
+		if tween != null and tween.is_valid():
+			tween.kill()
 	BodyModel.surrender(self)
 	queue_free()
 
@@ -955,12 +959,17 @@ func move_to(destination: Vector3, duration: float = 0.18) -> void:
 	move_path(PackedVector3Array([destination]), duration)
 
 func move_path(points: PackedVector3Array, duration: float) -> void:
-	if points.is_empty():
+	if points.is_empty() or is_queued_for_deletion():
 		return
 	if saddle.mount != null and is_instance_valid(saddle.mount):
 		# The mount carries its rider, at the mount's own gait: see set_mounted().
 		target_position = points[-1]
 		saddle.mount.move_path(points, duration)
+		return
+	if not is_inside_tree():
+		stop_moving(false)
+		target_position = points[-1]
+		position = target_position
 		return
 	if is_down():
 		# A figure that is down does not get up to walk. Sent somewhere all the same -- the player's
@@ -1233,6 +1242,8 @@ func has_affect(name: String) -> bool:
 ## Turns to face along `towards`, over a moment rather than at once, the short way round. The
 ## figures' models face +Z at no rotation. A rider's mount is turned instead.
 func face_towards(towards: Vector3, seconds: float = TURN_SECONDS) -> void:
+	if is_queued_for_deletion():
+		return
 	if saddle.mount != null and is_instance_valid(saddle.mount):
 		saddle.mount.face_towards(towards, seconds)
 		return
@@ -1241,9 +1252,9 @@ func face_towards(towards: Vector3, seconds: float = TURN_SECONDS) -> void:
 	var goal: float = atan2(towards.x, towards.z)
 	var start: float = rotation.y
 	goal = start + wrapf(goal - start, -PI, PI)
-	if turning != null and turning.is_running():
+	if turning != null and turning.is_valid():
 		turning.kill()
-	if seconds <= 0.0:
+	if seconds <= 0.0 or not is_inside_tree():
 		rotation.y = goal
 		return
 	turning = create_tween()

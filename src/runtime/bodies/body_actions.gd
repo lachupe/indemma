@@ -327,7 +327,7 @@ func start(action: String, braced: Dictionary = {}) -> void:
 			"stumble": view.moves.nudge(EntityView.BALK, seconds)
 			"panic": view.moves.glance(seconds)
 	acting_until = now + seconds
-	view.get_tree().create_timer(seconds).timeout.connect(_finished.bind(token, action))
+	Later.after(view, seconds, _finished.bind(token, action))
 
 ## A swing's follow-through finished standing: its clip's `_Rec` half, where the library has one (RECOVER_SPEED,
 ## RECOVER_SHARE), played as a "recover" one-shot that anything cuts short (act()). Not after a parried blow,
