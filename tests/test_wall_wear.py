@@ -421,8 +421,9 @@ class UndergroundWaterIsAHollow(unittest.TestCase):
             self.assertEqual(wear.family_of(w, "1", w.resolve("1")), "natural", terrain)
 
     def test_water_its_words_call_built_is_not_a_hollow(self):
-        for words in ("An old cistern of the city.", "The water laps at a flight of stairs.", "The hull of a sunken ship lies here."):
+        for words in ("An old cistern of the city.", "The water laps at a flight of stairs.", "The hull of a sunken ship lies here.", "Bones lie against the marble walls."):
             self.assertFalse(look.hollow_room(self.world(words), "1"), words)
+        self.assertTrue(look.hollow_room(self.world("The river runs under a rough marble cliff."), "1"))
 
     def test_water_a_hand_calls_worked_is_not_a_hollow(self):
         self.assertFalse(look.hollow_room(self.world("Black water.", hand={"1": {"masonry": "worked"}}), "1"))
