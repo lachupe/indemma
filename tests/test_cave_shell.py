@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import play_zones  # noqa: E402
 from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, tone, zones  # noqa: E402, packing
-from bake.cave_shell.field import STUB_PAST, StoreyField  # noqa: E402
+from bake.cave_shell.field import BUILT_CEILING, STUB_PAST, StoreyField  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 from bake.cave_shell.query import STAND, CaveQuery  # noqa: E402
 
@@ -644,21 +644,25 @@ class Rules(unittest.TestCase):
             if not stands:
                 self.assertIn(hit, ENDS, "a house at %.1f: the way ends in the dark" % floor)
 
-    def test_the_rock_over_a_way_stays_under_a_built_room_far_above_it(self):
-        cave = room(1, 10, 10)
-        cave.ceiling = 3.5
-        house = R.Room("2", "House", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, 4.6, "dwarven", "built", False)
-        p = place([cave, house])
-        p.stubs.append(("1", R.STEP["north"], "open", "9"))
-        parts = mesh.build(StoreyField(p, 0))
-        (cx, cy), (hx, hy) = house.centre, house.half
-        for name, (v, _n, tri) in parts.items():
-            if not len(tri):
-                continue
-            used = v[np.unique(tri)]
-            inside = (np.abs(used[:, 0] - cx) < hx) & (np.abs(-used[:, 2] - cy) < hy)
-            if inside.any():
-                self.assertLess(float(used[inside, 1].max()), house.floor, name)
+    def test_no_rock_of_a_cave_passing_under_or_over_a_built_room_reaches_into_it(self):
+        for cave_floor, told in ((0.0, 3.5), (0.0, 5.0), (0.0, 8.3), (9.2, 3.5), (9.2, 8.3)):
+            with self.subTest(floor=cave_floor, ceiling=told):
+                cave = room(1, 10, 10)
+                cave.floor, cave.ceiling = cave_floor, told
+                house = R.Room("2", "House", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, 4.6, "dwarven", "built", False)
+                p = place([cave, house])
+                p.stubs.append(("1", R.STEP["north"], "open", "9"))
+                parts = mesh.build(StoreyField(p, 0))
+                (cx, cy), (hx, hy) = house.centre, house.half
+                for name, (v, _n, tri) in parts.items():
+                    if not len(tri):
+                        continue
+                    a, b, c = (v[tri[:, k]] for k in range(3))
+                    pts = np.concatenate([u * a + w * b + (1.0 - u - w) * c
+                                          for u, w in ((1 / 3, 1 / 3), (0.9, 0.05), (0.05, 0.9), (0.05, 0.05), (0.475, 0.475), (0.475, 0.05), (0.05, 0.475))])
+                    inside = (np.abs(pts[:, 0] - cx) < hx - 0.05) & (np.abs(-pts[:, 2] - cy) < hy - 0.05)
+                    within = inside & (pts[:, 1] > house.floor) & (pts[:, 1] < house.floor + BUILT_CEILING - 0.05)
+                    self.assertFalse(within.any(), "%s at %s" % (name, pts[within][:3].round(2).tolist()))
 
     def test_a_house_level_with_one_cave_still_lets_a_lower_way_beside_it_pass(self):
         low, level = room(1, 10, 10), room(3, 11, 11)

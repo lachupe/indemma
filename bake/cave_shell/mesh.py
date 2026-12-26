@@ -195,14 +195,33 @@ def roof_limit(f, px, py):
     return np.minimum(top, under_passed(f, px, py))
 
 
+def passed_reach(f, px, py, built, level, passing, lower):
+    """Where the rock round a built room belongs to a cave passing under it (`lower`) or over it: the room's footprint and one cell of the
+    grid past it, so that no face spanning a cell hangs into the room, nearer such a cave than one level with the room."""
+    rooms_past = [c for c in passing if (c.floor < built.floor) == lower]
+    (cx, cy), (hx, hy) = built.centre, built.half
+    near = (np.abs(px - cx) < hx + GRID) & (np.abs(py - cy) < hy + GRID)
+    if not rooms_past or not near.any():
+        return np.zeros(np.shape(px), bool)
+    past = fields.rooms_rect(px, py, rooms_past)
+    return near & (past <= fields.rooms_rect(px, py, level))
+
+
 def under_passed(f, px, py):
     """The highest the rock stands over a cave passing under a built room of its own storey: under its floor, where it keeps no rock."""
     top = np.full(np.shape(px), np.inf)
-    for built, level, passing in f.above:
-        (cx, cy), (hx, hy) = built.centre, built.half
-        covered = (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy) & (fields.shut_by(px, py, built, level, passing) >= 0.0)
-        top = np.where(covered, np.minimum(top, under(built, f.storey)), top)
+    for built, level, passing in f.passed:
+        top = np.where(passed_reach(f, px, py, built, level, passing, True), np.minimum(top, under(built, f.storey)), top)
     return top
+
+
+def over_passed(f, px, py):
+    """The lowest the rock of a cave passing over a built room of its own storey comes: the room's ceiling."""
+    foot = np.full(np.shape(px), -np.inf)
+    for built, level, passing in f.passed:
+        reach = passed_reach(f, px, py, built, level, passing, False)
+        foot = np.where(reach, np.maximum(foot, built.floor + fields.BUILT_CEILING), foot)
+    return foot
 
 
 WALK_APART = 0.5
@@ -862,7 +881,7 @@ def rock_top(f, X, Y, CF, seed, floor=None, CE=None):
     top = np.minimum(floor + f.place.top, CE) + CAP_OVER + value_noise(X / 3.1 + 2.2, Y / 3.1 + seed) * 0.5
     edge = np.clip((M + EDGE_IN) / (EDGE_IN + EDGE_OUT), 0.0, 1.0)      # the rock's outer edge rolls down to below the floor
     top = top + (floor - SINK - top) * edge * edge * (3 - 2 * edge)
-    return np.minimum(top, under_passed(f, X, Y)), M, floor, CE
+    return np.maximum(np.minimum(top, under_passed(f, X, Y)), over_passed(f, X, Y)), M, floor, CE
 
 
 def rock_edge(f, X, Y):

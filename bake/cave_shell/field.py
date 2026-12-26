@@ -952,7 +952,7 @@ class StoreyField:
         self.reaching = any(r.reach for r in self.members)
         self.beside_built = built_beside(place, storey)
         self.built = [b for b, level, passing in self.beside_built if level or not passing]
-        self.above = [(b, level, passing) for b, level, passing in self.beside_built if any(c.floor < b.floor for c in passing)]
+        self.passed = [(b, level, passing) for b, level, passing in self.beside_built if passing]
         self.open = place.open_on(storey)
         ids = {r.id for r in self.members}
         self.links = [row for row in place.links if row[0] in ids]
