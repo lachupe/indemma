@@ -10,11 +10,11 @@ landed: "41cb230cd3 2026-12-19"
 requests: []
 dropped_requests: ["FIX.922"]
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225k@efe023ce98"
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95"
 worktree: "mume3d-bf-1776"
-stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@efe023ce98", "started": "2026-12-26T10:24:27Z"}
+stage_note: "No bake; to Orga Small for today's release, after nb1226; way_models_walk_smoke must be green on nb1226's bake first"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95", "started": "2026-12-26T13:06:20Z"}
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
