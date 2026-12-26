@@ -5,19 +5,20 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits 1226"
+owner: "Open mapedit tickets"
 request_id: "d380753752cdc67be90b6606c44613e3"
 requested_at: "2026-12-25T00:43:02Z"
 verification: {"visual": "Every requested change seen in the reported room, whole room looked at"}
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
-stage: "in-progress"
-branch: "mapedit/1536-deck-1226"
-worktree: "mume3d-tree-deck-1226"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Mapedits 1226", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-deck-1226", "branch": "mapedit/1536-deck-1226", "started": "2026-12-25T23:37:29Z"}
-implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226"]
 review: {"reviewer": "deck-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "2b746d973612", "verdict": "land", "check": ["tree_deck_set_smoke"], "remaining": "bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look", "source": "<storage>/topics/mapedits-1226/review-1536-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226", "Open mapedit tickets"]
+stage: "handed-over"
+branch: "mapedit/1536-deck-1226@2b746d97361288373511fba104a8ec8a3b60eae4"
+worktree: "mume3d-tree-deck-1226"
+stage_note: "for the 26 Dec bake"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-deck-1226", "branch": "mapedit/1536-deck-1226@2b746d97361288373511fba104a8ec8a3b60eae4", "started": "2026-12-26T08:34:26Z"}
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
