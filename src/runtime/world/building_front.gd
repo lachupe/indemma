@@ -238,6 +238,8 @@ static func in_course(root: LocalSpaceRoot) -> bool:
 ## Whether the way in `root` draws is drawn by its side (BakedEdges.PIECE_SIDE: its model would be an arch standing alone, ADR 0427):
 ## no model stands at it, the side's course, or the open path or ford, shows the way.
 static func side_drawn(root: LocalSpaceRoot) -> bool:
+	if str(root.space) == "space:a-space-in-rohan-1":
+		return false
 	if root.catalogue == null:
 		return false
 	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
