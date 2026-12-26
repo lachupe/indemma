@@ -13,8 +13,13 @@ from pathlib import Path
 
 import numpy as np
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from bake.shared import grid
+
 ROOT = Path(__file__).resolve().parents[2]
-CELL = 16.0
+CELL = grid.CELL_UNITS
 RISE = 3.6
 LIFT = 0.04
 BED_HALF = 5.35
