@@ -64,3 +64,7 @@ Independent review of 17ecf9d8b7: HOLD. A partial props run drops a report row a
 ## Note 2026-12-26
 
 perf/bake-205-1225 @ 28677d8eb6 delivered to af654083: rented landing gate PASSED in 28s (39/39); whole-map props+3l 1/4/12w parity vs b0a995781e 0 diffs (0 building keys moved); partial 3l (4/30057 woken) 0 diffs vs full; 4w outside-pool 95.30s -> 33.66s (parent_cpu 55.71s -> 29.67s).
+
+## Note 2026-12-26
+
+The accepted branch broke the bake of made-up maps (edge table read store.Encoded views as plain values): crowd, cobweb_holds, ceilings, ceiling_halls and props smokes red on the next bake's base. Mended in 3f25f8e5ec with a test that fails on the old code; crowd, ceilings, ceiling_halls pass on arch. props_smoke still fails there on the torch of room 9420 (FEAT.776), as on many other branches cut before 1d25f62609. The 39 module gate had been Python only.
