@@ -275,11 +275,11 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 		label_at = door - normal * 1.5 + Vector3.UP * OVER_DOOR
 		var storeys: int = window.catalogue.layout.storey_of(to) - window.catalogue.layout.storey_of(id)
 		var layout := window.catalogue.layout
-		var river_drop := storeys < 0 and (LandRead.under_bridge(layout, to) == id or (
+		var water_sides: Array = TypedRead.array_of(BakedRooms.record(window.catalogue, id, "waterfront").get("water_sides"))
+		var river_drop: bool = storeys < 0 and (LandRead.under_bridge(layout, to) == id or (
 				BakedRooms.flag(window.catalogue, id, "bridge") and layout.rect_of(id).intersects(layout.rect_of(to))
 				and FrameLandFile.sheet_room(layout, to))
-			or (BakedRooms.flag(window.catalogue, id, "wharf")
-				and direction in BakedRooms.record(window.catalogue, id, "waterfront").get("water_sides", [])))
+			or (BakedRooms.flag(window.catalogue, id, "wharf") and direction in water_sides))
 		var view: MapRoomView = window.views.get(id)
 		if storeys != 0 and not river_drop and not BedStair.stands(view, side):
 			if built(view):
