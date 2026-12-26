@@ -10,12 +10,13 @@ verification: {"measurement": "Less time and fewer bytes per land window with id
 topic_plan: "self"
 fast_check: "tests/test_planes_tiles.py, tests/test_constraint_pieces.py and tests/test_planes_keep.py for direct, ahead and cold fallback paths"
 deep_check: "Compare all tiles, metadata, read dependencies and a local edit against the same input and store. Measure step 5 elapsed and peak memory."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
 stage: "in-progress"
 branch: "perf/211-1226"
 worktree: "mume3d-perf211-1226"
 stage_note: "User 2026-12-26 \u201cOh boy, go on\u201d on implementing BAKE.211 and BAKE.212 concurrently then BAKE.213. Focused Arch tests then package verification."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf211-1226", "branch": "perf/211-1226", "started": "2026-12-26T09:43:38Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+review: {"reviewer": "reviewland", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "de424ffb129e", "verdict": "land", "check": ["test_constraint_pieces.py", "test_planes_tiles.py", "test_planes_keep.py", "test_planes_tile_keys.py"], "measured": "193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.", "remaining": "Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review211.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # BAKE.211 — Prepare only the surface constraints the planes windows consume in step 5
@@ -78,3 +79,16 @@ Rotating order in study/combined-all.py, input af0d8d0028b4e3a7. Summed CPU 87.9
 ## Implementation and real consumer comparison, 2026-12-26
 
 At de424ffb12, Arch input af0d8d0028b4e3a7 and 20,956 planes (91fc995374e654e1). All 193 reports and results from planes_region.run matched by outcome_bytes hashes, old direct versus new through pickle transfer, 21,527,155 bytes. Used shipped terrain and water with default optional side facts in this harness. Across 193 windows retained fields and non-cut lookups matched the corresponding baseline directly and after transfer. Summed preparation CPU 80.951 s original, 45.627 s reduced, 27.391 s with preloaded pieces. Mean serialized 5.35 MB to 2.07 MB. The store was stale, so the full owner supplied fresh scratch pieces before timing. No preload or worker scheduling included. 95 focused and 104 contract tests passed including direct and forced ahead builds. Arch evidence under ~/mume/storage/topics/performance-laptop-1226/build/ in consumer-summary.log and land-summary.log. Package still to check full files, read dependencies and local invalidation, step 5 cold and resumed time and worker memory.
+
+## Independent review 2026-12-26 · de424ffb129e · reviewland
+
+- reviewer: reviewland
+- model: gpt-6.3-astra
+- day: 2026-12-26
+- sha: de424ffb129e
+- verdict: land
+- check: test_constraint_pieces.py, test_planes_tiles.py, test_planes_keep.py, test_planes_tile_keys.py
+- measured: 193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.
+- remaining: Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.
+- source: <storage>/topics/performance-laptop-1226/build/review211.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
