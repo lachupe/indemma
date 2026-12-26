@@ -107,7 +107,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				if shown.has_meta("mouth_front"):
 					door_at = Vector2(float(shown.get_meta(CaveMouth.MIDDLE, 0.0)), float(shown.get_meta("mouth_front")))
 				var box: AABB = ModelFooting.bounds(shown)
-				var way: Array[Vector3] = BuildingFront.door_of(shown, box)
+				var way: Array[Vector3] = PortalIcon.front_door(shown, box)
 				if is_nan(door_at.x):
 					door_at = Vector2(way[0].x, way[0].z)
 				row.merge(against(made.transform * shown.transform, box, layout, room, dir, door_at, way[1]))

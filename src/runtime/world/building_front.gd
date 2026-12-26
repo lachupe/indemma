@@ -63,11 +63,6 @@ static func with_entrance(catalogue: MapCatalogue, shown: Dictionary, way: Dicti
 	out[PortalIcon.ENTRANCE_PIECE] = piece
 	return out
 
-static func door_of(icon: Node3D, box: AABB) -> Array[Vector3]:
-	if icon.has_meta(HouseKitCrown.DOOR_FOOT_META) and icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
-		return [icon.get_meta(HouseKitCrown.DOOR_FOOT_META), RectIndex.side_normal(Grid.SIDES.find(str(icon.get_meta(HouseKitCrown.DOOR_SIDE_META))))]
-	return [Vector3(float(icon.get_meta(PortalIcon.DOOR_LEAF_MIDDLE, box.get_center().x)), box.position.y, box.position.z), Vector3.FORWARD]
-
 static func rise_of(front: Dictionary) -> float:
 	return float(front.get("rise", 0.0))
 
@@ -147,7 +142,7 @@ static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, 
 	var box: AABB = ModelFooting.bounds(icon)
 	if box.size == Vector3.ZERO:
 		return
-	var door: Vector3 = door_of(icon, box)[0]
+	var door: Vector3 = PortalIcon.front_door(icon, box)[0]
 	var middle := Vector3(box.get_center().x, door.y, door.z) if icon.has_meta(PortalIcon.DOOR_LEAF_MIDDLE) else door
 	var beside: bool = icon.has_meta(ModelFooting.AT_SIDE)
 	if beside and icon.has_meta("inset"):
@@ -300,7 +295,7 @@ static func mark_structure(root: LocalSpaceRoot) -> void:
 	var box: AABB = ModelFooting.bounds(root.icon)
 	if box.size == Vector3.ZERO:
 		return
-	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, door_of(root.icon, box)[0], 1.0, box])
+	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, PortalIcon.front_door(root.icon, box)[0], 1.0, box])
 
 ## The t a building is drawn at (FEAT.297, ADR 0215), its near box `near` (the world's frame), the figure at `focus`, t_zoom `zoom`:
 ## the dial's t at the box's nearest point on the ground to the figure, as a tree's. No hold: the figure in a room touching the plot

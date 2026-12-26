@@ -107,7 +107,7 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		return
 	var layout: MapLayout = catalogue.layout
 	var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
-	var door: Vector3 = BuildingFront.door_of(icon, box)[0]
+	var door: Vector3 = PortalIcon.front_door(icon, box)[0]
 	var beside: bool = icon.has_meta(ModelFooting.AT_SIDE) and icon.kind in ModelFooting.INSET_ICONS
 	if beside and icon.has_meta("inset"):
 		door.x = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
