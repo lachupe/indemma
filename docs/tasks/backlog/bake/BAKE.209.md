@@ -11,11 +11,11 @@ topic_plan: "docs/plan/bake-track.md"
 fast_check: "tests/test_cover_field.py and tests/test_far_levels.py across natural, crop, mixed, tie and empty cases"
 deep_check: "Compare all shared cover and far-view output bytes on the same inputs. Report step 8f preparation wall time separately from drawing and compression."
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "perf/209-far-inputs-1226"
+stage: "handed-over"
+branch: "perf/209-far-inputs-1226@410ad502d0"
 worktree: "mume3d-bake209"
-stage_note: "sampler split and larger batches of near inputs"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake209", "branch": "perf/209-far-inputs-1226", "started": "2026-12-26T03:10:30Z"}
+stage_note: "handed to the coordinator; needs a bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake209", "branch": "perf/209-far-inputs-1226@410ad502d0", "started": "2026-12-26T05:03:35Z"}
 ---
 
 # BAKE.209 — Far terrain input preparation: compute each sample once and preserve stable cover selection
