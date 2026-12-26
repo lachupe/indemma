@@ -17,7 +17,7 @@ worktree: "fix-1845-1842-river-banks-fed486"
 assignment: {"session": "a7ee910a-777f-44de-a4ca-93f747924e99", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1845-1842-river-banks-fed486", "branch": "claude/fix-1845-1842-river-banks-fed486", "started": "2026-12-26T11:11:18Z"}
 ---
 
-# FIX.1842 — A dry room near the water but sharing no side with it gets a floor under the water level (71268, 708, 110809)
+# FIX.1842 — A dry room near the water but diagonal or offset to it gets a floor under the water level
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
