@@ -83,3 +83,7 @@ No arch: ADR 0427, the user: "Never put a single archway anywhere. Never". Only 
 - remaining: gate at the join; a stone doorway model is missing
 - source: storage/topics/bugfixing-1224b/review-independent-1734.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, 96294 north, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-165913-934763/pics/w96294o.png w96294s.png. The cave mouth is gone, a house stands there. But it is a log hut with a thatched roof, while the words say 'a small stone building' of 'grey granite blocks'. Before a new model is asked for: look for a small stone house among the models there are, with a doorway to the south, and find out why the house rule does not read the stone.
