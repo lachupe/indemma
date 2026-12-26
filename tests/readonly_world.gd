@@ -71,14 +71,24 @@ static func hides_rooms(catalogue: MapCatalogue) -> bool:
 	var policy: DiscoveryPolicy = catalogue.discovery as DiscoveryPolicy
 	return policy != null and policy.enabled
 
+static func freeze(value: Variant) -> void:
+	if value is Dictionary:
+		var table: Dictionary = value
+		table.make_read_only()
+		for child: Variant in table.values():
+			freeze(child)
+	elif value is Array:
+		var items: Array = value
+		items.make_read_only()
+		for child: Variant in items:
+			freeze(child)
+
+
 static func _hold(result: BakedMapLoad.Loaded, key: Array) -> void:
 	result.catalogue.room_table.seal()
 	for table: Dictionary in [result.catalogue.open_skies,
 			result.catalogue.house_floors, result.catalogue.rock_floors, result.catalogue.laid_floors, result.overlay.data]:
-		table.make_read_only()
-	for group: Variant in result.overlay.data.values():
-		if group is Dictionary or group is Array:
-			group.make_read_only()
+		freeze(table)
 	_held = result
 	_held_key = key
 	_held_seal = _seal(result)
