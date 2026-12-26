@@ -415,6 +415,12 @@ order of their colours. Nothing else goes in. Two tiles whose results meet are a
 **What a solve reads of it.** Heights and water in its window and 13 points round it (`planes_keep.seen_window()`; another point raises, `SeenLand`),
 and for each room of water in its window whether the reach that names it is a river. All else it reads is an input with a row in `TILE_READS`.
 
+**Window constraints.** Direct and ahead builds use the same surface builder. Both use the room cuts to make portal faces, door areas and
+entrance reports, and keep the ridge areas. Only the surface solve needs the tension grid, cut coverage, joins, ridge lips and cut index.
+When tiles need solving, the stage reads the surface owner's plates, corridors and room cuts in one snapshot and closes the reader before
+forking. The owner's code and tables must still be current. Every window checks each object's stamp against its own inputs and computes misses.
+The snapshot stays out of the window sent to a tile and out of the tile's key.
+
 **Laid where it is solved** (`bake/planes/tile_laying.py`). Heights, cuts, classes, rock and paint lie in memory that all tile processes share (about 180 MB,
 once). A tile's process solves it, works out its window on copies, tries its record on the documents, writes its window into the shared grids last
 and hands its pieces back. So a failed tile leaves no trace; a process that dies before the stage has its pieces stops the stage. The memory has no name: it goes

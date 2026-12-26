@@ -36,7 +36,7 @@ import zlib
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from bake.planes import abrupt_face, footprint_levels
 from bake.planes.stage_folder import StageFolder
-from bake.surface import surface_plates
+from bake.surface import constraint_pieces, surface_plates
 from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
 from bake.land import landform_field
@@ -295,11 +295,12 @@ class TilesRun:
         return None
 
 
-def build_window(inputs, cells, whole):
+def build_window(inputs, cells, whole, pieces=None):
     """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to planes_region.run();
     `whole` the whole map's parts (surface_bake.whole_map_of(), made once before the tiles fork)."""
     from bake.planes import planes_faces as pf
-    return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None, whole=whole)
+    local = pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA)
+    return sb.build_constraints(local, 1, lambda m: None, pieces=pieces, whole=whole, planes_only=True)
 
 
 def parse_ahead():
@@ -318,14 +319,13 @@ class WindowsAhead:
     returns False when it is not ready yet (the tile builds it itself). `skip`: the tiles replayed, no window needed. The launcher is a
     plain forked process, no pool, whose threads the tiles' own forks would copy mid-lock."""
 
-    def __init__(self, inputs, tiles, jobs, folder, whole, skip=()):
+    def __init__(self, inputs, tiles, jobs, folder, whole, skip=(), pieces=None):
         import multiprocessing
-        global _AHEAD
         self.inputs, self.tiles, self.folder, self.whole = inputs, tiles, folder, whole
-        _AHEAD = (inputs, tiles, folder, whole, set(skip), os.getpid())
+        args = (jobs, inputs, tiles, folder, whole, set(skip), os.getpid(), pieces)
         sys.stdout.flush()
         sys.stderr.flush()
-        self.launcher = multiprocessing.get_context("fork").Process(target=_windows_ahead, args=(jobs,), daemon=True)
+        self.launcher = multiprocessing.get_context("fork").Process(target=_windows_ahead, args=args, daemon=True)
         self.launcher.start()
 
     def take(self, k):
@@ -356,19 +356,15 @@ class WindowsAhead:
         return max(peaks)
 
 
-_AHEAD = None
-
-
 def _mark(folder, name):
     with open(os.path.join(folder, name), "w", encoding="ascii"):
         pass
 
 
-def _windows_ahead(jobs):
+def _windows_ahead(jobs, inputs, tiles, folder, whole, skip, parent, pieces):
     """The launcher: tile k's window built in a process of its own, forked from this one (untouched), `jobs` at a time, in the tiles' order. A tile
     that started without its window makes it itself, so none is made for it here; none is started once the tiles are done."""
     from bake.shared import pool_size
-    inputs, tiles, folder, whole, skip, parent = _AHEAD
     die_with_parent(signal.SIGKILL, parent)
     launcher = os.getpid()
     pool_size.note_swapped()
@@ -387,7 +383,7 @@ def _windows_ahead(jobs):
             code = 1
             try:
                 die_with_parent(signal.SIGKILL, launcher)
-                C = build_window(inputs, tiles[k][0], whole)
+                C = build_window(inputs, tiles[k][0], whole, pieces)
                 path = os.path.join(folder, "window-%03d.pkl" % k)
                 with open(path + ".part", "wb") as handle:
                     pickle.dump(sb.window_state(C), handle, protocol=pickle.HIGHEST_PROTOCOL)
@@ -660,6 +656,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     ground = tile_laying.Land(world, places, earlier_near(places, pf.READ_CELLS), pc.sea, pc.aprons)
     kept = PieceKeep(keep["store"], places, ground.box, say, pc, inputs, descs, world, whole, ground.surface()) if (keep or {}).get("store") else NoKeep(places)
     lap("tiles, their land and keys read")
+    pieces = constraint_pieces.window_pieces() if len(kept.reuse) < len(tiles) else None
+    lap("window constraints read")
     held_faces = []
     jobs, windows = bake_jobs() if len(tiles) > 1 else (1, 0)
     ahead = None
@@ -669,7 +667,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         C = ahead.take(k) if ahead is not None else False
         built = not C
         if built:
-            C = build_window(tile_inputs, tiles[k][0], whole)
+            C = build_window(tile_inputs, tiles[k][0], whole, pieces)
         windowed = time.time()
         rep, res, timing = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, ground.today(k))
         timing["window_built" if built else "window_ahead"] = windowed - began
@@ -685,7 +683,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         gc.freeze()
         window_peak = 0
         with pool_size.promised(TILES_STEP, jobs, beside={WINDOWS_STEP: windows}):
-            ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse) if windows else None
+            ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse, pieces=pieces) if windows else None
             ended = False
             try:
                 clock = made.run(jobs)
@@ -700,6 +698,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             "most at once %(most)d" % clock)
     else:
         made.run(1)
+    pieces = None
     failures, tile_clocks = made.failures, made.clocks
     kept.finish()
     say("planes and faces: %d tiles laid here, %d of them solved, %d kept blocks pasted, %d failed" % (

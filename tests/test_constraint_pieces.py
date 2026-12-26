@@ -273,7 +273,6 @@ class Pieces(unittest.TestCase):
             reader = cp.Readback(path)
             got = objects(sb.build_constraints(made_up(raise_one), 1, lambda m: None, pieces=reader))
             built = dict(reader.built)
-            reader.close()
             self.assertEqual(got, fresh, "read back == built")
             self.assertGreater(built[cp.PLATE], 0)
             self.assertLess(built[cp.PLATE], len(cold["plates"]), "only the objects whose stamp moved are built")
@@ -287,11 +286,8 @@ class Pieces(unittest.TestCase):
 
             def read():
                 reader = cp.Readback(path)
-                try:
-                    got = objects(sb.build_constraints(made_up(), 1, lambda m: None, pieces=reader))
-                    return got, dict(reader.built), len(reader.kept(cp.PLATE))
-                finally:
-                    reader.close()
+                got = objects(sb.build_constraints(made_up(), 1, lambda m: None, pieces=reader))
+                return got, dict(reader.built), len(reader.kept(cp.PLATE))
             got, built, held = read()
             self.assertEqual((got, built[cp.PLATE], held), (cold, 0, len(cold["plates"])))
             sums = code_ran._sum_of
@@ -299,6 +295,75 @@ class Pieces(unittest.TestCase):
             with mock.patch.object(code_ran, "_sum_of", lambda file, *rest: "0" * 64 if str(file).endswith(other) else sums(file, *rest)):
                 got, built, held = read()
             self.assertEqual((got, built[cp.PLATE], held), (cold, len(cold["plates"]), 0))
+
+    def test_windows_only_inherit_fresh_constraint_bytes(self):
+        import sqlite3
+        from bake.shared.store import recording
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {cp.ENV: os.path.join(tmp, "owner.sqlite")}):
+            self.assertIsNone(cp.window_pieces())
+            store = Store(os.environ[cp.ENV])
+            self.addCleanup(store.close)
+            self.assertIsNone(cp.window_pieces())
+            self.build(store, made_up())
+            reader = Store(os.environ[cp.ENV], create=False)
+            with mock.patch("bake.shared.store.Store", return_value=reader), recording() as rec:
+                snapshot = cp.window_pieces()
+            with self.assertRaises(sqlite3.ProgrammingError):
+                reader.reader().step(cp.OWNER)
+            self.assertEqual(rec.read, {cp.PLATE, cp.CUTS, cp.CORRIDOR, code_ran.kind_of(cp.OWNER)})
+            self.assertFalse(rec.written)
+            self.assertEqual(pickle.loads(pickle.dumps(snapshot)).read, snapshot.read)
+            with store.tx() as tx:
+                tx.set_step(cp.OWNER, "")
+            self.assertIsNone(cp.window_pieces())
+
+    def test_overlapping_windows_keep_portals_ridges_and_local_edits(self):
+        from bake.planes import planes_faces as pf, planes_faces_stage as stage, planes_keep
+        from bake.shared.surface_resume import unshared
+
+        def inputs(floor):
+            made = made_up(lambda rooms: rooms + [dict(id="51", x=6, y=1, f=floor, terrain="FIELD")])
+            made["entrances"] = [dict(room="51", side="south", display="portal", icon="cave")]
+            return made
+
+        def projection(C):
+            objects_in = sb.objects_for_window(C, pf.window_points(cells, C.box, pf.MARGIN))
+            del objects_in["cuts"]
+            return unshared((C.plates, C.corridor_records, C.areas, C.reports, objects_in))
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {cp.ENV: os.path.join(tmp, "owner.sqlite")}):
+            store = Store(os.environ[cp.ENV])
+            self.build(store, inputs(1.0))
+            store.close()
+            snapshot = cp.window_pieces()
+            before = {}
+            for floor in (1.0, 2.0):
+                made = inputs(floor)
+                whole = sb.whole_map_of(planes_keep.TileInputs(made))
+                for cells in ((0, 6, 0, 9), (7, 13, 0, 9)):
+                    full = planes_keep.TileInputs(made)
+                    C = sb.build_constraints(pf.sub_inputs(full, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None, whole=whole)
+                    self.assertTrue(C.Tcell.size and C.cuts and C.lips)
+                    self.assertTrue({"portal face", "portal door", "ridge:r1"} <= {a["why"] for a in C.areas})
+                    expected = projection(C)
+                    if cells in before:
+                        self.assertNotEqual(before[cells], expected)
+                    before[cells] = expected
+                    for pieces in (None, snapshot):
+                        view = planes_keep.TileInputs(made)
+                        with (mock.patch.object(sb, "t_cells", side_effect=AssertionError),
+                              mock.patch.object(sb, "cut_cover", side_effect=AssertionError),
+                              mock.patch.object(sb, "cut_joins", side_effect=AssertionError),
+                              mock.patch.object(sb, "lip_cuts", side_effect=AssertionError)):
+                            C = stage.build_window(view, cells, whole, pieces)
+                        self.assertEqual(view.read, full.read)
+                        self.assertTrue({"Tcell", "cuts", "lips", "active"}.isdisjoint(sb.window_state(C)))
+                        self.assertFalse(any(bucket["cuts"] for bucket in C.reg.values()))
+                        self.assertEqual(projection(C), expected)
+                    self.assertLess(snapshot.built[cp.PLATE], len(C.rooms))
+                    if floor == 2.0:
+                        self.assertGreater(snapshot.built[cp.PLATE], 0)
 
     def test_the_steps_that_read_them_declare_the_owners_code(self):
         from bake import recipe
