@@ -37042,6 +37042,23 @@
 			"notes": [
 				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/forlond_details.py for Forlond batches N1-N3."
 			]
+		},
+		{
+			"id": "rivendell-interiors-1226",
+			"name": "Rivendell Hall of Crystal, Hall of Swords and Domed Chamber",
+			"author": "modelled by the project with tools/house_lab/rivendell_interiors.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_interiors",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built deterministically from the three rooms’ own descriptions."
+			]
 		}
 	],
 	"_staged": {
