@@ -178,7 +178,10 @@
     "9182": 2.6,
     "8122": 7.0,
     "8121": 2.8,
-    "8131": 4.3
+    "8131": 4.3,
+    "13906": 2.4,
+    "13911": 8.0,
+    "13910": 9.0
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -270,7 +273,10 @@
     "9182": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Flooded Escape Tunnel, the words: \"this small chamber was once part of the secret escape route\". Undo: drop 9182 from ceiling and this line.",
     "8122": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Inner Caves, the words: \"This is a very large cavern\". Undo: drop 8122 from ceiling and this line.",
     "8121": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Inner Caves, the words: \"This cavern is very small and narrow\". Undo: drop 8121 from ceiling and this line.",
-    "8131": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); High Chamber, the words: \"This small and dusty chamber\". Undo: drop 8131 from ceiling and this line."
+    "8131": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); High Chamber, the words: \"This small and dusty chamber\". Undo: drop 8131 from ceiling and this line.",
+    "13906": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Badly-Cut Tunnel, the words: \"would have to stoop or risk banging their head\". Undo: drop 13906 from ceiling and this line.",
+    "13911": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Natural Cavern, the words: \"The original cavern, naturally made\". Undo: drop 13911 from ceiling and this line.",
+    "13910": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Tunnel within a Fissure, the words: \"a huge natural fissure, which still extends high above you\". Undo: drop 13910 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

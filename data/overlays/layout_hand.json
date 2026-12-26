@@ -3257,6 +3257,10 @@
 			"masonry": "hewn",
 			"note": "MAPEDIT.1207 (the user, 2026-11-25, at Smugglers' Burrow 110040: \"i think this and eastern rooms may also be a cave\") and MAPEDIT.1252 (the user, 2026-11-28: \"caves terrain broken and door north has no wall around it\"): masonry hewn, as its neighbours 110037, 110038, 110042 and 110054 read, so the cave shell draws it and not a mannish stone wall kit: the room east of it, the same dug burrow (\"sturdy wooden beams, installed to keep the ceiling from collapsing\"). Undo: drop this field and its note"
 		},
+		"mume:12864984": {
+			"local": {"at": [339.0, -190.1875, -1.0], "evidence": "FEAT.776 room scale: its words: \"A small cave excavated roughly from the stone\". today x 338.5 y -190.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [339.0, -190.0, -1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, natural-cavern-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:12865757": {
 			"local": {"at": [209.0, -190.0, 0.0], "evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -190.0, 0.0]}
 		},
@@ -3360,6 +3364,10 @@
 		"mume:12984728": {
 			"local": {"at": [332.0, -161.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13402 moves with the Obsidian Room line, one cell east and two south in the instance, from local (331,-159) to (332,-161), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [331.0, -159.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"}
+		},
+		"mume:12988406": {
+			"local": {"at": [337.5, -192.5, -1.0], "evidence": "FEAT.776 room scale: its words: \"A large cavern, excavated recently without much skill, extends north and east\". today x 337.5 y -192.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [338.0, -192.0, -1.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, natural-cavern-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:12995468": {
 			"local": {"at": [350.0, -35.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [357.0, -24.0, 1.0]}
@@ -7073,6 +7081,10 @@
 			"position": {"at": [209.0, -91.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [187.0, -120.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:2637475": {
+			"local": {"at": [339.0, -192.0, -2.0], "evidence": "FEAT.776 room scale: its words: \"It has been dug in a winding fashion\". today x 338.5 y -192.5 1x1 storey -2. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [339.0, -192.0, -2.0]},
+			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, natural-cavern-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:2650541": {
 			"position": {"at": [425.0, -61.0, 0.0], "evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (425,-61). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit137-burned-forest)", "origin": "hand", "was": [424.0, -71.0, 0.0]}
 		},
@@ -7611,6 +7623,10 @@
 		},
 		"mume:3347620": {
 			"position": {"at": [406.0, -46.0, 0.0], "evidence": "Broken Forest (7982) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [407.0, -46.0, 0.0]}
+		},
+		"mume:3349459": {
+			"local": {"at": [338.0, -192.0, -2.0], "evidence": "FEAT.776 room scale: its words: \"a huge natural fissure, which still extends high above you\". today x 337.5 y -192.5 1x1 storey -2. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [338.0, -192.0, -2.0]},
+			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, natural-cavern-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:3350018": {
 			"elevation": -2.3,
@@ -8740,6 +8756,10 @@
 		"mume:4755795": {
 			"elevation": 0.0
 		},
+		"mume:4767772": {
+			"local": {"at": [339.25, -192.5, -1.0], "evidence": "FEAT.776 room scale: its words: \"marks the end of a large cavern\". today x 338.5 y -192.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [339.0, -192.0, -1.0]},
+			"size": {"cells": [1.5, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, natural-cavern-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:4767991": {
 			"local": {"at": [524.0, -87.0, 1.0], "evidence": "MAPEDIT.1057 (the user, 2026-11-18, at Tunnel around a Huge, Gnarled Trunk 107037: \"place this room 1s, next to parent\"): Tunnel around a Huge, Gnarled Trunk 107037 a cell south, beside Webbed Junction 106922, its way south (\"A small platform to the south\"). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:inside-a-dark-trunk", "was": [524.0, -86.0, 1.0]}
 		},
@@ -8888,6 +8908,10 @@
 		"mume:4940075": {
 			"local": {"at": [333.0, -159.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Wet Corridor 13409 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-157) to (333,-159), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -157.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"}
+		},
+		"mume:4954278": {
+			"local": {"at": [336.5, -192.5, -2.0], "evidence": "FEAT.776 room scale: its words: \"The original cavern, naturally made\". today x 336.5 y -192.5 1x1 storey -2. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [337.0, -192.0, -2.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, natural-cavern-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:4956618": {
 			"elevation": 1.0,
@@ -12405,6 +12429,10 @@
 		},
 		"mume:936834": {
 			"local": {"at": [385.0, -127.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [384.0, -127.0, -1.0]}
+		},
+		"mume:9370945": {
+			"local": {"at": [335.0, -192.0, -2.0], "evidence": "FEAT.776 room scale: its words: \"a high natural expanse much bigger than this burrowed one\". today x 335.5 y -192.5 1x1 storey -2. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [336.0, -192.0, -2.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, natural-cavern-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:9383659": {
 			"local": {"at": [505.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dusty Chamber 116210. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -138.0, 0.0]}
