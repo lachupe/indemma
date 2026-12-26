@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1558"
-kind: "mapedit"
+id: "FIX.1962"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1558"]
 owner: "unassigned"
 request_id: "cc6e22ef062b6f5321a0c26030e39502"
 requested_at: "2026-12-26T22:33:37Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1558 — in keymap, do not show "ask" for prompting commands, put the actual meaning behind
+# FIX.1962 — in keymap, do not show "ask" for prompting commands, put the actual meaning behind
 
 ## Request and captured context
 

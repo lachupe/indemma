@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1540"
-kind: "mapedit"
+id: "FIX.1961"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1540"]
 owner: "unassigned"
 request_id: "4317e8109c829cfd7e25f912280c0309"
 requested_at: "2026-12-26T11:37:20Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1540 — the drop down for night button appears on the left side of the screen
+# FIX.1961 — the drop down for night button appears on the left side of the screen
 
 ## Request and captured context
 
