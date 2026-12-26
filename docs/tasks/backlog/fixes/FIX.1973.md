@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1556"
-kind: "mapedit"
+id: "FIX.1973"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1556"]
 owner: "unassigned"
 request_id: "916560af4ec1b298ccdd4e64bf9e8d66"
 requested_at: "2026-12-26T22:11:31Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1556 — Do this "mark as friend" and "do not anger" even work?
+# FIX.1973 — Do this "mark as friend" and "do not anger" even work?
 
 ## Request and captured context
 
