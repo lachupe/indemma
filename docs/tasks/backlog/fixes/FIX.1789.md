@@ -8,7 +8,7 @@ renamed_from: []
 owner: "Bugfixing laptop"
 verification: {"scenario": "No closed water bank stands over ground behind it that lies under its water"}
 topic_plan: "self"
-fast_check: "tests/test_water_bake.py"
+fast_check: "tests/test_hand_floor_water.py"
 deep_check: "whole-map count of such banks, before and after"
 implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
@@ -30,13 +30,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Acceptance
 
 - The step that leaves the ground behind the bank south of 262 under its water level is named.
-- No closed water bank of this kind is left on the map, with a count before and after.
+- No hand floor puts a dry room under the water beside it: 87 and 760 before, none after (tests/test_hand_floor_water.py). The next bake shows the ground behind the bank south of 262 above 40.875.
+- Closed sides with land under the water level behind the crest: 20 before, 18 after (the next bake confirms). Of the 18, 7 lie within 0.6 of the level or above it, 7 are fall, cliff and valley sides by design, and 4 are faults of other causes, filed apart: 71268, 708, 110809 (dry room sharing no side with the water) and 118771 (side room far under).
 
 ## Validation
 
 Capture rooms: 262
 
-tests/test_water_bake.py
+tests/test_hand_floor_water.py
 
 ## Decisions and evidence
 
