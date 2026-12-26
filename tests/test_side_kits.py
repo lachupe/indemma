@@ -340,7 +340,7 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                 rooms["n"]["floor"] = 10.0 + rise
                 edges = [closed("h", "north", "n", "south", kit_a=face, side_kit="dwarven", outside_kit="dwarven")]
                 edges += [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven") for s in ("east", "south", "west")]
-                _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
+                _, result = laid(rooms, edges, ground_of(lambda X, Y, rise=rise: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
                 spans = {}
                 for p in result["pieces"]["h:north|n:south"]:
                     if p.role == "kit_wall":
