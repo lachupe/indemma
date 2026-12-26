@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "pictures of 9280 and 5113 show a whole floor to the rock, and the red test turns green"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures of 9280 and 5113"
 ---
 
 # FIX.1932 — A cave room's floor is torn at its rim and shows a black wedge, seen from above (9280, 5113)
