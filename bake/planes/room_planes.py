@@ -41,6 +41,7 @@ from bake.surface import constraint_pieces
 from bake.land import landform_field as lf
 from bake.shared import solver
 from bake.planes import word_cliffs
+from bake.land.water_course import water_course
 from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
@@ -124,6 +125,64 @@ def step_rivers(level, land_beside, joined, keep=(), flows=()):
                 todo.append(b)
     return {w: float(np.float16(v)) if float(np.float16(v)) <= v else float(np.nextafter(np.float16(v), np.float16(-np.inf)))
             for w, v in new.items() if v < level[w] - 1e-3}
+
+
+def cut_course(level, land_beside, course, keep=(), floors=None, holds=()):
+    """The water let down along its course so that it rises nowhere downstream (ADR 0033): `level` {water room: level}, `land_beside`
+    {water room: [floors of the land rooms sharing a side with it]}, `course` {(from, to)}, `keep` rooms never moved, `floors` {room:
+    floor} of the rooms that are no water, `holds` [(upper, lower, amount)] the solve's orders, walked steps and guarantees: upper stands at
+    least amount over lower. No course step may come to rise, or rise further (a kept room below a lowered one). A course step whose fall a hold asks keeps it. A stretch of rooms to be let down is left whole as it stands where the land climbs with the water (some
+    room's water within BANK_STEP of its lowest bank would end further than that under it) or a hold that was met would break. Returns ({room: new level} for the rooms lowered, the stretches left [[room]])."""
+    down = collections.defaultdict(set)
+    for a, b in course:
+        if a in level and b in level:
+            down[a].add(b)
+    before = dict(floors or {}, **level)
+    kept = [(u, l, need) for u, l, need in holds if u in before and l in before and before[u] - before[l] >= need - 0.05]
+    kept += [(a, b, 0.0) for a in down for b in sorted(down[a], key=int)]
+    falls = {}
+    for u, l, need in kept:
+        if need > 0 and l in down.get(u, ()):
+            falls[(u, l)] = max(need, falls.get((u, l), 0.0))
+    new = dict(level)
+    todo = sorted(down, key=int)
+    while todo:
+        a = todo.pop()
+        for b in sorted(down[a], key=int):
+            most = new[a] - falls.get((a, b), 0.0)
+            if b not in keep and new[b] > most + 1e-6:
+                new[b] = most
+                todo.append(b)
+    lowered = {w for w in new if new[w] < level[w] - 1e-3}
+    near = {w: set() for w in lowered}
+    for a in lowered:
+        for b in down.get(a, ()):
+            if b in lowered:
+                near[a].add(b)
+                near[b].add(a)
+    seen, stretches = set(), []
+    for start in sorted(lowered, key=int):
+        if start in seen:
+            continue
+        stretch, todo = {start}, [start]
+        while todo:
+            for b in near[todo.pop()] - stretch:
+                stretch.add(b)
+                todo.append(b)
+        seen |= stretch
+        stretches.append(stretch)
+    left = [s for s in stretches
+            if any(land_beside.get(w) and min(land_beside[w]) - level[w] <= BANK_STEP < min(land_beside[w]) - new[w] for w in s)]
+    while True:
+        out = {w: new[w] for s in stretches if s not in left for w in s}
+        after = dict(before, **out)
+        moved = {w for u, l, need in kept if after[u] - after[l] < min(before[u] - before[l], need) - 0.01 for w in (u, l) if w in out}
+        if not moved:
+            break
+        left += [s for s in stretches if s not in left and s & moved]
+    left = sorted((sorted(s, key=int) for s in left), key=lambda s: int(s[0]))
+    return {w: float(np.float16(v)) if float(np.float16(v)) <= v else float(np.nextafter(np.float16(v), np.float16(-np.inf)))
+            for w, v in out.items()}, left
 
 
 LOW_SPOT = 0.3
@@ -287,17 +346,14 @@ def pcg(parts, n, x0, tol=1e-10, most=20000, settled=None, changed=()):
     return x, most_it, worst
 
 
-def water_over_low_spots(levels, rooms):
+def water_over_low_spots(levels, rooms, course):
     near = {i: set() for i in levels}
-    flows = set()
     for i in levels:
-        for _d, ts, fl in rooms[i]["exits"]:
+        for _d, ts, _fl in rooms[i]["exits"]:
             for t in map(str, ts):
                 if t in near and t != i:
                     near[i].add(t)
                     near[t].add(i)
-                    if "FLOW" in fl:
-                        flows.add((i, t))
     seen, over = set(), set()
     for start in levels:
         if start in seen:
@@ -312,7 +368,7 @@ def water_over_low_spots(levels, rooms):
         seen |= stretch
         outside = {b for a in stretch for b in near[a]} - stretch
         if len(outside) >= 2 and min(levels[b] for b in outside) > max(levels[a] for a in stretch) + LOW_SPOT:
-            over |= {b for b in outside if not any((b, a) in flows for a in stretch)}
+            over |= {b for b in outside if not any((b, a) in course for a in stretch)}
     return over
 
 
@@ -385,6 +441,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     rep["rooms"] = len(ids)
     rep["pairs"] = len(pairs)
     rep["classes"] = dict(collections.Counter(klass.values()))
+    course, refused, _ = water_course([i for i in ids if klass[i] == "water"], rooms)
+    rep["course_refused"] = refused
     # the base's slope under each room (about three cells), for the tilt prior
     xs = np.array([rooms[i]["cx"] for i in ids])
     ys = np.array([rooms[i]["cy"] for i in ids])
@@ -572,6 +630,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         ineq.append((upper, lower, min(max(amount, 0.0), gap), "fact order", 1e6))
         held_orders += 1
     rep["orders_held"] = held_orders
+    updown = []
     steps = {}                                  # (hi, lo) of two rooms that touch: the up/down step's record (UPDOWN_PAIRS)
     for i in ids:
         for d, ts, fl in rooms[i]["exits"]:
@@ -594,6 +653,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     st = min(st, max(rooms[hi]["lift"] - rooms[lo]["lift"] - 0.06, 0.0))
                 if near and (hi, lo) not in steps and (lo, hi) not in steps:
                     steps[(hi, lo)] = {"hi": hi, "lo": lo, "step": st, "flags": sorted(set(fl))}
+                updown.append((hi, lo, st))
                 if i not in col and t_ not in col:
                     continue
                 ineq.append((hi, lo, st, "updown", 1e6))
@@ -897,6 +957,19 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                 joined.append((a, b))
         flows = {(i, str(t)) for i in water_ids for d, ts, fl in rooms[i]["exits"] if "FLOW" in fl for t in ts}
         stepped = step_rivers({i: planes[i][0] for i in water_ids}, beside, joined, keep=set(hold), flows=flows)
+        levels = {i: stepped.get(i, planes[i][0]) for i in water_ids}
+        holds = [(q[0], q[1], q[2]) for q in ineq if q[3] not in ("walk kept", "order kept")] + [(q[0], q[1], q[2]) for q in side_ineq] + eqs
+        holds += [(upper, lower, need) for lower, upper, need in orders or ()]
+        now = dict({i: planes[i][0] for i in ids}, **levels)
+        holds += [(hi, lo, min(now[hi] - now[lo], st, max(said.get((hi, lo), st), 0.0))) for hi, lo, st in updown if hi in now and lo in now]
+        for kind, upper, lower, need in bounds:
+            holds += [(upper, lower, -need), (lower, upper, -need)] if kind == "kept_step" else [(upper, lower, need)]
+        for (a, b), pr in pairs.items():
+            if pr["walked"] and not pr["climb"] and "bridge" not in (klass[a], klass[b]):
+                holds += [(a, b, -BANK_STEP), (b, a, -BANK_STEP)]
+        cut, climbing = cut_course(levels, beside, course, keep=set(hold), floors={i: planes[i][0] for i in ids}, holds=holds)
+        stepped.update(cut)
+        rep["course_left"] = climbing
         for i, v in stepped.items():
             planes[i] = (v, 0.0, 0.0)
         return planes, stepped
@@ -924,7 +997,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         for lower, upper, need in orders or ():
             if upper in final and lower in final:
                 keep(upper, lower, need, "order kept")
-        uphill = water_over_low_spots({i: v for i, v in final.items() if klass[i] == "water"}, rooms)
+        uphill = water_over_low_spots({i: v for i, v in final.items() if klass[i] == "water"}, rooms, course)
         rep["banks_uphill"] = sorted((l_, w_) for l_, w_, *_ in banked if w_ in uphill)
         banked = [q for q in banked if q[1] not in uphill]
         ineq.extend(banked)

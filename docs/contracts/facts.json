@@ -16466,8 +16466,27 @@
    "state": "open"
   },
   {
+   "id": "water.direction",
+   "sees": "which way the water runs between two rooms of water side by side: MMapper's FLOW and FALL exits, else the rooms' words, else the gap or the single line between them; none where two inferences meet or a loop would close, so nothing is moved there",
+   "stage": "planes",
+   "owner": "bake/land/water_course.py:water_course",
+   "record": "",
+   "readers": [
+    "bake/planes/room_planes.py:solve",
+    "bake/water/water_bake.py:plan"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_water_direction.py"
+   ],
+   "drawn_check": "tests/test_water_direction.py (solved floors on a made-up map)",
+   "ticket": "FIX.1895",
+   "state": "open"
+  },
+  {
    "id": "water.over_low_spot",
-   "sees": "which water rooms stand over a stretch of water no FLOW exit says they feed, so that no bank is raised to them (the water is wrong there, not the bank)",
+   "sees": "which water rooms stand over a stretch of water that does not run from them, so that no bank is raised to them (the water is wrong there, not the bank)",
    "stage": "planes",
    "owner": "bake/planes/room_planes.py:water_over_low_spots",
    "record": "",
