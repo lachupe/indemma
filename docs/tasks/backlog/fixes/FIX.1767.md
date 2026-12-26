@@ -10,12 +10,12 @@ verification: {"scenario": "instance_cache_smoke passes with the objects left at
 topic_plan: "self"
 fast_check: "a smoke that frees a session's readers and sees them gone"
 deep_check: "instance_cache_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "f7f3b51ea64d 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "f7f3b51ea64d", "verdict": "land", "check": ["pk_switch_smoke", "instance_cache_smoke"], "remaining": "the joint branch's landing gate", "source": "storage/topics/bugfixing-1224b/review-independent-1767.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f7f3b51ea64d 2026-12-26"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: the joint branch's landing gate; a review of what landed (18 commit(s) with changes after the judged f7f3b51ea64d) \u00b7 planned: scenario \u00b7 instance_cache_smoke passes with the objects left at exit back near 19"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1767 — The PK switch and its callbacks hold each other alive, so the session's readers leak at exit
