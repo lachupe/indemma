@@ -43,6 +43,9 @@ func check_settlement_on_its_way() -> void:
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	var village: Dictionary = map.layout.space(&"space:test:village")
+	print("DIAG box=%s fit=%s answers=%s at=%s free=%s cells=%s" % [village.get("box"), village.get("fit"), map.layout.fit_answers, LayoutPlacement.fit_in_units(village),
+		[-1, 1, 2, 3].map(func(k: int) -> bool: return map.layout.cell_free(MapLayout.WORLD, Vector3i(1, k, 0))),
+		["1", "7", "8", "2", "9"].map(func(id: String) -> Array: return [id, map.layout.cell_of(id), map.layout.frame_of(id), map.layout.space_of(id)])])
 	check(str(village.get("icon", "")) == "village" and str(village.get("display", "")) == "portal" and str(village.get("footprint_by", "")) == "fit",
 		"The made-up village is drawn as its model on a fitted footprint: %s %s by %s" % [village.get("icon"), village.get("display"), village.get("footprint_by")])
 	check_eq((LayoutPlacement.fit_in_units(village)["at"] as Vector2).y, 0.0,
