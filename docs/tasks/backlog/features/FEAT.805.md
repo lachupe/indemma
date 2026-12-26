@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1559"]
 owner: "unassigned"
 request_id: "eb7cf3850554f4cd12c7c5cc8760f0f1"
 requested_at: "2026-12-26T22:23:29Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"scenario": "Drawn, Missing and Read lines under Exits show only with Room props info on; off by default, kept per character"}
+topic_plan: "self"
+fast_check: "tests/developer_words_smoke.gd"
+deep_check: "Focused smokes on the rented machine and the landing package's full gate"
 ---
 
 # FEAT.805 — The stuff below exits, print it only if "room props info" is enabled in room info settings above, di
