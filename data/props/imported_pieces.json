@@ -1,6 +1,7 @@
 {
 	"_comment": "Pieces brought in by tools/meshy_kit/install.py; NatureKit.entry_of() reads them beside its PIECES. docs/meshy-kits.md.",
 	"pieces": {
+		"havens_furled_sail": {"path": "res://assets/house_parts/grey_havens/furled-sail.glb", "width": 7.3, "depth": 5.91, "height": 8.4, "centre": false, "kit": "havens-ferry", "item": 1, "what": "Pale mast with bronze foot, stays, a wooden yard and lashed linen sail on the Lhun ferry"},
 		"alchemy_bench_laboratory": {
 			"path": "res://assets/props/meshy-alchemists-works/Alchemy_Bench_Laboratory.glb",
 			"width": 0.5674,

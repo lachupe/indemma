@@ -1408,9 +1408,11 @@
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Aboard a Large Fishing Boat (1725), aboard by its name; the way north is the gangway to the Fish Quay (1724)",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["east", "south", "west"]}
 		},
+		"mume:5275838": {"curated": true, "note": "FEAT.633. Ferry Dock 1720 is the end of the quay. Its west neighbour Small Ship Dock has planks. The beach lies north and the open sea lies south and east.", "waterfront": {"kind": "quay", "deck": "planks", "water_sides": ["south", "east"]}},
 		"mume:11697272": {
 			"curated": true,
 			"suppress": ["boat"],
+			"hand": [{"prop": "boat", "pieces": ["havens_furled_sail"], "anchor": "floor", "at": [-3.4, 0.0], "facing": 0.0, "height": 8.4, "tint": "none", "evidence": "FEAT.633. Room 1711 describes pale timbers and furled sails. The ship deck already supplies the hull. Keep the centre and east side free for boarding."}],
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Aboard the Ferry (at the quay in Forlond) (1711), aboard by its name; Ferry Quay (1661), which it leaves for, lies east of it on MMapper's grid. FEAT.633 (2026-12-26): suppress stray boat prop on top of the ferry deck.",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["north", "south", "west"]}
 		},
