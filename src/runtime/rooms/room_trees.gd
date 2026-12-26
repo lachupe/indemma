@@ -8,7 +8,6 @@ const CLIMBED: StringName = &"climbed_tree"
 const CORE: float = 0.85
 const CORE_TIP: float = 0.4
 const TRUNK_WIDE: float = 1.9
-const TRUNK_OVER: float = 1.0
 const WELD: float = 0.002
 const BARK_OUT: float = 1.01
 const TRUNK_PIECE: StringName = &"standing_trunk"
@@ -94,13 +93,9 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	tree.add_child(model)
 	var core: float = radius * CORE
 	var bark := Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE)
-	var top: float = stands + (float(row["crown"]) + TRUNK_OVER) * size
 	var wood := SurfaceTool.new()
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
-	if stands > foot:
-		TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * stands, radius * 1.2, core)
-	TerrainDressing.limb(wood, Vector3.UP * stands, Vector3.UP * (top - CORE_TIP), core, core)
-	TerrainDressing.limb(wood, Vector3.UP * (top - CORE_TIP), Vector3.UP * top, core, 0.05)
+	TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * (stands + CORE_TIP), radius * 1.2, core)
 	add_wood(tree, "Core", GpuReadback.made(wood), bark)
 	var trunk := MeshInstance3D.new()
 	trunk.name = "Trunk"
