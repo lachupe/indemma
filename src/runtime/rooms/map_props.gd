@@ -41,6 +41,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var moved: Dictionary = {}
 	room.set_meta(PropFates.MOVED, moved)
 	items = PropFates.lose(items, fates, "its words name no tree", NamedTrees.names_none.bind(stand.read))
+	if not RoomTrees.trunk_taken(room).is_empty():
+		items = PropFates.lose(items, fates, "the tree the room is up in is drawn whole", RoomTrees.is_the_tree.bind(stand.read))
 	items = PropAmounts.expand(NamedTrees.told(items, stand.read, stand.wooded), key, PropAmounts.cells_of(room, catalogue))
 	room.set_meta(PropFates.ASKED, PropFates.asked_of(exact, items, art_dropped))
 	items = ZoneDressing.kept(catalogue, room.id, items, fates)
@@ -366,6 +368,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			reach_ceiling(holder, room, catalogue, overlay)
 		if tree:
 			stand.stood(holder, spec, slot)
+			if RoomTrees.is_climbed(item, stand.read) and RoomTrees.under_a_deck(room, catalogue):
+				holder.set_meta(RoomTrees.CLIMBED, true)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
 		if stable and kind == "hay":
@@ -461,8 +465,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	holder.set_meta(ANCHOR_META, str(item["anchor"]))
 	if bool(resolved["hung"]):
 		holder.set_meta("hung", true)
-	if str(item["anchor"]) == "wall" and CaveRoomField.of(room) != null:
-		CaveWallArt.onto_rock(holder)
+	PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group, float(item.get("facing", 0.0)))
 	return holder
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:
@@ -1148,13 +1151,17 @@ static func laid_name(piece: Dictionary, node: Node3D, smial: bool) -> String:
 static func extent_of(holder: Node3D, apply_detail: bool = false) -> AABB:
 	var extent := AABB()
 	var meshes: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)
+	var measured: bool = false
 	var sizes := PackedFloat64Array()
 	if apply_detail:
 		sizes.resize(meshes.size())
 	for i: int in meshes.size():
 		var drawn := meshes[i] as MeshInstance3D
+		if PropLights.source_effect(drawn):
+			continue
 		var local: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
-		extent = local if i == 0 else extent.merge(local)
+		extent = extent.merge(local) if measured else local
+		measured = true
 		if apply_detail:
 			sizes[i] = local.size[local.size.max_axis_index()]
 	if apply_detail:
@@ -1221,8 +1228,16 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()
 		var spec: Dictionary = burns
-		var fire: FireView = FireView.make(str(spec["kind"]), box.size.x * float(spec["width"]), box.size.x * float(spec["height"]))
-		fire.position = box.position + box.size * Vector3(float(spec.get("x", 0.5)), float(spec["at"]), float(spec.get("z", 0.5)))
+		var fire: FireView
+		if spec.has("point"):
+			var point: Array = spec["point"]
+			var size: Array = spec["size"]
+			fire = FireView.make(str(spec["kind"]), float(size[0]), float(size[1]))
+			fire.position = Vector3(float(point[0]), float(point[1]), float(point[2]))
+			fire.set_meta(PropLights.SOURCE_POINT, true)
+		else:
+			fire = FireView.make(str(spec["kind"]), box.size.x * float(spec["width"]), box.size.x * float(spec["height"]))
+			fire.position = box.position + box.size * Vector3(float(spec.get("x", 0.5)), float(spec["at"]), float(spec.get("z", 0.5)))
 		node.add_child(fire)
 	return node
 

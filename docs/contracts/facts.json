@@ -1977,7 +1977,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "r8a (FIX.793): the piece in a way and its file are chosen by KitFace.doorway() alone; the room's builders read the edge's doorway (MapRoomView.side_doorway(), KitFace.climb_doorway()), never ask the chooser for a piece of their own"
+     "removed_by": "r8a (FIX.793): the piece in a way and its file are chosen by KitFace.doorway() alone; the room's builders read the edge's doorway (MapRoomView.side_doorway()), never ask the chooser for a piece of their own"
     },
     {
      "pattern": "^[^#]*(%s/gate|\\+ *[\\\"']/gate|WAY_FILES\\[)",
@@ -3893,7 +3893,7 @@
   },
   {
    "id": "tree.canopy",
-   "sees": "which room draws a tree's leaves",
+   "sees": "which room draws a tree's leaves (stands_aloft: up a tree, no span prop, indoor veto falls where look_sky is open; canopy_of: bake in WORLD, frame in a local frame)",
    "stage": "2 found layer",
    "owner": "tools/found_gd/rooms/room_facts.gd:canopy_of",
    "record": "data/overlays/found.json#bake.aloft",
@@ -3903,11 +3903,17 @@
      "file": "bake/room_rules/room_facts/trees.py:up_a_tree",
      "of": "tools/found_gd/rooms/room_facts.gd:up_a_tree",
      "parity": "tests/test_room_facts.py"
+    },
+    {
+     "file": "bake/room_rules/room_facts/presentation.py:stands_aloft",
+     "of": "tools/found_gd/rooms/room_facts.gd:stands_aloft",
+     "parity": "tests/test_room_facts.py"
     }
    ],
    "forbid": [],
    "guards": [
-    "tests/test_one_canopy_rule.py"
+    "tests/test_one_canopy_rule.py",
+    "tests/test_stands_aloft_reading.py"
    ],
    "drawn_check": "",
    "ticket": "",
@@ -6485,8 +6491,10 @@
     "tools/dressing_census.gd",
     "tests/readings_places_smoke.gd",
     "tools/found_gd/steps/found_tool.gd",
+    "bake/inputs/masonry.py",
     "bake/cave_shell/masonry.py",
-    "bake/cave_shell/rooms.py"
+    "bake/cave_shell/rooms.py",
+    "bake/props/transform_props.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -8617,7 +8625,7 @@
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
     "bake/ways/way_records.py:hole_box",
     "src/runtime/rooms/room_plinths.gd:open_over",
-    "src/runtime/rooms/room_trees.gd:build_deck"
+    "src/runtime/rooms/tree_deck.gd:stair_holes"
    ],
    "mirrors": [],
    "forbid": [
@@ -11205,7 +11213,7 @@
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves; the same file's `floors`, the floor a model brings, belong to surface.rank): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
    "owner": "bake/edges/way_opening.py:fitted_leaf",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way into a plot house from outside it (the edge table's `plots`, side_pieces.py:plot_doorways()) takes no cut: the house's wall stands there and the opening is its doorway, the edge step's window (side_pieces.py:house_doorway()); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a gate in a town ring's own wall course (face_walls()'s `gates`) has that cut also where the edge names an opening, its row marked `by.ring_gate` and held to it by bake/verification/way_rules.py:ring_restored(); an assembly's cut takes the form its leaf model was measured with (city_ring.hung_shape(): arch or open), the one cut shape set_walls() takes besides square and open, and only with leaf.hung (a way with no hung leaf takes open); the leaf is WayObject's, hung from that model, and tools/door_fit.py measures it against the cut and the hung model, not the edge's doorway piece; a fence, hedge or palisade ring round a place never overrides a kit doorway; a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/ways/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way into a plot house from outside it (the edge table's `plots`, side_pieces.py:plot_doorways()) takes no cut: the house's wall stands there and the opening is its doorway, the edge step's window (side_pieces.py:house_doorway()); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/side_pieces/city_ring.py:gate_cut() (slice 5), read by cut_of(); a gate in a town ring's own wall course (face_walls()'s `gates`) has that cut also where the edge names an opening, its row marked `by.ring_gate` and held to it by bake/verification/way_rules.py:ring_restored(); an assembly's cut takes the form its leaf model was measured with (city_ring.hung_shape(): arch or open), the one cut shape set_walls() takes besides square and open, and only with leaf.hung (a way with no hung leaf takes open); the leaf is WayObject's, hung from that model, and tools/door_fit.py measures it against the cut and the hung model, not the edge's doorway piece; a fence, hedge or palisade ring round a place never overrides a kit doorway; a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/side_pieces/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of(); the door of a flet whose screen stands at its seat takes the screen opening from data/house_kit/mallorn_frames.json via bake/room_rules/aloft_tree.py:screen_opening(), also read by MallornFlet for its screen gap; a face of a cave shell room with nothing in its opening (no frame, no leaf: bake/ways/way_records.py:plain_windows) has its window as wide as the shell's hollow there, measured by bake/cave_shell/mesh.py:plain_widths and written by bake/ways/way_records.py:set_shell_windows after the side stage (a disjoint domain: the shell cuts that opening, nothing stands in it); a built leaf whose every face stands in a yard's low course: bake/ways/way_records.py:yard_gate(), called by set_walls after the side stage, makes it the yard's field gate (height side_frame.FIELD_GATE_H, the opening open to the top), overriding the edge's answer on those rows, since only the side stage knows face.wall (MAPEDIT.1385, FIX.1033; a second writer until the rule moves into the side stage's one answer, face_walls(): FIX.1033's follow-up; the frame record of such a row still names the edge's kit gate)",
    "readers": [
     "bake/side_pieces/city_ring.py",
     "bake/side_pieces/side_city.py",
@@ -13383,7 +13391,7 @@
    "sees": "which arch stands in a doorway of a kit side. A way's opening belongs to the way: where a hall's own arch is narrower than the rock's, a wider one stands (FIX.794). Where the wall that stands in the side is built, that wider arch is its own kit's (the wide gate where the narrow one is too narrow), never the cave's rock arch; where the standing wall is rock it keeps its rock arch; a way laid apart (split_way.apart()) is asked face by face, so where the way's arch is the rock's, a built half wears its own wall's instead (`doorway_a`, `doorway_b` where a half differs; a door's gate, its owner's, stays on both halves) and the way's own `doorway`, which its window, leaf and frame follow, is the narrower half's, the passage; a kit with no gate as wide as the rock's keeps the rock's, so no way narrows; the rooms drawn off their land are not asked here, so such a way keeps one arch (FIX.1566 and FIX.1608, ordered by the session House kit, 2026-12-23, not the user's words)",
    "stage": "4 edges",
    "owner": "bake/edges/kit_face.py:doorways",
-   "record": "data/world/edges.json.gz#edges (doorway, doorway_a, doorway_b, climb_doorway)",
+   "record": "data/world/edges.json.gz#edges (doorway, doorway_a, doorway_b)",
    "readers": [
     "bake/side_pieces/side_kits.py",
     "bake/edges/way_sides.py",
@@ -19027,6 +19035,30 @@
    "state": "open"
   },
   {
+   "id": "house.authored_room_crown",
+   "sees": "the fitted Beorn stable and granary stand on their actual room rectangles as one roof and one set of side owners, with the log exterior frames and the upper crown authored as a plan; the granary's west frame carries the short painted shut door and takes its real doorway only when the covered way is found",
+   "stage": "authored art and runtime",
+   "owner": "tools/house_lab/beorn_outbuildings.py:crown",
+   "record": "data/house_kit/beorn_crowns.json crowns; data/house_kit/plot_houses.json own_plans marks the farmstead's two roofed rooms as authored",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd:wall_plans",
+    "src/runtime/map/building_index.gd",
+    "src/runtime/houses/house_ways.gd",
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_beorn_farm.py",
+    "tests/test_beorn_yard.py",
+    "tests/plot_house_smoke.gd",
+    "tests/gem_stand_smoke.gd"
+   ],
+   "drawn_check": "tests/gem_stand_smoke.gd (_beorn_granary checks the covered and revealed exterior wall faces); tests/test_beorn_farm.py checks the fitted room rectangles, the real side line and the two crown bounds against the rest of the farm",
+   "ticket": "FEAT.633",
+   "state": "open"
+  },
+  {
    "id": "room.late_plan",
    "sees": "a room the window draws stands even when its plan does not come: once the plans' worker has run a batch PLAN_STALL_MSEC without an answer, the window's waking rooms are finished on the main thread, one a frame (FIX.62); the plans run high priority within the queues' share of the pool (Workers.queued_most(), FIX.1196), so only that share held busy stalls them",
    "stage": "runtime",
@@ -19296,7 +19328,7 @@
   },
   {
    "id": "tree.aloft_model",
-   "sees": "a lone room up a tree (none beside it up a tree on its storey nor stacked over or under it, in the world or in its own space such as a perch reached by a way up, outside the areas data/props/aloft_tree.json keeps: Lorien keeps the mallorn) seen from outside and from the room below as one tree model with a platform in its branches, its deck and the side canopy's leaves not drawn; with the figure in the room the model hides and the deck shows. Every room up a tree has one crown writer: its tree model, or else the bake's side canopy (the game draws no crown of its own); the rim of a way up into such a room stands the same model, its platform at the landing, in place of the bare trunk",
+   "sees": "a lone room up a tree (none beside it up a tree on its storey nor stacked over or under it, in the world or in its own space such as a perch reached by a way up, outside the areas data/props/aloft_tree.json keeps: Lorien keeps the mallorn) seen from outside and from the room below as one tree model with a platform in its branches, its deck and the side canopy's leaves not drawn; with the figure in the room the model hides and the deck shows. The deck is the set of the room's area: the Lorien flet deck in the areas data/props/aloft_tree.json keeps, the woodsman deck everywhere else (RoomTrees.build_deck). Every room up a tree has one crown writer: its tree model, or else the bake's side canopy at its sides; the roof over its deck is the crown of the one whole tree it stands in (RoomTrees.build_tree, data/props/deck_tree.json; MAPEDIT.1536); the rim of a way up into such a room stands the same model, its platform at the landing, in place of the bare trunk",
    "stage": "room facts",
    "owner": "bake/room_rules/aloft_tree.py:tree_model",
    "record": "the room facts' `tree_model` and `tree_platform` (rooms.json.gz): the piece data/props/aloft_tree.json `model` names while it has a row in data/props/imported_pieces.json, and its `platform` height from the same file; the rim of a way up reads the far room's two (WayMouth.tree_of)",
@@ -19723,7 +19755,7 @@
   },
   {
    "id": "city.mallorn_frames",
-   "sees": "which frames the game dresses as a city in the trees, where its middle lies, which land it replaces, which rooms are flets with which rail and bole, which rooms the city draws itself, where its gate's own door hangs, how one walks through it and which ground of a room its lane keeps clear",
+   "sees": "which frames the game dresses as a city in the trees, where its middle lies, which land it replaces, which rooms are flets with which rail and bole, the opening in a flet screen, which rooms the city draws itself, where its gate's own door hangs, how one walks through it and which ground of a room its lane keeps clear",
    "stage": "committed table",
    "owner": "tools/house_lab/lorien_city.py:frames_table",
    "record": "data/house_kit/mallorn_frames.json",

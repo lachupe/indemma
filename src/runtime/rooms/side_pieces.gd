@@ -170,6 +170,15 @@ static func drawn_in(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.drawn_side(ways, id, side)
 
+static func closed_arrival(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var edge: EdgeWay = ways.record_at(id, side) if ways != null and ways.loaded() else null
+	if edge == null or not edge.one_way or not edge.far_of(id).is_empty():
+		return false
+	var pieces: SidePieces = SidePieces.of(ways)
+	var key: String = "%s:%s|" % [id, Grid.SIDES[side]]
+	return pieces != null and not pieces.entrances.has(key) and not pieces.wall_layout(key).is_empty()
+
 static func in_interface(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null

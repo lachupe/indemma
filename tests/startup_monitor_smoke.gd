@@ -37,7 +37,7 @@ func log_lines(path: String) -> Array[Dictionary]:
 func check_synthetic() -> void:
 	var path: String = "user://startup-test-%d.jsonl" % OS.get_process_id()
 	DirAccess.remove_absolute(path)
-	var monitor := StartupMonitor.new()
+	var monitor := StartupMonitor.new(func() -> Dictionary: return {"label": "Forward+", "note": "discrete GPU"})
 	monitor.log_path = path
 	var emitted: Array[bool] = []
 	monitor.changed.connect(func() -> void: emitted.append(OS.get_thread_caller_id() == OS.get_main_thread_id()))
@@ -155,7 +155,7 @@ func shot_of(states: Dictionary, extra: Dictionary = {}) -> Dictionary:
 func check_memory() -> void:
 	var path: String = "user://startup-memory-%d.jsonl" % OS.get_process_id()
 	DirAccess.remove_absolute(path)
-	var monitor := StartupMonitor.new()
+	var monitor := StartupMonitor.new(func() -> Dictionary: return {"label": "Forward+", "note": "discrete GPU"})
 	monitor.log_path = path
 	monitor.physical_mb = 16000
 	monitor.memory_reader = func() -> Dictionary: return {"rss_mb": 7000, "swap_mb": 2000, "peak_mb": 9000}
@@ -219,7 +219,7 @@ func check_sums() -> void:
 	check(StartupMonitor.headline(shot_of({}))["id"] == "", "nothing running, no line")
 
 func check_view_wait() -> void:
-	var monitor := StartupMonitor.new()
+	var monitor := StartupMonitor.new(func() -> Dictionary: return {"label": "Forward+", "note": "discrete GPU"})
 	monitor.log_path = ""
 	check(monitor.may_open_view(), "no run, the view opens at once")
 	monitor.start_run("x.xml")
@@ -272,7 +272,7 @@ func check_typical() -> void:
 	DirAccess.remove_absolute(path)
 
 func check_graphics() -> void:
-	var monitor := StartupMonitor.new()
+	var monitor := StartupMonitor.new(func() -> Dictionary: return {"label": "Forward+", "note": "discrete GPU"})
 	monitor.log_path = ""
 	monitor.start_run("x.xml")
 	monitor.follow_graphics({"active": true, "left": 65, "warmed": true, "wanted": true}, 16.0, true)
@@ -302,7 +302,7 @@ func feed(monitor: StartupMonitor, pipelines: int, frames: int, frame_ms: float,
 func check_pipelines() -> void:
 	var path: String = "user://startup-pipelines-%d.jsonl" % OS.get_process_id()
 	DirAccess.remove_absolute(path)
-	var monitor := StartupMonitor.new()
+	var monitor := StartupMonitor.new(func() -> Dictionary: return {"label": "Forward+", "note": "discrete GPU"})
 	monitor.log_path = path
 	monitor.start_run("x.xml")
 	monitor.begin("map")
@@ -428,14 +428,15 @@ func check_pipelines() -> void:
 	DirAccess.remove_absolute(path)
 
 func check_panel() -> void:
-	var monitor := StartupMonitor.new()
+	var monitor := StartupMonitor.new(func() -> Dictionary: return {"label": "Forward+", "note": "discrete GPU"})
 	monitor.log_path = ""
 	var panel := LoadingPanel.new()
 	panel.linger = 0.3
 	root.add_child(panel)
 	panel.bind(monitor)
 	check(not panel.visible, "the panel is hidden before any run")
-	check(panel.rows.size() == StartupMonitor.STAGES.size(), "a row per step in the details")
+	check(panel.rows.size() == StartupMonitor.STAGES.size() - 1 and not panel.rows.has(StartupMonitor.RENDERER),
+		"a row per step except renderer, which sits in the footer")
 	monitor.start_run("x.xml")
 	monitor.begin("map")
 	monitor.poll()
@@ -443,7 +444,8 @@ func check_panel() -> void:
 	var screen: Vector2 = root.get_visible_rect().size
 	check(panel.visible and panel.title.text.contains("%") and panel.line.text.begins_with("Reading the map"),
 		"shown once a run starts, its title and the step on the line: %s / %s" % [panel.title.text, panel.line.text])
-	check(panel.clock.text.ends_with(" s") and not panel.details.visible, "the clock, and the details closed")
+	check(panel.clock.text.contains(" s") and panel.clock.text.contains("left") and not panel.details.visible,
+		"the clock shows elapsed and remaining, and the details start closed: %s" % panel.clock.text)
 	check(panel.size.y <= LoadingPanel.LINE + 1.0 and absf(panel.size.x - (screen.x - 2.0 * LoadingPanel.MARGIN)) <= 1.0,
 		"one line across the bottom, full width less its margins: %s in %s" % [str(panel.size), str(screen)])
 	check(absf(panel.get_rect().end.y - (screen.y - LoadingPanel.MARGIN)) <= 1.0
@@ -457,26 +459,64 @@ func check_panel() -> void:
 	panel.toggle_details()
 	await process_frame
 	check(panel.details.visible and (panel.rows["map"]["row"] as Control).is_visible_in_tree()
-		and (panel.rows["map"]["explain"] as Label).visible and not (panel.rows["rooms"]["explain"] as Label).visible,
-		"the details list every step, the running one explained")
+		and not (panel.rows["map"]["explain"] as Label).visible and not (panel.rows["rooms"]["explain"] as Label).visible
+		and (panel.rows["map"]["frame"] as Control).tooltip_text.contains("MMapper"),
+		"compact rows hide inline prose and keep full explanation in tooltips")
 	var map_frame: PanelContainer = panel.rows["map"]["frame"]
 	var rooms_frame: PanelContainer = panel.rows["rooms"]["frame"]
 	check(map_frame.get_theme_stylebox("panel") is StyleBoxFlat and rooms_frame.get_theme_stylebox("panel") is StyleBoxEmpty,
 		"the running step is highlighted while upcoming steps are not")
-	var map_short: Label = panel.rows["map"]["short"]
-	var rooms_short: Label = panel.rows["rooms"]["short"]
-	check(map_short.visible and not map_short.text.is_empty() and rooms_short.visible and not rooms_short.text.is_empty(),
-		"each step shows its short description and hint inline")
-	check(map_short.get_theme_font_size("font_size") < (panel.rows["map"]["name"] as Label).get_theme_font_size("font_size"),
-		"the inline description uses a smaller font than the step name")
-	check((panel.rows["rooms"]["state"] as Label).text == "...", "upcoming steps below show ellipsis")
+	check((panel.rows["boot"]["mark"] as Label).text == "–" and (panel.rows["map"]["mark"] as Label).text == "▶"
+		and (panel.rows["rooms"]["mark"] as Label).text == "○",
+		"status marks show skipped, running and waiting")
+	check(not panel.rows["map"].has("short") and (panel.rows["rooms"]["state"] as Label).text == "~3 s",
+		"no inline short clutter; waiting row shows typical estimate: %s" % (panel.rows["rooms"]["state"] as Label).text)
+	check(panel.renderer_footer.visible and panel.renderer_footer.text == "Renderer: Forward+"
+		and panel.renderer_footer.mouse_filter == Control.MOUSE_FILTER_PASS
+		and not panel.renderer_footer.tooltip_text.is_empty(),
+		"renderer sits in a hoverable footer: %s" % panel.renderer_footer.text)
+	check(panel.summary.text.contains("elapsed") and panel.summary.text.contains("left")
+		and panel.summary.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART,
+		"summary shows elapsed and ETA with wrapping: %s" % panel.summary.text)
+	var eta_shot: Dictionary = {"settled": false, "stages": [
+		{"id": "map", "state": "running", "done": 50, "total": 100, "elapsed_ms": 2000, "typical_ms": 1000},
+		{"id": "rooms", "state": "waiting", "typical_ms": 3000},
+		{"id": "tiles", "state": "running", "done": 10, "total": 10, "elapsed_ms": 1000, "typical_ms": 8000},
+		{"id": "renderer", "state": "done", "typical_ms": 9999},
+	]}
+	check(StartupMonitor.remaining_ms(eta_shot) == 5000 and StartupMonitor.format_remaining(5000) == "~5 s left",
+		"remaining_ms extrapolates running rate + waiting typical and skips renderer/complete: %d" % StartupMonitor.remaining_ms(eta_shot))
+	check(StartupMonitor.remaining_ms({"settled": true, "stages": eta_shot["stages"]}) == 0
+		and StartupMonitor.format_remaining(0) == "< 1 s left"
+		and StartupMonitor.format_remaining(65000) == "~1m 5s left",
+		"format_remaining covers settled, sub-second and minute ranges")
+	var early_shot: Dictionary = {"settled": false, "stages": [
+		{"id": "map", "state": "running", "done": 1, "total": 100, "elapsed_ms": 100, "typical_ms": 1400},
+	]}
+	check(StartupMonitor.remaining_ms(early_shot) == 1300, "elapsed < 500 uses typical minus elapsed")
+	var cold_shot: Dictionary = {"settled": false, "stages": [
+		{"id": "graphics", "state": "running", "done": 0, "total": 100, "elapsed_ms": 1000, "typical_ms": 1000},
+	]}
+	var cold_uncounted: Dictionary = {"settled": false, "stages": [
+		{"id": "graphics", "state": "running", "done": 0, "total": 0, "elapsed_ms": StartupMonitor.SLOW_MS, "typical_ms": 1000},
+	]}
+	check(StartupMonitor.remaining_ms(cold_shot) == -1 and StartupMonitor.remaining_ms(cold_uncounted) == -1
+		and StartupMonitor.format_remaining(-1) == "estimating…",
+		"cold shader compilation with done == 0 returns estimating")
+	check(LoadingPanel.status_mark("done") == "✓" and LoadingPanel.status_mark("skipped") == "–" and LoadingPanel.status_mark("failed") == "!"
+		and LoadingPanel.row_state_text({"state": "running", "done": 12, "total": 0, "elapsed_ms": 1500}) == "12 · 1.5 s",
+		"done/skipped/failed marks and uncounted done progress format cleanly")
 	var opened: Rect2 = panel.details.get_global_rect()
 	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
 		"as a window of their own above the line, the line still one line: %s" % str(opened))
+	(panel.rows["map"]["explain"] as Label).visible = true
+	panel.place()
+	var grown: Rect2 = panel.details.get_global_rect()
 	(panel.rows["map"]["explain"] as Label).visible = false
 	panel.place()
-	check(panel.details.get_global_rect() == opened, "a step's words going leave the open details where and as large as they were: %s to %s"
-		% [opened, panel.details.get_global_rect()])
+	check(panel.details.get_global_rect() == grown, "a step's words going leave the open details where and as large as they were: %s to %s"
+		% [grown, panel.details.get_global_rect()])
+	opened = grown
 	var window := PanelContainer.new()
 	HudStyle.window_ground(window, 8.0)
 	root.add_child(window)
@@ -501,7 +541,8 @@ func check_panel() -> void:
 			monitor.end(stage["id"])
 	monitor.poll()
 	check(panel.title.text.begins_with("Loading") and panel.line.text.begins_with("Opening the view")
-		and panel.why.visible and "stand still" in panel.why.text and not panel.details.visible,
+		and panel.why.visible and "stand still" in panel.why.text and not panel.details.visible
+		and (panel.rows["map"]["mark"] as Label).text == "✓",
 		"the view's frame names it on the line; why the screen stands still is in Details only: %s / %s"
 		% [panel.line.text, panel.why.text])
 	monitor.note_frame()
@@ -511,12 +552,14 @@ func check_panel() -> void:
 	var loaded_at: float = panel.bar.share()
 	monitor.skip("rooms", "test")
 	monitor.poll()
-	check(panel.bar.share() >= loaded_at, "the bar never goes back")
+	check(panel.bar.share() >= loaded_at and (panel.rows["rooms"]["mark"] as Label).text == "–"
+		and not (panel.rows["rooms"]["explain"] as Label).visible, "the bar never goes back and skipped hides inline prose")
 	for stage: Dictionary in StartupMonitor.STAGES:
 		monitor.skip(stage["id"], "test")
 	monitor.settle_if_done()
 	monitor.poll()
-	check(panel.visible and panel.title.text == "Ready" and panel.line.text.begins_with("Ready in") and panel.bar.share() == 1.0,
+	check(panel.visible and panel.title.text == "Ready" and panel.line.text.begins_with("Ready in")
+		and panel.summary.text == panel.line.text and panel.bar.share() == 1.0,
 		"settled, it says so: " + panel.line.text)
 	var hide_deadline: int = Time.get_ticks_msec() + 3000
 	while panel.visible and Time.get_ticks_msec() < hide_deadline:
@@ -543,7 +586,7 @@ func check_prune() -> void:
 		for stage: String in ["map", "settled"]:
 			file.store_line(JSON.stringify({"run": "old-%d" % run, "stage": stage}, "", false))
 	file.close()
-	var monitor := StartupMonitor.new()
+	var monitor := StartupMonitor.new(func() -> Dictionary: return {"label": "Forward+", "note": "discrete GPU"})
 	monitor.log_path = path
 	monitor.start_run()
 	monitor.settle()

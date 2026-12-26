@@ -5,6 +5,7 @@ const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector
 
 var failed: bool = false
 var presses: Array[int] = [0]
+var sound_path: String = test_path("top_strip_sound.cfg")
 
 func lone_mark(label: String, wide: float) -> Label:
 	var mark := Label.new()
@@ -29,7 +30,7 @@ func run() -> void:
 	root.add_child(hud)
 	var console := ConsolePanel.new()
 	hud.attach(console, [] as Array[Control])
-	hud.bind_sound(SoundSettings.new(test_path("top_strip_sound_test.cfg"), false))
+	hud.bind_sound(SoundSettings.new(sound_path, false))
 	var clock := WorldClock.new()
 	hud.add_child(clock)
 	hud.bind_clock(clock)
@@ -54,9 +55,14 @@ func run() -> void:
 		var strip: Rect2 = hud.top_strip.get_rect()
 		var gear: Rect2 = hud.menu.menu_button.get_global_rect()
 		var rects: Array[Rect2] = []
-		for part: Control in [hud.sound_strip, hud.transcript_chip, capture, fps, examine, hud.game_clock, hud.link, hud.menu.report_button, hud.menu.menu_button]:
+		var strip_row: TopStrip = hud.top_strip
+		for part: Control in [hud.transcript_chip, hud.sound_strip, strip_row.sound_rule, capture, examine, strip_row.marks_rule, fps, strip_row.fps_rule,
+				hud.ping_field, hud.link, strip_row.link_rule, hud.menu.report_button, hud.menu.menu_button]:
+			check(part.is_visible_in_tree(), "%s: %s is shown" % [said, part.name])
 			rects.append(part.get_global_rect())
-		check(order_holds(rects), "%s: music, transcript chip, capture, FPS, examine, time, link mark, report flag, gear, left to right: %s" % [said, rects])
+		check(order_holds(rects),
+			"%s: transcript chip outside the strip; then music, a line, capture and examine, a line, FPS, a line, ping and link mark, a line, report flag and gear: %s" % [said, rects])
+		check(hud.transcript_chip.get_global_rect().end.x <= strip.position.x, "%s: the transcript chip stands outside the strip" % said)
 		check(absf(strip.end.x - (screen.x - Hud.EDGE_PAD)) < 0.5 and absf(gear.end.x - strip.end.x) < 0.5 and absf(strip.position.y - TopStrip.TOP) < 0.5,
 			"%s: the strip on the window's right and top edge, the gear in its corner: %s, %s" % [said, strip, gear])
 		check(not strip.has_point(Vector2(screen.x * 0.5, strip.get_center().y)) and strip.position.x > screen.x * 0.4,
@@ -70,11 +76,11 @@ func run() -> void:
 			"%s: the strip overlaps no frame, minimap, room card, notice, group or status corner: %s" % [said, strip])
 		check(strip.position.x >= frame.end.x + Hud.EDGE_PAD - 0.5 and strip.end.y <= map.position.y,
 			"%s: the strip clears the player's frame and stands above the minimap" % said)
-		for tip_owner: Control in [hud.menu.menu_button, hud.menu.report_button, hud.menu.search_button, hud.menu.grid_button, hud.link]:
+		for tip_owner: Control in [hud.menu.menu_button, hud.menu.report_button, hud.menu.search_button, hud.menu.grid_button, hud.link, hud.ping_field]:
 			check(not tip_owner.tooltip_text.is_empty(), "%s: %s names itself in a tooltip" % [said, tip_owner.name])
 
 		var before: Array[float] = []
-		var held: Array[Control] = [hud.game_clock, hud.link, hud.menu.report_button, hud.menu.menu_button]
+		var held: Array[Control] = [hud.ping_field, hud.link, hud.menu.report_button, hud.menu.menu_button]
 		for part: Control in held:
 			before.append(part.get_global_rect().position.x)
 		var fps_before: float = fps.get_global_rect().position.x
@@ -87,17 +93,12 @@ func run() -> void:
 			if absf(held[index].get_global_rect().position.x - before[index]) > 0.5:
 				moved.append(str(held[index].name))
 		check(moved.is_empty() and fps.get_global_rect().position.x < fps_before - 40.0,
-			"%s: the time and the buttons keep their place when the FPS text grows, which grows to the left: %s" % [said, moved])
+			"%s: the ping and the buttons keep their place when the FPS part grows, which grows to the left: %s" % [said, moved])
 		fps.custom_minimum_size.x -= 48.0
 		await settle(3)
 		hud.layout(screen)
 		await settle(2)
 		strip = hud.top_strip.get_rect()
-		check(stats.fits("60 fps") and not stats.fits("W".repeat(size.x)),
-			"%s: the FPS text is held back where it would run into the player's frame" % said)
-		check(hud.top_strip.has_room(strip.position.x - hud.top_strip.left_limit - 1.0) and not hud.top_strip.has_room(screen.x),
-			"%s: the strip knows how much room it has to the left" % said)
-
 		hud.layout(screen)
 		await settle(2)
 		check(is_equal_approx(hud.under_map(), map.end.y), "%s: with nothing under the minimap no room is kept for its row" % said)
@@ -118,28 +119,120 @@ func run() -> void:
 			"%s: the row overlaps no minimap, status corner or strip" % said)
 		hud.grounds.refresh()
 		var beside := Vector2(map.position.x - HudCorners.MAP_TAIL.x - 4.0, map.get_center().y)
-		check(strip.position.x < beside.x and hud.grounds.alpha_at(beside) == 0.0 and hud.grounds.alpha_at(map.get_center()) > 0.0,
-			"%s: the dark ground is as wide as the strip only behind the strip, below it as wide as the minimap" % said)
+		check(hud.grounds.alpha_at(beside) == 0.0 and hud.grounds.alpha_at(map.get_center()) > 0.0,
+			"%s: beside the minimap there is no dark ground, over it there is" % said)
+		var time: Rect2 = hud.map_clock.get_global_rect()
+		check(hud.map_clock.is_visible_in_tree() and map.encloses(time) and (map.end - time.end).is_equal_approx(Vector2.ONE * HudStyle.GAP_ROW),
+			"%s: the clock in the minimap's lower right corner: %s in %s" % [said, time, map])
 		hud.info.art_thumb.visible = false
 		hud.minimap.visible = false
 		hud.layout(screen)
 		await settle(2)
 		check(not hud.menu.search_button.is_visible_in_tree() and not hud.menu.grid_button.is_visible_in_tree(),
 			"%s: Find and the room grid go with the minimap" % said)
+		check(clock_under_strip(hud), "%s: with no minimap the clock stands under the strip at the right edge" % said)
 		hud.minimap.visible = true
 		hud.set_map_large(true)
 		await settle(2)
 		check(not hud.menu.search_button.is_visible_in_tree() and not hud.menu.grid_button.is_visible_in_tree(),
 			"%s: and under the large map" % said)
+		check(clock_under_strip(hud), "%s: with the large map the clock stands under the strip at the right edge" % said)
 		hud.set_map_large(false)
 		await settle(2)
 		check(hud.menu.search_button.is_visible_in_tree() and hud.menu.grid_button.is_visible_in_tree(), "%s: and are back with the minimap" % said)
 	await link_clicks(hud)
 	hud.queue_free()
 	await settle()
+	await real_strip()
 	if not failed:
-		print("PASS: one strip along the top right edge, the room grid and Find in the minimap's upper right corner, a link mark that never drops the link by itself")
+		print("PASS: one strip along the top right edge with two steady explained fields" \
+			+ ", the clock in the minimap, the room grid and Find in the minimap's upper right corner, a link mark that never drops the link by itself")
 	end_test(1 if failed else 0)
+
+func clock_under_strip(hud: Hud) -> bool:
+	var time: Rect2 = hud.map_clock.get_global_rect()
+	return hud.map_clock.is_visible_in_tree() and time.position.y >= hud.top_strip.get_rect().end.y \
+		and absf(time.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5
+
+func press_at(point: Vector2) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = point
+		event.global_position = point
+		root.push_input(event, true)
+
+func real_strip() -> void:
+	var screen := Vector2i(1920, 1080)
+	root.size = screen
+	var hud := Hud.new()
+	root.add_child(hud)
+	hud.attach(ConsolePanel.new(), [] as Array[Control])
+	hud.bind_sound(SoundSettings.new(sound_path, false))
+	hud.attach_capture_mark(MarkButton.new(&"record"), TopStrip.Mark.CAPTURE)
+	hud.attach_capture_mark(MarkButton.new(&"eye"), TopStrip.Mark.EXAMINE)
+	var stats: FrameStats = FrameStats.attach(hud)
+	stats.visible = true
+	stats.set_process(false)
+	var quality: LinkQuality = hud.link.quality
+	quality.set_process(false)
+	hud.link.show_state("connected", "connected", "driving")
+	await settle(3)
+	hud.layout(Vector2(screen))
+	await settle(2)
+	var ping: PingField = hud.ping_field
+	var widths := Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x)
+	check(hud.top_strip.size.x <= Minimap.default_side(screen.y), "at 1080 the strip is no wider than the default minimap: %.1f of %.1f"
+		% [hud.top_strip.size.x, Minimap.default_side(screen.y)])
+	check(hud.top_strip.size.x <= Minimap.default_side(720.0), "at 720 the strip is no wider than the default minimap: %.1f of %.1f"
+		% [hud.top_strip.size.x, Minimap.default_side(720.0)])
+	check(stats.card_layer.layer > hud.top.layer and ping.card_layer.layer > hud.top.layer,
+		"explanation panels draw above the minimap and compass")
+
+	var steady: Array[Vector2] = []
+	for index: int in 100:
+		steady.append(Vector2(index, 50.0 if index >= 98 else 10.0))
+	stats.show_frames(steady, {})
+	check(stats.rows == PackedStringArray(["93 fps", "50 ms"]), "average FPS, and the time 99 of 100 frames stay under: %s" % stats.rows)
+	var quick: Array[Vector2] = [Vector2(0.0, 0.001)]
+	var stuck: Array[Vector2] = [Vector2(0.0, 5000.0)]
+	for frames: Array[Vector2] in [quick, stuck]:
+		stats.show_frames(frames, {})
+		await settle(2)
+		check(Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths), "the FPS field keeps its width: %s" % stats.rows)
+	check(stats.rows[1] == "999 ms" and stats.inks[1] == &"warning", "an absurd frame time is capped, in the warning colour: %s" % stats.rows)
+
+	quality.take(45.0)
+	check(ping.rows == PackedStringArray(["45 ms", "0%"]), "ping and loss: %s" % ping.rows)
+	quality.take(99999.0)
+	await settle(2)
+	check(ping.rows[0] == "999 ms" and Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths),
+		"the ping field is capped and keeps its width: %s" % ping.rows)
+	hud.link.show_state("disconnected")
+	await settle(2)
+	check(ping.rows == PackedStringArray(["— ms", "— %"]) and Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths),
+		"offline: dashes in the same width: %s" % ping.rows)
+
+	stats.show_frames(steady, {})
+	check(stats.tooltip_text.contains("99th percentile 50.0 ms") and stats.tooltip_text.contains("median 10.0 ms"),
+		"hovering explains the frame times: %s" % stats.tooltip_text)
+	press_at(stats.get_global_rect().get_center())
+	await settle(2)
+	check(stats.card.visible and stats.card_words.text == stats.tooltip_text, "a click opens the same words as a panel")
+	stats.show_frames(quick, {})
+	check(stats.card.visible and stats.card_words.text.contains("slowest 0.0 ms"), "the open panel keeps updating: %s" % stats.card_words.text)
+	press_at(stats.get_global_rect().get_center())
+	await settle(2)
+	check(not stats.card.visible, "a second click closes it")
+	press_at(ping.get_global_rect().get_center())
+	await settle(2)
+	check(ping.card.visible and ping.card_words.text.contains("Packet loss"), "a click on the ping field explains ping and loss")
+	press_at(Vector2(screen) * 0.5)
+	await settle(2)
+	check(not ping.card.visible, "a click elsewhere closes it")
+	hud.queue_free()
+	await settle()
 
 func link_clicks(hud: Hud) -> void:
 	var link: LinkStatus = hud.link

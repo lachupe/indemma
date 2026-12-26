@@ -45,6 +45,8 @@ sign_kit_smoke fast
 eye_height_smoke fast
 far_open_water_smoke capture
 far_open_water_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
+land_tone_passes_smoke capture
+land_tone_passes_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 far_ways_smoke fast
 storeys_below_smoke fast
 floors_smoke fast
@@ -201,6 +203,7 @@ overlay_source_smoke fast
 wave5_ux_smoke fast
 hover_card_smoke fast
 item_stats_smoke fast
+item_notes_smoke fast
 action_rules_smoke fast
 script_run_guard_smoke fast
 action_model_smoke fast
@@ -880,9 +883,9 @@ drag_release_smoke fast
 capture_setup_smoke fast
 window_light_smoke map
 body_fade_steps_smoke fast
+house_floor_map_smoke map
 indoor_bridge_ground_smoke fast
 dressing_roofed_keep_out_smoke fast
-house_floor_map_smoke map
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
 way_rules_smoke fast
@@ -907,6 +910,7 @@ way_models_walk_smoke map
 plan_foot_smoke fast
 roof_walk_smoke fast
 mallorn_city_smoke fast
+tree_deck_set_smoke fast
 window_place_popup_smoke fast
 pk_switch_smoke fast
 core_fault_recovery_smoke fast own
@@ -914,6 +918,7 @@ embedded_connecting_smoke fast own
 websocket_reconnect_smoke fast
 house_door_point_smoke map
 house_marks_smoke map
+cave_faces_wait_smoke fast
 rock_held_cut_smoke capture
 hung_ways_smoke map
 hung_rock_smoke map

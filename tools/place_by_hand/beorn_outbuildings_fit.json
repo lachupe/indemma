@@ -1,0 +1,40 @@
+{
+  "name": "beorn-outbuildings-fit",
+  "who": "house kit whole-farm review, 2026-12-26",
+  "rooms": [
+    {
+      "room": "map:9702",
+      "frame": "space:beorns-farmstead",
+      "at": [
+        507.109375,
+        -64.0,
+        0.0
+      ],
+      "size": [
+        0.78125,
+        0.3125
+      ],
+      "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9702 in the farmstead instance at its MMapper cell. (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)). FEAT.633 (2026-12-26): 9702 is a \"little long building\"; its actual east way meets 115029 on their shared line. The room now fits its log walls and roof. Undo: restore the old size and centre together."
+    },
+    {
+      "room": "map:9704",
+      "frame": "space:beorns-farmstead",
+      "at": [
+        509.65625,
+        -64.0,
+        0.0
+      ],
+      "size": [
+        0.3125,
+        0.3125
+      ],
+      "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9704 in the farmstead instance at its MMapper cell. (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)). FEAT.633 (2026-12-26): 9704 is a \"high square building\"; its covered west way meets 9703 on their shared line. The room now fits its log walls and roof. Undo: restore the old size and centre together."
+    }
+  ],
+  "watch": [
+    9702,
+    115029,
+    9703,
+    9704
+  ]
+}

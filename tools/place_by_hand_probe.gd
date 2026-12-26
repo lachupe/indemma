@@ -1,25 +1,5 @@
 extends SceneTree
 
-# The helper of tools/place_by_hand.py. Headless, read only, the shipped layers alone (no user overlay):
-#
-#   ./run.sh --headless --no-header --script tools/place_by_hand_probe.gd -- --map=$(tools/store_paths.py map) 1637 101440
-#
-# The layout as the game lays it out, and for each room asked its key,
-# frame, space, rectangle in its frame (float cells: the middle's east and north, its width and depth), storey,
-# elevation, storey in its miniature, the stale hand lines naming it, and every exit with the room it leads to and
-# whether the two meet (across a side for north, east, south and west: MapLayout.beside(); over or under for up and
-# down: RectIndex.above() and below()); with the spaces those rooms are in (display, scale, footprint, anchor) and
-# the layout's warnings that name a space, and the hand space entries that bind no room (`unbound`,
-# SpaceRulesLoad.unbound_entries()). As JSON on stdout.
-#
-# Each room's `base` is the cell its lines' `was` must name: RoomPositions.base_cell(), where it stands without a hand,
-# in `base_frame`, the frame its lines are read in ("" the world; a miniature's own) -- the one base the editor writes
-# (OpsRooms.write_centre()) and the layout checks a line against (MapLayout.base_moved), never the place a rule or a
-# line draws it (FIX.501: a spec's own `was`, the drawn place or the line's old `at`, left the line lost at once).
-# Its `lost` lines (OpsWhere.lost(): the hand's line not applied, or applied over a base that moved) and its
-# `clashes` (OpsClashes.find(): a hand's line that leaves two rooms in one place), each in words; its `dead` lines
-# (MapOverlay.dead_positions(): field, frame made in, reason).
-
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
@@ -65,13 +45,7 @@ func _initialize() -> void:
 		var exits: Array = []
 		for direction: String in DIRECTIONS:
 			for other: String in catalogue.room_table.leads(id, direction):
-				var meets: bool = false
-				if layout.frame_of(other) == layout.frame_of(id):
-					if direction in MapLayout.HORIZONTAL:
-						var side: int = MapLayout.HORIZONTAL.find(direction)
-						meets = other in layout.beside(id, side) or RectIndex.stair_across(layout, id, other, side)
-					else:
-						meets = other in (RectIndex.above(layout, id) if direction == "up" else RectIndex.below(layout, id))
+				var meets: bool = way_meets(catalogue, layout, id, direction, other)
 				var there: Rect2 = layout.rect_of(other)
 				exits.append({"dir": direction, "to": other, "name": catalogue.room_table.name_of(other), "frame": str(layout.frame_of(other)),
 					"at": [there.get_center().x, there.get_center().y, layout.storey_of(other)], "meets": meets})
@@ -103,3 +77,52 @@ func _initialize() -> void:
 		unbound = SpaceRulesLoad.unbound_entries(result.overlay, SpaceRulesLoad.from_found(result.overlay.found, catalogue), catalogue)
 	printraw(JSON.stringify({"rooms": rooms, "spaces": spaces, "warnings": warnings, "stale": stale_all, "unbound": unbound}))
 	quit(0)
+
+
+static func way_meets(catalogue: MapCatalogue, layout: MapLayout, room: String, direction: String, other: String) -> bool:
+	if layout.frame_of(other) == layout.frame_of(room):
+		if direction in MapLayout.HORIZONTAL:
+			var side: int = MapLayout.HORIZONTAL.find(direction)
+			return other in layout.beside(room, side) or RectIndex.stair_across(layout, room, other, side)
+		return other in (RectIndex.above(layout, room) if direction == "up" else RectIndex.below(layout, room))
+	var back: String = BakedRooms.opposite(direction)
+	if back.is_empty() or catalogue.room_table.leads(room, direction) != [other] or catalogue.room_table.leads(other, back) != [room]:
+		return false
+	if not BakedEdges.stands(catalogue):
+		return false
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	if ways == null or not ways.loaded():
+		return false
+	var edge: EdgeWay = ways.record(room, direction)
+	if edge == null or edge != ways.record(other, back) or edge.kind != EdgeWay.DRAWN or edge.passage != "into-space":
+		return false
+	if edge.bent or edge.one_way or not edge.exit_a or not edge.exit_b or edge.far_of(room) != other or edge.far_of(other) != room:
+		return false
+	var from_a: bool = edge.face_of(room) == "a"
+	var forward: String = edge.dir_a if from_a else edge.dir_b
+	var reverse: String = edge.dir_b if from_a else edge.dir_a
+	if direction != forward or back != reverse:
+		return false
+	if _portal_meets(layout, edge, edge.portal, edge.portal):
+		return true
+	for entry: Dictionary in TypedRead.arr(edge.portal, "spaces"):
+		var piece: Dictionary = TypedRead.dict(TypedRead.dict(edge.portal, "by_space"), TypedRead.text(entry, "space"))
+		if _portal_meets(layout, edge, entry, piece):
+			return true
+	return false
+
+
+static func _portal_meets(layout: MapLayout, edge: EdgeWay, entry: Dictionary, piece: Dictionary) -> bool:
+	var face: String = TypedRead.text(entry, "face")
+	var look: String = TypedRead.text(entry, "look")
+	if face not in ["a", "b"] or look not in ["model", "door", "window", "stairwell"] or TypedRead.text(piece, "piece") in ["", "none"]:
+		return false
+	var source: String = edge.a if face == "a" else edge.b
+	var direction: String = edge.dir_a if face == "a" else edge.dir_b
+	var target: String = edge.far_of(source)
+	var space := StringName(TypedRead.text(entry, "space"))
+	if space == MapLayout.WORLD or space != layout.space_of(target) or layout.drawn_frame(space) != layout.frame_of(target):
+		return false
+	var portal: Dictionary = layout.portal(space, "%s %s" % [source, direction])
+	return (TypedRead.text(portal, "room") == source and TypedRead.text(portal, "dir") == direction
+		and TypedRead.text(portal, "to") == target and TypedRead.text(portal, "space") == str(space) and TypedRead.text(portal, "look") == look)

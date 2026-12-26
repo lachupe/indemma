@@ -770,12 +770,6 @@ def void_way(record):
     return record.get("kind", "") == "void" and not str(record.get("b", "")) and bool(record.get("exit_a", False))
 
 
-def climb_doorway(record):
-    if not record.get("kit_a", {}) and not record.get("kit_b", {}):
-        return {}
-    return doorway({**record, "kind": "opening", "narrows": True, "door": {}, "doorway_prop": {}})
-
-
 def filled_with_art(step, rid, side):
     walls = keyed_table.load(os.path.join(step.project, keyed_table.WALL_ART))["walls"]
     solid = wall_kits.part("solid_for_art")
@@ -860,7 +854,10 @@ def stand(record, narrowing, holds="", stated="", apart=False):
     blind_arch = blind(record)
     if blind_arch:
         record["blind"] = blind_arch
-    record["climb_doorway"] = climb_doorway({**record, "laid_apart": apart})
+
+
+def without_piece(way, opening):
+    return {**way, "piece": "", "file": "", "arch": "", "drawn": "", "kit": "", "of": "", "opening": opening}
 
 
 def framed(record):
@@ -869,10 +866,9 @@ def framed(record):
     opening = outer_crowns.opening_of(str((record.get("portal") or {}).get("space", "")))
     if not opening:
         return
-    for name in ("doorway", "climb_doorway"):
-        old = record.get(name)
-        if isinstance(old, dict):
-            record[name] = {**old, "piece": "", "file": "", "arch": "", "drawn": "", "kit": "", "of": "", "opening": opening}
+    old = record.get("doorway")
+    if isinstance(old, dict):
+        record["doorway"] = without_piece(old, opening)
 
 
 def annotate(step, record):

@@ -118,9 +118,11 @@ def hollows(fine, box, cells, held=None, per_cell=8):
     if not cells:
         return []
     steps = int(round(1.0 / LATTICE))
-    # the lattice points, unique and in sorted (x, y) order (np.unique over rows: the order sorted() gave a set of tuples; bake-speed 4c)
-    offsets = np.array([(dx, dy) for dx in range(-steps, steps + 1) for dy in range(-steps, steps + 1)])
-    pts = np.unique(((np.asarray(list(cells)) * steps)[:, None, :] + offsets[None, :, :]).reshape(-1, 2), axis=0).astype(np.float64) / steps
+    offsets = np.array([(dx, dy) for dx in range(-steps, steps + 1) for dy in range(-steps, steps + 1)], dtype=np.int64)
+    raw = ((np.asarray(list(cells), dtype=np.int64) * steps)[:, None, :] + offsets[None, :, :]).reshape(-1, 2)
+    packed = ((raw[:, 0] + (1 << 30)) << 32) | (raw[:, 1] + (1 << 30))
+    uniq = np.unique(packed)
+    pts = np.column_stack(((uniq >> 32) - (1 << 30), (uniq & ((1 << 32) - 1)) - (1 << 30))).astype(np.float64) / steps
     xs, ys = pts[:, 0], pts[:, 1]
     fj = np.round((box["north"] + 0.5 - ys) * per_cell - 0.5).astype(np.int64)
     fi = np.round((xs - box["west"] + 0.5) * per_cell - 0.5).astype(np.int64)
@@ -180,20 +182,59 @@ def ringed(fine, box, plates, per_cell=8):
     if not keys:
         return []
     centres = np.array([plates[k]["c"] for k in keys], np.float64)
+    fs = np.array([plates[k]["f"] for k in keys], np.float64)
+    tilts = np.array([plates[k]["tilt"] for k in keys], np.float64)
     bearings = np.arange(BEARINGS) * 2.0 * math.pi / BEARINGS
-    out = []
+    cos_b, sin_b = np.cos(bearings), np.sin(bearings)
+    radii = np.empty((len(keys), BEARINGS), np.float64)
+    x_cache = {}
     for n, key in enumerate(keys):
+        rim = plates[key].get("rim")
+        if not rim:
+            radii[n] = 3.0
+        elif len(rim) == BEARINGS:
+            radii[n] = rim
+        else:
+            m_len = len(rim)
+            xp = x_cache.get(m_len)
+            if xp is None:
+                xp = np.arange(m_len + 1) * (2.0 * math.pi / m_len)
+                x_cache[m_len] = xp
+            arr = np.asarray(rim, np.float64)
+            radii[n] = np.interp(bearings, xp, np.append(arr, arr[0]))
+    ring_out = np.asarray(RING_OUT, np.float64)
+    r_all = radii[:, :, None] + ring_out[None, None, :]
+    east_all = r_all * cos_b[None, :, None]
+    north_all = r_all * sin_b[None, :, None]
+    v_all = sample(fine, box, centres[:, 0, None, None] + east_all / 16.0, centres[:, 1, None, None] + north_all / 16.0, per_cell)
+    base_want = fs[:, None, None] + tilts[:, 0, None, None] * east_all + tilts[:, 1, None, None] * north_all
+    base_rise = np.max(v_all - base_want, axis=2)
+    candidates = np.nonzero((base_rise > PIT_DEPTH).mean(axis=1) > RING_SHARE)[0]
+    if not len(candidates):
+        return []
+    buckets = {}
+    for m in range(len(keys)):
+        bx, by = int(math.floor(centres[m, 0] / NEIGHBOUR_REACH)), int(math.floor(centres[m, 1] / NEIGHBOUR_REACH))
+        buckets.setdefault((bx, by), []).append(m)
+    out = []
+    for n in candidates:
+        key = keys[n]
         plate = plates[key]
-        d = np.hypot(centres[:, 0] - centres[n, 0], centres[:, 1] - centres[n, 1])
-        neighbours = [(((centres[m, 0] - centres[n, 0]) * 16.0, (centres[m, 1] - centres[n, 1]) * 16.0), float(plates[keys[m]]["f"]))
-                      for m in np.nonzero((d > 1e-6) & (d <= NEIGHBOUR_REACH))[0]]
-        rim = np.asarray(plate.get("rim") or [3.0] * BEARINGS, np.float64)
-        radius = np.interp(bearings, np.arange(len(rim) + 1) * (2.0 * math.pi / len(rim)), np.append(rim, rim[0]))
+        cx, cy = float(centres[n, 0]), float(centres[n, 1])
+        bx, by = int(math.floor(cx / NEIGHBOUR_REACH)), int(math.floor(cy / NEIGHBOUR_REACH))
+        near = []
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for m in buckets.get((bx + dx, by + dy), ()):
+                    ox, oy = float(centres[m, 0]) - cx, float(centres[m, 1]) - cy
+                    dist = math.hypot(ox, oy)
+                    if 1e-6 < dist <= NEIGHBOUR_REACH:
+                        near.append((m, ((ox * 16.0, oy * 16.0), float(fs[m]))))
+        near.sort(key=lambda item: item[0])
+        neighbours = [row for _m, row in near]
         rise = np.full(BEARINGS, -1e9)
-        for extra in RING_OUT:
-            east, north = (radius + extra) * np.cos(bearings), (radius + extra) * np.sin(bearings)
-            v = sample(fine, box, plate["c"][0] + east / 16.0, plate["c"][1] + north / 16.0, per_cell)
-            rise = np.maximum(rise, v - asked(plate, east, north, neighbours))
+        for k in range(len(RING_OUT)):
+            rise = np.maximum(rise, v_all[n, :, k] - asked(plate, east_all[n, :, k], north_all[n, :, k], neighbours))
         risen = rise > PIT_DEPTH
         if risen.mean() > RING_SHARE:
             out.append((key, float(risen.mean()), risen, float(rise.max())))
@@ -333,6 +374,25 @@ def straight_banks(fine, box, plates, per_cell=8):
     return under, total
 
 
+def rows_of(fine, world, surface_doc, wet, heights_doc, facts, bodies, reach=NEAR_REACH):
+    """judged() of both rules on decoded world inputs; None without a surface."""
+    if not world.get("surface"):
+        return None
+    plates = surface_doc["plates"]
+    plates = {k: p for k, p in plates.items() if p.get("kind") != "bridge" and not is_deck(p) and not p.get("afloat")}
+    fine = np.asarray(fine)
+    cores = [r["core"] for r in heights_doc["rooms"].values() if r.get("core")] if heights_doc else []
+    cells = {(int(round(p["c"][0])), int(round(p["c"][1]))) for p in plates.values()}
+    held = held_mask(fine.shape, world["box"], plates, cores, wet)
+    land = {k: p for k, p in plates.items() if "water" not in p}
+    from bake.land import landform_field
+    canyon = landform_field.canyon_rooms(bodies)
+    decks = surface_doc["plates"]
+    gorges = [(t["gorge"]["deck"], *decks[str(t["gorge"]["deck"])]["c"]) for t in bodies.canyons
+              if t.get("gorge") and str(t["gorge"]["deck"]) in decks]
+    return basins(judged(hollows(fine, world["box"], cells, held), ringed(fine, world["box"], land), plates, facts, reach, canyon, gorges), fine, world["box"])
+
+
 def world_rows(folder, fine, reach=NEAR_REACH):
     """judged() of both rules on a baked world folder (surface.json's plates, heights.json's cores, water.bin, side_probes.json) and its
     fine grid; None without a surface."""
@@ -343,29 +403,19 @@ def world_rows(folder, fine, reach=NEAR_REACH):
         return None
     with open(os.path.join(folder, surface["document"])) as handle:
         surface_doc = json.load(handle)
-    plates = surface_doc["plates"]
-    plates = {k: p for k, p in plates.items() if p.get("kind") != "bridge" and not is_deck(p) and not p.get("afloat")}
     fine = np.asarray(fine)
     runs = read_runs(folder)
     wet = None if runs is None else runs_mask(runs, fine.shape)
-    cores = []
+    heights_doc = None
     if os.path.exists(os.path.join(folder, "heights.json")):
         with open(os.path.join(folder, "heights.json")) as handle:
-            cores = [r["core"] for r in json.load(handle)["rooms"].values() if r.get("core")]
+            heights_doc = json.load(handle)
     facts = []
     if os.path.exists(os.path.join(folder, "side_probes.json")):
         with open(os.path.join(folder, "side_probes.json")) as handle:
             facts = json.load(handle).get("facts", [])
-    cells = {(int(round(p["c"][0])), int(round(p["c"][1]))) for p in plates.values()}
-    held = held_mask(fine.shape, world["box"], plates, cores, wet)
-    land = {k: p for k, p in plates.items() if "water" not in p}
     from bake.land import landform_field
-    bodies = landform_field.load(folder)
-    canyon = landform_field.canyon_rooms(bodies)
-    decks = surface_doc["plates"]
-    gorges = [(t["gorge"]["deck"], *decks[str(t["gorge"]["deck"])]["c"]) for t in bodies.canyons
-              if t.get("gorge") and str(t["gorge"]["deck"]) in decks]
-    return basins(judged(hollows(fine, world["box"], cells, held), ringed(fine, world["box"], land), plates, facts, reach, canyon, gorges), fine, world["box"])
+    return rows_of(fine, world, surface_doc, wet, heights_doc, facts, landform_field.load(folder), reach)
 
 
 def main(argv):
