@@ -1308,7 +1308,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         own = [w for w in ways if w["key"] == e["key"]]
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
-        if not gate_model and kind in (STONE, RUINED, LOW_WALL):
+        if not gate_model and kind in (STONE, RUINED, LOW_WALL, PALISADE):
             way = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             wide = min(wide, way + 2.0 * (SLOT * k * (module_overlap(module_of(row, module_key(kind))[0], kind) - 1.0) / 2.0 + GATE_EDGE * k))
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0

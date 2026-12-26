@@ -617,25 +617,38 @@ class OuterFace(unittest.TestCase):
     def test_the_rings_gap_is_no_opening_of_a_way_whose_inner_fence_hangs_the_gate(self):
         row = self.palisade_side(discovery={"secret": True})
         self.assertTrue(self.lay("t1:south|", row=row))
-        self.assertEqual(row["cut"], {"width": 5.9, "height": 2.4, "shape": "open"})
+        self.assertEqual(row["cut"], {"width": self.gap_for(0.0), "height": 2.4, "shape": "open"})
         for inner in ("a", "b"):
             with self.subTest(inner=inner):
                 split, row = self.split_side(inner)
                 self.assertTrue(self.lay("t1:south|", row=row, **{k: v for k, v in split.items() if k != "key"}))
                 self.assertIsNone(row["cut"])
 
+    def gap_for(self, way):
+        from bake.side_pieces import way_clear
+        overlap = ring.module_overlap(ring.MODULE[ring.PALISADE][0], ring.PALISADE) - 1.0
+        return round(max(way, way_clear.CLEAR_WAY) + ring.SLOT * overlap + 2.0 * ring.GATE_EDGE, 2)
+
+    def test_a_palisade_gate_with_no_gatehouse_is_as_wide_as_its_way(self):
+        row = self.palisade_side(discovery={"secret": True})
+        way = {"key": "t1:south|", "u": 8.0, "w": 2.75, "cx": 8.0, "cy": 0.0}
+        with mock.patch.object(ring, "clear", side_effect=lambda pieces, ways, ground: pieces):
+            self.assertTrue(self.lay("t1:south|", row=row, ways=[way]))
+        self.assertEqual(row["cut"]["width"], self.gap_for(2.75))
+        self.assertLess(row["cut"]["width"], ring.GATE[ring.PALISADE])
+
     def test_an_open_town_gate_of_a_palisade_town_keeps_its_gatehouse(self):
         row = self.palisade_side(closure_a={"kind": "fence"})
         self.assertEqual(ring.gate_model_of(row)["path"], "props/meshy-openings/Palisade_Gate_Tower")
 
-    def lay(self, key, gate_model=None, row=None, **said):
+    def lay(self, key, gate_model=None, row=None, ways=(), **said):
         from bake.side_pieces import side_pieces as sp
         world, _, rows = self.planned()
         row = rows[key] if row is None else row
         g = sp.Geo(key, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course(key, 1, 3.2))
         edge = {"key": key, "a": "t1", "dir_a": row["side"], **said}
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
-        return ring.lay_side(sp, world, edge, row, g, (0.0, 0.0), ground, [], gate_model=gate_model)
+        return ring.lay_side(sp, world, edge, row, g, (0.0, 0.0), ground, list(ways), gate_model=gate_model)
 
     def test_the_wall_side_lays_the_pale_ashlar_at_its_outer_height(self):
         pieces = self.lay("t1:west|")
