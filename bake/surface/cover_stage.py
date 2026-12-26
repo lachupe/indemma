@@ -347,7 +347,7 @@ def apply_desolation(records, desol, census, drawn=()):
     burnt (char speckle; never an ash base), blighted -> withered, overgrown or ruined -> fallow with the `weeds` accent. Where lc-3 says growing or
     harvested and the record is overgrown, ruined or razed from a STRONG basis (materials.state, the room's own name), the field yields (an
     abandoned field is untended): fallow, or burnt when razed, weeds `whole`, a plain grain field the wild variant; the record's step-3 pieces
-    (desolation.pieces_of(): charred beams, debris, burned trees, a fallen-in barn, a burned house shell) take the first accent slots; lc-3's burnt and withered always win (lc-3 fallow stays fallow but gets the weeds and wild rows), a description-only word or a neighbour never overrides. lc-3's own value stays in the record as `lc3_state`."""
+    (desolation.pieces_of(): charred beams, debris, burned trees, a fallen-in barn, a burned house shell) take the first accent slots; lc-3's burnt and withered always win (lc-3 fallow stays fallow but gets the weeds and wild rows), a description-only word or a neighbour never overrides. lc-3's own value stays in the record as `lc3_state`. A room of `drawn` (trunk_drawn(): its props already lay a trunk) takes no `fallen_trees` piece unless it burned."""
     applied, won, yielded = collections.Counter(), 0, 0
     for rid, rec in records.items():
         d = desol.get(rid)
