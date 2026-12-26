@@ -36,3 +36,7 @@ Synthetic traces with a delayed post-draw, overlapping scopes, missing samples, 
 ## Decisions and evidence
 
 Laptop Performance board 95b681834b07, four warm runs. One 15,439 ms frame includes 8,177 ms draw, 1,999 ms room tiles, 1,899 ms cover and 1,710 ms side fill. The 9,074 ms futex observation overlaps that accounting. Eighteen surface requests across neighbouring frames. Inspect map_window.gd:480–504, side_draw.gd:136 and frame_budget.gd:629–636. Use tools/first_view_probe.gd extending the tour with tools/lib/first_view_trace.gd and tests/first_view_trace_smoke.gd. Both original hook files are claimed. No shipped hook. Submit local SHA to shader lead before any Godot run.
+
+## Note 2026-12-26
+
+Reviewed at f5376ce0bb (main merged): the laptop diagnostic run is released for one run, landing HOLD. Smoke green at that SHA, 53 checks. Missing for landing: a VALID warm Mobile trace with its number, coverage of the live signal handlers, removal of the dead label default and watching().
