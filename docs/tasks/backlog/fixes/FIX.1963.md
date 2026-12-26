@@ -112,7 +112,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- At Kizdin Crafts (map id 1) the north door leaf stands inside its doorway: no part of it stands in front of the doorway's face.
+- A rule test fails for any leaf that stands proud of its own opening.
 
 ## Processing and acceptance
 

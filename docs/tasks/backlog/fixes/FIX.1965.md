@@ -114,7 +114,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- At Goat Paddock (map id 123242) the north door is shown as a door as the east one is.
+- A rule test guards the rule.
 
 ## Processing and acceptance
 

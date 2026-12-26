@@ -116,7 +116,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- At Cosy Room (map id 123232) the north door does not flicker: no two surfaces of the door and its doorway lie in one plane.
+- A rule test guards the rule.
 
 ## Processing and acceptance
 
