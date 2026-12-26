@@ -156,7 +156,7 @@ func walls_checks(map_path: String, street: String) -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	app.navigator.request_room(street, true)
-	await await_window(app.window)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	var camera: Camera3D = root.get_camera_3d()
 	app.window.roofing.update_roofs(camera, app.window.view_of(street).global_position)
 	var houses: int = 0
@@ -179,7 +179,7 @@ func walls_checks(map_path: String, street: String) -> void:
 	check(houses > 0 and walled.is_empty(), "No wall stands round a hobbit-house model from outside: %d houses, %s" % [houses, walled])
 	if not inside_room.is_empty():
 		app.navigator.request_room(inside_room, true)
-		await await_window(app.window)
+		await await_frames_until(func() -> bool: return app.window.drawn_whole())
 		app.window.roofing.update_roofs(camera, app.window.view_of(inside_room).global_position)
 		var view: MapRoomView = app.window.view_of(inside_room)
 		var standing: int = 0

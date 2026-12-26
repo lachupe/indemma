@@ -611,7 +611,7 @@ func places_of(app: Node3D) -> void:
 
 func paced_in(app: Node3D, rooms: Array[String]) -> Dictionary:
 	app.navigator.request_room(rooms[0], true)
-	check(await await_window(app.window), "the window round %s is drawn whole" % rooms[0])
+	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "the window round %s is drawn whole" % rooms[0])
 	app.camera_controller.focus_room()
 	for i: int in range(PLACE_FRAMES):
 		await process_frame

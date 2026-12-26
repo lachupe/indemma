@@ -152,7 +152,7 @@ func named_at_arrow(id: String, direction: String, name: String) -> void:
 
 func go(id: String) -> MapRoomView:
 	app.navigator.confirm_room(id, true)
-	await await_window(app.window)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(8):
 		await process_frame
 	await turn(0.0)

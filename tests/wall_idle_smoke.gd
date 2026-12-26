@@ -65,7 +65,7 @@ func run() -> void:
 	window = MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
-	await await_window(window)
+	await await_frames_until(func() -> bool: return window.drawn_whole())
 	camera = Camera3D.new()
 	root.add_child(camera)
 	camera.position = Vector3(0.0, 40.0, 30.0)

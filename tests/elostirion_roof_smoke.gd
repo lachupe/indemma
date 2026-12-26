@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 func view_at(id: String) -> MapRoomView:
 	app.navigator.request_room(id, true)
-	await await_window(app.window, app.window.settled)
+	await await_frames_until(func() -> bool: return app.window.settled(), 120.0)
 	app.window.settle_now()
 	await process_frame
 	return app.window.views.get(id)

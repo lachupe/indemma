@@ -103,7 +103,7 @@ func pick_agrees(map: MapCatalogue, id: String, origin: Vector3i, prefer: String
 	return true
 
 func settle_scene() -> void:
-	if await await_window(app.window):
+	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
 		return
 	check(false, "The window settled")
 

@@ -107,7 +107,7 @@ func run() -> void:
 	root.add_child(window)
 	window.radius = 30
 	window.configure(map, overlay, "10")
-	await await_window(window)
+	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
 	check(window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("13") and window.views.has("14") and window.views.has("15") and window.views.has("20"), "The window built the rooms: %s" % [window.views.keys()])

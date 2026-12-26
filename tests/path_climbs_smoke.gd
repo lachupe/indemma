@@ -65,7 +65,7 @@ func made_up_map() -> MapCatalogue:
 	return map
 
 func settle_scene() -> void:
-	await await_window(app.window)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(3):
 		await process_frame
 

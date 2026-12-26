@@ -151,7 +151,7 @@ func check_mound(icon: PortalIcon, size: float, low: float) -> void:
 const NEAR: int = 2
 
 func settle_scene() -> void:
-	if await await_window(app.window):
+	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
 		return
 	check(false, "The window settled")
 

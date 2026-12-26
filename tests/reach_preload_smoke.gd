@@ -677,7 +677,7 @@ func spaces_at_rest() -> void:
 	var ahead: int = window.local_spaces.spaces_ahead_built
 	for index: int in range(out.size()):
 		go(out[index])
-		check(await await_window(window), "the window after a step out")
+		await await_until(func() -> bool: return window.drawn_whole(), 60.0, "the window after a step out")
 	var at_rest: Dictionary[StringName, int] = {}
 	var shown_at_rest: int = 0
 	for space: StringName in standing:
@@ -703,7 +703,7 @@ func spaces_at_rest() -> void:
 	back.append(gate)
 	for id: String in back:
 		go(id)
-		check(await await_window(window), "the window after a step back")
+		await await_until(func() -> bool: return window.drawn_whole(), 60.0, "the window after a step back")
 	var taken_back: int = 0
 	var rebuilt: int = 0
 	for space: StringName in at_rest:

@@ -32,8 +32,7 @@ func run() -> void:
 	if not stand.is_empty():
 		app.navigator.confirm_room(stand, true)
 		app.window.reload_visuals(true)
-		if not await await_window(app.window):
-			check(false, "a mountain room's surroundings built")
+		if not await await_until(func() -> bool: return app.window.drawn_whole(), 60.0, "a mountain room's surroundings built"):
 			return
 		country(map)
 		hanging(map, stand)

@@ -395,7 +395,7 @@ func check_ships(map: MapCatalogue) -> void:
 func check_hull(map: MapCatalogue, id: StringName) -> void:
 	var record: Dictionary = map.layout.space(id)
 	await show(SpaceSchema.front_room(record))
-	await await_window(app.window, func() -> bool: return app.window.drawn_whole() and not app.window.surround.building)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole() and not app.window.surround.building, 60.0)
 	var holder: LocalSpaceRoot = ship_root(id)
 	check(holder != null and holder.icon != null and not holder.icon.pieces.is_empty(), "%s: its model is drawn at its quay" % id)
 	if holder == null or holder.icon == null or holder.icon.pieces.is_empty():

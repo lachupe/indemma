@@ -122,7 +122,7 @@ func check_map(map_path: String) -> void:
 	app.initial_reference = "local:" + argument("room", "4657")
 	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, laid.overlay, map_path, MapSource.OVERLAY, laid.surface, input))
 	terrain = app.world_terrain
-	await await_window(app.window, func() -> bool:
+	await await_frames_until(func() -> bool:
 		return not (app.window.horizon.building or app.window.horizon.making_any() or not app.window.drawn_whole()))
 	await arrived()
 	check(terrain.visible and terrain.mask_ready(), "the land is in view with its mask")

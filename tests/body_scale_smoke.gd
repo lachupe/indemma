@@ -34,7 +34,7 @@ func frames(count: int) -> void:
 		await process_frame
 
 func settle_scene() -> void:
-	if await await_window(app.window):
+	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
 		return
 	check(false, "The window settled")
 

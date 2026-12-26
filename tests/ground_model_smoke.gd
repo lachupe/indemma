@@ -29,7 +29,7 @@ func settle(frames: int = 4) -> void:
 		await process_frame
 	app.window.settle_now()
 	await process_frame
-	await await_window(app.window, func() -> bool: return not (app.window.horizon.building or app.window.horizon.making_any() or not app.window.drawn_whole()))
+	await await_frames_until(func() -> bool: return not (app.window.horizon.building or app.window.horizon.making_any() or not app.window.drawn_whole()))
 
 static func md5(bytes: PackedByteArray) -> String:
 	var context := HashingContext.new()

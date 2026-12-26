@@ -81,7 +81,7 @@ func synthetic() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "2")
-	await await_window(window)
+	await await_frames_until(func() -> bool: return window.drawn_whole())
 	await frames(3)
 	var mist: Node = window.maze_mist
 	check(mist != null and mist.get_parent() == window, "The window has its maze mist")
@@ -221,7 +221,7 @@ func real_map(map_path: String) -> void:
 	if not catalogue.room_table.has(room):
 		return
 	app.navigator.request_room(room, true)
-	await await_window(app.window, func() -> bool: return app.window.drawn_whole() and app.window.current == room)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.current == room)
 	await frames(4)
 	var window: MapWindow = app.window
 	var mist: Node = window.maze_mist

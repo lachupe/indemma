@@ -57,7 +57,7 @@ func run() -> void:
 	window = MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
-	await await_window(window)
+	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.set_process(false)
 	terrain = CountingTerrain.new()
 	root.add_child(terrain)

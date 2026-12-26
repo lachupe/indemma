@@ -59,10 +59,10 @@ func run() -> void:
 func free_pool() -> void:
 	print("A relocation into the grove, the pool free")
 	# The load's own work on the pool done first (the land, the ground floor, the reach of the start).
-	await await_window(window, func() -> bool: return window.settled() and window.reach_preload.reach_settled(), 120.0)
+	await await_frames_until(func() -> bool: return window.settled() and window.reach_preload.reach_settled(), 120.0)
 	var late_before: int = window.resting_pool.late_count
 	app.navigator.request_room(GROVE, true)
-	var drawn: bool = await await_window(window, func() -> bool: return missing().is_empty() and window.drawn_whole())
+	var drawn: bool = await await_frames_until(func() -> bool: return missing().is_empty() and window.drawn_whole(), 120.0)
 	check(drawn, "the grove and the rooms round it stand drawn (missing: %s)" % [missing()])
 	var layout: MapLayout = app.catalogue.layout
 	check(layout.frame_of(ENCLAVE) == layout.frame_of(GROVE) and layout.storey_of(ENCLAVE) == layout.storey_of(GROVE) + 1,
@@ -71,12 +71,12 @@ func free_pool() -> void:
 	# FIX.211: up on the enclave, the grove under it and the rooms round it stay drawn, the window drawing from the
 	# ground's storey up (MapWindow.key_storey(), floor_storey()).
 	app.navigator.request_room(ENCLAVE, false)
-	var under: bool = await await_window(window, func() -> bool: return window.views.has(ENCLAVE) and missing().is_empty() and window.drawn_whole())
+	var under: bool = await await_frames_until(func() -> bool: return window.views.has(ENCLAVE) and missing().is_empty() and window.drawn_whole(), 120.0)
 	check(under and window.lowest_storey == layout.storey_of(GROVE) and window.drawn_storey == layout.storey_of(GROVE),
 		"up on the enclave the grove and the rooms round it stand drawn under it (missing: %s, %d views, lowest storey %d)" % [
 		missing(), window.views.size(), window.lowest_storey])
 	app.navigator.request_room(GROVE, false)
-	await await_window(window)
+	await await_frames_until(func() -> bool: return window.drawn_whole(), 120.0)
 
 class GrovePlans extends RoomPlans:
 	func end(view: MapRoomView, tail: Callable) -> bool:
@@ -100,7 +100,7 @@ class StalledPlans extends JobQueue:
 func starved_pool() -> void:
 	print("A relocation into the grove, plan dispatch held")
 	app.navigator.request_room("1917", true)
-	await await_window(window)
+	await await_frames_until(func() -> bool: return window.drawn_whole(), 120.0)
 	window.resting_pool.flush_resting()
 	window.plans.finish_all()
 	var stalled := StalledPlans.new()

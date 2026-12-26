@@ -44,7 +44,7 @@ func frames(count: int) -> void:
 		await process_frame
 
 func settle_scene() -> void:
-	await await_window(app.window)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	await frames(4)
 
 func lines_between(a: String, b: String) -> int:

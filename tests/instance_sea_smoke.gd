@@ -213,7 +213,7 @@ func check_pond_frame() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func settle_scene() -> void:
-	await await_window(app.window, func() -> bool: return app.window.drawn_whole() and not app.window.surround.building)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole() and not app.window.surround.building)
 	for frame: int in range(5):
 		await process_frame
 

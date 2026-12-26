@@ -72,7 +72,7 @@ func run() -> void:
 	root.add_child(window)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	window.configure(map, overlay, "13")
-	await await_window(window)
+	await await_frames_until(func() -> bool: return window.drawn_whole())
 	var filler: Node = window.map_filler
 	filler.detail = "normal"
 	filler.threaded = false
@@ -426,7 +426,7 @@ func late_model_equals_early() -> void:
 	root.add_child(window)
 	check_eq(BakedFixture.layout(made[0], made[1]), "", "the late model's made-up layout is baked")
 	window.configure(made[0], made[1], "13")
-	await await_window(window)
+	await await_frames_until(func() -> bool: return window.drawn_whole())
 	var filler: Node = window.map_filler
 	filler.detail = "normal"
 	filler.threaded = false

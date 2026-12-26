@@ -47,7 +47,7 @@ func run() -> void:
 	var leaves: Dictionary = {}
 	for id: String in ["3933", "3902"]:
 		app.navigator.confirm_room(id, true)
-		await await_window(app.window)
+		await await_frames_until(func() -> bool: return app.window.drawn_whole())
 		for i: int in range(10):
 			await process_frame
 		var view: MapRoomView = app.window.view_of(id)

@@ -62,7 +62,7 @@ func frames(count: int) -> void:
 		await process_frame
 
 func settle_scene() -> void:
-	await await_window(app.window)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	await frames(3)
 
 ## A made-up land: a surface sloping up to the east and the north over the box, one texel a cell, lifted as a whole.
