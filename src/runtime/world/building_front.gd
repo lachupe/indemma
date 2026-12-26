@@ -166,7 +166,7 @@ static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, 
 	if along.length() >= half - OPENING_IN_PLACE or face <= -half:
 		return
 	var leafed: bool = icon.has_meta(PortalIcon.DOOR_LEAF_MIDDLE)
-	if beside and (not (icon.kind in ModelFooting.INSET_ICONS or leafed) or along.length() <= OPENING_IN_PLACE):
+	if beside and not leafed and (not icon.kind in ModelFooting.INSET_ICONS or along.length() <= OPENING_IN_PLACE):
 		return
 	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
 	var window: Vector3 = SidePieces.window_spot(root.catalogue, room, side)
