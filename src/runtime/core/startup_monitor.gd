@@ -589,7 +589,7 @@ static func remaining_ms(shot: Dictionary) -> int:
 			if total > 0 and done >= total:
 				continue
 			if done > 0 and total > done and elapsed >= 500:
-				total_left += int(round(float(elapsed) * float(total - done) / float(done)))
+				total_left += roundi(float(elapsed) * float(total - done) / float(done))
 			elif typical > 0:
 				total_left += maxi(0, typical - elapsed)
 		else:
@@ -601,7 +601,7 @@ static func format_remaining(ms: int) -> String:
 		return "estimating…"
 	if ms < 1000:
 		return "< 1 s left"
-	var seconds: int = int(ceil(float(ms) / 1000.0))
+	var seconds: int = ceili(float(ms) / 1000.0)
 	if seconds < 60:
 		return "~%d s left" % seconds
 	return "~%dm %ds left" % [seconds / 60, seconds % 60]

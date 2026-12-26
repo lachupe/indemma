@@ -362,7 +362,7 @@ static func row_state_text(step: Dictionary) -> String:
 		"waiting":
 			var typical: int = TypedRead.int_of(step, "typical_ms", 0)
 			if typical >= 1000:
-				return "~%d s" % int(round(float(typical) / 1000.0))
+				return "~%d s" % roundi(float(typical) / 1000.0)
 			return ""
 	var done: int = TypedRead.int_of(step, "done", 0)
 	var total: int = TypedRead.int_of(step, "total", 0)
@@ -370,8 +370,8 @@ static func row_state_text(step: Dictionary) -> String:
 	if total > 0:
 		var text: String = "%s / %s" % [StartupMonitor.grouped(done), StartupMonitor.grouped(total)]
 		if done > 0 and total > done and elapsed >= 500:
-			var left_ms: int = int(round(float(elapsed) * float(total - done) / float(done)))
-			text += " · ~%d s" % maxi(1, int(ceil(float(left_ms) / 1000.0)))
+			var left_ms: int = roundi(float(elapsed) * float(total - done) / float(done))
+			text += " · ~%d s" % maxi(1, ceili(float(left_ms) / 1000.0))
 		return text
 	if done > 0:
 		return "%s · %.1f s" % [StartupMonitor.grouped(done), float(elapsed) / 1000.0]
