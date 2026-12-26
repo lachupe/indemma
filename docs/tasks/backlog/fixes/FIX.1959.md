@@ -6,34 +6,34 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "closing_panel_smoke passes: each closing step moves the bar and names itself; every part that writes at the end is asked"}
+topic_plan: "self"
+fast_check: "closing_panel_smoke"
+deep_check: "tools/quit_probe.gd --fast-exit=1 with the map"
 ---
 
 # FIX.1959 — Closing the game takes 25 s with no sign of progress: show a closing line, and end without taking the drawn world apart
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-26, laptop: "Add some kind of status bar for shutting down the game, right now it just hangs".
+Outcome: a closing line ("Closing Indemma", a bar, the step's words) on screen from the close request to the end, and an end that no longer takes the drawn world apart first. Not in scope: the shader cache itself (PERF.225).
+Constraints: FIX.190 (everything saved before the process ends without the free); the free path (headless, --verbose, INDEMMA_FREE_AT_EXIT=1, the first 15 s) keeps its teardown.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From the close request to the end the window shows the closing line; it is not minimized or frozen without words.
+- On the laptop after a session in play the quit log ends within about 5 s, unless the shader warm-up is still keeping its pipelines (its own limit, 30 s, shown on the line).
+- Command history, live capture, frame log, model history, shader walk and start record are written as before; the GPU monitor's process ends.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+closing_panel_smoke, io_queue_smoke, saved_store_smoke, live_capture_smoke, no_early_open_smoke, architecture_smoke; tools/quit_probe.gd with --fast-exit=1 (map loaded). Live: the user's next close on the laptop, read from the `quit:` lines of the game log.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Laptop, three closes on 2026-12-26 (`quit:` lines): 10.6 s, 29.1 s and 25.2 s. 6.7, 24.7 and 21.0 s of them lie between "the writer closed" and the distant map's mark: the nodes under the playground leaving the tree one by one. 2.7 GB of the game was in swap during the last session, so each cached room had probably to be read back from disk (not measured apart). A further 3.3-3.7 s was the wait for the model reader. FIX.190 skipped the free, not the leaving.
+- The window was minimized first (FIX.190), so nothing could show progress.
+- Now a planned quit draws the line, waits for the shader warm-up, asks the six parts with work at the end (group QuitExit.LEAVERS), closes the writer and ends. Every write in play goes through IoQueue, so a background job cut short leaves no half file.
 
 ## Handoff / resume
 
