@@ -146,12 +146,12 @@ TABLE = 60000
 FAR = 1e9
 
 
-def in_blocks(read, px, py):
+def in_blocks(read, px, py, *more):
     """`read`(x, y) at plan points of any shape, BLOCK of them at a time: `read` takes and gives rows of points, one or several, and each
-    point's numbers are its own."""
+    point's numbers are its own. `more` numbers a point, shaped as the points, go to `read` after x and y."""
     px, py = np.asarray(px, float), np.asarray(py, float)
-    x, y = px.ravel(), py.ravel()
-    parts = [read(x[lo:lo + BLOCK], y[lo:lo + BLOCK]) for lo in range(0, max(x.size, 1), BLOCK)]
+    each = [np.ravel(row) for row in (px, py, *more)]
+    parts = [read(*[row[lo:lo + BLOCK] for row in each]) for lo in range(0, max(px.size, 1), BLOCK)]
     out = parts[0] if len(parts) == 1 else np.concatenate(parts, axis=-1)
     return out.reshape(out.shape[:-1] + px.shape)
 

@@ -133,7 +133,9 @@ TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 def crowned(f, px, py, fl, ce, way):
     """The ceiling brought down to the crown of each framed opening (fields.crowns()), rising away from it at CROWN_SLOPE; at a brow
-    (brow_cuts()) the crown runs on through the whole passage (`way`) and the room in front of it keeps its own ceiling."""
+    (brow_cuts()) the crown runs on through the whole passage (`way`) and the room in front of it keeps its own ceiling. A passage's roof is
+    round from wall to wall at its mouth, springing no lower than its walls do at an opening without a brow (arch_push()); a bare neck's
+    flattens into the farther room's by its crossing."""
     found = brow_cuts(f)
     room = fields.in_blocks(lambda x, y: own_cell(f, x, y), px, py) if any(cut.crown for cut in found) else None
     for (x0, y0, x1, y1), height in getattr(f, "crowns", []):
@@ -143,8 +145,16 @@ def crowned(f, px, py, fl, ce, way):
         round_ = min(wide * CROWN_ROUND, height - fields.CROWN_LEAST * 0.85) * (1.0 - np.sqrt(1.0 - np.minimum(off / wide, 1.0) ** 2))
         for k, cut in enumerate(found):
             if cut.crown == ((x0, y0, x1, y1), height):
+                round_ = np.where(way == k, 0.0, round_)
                 past = np.where(way == k, 0.0, np.where((way < 0) & (room == cut.room), np.inf, past))
         ce = np.minimum(ce, fl + height - round_ + past * fields.CROWN_SLOPE)
+    for k, cut in enumerate(found):
+        mine = way == k
+        d, along = cut.seen(px, py)
+        off = np.minimum(np.abs(along - (cut.lo + cut.hi) / 2.0) / ((cut.hi - cut.lo) / 2.0), 1.0)
+        tall = ce - fl
+        rise = np.clip(tall - fields.CROWN_LEAST * 0.85, 0.0, tall * ARCH_SPRING) * (1.0 if cut.crown else np.clip(d / cut.deep, 0.0, 1.0))
+        ce = np.where(mine, ce - rise * (1.0 - np.sqrt(1.0 - off ** 2)), ce)
     return ce
 
 
@@ -168,13 +178,15 @@ def blended(f, px, py, way=None):
     if shut is not None:
         tall = f.kept("tall", lambda: fields.columns([(room_height(f.place, r),) for r in f.members], 1))[0]
 
-        def own_roof(x, y):
+        others = np.array([cut.other for cut in brow_cuts(f)] + [-1])
+
+        def own_roof(x, y, way):
             out = f.apart(x, y)
-            cell = own_cell(f, x, y)
+            cell = np.where(others[way] >= 0, others[way], own_cell(f, x, y))
             w = np.where(shut[cell].T, 0.0, 1.0 / (out * out + 1.0) ** 2)
             return np.stack([fields.running(w * tall) / fields.running(w), shut[cell].any(axis=1)])
 
-        over, apart = fields.in_blocks(own_roof, *brows.across(brow_cuts(f), px, py, way))
+        over, apart = fields.in_blocks(own_roof, *brows.across(brow_cuts(f), px, py, way), way)
         ce = np.where(apart > 0.0, fl + over, ce)
     return fl, np.minimum(ce, fl + headroom(f, px, py))
 
@@ -742,14 +754,14 @@ WALK_HALF, WALK_TOP = joins.LIP_CLEAR_HALF, joins.LIP_CLEAR_TOP
 
 
 def open_throats(f):
-    """The storey's openings (fields.throats()) without a brow, whose round crown is the walls': a brow's is the passage's own roof."""
+    """The storey's openings (fields.throats()) whose round crown is the walls': a brow's (brow_cuts()) is its passage's own roof (crowned())."""
     under = [(cut.x, cut.y) for cut in brow_cuts(f)]
     return [(upright, box) for upright, box in fields.throats(f.place, f.storey)
             if not any(np.allclose(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), at) for at in under)]
 
 
 def at_openings(f, px, py, nx, ny):
-    """1 in every level way's opening without a brow (fields.throats(), brow_cuts()) on the walls that face each other across it (their normals `nx`, `ny` along the
+    """1 in every level way's opening without a brow (open_throats()) on the walls that face each other across it (their normals `nx`, `ny` along the
     side it crosses), falling to 0 at ARCH_PAST from it: where they lean in to a rounded crown and stand ragged (arch_push())."""
     out = np.zeros(np.shape(px))
     for upright, box in f.kept("throats", lambda: open_throats(f)):
@@ -1343,7 +1355,7 @@ def faces_of(mouths, rings, normals):
             away = mouths.soft[loop[mine]][:, None] - mouths.soft[loop[other]][None, :]
             facing = (away * out[mine][:, None]).sum(axis=2)
             apart = np.abs(np.flatnonzero(mine)[:, None] - np.flatnonzero(other)[None, :])
-            facing[(apart == 1) | (apart == len(loop) - 1)] = 0.0
+            facing[((apart == 1) | (apart == len(loop) - 1)) & over[mine][:, None]] = 0.0
             middle = np.where(facing > 0.0, (away ** 2).sum(axis=2) / (2.0 * np.maximum(facing, 1e-12)), np.inf).min(axis=1)
             room[loop[mine]] = np.minimum(room[loop[mine]], LEAN_SHARE * middle)
     return Faces(normal, bounds, room)
