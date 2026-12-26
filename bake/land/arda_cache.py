@@ -23,7 +23,7 @@ Each key also names the Python, Pillow and numpy versions. An entry keeps the co
 memory beside the pickle and on disk in `<entry>.code.json`), checked on every hit, which hands it to the records running; an entry without one is
 made again. The bytes a bake writes are the same with the cache and without it: every
 entry is a pickle of exact values (PIL images' bytes, floats) and every caller gets a fresh copy (land_stage paints the masks). On disk the
-pickle ends with a SHA-256 digest of its name and bytes."""
+pickle ends with a SHA-256 digest of its name, code record and bytes."""
 from __future__ import annotations
 
 import glob
@@ -129,8 +129,10 @@ def make(rooms, recipe, dem_path, gis_root, margin, pictures):
     return {"fit_report": fit_report, "grid": grid, "small": pictures["small"], "level": level, "ground_mume": ground_mume, "masks": masks}
 
 
-def _checksum(path, blob):
+def _checksum(path, metadata, blob):
     digest = hashlib.sha256(os.path.basename(path).encode())
+    digest.update(len(metadata).to_bytes(8, "big"))
+    digest.update(metadata)
     digest.update(blob)
     return digest.digest()
 
@@ -138,14 +140,15 @@ def _checksum(path, blob):
 def _read(path):
     """Check the disk pickle before admitting it to the process cache."""
     try:
-        with open(path[:-len(".pkl")] + ".code.json") as handle:
-            recorded = json.load(handle)
+        with open(path[:-len(".pkl")] + ".code.json", "rb") as handle:
+            metadata = handle.read()
+        recorded = json.loads(metadata)
         if not isinstance(recorded, dict) or not all(isinstance(v, str) for v in recorded.values()):
             return None
         with open(path, "rb") as handle:
             data = handle.read()
         blob = memoryview(data)[:-32]
-        if _checksum(path, blob) != data[-32:] or not code_ran.hit(recorded):
+        if _checksum(path, metadata, blob) != data[-32:] or not code_ran.hit(recorded):
             return None
         entry = pickle.loads(blob)
     except (OSError, ValueError, TypeError, EOFError, pickle.UnpicklingError, AttributeError, ImportError, IndexError, OverflowError):
@@ -174,12 +177,13 @@ def _fetch(level, key, folder, build):
                 listed = path[:-len(".pkl")] + ".code.json"
                 if os.path.exists(listed):
                     os.remove(listed)
-                for target, data in ((path, blob), (listed, json.dumps(code, sort_keys=True).encode())):
+                metadata = json.dumps(code, sort_keys=True).encode()
+                for target, data in ((path, blob), (listed, metadata)):
                     partial = "%s.%d.part" % (target, os.getpid())
                     with open(partial, "wb") as handle:
                         handle.write(data)
                         if target == path:
-                            handle.write(_checksum(path, data))
+                            handle.write(_checksum(path, metadata, data))
                     os.replace(partial, target)
                 prune(folder, level)
             except OSError as error:
