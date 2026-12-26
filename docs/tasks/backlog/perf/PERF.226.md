@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "shader cache worker"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"measurement": "the first start after the next update holds only for changed and new kinds; its log line gives the count and the seconds"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "the next update's first start on the laptop"
-implementers: ["fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
 stage: "in-progress"
-branch: "fix/perf-226-recompile-only-changed"
-worktree: "perf-shader-cache-writes-1226-d45e63"
-assignment: {"session": "fe32b205-4b57-4341-aefa-1056c65ffa0d", "name": "shader cache worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-shader-cache-writes-1226-d45e63", "branch": "fix/perf-226-recompile-only-changed", "started": "2026-12-26T11:57:50Z"}
+branch: "fix/shader-release-1226"
+worktree: "mume3d-shaderfix-1226"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-shaderfix-1226", "branch": "fix/shader-release-1226", "started": "2026-12-26T16:35:15Z"}
 ---
 
 # PERF.226 — An update recompiles only the shaders it changed: the start holds for those kinds alone
