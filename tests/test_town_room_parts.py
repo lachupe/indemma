@@ -20,8 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MEMOIR, MARQUEE, MAYOR = "mume:13708690", "mume:8414000", "mume:2290925"
 SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
 LANE, SMUGGLERS, YARD = "mume:7308041", "mume:8085904", "mume:16383457"
+OFFICE, WORKSHOP, CHANNEL = "mume:7515738", "mume:12282911", "mume:12054246"
 DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west"),
-         LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east")}
+         LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east"),
+         OFFICE: ("west",), WORKSHOP: ("east",), CHANNEL: ("east", "west")}
 CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
 
 
@@ -54,8 +56,8 @@ class TownRoomParts(unittest.TestCase):
         spots[:, 0] = x * math.cos(lean) + z * math.sin(lean) + own.get("dx", 0.0)
         spots[:, 2] = z * math.cos(lean) - x * math.sin(lean) + own.get("dz", 0.0)
         if line["anchor"] == "wall":
-            self.assertEqual(line["side"], "north")
-            east, north, facing = (line["along"] - 0.5) * parts.CELL, parts.CELL / 2 - line["off"], 180.0
+            out, facing = {"north": (1, 180.0), "south": (-1, 0.0)}[line["side"]]
+            east, north = (line["along"] - 0.5) * parts.CELL, out * (parts.CELL / 2 - line["off"])
         else:
             east, north = np.array(line["at"]) * self.cells[room]
             facing = line["facing"]
@@ -63,8 +65,11 @@ class TownRoomParts(unittest.TestCase):
         x, z = spots[:, 0], spots[:, 2]
         return np.column_stack((east + x * math.cos(turn) + z * math.sin(turn), north + x * math.sin(turn) - z * math.cos(turn), spots[:, 1] + line.get("up", 0.0)))
 
+    def pinned(self, room: str) -> list[dict]:
+        return [line for line in self.rooms[room]["hand"] if "anchor" in line]
+
     def lines(self, room: str, piece: str) -> list[np.ndarray]:
-        found = [self.placed(room, line) for line in self.rooms[room]["hand"] if line["pieces"] == [piece]]
+        found = [self.placed(room, line) for line in self.pinned(room) if line["pieces"] == [piece]]
         self.assertTrue(found, piece)
         return found
 
@@ -86,7 +91,7 @@ class TownRoomParts(unittest.TestCase):
     def test_everything_stands_in_the_room_and_off_the_way_in(self):
         for room, doors in DOORS.items():
             half = self.inside(room)
-            for line in self.rooms[room]["hand"]:
+            for line in self.pinned(room):
                 spots = self.placed(room, line)
                 west = CITY_WALL + 0.1 if room in (SHED, POST) else half[0] + 0.05
                 north = CITY_WALL + 0.1 if room == RUBBISH else half[1] + 0.05
@@ -117,6 +122,33 @@ class TownRoomParts(unittest.TestCase):
             for spots in self.lines(MEMOIR, "town_marble_curve"):
                 tall = np.ptp(spots[:, 2]) * (layout["centre_head_share"] - layout["foot_share"])
                 self.assertGreater(spots[:, 1].min(), tall * wide / high / 2, picture)
+
+    def test_pigeon_holes_line_all_four_walls_and_nothing_overlaps(self):
+        half = self.inside(OFFICE)
+        lined, spans = {"north": 0.0, "east": 0.0, "south": 0.0, "west": 0.0}, []
+        for line in self.pinned(OFFICE):
+            spots = self.placed(OFFICE, line)
+            low, high = spots[:, :2].min(axis=0), spots[:, :2].max(axis=0)
+            for other_low, other_high in spans:
+                self.assertTrue(np.any(low > other_high - 0.03) or np.any(high < other_low + 0.03), line["at"])
+            spans.append((low, high))
+            if line["pieces"] != ["town_pigeon_holes"]:
+                continue
+            side, gap, run = {180.0: ("north", half[1] - high[1], 0), 0.0: ("south", low[1] + half[1], 0),
+                              270.0: ("east", half[0] - high[0], 1), 90.0: ("west", low[0] + half[0], 1)}[line["facing"]]
+            self.assertLess(abs(gap), 0.08, line["at"])
+            self.assertGreater(spots[:, 2].max(), 3.8)
+            lined[side] += high[run] - low[run]
+        for side, run in (("north", 0), ("south", 0), ("east", 1)):
+            self.assertGreater(lined[side], 2 * half[run] - 1.0, side)
+        self.assertGreater(lined["west"], 2 * half[1] - 7.0)
+
+    def test_knives_hang_on_the_wall_and_the_pipe_leaves_it(self):
+        knives, = self.lines(WORKSHOP, "town_knife_wall")
+        self.assertTrue(0.55 <= parts.CELL / 2 - knives[:, 1].max() <= 0.61)
+        pipe, = self.lines(CHANNEL, "town_drain_pipe")
+        self.assertAlmostEqual(parts.CELL / 2 + pipe[:, 1].min(), 1.0, places=2)
+        self.assertAlmostEqual(pipe[:, 2].min(), 0.0, places=3)
 
     def test_furniture_stands_before_the_canvas_and_apart(self):
         half = self.inside(MARQUEE)

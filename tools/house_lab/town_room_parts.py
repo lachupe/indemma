@@ -28,6 +28,12 @@ SHED_WIDE, SHED_HIGH_BACK, SHED_FRONT, SHED_EAVE = 6.0, 4.15, 3.25, 0.25
 SHED_REAR, SHED_FACE = -2.85, 1.35
 SHED_DOOR, SHED_LINTEL, SHED_FOOT = 2.8, 2.4, 0.4
 WEATHERED, STONE, IRON, SHINGLE = (0.2, 0.15, 0.1), (0.3, 0.29, 0.27), (0.03, 0.03, 0.035), (0.13, 0.11, 0.09)
+HOLES_WIDE, HOLES_HIGH, HOLES_DEEP, COLUMNS, SHELVES, HOLES_BOARD = 2.0, 3.85, 0.32, 8, 13, 0.024
+PAPERS = ((0.62, 0.57, 0.45), (0.52, 0.45, 0.32), (0.68, 0.64, 0.54), (0.38, 0.29, 0.19))
+KNIVES_WIDE, KNIVES_HIGH, KNIVES_ROW = 3.2, 1.5, 9
+BLADE, EDGE, GRIPS = (0.42, 0.44, 0.47), (0.62, 0.64, 0.67), ((0.12, 0.07, 0.04), (0.2, 0.17, 0.13), (0.05, 0.045, 0.045))
+PIPE_OUT, PIPE_HIGH, PIPE_BORE, PIPE_WALL = 0.42, 1.25, 0.1, 0.035
+LEAD, SEWAGE, STAIN = (0.13, 0.13, 0.125), (0.15, 0.12, 0.055), (0.2, 0.19, 0.14)
 BOARD, INK = (0.55, 0.49, 0.36), (0.09, 0.06, 0.05)
 
 
@@ -297,8 +303,103 @@ def coach_shed(name: str) -> Maker:
     return made
 
 
+def pigeon_holes(name: str) -> Maker:
+    made = Maker(name)
+    half, foot, head = HOLES_WIDE / 2, 0.12, HOLES_HIGH - 0.1
+    made.patch([(-half, 0.0, 0.01), (half, 0.0, 0.01), (half, HOLES_HIGH, 0.01), (-half, HOLES_HIGH, 0.01)], (0.0, 0.0, 1.0), tuple(c * 0.4 for c in OAK))
+    made.block((-half, 0.0, 0.0), (half, foot, HOLES_DEEP + 0.02), OAK)
+    made.block((-half, head, 0.0), (half, HOLES_HIGH, HOLES_DEEP + 0.03), OAK)
+    wide, high = HOLES_WIDE / COLUMNS, (head - foot) / SHELVES
+    for column in range(COLUMNS + 1):
+        x = -half + column * wide
+        made.block((max(x - HOLES_BOARD / 2, -half), foot, 0.0), (min(x + HOLES_BOARD / 2, half), head, HOLES_DEEP), OAK)
+    for row in range(1, SHELVES):
+        y = foot + row * high
+        made.block((-half + HOLES_BOARD / 4, y - HOLES_BOARD / 2, 0.0), (half - HOLES_BOARD / 4, y + HOLES_BOARD / 2, HOLES_DEEP - 0.012), OAK)
+
+    def paper(x0, x1, y0, y1, z, tone) -> None:
+        shade = made.shaded(tone, 0.14)
+        made.patch([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], (0.0, 0.0, 1.0), shade)
+        made.patch([(x0, y1, 0.06), (x1, y1, 0.06), (x1, y1, z), (x0, y1, z)], (0.0, 1.0, 0.0), shade)
+
+    for column in range(COLUMNS):
+        for row in range(SHELVES):
+            left, floor = -half + column * wide + 0.02, foot + row * high + HOLES_BOARD / 2
+            stuffed = made.rng.random()
+            if stuffed < 0.22:
+                continue
+            if stuffed < 0.4:
+                size = made.rng.uniform(0.1, 0.17)
+                at = left + made.rng.uniform(0.0, wide - 0.04 - size)
+                made.block((at, floor, 0.05), (at + size, floor + size * 0.75, HOLES_DEEP - 0.03), PAPERS[3], 0.2)
+                paper(at + size * 0.45, at + size * 0.55, floor, floor + size * 0.75 + 0.004, HOLES_DEEP - 0.026, ROPE)
+                continue
+            level = floor
+            for _letter in range(made.rng.randint(2, 4)):
+                thick, size = made.rng.uniform(0.012, 0.035), made.rng.uniform(0.13, wide - 0.05)
+                at = left + made.rng.uniform(0.0, wide - 0.045 - size)
+                paper(at, at + size, level, level + thick, HOLES_DEEP - 0.05 + made.rng.uniform(0.0, 0.07), PAPERS[made.rng.randrange(3)])
+                level += thick + 0.002
+    return made
+
+
+def knife_wall(name: str) -> Maker:
+    made = Maker(name)
+    half = KNIVES_WIDE / 2
+    for low, high in pairwise(np.linspace(0.0, KNIVES_HIGH, 7)):
+        made.block((-half, low + 0.004, 0.0), (half, high - 0.004, 0.035), WEATHERED, 0.16)
+    for x in (-half + 0.12, half - 0.12):
+        made.block((x - 0.05, 0.0, 0.03), (x + 0.05, KNIVES_HIGH, 0.055), OAK)
+    for row, top in enumerate((KNIVES_HIGH - 0.12, KNIVES_HIGH / 2 - 0.02)):
+        made.block((-half + 0.2, top - 0.2, 0.03), (half - 0.2, top - 0.15, 0.075), IRON)
+        for index in range(KNIVES_ROW):
+            x = -half + 0.36 + index * (KNIVES_WIDE - 0.72) / (KNIVES_ROW - 1)
+            long, wide = made.rng.uniform(0.2, 0.4), made.rng.uniform(0.028, 0.055)
+            grip, neck = GRIPS[made.rng.randrange(3)], top - 0.13
+            curve = made.rng.choice((0.0, 0.0, 0.03)) if row else 0.0
+            made.block((x - 0.016, neck, 0.078), (x + 0.016, neck + 0.12, 0.11), grip, 0.2)
+            made.block((x - wide * 0.9, neck - 0.016, 0.076), (x + wide * 0.9, neck, 0.112), IRON)
+            root, bend, tip = neck - 0.016, neck - long * 0.7, neck - long
+            back, edge, spine = x - wide / 2, x + wide / 2, x - wide * 0.1
+            for near, far, tone, way in ((back, spine, BLADE, -0.35), (spine, edge, EDGE, 0.35)):
+                side = -1.0 if near == back else 1.0
+                out, middle = (back, spine) if side < 0 else (edge, spine)
+                made.patch([(out, root, 0.09), (middle, root, 0.1), (middle, bend, 0.1), (out, bend, 0.09)], (way, 0.0, 1.0), tone)
+                made.patch([(out, bend, 0.09), (middle, bend, 0.1), (x + curve, tip, 0.09)], (way, -0.1, 1.0), tone)
+    return made
+
+
+def drain_pipe(name: str) -> Maker:
+    made = Maker(name)
+    rim, sides = PIPE_BORE + PIPE_WALL, 12
+    turns = [math.tau * k / sides for k in range(sides + 1)]
+    ways = [np.array((math.cos(t), math.sin(t), 0.0)) for t in turns]
+    middle = np.array((0.0, PIPE_HIGH, 0.0))
+    for p, q in pairwise(ways):
+        for reach, near, far, sign in ((rim, 0.0, PIPE_OUT, 1.0), (rim + 0.05, 0.0, 0.05, 1.0), (PIPE_BORE, 0.05, PIPE_OUT, -1.0)):
+            ends = [middle + p * reach + (0.0, 0.0, near), middle + q * reach + (0.0, 0.0, near), middle + q * reach + (0.0, 0.0, far), middle + p * reach + (0.0, 0.0, far)]
+            made.smooth(ends, [p * sign, q * sign, q * sign, p * sign], [LEAD] * 4)
+        for inner, outer, z in ((PIPE_BORE, rim, PIPE_OUT), (rim, rim + 0.05, 0.05)):
+            made.patch([middle + p * inner + (0.0, 0.0, z), middle + p * outer + (0.0, 0.0, z), middle + q * outer + (0.0, 0.0, z), middle + q * inner + (0.0, 0.0, z)], (0.0, 0.0, 1.0), LEAD)
+        made.patch([middle + (0.0, 0.0, 0.05), middle + p * PIPE_BORE + (0.0, 0.0, 0.05), middle + q * PIPE_BORE + (0.0, 0.0, 0.05)], (0.0, 0.0, 1.0), INK)
+    low = PIPE_HIGH - PIPE_BORE
+    made.patch([(-0.05, low + 0.02, 0.05), (0.05, low + 0.02, 0.05), (0.05, low + 0.02, PIPE_OUT), (-0.05, low + 0.02, PIPE_OUT)], (0.0, 1.0, 0.0), SEWAGE)
+
+    def fall(t):
+        return np.array((0.0, (low + 0.02) * (1.0 - t * t), PIPE_OUT + 0.24 * t)), 0.05 - 0.018 * t
+
+    for s, t in pairwise(np.linspace(0.0, 1.0, 9)):
+        (a, wide), (b, thin) = fall(s), fall(t)
+        ring = [np.array((math.cos(k * math.tau / 6), 0.0, math.sin(k * math.tau / 6))) for k in range(7)]
+        for p, q in pairwise(ring):
+            made.smooth([a + p * wide, a + q * wide, b + q * thin, b + p * thin], [p, q, q, p], [made.shaded(SEWAGE, 0.12)] * 4)
+    for x0, x1, foot in ((-0.17, -0.04, 0.35), (-0.04, 0.08, 0.0), (0.08, 0.19, 0.55)):
+        made.patch([(x0, foot, LAYER), (x1, foot + 0.06, LAYER), (x1, low - 0.02, LAYER), (x0, low - 0.02, LAYER)], (0.0, 0.0, 1.0), STAIN)
+    return made
+
+
 PARTS = {"memoir-marble-curve": marble_curve, "marquee-canvas-corner": canvas_corner, "mayor-red-pattern": red_pattern, "marquee-hammock-stand": hammock_stand,
-         "tharbad-coach-shed": coach_shed}
+         "tharbad-coach-shed": coach_shed, "tharbad-pigeon-holes": pigeon_holes, "tharbad-knife-wall": knife_wall, "tharbad-drain-pipe": drain_pipe}
 
 
 def main() -> None:
