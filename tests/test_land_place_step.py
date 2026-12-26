@@ -53,6 +53,7 @@ class Step(unittest.TestCase):
         zero = np.zeros((40, 40, 4), np.uint8).tobytes()
         layers = {**dict.fromkeys(far_rasters.LAYERS, zero), "roads": roads.tobytes(), "offsets": bytes([128]) * len(zero)}
         meta = {"west": -4, "north": 4, "width": 40, "height": 40, "mask_texels": 1}
+        layers[far_rasters.MASK] = bytes(far_rasters.mask_bytes(40, 40, 1))
         far_rasters.put(store, meta, layers, lambda *_: None)
         with store.tx() as tx:
             for key in TILES:
