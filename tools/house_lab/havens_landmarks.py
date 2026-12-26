@@ -28,6 +28,16 @@ GLASS_BLUE = "6ca6c1"
 GLASS_GREEN = "68a378"
 GLASS_AMBER = "c88a42"
 WINE = "6a2832"
+WATER_CLEAR = "4d9fb5"
+SLATE = "4c5c6a"
+SLATE_DARK = "2b3842"
+GOLD = "e0b84c"
+GOLD_DARK = "a88228"
+IRON = "3a4046"
+SILVER = "dce4ea"
+SEAWEED = "2f664b"
+NET_CORD = "b9ad94"
+CORK = "9c7248"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -141,10 +151,103 @@ def observatory_lab_drape() -> MeshBuilder:
     return mesh
 
 
+def osse_well() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.16, 0.0), 1.48, 1.48, MARBLE_TRIM, 8)
+    _ring_wall(mesh, 0.16, 0.96, 0.98, 1.24, 8, MARBLE)
+    _ring_wall(mesh, 0.96, 1.06, 0.94, 1.30, 8, MARBLE_TRIM)
+    _cylinder(mesh, (0.0, 0.14, 0.0), (0.0, 0.88, 0.0), 0.98, 0.98, WATER_CLEAR, 8)
+    for sx in (-1.12, 1.12):
+        _cylinder(mesh, (sx, 1.04, 0.0), (sx, 2.74, 0.0), 0.11, 0.095, MARBLE, 10)
+        _box(mesh, sx - 0.15, 2.72, -0.15, sx + 0.15, 2.84, 0.15, MARBLE_TRIM)
+    _box(mesh, -1.36, 2.82, -0.78, 1.36, 2.94, 0.78, MARBLE_TRIM)
+    _box(mesh, -1.42, 2.94, -0.72, 1.42, 3.12, 0.72, SLATE)
+    _box(mesh, -1.24, 3.12, -0.44, 1.24, 3.28, 0.44, SLATE)
+    _box(mesh, -1.06, 3.28, -0.14, 1.06, 3.38, 0.14, BRASS)
+    _cylinder(mesh, (-1.12, 2.24, 0.0), (1.12, 2.24, 0.0), 0.036, 0.036, BRASS_DARK, 8)
+    _cylinder(mesh, (1.12, 2.24, 0.0), (1.36, 2.24, 0.0), 0.028, 0.028, BRASS, 8)
+    _cylinder(mesh, (1.36, 2.24, 0.0), (1.36, 1.98, 0.0), 0.025, 0.025, BRASS, 8)
+    _cylinder(mesh, (0.0, 2.24, 0.0), (0.0, 1.40, 0.0), 0.018, 0.018, BRASS_DARK, 6)
+    _cylinder(mesh, (0.0, 1.14, 0.0), (0.0, 1.44, 0.0), 0.14, 0.17, WOOD, 10)
+    _ring_wall(mesh, 1.36, 1.42, 0.155, 0.18, 10, BRASS)
+    return mesh
+
+
+def old_statue_plaque() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.22, 0.0), 1.38, 1.38, MARBLE_TRIM, 8)
+    _cylinder(mesh, (0.0, 0.22, 0.0), (0.0, 0.44, 0.0), 1.14, 1.14, MARBLE, 8)
+    _box(mesh, -0.62, 0.44, -0.62, 0.62, 1.86, 0.62, MARBLE)
+    _box(mesh, -0.72, 1.86, -0.72, 0.72, 2.02, 0.72, MARBLE_TRIM)
+    _box(mesh, -0.38, 0.88, 0.60, 0.38, 1.46, 0.65, GOLD_DARK)
+    _box(mesh, -0.33, 0.93, 0.62, 0.33, 1.41, 0.68, GOLD)
+    _cylinder(mesh, (0.0, 2.02, 0.0), (0.0, 3.18, 0.0), 0.44, 0.28, MARBLE, 10)
+    _cylinder(mesh, (0.0, 3.14, 0.0), (0.0, 3.84, 0.0), 0.28, 0.34, MARBLE, 10)
+    _box(mesh, -0.42, 3.56, -0.22, 0.42, 3.86, 0.20, MARBLE_TRIM)
+    _cylinder(mesh, (0.0, 3.84, 0.0), (0.0, 3.98, 0.0), 0.11, 0.10, MARBLE, 8)
+    _octa_cluster(mesh, (0.0, 4.16, 0.0), 0.17, 0.21, 0.18, MARBLE)
+    _ring_wall(mesh, 4.24, 4.30, 0.13, 0.175, 10, GOLD)
+    _cylinder(mesh, (-0.36, 3.66, 0.02), (-0.22, 3.24, 0.22), 0.085, 0.07, MARBLE, 8)
+    _cylinder(mesh, (0.36, 3.66, 0.04), (0.40, 3.36, 0.18), 0.085, 0.07, MARBLE, 8)
+    _cylinder(mesh, (0.40, 2.02, 0.18), (0.40, 4.46, 0.18), 0.032, 0.032, GOLD_DARK, 8)
+    _octa_cluster(mesh, (0.40, 4.54, 0.18), 0.12, 0.14, 0.12, GOLD)
+    return mesh
+
+
+def swordfish_sign() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -0.22, 0.0, -0.22, 0.22, 0.22, 0.22, MARBLE_TRIM)
+    _cylinder(mesh, (0.0, 0.20, 0.0), (0.0, 3.36, 0.0), 0.055, 0.048, IRON, 8)
+    _octa_cluster(mesh, (0.0, 3.44, 0.0), 0.08, 0.10, 0.08, BRASS)
+    _cylinder(mesh, (0.0, 3.12, 0.0), (1.24, 3.12, 0.0), 0.035, 0.030, IRON, 8)
+    _cylinder(mesh, (0.0, 2.52, 0.0), (0.60, 3.12, 0.0), 0.026, 0.026, IRON, 8)
+    for hx in (0.42, 1.04):
+        _cylinder(mesh, (hx, 2.74, 0.0), (hx, 3.12, 0.0), 0.018, 0.018, IRON, 6)
+    _box(mesh, 0.28, 2.00, -0.045, 1.18, 2.76, 0.045, IRON)
+    _box(mesh, 0.33, 2.05, -0.052, 1.13, 2.71, 0.052, SLATE_DARK)
+    _cylinder(mesh, (0.37, 2.14, 0.0), (0.50, 2.24, 0.0), 0.030, 0.028, BRASS_DARK, 8)
+    _cylinder(mesh, (0.44, 2.34, 0.0), (0.60, 2.12, 0.0), 0.028, 0.028, BRASS, 8)
+    _cylinder(mesh, (0.48, 2.22, 0.0), (1.06, 2.64, 0.0), 0.062, 0.018, SILVER, 8)
+    for sz in (-0.055, 0.055):
+        _cylinder(mesh, (0.54, 2.16, sz), (0.72, 2.48, sz), 0.024, 0.020, SEAWEED, 6)
+        _cylinder(mesh, (0.68, 2.52, sz), (0.86, 2.32, sz), 0.022, 0.018, SEAWEED, 6)
+        _cylinder(mesh, (0.84, 2.34, sz), (1.00, 2.62, sz), 0.022, 0.016, SEAWEED, 6)
+    return mesh
+
+
+def drying_nets() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for px in (-2.15, 0.0, 2.15):
+        _box(mesh, px - 0.12, 0.0, -0.52, px + 0.12, 0.10, 0.52, WOOD_DARK)
+        _cylinder(mesh, (px, 0.08, 0.0), (px, 2.44, 0.0), 0.072, 0.064, WOOD, 8)
+        for sz in (-0.42, 0.42):
+            _cylinder(mesh, (px, 0.08, sz), (px, 0.86, 0.0), 0.042, 0.038, WOOD, 6)
+    _cylinder(mesh, (-2.30, 2.36, 0.0), (2.30, 2.36, 0.0), 0.055, 0.055, WOOD_DARK, 8)
+    _cylinder(mesh, (-2.15, 0.42, 0.0), (2.15, 0.42, 0.0), 0.038, 0.038, WOOD, 8)
+    for bx0, bx1 in ((-2.15, 0.0), (0.0, 2.15)):
+        xm = 0.5 * (bx0 + bx1)
+        for row_y, sag, bow in ((2.02, 0.14, 0.12), (1.56, 0.18, 0.16), (1.10, 0.16, 0.12), (0.68, 0.12, 0.08)):
+            _cylinder(mesh, (bx0, row_y, 0.0), (xm, row_y - sag, bow), 0.022, 0.022, NET_CORD, 6)
+            _cylinder(mesh, (xm, row_y - sag, bow), (bx1, row_y, 0.0), 0.022, 0.022, NET_CORD, 6)
+            _cylinder(mesh, (bx0, row_y, 0.0), (xm, row_y - sag, -bow), 0.020, 0.020, NET_CORD, 6)
+            _cylinder(mesh, (xm, row_y - sag, -bow), (bx1, row_y, 0.0), 0.020, 0.020, NET_CORD, 6)
+        for u in (0.25, 0.5, 0.75):
+            ux = bx0 + u * (bx1 - bx0)
+            uz = 0.14 * (1.0 - abs(2.0 * u - 1.0))
+            _cylinder(mesh, (ux, 2.36, 0.0), (ux, 0.42, uz), 0.018, 0.018, NET_CORD, 6)
+            _cylinder(mesh, (ux, 2.36, 0.0), (ux, 0.42, -uz), 0.018, 0.018, NET_CORD, 6)
+            _cylinder(mesh, (ux, 0.44, uz), (ux, 0.54, uz), 0.038, 0.038, CORK, 6)
+    return mesh
+
+
 PARTS = {
     "observatory-planter-tree": observatory_planter_tree,
     "observatory-telescope": observatory_telescope,
     "observatory-lab-drape": observatory_lab_drape,
+    "osse-well": osse_well,
+    "old-statue-plaque": old_statue_plaque,
+    "swordfish-sign": swordfish_sign,
+    "drying-nets": drying_nets,
 }
 
 

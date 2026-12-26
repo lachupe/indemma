@@ -15,6 +15,11 @@ from bake.shared.grid import CELL_UNITS
 from tools.house_lab import havens_landmarks, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
+VALID_STAND_IN_SHAPES = {
+    "broadleaf", "conifer", "bush", "tuft", "rock", "log", "mound", "wall", "fence",
+    "door_leaf", "arch", "house", "tower", "tent", "ship", "deck", "post", "panel", "item", "block",
+}
+H1_PARTS = {"observatory-planter-tree", "observatory-telescope", "observatory-lab-drape"}
 
 
 def _room_keys(wanted: set[str]) -> dict[str, str]:
@@ -89,6 +94,8 @@ class HarlondLandmarksTest(unittest.TestCase):
                 self.assertIn(res_key, stand_ins, res_key)
                 si = stand_ins[res_key]
                 self.assertEqual(si[0], row["stand_in"], name)
+                if name not in H1_PARTS:
+                    self.assertIn(row["stand_in"], VALID_STAND_IN_SHAPES, name)
                 np.testing.assert_allclose(si[1], low, atol=0.001, err_msg=name)
                 np.testing.assert_allclose(si[2], high - low, atol=0.001, err_msg=name)
                 self.assertEqual(si[3], hashlib.sha256(raw).hexdigest()[:16], name)
@@ -125,6 +132,45 @@ class HarlondLandmarksTest(unittest.TestCase):
             self.assertFalse(overlaps_stair, item)
             overlaps_arrival = abs(x - 1.65) < w_rot * 0.5 + 0.5 and abs(y - (-0.11)) < d_rot * 0.5 + 0.5
             self.assertFalse(overlaps_arrival, item)
+
+    def test_h2_plaza_and_street_icons(self):
+        keys = _room_keys({"1669", "108329", "1658", "1665"})
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+
+        expected = {
+            "1669": ("well", ["havens_osse_well"]),
+            "108329": ("statue", ["havens_old_statue_plaque"]),
+            "1658": ("sign_trade", ["havens_swordfish_sign"]),
+            "1665": ("clothesline", ["havens_drying_nets", "havens_drying_nets"]),
+        }
+        for rid, (sup, pieces) in expected.items():
+            entry = readings[keys[rid]]
+            self.assertEqual(overlay_check.patch_error(entry), "", rid)
+            self.assertIn(sup, entry.get("suppress", []), rid)
+            hand = entry.get("hand", [])
+            self.assertEqual([item["pieces"][0] for item in hand], pieces, rid)
+            for item in hand:
+                self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
+                kind_pieces = rules[item["prop"]]["pieces"]
+                self.assertEqual(len(kind_pieces), 1, item)
+                first = kind_pieces[0]
+                self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
+                row = catalogue[item["pieces"][0]]
+                self.assertIn(row["stand_in"], VALID_STAND_IN_SHAPES, item)
+                self.assertAlmostEqual(item["height"], row["height"], places=3)
+                yaw = math.radians(float(item.get("facing", 0.0)))
+                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
+                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
+                x, y = item["at"]
+                self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                if rid == "108329":
+                    self.assertGreater(math.hypot(x - 5.8, y - 6.46), 3.0, item)
+                if rid == "1665":
+                    self.assertGreater(abs(y) - d_rot * 0.5, 1.8, item)
 
 
 if __name__ == "__main__":

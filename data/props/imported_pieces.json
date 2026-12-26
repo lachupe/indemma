@@ -16377,6 +16377,50 @@
 			"kit": "havens-landmarks-1226",
 			"item": 3,
 			"what": "draped alchemical laboratory bench with glass flasks and stacked timber wine rack for A Cluttered Observatory (1704)"
+		},
+		"havens_osse_well": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/havens_landmarks/osse-well.glb",
+			"width": 2.96,
+			"depth": 2.96,
+			"height": 3.38,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 4,
+			"what": "large marble Elven wellhead with clear fresh water and slate canopy for Osse's Well (1669)"
+		},
+		"havens_old_statue_plaque": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/havens_landmarks/old-statue-plaque.glb",
+			"width": 2.76,
+			"depth": 2.76,
+			"height": 4.68,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 5,
+			"what": "central Elven marble statue with raised golden plaque mounted on the base for An Old Statue (108329)"
+		},
+		"havens_swordfish_sign": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/havens_landmarks/swordfish-sign.glb",
+			"width": 1.46,
+			"depth": 0.44,
+			"height": 3.54,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 6,
+			"what": "wrought-iron hanging shop sign with a gleaming sword entangled in seaweed for Old Ropemaker's Street (1658)"
+		},
+		"havens_drying_nets": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/havens_landmarks/drying-nets.glb",
+			"width": 4.6,
+			"depth": 1.04,
+			"height": 2.44,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 7,
+			"what": "pale-timber drying frames draped with web-like fishing nets and cork floats for Spider Yard (1665)"
 		}
 	}
 }
