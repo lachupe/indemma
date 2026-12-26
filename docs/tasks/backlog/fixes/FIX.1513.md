@@ -10,11 +10,12 @@ verification: {"scenario": "with Discovery on and the way not found nothing of t
 topic_plan: "self"
 fast_check: "covered_side_leaf_smoke"
 deep_check: "pictures of the eight ways"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/546-green-banks-separator-1226"
 worktree: "mume3d-bf-546"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/546-green-banks-separator-1226", "started": "2026-12-26T00:15:59Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "770d1556f330", "verdict": "land", "check": ["covered_side_leaf_smoke"], "remaining": "tests only; four own-room views missing; five house-model doors hang on the covered face", "source": "storage/topics/bugfixing-1224b/review-independent-546-1513.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1513 — A hidden door's leaf comes through into the room it is secret from
@@ -66,3 +67,15 @@ Checked 2026-12-24 (refix): no new code. The fix 73aa92bafe (with ddb47d543a, e6
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing), main 56b35d0fab, code already on main: all named checks passed on the rented machine, none cached or skipped by name (13 of 13; tmp-1513-checks-1225-1225-052524-179631): test_leaf_seat, test_edges_door_look, covered_side_leaf_smoke and the ten other smokes. Pictures with Discovery on and the ways unfound, from above, of 34334, 4029, 3916, 115474, 8309, 5940, 17068, 1048 (storage/topics/bugfixing-1224b/1513-sheet.png): no leaf stands out into the covered room. Not pictured: the same ways from the other room, at eye height. Proposed for closing by someone other than this session.
+
+## Independent review 2026-12-26 · 770d1556f330 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 770d1556f330
+- verdict: land
+- check: covered_side_leaf_smoke
+- remaining: tests only; four own-room views missing; five house-model doors hang on the covered face
+- source: storage/topics/bugfixing-1224b/review-independent-546-1513.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
