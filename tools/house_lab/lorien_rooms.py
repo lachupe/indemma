@@ -21,6 +21,10 @@ CORD, LEATHER, HONEY, CHERRY = srgb_hex("#8a7d62"), srgb_hex("#5c4a36"), srgb_he
 STONES = tuple(srgb_hex(code) for code in ("#9c9a90", "#8b8a82", "#aaa89c", "#7f7e77"))
 GREEN_CLOTH = srgb_hex("#5f7a5a")
 DYES = tuple(srgb_hex(code) for code in ("#4e7a49", "#3f6190", "#cfae45", "#e6e3d8", "#8f9496", "#86466a", "#a4523c"))
+EARTH, EARTH_DARK = srgb_hex("#a89a78"), srgb_hex("#8f8263")
+TURF = tuple(srgb_hex(code) for code in ("#66713f", "#717c46", "#5c6839"))
+GOLD_BLOOM, WHITE_BLOOM, PALE_BLOOM = srgb_hex("#d8b445"), srgb_hex("#ece9dc"), srgb_hex("#c9d6ae")
+GARDEN, PATH_HIGH = 7.3, 0.035
 BASE_HIGH, HARP_HIGH = 0.32, 2.6
 PAD_ACROSS, PAD_HIGH = 3.4, 0.06
 TRUNK_HIGH, DAIS_HIGH = 7.75, 0.15
@@ -244,12 +248,101 @@ def dye_buckets() -> WatertightMesh:
     return mesh
 
 
+def bend(near: float, far: float, start: float, sweep: float, count: int = 18) -> list[tuple[float, float]]:
+    spots = []
+    for k in range(count + 1):
+        r, turn = near + (far - near) * k / count, start + sweep * k / count
+        spots.append((r * math.cos(turn), r * math.sin(turn)))
+    return spots
+
+
+def path_strip(mesh: WatertightMesh, spots: list[tuple[float, float]], wide: float, high: float) -> None:
+    line = np.array(spots)
+    along = np.gradient(line, axis=0)
+    across = np.stack([-along[:, 1], along[:, 0]], axis=1) / np.linalg.norm(along, axis=1)[:, None] * wide / 2
+    rings = [[at(x - ax, -0.03, z - az), at(x - ax * 0.8, high, z - az * 0.8), at(x + ax * 0.8, high, z + az * 0.8), at(x + ax, -0.03, z + az)] for (x, z), (ax, az) in zip(line, across, strict=True)]
+    mesh.add_loft(rings, lambda s, i: EARTH if i == 1 else EARTH_DARK, closed_caps=True)
+
+
+def flower(mesh: WatertightMesh, rng: random.Random, x: float, z: float, tone: np.ndarray) -> None:
+    mesh.add_octa_cluster(at(x, 0.05, z), rng.uniform(0.3, 0.42), 0.09, rng.uniform(0.3, 0.42), rng.choice(TURF), yaw=rng.uniform(0.0, math.pi))
+    first = rng.uniform(0.0, math.tau)
+    for k in range(4):
+        turn, out = first + k * math.tau / 4 + rng.uniform(-0.5, 0.5), rng.uniform(0.08, 0.3)
+        mesh.add_octa_cluster(at(x + out * math.cos(turn), rng.uniform(0.13, 0.2), z + out * math.sin(turn)), 0.1, 0.04, 0.1, tone, yaw=rng.uniform(0.0, math.pi))
+
+
+def garden(name: str, paths: list[tuple[list[tuple[float, float]], float]], tone: Callable, step: float) -> WatertightMesh:
+    mesh, rng = WatertightMesh(), random.Random(name)
+    for k, (line, wide) in enumerate(paths):
+        path_strip(mesh, line, wide, PATH_HIGH - 0.0015 * k)
+    trodden = [(np.array(line), wide) for line, wide in paths]
+    for across in np.arange(-GARDEN, GARDEN, step):
+        for down in np.arange(-GARDEN, GARDEN, step):
+            x, z = across + rng.uniform(0.1, 0.9) * step, down + rng.uniform(0.1, 0.9) * step
+            if math.hypot(x, z) > GARDEN - 0.2 - 0.5 * rng.random() or any(np.hypot(line[:, 0] - x, line[:, 1] - z).min() < wide / 2 + 0.2 for line, wide in trodden):
+                continue
+            flower(mesh, rng, x, z, tone(rng, x, z))
+    return mesh
+
+
+def garden_knot() -> WatertightMesh:
+    ring = [(bend(r, r, 0.0, math.tau, 40), wide) for r, wide in ((6.2, 0.5), (3.4, 0.45), (0.75, 1.48))]
+    bows = [(bend(1.4, 6.0, math.tau * k / 6, side * math.tau / 6, 16), 0.42) for k in range(6) for side in (-1.0, 1.0)]
+    ways = [(bend(6.2, 7.3, turn, 0.0, 3), 0.8) for turn in (0.0, -math.pi / 2)]
+
+    def tone(rng: random.Random, x: float, z: float) -> np.ndarray:
+        band = 0 if math.hypot(x, z) < 3.4 else 1 if math.hypot(x, z) < 6.2 else 2
+        cell = int((math.atan2(z, x) + math.tau) / (math.tau / 12) + 0.5)
+        return (WHITE_BLOOM, GOLD_BLOOM, PALE_BLOOM)[(band + cell) % 2 if band < 2 else 2 * (rng.random() < 0.5)]
+
+    return garden("garden-knot", ring + bows + ways, tone, 0.6)
+
+
+def garden_fields() -> WatertightMesh:
+    arms = [(bend(0.4, 7.3, math.tau * k / 8 - 1.15, 1.15, 22), 0.7 if k % 2 == 0 else 0.42) for k in range(8)]
+    loops = [(bend(4.3, 4.3, 0.0, math.tau, 36), 0.4), (bend(0.4, 0.4, 0.0, math.tau, 12), 0.9)]
+
+    def tone(rng: random.Random, x: float, z: float) -> np.ndarray:
+        r = math.hypot(x, z)
+        turn = math.atan2(z, x) + 1.15 - 1.15 * (r - 0.4) / 6.9
+        field = int((turn + 2 * math.tau) / (math.tau / 8)) + (r > 4.3)
+        return (GOLD_BLOOM, WHITE_BLOOM, GOLD_BLOOM, PALE_BLOOM)[field % 4]
+
+    return garden("garden-fields", arms + loops, tone, 0.6)
+
+
+def knoll(name: str, wide: float, high: float, steps: int, across: float, run: float) -> WatertightMesh:
+    mesh, rng = WatertightMesh(), random.Random(name)
+    sides, half, foot = 22, across / 2, wide - 0.1
+    crest = foot - run * steps
+    rough = [rng.uniform(0.95, 1.02) for _ in range(sides)]
+    rings = ((wide, -0.05), (foot, 0.0), ((foot + crest) / 2, high * 0.47), (crest + 0.08, high * 0.9), (crest * 0.72, high * 0.99), (0.0, high))
+    tones = [[TURF[0] * rng.uniform(0.95, 1.06) for _ in range(sides)] for _ in rings]
+    mesh.add_loft([[at(max(r, 0.02) * rough[k] * math.cos(math.tau * k / sides), y, max(r, 0.02) * rough[k] * math.sin(math.tau * k / sides)) for k in range(sides)] for r, y in rings],
+                  lambda s, i: tones[s][i % sides], closed_caps=True)
+    for k in range(steps):
+        top, near, deep = high * (k + 1) / steps + 0.04, foot + run * (0.75 - k), run + (0.9 if k == steps - 1 else 0.0)
+        mesh.add_box(-half, max(-0.05, top - 0.4), near - deep, half, top - 0.05, near, MARBLE_SHADE, MARBLE_MID)
+        mesh.add_box(-half - 0.04, top - 0.05, near - deep - 0.02, half + 0.04, top, near + 0.04, MARBLE_MID, MARBLE_LIT)
+    return mesh
+
+
+def hill_stair() -> WatertightMesh:
+    return knoll("hill-stair", 2.8, 1.26, 7, 1.5, 0.27)
+
+
+def hill_steps() -> WatertightMesh:
+    return knoll("hill-steps", 1.7, 0.45, 3, 1.3, 0.32)
+
+
 PARTS = {"marble-harp": (marble_harp, 0.45), "harp-statue": (harp_statue, 0.4), "bronze-bells": (bronze_bells, 0.7), "bonfire-stones": (bonfire_stones, 0.92),
-         "twin-thrones": (twin_thrones, 0.6), "instrument-screen": (instrument_screen, 0.6), "armour-shelf": (armour_shelf, 0.5), "dye-buckets": (dye_buckets, 0.6)}
+         "twin-thrones": (twin_thrones, 0.6), "instrument-screen": (instrument_screen, 0.6), "armour-shelf": (armour_shelf, 0.5), "dye-buckets": (dye_buckets, 0.6),
+         "garden-knot": (garden_knot, 0.95), "garden-fields": (garden_fields, 0.95), "hill-stair": (hill_stair, 0.6), "hill-steps": (hill_steps, 0.6)}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Models the single pieces of eight rooms of Caras Galadhon (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the single pieces of the rooms of Caras Galadhon (docs/current/house-parts.md)")
     parser.add_argument("--out", default=str(FOLDER))
     out = Path(parser.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)

@@ -149,6 +149,9 @@ In the same table `laid` names the rooms whose floor, walls and rails are parts 
 | `lorien_instrument_screen` | north and west side of the Flet of the Bards 22528; an open flet has no wall to hang them on |
 | `lorien_armour_shelf` | south and east edge of the Flet of the Armourers 21983 |
 | `lorien_dye_buckets` | the back of the Tailors' Flet 22028, away from the ladder |
+| `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: paths 3.5 cm high in a knot and in winding arms, with beds of elanor and niphredil between them. The words' own `flowers` are suppressed, since they would lie on the paths |
+| `lorien_hill_stair` | The Winding Path 21969: a marble stair in a rise of turf of its own, because the ground inside the ring is level |
+| `lorien_hill_steps` | twice beside Winding Path up the Hill 21963 |
 
 A platform's rail opens at each way out. A bridge carries its curve in the deck: no part of the city is an arch, and the gate is post and lintel.
 
