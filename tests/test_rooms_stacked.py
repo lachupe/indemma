@@ -30,6 +30,7 @@ CASES = {   # name: (lower, upper, stacked (two storeys, own decks), drawn apart
     "same floor": (at((0, 0, 1, 1), 0.0), at((0, 0, 1, 1), 0.2), False, False),
     "half a storey at full scale": (at((0, 0, 1, 1), 0.0), at((0, 0, 1, 1), STOREY / 2), False, True),
     "half a storey at half scale": (at((0, 0, 0.5, 0.5), 0.0, scale=0.5), at((0, 0, 0.5, 0.5), 2.3, scale=0.5), True, True),
+    "a floor at the top of the walls under it": (at((0, 0, 0.5, 0.5), 0.0, scale=0.5), at((0, 0, 0.5, 0.5), 2.0, scale=0.5), True, True),
     "floor unknown": (at((0, 0, 1, 1), None), at((0, 0, 1, 1), STOREY), False, False),
 }
 
