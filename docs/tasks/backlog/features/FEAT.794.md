@@ -51,3 +51,7 @@ User asked for before and after plus performance, especially laptop. Isolated tr
 ## Shire and foliage trials
 
 User approved prototype appearance for further trial in actual Shire. Check LODs, possible extra close level, real laptop, parallel branches per species and trial for common blurry undergrowth. No adoption yet.
+
+## Graphics trial status, 26 Dec
+
+Still in progress on trial/trees-794. <storage>/trees794/catalog.html has 19 living tree studies. Seven variants prepared for Shire, three undergrowth comparisons prepared separately. Awaiting live captures and ThinkPad bench 3b4bd341fd9a or ff2fc1ab829a. No production changes.
