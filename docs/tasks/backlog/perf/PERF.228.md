@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Report first visible frame wall, draw, fill, sampled waits and request deltas without double counting. Zero misjoined frames in fixtures."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "Synthetic first-frame attribution and disabled-path tests"
+deep_check: "Serial isolated warm Mobile first-view trace with valid frame boundaries"
 ---
 
 # PERF.228 — Attribute the first visible frame freeze before changing shader or tile scheduling
