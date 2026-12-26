@@ -203,7 +203,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not on_host.is_empty() or floats:
 			pass
 		elif measured:
-			slot = CaveWebSeats.take(room, spec, taken, side)
+			slot = CaveWebSeats.take(room, spec, taken, side, toward)
 			if slot.is_empty():
 				fates[str(item["id"])] = CaveWebSeats.why_none(room)
 				continue

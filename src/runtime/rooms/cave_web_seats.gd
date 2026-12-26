@@ -4,7 +4,10 @@ extends RefCounted
 const META: StringName = &"web_seats"
 const DESK: StringName = &"web_desk"
 const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP]
-const HALF: float = MapProps.HELD_ENDS
+const FULL: float = RoomObjectView.COBWEB_HEIGHT
+const RUNGS: Array[Vector2] = [Vector2(FULL, 0), Vector2(FULL, 1), Vector2(1.0, 1), Vector2(1.0, 0), Vector2(PropSlots.HUNG_LEAST, 1), Vector2(PropSlots.HUNG_LEAST, 0)]
+const OVER_HEAD: float = 0.1
+const ENOUGH: int = 4
 const ACROSS: Array[float] = [-1.0, -0.5, 0.0, 0.5, 1.0]
 const BEARINGS: int = 48
 const QUARTER: int = BEARINGS >> 2
@@ -20,7 +23,6 @@ const NEAREST: float = 0.5
 const FARTHEST: float = 10.0
 const IN_ROOM: float = 8.0
 const FOOT_BACK: float = 0.2
-const FOOT_SIDE: float = 0.9
 const FOOT_STEP: float = 0.6
 const FOOT_DEPTH: float = -0.75
 const LOW_BURIED: float = -0.6
@@ -56,6 +58,7 @@ var unread: bool = false
 var into_room := Transform3D.IDENTITY
 var lift := Vector3.ZERO
 var ways: int = 0
+var halves: int = 0
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
@@ -69,7 +72,7 @@ var _facing := PackedVector2Array()
 var _slices: Dictionary = {}
 var _bins: Dictionary = {}
 
-static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalogue, id: String) -> void:
+static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalogue, id: String, names: Array) -> void:
 	var begun: int = Time.get_ticks_usec()
 	var job := CaveWebSeats.new()
 	view.set_meta(META, job)
@@ -79,15 +82,24 @@ static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalog
 		return
 	job.place(layout, id)
 	job.ways = ways_of(view.shell_facts.sides)
+	job.halves = named_halves(names)
 	var desk: Desk = _desk_of(store)
 	var held: CaveWebSeats = desk.made.get(id)
 	if held != null and not held.failed() and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift) \
-			and held.ways == job.ways:
+			and held.ways == job.ways and held.halves == job.halves:
 		view.set_meta(META, held)
 		return
 	desk.made[id] = job
 	job.launch(field, store, layout, id)
 	job.main_usec = Time.get_ticks_usec() - begun
+
+static func named_halves(names: Array) -> int:
+	var found: int = 0
+	for name: Variant in names:
+		if bool(PropNames.kind_row(PropNames.kind_of(str(name))).get("holds", false)):
+			var side: int = Grid.SIDES.find(PropNames.side_of(str(name)))
+			found |= 1 << side if side >= 0 else 0
+	return found
 
 static func ways_of(sides: Array) -> int:
 	var found: int = 0
@@ -124,7 +136,7 @@ static func why_none(room: Node) -> String:
 		return "the drawn rock could not be read, so no web was measured"
 	return "no drawn rock holds a web here"
 
-static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], named: int) -> Dictionary:
+static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], side: int, toward: String) -> Dictionary:
 	var job: CaveWebSeats = of(room)
 	if job == null:
 		return {}
@@ -132,25 +144,47 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], nam
 	var radius: float = minf(float(spec.get("footprint", 0.5)), TAKEN_MOST)
 	var spans: bool = bool(spec.get("spans", false))
 	var area: ActiveArea = RoomArea.dressing_of(room)
+	var wished: int = side if side >= 0 else Grid.SIDES.find(toward)
+	var named: int = wished if spans else side
 	var offered: Array[Dictionary] = job.seats
-	if spans and named >= 0:
-		var across := func(seat: Dictionary) -> bool: return int(seat["crossed"]) == 1 << named
-		offered = offered.filter(across) + offered.filter(func(seat: Dictionary) -> bool: return not across.call(seat))
+	if wished >= 0:
+		var ranks: Array[Array] = [[], [], [], []]
+		for seat: Dictionary in job.seats:
+			var lean: float = Vector3(seat["position"].x, 0.0, seat["position"].z).normalized().dot(DressingSite.SIDE_NORMALS[wished])
+			var rank: int = 0 if spans and int(seat["crossed"]) == 1 << wished else (1 if lean > 0.6 else (2 if lean > 0.0 else 3))
+			ranks[rank].append(seat)
+		offered = []
+		for rank: Array in ranks:
+			offered.append_array(rank)
 	for seat: Dictionary in offered:
 		var position: Vector3 = seat["position"]
 		var out: Vector3 = seat["out"]
+		var height: float = seat["height"]
+		var raised: bool = seat["raised"]
+		var whole: bool = not raised and is_equal_approx(height, FULL)
 		if not spans:
 			var behind: float = seat["behind"]
-			if behind > MIDDLE_GAP:
+			if behind > MIDDLE_GAP or not (raised or whole):
 				continue
 			position -= out * behind
-		if PropSlots.across_way(room, position, out, HALF if spans else radius, Vector2(0.0, MapProps.HELD_DEEP) if spans else Vector2(-radius, radius), named) \
+		if (not raised and PropSlots.across_way(room, position, out, half_of(height) if spans else radius,
+				Vector2(0.0, deep_of(height)) if spans else Vector2(-radius, radius), named)) \
 				or not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
 				or not PropSlots.unoccupied(position, radius, taken):
 			continue
-		return {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
+		var slot: Dictionary = {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
 			"hang_top": 0.0 if spans else EYE}
+		if not whole:
+			slot["hang_top"] = seat["top"]
+			slot["hang_clear"] = float(seat["top"]) - height
+		return slot
 	return {}
+
+static func half_of(height: float) -> float:
+	return height * RoomObjectView.COBWEB_ASPECT / 2.0
+
+static func deep_of(height: float) -> float:
+	return MapProps.HELD_DEEP * height / FULL
 
 static func _desk_of(store: TileStore) -> Desk:
 	if not store.has_meta(DESK):
@@ -210,12 +244,12 @@ func _opening(rect: Array) -> PackedVector2Array:
 		corners.append(Vector2(there.x, there.z))
 	return corners
 
-func _in_opening(from: Vector2, way: Vector2, reach: float, hits: Array[float]) -> bool:
+func _in_opening(from: Vector2, way: Vector2, reach: float, hits: Array[float], half: float) -> bool:
 	var along := Vector2(-way.y, way.x)
-	var held := PackedVector2Array([from + way * reach - along * HALF])
+	var held := PackedVector2Array([from + way * reach - along * half])
 	for index: int in range(ACROSS.size()):
-		held.append(from + along * HALF * ACROSS[index] + way * hits[index])
-	held.append(from + way * reach + along * HALF)
+		held.append(from + along * half * ACROSS[index] + way * hits[index])
+	held.append(from + way * reach + along * half)
 	return _openings.any(func(opening: PackedVector2Array) -> bool: return not Geometry2D.intersect_polygons(held, opening).is_empty())
 
 func _run(_index: int) -> void:
@@ -309,6 +343,27 @@ func _keep(a: Vector3, b: Vector3, c: Vector3) -> void:
 	_facing.append(Vector2(front.x, front.z))
 
 func _measure() -> void:
+	for rung: Vector2 in RUNGS:
+		_climb(rung.x, rung.y > 0.0)
+		if _enough():
+			break
+	_points = PackedVector3Array()
+	_facing = PackedVector2Array()
+	_slices.clear()
+	_bins.clear()
+
+func _enough() -> bool:
+	var clear: int = 0
+	var missing: int = halves
+	for seat: Dictionary in seats:
+		clear += int(int(seat["crossed"]) == 0)
+		for side: int in DressingSite.SIDE_NORMALS.size():
+			if int(seat["crossed"]) == 1 << side or int(seat["crossed"]) == 0 and (seat["position"] as Vector3).dot(DressingSite.SIDE_NORMALS[side]) > 0.0:
+				missing &= ~(1 << side)
+	return clear >= ENOUGH and missing == 0
+
+func _climb(height: float, raised: bool) -> void:
+	var top: float = PropSlots.HEAD_HEIGHT + OVER_HEAD + height if raised else EYE
 	var found: Array[Dictionary] = []
 	for x: float in ORIGINS:
 		for z: float in ORIGINS:
@@ -316,14 +371,14 @@ func _measure() -> void:
 				continue
 			var from := Vector2(x, z)
 			var floor_y: float = _field.floor_at(x, z)
-			var eye: float = snappedf(floor_y + EYE, EYE_STEP)
+			var eye: float = snappedf(floor_y + top, EYE_STEP)
 			for bearing: int in range(BEARINGS):
-				var heights: Array[float] = [eye]
-				var hung: float = _hung(from, bearing, eye)
+				var levels: Array[float] = [eye]
+				var hung: float = _hung(from, bearing, eye, top, half_of(height))
 				if not is_equal_approx(hung, eye):
-					heights.append(hung)
-				for height: float in heights:
-					var seat: Dictionary = _seat(from, bearing, height, floor_y)
+					levels.append(hung)
+				for level: float in levels:
+					var seat: Dictionary = _seat(from, bearing, level, floor_y, height, raised)
 					if not seat.is_empty():
 						found.append(seat)
 	found.sort_custom(_better)
@@ -334,18 +389,15 @@ func _measure() -> void:
 		if not _wanted(candidate["position"], _crossed(candidate)):
 			continue
 		tries += 1
-		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + EYE, candidate["floor"])
+		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + top, candidate["floor"], height, raised)
 		if exact.is_empty():
 			continue
 		var crossed: int = _crossed(exact)
 		if _wanted(exact["position"], crossed):
 			exact["behind"] = _behind(exact)
 			exact["crossed"] = crossed
+			exact["top"] = top
 			seats.append(exact)
-	_points = PackedVector3Array()
-	_facing = PackedVector2Array()
-	_slices.clear()
-	_bins.clear()
 
 func _behind(seat: Dictionary) -> float:
 	var bearing: int = seat["bearing"]
@@ -356,13 +408,19 @@ func _behind(seat: Dictionary) -> float:
 	var stand: float = INF
 	for strand: Vector2 in ObjectVariety.COCOON_BACK:
 		for up: float in STRAND_HEIGHTS:
-			stand = minf(stand, _cast(position.y + up, bearing, from + along * strand.x) + strand.y)
+			var level: float = position.y + up
+			if seat["raised"]:
+				level = position.y + PropSlots.HEAD_HEIGHT + OVER_HEAD + float(seat["height"]) * up / EYE
+			stand = minf(stand, _cast(level, bearing, from + along * strand.x) + strand.y)
 	return stand + SUNK - (Vector2(position.x, position.z) - from).dot(way)
 
 func _crossed(seat: Dictionary) -> int:
 	var found: int = 0
+	if seat["raised"]:
+		return found
+	var height: float = seat["height"]
 	for side: int in DressingSite.SIDE_NORMALS.size():
-		if ways & 1 << side and PropSlots.crosses(DressingSite.SIDE_NORMALS[side], seat["position"], seat["out"], HALF, Vector2(0.0, MapProps.HELD_DEEP)):
+		if ways & 1 << side and PropSlots.crosses(DressingSite.SIDE_NORMALS[side], seat["position"], seat["out"], half_of(height), Vector2(0.0, deep_of(height))):
 			found |= 1 << side
 	return found
 
@@ -377,7 +435,15 @@ func _wanted(at: Vector3, crossed: int) -> bool:
 		var other: Vector3 = seat["position"]
 		if Vector2(at.x - other.x, at.z - other.z).length() < APART:
 			return false
-	return alike < (MOST if crossed == 0 else 1)
+	return alike < (MOST if crossed == 0 else 1) or crossed == 0 and _fills(at)
+
+func _fills(at: Vector3) -> bool:
+	for side: int in DressingSite.SIDE_NORMALS.size():
+		var normal: Vector3 = DressingSite.SIDE_NORMALS[side]
+		if halves & 1 << side and at.dot(normal) > 0.0 \
+				and not seats.any(func(seat: Dictionary) -> bool: return (seat["position"] as Vector3).dot(normal) > 0.0):
+			return true
+	return false
 
 static func _better(a: Dictionary, b: Dictionary) -> bool:
 	if not is_equal_approx(a["corner"], b["corner"]):
@@ -390,27 +456,29 @@ static func _way(bearing: int) -> Vector2:
 	var angle: float = TAU * bearing / BEARINGS
 	return Vector2(sin(angle), cos(angle))
 
-func _across(from: Vector2, bearing: int, height: float) -> Array[float]:
+func _across(from: Vector2, bearing: int, height: float, half: float) -> Array[float]:
 	var way: Vector2 = _way(bearing)
 	var along := Vector2(-way.y, way.x)
 	var hits: Array[float] = []
 	for share: float in ACROSS:
-		hits.append(_cast(height, bearing, from + along * HALF * share))
+		hits.append(_cast(height, bearing, from + along * half * share))
 	return hits
 
-func _hung(from: Vector2, bearing: int, eye: float) -> float:
-	var reach: float = float(_across(from, bearing, eye).min()) - STAND_OFF
+func _hung(from: Vector2, bearing: int, eye: float, top: float, half: float) -> float:
+	var reach: float = float(_across(from, bearing, eye, half).min()) - STAND_OFF
 	if reach < NEAREST or reach >= FARTHEST:
 		return eye
 	var stand: Vector2 = from + _way(bearing) * (reach - FOOT_BACK)
-	return snappedf(_field.floor_at(stand.x, stand.y) + EYE, EYE_STEP)
+	return snappedf(_field.floor_at(stand.x, stand.y) + top, EYE_STEP)
 
-func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionary:
+func _seat(from: Vector2, bearing: int, eye: float, floor_y: float, height: float, raised: bool) -> Dictionary:
 	var way: Vector2 = _way(bearing)
 	var along := Vector2(-way.y, way.x)
-	if _cast(eye, posmod(bearing - QUARTER, BEARINGS), from) < HALF or _cast(eye, posmod(bearing + QUARTER, BEARINGS), from) < HALF:
+	var half: float = half_of(height)
+	var share_of: float = height / FULL
+	if _cast(eye, posmod(bearing - QUARTER, BEARINGS), from) < half or _cast(eye, posmod(bearing + QUARTER, BEARINGS), from) < half:
 		return {}
-	var hits: Array[float] = _across(from, bearing, eye)
+	var hits: Array[float] = _across(from, bearing, eye, half)
 	var reach: float = float(hits.min()) - STAND_OFF
 	if reach < NEAREST or reach >= FARTHEST or hits[0] - reach > END_GAP or hits[ACROSS.size() - 1] - reach > END_GAP:
 		return {}
@@ -418,19 +486,25 @@ func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionar
 	for index: int in range(1, ACROSS.size() - 1):
 		corner = maxf(corner, hits[index] - reach)
 	var seat: Vector2 = from + way * reach
-	if corner > MIDDLE_GAP or seat.length() > IN_ROOM or _in_opening(from, way, reach, hits):
+	if corner > MIDDLE_GAP * share_of or seat.length() > IN_ROOM or _in_opening(from, way, reach, hits, half):
 		return {}
-	for side: float in [-FOOT_SIDE, 0.0, FOOT_SIDE]:
+	for side: float in [-half, 0.0, half]:
 		var foot: Vector2 = seat - way * FOOT_BACK + along * side
 		if absf(_field.floor_at(foot.x, foot.y) - floor_y) > FOOT_STEP or _field.depth_at(foot.x, foot.y) < FOOT_DEPTH:
 			return {}
 	for share: float in ACROSS:
-		var under: float = _cast(eye - LOW_DROP, bearing, from + along * HALF * share) - reach
+		var under: float = _cast(eye - LOW_DROP * share_of, bearing, from + along * half * share) - reach
 		if under < LOW_BURIED or (absf(share) == 1.0 and under > LOW_GAP):
 			return {}
 	var stand: Vector2 = seat - way * FOOT_BACK
-	return {"position": Vector3(seat.x, _field.floor_at(stand.x, stand.y), seat.y), "out": Vector3(-way.x, 0.0, -way.y),
-		"corner": corner, "from": from, "bearing": bearing, "floor": floor_y}
+	var under_stand: float = _field.floor_at(stand.x, stand.y)
+	if raised:
+		for share: float in ACROSS:
+			var foot: Vector2 = stand + along * half * share
+			if _field.floor_at(foot.x, foot.y) > under_stand + OVER_HEAD:
+				return {}
+	return {"position": Vector3(seat.x, under_stand, seat.y), "out": Vector3(-way.x, 0.0, -way.y),
+		"corner": corner, "from": from, "bearing": bearing, "floor": floor_y, "height": height, "raised": raised}
 
 func _slice(height: float, key: int) -> PackedFloat32Array:
 	if _slices.has(key):
