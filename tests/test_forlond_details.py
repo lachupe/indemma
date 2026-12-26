@@ -227,6 +227,31 @@ class ForlondDetailsTest(unittest.TestCase):
         self.assertLess(float(by_name["forlond_white_ship_foremast"][1][0]), -1.4)
         self.assertGreater(float(by_name["forlond_white_ship_prow"][0][2]), 2.0)
 
+    def test_l1_lorien_stray_prop_suppressions(self) -> None:
+        expected = {
+            "mume:4910039": ["timber_outlook"],
+            "mume:11674173": ["timber_outlook"],
+            "mume:3859292": ["timber_outlook"],
+            "mume:4805400": ["timber_outlook"],
+            "mume:8925006": ["timber_outlook"],
+            "mume:10098525": ["timber_outlook"],
+            "mume:8717608": ["timber_outlook"],
+            "mume:6694844": ["timber_outlook"],
+            "mume:5160164": ["timber_outlook"],
+            "mume:12486651": ["timber_outlook"],
+            "mume:2466404": ["timber_outlook"],
+            "mume:5503287": ["fence_run"],
+            "mume:5252282": ["fence_run"],
+            "mume:11038634": ["fence_run"],
+            "mume:1757624": ["archway"],
+            "mume:2303576": ["shield", "stall"],
+        }
+        for key, wanted in expected.items():
+            row = self.readings[key]
+            self.assertEqual(overlay_check.patch_error(row), "", key)
+            self.assertTrue(row["curated"], key)
+            self.assertEqual(row["suppress"], wanted, key)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5373,6 +5373,86 @@
 				{"prop": "wall_relief", "pieces": ["bree_sawmill_log_bay"], "anchor": "floor", "at": [-0.2, -5.2], "facing": 180.0, "height": 4.02, "tint": "none", "evidence": "by hand: FEAT.633 (Bree 117706 Long Dusty Sawmill, 2026-12-26): \"the roof over the saw is supported by logs every two yards, each wide and solid and over four yards tall.\""}
 			],
 			"note": "FEAT.633 (Bree B4, 2026-12-26): Long Dusty Sawmill (117706) waterwheel-driven reciprocating saw frame and twin solid log-post bays under wall_top=4.15; suppress generic column while preserving lumber and west gate. Undo: drop this entry"
+		},
+		"mume:4910039": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): On a High Platform (22043) already carries finished lorien_guard walls and screens; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:11674173": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Above the Gate (22044) already carries finished lorien_guard platform and rails; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:3859292": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): House of Gold and Silver (111169) uses its tarp-shelter flet stand; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:4805400": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): On the Wooden Stairs (22016) is the mallorn spiral staircase; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:8925006": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Peleryn of the Bards (21974) stands beneath a mallorn flet; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:10098525": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Beneath the Flets of the Galadhrim (21987) stands beneath mallorn flets; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:8717608": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Beneath the Flets of the Galadhrim (21988) stands beneath mallorn flets; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:6694844": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Beneath the Flets of the Galadhrim (21991) stands beneath mallorn flets; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:5160164": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Beneath the Flets of the Galadhrim (21992) stands beneath mallorn flets; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:12486651": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Beneath the Flets of the Galadhrim (21997) stands beneath mallorn flets; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:2466404": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Beneath the Flets of the Galadhrim (21998) stands beneath mallorn flets; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:5503287": {
+			"curated": true,
+			"suppress": ["fence_run"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): On a Great Talan (22023) already has mallorn_frames rail=low; suppress duplicate generic fence_run. Undo: drop this entry"
+		},
+		"mume:5252282": {
+			"curated": true,
+			"suppress": ["fence_run"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): Platform in the Tree (22029) already has mallorn_frames rail=low; suppress duplicate generic fence_run. Undo: drop this entry"
+		},
+		"mume:11038634": {
+			"curated": true,
+			"suppress": ["fence_run"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): On a Flet (22035) already has mallorn_frames rail=low; suppress duplicate generic fence_run. Undo: drop this entry"
+		},
+		"mume:1757624": {
+			"curated": true,
+			"suppress": ["archway"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): A Small Stream through the Lawn (22008) describes an open stream across the lawn with no archway; suppress stray archway. Undo: drop this entry"
+		},
+		"mume:2303576": {
+			"curated": true,
+			"suppress": ["shield", "stall"],
+			"note": "FEAT.633 (Lorien L1, 2026-12-26): The Tailors' Flet (22028) holds textiles and dyes, not armour shields or a market stall; suppress stray shield and stall. Undo: drop this entry"
 		}
 	},
 	"schema": 2,
