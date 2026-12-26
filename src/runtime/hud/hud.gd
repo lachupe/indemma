@@ -120,6 +120,7 @@ var pk_pill: PkPill = null
 var map_row := HBoxContainer.new()
 var map_tools := PanelContainer.new()
 var variables := VariablesLine.new()
+var gauges := GaugesRow.new()
 var mode_row: ModeBadges
 var comms_drawer: Control = null
 var skill_intel: SkillIntelWindow = null
@@ -277,8 +278,9 @@ func _ready() -> void:
 	grounds.hud = self
 	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_corner, highlight_notice]:
 		base.add_child(control)
-	status_corner.hold(system, mode_row, stats, variables, effects, modes, notices)
+	status_corner.hold(system, mode_row, stats, variables, effects, modes, notices, gauges)
 	variables.visibility_changed.connect(queue_layout)
+	gauges.changed.connect(queue_layout)
 	mount(doors, Mount.OVERLAY, doors.hide)
 	doors.visibility_changed.connect(place_door_actions)
 	doors.minimum_size_changed.connect(place_door_actions)
@@ -715,9 +717,12 @@ func fight_keys() -> FightKeys:
 func notice() -> ActionNotice:
 	return singleton(ActionNotice, Mount.BASE) as ActionNotice
 
-func show_status(words: String, _colour: String) -> void:
-	if not words.is_empty():
-		notice().say(words, ActionNotice.STATUS_SECONDS, HudStyle.ink(null, &"text"), true)
+func show_status(words: String, colour: String, bold: bool = false) -> void:
+	if words.is_empty():
+		notice().say("", ActionNotice.STATUS_SECONDS, HudStyle.ink(null, &"text"), true, false)
+		return
+	var tint: Color = HudStyle.told(colour, HudStyle.ink(null, &"text")) if not colour.is_empty() else HudStyle.ink(null, &"text")
+	notice().say(words, ActionNotice.STATUS_SECONDS, tint, true, bold)
 
 func group_calls() -> GroupCalls:
 	return singleton(GroupCalls, Mount.BASE) as GroupCalls
