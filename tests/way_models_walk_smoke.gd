@@ -102,18 +102,20 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var end: float = walk.dot(normal) * deep
 	var bake: bool = icon.has_meta(BuildingFront.META)
 	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
-	var faced: bool = bake or real or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
 	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
-	var missed: float = along(walk - (drawn if faced else opening), side) * scale
-	if absf(apart) <= OFF and absf(along(walk, side)) * scale <= OFF and end <= face + OFF and absf(missed) <= OFF and not room in KNOWN:
+	var window: Vector3 = baked_window(catalogue, room, side)
+	var missed: float = along(walk - (window if window.is_finite() else opening), side) * scale
+	var middle: bool = absf(along(walk, side)) * scale <= OFF and absf(along(opening, side)) * scale <= OFF
+	if absf(apart) <= OFF and middle and end <= face + OFF and absf(missed) <= OFF and not room in KNOWN:
 		return
 	var half: float = Grid.SIZE * scale * 0.5
 	var front: Dictionary = BuildingFront.of(catalogue, {"room": room, "dir": way["dir"]})
 	var stood: String = "bake" if bake else "side" if icon.has_meta(ModelFooting.AT_SIDE) else "placed"
-	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f real=%s opening=%.2f" % [
+	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f real=%s opening=%.2f window=%.2f" % [
 		made.space, room, way["dir"], front.get("piece", ""), {"along": front.get("along", 0.0), "inside": front.get("inside", false),
 		"laid": front.get("laid", true)}, icon.has_meta(HouseKitCrown.DOOR_FOOT_META), stood, layout.frame_of(room), scale, half,
-		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end, real, along(opening, side) * scale]
+		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end, real, along(opening, side) * scale,
+		along(window, side) * scale if window.is_finite() else NAN]
 	print("front: " + line)
 	if stood == "side":
 		return
@@ -133,6 +135,17 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		outside.append(line)
 	if end > face + OFF:
 		walls.append(line)
+
+static func baked_window(catalogue: MapCatalogue, room: String, side: int) -> Vector3:
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, room):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at"):
+			continue
+		var at: Array = window["at"]
+		return Vector3(float(at[0]), 0.0, -float(at[1]))
+	return Vector3.INF
 
 func measure_readers(catalogue: MapCatalogue, made: LocalSpaceRoot, cured: Dictionary, spots: Array[String], doors: Array[String]) -> void:
 	var icon: PortalIcon = made.icon
