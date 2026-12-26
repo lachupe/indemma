@@ -69,6 +69,7 @@ func check_room(view: MapRoomView, catalogue: MapCatalogue, id: String, found: D
 			found["rooms"] += 1
 		var out: Vector3 = holder.basis.z.normalized()
 		var label: String = "%s %s" % [id, holder.get_meta("kind", "")]
+		check((holder.get_meta("extent", AABB()) as AABB).is_equal_approx(MapProps.extent_of(holder)), "%s keeps its extent round what it draws" % label)
 		for node: MeshInstance3D in hung:
 			found["pieces"] += 1
 			var local: AABB = NatureMeshes.relative_transform(node, holder) * node.mesh.get_aabb()
