@@ -10,12 +10,13 @@ verification: {"measurement": "On a story miss reduce repeated initial solves wh
 topic_plan: "self"
 fast_check: "tests/test_window_problem.py, tests/test_window_pieces.py and tests/test_story_cache.py for changed shifts, a stale input and mixed hits"
 deep_check: "Compare cold and resumed passes, dependencies, shifts and ground.bin. Measure elapsed time, memory and worker transfer."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
 stage: "in-progress"
 branch: "perf/215-1226"
 worktree: "mume3d-perf215-1226"
 stage_note: "User 2026-12-26 \u201cGO with all 3, parallel workers\u201d. Implementation with focused Arch checks, package verification pending."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf215-1226", "branch": "perf/215-1226", "started": "2026-12-26T11:15:09Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+review: {"reviewer": "review215", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "d175ab38db36", "verdict": "land", "check": ["test_window_problem.py", "test_window_pieces.py", "test_warm_read_back.py", "test_heights_step.py", "test_story_cache.py"], "measured": "Final tip live window 2,-2 fresh 34.965 CPU s to 7.993 reused. Block 1,0 0.556 to 0.109. Matched stored outputs, dependency and code records.", "remaining": "Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost.", "source": "<storage>/topics/performance-laptop-1226/build345/review215.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # BAKE.215 — Reuse the initial room heights across matching windows of step 5h
@@ -67,3 +68,16 @@ and worker transfer. The whole harness peaked at 2,153,996 KiB. No full bake ran
 ## Handoff / resume
 
 Study only. Next measure the parent transfer and dependency tracking on the package code.
+
+## Independent review 2026-12-26 · d175ab38db36 · review215
+
+- reviewer: review215
+- model: gpt-6.3-astra
+- day: 2026-12-26
+- sha: d175ab38db36
+- verdict: land
+- check: test_window_problem.py, test_window_pieces.py, test_warm_read_back.py, test_heights_step.py, test_story_cache.py
+- measured: Final tip live window 2,-2 fresh 34.965 CPU s to 7.993 reused. Block 1,0 0.556 to 0.109. Matched stored outputs, dependency and code records.
+- remaining: Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost.
+- source: <storage>/topics/performance-laptop-1226/build345/review215.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
