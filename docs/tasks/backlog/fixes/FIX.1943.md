@@ -10,11 +10,12 @@ verification: {"scenario": "no flight of steps in a town's hillside, counted ove
 topic_plan: "self"
 fast_check: "test_frame_land.py"
 deep_check: "pictures of Fornost"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1910-earth-wedge-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1910-earth-wedge-1226", "started": "2026-12-26T20:21:53Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "76627bb9d623", "verdict": "land", "check": ["test_frame_land.py"], "remaining": "Look at Fornost after the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-35.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1943 — Fornost seen from the south: a huge black rock of hundreds of steps stands behind the town, with flecks of light on every step
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Found
 
 26 Dec in the pictures of FIX.1918, the same before and after it. View: orbit from 102539, bearing 180, pitch 0.45, size 140. Picture: storage/topics/bugfixing-1224b/seen-1918/fornost-black-rock.png. Cause not looked into. First: what draws it (land of the frame, a hillside statement, the shell plane; Fornost is the one frame whose shell planes FIX.1918 changes), and whether a player ever sees it from the usual camera.
+
+## Independent review 2026-12-26 · 76627bb9d623 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 76627bb9d623
+- verdict: land
+- check: test_frame_land.py
+- remaining: Look at Fornost after the bake.
+- source: storage/topics/bugfixing-1224b/review-independent-35.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
