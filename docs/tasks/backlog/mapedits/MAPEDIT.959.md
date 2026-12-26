@@ -1,19 +1,18 @@
 ---
 id: "MAPEDIT.959"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "92042334837aa0e0d124df6e6c7a2953"
 requested_at: "2026-11-17T21:33:12Z"
-implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Mapedits 1226", "Open mapedit tickets"]
 landed: "24a42130bf01 2026-12-26"
 landed_work: "36b4fce75651"
-review: {"reviewer": "mouth-bar-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "342e1adba7", "verdict": "land", "check": ["test_mouth_land.py"], "remaining": "bake; picture 111644 north", "source": "<storage>/topics/mapedits-1226/review-959.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "24a42130bf01 2026-12-26"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bake; picture 111644 north; a review of what landed (1 commit(s) with changes after the judged 342e1adba7)"
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Mapedits 1226", "Open mapedit tickets"]
+review: {"reviewer": "landed-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "36b4fce756", "verdict": "land", "check": ["test_mouth_land.py"], "source": "<storage>/topics/mapedits-1226/review-landed-1227.md", "landed": "24a42130bf01 2026-12-26", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
+closed: "2026-12-27"
 ---
 
 # MAPEDIT.959 — this room has mountain spike to the north. remove it. it even covers the exit n
@@ -169,3 +168,14 @@ Not fixed by FIX.798: on the bake of 12-25 two points 4.4 and 4.9 over the floor
 ## Picture 2026-12-27
 
 Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>/ticket-shots/mapedits-1227/: gate-959.png, gate-959-in.png: no spike north of 111644; the rock wall stands with its opening behind the branches in the middle, nothing covers the exit north.
+
+## Independent review 2026-12-27 · 36b4fce756 · landed-reviewer-1227
+
+- reviewer: landed-reviewer-1227
+- model: opus
+- day: 2026-12-27
+- sha: 36b4fce756
+- verdict: land
+- check: test_mouth_land.py
+- source: <storage>/topics/mapedits-1226/review-landed-1227.md
+- recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
