@@ -92,3 +92,7 @@ Capture rooms: 9655, 12702, 21562
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): 9655's stair and 12702's trapdoor stand on the land, no crag under them. 21562 is hidden by its trees in this view: not judged.
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-164928-549136/pics/h9655.png h12702.png h21562.png. 9655 and 12702: the stair head stands on the land, no crag under it. 21562: hidden by tree crowns from above, not judged.
