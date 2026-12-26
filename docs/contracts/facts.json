@@ -19109,6 +19109,7 @@
     "bake/verification/checks.py",
     "bake/shape_checks.py",
     "bake/layout_py/ground_choice.py",
+    "bake/side_pieces/side_kits.py",
     "src/shared/map/height/ground_height.gd",
     "tools/height_invariants.py"
    ],
