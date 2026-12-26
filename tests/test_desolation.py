@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import code_ran  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
@@ -154,6 +156,24 @@ class Yield(unittest.TestCase):
             cs.apply_desolation(records, desol, {}, drawn)
             self.assertEqual(len([a for a in records["1"]["accents"] if a[0] == "fallen_trees"]), want)
             self.assertEqual(records["1"]["state"], "unknown")
+
+    def test_a_water_room_takes_the_trees_its_words_lay_on_its_banks(self):
+        desol = {"1": {"state": "kept", "marks": [], "basis": "none", "quote": "", "strong": False, "pieces": [("fallen_trees", "few")]},
+                 "2": {"state": "kept", "marks": [], "basis": "none", "quote": "", "strong": False, "pieces": []}}
+        shores = {"1": {"cell": (1, 0)}, "2": {"cell": (2, 0)}}
+        banks = cs.bank_pieces(shores, desol)
+        self.assertEqual(banks, {"1": [("fallen_trees", "few")]})
+        self.assertEqual(cs.bank_pieces(shores, desol, {"1"}), {}, "a room whose props draw a trunk takes no second one")
+        for taken, want in (({}, ["1"]), ({(1, 0): "9"}, [])):
+            tex = np.zeros((1, 3 * cc.TEXELS_PER_CELL, 4), np.uint8)
+            self.assertEqual(sorted(cs.lay_banks(tex, taken, shores, banks)), want)
+            self.assertEqual(int(tex[0, cc.TEXELS_PER_CELL + 1, 0]) == cc.accent_byte(cc.A["fallen_trees"], cc.S["few"], True), bool(want))
+
+    def test_a_tree_that_is_the_bridge_lays_no_trunk(self):
+        for text in ("An ancient oak looms overhead, laid across the river. The fallen tree forms a natural bridge across the river.",):
+            self.assertNotIn("fallen_trees", [a for a, _s in d.pieces_of(rec(text=text), text, "WATER", W)])
+        bank = "Remains of fallen trees lie along the rocky banks of the stream."
+        self.assertIn("fallen_trees", [a for a, _s in d.pieces_of(rec(text=bank), bank, "WATER", W)])
 
     def test_a_trunk_the_props_draw_is_known(self):
         for prop, evidence, drawn in (("log", "", True), ("log@west", "", True), ("bridge:log", "", True),
