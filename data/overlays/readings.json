@@ -4,7 +4,6 @@
 	"regions": {},
 	"rooms": {
 		"mm:96165": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["shelf", "table"],
 			"hand": [
@@ -15,7 +14,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Colourful Study (96165) bookcase/wine rack, yarn cubbies, and couch with crystal chess set, clear of E/W exits."
 		},
 		"mm:96166": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["counter", "table"],
 			"hand": [
@@ -25,7 +23,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Cozy Kitchen (96166) cookie counter with hanging mugs and short/tall dining set, clear of east exit 96165."
 		},
 		"mm:96167": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["bed", "flowers"],
 			"hand": [
@@ -35,7 +32,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Candlelit Bedroom (96167) overhead amber skylight and quilted bed with daisy nightstand."
 		},
 		"mume:8033898": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["table"],
 			"hand": [
@@ -44,7 +40,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Untidy Kitchen (9757) crockery sink, cluttered jar table, and floor sack on north wall, clear of S/E exits."
 		},
 		"mume:1340670": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["bed", "chest"],
 			"hand": [
@@ -53,7 +48,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Simple Bedroom (9758) plank double bed, bedside table, and foot chest."
 		},
 		"mume:14806673": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["hay"],
 			"hand": [
@@ -62,7 +56,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Small Side Shed (9759) green hay piles and straw stack crowned by large hoe on north rear wall, clear of E/W exits."
 		},
 		"mume:9994115": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["millstone"],
 			"hand": [
@@ -71,7 +64,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Inside the Old Hobbit Mill (9714) weathered twin millstones, worn grain chute, and aged sacks (roof gone), clear of west exit 9686."
 		},
 		"mume:16594391": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["watermill"],
 			"hand": [
@@ -80,7 +72,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): The Wheel Room (9715) worn wooden-paddled cellar waterwheel on north wall."
 		},
 		"mm:2473": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["watermill"],
 			"hand": [
@@ -89,7 +80,6 @@
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Sandyman's Mill (2473) active north-wall millstones, gear shaft, hopper, and flour sacks aligned with the north river wheel, clear of west exit 2472."
 		},
 		"mm:17713": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["altar"],
 			"hand": [
@@ -98,7 +88,6 @@
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Inside the Church of Stock (17713) one-foot hobbit altar on east wall, clear of north/south exits."
 		},
 		"mm:17714": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["table"],
 			"hand": [
@@ -108,7 +97,6 @@
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Priest's Study (17714) overhead stained-glass skylight and book-cluttered writing desk on south wall, clear of north exit 17713."
 		},
 		"mume:10545844": {
-			"environment": "interior",
 			"curated": true,
 			"hand": [
 				{"prop": "table", "pieces": ["small_stock_shirriffs_desk"], "anchor": "floor", "at": [-7.11, 0.0], "facing": 270.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17711 Shirriffs' Office): \"some kind of office for the shirriffs... more adept at tea-drinking than fighting.\""}
@@ -116,7 +104,6 @@
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Stock Shirriffs' Office (17711) tea-and-ledgers desk on west wall, clear of east exit 17709."
 		},
 		"mume:14260689": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["shelf"],
 			"hand": [
@@ -126,7 +113,6 @@
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Brandy Hall Kitchen (3138) feast dressers and prep table, clear of centre and south exit 3139."
 		},
 		"mume:6819468": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["wall_painting"],
 			"hand": [
@@ -136,7 +122,6 @@
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Brandy Hall Large Hall (3140) Brandybuck portraits & family tree on north wall and fine settee on east wall, clear of west exit 3139."
 		},
 		"mume:887852": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["counter", "signpost"],
 			"hand": [
@@ -146,7 +131,6 @@
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Stock Shop (17710) oaken counter with resting sign and wares shelves; ARMOUR_SHOP rule fix removes stray anvil and shield."
 		},
 		"mume:8925077": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["counter"],
 			"hand": [
@@ -155,7 +139,6 @@
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Blue Trout Inn (118157) wooden bar counter with hanging carved blue-trout sign on north wall, clear of south exit 118133."
 		},
 		"mume:9742238": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["notice"],
 			"hand": [

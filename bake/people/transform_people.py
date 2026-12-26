@@ -67,9 +67,11 @@ def _empty_area_closure(mm_rr, rids):
 
 def wakes(changed, tx, got):
     calls = set()
+    rr_calls = set()
     for kind, key in changed:
         if kind == "room.rr":
             calls.add(key)
+            rr_calls.add(key)
             continue
         room = input_view.room_named(key)
         if room is None:
@@ -78,9 +80,10 @@ def wakes(changed, tx, got):
     if calls:
         fronts = folk._legend_fronts(docs_of(got))
         calls.update(room for room, front in fronts.items() if front in calls)
+    if rr_calls:
         seed_rids = set()
         named_woken = set()
-        for k in calls:
+        for k in rr_calls:
             rid = got.by_key.get(k)
             if rid is None:
                 continue

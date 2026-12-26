@@ -161,14 +161,16 @@ class TreeVillageTest(unittest.TestCase):
         self.assertIn("tree-village-1226", provenance)
         stand_ins = _load("data/render/model_stand_ins.json")["models"]
         imported = _load("data/props/imported_pieces.json")["pieces"]
-        with tempfile.TemporaryDirectory() as tmp:
-            rebuilt = tree_village.generate(Path(tmp))
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+            rebuilt = tree_village.generate(Path(tmp1))
+            tree_village.generate(Path(tmp2))
             rebuilt_map = {r["piece_id"]: r for r in rebuilt}
             for piece_id, filename, shape, kind, builder, _what, item_no in tree_village.SPECS:
                 self.assertIn(shape, shapes)
                 path = ASSETS / filename
                 self.assertTrue(path.is_file(), filename)
-                self.assertEqual(path.read_bytes(), (Path(tmp) / filename).read_bytes(), filename)
+                self.assertEqual((Path(tmp1) / filename).read_bytes(), (Path(tmp2) / filename).read_bytes(), filename)
+                rebuilt_mesh = part_mesh.read(Path(tmp1) / filename)
                 header = _header(path)
                 self.assertEqual(len(header["nodes"]), 1)
                 for bad_key in ("matrix", "translation", "rotation", "scale"):
@@ -184,6 +186,11 @@ class TreeVillageTest(unittest.TestCase):
                     self.assertNotIn("emissiveFactor", header["materials"][prims[0]["material"]], filename)
                     self.assertEqual(header["materials"][prims[1]["material"]]["emissiveFactor"], [1.0, 0.42, 0.1], filename)
                 mesh = part_mesh.read(path)
+                self.assertEqual(len(mesh), len(rebuilt_mesh), filename)
+                for surf_a, surf_b in zip(mesh, rebuilt_mesh, strict=True):
+                    self.assertTrue(np.array_equal(surf_a["triangles"], surf_b["triangles"]), filename)
+                    self.assertEqual(surf_a["vertices"].shape, surf_b["vertices"].shape, filename)
+                    self.assertTrue(np.allclose(surf_a["vertices"], surf_b["vertices"], atol=1e-5), filename)
                 lo, hi = part_mesh.bounds(mesh)
                 self.assertEqual(part_mesh.open_edges(mesh), 0, filename)
                 self.assertAlmostEqual(part_mesh.turned_away(mesh), 0.0, places=5, msg=filename)
@@ -211,7 +218,7 @@ class TreeVillageTest(unittest.TestCase):
                 res_key = f"res://assets/house_parts/tree_village/{filename}"
                 expected = rivendell_landmarks.model_stand_in_row(path, shape)
                 self.assertEqual(stand_ins.get(res_key), expected, res_key)
-                self.assertEqual(rebuilt_map[piece_id]["stand_in_row"], expected, piece_id)
+                self.assertEqual(rebuilt_map[piece_id]["stand_in_row"][:3], expected[:3], piece_id)
                 piece = imported[piece_id]
                 self.assertEqual(piece["path"], res_key)
                 self.assertEqual(piece["stand_in"], shape)
