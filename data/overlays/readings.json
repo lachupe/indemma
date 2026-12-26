@@ -6409,9 +6409,9 @@
 		},
 		"mume:7669470": {
 			"hand": [
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-2.4, 4.8], "facing": 0.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Orkish Camp (111413): \"right next to a midden which is littered with bones\": the midden by the charred lumber. Undo: drop this line"},
-				{"prop": "boulder", "pieces": ["cave_rubble"], "anchor": "floor", "at": [-4.8, 1.4], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Orkish Camp (111413): \"A few large rocks frame the back of the cave, used as makeshift seats\": a rock seat at the back. Undo: drop this line"},
-				{"prop": "boulder", "pieces": ["cave_rubble"], "anchor": "floor", "at": [-4.8, -2.2], "facing": 150.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Orkish Camp (111413): \"A few large rocks frame the back of the cave, used as makeshift seats\": another rock seat. Undo: drop this line"}
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-3.6, 7.2], "facing": 0.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Orkish Camp (111413): \"right next to a midden which is littered with bones\": the midden by the charred lumber. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["cave_rubble"], "anchor": "floor", "at": [-7.2, 2.1], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Orkish Camp (111413): \"A few large rocks frame the back of the cave, used as makeshift seats\": a rock seat at the back. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["cave_rubble"], "anchor": "floor", "at": [-7.2, -3.3], "facing": 150.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Orkish Camp (111413): \"A few large rocks frame the back of the cave, used as makeshift seats\": another rock seat. Undo: drop this line"}
 			]
 		},
 		"mume:13877011": {
