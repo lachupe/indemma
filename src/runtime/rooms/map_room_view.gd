@@ -199,6 +199,8 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 		set_meta("canopy", true)
 		set_meta("aloft", true)
 	shell_facts = RoomFill.of(catalogue).shell_facts(catalogue, overlay, id, index)
+	if has_meta(CaveRoomField.SHELL):
+		CaveWebSeats.start(self, CaveRoomField.of(self), catalogue, id)
 	if phases != null: phases.lap(RoomPhases.FACTS)
 
 func build_next_piece() -> bool:

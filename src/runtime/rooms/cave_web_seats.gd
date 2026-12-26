@@ -55,6 +55,7 @@ var group: int = -1
 var unread: bool = false
 var into_room := Transform3D.IDENTITY
 var lift := Vector3.ZERO
+var ways: int = 0
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
@@ -68,7 +69,7 @@ var _facing := PackedVector2Array()
 var _slices: Dictionary = {}
 var _bins: Dictionary = {}
 
-static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id: String) -> void:
+static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalogue, id: String) -> void:
 	var begun: int = Time.get_ticks_usec()
 	var job := CaveWebSeats.new()
 	view.set_meta(META, job)
@@ -77,14 +78,24 @@ static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id:
 	if field == null or layout == null or not store.frame_of.has(id):
 		return
 	job.place(layout, id)
+	job.ways = ways_of(view.shell_facts.sides)
 	var desk: Desk = _desk_of(store)
 	var held: CaveWebSeats = desk.made.get(id)
-	if held != null and not held.failed() and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift):
+	if held != null and not held.failed() and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift) \
+			and held.ways == job.ways:
 		view.set_meta(META, held)
 		return
 	desk.made[id] = job
 	job.launch(field, store, layout, id)
 	job.main_usec = Time.get_ticks_usec() - begun
+
+static func ways_of(sides: Array) -> int:
+	var found: int = 0
+	for side: int in sides.size():
+		var closed: Dictionary = sides[side]
+		if bool(closed[ShellFacts.OPENED if closed[ShellFacts.SEGMENTED] else ShellFacts.OPENING]):
+			found |= 1 << side
+	return found
 
 static func of(room: Node) -> CaveWebSeats:
 	if room == null or not room.has_meta(META):
@@ -121,7 +132,11 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], nam
 	var radius: float = minf(float(spec.get("footprint", 0.5)), TAKEN_MOST)
 	var spans: bool = bool(spec.get("spans", false))
 	var area: ActiveArea = RoomArea.dressing_of(room)
-	for seat: Dictionary in job.seats:
+	var offered: Array[Dictionary] = job.seats
+	if spans and named >= 0:
+		var across := func(seat: Dictionary) -> bool: return int(seat["crossed"]) == 1 << named
+		offered = offered.filter(across) + offered.filter(func(seat: Dictionary) -> bool: return not across.call(seat))
+	for seat: Dictionary in offered:
 		var position: Vector3 = seat["position"]
 		var out: Vector3 = seat["out"]
 		if not spans:
@@ -314,14 +329,18 @@ func _measure() -> void:
 	found.sort_custom(_better)
 	var tries: int = 0
 	for candidate: Dictionary in found:
-		if seats.size() >= MOST or tries >= MOST_TRIES:
+		if tries >= MOST_TRIES:
 			break
-		if _crowded(candidate["position"]):
+		if not _wanted(candidate["position"], _crossed(candidate)):
 			continue
 		tries += 1
 		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + EYE, candidate["floor"])
-		if not exact.is_empty() and not _crowded(exact["position"]):
+		if exact.is_empty():
+			continue
+		var crossed: int = _crossed(exact)
+		if _wanted(exact["position"], crossed):
 			exact["behind"] = _behind(exact)
+			exact["crossed"] = crossed
 			seats.append(exact)
 	_points = PackedVector3Array()
 	_facing = PackedVector2Array()
@@ -340,12 +359,25 @@ func _behind(seat: Dictionary) -> float:
 			stand = minf(stand, _cast(position.y + up, bearing, from + along * strand.x) + strand.y)
 	return stand + SUNK - (Vector2(position.x, position.z) - from).dot(way)
 
-func _crowded(at: Vector3) -> bool:
+func _crossed(seat: Dictionary) -> int:
+	var found: int = 0
+	for side: int in DressingSite.SIDE_NORMALS.size():
+		if ways & 1 << side and PropSlots.crosses(DressingSite.SIDE_NORMALS[side], seat["position"], seat["out"], HALF, Vector2(0.0, MapProps.HELD_DEEP)):
+			found |= 1 << side
+	return found
+
+func _wanted(at: Vector3, crossed: int) -> bool:
+	if crossed & (crossed - 1) != 0:
+		return false
+	var alike: int = 0
 	for seat: Dictionary in seats:
+		if int(seat["crossed"]) != crossed:
+			continue
+		alike += 1
 		var other: Vector3 = seat["position"]
 		if Vector2(at.x - other.x, at.z - other.z).length() < APART:
-			return true
-	return false
+			return false
+	return alike < (MOST if crossed == 0 else 1)
 
 static func _better(a: Dictionary, b: Dictionary) -> bool:
 	if not is_equal_approx(a["corner"], b["corner"]):

@@ -81,7 +81,6 @@ static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if made != null and made.in_shell(view.id):   # FEAT.212 POC: what stands here reads the shell's real walls and floor
 		var field: CaveRoomField = CaveRoomField.in_shell(TileStore.of(catalogue), view.id)
 		CaveRoomField.attach(view, field)
-		CaveWebSeats.start(view, field, catalogue, view.id)
 	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.room_table.has(view.id) else ([] as Array[Dictionary])
 	return made
 
