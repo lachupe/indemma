@@ -16792,6 +16792,24 @@
    "state": "settled"
   },
   {
+   "id": "render.flame_place",
+   "sees": "where on a burning model its flame stands, with its light and orb at it: fractions of the model's box, the middle where the row states none",
+   "stage": "runtime: lighting",
+   "owner": "src/runtime/rooms/map_props.gd:kit_piece",
+   "record": "data/props/imported_pieces.json pieces.*.fire (`x`, `at`, `z`), MapProps.FIRE_PIECES",
+   "readers": [
+    "src/runtime/rooms/prop_lights.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_flames.gd"
+   ],
+   "drawn_check": "tests/props_flames.gd (every burning model's flame on the head its drawn vertices make)",
+   "ticket": "FIX.1784",
+   "state": "settled"
+  },
+  {
    "id": "render.prop_lights",
    "sees": "which placed light props (street lamps, Blue Mountains lanterns, cave torches, braziers, campfires, hearths, candles and inhabited porch lanterns) carry HDR flames, glow orbs and Forward+ warm OmniLight3D pools",
    "stage": "runtime: lighting",
