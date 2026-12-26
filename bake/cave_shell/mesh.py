@@ -1758,8 +1758,8 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
 
 def spread(f, pts, tri, line, to, way, height, still=None):
     """The points of a floor's or a roof's plan mesh where they stand between the walls, its outline's (`line`) at `to`: drawn after the walls
-    (drag()), turned cells back (untangle.py), at the `height` of (the place the walls moved each to, where it stands). Those of the unparted
-    roof that lie `still` stand as they do there."""
+    (drag()), turned cells back (untangle.py), at the `height` of (the place the walls moved each to, where it stands). Those that lie
+    `still` stand as in the unparted roof, but where a brow's edge turned their cells over."""
     inner = np.ones(len(pts), bool)
     inner[line] = False
     px, py = drag(pts, inner, line, to, way)
@@ -1767,12 +1767,12 @@ def spread(f, pts, tri, line, to, way, height, still=None):
         still = np.flatnonzero(still & inner)
         kept = unparted_roof(f)[0][still]
         px[still], py[still] = kept[:, 0], -kept[:, 2]
-        inner[still] = False
     x, y = untangle.untangled(pts, tri, inner, px, py)
     left = in_neck(f, px, py) & ~in_neck(f, x, y)
     v = np.stack([x, height(np.where(left, x, px), np.where(left, y, py), x, y), -y], axis=1)
     if still is not None:
-        v[still] = kept
+        stayed = (x[still] == px[still]) & (y[still] == py[still])
+        v[still[stayed]] = kept[stayed]
     v[line] = to
     return v, x, y
 
