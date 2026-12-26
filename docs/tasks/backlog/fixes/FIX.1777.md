@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "way_models_walk_smoke"
 deep_check: "test_way_window_gates.py"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225k@f66f798a0d"
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95"
 worktree: "mume3d-bf-1776"
-stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@f66f798a0d", "started": "2026-12-26T08:30:18Z"}
+stage_note: "No bake; to Orga Small for today's release, after nb1226; way_models_walk_smoke must be green on nb1226's bake first"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95", "started": "2026-12-26T13:06:17Z"}
 ---
 
 # FIX.1777 — House front 8344 west: the figure enters at the edge of the door, because the walk takes the middle of the model's box and not of its door leaf
