@@ -30,7 +30,7 @@ README stays in git. Without the pack the land draws its old flat rock and snow 
 ## Cave stone: ice and hewn rock (caves/b9-ice-hewn-textures, 2026-11-30)
 
 The user's pick of the CC0 candidates (2026-11-30, "use, implement"): **Ice001** for ice, **Rock050** for rock cut by hand and
-for the tool marks laid over hand-cut named stone. Read alone by `RockMass.STONE_MAPS` (`src/runtime/rooms/rock_mass.gd`); the
+for the tool marks laid over hand-cut named stone. Read alone by `RockSkin.STONE_MAPS` (`src/runtime/render/rock_skin.gd`); the
 cave shell reads them as slices of `cave_stones_*` below ("ice" from the rooms' words, "hewn" from their hand-cut finish, and
 the hewn slice as marks over hand-cut named stone when its words allow them).
 
