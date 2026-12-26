@@ -120,20 +120,6 @@
 					"heaps": [[4.7, -10.6, 1.7, 1.5, 22], [9.9, -10.4, 2.3, 1.7, 30], [9.4, 3.8, 3.0, 1.8, 34], [2.2, 0.4, 3.9, 1.2, 44], [-12.0, 5.6, 1.5, 0.6, 9]]}
 			]
 		},
-		"space:inside-the-gate|7573:north": {
-			"rooms": ["7574"],
-			"old": true,
-			"door_foot": [0.0, 0.0, -2.8],
-			"from": [
-				"7573: you are standing in front of a wooden gate that blocks the entrance to the hillmen village",
-				"7573: a small tower is built above the gate for the guards on watch",
-				"7574: you are under the watch-tower. the tunnel you are in is leading north inside the village",
-				"7574: embrasures are in the wooden tunnel walls and you see a second, open gate at the exit inside the village"
-			],
-			"shapes": [
-				{"file": "ettenmoors-gate", "kind": "timber_gatehouse", "plinth": [{"box": [-3.8, 3.8, -2.7, 2.7]}], "wide": 7.4, "across": 5.2, "high": 3.4, "tower_across": 4.0, "tower_high": 6.2, "door": {"wide": 2.6, "tall": 2.8, "leaf": true}}
-			]
-		},
 		"space:the-guardroom-by-the-covered-bridge": {
 			"rooms": ["119163"],
 			"old": true,
