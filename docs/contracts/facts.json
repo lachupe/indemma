@@ -3046,6 +3046,22 @@
    "state": "settled"
   },
   {
+   "id": "land.wall_foot",
+   "sees": "where the ground meets a wall or a room's floor: the height of a lattice point beside it, the corner it shares with its neighbours along the wall, and the earth face from that ground up to a floor too high to join",
+   "stage": "runtime",
+   "owner": "src/runtime/world/frame_land.gd:make",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/frame_land_made_up_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_land_made_up_smoke.gd (a made-up land drawn through FrameLand.make: every row, both directions, a doorway, ground already joined)",
+   "ticket": "FIX.1775, FIX.1886",
+   "state": "settled"
+  },
+  {
    "id": "land.cell",
    "sees": "what a cell of the world is, as the land decided it: sea or lake (the mean blue of its classes.bin texels at or over land_codecs.READ_SEA) and land (the drawn land at its middle over 0.5); a cell outside the box is neither. Contact with the true sea is land.sea_cell",
    "stage": "5 land",
@@ -3722,7 +3738,8 @@
     "src/runtime/world/model_footing.gd:inset",
     "src/shared/rooms/kept_clear.gd:mouth_approaches",
     "bake/tools/seat_census.py:census",
-    "tools/entrance_report.py:census"
+    "tools/entrance_report.py:census",
+    "bake/side_pieces/mouth_opening.py:openings_of"
    ],
    "mirrors": [],
    "forbid": [
