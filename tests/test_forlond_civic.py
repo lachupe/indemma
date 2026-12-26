@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import json
+import math
 import unittest
 from pathlib import Path
+
+import numpy as np
 
 from bake.layout_py import overlay_check
 from tests.test_harlond_landmarks import _unsupported_and_coplanar
@@ -37,6 +40,35 @@ def _piece_bounds() -> dict:
     return out
 
 
+def _negative_volume_components(mesh: list[dict]) -> int:
+    v, t = mesh[0]["vertices"], mesh[0]["triangles"]
+    keys = [tuple(np.round(p, 5)) for p in v]
+    by_k: dict[tuple, list[int]] = {}
+    for ti, tri in enumerate(t):
+        for vi in tri:
+            by_k.setdefault(keys[vi], []).append(ti)
+    seen = [False] * len(t)
+    neg = 0
+    for s in range(len(t)):
+        if seen[s]:
+            continue
+        st, comp = [s], []
+        seen[s] = True
+        while st:
+            ti = st.pop()
+            comp.append(ti)
+            for vi in t[ti]:
+                for nx in by_k[keys[vi]]:
+                    if not seen[nx]:
+                        seen[nx] = True
+                        st.append(nx)
+        ct = v[t[comp]]
+        vol = float(np.einsum("ij,ij->i", ct[:, 0], np.cross(ct[:, 1], ct[:, 2])).sum() / 6.0)
+        if vol <= 0.0:
+            neg += 1
+    return neg
+
+
 class ForlondCivicTest(unittest.TestCase):
     def test_glbs_clean_grounded_and_stand_ins_exact(self):
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]
@@ -46,6 +78,7 @@ class ForlondCivicTest(unittest.TestCase):
             mesh = part_mesh.read(path)
             self.assertEqual(part_mesh.open_edges(mesh), 0, name)
             self.assertEqual(part_mesh.turned_away(mesh), 0, name)
+            self.assertEqual(_negative_volume_components(mesh), 0, name)
             self.assertEqual(_unsupported_and_coplanar(mesh), (0, 0), name)
             low = mesh[0]["vertices"].min(axis=0)
             self.assertAlmostEqual(float(low[1]), 0.0, places=3, msg=name)
@@ -57,6 +90,14 @@ class ForlondCivicTest(unittest.TestCase):
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
         bounds = _piece_bounds()
+        back_checked = {
+            "forlond_lore_bookcase",
+            "forlond_potion_shelf",
+            "forlond_commander_armory_rack",
+            "forlond_commander_bed",
+            "forlond_garrison_bunk_partition",
+            "forlond_mail_sorting_table",
+        }
 
         for rk, (sups, pieces, dims, exits) in expected.items():
             entry = readings[rk]
@@ -82,6 +123,28 @@ class ForlondCivicTest(unittest.TestCase):
                     self.assertGreaterEqual(float(bmin[2]), -half_y + 0.05, (rk, item, bmin, bmax))
                     self.assertLessEqual(float(bmax[2]), half_y - 0.05, (rk, item, bmin, bmax))
                 boxes.extend(item_boxes)
+                piece = item["pieces"][0]
+                if piece in back_checked:
+                    glb_name = piece.removeprefix("forlond_").replace("_", "-") + ".glb"
+                    verts = part_mesh.read(forlond_civic.FOLDER / glb_name)[0]["vertices"]
+                    yaw = math.radians(180.0 - float(item["facing"]))
+                    c, s = math.cos(yaw), math.sin(yaw)
+                    bz = float(verts[:, 2].max())
+                    bx_w, bz_w = s * bz, c * bz
+                    ax, ay = item["at"]
+                    if piece == "forlond_mail_sorting_table":
+                        if ay > 0:
+                            self.assertLess(bz_w, -0.1, item)
+                        else:
+                            self.assertGreater(bz_w, 0.1, item)
+                    elif ax > 5.0:
+                        self.assertGreater(bx_w, 0.1, item)
+                    elif ax < -5.0 and piece != "forlond_commander_bed":
+                        self.assertLess(bx_w, -0.1, item)
+                    elif ay > 4.0:
+                        self.assertLess(bz_w, -0.1, item)
+                    elif ay < -5.0:
+                        self.assertGreater(bz_w, 0.1, item)
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), (rk, boxes))
             for ex in exits:
                 limit = half_x if ex in ("east", "west") else half_y
@@ -101,7 +164,7 @@ class ForlondCivicTest(unittest.TestCase):
     def test_f2_shops_mail_and_garrison(self):
         self._assert_rooms({
             "mume:15020456": ({"counter"}, ["forlond_gem_case", "forlond_gem_case"], [1.0, 1.0], ("south", "west")),
-            "mume:1184731": ({"shelf", "table"}, ["forlond_potion_shelf"] * 2 + ["forlond_arcane_table"] * 2, [1.0, 1.0], ("east",)),
+            "mume:1184731": ({"shelf", "table"}, ["forlond_potion_shelf"] * 2 + ["forlond_lore_bookcase"] + ["forlond_arcane_table"] * 2, [1.0, 1.0], ("east",)),
             "mume:5460537": ({"table"}, ["forlond_mail_sorting_table", "forlond_mail_sorting_table"], [1.0, 1.0], ("west",)),
             "mume:4433931": ({"table"}, ["forlond_garrison_bunk_partition"] * 2 + ["forlond_garrison_dining_table"], [1.0, 1.0], ("east", "west")),
             "mume:11932516": ({"bed", "weapon_rack"}, ["forlond_commander_bed"] + ["forlond_commander_armory_rack"] * 2, [1.0, 1.0], ("east",)),

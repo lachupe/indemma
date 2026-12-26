@@ -42,6 +42,9 @@ GEM_SAPPHIRE = "3266c4"
 IRON_DARK = "3a4046"
 EMBER = "e05b24"
 LINEN = "ddd5c5"
+STONE_GREY = "8f8c86"
+STONE_GREY_DARK = "6e6b65"
+STONE_GREY_LIGHT = "a6a39c"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -166,7 +169,7 @@ def study_table() -> MeshBuilder:
 
 def court_fountain() -> MeshBuilder:
     mesh = MeshBuilder()
-    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.20, 0.0), 2.20, 2.16, MARBLE_SHADE, 8)
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.20, 0.0), 2.20, 2.16, STONE_GREY_DARK, 8)
     for k in range(8):
         a0 = k * (2.0 * pi / 8.0)
         a1 = (k + 1) * (2.0 * pi / 8.0)
@@ -181,15 +184,15 @@ def court_fountain() -> MeshBuilder:
         p2 = np.array([mx + tx * 0.84 + nx * 0.18, y0_k, mz + tz * 0.84 + nz * 0.18])
         p3 = np.array([mx - tx * 0.84 + nx * 0.18, y0_k, mz - tz * 0.84 + nz * 0.18])
         q0, q1, q2, q3 = [pt + np.array([0.0, 0.56 + 0.006 * k, 0.0]) for pt in (p0, p1, p2, p3)]
-        paint = srgb_hex(MARBLE)
-        for face in ((p0, p3, p2, p1), (q0, q1, q2, q3), (p0, p1, q1, q0), (p2, p3, q3, q2), (p0, q0, q3, p3), (p1, p2, q2, q1)):
+        paint = srgb_hex(STONE_GREY)
+        for face in ((p0, p1, p2, p3), (q0, q3, q2, q1), (p0, q0, q1, p1), (p2, q2, q3, p3), (p0, p3, q3, q0), (p1, q1, q2, p2)):
             mesh.add_fan(list(face), paint)
     _cylinder(mesh, (0.0, 0.145, 0.0), (0.0, 0.64, 0.0), 1.78, 1.78, WATER_BLUE, 8)
-    _cylinder(mesh, (0.0, 0.135, 0.0), (0.0, 1.56, 0.0), 0.42, 0.28, MARBLE, 8)
-    _cylinder(mesh, (0.0, 1.48, 0.0), (0.0, 1.76, 0.0), 0.52, 0.96, MARBLE_SHADE, 8)
+    _cylinder(mesh, (0.0, 0.135, 0.0), (0.0, 1.56, 0.0), 0.42, 0.28, STONE_GREY, 8)
+    _cylinder(mesh, (0.0, 1.48, 0.0), (0.0, 1.76, 0.0), 0.52, 0.96, STONE_GREY_DARK, 8)
     _cylinder(mesh, (0.0, 1.66, 0.0), (0.0, 1.73, 0.0), 0.84, 0.84, WATER_BLUE, 8)
-    _cylinder(mesh, (0.0, 1.69, 0.0), (0.0, 2.22, 0.0), 0.18, 0.10, MARBLE, 8)
-    _cylinder(mesh, (0.0, 2.18, 0.0), (0.0, 2.36, 0.0), 0.12, 0.03, SILVER, 8)
+    _cylinder(mesh, (0.0, 1.69, 0.0), (0.0, 2.22, 0.0), 0.18, 0.10, STONE_GREY, 8)
+    _cylinder(mesh, (0.0, 2.18, 0.0), (0.0, 2.36, 0.0), 0.12, 0.03, STONE_GREY_LIGHT, 8)
     return mesh
 
 
@@ -205,7 +208,8 @@ def gem_case() -> MeshBuilder:
             _box(mesh, sx - 0.03, 0.83, sz - 0.03, sx + 0.03, 1.19, sz + 0.03, SILVER)
     _box(mesh, -1.25, 1.14, -0.44, 1.25, 1.175, -0.40, SILVER)
     _box(mesh, -1.25, 1.14, 0.40, 1.25, 1.175, 0.44, SILVER)
-    _box(mesh, -1.22, 1.135, -0.415, 1.22, 1.165, 0.415, GLASS_PALE)
+    for sx in (-1.28, 1.28):
+        _box(mesh, sx - 0.02, 1.14, -0.41, sx + 0.02, 1.175, 0.41, SILVER)
     return mesh
 
 
