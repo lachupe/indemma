@@ -260,7 +260,7 @@ def load_files(catalogue, project, props=None, props_path="", layers=None):
         layer(merged, candidate)
         loaded.append(path)
     revalidate(merged, catalogue, warnings)
-    return make_overlay(merged, warnings=warnings, unplaced=unplaced, sources=loaded,
+    return make_overlay(merged, base=room_overlay.clone(merged), warnings=warnings, unplaced=unplaced, sources=loaded,
                         found=found,
                         provenance_index=index_of, provenance_paths=paths, found_stamps=stamps)
 
