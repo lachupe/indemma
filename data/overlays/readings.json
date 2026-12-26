@@ -5354,11 +5354,6 @@
 				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [5.6, -5.6], "facing": 315.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Sewage (60829): \"Decaying bones and moist earth are piled in every corner\": bones in a south corner. Undo: drop this line"}
 			]
 		},
-		"mume:10200763": {
-			"hand": [
-				{"prop": "torture_rack", "pieces": ["orc_torment_rack"], "anchor": "floor", "at": [5.4, -2.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Torture Chamber (15290): \"filled with different devices of the precise purpose of which you are unsure\": one of the devices, along the east wall. Undo: drop this line"}
-			]
-		},
 		"mume:1021816": {
 			"hand": [
 				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-3.0, 4.8], "facing": 160.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: A Twisting Tunnel (15300): \"Litter and smaller rocks cover the ground everywhere\": litter at the north wall. Undo: drop this line"}
