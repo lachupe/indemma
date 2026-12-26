@@ -7020,9 +7020,9 @@
 		"mume:15147865": {
 			"suppress": ["table"],
 			"hand": [
-				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [3.0, 3.0], "facing": 30.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: A Great Hall (116455): \"the tables are smashed into splinters\": a smashed table, in place of the whole one. Undo: drop this line"},
-				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [-3.0, 3.2], "facing": 110.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: A Great Hall (116455): \"the tables are smashed into splinters\": splintered boards. Undo: drop this line"},
-				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [2.6, -2.8], "facing": 200.0, "height": 0.2, "tint": "none", "evidence": "FEAT.776: A Great Hall (116455): \"the tables are smashed into splinters\": splintered boards. Undo: drop this line"}
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [6.0, 6.0], "facing": 30.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: A Great Hall (116455): \"the tables are smashed into splinters\": a smashed table, in place of the whole one. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [-6.0, 6.4], "facing": 110.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: A Great Hall (116455): \"the tables are smashed into splinters\": splintered boards. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [5.2, -5.6], "facing": 200.0, "height": 0.2, "tint": "none", "evidence": "FEAT.776: A Great Hall (116455): \"the tables are smashed into splinters\": splintered boards. Undo: drop this line"}
 			]
 		},
 		"mume:9610978": {

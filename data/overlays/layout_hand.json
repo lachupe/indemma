@@ -5196,6 +5196,10 @@
 		"mume:15147379": {
 			"local": {"at": [383.0, -135.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, -1.0]}
 		},
+		"mume:15147865": {
+			"local": {"at": [389.5, -93.5, 0.0], "evidence": "FEAT.776 savage-garden layout (A Great Hall, 116455): its words: \"This was once the great hall of the keep.\". today x 391.5 y -94.5 1x1 storey 0; after x 389.5 y -94.5 2x2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, savage-garden-scale)", "origin": "hand", "space": "space:ruins-of-a-keep", "was": [389.0, -94.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 savage-garden layout (A Great Hall, 116455); the size its position's evidence gives (tools/place_by_hand.py, savage-garden-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:15151292": {
 			"elevation": 7.2,
 			"instance_grade": 2.2
@@ -8426,6 +8430,10 @@
 		"mume:4147130": {
 			"boundaries": {"west": "none"},
 			"side_kinds": {"west": {"evidence": "MAPEDIT.46/59 room side (the coordinator's decision for the user, 2026-10-18: \"Open 104356's west side and 104359's north side onto the carved water as inland open water, the river's kind. Do NOT use the sea hand list, which would show lighter sea patches\"): River Lhun 104356's west side onto the carved cell (61,-56), \"To your west, a portion of the current flows over an impassible, shallow mud flat\" (tools/place_by_hand.py, mapedit46-lhun-mouth)", "kind": "open_water"}}
+		},
+		"mume:4147778": {
+			"local": {"at": [387.0, -95.0, 0.0], "evidence": "FEAT.776 savage-garden layout (A Ruined Chapel, 77058): its words: \"This small chamber was once the chapel of the keep.\". today x 390.5 y -95.5 1x1 storey 0; after x 387.5 y -95.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, savage-garden-scale)", "origin": "hand", "space": "space:ruins-of-a-keep", "was": [388.0, -95.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 savage-garden layout (A Ruined Chapel, 77058); the size its position's evidence gives (tools/place_by_hand.py, savage-garden-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:4148099": {
 			"boundaries": {"east": "rock"}
@@ -12415,6 +12423,10 @@
 		},
 		"mume:9110410": {
 			"local": {"at": [385.0, -101.0, 0.0], "evidence": "MAPEDIT.962 (\"N E N\"): Canyon Floor 16158, north of the Small Cavern through the hidden door (\"the canyon cuts deep into the mountain base\"). Undo: drop this line (the user, 2026-11-17 (MAPEDIT.956, 960, 962, 963; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misc-hills)", "origin": "hand", "space": "space:small-cavern-canyon", "was": [385.0, -101.0, 0.0]}
+		},
+		"mume:9110878": {
+			"local": {"at": [388.5, -95.0, 0.0], "evidence": "FEAT.776 savage-garden layout (Ruins of a Keep, 116454): its words: \"Once a beautiful hall, decorated with large paintings and shining swords, it is now a mere ruin of its former glory.\". today x 391.5 y -95.5 1x1 storey 0; after x 388.5 y -95.5 2x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, savage-garden-scale)", "origin": "hand", "space": "space:ruins-of-a-keep", "was": [389.0, -95.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 savage-garden layout (Ruins of a Keep, 116454); the size its position's evidence gives (tools/place_by_hand.py, savage-garden-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:9118267": {
 			"position": {"at": [191.0, -90.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [168.0, -117.0, 0.0]},
