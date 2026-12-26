@@ -40,3 +40,7 @@ Move the only side out of a storey and compare the resulting ranges with a compl
 
 Baseline from BAKE.109 at `099323a271`. See the [trial evidence and test conditions](../../../plan/bake-track.md#queue-follow-up).
 The measurements describe the original problem. Acceptance depends on correctness and work avoided, with timings recorded on comparable inputs.
+
+## Local reassembly edge case from BAKE.216, 2026-12-26
+
+A synthetic world gains its first footprint. A distant retained first-pass candidate omits off_building_rows while a clean build adds the count with value zero (side_small.py, off_rows). Reproduced on b39b2e307a and the dependency split. Frame records and packed game files match. Moving an existing footprint matches even internal bytes. Include first and last footprint as accounting cases when comparing local reassembly. Arch evidence under storage/topics/performance-laptop-1226/build345/ in 216-base.log, 216-local-replay.log and 216-shift.log.
