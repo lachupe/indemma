@@ -57,3 +57,7 @@ Next action: measure representative whole inputs and establish the safe split wi
 ## Built 2026-12-26
 
 Branch perf/209-far-inputs-1226 @ 69ca5ce9e8, in review. Sampler: crop and wild points each through their own rule, smaller tables, about half the CPU per tile. Inputs are now prepared in rounds beside the drawing; the old look-ahead of 8 left most rounds at 4 tiles on 4 workers. All 1,092 real inputs and the far_levels files are byte equal. Step 8f on the whole map, all tiles redone: 332 s on a loaded machine, 564 s in the night bake.
+
+## Measured 2026-12-26, matched pair
+
+Tip 410ad502d0. Same input folder and store copy, all 1,092 tiles redone, one run each, no package beside it. Step 8f: old code 658 s wall, 2,730 s user; new code 290 s wall, 1,456 s user. Preparing the 414 near inputs: old 513.9 s wall; new 1,108 worker seconds beside the drawing. Peak of a worker 145 MB old, 167 MB new; an earlier run of the branch showed 320 MB. All four far_levels files equal by sha256. The old code started at load 5, the new at 2. Stable sort against repeated maximum on 4 real tiles: 10.5/11.3/8.1 s against 10.9/9.1/7.2 s, so the sort stays. Reviewed twice; the last finding (Ctrl-C lost drawn tiles) is fixed with a test in 410ad502d0 and was checked by the builder only.
