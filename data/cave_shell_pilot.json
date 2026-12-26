@@ -146,7 +146,13 @@
     "118604": 11.0,
     "118605": 11.0,
     "118606": 9.0,
-    "118607": 9.0
+    "118607": 9.0,
+    "14167": 8.0,
+    "14166": 8.0,
+    "14168": 8.0,
+    "14169": 6.0,
+    "99109": "unseen",
+    "14175": 6.5
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -216,7 +222,13 @@
     "118604": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Dusty Grounds in a Cavern, the words: \"brought up from the collapsed ceiling\". Undo: drop 118604 from ceiling and this line.",
     "118605": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Decaying Cages in the Cavern, the words: \"fixed on the floor in the centre of the cavern\". Undo: drop 118605 from ceiling and this line.",
     "118606": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Shaft in the Corner of a Cavern, the words: \"an intact shaft that provides the cavern with fresh air\". Undo: drop 118606 from ceiling and this line.",
-    "118607": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Trickle in a Collapsed Cavern, the words: \"after a collapse\". Undo: drop 118607 from ceiling and this line."
+    "118607": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Trickle in a Collapsed Cavern, the words: \"after a collapse\". Undo: drop 118607 from ceiling and this line.",
+    "14167": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hall of Arms, the words: \"In this corner of the vast hall fresh warriors are taught\". Undo: drop 14167 from ceiling and this line.",
+    "14166": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hall of Arms, the words: \"this eastern part of the hall\". Undo: drop 14166 from ceiling and this line.",
+    "14168": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Armoury, the words: \"in this corner of the huge hall\". Undo: drop 14168 from ceiling and this line.",
+    "14169": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Eating Hall, the words: \"The walls of the rooms are covered in beds\". Undo: drop 14169 from ceiling and this line.",
+    "99109": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Slanting Cavern, the words: \"Above a gigantic natural fissure extends, the sky barely visible a long way above\". Undo: drop 99109 from ceiling and this line.",
+    "14175": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Chieftain's Quarters, the words: \"in the middle of this large cavern\". Undo: drop 14175 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

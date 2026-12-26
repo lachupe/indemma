@@ -1129,6 +1129,10 @@
 		"mume:10314218": {
 			"local": {"at": [424.0, -138.0, 1.0], "evidence": "FIX.212: the Northern Wall (22026) on its own cell of the city's ring (MMapper's 424,-138), a storey up on the green earth wall, not stacked over the street room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [424.0, -139.0, 1.0]}
 		},
+		"mume:10319736": {
+			"local": {"at": [328.5, -219.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"in the middle of this large cavern\". today x 328.5 y -219.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, branching-tunnels)", "origin": "hand", "space": "space:branching-tunnels", "was": [329.0, -219.0, -1.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
+		},
 		"mume:10321342": {
 			"position": {"at": [305.0, -178.0, -1.0], "evidence": "arrow census A008 (2026-10-10): the part shifted by [0, 5, -1] into free cells [arrow:A008, move; removes 4 arrows (12636 down->12832, 12638 down->12834, 12832 up->12636, 12834 up->12638); undo: take the lines tagged arrow:A008 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [305.0, -183.0, 0.0]}
 		},
@@ -4940,6 +4944,10 @@
 		"mume:14991184": {
 			"culture": "dunlending",
 			"materials": {"culture": "dunlending", "evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): A Small Chicken Coop 12857, \"patched wooden walls\": a coop of the Dunlending camp (the corral 12856 east of it reads dunlending already), its reading as before plus the culture. FIX.1569: the floor planks, a timber coop's own (floor implied from \"patched wooden walls\"), which a row over the reading loses. Undo: drop this line (spec hand-20261113-dunland-camp)", "floor": "planks", "how": {"floor": "implied", "roof": "implied", "state": "stated", "walls": "stated"}, "roof": "timber", "state": "neglected", "walls": "timber"}
+		},
+		"mume:14998145": {
+			"local": {"at": [332.75, -220.25, -1.0], "evidence": "FEAT.776 room scale: its words: \"this eastern part of the hall\". today x 331.5 y -220.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, branching-tunnels)", "origin": "hand", "space": "space:branching-tunnels", "was": [332.0, -220.0, -1.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
 		},
 		"mume:14998927": {
 			"elevation": -1.201,
@@ -8784,6 +8792,10 @@
 			"position": {"at": [233.0, -168.0, 0.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99266 moves (+4,+4) from its MMapper cell (229,-172) to (233,-168), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line (the user, 2026-11-30 (MAPEDIT.1298 follow-up: \"Why is the forest patch and the castle NOT moved east, close to the entrance\")) (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand", "was": [229.0, -172.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand"}
 		},
+		"mume:492685": {
+			"local": {"at": [331.25, -221.75, -1.0], "evidence": "FEAT.776 room scale: its words: \"in this corner of the huge hall\". today x 330.5 y -221.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, branching-tunnels)", "origin": "hand", "space": "space:branching-tunnels", "was": [331.0, -221.0, -1.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
+		},
 		"mume:4929433": {
 			"local": {"at": [444.5, -86.5, -4.0], "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): A Large Cave (9471), its words: \"The tunnel ends leading into a murky cave.\". today x 442.5 y -87.5 1x1 storey -4 floor 0; after x 443.5 y -87.5 2x2 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [444.0, -87.0, -4.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")); the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
@@ -9286,6 +9298,10 @@
 		"mume:5554967": {
 			"position": {"at": [192.0, -92.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [169.0, -119.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:5555961": {
+			"local": {"at": [331.8125, -217.1875, -1.0], "evidence": "FEAT.776 room scale: its words: \"This corridor seems to have been carved by some underground torrent\". today x 331.5 y -217.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, branching-tunnels)", "origin": "hand", "space": "space:branching-tunnels", "was": [332.0, -217.0, -1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
 		},
 		"mume:5559431": {
 			"position": {"at": [189.0, -68.0, 0.0], "evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616: \"2783 and its rooms 1s 1e and also up up to the tree, they got to be located one east of me! The first room just one east, with an entrance back to the cave, the the rooms S and S E must be either squeezed or just placed into the space available. But they HAVE to be in the world. and there is a cliff, the room S E itself is apparently an overhand over the valley and the river\"): A Beautiful Valley 2783 moves from MMapper's (196,-68), east of the river and far from the ridge, to the cell right east of 2616, so its way west (into A Tunnel in the Hills 2782, the cave instance) opens as a cave mouth in the ridge's east face. Undo: drop this line (spec mapedit-850-scary-valley) (the user, 2026-11-16 (MAPEDIT.850, P0)) (tools/place_by_hand.py, mapedit-850-scary-valley)", "origin": "hand", "was": [196.0, -68.0, 0.0]}
@@ -10548,6 +10564,10 @@
 		"mume:7208037": {
 			"position": {"at": [397.0, -56.0, 0.0], "evidence": "Dark Forest (7561) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [398.0, -56.0, 0.0]}
 		},
+		"mume:7209326": {
+			"local": {"at": [331.25, -220.25, -1.0], "evidence": "FEAT.776 room scale: its words: \"In this corner of the vast hall fresh warriors are taught\". today x 330.5 y -220.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, branching-tunnels)", "origin": "hand", "space": "space:branching-tunnels", "was": [331.0, -220.0, -1.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
+		},
 		"mume:7217574": {
 			"position": {"at": [461.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [461.0, -57.0, 0.0]}
 		},
@@ -11300,6 +11320,10 @@
 			"local": {"at": [109.0, -207.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (112.5, -193.5) at -9.2 to (109, -207) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:16285]", "origin": "reading", "space": "space:moria", "was": [112.5, -193.5, -2.0]},
 			"note": "from ways reading C037 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:81535": {
+			"local": {"at": [328.1875, -220.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"the linking passage consists only of a cracked and pitted slope\". today x 327.5 y -220.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, branching-tunnels)", "origin": "hand", "space": "space:branching-tunnels", "was": [328.0, -220.0, -1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
+		},
 		"mume:8158212": {
 			"local": {"at": [355.0, -19.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -7.0, -3.0]}
 		},
@@ -11636,6 +11660,10 @@
 		"mume:8604653": {
 			"position": {"at": [456.0, -57.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On the Mountainside (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [456.0, -58.0, 0.0]}
 		},
+		"mume:860891": {
+			"local": {"at": [327.0, -219.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"A rectangular chamber of cut rock\". today x 327.5 y -219.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, branching-tunnels)", "origin": "hand", "space": "space:branching-tunnels", "was": [328.0, -219.0, -1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
+		},
 		"mume:8610169": {
 			"position": {"at": [483.0, -156.0, 0.0], "evidence": "MAPEDIT.1004 (the user, 2026-11-18, at Brush Maze 114027: \"this and southern room may be moved back to the parent room\"): Lone Beech Tree 114025 out of the orc outpost's cells (480,-160) to the cell west of Worn Road 114024 (483,-156), its east way; the outpost is an instance, its cells empty. Read: the parent room is the world room its east way leads to. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "was": [480.0, -160.0, 0.0]}
 		},
@@ -11933,6 +11961,10 @@
 		"mume:8973754": {
 			"local": {"at": [603.0, -58.0, -4.0], "evidence": "FEAT.776 room scale: its words: \"This sombre hallway has a roughly square cross section\". today x 602.5 y -58.5 1x1 storey -5. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [611.0, -60.0, -4.0]},
 			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
+		},
+		"mume:8978258": {
+			"local": {"at": [332.75, -221.75, -1.0], "evidence": "FEAT.776 room scale: its words: \"The walls of the rooms are covered in beds\". today x 331.5 y -221.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, branching-tunnels)", "origin": "hand", "space": "space:branching-tunnels", "was": [332.0, -221.0, -1.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, branching-tunnels)", "in": "local", "origin": "hand"}
 		},
 		"mume:8979223": {
 			"local": {"at": [392.5, -32.0, -2.0], "evidence": "7987 Peaceful Stretch in the River Bruinen: 389.5, -32.5, 4x1 -> 389.5, -32.5, 6x1 (cells x, y south-west corner, width x depth). The calm river, six cells from the water under the bridge 7988 to the pool 8030, passing the pier 7989. \"The river slows to a near halt as it widens\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)) (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -32.0, -2.0]},

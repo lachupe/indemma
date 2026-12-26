@@ -765,8 +765,8 @@
 		"mume:492685": {
 			"suppress": ["smithy", "anvil"],
 			"hand": [
-				{"prop": "hearth", "pieces": ["orc_forge_bellows"], "anchor": "floor", "at": [0.0, -3.6], "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: The Armoury (14168): \"the thick forge smoke is the daily working environment\": the forge at the back of the corner. Undo: drop this line"},
-				{"prop": "anvil", "pieces": ["orc_anvil_stump"], "anchor": "floor", "at": [-2.8, -2.2], "facing": 45.0, "height": 0.95, "tint": "none", "evidence": "FEAT.776: The Armoury (14168): \"The deafening clatter of metal on metal\": the blacksmith's anvil by the forge. Undo: drop this line"}
+				{"prop": "hearth", "pieces": ["orc_forge_bellows"], "anchor": "floor", "at": [0.0, -6.2], "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: The Armoury (14168): \"the thick forge smoke is the daily working environment\": the forge at the back of the corner. Undo: drop this line"},
+				{"prop": "anvil", "pieces": ["orc_anvil_stump"], "anchor": "floor", "at": [-2.8, -4.6], "facing": 45.0, "height": 0.95, "tint": "none", "evidence": "FEAT.776: The Armoury (14168): \"The deafening clatter of metal on metal\": the blacksmith's anvil by the forge. Undo: drop this line"}
 			]
 		},
 		"mume:12272352": {
@@ -6065,8 +6065,8 @@
 		},
 		"mume:14998145": {
 			"hand": [
-				{"prop": "training_dummy", "pieces": ["outpost_training_dummy"], "anchor": "floor", "at": [5.6, 4.4], "facing": 270.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Hall of Arms (14166): \"Several racks and poles have been erected in this eastern part of the hall\": a pole for target practice. Undo: drop this line"},
-				{"prop": "training_dummy", "pieces": ["outpost_training_dummy"], "anchor": "floor", "at": [5.6, -4.4], "facing": 270.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Hall of Arms (14166): \"Several racks and poles have been erected in this eastern part of the hall\": a pole for target practice. Undo: drop this line"}
+				{"prop": "training_dummy", "pieces": ["outpost_training_dummy"], "anchor": "floor", "at": [8, 7.4], "facing": 270.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Hall of Arms (14166): \"Several racks and poles have been erected in this eastern part of the hall\": a pole for target practice. Undo: drop this line"},
+				{"prop": "training_dummy", "pieces": ["outpost_training_dummy"], "anchor": "floor", "at": [8, -7.4], "facing": 270.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Hall of Arms (14166): \"Several racks and poles have been erected in this eastern part of the hall\": a pole for target practice. Undo: drop this line"}
 			]
 		},
 		"mume:9656175": {
@@ -6079,7 +6079,7 @@
 		},
 		"mume:10319736": {
 			"hand": [
-				{"prop": "trophy_rack", "pieces": ["orc_trophy_rack"], "anchor": "floor", "at": [5.4, 5.0], "facing": 225.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Chieftain's Quarters (14175): \"carpets, probably looted from vanquished foes, and other trophies of war\": the trophies of war. Undo: drop this line"}
+				{"prop": "trophy_rack", "pieces": ["orc_trophy_rack"], "anchor": "floor", "at": [8, 5.0], "facing": 225.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Chieftain's Quarters (14175): \"carpets, probably looted from vanquished foes, and other trophies of war\": the trophies of war. Undo: drop this line"}
 			]
 		},
 		"mume:822524": {
