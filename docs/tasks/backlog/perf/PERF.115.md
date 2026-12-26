@@ -10,12 +10,13 @@ verification: {"measurement": "All requested legs match actual rooms, measured s
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Synthetic room references, route durations, and walking vs settling frame cases, tests/test_perf_tour.py"
 deep_check: "Offscreen single leg compared with later leg, confirm actual start and elapsed stay, including failure on missing room"
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance tour", "Performance tour and memory"]
 stage: "in-progress"
 branch: "perf/115-tour-evidence-1226"
 worktree: "perf-tour-memory-1226-21a8ed"
 stage_note: "taken over from Codex by the laptop Performance session"
 assignment: {"session": "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "name": "Performance tour and memory", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tour-memory-1226-21a8ed", "branch": "perf/115-tour-evidence-1226", "started": "2026-12-26T19:34:27Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance tour", "Performance tour and memory"]
+review: {"reviewer": "Independent review 115-169", "model": "claude-opus-5-6", "day": "2026-12-26", "sha": "fe08014d4f7c", "verdict": "land", "check": ["test_perf_tour.py"], "measured": "headless on arch: 60.000761 s stay of 60 asked; 916 walking frames in 5.002 s = 183.1 FPS, still legs 0; 2621 opens the same room as first and later leg; missing room first or later gives no total", "remaining": "one tools/perf_tour.sh run end to end including a road leg with a destination; walk_fps of older table rows counted settling frames, so re-measure the before", "source": "<storage>/topics/performance-check-1226/review-115-169.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.115 — Verify the actual spawn before timing a tour leg with a local room ID
@@ -73,3 +74,16 @@ perf/115-tour-evidence-1226 @ eed699b896. Checks the requested room and actual r
 ## Measured 2026-12-26
 
 perf/115-tour-evidence-1226 @ fe08014d4f (eed699b896 plus origin/main 28ba318a07, no code change since the review). Headless on arch with tools/perf_tour.gd: startup leg 2621 and later local:2621 both open room 2621; mume:2621 opens local 114074; a 60 s stay measured 60.000761 s (leg override over the global 1 s); a 20-step walk has 916 walk frames over 5.002 s and still legs have none; a one-step overrun keeps its walking frame (1 frame, 0.031 s). A missing room as first leg (startup fell back to room 1) and as later leg ends with TOUR_FAIL, exit 1, and perf_tour.py add publishes no table. 62 tour tests and the landing gate pass, handover_check ok. Not run: tools/perf_tour.sh end to end (it refuses while a package job runs), a GPU run, a laptop tour; arch was loaded, so the timings are no baseline. Logs: <storage>/topics/performance-check-1226/tm on arch.
+
+## Independent review 2026-12-26 · fe08014d4f7c · Independent review 115-169
+
+- reviewer: Independent review 115-169
+- model: claude-opus-5-6
+- day: 2026-12-26
+- sha: fe08014d4f7c
+- verdict: land
+- check: test_perf_tour.py
+- measured: headless on arch: 60.000761 s stay of 60 asked; 916 walking frames in 5.002 s = 183.1 FPS, still legs 0; 2621 opens the same room as first and later leg; missing room first or later gives no total
+- remaining: one tools/perf_tour.sh run end to end including a road leg with a destination; walk_fps of older table rows counted settling frames, so re-measure the before
+- source: <storage>/topics/performance-check-1226/review-115-169.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
