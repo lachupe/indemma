@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225f"
-worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:45Z"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225f@cae9b2db95"
+worktree: "mume3d-bf-1776"
+stage_note: "code is in main (cae9b2db95); its pictures after the bake are not looked at yet"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225f@cae9b2db95", "started": "2026-12-26T08:29:50Z"}
 ---
 
 # FIX.1711 — way_placement_smoke red after nb1225: 93651's way down off its plate, 101335 down / 8020 wrong builder or rise
