@@ -10,12 +10,13 @@ verification: {"visual": "116587 north and 38534 south: the doorway shows the da
 topic_plan: "self"
 fast_check: "a rule test of the land at an underground doorway"
 deep_check: "landing gate; pictures where a room is named"
-stage: "in-progress"
-branch: "fix/1725-earth-in-doorways-1225"
-worktree: "mume3d-bf-1725"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1725", "branch": "fix/1725-earth-in-doorways-1225", "started": "2026-12-25T18:09:35Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "9b69215f8cb7", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "the landing; a secret way on the room's own side stays shut once found", "source": "storage/topics/bugfixing-1224b/review-independent-1725.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-1725"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1725", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:32:52Z"}
 ---
 
 # FIX.1725 — Underground doorways filled with orange earth: the surrounding land of the place stands on the doorway's plane (10 of 34 checked, e.g. 116587 north, 38534 south)
