@@ -81,3 +81,7 @@ Study only. Next measure the parent transfer and dependency tracking on the pack
 - remaining: Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost.
 - source: <storage>/topics/performance-laptop-1226/build345/review215.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Implementation and live window replay, 2026-12-26
+
+At d175ab38db, 171 combined and 105 final focused tests passed. Arch build345/live215-final.log under storage/topics/performance-laptop-1226 shows exact first trial and final stored bytes and reads for two fresh map windows, and matching final code sets with and without reuse. Final solve CPU fresh to reused 0.556 to 0.109 s for 1,0 and 34.965 to 7.993 s for 2,-2. An earlier run was 24.849 to 5.235 s for the large window. Arch was busy. Transferred snapshots measured 162254 and 2171665 bytes. This excludes real worker scheduling. A diagnostic that pickled the entire input changed story ordering on both baseline and branch, so the accepted probe uses live prepared inputs. Guard added for changing source and for closing the record on worker failure. Full comparison of step 5h remains with the package.
