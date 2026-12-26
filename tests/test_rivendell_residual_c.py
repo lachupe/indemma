@@ -19,6 +19,7 @@ ASSETS = ROOT / "assets" / "house_parts" / "rivendell_residual_c"
 
 PARTS = (
     ("rivendell_mirror_arcade", "mirror-arcade.glb", "panel", "C1"),
+    ("rivendell_arcade_window", "arcade-window.glb", "panel", "C1"),
     ("rivendell_victory_painting", "victory-painting.glb", "panel", "C1"),
     ("rivendell_grand_chandelier", "grand-chandelier.glb", "item", "C1"),
     ("rivendell_blue_room_table", "blue-room-table.glb", "block", "C2"),
@@ -52,6 +53,7 @@ class RivendellResidualCTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.readings = _load("data/overlays/readings.json")["rooms"]
+        cls.layout = _load("data/overlays/layout_hand.json")["rooms"]
         cls.rules_kinds = _load("data/props/rules.json")["kinds"]
         cls.imported = _load("data/props/imported_pieces.json")["pieces"]
         cls.stand_ins = _load("data/render/model_stand_ins.json")["models"]
@@ -130,25 +132,49 @@ class RivendellResidualCTest(unittest.TestCase):
         self.assertEqual(len(matching), 1)
 
     def test_c1_hall_of_mirrors(self) -> None:
+        self.assertEqual(self.layout["mume:4170222"], {"wall_kit": "rivendell_wall"})
+        self.assertEqual(overlay_check.patch_error(self.layout["mume:4170222"]), "")
         row = self.readings["mume:4170222"]
         self.assertEqual(overlay_check.patch_error(row), "")
         self.assertTrue(row["curated"])
         self.assertEqual(row["environment"], "interior")
         self.assertEqual(row["suppress"], ["column", "lamp"])
-        self.assertEqual(len(row["hand"]), 13)
+        self.assertEqual(len(row["hand"]), 38)
         for item in row["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
+        counts = {
+            piece: sum(1 for item in row["hand"] if item["pieces"] == [piece])
+            for piece in (
+                "rivendell_mirror_arcade",
+                "rivendell_arcade_window",
+                "rivendell_victory_painting",
+                "rivendell_grand_chandelier",
+            )
+        }
+        self.assertEqual(
+            counts,
+            {
+                "rivendell_mirror_arcade": 17,
+                "rivendell_arcade_window": 17,
+                "rivendell_victory_painting": 2,
+                "rivendell_grand_chandelier": 2,
+            },
+        )
+        arcade_seq = [
+            item["pieces"][0]
+            for item in row["hand"]
+            if item["pieces"][0] in ("rivendell_mirror_arcade", "rivendell_arcade_window")
+        ]
+        self.assertEqual(len(arcade_seq), 34)
+        for i in range(len(arcade_seq)):
+            expected = "rivendell_arcade_window" if i % 2 == 0 else "rivendell_mirror_arcade"
+            self.assertEqual(arcade_seq[i], expected, f"bay {i}")
+
         boxes = self._world_boxes("mume:4170222")
         self._assert_no_pair_overlap(boxes, "105082")
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes, (8.0, 0.0), (0.0, 0.0)))
 
-        window_centers = {
-            "north": (-6.0, -2.0, 2.0, 6.0),
-            "south": (-6.0, -2.0, 2.0, 6.0),
-            "west": (-6.0, -2.0, 2.0, 6.0),
-            "east": (-6.0, 6.0),
-        }
         for item in row["hand"]:
             bname, lo, hi = bree_details.room_item_world_aabbs(
                 item,
@@ -181,9 +207,9 @@ class RivendellResidualCTest(unittest.TestCase):
                 self.assertLess(float(hi[0]), 8.0, bname)
                 self.assertGreater(float(hi[0]), 7.86, bname)
                 span = (float(lo[2]), float(hi[2]))
-                self.assertFalse(min(span[1], 2.20) > max(span[0], -2.20), f"105082 gate overlap: {span}")
-            for wc in window_centers[side]:
-                self.assertFalse(min(span[1], wc + 1.02) > max(span[0], wc - 1.02), f"105082 {side} window {wc} overlap: {span}")
+                self.assertFalse(min(span[1], 2.38) > max(span[0], -2.38), f"105082 gate clearance violated: {span}")
+            self.assertGreaterEqual(span[0], -7.20, bname)
+            self.assertLessEqual(span[1], 7.20, bname)
 
     def test_c2_blue_room_and_deeds_office(self) -> None:
         blue = self.readings["mm:104157"]

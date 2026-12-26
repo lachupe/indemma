@@ -8412,6 +8412,9 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
+		"mume:4170222": {
+			"wall_kit": "rivendell_wall"
+		},
 		"mume:4170396": {
 			"local": {"at": [340.0, -187.0, 0.0], "evidence": "MAPEDIT.549 (\"move this and following rooms (S and E) one west\"; the user, 2026-11-09): the Dunlending Hut 13393 south of the Central Hearth 13232 one cell west with it, still south of it. Undo: drop this line (spec hand-20261110-dunland-b3) (the user, 2026-11-09 (mapedit requests 549, 550, 551; batch B3 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-dunland-b3)", "origin": "hand", "space": "space:dunlending-hut", "was": [341.0, -187.0, 0.0]}
 		},
