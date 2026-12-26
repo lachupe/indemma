@@ -10,18 +10,18 @@ from bake.cave_shell import brows, mesh  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
-from tests.test_cave_throats import OWNERS, SPOTS, WINDOW, overhead, wide  # noqa: E402
+from tests.test_cave_throats import OWNERS, ROCK, SPOTS, WINDOW, overhead, wide  # noqa: E402
 
-HIGH, LOW = 12.0, 4.4
+HIGH, MIDDLE, LOW = 12.0, 8.0, 4.4
 WALLS = ("walls", "walls_high")
 PERSON = 1.9
 
 
-def openings():
+def openings(low_ceiling=LOW):
     for kind, window in (("framed", WINDOW), ("bare", None)):
         for owner in OWNERS:
             for x, y in SPOTS:
-                high, low = room(1, x, y, owner=owner, ceiling=HIGH), room(2, x, y + 1, owner=owner, ceiling=LOW)
+                high, low = room(1, x, y, owner=owner, ceiling=HIGH), room(2, x, y + 1, owner=owner, ceiling=low_ceiling)
                 p = place([high, low], [("1", "2")])
                 if window is not None:
                     p.windows = [("1", "north", window, "2"), ("2", "south", dict(window, at=[0.0, -8.0]), "1")]
@@ -36,6 +36,23 @@ def wall_from(parts, x, line, height, reach=6.0):
         if any(len(parts[name][2]) and C.segment_hits(start, stop, parts[name][0], parts[name][2]).any() for name in WALLS):
             return reach - deep
     return -reach
+
+
+def clear(parts, x, y):
+    tri = np.concatenate([parts[name][0][parts[name][2]] for name in ROCK if len(parts[name][2])])
+    a, b, c = (tri[:, k][:, [0, 2]] for k in range(3))
+    at = np.array([[x, -y]])
+
+    def twice(u, v):
+        return u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
+
+    whole = twice(b - a, c - a)
+    level = np.abs(whole) > 1e-9
+    whole = np.where(level, whole, 1.0)
+    to_b, to_c = twice(at - a, c - a) / whole, twice(b - a, at - a) / whole
+    over = level & (to_b >= 0.0) & (to_c >= 0.0) & (to_b + to_c <= 1.0)
+    heights = (tri[:, 0, 1] + to_b * (tri[:, 1, 1] - tri[:, 0, 1]) + to_c * (tri[:, 2, 1] - tri[:, 0, 1]))[over]
+    return float(np.min(heights[heights > 0.5], initial=HIGH))
 
 
 class Brows(unittest.TestCase):
@@ -58,12 +75,17 @@ class Brows(unittest.TestCase):
             loose, folded = mesh.loose_edges(f, parts)
             self.assertEqual((len(loose), len(folded)), (0, 0), said)
 
-    def test_a_passage_is_as_high_as_with_no_brow_over_it(self):
-        for said, f, parts, x, line in openings():
-            with mock.patch.object(brows, "cuts", lambda *_: []):
-                plain = mesh.build(StoreyField(f.place, 0))
-            lowest = [min(overhead(each, x, line + d) for d in np.arange(-3.0, 3.1, 0.5)) for each in (parts, plain)]
-            self.assertGreater(lowest[0], lowest[1] - 0.1, said)
+    def test_a_passage_is_as_high_as_the_lower_of_the_lower_room_and_no_brow(self):
+        for low in (LOW, MIDDLE):
+            for said, f, parts, x, line in openings(low):
+                with mock.patch.object(brows, "cuts", lambda *_: []):
+                    plain = mesh.build(StoreyField(f.place, 0))
+                for d in np.arange(-3.0, 3.1, 0.5):
+                    for off in (-0.8, -0.4, 0.0, 0.4, 0.8):
+                        without = min(clear(plain, x + off, line + d + by) for by in (-0.25, 0.0, 0.25))
+                        mine = clear(parts, x + off, line + d)
+                        at = "%s, room of %s: %.2f, without a brow %.2f at %s, %s" % (said, low, mine, without, off, d)
+                        self.assertGreater(mine, min(without, low) - 0.1, at)
 
     def test_the_floor_under_a_brow_lies_where_it_lies_without_one(self):
         for said, f, parts, _x, _line in openings():
