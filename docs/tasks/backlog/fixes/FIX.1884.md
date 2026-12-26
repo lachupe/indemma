@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings from FIX.1769
+
+Found 2026-12-26 by the laptop session on FIX.1769. The floor of these caves stands at 2.3, the floor of the hall over them at 4.6; 0.3 goes to that floor, which leaves a roof of 2.0 (38186 over 88% of its cell). A player troll is 2.30 high: head 0.30 into the rock, first-person eye at 2.10, 0.10 over the roof. Man 1.7, elf 1.8 and numenorean 1.85 fit. No walk rule needs headroom and third person cuts the roof; not looked at in the game. The space was as tight before FIX.1769 (the roof stood at 6.6 and was cut away inside the hall). Possible cure: the step that sets these cave floors leaves them 0.35 lower (1.95 or less); that changes heights the user sees, so ask first. Numbers: laptop storage/bugfix-1226/1769-findings.md.
