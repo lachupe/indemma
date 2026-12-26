@@ -13,9 +13,17 @@ from tools.house_lab import lorien_parts, part_mesh  # noqa: E402
 
 
 class LorienOuterLandmarksTest(unittest.TestCase):
-    def test_111169_tarp_shelter_glb_is_grounded_and_clears_rope_ladder(self):
-        path = ROOT / "assets/house_parts/lorien/flet-tarp-shelter.glb"
-        self.assertIn("flet-tarp-shelter", lorien_parts.PARTS)
+    def test_111169_tarp_shelter_data_binding_grounded_and_clears_rope_ladder(self):
+        keys = _room_keys({"111169"})
+        aloft = json.loads((ROOT / "data/props/aloft_tree.json").read_text(encoding="utf-8"))
+        self.assertIn("the Lorien Surroundings", aloft["kept_areas"])
+        stand = aloft["kept_stands"].get(keys["111169"])
+        self.assertEqual(stand, "flet-tarp-shelter")
+        flets = json.loads((ROOT / "data/house_kit/mallorn_frames.json").read_text(encoding="utf-8"))["flets"]
+        self.assertNotIn("111169", flets)
+
+        path = ROOT / "assets/house_parts/lorien" / f"{stand}.glb"
+        self.assertIn(stand, lorien_parts.PARTS)
         self.assertTrue(path.is_file(), path)
         low, high = part_mesh.bounds(part_mesh.read(path))
         self.assertAlmostEqual(low[1], 0.0, places=2)

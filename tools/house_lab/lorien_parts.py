@@ -392,8 +392,8 @@ def tarp_shelter(name):
         made.round([((px, 0.0, pz), 0.11, [1.0] * 8), ((px, wall_h + 0.15, pz), 0.09, [1.0] * 8)], pale(rng, 0.90, 0.03), BASE, 1.0, 8, capped=True)
         for cy in (0.55, 1.45, 2.35):
             made.round([((px, cy - 0.03, pz), 0.125, [1.0] * 8), ((px, cy + 0.03, pz), 0.125, [1.0] * 8)], cord, OUTER, 0.6, 8, capped=True)
-    mid_y = wall_h * 0.5
-    half_h = wall_h * 0.5 - 0.04
+    mid_y = (wall_h + 0.14) * 0.5
+    half_h = (wall_h + 0.14) * 0.5
     for i in range(18):
         u0 = x_min + (x_max - x_min) * i / 18.0 + 0.015
         u1 = x_min + (x_max - x_min) * (i + 1) / 18.0 - 0.015
