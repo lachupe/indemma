@@ -77,3 +77,7 @@ Capture rooms: 115782, 121126
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): 115782: the stair rises to the east, where 115783's rubble shows. 121126's stair rises to the east; where its far room lies was not checked.
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-164928-549136/pics/h115782.png h121126.png: both slopes stand at the room's edge and rise outwards; no fault seen.
