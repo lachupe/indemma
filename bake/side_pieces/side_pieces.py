@@ -69,6 +69,7 @@ from bake.side_pieces import side_fallen as fallen, side_water as sw, side_stone
 from bake.side_pieces import side_miniature
 from bake.side_pieces import side_takers as st
 from bake.side_pieces import side_stretches as stretches
+from bake.side_pieces import foot_course
 from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces import side_rise as rise
 from bake.side_pieces import side_strewn as strewn
@@ -76,7 +77,7 @@ from bake.inputs.spaces import VACATED_IN, drawn_floors, faces_vacated
 
 PLAN_SHIFT = CELL / 2.0
 OVER_WALL = "over_wall"
-FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11")
+FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11", "T12")
 TILE = 64.0
 ENCLOSURE_BAND = 3.2
 FILL_H = gap_rule.CLOSE_H + 0.15
@@ -1589,7 +1590,7 @@ def own_treads(piece_key, way_key):
 
 
 def verify(result, world, edges, doc, ground, support=None, beside=()):
-    """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one.
+    """T1, T3, T7, T8, T12 (foot_course.gaps()) over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one.
     T3 holds `beside` too (run()'s: another pass's corridors on this layer), each row in result["beside_checks"] with the keys it lets stand
     here (side_frames.ways_doc() joins them to that pass's row)."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
@@ -1599,9 +1600,13 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
         fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))
     for key, spots in sorted(stretches.slot_doubles(laid_by, result["pieces"], together).items()):
         fails.setdefault("T10", []).append((key, "slot:" + ",".join("%.2f,%.2f" % s for s in sorted(set(spots)))))
+    for rid, side, *_, key, u0, u1, foot in foot_course.gaps(result["pieces"], world["rooms"], [*edges, *world.get("storey_edges", ())]):
+        fails.setdefault("T12", []).append((key, "gap:%s %s %.2f-%.2f to %.2f" % (rid, side, u0, u1, foot)))
     for key, laid in sorted(result["pieces"].items()):
-        why = one_wall.failing([p.mesh for p in laid], list(((result.get("sides") or {}).get(key) or {}).get("faces", {}).values()))
-        if why:
+        courses = (result.get("foot") or {}).get(key, ())
+        under = {id(p) for _, course in courses for p in course}
+        walls = [([p for p in laid if id(p) not in under], list(((result.get("sides") or {}).get(key) or {}).get("faces", {}).values()))]
+        for why in {one_wall.failing([p.mesh for p in ps_], faces) for ps_, faces in walls + [(course, [face]) for face, course in courses]} - {""}:
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
         off, hero, hang = piece_footing.check_footing(ground if support is None else support, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
