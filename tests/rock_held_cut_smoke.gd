@@ -62,26 +62,43 @@ func run() -> void:
 		other.visible = false
 	shell.regime = ViewRegime.THIRD
 	for kind: String in KINDS:
-		var holder := Node3D.new()
-		holder.set_meta("hung", true)
-		room.add_child(holder)
-		MapProps.dress(holder, PropNames.kind_row(kind), "", {"position": Vector3.ZERO, "yaw": 0.0}, room, false)
-		var extent: AABB = holder.get_meta("extent")
-		var top: Vector3 = extent.get_center()
-		top.y = extent.end.y
-		holder.position = EYE.lerp(FOCUS, HELD_ON_THE_LINE) - holder.basis * top
-		shell.clear_to(ASIDE)
-		await settle(10)
-		var there: int = painted(viewport.get_texture().get_image())
-		shell.clear_to(FOCUS)
-		await settle(10)
-		var left: int = painted(viewport.get_texture().get_image())
-		check(there > 0 and left == 0, "a hung %s goes whole with the rock (%d pixels beside the cut, %d in it)" % [kind, there, left])
-		holder.free()
+		await goes_whole(room, shell, viewport, camera, kind, "as first drawn")
+	for kind: String in KINDS:
+		await arrived(kind)
+	for kind: String in KINDS:
+		await goes_whole(room, shell, viewport, camera, kind, "with its model in")
 	var once: WeakRef = twin_of_a_freed_prop(room)
 	check(once.get_ref() == null, "a freed prop's own material leaves no twin behind")
 	viewport.queue_free()
 	end_test(1 if failed else 0)
+
+func goes_whole(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D, kind: String, when: String) -> void:
+	var holder := Node3D.new()
+	holder.set_meta("hung", true)
+	room.add_child(holder)
+	MapProps.dress(holder, PropNames.kind_row(kind), "", {"position": Vector3.ZERO, "yaw": 0.0}, room, false)
+	var extent: AABB = holder.get_meta("extent")
+	var top: Vector3 = extent.get_center()
+	top.y = extent.end.y
+	holder.position = camera.position.lerp(FOCUS, HELD_ON_THE_LINE) - holder.basis * top
+	shell.clear_to(ASIDE)
+	await settle(10)
+	var there: int = painted(viewport.get_texture().get_image())
+	shell.clear_to(FOCUS)
+	await settle(10)
+	var left: int = painted(viewport.get_texture().get_image())
+	check(there > 0 and left == 0, "a hung %s %s goes whole with the rock (%d pixels beside the cut, %d in it)" % [kind, when, there, left])
+	holder.free()
+
+func arrived(kind: String) -> void:
+	for piece: Dictionary in TypedRead.arr_of(PropNames.kind_row(kind).get("pieces", [])):
+		if not piece.has("model"):
+			continue
+		var turns: int = 0
+		while KitLoad.is_stand_in(NatureMeshes.installed(str(piece["model"]))) and turns < 600:
+			turns += 1
+			await settle(1)
+		check(not KitLoad.is_stand_in(NatureMeshes.installed(str(piece["model"]))), "the model of a %s loads" % kind)
 
 func prop(room: MapRoomView, spec: Dictionary, at: Vector3) -> Node3D:
 	var holder := Node3D.new()
