@@ -193,7 +193,7 @@ class Red(StepProject):
             return look_ahead._take(lock)
 
 
-@unittest.skipIf(step_folders.sandbox_reason(), "NO SANDBOX: " + step_folders.sandbox_reason())
+@step_folders.skip_without_sandbox()
 class InItsSandbox(Red, unittest.TestCase):
     def test_every_fault_is_told_and_nothing_real_changes(self):
         before = self.real()
@@ -254,7 +254,7 @@ class BeforeABake(Red):
         return [run for run in (look_ahead.runs() if os.path.isdir(look_ahead.home()) else []) if os.path.isdir(look_ahead.copy_of(run))]
 
 
-@unittest.skipIf(step_folders.sandbox_reason(), "NO SANDBOX: " + step_folders.sandbox_reason())
+@step_folders.skip_without_sandbox()
 class Trial(BeforeABake, unittest.TestCase):
     def test_it_names_every_red_step_and_changes_nothing_real(self):
         before = self.real()

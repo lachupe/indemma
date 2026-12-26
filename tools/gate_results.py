@@ -224,8 +224,8 @@ def accepted(record: dict, since: int = 0, phase: str = "", *, handover: bool = 
     if record.get("dirty"):
         return False, ["the gate ran on a dirty tree"]
     reasons = unresolved_reds(record)
-    if record.get("skipped"):
-        reasons.append("tests did not run here (must pass on arch): " + ", ".join(record["skipped"]))
+    if record.get("sandbox_skipped"):
+        reasons.append("tests did not run here (must pass on arch): " + ", ".join(record["sandbox_skipped"]))
     if record.get("checks_failed"):
         reasons.append("a gate check failed: " + (", ".join(record.get("bad_checks") or []) or "unnamed"))
     if record.get("status") != 0 or reasons:
@@ -234,21 +234,34 @@ def accepted(record: dict, since: int = 0, phase: str = "", *, handover: bool = 
     return True, [f"ACCEPTED shared red: {name} (main {main})" for name in record.get("shared_reds", [])]
 
 
-def gate_summary(record: dict, wall: int) -> str:
-    status = record["status"]
+def gate_verdict(record: dict) -> str:
+    status = record.get("status")
     if status == 75:
-        return f"NO SLOT in {wall} s (not a failure: no Godot slot came; run it again)"
+        return "NOSLOT"
     if status == 5:
-        return f"NOT READY in {wall} s (not a failure: the worktree lacks what the tests need; tools/worktree_setup.sh)"
+        return "NOTREADY"
     if status != 0:
+        return "FAILED"
+    if record.get("sandbox_skipped"):
+        return "PARTIAL"
+    return "PASSED"
+
+
+def gate_summary(record: dict, wall: int) -> str:
+    verdict = gate_verdict(record)
+    if verdict == "NOSLOT":
+        return f"NO SLOT in {wall} s (not a failure: no Godot slot came; run it again)"
+    if verdict == "NOTREADY":
+        return f"NOT READY in {wall} s (not a failure: the worktree lacks what the tests need; tools/worktree_setup.sh)"
+    if verdict == "FAILED":
         checks = record.get("bad_checks") or []
         return f"FAILED in {wall} s" + (f" (failed checks: {', '.join(checks)})" if checks else "")
     waiting = record["bake_reds"]
     bake = f", {len(waiting)} waiting for the bake ({' '.join(waiting)})" if waiting else ""
     if waiting or record["needs_bake"]:
         bake += "; needs a bake (the package bakes)"
-    skipped = record.get("skipped") or []
-    if skipped:
+    if verdict == "PARTIAL":
+        skipped = record.get("sandbox_skipped") or []
         return f"PARTIAL in {wall} s{bake}, {len(skipped)} not run ({' '.join(skipped)}; must pass on arch)"
     return f"PASSED in {wall} s{bake}"
 
@@ -264,6 +277,11 @@ def python_reds(output: Path) -> list[str]:
 
 def python_skipped(output: Path) -> set[str]:
     path = output.parent / "python" / "skipped.txt"
+    return set(path.read_text().split()) if path.is_file() else set()
+
+
+def python_sandbox_skipped(output: Path) -> set[str]:
+    path = output.parent / "python" / "nosandbox.txt"
     return set(path.read_text().split()) if path.is_file() else set()
 
 
@@ -284,7 +302,7 @@ def python_passes(output: Path) -> set[str]:
         reused = output.parent / name / "reused.txt"
         if reused.is_file():
             passed.update(reused.read_text().splitlines())
-    return passed.intersection(selected).difference(python_reds(output), python_skipped(output))
+    return passed.intersection(selected).difference(python_reds(output), python_skipped(output), python_sandbox_skipped(output))
 
 
 def record_gate(args: argparse.Namespace) -> Path:
@@ -300,14 +318,17 @@ def record_gate(args: argparse.Namespace) -> Path:
     named = args.named.split()
     passed = {name for name, code in verdicts.items() if code == 0}
     skipped_tests = set(skipped_names(content))
+    sandbox_skipped = set()
     if args.output:
         skipped_tests.update(python_skipped(Path(args.output)))
+        sandbox_skipped.update(python_sandbox_skipped(Path(args.output)))
     if args.output and not args.dirty and (named or not args.checks_failed) and not args.phase:
         passed.update(python_passes(Path(args.output)))
     record = {
         "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
         "line": args.line, "dirty": args.dirty, "main": base, "main_known": known, "recorded": int(time.time()),
-        "skipped": sorted(skipped_tests), "needs_machine": "arch" if skipped_tests else "",
+        "skipped": sorted(skipped_tests), "sandbox_skipped": sorted(sandbox_skipped),
+        "needs_machine": "arch" if sandbox_skipped else "",
         "reds": reds, "not_run": sorted(name for name, code in verdicts.items() if code == 75), "passed": sorted(passed),
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
@@ -322,6 +343,7 @@ def record_gate(args: argparse.Namespace) -> Path:
           and (not args.dirty or set(reds) <= set(bake_reds))):
         record["status"] = 0
     record["red_faults"] = faults
+    record["verdict"] = gate_verdict(record)
     if args.wall is not None:
         record["summary"] = gate_summary(record, args.wall)
         record["line"] = "; ".join(filter(None, (args.line, record["summary"])))

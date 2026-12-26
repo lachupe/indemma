@@ -12,6 +12,7 @@
       and exit 1 for a missing key or file.
 """
 import argparse
+import contextlib
 import json
 import re
 import subprocess
@@ -58,8 +59,8 @@ def gate(args) -> dict:
     out = Path(args.dir)
     sys.path.insert(0, str(HERE))
     head = git("rev-parse", "HEAD")
+    import gate_results
     try:
-        import gate_results
         tree = gate_results.tree_key(head) if head else ""
     except Exception:  # a gate must not fail for its fingerprint
         tree = ""
@@ -67,17 +68,17 @@ def gate(args) -> dict:
     found = re.match(r"(\d+) of (\d+) passed.*?\((\d+) of them CACHED", args.tests_line or "")
     if found:
         tests = dict(zip(("passed", "total", "cached"), map(int, found.groups())))
-    verdict = {0: "PASSED", 5: "NOTREADY", 75: "NOSLOT"}.get(args.status, "FAILED")
-    skipped = []
-    needs_machine = ""
-    try:
+    rec = None
+    with contextlib.suppress(OSError, ValueError):
         rec = json.loads((out / "record.json").read_text())
-        skipped = list(rec.get("skipped") or [])
+    if isinstance(rec, dict):
+        sandbox_skipped = list(rec.get("sandbox_skipped") or [])
         needs_machine = str(rec.get("needs_machine") or "")
-    except (OSError, ValueError):
-        pass
-    if args.status == 0 and skipped:
-        verdict = "PARTIAL"
+        verdict = gate_results.gate_verdict({**rec, "status": args.status})
+    else:
+        sandbox_skipped = []
+        needs_machine = ""
+        verdict = gate_results.gate_verdict({"status": args.status})
     line = ""
     try:
         line = (out / "gate.line").read_text().strip()
@@ -85,7 +86,7 @@ def gate(args) -> dict:
         pass
     return {"status": args.status, "verdict": verdict, "line": line, "logs": str(out), "wall": args.wall, "kind": args.kind,
             "changed": args.changed, "tests": tests, "head": head, "dirty": bool(args.dirty), "fingerprint": tree,
-            "skipped": skipped, "needs_machine": needs_machine}
+            "sandbox_skipped": sandbox_skipped, "needs_machine": needs_machine}
 
 
 def get(args) -> int:

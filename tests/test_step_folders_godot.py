@@ -18,7 +18,7 @@ from bake.shared import manifest  # noqa: E402
 from tools.python_test_timeout import NoSlot  # noqa: E402
 
 
-@unittest.skipIf(step_folders.sandbox_reason(), "NO SANDBOX: " + step_folders.sandbox_reason())
+@step_folders.skip_without_sandbox()
 class ColdGodotUnderBwrap(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

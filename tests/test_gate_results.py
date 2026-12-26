@@ -285,56 +285,102 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
         self.assertEqual(self.accept(green | {"phase": "before"}, "--phase=before").returncode, 0)
         self.assertEqual(self.accept(green | {"phase": "before", "named": ["a_smoke"]}, "--phase=before").returncode, 1)
 
-    def test_skipped_sandbox_tests_are_partial_and_rejected_for_landing(self):
+    def test_ordinary_whole_skip_lands_while_sandbox_skip_is_partial_and_rejected(self):
+        import argparse
+
+        import gate_json
         import gate_results as gr
 
-        rec = made_record(status=0, reds=[], shared_reds=[], skipped=["test_step_folders.py", "test_look_ahead.py"],
-                          bake_reds=[], needs_bake="")
-        summary = gr.gate_summary(rec, 12)
+        ordinary = made_record(status=0, reds=[], shared_reds=[], skipped=["test_cave_shell_shipped.py"],
+                               sandbox_skipped=[], needs_machine="", bake_reds=[], needs_bake="")
+        self.assertEqual(gr.gate_verdict(ordinary), "PASSED")
+        self.assertEqual(gr.gate_summary(ordinary, 12), "PASSED in 12 s")
+        self.assertEqual(self.accept(ordinary).returncode, 0)
+
+        sandbox = made_record(status=0, reds=[], shared_reds=[], skipped=[],
+                              sandbox_skipped=["test_step_folders.py", "test_look_ahead.py"],
+                              needs_machine="arch", bake_reds=[], needs_bake="")
+        self.assertEqual(gr.gate_verdict(sandbox), "PARTIAL")
+        summary = gr.gate_summary(sandbox, 12)
         self.assertIn("PARTIAL in 12 s", summary)
         self.assertIn("2 not run (test_step_folders.py test_look_ahead.py; must pass on arch)", summary)
         self.assertNotIn("PASSED", summary)
-        done = self.accept(rec)
+        done = self.accept(sandbox)
         self.assertEqual(done.returncode, 1)
         self.assertIn("must pass on arch", done.stdout)
         self.assertIn("test_step_folders.py", done.stdout)
 
-    def test_sandbox_probe_reports_failure_and_timeout_runner_marks_partial_skip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / "gate.line").write_text("quick_gate: " + summary + "\n")
+            (out / "record.json").write_text(json.dumps(sandbox))
+            args = argparse.Namespace(dir=str(out), status=0, wall=12, kind="landing", tests_line="", changed=1, dirty=False)
+            payload = gate_json.gate(args)
+            self.assertEqual(payload["verdict"], "PARTIAL")
+            self.assertEqual(payload["sandbox_skipped"], ["test_step_folders.py", "test_look_ahead.py"])
+            self.assertEqual(payload["needs_machine"], "arch")
+
+            (out / "record.json").write_text(json.dumps(ordinary))
+            ordinary_payload = gate_json.gate(args)
+            self.assertEqual(ordinary_payload["verdict"], "PASSED")
+            self.assertEqual(ordinary_payload["sandbox_skipped"], [])
+            self.assertEqual(ordinary_payload["needs_machine"], "")
+
+    def test_sandbox_probe_rehearsal_and_timeout_runner_codes(self):
         from unittest import mock
 
         from bake import step_folders
         from tests import python_test_timeout
+        from tools import rehearsal
 
         step_folders.sandbox_reason.cache_clear()
         self.addCleanup(step_folders.sandbox_reason.cache_clear)
         failed = subprocess.CompletedProcess(["bwrap"], 1, stdout="", stderr="bwrap: Creating new namespace failed: Operation not permitted\n")
         with mock.patch.object(step_folders.shutil, "which", return_value="/usr/bin/bwrap"), \
-                mock.patch.object(step_folders.subprocess, "run", return_value=failed):
+                mock.patch.object(step_folders.subprocess, "run", return_value=failed) as run_mock:
             reason = step_folders.sandbox_reason()
             self.assertIn("Operation not permitted", reason)
             self.assertFalse(step_folders.sandbox_available())
+            self.assertEqual(run_mock.call_args.kwargs.get("timeout"), step_folders.SANDBOX_PROBE_TIMEOUT)
+            pid_reason = rehearsal.bwrap_reason()
+            self.assertIn("Operation not permitted", pid_reason)
+            self.assertIn("--unshare-pid", run_mock.call_args.args[0])
+        step_folders.sandbox_reason.cache_clear()
+        with mock.patch.object(step_folders.shutil, "which", return_value="/usr/bin/bwrap"), \
+                mock.patch.object(step_folders.subprocess, "run", side_effect=subprocess.TimeoutExpired(["bwrap"], 15)):
+            self.assertIn("timed out", step_folders.sandbox_reason())
         step_folders.sandbox_reason.cache_clear()
         with tempfile.TemporaryDirectory() as folder:
             tdir = os.path.join(folder, "tests")
             os.makedirs(tdir)
-            mod = os.path.join(tdir, "test_mixed_sandbox.py")
-            with open(mod, "w") as handle:
+            with open(os.path.join(tdir, "test_mixed_sandbox.py"), "w") as handle:
                 handle.write(
                     "import unittest\n"
+                    "from bake import step_folders\n"
                     "class Mixed(unittest.TestCase):\n"
                     "    def test_ok(self):\n"
                     "        self.assertTrue(True)\n"
-                    "    @unittest.skip('NO SANDBOX: bwrap cannot start namespaces')\n"
+                    "    @step_folders.skip_without_sandbox(reason='bwrap cannot start namespaces')\n"
                     "    def test_box(self):\n"
+                    "        pass\n"
+                )
+            with open(os.path.join(tdir, "test_plain_skip.py"), "w") as handle:
+                handle.write(
+                    "import unittest\n"
+                    "class Plain(unittest.TestCase):\n"
+                    "    @unittest.skip('no fixture here')\n"
+                    "    def test_only(self):\n"
                     "        pass\n"
                 )
             old_cwd = os.getcwd()
             os.chdir(folder)
             try:
-                code = python_test_timeout.run_tests("test_mixed_sandbox.py", proof=None)
+                sandbox_code = python_test_timeout.run_tests("test_mixed_sandbox.py", proof=None)
+                plain_code = python_test_timeout.run_tests("test_plain_skip.py", proof=None)
             finally:
                 os.chdir(old_cwd)
-            self.assertEqual(code, 77)
+            self.assertEqual(sandbox_code, step_folders.NO_SANDBOX_EXIT)
+            self.assertEqual(plain_code, 77)
 
 
 if __name__ == "__main__":

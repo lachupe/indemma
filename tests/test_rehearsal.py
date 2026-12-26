@@ -472,7 +472,7 @@ class Sums(unittest.TestCase):
         self.assertNotEqual(said[1], said[2])
 
 
-@unittest.skipIf(step_folders.sandbox_reason(), "NO SANDBOX: " + step_folders.sandbox_reason())
+@step_folders.skip_without_sandbox(("--unshare-pid",))
 class Planted(unittest.TestCase):
     def test_a_planted_fault_stops_its_step_and_names_it(self):
         self.root = tempfile.mkdtemp()

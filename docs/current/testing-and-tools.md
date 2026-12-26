@@ -252,8 +252,9 @@ broader plan.
    `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
    `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.
 
-The last line is `quick_gate: PASSED|NO SLOT|NOT READY|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
-(run again; not a failure), 5 usage or the worktree is not ready. The broad tiers are the verifier's, not the gate's.
+The last line is `quick_gate: PASSED|PARTIAL|NO SLOT|NOT READY|FAILED in N s; logs in DIR`. `PARTIAL` means nothing failed,
+but sandbox-dependent modules could not run on that machine and must pass on arch before landing. Exit codes: 0 passed or partial,
+1 failed, 75 no slot (run again; not a failure), 5 usage or the worktree is not ready. The broad tiers are the verifier's, not the gate's.
 `tests/test_quick_gate_cache.py`, `tests/test_quick_gate_gate.py`, `tests/test_quick_gate_verifier.py` (one scratch repository, `tests/quick_gate_support.py`) and `tests/test_gate_syntax.py` check the gate without Godot.
 
 ## The verifier
