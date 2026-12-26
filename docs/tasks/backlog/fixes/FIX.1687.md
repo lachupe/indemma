@@ -27,6 +27,8 @@ Fact and owner: `wayin.drawn`, bake/planes/mouth_choice.py drawn_table(); unchan
 
 ## Validation
 
+Capture rooms: 112226, 119310
+
 test_wayin_drawn.py, test_city_ring.py. After a bake: entrance_position_smoke, cave_mouths_smoke, and pictures of 112226 west and 119310 north from outside.
 
 ## Decisions and evidence
