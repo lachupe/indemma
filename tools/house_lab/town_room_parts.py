@@ -13,6 +13,7 @@ from tools.house_lab import bree_stone_parts as bree
 from tools.house_lab.beorn_paint import painted_levels
 from tools.house_lab.log_parts import Shape, unit
 from tools.house_lab.town_finish_parts import RED, WOOL
+from tools.plant_levels import Model
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "assets" / "house_parts" / "town_finish"
@@ -46,6 +47,9 @@ CLOTH_WIDE, CLOTH_HIGH, FOLDS = 2.4, 2.8, 16
 NIGHT, BORDER, BONE, BLOOD, STEEL, EARTH = (0.075, 0.07, 0.085), (0.2, 0.13, 0.05), (0.46, 0.41, 0.31), (0.24, 0.03, 0.025), (0.27, 0.28, 0.29), (0.13, 0.095, 0.06)
 FADED = (0.23, 0.2, 0.15)
 BACK_WIDE, BACK_HIGH = 1.5, 2.35
+SHALLOW, DEEPER, SHORE, FLOOD, GLOSS = 0.07, 0.15, 0.7, 8.0, 0.2
+MURK = ((0.075, 0.056, 0.026), (0.06, 0.045, 0.023), (0.092, 0.07, 0.032))
+LANDING_WIDE, LANDING_HIGH = 3.4, 0.11
 BOARD, INK = (0.55, 0.49, 0.36), (0.09, 0.06, 0.05)
 
 
@@ -656,6 +660,113 @@ PARTS = {"memoir-marble-curve": marble_curve, "marquee-canvas-corner": canvas_co
          "tharbad-leaf-black": lambda name: leaf(name, BLACK_PAINT, False), "tharbad-leaf-red-plaster": plain_leaf}
 
 
+def level(_along: float) -> float:
+    return SHALLOW
+
+
+def deeper(_along: float) -> float:
+    return DEEPER
+
+
+def falling(along: float) -> float:
+    return DEEPER + (SHALLOW - DEEPER) * (along + FLOOD) / (2.0 * FLOOD)
+
+
+def wander(at: float, turn: float) -> float:
+    return 0.35 * math.sin(0.9 * at + turn) + 0.18 * math.sin(2.1 * at + 2.0 * turn)
+
+
+def flooded(made: Maker, columns, near, far, top, shores) -> None:
+    grid = []
+    for x in columns:
+        a, b = near(x), far(x)
+        rim = min(SHORE, (b - a) / 3.0)
+        rows = [a, a + rim, *np.linspace(a + rim, b - rim, 7)[1:-1], b - rim, b]
+        tall = [0.0 if (k == 0 and shores[0](x)) or (k == len(rows) - 1 and shores[1](x)) else top(x) for k in range(len(rows))]
+        grid.append([(x, h, z) for h, z in zip(tall, rows, strict=True)])
+    looks = [[(unit((made.rng.uniform(-0.035, 0.035), 1.0, made.rng.uniform(-0.035, 0.035))), made.rng.choice(MURK)) for _ in line] for line in grid]
+    for i, j in ((i, j) for i in range(len(grid) - 1) for j in range(len(grid[0]) - 1)):
+        ring = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+        made.smooth([grid[a][b] for a, b in ring], [looks[a][b][0] for a, b in ring], [looks[a][b][1] for a, b in ring])
+    rims = [(grid[0], (-1.0, 0.0, 0.0)), (grid[-1], (1.0, 0.0, 0.0)), ([line[0] for line in grid], (0.0, 0.0, -1.0)), ([line[-1] for line in grid], (0.0, 0.0, 1.0))]
+    for line, out in rims:
+        for p, q in pairwise(line):
+            if min(p[1], q[1]) > 0.0:
+                made.patch([(p[0], 0.0, p[2]), (q[0], 0.0, q[2]), q, p], out, MURK[1])
+
+
+def always(_at: float) -> bool:
+    return True
+
+
+def never(_at: float) -> bool:
+    return False
+
+
+def flood(name: str, top) -> Maker:
+    made = Maker(name)
+    flooded(made, np.linspace(-FLOOD, FLOOD, 9), lambda x: -FLOOD, lambda x: FLOOD, top, (never, never))
+    return made
+
+
+def shored(name: str, top, dry: float) -> Maker:
+    made = Maker(name)
+    flooded(made, np.linspace(-FLOOD, FLOOD, 15), lambda x: dry + wander(x, 0.6), lambda x: FLOOD, top, (always, never))
+    return made
+
+
+def tongue(name: str) -> Maker:
+    made = Maker(name)
+
+    def near(x):
+        return -FLOOD + 3.7 * min(max((6.2 - abs(x)) / 1.6, 0.0), 1.0) + (wander(x, 0.6) if abs(x) < 5.0 else 0.0)
+
+    columns = [-FLOOD, -7.1, -6.2, -5.4, -4.6, *np.linspace(-3.6, 3.6, 7), 4.6, 5.4, 6.2, 7.1, FLOOD]
+    flooded(made, columns, near, lambda x: FLOOD, level, (lambda x: abs(x) < 6.2, never))
+    return made
+
+
+def thinning(along: float) -> float:
+    return SHALLOW * min((FLOOD - abs(along)) / 1.6, 1.0)
+
+
+def sludge_stream(name: str) -> Maker:
+    made = Maker(name)
+    flooded(made, np.linspace(-FLOOD, FLOOD, 21), lambda x: 2.0 * wander(x * 0.7, 0.2) - 0.7, lambda x: 2.0 * wander(x * 0.7, 0.2) + 0.7 + 0.2 * math.sin(x), thinning, (always, always))
+    return made
+
+
+def seeping_pool(name: str) -> Maker:
+    made = Maker(name)
+    mouth, reach = 0.8, 4.2
+
+    def near(x):
+        rim = -2.6 * math.sqrt(max(1.0 - (x / reach) ** 2, 0.0)) - 0.2
+        return -FLOOD if abs(x) <= mouth else rim
+
+    columns = [-reach, -3.6, -2.8, -1.9, -mouth - 0.2, -mouth, 0.0, mouth, mouth + 0.2, 1.9, 2.8, 3.6, reach]
+    flooded(made, columns, near, lambda x: 2.9 * math.sqrt(max(1.0 - (x / reach) ** 2, 0.0)) + 0.2 + 0.3 * wander(x, 1.0), level, (lambda x: abs(x) > mouth, always))
+    return made
+
+
+def sewer_landing(name: str) -> Maker:
+    made = Maker(name)
+    half, start, end, plank = LANDING_WIDE / 2, -1.8, 4.6, 0.32
+    for x in (-half + 0.25, half - 0.25):
+        made.block((x - 0.07, 0.0, start + 0.05), (x + 0.07, LANDING_HIGH - 0.03, end - 0.05), WEATHERED)
+    for z in np.arange(start, end - plank / 2, plank):
+        slip = made.rng.uniform(-0.05, 0.05)
+        made.block((-half + slip, LANDING_HIGH - 0.03, z), (half + slip, LANDING_HIGH, z + plank - 0.02), WEATHERED, 0.2)
+    return made
+
+
+WATERS = {"tharbad-sewage-flood": lambda name: flood(name, level), "tharbad-sewage-flood-deep": lambda name: flood(name, deeper),
+          "tharbad-sewage-slope": lambda name: flood(name, falling), "tharbad-sewage-shore": lambda name: shored(name, level, -6.4),
+          "tharbad-sewage-shore-deep": lambda name: shored(name, deeper, -6.4), "tharbad-sewage-ledge": lambda name: shored(name, level, -4.0),
+          "tharbad-sewage-tongue": tongue, "tharbad-sewage-stream": sludge_stream, "tharbad-sewage-pool": seeping_pool}
+PARTS |= {**WATERS, "tharbad-sewer-landing": sewer_landing}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Models the single pieces that finish one room in Bree, Fornost or Tharbad (docs/current/house-parts.md)")
     parser.add_argument("--out", default=str(FOLDER))
@@ -664,6 +775,10 @@ def main() -> None:
     for name, make in PARTS.items():
         made = make(name).shape
         data, = painted_levels([made])
+        if name in WATERS:
+            wet = Model(data)
+            wet.doc["materials"][0]["pbrMetallicRoughness"]["roughnessFactor"] = GLOSS
+            data = wet.packed()
         (out / f"{name}.glb").write_bytes(data)
         rows = np.array(made.rows)[:, :3]
         print(f"town_room_parts: {name} {len(made.faces)} triangles {json.dumps([np.round(rows.min(0), 3).tolist(), np.round(rows.max(0), 3).tolist()])} {len(data)} bytes")

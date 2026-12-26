@@ -196,8 +196,12 @@ What a kit cannot say, because it dresses all walls alike and shares its corner 
 | `town_gobelin_murder`, `town_gobelin_death` | ten hang on the four walls of the Hidden Pit 11676 |
 | `town_withered_tapestry` | four in the Narrow Corridor 11589 |
 | `town_back_door` | three padlocked back doors in Chapman's Lane 11578. They are pictures of doors: no way leads through them |
+| `town_sewage_*` | still sewage in the sewers of Tharbad (FEAT.800): a whole floor (11670, 11697; deeper 11687, 11688; sloping 11689), a dry shore on one side (11672, 11690, 11692; deeper 11698), round the platform of 11673 and the landing of 11671, a stream (11678, 11709), a pool (11699). A look only, 7 or 15 cm over the floor: nobody swims or wades, the terrain stays INDOORS |
+| `town_sewer_landing` | the plank landing of 11671, from the middle of the pool to the dry south |
 
 Three door leaves of the sewers are painted by `door_leaves` of the room, a phrase that a `named_leaves` row of the kit `numenorean` answers: `burnished black metal` (93833 south), `green wood` (11684 west), `black wood` (11684 south). A hidden door never takes a named leaf, so the red door north of 11684 and the iron ones of 11675 and 11676 keep the kit's own.
+
+A sheet of sewage stands at the middle of its room, `[0, 0]`: any other place in a cave is moved clear of the rock. Its top stays under 25 cm, so that nobody is kept from standing in it (`StandClear.LOW`), and over the 5.6 cm of the puddles the readings strew. The banks of a cave rise out of it.
 
 A floor place of a hand line is stretched with a room of more or less than one cell, the piece is not: metres are divided by the room's cells. Figures keep clear of a placed piece by its kind's footprint, not its shape, so a building takes a kind of its size (`barn`, `hut`); such a kind stands its piece some way ahead of `at`, which the line counts in.
 
