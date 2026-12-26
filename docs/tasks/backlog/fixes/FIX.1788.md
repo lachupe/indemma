@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, left over from FIX.1773 (1773-findings.md): 116680s 4.0; 12906e 3.0; 3279s 12830s 14014s 14685s 15666w 17244s 2.7; 4985e 118797e 2.6; 259e 8552e 20716e 118357s 110809e (climb) 114951n (beside a way) 2.5; 12809e 2.4. Look at them after FIX.1773's bake first.
