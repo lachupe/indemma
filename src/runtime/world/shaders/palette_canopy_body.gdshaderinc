@@ -1,6 +1,5 @@
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
-#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 #ifdef PALETTE_LEAF_CARDS

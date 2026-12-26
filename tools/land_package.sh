@@ -589,7 +589,7 @@ if (( ! continuing )); then
       stop=fail remade=1
     fi
     grep -q . <(git status --porcelain --untracked-files=no) && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
-    git clean -fdq -e data/world/
+    git clean -fdq -e data/world/ -e 'assets/**/*.png*' -e 'assets/**/*.jpg*'
     git checkout -q "land/$name" || fail "resume: branch land/$name (checked out in another worktree?)"
     last="$(cat "$log_dir/failed-phase" 2>/dev/null || echo land)"
     step "RESUME at land/$name $(git rev-parse --short HEAD); the failed run stopped in: $last"
@@ -604,7 +604,7 @@ if (( ! continuing )); then
     last=""
     was="$(git rev-parse HEAD)"
     git reset -q --hard
-    git clean -fdq -e data/world/
+    git clean -fdq -e data/world/ -e 'assets/**/*.png*' -e 'assets/**/*.jpg*'
     git checkout -q -B "land/$name" origin/main || fail "branch land/$name (uncommitted changes in $wt?)"
     base="$(git rev-parse HEAD)"
     room_prints_before "$was"

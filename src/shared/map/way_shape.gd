@@ -189,7 +189,7 @@ static func climb_facing(anchor: Dictionary, direction: String) -> Vector3:
 	var uphill := Vector3(high.x - low.x, 0.0, high.z - low.z)
 	if uphill.length() < _number("flat_climb"):
 		return upright_facing()
-	return (Basis(Vector3.UP, exit_turn(direction, anchor)).inverse() * uphill).normalized()
+	return (turned(direction, anchor).inverse() * uphill).normalized()
 
 static func size_of(anchor: Dictionary) -> Vector2:
 	var stated: Array = anchor.get("size", [])
@@ -420,7 +420,10 @@ static func walked(way: Dictionary) -> PackedVector3Array:
 	return out
 
 static func ground_route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
+	var dims: Vector2 = layout.dims_of(id)
 	var points: PackedVector3Array = local_points(layout, id, walked(way))
+	for i: int in points.size():
+		points[i] /= Vector3(dims.x, 1.0, dims.y)
 	if str(way["lo"]) == id:
 		points.reverse()
 	return points

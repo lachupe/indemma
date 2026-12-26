@@ -73,7 +73,7 @@ SKY_FILE = {
 }
 INDOOR_FILE = 'sky_rule.gd:162 indoor() via map_presentation.gd:44 is_indoor()'
 ALOFT_FILE = {
-    'veto:indoor': 'room_facts.gd:33 (stands_aloft: an indoor room is never aloft)',
+    'veto:indoor': 'room_facts.gd:14 (stands_aloft: an indoor room whose look_sky is not open is never aloft)',
     'veto:span': 'room_facts.gd:35 (stands_aloft: a room with a span prop, a bridge, is never aloft)',
     'said': 'room_facts.gd said_up_a_tree (the overlay\'s up_a_tree: data/overlays/readings_skies.json, a hand in readings.json; ARCH.26)',
     'climbed': 'room_facts.gd:82 (climbed_into_tree: a FOREST room reached by a way up from FOREST)',

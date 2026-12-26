@@ -62,6 +62,10 @@ def closure(record):
     return record["closure_a"]
 
 
+def realised(rooms):
+    return {rid: {**given, "piece": {**given.get("piece", {}), "realised": True}} for rid, given in rooms.items()}
+
+
 FIELD = {"1": {"cell": [0, 0, 0]}}
 LAKE = {"1": {"cell": [0, 0, 0], "terrain": "WATER"}}
 PEAK = {"1": {"cell": [0, 0, 0], "terrain": "MOUNTAINS"}}
@@ -77,14 +81,14 @@ TOUCHING = {"1": {"cell": [0, 0, 0], "piece": {"beside": [[], [], ["2", "3"], []
             "3": {"cell": [1, 1, 0], "piece": {"beside": [["1"], [], [], []]}}}
 LAND_RULES = ("boundary", "local_boundary", "side_style", "quay_sides", "edge_styles", "town_fence", "town_wall_kind", "shore_kind",
               "words_over_bar")
-MAPS = {"hedge door": (HEDGE_DOOR, True), "touching": (TOUCHING, True), "field": (FIELD, False), "field on relief": (FIELD, True), "lake": (LAKE, False), "lake on relief": (LAKE, True), "peak": (PEAK, False),
-        "raised": (RAISED, True), "road": (ROAD, True), "one way": (ONE_WAY, True), "nowhere": (NOWHERE, True), "closed": (CLOSED, False),
-        "closed on relief": (CLOSED, True), "shore": (SHORE, True)}
+MAPS = {"hedge door": (realised(HEDGE_DOOR), True), "touching": (realised(TOUCHING), True), "field": (FIELD, False), "field on relief": (realised(FIELD), True), "field on the ground": (FIELD, True), "lake": (LAKE, False), "lake on relief": (realised(LAKE), True), "peak": (PEAK, False),
+        "raised": (realised(RAISED), True), "road": (realised(ROAD), True), "one way": (realised(ONE_WAY), True), "nowhere": (realised(NOWHERE), True), "closed": (CLOSED, False),
+        "closed on relief": (realised(CLOSED), True), "shore": (realised(SHORE), True)}
 
 
 class TheLandsQuestions(unittest.TestCase):
     def setUp(self):
-        self.step = made_up(RAISED, True)
+        self.step = made_up(realised(RAISED), True)
         self.land = land_ask.Asked()
 
     def test_with_nothing_supposed_every_answer_is_no_land(self):
@@ -102,6 +106,19 @@ class TheLandsQuestions(unittest.TestCase):
         self.land.face(self.step, "1", 0)
         self.land.face(self.step, "1", 1)
         self.assertEqual(self.land.end(), ["bank|1|2", "face|1|0|1", "face|1|1|0", "land|1|3|4,-5", "sea|1|0|-1,0"])
+
+    def test_a_room_on_the_ground_shows_no_face_and_asks_nothing(self):
+        step = made_up(RAISED, True)
+        self.land.begin()
+        self.assertFalse(self.land.face(step, "1", 0))
+        self.assertEqual(self.land.end(), [])
+
+    def test_a_room_upstairs_in_a_frame_or_realised_asks(self):
+        for piece in ({"cell": [0, 0, 1]}, {"frame": "space:x"}, {"realised": True}):
+            step = made_up({"1": {"cell": [0, 0, 0], "piece": piece}}, True)
+            self.land.begin()
+            self.land.face(step, "1", 1)
+            self.assertEqual(self.land.end(), ["face|1|1|0"], piece)
 
     def test_a_supposed_answer_is_the_answer_only_while_supposed(self):
         with self.land.supposing({"bank|1|2": "cut", "sea|1|0|-1,0": True, "face|1|0|1": False}):
@@ -388,20 +405,20 @@ class EachQuestionsRule(unittest.TestCase):
     def test_a_free_side_asks_the_raised_face_only_where_the_layout_has_heights(self):
         flat, _record = self.entry(FIELD, "1:north|")
         self.assertEqual(flat["questions"], ["sea|1|1|0,1"])
-        entry, record = self.entry(FIELD, "1:north|", True)
+        entry, record = self.entry(realised(FIELD), "1:north|", True)
         self.assertEqual(entry["questions"], ["face|1|1|0", "sea|1|1|0,1"])
         self.assertEqual(closure(record)["kind"], "none")
         self.assertEqual(closure(self.alternative(entry, {"face|1|1|0": True}))["kind"], "rock")
 
     def test_a_face_the_layout_raises_stands_until_the_land_says_no(self):
-        entry, record = self.entry(RAISED, "1:west|", True)
+        entry, record = self.entry(realised(RAISED), "1:west|", True)
         self.assertEqual(entry["questions"], ["face|1|0|1", "sea|1|0|-1,0"])
         self.assertEqual(closure(record)["kind"], "rock")
         self.assertEqual(closure(self.alternative(entry, {"face|1|0|1": False}))["kind"], "none")
         self.assertEqual(entry["base"], [{"sea|1|0|-1,0": True}])
 
     def test_a_closed_side_between_two_rooms_asks_for_both_its_faces(self):
-        entry, _record = self.entry(CLOSED, "1:east|2:west", True)
+        entry, _record = self.entry(realised(CLOSED), "1:east|2:west", True)
         self.assertEqual(entry["questions"], ["face|1|2|0", "face|2|0|0"])
         self.assertEqual(len(entry["if"]), 3)
 
@@ -409,11 +426,11 @@ class EachQuestionsRule(unittest.TestCase):
         for name, rooms, key in (("a way", ONE_WAY, "1:east|2:west"), ("a way with both exits", SHORE, "1:east|2:west"),
                                  ("an exit to nowhere", NOWHERE, "1:east|"), ("a closed side of two rooms", CLOSED, "1:east|2:west"),
                                  ("a free side", FIELD, "1:south|"), ("a side whose room across is taken", TOUCHING, "3:west|")):
-            table = table_of(made_up(rooms, True))
+            table = table_of(made_up(realised(rooms), True))
             self.assertIn(key, set(table["land_if"]), name)
 
     def test_a_side_whose_room_across_is_taken_keeps_the_room_it_touches(self):
-        entry, record = self.entry(TOUCHING, "3:west|", True)
+        entry, record = self.entry(realised(TOUCHING), "3:west|", True)
         self.assertEqual(record["beside"], "1")
         for found in entry["if"]:
             self.assertEqual(found["record"]["beside"], "1")

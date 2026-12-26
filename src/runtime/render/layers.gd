@@ -26,6 +26,7 @@ const EVERY_LAYER: int = (1 << 20) - 1
 ## geometry taken off every layer while a light reached it stayed in that light's list, and the light said "BUG,
 ## indexing did not unpair geometries from light" twice when it left the tree (the lantern, as the game closed).
 const UNDRAWN_LAYER: int = 1 << 20
+const PAINTED_ROCK_LAYER: int = 1 << 21
 ## The sun's shadow_caster_mask while it has any strength, which is the renderer's own default
 ## (MapLighting.apply()). Kept on every renderer: a sun at no strength casting from no layer saves its
 ## shadow pass wherever it is drawn.
