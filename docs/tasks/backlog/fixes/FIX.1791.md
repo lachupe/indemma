@@ -62,3 +62,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Scope after the survey of 26 Dec: this ticket keeps cause C (a higher room's side given to a lower pair's wall that ends at the upper floor: 120176 E and W, 13 lone sides, 7 of them in Moria). 120177 N is an open terrace under the sky: no fault (Bugfixing, from the picture). 116602 S and 116613 N lie under a one-way exit door: 116602 S is filled by its stair; 116613 N still to be seen. Causes A and B and the raw earth faces: FIX.1906, FIX.1907, FIX.1908. Ten listed sides are closed.
+
+## Decisions and evidence
+
+Cause corrected (f11535441e): the upper rooms counted as the same storey as the rooms under them, so their walls were footed on the lower floor. Four rooms change storey (120176, 120177, 110119, 8035), 19 wall keys, no new verify failure. Side effect: rock banks on the roof terrace 120177; decided by Bugfixing: a built room standing over another room is not open country and gets no natural closure; natural rooms (112324) keep theirs. Open rest: 259 of 4485 roofed closed sides are partly bare by a count that reads high; grouped by kind in the findings, not each explained.
