@@ -22,6 +22,7 @@ from bake.planes import abrupt_face as af  # noqa: E402
 from bake.planes import mouth_body  # noqa: E402
 from bake.planes import mouth_frames  # noqa: E402
 from bake.planes import mouth_land as ml  # noqa: E402
+from bake.shared import needles  # noqa: E402
 from bake.shared import vocab  # noqa: E402
 from bake.shared.grid import FINE, east_cells, north_cells  # noqa: E402
 from bake.planes.mouth_choice import HAND_DEEPEST  # noqa: E402
@@ -474,6 +475,23 @@ class Rule(unittest.TestCase):
         self.assertLessEqual(up, ml.rim_most("outcrop")[0], "the body eases into the land round it")
         bits, edges = ml.cut_bits((wall,), new, np.zeros(new.shape, bool))
         self.assertGreater(edges, 0)
+
+    def test_no_point_the_pockets_body_raises_stands_over_all_but_one_neighbour(self):
+        """pocket() on flat land under the floor: a point of its body stands at most a unit over its second highest neighbour (FIX.1770:
+        at the front corner of a mouth one stood over three of its four, a pyramid beside the opening)."""
+        jj, ii = np.mgrid[0:64, 0:64]
+        ex, ny = ii / 8.0 + 0.0625, -jj / 8.0 - 0.0625
+        u, v = -(ny + 4.0) * ml.CELL, (ex - 4.0) * ml.CELL
+        cut = ((np.abs(v) < ml.POCKET_HALF) & (u <= 3.0) & (u > -ml.POCKET_DEPTH))
+        for drop in (1.0, 3.0, 5.0):
+            for key in ("k", "5706:w", "b"):
+                land = np.full(ex.shape, 10.0 - drop)
+                new, _wall, area = ml.pocket(land, ex, ny, (4.0, -4.0), (0.0, -1.0), 10.0, 3.0, key=key)
+                pad = np.pad(new, 1, mode="edge")
+                second = np.sort(np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]), axis=0)[2]
+                raised = area & (new > land + 0.05) & ~cut
+                self.assertTrue(raised.any())
+                self.assertLessEqual(float((new - second)[raised].max()), needles.NEEDLE + 1e-6, f"drop {drop}, key {key}")
 
     def test_a_room_off_the_land_is_not_checked(self):
         m = {"key": "k", "room": "7", "side": "n", "value": "hump"}
