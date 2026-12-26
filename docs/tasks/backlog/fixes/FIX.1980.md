@@ -11,11 +11,12 @@ verification: {"visual": "The land under 109989 draws whole, no dark square, fro
 topic_plan: "self"
 fast_check: "tests/test_ground_owners.py"
 deep_check: "drawn_ground_smoke, plate_cut_smoke"
-implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
 stage: "in-progress"
 branch: "fix/land-under-tree-rooms-1227"
 worktree: "mume3d-tree-hole-1227"
 assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-hole-1227", "branch": "fix/land-under-tree-rooms-1227", "started": "2026-12-26T23:38:49Z"}
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
+review: {"reviewer": "land-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "e21724bdff", "verdict": "land", "check": ["test_ground_owners.py"], "remaining": "picture of 109989 and 109990", "source": "<storage>/topics/mapedits-1226/review-1980.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 ---
 
 # FIX.1980 — 27 rooms up a tree cut a hole one room large in the land under them (109989 On a Branch)
@@ -56,3 +57,15 @@ Blockers / unverified: <explicit, or none>
 ## Built 2026-12-27
 
 fix/land-under-tree-rooms-1227 @ e21724bdff: land_under_aloft() in land_draws(), same rule in ground_choice.py and ground_owners.py. Python tests red before, 122 green after; 8 Godot smokes green on the tip (their red without the fix not shown). In review; picture of 109989 next (views ready: arch storage/tmp-mapedit-shots1980.sh). Left to look at: the land under the deck may lie 0.3 lower than around it.
+
+## Independent review 2026-12-27 · e21724bdff · land-reviewer-1227
+
+- reviewer: land-reviewer-1227
+- model: opus
+- day: 2026-12-27
+- sha: e21724bdff
+- verdict: land
+- check: test_ground_owners.py
+- remaining: picture of 109989 and 109990
+- source: <storage>/topics/mapedits-1226/review-1980.md
+- recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
