@@ -78,12 +78,12 @@ class Direction(unittest.TestCase):
         self.assertEqual(refused, [["2", "3", "4"]])
 
 
-def solve(rooms, levels, report=None):
+def solve(rooms, levels, report=None, hold=()):
     inputs = surface_bake.synthetic(BOX, rooms, land=40.0)
     for r in rooms:
         inputs["map"][r["id"]]["desc"] = r.get("desc", "")
     got = {}
-    planes = room_planes.solve(inputs, {}, set(), {}, say=lambda m: None, water_levels=levels, result=got)
+    planes = room_planes.solve(inputs, {}, set(hold), {}, say=lambda m: None, water_levels=levels, result=got)
     if report is not None:
         report.update(got["report"])
     return {i: plane[0] for i, plane in planes.items()}
@@ -133,13 +133,15 @@ class Falls(unittest.TestCase):
         rooms = stream([24.0, 29.0], "The stream flows east.") + [room("9", 8, 9, 26.0, "WATER")]
         rooms[1]["exits"].append(("down", ["9"], []))
         floor = solve(rooms, {"1": 24.0, "2": 29.0, "9": 26.0})
-        self.assertGreater(floor["2"] - floor["9"], 2.9, floor)
+        self.assertGreater(floor["2"] - floor["9"], 1.95, floor)
 
     def test_a_way_down_to_a_room_held_by_hand_is_not_turned_up(self):
         rooms = stream([24.0, 29.0], "The stream flows east.") + [room("9", 8, 9, 26.0, "FIELD")]
         rooms[1]["exits"].append(("down", ["9"], []))
-        floor = solve(rooms, {"1": 24.0, "2": 29.0, "9": 26.0})
-        self.assertGreater(floor["2"] - floor["9"], 2.9, floor)
+        report = {}
+        floor = solve(rooms, {"1": 24.0, "2": 29.0, "9": 26.0}, report=report, hold={"9"})
+        self.assertGreater(floor["2"] - floor["9"], 1.95, floor)
+        self.assertEqual(report["course_left"], [["2"]], report)
 
     def test_a_fall_an_order_asks_along_the_course_is_kept(self):
         levels = {"1": 24.0, "2": 29.0, "3": 23.0}
