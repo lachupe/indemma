@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "34334:south:unfound at eye height"}
+topic_plan: "self"
+fast_check: "doors_smoke"
+deep_check: "model_door_passage_smoke"
 ---
 
 # FIX.1782 — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away
