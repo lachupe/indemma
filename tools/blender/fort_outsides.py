@@ -1470,7 +1470,159 @@ def fenced_camp(part, spec):
         part.boulder((math.cos(a) * 0.52, 0.1, -0.15 + math.sin(a) * 0.52), 0.18, FINE, (0.4, 0.39, 0.37), flat=0.6)
 
 
-KINDS = {"watchtower": watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress, "timber_gatehouse": timber_gatehouse, "pontoon_guardroom": pontoon_guardroom, "squat_fortress": squat_fortress, "crude_camp": crude_camp, "bandit_hilltop": bandit_hilltop, "fenced_camp": fenced_camp}
+FIRED = ((1.0, 0.96, 0.9), (0.86, 0.8, 0.76), (0.94, 0.86, 0.78), (0.76, 0.7, 0.68), (0.9, 0.92, 0.88))
+OLD_WOOD = ((0.62, 0.58, 0.54), (0.54, 0.52, 0.5), (0.68, 0.6, 0.52), (0.58, 0.57, 0.56))
+NEW_WOOD = ((1.0, 0.94, 0.84), (0.92, 0.84, 0.72), (0.98, 0.88, 0.74))
+
+
+def sides_of(x0, x1, z0, z1):
+    return {"north": Flat((x0, z0), (x1, z0), (0, -1)), "east": Flat((x1, z0), (x1, z1), (1, 0)), "south": Flat((x1, z1), (x0, z1), (0, 1)), "west": Flat((x0, z1), (x0, z0), (-1, 0))}
+
+
+def crude_bricks(part, frame, high, holes, count):
+    rng = part.rng
+    for hole in holes:
+        surround(part, frame, hole, 0.24, (-0.4, 0.06), 9, rise=0.16, level=MIDDLE, wet=0.3)
+    for i in range(count):
+        s, row = frame.long * (i + rng.uniform(0.1, 0.9)) / count, rng.randrange(4, int(high / 0.1) - 3)
+        wide = rng.choice((0.24, 0.24, 0.5))
+        for a, b in clear([(max(0.05, s - wide / 2), min(frame.long - 0.05, s + wide / 2))], Hole(0, 0, 0, 0) if not holes else Hole(holes[0].middle, holes[0].half * 2 + 0.9, 0.0, holes[0].high + 0.4), row * 0.1, row * 0.1 + 0.08):
+            tint = times(rng.choice(FIRED), rng.uniform(0.6, 1.0))
+            slab(part, frame, (a, b), (row * 0.1, row * 0.1 + 0.08), (-0.03, rng.uniform(0.025, 0.06)), level=FINE, tones=(times(tint, 0.7), tint), inset=0.008)
+
+
+def boarded(part, frame, y0, y1, holes, woods, wide=0.3, warp=0.03, s0=0.0, s1=None, top=None):
+    rng = part.rng
+    s1 = frame.long if s1 is None else s1
+    count = max(2, round((s1 - s0) / wide))
+    for i in range(count):
+        a, b = s0 + (s1 - s0) * i / count, s0 + (s1 - s0) * (i + 1) / count
+        head = y1 if top is None else top((a + b) / 2)
+        pieces, y = [], y0
+        for hole in sorted((h for h in holes if h.middle - h.half < b and a < h.middle + h.half), key=lambda h: h.low):
+            pieces.append((y, hole.low))
+            y = hole.high
+        for low, up in [*pieces, (y, head)]:
+            if up - low < 0.08:
+                continue
+            tint = times(rng.choice(woods), rng.uniform(0.74, 1.0))
+            slab(part, frame, (a + 0.012, b - 0.012), (low + rng.uniform(0.0, 0.02), up - rng.uniform(0.0, 0.02)), (-0.02, 0.045 + rng.uniform(0.0, warp)), "accent", MIDDLE if i % 3 == 0 else FINE, (times(tint, 0.78), tint))
+
+
+def brace(part, frame, start, end, wide, d, tint, level=MIDDLE):
+    way = Vector((end[0] - start[0], end[1] - start[1])).normalized()
+    side = Vector((-way[1], way[0])) * wide / 2
+    outline = [(start[0] + side[0], start[1] + side[1]), (end[0] + side[0], end[1] + side[1]), (end[0] - side[0], end[1] - side[1]), (start[0] - side[0], start[1] - side[1])]
+    prism(part, frame, outline, d, "accent", level, tint)
+
+
+def brick_watchtower(part, spec):
+    rng = part.rng
+    x0, x1 = spec["base"]
+    half, high, door, tower = spec["across"] / 2, spec["high"], spec["door"], spec["tower"]
+    base = sides_of(x0, x1, -half, half)
+    entry = Hole(-x0, door["wide"] + 0.04, 0.0, door["tall"] + 0.03)
+    for name, frame in base.items():
+        holes = [entry] if name == "north" else []
+        inset = 0.5 if name in ("east", "west") else 0.0
+        mass(part, frame, 0.5, high, 1.3, inset, frame.long - inset, holes, tint=(0.88, 0.84, 0.8), inner=(0.6, 0.56, 0.54))
+        band(part, frame, 0.0, 0.34, 0.09, 0.8, -0.08, frame.long + 0.08, holes)
+        band(part, frame, high - 0.16, 0.16, 0.08, 0.8, -0.06, frame.long + 0.06)
+        crude_bricks(part, frame, high, holes, 46)
+    for hand in (-1, 1):
+        slab(part, base["north"], sorted((entry.middle + hand * entry.half, entry.middle + hand * (entry.half - 0.1))), (0.0, entry.high), (-0.5, -0.36), "accent", CORE, ((0.4, 0.37, 0.34), (0.56, 0.5, 0.44)))
+    slab(part, base["north"], (entry.middle - entry.half - 0.4, entry.middle + entry.half + 0.4), (entry.high, entry.high + 0.26), (-0.4, 0.11), "accent", CORE, ((0.44, 0.4, 0.36), (0.62, 0.55, 0.48)))
+    part.box((-1.15, -0.04, -half - 0.6), (1.15, 0.03, -half + 0.4), "body", CORE, (0.8, 0.76, 0.72), (0.6, 1.0), 0.01)
+    inner = half - 0.5
+    part.box((x0 + 0.5, -0.02, -inner), (x1 - 0.5, 0.04, inner), "accent", CORE, (0.4, 0.37, 0.34))
+    part.box((x0 + 0.5, high - 0.05, -inner), (x1 - 0.5, high, inner), "accent", CORE, (0.16, 0.15, 0.14))
+    middle = (x0 + x1) / 2
+    hipped(part, ((x1 - x0) / 2, half), 0.32, high + 0.04, 0.5, 0.46, 0.6, at=(middle, 0.0), tone=0.4)
+
+    reach, eave, floor = tower["across"] / 2, high + tower["eave"], high + tower["floor"]
+    shaft = sides_of(middle - reach, middle + reach, -reach, reach)
+    foot = high - 0.1
+    for name, frame in shaft.items():
+        slab(part, frame, (0.05, frame.long - 0.05), (foot, floor), (-0.14, 0.0), "accent", CORE, ((0.3, 0.28, 0.26), (0.36, 0.34, 0.32)))
+        boarded(part, frame, foot, floor, (), OLD_WOOD)
+        stages = [high + 0.75, (high + 0.75 + floor) / 2, floor - 0.12]
+        for y in stages:
+            tint = times(rng.choice(OLD_WOOD), 0.8)
+            slab(part, frame, (0.0, frame.long), (y - 0.11, y + 0.11), (0.02, 0.15), "accent", CORE, (times(tint, 0.7), tint))
+        for i, (low, up) in enumerate(pairwise(stages)):
+            tint = times(rng.choice(OLD_WOOD), 0.76)
+            ends = ((0.2, low + 0.1), (frame.long - 0.2, up - 0.1))
+            brace(part, frame, *(ends if i % 2 else ((ends[0][0], ends[1][1]), (ends[1][0], ends[0][1]))), 0.17, (0.03, 0.13), tint, CORE)
+    for x in (middle - reach, middle + reach):
+        for z in (-reach, reach):
+            timbered(part, (x - 0.16, foot, z - 0.16), (x + 0.16, floor, z + 0.16), CORE, 0.6)
+
+    wide = reach + tower["jetty"]
+    part.box((middle - wide - 0.06, floor - 0.12, -wide - 0.06), (middle + wide + 0.06, floor + 0.1, wide + 0.06), "accent", CORE, (0.52, 0.48, 0.44))
+    for name, frame in sides_of(middle - wide, middle + wide, -wide, wide).items():
+        for i in range(5):
+            s = frame.long * (i + 0.5) / 5
+            slab(part, frame, (s - 0.09, s + 0.09), (floor - 0.32, floor - 0.1), (-tower["jetty"] - 0.05, 0.14), "accent", MIDDLE, ((0.4, 0.37, 0.34), (0.56, 0.52, 0.48)))
+        slits = [Hole(frame.long * share, 0.2, floor + 1.0, floor + 1.95) for share in (0.25, 0.75)]
+        slab(part, frame, (0.05, frame.long - 0.05), (floor, eave), (-0.14, 0.0), "accent", CORE, ((0.3, 0.28, 0.26), (0.36, 0.34, 0.32)))
+        boarded(part, frame, floor + 0.08, eave, slits, OLD_WOOD, frame.long / 14)
+        for hole in slits:
+            slab(part, frame, (hole.middle - hole.half, hole.middle + hole.half), (hole.low, hole.high), (-0.05, 0.012), "accent", CORE, ((0.05, 0.05, 0.05), (0.05, 0.05, 0.05)))
+            for hand in (-1, 1):
+                slab(part, frame, sorted((hole.middle + hand * hole.half, hole.middle + hand * (hole.half + 0.1))), (hole.low - 0.1, hole.high + 0.1), (0.0, 0.13), "accent", CORE, ((0.44, 0.4, 0.36), (0.66, 0.6, 0.54)))
+            for y in (hole.low - 0.1, hole.high):
+                slab(part, frame, (hole.middle - hole.half - 0.1, hole.middle + hole.half + 0.1), (y, y + 0.1), (0.0, 0.15), "accent", CORE, ((0.44, 0.4, 0.36), (0.66, 0.6, 0.54)))
+        for y in (floor + 0.7, eave - 0.14):
+            slab(part, frame, (0.0, frame.long), (y - 0.09, y + 0.09), (0.02, 0.14), "accent", MIDDLE, ((0.4, 0.37, 0.34), (0.54, 0.5, 0.46)))
+    for x in (middle - wide, middle + wide):
+        for z in (-wide, wide):
+            timbered(part, (x - 0.14, floor - 0.2, z - 0.14), (x + 0.14, eave, z + 0.14), CORE, 0.62)
+    hipped(part, (wide, wide), 0.42, eave + 0.05, 0.72, 0.42, 0.5, at=(middle, 0.0), tone=0.4)
+
+    annex_of(part, spec["annex"], x0)
+
+
+def annex_of(part, annex, wall):
+    rng = part.rng
+    x0, (z0, z1), low, up = annex["to"], annex["deep"], annex["low"], annex["high"]
+    long = wall - x0
+    head = lambda s: low + (up - low) * s / long
+    sides = sides_of(x0, wall, z0, z1)
+    window = Hole((z1 - z0) * annex["window"], 0.66, 1.25, 1.95)
+    slopes = {"north": head, "south": lambda s: head(long - s), "west": None}
+    for name, slope in slopes.items():
+        frame = sides[name]
+        blank = [window] if name == "west" else []
+        if slope:
+            prism(part, frame, [(0.0, 0.2), (frame.long, 0.2), (frame.long, slope(frame.long)), (0.0, slope(0.0))], (-0.14, 0.0), "accent", CORE, (0.42, 0.38, 0.33))
+        else:
+            slab(part, frame, (0.0, frame.long), (0.2, low), (-0.14, 0.0), "accent", CORE, ((0.38, 0.34, 0.3), (0.44, 0.4, 0.34)))
+        boarded(part, frame, 0.2, low, blank, NEW_WOOD, (z1 - z0) / 18, 0.02, top=slope)
+        slab(part, frame, (-0.06, frame.long + (0.06 if name == "west" else 0.0)), (0.0, 0.22), (-0.2, 0.1), "accent", CORE, ((0.5, 0.46, 0.4), (0.74, 0.68, 0.58)))
+    frame = sides["west"]
+    pane, trim = (0.34, 0.33, 0.29), (0.86, 0.78, 0.66)
+    slab(part, frame, (window.middle - window.half, window.middle + window.half), (window.low, window.high), (-0.02, 0.03), "accent", CORE, (times(pane, 0.8), pane))
+    for hand in (-1, 1):
+        slab(part, frame, sorted((window.middle + hand * window.half, window.middle + hand * (window.half + 0.1))), (window.low - 0.1, window.high + 0.1), (0.0, 0.11), "accent", CORE, (times(trim, 0.8), trim))
+    for y in (window.low - 0.1, window.high):
+        slab(part, frame, (window.middle - window.half - 0.1, window.middle + window.half + 0.1), (y, y + 0.1), (0.0, 0.13), "accent", CORE, (times(trim, 0.8), trim))
+    for start, end in (((-0.4, 0.16), (0.4, 0.3)), ((-0.42, 0.5), (0.38, 0.4))):
+        brace(part, frame, (window.middle + start[0], window.low + start[1]), (window.middle + end[0], window.low + end[1]), 0.13, (0.1, 0.15), times(rng.choice(OLD_WOOD), 0.95))
+    for z in (z0, z1):
+        timbered(part, (x0 - 0.1, 0.0, z - 0.1), (x0 + 0.1, low, z + 0.1), CORE, 1.0)
+    fall = (up - low) / long
+    out = 0.3
+    line = lambda x, lift: low + fall * (x - x0) + lift
+    boards = max(4, round((z1 - z0 + 2 * out) / 0.4))
+    a, b = x0 - out, wall + 0.02
+    part.solid([(x, line(x, lift), z) for lift in (0.0, 0.09) for x, z in ((a, z0 - out), (b, z0 - out), (b, z1 + out), (a, z1 + out))], HEXA, "accent", CORE, (0.4, 0.36, 0.3))
+    for i in range(boards):
+        p, q = (z0 - out + (z1 - z0 + 2 * out) * (i + k) / boards for k in (0.03, 0.97))
+        tint, lift, end = times(rng.choice(NEW_WOOD), rng.uniform(0.7, 0.94)), rng.uniform(0.0, 0.025), a - rng.uniform(0.0, 0.08)
+        part.solid([(x, line(x, h), z) for h in (0.08, 0.13 + lift) for x, z in ((end, p), (b, p), (b, q), (end, q))], HEXA, "accent", MIDDLE, [times(tint, 0.6)] * 4 + [tint] * 4)
+
+
+KINDS = {"watchtower": watchtower, "brick_watchtower": brick_watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress, "timber_gatehouse": timber_gatehouse, "pontoon_guardroom": pontoon_guardroom, "squat_fortress": squat_fortress, "crude_camp": crude_camp, "bandit_hilltop": bandit_hilltop, "fenced_camp": fenced_camp}
 
 
 def object_of(part):

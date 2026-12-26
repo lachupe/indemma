@@ -82,6 +82,19 @@ class Forts(unittest.TestCase):
                 self.assertGreater(wide, gate["wide"] + 2.0, space)
                 self.assertGreater(block["high"], gate["tall"] + 0.6, space)
 
+    def test_a_brick_watchtower_has_one_door_and_wood_above_its_brick(self):
+        towers = [shape for spec in self.spec.values() for shape in spec["shapes"] if shape["kind"] == "brick_watchtower"]
+        self.assertTrue(towers)
+        for shape in towers:
+            surfaces = {each["surface"]: each["vertices"] for each in part_mesh.read(forts.FOLDER / (shape["file"] + ".glb"))}
+            leaves = [row for plan in self.made["spaces"].values() for row in plan["placements"] if row["key"] == "door/" + shape["file"]]
+            self.assertEqual(len(leaves), 1, shape["file"])
+            self.assertLess(surfaces["body"][:, 1].max(), shape["high"] + 0.3, shape["file"])
+            self.assertGreater(surfaces["accent"][:, 1].max(), shape["high"] + 7.0, shape["file"])
+            left, right = shape["base"]
+            self.assertLess(left + shape["door"]["wide"] / 2, 0.0, shape["file"])
+            self.assertGreater(right - shape["door"]["wide"] / 2, 0.0, shape["file"])
+
     def test_no_place_tells_of_a_hidden_way(self):
         for space, spec in self.spec.items():
             self.assertIsNone(re.search(r"\b(secret|hidden|flagstone|trap ?door)\b", json.dumps(spec), re.I), space)

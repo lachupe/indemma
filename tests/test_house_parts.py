@@ -20,6 +20,7 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "fort_river_fort": 18500, "fort_door": 520,
         "fort_ettenmoors_gate": 1792, "fort_loseithel_guardroom": 900, "fort_trollshaws_fortress": 9000,
         "fort_crude_camp": 1700, "fort_broken_hilltop": 550, "fort_middle_of_a_camp": 2000,
+        "fort_rohan_watchtower": 13000, "fort_rohan_watchtower_door": 520,
         "home_thatch_run_narrow": 1200, "home_thatch_run_wide": 1450, "home_thatch_gable_narrow": 950, "home_thatch_gable_wide": 1100,
         "home_thatch_half_narrow": 1050, "home_thatch_half_wide": 1250, "home_timber": 44, "home_log_wall": 320, "home_log_corner": 300, "home_log_gable": 300,
         "home_log_gable_half": 200, "home_board_wall": 170, "home_board_gable": 430, "home_board_gable_half": 470, "home_lap_wall": 180, "home_lap_gable": 240,

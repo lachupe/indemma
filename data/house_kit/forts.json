@@ -148,6 +148,23 @@
 				{"file": "trollshaws-fortress", "kind": "squat_fortress", "plinth": [{"box": [-4.7, 4.7, -4.7, 4.7]}], "across": 8.4, "high": 4.8, "door": {"wide": 1.5, "tall": 2.35, "leaf": true}}
 			]
 		},
+		"space:inside-the-watchtower": {
+			"rooms": ["96168", "96169", "96170", "96171"],
+			"old": false,
+			"door_foot": [0.0, 0.0, -3.4],
+			"from": [
+				"18450: the base is a simple, brick building, built without much grace",
+				"18450: a large, wooden tower that rises thirty or so feet above the brick building at its base",
+				"96168: this brick building is of fairly crude design",
+				"96168: a large wooden door to the south is the only exit",
+				"96169: arrow slits",
+				"96170: added on to the watchtower after the main building was constructed, as the wood is significantly younger",
+				"96171: a small window, painted over and nailed shut"
+			],
+			"shapes": [
+				{"file": "rohan-watchtower", "kind": "brick_watchtower", "plinth": [{"box": [-2.4, 5.0, -3.4, 3.4], "material": "red_brick", "colour": "b89c8c"}, {"box": [-5.0, -2.4, -2.2, 2.6], "material": "rubble", "colour": "8c8678"}], "base": [-2.4, 5.0], "across": 6.8, "high": 3.7, "door": {"wide": 1.6, "tall": 2.5, "leaf": true}, "tower": {"across": 4.0, "floor": 5.7, "eave": 8.3, "jetty": 0.3}, "annex": {"to": -5.0, "deep": [-2.2, 2.6], "low": 2.35, "high": 3.2, "window": 0.6944}}
+			]
+		},
 		"space:a-crude-camp": {
 			"rooms": ["8236"],
 			"old": true,
