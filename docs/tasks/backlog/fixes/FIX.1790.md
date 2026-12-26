@@ -10,11 +10,12 @@ verification: {"visual": "118520 south shows its flame"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "hung_ways_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1784-flames-on-torches-1226"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1784-flames-on-torches-1226", "started": "2026-12-26T06:06:08Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ac0171938617", "verdict": "land", "check": ["hung_rock_smoke"], "remaining": "landing with the branch; limit of the kept rock; hidden sides in a picture", "source": "storage/topics/bugfixing-1224b/review-independent-1784.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1790 — Hung torches sit on the room's flat wall plane, so the drawn cave rock can cover the flame: 118520 south
@@ -59,3 +60,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, proven in FIX.1784 (storage/topics/bugfixing-1224b/1784-findings.md): a ray from the game camera hits the cave shell's inside at 2.707 m, the flame is at 2.745 m; with the depth test off the flame shows on its head. MapProps.seat returns early for WALL/HANG. How many torches are covered is not counted.
+
+## Independent review 2026-12-26 · ac0171938617 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: ac0171938617
+- verdict: land
+- check: hung_rock_smoke
+- remaining: landing with the branch; limit of the kept rock; hidden sides in a picture
+- source: storage/topics/bugfixing-1224b/review-independent-1784.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
