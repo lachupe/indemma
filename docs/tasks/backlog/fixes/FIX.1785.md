@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "119035 shows broken furniture"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "prop_footprint_smoke"
 ---
 
 # FIX.1785 — Broken wooden furniture is drawn as black rock heaps: cellar 119035 has 23 of them
