@@ -31,7 +31,8 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 			view.add_child(hall)
 	var rail := TypedRead.text(row, "rail")
 	if not rail.is_empty():
-		var lines := TreeDeck.runs(TreeDeck.open_sides(view), MallornFrames.pair(corner) if not corner.is_empty() else Vector2.ZERO)
+		var gap: float = TypedRead.num(MallornFrames.screen_opening(), "width") * 0.5 if rail == SCREEN else TreeDeck.GAP
+		var lines := TreeDeck.runs(TreeDeck.open_sides(view), MallornFrames.pair(corner) if not corner.is_empty() else Vector2.ZERO, gap)
 		TreeDeck.build_rails(view, FOLDER + PIECES[rail], LONG[rail], FOLDER + "flet-rail-post" if rail == LOW else "", rail == CHAIN, lines)
 
 

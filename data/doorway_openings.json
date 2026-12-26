@@ -49,6 +49,36 @@
    "shape": "arch",
    "width": 0.82
   },
+  "house_parts/hobbit/burrow-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "house_parts/hobbit/great-house-leaf": {
+   "depth": 0.32,
+   "height": 2.2,
+   "shape": "arch",
+   "width": 1.94
+  },
+  "house_parts/hobbit/stone-cottage-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "house_parts/hobbit/stone-hall-leaf": {
+   "depth": 0.3,
+   "height": 1.95,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "house_parts/lorien/gate-leaf": {
+   "depth": 0.17,
+   "height": 3.33,
+   "shape": "square",
+   "width": 2.06
+  },
   "house_parts/rivendell/door-leaf": {
    "depth": 0.12,
    "height": 3.6,

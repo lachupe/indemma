@@ -75,14 +75,14 @@ static func swung(bounds: PackedVector3Array, angle: float) -> PackedVector3Arra
 	return out
 
 
-static func runs(open: Array[bool], trunk: Vector2) -> Array[PackedVector2Array]:
+static func runs(open: Array[bool], trunk: Vector2, gap: float = GAP) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for side: int in 4:
 		var ahead := AHEAD[side]
 		var along := Vector2(-ahead.y, ahead.x)
 		var spans: Array[Vector2] = [Vector2(-RAIL_TURN, RAIL_TURN)]
 		if open[side]:
-			spans = [Vector2(-RAIL_TURN, -GAP), Vector2(GAP, RAIL_TURN)]
+			spans = [Vector2(-RAIL_TURN, -gap), Vector2(gap, RAIL_TURN)]
 		for span: Vector2 in spans:
 			out.append(PackedVector2Array([ahead * RAIL_AT + along * span.x, ahead * RAIL_AT + along * span.y]))
 		var corner := (ahead + along).round()
