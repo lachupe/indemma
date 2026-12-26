@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 from bake.layout_py import overlay_check
 from tools.house_lab import part_mesh, rivendell_landmarks, rivendell_northern_open
+from tools.meshy_kit import bridge_walk
 
 ROOT = Path(__file__).resolve().parents[1]
 LANDMARKS = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
@@ -100,6 +103,58 @@ class RivendellNorthernOpenTest(unittest.TestCase):
         self.assertFalse((LANDMARKS / "white-pavilion.glb").exists())
         packs = json.loads((ROOT / "data/asset-provenance.json").read_text(encoding="utf-8"))["packs"]
         self.assertEqual(len([p for p in packs if p.get("imported") == "assets/house_parts/rivendell_landmarks"]), 1)
+
+    def test_pavilion_pots_hang_below_the_eave_from_the_roof(self) -> None:
+        roof = part_mesh.read(LANDMARKS / "white-pavilion-roof.glb")[0]
+        vertices, colours = roof["vertices"], roof["tones"][:, :3]
+        clay = vertices[np.isclose(colours, rivendell_northern_open.CLAY_LIT, atol=1e-5).all(axis=1)
+                        | np.isclose(colours, rivendell_northern_open.CLAY_SHADE, atol=1e-5).all(axis=1)]
+        dark = vertices[np.isclose(colours, rivendell_northern_open.FILIGREE_DARK, atol=1e-5).all(axis=1)]
+        triangles = vertices[roof["triangles"]]
+        areas = np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1) / 2
+        horizontal = (np.ptp(triangles[:, :, 1], axis=1) < 1e-5) & (areas > 1)
+        eave_y = float(triangles[horizontal, 0, 1].min())
+        underside = roof["triangles"][horizontal & np.isclose(triangles[:, 0, 1], eave_y)][:, ::-1]
+        for east in (-1, 1):
+            for north in (-1, 1):
+                pot = clay[(east * clay[:, 0] > 0) & (north * clay[:, 2] > 0)]
+                lo, hi = pot.min(axis=0), pot.max(axis=0)
+                self.assertLess(float(hi[1]), eave_y)
+                self.assertGreater(float(lo[1]), 2.2)
+                cords = dark[(dark[:, 0] >= lo[0]) & (dark[:, 0] <= hi[0])
+                             & (dark[:, 2] >= lo[2]) & (dark[:, 2] <= hi[2])]
+                self.assertLessEqual(float(cords[:, 1].min()), float(hi[1]))
+                anchors = cords[cords[:, 1] > eave_y]
+                self.assertGreater(len(anchors), 0)
+                ceiling = bridge_walk.heights(vertices, underside, anchors[:, 0], anchors[:, 2]).diagonal()
+                self.assertTrue(np.isfinite(ceiling).all())
+                self.assertTrue((anchors[:, 1] > ceiling).all())
+
+    def test_harp_base_meets_actual_bridge_triangles(self) -> None:
+        imported = json.loads((ROOT / "data/props/imported_pieces.json").read_text())["pieces"]
+        bridge = imported["br1219_elven_ornate"]
+        path = ROOT / bridge["path"].removeprefix("res://")
+        if not path.is_file():
+            self.skipTest("the imported bridge asset is not present")
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text())["rooms"]
+        layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text())["rooms"]
+        item = readings["mume:1211593"]["hand"][0]
+        dims = layout["mume:1211593"]["size"]["cells"]
+        scale = math.sqrt(float(dims[0]) * float(dims[1]))
+        harp = part_mesh.read(LANDMARKS / "marble-harp.glb")[0]
+        triangles = harp["vertices"][harp["triangles"]]
+        base = triangles[np.isclose(triangles[:, :, 1], triangles[:, :, 1].min()).all(axis=1)]
+        samples = np.unique(np.concatenate((base.reshape(-1, 3), base.mean(axis=1))), axis=0)
+        yaw = math.radians(180.0 - item["facing"])
+        xs = samples[:, 0] * math.cos(yaw) + samples[:, 2] * math.sin(yaw) + item["at"][0] * dims[0] / scale
+        zs = -samples[:, 0] * math.sin(yaw) + samples[:, 2] * math.cos(yaw) - item["at"][1] * dims[1] / scale
+        points, faces = bridge_walk.triangles_of(path)
+        middle = (points.min(axis=0) + points.max(axis=0)) / 2
+        points -= (middle[0], points[:, 1].min() + bridge["walk"]["top"] + 0.03, middle[2] + bridge["walk"]["across"])
+        with patch.object(bridge_walk, "UP_FACING", 0.0):
+            surface = bridge_walk.heights(points, faces, xs, zs).diagonal() * scale
+        self.assertTrue(np.isfinite(surface).all())
+        self.assertLessEqual(float(np.abs(surface).max()), 0.02)
 
     def test_side_kinds_respect_real_exits_and_closed_neighbours(self) -> None:
         layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
@@ -203,7 +258,7 @@ class RivendellNorthernOpenTest(unittest.TestCase):
                 for east in np.linspace(-3.8, 3.8, 17):
                     for north in (-0.60, 0.0, 0.08):
                         self.assertTrue(rivendell_landmarks.stand_clear_is_free(room_boxes, (float(east), 0.0, -north)), (east, north))
-                self.assertFalse(rivendell_landmarks.stand_clear_is_free(room_boxes, (0.75, 0.0, -0.52)))
+                self.assertFalse(rivendell_landmarks.stand_clear_is_free(room_boxes, (0.25, 0.0, -0.47)))
             elif room_key == "mume:243347":
                 north_count = sum(1 for item in items if float(item["at"][1]) > 0.0)
                 south_count = sum(1 for item in items if float(item["at"][1]) < 0.0)

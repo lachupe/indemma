@@ -113,20 +113,20 @@ def build_white_pavilion_roof() -> WatertightMesh:
 
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
-            px, pz = sx * 3.10, sz * 3.10
+            px, pz = sx * 2.77, sz * 2.77
             pot_rings = [
                 [np.array([px + r * math.cos(2.0 * math.pi * k / 8), y, pz + r * math.sin(2.0 * math.pi * k / 8)]) for k in range(8)]
-                for r, y in ((0.09, 2.88), (0.125, 3.01), (0.145, 3.08))
+                for r, y in ((0.09, 2.48), (0.125, 2.61), (0.145, 2.68))
             ]
             mesh.add_loft(pot_rings, lambda s, _i: CLAY_SHADE if s == 0 else CLAY_LIT)
             for k in range(3):
                 ang = 2.0 * math.pi * k / 3.0
-                p0 = np.array([px + 0.13 * math.cos(ang), 3.08, pz + 0.13 * math.sin(ang)])
-                p1 = np.array([px + 0.02 * math.cos(ang), 3.26, pz + 0.02 * math.sin(ang)])
+                p0 = np.array([px + 0.13 * math.cos(ang), 2.68, pz + 0.13 * math.sin(ang)])
+                p1 = np.array([px + 0.02 * math.cos(ang), 2.90, pz + 0.02 * math.sin(ang)])
                 mesh.add_tube([p0, p1], [0.008, 0.008], 4, lambda _s, _i: FILIGREE_DARK)
             for k in range(4):
                 ang = 2.0 * math.pi * k / 4.0 + 0.4
-                mesh.add_octa_cluster(np.array([px + 0.11 * math.cos(ang), 3.00, pz + 0.11 * math.sin(ang)]), 0.09, 0.075, 0.08, leaf_cols[k % 3], yaw=ang)
+                mesh.add_octa_cluster(np.array([px + 0.11 * math.cos(ang), 2.72, pz + 0.11 * math.sin(ang)]), 0.09, 0.075, 0.08, leaf_cols[k % 3], yaw=ang)
 
     mesh.add_prism(_octagon_ring(3.60, 1.28), 2.86, 3.04, FILIGREE_DARK, FILIGREE_WOOD)
 
@@ -174,14 +174,14 @@ def build_white_pavilion_roof() -> WatertightMesh:
 def build_marble_harp() -> WatertightMesh:
     mesh = WatertightMesh()
 
-    mesh.add_box(-0.40, 0.0, -0.22, 0.40, 0.14, 0.22, MARBLE_SHADE, MARBLE_MID)
-    mesh.add_box(-0.34, 0.14, -0.18, 0.34, 0.26, 0.18, MARBLE_MID, MARBLE_LIT)
+    mesh.add_box(-0.40, 0.0, -0.17, 0.40, 0.14, 0.17, MARBLE_SHADE, MARBLE_MID)
+    mesh.add_box(-0.34, 0.14, -0.145, 0.34, 0.26, 0.145, MARBLE_MID, MARBLE_LIT)
 
     for sx in (-1.0, 1.0):
         bx0, bx1 = sorted((sx * 0.36, sx * 0.50))
-        mesh.add_box(bx0, 0.0, -0.20, bx1, 0.22, 0.20, CLAY_SHADE, SOIL_DARK)
-        mesh.add_box(bx0, 0.18, -0.22, bx1, 0.24, 0.22, CLAY_LIT, CLAY_LIT * 1.04)
-        for kz in (-0.11, 0.0, 0.11):
+        mesh.add_box(bx0, 0.0, -0.16, bx1, 0.22, 0.16, CLAY_SHADE, SOIL_DARK)
+        mesh.add_box(bx0, 0.18, -0.17, bx1, 0.24, 0.17, CLAY_LIT, CLAY_LIT * 1.04)
+        for kz in (-0.09, 0.0, 0.09):
             mesh.add_octa_cluster(np.array([0.5 * (bx0 + bx1), 0.29, kz]), 0.05, 0.065, 0.05, LEAF_LIT if kz == 0 else LEAF_MID)
 
     sound_pts = [
@@ -222,7 +222,7 @@ def build_marble_harp() -> WatertightMesh:
         mesh.add_tube([np.array([bx, by, 0.0]), np.array([nx, ny, 0.0])], [0.007, 0.007], 4, lambda _s, _i: SILVER_BRIGHT, up_hint=np.array([0.0, 0.0, 1.0]))
 
     for z_sign in (-1.0, 1.0):
-        mesh.add_octa_cluster(np.array([0.0, 0.20, z_sign * 0.19]), 0.07, 0.045, 0.025, GOLD_TRIM)
+        mesh.add_octa_cluster(np.array([0.0, 0.20, z_sign * 0.145]), 0.07, 0.045, 0.025, GOLD_TRIM)
     return mesh
 
 
