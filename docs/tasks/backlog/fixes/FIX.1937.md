@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found
+
+26 Dec with FIX.1754 (probe rays): 116587's own Ground/Lava and Ground/TerrainSurface bank stands 0.7 m before the kit wall (dark panel); the orange strip is the end of MapRoom_96671/Props/bridge_cross. Picture: storage/topics/bugfixing-1224b/seen-1754/before-after.jpg, bottom row. Next: count the lava and water rooms whose bank stands before a kit wall.
