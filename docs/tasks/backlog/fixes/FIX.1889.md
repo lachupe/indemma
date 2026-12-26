@@ -23,21 +23,32 @@ assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalph
 # FIX.1889 — Guide: focus fighting slide on core combat and remove help_with_keys slide
 ## Goal and scope
 
-Request: User (2026-12-26) after seeing the new slides in-game: "Why focus on followers and ctrl+F buttons?" and "Also, do not focus on keymap and holding Alt".
+Request: User (2026-12-26) after reviewing the slides in-game:
+- `fighting`: "Why focus on followers and ctrl+F buttons?"
+- `help_with_keys`: "Also, do not focus on keymap and holding Alt"
+- `logging_off`: "The wizard should tell basics. Also, this is not important for veterans, they are the focus group at the moment. We need to tell veterans, how to use this software, they know the game"
+- `panels_and_the_map`: "double click on minimap is not important. Clicking on the main map is"
+- `this_is_indemma`: "This is also a bald statement, not sure anyone pictured it exactly like this"
+- `a_fresh_look` (`a_new_way_to_see.webp`): "THis is better, but the right screenshot is trange. Whats up with the scale?"
+- `instances`: "This screenshot does not show an entrance. may be use west moria gate and moria"
+- `words_and_commands`: "This slide needs to explain the different between Log and normal transcript"
+- `the_action_panel` (`doors.webp`): "Place a ticket to refine quick actions too, but promise the following in the card. The game offers quick actions based on the context. call and say open next to doors, rescue a friend in a fight etc" (ticket filed as `FEAT.798`; left-click redefinition filed as `FEAT.797`).
+
 Outcome:
-- Rewrite `fighting` in `data/guide/pages.json` and redraw `assets/guide/fighting.webp` (`tools/guide_pages_c.py`) so both footer and picture focus on core combat (`F1` kill, `F` flee, `Shift+F` escape, hold `Space` + click minimap to escape that way, `Z` peeks at exits) without `Ctrl+F1..F12` follower orders.
-- Remove the dedicated `help_with_keys` page from `data/guide/pages.json`, `tools/guide_pages_c.py`, and delete `assets/guide/help_with_keys.webp` (+ `.webp.import`).
-- Update `tests/test_guide_keys.py` accordingly.
-Depends on: FEAT.790 (landed on main).
+- Remove `help_with_keys` and `logging_off` from `data/guide/pages.json`, `tools/guide_pages_c.py`, and `assets/guide/`.
+- Rewrite and re-render `fighting`, `panels_and_the_map`, `words_and_commands`, `doors` (`the_action_panel`), `a_new_way_to_see` (`a_fresh_look`), and `instances` (West Gate of Moria `14967` + Inside Durin's Gate `34357` captured in `tools/guide_capture.gd`).
+- Soften `this_is_indemma` headline to `"MUME in 3D, with your commands intact"`.
+- Update `tests/test_guide_keys.py`.
+Depends on: FEAT.790, FEAT.791, FEAT.792 (all landed on main).
 Constraints: No comments in code; no absolute paths.
 
 Fact and owner: `data/guide/pages.json` (`GuideBook`).
 
 ## Acceptance
 
-- `fighting` headline, footer, body, and `fighting.webp` focus on core combat without `Ctrl+F1..F12` follower orders.
-- `help_with_keys` is removed from `pages.json`, `tools/guide_pages_c.py`, and `assets/guide/`.
-- `tests/test_guide_keys.py`, `tests/test_uid_check.py`, `ruff_check.py`, and `rented.sh gate --landing --add-test=guide_smoke.gd` pass.
+- `help_with_keys` and `logging_off` are removed from `pages.json`, `tools/guide_pages_c.py`, and `assets/guide/`.
+- `fighting`, `panels_and_the_map`, `words_and_commands`, `doors`, `a_new_way_to_see`, `instances`, and `this_is_indemma` reflect every user correction and are visually verified.
+- `tests/test_guide_keys.py`, `tests/test_uid_check.py`, `tests/test_tools_conventions.py`, `ruff_check.py`, and `rented.sh gate --landing --add-test=guide_smoke.gd` pass.
 
 ## Validation
 
