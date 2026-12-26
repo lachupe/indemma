@@ -63,3 +63,7 @@ In trial/trees-794 on d8e79d7a0e with scratch <storage>/trees794/shire/bench.pat
 ## Release decision pending comparison
 
 User: “I am not sure at all anymore. I need a comparison, like you did. Have you rendered the trees completelly new?” No adoption authorized. Present original Meshy versus retained wood with replaced near foliage, and separate middle studies. Do not treat the near trial as a newly modelled tree.
+
+## Laptop measurement and middle studies
+
+Actual ThinkPad test, user authorized via laptop session eaaf76e15ae0. AC balanced Intel ARL Forward+ no shadows 1120x700. Static 36-tree stand ABBA, 60 frames/block. <storage>/trees794/t14/timings.json GPU medians apple 6.606→7.271 ms, first oak_mid 3.333→4.064 ms. Full oak adjacent deltas +1.009/+0.950 ms, clocks drifted, ignore pooled. One extra batched draw. No full-game FPS inference. Revised apple_mid 1682 triangles and oak_mid2 1981 triangles reuse near sprays, six offline silhouette checks 95–98% apple, mean 91.46% oak. Those new mids have no in-engine test. Laptop unchanged in production.
