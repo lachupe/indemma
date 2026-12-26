@@ -41,3 +41,7 @@ The AGY review identified sorting to find two values. See docs/plan/performance-
 ## Handoff / resume
 
 Next action: implement and review the measurement.
+
+## Implementation and bake handover, 2026-12-26
+
+perf/208-height-extrema-1226 @ 5b8d305a4f52 changes bake/world_bake.py and tests/test_world_bake.py. Step 5 retains the existing float32 conversion. Seven-run median for the 3,289,136-point height.bin grid is 261.123 ms sorting and 0.267 ms reducing. Incremental traced peak 39,469,448 B and 245 B. No file content should change. Same endpoints including zero ties, same room inputs, rounded metadata and log values. No reader, schema or input changes. Bake steps 5, 7, 7c and 7s wake once on code change (historical total 967 s, no warm estimate), otherwise the same work stays kept. Batch with the next scheduled bake. Check same-input output bytes and elapsed time on the package, no trial run. See <storage>/topics/performance-laptop-1226/height-implementation.md, height-parity.txt and review208.md.
