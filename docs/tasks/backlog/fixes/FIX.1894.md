@@ -21,8 +21,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every way with a door that shuts looks shut when shut and open when open, from both sides, counted over all ways drawn by a model.
+- No way gets two leaves (2005/119959 and 15757/77054 have their own).
+- Unfound hidden faces show nothing (2148, 2136, 17900 are hidden).
+
+Capture rooms: 2136 116135 2147 2148 8107 8130 8346 17900
 
 ## Validation
 
@@ -45,3 +48,8 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-26 (FIX.1782 and FIX.1795)
+
+Four boulder ways look the same shut and open from one side: 2136 W, 2148 S, 8107 N, 17900 E. Cause: bake/edges/way_sides.py model_of() (about 418-440) hands the way to the model without asking whether that model has a leaf (bake/room_rules/model_doors.py own_leaf()); at runtime way_object.gd seats_face() puts the boulder only on the face in the model's space. 193 model-drawn ways with a shutting leaf cross two frames; only the 6 boulder ones were checked. A model family's file is picked at runtime, so own_leaf() cannot simply be asked in the bake.
+Findings: storage/topics/bugfixing-1224b/1782-findings.md.

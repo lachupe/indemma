@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No unfound hidden way on the whole map shows a doorway, a door, a frame or a gap (ADR 0504), counted by kind; what stays is named with its reason.
+- Found, each looks and opens as today.
+
+Capture rooms: 2546 11009 11311 11316 12874 13226 17292 3856 11394 11331 101109 101304
 
 ## Validation
 
@@ -45,3 +47,8 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-26 (FIX.1782 and FIX.1795)
+
+FIX.1782 cured 215 faces with a kit doorway round our own cover. Left: 14 faces where a model draws a door behind our cover (2546, 11009 seen); 37 indoor faces in roofed or model houses (11311 S, 11316 N, 12874 W), where taking the doorway away bared the model at 13226 and 17292 (tried in b78dd0b698, reverted in 0657846a95); 3856 E with no wall span; 32 leaf covers; 223 "shell" kit wall faces not looked at (101304 W); hidden sides of house walls where the model's own door shows (11394, 11331, 101109). Likely one cause: the model draws its own door whatever the player knows.
+Findings: storage/topics/bugfixing-1224b/1782-findings.md.
