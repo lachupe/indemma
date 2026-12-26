@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1548"]
-owner: "unassigned"
+owner: "loot and room data"
 request_id: "ed60b6cccd3e0d87d4e01934f976c6f1"
 requested_at: "2026-12-26T21:48:37Z"
 verification: {"scenario": "A room's container stands at the same place on every visit"}
 topic_plan: "self"
 fast_check: "containers_smoke"
 deep_check: "landing gate"
+implementers: ["f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
+stage: "in-progress"
+branch: "claude/fix-loot-rooms-1543-1548-1554-106ac8"
+worktree: "fix-loot-rooms-1543-1548-1554-106ac8"
+assignment: {"session": "local_loot", "name": "loot and room data", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-loot-rooms-1543-1548-1554-106ac8", "branch": "claude/fix-loot-rooms-1543-1548-1554-106ac8", "started": "2026-12-26T22:57:29Z"}
 ---
 
 # FIX.1967 — crate or checst in a room does not remember its place
