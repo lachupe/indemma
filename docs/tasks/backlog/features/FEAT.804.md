@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1553"
-kind: "mapedit"
+id: "FEAT.804"
+kind: "feature"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1553"]
 owner: "unassigned"
 request_id: "7d9c3d417fa503d72592d4f067c26cda"
 requested_at: "2026-12-26T21:56:25Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1553 — clicking on ride should dismount. for example right click dismounts
+# FEAT.804 — clicking on ride should dismount. for example right click dismounts
 
 ## Request and captured context
 
