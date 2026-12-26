@@ -12,12 +12,13 @@ verification: {"scenario": "census before and after over the baked world: nobody
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke, fight_wells_smoke"
-stage: "in-progress"
+review: {"reviewer": "a305e60c748d99d83", "day": "2026-12-26", "sha": "4cb83ec156ad", "verdict": "land", "check": ["test_people_floor.py", "crowd_smoke"], "remaining": "bake with the new step 8p; after it the count against 18,468/28, the census and pictures of the worst rooms", "source": "storage/topics/crowd-review-1224/review-768.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "handed-over"
 branch: "feat/768-measured-areas-1226"
 worktree: "mume3d-combat768"
+stage_note: "Built and reviewed at 4cb83ec156, gate passed; needs a bake (new step 8p). After the bake: count 18,468/28, census, pictures of 6964, 116752, 14678, 5925, 17903, 16294, 8676."
 assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat768", "branch": "feat/768-measured-areas-1226", "started": "2026-12-26T08:19:05Z"}
-implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-review: {"reviewer": "a305e60c748d99d83", "day": "2026-12-26", "sha": "4cb83ec156ad", "verdict": "land", "check": ["test_people_floor.py", "crowd_smoke"], "remaining": "bake with the new step 8p; after it the count against 18,468/28, the census and pictures of the worst rooms", "source": "storage/topics/crowd-review-1224/review-768.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 ---
 
 # FEAT.768 — Every outdoor land room gets a measured floor for people
