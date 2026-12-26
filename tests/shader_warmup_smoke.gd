@@ -532,6 +532,8 @@ func two_starts(make: Callable, stamp: String, text: Array[String], files: Array
 
 func hashes_of(list: String, text: String, edited: Dictionary[String, String]) -> Dictionary:
 	var found: Dictionary = {}
+	for shipped: String in ShaderCatalogue.files():
+		found[shipped] = edited.get(shipped, text)
 	for kind: Dictionary in ShaderWarmup.read_file(list):
 		var material: String = str(kind["m"])
 		var path: String = material if material.begins_with("res://") else ""
@@ -564,8 +566,9 @@ func updated_shader(make: Callable, list: String, stamp: String, edited: Diction
 		await process_frame
 		frames += 1
 	var held: int = after.shown + after.skipped
-	check(held >= 1 and held <= of_path and int(after.progress()["left"]) == wanted - held,
-		"for that shader's kinds alone: %d held of %d, %d left for after the view" % [held, wanted, int(after.progress()["left"])])
+	var of_edited: int = after.kinds.filter(func(kind: Dictionary) -> bool: return str(kind.get("m", "")) == path).size()
+	check(held >= 1 and held <= of_edited and held < wanted and int(after.progress()["left"]) == wanted - held,
+		"for that shader's kinds alone: %d held of %d (%d of the shader), %d left for after the view" % [held, wanted, of_edited, int(after.progress()["left"])])
 	await run_through(after)
 	while after.keeps_compiled() and frames < 6000:
 		await process_frame

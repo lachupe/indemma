@@ -1058,8 +1058,6 @@ func _text_hash() -> String:
 	return _text[0] if _text_task < 0 and not _text.is_empty() else ""
 
 func _judge() -> void:
-	if _text_known():
-		_observed["shaders"] = _text_hash()
 	var warm: bool = warm_by(_saved, _observed, cache_evidence)
 	var reason: String = TypedRead.text(cache_evidence, "reason")
 	var note_reason: String = stamp_reason(_noted, _observed) if not warm and not _noted.is_empty() else "none"
