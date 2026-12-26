@@ -1590,7 +1590,7 @@ def own_treads(piece_key, way_key):
 
 
 def verify(result, world, edges, doc, ground, support=None, beside=()):
-    """T1, T3, T7, T8, T12 (foot_course.gaps()) over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one.
+    """T1, T3, T7, T8, T12 (foot_course.standing()) over the placed pieces; appends to result["failures"] and result["warnings"]. T1 reads `support` where run() was given one.
     T3 holds `beside` too (run()'s: another pass's corridors on this layer), each row in result["beside_checks"] with the keys it lets stand
     here (side_frames.ways_doc() joins them to that pass's row)."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
@@ -1600,8 +1600,9 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
         fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))
     for key, spots in sorted(stretches.slot_doubles(laid_by, result["pieces"], together).items()):
         fails.setdefault("T10", []).append((key, "slot:" + ",".join("%.2f,%.2f" % s for s in sorted(set(spots)))))
-    for rid, side, *_, key, u0, u1, foot in foot_course.gaps(result["pieces"], world, [*edges, *world.get("storey_edges", ())]):
-        fails.setdefault("T12", []).append((key, "gap:%s %s %.2f-%.2f to %.2f" % (rid, side, u0, u1, foot)))
+    unwalled, result["known_open"] = foot_course.standing(result["pieces"], world, [*edges, *world.get("storey_edges", ())])
+    for rid, side, u0, u1, key, _ in unwalled:
+        fails.setdefault("T12", []).append((key, "open:%s %s %.2f-%.2f" % (rid, side, u0, u1)))
     for key, laid in sorted(result["pieces"].items()):
         courses = (result.get("foot") or {}).get(key, ())
         under = {id(p) for _, course in courses for p in course}
@@ -2523,7 +2524,8 @@ def hand_lines(result, framed, overlays_dir, book):
 def whole_report(result, framed, table):
     """The stage's report, the one assembly (extras() and main()): the land's pass, the frames', the holds with no proof (FIX.799 E4), the hand lines."""
     from bake.side_pieces import side_frames as sf
-    return report_text(result) + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["receipts"])
+    return report_text(result) + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["receipts"]) \
+        + foot_course.report([result, *(f["result"] for f in framed)])
 
 
 def hand_report(book):

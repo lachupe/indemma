@@ -804,6 +804,24 @@ class KitWalls(unittest.TestCase):
         self.assertEqual(self.west_of_h0r0(table, framed), without)
         self.assertNotIn("h0r0 west", self.report(table, framed))
 
+    def test_a_band_over_a_wall_sunk_under_the_floor_is_known_and_over_one_on_the_floor_is_open(self):
+        from types import SimpleNamespace
+
+        from bake.side_pieces import foot_course
+
+        rooms = {"low": {"rect": [0, 0, 1, 1], "floor": 0.0, "sky": "underground"},
+                 "high": {"rect": [-1, 0, 0, 1], "floor": 9.0, "sky": "underground"}}
+        x, y = sp.plan_to_world((0, 0.5))
+
+        def read(foot):
+            walls = [SimpleNamespace(x=x, y=y, z=z, h=4.2, wr=CELL / 2, yaw=math.atan2(-1, 0), role="kit_wall") for z in (foot, 9.0)]
+            return foot_course.standing({"low:west|": walls}, {"rooms": rooms}, [])
+
+        found, known = read(-2.0)
+        self.assertEqual((found, [row[5] for row in known]), ([], [foot_course.SUNK]))
+        found, known = read(0.0)
+        self.assertEqual(([row[:2] for row in found], known), ([("low", "west")], []))
+
     def test_a_room_stacked_over_another_has_its_walls_on_its_own_floor(self):
         # FEAT.67 S3.4 C1b: two rooms drawn in one cell and storey a wall's height apart (Rivendell's 110120 over 119851) each get their sides,
         # each on its own floor: the upper's walls stood on the lower floor, under the upper's, and the platform was open on three sides.
