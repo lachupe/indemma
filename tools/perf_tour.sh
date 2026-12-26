@@ -68,18 +68,18 @@ if (( code == 75 )); then
   echo "perf_tour: NO SLOT, nothing measured (neither pass nor failure; run it again)" >&2
   exit 75
 fi
-python3 "$root/tools/perf_tour.py" extract "$log" "$out/tour.txt"
+python3 "$root/tools/perf_tour.py" extract "$log" "$out/tour.txt" || exit 1
 grep -E "^(START|TOUR_FAIL|TOUR .* leg=total|STAMP) " "$out/tour.txt"
 if (( proof )); then
   python3 "$root/tools/perf_tour.py" proof "$out/tour.txt" --tour="$root/tools/perf_tour.json" --mode="$mode" --method="$method" || exit 1
-  (( code == 0 )) || { echo "perf_tour: the tour ended with exit $code; see $log" >&2; exit 1; }
-  exit 0
 fi
-if ! grep -Eq "^TOUR [^ ]+ leg=total " "$out/tour.txt"; then
-  echo "perf_tour: no total line (exit $code); see $log" >&2
-  exit 1
+(( code == 0 )) || { echo "perf_tour: the tour ended with exit $code; see $log" >&2; exit 1; }
+if (( proof )); then
+  exit 0
 fi
 if (( table )); then
   python3 "$root/tools/perf_tour.py" add "$out/tour.txt" --commit="$(git -C "$root" rev-parse --short HEAD)" \
     --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --method="$method" --display="${shown:-none}" --table="$root/docs/perf/tour-results.md"
+else
+  python3 "$root/tools/perf_tour.py" check "$out/tour.txt"
 fi

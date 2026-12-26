@@ -2,11 +2,13 @@
 """PERF.1, the load test tour's results table (docs/perf/tour-results.md).
 
     tools/perf_tour.py extract RUN/godot.log RUN/tour.txt
+    tools/perf_tour.py check RUN/tour.txt
     tools/perf_tour.py add RUN/tour.txt --commit=SHA --machine=HOST --mode=gpu --preset=laptop --caches=warm --table=PATH
     tools/perf_tour.py proof RUN/tour.txt --mode=gpu --method=forward_plus [--tour=tools/perf_tour.json]
     tools/perf_tour.py compare BEFORE_LABEL AFTER_LABEL [--machine=HOST] [--noise=PCT] [--table=PATH]
 
 extract: the lines of KINDS from a run's godot.log into RUN/tour.txt, the one list of what the table reads.
+check: verify completion, measured rooms, steps and sample windows without publishing.
 add: one row per leg of the run's TOUR lines and its total, appended under the table's header (made where missing).
 proof: the result of tools/perf_tour.sh --every-place (PERF.18): exit 1 on any pipeline of any source compiled in
 play after the warm-up, any kind drawn but not held, an unmeasured run, a start that never ended, a number of finished proof legs other
@@ -218,7 +220,15 @@ def proof(args: argparse.Namespace) -> int:
         red.append("no held kind was counted: nothing is proved")
     if not any(line.startswith("TOUR ") and "leg=total" in line for line in lines):
         red.append("the run ended before its total line (cut at the limit or aborted)")
-    late_models = sum(int(parse_line(line).get("read_after_play", "0")) for line in lines if line.startswith("MODELS_LATE "))
+    late_models = 0
+    try:
+        late_models = completion(lines)
+        tours = timing_rows(lines)
+        check_measurements(lines, tours)
+        if [row["leg"] for row in tours[:-1]] != finished:
+            red.append("proof steps disagree with timed legs")
+    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as problem:
+        red.append("invalid proof measurements: %s" % problem)
     listed = compiles_of(lines)
     for each in listed:
         if BETWEEN in each["place"]:
@@ -278,6 +288,54 @@ def extract(args: argparse.Namespace) -> int:
     return 0
 
 
+def completion(lines: list[str]) -> int:
+    totals = [line for line in lines if line.startswith("TOUR ") and parse_line(line).get("leg") == "total"]
+    if len(totals) != 1:
+        raise ValueError("need exactly one total")
+    label = totals[0].split()[1]
+    for line in lines:
+        if line.startswith(("TOUR ", "TOUR_STEP ", "TOUR_WARM ", "PROOF_LEG ", "STAMP ", "MODELS_LATE ")) and line.split()[1:2] != [label]:
+            raise ValueError("mixed run labels")
+    models = [line for line in lines if line.startswith("MODELS_LATE ")]
+    ends = [line for line in lines if line.startswith("STAMP %s end " % label)]
+    if len(models) != 1 or len(ends) != 1 or not lines.index(totals[0]) < lines.index(models[0]) < lines.index(ends[0]):
+        raise ValueError("missing or misplaced model-read result or final stamp")
+    late = int(parse_line(models[0])["read_after_play"])
+    if late < 0:
+        raise ValueError("invalid model count")
+    return late
+
+
+def timing_rows(lines: list[str]) -> list[dict[str, str]]:
+    return [parse_line(line) for line in lines if line.startswith("TOUR ") and "rooms=" in line]
+
+
+def check_steps(lines: list[str], legs: list[dict], tours: list[dict[str, str]]) -> None:
+    spans = iter(parse_line(line) for line in lines if line.startswith("TOUR_STEP "))
+    for leg, row in zip(legs, tours):
+        steps = int(row["steps"])
+        if steps < 0 or (steps < 1 if "to" in leg else steps != int(leg.get("rooms", 20))):
+            raise ValueError("incomplete walk for %s" % row["leg"])
+        if steps and (int(row["rooms"]) < 2 or int(row["walk_frames"]) < 1 or float(row["walk_s"]) <= 0):
+            raise ValueError("no measured movement for %s" % row["leg"])
+        if not steps and (int(row["walk_frames"]) or float(row["walk_s"])):
+            raise ValueError("walking samples on still leg %s" % row["leg"])
+        previous = -1
+        for index in range(steps):
+            span = next(spans, None)
+            if not span or span["leg"] != row["leg"] or int(span["step"]) != index + 1:
+                raise ValueError("missing or misplaced step %d for %s" % (index + 1, row["leg"]))
+            frame = int(span["frame"])
+            if frame < 0 or frame < previous:
+                raise ValueError("invalid step frame for %s" % row["leg"])
+            previous = frame
+            for phase in ("route", "move", "output"):
+                if not 0 <= int(span[phase + "_own_usec"]) <= int(span[phase + "_usec"]):
+                    raise ValueError("invalid step timing for %s" % row["leg"])
+    if next(spans, None) is not None:
+        raise ValueError("extra step evidence")
+
+
 def check_measurements(lines: list[str], tours: list[dict[str, str]]) -> None:
     for line in lines:
         if line.startswith(("TOUR_FAIL ", "PROOF_FAIL ", "SCRIPT ERROR")):
@@ -290,6 +348,7 @@ def check_measurements(lines: list[str], tours: list[dict[str, str]]) -> None:
     names = [leg["name"] for leg in legs]
     if not names or len(set(names)) != len(names) or "total" in names or [row["leg"] for row in tours] != names + ["total"]:
         raise ValueError("expected legs %s and total, got %s" % (names, [row["leg"] for row in tours]))
+    check_steps(lines, legs, tours)
     for leg, row in zip(legs, tours):
         requested = str(leg["start"])
         actual = row["start"]
@@ -302,30 +361,46 @@ def check_measurements(lines: list[str], tours: list[dict[str, str]]) -> None:
         if not (math.isfinite(stayed) and 0 <= seconds <= stayed) or (seconds > 0 and int(row["stay_frames"]) <= 0):
             raise ValueError("leg %s requested %s s but stayed %s s" % (row["leg"], seconds, stayed))
     for row in tours:
+        if int(row["settle_frames"]) < 0 or not 0 <= int(row["stay_filling"]) <= int(row["stay_frames"]):
+            raise ValueError("invalid settle or filling frame count for %s" % row["leg"])
         frames, seconds = int(row["walk_frames"]), float(row["walk_s"])
         fps = frames / seconds if seconds > 0 else 0
         if not math.isfinite(seconds) or seconds < 0 or frames < 0 or (frames and not seconds) or not math.isclose(
                 float(row["walk_fps"]), fps, rel_tol=0, abs_tol=0.050001):
             raise ValueError("leg %s walk FPS disagrees with %d walking frames in %s s" % (row["leg"], frames, seconds))
 
+    for key in ("walk_frames", "steps", "settle_frames", "stay_frames", "stay_filling"):
+        if int(tours[-1][key]) != sum(int(row[key]) for row in tours[:-1]):
+            raise ValueError("total %s disagrees with legs" % key)
+    if round(float(tours[-1]["walk_s"]) * 1e6) != sum(round(float(row["walk_s"]) * 1e6) for row in tours[:-1]):
+        raise ValueError("total walking time disagrees with legs")
+
+
+def check_run(lines: list[str], tours: list[dict[str, str]]) -> int:
+    try:
+        late = completion(lines)
+        check_measurements(lines, tours)
+    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as problem:
+        print("perf_tour.py: invalid tour measurements: %s" % problem, file=sys.stderr)
+        return 1
+    if late:
+        print("perf_tour.py: read %d model files after Play opened; the Loading step's list misses them (ADR 0404)"
+              % late, file=sys.stderr)
+        return 1
+    return 0
+
+
+def check(args: argparse.Namespace) -> int:
+    lines = Path(args.run).read_text().splitlines()
+    return check_run(lines, timing_rows(lines))
+
 
 def add(args: argparse.Namespace) -> int:
     lines = Path(args.run).read_text().splitlines()
-    tours = [parse_line(line) for line in lines if line.startswith("TOUR ") and "leg=" in line and "rooms=" in line]
-    if not tours:
-        print("perf_tour.py: no TOUR lines in %s" % args.run, file=sys.stderr)
-        return 1
-    try:
-        check_measurements(lines, tours)
-    except (ValueError, KeyError, TypeError, AttributeError) as problem:
-        print("perf_tour.py: invalid tour measurements: %s" % problem, file=sys.stderr)
+    tours = timing_rows(lines)
+    if check_run(lines, tours):
         return 1
     label = next(line.split()[1] for line in lines if line.startswith("TOUR "))
-    late = sum(int(parse_line(line).get("read_after_play", "0")) for line in lines if line.startswith("MODELS_LATE "))
-    if late:
-        print("perf_tour.py: %s read %d model files after Play opened; the Loading step's list misses them (ADR 0404)"
-              % (args.run, late), file=sys.stderr)
-        return 1
     red, said = warm_red([parse_line(line) for line in lines if line.startswith("TOUR_WARM ")], args.caches == "warm",
                          args.mode == "gpu" and args.method in RD_METHODS)
     for line in said:
@@ -418,6 +493,7 @@ def main() -> int:
     three = sub.add_parser("extract")
     three.add_argument("log")
     three.add_argument("out")
+    sub.add_parser("check").add_argument("run")
     one = sub.add_parser("add")
     one.add_argument("run")
     for name in ["commit", "machine", "mode", "preset", "caches", "method", "display"]:
@@ -435,7 +511,7 @@ def main() -> int:
     two.add_argument("--noise", type=float, default=5.0)
     two.add_argument("--table", default=TABLE)
     args = parser.parse_args()
-    return {"add": add, "compare": compare, "extract": extract, "proof": proof}[args.command](args)
+    return {"check": check, "add": add, "compare": compare, "extract": extract, "proof": proof}[args.command](args)
 
 
 if __name__ == "__main__":

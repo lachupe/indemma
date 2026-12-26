@@ -532,10 +532,9 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 				best = target
 	return best
 
-func go(id: String, relocate: bool = false) -> void:
+func go(id: String, relocate: bool = false) -> bool:
 	if not live:
-		app.navigator.request_room(id, relocate)
-		return
+		return app.navigator.request_room(id, relocate)
 	FrameBudget.begin(&"session")
 	var server: String = app.catalogue.room_table.server_of(id)
 	if not server.is_empty():
@@ -548,6 +547,7 @@ func go(id: String, relocate: bool = false) -> void:
 		link.package_received.emit(Protocol.ROOM_CHARS_SET, list)
 	link.position_changed.emit({"serverId": int(server)} if not server.is_empty() else {"name": str(id)})
 	FrameBudget.end()
+	return true
 
 func step(place: String, leg: String, id: String) -> void:
 	stats["steps"] = int(stats["steps"]) + 1

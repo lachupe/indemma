@@ -277,7 +277,8 @@ func run_leg(leg: Dictionary, first: bool) -> String:
 	if first and app.body_view.body_room != start:
 		return "spawn mismatch: requested %s resolved %s actual %s" % [requested, start, app.body_view.body_room]
 	if not first:
-		go(start, true)
+		if not go(start, true):
+			return "relocation refused: %s" % start
 		if not await until_there(start, arrive_most):
 			return "never arrived: requested %s resolved %s actual %s" % [requested, start, app.body_view.body_room]
 	_leg["arrive_s"] = await until_quiet(arrive_most, "")
@@ -304,31 +305,40 @@ func run_leg(leg: Dictionary, first: bool) -> String:
 	var budget: FrameBudget = app.window.budget
 	var began: int = Time.get_ticks_usec()
 	for index: int in range(steps):
-		budget.open(&"tour.route")
+		var previous: String = app.body_view.body_room
 		var selecting: int = Time.get_ticks_usec()
-		var next: String = way[index] if leg.has("to") else next_room(app.body_view.body_room, visits)
-		var selected: int = Time.get_ticks_usec() - selecting
+		budget.open(&"tour.route")
+		var next: String = way[index] if leg.has("to") else next_room(previous, visits)
 		var route_own: int = budget.close(&"tour.route")
-		if next.is_empty():
-			break
-		visits[next] = int(visits.get(next, 0)) + 1
+		var selected: int = Time.get_ticks_usec() - selecting
+		if next.is_empty() or next == previous:
+			close_step(false)
+			await restore(leg)
+			return "no move from %s at step %d of %d" % [previous, index + 1, steps]
 		close_step(true)
-		budget.open(&"tour.move")
 		var moving: int = Time.get_ticks_usec()
-		go(next)
-		var moved: int = Time.get_ticks_usec() - moving
+		budget.open(&"tour.move")
+		var accepted: bool = go(next)
 		var move_own: int = budget.close(&"tour.move")
-		budget.open(&"tour.output")
+		var moved: int = Time.get_ticks_usec() - moving
+		if not accepted or app.body_view.body_room != next:
+			var reason: String = "step %d from %s to %s accepted=%s actual=%s" % [index + 1, previous, next, accepted, app.body_view.body_room]
+			await restore(leg)
+			return reason
+		visits[next] = int(visits.get(next, 0)) + 1
 		var sending: int = Time.get_ticks_usec()
+		budget.open(&"tour.output")
 		var line: Array = ProtocolFrames.terminal_output("\n", "simulated-output")
 		app.link.receive_package(str(line[0]), JSON.stringify(line[1]))
-		var sent: int = Time.get_ticks_usec() - sending
 		var output_own: int = budget.close(&"tour.output")
+		var sent: int = Time.get_ticks_usec() - sending
 		_leg["steps"] = int(_leg["steps"]) + 1
 		_step_at = Time.get_ticks_usec()
 		_quiet_run = 0
 		spans.append(PackedInt64Array([Engine.get_process_frames(), selected, moved, sent, route_own, move_own, output_own]))
 		var due: int = began + int((index + 1) * step_s * 1000000.0)
+		if index == steps - 1:
+			await sample("walk")
 		while Time.get_ticks_usec() < due:
 			await sample("walk")
 	if not spans.is_empty():
@@ -414,7 +424,7 @@ func next_room(here: String, visits: Dictionary[String, int]) -> String:
 	var least: int = 1 << 30
 	for direction: String in DIRECTIONS:
 		for target: String in app.catalogue.room_table.leads(here, direction):
-			if MapPresentation.is_deathtrap(app.catalogue, target) or not here in way_targets(target):
+			if target == here or MapPresentation.is_deathtrap(app.catalogue, target) or not here in way_targets(target):
 				continue
 			var count: int = int(visits.get(target, 0))
 			if count < least:
