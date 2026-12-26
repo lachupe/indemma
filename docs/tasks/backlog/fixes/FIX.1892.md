@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "red before the cure, green after"}
+topic_plan: "self"
+fast_check: "rule test of the changed decision"
+deep_check: "map test over the whole shell and landing gate"
 ---
 
 # FIX.1892 — Five cave ways end in lit rock flush at the side: a built room far above or below shuts them by its footprint
