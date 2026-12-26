@@ -10,12 +10,13 @@ verification: {"scenario": "Picture run with #view NAME:13343:eyes:0 completes w
 topic_plan: "self"
 fast_check: "fast test of rooms_ready cause"
 deep_check: "capture of 13343 and 13355"
-stage: "in-progress"
-branch: "fix/1751-mirdain-ready-1225"
-worktree: "mume3d-bf-1751"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1751", "branch": "fix/1751-mirdain-ready-1225", "started": "2026-12-26T00:14:35Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1751"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "b9313a076d88", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "HeadlessWorld.view_drawn does not check the current room after a refused request_room.", "source": "storage/topics/bugfixing-1224b/review-independent-1751.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "baking"
+branch: "fix/1751-mirdain-ready-1225"
+worktree: "mume3d-bf-1751"
+stage_note: "package nq0245"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1751", "branch": "fix/1751-mirdain-ready-1225", "started": "2026-12-26T00:14:35Z"}
 ---
 
 # FIX.1751 — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy

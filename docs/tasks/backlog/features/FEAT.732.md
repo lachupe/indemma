@@ -12,10 +12,10 @@ fast_check: "tests/test_play_server.py"
 deep_check: "tools/play_server.py check"
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "ef6b20d55d8e", "verdict": "land", "check": ["test_play_server.py"], "source": "storage/small-fixes-1225/review-732.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/732-play-server-keeper-1225@ef6b20d55d8edfbfee9295f3910b98020f01a009"
 worktree: "mume3d-play-server-732"
-stage_note: "reviewed LAND, quick_gate --landing PASSED (3/3 + 22 Python modules)"
+stage_note: "package nq0245"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-play-server-732", "branch": "feat/732-play-server-keeper-1225@ef6b20d55d8edfbfee9295f3910b98020f01a009", "started": "2026-12-25T23:00:26Z"}
 ---
 

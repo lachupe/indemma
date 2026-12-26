@@ -13,10 +13,10 @@ fast_check: "crowd_smoke"
 deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke"
 review: {"reviewer": "indemma-reviewer (fresh context, second look after its HOLD)", "model": "opus", "day": "2026-12-26", "sha": "ac404d968d1d", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-1762.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/charmed-side-late-name-1226@ac404d968d1dbd4c257e773c9f72f4b275448335"
 worktree: "mume3d-combat1728"
-stage_note: "Known and left (review-1762.md N4-N6): a creature that turns truly neutral keeps its old side for the fight; a side lost without a memory still works the group out anew"
+stage_note: "package nq0245"
 assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/charmed-side-late-name-1226@ac404d968d1dbd4c257e773c9f72f4b275448335", "started": "2026-12-26T01:34:29Z"}
 ---
 

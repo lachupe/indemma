@@ -10,13 +10,13 @@ verification: {"scenario": "Neutral world, vegetation at 92 percent of neutral a
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "plant_colour_smoke"
 deep_check: "graphics_settings_smoke"
-stage: "handed-over"
-branch: "feat/graphics-colour-793"
-worktree: "mume3d-graphics793"
-stage_note: "Neutral world and living vegetation share. Tests and independent reviews pending. Mixed terrain atlas stays unchanged."
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-graphics793", "branch": "feat/graphics-colour-793", "started": "2026-12-26T00:09:43Z"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
 review: {"reviewer": "batchfinal", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "ca07681e75", "verdict": "land", "check": ["plant_colour_smoke", "graphics_settings_smoke", "earth_bank_smoke", "architecture_smoke"], "source": "Graphics chat, independent batchfinal agent 2026-12-26", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+stage: "baking"
+branch: "feat/graphics-colour-793"
+worktree: "mume3d-graphics793"
+stage_note: "package nq0245"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-graphics793", "branch": "feat/graphics-colour-793", "started": "2026-12-26T00:09:43Z"}
 ---
 
 # FEAT.793 — Neutral world saturation and quieter vegetation with house paint preserved

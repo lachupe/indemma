@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/warm_kinds_smoke.gd, tests/test_gate_lists.py, tests/test_warm_declared.py"
 deep_check: "quick gate at landing"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/bake-197-1225@476ff28f9e"
 worktree: "mume3d-bake-197"
-stage_note: "waits for the coordinator, no bake"
+stage_note: "package nq0245"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-197", "branch": "perf/bake-197-1225@476ff28f9e", "started": "2026-12-26T00:17:49Z"}
 ---
 

@@ -12,10 +12,10 @@ fast_check: "tests/crowd_smoke.gd"
 deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke, fight_wells_smoke"
 review: {"reviewer": "indemma-reviewer (fresh context, looks after its HOLD)", "model": "opus", "day": "2026-12-25", "sha": "e1ef9a205502", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-1728.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1728-charmed-keeps-side@e1ef9a205502283a5c666f6a2821ea26887ba5c0"
 worktree: "mume3d-combat1728"
-stage_note: "Known and left: a known side that changes after the company's blow ran out, with no known foes left in the group, works the troll's side out anew (review-1728.md N6)"
+stage_note: "package nq0245"
 assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/1728-charmed-keeps-side@e1ef9a205502283a5c666f6a2821ea26887ba5c0", "started": "2026-12-25T22:11:30Z"}
 ---
 
