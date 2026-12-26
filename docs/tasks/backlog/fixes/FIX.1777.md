@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 8344 west and at every model whose leaf is off the middle of its box, the figure enters through the middle of the door leaf.
 
 ## Validation
 

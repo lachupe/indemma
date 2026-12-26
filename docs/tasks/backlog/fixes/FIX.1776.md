@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At every house front whose door stands to one side the figure walks to the drawn door, not to the side's middle.
+- way_models_walk_smoke judges these fronts too, and fails when a further front is excused.
 
 ## Validation
 
