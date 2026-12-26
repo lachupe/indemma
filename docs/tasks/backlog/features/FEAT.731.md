@@ -36,7 +36,7 @@ Fact and owner: none
 - After a sale the carried list, its item words and the purse are right before the next command goes out.
 - After rent no window holds a thing, a person or a price of the session that ended; after the second login each shows what the new session says.
 - A planted fault, a window that keeps its old list over the second login, fails it.
-- It stands outside the worker gate if it needs more than a few seconds; its time is written here.
+- It stands outside the worker gate if it needs more than a few seconds; its time is written here. (Confirmed outside `tools/quick_gate.sh`; measured runtime on `vast-9950x` under load: **352 s** clean run, **184 s** planted-fault run.)
 
 ## Validation
 
@@ -51,8 +51,13 @@ A plan of the play server (`tools/play_tests/`), run by `tools/play_server.py ch
 ## Handoff / resume
 
 Updated: 2026-12-26
-Commit: none
-Implemented: starting on branch `feat/731-play-through-1226` (worktree `mume3d-play-731`)
-Validation: none yet
-Next action: implement `lacks` assertion, stand-in worn/Rover/bare-`info`, `tools/play_tests/play-through.txt`, and `tests/test_play_server.py`, then run against `vast-9950x` with planted-fault proof
-Blockers / unverified: none (FEAT.707 is on main; FEAT.711 order hold superseded 2026-12-26 by user `"2 go"`)
+Commit: `369db28c92be95fbcf828e6391243d890fc45e81` (branch `feat/731-play-through-1226`, base `ebccf8b6b4`, worktree `mume3d-play-731`)
+Implemented: `GameHands.lacks` + `Inspector.open_windows(..., skip_console)`, `server.READING` / `front.HELP`, `stand_in.py` XML-escaped `equipment`/`eq`, `examine`/`exa`, `Rover` distinct trophies/practice/gear/purse, bare `info` sheet opener + coins, `tools/play_tests/play-through.txt` (5 steps), and `tests/test_play_server.py` coverage. Stands outside `tools/quick_gate.sh`.
+Validation:
+- Clean `tools/play_server.py check play-through` on `vast-9950x` (`20261226-202227-check-3219445`): 5/5 steps `ok`, `CLEAN_EXIT=0`, **352 s**.
+- Planted-fault `tools/play_server.py check play-through` (`model.forget()` replaced with `pass` in `src/runtime/hud/inventory.gd`, restored right after; `20261226-202819-check-3348258`): `FAULT_EXIT=1`, **184 s**, failed step `"visiting the inn, trophies and skills and renting leaves no old state in any window"` (`open window 'InventoryWindow (inventory_window.gd)' still says 'fine leather helmet'`).
+- Local Python tests: `tests.test_play_server`, `tests.test_tools_conventions`, `tests.test_uid_check`, `tests.test_write_guard`, `tests.test_file_sizes`, `tests.test_adr_index`, `tests.test_gate_syntax` — 138/138 OK (`10.784s`); `gdlint_check.py`: 0 findings.
+- Landing gate (`rented.sh gate feat/731-play-through-1226 --landing`): **PASSED in 673 s** — 3/3 smokes (`scripts_compile_smoke`, `overlay_source_smoke`, `architecture_smoke`, 0 cached), 22/22 Python modules passed; gate record for `369db28c92be95fbcf828e6391243d890fc45e81` saved on `arch`.
+- Final independent review (`storage/small-fixes-1225/review-731.md`): **LAND** (0 P1, 0 P2, 4 P3 notes).
+Next action: coordinator lands `feat/731-play-through-1226 @ 369db28c92be95fbcf828e6391243d890fc45e81` (no bake).
+Blockers / unverified: none. Out-of-scope pre-existing bug reported separately: `src/runtime/hud/inventory_window.gd:1022-1023,1333` clears `selected_source` without calling `refresh_action_bar()`, leaving stale `Offer`/`Sell` buttons after selling and leaving a shop.
