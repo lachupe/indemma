@@ -19798,6 +19798,27 @@
     "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
     "ticket": "FIX.1708",
     "state": "settled"
+  },
+  {
+   "id": "props.held_cut",
+   "sees": "which hung things go with the cut cave rock, and how far out: a prop hung on a wall or raised clear of the floor goes whole with the wall cone at its top, one hung from the ceiling no further out than the cave tops are cut",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/rock_held.gd:RockHeld",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/rooms/ice_coat.gd",
+    "src/runtime/world/cave_shell_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/rock_held_cut_smoke.gd"
+   ],
+   "drawn_check": "tests/rock_held_cut_smoke.gd ceiling_stays() and arrived() (drawn pixels of held props in and beyond the cut)",
+   "ticket": "FIX.1708",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
