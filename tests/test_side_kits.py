@@ -350,6 +350,27 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                     self.assertLessEqual(min(at)[0], 10.02, (u, at))
                     self.assertGreaterEqual(max(top for _, top in at), 10.0 + rise + 0.9, (u, at))
 
+    def test_under_a_higher_house_the_street_wall_is_whole_from_the_street_floor(self):
+        rooms = {"h": room(0, 0, "CITY"), "n": room(0, 1, "INDOORS")}
+        street = stone("building", "dwarven", built=True)
+        for rise in (3.2, 5.8, 6.8):
+            with self.subTest(rise=rise):
+                rooms["n"]["floor"] = 10.0 + rise
+                edges = [closed("h", "north", "n", "south", kit_a=street, kit_b=dict(street, roofed=True), side_kit="dwarven")]
+                edges += [closed("h", s, kit_a=street, side_kit="dwarven", outside_kit="dwarven") for s in ("east", "south", "west")]
+                _, result = laid(rooms, edges, ground_of(lambda X, Y, rise=rise: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
+                spans = {}
+                for p in result["pieces"]["h:north|n:south"]:
+                    if p.role == "kit_wall":
+                        spans.setdefault(round(p.u, 1), []).append((round(p.z, 2), round(p.z + p.h, 2)))
+                self.assertTrue(spans)
+                for u, at in spans.items():
+                    reach = 10.0
+                    for foot, top in sorted(at):
+                        self.assertLessEqual(foot, reach + 0.02, (u, at))
+                        reach = max(reach, top)
+                    self.assertGreaterEqual(reach, 10.0 + rise + 0.9, (u, at))
+
 
 class UnderRock(unittest.TestCase):
     def test_no_window_panel_under_the_rock_but_the_kits_solid_wall(self):
