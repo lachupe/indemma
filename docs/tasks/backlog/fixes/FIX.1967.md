@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1548"
-kind: "mapedit"
+id: "FIX.1967"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1548"]
 owner: "unassigned"
 request_id: "ed60b6cccd3e0d87d4e01934f976c6f1"
 requested_at: "2026-12-26T21:48:37Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1548 — crate or checst in a room does not remember its place
+# FIX.1967 — crate or checst in a room does not remember its place
 
 ## Request and captured context
 
