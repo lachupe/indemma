@@ -335,8 +335,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				slot["yaw"] = Compass.yaw_of(float(item["facing"]))
 			holder = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 			holder.set_meta("standing", place_kind != "wall")
-		var ceiling_roots: bool = kind == "hanging_roots" and not fixed and on_host.is_empty()
-		if ceiling_roots:
+		var from_roof: bool = bool(spec.get("from_roof", false)) and not fixed and on_host.is_empty()
+		if from_roof:
 			var extent: AABB = extent_of(holder)
 			fit_exact(holder, extent)
 			var ceiling: float = RoomCeiling.height_over(room, catalogue, overlay, holder.position)
@@ -358,7 +358,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				fates.erase(str(item["id"]))
 				PropAmounts.unplaced(item, name, unplaced, fates, "no free wall clear of a way")
 				continue
-		if not ceiling_roots and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
+		if not from_roof and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
 			reach_ceiling(holder, room, catalogue, overlay)
 		if tree:
 			stand.stood(holder, spec, slot)
