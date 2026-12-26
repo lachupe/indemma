@@ -82,6 +82,12 @@ class Look:
     extra_doors: tuple[str, ...] = ()
     window_groups: tuple[WindowGroup, ...] = ()
 
+    @classmethod
+    def from_saved(cls, saved: dict) -> Look:
+        fields = {key: tuple(value) if isinstance(value, list) else value for key, value in saved.items() if key != "seed"}
+        fields["window_groups"] = tuple(WindowGroup(*group) for group in fields.get("window_groups", ()))
+        return cls(**fields)
+
 
 def spec_of(kind: str, text: str) -> dict:
     spec = table()["types"][kind]

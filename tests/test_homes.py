@@ -128,6 +128,10 @@ class HomesTest(unittest.TestCase):
         self.assertEqual(look.window_groups, (homes.WindowGroup("front", 2, 1, 0), homes.WindowGroup("right", 1, 0, 1)))
         self.assertEqual(look.chimney, "back")
         doc = outer_homes.open_home_plan(look, "space:test", True, list(rooms), "east")
+        saved = json.loads(json.dumps(doc["look"]))
+        restored = homes.Look.from_saved(saved)
+        self.assertEqual(restored, look)
+        self.assertEqual(homes.laid(restored, saved["seed"], doc["door_side"])["placements"], homes.laid(look, saved["seed"], "east")["placements"])
         rows = doc["placements"]
         self.assertFalse(any(row["part"] == "door_leaf" for row in rows))
         self.assertTrue(all(row["origin"][0] < -look.depth / 2 for row in rows if row["part"] == "chimney"))
