@@ -96,6 +96,7 @@
 			]
 		},
 		"mume:5375695": {
+			"lamp": {"kind": "great_fire", "from": "southeast", "dark": true, "origin": "hand", "evidence": "FEAT.776: The Great Hall (9322): \"Thin reeds of smoke, from the iron brackets on the walls and the fire in the middle, drunkenly stagger inexorably to the oculus in the centre of the hall.\": the fire in the middle (words from Great Hall 9243) lights the hall red, as the approved concept drawing shows. Undo: drop this line"},
 			"hand": [
 				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [5.6, -5.8], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: The Great Hall (9322): \"Thin reeds of smoke, from the iron brackets on the walls and the fire in the middle, drunkenly stagger inexorably to the oculus in the centre of the hall.\": core pit of the Great Red Fire at the geometric centre of the dome (from Great Hall 9243). Undo: drop this line"},
 				{"prop": "campfire", "pieces": ["outpost_spit_roast_fire"], "anchor": "floor", "at": [5.6, -2.8], "facing": 210.0, "height": 1.15, "tint": "none", "evidence": "FEAT.776: The Great Hall (9322): \"Thin reeds of smoke from the iron brackets on the walls and the fire in the middle claw for freedom through the oculus in the centre of the dome.\": roasting spit over fire extending the Great Red Fire (from Great Hall 9244). Undo: drop this line"},

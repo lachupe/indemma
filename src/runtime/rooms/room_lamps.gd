@@ -9,7 +9,8 @@ extends RefCounted
 # One lamp a room at most, so the budget MapLighting.LAMP_NEAR and LAMP_FAR keep holds as it is: at most the lamps of
 # about twenty rooms lit in a frame, under the Compatibility renderer's 32. A lamp's reach is cut short of the
 # diagonal neighbours' floors wherever the words put it (reach()), so no floor has more than its own and its four
-# side neighbours' lamps and the carried light, under the eight a mesh may have.
+# side neighbours' lamps and the carried light, under the eight a mesh may have. A kind written `past_neighbours` is
+# not cut short: it lights the rooms round its own, and is one more light on every mesh it reaches.
 #
 # In a room under a roof the room already has its lamp (MapRoomView.LAMPS): the source takes it over, in a colour
 # between the two and never weaker, at the middle where it reaches as far as before. Elsewhere the source is a lamp
@@ -37,11 +38,15 @@ const KINDS: Dictionary = {
 	# low, wide and soft, so a shaft's floor reads lit under the dark levels over it.
 	# It lights the whole place, not only near the character (`whole_place`): from the rim, 46 units over it, the floor reads lit.
 	"glow": {"energy": 6.0, "color": Color(0.74, 0.88, 1.0), "range": 12.0, "height": 1.2, "inset": 0.0, "attenuation": 0.5, "whole_place": true},
+	# The one great fire of a hall (the Great Red Fire under Goblin-town's dome, FEAT.776): red light over the floor round
+	# it and up the near walls, faint in the dome, near dark at the far corners.
+	"great_fire": {"energy": 8.0, "color": Color(1.0, 0.40, 0.24), "range": 38.0, "height": 3.5, "inset": 8.0, "attenuation": 0.8, "whole_place": true, "past_neighbours": true},
 	# The light of the torches and lamps a hand stood along a room's walls (from_props()): one warm light high over the
 	# middle reaching every wall, so the room is lit by them (FEAT.285, the user 2026-12-01: "its quite dark in blue
 	# mountains, the torches do not light it up much"; a torch prop is a glowing shape, never a light of its own).
 	"wall_torches": {"energy": 2.0, "color": Color(1.0, 0.74, 0.47), "range": 12.0, "height": 3.2, "inset": 0.0, "attenuation": 1.0},
 }
+## The hand props that give a room its light when its words name none, each with the lamp kind it gives (from_props()).
 const PROP_LIGHTS: Dictionary = {"torch": "wall_torches", "wall_lantern": "wall_torches", "stone_bowl_lamp": "wall_torches",
 	"gem_chandelier": "wall_torches", "lantern": "wall_torches", "brazier": "wall_torches", "hearth": "wall_torches",
 	"campfire": "campfire"}
@@ -55,6 +60,8 @@ static func source(patch: Dictionary) -> Variant:
 	var lit: Dictionary = from_props(patch.get("hand"))
 	return lit if not lit.is_empty() else null
 
+## The lamp a room's hand props give it, {} when none of them is a light: `hand` is the overlay's `hand` list. Torches
+## and other wall lights give `wall_torches`, which wins over a campfire.
 static func from_props(hand: Variant) -> Dictionary:
 	if not hand is Array:
 		return {}
@@ -118,7 +125,9 @@ static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_heig
 	if sky == BakedRooms.UNDERGROUND:
 		energy *= UNDER_ROCK_ENERGY
 	var at := Vector3(across.x, height, across.y)
-	return {"energy": energy, "color": colour, "position": at, "range": minf(range_, reach(at)),
+	if not bool(kind.get("past_neighbours", false)):
+		range_ = minf(range_, reach(at))
+	return {"energy": energy, "color": colour, "position": at, "range": range_,
 		"attenuation": float(kind["attenuation"]), "whole_place": bool(kind.get("whole_place", false)),
 		"night_only": bool(lamp.get("night", false))}
 
