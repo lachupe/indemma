@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "118520 south shows its flame"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "hung_ways_smoke"
 ---
 
 # FIX.1790 — Hung torches sit on the room's flat wall plane, so the drawn cave rock can cover the flame: 118520 south
