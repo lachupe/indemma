@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Underground hall closed sides show own wall or rock with zero orange earth through walls"}
 topic_plan: "self"
 fast_check: "whole-map count test of unbacked underground hall sides"
 deep_check: "eye-level pictures of 116587, 96979, 38534, 5425, 37597"
-implementers: ["fixer-1754"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"]
+stage: "in-progress"
+branch: "fix/1754-earth-through-walls-1226"
+worktree: "mume3d-bf-1754"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1754", "branch": "fix/1754-earth-through-walls-1226", "started": "2026-12-26T00:13:54Z"}
 ---
 
 # FIX.1754 — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour
