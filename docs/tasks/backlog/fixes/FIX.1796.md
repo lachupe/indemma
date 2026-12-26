@@ -6,15 +6,15 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing laptop"
+verification: {"scenario": "Way 106718 south reads as a way: a closed door when shut, the open way when the door is open"}
+topic_plan: "self"
+fast_check: "test_cave_shell"
+deep_check: "picture of 106718 south with the door open"
 implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1796-1769-cave-openings-7ee385"
 worktree: "me-1466-cottage-d16270"
 assignment: {"session": "97f8905a-8b74-4ed8-ab46-f626f9a9d957", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1466-cottage-d16270", "branch": "claude/fix-1796-1769-cave-openings-7ee385", "started": "2026-12-26T08:22:42Z"}
-verification: {"scenario": "Way 106718 south reads as a way: a closed door when shut, the open way when the door is open"}
-topic_plan: "self"
-fast_check: "test_cave_shell"
-deep_check: "picture of 106718 south with the door open"
 ---
 
 # FIX.1796 — Way 106718 south: the framed doorway is filled by brown rock, the flat end of the cave shell's way-out stub 1.38 m past the window
