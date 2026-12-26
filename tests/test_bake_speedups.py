@@ -208,7 +208,7 @@ class ArdaCache(unittest.TestCase):
                    for other in ("bake/land/arda.py", "bake/land/warp.py")]
         for level in ("pictures", "warp"):
             with self.subTest(level=level), tempfile.TemporaryDirectory() as folder:
-                def fetch(record, value):
+                def fetch(record, value, level=level):
                     arda_cache._MEMORY.clear()
                     with mock.patch.object(arda_cache.code_ran.Run, "code", return_value=record):
                         return arda_cache._fetch(level, key, folder, lambda: {"value": value})
