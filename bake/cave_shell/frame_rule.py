@@ -1,8 +1,8 @@
 """The automatic cave wave and its input filter use the same test for a frame."""
 
+from bake.room_rules import trunks
 from bake.shared import vocab
 
-TRUNK = "trunk"
 WET_TERRAINS = vocab.terrain("water_and_under")
 
 
@@ -14,7 +14,7 @@ def under_rock(frame) -> bool:
 
 
 def in_trunk(frame) -> bool:
-    return frame.get("hollow") == TRUNK
+    return frame.get("hollow") == trunks.HOLLOW
 
 
 def shell_takes(frame) -> bool:

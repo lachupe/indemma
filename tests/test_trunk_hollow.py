@@ -10,7 +10,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import readings_skies  # noqa: E402
-from bake.cave_shell import frame_rule, masonry, mesh, step, surface, trunk_hollow  # noqa: E402
+
+from bake.cave_shell import frame_rule, masonry, mesh, rooms, step, surface, trunk_hollow  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.edges import door_look, frames, records  # noqa: E402
 from bake.room_rules import trunks  # noqa: E402
@@ -62,12 +63,12 @@ class WhoDrawsIt(unittest.TestCase):
 
     def test_the_shell_draws_a_built_room_of_a_trunk_space_alone(self):
         built = {"k:1": {"drawer": "kit"}}
-        self.assertEqual(self.forms({"hollow": frame_rule.TRUNK}, built).form(1), "natural")
+        self.assertEqual(self.forms({"hollow": trunks.HOLLOW}, built).form(1), "natural")
         self.assertEqual(self.forms({}, built).form(1), masonry.BUILT)
 
     def test_a_form_the_record_gives_the_shell_is_kept(self):
         cut = {"k:1": {"drawer": "shell", "finish": "rough"}}
-        self.assertEqual(self.forms({"hollow": frame_rule.TRUNK}, cut).form(1), "rough")
+        self.assertEqual(self.forms({"hollow": trunks.HOLLOW}, cut).form(1), "rough")
 
 
 class ItsDoor(unittest.TestCase):
@@ -120,6 +121,44 @@ def dug(rooms, ways=(), stubs=(), vertical=()):
 
 def hollow(k, y, trunk=NORTH_SOUTH, desc=""):
     return room(k, 10, y, trunk=trunk, tree=WOOD, desc=desc)
+
+
+class ItsLine(unittest.TestCase):
+    def lines(self, places, exits):
+        found = trunks.trunks_of({rid: ("", INSIDE, exits[rid], places[rid]) for rid in places})
+        return {rid: found[rid].line(rid) for rid in places}
+
+    def test_a_straight_trunk_has_one_line(self):
+        self.assertEqual(self.lines({"1": (0, 0), "2": (0, 1)}, {"1": {"north": ["2"], "east": ["9"], "west": ["9"]}, "2": {"south": ["1"]}}),
+                         {"1": (0.0, 1.0), "2": (0.0, 1.0)})
+
+    def test_each_arm_of_a_bent_trunk_runs_its_own_way_and_the_bend_keeps_the_trunks(self):
+        lines = self.lines({"1": (0, 0), "2": (0, 1), "3": (1, 1)}, {"1": {"north": ["2"]}, "2": {"south": ["1"], "east": ["3"]}, "3": {"west": ["2"]}})
+        self.assertEqual((lines["1"], lines["3"]), ((0.0, 1.0), (1.0, 0.0)))
+        self.assertLess(max(lines["2"]), trunks.ON_GRID)
+
+    def test_the_ways_within_the_trunk_go_before_those_out_of_it(self):
+        lines = self.lines({"1": (0, 0), "2": (0, 1), "3": (1, 1)},
+                           {"1": {"north": ["2"], "south": ["1"], "east": ["8"], "west": ["9"]}, "2": {"south": ["1"], "east": ["3"], "west": ["9"]}, "3": {"west": ["2"]}})
+        self.assertEqual((lines["1"], lines["2"]), ((0.0, 1.0), (1.0, 0.0)))
+
+
+class ItsLoading(unittest.TestCase):
+    def loaded(self, said):
+        both = lambda value: {"1": value, "2": value}
+        row = lambda y: [0.0, y, 1.0, 1.0, 0, 0.0, 1.0, "", "roofed", "BRUSH"]
+        edge = {"key": "1|north", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "exit_a": True, "exit_b": True, "passage": "level", "kind": "open"}
+        return rooms.load_from({"frame": SPACE, "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [edge], "pilot": {}, "doors": {},
+                                "names": both({"name": "", "desc": "A dark place."}), "art": {}, "forms": both("natural"), "chambers": both(True), "trunks": said,
+                                "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "records": None, "index": {}})
+
+    def test_the_edge_tables_trunk_reaches_the_shells_rooms(self):
+        made = self.loaded({rid: {"lying": True, "axis": [0.0, 1.0]} for rid in "12"})
+        for r in made.rooms.values():
+            self.assertEqual((r.trunk, r.tree), (NORTH_SOUTH, WOOD))
+            self.assertGreater(r.bore, 0.0)
+        self.assertTrue(StoreyField(made, 0).trunk)
+        self.assertFalse(StoreyField(self.loaded({}), 0).trunk)
 
 
 class ItsHollow(unittest.TestCase):
@@ -178,6 +217,14 @@ class ItsWood(unittest.TestCase):
     def test_its_grain_runs_along_a_lying_trunk_and_up_a_standing_one(self):
         self.assertLess(self.spread(NORTH_SOUTH, 2), self.spread(NORTH_SOUTH, 0))
         self.assertLess(self.spread((False, ()), 1), self.spread((False, ()), 0))
+
+    def test_among_other_rooms_its_own_room_shows_the_grain_and_the_others_the_rock(self):
+        made = dug([hollow(1, 10), room(2, 10, 13)])
+        f = StoreyField(made, 0)
+        (x, y), (ox, oy) = made.rooms["1"].centre, made.rooms["2"].centre
+        share = surface.in_wood(f, np.array([x, ox]), np.array([y, oy]))[:, 0]
+        self.assertGreater(share[0], 0.95)
+        self.assertLess(share[1], 0.05)
 
 
 if __name__ == "__main__":

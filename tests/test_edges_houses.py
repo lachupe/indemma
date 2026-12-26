@@ -300,6 +300,16 @@ class WhichRoomsStandAsOneBuilding(Made):
                 step.catalogue.rooms["1"]["fields"]["terrain"] = ["TUNNEL"]
                 self.assertEqual(self.index(step).key_of("1"), key)
 
+    def test_the_rooms_of_a_trunk_have_the_wood_over_them_and_no_house_and_a_home_a_person_names_there_has_one(self):
+        inside = "Inside this fallen tree the wood is soft."
+        for said, words, key in (({}, inside, ""), ({}, "A kitchen.", "1"), ({"building": True}, inside, "1")):
+            with self.subTest(said=said, words=words):
+                step = town(2, hand={rid: {"sky": "roofed", **said} for rid in ("1", "2")}, said=dict.fromkeys(("1", "2"), words))
+                for rid in ("1", "2"):
+                    piece(step, rid).update(frame="space:made-up", space="space:made-up")
+                index = self.index(step)
+                self.assertEqual([index.key_of(rid) for rid in ("1", "2")], [key, key])
+
     def test_a_cellar_cave_on_the_ground_is_asked_as_before(self):
         step = town(2, hand={"1": {"sky": "underground"}}, names={"1": "A Cave under the House"})
         step.catalogue.rooms["1"]["fields"]["terrain"] = ["CAVERN"]

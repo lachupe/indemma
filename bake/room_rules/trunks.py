@@ -27,6 +27,7 @@ TRUNK_LYING = re.compile(r"\b(?:fallen|fell|horizontal|toppled|uprooted|felled|(
 FALL = re.compile(r"\b(?:fallen|fell|toppled)\b(?: \w+){0,2}? (?:to(?:wards?)? (?:the )?)?(north|south|east|west)(?:wards?)?\b")
 PLAN = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 VERTICAL = ("up", "down")
+ON_GRID = 0.999
 
 
 def trunk_of_text(name, desc):
@@ -42,6 +43,7 @@ def trunk_of_text(name, desc):
     return True, any(TRUNK_LYING.search(s) for s in named), _fall(name, desc)
 
 
+HOLLOW = "trunk"
 SPACE = r"(?:spaces?|rooms?|chambers?|areas?|hollow|tunnels?)\b"
 WIDE = re.compile(r"\b(?:vast|huge|enormous|immense|spacious|wide|large)\b(?:,? \w+)? " + SPACE)
 TIGHT = re.compile(r"\b(?:small|narrow|tight|cramped|low|tiny)\b(?:,? \w+){0,2} " + SPACE + r"|\bnot much (?:room|space)\b"
@@ -65,6 +67,10 @@ class Trunk:
     axis: tuple | None
     root: tuple | None
     members: tuple
+    lines: tuple = ()
+
+    def line(self, member):
+        return dict(self.lines).get(member, self.axis)
 
 
 def _line(v):
@@ -75,16 +81,30 @@ def _line(v):
     return (x, y) if x > 1e-9 or (abs(x) <= 1e-9 and y > 0) else (-x, -y)
 
 
+def _through(dirs):
+    for a, b in (("north", "south"), ("east", "west")):
+        if a in dirs and b in dirs:
+            return _line(PLAN[a])
+    return None
+
+
+def _own_line(member, members, exits, axis):
+    """A member's own stretch of a trunk whose axis is no line of the grid (a trunk that bends): the line its ways run through it, those to
+    the trunk's own rooms first, else its one way within the trunk; a room at the bend keeps the trunk's axis."""
+    if max(abs(part) for part in axis) > ON_GRID:
+        return axis
+    level = {d for d, tos in exits[member].items() if d in PLAN and tos}
+    within = {d for d in level if set(exits[member][d]) & set(members)}
+    return _through(within) or _through(level) or (_line(PLAN[min(within)]) if len(within) == 1 else axis)
+
+
 def _axis(members, exits, places):
     pts = np.array([places[k] for k in members], float)
     if len(members) > 1 and np.ptp(pts, axis=0).max() > 1e-9:
         _, _, vt = np.linalg.svd(pts - pts.mean(axis=0))
         return _line(vt[0])
     dirs = {d for k in members for d, tos in exits[k].items() if d in PLAN and tos}
-    for a, b in (("north", "south"), ("east", "west")):
-        if a in dirs and b in dirs:
-            return _line(PLAN[a])
-    return _line(PLAN[sorted(dirs)[0]]) if len(dirs) == 1 else None
+    return _through(dirs) or (_line(PLAN[min(dirs)]) if len(dirs) == 1 else None)
 
 
 def trunks_of(rooms):
@@ -92,7 +112,7 @@ def trunks_of(rooms):
     one reading of a trunk hollow (fact room.trunk). Hollows joined by exits are one trunk. It lies where a member's words say it fell
     (trunk_of_text()) or where two or more are joined by level exits only, and then runs along its axis (a unit plan line): through the
     places of a chain, else the line of a lone room's level exits, else its fall's; its root is the end its own words or a room beside it
-    name ("A huge oak has fallen westwards": the root to the east). A standing trunk's
+    name ("A huge oak has fallen westwards": the root to the east). Each room of it lies along its own line (_own_line()). A standing trunk's
     members joined up and down are one shaft (axis None); a lying trunk whose exits, places and words name no line has none either."""
     read = {k: trunk_of_text(name, desc) for k, (name, desc, _, _) in rooms.items()}
     hollow = {k for k, (h, _, _) in read.items() if h}
@@ -129,6 +149,7 @@ def trunks_of(rooms):
             if root and axis:
                 side = 1.0 if root[0] * axis[0] + root[1] * axis[1] >= 0 else -1.0
                 root = (side * axis[0], side * axis[1])
-        trunk = Trunk(lying, axis, root if lying else None, members)
+        lines = tuple((k, _own_line(k, members, exits, axis)) for k in members) if axis else ()
+        trunk = Trunk(lying, axis, root if lying else None, members, lines)
         out.update({k: trunk for k in members})
     return out

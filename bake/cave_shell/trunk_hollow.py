@@ -10,7 +10,6 @@ BOWL = {True: 0.17, False: 0.04}
 WIDTH_LEAST = 5.4
 HEIGHT = (3.4, 9.0)
 WALL = 1.5
-STRAIGHT = 0.999
 
 
 def dig(place):
@@ -31,7 +30,7 @@ def dig(place):
 def shape(r):
     """The plan of a trunk room's hollow (StoreyField.make_shape()): a tube along an axis of the grid, else a round chamber."""
     (cx, cy), radius = r.centre, r.bore / 2.0
-    along = next((i for i, part in enumerate(r.trunk[1]) if abs(part) > STRAIGHT), None)
+    along = next((i for i, part in enumerate(r.trunk[1]) if abs(part) > trunks.ON_GRID), None)
     if along is None:
         return True, cx, cy, radius, 0.0, 0.0
     sides = [radius, radius]

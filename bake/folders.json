@@ -1222,6 +1222,7 @@
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
     "bake.cave_shell.tone",
+    "bake.cave_shell.trunk_hollow",
     "bake.cave_shell.untangle",
     "bake.cave_shell.ways",
     "bake.cave_shell.zones",
