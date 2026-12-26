@@ -35,7 +35,7 @@ Fact and owner: room.masonry, tools/found_gd/rooms/masonry_rule.gd (`drawer()`).
 
 ## Validation
 
-Tests: `test_built_rooms_not_caves.py` (rule and map). Red before, green after. Landing gate on the rented machine. Needs a found refresh by its writer and a bake before pictures.
+Tests: `masonry_rule_smoke.gd` (rule). Red before, green after. Landing gate on the rented machine. Needs a found refresh by its writer and a bake before pictures.
 
 ## Decisions and evidence
 
