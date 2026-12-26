@@ -35,7 +35,7 @@ static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String
 		var id := TypedRead.text(face, "room")
 		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
 		if layout.frame_of(id) == layout.frame_of(room) and (house_on(layout, id) or rock_wall_on(catalogue, id, side) or own_cover_in_doorway(catalogue, face)) \
-				and wall_laid(catalogue, TypedRead.text(row, "key"), id, side):
+				and wall_laid(catalogue, TypedRead.text(row, "key"), id, side, room):
 			return true
 	return false
 
@@ -56,16 +56,16 @@ static func rock_wall_on(catalogue: MapCatalogue, id: String, side: int) -> bool
 	var key := pieces.key_of(edges, id, side) if pieces != null else ""
 	return pieces != null and pieces.edge_index.has(key) and pieces.rock_wall(TileStore.of(catalogue), pieces.edge_index[key])
 
-static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: int) -> bool:
+static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: int, viewer: String = id) -> bool:
 	var edges := BakedEdges.of(catalogue)
 	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
 	if pieces == null:
 		return false
 	var key := way if pieces.edge_index.has(way) else pieces.key_of(edges, id, side)
-	if key.is_empty() or not pieces.covered_rooms(catalogue, key).is_empty():
+	if key.is_empty():
 		return false
-	var rooms := PackedStringArray(SidePieces.sides_of(key).map(func(face: Array) -> String: return str(face[0])))
-	if not SidePieces.shared_viewers(catalogue, rooms, HouseKitCrown.owned_in(rooms)).is_empty():
+	var indoors := SideKitDraw.inside_rooms(pieces, catalogue, key)
+	if not indoors.is_empty() and viewer not in indoors:
 		return false
 	if not catalogue.layout.ground.building_sockets.has(id) and not pieces.entrances.has(key):
 		return false
