@@ -86,6 +86,9 @@
 			"local": {"at": [184.0, -131.25, 1.0], "evidence": "MAPEDIT.809 (the user, 2026-11-14, at The Hatch in the Tunnel 110062: \"place this room closer to its room below. I mean, real close.\"): the Hatch stands in the half cell directly over The Tunnel 110064 (its way down, 184,-131.75), a storey up, and In the Well 110063 north of it (the Hatch's way north) with it; they stood at 186,-130 and 186,-129, two cells away. Undo: drop this line (the user, 2026-11-14/15 (mapedit requests 809 at the Catacombs; batch mapedit-1115)) (tools/place_by_hand.py, hand-20261115-catacombs-hatch)", "origin": "hand", "space": "space:the-catacombs", "was": [186.0, -129.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.809 (the user, 2026-11-14, at The Hatch in the Tunnel 110062; the size its position's evidence gives (tools/place_by_hand.py, hand-20261115-catacombs-hatch)", "in": "local", "origin": "hand"}
 		},
+		"mm:110068": {
+			"wall_kit": "rivendell_house"
+		},
 		"mm:112028": {
 			"position": {"at": [601.25, -75.0, 0.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140): \"this room could be moved east and take a whole room space\": Crumbling Edge of a Chasm 112028 keeps the east half of its cell, under Chasm Edge 111686, its way north. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -75.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand"}
@@ -161,9 +164,13 @@
 			"local": {"at": [14.0, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Hall Fit for Feasts 113426 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [18.0, -39.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mm:114374": {
+			"wall_kit": "rivendell_wall"
+		},
 		"mm:114376": {
 			"note": "An Exquisite Sanctuary 114376: \"the ceiling is wood with a skylight just above the pond\"",
-			"roof_state": "unknown"
+			"roof_state": "unknown",
+			"wall_kit": "rivendell_house"
 		},
 		"mm:11585": {
 			"local": {"at": [216.0, -188.0, 3.0], "evidence": "FEAT.692: Off the Tower-roof 11585 (west of the Tower-Roof 11586) moves with it, over the Old Tower Street 11529, where its fall ends. Takes the place of MAPEDIT.567. Undo: drop this line (the user, 2026-12-21 (FEAT.692)) (tools/place_by_hand.py, hand-20261224-tharbad-roof-walk)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -183.0, 1.0]}
@@ -231,6 +238,9 @@
 		},
 		"mm:119419": {
 			"wall_kit": "havens_wall"
+		},
+		"mm:119443": {
+			"wall_kit": "rivendell_wall"
 		},
 		"mm:119451": {
 			"local": {"at": [10.0, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Shrine of Aule 119451 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [14.0, -40.0, -1.0]},
@@ -809,6 +819,9 @@
 			"local": {"at": [393.75, -25.0, -2.0], "evidence": "8064 Entrance: 393.5, -24.5, 1x1 -> 393.5, -25.5, 0.5x1 (cells x, y south-west corner, width x depth). One cell south, half a cell wide: the east half of its cell is the garden path 105227, which climbs beside it (\"a window showing the valley outside is situated in the southern wall\"). \"a window showing the valley outside is situated in the southern wall\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [398.0, -25.0, -2.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "8064 Entrance; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
+		"mm:8066": {
+			"wall_kit": "rivendell_wall"
+		},
 		"mm:807": {
 			"local": {"at": [32.0, -59.0, -1.0], "evidence": "MAPEDIT.192 (the user, 2026-10-31, at A Watery Pit 807: \"this room could be moved N N E and be more visibly connected to the upper room. Right now the exit down is in the least visible corner.\"): 807 moved from (31,-61) two cells north and one east, to (32,-59), so it stands against A Dark Corridor 796 (32,-60) whose way down it is, instead of diagonally across a corner. Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:end-of-a-corridor-halls", "was": [31.0, -61.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.192 (the user, 2026-10-31, at A Watery Pit 807; the size its position's evidence gives (tools/place_by_hand.py, hand-20261031-blue-mountains)", "in": "local", "origin": "hand"}
@@ -994,7 +1007,10 @@
 		"mume:10140509": {
 			"local": {"at": [515.0, -166.0, 1.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): Guard Tower right above Under a Guard Tower (115505); its house miniature turned down (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [515.0, -166.0, 1.0]}
 		},
-		"mume:10140944": {"side_kinds": {"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "111191, the words: \"meeting a railing that runs along a ledge overlooking the Bruinen\": built, on the ledge's open side: Rivendell's balustrade. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}}},
+		"mume:10140944": {
+			"side_kinds": {"south": {"evidence": "111191, the words: \"meeting a railing that runs along a ledge overlooking the Bruinen\": built, on the ledge's open side: Rivendell's balustrade. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)", "kind": "railing", "make": "rivendell_rail"}},
+			"wall_kit": "rivendell_wall"
+		},
 		"mume:10141": {
 			"ceiling_rise": 1.0,
 			"materials": {"culture": "mannish", "evidence": "5615 On a Landing, the stair down through the rock (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
@@ -1031,6 +1047,9 @@
 			"elevation": 2.3,
 			"local": {"at": [93.0, -192.5, -1.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (93, -192.5) at -13.8 to (93, -192.5) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:22182]", "origin": "reading", "space": "space:moria", "was": [93.0, -192.5, -3.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:10175389": {
+			"wall_kit": "rivendell_house"
 		},
 		"mume:10177205": {
 			"position": {"at": [60.0, -51.75, 0.0], "evidence": "MAPEDIT.209 (\"move this room, rooms N W N W. all this rooms may be moves S E. this room should be then squeezed into room 1N of it, so that east / west connection works out okayish. rooms 292 and 293 then connect directly\"): The Nan Duin one south-east, the north half of its cell (the user, 2026-10-31). Undo: drop this line (spec hand-20261031-east-lhun) (the user, 2026-10-31 (mapedit batch, east Lhun valley)) (tools/place_by_hand.py, hand-20261031-east-lhun)", "origin": "hand", "was": [59.0, -51.0, 0.0]},
@@ -1071,7 +1090,8 @@
 			"local": {"at": [367.0, -128.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [368.0, -128.0, -2.0]}
 		},
 		"mume:10239726": {
-			"local": {"at": [399.0, -5.0, 0.0], "evidence": "FIX.52 J: Finglorion's Hidden Workshop, east of the Path towards the Northern Part of Elrond's Home (105227, 398,-5), one cell west into the empty 399,-5, so the way east no longer jumps a cell (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [400.0, -5.0, 0.0]}
+			"local": {"at": [399.0, -5.0, 0.0], "evidence": "FIX.52 J: Finglorion's Hidden Workshop, east of the Path towards the Northern Part of Elrond's Home (105227, 398,-5), one cell west into the empty 399,-5, so the way east no longer jumps a cell (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [400.0, -5.0, 0.0]},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:10247342": {
 			"dressed": true,
@@ -1783,6 +1803,9 @@
 		"mume:11118874": {
 			"local": {"at": [313.0, -248.5, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): the Stables re-seated half a cell south (full size): north to Trail through an Ancient Monument (14428), east to Training Ground (14421), which stays in its cell under Trail before the Gates (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [313.0, -248.0, 0.0]}
 		},
+		"mume:11124706": {
+			"wall_kit": "rivendell_house"
+		},
 		"mume:11127705": {
 			"note": "Enclosed in the Vinework 110002: \"sunlight penetrates through the canvice of vegetation that makes up most of the walls and ceiling\"",
 			"roof_state": "unknown"
@@ -2037,6 +2060,9 @@
 			"local": {"at": [101.0, -82.25, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Council Room (1602), behind the hidden door north of the Elven Village's west end (1591), stood two cells north of 1591 with the Warrior Barracks (1601) between, so the way 1591 north ran across 1601's south wall, which has no exit (over_ways 1601:south over 1591:north|1602:south). Both rooms need the one cell north of 1591 and west of the Guards' Room (1598): the Council Room takes its south half (y -82.5..-82), its south side on 1591's north side with no room between; its only way, south into 1591, kept. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:elven-village-2", "was": [101.0, -81.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
+		"mume:11476303": {
+			"wall_kit": "rivendell_house"
+		},
 		"mume:11485800": {
 			"elevation": 2.7,
 			"local": {"at": [95.0, -206.0, -3.0], "evidence": "from ways reading S16 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S16 (flat today): \"and slopes down to the south,\" (stated: down gentle, mume:13125421 south mume:11523958) | the run scaled to 90% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (95, -206) at -13.8 to (95, -206) at -11.1, units over the main floor; Pandora's line: pandora:mume2015:16234]", "origin": "reading", "space": "space:moria", "was": [95.0, -206.0, -3.0]},
@@ -2190,6 +2216,9 @@
 		"mume:11630152": {
 			"position": {"at": [448.0, -53.0, 0.0], "evidence": "MAPEDIT.45 item 5: Mountain Peak its whole cell again, A Crude Camp a miniature in 8211's (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [448.0, -55.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 item 5; the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
+		},
+		"mume:116319": {
+			"wall_kit": "rivendell_house"
 		},
 		"mume:11637413": {
 			"local": {"at": [385.0, -125.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [384.0, -125.0, -1.0]}
@@ -2389,7 +2418,8 @@
 		},
 		"mume:11839563": {
 			"local": {"at": [398.25, -7.0, 0.0], "evidence": "105227 Path towards the Northern Part of Elrond's Home: in the town 394, -22.5, 0.5x1 -> 394, -26.5, 0.5x5 (cells x, y south-west corner, width x depth). The garden path climbs the hillside from the Hunter's Guild 115621 to the northern entrance 105225 and meets both: \"It raises a bit towards the north and finally leads to one of the entrances of the sprawled Last Homely Home\". Undo: drop this line (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, -5.0, 0.0]},
-			"size": {"cells": [0.5, 5.0], "evidence": "105227 Path towards the Northern Part of Elrond's Home; the size its position's evidence gives (tools/place_by_hand.py, rivendell-hillside)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.5, 5.0], "evidence": "105227 Path towards the Northern Part of Elrond's Home; the size its position's evidence gives (tools/place_by_hand.py, rivendell-hillside)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_wall"
 		},
 		"mume:1184793": {
 			"local": {"at": [354.0, -186.0, 0.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Mouth of a Mountain Pass (MMapper 60177): the Mouth of the pass, the way in: as today", "origin": "hand", "space": "space:dunland"}
@@ -2586,7 +2616,8 @@
 		},
 		"mume:1211593": {
 			"local": {"at": [396.75, -5.25, 1.0], "evidence": "MAPEDIT.33 step 2: A High, White Bridge a storey over the west half of The High Garden (105221), whose words say \"To the east, the archway transforms into narrow stairs which lead steeply upwards. The ground below ... is at least twenty yards below\": its way down meets the garden; MMapper drew it five cells north (397,0). Undo: drop this line (the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")) (tools/place_by_hand.py, rivendell-mapedit33-step2)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, 0.0, 1.0]},
-			"size": {"cells": [0.5, 0.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.5, 0.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:12116137": {
 			"position": {"at": [456.0, -60.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On the Mountainside (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [456.0, -64.0, 0.0]}
@@ -3145,7 +3176,8 @@
 		},
 		"mume:12741270": {
 			"local": {"at": [396.0, -4.0, 0.0], "evidence": "105223 In the Pavilion Gardens: 394.5, -20, 1x1.5 -> 391.5, -21.5, 1x1 (cells x, y south-west corner, width x depth). South half given back to home 110002; follows the anchor 105226. \"opens up to a large open area\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [396.0, -4.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "105223 In the Pavilion Gardens; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 1.0], "evidence": "105223 In the Pavilion Gardens; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:1275396": {
 			"position": {"at": [360.0, -141.0, 0.0], "evidence": "MAPEDIT.142 (the user, 2026-10-26, at 118738 Weathered Narrow Bridge: \"make the bridge narrower\"): a hand exception, the bridge half a cell wide east-west across its ravine (its ways north and south, to 118739 and 118737, meet in the middle of their sides); words: \"The bridge spans a deep, rocky ravine ... Flat and without any form of hand rails\". Rooms that scale in one direction everywhere (the player and mobs narrowing with them) are a FEAT of their own. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit142-147-redhorn-west)", "origin": "hand", "was": [360.0, -141.0, 0.0]},
@@ -4812,7 +4844,8 @@
 		},
 		"mume:14834": {
 			"local": {"at": [398.5, -4.0, 0.0], "evidence": "105225 Northern Entrance of the Last Homely Home: 393.5, -21.5, 1x1 -> 393.5, -21.5, 2x1 (cells x, y south-west corner, width x depth). A cell longer to the east, so that the way east to the Bees' Garden 105226 (the anchor) crosses no gap. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, -4.0, 0.0]},
-			"size": {"cells": [2.0, 1.0], "evidence": "105225 Northern Entrance of the Last Homely Home; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [2.0, 1.0], "evidence": "105225 Northern Entrance of the Last Homely Home; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:14837382": {
 			"elevation": 1.801,
@@ -5711,7 +5744,8 @@
 		},
 		"mume:15881740": {
 			"local": {"at": [397.0, -4.0, 0.0], "evidence": "105224 Winding Building: 395.5, -20, 1x1.5 -> 392.5, -21.5, 1x1 (cells x, y south-west corner, width x depth). South half given back to home 110069; follows the anchor 105226. \"skilfully built into the landscape\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, -4.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "105224 Winding Building; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 1.0], "evidence": "105224 Winding Building; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:15890684": {
 			"local": {"at": [357.0, -32.0, -6.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -21.0, -6.0]}
@@ -5747,7 +5781,8 @@
 		},
 		"mume:15916303": {
 			"local": {"at": [397.0, -3.75, 1.0], "evidence": "MAPEDIT.33 step 2: Sylvari's House of Meditation keeps the north half of the storey over the Winding Building (105224), still west of The Tower of the North (110119) it opens to; the south half is the Curving Bridge's (105229) landing. Undo: drop this line (the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")) (tools/place_by_hand.py, rivendell-mapedit33-step2)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, -4.0, 1.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:15923562": {
 			"local": {"at": [34.0, -40.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Uzbad Khuzdul 24 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [32.0, -41.0, -2.0]},
@@ -6099,6 +6134,9 @@
 		"mume:16410503": {
 			"local": {"at": [216.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [221.0, -200.0, 0.0]}
 		},
+		"mume:16410906": {
+			"wall_kit": "rivendell_wall"
+		},
 		"mume:1641130": {
 			"local": {"at": [219.75, -6, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Entrance of the Library (3917) south of Guild Street (3895) in the west half of its cell, beside the Narrow Alley (3918). Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -2.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
@@ -6382,6 +6420,9 @@
 		"mume:16769044": {
 			"local": {"at": [350.0, -31.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [353.0, -16.0, -3.0]}
 		},
+		"mume:16771260": {
+			"wall_kit": "rivendell_house"
+		},
 		"mume:16773649": {
 			"local": {"at": [217.0, -5.75, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): The House of Merchants (102578), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); squeezed into the north half of the cell south of Guild Street (102574), A Savoury Tavern (102539) in its south half (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [217.0, -2.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "TODO 2.1b redo (the user, 2026-10-04; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
@@ -6597,7 +6638,8 @@
 		},
 		"mume:1978870": {
 			"local": {"at": [384.0, -11.75, 0.0], "evidence": "113503 Deep Part of the Tributary: 383.5, -10.5, 1x1 -> 383.5, -12, 1x0.5 (cells x, y south-west corner, width x depth). The deep water, half a cell deep, makes room for the home to its south. \"a tributary of the Bruinen\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 3, Trees over their feet)) (tools/place_by_hand.py, rivendell-plan-3-trees-over-their-feet)", "origin": "hand", "space": "space:the-path-over-the-bruinen", "was": [384.0, -10.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "113503 Deep Part of the Tributary; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-3-trees-over-their-feet)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "113503 Deep Part of the Tributary; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-3-trees-over-their-feet)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_wall"
 		},
 		"mume:1981382": {
 			"position": {"at": [250.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Path among the Bushes 4618 one north (250,-83) to (250,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [250.0, -83.0, 0.0]}
@@ -6908,7 +6950,8 @@
 			"local": {"at": [397.25, -4.75, 1.0], "evidence": "MAPEDIT.33 step 2: The Curving Bridge east of A High, White Bridge (105228), a storey up, running north over the garden's east half and Elsurion's Ivy-draped Balcony to the south half of the Winding Building (105224), where its stair comes down (\"The bridge descends a bit while curving towards the north until it finally ends at a small, flowered platform where a relatively steep stair leads downwards\"; the building: \"A steep stair rises towards the south ... towards a curving bridge\"); MMapper drew it four cells further north (398,0). Undo: drop this line (the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")) (tools/place_by_hand.py, rivendell-mapedit33-step2)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, 0.0, 1.0]},
 			"note": "The curving bridge 105229: a bridge, no roof told",
 			"roof_state": "unknown",
-			"size": {"cells": [0.5, 1.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.5, 1.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:2435294": {
 			"position": {"at": [215.0, -42.0, 0.0], "evidence": "MAPEDIT.628 (the user, 2026-11-13: \"this room could take full space of the room. it is exactly below the bridge\"): On a Creaking Bridge 116924 fills its cell (215,-42) and stands over the ravine room of its cell (`over`, as the Natural Bridge over a Fissure 17898, MAPEDIT.26), so Muddy Ravine within the Thorns 116937 can take the whole cell under it. Takes over arrow census A052's half-cell squash of this room (tools/place_by_hand/arrows.json). Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)", "origin": "hand", "over": true, "was": [215.0, -42.0, 0.0]},
@@ -8690,7 +8733,8 @@
 		},
 		"mume:4790553": {
 			"local": {"at": [396, -5.25, 0.0], "evidence": "FIX.52 S: An Overgrown Archway keeps the south half of its cell; Enclosed in the Vinework north of it takes the north half (the cell north is In the Pavilion Gardens) (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [396.0, -5.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "FIX.52 S; the size its position's evidence gives (tools/place_by_hand.py, rivendell)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.52 S; the size its position's evidence gives (tools/place_by_hand.py, rivendell)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:4796212": {
 			"boundaries": {"west": "rock"}
@@ -8859,7 +8903,8 @@
 		},
 		"mume:501420": {
 			"local": {"at": [384.0, -12.25, 0.0], "evidence": "113478 The Bower of Faeona Glynmyar: 383.5, -12.5, 1x1 -> 383.5, -12.5, 1x0.5 (cells x, y south-west corner, width x depth). Half a cell deep, under its tree room 113489. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 3, Trees over their feet)) (tools/place_by_hand.py, rivendell-plan-3-trees-over-their-feet)", "origin": "hand", "space": "space:the-path-over-the-bruinen", "was": [384.0, -12.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "113478 The Bower of Faeona Glynmyar; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-3-trees-over-their-feet)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "113478 The Bower of Faeona Glynmyar; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-3-trees-over-their-feet)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:5014262": {
 			"elevation": 4.7,
@@ -10090,6 +10135,9 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"set into the wall of smooth polished white rock\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
+		"mume:6586768": {
+			"wall_kit": "rivendell_wall"
+		},
 		"mume:6594203": {
 			"elevation": -4.501,
 			"local": {"at": [106.0, -190.5, -2.0], "evidence": "from ways reading S34 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S34 (flat today): \"sloping upward as it runs from south\" (stated: up gentle, mume:146026 east mume:10234769) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (106, -190.5) at -9.2 to (106, -190.5) at -13.7, units over the main floor; Pandora's line: pandora:mume2015:16288]", "origin": "reading", "space": "space:moria", "was": [106.0, -190.5, -2.0]},
@@ -10923,6 +10971,9 @@
 			"local": {"at": [248.75, -111.0, 0.0], "evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The road stands 16 m off the wall, half a cell wide, so the dike and the hedge fit between: \"The hedge that delineates Bree's eastern border begins to grow tremendously thick and tall to the west\". Undo: drop this line and its size (the user, 2026-12-23, House kit FEAT.739) (tools/place_by_hand.py, bree-road-line)", "origin": "hand", "space": "space:bree", "was": [248.0, -111.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.739, the user, 2026-12-23; the size its position's evidence gives (tools/place_by_hand.py, bree-road-line)", "in": "local", "origin": "hand"}
 		},
+		"mume:7659105": {
+			"wall_kit": "rivendell_house"
+		},
 		"mume:7667063": {
 			"position": {"at": [447.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [447.0, -57.0, 0.0]}
 		},
@@ -11283,10 +11334,16 @@
 			"position": {"at": [206.0, -84.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [183.0, -111.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:8138978": {
+			"wall_kit": "rivendell_house"
+		},
 		"mume:8145526": {
 			"elevation": 2.3,
 			"local": {"at": [109.0, -207.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (112.5, -193.5) at -9.2 to (109, -207) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:16285]", "origin": "reading", "space": "space:moria", "was": [112.5, -193.5, -2.0]},
 			"note": "from ways reading C037 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:8156261": {
+			"wall_kit": "rivendell_wall"
 		},
 		"mume:8158212": {
 			"local": {"at": [355.0, -19.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -7.0, -3.0]}
@@ -12644,7 +12701,8 @@
 		},
 		"mume:9878712": {
 			"local": {"at": [397, -5.25, 0.0], "evidence": "FIX.52 S: The High Garden keeps the south half of its cell; Elsurion's Chamber and its balcony north of it take the north half (the cell north is the Winding Building) (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [397.0, -5.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "FIX.52 S; the size its position's evidence gives (tools/place_by_hand.py, rivendell)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.52 S; the size its position's evidence gives (tools/place_by_hand.py, rivendell)", "in": "local", "origin": "hand"},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:9883486": {
 			"position": {"at": [199.0, -81.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [176.0, -108.0, 0.0]},

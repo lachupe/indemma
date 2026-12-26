@@ -1,0 +1,230 @@
+{
+	"name": "rivendell-child-walls",
+	"who": "the user, 2026-12-26, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:105219",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105220",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105221",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105222",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105223",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105224",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105225",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105227",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105228",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105229",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105252",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:110119",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:110148",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:111191",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:111195",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:111196",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:111198",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:113478",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:113503",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:114376",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:110068",
+			"frame": "space:small-temple-for-elbereth",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:109999",
+			"frame": "space:zagabah-s-parlour",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:103306",
+			"frame": "space:fantasy-s-xanadu",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:115387",
+			"frame": "space:jaagern-s-foundry",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:119443",
+			"frame": "space:a-terrace",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:99000",
+			"frame": "space:earile-s-garden-of-meditation",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:8066",
+			"frame": "space:magnolia-s-house",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:114374",
+			"frame": "space:mangkubumi-s-garden",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		}
+	]
+}

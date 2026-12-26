@@ -22,7 +22,7 @@ class RivendellOpenWallsTest(unittest.TestCase):
         self.assertEqual(len(applied), 7)
         self.assertIn("rivendell_wall", wall_kits.kits())
         riv_keys = [k for k, v in hand.items() if v.get("wall_kit") == "rivendell_wall"]
-        self.assertEqual(len(riv_keys), 7)
+        self.assertGreaterEqual(len(riv_keys), 7)
         for row in spec["rooms"]:
             self.assertEqual(row["frame"], "space:rivendell-2")
             self.assertEqual(row["fields"], {"wall_kit": "rivendell_wall"})
