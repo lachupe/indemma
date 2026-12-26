@@ -68,6 +68,11 @@ class EveryPassAsksIt(unittest.TestCase):
             pw.decks_of(rooms)
             self.assertEqual(rooms["2"]["deck"] - rooms["1"]["deck"], int(stacked or pw.storey_apart(low, high, full=True)), name)   # one cell
 
+    def test_decks_over_a_wider_room_of_the_next_cell(self):
+        rooms = {"hall": at((0, 0, 2, 1), 0.0, x=1), "over": at((0, 0, 1, 1), STOREY), "beside": at((2, 0, 3, 1), STOREY)}
+        pw.decks_of(rooms)
+        self.assertEqual({k: r["deck"] for k, r in rooms.items()}, {"hall": 0, "over": 1, "beside": 0})
+
     def test_drawn_together(self):
         for name, (low, high, _stacked, apart) in CASES.items():
             together = st.drawn_together({"rooms": {"1": low, "2": high}})
