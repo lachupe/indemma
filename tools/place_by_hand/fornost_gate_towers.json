@@ -1,0 +1,54 @@
+{
+	"name": "fornost-gate-towers",
+	"who": "House kit, 2026-12-26, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:17855",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Staircase and the tower stair under it (3863, one house: \"winding steps up the tower beside the main gate\", \"quite old and worn out\"). Undo: drop this line (spec fornost-gate-towers)."
+		},
+		{
+			"room": "map:17857",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Above the Gate of Fornost, the engine room over the passage. Undo: drop this line (spec fornost-gate-towers)."
+		},
+		{
+			"room": "map:17858",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): A Holy Chapel, the engine room west of it. Undo: drop this line (spec fornost-gate-towers)."
+		},
+		{
+			"room": "map:17859",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): A Dimly-lit Sanctuary, the tower room over the chapel. Undo: drop this line (spec fornost-gate-towers)."
+		},
+		{
+			"room": "map:17856",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Tower at the Gate, \"the top of this old, crumbling tower ... heavily patched\": the worn battlement. Undo: drop this line (spec fornost-gate-towers)."
+		},
+		{
+			"room": "map:17860",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_ruined"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Tower at the Gate, the western top, the same words: the worn battlement. Undo: drop this line (spec fornost-gate-towers)."
+		}
+	]
+}
