@@ -81,6 +81,55 @@ func walled(map: MapCatalogue, ids: Array[String], framed: Array[String] = []) -
 	check(pieces.from_raw(raw), "synthetic side_pieces reads: " + pieces.reason)
 	ways.bake_pieces = pieces
 
+func same_geometry(first: Mesh, second: Mesh) -> bool:
+	if first.get_surface_count() != second.get_surface_count() or not first.get_aabb().is_equal_approx(second.get_aabb()):
+		return false
+	for surface: int in range(first.get_surface_count()):
+		var first_vertices: PackedVector3Array = GpuReadback.arrays(first, surface)[Mesh.ARRAY_VERTEX]
+		var second_vertices: PackedVector3Array = GpuReadback.arrays(second, surface)[Mesh.ARRAY_VERTEX]
+		if first_vertices != second_vertices:
+			return false
+	return true
+
+func baked_arch(map: MapCatalogue, overlay: MapOverlay, id: String, kit: String, piece: String) -> void:
+	var edge: EdgeWay = BakedEdges.of(map).record(id, "east")
+	var file: String = WallKits.path_of(kit, piece).trim_prefix("res://assets/").trim_suffix(".glb").simplify_path()
+	var expected: Mesh = CaveKit.mesh(piece, "worked", kit)
+	check(edge != null and expected != null, "The fixture edge and baked doorway model are available: %s" % file)
+	if edge == null or expected == null:
+		return
+	edge.arch = {"kind": "elven_open", "kit": "elven", "bars": false}
+	edge.kit_facts["doorway"] = {"piece": "gate_open", "of": piece, "kit": kit, "file": file, "drawn": file, "opening": DoorwayOpenings.of(file)}
+	var view: MapRoomView = built(map, overlay, id)
+	var arch := arch_of(view) as MeshInstance3D
+	check(arch != null and arch.mesh != null, "The open way draws its baked doorway")
+	if arch == null or arch.mesh == null:
+		view.free()
+		return
+	var facts: DoorArch = DoorArch.of(arch)
+	check(facts != null and not facts.hangs_leaf and facts.leaf_kit == kit and facts.clear.is_equal_approx(DoorwayOpenings.clear(file)),
+		"The open arch carries the kit and measured opening of its baked model")
+	check(same_geometry(arch.mesh, expected), "The drawn arch uses the baked model's geometry: %s" % file)
+
+	view._catalogue = map
+	view._overlay = overlay
+	view.room_build = RoomBuild.new(map, overlay)
+	var surface := Node3D.new()
+	view.add_child(surface)
+	var walking_floor: float = expected.get_aabb().size.y
+	view.set_meta(DrawnGround.WALKED_FLOOR, func(_point: Vector3) -> float: return walking_floor)
+	var raised := RoomArches.stand(view, map, surface, EAST, view.normals[EAST] * Grid.SIZE * 0.5, 0.0, true, false) as MeshInstance3D
+	check(raised != null and raised.mesh != null, "An arch on a raised walking floor is drawn")
+	if raised != null and raised.mesh != null:
+		var box: AABB = raised.transform * raised.mesh.get_aabb()
+		check(is_equal_approx(box.position.y, walking_floor) and is_equal_approx(box.size.y, expected.get_aabb().size.y),
+			"A raised arch stands on the walking floor at its model's own height, even with lower ground below")
+	view.remove_meta(DrawnGround.WALKED_FLOOR)
+	view.room_build = null
+	view._catalogue = null
+	view._overlay = null
+	view.free()
+
 func run() -> void:
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
@@ -162,6 +211,11 @@ func run() -> void:
 
 	var said: Dictionary = {"kind": "elven_open", "kit": "elven", "bars": false}
 	check(RoomArches.choice(said, true, false)["piece"] == "gate_open", "an elven arch record: the elven gate_open")
+	var named_kit: Dictionary = {"kind": "elven_open", "kit": "rivendell_panel", "bars": false}
+	check(RoomArches.choice(named_kit, true, false)["kit"] == "rivendell_panel", "An arch uses the baked side's kit")
+	baked_arch(map, overlay, plain, "rivendell_panel", "gate_open")
+	baked_arch(map, overlay, prop_open, "rivendell_wall", "gate_carved")
+	baked_arch(map, overlay, bars_across, "havens_house", "gate_open")
 	var dressed: Dictionary = RoomArches.choice({"kind": "kit", "kit": "", "bars": false}, true, false)
 	check(dressed["piece"] == "gate" and not dressed["ruin"], "a town's record: the dressed-stone doorway")
 	check(RoomArches.choice({"kind": "ruin", "kit": "", "bars": false}, true, false)["ruin"], "a ruin record is the ruin")
