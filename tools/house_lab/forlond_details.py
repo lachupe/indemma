@@ -481,25 +481,21 @@ def build_glass_map_case() -> WatertightMesh:
     mesh.add_box(0.08, 0.852, -0.14, 0.82, 0.870, 0.14, SEA_AQUA)
     mesh.add_box(0.12, 0.854, -0.38, 0.56, 0.880, -0.22, DARK_OAK)
     mesh.add_box(0.16, 0.854, 0.20, 0.78, 0.873, 0.38, MAP_COAST)
-    mesh.add_box(-0.955, 0.836, -0.495, 0.955, 1.045, 0.495, CRYSTAL_GLASS)
     for sx in (-1.0, 1.0):
         for sz in (-1.0, 1.0):
-            mesh.add_box(
-                sx * 0.975 - 0.025,
-                0.832,
-                sz * 0.515 - 0.025,
-                sx * 0.975 + 0.025,
-                1.072,
-                sz * 0.515 + 0.025,
-                BRONZE,
-            )
+            px, pz = sx * 0.975, sz * 0.515
+            mesh.add_box(px - 0.025, 0.832, pz - 0.025, px + 0.025, 1.072, pz + 0.025, BRONZE)
+            mesh.add_box(px - 0.018, 1.066, pz - 0.018, px + 0.018, 1.080, pz + 0.018, GOLD_TRIM)
     for sz in (-1.0, 1.0):
-        mesh.add_box(-0.945, 0.836, sz * 0.518 - 0.022, 0.945, 0.868, sz * 0.518 + 0.022, BRONZE)
-        mesh.add_box(-0.945, 1.032, sz * 0.518 - 0.022, 0.945, 1.064, sz * 0.518 + 0.022, BRONZE)
+        gz = sz * 0.518
+        mesh.add_box(-0.952, 0.836, gz - 0.020, 0.952, 0.868, gz + 0.020, BRONZE)
+        mesh.add_box(-0.952, 1.032, gz - 0.020, 0.952, 1.064, gz + 0.020, BRONZE)
+        mesh.add_box(-0.956, 0.862, gz - 0.010, 0.956, 1.038, gz + 0.010, CRYSTAL_GLASS)
     for sx in (-1.0, 1.0):
-        mesh.add_box(sx * 0.978 - 0.022, 0.836, -0.488, sx * 0.978 + 0.022, 0.868, 0.488, BRONZE)
-        mesh.add_box(sx * 0.978 - 0.022, 1.032, -0.488, sx * 0.978 + 0.022, 1.064, 0.488, BRONZE)
-    mesh.add_box(-0.99, 1.046, -0.026, 0.99, 1.08, 0.026, GOLD_TRIM)
+        gx = sx * 0.978
+        mesh.add_box(gx - 0.020, 0.836, -0.492, gx + 0.020, 0.868, 0.492, BRONZE)
+        mesh.add_box(gx - 0.020, 1.032, -0.492, gx + 0.020, 1.064, 0.492, BRONZE)
+        mesh.add_box(gx - 0.010, 0.862, -0.496, gx + 0.010, 1.038, 0.496, CRYSTAL_GLASS)
     return mesh
 
 
