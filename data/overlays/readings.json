@@ -5695,7 +5695,6 @@
 			"note": "Fornost F6: Cockfighting Grounds (3930) low octagonal timber-and-sand fighting pit clearing east/south exits."
 		},
 		"mume:4170222": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["column", "lamp"],
 			"hand": [
@@ -5741,7 +5740,6 @@
 			"note": "FEAT.633 (Rivendell C1 17/17, 2026-12-26): Hall of Mirrors (105082) uses blind rivendell_wall exterior/lining shell (eliminating mismatched default 14 windows) and arranges exactly 17 mirror arcades alternating clockwise with 17 arched daylight windows (1.36 m wide, 1.44 m pitch), 2 victory paintings flanking the east gate clear of +/-2.20, and 2 ceiling-hung chandeliers; suppress generic column and lamp. Undo: drop this entry and layout_hand mume:4170222"
 		},
 		"mm:104157": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["table", "lamp"],
 			"hand": [
@@ -5754,7 +5752,6 @@
 			"note": "FEAT.633 (Rivendell C2, 2026-12-26): A Blue Room (104157) round polished-oak table with integrated glowing blue stone bowl and four chairs, clear of west door; suppress generic table and lamp. Undo: drop this entry"
 		},
 		"mume:2064013": {
-			"environment": "interior",
 			"curated": true,
 			"suppress": ["shelf", "table"],
 			"hand": [

@@ -60,6 +60,12 @@ class RivendellResidualCTest(unittest.TestCase):
         cls.provenance = _load("data/asset-provenance.json")["packs"]
         cls.bounds = {key: part_mesh.bounds(part_mesh.read(ASSETS / fname)) for key, fname, _shape, _batch in PARTS}
 
+    def _check_indoor_room(self, rid: int, patch: dict) -> None:
+        source = (ROOT / "data/map/rooms" / f"{rid // 1000:03d}.txt").read_text()
+        room = source.split(f"\nid {rid}\n", 1)[1].split("\nroom ", 1)[0]
+        self.assertIn("terrain INDOORS", room.splitlines())
+        self.assertNotIn("environment", patch)
+
     def _world_boxes(
         self,
         room_key: str,
@@ -150,7 +156,7 @@ class RivendellResidualCTest(unittest.TestCase):
         row = self.readings["mume:4170222"]
         self.assertEqual(overlay_check.patch_error(row), "")
         self.assertTrue(row["curated"])
-        self.assertEqual(row["environment"], "interior")
+        self._check_indoor_room(105082, row)
         self.assertEqual(row["suppress"], ["column", "lamp"])
         self.assertEqual(len(row["hand"]), 38)
         for item in row["hand"]:
@@ -274,7 +280,7 @@ class RivendellResidualCTest(unittest.TestCase):
         blue = self.readings["mm:104157"]
         self.assertEqual(overlay_check.patch_error(blue), "")
         self.assertTrue(blue["curated"])
-        self.assertEqual(blue["environment"], "interior")
+        self._check_indoor_room(104157, blue)
         self.assertEqual(blue["suppress"], ["table", "lamp"])
         self.assertEqual(len(blue["hand"]), 5)
         for item in blue["hand"]:
@@ -293,7 +299,7 @@ class RivendellResidualCTest(unittest.TestCase):
         deeds = self.readings["mume:2064013"]
         self.assertEqual(overlay_check.patch_error(deeds), "")
         self.assertTrue(deeds["curated"])
-        self.assertEqual(deeds["environment"], "interior")
+        self._check_indoor_room(114396, deeds)
         self.assertEqual(deeds["suppress"], ["shelf", "table"])
         self.assertEqual(len(deeds["hand"]), 6)
         for item in deeds["hand"]:
