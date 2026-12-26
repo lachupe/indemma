@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "From the stored camera at 1378 no pale torn shard stands on the south-east bank"}
+topic_plan: "self"
+fast_check: "a made-up bank beside a stream channel"
+deep_check: "whole-map count of steps inside one plan cell, before and after"
 ---
 
 # FIX.1773 — Pale straight-edged shards of land on the river bank south-east of 1162
