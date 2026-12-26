@@ -1044,19 +1044,25 @@ def place(layout, record):
                 and tried_in_world(record):
             record["display"] = "portal"
             record["display_by"] = "a cave" if cave(record) else "not on its own cells"
-        if by == "fit" and str(record["display_by"]) in ("a delving", "behind a door", "a cave", "not on its own cells") and len(best) == 3:
-            deep_cells = min(best[2], settings.model_cells)
-            right = min(best[1], settings.model_cells - 1)
-            left = min(best[0], settings.model_cells - 1 - right)
+        if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building"):
+            record["display"] = "portal"
+            record["display_by"] = OVER_STOREYS
+        cut = str(record["display_by"]) in ("a delving", "behind a door", "a cave", "not on its own cells")
+        centred = record["display"] == "portal" and record["icon"] in ml.SETTLED_ICONS
+        if by == "fit" and (cut or centred) and len(best) == 3:
+            left, right, deep_cells = best
+            if cut:
+                deep_cells = min(deep_cells, settings.model_cells)
+                right = min(right, settings.model_cells - 1)
+                left = min(left, settings.model_cells - 1 - right)
+            if centred:
+                left = right = min(left, right)
             middle = gm.add2(gm.div2(gm.mul2(normal2, 1.0 + deep_cells), 2.0), gm.div2(gm.mul2(tangent2, right - left), 2.0))
             at = gm.mul2(middle, grid.CELL_UNITS)
             across_units = (left + right + 1) * grid.CELL_UNITS
             deep_units = deep_cells * grid.CELL_UNITS
             size = gm.v2(across_units, deep_units) if normal[0] == 0 else gm.v2(deep_units, across_units)
-            record["footprint_by"] = "fit, cut to a model's"
-        if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building"):
-            record["display"] = "portal"
-            record["display_by"] = OVER_STOREYS
+            record["footprint_by"] = "fit, cut to a model's" if cut else by
     stated_turn = "facing" in fit
     if record["display"] == "miniature" and gm.posmod(gm.roundi(rotation / 90.0), 4) != 0 and not stated_turn and "scale" not in entry:
         flat = min(min(size[0] / grid.CELL_UNITS / span[0], size[1] / grid.CELL_UNITS / span[1]), 1.0)
