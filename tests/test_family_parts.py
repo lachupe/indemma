@@ -244,17 +244,56 @@ class BlockRoofs(unittest.TestCase):
         for roof in written:
             if not roof.get("clear_ceiling"):
                 continue
+            rows = roof["placements"]
+            keys = {row["key"] for row in rows}
             width, depth = (size * CELL_UNITS for size in roof["size"])
-            dx, dz = width / round(width / 2), depth / round(depth / 2)
-            spans = {"glass_frame": {(0.14, 0.22, round(depth + 0.14, 4)), (round(dx - 0.14, 4), 0.22, 0.14)},
-                     "glass_pane": {(round(dx - 0.14, 4), 0.035, round(dz - 0.14, 4))}}
-            self.assertEqual({row["part"] for row in roof["placements"]}, set(spans))
-            for row in roof["placements"]:
-                self.assertEqual(row["shape"], "box")
-                self.assertTrue(row["key"].startswith("glass/"))
-            for part, sizes in spans.items():
-                actual = {tuple(row["size"]) for row in roof["placements"] if row["part"] == part and row["shape"] == "box"}
-                self.assertEqual(actual, sizes, part)
+            if all(key.startswith("glass/") for key in keys):
+                dx, dz = width / round(width / 2), depth / round(depth / 2)
+                spans = {"glass_frame": {(0.14, 0.22, round(depth + 0.14, 4)), (round(dx - 0.14, 4), 0.22, 0.14)},
+                         "glass_pane": {(round(dx - 0.14, 4), 0.035, round(dz - 0.14, 4))}}
+                self.assertEqual({row["part"] for row in rows}, set(spans))
+                for row in rows:
+                    self.assertEqual(row["shape"], "box")
+                for part, sizes in spans.items():
+                    actual = {tuple(row["size"]) for row in rows if row["part"] == part and row["shape"] == "box"}
+                    self.assertEqual(actual, sizes, part)
+            elif any(key.startswith("dome/") for key in keys):
+                box_spans = {
+                    "eave_run": {(round(width + 1.1, 4), 0.5, 0.8), (0.8, 0.5, round(depth - 0.5, 4))},
+                    "spire": {(0.65, 0.36, 0.65), (0.24, 1.6, 0.24)},
+                }
+                self.assertEqual({row["part"] for row in rows}, set(box_spans) | {"look_eave", "glass_frame", "roof_plane"})
+                for part, sizes in box_spans.items():
+                    actual = {tuple(row["size"]) for row in rows if row["part"] == part and row["shape"] == "box"}
+                    self.assertEqual(actual, sizes, part)
+                hulls = [row for row in rows if row["shape"] == "hull"]
+                self.assertEqual(len(hulls), len(rows) - 6)
+                glass_hulls = [row for row in hulls if row["part"] == "roof_plane"]
+                self.assertEqual(len(glass_hulls), 48)
+                for row in glass_hulls:
+                    self.assertEqual(row["material"], "clear_glass", row["key"])
+                for row in hulls:
+                    self.assertGreaterEqual(row["origin"][1], roof["wall_top"], row["key"])
+                    self.assertTrue(all(v > 0.0 for v in row["size"]), row["key"])
+                    self.assertLessEqual(max(abs(row["origin"][0]) + row["size"][0] * 0.5, abs(row["origin"][2]) + row["size"][2] * 0.5), max(width, depth) * 0.5 + 0.1, row["key"])
+            elif any(key.startswith("oculus/") for key in keys):
+                box_spans = {
+                    "eave_run": {(round(width + 2.8, 4), 0.32, 1.5), (1.5, 0.32, round(depth - 0.4, 4))},
+                    "glass_frame": {(7.64, 0.36, 0.42), (0.42, 0.36, 6.8)},
+                    "ridge_run": {(7.64, 0.1, 0.42), (0.42, 0.1, 6.8)},
+                }
+                self.assertEqual({row["part"] for row in rows}, set(box_spans) | {"roof_plane", "hip_run"})
+                for part, sizes in box_spans.items():
+                    actual = {tuple(row["size"]) for row in rows if row["part"] == part and row["shape"] == "box"}
+                    self.assertEqual(actual, sizes, part)
+                hulls = [row for row in rows if row["shape"] == "hull"]
+                self.assertEqual(len(hulls), 8)
+                self.assertFalse(any(row["material"] == "clear_glass" for row in rows))
+                for row in hulls:
+                    self.assertGreaterEqual(row["origin"][1], roof["wall_top"], row["key"])
+                    self.assertTrue(all(v > 0.0 for v in row["size"]), row["key"])
+            else:
+                self.fail(f"unrecognized clear_ceiling roof: {roof.get('block')}")
         plain = {shape["verge"] for shape in LOOKS["shapes"].values() if "verge" in shape} | {part for look in LOOKS["looks"].values() for part in look.get("dress", {}).get("plain", [])}
         for rows in [rows for shape in SHAPES for spots in BLOCKS.values() for rows in planned(spots, shape).values()] + [roof["placements"] for roof in written if not roof.get("clear_ceiling")]:
             for row in rows:

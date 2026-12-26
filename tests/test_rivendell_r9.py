@@ -1,0 +1,183 @@
+from __future__ import annotations
+
+import json
+import math
+import re
+import struct
+import tempfile
+import unittest
+from itertools import pairwise
+from pathlib import Path
+
+import numpy as np
+
+from bake.layout_py import overlay_check
+from tools.house_lab import part_mesh, rivendell_r9
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _room_keys(wanted: set[str]) -> dict[str, str]:
+    found: dict[str, str] = {}
+    for path in sorted((ROOT / "data/map/rooms").glob("*.txt")):
+        text = path.read_text(encoding="utf-8")
+        for rid in list(wanted - found.keys()):
+            m = re.search(rf"^room (mume:\d+)\nid {rid}$", text, re.MULTILINE)
+            if m:
+                found[rid] = m.group(1)
+        if len(found) == len(wanted):
+            break
+    return found
+
+
+def _read_single_mesh(path: Path) -> list[dict]:
+    raw = path.read_bytes()
+    jlen = struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20:20 + jlen])
+    blob = raw[28 + jlen:]
+    prim = doc["meshes"][0]["primitives"][0]
+
+    def triples(acc_i: int, dt: str) -> np.ndarray:
+        view = doc["bufferViews"][doc["accessors"][acc_i]["bufferView"]]
+        return np.frombuffer(blob, dt, count=view["byteLength"] // 4, offset=view["byteOffset"]).reshape(-1, 3)
+
+    return [{"vertices": triples(prim["attributes"]["POSITION"], "<f4"),
+             "normals": triples(prim["attributes"]["NORMAL"], "<f4"),
+             "triangles": triples(prim["indices"], "<u4")}]
+
+
+def _component_signed_volumes(mesh: list[dict]) -> list[float]:
+    verts = mesh[0]["vertices"]
+    tris = mesh[0]["triangles"]
+    keys = [tuple(np.round(v, 5)) for v in verts]
+    by_key: dict[tuple, list[int]] = {}
+    for ti, tri in enumerate(tris):
+        for vi in tri:
+            by_key.setdefault(keys[vi], []).append(ti)
+    seen = [False] * len(tris)
+    vols = []
+    for start in range(len(tris)):
+        if seen[start]:
+            continue
+        stack = [start]
+        seen[start] = True
+        vol = 0.0
+        while stack:
+            ti = stack.pop()
+            a, b, c = verts[tris[ti]]
+            vol += float(np.dot(a, np.cross(b, c))) / 6.0
+            for vi in tris[ti]:
+                for nxt in by_key[keys[vi]]:
+                    if not seen[nxt]:
+                        seen[nxt] = True
+                        stack.append(nxt)
+        vols.append(vol)
+    return vols
+
+
+def _hull_signed_volume(row: dict) -> float:
+    pts = np.asarray(row["points"], dtype=float)
+    vol = 0.0
+    for face in row["faces"]:
+        a = pts[face[0]]
+        for i in range(1, len(face) - 1):
+            b, c = pts[face[i]], pts[face[i + 1]]
+            vol += float(np.dot(a, np.cross(b, c))) / 6.0
+    return vol
+
+
+class RivendellR9Test(unittest.TestCase):
+    def test_8058_observatory_glass_dome_and_clear_ceiling(self):
+        roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
+        self.assertTrue(roofs["1704"]["clear_ceiling"])
+        self.assertIn("glass_pane", {p["part"] for p in roofs["1704"]["placements"]})
+        mats = set(json.loads((ROOT / "data/house_kit/materials.json").read_text(encoding="utf-8"))["materials"])
+        plan = roofs["8058"]
+        self.assertEqual(plan, rivendell_r9.observatory_roof())
+        self.assertEqual(plan["frame"], "space:rivendell-2")
+        self.assertEqual(plan["size"], [2.0, 2.0])
+        self.assertTrue(plan["clear_ceiling"])
+        self.assertAlmostEqual(plan["wall_top"], 4.15)
+
+        glass_rows = [p for p in plan["placements"] if p["material"] == "clear_glass"]
+        self.assertGreaterEqual(len(glass_rows), 48)
+        for p in plan["placements"]:
+            self.assertIn(p["material"], mats, p["key"])
+            self.assertGreaterEqual(p["origin"][1], 4.15, p["key"])
+            if p["shape"] == "hull":
+                self.assertGreater(_hull_signed_volume(p), 0.0, p["key"])
+
+    def test_8015_modest_temple_open_starlight_oculus(self):
+        roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
+        self.assertTrue(roofs["1704"]["clear_ceiling"])
+        self.assertIn("glass_pane", {p["part"] for p in roofs["1704"]["placements"]})
+        mats = set(json.loads((ROOT / "data/house_kit/materials.json").read_text(encoding="utf-8"))["materials"])
+        plan = roofs["8015"]
+        self.assertEqual(plan, rivendell_r9.temple_oculus_roof())
+        self.assertEqual(plan["frame"], "space:rivendell-2")
+        self.assertEqual(plan["size"], [1.0, 1.0])
+        self.assertTrue(plan["clear_ceiling"])
+        self.assertAlmostEqual(plan["wall_top"], 4.15)
+
+        self.assertFalse(any(p["material"] == "clear_glass" for p in plan["placements"]))
+        for p in plan["placements"]:
+            self.assertIn(p["material"], mats, p["key"])
+            if p["shape"] == "hull":
+                self.assertGreater(_hull_signed_volume(p), 0.0, p["key"])
+                pts = np.asarray(p["points"], dtype=float) + np.asarray(p["origin"], dtype=float)
+                self.assertFalse(np.any((np.abs(pts[:, 0]) < 3.3) & (np.abs(pts[:, 2]) < 3.3)), p["key"])
+            else:
+                ox, _, oz = p["origin"]
+                sx, _, sz = p["size"]
+                overlaps_oculus = (ox - sx * 0.5 < 3.3 and ox + sx * 0.5 > -3.3 and
+                                   oz - sz * 0.5 < 3.3 and oz + sz * 0.5 > -3.3)
+                self.assertFalse(overlaps_oculus, p["key"])
+
+    def test_114373_courtyard_colonnade_glb_provenance_and_clearance(self):
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        with tempfile.TemporaryDirectory() as folder:
+            rivendell_r9.write_all(Path(folder), roofs_path=None)
+            self.assertEqual(rivendell_r9.PILLAR_MODEL.read_bytes(), (Path(folder) / rivendell_r9.PILLAR_MODEL.name).read_bytes())
+
+        mesh = _read_single_mesh(rivendell_r9.PILLAR_MODEL)
+        self.assertEqual(part_mesh.turned_away(mesh), 0)
+        self.assertEqual(part_mesh.open_edges(mesh), 0)
+        vols = _component_signed_volumes(mesh)
+        self.assertGreater(len(vols), 0)
+        self.assertTrue(all(v > 0.0 for v in vols), vols)
+        low, high = part_mesh.bounds(mesh)
+        self.assertAlmostEqual(low[1], 0.0, places=3)
+        row = catalogue["rivendell_colonnade_pillar"]
+        np.testing.assert_allclose(high - low, [row["width"], row["height"], row["depth"]], atol=0.001)
+
+        prov = json.loads((ROOT / "data/asset-provenance.json").read_text(encoding="utf-8"))
+        imported_paths = {entry.get("imported") for entry in prov.get("packs", [])}
+        self.assertIn("assets/house_parts/rivendell_landmarks/colonnade-pillar.glb", imported_paths)
+
+        keys = _room_keys({"114373"})
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        hand = readings[keys["114373"]].get("hand", [])
+        self.assertEqual(len(hand), 6)
+        ys_by_side: dict[float, list[float]] = {}
+        for item in hand:
+            self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+            first = rules[item["prop"]]["pieces"][0]
+            self.assertEqual(len(rules[item["prop"]]["pieces"]), 1, item)
+            dx, dz = float(first.get("dx", 0.0)), float(first.get("dz", 0.0))
+            yaw = math.radians(float(item.get("facing", 0.0)))
+            x = item["at"][0] + dx * math.cos(yaw) + dz * math.sin(yaw)
+            y = item["at"][1] - dx * math.sin(yaw) + dz * math.cos(yaw)
+            self.assertLessEqual(abs(x) + row["width"] / 2, 4.0, item)
+            self.assertGreaterEqual(abs(x) - row["width"] / 2, 3.0, item)
+            self.assertAlmostEqual(item["height"], row["height"])
+            ys_by_side.setdefault(round(x, 2), []).append(y)
+        self.assertEqual(len(ys_by_side), 2)
+        for ys in ys_by_side.values():
+            ys.sort()
+            for a, b in pairwise(ys):
+                self.assertGreater(b - a - row["depth"], 5.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
