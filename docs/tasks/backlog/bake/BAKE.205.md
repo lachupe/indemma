@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake worker"
+owner: "Bake"
 verification: {"measurement": "props and 3l spend at most 20 s outside their pools with equal output"}
 topic_plan: "self"
 fast_check: "tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_piece_runner.py"
 deep_check: "whole map compared on a store copy; next bake"
-implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "perf/bake-205-1225"
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/bake-205-1225@28677d8eb67c158ca36476d73a088092683a6817"
 worktree: "mume3d-bake-205"
-stage_note: "after the fixes of 196, 204 and 202"
-assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-205", "branch": "perf/bake-205-1225", "started": "2026-12-26T00:18:20Z"}
+stage_note: "Holds BAKE.202. Whole map equal to b0a995781e at 1, 4 and 12 workers, partial 3l equal to full (worker's proofs). 4 workers: 3l 118.4 to 50.6 s (one run each); props median of 3 alternating runs 16.2 to 13.9 s wall, parent CPU 8.0 to 5.1 s in every pair. Rented landing gate PASSED, 39 modules. Needs a bake."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-205", "branch": "perf/bake-205-1225@28677d8eb67c158ca36476d73a088092683a6817", "started": "2026-12-26T17:21:13Z"}
 ---
 
 # BAKE.205 — Steps 3l and props keep 46 seconds on one core, whatever the number of workers
