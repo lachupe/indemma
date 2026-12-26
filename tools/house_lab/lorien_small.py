@@ -9,6 +9,7 @@ import struct
 import subprocess
 import sys
 import zlib
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +17,8 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake.shared import grid
+from bake.shared import grid, map_seed
+from tools.house_lab import lorien_guard_parts as guards
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -41,6 +43,9 @@ LEAF_GOLDS = (
     np.array([0.81, 0.70, 0.34], dtype=np.float64),
     np.array([0.62, 0.56, 0.27], dtype=np.float64),
 )
+GATE_Z = 3.78
+GATE_HALF = .52
+GUARD_WOOD = np.array([.88, .86, .82], dtype=np.float64)
 WATER_TONE = np.array([0.28, 0.40, 0.42], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
@@ -69,11 +74,31 @@ def anchor_val(key: str) -> float:
 
 def input_fingerprint() -> str:
     h = hashlib.sha256()
-    h.update(b"lorien-small-v1\n")
+    h.update(b"lorien-small-v2\n")
     for rel in ("data/vocab/ground_colours.json",):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
+    h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
+    h.update(json.dumps(gate_source(), sort_keys=True).encode())
+    h.update(json.dumps((guards.HIGH, guards.SLIT_HALF, guards.SLIT_LOW, guards.SLIT_HIGH)).encode())
     return h.hexdigest()
+
+
+def gate_source() -> dict:
+    crowns = json.loads((ROOT / "data/house_kit/roof_crowns.json").read_text())["crowns"]
+    crown = next(p for p in crowns.values() if p.get("key") == "lorien-gate-tower")
+    hand = json.loads((ROOT / "data/overlays/layout_hand.json").read_text())["rooms"]
+    rooms = {str(room.id): room for room in map_seed.read_cached(ROOT / "data/map").rooms}
+    tower = rooms[crown["rooms"][0]]
+    middle_id = next(e.to[0] for e in tower.exits if e.dir == "down")
+    middle = rooms[middle_id]
+    platform_ids = [middle_id] + [e.to[0] for e in middle.exits if e.dir in ("east", "west")]
+    platforms = {}
+    for rid in platform_ids:
+        sides = hand[rooms[rid].key]["side_kinds"]
+        platforms[rid] = {side: row["make"] for side, row in sides.items()
+                          if row.get("make") in ("lorien_rail", "lorien_screen")}
+    return {"crown": crown, "platforms": platforms}
 
 
 def load_frame_land(world_dir: Path) -> dict:
@@ -318,6 +343,17 @@ def load_lorien_data(world_dir: Path) -> dict:
     cx = 0.5 * (bx0 + bx1)
     cz = 0.5 * (bz0 + bz1)
 
+    source = gate_source()
+    tower_id = source["crown"]["rooms"][0]
+    tower = rows[tower_id]
+    platforms = [{"room": rid, "rect": rows[rid][:4], "height": rows[rid][5], "sides": sides}
+                 for rid, sides in source["platforms"].items() if rid in rows]
+    centre = next(p for p in platforms if p["rect"] == tower[:4])
+    if len(platforms) != 3 or any(p["height"] != centre["height"] for p in platforms) or tower[5] <= centre["height"]:
+        raise ValueError("raised gate platforms and tower do not share their authored floor")
+    gate = {"platforms": platforms, "centre": centre["rect"], "tower": tower_id,
+            "tower_height": tower[5], "crown": source["crown"]}
+
     upper = {rid: r for rid, r in rows.items() if r[4] >= 1}
     trees = [{"id": "great-mallorn", "bx": 0.0, "bz": -0.25, "storey": 3, "flet": True}]
     seen = {(0, 0)}
@@ -349,6 +385,7 @@ def load_lorien_data(world_dir: Path) -> dict:
 
     return {
         "trees": trees,
+        "gate": gate,
         "ground_colours": ground_colours,
         "fl": fl,
         "wg": wg,
@@ -417,7 +454,7 @@ def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
             builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
 
 
-def add_ring_and_bridge(builder: MeshBuilder, data: dict, lod: int) -> None:
+def add_ring(builder: MeshBuilder, data: dict, lod: int) -> None:
     if lod == 2:
         return
     segs = 20 if lod == 0 else 12
@@ -440,17 +477,175 @@ def add_ring_and_bridge(builder: MeshBuilder, data: dict, lod: int) -> None:
         builder.add_fan([p2, p3, q3, q2], MOSS_WALL)
         builder.add_fan([p3, p0, q0, q3], MOSS_WALL * 0.96)
         builder.add_fan([p1, p2, q2, q1], MOSS_WALL * 0.96)
-    builder.add_box(-0.78, 0.0, 3.60, -0.52, 0.85, 3.96, BRIDGE_WHITE, BRIDGE_WHITE)
-    builder.add_box(0.52, 0.0, 3.60, 0.78, 0.85, 3.96, BRIDGE_WHITE, BRIDGE_WHITE)
-    builder.add_box(-0.56, 0.0, 3.85, 0.56, 0.16, 4.85, BRIDGE_WHITE * 0.95, BRIDGE_WHITE)
+
+
+def gate_geometry(data: dict) -> dict:
+    gate = data["gate"]
+    origin_x, origin_y, width, depth = gate["centre"]
+    horizontal = CELL * data["scale"]
+    vertical = data["scale"] * RISE
+    ground = ground_height(data, 0.0, GATE_Z)
+    platforms = []
+    for p in gate["platforms"]:
+        x, y, w, d = p["rect"]
+        x0 = (x - origin_x - width / 2) * horizontal
+        z0 = GATE_Z - (y + d - origin_y - depth / 2) * horizontal
+        rect = (x0, z0, x0 + w * horizontal, z0 + d * horizontal)
+        platforms.append({**p, "box": rect})
+    floor = ground + gate["platforms"][0]["height"] * vertical
+    tower_floor = ground + gate["tower_height"] * vertical
+    return {"platforms": platforms, "floor": floor, "tower_floor": tower_floor,
+            "horizontal": data["scale"], "vertical": vertical, "crown": gate["crown"]}
+
+
+def add_bridge(builder: MeshBuilder, lod: int) -> None:
+    if lod == 2:
+        builder.add_box(-.56, 0.0, 3.85, .56, .16, 4.85, BRIDGE_WHITE * .95, BRIDGE_WHITE)
+        return
+    steps = 10 if lod == 0 else 6
+    curve = [(3.85 + i / steps, .10 + .14 * math.sin(math.pi * i / steps)) for i in range(steps + 1)]
+    for i, ((z0, y0), (z1, y1)) in enumerate(pairwise(curve)):
+        builder.add_fan([np.array([-.56, y0, z0]), np.array([-.56, y1, z1]),
+                         np.array([.56, y1, z1]), np.array([.56, y0, z0])], BRIDGE_WHITE)
+        for x in (-.56, .56):
+            bottom0 = 0.0 if i == 0 else y0 - .08
+            bottom1 = 0.0 if i == steps - 1 else y1 - .08
+            side = [np.array([x, bottom0, z0]), np.array([x, y0, z0]),
+                    np.array([x, y1, z1]), np.array([x, bottom1, z1])]
+            builder.add_fan(side if x > 0 else side[::-1], BRIDGE_WHITE * .91)
+    for z, h in (curve[0], curve[-1]):
+        face = [np.array([-.56, 0.0, z]), np.array([.56, 0.0, z]),
+                np.array([.56, h, z]), np.array([-.56, h, z])]
+        builder.add_fan(face if z > 4.3 else face[::-1], BRIDGE_WHITE * .91)
+
+
+def add_guard_side(builder: MeshBuilder, rect, side: str, kind: str, floor: float, vertical: float, lod: int, sides: dict) -> None:
+    x0, z0, x1, z1 = rect
+    horizontal = side in ("north", "south")
+    low, high = (x0, x1) if horizontal else (z0, z1)
+    if horizontal:
+        low += .035 if "west" in sides else 0.0
+        high -= .035 if "east" in sides else 0.0
+    line = {"north": z0, "south": z1, "west": x0, "east": x1}[side]
+    inner = line + (.035 if side in ("north", "west") else -.035)
+    a, b = sorted((line, inner))
+
+    def box(lo, hi, bottom, top, colour):
+        if horizontal:
+            builder.add_box(lo, bottom, a, hi, top, b, colour)
+        else:
+            builder.add_box(a, bottom, lo, b, top, hi, colour)
+
+    if kind == "lorien_screen":
+        top = floor + guards.HIGH * vertical
+        slit_low = floor + guards.SLIT_LOW * vertical
+        slit_high = floor + guards.SLIT_HIGH * vertical
+        count = 3 if lod == 0 else 2
+        for i in range(count):
+            span = (high - low) / count
+            p, q = low + span * i, low + span * (i + 1)
+            centre = (p + q) / 2
+            half = span * guards.SLIT_HALF / guards.LONG
+            box(p, q, floor, slit_low, GUARD_WOOD * .93)
+            box(p, centre - half, slit_low, slit_high, GUARD_WOOD)
+            box(centre + half, q, slit_low, slit_high, GUARD_WOOD)
+            box(p, q, slit_high, top, GUARD_WOOD * 1.04)
+    else:
+        top = floor + vertical
+        box(low, high, floor, floor + .025, GUARD_WOOD * .9)
+        box(low, high, top - .025, top, GUARD_WOOD)
+        count = 5 if lod == 0 else 3
+        for mid in np.linspace(low + .015, high - .015, count):
+            box(mid - .012, mid + .012, floor + .025, top - .025, GUARD_WOOD)
+
+
+def add_gate_crown(builder: MeshBuilder, geometry: dict, lod: int) -> None:
+    crown = geometry["crown"]
+    floor, v, scale = geometry["tower_floor"], geometry["vertical"], geometry["horizontal"]
+    plan = crown["placements"]
+    dome = [p for p in plan if p["key"].startswith("dome/tier-") and p["key"].endswith("-0")]
+    eave = next(p for p in plan if p["key"] == "eave/bed")
+    cap = next(p for p in plan if p["key"] == "dome/cap")
+    finial = next(p for p in plan if p["key"] == "spire/finial")
+    sides = 8 if lod < 2 else 4
+    wall_r = scale * eave["size"][0] * .46
+    eave_low = floor + crown["wall_top"] * v
+    body_low = floor if lod < 2 else geometry["floor"]
+    if lod < 2:
+        for i in range(sides):
+            theta0 = math.tau * i / sides
+            theta1 = math.tau * (i + 1) / sides
+            a = np.array([wall_r * math.cos(theta0), wall_r * math.sin(theta0) + GATE_Z])
+            b = np.array([wall_r * math.cos(theta1), wall_r * math.sin(theta1) + GATE_Z])
+            mid = (a + b) / 2
+            span = (b - a) * .065
+            low, high = floor + guards.SLIT_LOW * v, floor + guards.SLIT_HIGH * v
+
+            def panel(left, right, y0, y1):
+                builder.add_fan([np.array([right[0], y0, right[1]]), np.array([left[0], y0, left[1]]),
+                                 np.array([left[0], y1, left[1]]), np.array([right[0], y1, right[1]])], GUARD_WOOD)
+
+            panel(a, b, body_low, low)
+            panel(a, mid - span, low, high)
+            panel(mid + span, b, low, high)
+            panel(a, b, high, eave_low)
+    else:
+        builder.add_prism(0.0, GATE_Z, body_low, eave_low, wall_r, wall_r, sides, GUARD_WOOD, cap_top=False)
+    eave_colour = srgb_hex(eave["colour"])
+    eave_top = floor + (eave["origin"][1] + eave["size"][1] / 2) * v
+    first_radius = dome[0]["points"][0][0] * scale
+    builder.add_prism(0.0, GATE_Z, eave_low, eave_top, first_radius, first_radius, sides, eave_colour, cap_top=False)
+    tiers = dome if lod < 2 else [dome[0], dome[-1]]
+    for i, tier in enumerate(tiers):
+        end = dome[-1] if lod == 2 and i else tier
+        y0 = floor + (tier["origin"][1] - tier["size"][1] / 2) * v
+        y1 = floor + (end["origin"][1] + end["size"][1] / 2) * v
+        r0, r1 = tier["points"][0][0] * scale, end["points"][3][0] * scale
+        if lod == 2 and i:
+            y0 = floor + (dome[0]["origin"][1] + dome[0]["size"][1] / 2) * v
+            r0 = dome[0]["points"][3][0] * scale
+        builder.add_prism(0.0, GATE_Z, y0, y1, r0, r1, sides, srgb_hex(tier["colour"]), cap_top=False)
+    cap_top = floor + (cap["origin"][1] + cap["size"][1] / 2) * v
+    cap_bottom = floor + (cap["origin"][1] - cap["size"][1] / 2) * v
+    cap_r = cap["size"][0] * scale / 2
+    finial_top = floor + (finial["origin"][1] + finial["size"][1] / 2) * v
+    if lod < 2:
+        builder.add_prism(0.0, GATE_Z, cap_bottom, cap_top, cap_r, cap_r, sides, srgb_hex(cap["colour"]))
+        half = finial["size"][0] * scale / 2
+        builder.add_box(-half, cap_top, GATE_Z - half, half, finial_top, GATE_Z + half, srgb_hex(finial["colour"]))
+    else:
+        builder.add_prism(0.0, GATE_Z, cap_bottom, finial_top, cap_r * .55, 0.0, sides, srgb_hex(finial["colour"]), cap_top=False)
+
+
+def add_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
+    geometry = gate_geometry(data)
+    rects = [p["box"] for p in geometry["platforms"]]
+    floor = geometry["floor"]
+    x0, z0 = min(r[0] for r in rects), min(r[1] for r in rects)
+    x1, z1 = max(r[2] for r in rects), max(r[3] for r in rects)
+    builder.add_box(-.78, 0.0, 3.60, -GATE_HALF, floor - .08, 3.96, BRIDGE_WHITE)
+    builder.add_box(GATE_HALF, 0.0, 3.60, .78, floor - .08, 3.96, BRIDGE_WHITE)
+    builder.add_box(x0, floor - .08, z0, x1, floor, z1, GUARD_WOOD * .9, GUARD_WOOD)
+    if lod < 2:
+        for p in geometry["platforms"]:
+            for side, kind in p["sides"].items():
+                add_guard_side(builder, p["box"], side, kind, floor, geometry["vertical"], lod, p["sides"])
+        for x in (-.22, .22):
+            for z in (GATE_Z - .22, GATE_Z + .22):
+                builder.add_box(x - .035, floor, z - .035, x + .035, geometry["tower_floor"] - .04, z + .035, GUARD_WOOD)
+        builder.add_prism(0.0, GATE_Z, geometry["tower_floor"] - .04, geometry["tower_floor"],
+                          geometry["horizontal"] * 8.0, geometry["horizontal"] * 8.0, 8, GUARD_WOOD, cap_top=True)
+    add_gate_crown(builder, geometry, lod)
 
 
 def build_lod(data: dict, lod: int) -> MeshBuilder:
     b = MeshBuilder()
     steps = 26 if lod == 0 else (16 if lod == 1 else 6)
     add_ground_grid(b, data, steps)
-    add_ring_and_bridge(b, data, lod)
-    trees = data["trees"] if lod < 2 else data["trees"][:12]
+    add_ring(b, data, lod)
+    add_bridge(b, lod)
+    add_gate(b, data, lod)
+    trees = data["trees"] if lod < 2 else data["trees"][:8]
     for t in trees:
         v = anchor_val(t["id"])
         by = ground_height(data, t["bx"], t["bz"])
@@ -499,7 +694,9 @@ def main() -> int:
 
     data = load_lorien_data(world_dir)
     fp = input_fingerprint()
-    extras = {"lorien_small_fingerprint": fp, "trees": len(data["trees"])}
+    extras = {"lorien_small_fingerprint": fp, "trees": len(data["trees"]),
+              "gate_platforms": sorted(p["room"] for p in data["gate"]["platforms"]),
+              "gate_tower": data["gate"]["tower"]}
     r0 = write_glb(out_dir / "lorien.glb", build_lod(data, 0), extras)
     r1 = write_glb(out_dir / "lorien_LOD1.glb", build_lod(data, 1), extras)
     r2 = write_glb(out_dir / "lorien_LOD2.glb", build_lod(data, 2), extras)

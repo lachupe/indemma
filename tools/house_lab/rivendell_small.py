@@ -28,6 +28,14 @@ WINDOW_GLOW = np.array([0.76, 0.67, 0.46], dtype=np.float64)
 GARDEN_GREEN = np.array([0.38, 0.46, 0.30], dtype=np.float64)
 IVY_GREEN = np.array([0.31, 0.40, 0.25], dtype=np.float64)
 TREE_DARK = np.array([0.24, 0.34, 0.22], dtype=np.float64)
+GLASS_PALETTE = tuple(np.array(rgb, dtype=np.float64) for rgb in (
+    (0.50, 0.73, 0.76), (0.43, 0.65, 0.70), (0.59, 0.78, 0.80),
+))
+OBSERVATORY_CENTRE = (-0.35, 0.0)
+OBSERVATORY_HALF = 0.8
+OBSERVATORY_FLOOR = 2.22
+OBSERVATORY_Y_SCALE = 0.19
+OBSERVATORY_ROOF = ROOT / "data/house_kit/elven_roofs.json"
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -37,7 +45,12 @@ def srgb_hex(code: str) -> np.ndarray:
 
 def input_fingerprint() -> str:
     source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
-    return hashlib.sha256(b"rivendell-small-v2\n" + source).hexdigest()
+    roof = json.dumps(observatory_plan(), sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(b"rivendell-small-v3\n" + source + roof).hexdigest()
+
+
+def observatory_plan() -> dict:
+    return json.loads(OBSERVATORY_ROOF.read_text(encoding="utf-8"))["roofs"]["8058"]
 
 
 class MeshBuilder:
@@ -288,14 +301,152 @@ def add_windows(
             b.add_box(cx - hw, y0, z_face + dz, cx + hw, y1, z_face, WINDOW_GLOW, TIMBER)
 
 
+def add_main_house_roofs(b: MeshBuilder, z_south: float, detail: int) -> None:
+    x, z = OBSERVATORY_CENTRE
+    half = OBSERVATORY_HALF
+    b.add_elven_roof(x + half, -1.65, 2.65, z_south, 2.22, 3.85, 0.25, ROOF_TILE, ROOF_RIDGE, True, detail == 0)
+    for z0, z1 in ((-1.65, z - half), (z + half, z_south)):
+        b.add_elven_roof(-1.15, z0, x + half, z1, 2.22, 2.72, 0.13, ROOF_TILE, ROOF_RIDGE, True, False)
+
+
+def add_observatory(b: MeshBuilder, detail: int) -> None:
+    plan = observatory_plan()
+    centre_x, centre_z = OBSERVATORY_CENTRE
+    half = OBSERVATORY_HALF
+    cross = 2 * half / (plan["size"][0] * 16)
+    rise = OBSERVATORY_Y_SCALE
+    scale = np.array([cross, rise, cross])
+    at = np.array([centre_x, OBSERVATORY_FLOOR, centre_z])
+    wall_top = OBSERVATORY_FLOOR + plan["wall_top"] * rise
+    b.add_box(centre_x - half, OBSERVATORY_FLOOR, centre_z - half,
+              centre_x + half, wall_top, centre_z + half, WALL_CREAM, WALL_SHADE)
+    if detail < 2:
+        add_windows(b, centre_x - half, centre_x + half, centre_z + half, OBSERVATORY_FLOOR + 0.19, wall_top - 0.14, 3, True)
+        add_windows(b, centre_x - half, centre_x + half, centre_z - half, OBSERVATORY_FLOOR + 0.19, wall_top - 0.14, 3, False)
+
+    def colour(row: dict) -> np.ndarray:
+        if row["material"] == "clear_glass":
+            sector = int(row["key"].rsplit("-", 1)[1])
+            return GLASS_PALETTE[sector % len(GLASS_PALETTE)]
+        return srgb_hex(row.get("colour", "efe2c6"))
+
+    def points_of(row: dict) -> np.ndarray:
+        return (np.asarray(row["points"]) + np.asarray(row["origin"])) * scale + at
+
+    def face(points: np.ndarray, indices: list[int], paint: np.ndarray) -> None:
+        for i in range(1, len(indices) - 1):
+            b.add_tri(points[indices[0]], points[indices[i]], points[indices[i + 1]], paint)
+
+    def outer_face(points: np.ndarray, indices: list[int], paint: np.ndarray) -> None:
+        polygon = points[indices]
+        middle = polygon.mean(axis=0)
+        outward = middle - np.array([centre_x, wall_top, centre_z])
+        normal = np.cross(polygon[1] - polygon[0], polygon[2] - polygon[0])
+        if float(np.dot(normal, outward)) < 0:
+            indices = list(reversed(indices))
+        face(points, indices, paint)
+
+    rows = {row["key"]: row for row in plan["placements"]}
+    if detail == 2:
+        b.add_box(centre_x - half, wall_top, centre_z - half,
+                  centre_x + half, wall_top + 0.42 * rise, centre_z + half, srgb_hex("efe2c6"), srgb_hex("c6eaca"))
+    for key, row in rows.items():
+        paint = colour(row)
+        if row["shape"] == "box":
+            if detail == 2 and not key.startswith("dome/finial"):
+                continue
+            if detail == 2 and key == "dome/finial-base":
+                continue
+            midpoint = np.asarray(row["origin"]) * scale + at
+            radius = np.asarray(row["size"]) * scale * 0.5
+            if key == "dome/finial-spire":
+                radius[[0, 2]] = np.maximum(radius[[0, 2]], 0.025)
+            lo, hi = midpoint - radius, midpoint + radius
+            if detail == 2 and key == "dome/finial-spire":
+                base = rows["dome/finial-base"]
+                lo[1] = OBSERVATORY_FLOOR + (base["origin"][1] - base["size"][1] * 0.5) * rise
+            b.add_box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], paint)
+            continue
+        if detail == 2:
+            if key.startswith(("infill/", "dome/ring-")):
+                continue
+            sector = int(key.rsplit("-", 1)[1])
+            if sector % 2:
+                continue
+            if key.startswith(("dome/glass-", "dome/crown-", "drum/")):
+                next_row = rows[key.rsplit("-", 1)[0] + f"-{sector + 1}"]
+                p = points_of(row)
+                q = points_of(next_row)
+                merged = np.stack((p[0], q[1], q[2], p[3]))
+                outer_face(merged, [0, 1, 2, 3], paint)
+                continue
+        points = points_of(row)
+        if key.startswith("dome/rib-"):
+            for start in (0, 2, 4, 6):
+                midpoint = (points[start] + points[start + 1]) * 0.5
+                relative = points[start:start + 2] - midpoint
+                distance = float(np.linalg.norm(relative[0]))
+                if distance > 0.0:
+                    points[start:start + 2] = midpoint + relative * (max(distance, 0.016 if detail < 2 else 0.026) / distance)
+        if detail == 0 and row["material"] != "clear_glass":
+            for indices in row["faces"]:
+                face(points, indices, paint)
+        else:
+            outer_face(points, row["faces"][0], paint)
+
+
+def add_painted_arch(b: MeshBuilder, detail: int) -> None:
+    centre, z = -2.0, 1.35
+    spring, floor = 1.03, 0.52 if detail == 0 else 0.38
+    inner, outer = 0.48, 0.58
+    inner_rise, outer_rise = 0.43, 0.53
+    z0, z1 = z - 0.075, z + 0.075
+    for side in (-1, 1):
+        x0, x1 = sorted((centre + side * inner, centre + side * outer))
+        b.add_box(x0, floor, z0, x1, spring, z1, WALL_CREAM, STONE_PLINTH)
+    count = (12, 6, 3)[detail]
+    for i in range(count):
+        a, c = math.pi * i / count, math.pi * (i + 1) / count
+        def point(angle: float, radius: float, height: float, depth: float) -> np.ndarray:
+            return np.array([centre + radius * math.cos(angle), spring + height * math.sin(angle), depth])
+        a0, c0 = point(a, outer, outer_rise, z0), point(c, outer, outer_rise, z0)
+        ai0, ci0 = point(a, inner, inner_rise, z0), point(c, inner, inner_rise, z0)
+        a1, c1 = point(a, outer, outer_rise, z1), point(c, outer, outer_rise, z1)
+        ai1, ci1 = point(a, inner, inner_rise, z1), point(c, inner, inner_rise, z1)
+        paint = WALL_CREAM if i % 2 == 0 else srgb_hex("b8ad8c")
+        b.add_quad(a1, c1, ci1, ai1, paint)
+        b.add_quad(ai0, ci0, c0, a0, paint)
+        b.add_quad(a0, c0, c1, a1, WALL_SHADE)
+        b.add_quad(ai1, ci1, ci0, ai0, TIMBER)
+    if detail < 2:
+        b.add_box(centre - 0.12, spring + outer_rise - 0.08, z1, centre + 0.12, spring + outer_rise + 0.08, z1 + 0.018,
+                  srgb_hex("cfd1cd"), srgb_hex("e0e0d9"))
+
+
+def add_east_colonnade(b: MeshBuilder, detail: int) -> None:
+    b.add_box(4.95, 0.44, -0.85, 5.30, 0.60, 0.65, STONE_PLINTH, BRIDGE_STONE)
+    for z in (-0.75, -0.10, 0.55):
+        if detail == 0:
+            b.add_box(5.12, 0.60, z - 0.08, 5.28, 0.69, z + 0.08, WALL_SHADE, WALL_CREAM)
+            b.add_box(5.155, 0.69, z - 0.045, 5.245, 1.59, z + 0.045, WALL_CREAM, WALL_CREAM)
+            b.add_box(5.12, 1.59, z - 0.08, 5.28, 1.68, z + 0.08, WALL_SHADE, WALL_CREAM)
+        else:
+            b.add_box(5.14, 0.60, z - 0.06, 5.26, 1.68, z + 0.06, WALL_CREAM)
+    b.add_box(5.1, 1.68, -0.85, 5.30, 1.84, 0.65, WALL_CREAM, TIMBER)
+
+
 def build_lod0() -> MeshBuilder:
     b = MeshBuilder()
 
     b.add_box(-3.0, 0.0, -2.1, 5.3, 0.36, 2.0, STONE_PLINTH, GARDEN_GREEN)
-    b.add_box(-2.9, 0.36, 1.72, 5.2, 0.56, 1.98, STONE_PLINTH, BRIDGE_STONE)
+    b.add_box(-2.9, 0.36, 1.72, -2.51, 0.56, 1.98, STONE_PLINTH, BRIDGE_STONE)
+    b.add_box(-1.49, 0.36, 1.72, 5.2, 0.56, 1.98, STONE_PLINTH, BRIDGE_STONE)
     b.add_box(-2.6, 0.36, -1.9, 4.9, 0.44, 1.72, STONE_PLINTH, BRIDGE_STONE * 0.96)
     b.add_box(2.5, 0.36, 1.15, 5.1, 0.54, 1.72, STONE_PLINTH, GARDEN_GREEN)
     b.add_box(-2.85, 0.36, 0.95, -1.05, 0.52, 1.72, STONE_PLINTH, GARDEN_GREEN)
+    b.add_box(-2.48, 0.36, 1.79, -1.52, 0.46, 1.85, STONE_PLINTH, BRIDGE_STONE)
+    b.add_box(-2.48, 0.36, 1.72, -1.52, 0.49, 1.79, STONE_PLINTH, BRIDGE_STONE)
+    b.add_box(-2.48, 0.52, 0.95, -1.52, 0.54, 1.72, STONE_PLINTH, BRIDGE_STONE)
 
     b.add_box(-1.15, 0.44, -1.65, 2.65, 2.25, 0.95, WALL_CREAM, WALL_SHADE)
     b.add_box(-1.22, 1.32, -1.70, 2.72, 1.44, 1.00, TIMBER, TIMBER)
@@ -311,15 +462,14 @@ def build_lod0() -> MeshBuilder:
         px = -1.05 + i * (3.60 / 5.0)
         b.add_box(px - 0.07, 0.62, 1.50, px + 0.07, 1.28, 1.64, WALL_CREAM, WALL_CREAM)
         b.add_box(px - 0.06, 1.42, 1.51, px + 0.06, 2.16, 1.63, WALL_CREAM, WALL_CREAM)
-    b.add_elven_roof(-1.15, -1.65, 2.65, 1.66, 2.22, 3.85, 0.42, ROOF_TILE, ROOF_RIDGE, True, True)
+    add_main_house_roofs(b, 1.66, 0)
+    add_observatory(b, 0)
 
     b.add_box(2.50, 0.44, -1.45, 5.00, 1.85, 1.10, WALL_CREAM * 0.98, WALL_SHADE)
     b.add_box(2.46, 1.18, -1.49, 5.04, 1.28, 1.14, TIMBER, TIMBER)
     add_windows(b, 2.65, 4.85, 1.10, 0.65, 1.06, 3, True)
     add_windows(b, 2.65, 4.85, 1.10, 1.38, 1.74, 3, True)
-    b.add_box(4.95, 0.44, -0.85, 5.30, 0.60, 0.65, STONE_PLINTH, BRIDGE_STONE)
-    for pz in (-0.75, -0.10, 0.55):
-        b.add_box(5.14, 0.60, pz - 0.06, 5.26, 1.68, pz + 0.06, WALL_CREAM, WALL_CREAM)
+    add_east_colonnade(b, 0)
     b.add_elven_roof(2.50, -1.45, 5.26, 1.10, 1.82, 3.05, 0.34, ROOF_DARK, ROOF_TILE, False, True)
 
     b.add_box(-2.85, 0.44, -1.40, -1.05, 1.80, 0.92, WALL_CREAM * 0.98, WALL_SHADE)
@@ -336,6 +486,7 @@ def build_lod0() -> MeshBuilder:
     b.add_elven_roof(2.25, -2.95, 3.15, -1.75, 2.02, 2.88, 0.24, ROOF_DARK, ROOF_TILE, True, False)
 
     b.add_bridge(-2.00, 0.44, 1.85, 11.55, 0.42, 1.25, 0.36, 0.92, 14)
+    add_painted_arch(b, 0)
 
     for tx, ty, tz, r, h, c in (
         (-2.65, 0.44, -2.05, 0.48, 1.45, TREE_DARK),
@@ -343,7 +494,6 @@ def build_lod0() -> MeshBuilder:
         (3.65, 0.85, -2.45, 0.52, 1.55, TREE_DARK),
         (4.65, 0.55, -2.05, 0.48, 1.35, IVY_GREEN),
         (4.55, 0.54, 1.45, 0.38, 0.95, GARDEN_GREEN),
-        (-2.55, 0.52, 1.35, 0.36, 0.85, GARDEN_GREEN),
         (-0.85, 0.85, -3.15, 0.45, 1.35, TREE_DARK),
     ):
         b.add_tree_tuft(tx, ty, tz, r, h, c, 6)
@@ -355,8 +505,10 @@ def build_lod1() -> MeshBuilder:
     b = MeshBuilder()
     b.add_box(-3.0, 0.0, -2.1, 5.3, 0.38, 2.0, STONE_PLINTH, GARDEN_GREEN)
     b.add_box(-1.15, 0.38, -1.65, 2.65, 2.25, 1.55, WALL_CREAM, WALL_SHADE)
-    b.add_elven_roof(-1.15, -1.65, 2.65, 1.55, 2.22, 3.85, 0.40, ROOF_TILE, ROOF_RIDGE, True, True)
-    b.add_box(2.50, 0.38, -1.45, 5.15, 1.85, 1.10, WALL_CREAM * 0.98, WALL_SHADE)
+    add_main_house_roofs(b, 1.55, 1)
+    add_observatory(b, 1)
+    b.add_box(2.50, 0.38, -1.45, 5.00, 1.85, 1.10, WALL_CREAM * 0.98, WALL_SHADE)
+    add_east_colonnade(b, 1)
     b.add_elven_roof(2.50, -1.45, 5.15, 1.10, 1.82, 3.05, 0.32, ROOF_DARK, ROOF_TILE, False, False)
     b.add_box(-2.85, 0.38, -1.40, -1.05, 1.80, 0.92, WALL_CREAM * 0.98, WALL_SHADE)
     b.add_elven_roof(-2.85, -1.40, -1.05, 0.92, 1.78, 2.95, 0.32, ROOF_TILE * 0.96, ROOF_RIDGE, False, False)
@@ -364,6 +516,7 @@ def build_lod1() -> MeshBuilder:
     b.add_box(-0.35, 1.15, -3.15, 2.15, 2.45, -1.65, WALL_CREAM, WALL_SHADE)
     b.add_elven_roof(-0.35, -3.15, 2.15, -1.65, 2.42, 3.55, 0.30, ROOF_TILE, ROOF_RIDGE, True, False)
     b.add_bridge(-2.00, 0.44, 1.85, 11.55, 0.42, 1.25, 0.36, 0.92, 8)
+    add_painted_arch(b, 1)
     for tx, ty, tz, r, h, c in (
         (-2.65, 0.44, -2.05, 0.48, 1.45, TREE_DARK),
         (-1.45, 0.85, -2.85, 0.55, 1.65, IVY_GREEN),
@@ -377,13 +530,15 @@ def build_lod2() -> MeshBuilder:
     b = MeshBuilder()
     b.add_box(-3.0, 0.0, -2.1, 5.3, 0.38, 2.0, STONE_PLINTH, GARDEN_GREEN)
     b.add_box(-1.15, 0.38, -1.65, 2.65, 2.25, 1.55, WALL_CREAM, WALL_SHADE)
-    b.add_elven_roof(-1.15, -1.65, 2.65, 1.55, 2.22, 3.85, 0.38, ROOF_TILE, ROOF_RIDGE, True, False)
+    add_main_house_roofs(b, 1.55, 2)
+    add_observatory(b, 2)
     b.add_box(2.50, 0.38, -1.45, 5.15, 1.85, 1.10, WALL_CREAM, WALL_SHADE)
     b.add_elven_roof(2.50, -1.45, 5.15, 1.10, 1.82, 3.05, 0.30, ROOF_DARK, ROOF_TILE, False, False)
     b.add_box(-2.85, 0.38, -1.40, -1.05, 1.80, 0.92, WALL_CREAM, WALL_SHADE)
     b.add_elven_roof(-2.85, -1.40, -1.05, 0.92, 1.78, 2.95, 0.30, ROOF_TILE, ROOF_RIDGE, False, False)
     b.add_box(-0.35, 0.38, -3.15, 2.15, 2.45, -1.65, WALL_CREAM, ROOF_TILE)
     b.add_bridge(-2.00, 0.44, 1.85, 11.55, 0.42, 1.25, 0.36, 0.92, 5)
+    add_painted_arch(b, 2)
     return b
 
 
