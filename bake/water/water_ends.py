@@ -95,9 +95,9 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
         points = strip_across(land.shape, box, plate, side, open_at.get((rid, side), ()))
         if points is None:
             continue
-        whole = bank_ways.share(points[1], points[0], doc.get("open_ways"), box) >= 1.0
-        strip = land[points][whole]
-        held = float((strip.astype(np.float32) >= level + bank - step_of(level + bank)).mean()) if strip.size else 1.0
+        on_way = bank_ways.share(points[1], points[0], doc.get("open_ways"), box) < 1.0
+        strip = land[points]
+        held = float(((strip.astype(np.float32) >= level + bank - step_of(level + bank)) | on_way).mean()) if strip.size else 1.0
         if held < share:
             out["bank"].append((rid, side, held))
         if hroom is not None:
