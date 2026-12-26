@@ -10,12 +10,13 @@ verification: {"visual": "At 1911 the dirt road shows single puddles with closed
 topic_plan: "self"
 fast_check: "test_land_shader.py"
 deep_check: "shader_compile_smoke"
-implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
 stage: "in-progress"
 branch: "fix/road-puddles-1226"
 worktree: "mume3d-216-p2"
 stage_note: "Shader change built, pictures next"
 assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "fix/road-puddles-1226", "started": "2026-12-26T02:31:44Z"}
+implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
+review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "0790c25582bc", "verdict": "land", "check": ["shader_compile_smoke"], "remaining": "No test sees the veins; the look is proven by pictures and sampling. Mud, stony and ruined ways are sampled only, not drawn.", "source": "storage/topics/shaders-1221/puddles/review.md", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
 ---
 
 # FIX.1771 — Puddles on dirt roads are drawn as a net of thin veins (Hobbiton 1911)
@@ -48,3 +49,15 @@ Cause: way_look() cut the pools from the noise's third channel, which is a net o
 Updated: 2026-12-26 (Europe/Berlin)
 Implemented: fix/road-puddles-1226
 Validation: size 5,752 / 5,564 / 5,584; pictures to come
+
+## Independent review 2026-12-26 · 0790c25582bc · independent reviewer (fresh context)
+
+- reviewer: independent reviewer (fresh context)
+- model: opus
+- day: 2026-12-26
+- sha: 0790c25582bc
+- verdict: land
+- check: shader_compile_smoke
+- remaining: No test sees the veins; the look is proven by pictures and sampling. Mud, stony and ruined ways are sampled only, not drawn.
+- source: storage/topics/shaders-1221/puddles/review.md
+- recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
