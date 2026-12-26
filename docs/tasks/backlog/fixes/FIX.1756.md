@@ -15,7 +15,7 @@ branch: "claude/fix-1756-1802-under-doorways-50fdd9"
 worktree: "fix-1756-1802-under-doorways-50fdd9"
 assignment: {"session": "64b7a994-05e7-4325-9ca1-d27dbb25f694", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1756-1802-under-doorways-50fdd9", "branch": "claude/fix-1756-1802-under-doorways-50fdd9", "started": "2026-12-26T08:46:50Z"}
 implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-26", "sha": "9d9382f58a", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "Acceptance 2: what stands behind the 254 level-side ways elsewhere is not verified; 116597 west and east cut no hole in the shown copy.", "source": "<storage>/bugfix-1226/review-1756-9d9382f58a.md", "holders": ["indemma-reviewer"], "topic": {}, "recorded_by": "64b7a994-05e7-4325-9ca1-d27dbb25f694"}
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "ebab3a0c3d5f", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "11719 E to deathtrap 11720 open on a level side; 7 deathtrap sides unnamed; 83 cave shell open mouths (797 N) unchecked; test does not guard level sides", "source": "<storage>/bugfix-1226/review-1756-ebab3a0c3d.md", "holders": ["indemma-reviewer", "fresh Opus subagent"], "topic": {}, "recorded_by": "64b7a994-05e7-4325-9ca1-d27dbb25f694"}
 ---
 
 # FIX.1756 — A doorway underground opens onto nothing: 116587 north and 38534 south show a black gap
@@ -58,3 +58,16 @@ Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics
 ## Note 2026-12-26
 
 26 Dec, pushed, not closed: fix/1756-doorway-onto-nothing-1226 @ 9d9382f58a (on 1225j). Review HOLD on acceptance 2: 254 level-side ways unverified; 116597 W and E cut no hole in the shown copy. The Fixes trailer at 871a899ff8 must not reach the landing.
+
+## Independent review 2026-12-26 · ebab3a0c3d5f · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: opus
+- day: 2026-12-26
+- sha: ebab3a0c3d5f
+- verdict: hold
+- check: face_opening_smoke
+- remaining: 11719 E to deathtrap 11720 open on a level side; 7 deathtrap sides unnamed; 83 cave shell open mouths (797 N) unchecked; test does not guard level sides
+- source: <storage>/bugfix-1226/review-1756-ebab3a0c3d.md
+- holders: indemma-reviewer, fresh Opus subagent
+- recorded_by: 64b7a994-05e7-4325-9ca1-d27dbb25f694
