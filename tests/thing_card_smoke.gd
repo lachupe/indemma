@@ -474,7 +474,7 @@ func in_the_game() -> void:
 	check(app.combat.targets.shown == ORC2 and card.up() and card.kind == ThingCard.FIGURE and card.key == ORC2 and card.visible and people.picked == ORC2,
 		"a click on a figure in the scene picks it and opens its card: %s" % [changes])
 	check(link.sent.is_empty(), "opening a card sends nothing: %s" % [link.sent])
-	var orc_words: PackedStringArray = PackedStringArray(["Examine", "Ask", "Say", "Nod", "Group"]) + MARKS
+	var orc_words: PackedStringArray = PackedStringArray(["Examine", "Ask", "Say", "Nod", "Follow Big orc", "Group"]) + MARKS
 	check(card.text().split("\n").slice(0, 2) == PackedStringArray(["A big orc", "Resting"]) and card.text().ends_with("A big orc is resting here.")
 		and read(card.verbs) == orc_words,
 		"it reads as the hover card does, MUME's sentence last, and has the creature's verbs: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
@@ -496,11 +496,15 @@ func in_the_game() -> void:
 	var rows: Array = []
 	for index: int in range(card.buttons.size()):
 		rows.append(roundi(card.buttons[index].get_global_rect().position.y))
-	check(rows[0] == rows[1] and rows[1] == rows[2] and rows[2] == rows[3] and rows[4] > rows[3] and rows[4] == rows[5] and rows[5] == rows[6],
+	var verb_rows: Array = rows.slice(0, rows.size() - MARKS.size())
+	var mark_rows: Array = rows.slice(verb_rows.size())
+	var flowed: Array = verb_rows.duplicate()
+	flowed.sort()
+	check(verb_rows == flowed and verb_rows[0] == verb_rows[1] and mark_rows.min() == mark_rows.max() and mark_rows[0] > verb_rows[-1],
 		"Examine first in a row with the other verbs, no row forced for it (FIX.776 T1), the marks in a row under them: %s" % [rows])
 	check(card.lead_verb() == -1 and card.button_of(&"examine").get_meta(HudStyle.ROLE, &"") != &"primary",
 		"a card whose first verb is Examine lights none")
-	check(card.buttons[4].get_theme_color("font_color") == HudStyle.ink(null, ThingCard.MARK_TOKEN) and card.buttons[0].get_theme_color("font_color") == HudStyle.ink(null, &"text"),
+	check(card.buttons[verb_rows.size()].get_theme_color("font_color") == HudStyle.ink(null, ThingCard.MARK_TOKEN) and card.buttons[0].get_theme_color("font_color") == HudStyle.ink(null, &"text"),
 		"and the marks' row is the dimmer")
 	var taken: Rect2 = card.card.get_global_rect()
 	var subject: Rect2 = card.subject_rect()

@@ -311,6 +311,7 @@ func the_flat_state() -> void:
 	check(strip.visible, "and back with the character")
 
 func the_chain() -> void:
+	var sent_before: int = panel.sends
 	say("Group.Set", [GANDALF, TESTER])
 	say("Room.Chars.Set", [
 		{"id": 21, "name": "*Gandalf*", "type": "ally", "fighting": 8},
@@ -330,7 +331,7 @@ func the_chain() -> void:
 	for press: int in range(5):
 		clock_now += 0.1
 		mashed.append_array(click(strip.cells[0]))
-	check(mashed.is_empty() and panel.sends == 1, "clicks while it waits do nothing: %s" % [mashed])
+	check(mashed.is_empty() and panel.sends == sent_before + 1, "clicks while it waits do nothing: %s" % [mashed])
 	say("Char.Vitals", {"position": "sitting"})
 	check(panel.pending.is_empty() and large_text() == "Stand", "MUME answers (sitting): the ranking is taken afresh: '%s'" % large_text())
 	check(click(strip.cells[0]) == ["stand"] and waiting_cell(), "the next click sends `stand`")
@@ -341,7 +342,7 @@ func the_chain() -> void:
 		"the next click sends `assist gandalf`, through the fight line's own wait")
 	check(click(strip.cells[0]).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the panel nor the Assist button sends again")
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
-	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == 3, "MUME answers (an opponent): three clicks, three commands")
+	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == sent_before + 3, "MUME answers (an opponent): three clicks, three commands")
 
 func the_fight_action() -> void:
 	director.targets.select(8)
