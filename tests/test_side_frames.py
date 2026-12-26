@@ -722,6 +722,22 @@ class KitWalls(unittest.TestCase):
                 self.assertTrue(any(foot >= 4.0 for foot, _ in feet), (sky, key, feet))
                 self.assertEqual(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), own_course, (sky, key, feet))
 
+    def test_an_underground_room_below_a_higher_rooms_wall_has_a_wall_on_its_own_floor(self):
+        table, facts = house_frame(floors={"h0r2": 4.6})
+        rooms = table["frames"][HOUSE]["rooms"]
+        rooms["up"] = [199 - 0.5, 80 - 0.5, 1.0, 1.0, 0, 4.6, 1.0, "kkkk"]
+        facts["up"] = fact("INDOORS")
+        for row in rooms.values():
+            row.append("underground")
+        west = next(e for e in table["edges"] if e["key"] == "h0r0:west|")
+        table["edges"].remove(west)
+        table["edges"].append(dict(west, key="rest:east/up#0", a="up"))
+        framed = laid(table, facts)
+        walls = [p for ps in kit_pieces(framed).values() for p in ps if p.role == sk.KIT]
+        line = sp.plan_to_world((199.5, 79.5))[0]
+        feet = sorted({(round(p.z, 2), round(p.z + p.h, 2)) for p in walls if abs(p.x - line) <= 0.6})
+        self.assertTrue(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), feet)
+
     def test_a_room_stacked_over_another_has_its_walls_on_its_own_floor(self):
         # FEAT.67 S3.4 C1b: two rooms drawn in one cell and storey a wall's height apart (Rivendell's 110120 over 119851) each get their sides,
         # each on its own floor: the upper's walls stood on the lower floor, under the upper's, and the platform was open on three sides.
