@@ -63,8 +63,8 @@ class CornerTieShellRock(unittest.TestCase):
         in_kept = np.ix_((py >= ky0) & (py <= ky1), (px >= kx0) & (px <= kx1))
         self.assertTrue(np.all(land.kind[in_kept] == fl.ROOM), "kept room floor was overwritten by shell")
 
-    def test_on_a_surface_storey_the_shell_owns_only_what_it_draws(self):
-        for sky, far_is_shell in (("open", False), ("underground", True)):
+    def test_beside_other_rooms_the_shell_owns_only_what_it_draws(self):
+        for sky in ("open", "underground"):
             rows = {
                 "shell": make_row(0, 0),
                 "far": make_row(12, 0, sky=sky),
@@ -75,7 +75,12 @@ class CornerTieShellRock(unittest.TestCase):
             apart = shell_rock.distance({"shell": (x0, y0, x1, y1)}, ["shell"], px, py)
             own = plane.planes[0]
             self.assertTrue(own[apart <= shell_rock.DRAWN_REACH].all(), "the rock the shell draws is not its own")
-            self.assertEqual(bool(own[(apart > 1.0) & (px[None, :] < x0)].any()), far_is_shell, sky)
+            self.assertFalse(bool(own[apart > shell_rock.DRAWN_REACH].any()), "rock neither the shell nor the surround draws: " + sky)
+
+    def test_alone_underground_the_shell_owns_the_whole_window(self):
+        rows = {"one": make_row(0, 0), "two": make_row(12, 0)}
+        plane = fl.shell_plane(rows, {"one", "two"})
+        self.assertTrue(bool(plane.planes[0].all()))
 
 
 if __name__ == "__main__":

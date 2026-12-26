@@ -33,6 +33,7 @@ from bake.ways import (  # noqa: E402
     placed_ways,
     room_clear,
     way_lean,
+    way_records,
     way_refusals,
 )
 
@@ -575,6 +576,17 @@ class Anchor(unittest.TestCase):
         self.assertEqual(list(other["ground_route"][0]), [-12.0, 0.0, 0.0])
         self.assertEqual(list(anchor["ground_route"][0]), [12.0, 2.0, 0.0])
 
+    def test_a_stretched_rooms_end_and_route_are_written_in_the_rooms_own_frame(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0), "size": (2.0, 4.0)}, "2": {"cell": (3, 0, 0)}})
+        way = {"a": (4.0, 0.0, -8.0), "b": (40.0, 2.0, -8.0), "lo": "1", "hi": "2", "piece": "steps", "builder": "1", "rise": 2.0,
+               "profile": [(4.0, 0.0, -8.0), (40.0, 2.0, -8.0)]}
+        anchor = ground_anchor.anchor_for(laid, "1", way)
+        frame = way_records.RoomFrame.of(laid, "1")
+        foot = anchor["ground_route"][-1]
+        for name, spot in (("spot", frame.in_plan(anchor["at"])), ("route", frame.in_plan((foot[0], -foot[2])))):
+            self.assertAlmostEqual(spot[0], 4.0, delta=0.05, msg=name)
+            self.assertAlmostEqual(spot[1], 8.0, delta=0.05, msg=name)
+
     def test_a_ladder_up_the_land_is_held_by_its_face_turned_away_from_it(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}})
         way = {"a": (0.0, 0.0, 0.0), "b": (4.0, 6.0, 0.0), "piece": "ladder", "stages": []}
@@ -842,6 +854,17 @@ class StairsBesideAPassage(unittest.TestCase):
         lines = way_refusals.refused(ends, exits, {"1"})
         self.assertEqual(len(lines), 1)
         self.assertRegex(lines[0], "^room 1: its way down .* room 1 climbs")
+
+
+class Builder(unittest.TestCase):
+    def test_a_hillside_way_is_built_from_its_lower_end_whichever_room_that_is(self):
+        exits = {"1": {"down": ["2"]}, "2": {"up": ["1"]}}
+        for floors, lower in (({"1": 1.0, "2": 0.0}, "2"), ({"1": 0.0, "2": 1.0}, "1")):
+            laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 1, 0)}})
+            with mock.patch.object(laid, "side_on_slope", return_value=1), \
+                    mock.patch.object(laid, "floor_at", side_effect=lambda rid, x, y, floors=floors: floors[rid]):
+                way = ground_plan.plan(ways_of(laid, exits), "1", "2")
+            self.assertEqual((way["chosen_by"], way["builder"]), ("hillside", lower))
 
 
 if __name__ == "__main__":

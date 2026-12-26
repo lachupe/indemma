@@ -1188,7 +1188,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     if people is None:
         raise ValueError("building fronts: no people (the people step's file, the bake's --people)")
     from bake.planes import mouth_land as ml
-    from bake.planes import entrance_fronts
+    from bake.planes import entrance_fronts, small_seats
     culture = functools.partial(people_of_front, people)
     frames = world.parsed("edges.json.gz").get("frames") if world.exists("edges.json.gz") else {}
     storeys = entrance_fronts.levels(frames)
@@ -1245,8 +1245,14 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     houses = house_faults.house_rects((surface.get("house_pads") or {}).get("list") or (), built)
     rows = lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites, front_doors, desolation.states(desolation.record()[0]),
                    class_wet(classes, fine.shape), water.get("decks") or {}, houses, people, aloft_fronts.frames(heights.get("fixed")))
+    for r in rows:
+        for j, a, b in r.get("footprint") or ():
+            held[j, a:b] = True
+    markers = small_seats.lay(edges, plates, fine, box, wet, cores, corridors, held)
     rows, unseated = entrance_fronts.split_unseated(rows)
     doc = write(world.load(ml.SEATS), rows)
+    doc["markers"] = markers
+    doc["laid"] = dict(sorted({**doc["laid"], **{k: r.pop("laid") for k, r in markers.items() if r.get("laid")}}.items()))
     doc["entrances"] = entrance_fronts.table(edges)
     doc["entrance_unseated"] = unseated
     world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)

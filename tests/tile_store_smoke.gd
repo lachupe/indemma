@@ -201,6 +201,8 @@ func decodes_what_python_packed(folder: String) -> void:
 	check(worker.size() == 1 and ((worker[0] as Dictionary)[TileStore.GEOMETRY]["batches"] as Array).size() == got.size(), "a worker reads and decodes the tile")
 
 func check_room_reads(store: TileStore, row: Array, tile: Dictionary) -> void:
+	if OS.has_feature("linux") and OS.has_feature("x86_64") and not OS.has_feature("web"):
+		check(BandBodies.native() != null, "the native library is not usable: %s (tools/build_native.sh, tools/worktree_setup.sh)" % BandBodies.native_missing())
 	var tags: Array[int] = [TileStore.RECORDS_ONLY, TileStore.PLACEMENTS]
 	for first: bool in [true, false]:
 		var key: String = str(first)

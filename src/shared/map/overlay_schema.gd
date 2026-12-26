@@ -149,7 +149,7 @@ const MATERIAL_TONES: Array[String] = ["pale", "dark", "grey", "red", "warm", "g
 const MATERIAL_CULTURES: Array[String] = ["dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit",
 	"orcish", "trollish"]
 const MATERIAL_STATES: Array[String] = ["ruined", "forgotten", "abandoned", "neglected", "worn", "defiled"]
-const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road"]
+const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road", "named"]
 const MATERIAL_ROOFS: Array[String] = ["timber", "stone"]
 const ENVIRONMENTS: Array[String] = ["interior", "outdoor"]
 const SKY_NAMES: Array[String] = ["open", "roofed", "underground"]

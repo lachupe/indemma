@@ -480,6 +480,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				var drawn: Array[PackedFloat32Array] = RoomFloor.drawn_relief(catalogue, id)
 				if not drawn.is_empty():
 					hole["drawn_relief"] = drawn
+			if bool(state["land"]) and known and overlay != null:
+				var doorways: Array[Dictionary] = LandDoorways.of(catalogue, id, rect, floor_y)
+				if not doorways.is_empty():
+					hole["doorways"] = doorways
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true
