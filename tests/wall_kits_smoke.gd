@@ -41,6 +41,10 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"bree_blind": Vector3(4.2, 4.15, 1.28),
 	"bree_board": Vector3(4.2, 4.15, 1.28),
 	"bree_board_blind": Vector3(4.2, 4.15, 1.28),
+	"bree_stone": Vector3(4.2, 4.15, 1.28),
+	"bree_stone_blind": Vector3(4.2, 4.15, 1.28),
+	"bree_footed": Vector3(4.2, 4.15, 1.28),
+	"bree_brick": Vector3(4.2, 4.15, 1.28),
 }
 
 var failed: bool = false
