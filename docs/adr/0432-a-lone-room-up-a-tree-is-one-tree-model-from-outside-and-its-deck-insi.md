@@ -20,7 +20,7 @@ From outside it read as a flying platform. Two writers drew the crown.
   by `data/props/aloft_tree.json`, scaled so its platform meets the room's deck. The side canopy lays no leaves round it and its
   deck is hidden.
 - With the figure in that room the model hides and the deck shows (`RoomTrees.show_up`, from `WallFade.update_tree`).
-- Every room up a tree has one crown writer: its tree model, or else the bake's side canopy. The game draws no crown of its own.
+- Every room up a tree has one crown writer: its tree model, or else the bake's side canopy. From inside, see the amendment of 2026-12-26.
 - While the named piece has no row in data/props/imported_pieces.json no room is drawn as a tree model and the rooms keep the
   canopy and the deck, so a requested model drops in by being installed under the name in `data/props/aloft_tree.json`. The
   room facts step and the side stage both take `data/props/aloft_tree.json` as an input and the side stage keys its kept
@@ -42,3 +42,13 @@ place, and the platform is what the figure stands on inside.
 ## Sources
 FIX.1120; data/props/aloft_tree.json; bake/shared/aloft_tree.py; src/runtime/rooms/room_trees.gd; docs/contracts/facts.json
 `tree.aloft_model`.
+
+## Amended 2026-12-26 (MAPEDIT.1536), decided by the user
+On pictures of the new deck with the game's trunk and four boughs: "The platform - i do not really like this side "antennas", lets
+stick to just one central branch?" and "I mean the main branch or main piece of the tree in the middle of the room, that one stays
+and may be bigger fuller and be the ceiling fir the room, if needed - tree goes futher up and covers the sky etc".
+- The game's trunk and boughs are gone. Every room up a tree stands in one whole tree (`RoomTrees.build_tree`,
+  `data/props/deck_tree.json`): its trunk through the deck beside the middle, clear of the stairs and the middle lines, its crown
+  over the room. In a lone room it shows with the deck while the figure is inside.
+- The side canopy stays the leaves round the deck's sides; this crown is the roof. A tree the room's words name is this tree and is
+  not laid again on the boards; a tree a hand stood is kept.
