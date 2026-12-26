@@ -919,3 +919,4 @@ websocket_reconnect_smoke fast
 cave_faces_wait_smoke fast
 rock_held_cut_smoke capture
 hung_ways_smoke map
+house_door_point_smoke map
