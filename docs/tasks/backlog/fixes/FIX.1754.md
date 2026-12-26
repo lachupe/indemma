@@ -51,3 +51,7 @@ Source: storage/topics/bugfixing-1224b/1725-findings.md, "Second look".
 - remaining: A and B land together; after the bake pictures of the five sides; what draws the orange panel at 116587 west is unknown
 - source: storage/topics/bugfixing-1224b/review-independent-1754.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+2026-12-26, world of nb1226 (main b067bc51a2), pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/d*.png. NOT cured at three of the five sides. 96979 east: no masonry at all, one bare smooth brown face over the lava, orange strips at the top edge. 38534 west: the masonry course now stands, but flat brown patches come through it (a star shape left of the middle, points at the floor, shapes over the cornice) and a tall brown slab fills the left corner. 116587 west: masonry stands, but a dark brown panel stands beside the stair and an orange strip shows at the right edge. 5425 east and 37597 south look right. Open: why 96979 east got no lower course although the bake half (91e8a7c83b) is in this world; what draws the patches at 38534 and the panel at 116587.
