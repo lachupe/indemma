@@ -10,11 +10,12 @@ verification: {"scenario": "Each way shows what it leads to: land and sky for a 
 topic_plan: "self"
 fast_check: "way_beyond_smoke once it judges right"
 deep_check: "pictures of one way per group"
-implementers: ["Bugfixing laptop", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 stage: "in-progress"
 branch: "claude/fix-1909-1913-cave-exits-0e0db1"
 worktree: "perf-walk-stalls-1226-6a5891"
 assignment: {"session": "f84ba557-bd72-40c9-9e92-6ef8eaad1623", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/fix-1909-1913-cave-exits-0e0db1", "started": "2026-12-26T18:06:15Z"}
+implementers: ["Bugfixing laptop", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+review: {"reviewer": "Opus reviewer a9131a75e868ff79a (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6f09bbd756e1", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "a part only: 113256 north still shows sky through a gap between two wall pieces; the ways into the open (17294 west and the rest) show no real land; 797 north; a picture per group; the rest of FIX.1756; 123174/123176 and the blind ends after the bake", "source": "storage/bugfix-1226/1909-1913-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
@@ -71,3 +72,15 @@ Look here too: the exits of 123176 and 123174 end flush at lit rock (the built r
 ## The user's decision, 2026-12-26
 
 Cave exits that lead outdoors show the real outdoors, at the current time of day and in the current weather. The user: "Cave exits that leave outdoor should show outdoor. Current, day time and current weather". Holds for all 168 underground ways that lead outdoors, also those that carry the dark of the FIX.1756 part or are closed; replaces the lead session's interim "leave the dark". Ways to underground rooms stay dark; deathtraps, undiscovered hidden ways and closed doors stay as they are. Next: analysis per way and a proposal to the lead session, extending the present cave mouth light (MapLighting.open_mouths, sees_outside) and look-out (looks_out, instance_surround) by one rule read from the far room.
+
+## Independent review 2026-12-26 · 6f09bbd756e1 · Opus reviewer a9131a75e868ff79a (independent, read only)
+
+- reviewer: Opus reviewer a9131a75e868ff79a (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 6f09bbd756e1
+- verdict: land
+- check: face_opening_smoke
+- remaining: a part only: 113256 north still shows sky through a gap between two wall pieces; the ways into the open (17294 west and the rest) show no real land; 797 north; a picture per group; the rest of FIX.1756; 123174/123176 and the blind ends after the bake
+- source: storage/bugfix-1226/1909-1913-review.md
+- recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
