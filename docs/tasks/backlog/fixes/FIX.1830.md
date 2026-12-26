@@ -5,19 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "AGY Stage E"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 worker_size: "medium"
 topic_plan: "self"
 deep_check: "Exercise failure and recovery in local fixtures and run the combined landing gate"
 verification: {"test": "io_queue_smoke"}
 fast_check: "io_queue_smoke"
 review: {"reviewer": "Codex second_e and refresh_high", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "29505615b4e4", "verdict": "land", "check": ["io_queue_smoke"], "source": "Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
-implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "AGY Stage E"]
 stage: "handed-over"
-branch: "fix/agy-e-batch@29505615b4e4f6823b105c085600876db40c3088"
-worktree: "mume3d-agy-e-batch"
-stage_note: "Both reviews LAND. 78 Python modules passed plus local Worker suites. 58/59 Godot, shared town geometry failures verified on 1806083aea with exact matching checks. Coordinator bake and main verification pending. Includes Stage C at 6040b17f5a. Service migration and deployment separate."
-assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage E", "machine": "archalpha", "worktree": "mume3d-agy-e-batch", "branch": "fix/agy-e-batch@29505615b4e4f6823b105c085600876db40c3088", "started": "2026-12-26T11:22:14Z"}
+branch: "fix/shader-release-1226-b"
+worktree: "mume3d-nr2-1226"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-nr2-1226", "branch": "fix/shader-release-1226-b", "started": "2026-12-26T17:21:33Z"}
 ---
 
 # FIX.1830 — Repair only verified oversized pipeline caches
