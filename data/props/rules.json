@@ -144,7 +144,7 @@
 		"2026-09-29, the map-variety plan's package 1 (docs/map-variety-plan.md): rubble, stumps, hedges, reeds, bracken and heather, skulls, crystals and tools from the prose; the shops dressed for their trade by name, with a sign carrying the trade's emblem; barracks, training yards, temples, libraries and the guilds given more of their furniture.",
 		"A kind's scatter_max caps how many pieces a reading's amount (few, many, covers; FEAT.126) stands it as; a kind without one stays one piece (src/world/prop_amounts.gd)."
 	],
-	"unlit_states": ["broken", "ruined"],
+	"unlit_states": ["broken", "ruined", "out"],
 	"limits": {
 		"max_props": 6,
 		"max_same": 2

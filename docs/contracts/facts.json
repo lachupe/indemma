@@ -16425,10 +16425,10 @@
   },
   {
    "id": "prop.lit",
-   "sees": "whether a prop emits light or fire. Broken or ruined props retain their models without flames, glow or light pools",
+   "sees": "whether a prop emits light or fire. Broken, ruined or put-out props retain their models without flames, glow or light pools; a holder the words call empty is not drawn",
    "stage": "4 game (GDScript)",
    "owner": "src/runtime/rooms/prop_looks.gd:unlit",
-   "record": "data/props/rules.json unlit_states (the states of the bake that put a fire out) and `fire` on a procedural part; the item's baked `state` reaches MapProps.place() through PropLooks.tagged_slot()",
+   "record": "data/props/rules.json unlit_states (the states of the bake that put a fire out) and `fire` on a procedural part; the item's baked `state` reaches MapProps.place() through PropLooks.tagged_slot(). The bake writes `out` on a light or fire the words call out, and no item for an empty holder (bake/props/fields.py:item_fields, bare_holder)",
    "readers": [
     "src/runtime/rooms/map_props.gd:dress",
     "src/runtime/rooms/map_props.gd:kit_piece",

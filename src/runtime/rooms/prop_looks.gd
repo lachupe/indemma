@@ -303,7 +303,7 @@ static func banned_styles(space: StringName) -> Array:
 
 ## `slot` with what `item` says of whose it is and what shape it is in, for choosing among a piece's tagged `any` models
 ## (MapProps.place(), matching_models()): `item_culture` is the item's own culture where it names one, else its room's things'
-## people (MapRoomView.things_culture); `item_state` the baked item's `state` (whole, worn, ruined, broken), "" where whole.
+## people (MapRoomView.things_culture); `item_state` the baked item's `state` (whole, worn, ruined, broken, out), "" where whole.
 static func tagged_slot(slot: Dictionary, item: Dictionary, room: MapRoomView) -> Dictionary:
 	slot["item_culture"] = str(item.get("culture", room.things_culture if room != null else ""))
 	slot["item_state"] = str(item.get("state", ""))

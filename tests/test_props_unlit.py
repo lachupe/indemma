@@ -54,6 +54,13 @@ class UnlitTest(unittest.TestCase):
             state = item_fields({'what': what, '_fields': {'state': reread}}, kind).get('state')
             self.assertIn(state, self.rules['unlit_states'], what)
 
+    def test_the_room_words_a_row_quotes_put_a_fire_out(self):
+        for kind, what, quote in (('hearth', 'centre of the clearing', 'remnants of a fire in the'),
+                                  ('campfire', 'old fireplaces', 'a few old fireplaces along the path'),
+                                  ('campfire', 'an old fireplace with a recent fire', 'an old fireplace')):
+            self.assertEqual(item_fields({'what': what, 'e': quote}, kind).get('state'), 'out', what)
+        self.assertTrue(bare_holder('torch', {'what': 'chopped-off torch mount, too decrepit to use'}))
+
     def test_what_still_burns_is_not_put_out(self):
         said = (('lamp', 'finely crafted lamp with cold white-blue light'), ('torch', 'dying torches'),
                 ('torch', 'guttering torches'), ('campfire', 'smouldering pile of charred wood and ashes'),

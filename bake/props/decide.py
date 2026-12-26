@@ -45,7 +45,7 @@ from bake.inputs import sky as room_sky
 from bake.props import flag_sets as pfs
 from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
 from bake.props.amounts import REREAD_TALLIES, plant_of, reread_decision, with_reread
-from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: F401
+from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, bare_holder, closed_fields, item_fields  # noqa: F401
 from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
@@ -799,7 +799,7 @@ class Baker:
         if not kind:
             decide('skip')
             return
-        if category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip()):
+        if bare_holder(kind, p) or (category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip())):
             decide('none')
             return
         builder = end['builder']
@@ -846,7 +846,7 @@ class Baker:
         if seen.get('add') or seen.get('props') or kind in seen.get('suppress', ()):
             decide('hand')
             return
-        fields = item_fields(p)
+        fields = item_fields(p, kind)
         if not self.placement_allowed(ctx, kind, record=at):
             return
         doorway = builder == 'opening'
