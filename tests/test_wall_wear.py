@@ -384,10 +384,14 @@ class TheTownKits(unittest.TestCase):
         self.assertNotEqual(got["3"][0], "tharbad_town")
 
     def test_a_hand_kit_on_a_room_without_a_house_is_worn_by_every_such_room_of_its_space(self):
-        w = World({"1": {"wall_kit": "tharbad_town"}, "2": {}, "3": {}}, houses=[("3",)], terrains={"1": "CITY", "2": "CITY", "3": "CITY"})
+        hand = {"1": {"wall_kit": "tharbad_town"}}
+        rooms = {**hand, "2": {}, "3": {}, "4": {}}
+        w = World(rooms, houses=[("3",)], spaces={"space:town": ("1", "2", "3")}, hand=hand,
+                  terrains=dict.fromkeys(rooms, "CITY"), skies=dict.fromkeys(rooms, "open"))
         got = worn(w)
         self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_town", "tharbad_town"))
         self.assertNotEqual(got["3"][0], "tharbad_town")
+        self.assertNotEqual(got["4"][0], "tharbad_town")
 
 
 class EachRoomKeepsItsRoof(unittest.TestCase):
