@@ -221,11 +221,17 @@ async function upload(request, env) {
   return json({ accepted, duplicate, rejected }, rejected.some((r) => r.retry) ? 429 : 200);
 }
 
-// The day's picture uploads, all installs together, counted in the registrations table under this key (no new table).
-const PICTURE_DAY_KEY = "pictures";
-const pictureKey = (id) => `pictures/${id}.webp`;
+async function sweepPictures(env) {
+  if (!env.PICTURES) return;
+  await env.DB.prepare("UPDATE picture_cleanup SET due = 0 WHERE due > 0 AND due <= unixepoch()").run();
+  const { results } = await env.DB.prepare("SELECT key FROM picture_cleanup WHERE due = 0 LIMIT 100").all();
+  if (!results.length) return;
+  const keys = results.map((item) => item.key);
+  await env.PICTURES.delete(keys);
+  const marks = keys.map(() => "?").join(",");
+  await env.DB.prepare(`DELETE FROM picture_cleanup WHERE key IN (${marks})`).bind(...keys).run();
+}
 
-// A WebP file: RIFF....WEBP.
 function isWebp(bytes) {
   const tag = (at) => String.fromCharCode(...bytes.subarray(at, at + 4));
   return bytes.length >= 12 && tag(0) === "RIFF" && tag(8) === "WEBP";
@@ -241,27 +247,44 @@ async function putPicture(request, env, id) {
   const bytes = await readBytes(request, MAX_PICTURE);
   if (!bytes) return fail(413, "picture too large");
   if (!isWebp(bytes)) return fail(415, "a picture must be WebP");
-  const row = await env.DB.prepare("SELECT install_id, kind, picture FROM records WHERE id = ?").bind(id).first();
+  const row = await env.DB.prepare("SELECT seq, install_id, kind, picture FROM records WHERE id = ?").bind(id).first();
   if (!row || row.install_id !== auth.installId || row.kind !== "request") return fail(404, "no request of this install has that id");
   if (row.picture) return json({ ok: true, bytes: row.picture, duplicate: true });
-  // Caps on pictures only (the record itself is never refused for them). 507: the client drops the picture, no retry.
-  const day = now().slice(0, 10);
-  const stored = await env.DB.prepare("SELECT COALESCE(SUM(picture), 0) AS bytes FROM records").first();
-  if (stored.bytes + bytes.length > limit(env, "MAX_PICTURE_BYTES", 8589934592)) return fail(507, "picture storage is full");
-  const today = await env.DB.prepare("SELECT count FROM registrations WHERE ip_hash = ? AND day = ?").bind(PICTURE_DAY_KEY, day).first();
-  if ((today?.count ?? 0) >= limit(env, "MAX_PICTURES_PER_DAY", 1000)) return fail(507, "too many pictures today");
-  await env.PICTURES.put(pictureKey(id), bytes, { httpMetadata: { contentType: "image/webp" } });
-  await env.DB.batch([
-    env.DB.prepare("UPDATE records SET picture = ? WHERE id = ?").bind(bytes.length, id),
-    env.DB.prepare("INSERT INTO registrations (ip_hash, day, count) VALUES (?, ?, 1) " +
-      "ON CONFLICT (ip_hash, day) DO UPDATE SET count = count + 1").bind(PICTURE_DAY_KEY, day),
-  ]);
+  await sweepPictures(env);
+  const key = `pictures/${id}/${crypto.randomUUID()}.webp`;
+  const maxBytes = limit(env, "MAX_PICTURE_BYTES", 8589934592);
+  const maxCount = limit(env, "MAX_PICTURES_PER_DAY", 1000);
+  const capacity = "COALESCE((SELECT SUM(picture) FROM records), 0) + ? <= ? AND " +
+    "COALESCE((SELECT count FROM registrations WHERE ip_hash = 'pictures' AND day = date('now')), 0) < ?";
+  const staged = await env.DB.prepare("INSERT INTO picture_cleanup (key, due) SELECT ?, unixepoch() + 86400 WHERE " + capacity)
+    .bind(key, bytes.length, maxBytes, maxCount).run();
+  if (!staged.meta.changes) return fail(507, "picture limit reached");
+  let attached;
+  try {
+    await env.PICTURES.put(key, bytes, { httpMetadata: { contentType: "image/webp" } });
+    attached = await env.DB.prepare("UPDATE records SET picture = ?, picture_key = ? WHERE seq = ? AND picture = 0 " +
+      "AND EXISTS (SELECT 1 FROM picture_cleanup WHERE key = ? AND due > unixepoch()) AND " + capacity)
+      .bind(bytes.length, key, row.seq, key, bytes.length, maxBytes, maxCount).run();
+  } finally {
+    if (!attached?.meta.changes) {
+      await env.DB.prepare("UPDATE picture_cleanup SET due = 0 WHERE key = ?").bind(key).run();
+      await sweepPictures(env);
+    }
+  }
+  if (!attached.meta.changes) {
+    const current = await env.DB.prepare("SELECT picture FROM records WHERE seq = ?").bind(row.seq).first();
+    if (!current) return fail(404, "request removed");
+    if (current.picture) return json({ bytes: current.picture, duplicate: true });
+    return fail(507, "picture limit reached");
+  }
   return json({ ok: true, bytes: bytes.length });
 }
 
 async function getPicture(env, id) {
   if (!HEX32.test(id) || !env.PICTURES) return fail(404, "no picture");
-  const object = await env.PICTURES.get(pictureKey(id));
+  const row = await env.DB.prepare("SELECT picture_key FROM records WHERE id = ?").bind(id).first();
+  if (!row?.picture_key) return fail(404, "no picture");
+  const object = await env.PICTURES.get(row.picture_key);
   if (!object) return fail(404, "no picture");
   return new Response(object.body, { headers: { "content-type": "image/webp" } });
 }
@@ -290,19 +313,9 @@ async function done(request, env) {
     return fail(400, `ids must be 1-${DONE_LIMIT} record ids`);
   const unique = [...new Set(ids)];
   const marks = unique.map(() => "?").join(", ");
-  const { results } = await env.DB.prepare(`SELECT id, kind FROM records WHERE id IN (${marks})`).bind(...unique).all();
+  const { results } = await env.DB.prepare(`DELETE FROM records WHERE id IN (${marks}) RETURNING id`).bind(...unique).all();
   const found = results.map((row) => row.id);
-  // The updates processed stay known by id, so the same knowledge from another install is a duplicate (FEAT.417).
-  const updates = results.filter((row) => row.kind === "update").map((row) => row.id);
-  if (updates.length) {
-    const at = now();
-    await env.DB.batch(updates.map((id) => env.DB.prepare("INSERT OR IGNORE INTO taken_updates (id, taken_at) VALUES (?, ?)").bind(id, at)));
-  }
-  if (found.length) {
-    await env.DB.prepare(`DELETE FROM records WHERE id IN (${marks})`).bind(...unique).run();
-    // A record's picture goes with it (filed or rejected: nothing is kept on the Worker).
-    if (env.PICTURES) await env.PICTURES.delete(found.map(pictureKey));
-  }
+  await sweepPictures(env);
   return json({ deleted: found, missing: unique.filter((id) => !found.includes(id)) });
 }
 

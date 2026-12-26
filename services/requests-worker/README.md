@@ -12,6 +12,7 @@ the record format and the limits are in `docs/tasks/backlog/features/FEAT.125.md
 | `migrations/0001_init.sql` | The D1 tables |
 | `migrations/0002_pictures.sql` | FEAT.363: the records' picture column (bytes; the picture itself is in R2) |
 | `migrations/0003_taken_updates.sql` | FEAT.417: the ids of the updates the project has taken |
+| `migrations/0004_picture_ownership.sql` | Apply before deploying this Worker. Each upload has a unique key. D1 records pending cleanup before writing R2, transfers ownership on attachment and queues removal on deletion. Later uploads and done calls collect failed deletions and abandoned writes older than one day. |
 | `wrangler.toml` | Name, D1 binding, limits; the database id is filled in at setup |
 | `test/worker.test.js` | The Worker's rules over a local D1 (`node --test test/*.test.js`, Node 22.5+) |
 | `test/d1_sqlite.js` | That local D1: Node's built-in sqlite, no downloads |
