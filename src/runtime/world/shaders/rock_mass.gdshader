@@ -35,11 +35,6 @@ const float ROCK_GRAIN = 0.9;
 const float ROCK_TONE = 0.8;
 const float ROCK_BUMP = 0.8;
 
-vec3 triplanar_weights(vec3 n) {
-	vec3 w = pow(abs(n), vec3(4.0));
-	return w / max(w.x + w.y + w.z, 0.0001);
-}
-
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
@@ -49,9 +44,10 @@ void fragment() {
 		// palette.gdshaderinc has the vertex stage: the point and its normal in the world, from the view.
 		vec3 rock_normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		float rock_away = length(eye - world);
-		vec3 rock_world = rock_parallax(world, rock_normal, (eye - world) / max(rock_away, 0.001), rock_map, ROCK_TILE, ROCK_RELIEF, vec2(1.0, 0.0), false,
-			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
-		vec3 w = triplanar_weights(rock_normal);
+		vec3 w = rock_projection_weights(rock_normal, mat3(INV_VIEW_MATRIX) * cross(dFdx(VERTEX), dFdy(VERTEX)));
+		float relief_share = rock_parallax_unfolded(rock_normal, VERTEX, ROCK_RELIEF, ground_fine ? rock_parallax_share(rock_away) : 0.0);
+		vec3 rock_world = rock_parallax(world, rock_normal, w, (eye - world) / max(rock_away, 0.001), rock_map, ROCK_TILE, ROCK_RELIEF, vec2(1.0, 0.0), false,
+			relief_share, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec2 ux = rock_world.zy / ROCK_TILE;
 		vec2 uy = rock_world.xz / ROCK_TILE;
 		vec2 uz = rock_world.xy / ROCK_TILE;

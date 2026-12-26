@@ -41,8 +41,24 @@ struct RockMarch {
 	float lod;
 };
 
-RockMarch rock_parallax_march(vec3 p, vec3 n, vec3 to_eye, float tile, float depth, float share, int steps) {
-	vec3 a = pow(abs(n), vec3(4.0));
+vec3 rock_projection_weights(vec3 n, vec3 across) {
+	float size = length(across);
+	vec3 side = vec3(1.0);
+	if (size > 0.0) {
+		side = abs(across) / size;
+	}
+	vec3 w = pow(max(abs(n), vec3(0.01)), vec3(4.0)) * smoothstep(vec3(0.25), vec3(0.5), side);
+	return w / max(w.x + w.y + w.z, 0.000000000001);
+}
+
+float rock_parallax_unfolded(vec3 n, vec3 p, float depth, float share) {
+	float along_x = length(dFdx(n)) / max(length(dFdx(p)), 0.000001);
+	float along_y = length(dFdy(n)) / max(length(dFdy(p)), 0.000001);
+	return share * (1.0 - smoothstep(0.7, 1.5, max(along_x, along_y) * depth * share));
+}
+
+RockMarch rock_parallax_march(vec3 p, vec3 n, vec3 weights, vec3 to_eye, float tile, float depth, float share, int steps) {
+	vec3 a = weights;
 	float least = min(a.x, min(a.y, a.z));
 	int first = a.x >= a.y && a.x >= a.z ? 0 : (a.y >= a.z ? 1 : 2);
 	int last = a.x < a.y && a.x < a.z ? 0 : (a.y < a.z ? 1 : 2);
@@ -60,7 +76,6 @@ RockMarch rock_parallax_march(vec3 p, vec3 n, vec3 to_eye, float tile, float dep
 	return m;
 }
 
-// World point `p` moved to where the eye's ray meets the height in `map`'s alpha, along the surface of normal `n`; `to_eye` a unit vector, `depth` in units.
 float rock_parallax_height(sampler2D map, vec3 q, RockMarch m, float tile, vec2 turn, bool turned) {
 	float height = textureLod(map, rock_parallax_uv(q, m.first, m.side, tile, turn, turned), m.lod).a;
 	if (m.part > 0.0) {
@@ -69,8 +84,9 @@ float rock_parallax_height(sampler2D map, vec3 q, RockMarch m, float tile, vec2 
 	return height;
 }
 
-vec3 rock_parallax(vec3 p, vec3 n, vec3 to_eye, sampler2D map, float tile, float depth, vec2 turn, bool turned, float share, int steps) {
-	RockMarch m = rock_parallax_march(p, n, to_eye, tile, depth, share, steps);
+// World point `p` moved to where the eye's ray meets the height in `map`'s alpha, along the surface of normal `n`; `to_eye` a unit vector, `depth` in units.
+vec3 rock_parallax(vec3 p, vec3 n, vec3 weights, vec3 to_eye, sampler2D map, float tile, float depth, vec2 turn, bool turned, float share, int steps) {
+	RockMarch m = rock_parallax_march(p, n, weights, to_eye, tile, depth, share, steps);
 	if (steps <= 0 || share <= 0.0) {
 		return p;
 	}
@@ -100,8 +116,8 @@ float rock_parallax_layer_height(sampler2DArray map, float layer, vec3 q, RockMa
 	return height;
 }
 
-vec3 rock_parallax_layer(vec3 p, vec3 n, vec3 to_eye, sampler2DArray map, float layer, float tile, float depth, vec2 turn, bool turned, float share, int steps) {
-	RockMarch m = rock_parallax_march(p, n, to_eye, tile, depth, share, steps);
+vec3 rock_parallax_layer(vec3 p, vec3 n, vec3 weights, vec3 to_eye, sampler2DArray map, float layer, float tile, float depth, vec2 turn, bool turned, float share, int steps) {
+	RockMarch m = rock_parallax_march(p, n, weights, to_eye, tile, depth, share, steps);
 	if (steps <= 0 || share <= 0.0) {
 		return p;
 	}

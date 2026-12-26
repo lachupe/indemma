@@ -23,10 +23,56 @@ class Vec(tuple[float, float, float]):
         return Vec(a - b for a, b in zip(self, other, strict=True))
 
     def __mul__(self, other: object) -> Vec:
+        if isinstance(other, Vec):
+            return Vec(a * b for a, b in zip(self, other, strict=True))
         assert isinstance(other, (int, float))
         return Vec(a * other for a in self)
 
     __rmul__ = __mul__
+
+    def __truediv__(self, other: float) -> Vec:
+        return self * (1.0 / other)
+
+    @property
+    def x(self) -> float:
+        return self[0]
+
+    @property
+    def y(self) -> float:
+        return self[1]
+
+    @property
+    def z(self) -> float:
+        return self[2]
+
+
+def vec3(value: float) -> Vec:
+    return Vec((value, value, value))
+
+
+def length(a: Vec) -> float:
+    return math.sqrt(dot(a, a))
+
+
+def absolute(a: Vec) -> Vec:
+    return Vec(abs(x) for x in a)
+
+
+def power(a: Vec, b: Vec) -> Vec:
+    return Vec(x**y for x, y in zip(a, b, strict=True))
+
+
+def largest(a: Vec | float, b: Vec | float) -> Vec | float:
+    if isinstance(a, Vec) and isinstance(b, Vec):
+        return Vec(max(x, y) for x, y in zip(a, b, strict=True))
+    assert isinstance(a, (int, float))
+    assert isinstance(b, (int, float))
+    return max(a, b)
+
+
+def smoothstep(low: Vec, high: Vec, at: Vec) -> Vec:
+    ramp = [min(max((x - a) / (b - a), 0.0), 1.0) for a, b, x in zip(low, high, at, strict=True)]
+    return Vec(k * k * (3.0 - 2.0 * k) for k in ramp)
 
 
 def dot(a: Vec, b: Vec) -> float:
@@ -63,7 +109,7 @@ def shader_function(name: str) -> Callable[..., object]:
         opens = re.fullmatch(r"if \((.*)\) \{", code)
         out.append("    " * depth + (f"if {opens.group(1)}:" if opens else code))
         depth += 1 if opens else 0
-    scope: dict[str, object] = {"dot": dot, "normalize": normalize, "mix": mix, "max": max}
+    scope: dict[str, object] = {"dot": dot, "normalize": normalize, "mix": mix, "max": largest, "vec3": vec3, "length": length, "abs": absolute, "pow": power, "smoothstep": smoothstep}
     exec("\n".join(out), scope)
     function = scope[name]
     assert callable(function)
@@ -121,10 +167,37 @@ class RockParallax(unittest.TestCase):
         bent = normalize(Vec((0.2, 1.0, 0.1)))
         self.assertEqual(seen(bent, surface, to_eye), bent)
 
+    def test_an_upright_face_with_an_upward_normal_does_not_read_the_top_projection(self) -> None:
+        weights = shader_function("rock_projection_weights")
+        out = weights(normalize(Vec((0.0, 0.8, 0.6))), Vec((0.0, 0.0, -0.003)))
+        assert isinstance(out, Vec)
+        self.assertEqual(out.y, 0.0)
+        self.assertAlmostEqual(out.z, 1.0, places=6)
+
+    def test_a_gently_curved_face_keeps_its_weights(self) -> None:
+        weights = shader_function("rock_projection_weights")
+        random = Random(1923)
+        kept = 0
+        for _ in range(20000):
+            n = direction(random)
+            face = normalize(n + direction(random) * 0.1)
+            if any(abs(a) > 0.2 and abs(b) < 0.5 for a, b in zip(n, face, strict=True)):
+                continue
+            out = weights(n, face * 0.003)
+            assert isinstance(out, Vec)
+            plain = power(absolute(n), vec3(4.0))
+            for got, want in zip(out, plain / sum(plain), strict=True):
+                self.assertAlmostEqual(got, want, delta=0.01)
+            kept += 1
+        self.assertGreater(kept, 1000)
+
     def test_the_rock_shaders_share_the_rule_and_read_with_the_unshifted_gradients(self) -> None:
         for path in USERS:
             text = (ROOT / path).read_text()
             self.assertIn("rock_normal_seen(", text, path)
+            self.assertIn("vec3 w = rock_projection_weights(rock_normal, ", text, path)
+            self.assertRegex(text, r"rock_parallax(_layer)?\(world, rock_normal, w, ", path)
+            self.assertIn("rock_parallax_unfolded(rock_normal, VERTEX, ", text, path)
             self.assertNotRegex(text, r"dFd[xy]\(rock_world\)", path)
             self.assertNotRegex(text, r"texture\(rock_(map|normals), u[xyz]\)", path)
 
