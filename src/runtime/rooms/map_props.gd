@@ -596,7 +596,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 	var by_side: Array[Array] = []
 	for side: int in range(4):
 		var slots: Array[Dictionary] = []
-		var closure: Dictionary = BakedEdges.closure_on(catalogue, room.id, side)
+		var closure: Dictionary = KnownExits.closure_on(catalogue, room.id, side)
 		var open: bool = (side < room.open_sides.size() and room.open_sides[side]) or bool(closure["opening"])
 		if side < room.boundary_styles.size() and (room.boundary_styles[side] != "none" or room.bridge) \
 				and RoomSides.walled(room, side, open, room.doors.has(Grid.SIDES[side]) or bool(closure["door"])):
@@ -605,15 +605,15 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			var rough: bool = room.boundary_styles[side] != "stone" or not room.cave_sides[side].is_empty() or room.cave
 			var wide: bool = side < room.wide_sides.size() and room.wide_sides[side]
 			var longer: float = absf(tangent.dot(grow))
-			for offset: float in PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide):
-				var inset: float = PropSlots.ROUGH_INSET if rough else PropSlots.WALL_INSET
-				var keep: float = CaveRoomField.WALL_KEEP
-				if str(spec.get("place", "edge")) != "wall":
-					inset = maxf(inset, radius + 0.3)
-					keep = maxf(keep, radius + 0.3)
-				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
-				if not slot.is_empty():
-					slots.append(slot)
+			var inset: float = PropSlots.ROUGH_INSET if rough else PropSlots.WALL_INSET
+			var keep: float = CaveRoomField.WALL_KEEP
+			if str(spec.get("place", "edge")) != "wall":
+				inset = maxf(inset, radius + 0.3)
+				keep = maxf(keep, radius + 0.3)
+			var seat_at := func(offset: float) -> Dictionary:
+				return PropSlots.wall_slot(room, normal, offset, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
+			slots = PropSlots.reseated(room, PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide), seat_at, radius,
+				PropPlan.hangs(spec), (PropSlots.WIDE_OPENING_HALF if wide else PropSlots.OPENING_HALF) + radius if open else 0.0)
 		by_side.append(slots)
 	var stood: int = 0
 	var round: int = 0
@@ -626,7 +626,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			if round >= by_side[side].size() or stood >= most:
 				continue
 			var slot: Dictionary = by_side[side][round]
-			if not PropSlots.clear_of_opening(room, [], slot, radius) or PropSlots.way_through(room, side) or PropSlots.in_stairwell(room, slot["position"], radius) \
+			if not PropSlots.clear_of_opening(room, [], slot, radius, PropPlan.hangs(spec)) or PropSlots.way_through(room, side) or PropSlots.in_stairwell(room, slot["position"], radius) \
 					or not unoccupied_by(PropSlots.footprints(spec, slot), taken):
 				continue
 			var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)

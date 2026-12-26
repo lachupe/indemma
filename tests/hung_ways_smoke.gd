@@ -52,17 +52,16 @@ func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 		if bool(child.get_meta("pinned", false)):
 			continue
 		var at: Vector3 = (child as Node3D).position
-		var side: int = (0 if at.x < 0.0 else 2) if absf(at.x) >= absf(at.z) else (1 if at.z < 0.0 else 3)
+		var side: int = PropSlots.nearest_side(view, at)
 		var tangent := Vector3(-view.normals[side].z, 0.0, view.normals[side].x)
-		var gap: float = PropSlots.WIDE_OPENING_HALF if side < view.wide_sides.size() and view.wide_sides[side] else PropSlots.OPENING_HALF
 		for node: Node in child.find_children("*", "MeshInstance3D", true, false):
 			var drawn := node as MeshInstance3D
 			if not drawn.has_meta("hung"):
 				continue
 			found["pieces"] += 1
 			var box: AABB = NatureMeshes.relative_transform(drawn, view) * drawn.get_aabb()
-			var along: float = box.get_center().dot(tangent)
-			if view.open_sides[side] and absf(along) - absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5 < gap - 0.3:
+			var reach: float = absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)) * 0.5
+			if PropSlots.into_way(view, at, box.get_center(), reach):
 				found["reaching"] += 1
 				found["rooms"][id] = true
-				print("in a way: room %s %s side %d, %.2f along, at %s" % [id, child.get_meta("kind", ""), side, along, str(at)])
+				print("in a way: room %s %s side %d, %.2f along, at %s" % [id, child.get_meta("kind", ""), side, box.get_center().dot(tangent), str(at)])
