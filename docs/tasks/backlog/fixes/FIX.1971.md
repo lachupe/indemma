@@ -113,7 +113,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A cast in the table shows one naming in the Log: "X utters the word 'fido' (bless)", with no "(spell: bless)" line before it.
+- The player's config files lose, once, the shipped spell-word #print reading aids FEAT.587 moved into the game; other rules stay, and the file before is kept as .bak.
 
 ## Processing and acceptance
 

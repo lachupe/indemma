@@ -112,7 +112,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A message MUME wraps over several lines is one line in the Log: its coloured `text` is joined as `plain` is, with no line break or blank line inside, whatever width the player set.
+- The fix is in the libraries' LineTagger; the Transcript keeps MUME's own lines.
 
 ## Processing and acceptance
 

@@ -113,7 +113,9 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The Log shows no "(auto: ...)" line unless the player switches them on (Log menu, View, Settings).
+- Each such line is in the Transcript, so the player can still see that the command ran (the user, 2026-10-15).
+- The lines are kept: switching them on brings back those already written.
 
 ## Processing and acceptance
 
