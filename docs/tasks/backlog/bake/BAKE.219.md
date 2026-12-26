@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_gem_fronts.py"
 deep_check: "old and new pass on the shipped edge table, equal bytes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/coarse-copy-1226@8cb689a7f39f2c5d6091b79b830ef56cf4a1967e"
 worktree: "mume3d-coarse-copy"
-stage_note: "Reviewed (LAND), rented landing gate PASSED, 34 modules. Needs a bake (step 5's code). 29.5 to 18.2 s, equal output on the shipped edge table."
+stage_note: "package nb2-1226"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-coarse-copy", "branch": "perf/coarse-copy-1226@8cb689a7f39f2c5d6091b79b830ef56cf4a1967e", "started": "2026-12-26T16:17:29Z"}
 ---
 

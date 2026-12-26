@@ -12,10 +12,10 @@ fast_check: "tests/test_window_problem.py, tests/test_window_pieces.py and tests
 deep_check: "Compare cold and resumed passes, dependencies, shifts and ground.bin. Measure elapsed time, memory and worker transfer."
 review: {"reviewer": "review215", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "d175ab38db36", "verdict": "land", "check": ["test_window_problem.py", "test_window_pieces.py", "test_warm_read_back.py", "test_heights_step.py", "test_story_cache.py"], "measured": "Final tip live window 2,-2 fresh 34.965 CPU s to 7.993 reused. Block 1,0 0.556 to 0.109. Matched stored outputs, dependency and code records.", "remaining": "Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost.", "source": "<storage>/topics/performance-laptop-1226/build345/review215.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/215-1226@d175ab38db"
 worktree: "mume3d-perf215-1226"
-stage_note: "Independent LAND and landing gate passed. Pushed, with coordinator for package comparisons."
+stage_note: "package nb2-1226"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf215-1226", "branch": "perf/215-1226@d175ab38db", "started": "2026-12-26T11:33:42Z"}
 ---
 

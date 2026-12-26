@@ -12,10 +12,10 @@ fast_check: "test_cave_shell"
 deep_check: "picture of 106718 south with the door open"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-26", "sha": "fc127ae8e543", "verdict": "land", "check": ["test_cave_shell_shipped.py", "test_cave_shell.py"], "source": "<storage>/bugfix-1226/1796-review.md", "topic": {}, "recorded_by": "97f8905a-8b74-4ed8-ab46-f626f9a9d957"}
 implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop", "Cave openings: FIX.1796 + FIX.1769"]
-stage: "handed-over"
+stage: "baking"
 branch: "claude/fix-1796-way-ends-1226@fc127ae8e543e066206e3c37c863e60b63da5f6b"
 worktree: "me-1466-cottage-d16270"
-stage_note: "Blind way-out ends go into the shell's unlit dark. Gate passed, review land. Needs the cave shell bake; no picture. Five ways shut by a built room's footprint are not covered (see the ticket note)."
+stage_note: "package nb2-1226"
 assignment: {"session": "97f8905a-8b74-4ed8-ab46-f626f9a9d957", "name": "Cave openings: FIX.1796 + FIX.1769", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1466-cottage-d16270", "branch": "claude/fix-1796-way-ends-1226@fc127ae8e543e066206e3c37c863e60b63da5f6b", "started": "2026-12-26T11:19:06Z"}
 ---
 

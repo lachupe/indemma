@@ -12,10 +12,10 @@ fast_check: "cover_trunk_way_smoke"
 deep_check: "whole-map count of trunks across a way, before and after"
 review: {"reviewer": "independent subagent", "model": "opus", "day": "2026-12-26", "sha": "bc7e19d8d59f", "verdict": "land", "check": ["cover_trunk_way_smoke"], "source": "storage/bugfix-1226/1793-1794-review.md", "topic": {}, "recorded_by": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06"}
 implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-laptop-1226d@14946d5e74810aee0706fcd5e777e9e8ba2e6358"
 worktree: "mume3d"
-stage_note: "Handed to Bake maintenance for the next bake in fix/bugfixing-laptop-1226d; landing gate red only on props_smoke and test_look_ahead, both red without this branch."
+stage_note: "package nb2-1226"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226d@14946d5e74810aee0706fcd5e777e9e8ba2e6358", "started": "2026-12-26T18:31:09Z"}
 ---
 

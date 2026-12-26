@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_layout_ground_records.py, tests/test_answered_sides.py, tests/test_game_file.py"
 deep_check: "whole map compared on a store copy; next full bake"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/bake-202-1225@b0a995781e"
 worktree: "mume3d-bake-202"
-stage_note: "landing gate passed; for the bake after the 10:30 one, together with BAKE.157"
+stage_note: "package nb2-1226"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-202", "branch": "perf/bake-202-1225@b0a995781e", "started": "2026-12-26T09:27:59Z"}
 ---
 

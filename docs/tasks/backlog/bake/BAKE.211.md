@@ -12,10 +12,10 @@ fast_check: "tests/test_planes_tiles.py, tests/test_constraint_pieces.py and tes
 deep_check: "Compare all tiles, metadata, read dependencies and a local edit against the same input and store. Measure step 5 elapsed and peak memory."
 review: {"reviewer": "reviewland", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "3c1ff469adc0", "verdict": "land", "check": ["test_constraint_pieces.py", "test_planes_tiles.py", "test_planes_keep.py", "test_planes_tile_keys.py"], "measured": "193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.", "remaining": "Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review211.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/211-1226@3c1ff469ad"
 worktree: "mume3d-perf211-1226"
-stage_note: "Final import-only change reviewed. Pushed, gate passed 35 modules in 213 s. Package to check steps 5 and 7p."
+stage_note: "package nb2-1226"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf211-1226", "branch": "perf/211-1226@3c1ff469ad", "started": "2026-12-26T10:07:30Z"}
 ---
 

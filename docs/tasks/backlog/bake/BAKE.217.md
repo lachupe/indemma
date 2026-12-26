@@ -12,10 +12,10 @@ fast_check: "tests/test_edges_land_if.py, tests/test_edges_per_room.py and tests
 deep_check: "Measure production question paths after BAKE.150. Compare complete edge records, read tokens, indexes and deletions cold and after a local change."
 review: {"reviewer": "review217", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "c29fd2658105", "verdict": "land", "check": ["test_edges_land_if.py", "test_edges_per_room.py", "test_transform_edges.py", "test_transform_edge_land.py"], "measured": "1280 post-150 real records 6.611 to 6.322 CPU s. Independent sample of land entries 1.986 to 1.777 CPU s. 6970 pieces and 814 choices matched.", "remaining": "Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks.", "source": "<storage>/topics/performance-laptop-1226/build345/review217.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/217-1226@c29fd26581"
 worktree: "mume3d-perf217-1226"
-stage_note: "Independent LAND and landing gate passed. Pushed, with coordinator for package comparisons."
+stage_note: "package nb2-1226"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf217-1226", "branch": "perf/217-1226@c29fd26581", "started": "2026-12-26T11:36:27Z"}
 ---
 

@@ -10,13 +10,13 @@ verification: {"test": "tests/test_auto_display.py: a settlement drawn as its mo
 topic_plan: "self"
 fast_check: "python3 -m unittest tests/test_auto_display.py"
 deep_check: "pictures of 14094 and 117802 from above after the bake"
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1226"
-worktree: "mume3d"
-stage_note: "Handed to Bake maintenance for the next bake: fix/bugfixing-laptop-1226 @ a807a710be9a8b9149f504a6cdc4ad3d9f3f6072, landing gate passed."
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:00:48Z"}
 implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "14946d5e7481", "verdict": "land", "check": ["test_auto_display.py"], "remaining": "after the bake: pictures of 14094, 117802 and 115027 east; found.json refreshed by the landing's found step", "source": "independent review 2026-12-26 of the follow-up on fix/bugfixing-laptop-1226d", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
+stage: "baking"
+branch: "fix/bugfixing-laptop-1226"
+worktree: "mume3d"
+stage_note: "package nb2-1226"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:00:48Z"}
 ---
 
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road

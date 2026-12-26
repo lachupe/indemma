@@ -12,10 +12,10 @@ fast_check: "rule test of the changed decision"
 deep_check: "map test over the whole shell and landing gate"
 review: {"reviewer": "fresh indemma-reviewer subagent", "model": "opus", "day": "2026-12-26", "sha": "9ed1ac80c172", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_shipped.py"], "remaining": "Acceptance line 3 not met as worded: cave wall, floor and rim faces lean into built rooms at the cave's height (17 found among the rooms checked, mostly to 0.24 units, same before this change; rooms no cave passes were not all counted): count over the whole map, cure at the wall, map test. Bake 7k then 7ky, pictures of the five rooms.", "source": "reviewer hand-back 2026-12-26 on 9ed1ac80c1", "held_by": ["fresh indemma-reviewer subagent"], "topic": {}, "recorded_by": "5a37ae5c-e9ce-455b-ba0c-782d3949316e"}
 implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-laptop-1226b@f69b1d5c6e0a9aa2193e85bbd62337c72ad71dc4"
 worktree: "mume3d"
-stage_note: "Merged with FIX.1796 on fix/bugfixing-laptop-1226b, on top of the handed-over a807a710be. Landing gate passed on this SHA, review land at 9ed1ac80c1. Needs bake step 7k (7ky checks it)."
+stage_note: "package nb2-1226"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226b@f69b1d5c6e0a9aa2193e85bbd62337c72ad71dc4", "started": "2026-12-26T14:33:04Z"}
 ---
 

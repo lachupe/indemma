@@ -12,10 +12,10 @@ fast_check: "tests/test_building_fronts.py, tests/test_side_keys.py and tests/te
 deep_check: "Replay the shore fix and compare all side and frame bytes, dependencies, changed views and elapsed time against a full rebuild."
 review: {"reviewer": "review216", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "a8a058ddf1d4", "verdict": "land", "check": ["test_side_keys.py", "test_building_fronts.py", "test_side_frames.py"], "measured": "Shore retry fixture 2 to 0 rebuilt frames, elapsed 4.495 to 4.073 s. Shared edits still rebuilt both. All 33 non-code rows and histories matched.", "remaining": "Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory.", "source": "<storage>/topics/performance-laptop-1226/build345/review216.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/216-1226@a8a058ddf1"
 worktree: "mume3d-perf216-1226"
-stage_note: "Independent LAND and landing gate passed. Pushed, with coordinator for package comparisons."
+stage_note: "package nb2-1226"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf216-1226", "branch": "perf/216-1226@a8a058ddf1", "started": "2026-12-26T11:41:41Z"}
 ---
 

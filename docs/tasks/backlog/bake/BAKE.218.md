@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "old and new bank pass on the shipped land, equal bytes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/closed-banks-1226@78840840274dde4854f9a863fc8918c4dc4db199"
 worktree: "mume3d-closed-banks"
-stage_note: "Reviewed twice (LAND), rented landing gate PASSED, 34 modules. Needs a bake (step 5's code). 54.7 to 3.4 s, equal output on the shipped land."
+stage_note: "package nb2-1226"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-closed-banks", "branch": "perf/closed-banks-1226@78840840274dde4854f9a863fc8918c4dc4db199", "started": "2026-12-26T16:14:03Z"}
 ---
 
