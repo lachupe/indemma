@@ -1,0 +1,198 @@
+"""The floor of one room that people can stand on (FEAT.768), measured from the ground's heights.
+
+    floor_of(height, size, floor, stand, ways, limits) -> {"zone", "stand", "unreached", "climbing"} or {"none": why}
+
+Every place is in the room's own frame as bake/play_zones.py's records: x east, z south of the room's middle, in room units.
+`height(xs, zs)` gives the ground at arrays of places, `size` is the room's (width, depth), `floor` its floor height, `stand` the
+point the figure stands on and `ways` the door points of its exits on the cell's sides.
+
+The room is sampled `step` apart. A sample is walkable where the ground's slope is at most `slope`, and floor where it is also
+within `off` of the room's floor; a side no exit leaves by keeps `margin` clear. The floor is the piece of it the stand point is
+on. An exit it does not come within `way_half` of gets the shortest walkable way there, `way_half` to each side, however high it
+climbs (`climbing` lists these exits, `unreached` those no walkable way leads to). The result is one simple outline, counter-
+clockwise: a hole in the floor is opened to the outside by a slit one sample wide. A room gets none where the stand point is not
+on floor or has no room for one figure round it; it then keeps the game's active area.
+"""
+from __future__ import annotations
+
+import collections
+import math
+
+import numpy as np
+
+from bake.play_zones import FIGURE_ROOM, area2, edge_distance, inside, mask_outline, simple
+
+Limits = collections.namedtuple("Limits", "off slope step margin way_half tolerance")
+LIMITS = Limits(off=1.5, slope=0.75, step=0.5, margin=1.0, way_half=1.0, tolerance=0.4)
+
+STEEP_STAND = "the stand point is on a slope"
+OFF_STAND = "the stand point is off the floor's height"
+CRAMPED = "no room for a figure round the stand point"
+AROUND = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def floor_of(height, size, floor, stand, ways, limits=LIMITS):
+    width, depth = size
+    nx, nz = max(2, round(width / limits.step)), max(2, round(depth / limits.step))
+    dx, dz = width / nx, depth / nz
+    xs, zs = np.meshgrid((np.arange(nx) + 0.5) * dx - width / 2, (np.arange(nz) + 0.5) * dz - depth / 2)
+    ground = np.asarray(height(xs, zs), np.float64)
+    walkable = (np.hypot(_rise(ground, 1) / dx, _rise(ground, 0) / dz) <= limits.slope) & _clear(xs, zs, size, ways, limits)
+    level = walkable & (np.abs(ground - floor) <= limits.off)
+    from_stand = np.hypot(xs - stand[0], zs - stand[1])
+    start = np.unravel_index(np.argmin(from_stand), from_stand.shape)
+    if not level[start]:
+        return {"none": OFF_STAND if walkable[start] else STEEP_STAND}
+    piece = piece_of(level, start)
+    climbing = []
+    for k, (x, z) in enumerate(ways):
+        at_door = np.hypot(xs - x, zs - z) <= limits.way_half
+        if (piece & at_door).any():
+            continue
+        path = _path(piece, walkable, walkable & at_door)
+        if path:
+            climbing.append(k)
+            for j, i in path:
+                piece |= walkable & (np.hypot(xs - xs[j, i], zs - zs[j, i]) <= limits.way_half)
+    keep = from_stand <= max(FIGURE_ROOM, float(from_stand[start]))
+    mask = _one_outline(piece_of(piece, start), start, keep)
+    zone = None if mask is None else _traced(mask, (dx, dz), size, stand, limits.tolerance)
+    if zone is None:
+        return {"none": CRAMPED}
+    unreached = [k for k, door in enumerate(ways) if not (inside(zone, door) or edge_distance(zone, door) <= limits.way_half)]
+    return {"zone": zone, "stand": (float(stand[0]), float(stand[1])), "unreached": unreached,
+            "climbing": [k for k in climbing if k not in unreached]}
+
+
+def _rise(ground, axis):
+    step = np.abs(np.diff(ground, axis=axis))
+    none = np.zeros_like(np.take(ground, [0], axis=axis))
+    return np.maximum(np.concatenate((step, none), axis), np.concatenate((none, step), axis))
+
+
+def _clear(xs, zs, size, ways, limits):
+    half = (size[0] / 2, size[1] / 2)
+    out = np.ones(xs.shape, bool)
+    for axis, places in enumerate((xs, zs)):
+        for sign in (-1, 1):
+            if not any(abs(way[axis] - sign * half[axis]) < limits.step for way in ways):
+                out &= sign * places <= half[axis] - limits.margin
+    return out
+
+
+def _beside(shape, j, i):
+    for dj, di in AROUND:
+        if 0 <= j + dj < shape[0] and 0 <= i + di < shape[1]:
+            yield j + dj, i + di
+
+
+def _search(shape, sources, open_, done):
+    came = {s: None for s in sources}
+    queue = collections.deque(sources)
+    while queue:
+        at = queue.popleft()
+        if done(at):
+            path = []
+            while at is not None:
+                path.append(at)
+                at = came[at]
+            return path
+        for nxt in _beside(shape, *at):
+            if nxt not in came and open_[nxt]:
+                came[nxt] = at
+                queue.append(nxt)
+    return []
+
+
+def _path(piece, open_, goal):
+    if not goal.any():
+        return []
+    return _search(piece.shape, [(int(j), int(i)) for j, i in zip(*np.nonzero(piece))], open_, lambda at: goal[at])
+
+
+def piece_of(mask, start):
+    out = np.zeros(mask.shape, bool)
+    start = (int(start[0]), int(start[1]))
+    out[start] = True
+    stack = [start]
+    while stack:
+        for nxt in _beside(mask.shape, *stack.pop()):
+            if mask[nxt] and not out[nxt]:
+                out[nxt] = True
+                stack.append(nxt)
+    return out
+
+
+def _unpinched(mask, start):
+    while True:
+        a, b, c, d = mask[:-1, :-1], mask[:-1, 1:], mask[1:, :-1], mask[1:, 1:]
+        falling, rising = a & d & ~b & ~c, b & c & ~a & ~d
+        if not (falling.any() or rising.any()):
+            return mask
+        for found, pair in ((falling, ((0, 0), (1, 1))), (rising, ((0, 1), (1, 0)))):
+            for j, i in zip(*np.nonzero(found)):
+                first, second = ((int(j) + dj, int(i) + di) for dj, di in pair)
+                mask[second if first == start else first] = False
+        mask = piece_of(mask, start)
+
+
+def _holes(mask):
+    ringed = np.pad(~mask, 1, constant_values=True)
+    return (~mask) & ~piece_of(ringed, (0, 0))[1:-1, 1:-1]
+
+
+def _one_outline(mask, start, keep):
+    start = (int(start[0]), int(start[1]))
+    mask = _unpinched(mask, start)
+    while True:
+        holes = _holes(mask)
+        if not holes.any():
+            return mask
+        outside = np.pad(~mask & ~holes, 1, constant_values=True)
+        edge = outside[:-2, 1:-1] | outside[2:, 1:-1] | outside[1:-1, :-2] | outside[1:-1, 2:]
+        first = tuple(int(v) for v in np.argwhere(holes)[0])
+        hole = piece_of(holes, first)
+        near = np.pad(hole, 1)
+        rim = mask & (near[:-2, 1:-1] | near[2:, 1:-1] | near[1:-1, :-2] | near[1:-1, 2:])
+        cut = _search(mask.shape, [(int(j), int(i)) for j, i in zip(*np.nonzero(rim & ~keep))], mask & ~keep,
+                      lambda at: edge[at])
+        if not cut:
+            return None
+        for at in cut:
+            mask[at] = False
+        mask = _unpinched(piece_of(mask, start), start)
+
+
+def _traced(mask, cell, size, stand, tolerance):
+    corners = mask_outline({"rows": ["".join("1" if v else "0" for v in row) for row in mask]})
+    raw = [(i * cell[0] - size[0] / 2, j * cell[1] - size[1] / 2) for i, j in corners]
+    if area2(raw) < 0:
+        raw.reverse()
+    for within in (tolerance, tolerance / 2, 0.0):
+        zone = _simplified(raw, within) if within else raw
+        if (len(zone) >= 3 and area2(zone) > 0 and simple(zone) and inside(zone, stand)
+                and edge_distance(zone, stand) >= FIGURE_ROOM):
+            return [(round(x, 3), round(z, 3)) for x, z in zone]
+    return None
+
+
+def _simplified(points, tolerance):
+    far = max(range(len(points)), key=lambda k: math.dist(points[0], points[k]))
+    return _thinned(points[:far + 1], tolerance)[:-1] + _thinned(points[far:] + points[:1], tolerance)[:-1]
+
+
+def _thinned(line, tolerance):
+    if len(line) < 3:
+        return line
+    (ax, az), (bx, bz) = line[0], line[-1]
+    ux, uz = bx - ax, bz - az
+    long = max(ux * ux + uz * uz, 1e-12)
+
+    def off(p):
+        t = max(0.0, min(1.0, ((p[0] - ax) * ux + (p[1] - az) * uz) / long))
+        return math.hypot(p[0] - ax - t * ux, p[1] - az - t * uz)
+
+    k = max(range(1, len(line) - 1), key=lambda n: off(line[n]))
+    if off(line[k]) <= tolerance:
+        return [line[0], line[-1]]
+    return _thinned(line[:k + 1], tolerance)[:-1] + _thinned(line[k:], tolerance)
