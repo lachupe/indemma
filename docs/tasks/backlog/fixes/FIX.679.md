@@ -1,7 +1,7 @@
 ---
 id: "FIX.679"
 kind: "fix"
-status: "open"
+status: "needs-decision"
 priority: "P2"
 area: "render/caves"
 renamed_from: []
