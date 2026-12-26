@@ -1729,6 +1729,21 @@
 			"suppress": ["fountain"],
 			"note": "FEAT.633 (Fornost, 2026-12-26): Arnor Square (3894) has a rectangular pedestal with a bronze plaque in the centre, no fountain; suppress stray fountain. Undo: drop this entry"
 		},
+		"mume:2496138": {
+			"curated": true,
+			"suppress": ["ale_barrels"],
+			"note": "FEAT.633 (Bree, 2026-12-26): Lodging Foyer (117080) is the lodging reception plateau of the Prancing Pony Inn (bar is south in 117610); suppress stray rent ale_barrels. Undo: drop this entry"
+		},
+		"mume:8314730": {
+			"curated": true,
+			"suppress": ["landing"],
+			"note": "FEAT.633 (Bree, 2026-12-26): Mason Road (117628): \"Just off the road to the north a large dock sticks out over the water\" refers to the dock north off the road, none in the street. Undo: drop this entry"
+		},
+		"mume:13833775": {
+			"curated": true,
+			"suppress": ["hedge"],
+			"note": "FEAT.633 (Bree, 2026-12-26): South Mason Road (117635): \"To the west, a line of hedges can just be seen between the rows of houses\" refers to distant hedges west, none in the street. Undo: drop this entry"
+		},
 		"mume:2584259": {
 			"environment": "interior",
 			"curated": true,
