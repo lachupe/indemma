@@ -191,6 +191,14 @@ func _release() -> void:
 	_record("land cells and side banks")
 	_release_water()
 	_record("land water")
+	_loaded.surface.info = {}
+	_record("land manifest")
+	_loaded.surface.surface_info = {}
+	_loaded.surface.fine_info = {}
+	_record("land surface info")
+	_loaded.surface.owned = PackedByteArray()
+	_loaded.surface.massif_rooms = {}
+	_record("land ownership and massifs")
 	_loaded.surface = null
 	_record("land surface remainder")
 	_loaded.land_inputs = null
