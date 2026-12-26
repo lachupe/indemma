@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Left furrow of FIX.1774 (1774-findings.md): the north edge of space:tharbad's flat table; past the spread the land terraces from 0 to the frame's lowest level (-3.1, the river) on every side, also where no river is. No words name a ditch. The rule holds for every frame, so first count: how many frames, on which sides the frame's edge lies lower than the world's land beside it.
