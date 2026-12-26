@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "prclaude fixer PERF.227"
 verification: {"measurement": "All five source totals reconcile with raw rows, zero misclassified early surface requests and incomplete traces never pass"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/test_perf_tour.py"
 deep_check: "Reconcile the two archived cold and warm Forward+ logs, no new game run"
+implementers: ["9088baeb-accc-49f0-ae52-563ebb2b26de", "prclaude fixer PERF.227", "worker-fixer-PERF.227-0912c108"]
+stage: "in-progress"
+branch: "perf/shader-227-1226"
+worktree: "mume3d-shader-227-1226"
+assignment: {"session": "worker-fixer-PERF.227-0912c108", "name": "prclaude fixer PERF.227", "machine": "archalpha", "worktree": "mume3d-shader-227-1226", "branch": "perf/shader-227-1226", "started": "2026-12-26T12:38:24Z"}
 ---
 
 # PERF.227 — Separate first-view, loading and playable pipeline requests in tour evidence
