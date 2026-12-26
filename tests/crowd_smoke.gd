@@ -143,7 +143,7 @@ func next_room_laid_once() -> void:
 	root.add_child(occupants)
 	occupants.bind(chars)
 	var north := Vector3(0.0, 0.0, -1.0)
-	occupants.set_viewer(Vector3(0.0, 0.0, 3.0), north, true, Rect2(-8.0, -8.0, 16.0, 16.0), [], north)
+	occupants.set_viewer(Vector3(0.0, 0.0, 3.0), north, false, Rect2(-8.0, -8.0, 16.0, 16.0), [], north)
 	occupants.rebuild()
 	await process_frame
 	var stood: Dictionary[int, Vector3] = {}

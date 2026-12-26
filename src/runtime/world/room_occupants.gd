@@ -424,13 +424,13 @@ func mark_all() -> void:
 	for id: int in views:
 		mark_one(id)
 
-## The middle of the ring the room's characters stand in. By default the room centre, which is
-## also where the player's own figure stands; a room's layout may move either.
 var _awaits_floor: bool = false
 
 func await_floor() -> void:
 	_awaits_floor = true
 
+## The middle of the ring the room's characters stand in. By default the room centre, which is
+## also where the player's own figure stands; a room's layout may move either.
 func set_anchor(centre: Vector3) -> void:
 	anchor = centre
 	for id: int in views:
