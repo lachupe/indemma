@@ -447,9 +447,9 @@ def farm_scene() -> tuple[dict, list[str]]:
     home = layout["rooms"]["mume:2004822"]["local"]["at"]
     here = lambda key: ((layout["rooms"][key]["local"]["at"][0] - home[0]) * CELL, -(layout["rooms"][key]["local"]["at"][1] - home[1]) * CELL)
     props = []
-    for key, entry in readings.items():
-        for row in entry.get("hand", []):
-            if row.get("pieces", [""])[0].startswith("vale_beorn_"):
+    for key in layout["spaces"][FARM_SPACE]["rooms"]:
+        for row in readings.get(key, {}).get("hand", []):
+            if row.get("anchor") == "floor":
                 x, z = here(key)
                 props.append(prop_row(row["pieces"][0], x + row["at"][0], z - row["at"][1], 180.0 - row["facing"]))
     spots = [here(key) for key in layout["spaces"][FARM_SPACE]["rooms"] if key in layout["rooms"]] + [here("mume:714704")]
