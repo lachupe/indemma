@@ -922,10 +922,6 @@
 			"local": {"at": [12.0, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: An Excavated Landing 97405 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [16.0, -40.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
-		"mume:10077255": {
-			"culture": "orcish",
-			"note": "the orc camp's room, by the words of its neighbour 111714: \"Large swathes of missing vegetation on the northern and western mountainsides\" (FEAT.776)"
-		},
 		"mume:10079044": {
 			"elevation": 2.3,
 			"local": {"at": [108.0, -210.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (111.5, -196.5) at -9.2 to (108, -210) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:21011]", "origin": "reading", "space": "space:moria", "was": [111.5, -196.5, -2.0]}
@@ -1512,10 +1508,6 @@
 		"mume:10839831": {
 			"position": {"at": [208.0, -90.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -119.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
-		},
-		"mume:10841828": {
-			"culture": "orcish",
-			"note": "the orc camp's room, by the words of its neighbour 111714: \"Large swathes of missing vegetation on the northern and western mountainsides\" (FEAT.776)"
 		},
 		"mume:10849455": {
 			"position": {"at": [99.0, -62.75, 0.0], "evidence": "arrow census A066 (2026-10-10): 113746 squashed into the south half of 113743's cell [99, -63, 0] (as 7515/7516 share (398,-62)) [arrow:A066, squash; removes 2 arrows (113745 north->113746, 113746 south->113745); undo: take the lines tagged arrow:A066 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [99.0, -63.0, 0.0]},
@@ -3465,10 +3457,6 @@
 		"mume:13102761": {
 			"position": {"at": [451.75, -47, 0.0], "evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge): \"8571 to 8570 must stay on the same side of the valley. Squeeze into the same room, the 8571. 8569 and 8551 take the free space to the east, one room. The ledge room then naturally has exit down leading to the room northwards to 8563.\": In the Mountains 8569 the west half of the free cell east of 8571 (452,-47) (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [452.0, -45.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
-		},
-		"mume:13106488": {
-			"culture": "orcish",
-			"note": "the orc camp's room, by the words of its neighbour 111714: \"Crude wheelbarrows rest next to piles of rubble\" (FEAT.776)"
 		},
 		"mume:13107278": {"side_kinds": {"west": {"kind": "railing", "make": "rivendell_rail", "evidence": "115013, the words: \"A railing of brightly polished steel surrounds the patio\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: a steel railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}, "north": {"kind": "railing", "make": "rivendell_rail", "evidence": "115013, the words: \"A railing of brightly polished steel surrounds the patio\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: a steel railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}, "east": {"kind": "railing", "make": "rivendell_rail", "evidence": "115013, the words: \"A railing of brightly polished steel surrounds the patio\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: a steel railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}, "south": {"kind": "railing", "make": "rivendell_rail", "evidence": "115013, the words: \"A railing of brightly polished steel surrounds the patio\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: a steel railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}}},
 		"mume:13121715": {
@@ -5999,10 +5987,6 @@
 		},
 		"mume:16329179": {
 			"position": {"at": [405.0, -55.0, 0.0], "evidence": "Some Woods (7733) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -55.0, 0.0]}
-		},
-		"mume:16333394": {
-			"culture": "orcish",
-			"note": "the orc camp's room, by the words of its neighbour 111714: \"Large swathes of missing vegetation on the northern and western mountainsides\" (FEAT.776)"
 		},
 		"mume:16359843": {
 			"local": {"at": [584.0, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111729 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -59.0, -1.0]}
@@ -9443,10 +9427,6 @@
 			"local": {"at": [377.0, -143.0, 0.0], "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Tunnel Fork (15307), its words: \"Towards south it can be seen rising steeply.\". today x 376.5 y -143.5 1x1 storey 0 floor 0; after x 376.5 y -143.5 1x1 storey 0 floor -4.6 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [377.0, -143.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
-		"mume:5834556": {
-			"culture": "orcish",
-			"note": "the orc camp's room, by the words of its neighbour 111714: \"Large swathes of missing vegetation on the northern and western mountainsides\" (FEAT.776)"
-		},
 		"mume:583815": {
 			"position": {"at": [453.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): On Top of a Mountain (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [453.0, -57.0, 0.0]}
 		},
@@ -10644,10 +10624,6 @@
 		},
 		"mume:7453939": {
 			"elevation": 0.8
-		},
-		"mume:7456347": {
-			"culture": "orcish",
-			"note": "the orc camp's room, by its own words: \"Trash is piled at the foot of the slope\" (FEAT.776)"
 		},
 		"mume:7460201": {
 			"elevation": 9.2,
