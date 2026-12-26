@@ -18,6 +18,7 @@ func run() -> void:
 	for id: String in loaded.catalogue.room_table.ids():
 		if loaded.overlay.room_props(loaded.catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in WEB_KINDS):
 			ids.append(id)
+	RockHeld.warm_drawn()
 	var kept: Dictionary = census(loaded.catalogue, loaded.overlay, ids, true)
 	PropSlots.ways_off = true
 	var freed: Dictionary = census(loaded.catalogue, loaded.overlay, ids, false)
@@ -46,12 +47,16 @@ func census(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[String], ti
 		view.build_map_room(catalogue, overlay, id)
 		if view.has_meta(CaveRoomField.SHELL):
 			RockHeld.spent = 0
+			RockHeld.made_usec = 0
+			RockHeld.made.clear()
 			MapProps.build(view, catalogue, overlay)
 			var dressed: int = RockHeld.spent
 			var begun: int = Time.get_ticks_usec()
 			RockHeld.hold_room(view)
 			var held: int = Time.get_ticks_usec() - begun
 			costs.append([dressed + held, dressed, held, id])
+			if timed and dressed + held > 3000:
+				print("tmp1787 slow room %s: dress %d, room %d, making twins %d: %s" % [id, dressed, held, RockHeld.made_usec, str(RockHeld.made)])
 			var count: int = 0
 			if view.has_node("Props"):
 				for child: Node in view.get_node("Props").get_children():
