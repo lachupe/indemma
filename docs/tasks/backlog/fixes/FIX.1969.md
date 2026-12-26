@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1554"]
 owner: "unassigned"
 request_id: "0b838dc2f0e835815c12b32848592e81"
 requested_at: "2026-12-26T21:58:27Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"scenario": "A teleport with no room text is followed by a quiet look"}
+topic_plan: "self"
+fast_check: "position_sync_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1969 — At this point i was moved to hallf of mandos, but the room name did not arrive. this is a very speci
