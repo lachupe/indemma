@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "props_smoke"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/two-surface-trees-1226@6c0de4ec9a"
 worktree: "mume3d-two-surface-trees"
-stage_note: "Rented landing gate PASSED in 474 s, props_smoke run and green. No bake."
+stage_note: "package nb2-1226"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-two-surface-trees", "branch": "fix/two-surface-trees-1226@6c0de4ec9a", "started": "2026-12-26T19:47:22Z"}
 ---
 
