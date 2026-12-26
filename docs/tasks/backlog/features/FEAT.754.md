@@ -64,3 +64,7 @@ Rock over the passages: feat/cave-openings-754-1226 @ aba42ca7f1, on a branch, n
 ## State 2026-12-26 12:35
 
 feat/cave-openings-754-1226 @ 7709c07302, pushed, not landed: the review's findings are cured (all ten missing brows laid; causes: two brows of one room crossing at its corner, and a second hollow beside a kept way; the two hidden Dol Guldur ways have no arch) and FIX.1769 (6db5f383fb) is merged in. Census of all 598 frames against 6db5f383fb alone: holes 0 and 0, folds 10 and 10 (the-troll-warrens +1, cavernous-roots -1), gaps 19 and 19, no crash. 307 cave tests ran, no failure. To do: a short second review of the cure, the landing gate, pictures from the baked world.
+
+## Second review 2026-12-26
+
+HOLD on 7709c07302: today's map builds (969 of 969 mouths), but an ordinary ceiling edit of 13182, 17984, 112195 or 112059 leaves a mouth without its wall and stops the cave bake. Causes: outline.py slit() leaves out a grid point at the brow's start; a kept way beside a mouth leaves a thin sliver of rock no brow can end on. Being cured on the same branch, proved by a sweep over ceilings and positions.
