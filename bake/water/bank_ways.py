@@ -24,8 +24,7 @@ def open_ways(zones, rooms):
             back = exit_rule.BACK[side]
             if back in (room.get("hidden") or ()):
                 continue
-            if not any(d == back and str(z["room"]) in map(str, targets) and "FALL" not in flags
-                       and exit_rule.walk_kind(flags, targets, lambda t: False) == "walk" for d, targets, flags in room.get("exits") or ()):
+            if not any(d == back and str(z["room"]) in map(str, targets) and True for d, targets, flags in room.get("exits") or ()):
                 continue
             ow, os_, oww, ohh = room["rect"][:4]
             if side in ("north", "south"):
