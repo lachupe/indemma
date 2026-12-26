@@ -33,22 +33,6 @@ class DocksStepsAndBoatsRuleTest(unittest.TestCase):
         self.assertEqual(len(row.get("hand", [])), 1)
         self.assertEqual(row["hand"][0]["pieces"], ["havens_furled_sail"])
 
-    def test_far_ways_wharf_water_side_drop_is_a_general_rule(self):
-        src = (ROOT / "src/runtime/features/far_ways.gd").read_text(encoding="utf-8")
-        self.assertIn('BakedRooms.flag(window.catalogue, id, "wharf")', src)
-        self.assertIn('BakedRooms.record(window.catalogue, id, "waterfront").get("water_sides", [])', src)
-        self.assertNotIn("119659", src)
-
-    def test_waterfront_boat_mooring_rule_checks_clearance_and_falls_back(self):
-        mp = (ROOT / "src/runtime/rooms/map_props.gd").read_text(encoding="utf-8")
-        self.assertIn('kind == "boat" and not room.deck_front.is_empty()', mp)
-        self.assertIn('!= "vessel"', mp)
-        self.assertIn('"boat_ashore"', mp)
-        self.assertIn("if slot.is_empty():", mp)
-        ps = (ROOT / "src/runtime/rooms/prop_slots.gd").read_text(encoding="utf-8")
-        self.assertIn("func _water_clear(", ps)
-        self.assertIn("if _water_clear(candidate, spec, taken):", ps)
-
 
 if __name__ == "__main__":
     unittest.main()

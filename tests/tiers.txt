@@ -274,6 +274,7 @@ path_rivers_smoke fast
 path_climbs_smoke fast
 ground_audit_smoke map
 town_sides_smoke map timeout=1500
+waterfront_boat_smoke fast
 waterfront_smoke map
 # parked 2026-11-05 (the user): FIX.71 town storeys, a known red on main; run by name when town storeys change (FEAT.181)
 upper_storey_town_smoke parked

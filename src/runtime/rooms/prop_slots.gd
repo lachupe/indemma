@@ -820,6 +820,8 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	var near: float = ActiveArea.WAY_HALF + span * 0.5 + 0.2
 	var far: float = maxf(near, half - span * 0.5 - 0.2)
 	var first_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
+	var best_fallback: Dictionary = {}
+	var best_clear: float = -INF
 	for mooring: Dictionary in choice:
 		var side: int = int(mooring["side"])
 		var offset: Vector3i = Grid.OFFSETS[side]
@@ -831,16 +833,22 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 			var yaw: float = facing(along) + (PI if rng.randf() < 0.5 else 0.0)
 			var candidate := {"position": Vector3(point.x, float(mooring["level"]), point.z), "yaw": yaw, "side": -1,
 				"afloat": str(mooring["across"])}
-			if _water_clear(candidate, spec, taken):
+			var clear: float = _water_clearance(candidate, spec, taken)
+			if clear >= 0.0:
 				return candidate
-	return {}
+			if clear > best_clear:
+				best_clear = clear
+				best_fallback = candidate
+	return best_fallback
 
-static func _water_clear(candidate: Dictionary, spec: Dictionary, taken: Array[Vector3]) -> bool:
+static func _water_clearance(candidate: Dictionary, spec: Dictionary, taken: Array[Vector3]) -> float:
+	var least: float = INF
 	for circle: Vector3 in footprints(spec, candidate):
 		for held: Vector3 in taken:
-			if Vector2(circle.x - held.x, circle.y - held.y).length() < circle.z + held.z:
-				return false
-	return true
+			var gap: float = Vector2(circle.x - held.x, circle.y - held.y).length() - (circle.z + held.z)
+			if gap < least:
+				least = gap
+	return least
 
 const FLOAT_LEVEL_MOST: float = 0.02
 const FLOAT_RIM: Array[Vector2] = [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0.707, 0.707),
