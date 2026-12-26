@@ -87,3 +87,7 @@ The user saw old and new side by side (storage/miniatures-1226/pictures/) and ch
 ## Vale, Havens, Rivendell reviewed, 2026-12-26
 
 feat/towns-dense-1226 @ 6fbf9e22a2 combines the three. Independent review (storage/miniatures-1226/review/findings.md): land after fixes; its one blocking finding, Rivendell's bridge end open from below, is fixed with a test that failed before. Stale counts in gems_hand.json corrected. Left open, not blocking: unused add_elven_hall/add_spire/STEEP in havens_small.py, unused level 0 branch of living_wall in small_greenery.py (remove after Lorien lands, then regenerate), Havens door and rebuild tests are weak. Still to do: rebase on House Kit's SHA, .import files, provenance record, landing gate, PLEASE LAND. Lorien: new crowns on feat/lorien-dense-1226 @ c79e13fe34, the user is choosing with or without the great mallorn.
+
+## All four combined, 2026-12-27
+
+feat/towns-dense-1226 @ 01feb326df: Vale, Havens, Rivendell, Lorien (great mallorn, the user's choice). Reviewed; Python tests green on arch; far_levels_smoke green (1,104 checks), with Lorien's new row flag levels_by_side that keeps its old level distances. Waits for House kit's final SHA after nb2-1226, then: rebase, tests again, .import files, provenance record, one quick_gate --landing, handover_check, PLEASE LAND. After landing: look at all four and Bree in the game, Rivendell's seat, Bree's loading time (MAPEDIT.1541).
