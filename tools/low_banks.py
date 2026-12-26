@@ -18,9 +18,14 @@ ALONG_LEAST = 4.0
 UNDER_LEAST = SAME_LEVEL
 
 
+def middle(plate):
+    return plate.get("middle") or plate["c"]
+
+
 def rect_of(plate):
     w, h = (v / CELL_UNITS for v in plate.get("part") or (CELL_UNITS, CELL_UNITS))
-    return (plate["c"][0] - w / 2.0, plate["c"][1] - h / 2.0, w, h)
+    x, y = middle(plate)
+    return (x - w / 2.0, y - h / 2.0, w, h)
 
 
 def read(folder):
@@ -60,14 +65,14 @@ def low_rooms(water, plates):
     wet_rooms = {room: levels[reach] for room, reach in water["rooms"].items() if reach in levels and room in plates}
     cells = collections.defaultdict(list)
     for room, level in wet_rooms.items():
-        x, y = plates[room]["c"]
+        x, y = middle(plates[room])
         cells[(int(np.floor(x + 0.5)), int(np.floor(y + 0.5)))].append(room)
     marsh = set(water.get("marsh") or {})
     out = []
     for room, plate in plates.items():
         if room in water["rooms"] or room in marsh or plate.get("class") == "water" or "c" not in plate:
             continue
-        x, y = plate["c"]
+        x, y = middle(plate)
         cx, cy = int(np.floor(x + 0.5)), int(np.floor(y + 0.5))
         near = [w for dx in (-1, 0, 1) for dy in (-1, 0, 1) for w in cells.get((cx + dx, cy + dy), [])]
         if not near:
