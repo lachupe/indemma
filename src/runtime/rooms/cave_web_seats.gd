@@ -56,6 +56,7 @@ var unread: bool = false
 var into_room := Transform3D.IDENTITY
 var lift := Vector3.ZERO
 var ways: int = 0
+var tmp_seen: Array = []
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
@@ -327,6 +328,10 @@ func _measure() -> void:
 					if not seat.is_empty():
 						found.append(seat)
 	found.sort_custom(_better)
+	var by: Dictionary = {}
+	for one: Dictionary in found:
+		by[_crossed(one)] = int(by.get(_crossed(one), 0)) + 1
+	tmp_seen = [found.size(), by]
 	var tries: int = 0
 	for candidate: Dictionary in found:
 		if tries >= MOST_TRIES:

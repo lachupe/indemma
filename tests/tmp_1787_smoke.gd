@@ -62,6 +62,11 @@ func census(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[String], ti
 				for child: Node in view.get_node("Props").get_children():
 					count += int(str(child.get_meta("kind", "")) in WEB_KINDS)
 			found[id] = count
+			if timed and count == 0:
+				var job: CaveWebSeats = CaveWebSeats.of(view)
+				print("tmp1787 bare %s: ways %d, open %s, found %s, seats %s, why %s" % [id, job.ways, str(view.open_sides), str(job.tmp_seen),
+					str(job.seats.map(func(s: Dictionary) -> Array: return [s["crossed"], snappedf(s["position"].x, 0.1), snappedf(s["position"].z, 0.1), snappedf(s["behind"], 0.1),
+						RoomArea.dressing_of(view).clears_swing(s["position"], 0.6), PropSlots.in_stairwell(view, s["position"], 0.6)])), CaveWebSeats.why_none(view)])
 		view.free()
 	if timed:
 		var first: Array = costs[0]
