@@ -15,7 +15,7 @@ branch: "fix/1770-ground-needles-1226"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1770-ground-needles-1226", "started": "2026-12-26T06:58:24Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "8e872983da0f", "verdict": "hold", "check": ["test_side_small.py"], "remaining": "the barrier beside the opening stays; secret mouths left out; needles A and B", "source": "storage/topics/bugfixing-1224b/review-independent-1770.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "8073cb74a699", "verdict": "land", "check": ["test_mouth_land.py", "test_side_pieces.py"], "remaining": "size() with top - sill; facts row wayin.seat; pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1770.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1770 — Forest under the Ridge 5706 looking west: two tall boulders stand in the cave mouth and a sharp pyramid of ground stands beside it
@@ -76,4 +76,17 @@ Blockers / unverified: <explicit, or none>
 - remaining: the barrier beside the opening stays; secret mouths left out; needles A and B
 - source: storage/topics/bugfixing-1224b/review-independent-1770.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 8073cb74a699 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 8073cb74a699
+- verdict: land
+- check: test_mouth_land.py, test_side_pieces.py
+- remaining: size() with top - sill; facts row wayin.seat; pictures after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1770.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
