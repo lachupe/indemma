@@ -471,6 +471,43 @@ class WallTops(Rules, unittest.TestCase):
         self.assertTrue(np.all(self.land.height[north_of_terrace & open_] > top(terrace) - 0.1), "a raised terrace lost its flat spread")
 
 
+class OuterLand(unittest.TestCase):
+    """FIX.1918: the land past the rooms follows the dry ground-storey room it borders on each side, not the frame's lowest; water keeps the base."""
+
+    def setUp(self):
+        # a street, an upper room two cells north of it, and a low open room far east, two storeys down
+        self.rows = {"1": row(0, 0, 0, terrain="CITY"), "2": row(0, 2, 1, terrain="CITY"), "3": row(12, 0, -2)}
+        self.land = fl.make(self.rows)
+
+    def border(self, land):
+        h = land.height
+        return np.concatenate((h[0], h[-1], h[:, 0], h[:, -1]))
+
+    def test_a_dry_side_runs_on_at_its_rooms_level(self):
+        px, py = game_axes(self.land)
+        self.assertGreater(float(self.land.height[abs(py).argmin(), 0]), -0.5, "the land west of the street sinks to the low room's level")
+        self.assertGreater(float(self.land.height[0, abs(px).argmin()]), -0.5, "the land north of the street sinks to the low room's level")
+
+    def test_a_low_dry_room_keeps_its_ground(self):
+        py = game_axes(self.land)[1]
+        self.assertLess(float(self.land.height[abs(py).argmin(), -1]), top(self.rows["3"]) + 0.5)
+
+    def test_a_room_above_the_ground_lifts_nothing(self):
+        self.assertLessEqual(float(self.border(self.land).max()), 0.0)
+
+    def test_a_river_keeps_the_base_and_its_banks_land_stands_with_the_town(self):
+        rows, kinds = RiverBodies().river()
+        land = fl.make(rows, world_kinds=kinds)
+        px = game_axes(land)[0]
+        town = (px > 1.0) & (px < 5.0)
+        self.assertTrue(np.all(land.height[0, town] > -0.5) and np.all(land.height[-1, town] > -0.5), "the field past the town sinks to the river")
+        for edge in (0, -1):
+            wet = land.water[:, edge] > 0
+            self.assertTrue(wet.any(), "the river does not reach the land's edge")
+            self.assertLess(float(land.height[wet, edge].max()), top(rows["w0"]), "land over the river at the edge")
+        self.assertFalse(any(fl.water_faults(land, rows).values()))
+
+
 class Water(Rules, unittest.TestCase):
     def setUp(self):
         self.rows = {
