@@ -233,3 +233,7 @@ Performance accepted it as proof. The figure to keep for this pause is 22.4 ms, 
 ZZ t=120064 frame=2851 LETGO space=space:bree storey=-1 active=space:bree drawn_storeys=[0] cache_keeps_storeys=[] slot=254 tiles_dropped=22 room=117080
 ZZ t=120064 frame=2851 RELEASED space=space:bree storey=-1 drawn=space:bree storeys=[0] tiles=22 by=["_release", "evict", "build_ahead", "build_next_ahead", "stream"]
 ```
+
+## Note 2026-12-27
+
+User's walk on the laptop, 2026-12-27, with named timers: crowd 16-102 ms in the steps where people arrive (frames 16434, 16635, 17000, 17379) and 15-58 ms in frames just after; link.read.room_chars 49 and 66 ms in two of them. The user: 'mobs processing -> has to be improved, cached, sped up'. By reading only: RoomOccupantsBodies gives up to 2 bodies a frame, each built new on arrival. Frames: laptop storage/perf/step-timers-1226/frames-walk.jsonl.
