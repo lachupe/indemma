@@ -32,6 +32,40 @@ static func write(path: String, text: String) -> void:
 func read(path: String) -> String:
 	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
 
+func queued_copy() -> void:
+	var profiles: String = base.path_join("queued")
+	var store := Store.new(profiles)
+	var installed: bool = IoQueue.shared() == null
+	var queue: IoQueue = IoQueue.install(root)
+	await process_frame
+	var gate := Semaphore.new()
+	var hold: IoJob = IoQueue.run(func() -> int:
+		var deadline: int = Time.get_ticks_msec() + 5000
+		while not gate.try_wait():
+			if Time.get_ticks_msec() >= deadline:
+				return ERR_TIMEOUT
+			OS.delay_msec(1)
+		return OK)
+	store.create({"name": "First"})
+	var saved := ProfileKnowledge.new()
+	saved.record_zone("queued", true)
+	IoQueue.replace(store.folder("first").path_join(ProfileKnowledge.FILE), JSON.stringify(saved.data))
+	saved.free()
+	var reopened := Store.new(profiles)
+	var last: String = reopened.last_slug()
+	var copied: Dictionary = reopened.create_offline({"name": "Second"}, "first", [], true)
+	gate.post()
+	check(hold.wait_to_finish() == OK, "profile reads did not stall behind the writer")
+	queue.flush_and_wait()
+	if installed:
+		queue.close()
+		queue.queue_free()
+	check(last == "first", "a pending first index keeps the last profile when reopened")
+	var read_back := ProfileKnowledge.new()
+	read_back.open(reopened.folder(str(copied.get("slug", ""))), false)
+	check(not copied.is_empty() and read_back.zone_found("queued"), "the offline copy includes queued knowledge")
+	read_back.free()
+
 func run() -> void:
 	base = "user://profile-creation-smoke-%d" % OS.get_process_id()
 	remove_tree(base)
@@ -114,8 +148,31 @@ func run() -> void:
 		and screen.copy_knowledge.visible and not screen.copy_knowledge.button_pressed, "every group ticked and live; map knowledge offered, off")
 	screen.copies[Store.GROUP_VARIABLES].button_pressed = false
 	screen.name_field.text = "Gorbag"
+	screen.copy_knowledge.button_pressed = true
 	screen.validate()
+	var knowledge_file: String = store.folder("idwar").path_join(ProfileKnowledge.FILE)
+	write(knowledge_file, "broken")
 	screen.create_profile()
+	check(screen.visible and not screen.problem.text.is_empty() and made.size() == 1
+		and store.row("gorbag").is_empty() and store.last_slug() == "plain"
+		and not DirAccess.dir_exists_absolute(store.folder("gorbag"))
+		and not FileAccess.file_exists(ConfigTree.character_path(rules, "Gorbag")),
+		"a failed copy reports the problem without choosing or registering the new character")
+	DirAccess.remove_absolute(knowledge_file)
+	var live := ProfileKnowledge.new()
+	live.open(store.folder("idwar"), true)
+	store.live_knowledge = live
+	live.record_zone("earlier", true)
+	live.save_in_background()
+	live.record_zone("latest", true)
+	screen.create_profile()
+	var copied := ProfileKnowledge.new()
+	copied.open(store.folder("gorbag"), false)
+	check(copied.zone_found("earlier") and copied.zone_found("latest"), "retry copies changes made during a save")
+	copied.free()
+	live.flush()
+	store.live_knowledge = null
+	live.free()
 	var gorbag: Dictionary = store.load_profile("gorbag")
 	check(made.size() == 2 and DiscoveryOptions.enabled_in(gorbag) and DiscoveryOptions.of(gorbag)["minimap"] == "everything",
 		"Discovery options copied: %s" % [gorbag.get("prefs", {})])
@@ -193,6 +250,7 @@ func run() -> void:
 	screen.queue_free()
 	await process_frame
 	IoQueue.flush_shared()
+	await queued_copy()
 	remove_tree(base)
 	if not failed:
 		print("PASS: a profile is created from the built-in templates or another profile, with the groups ticked and uncheckable, Discovery's section greyed under its switch, Log/Gag/Highlight never copied")

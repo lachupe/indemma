@@ -51,6 +51,7 @@ func start_profiles() -> void:
 	learnt.name = "ProfileKnowledge"
 	learnt.persist = false
 	ports.session.set_knowledge(learnt)
+	ports.session.profiles().live_knowledge = learnt
 	ports.ui.add_node(learnt)
 	xp_floors = ProfileXpFloorsScript.new()
 	xp_floors.name = "ProfileXpFloors"
