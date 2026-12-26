@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no house plot stands in a pit, counted over all plots"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures of 120175"
 ---
 
 # FIX.1910 — A house plot cut into a hill stands in a pit up to 8 units deep (120175)
