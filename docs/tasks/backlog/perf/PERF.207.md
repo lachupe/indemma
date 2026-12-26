@@ -1,7 +1,7 @@
 ---
 id: "PERF.207"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "shader_warmup_smoke"
 landed: "eca043cb2fcb 2026-12-26"
 landed_work: "eca043cb2fcb"
 implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
-review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "e4ee93581431", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "pipelines when anti-aliasing is switched: 0 before, 0 after", "source": "storage/topics/shaders-1221/200-207-review.md", "landed": "eca043cb2fcb 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged e4ee93581431, the work is eca043cb2fcb) \u00b7 planned: measurement \u00b7 Switching anti-aliasing compiles no pipeline on Mobile and Forward+; the next start stays warm (shader_warmup_smoke)"
+review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "eca043cb2fcb", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "pipelines when anti-aliasing is switched: 0 before, 0 after", "source": "storage/topics/shaders-1221/200-207-review.md", "landed": "eca043cb2fcb 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
+closed: "2026-12-26"
 ---
 
 # PERF.207 — Screen-space anti-aliasing and debanding switch through FeatureGroups, compiled before they show
@@ -85,6 +84,18 @@ Acceptance line 1 replaced 2026-12-26 by the Shaders track lead, after measuring
 - model: opus
 - day: 2026-12-26
 - sha: e4ee93581431
+- verdict: land
+- check: shader_warmup_smoke
+- measured: pipelines when anti-aliasing is switched: 0 before, 0 after
+- source: storage/topics/shaders-1221/200-207-review.md
+- recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
+
+## Independent review 2026-12-26 · eca043cb2fcb · independent reviewer (fresh context)
+
+- reviewer: independent reviewer (fresh context)
+- model: opus
+- day: 2026-12-26
+- sha: eca043cb2fcb
 - verdict: land
 - check: shader_warmup_smoke
 - measured: pipelines when anti-aliasing is switched: 0 before, 0 after
