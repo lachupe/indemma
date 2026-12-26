@@ -5,19 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1554"]
-owner: "loot and room data"
+owner: "Get all, chest place, Halls of Mandos name"
 request_id: "0b838dc2f0e835815c12b32848592e81"
 requested_at: "2026-12-26T21:58:27Z"
-stage: "in-progress"
-branch: "claude/fix-loot-rooms-1543-1548-1554-106ac8"
-worktree: "fix-loot-rooms-1543-1548-1554-106ac8"
-assignment: {"session": "local_loot", "name": "loot and room data", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-loot-rooms-1543-1548-1554-106ac8", "branch": "claude/fix-loot-rooms-1543-1548-1554-106ac8", "started": "2026-12-26T22:58:03Z"}
 verification: {"scenario": "A teleport with no room text is followed by a quiet look"}
 topic_plan: "self"
 fast_check: "teleport_look_smoke"
 deep_check: "landing gate"
-implementers: ["f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4997c0b4e4d4", "verdict": "land", "check": ["teleport_look_smoke"], "source": "subagent adb9582ba45e81021 final report, 2026-12-27", "topic": {}, "recorded_by": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0"}
+implementers: ["Get all, chest place, Halls of Mandos name", "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
+stage: "handed-over"
+branch: "claude/fix-loot-rooms-1543-1548-1554-106ac8"
+worktree: "fix-loot-rooms-1543-1548-1554-106ac8"
+assignment: {"session": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "name": "Get all, chest place, Halls of Mandos name", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-loot-rooms-1543-1548-1554-106ac8", "branch": "claude/fix-loot-rooms-1543-1548-1554-106ac8", "started": "2026-12-26T23:32:05Z"}
 ---
 
 # FIX.1969 — At this point i was moved to hallf of mandos, but the room name did not arrive. this is a very speci
