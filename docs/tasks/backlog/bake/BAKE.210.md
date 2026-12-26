@@ -49,4 +49,34 @@ Branch perf/210-far-draw-1226 @ fffb1f7cca, on top of BAKE.209; quick_gate --lan
 
 ## Measured 2026-12-26
 
-Where the time of a near tile went before the change (mean of 19 near tiles on a saved folder, RTX 3060 Ti): | Part | mean ms | min-max | | --- | --- | --- | | wait for the input file | 0.1 | 0.1-0.2 | | read and inflate | 24.7 | 9.6-52.4 | | slice into images | 5.2 | 5.1-5.4 | | hand the field texture over | 1.4 | 1.3-1.9 | | near textures, materials, viewports | 1.5 | | | first frame wait of the draws | 421.6 | 276-660 | | second frame wait of the draws | 1.3 | 0.5-4.9 | | first frame wait of the reduces | 72.9 | 69-76 | | second frame wait of the reduces | 0.5 | 0.4-1.1 | | set the reduces | 0.4 | | | read back and write | 2.7 | 2.2-3.9 | | sum | 532 | | No refresh rate or frame cap holds the waits: an empty frame wait takes 0.4-1.3 ms. The long waits are the card at work. After the change: load and draw 354 ms (the next input is read beside the draw), reduces 76 ms as before. Step 8f on the whole map, cold tiles, 410ad502d0 (old) against fffb1f7cca (new): | | old, pair 1 | new, pair 1 | old, pair 2 | new, pair 2 | | --- | --- | --- | --- | --- | | wall | 285.8 s | 254.4 s | 285.5 s | 251.4 s | | Godot, 1092 tiles | 228.9 s | 201.4 s | 235.2 s | 199.4 s | | workers busy while Godot draws | 40 % | 68 % | 53 % | 68 % | | Godot peak | 2374 MB | 2706 MB | 2344 MB | 2333 MB | Pair 1 is not matched: only its old side packed the 678 far tiles again (8.7 s). Pair 2 is matched and saves 34 s, not the 60 s hoped for. Godot's peak on the saved folder: 2212-2325 MB before, 2420-2468 MB after. The final code c7aa4855df, one cold run that also packed the far tiles (8.6 s): wall 255.5 s, Godot 197.4 s; its peak was not measured. The four far_levels files equal the shipped ones, and the 363 near and 51 miniature tiles equal the stored ones. tests/land_tone_passes_smoke.gd guards the pass masks.
+Where the time of a near tile went before the change (mean of 19 near tiles on a saved folder, RTX 3060 Ti):
+
+| Part | mean ms | min-max |
+| --- | --- | --- |
+| wait for the input file | 0.1 | 0.1-0.2 |
+| read and inflate | 24.7 | 9.6-52.4 |
+| slice into images | 5.2 | 5.1-5.4 |
+| hand the field texture over | 1.4 | 1.3-1.9 |
+| near textures, materials, viewports | 1.5 |  |
+| first frame wait of the draws | 421.6 | 276-660 |
+| second frame wait of the draws | 1.3 | 0.5-4.9 |
+| first frame wait of the reduces | 72.9 | 69-76 |
+| second frame wait of the reduces | 0.5 | 0.4-1.1 |
+| set the reduces | 0.4 |  |
+| read back and write | 2.7 | 2.2-3.9 |
+| sum | 532 |  |
+
+No refresh rate or frame cap holds the waits: an empty frame wait takes 0.4-1.3 ms. The long waits are the card at work.
+After the change: load and draw 354 ms (the next input is read beside the draw), reduces 76 ms as before. Step 8f on the whole map, cold tiles, 410ad502d0 (old) against fffb1f7cca (new):
+
+|  | old, pair 1 | new, pair 1 | old, pair 2 | new, pair 2 |
+| --- | --- | --- | --- | --- |
+| wall | 285.8 s | 254.4 s | 285.5 s | 251.4 s |
+| Godot, 1092 tiles | 228.9 s | 201.4 s | 235.2 s | 199.4 s |
+| workers busy while Godot draws | 40 % | 68 % | 53 % | 68 % |
+| Godot peak | 2374 MB | 2706 MB | 2344 MB | 2333 MB |
+
+Pair 1 is not matched: only its old side packed the 678 far tiles again (8.7 s). Pair 2 is matched and saves 34 s, not the 60 s hoped for.
+Godot's peak on the saved folder: 2212-2325 MB before, 2420-2468 MB after.
+
+The final code c7aa4855df, one cold run that also packed the far tiles (8.6 s): wall 255.5 s, Godot 197.4 s; its peak was not measured. The four far_levels files equal the shipped ones, and the 363 near and 51 miniature tiles equal the stored ones. tests/land_tone_passes_smoke.gd guards the pass masks.
