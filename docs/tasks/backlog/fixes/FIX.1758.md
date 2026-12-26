@@ -5,12 +5,18 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY Stage A"
 verification: {"test": "Unresolved conflicts always block package commits"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "Exercise binary, text, mixed, symlink and modify/delete conflicts in disposable repositories"
 deep_check: "Verify explicit scripted resolutions still work and unknown conflicts never reach commit"
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage A"]
+stage: "in-progress"
+branch: "fix/agy-stage-a"
+worktree: "mume3d-agy-stage-a"
+stage_note: "Integrate four independently tested fixes for review"
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage A", "machine": "archalpha", "worktree": "mume3d-agy-stage-a", "branch": "fix/agy-stage-a", "started": "2026-12-26T00:00:08Z"}
 ---
 
 # FIX.1758 — Stop package merges on unresolved conflicts

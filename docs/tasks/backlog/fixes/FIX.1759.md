@@ -5,12 +5,18 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY Stage A"
 verification: {"test": "tools/test_cache.py and tools/py_tests.sh must preserve distinct skip outcomes, invalidate old unsafe passes and account for relevant binary, native, services and Python inputs."}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "Exercise skip versus pass in shared and isolated results and native artifact changes in coarse and traced keys"
 deep_check: "Prove real passes can be reused while untracked inputs, map, bake or interpreter changes cannot give stale Python passes"
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage A"]
+stage: "in-progress"
+branch: "fix/agy-stage-a"
+worktree: "mume3d-agy-stage-a"
+stage_note: "Integrate four independently tested fixes for review"
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage A", "machine": "archalpha", "worktree": "mume3d-agy-stage-a", "branch": "fix/agy-stage-a", "started": "2026-12-26T00:00:08Z"}
 ---
 
 # FIX.1759 — Keep skips and stale native or Python results out of test passes
