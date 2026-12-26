@@ -1783,7 +1783,7 @@ def earth_forts(part, spec):
     rng = part.rng
     middle, half, ground = spec["island"]["at"], spec["island"]["half"], spec["island"]["high"]
     island(part, middle, half, ground, TURF)
-    reach, side = half[1] + 1.2, spec["road"] / 2
+    reach, side = half[1] + 1.0, spec["road"] / 2
     points = []
     for up in (-0.2, 0.06):
         for z, y in ((-reach, 0.06), (-half[1] - 0.35, ground), (half[1] + 0.35, ground), (reach, 0.06)):
@@ -1795,7 +1795,7 @@ def earth_forts(part, spec):
         part.box((x - size, ground, z - size * 0.8), (x + size, ground + 0.1, z + size * 0.8), "trim", FINE, times(PEBBLE, rng.uniform(0.34, 0.5)), rough=0.03, turn=(0.0, rng.uniform(0.0, 1.5), 0.0))
     for hand in (-1, 1):
         for i in range(spec["pebbles"]):
-            part.boulder((rng.uniform(-side - 1.4, side + 1.4), 0.12, hand * (half[1] + rng.uniform(-0.2, 1.3))), rng.uniform(0.45, 0.8), MIDDLE if i % 3 == 0 else FINE, PEBBLE, "trim", 0.6)
+            part.boulder((rng.uniform(-side - 1.4, side + 1.4), 0.12, hand * (half[1] + rng.uniform(-0.5, 0.4))), rng.uniform(0.45, 0.8), MIDDLE if i % 3 == 0 else FINE, PEBBLE, "trim", 0.6)
     for fort in spec["forts"]:
         earth_fort(part, fort, ground)
 
