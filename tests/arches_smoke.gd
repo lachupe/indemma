@@ -111,9 +111,10 @@ func baked_arch(map: MapCatalogue, overlay: MapOverlay, id: String, kit: String,
 		"The open arch carries the kit and measured opening of its baked model")
 	check(same_geometry(arch.mesh, expected), "The drawn arch uses the baked model's geometry: %s" % file)
 
-	view._catalogue = map
-	view._overlay = overlay
-	view.room_build = RoomBuild.new(map, overlay)
+	view.free()
+	view = MapRoomView.new()
+	root.add_child(view)
+	view.begin_build(map, overlay, id)
 	var surface := Node3D.new()
 	view.add_child(surface)
 	var walking_floor: float = expected.get_aabb().size.y
@@ -125,9 +126,7 @@ func baked_arch(map: MapCatalogue, overlay: MapOverlay, id: String, kit: String,
 		check(is_equal_approx(box.position.y, walking_floor) and is_equal_approx(box.size.y, expected.get_aabb().size.y),
 			"A raised arch stands on the walking floor at its model's own height, even with lower ground below")
 	view.remove_meta(DrawnGround.WALKED_FLOOR)
-	view.room_build = null
-	view._catalogue = null
-	view._overlay = null
+	view.end_build()
 	view.free()
 
 func run() -> void:
