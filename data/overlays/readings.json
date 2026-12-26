@@ -6282,10 +6282,10 @@
 			"curated": true,
 			"suppress": ["workbench", "barrel", "stove", "pottery"],
 			"hand": [
-				{"prop": "stove", "pieces": ["farmhouse_kitchen_stove"], "anchor": "floor", "at": [-3.8, 7.85], "facing": 180.0, "height": 2.08, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"A stove stands against one wall here.\" \"next to a black stove.\""},
+				{"prop": "stove", "pieces": ["farmhouse_kitchen_stove"], "anchor": "floor", "at": [-3.8, 7.68], "facing": 180.0, "height": 2.08, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"A stove stands against one wall here.\" \"next to a black stove.\""},
 				{"prop": "log", "pieces": ["farmhouse_firewood_pile"], "anchor": "floor", "at": [-5.9, 7.35], "facing": 180.0, "height": 0.86, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"Small wood chunks are piled by the northern wall next to a black stove.\""},
-				{"prop": "workbench", "pieces": ["farmhouse_hewn_worktop"], "anchor": "floor", "at": [7.68, 3.8], "facing": 270.0, "height": 1.01, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"Below the window a rock has been hewed creating a flat work surface.\""},
-				{"prop": "barrel", "pieces": ["farmhouse_larder_barrels"], "anchor": "floor", "at": [-4.4, -7.68], "facing": 0.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"A number of barrels and jars stand by the southern wall apparently containing a variety of preservatives.\""}
+				{"prop": "workbench", "pieces": ["farmhouse_hewn_worktop"], "anchor": "floor", "at": [7.3, 3.8], "facing": 270.0, "height": 1.01, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"Below the window a rock has been hewed creating a flat work surface.\""},
+				{"prop": "barrel", "pieces": ["farmhouse_larder_barrels"], "anchor": "floor", "at": [-4.4, -7.4], "facing": 0.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"A number of barrels and jars stand by the southern wall apparently containing a variety of preservatives.\""}
 			],
 			"note": "FEAT.633 Road-to-Havens farmhouse Kitchen (108320): north-wall black stove aligned at x=-3.8 with 1361 hull, woodpile, east hewn rock worktop, south larder barrels."
 		},
@@ -6315,7 +6315,7 @@
 			"hand": [
 				{"prop": "bedroll", "pieces": ["farmhouse_master_bed"], "anchor": "floor", "at": [-1.8, 3.8], "facing": 180.0, "height": 1.28, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"A sturdy bed made from solid oak lies here, covered in warm blankets.\" \"A large wooden bed takes up most of the space in this room.\""},
 				{"prop": "rug", "pieces": ["farmhouse_animal_hide_rug"], "anchor": "floor", "at": [1.8, -2.4], "facing": 270.0, "height": 0.03, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"Part of the floor is covered with the skin of a large brown animal.\""},
-				{"prop": "chest", "pieces": ["farmhouse_window_chest"], "anchor": "floor", "at": [-7.68, -2.6], "facing": 90.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"A drawer stands next to a window facing westwards.\""},
+				{"prop": "chest", "pieces": ["farmhouse_window_chest"], "anchor": "floor", "at": [-7.58, -2.6], "facing": 90.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"A drawer stands next to a window facing westwards.\""},
 				{"prop": "wall_painting", "pieces": ["farmhouse_flower_cowhorn"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.3, "up": 2.85, "facing": 0.0, "height": 0.48, "tint": "none", "evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"Above the door leading east hangs a cowhorn stuffed with some dried flowers.\""}
 			],
 			"note": "FEAT.633 Road-to-Havens farmhouse Master Bedroom (1387): large solid oak bed, brown hide rug, west chest of drawers, cowhorn of dried flowers above east door."

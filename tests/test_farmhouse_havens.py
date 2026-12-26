@@ -300,6 +300,11 @@ class FarmhouseHavensTest(unittest.TestCase):
                 self.assertEqual(bool(imported[item["pieces"][0]].get("keep_emission")), item["pieces"][0] in EMISSIVE_PIECES)
                 if key == "mume:12812909":
                     self.assertFalse(imported[item["pieces"][0]].get("keep_emission"), "1388 must have no light sources")
+                verts, _pos = _item_world_verts(item)
+                self.assertGreaterEqual(float(verts[:, 0].min()), -8.00, (key, item["pieces"]))
+                self.assertLessEqual(float(verts[:, 0].max()), 8.00, (key, item["pieces"]))
+                self.assertGreaterEqual(float(verts[:, 2].min()), -8.05, (key, item["pieces"]))
+                self.assertLessEqual(float(verts[:, 2].max()), 8.05, (key, item["pieces"]))
                 boxes.extend(bree_details.room_item_world_aabbs(item, [1.0, 1.0], bounds, rules_kinds, imported, room_scale=1.0))
             for i in range(len(boxes)):
                 for j in range(i + 1, len(boxes)):
@@ -335,6 +340,7 @@ class FarmhouseHavensTest(unittest.TestCase):
         self.assertLess(float(shelf_v[:, 0].mean()), float(shelf_p[0]))
         work_v, work_p = _item_world_verts(_item_by_piece(readings, "mume:3069718", "farmhouse_hewn_worktop"))
         self.assertLess(float(work_v[:, 0].mean()), float(work_p[0]))
+        self.assertLessEqual(float(work_v[:, 0].max()), 7.80)
         cup_v, cup_p = _item_world_verts(_item_by_piece(readings, "mume:6230369", "farmhouse_entry_cupboard"))
         self.assertGreater(float(cup_v[:, 2].mean()), float(cup_p[2]))
         coat_v, coat_p = _item_world_verts(_item_by_piece(readings, "mume:6230369", "farmhouse_coat_hooks"))
@@ -344,6 +350,7 @@ class FarmhouseHavensTest(unittest.TestCase):
         self.assertGreater(float(steps_v[steps_v[:, 1] > 0.14, 0].mean()), float(steps_v[steps_v[:, 1] <= 0.14, 0].mean()))
         chest_v, chest_p = _item_world_verts(_item_by_piece(readings, "mume:8880623", "farmhouse_window_chest"))
         self.assertGreater(float(chest_v[:, 0].mean()), float(chest_p[0]))
+        self.assertGreaterEqual(float(chest_v[:, 0].min()), -7.95)
         horn_v, horn_p = _item_world_verts(_item_by_piece(readings, "mume:8880623", "farmhouse_flower_cowhorn"))
         self.assertGreaterEqual(float(horn_v[:, 1].min()), 2.75)
         self.assertLess(float(horn_v[:, 0].mean()), float(horn_p[0]))
