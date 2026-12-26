@@ -74,6 +74,8 @@ var _bound_run: bool = false
 var _bound_about: Dictionary = {}
 var _way_menu: PopupMenu = null
 var _way_commands: Array[String] = []
+var _way_place_slug: String = ""
+var _way_place_id: int = -1
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -1161,6 +1163,8 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 		ports.ui.hud.mount(_way_menu, Hud.Mount.ROOT)
 	_way_menu.clear()
 	_way_commands.clear()
+	_way_place_slug = ""
+	_way_place_id = -1
 	_way_menu.add_separator("%s (%s)" % [word, dir] if not dir.is_empty() else word)
 	var door_row_ui: DoorRow = ports.ui.hud.doors
 	for action: Dictionary in DoorRow.ACTIONS:
@@ -1179,11 +1183,24 @@ func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, p
 	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
 	_way_commands.append("#var door=" + full_door)
 	_way_menu.add_item("Set as current door", set_id)
+	var here: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
+	var catalogue: MapCatalogue = ports.map.catalogue() if ports.map != null else null
+	if land_zones != null and catalogue != null and not here.is_empty() and not dir.is_empty():
+		var slug: String = land_zones.place_for_entrance(catalogue, here, dir)
+		if not slug.is_empty():
+			_way_place_slug = slug
+			_way_place_id = _way_commands.size()
+			_way_commands.append("")
+			_way_menu.add_item("Place: %s" % land_zones.places.title_of(slug), _way_place_id)
 	WindowPlace.menu_at(_way_menu, point)
 
 func _on_way_menu_item(id: int) -> void:
 	if _way_menu != null:
 		_way_menu.hide()
+	if id == _way_place_id and not _way_place_slug.is_empty():
+		if land_zones != null:
+			land_zones.open_place_card(_way_place_slug)
+		return
 	if id < 0 or id >= _way_commands.size():
 		return
 	var cmd: String = _way_commands[id]

@@ -570,6 +570,9 @@ func open_room_details_for(id: String) -> void:
 	var dossier: Dictionary = _attach_art(RoomDossier.build(dossier_sources(), id), id)
 	hud.info.open_details_for(dossier)
 
+func _on_place_button_pressed() -> void:
+	zones.open_place_card(hud.place_slug)
+
 func _on_info_exit_clicked(direction: String, _door_name: String, is_door: bool, is_open: bool, button_index: int) -> void:
 	if direction.is_empty():
 		return
@@ -598,6 +601,7 @@ func update_room_details(away_first: bool = false) -> void:
 		hud.info.show_flags(PackedStringArray())
 		hud.info.show_exits([])
 		hud.info.show_place_art({})
+		hud.set_place_button("", "")
 		main_menu.exit_entries = []
 		return
 	var room_exits: Dictionary = catalogue.room_table.exits(body_view.current)
@@ -676,6 +680,8 @@ func update_room_details(away_first: bool = false) -> void:
 	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
 	hud.info.show_flags(room_flags(body_view.current))
 	hud.info.show_place_art(_art_for_room(body_view.current))
+	var place_slug: String = zones.place_for_room(catalogue, body_view.current)
+	hud.set_place_button(place_slug, zones.places.title_of(place_slug) if not place_slug.is_empty() else "")
 	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
 	main_menu.exit_entries = entries
 	refresh_present()
@@ -705,7 +711,10 @@ func show_mume_room(told: Dictionary) -> void:
 	exits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return (order.find(a["direction"]) if a["direction"] in order else 99) < (order.find(b["direction"]) if b["direction"] in order else 99))
 	var server: int = MumeLink.id_number(told.get("id"))
-	hud.info.show_room(str(told.get("name", "")), str(told.get("desc", "")), "", str(server) if server >= 0 else "")
+	var server_text: String = str(server) if server >= 0 else ""
+	hud.info.show_room(str(told.get("name", "")), str(told.get("desc", "")), "", server_text)
+	var mume_place: String = zones.places.for_room("", server_text) if zones != null and zones.places != null and not server_text.is_empty() else ""
+	hud.set_place_button(mume_place, zones.places.title_of(mume_place) if not mume_place.is_empty() else "")
 	var kinds: PackedStringArray = []
 	for field: String in ["terrain", "area"]:
 		var said: String = str(told.get(field, "")) if told.get(field) is String else ""
@@ -720,6 +729,7 @@ func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
 	hud.info.show_flags(PackedStringArray())
 	hud.info.show_place_art({})
+	hud.set_place_button("", "")
 	hud.info.show_exits([])
 	hud.info.exits.text = "" if line.is_empty() else "[color=#%s]%s[/color]" % [HudStyle.ink(hud.info, &"text_dim").to_html(false), line]
 	main_menu.exit_entries = []
@@ -955,6 +965,7 @@ func setup_ui() -> void:
 	hud.info.autoresize_toggled.connect(func(_on: bool) -> void: remember_settings())
 	hud.info.mode_toggled.connect(func(_on: bool) -> void: remember_settings())
 	hud.info.exit_clicked.connect(_on_info_exit_clicked)
+	hud.place_button.pressed.connect(_on_place_button_pressed)
 	hud.exits_peek_changed.connect(func(on: bool) -> void:
 		if on:
 			session_controller.run_line("exits"))

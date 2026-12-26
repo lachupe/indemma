@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "credit": "Indemma Places",
+  "places": [
+    {
+      "slug": "east-temple",
+      "name": "The Temple of the East",
+      "portal_room": "5616",
+      "space": "",
+      "rooms": [
+        "119746",
+        "5704",
+        "103161",
+        "5617",
+        "5620",
+        "5621",
+        "5625"
+      ],
+      "image": "res://assets/places/rooms/east-temple-outside.webp",
+      "text": [
+        "Dark dressed stone rises in a stark facade where the quiet approaches meet the eastern wilds. Beyond the iron threshold, vaulted chambers and obsidian pillars hold the warm smoke of braziers, while deeper galleries cut straight into the rock.",
+        "Few records say who first raised these halls, or for what older rites the domed sanctuary and its flanking study were shaped. Only the worn paving and soot-darkened vaults speak of long use through turning ages.",
+        "Travellers pass the outer steps with lowered voices, for candles still burn within and silence clings to the crypt below. Those who enter seldom linger once their errand is done."
+      ],
+      "credit": "Indemma Lookdev"
+    },
+    {
+      "slug": "dwarven-kings-hall",
+      "name": "The Dwarven King's Hall",
+      "portal_room": "",
+      "space": "",
+      "rooms": [
+        "24"
+      ],
+      "image": "res://assets/places/rooms/bm-kings-hall.webp",
+      "text": [
+        "A soaring colonnade of carved granite leads up to a stone dais beneath the Blue Mountains. Every pillar is cut true and squared, catching the steady glow of wall lamps along the vaulted roof.",
+        "In the ancient mansions of the Ered Luin, halls such as this were hewn to outlast kingdoms and hold the council of the Dwarves in both peace and siege. Generations of masons left their mark in the crisp mouldings and polished floor.",
+        "Outsiders who stand at the threshold feel the weight of old craft and quiet watchfulness, and learn to speak plainly before the seat of stone."
+      ],
+      "credit": "Dwarven Halls"
+    }
+  ]
+}

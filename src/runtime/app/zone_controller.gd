@@ -10,9 +10,11 @@ var ports: Contexts
 ## The camera's controller, whose far-map tint says whether the Zones show (set by the explorer).
 var camera: CameraController
 var book: ZoneBook
+var places: PlaceBook
 var map: ZoneMap = null
 var texture: ImageTexture = null
 var card := ZoneCard.new()
+var place_card := ZoneCard.new()
 var notice := ZoneNotice.new()
 var unbound: Reactions = ReactionRules.shipped()
 ## The Zone's name by the pointer: small, shadowed, never in the pointer's way.
@@ -31,19 +33,21 @@ var _rows: Rows = null
 ## How far the tip stands from the pointer.
 const TIP_OFFSET := Vector2(14.0, 18.0)
 
-func _init(explorer_ports: Contexts = null, zones: ZoneBook = null) -> void:
+func _init(explorer_ports: Contexts = null, zones: ZoneBook = null, place_book: PlaceBook = null) -> void:
 	HeldNodes.own(self)
 	ports = explorer_ports
 	book = zones if zones != null else ZoneBook.load_from()
+	places = place_book if place_book != null else PlaceBook.load_from()
+	place_card.name = "PlaceCard"
 	tip.name = "ZoneTip"
 	tip.visible = false
 	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	HudStyle.shadowed(tip)
 	notice.clicked.connect(open_card)
 
-## The HUD's parts put up (MapExplorer.setup_ui()).
 func setup(hud: Hud) -> void:
 	hud.add_overlay(card)
+	hud.add_overlay(place_card)
 	hud.add_overlay(notice)
 	hud.add_overlay(tip)
 
@@ -216,16 +220,58 @@ func hover(key: String, pointer: Vector2) -> void:
 	if ports != null:
 		ports.map.terrain.set_zone_hover(book.number_of(key) if not key.is_empty() else 0)
 
-## Zone `key`'s card up (another one's card switched to it), beside the room info panel.
 func open_card(key: String) -> void:
 	if key.is_empty():
 		return
+	place_card.dismiss()
 	card.show_zone(book, key)
-	var screen: Vector2 = card.get_viewport_rect().size if card.is_inside_tree() else Vector2(1600.0, 900.0)
+	_place_card_beside(card)
+
+func open_place_card(slug: String) -> void:
+	if slug.is_empty() or places == null or not places.has_place(slug):
+		return
+	card.dismiss()
+	place_card.show_place(places, slug)
+	_place_card_beside(place_card)
+
+func _place_card_beside(target_card: ZoneCard) -> void:
+	var screen: Vector2 = target_card.get_viewport_rect().size if target_card.is_inside_tree() else Vector2(1600.0, 900.0)
 	var panel := Rect2()
 	if ports != null and ports.ui.hud.info.is_visible_in_tree():
 		panel = ports.ui.hud.info.get_global_rect()
-	card.place_beside(panel, screen)
+	target_card.place_beside(panel, screen)
+
+func _space_key_of(catalogue: MapCatalogue, id: String) -> String:
+	if catalogue == null or id.is_empty():
+		return ""
+	if catalogue.layout != null:
+		var space: StringName = catalogue.layout.space_of(id)
+		if space != MapLayout.WORLD:
+			return str(space)
+	return catalogue.field(id, "space", "")
+
+func place_for_room(catalogue: MapCatalogue, id: String) -> String:
+	if places == null or catalogue == null or id.is_empty():
+		return ""
+	var server_id: String = catalogue.room_table.server_of(id)
+	return places.for_room(id, server_id, _space_key_of(catalogue, id))
+
+func place_for_entrance(catalogue: MapCatalogue, from_id: String, dir: String) -> String:
+	if places == null or catalogue == null or from_id.is_empty() or dir.is_empty():
+		return ""
+	for target: String in catalogue.room_table.leads(from_id, dir):
+		var found: String = places.for_entrance(from_id, target, _space_key_of(catalogue, target))
+		if not found.is_empty():
+			return found
+	if catalogue.layout != null and not catalogue.layout.side_portal(from_id, dir).is_empty():
+		return places.for_portal_room(from_id)
+	return ""
+
+func place_for_context_room(catalogue: MapCatalogue, id: String) -> String:
+	var inside: String = place_for_room(catalogue, id)
+	if not inside.is_empty():
+		return inside
+	return places.for_portal_room(id) if places != null else ""
 
 # -- Zones found ------------------------------------------------------------------------------------------------------
 

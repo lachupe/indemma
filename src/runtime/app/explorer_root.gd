@@ -157,6 +157,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.startup_watch.warmup.place = func() -> String:
 		return explorer.body_view.body_room if explorer.body_view != null else "-"
 	explorer.hud.info.place_art.loader = KitLoad.late
+	explorer.zones.places.loader = KitLoad.late
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller
 	cameras.walker = explorer.walker
@@ -348,6 +349,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	menu.walker = explorer.walker
 	menu.navigator = explorer.navigator
 	menu.camera_controller = explorer.camera_controller
+	menu.land_zones = explorer.zones
 	menu.search = explorer.search
 
 static func listen_to_window(explorer: MapExplorer, window: MapWindow) -> void:

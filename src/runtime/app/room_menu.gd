@@ -18,8 +18,10 @@ var commands: CommandRunner
 var walker: Walker
 var navigator: Navigator
 var camera_controller: CameraController
+var land_zones: ZoneController
 var open_details: Callable
 var search: LineEdit
+var _place_slug: String = ""
 
 func _init(explorer_ports: Contexts, menu: PopupMenu) -> void:
 	ports = explorer_ports
@@ -29,6 +31,7 @@ func _init(explorer_ports: Contexts, menu: PopupMenu) -> void:
 func close() -> void:
 	popup.hide()
 	room_id = ""
+	_place_slug = ""
 
 ## The camera the world is seen through: the map's, or the character's eyes.
 func eye() -> Camera3D:
@@ -42,6 +45,7 @@ const MINIMAP_IDS: int = 1000
 const WALK_TO_ROOM: int = 1
 const ROOM_DETAILS: int = 2
 const COPY_ROOM_ID: int = 3
+const PLACE_CARD: int = 4
 var _minimap_actions: Array = []
 var _submenu_actions: Array = []
 var _view_submenu: PopupMenu = null
@@ -240,10 +244,15 @@ func _on_view_submenu_item(id: int) -> void:
 func start_room_menu(id: String) -> void:
 	search.release_focus()
 	popup.clear()
+	_place_slug = ""
 	var catalogue: MapCatalogue = ports.map.catalogue()
 	popup.add_separator(catalogue.room_table.name_of(id).left(70))
 	popup.add_item("DEATHTRAP — entry blocked" if BakedRooms.deathtrap(catalogue, id) else "Go to this room", 0)
 	popup.set_item_disabled(1, BakedRooms.deathtrap(catalogue, id))
+	if land_zones != null and catalogue != null:
+		_place_slug = land_zones.place_for_context_room(catalogue, id)
+		if not _place_slug.is_empty():
+			popup.add_item("Place: %s" % land_zones.places.title_of(_place_slug), PLACE_CARD)
 
 ## Shows the room menu at a point of the window.
 func pop_room_menu(point: Vector2) -> void:
@@ -270,6 +279,11 @@ func on_context_item(id: int) -> void:
 			DisplayServer.clipboard_set(target)
 			if ports != null and ports.ui != null and ports.ui.console != null:
 				ports.ui.console.write_reply("Copied room #" + target)
+	elif id == PLACE_CARD:
+		var slug: String = _place_slug
+		popup.hide()
+		if land_zones != null and not slug.is_empty():
+			land_zones.open_place_card(slug)
 	elif id >= MINIMAP_IDS:
 		popup.hide()
 		if id - MINIMAP_IDS < _minimap_actions.size():

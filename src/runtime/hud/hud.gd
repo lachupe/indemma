@@ -71,6 +71,8 @@ var cycle_strip := CycleStrip.new()
 var bindings: InputBindings = InputBindings.as_shipped()
 var minimap := Minimap.new()
 var art_corner := Control.new()
+var place_button := Button.new()
+var place_slug: String = ""
 var palette := HudPalette.new()
 var icons := HudIcons.new()
 var frame := UnitFrame.new()
@@ -327,8 +329,16 @@ func _ready() -> void:
 	map_row.alignment = BoxContainer.ALIGNMENT_END
 	map_row.add_theme_constant_override("separation", int(ORDER_GAP))
 	top.add_child(map_row)
+	map_row.add_child(place_button)
 	map_row.add_child(art_corner)
 	map_row.minimum_size_changed.connect(queue_layout)
+	HudStyle.framed_button(place_button, "Place", HudStyle.TINY_SIZE)
+	place_button.name = "PlaceCardButton"
+	place_button.tooltip_text = "View place card"
+	place_button.focus_mode = Control.FOCUS_NONE
+	place_button.custom_minimum_size = Vector2(0.0, InfoBar.ART_THUMB_SIZE.y)
+	place_button.visible = false
+	place_button.visibility_changed.connect(queue_layout)
 	art_corner.add_child(info.art_thumb)
 	info.art_thumb.size = InfoBar.ART_THUMB_SIZE
 	info.art_thumb.visibility_changed.connect(queue_layout)
@@ -406,6 +416,11 @@ func bind_clock(clock: WorldClock) -> void:
 func bind_sound(settings: SoundSettings) -> void:
 	sound_strip.bind(settings)
 	queue_layout()
+
+func set_place_button(slug: String, title: String = "") -> void:
+	place_slug = slug
+	place_button.visible = not slug.is_empty()
+	place_button.tooltip_text = ("%s — View place card" % title) if not title.is_empty() else "View place card"
 
 func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	console = transcript
