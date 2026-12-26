@@ -135,14 +135,21 @@ func own_arrival_stands_clear() -> void:
 
 func front_of(id: String, side: int) -> Dictionary:
 	var layout: MapLayout = app.catalogue.layout
+	var led: Array = Array(app.catalogue.room_table.leads(id, Grid.SIDES[side]))
+	var further: Dictionary = {}
 	for space: StringName in layout.frames.spaces:
 		var record: Dictionary = layout.frames.spaces[space]
-		var front: Dictionary = record.get("front", {})
-		if str(front.get("room", "")) != id or str(front.get("dir", "")) != Grid.SIDES[side]:
+		var fit: Dictionary = record.get("front_fit", {})
+		if not fit.has("at") or str(record.get("display", "")) == "hidden":
 			continue
-		var fit: Dictionary = record["front_fit"]
-		return {"space": space, "at": ((fit["at"] as Vector2) - layout.centre_of(id)) * Grid.SIZE, "size": (fit["size"] as Vector2) * Grid.SIZE}
-	return {}
+		var found: Dictionary = {"space": space, "at": ((fit["at"] as Vector2) - layout.centre_of(id)) * Grid.SIZE, "size": (fit["size"] as Vector2) * Grid.SIZE}
+		var front: Dictionary = record.get("front", {})
+		if str(front.get("room", "")) == id and str(front.get("dir", "")) == Grid.SIDES[side]:
+			return found
+		var own: Array = Array(record.get("claimed", [])).map(func(room: Variant) -> String: return str(room))
+		if further.is_empty() and not id in own and led.any(func(room: Variant) -> bool: return str(room) in own):
+			further = found
+	return further
 
 func walks_to_the_door(id: String, direction: String) -> void:
 	var side: int = Grid.SIDES.find(direction)
