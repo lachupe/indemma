@@ -318,19 +318,21 @@ func reach_of(piece: String, look: Array, height: float) -> float:
 	return spread[at_look] * float(look[2]) * height
 
 func off_ways(p: Vector2, reach: float, trail: String) -> Vector2:
-	if clear_of_ways(p, reach) and dry_round(p, reach):
+	if spot_open(p, reach, trail):
 		return p
 	var step: float = reach * RING_STEP_SHARE
 	for ring: int in range(1, ceili(Grid.SIZE / maxf(step, 0.1)) + 1):
 		for side: int in range(RING_SIDES):
 			var at: Vector2 = p + Vector2.from_angle(TAU * side / RING_SIDES) * step * ring
-			if CoverPlan.cell_of(at) != CoverPlan.cell_of(p) or not clear_of_ways(at, reach) or not dry_round(at, reach):
+			if CoverPlan.cell_of(at) != CoverPlan.cell_of(p) or (not roofs.is_empty() and roof_share(at, reach, roofs) < 1.0):
 				continue
-			if not roofs.is_empty() and roof_share(at, reach, roofs) < 1.0:
-				continue
-			if not is_nan(ground_at(at, PATH_CLEAR, path_distance(at, west, north, paint, paint_origin, trail), true)):
+			if spot_open(at, reach, trail):
 				return at
 	return Vector2(NAN, NAN)
+
+func spot_open(p: Vector2, reach: float, trail: String) -> bool:
+	return clear_of_ways(p, reach) and dry_round(p, reach) \
+		and not is_nan(ground_at(p, PATH_CLEAR, path_distance(p, west, north, paint, paint_origin, trail), true))
 
 static func disc_of(p: Vector2, reach: float) -> PackedVector2Array:
 	var out: PackedVector2Array = [p]
