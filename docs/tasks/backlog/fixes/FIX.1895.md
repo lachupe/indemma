@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Count and cause, 2026-12-26 (kept bake 20261226-023043, read only)
+
+Fault: the map's water climbs along its course. 'The water never rises downstream' holds on the 989 FLOW pairs (0 rise by more than 0.3, before the plane solve and after). 1265 of 2258 water exit pairs have no flow fact; there every pass reads the higher room as upstream (bank_levels(): orig[n] <= orig[k]; step_rivers(): level[b] > level[a]), so a rise that is already there is never seen. Count, a lower bound that needs no direction (water rooms within 0.3 as one stretch, with 2 or more water neighbours outside it, all higher by more than 0.3): 61 stretches in the final levels, 48 with no flow fact, 18 climbing out by more than 1. Some may be real ends of water. 57 stand at entry to the plane solve, 3 are made after it, 1 is deepened by it. The stream of 118771: by the words it runs 118770, 118771, 118772, 118797, 118795, 118794, 118798, 118819, 118820, 118787. Levels entering the plane solve: 27.59 25.19 22.80 20.39 20.39 22.98 18.19 17.88 17.88 16.64 (already climbs 2.6 at 118794). Final: 118797 and 118795 are 17.05, so it climbs 5.9. step_rivers() put 118797 0.1 under its land neighbour 118814 (solved floor 17.16), took 118795 along as joined at the same level, and left 118794 as 'upstream' because it was higher.
