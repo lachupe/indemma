@@ -267,6 +267,24 @@ func fell_back(ticket: Request) -> bool:
 	read_audio(ticket)
 	return true
 
+static func for_playback(stream: AudioStream, looped: bool) -> AudioStream:
+	if stream is AudioStreamOggVorbis:
+		if (stream as AudioStreamOggVorbis).loop == looped:
+			return stream
+	elif stream is AudioStreamMP3:
+		if (stream as AudioStreamMP3).loop == looped:
+			return stream
+	elif stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		var mode := AudioStreamWAV.LOOP_FORWARD if looped else AudioStreamWAV.LOOP_DISABLED
+		if wav.loop_mode == mode and (not looped or wav.loop_end > wav.loop_begin):
+			return stream
+	else:
+		return stream
+	var own := stream.duplicate() as AudioStream
+	looping(own, looped)
+	return own
+
 static func looping(stream: AudioStream, on: bool) -> void:
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = on

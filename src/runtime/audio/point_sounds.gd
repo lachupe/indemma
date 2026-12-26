@@ -326,7 +326,7 @@ func arrived(stream: AudioStream, voice: Voice) -> void:
 	if stream == null:
 		silence(voice)
 		return
-	SoundEngine.looping(stream, sounds.looped(voice.sound))
+	voice.ticket.stream = SoundEngine.for_playback(stream, sounds.looped(voice.sound))
 
 func call_round(ear: Vector3) -> void:
 	var wanted: Dictionary[String, Call] = no_calls if SoundMix.ambience_off(engine.settings) else calls_wanted()
