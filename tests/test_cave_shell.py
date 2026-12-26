@@ -575,6 +575,30 @@ class Rules(unittest.TestCase):
             self.assertTrue(under.any(), wear)
             self.assertLessEqual(float(v[under, 1].max()), mesh.UNDER_ROOM + 1e-6, wear)
 
+    def test_a_doorways_height_is_kept_to_its_own_width_and_leaves_another_openings_crown_alone(self):
+        window = {"width": 2.8, "height": 3.45, "depth": 0.5, "at": [-8.0, 0.0]}
+        for drop in (2.3, 9.0):
+            cave, beside = room(1, 10, 10), room(3, 9, 10)
+            hall = R.Room("2", "Great Hall", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, drop, "dwarven", "built", True)
+            alone = place([room(1, 10, 10), room(3, 9, 10)], [("1", "3")])
+            p = place([cave, beside, hall], [("1", "3")])
+            p.stubs.append(("1", R.STEP["north"], "open", "2"))
+            for each in (p, alone):
+                each.windows = [("1", "west", window, "3")]
+            with_hall, without = StoreyField(p, 0), StoreyField(alone, 0)
+            self.assertTrue(with_hall.crowns, "the framed opening has a crown")
+            for (x0, y0, x1, y1), _height in with_hall.crowns:
+                x, y = np.array([(x0 + x1) / 2.0]), np.array([(y0 + y1) / 2.0])
+                for name, read in (("smooth", lambda f: mesh.heights(f, x, y)[1]),
+                                   ("rough", lambda f: mesh.roof_field(f, x, y, f(x, y), mesh.heights(f, x, y)[1], mesh.SEED))):
+                    self.assertAlmostEqual(float(read(with_hall)[0]), float(read(without)[0]), 6, "%s roof, hall %.1f above" % (name, drop))
+        (cx, cy), (hx, hy) = cave.centre, cave.half
+        x, y = np.array([cx - hx * 0.9, cx + hx * 0.9]), np.full(2, cy + hy - 0.1)
+        p.windows = alone.windows = []
+        hall.floor = 2.3
+        self.assertTrue(np.allclose(mesh.heights(StoreyField(p, 0), x, y)[1], mesh.heights(StoreyField(alone, 0), x, y)[1]),
+                        "a doorway lifts no roof at its side's far corners")
+
     def test_a_cave_under_a_built_room_reaches_up_to_that_rooms_floor_however_low_or_high_its_own_floor_lies(self):
         for floor in (-4.6, -2.0, 0.0, 2.0):
             for lift in (0.0, 2.3):

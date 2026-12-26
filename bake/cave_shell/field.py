@@ -600,12 +600,17 @@ def lofts(place, ways):
         side = into_built(place, r.id, other, step)
         if side is None:
             continue
-        x0, y0, x1, y1 = side
         built = place.rooms[str(other)]
         window = window_of(framed, r.id, step, built)
         tall = max(r.way_frame.shape(float((window or {}).get("height") or 0.0)), CROWN_LEAST + (0.0 if window else joins.LIP_CROWN))
+        wide = r.way_frame.shape(float(window["width"])) / 2.0 if window else WAY_NARROW * r.size.way + 0.6
+        at_x, at_y = R.side_point(r, step)
+        if side[0] == side[2]:
+            at_x, hx, hy = side[0], 0.0, wide
+        else:
+            at_y, hx, hy = side[1], wide, 0.0
         deep_x, deep_y = -step[0] * LOFT_DEEP, -step[1] * LOFT_DEEP
-        row = ((min(x0, x1, x0 + deep_x), min(y0, y1, y0 + deep_y), max(x0, x1, x1 + deep_x), max(y0, y1, y1 + deep_y)), built.floor + tall)
+        row = ((at_x - hx + min(deep_x, 0.0), at_y - hy + min(deep_y, 0.0), at_x + hx + max(deep_x, 0.0), at_y + hy + max(deep_y, 0.0)), built.floor + tall)
         if row not in out:
             out.append(row)
     return out

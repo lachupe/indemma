@@ -113,7 +113,7 @@ def heights(f, px, py):
     fl, ce = blended(f, px, py)
     fl, ce = graded(f, px, py, fl, ce)
     fl, ce = ramped(f, px, py, fl, ce)
-    return fl, lofted(f, px, py, crowned(f, px, py, fl, vaulted(f, px, py, ce)))
+    return fl, crowned(f, px, py, fl, lofted(f, px, py, vaulted(f, px, py, ce)))
 
 
 def vaulted(f, px, py, ce):
@@ -507,7 +507,8 @@ def roof_field(f, X, Y, F, base, seed):
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
-    return lofted(f, X, Y, np.minimum(roof, roof_limit(f, X, Y)))
+    rough = np.minimum(roof, roof_limit(f, X, Y))
+    return np.maximum(rough, np.minimum(lofted(f, X, Y, rough), base))
 
 
 def tunnel_section(f, X, Y, F):

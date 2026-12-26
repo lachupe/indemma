@@ -51,8 +51,10 @@ class Shipped(unittest.TestCase):
                 for room, other, f, px, py in built_doorways(place, storey):
                     _floor, ceiling = mesh.heights(f, px, py)
                     roof = mesh.roof_field(f, px, py, f(px, py), ceiling, mesh.SEED)
-                    least = np.minimum(place.rooms[other].floor + field.CROWN_LEAST, mesh.roof_limit(f, px, py))
-                    if (roof < least - 0.01).any():
+                    threshold, limit = place.rooms[other].floor, mesh.roof_limit(f, px, py)
+                    shut_by_a_floor_above = limit <= threshold
+                    least = np.minimum(threshold + field.CROWN_LEAST, limit)
+                    if (~shut_by_a_floor_above & (roof < least - 0.01)).any():
                         low.append((room, other, round(float((least - roof).max()), 2)))
         self.assertEqual(low, [], "cave room, built room, units the roof hangs into the doorway")
 
