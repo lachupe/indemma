@@ -90,4 +90,4 @@ static func words(marker: Dictionary) -> String:
 
 
 static func _write(path: String, marker: Dictionary) -> void:
-	IoQueue.write_replace(path, JsonFile.text(marker, JsonFile.Style.TAB), marker.get("state") != STALLED)
+	IoQueue.write_replace(path, JsonFile.text(marker, JsonFile.Style.TAB), TypedRead.text(marker, "state") != STALLED)

@@ -46,7 +46,10 @@ static func install(root: Node) -> IoQueue:
 
 static func shared() -> IoQueue:
 	var value: Variant = Engine.get_meta(SHARED, false)
-	return value as IoQueue if value is IoQueue else null
+	if value is IoQueue:
+		var queue: IoQueue = value
+		return queue
+	return null
 
 static func append(path: String, text: String) -> void:
 	append_bytes(path, text.to_utf8_buffer())
