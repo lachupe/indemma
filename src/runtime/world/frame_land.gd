@@ -611,7 +611,7 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
 			if grades[k].x <= 1.5 and not sockets.is_empty() and sockets[k] == 0:
 				sockets[k] = 2
-	run_down(heights, bare, seeds, dug, plots, water, levels, minf(step, 2.0) - SLIVER, INF if storey_height > 0.0 else 0.0, wide, deep)
+	run_down(heights, bare, seeds, dug, plots, water, levels, minf(step, 2.0) - SLIVER, storey_height + SLIVER, wide, deep)
 
 static func run_down(heights: PackedFloat32Array, bare: PackedFloat32Array, seeds: Dictionary[int, int], dug: Dictionary[int, bool],
 		plots: PackedByteArray, water: PackedByteArray, levels: PackedByteArray, fall: float, drop: float, wide: int, deep: int) -> void:
