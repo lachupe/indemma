@@ -5,8 +5,8 @@ data/overlays/found.json `facts.masonry`, by room key, for every room the shell 
 is drawn by its builder (its kit, its look). Each answer: {"drawer": "shell", "masonry": "natural" | "worked", "hewn": bool,
 "cut_kit": the kit for cut rock or "", "finish": "natural" | "rough" | "finished"}. Every bake stage that asks "does the cave shell draw this room, and in what form" asks
 here (the cave shell's rooms.owned_rooms(), the frame's land), never word rules or a share of its own (FIX.816: the shell's
-cave, builder and hand-cut word rules and its share of a place's rooms are gone into the owner). The one rule over it is a hall of the
-readings having one owner (bake/cave_shell/hall_owner.py). So does "chamber or passage" (step 3:
+cave, builder and hand-cut word rules and its share of a place's rooms are gone into the owner). Two rules stand over it: a hall of the
+readings has one owner (bake/cave_shell/hall_owner.py), and the rooms of a space inside a tree's trunk are the shell's (trunk_rooms()). So does "chamber or passage" (step 3:
 found.json `facts.chamber`, MasonryRule.chamber(); the shell's own chamber and passage words are gone into the owner).
 
 The form (`finish`) is the owner's too (MasonryRule.drawer()): rock nobody cut is the cave's own (natural); rock cut by hand runs straight
@@ -20,6 +20,7 @@ from bake.inputs.spaces import found_part
 from bake.shared.common import PROJECT
 from bake.shared import code_ran
 from bake.cave_shell import hall_owner
+from bake.cave_shell.frame_rule import in_trunk
 
 ROOT = PROJECT
 FOUND = found_layer.PATH
@@ -86,7 +87,12 @@ class Masonries:
         bare = frozenset(key for i, key in self.keys.items() if str(i) not in kitted)
         walls, floored = hall_owner.own_words("walls"), frozenset(hall_owner.own_words("floor"))
         settled = hall_owner.settled(halls, forms, self.chambers, walls, FORMS, bare, floored)
+        settled.update(self.trunk_rooms(table))
         return type(self)(self.keys, self.answers, self.chambers, settled)
+
+    def trunk_rooms(self, table):
+        rooms = {self.key(i) for frame in (table.get("frames") or {}).values() if in_trunk(frame) for i in frame["rooms"]}
+        return {key: ("natural", True) for key in rooms if shell_form(answer_of(key, self.answers)) == BUILT}
 
     def key(self, i):
         return self.keys.get(int(i), self.keys.get(i, ""))

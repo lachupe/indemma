@@ -8,7 +8,7 @@ final land (bake/layout_py/land_input.py) takes rooms_of().
 import argparse
 import json
 
-from bake.cave_shell.frame_rule import under_rock
+from bake.cave_shell.frame_rule import shell_takes
 
 ROOM = "shell_room"
 FRAME = "shell_frame"
@@ -17,14 +17,14 @@ BY = "cave_shell_members"
 
 
 def reads_change(tx, kind, key):
-    """Changes to a member frame or to a frame becoming underground must run. edge_kept only locates endpoints. The order and explicit waves are checked separately."""
+    """Changes to a member frame or to a frame the shell now takes must run. edge_kept only locates endpoints. The order and explicit waves are checked separately."""
     if kind == "edge_kept":
         return False
     if kind == "land_asked":
         return tx.get(kind, key) is None
     if kind == "frame":
         frame = tx.get(kind, key)
-        return frame is None or tx.get(FRAME, key) is not None or under_rock(frame)
+        return frame is None or tx.get(FRAME, key) is not None or shell_takes(frame)
     if kind in ("edge", "edge_land"):
         for face in key.split("|"):
             if face:

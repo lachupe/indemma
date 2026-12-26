@@ -42,6 +42,17 @@ def trunk_of_text(name, desc):
     return True, any(TRUNK_LYING.search(s) for s in named), _fall(name, desc)
 
 
+SPACE = r"(?:spaces?|rooms?|chambers?|areas?|hollow|tunnels?)\b"
+WIDE = re.compile(r"\b(?:vast|huge|enormous|immense|spacious|wide|large)\b(?:,? \w+)? " + SPACE)
+TIGHT = re.compile(r"\b(?:small|narrow|tight|cramped|low|tiny)\b(?:,? \w+){0,2} " + SPACE + r"|\bnot much (?:room|space)\b"
+                   r"|\b(?:space|room|chamber|tunnel|trunk)\b[^.;,]{0,20} (?:tight|cramped|narrow)\b")
+
+
+def size_of_text(name, desc):
+    text = tree_words(name, desc)
+    return int(WIDE.search(text) is not None) - int(TIGHT.search(text) is not None)
+
+
 def _fall(name, desc):
     named = [s for s in re.split(r"[.!?]+", tree_words(name, desc)) if re.search(TRUNK, s)]
     fall = next((f.group(1) for s in named for f in [FALL.search(s)] if f), None)

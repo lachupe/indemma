@@ -304,6 +304,9 @@ def leaf_of(facts, by):
     said = read_leaf(facts, made, kind, by)
     if said:
         return said
+    if facts.get("in_trunk", False) and not made:
+        by["leaf"] = "a door nothing else names inside a tree's trunk: planks in the wood, no kit's own leaf (MAPEDIT.891)"
+        return {"leaf": "plank"}
     if walled:
         return arch_leaf(facts, made, called, secret, by)
     gate_of = int(facts.get("palisade", 0))

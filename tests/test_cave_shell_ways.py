@@ -896,7 +896,7 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [],
+                            "chambers": both(True), "trunks": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [],
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):

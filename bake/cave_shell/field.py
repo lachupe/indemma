@@ -27,6 +27,7 @@ from bake.land import face_line
 from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
+from bake.cave_shell import trunk_hollow
 from bake.cave_shell.space import PLAN_MOST
 from bake.cave_shell.ways import SEAT_CLEAR
 from bake.side_pieces.shell_rock import EDGE_OUT, MASSIF_GROW
@@ -850,6 +851,7 @@ class StoreyField:
         self.place, self.storey, self.seed, self.window = place, storey, seed, window
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}
+        self.trunk = trunk_hollow.whole(place, storey)
         self.reaching = any(r.reach for r in self.members)
         self.built = place.built_on(storey)
         self.open = place.open_on(storey)
@@ -984,6 +986,8 @@ class StoreyField:
         grow = 1.0 + f.jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
         ox = f.jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
         oy = f.jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
+        if r.trunk and r.bore:
+            return trunk_hollow.shape(r)
         if r.shape == "circle":
             return True, cx, cy, min(hx, hy) * 0.78, 0.0, 0.0
         if r.bore and r.id not in self.way_rooms:

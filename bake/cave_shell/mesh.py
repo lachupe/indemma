@@ -12,6 +12,7 @@ import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
 from bake.cave_shell import aprons, field as fields, joins, outline, rooms, untangle
+from bake.cave_shell import trunk_hollow
 from bake.shared.noise import value_noise
 
 BAND_ROWS = 7
@@ -265,6 +266,8 @@ def ramped(f, px, py, fl, ce):
 def massif(f, px, py):
     """The rock the cave is cut in (negative inside): every room of the storey a little grown, its edge wandering with the land's. Along a side
     into a built room (and behind a ruined kit's gaps) it stands whole to the side, its top unrolled, since the room looks at it (jambs())."""
+    if f.trunk:
+        return f(px, py) - trunk_hollow.WALL
     grown = f.kept("massif", lambda: fields.rects([(*r.centre, r.half[0] + MASSIF_GROW, r.half[1] + MASSIF_GROW, 3.0) for r in f.members]))
     m = fields.in_blocks(lambda x, y: fields.melted(np.full(x.shape, 1e9), fields.rect_rows(grown, x, y), [3.0] * len(f.members)), *f.bent(px, py))
     for (dx, dy), (x0, y0, x1, y1), _built, _ways in fields.closing_rows(f.place, f.storey):

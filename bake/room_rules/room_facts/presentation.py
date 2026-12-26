@@ -746,6 +746,15 @@ def trunk_of(w, rid):
     return trunk
 
 
+def trunk_space(w, frame):
+    rooms = [rid for rid in w.layout.frame_rooms(frame) if rid in w.catalogue.rooms] if frame != w.layout.WORLD else []
+    return bool(rooms) and all(trunk_of(w, rid) is not None and w.sky.sky(rid) != "open" for rid in rooms)
+
+
+def in_trunk_space(w, rid):
+    return trunk_of(w, rid) is not None and trunk_space(w, w.layout.frame_of(rid))
+
+
 def trunk_outside(w, rid):
     from bake.room_rules import trunk_outside as outside
     trunk = trunk_of(w, rid)

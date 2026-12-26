@@ -11,6 +11,7 @@ tools/proofreading_rules.py's classes.json), the room's own `sky`, `environment`
   A4  hobbit holes, burrows, dugouts, dwarven halls (S5, S6, S12)          sky underground
   A5  the Blue Mountains' dwarven rooms (S14)                              sky underground
   A6  hollow trees and treehouses (I9, S13)                                sky roofed, environment interior
+      and the rooms of a hand's space whose every room is a trunk hollow (room.trunk), whatever their terrain (in_trunks())
   A7  rooms on branches and in tree houses (T1, T2)                        up_a_tree
   A8  Mirkwood's spider-web tunnels (S9, T3)                               sky open (the canopy a lighting hint), up_a_tree; look_sky
       roofed where the game says no sun comes and readings_places.json states no sky (closed_over(), FIX.1366)
@@ -69,10 +70,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
+from bake.inputs import sky as room_sky  # noqa: E402
+from bake.room_rules import trunks  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_skies.json')
 READINGS_LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings.json')
+HAND_LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'layout_hand.json')
+SIDES = {'n': 'north', 'e': 'east', 's': 'south', 'w': 'west', 'u': 'up', 'd': 'down'}
 PLACES_LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_places.json')
 CLASSES = os.path.join(store_paths.readings_runs(), 'proofreading', 'final', 'classes.json')
 
@@ -480,6 +485,38 @@ def trees(mm, index, readings, decided, rooms, report):
     return rooms, report
 
 
+def own_spaces(path):
+    if not os.path.exists(path):
+        return []
+    return [entry.get('rooms') or [] for entry in store_paths.read_json(path).get('spaces', {}).values() if isinstance(entry, dict)]
+
+
+def trunk_hollows(mm):
+    exits = {i: {SIDES[d]: list(to) for d, to in room.get('exs', {}).items() if d in SIDES} for i, room in mm.items()}
+    return trunks.trunks_of({i: (room.get('name', ''), room.get('desc', ''), exits[i], tuple(room.get('at', (0, 0))[:2])) for i, room in mm.items()})
+
+
+def in_trunks(mm, index, spaces, decided, rooms, report):
+    """Adds the closed sky of class A6 for the rooms of a hand's own space whose every room is a trunk hollow (trunks_of()), where their
+    terrain leaves them in the open and nothing states a sky."""
+    count = collections.Counter()
+    hollow = trunk_hollows(mm)
+    for keys in spaces:
+        if not keys or any(index.get(key) not in hollow for key in keys):
+            continue
+        for key in keys:
+            room, entry = mm[index[key]], rooms.get(key, {})
+            if room_sky.terrain_sky(room.get('terrain')) != 'open' or room['flags'].get('sundeath') == 'SUNDEATH' \
+                    or set(entry) & {'sky', 'look_sky', 'environment'} or set(decided.get(key, {})) & {'sky', 'environment'}:
+                continue
+            note = 'reading (tools/readings_skies.py, MAPEDIT.891): A6, a space of trunk hollows only (room.trunk) has the wood over it'
+            rooms[key] = dict(entry, **GROUPS['A6']['write'], note='; '.join(filter(None, (entry.get('note', ''), note))))
+            count['sky written (a space of trunk hollows only)'] += 1
+    report['counts'] = dict(sorted({**report.get('counts', {}), **count}.items()))
+    report['rooms written'] = len(rooms)
+    return rooms, report
+
+
 def decided_by(path):
     """Overlay key -> {field: value} of what readings.json states for the fields this layer would write."""
     if not os.path.exists(path):
@@ -571,6 +608,7 @@ def main():
     classes = todays_classes(classes, os.path.join(os.path.dirname(a.classes), 'joined.jsonl'), mm, keys, index)
     decided = decided_by(READINGS_LAYER)
     rooms, report = plan(mm, keys, index, readings, classes, decided, not a.hold_skies, looked_by(PLACES_LAYER))
+    rooms, report = in_trunks(mm, index, own_spaces(HAND_LAYER), decided, rooms, report)
     rooms, report = trees(mm, index, readings, decided, rooms, report)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     lost = {} if a.accept_drops else dropped(a.out, rooms)

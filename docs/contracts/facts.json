@@ -4902,21 +4902,29 @@
   },
   {
    "id": "room.trunk",
-   "sees": "whether a room is inside a tree trunk (not built in it, not on or up in a tree), whether that trunk lies or stands, a lying trunk's axis and root end, and a standing trunk's shaft",
+   "sees": "whether a room is inside a tree trunk (not built in it, not on or up in a tree), whether that trunk lies or stands, a lying trunk's axis and root end, and a standing trunk's shaft; whether a space is a trunk and nothing else, whose inside the cave shell hollows round with the wood over it",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/trunks.py:trunks_of",
    "record": "",
    "readers": [
     "bake/room_rules/room_facts/presentation.py",
-    "bake/room_rules/trunk_outside.py"
+    "bake/room_rules/trunk_outside.py",
+    "bake/edges/frames.py",
+    "bake/edges/doors.py",
+    "bake/cave_shell/frame_rule.py",
+    "bake/cave_shell/masonry.py",
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/trunk_hollow.py",
+    "tools/readings_skies.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_cave_shell_trunk.py"
+    "tests/test_cave_shell_trunk.py",
+    "tests/test_trunk_hollow.py"
    ],
    "drawn_check": "tests/test_cave_shell_trunk.py test_every_trunk_of_the_shipped_map_holds_the_rules (over the shipped map's rooms, before anything is drawn of them: every trunk read from its own words, whole, a lying one's axis a unit line with its root on it, a standing one's none)",
-   "ticket": "FEAT.657 slice 1 (the reading; the shell's tube, the shaft and the outside read it in later slices)",
+   "ticket": "FEAT.657 slice 1 (the reading; the shaft and the outside read it in later slices); MAPEDIT.891 (the shell's round hollow, from the edge table's frame `trunks` and `hollow`)",
    "state": "open"
   },
   {
@@ -6324,7 +6332,7 @@
   },
   {
    "id": "room.masonry",
-   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit (including an underground kitless indoor room of natural rock whose words say cave or natural rock, and an underground city tunnel cut in rock); a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage; the rooms of one hall of the readings have one drawer where one drawer can take them all (bake/cave_shell/hall_owner.py:settled)",
+   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit (including an underground kitless indoor room of natural rock whose words say cave or natural rock, and an underground city tunnel cut in rock); a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage; the rooms of one hall of the readings have one drawer where one drawer can take them all (bake/cave_shell/hall_owner.py:settled); a built room of a space that is a tree's trunk and nothing else (room.trunk) is the shell's (bake/cave_shell/masonry.py:Masonries.trunk_rooms)",
    "stage": "overlay resolve",
    "owner": "tools/found_gd/rooms/masonry_rule.gd:of",
    "record": "data/overlays/found.json facts.masonry (tools/found_gd/steps/found_tool.gd masonries(): MasonryRule.of() as the room resolves, MasonryRule.drawer()); data/overlays/found.json facts.chamber (tools/found_gd/steps/found_tool.gd chambers(): MasonryRule.chamber())",
