@@ -40,11 +40,11 @@ STATE_WORDS = (('ruined', r'ruin\w*|crumbl\w*|collaps\w*|tumbled'),
 LIGHT_KINDS = ('torch', 'lamp', 'wall_lantern', 'candle_stand', 'stone_bowl_lamp', 'gem_chandelier', 'chandelier')
 FIRE_KINDS = ('campfire', 'hearth', 'brazier')
 PUT_OUT = (r'burnt[- ]out|burned[- ]out|unlit(?! or\b)|unlighted|guttered|extinguished|snuffed|gone out|died out|not lit|unused|'
-           r'long[- ]cold|dark (?:lantern|lamp)')
+           r'long[- ]cold|dark (?:lantern|lamp)|discarded|evaporated|rusted (?:lantern|lamp)')
 BURNING = r'smoulder|smok(?:e|ing|y)|glow|ember|roar|burning|burns\b|blaz|flam|crackl|sputter'
 COLD_FIRE = (r'ash(?:es|en)?\b|cold\b|remains? of|remnants?\b|burnt (?:patch|logs|earth)|burned (?:earth|patch)|long[- ](?:gone|dormant|ago)|'
              r'dormant|recent fire\b|abandoned|ready to be lit|old (?:camp[- ]?fire|fire pit|fire site|fire\b|coals|sooty)|residues?\b|'
-             r'traces\b|charred')
+             r'traces\b|charred|moss(?:y)?\b|blackened fire (?:circle|ring)s?')
 HOLDER = r'(?:lamp)?(?:sconce|bracket|holder|support)s?'
 BARE_HOLDER = r'empty\b.*\b%s|%s\b.*\bempty|mount\b.*\bto use' % (HOLDER, HOLDER)
 OLD_CAMP = r'old (?:fire ?places?|place for)'
