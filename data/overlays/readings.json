@@ -6094,18 +6094,18 @@
 		},
 		"mume:7740460": {
 			"hand": [
-				{"prop": "pool", "pieces": ["img_pool_rock_rim"], "anchor": "floor", "at": [-5.0, 4.8], "facing": 160.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Hall of Rituals (14190): \"A dark pool lies steaming and seething in the northern half of the cavern\": the dark steaming pool. Undo: drop this line"}
+				{"prop": "pool", "pieces": ["img_pool_rock_rim"], "anchor": "floor", "at": [-8, 5.1], "facing": 160.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Hall of Rituals (14190): \"A dark pool lies steaming and seething in the northern half of the cavern\": the dark steaming pool. Undo: drop this line"}
 			]
 		},
 		"mume:15819145": {
 			"hand": [
-				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-5.0, 4.8], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: At the Mining Face (14179): \"covered with gravel and rubble\": gravel and rubble. Undo: drop this line"},
-				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [5.0, -5.0], "facing": 130.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: At the Mining Face (14179): \"covered with gravel and rubble\": gravel and rubble. Undo: drop this line"}
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-5.0, 1.8], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: At the Mining Face (14179): \"covered with gravel and rubble\": gravel and rubble. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [5.0, -2.0], "facing": 130.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: At the Mining Face (14179): \"covered with gravel and rubble\": gravel and rubble. Undo: drop this line"}
 			]
 		},
 		"mume:16449462": {
 			"hand": [
-				{"prop": "campfire", "pieces": ["outpost_fire_pit_embers"], "anchor": "floor", "at": [-5.0, -5.0], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "FEAT.776: Spacious Cavern (97225): \"The ceiling is black with soot, from the constant cooking fires\": a cooking fire. Undo: drop this line"}
+				{"prop": "campfire", "pieces": ["outpost_fire_pit_embers"], "anchor": "floor", "at": [-8, -5.1], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "FEAT.776: Spacious Cavern (97225): \"The ceiling is black with soot, from the constant cooking fires\": a cooking fire. Undo: drop this line"}
 			]
 		},
 		"mm:20790": {

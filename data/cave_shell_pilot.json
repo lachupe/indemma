@@ -33,7 +33,9 @@
       "112187",
       "112179",
       "112196",
-      "104292"
+      "104292",
+      "14185",
+      "14186"
     ],
     "finished": [
       "101110",
@@ -46,7 +48,8 @@
       "119134",
       "112174",
       "112365",
-      "112176"
+      "112176",
+      "14191"
     ]
   },
   "finish_why": {
@@ -62,11 +65,15 @@
     "112365": "FEAT.776 (the user, 2026-12-26); Hidden Guardpost, the words: \"This large hall is equipped with a table and two beds\". Undo: drop 112365 from finish.finished and this line.",
     "112176": "FEAT.776 (the user, 2026-12-26); Austere Chamber, the words: \"This room is a nearly perfect cube\". Undo: drop 112176 from finish.finished and this line.",
     "109552": "FEAT.776 (the user, 2026-12-26); Hollow in the Mountain, the words: \"A vast cave opens up inside the mountain, rising more than thirty feet tall\". Undo: drop 109552 from finish.natural and this line.",
-    "104292": "FEAT.776 (the user, 2026-12-26); A Warg Pen, the words: \"so low, that even smaller orcs cannot enter here unbent\". Undo: drop 104292 from finish.rough and this line."
+    "104292": "FEAT.776 (the user, 2026-12-26); A Warg Pen, the words: \"so low, that even smaller orcs cannot enter here unbent\". Undo: drop 104292 from finish.rough and this line.",
+    "14185": "FEAT.776 (the user, 2026-12-26); The Grey-tiled Tunnel, the words: \"the rough and unpolished passageways and tunnels\". Undo: drop 14185 from finish.rough and this line.",
+    "14186": "FEAT.776 (the user, 2026-12-26); The Grey-tiled Tunnel, the words: \"the tunnel's ceiling has still needed to be later supported with wooden beams\". Undo: drop 14186 from finish.rough and this line.",
+    "14191": "FEAT.776 (the user, 2026-12-26); The Chamber of Mordrath, the words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". Undo: drop 14191 from finish.finished and this line."
   },
   "shape": {
     "111213": "circle",
-    "112060": "circle"
+    "112060": "circle",
+    "14191": "circle"
   },
   "rock": {
     "space:a-secret-cave": "8c7650",
@@ -152,7 +159,11 @@
     "14168": 8.0,
     "14169": 6.0,
     "99109": "unseen",
-    "14175": 6.5
+    "14175": 6.5,
+    "14190": 8.0,
+    "14191": 6.5,
+    "97225": 5.6,
+    "97226": 5.6
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -228,7 +239,11 @@
     "14168": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Armoury, the words: \"in this corner of the huge hall\". Undo: drop 14168 from ceiling and this line.",
     "14169": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Eating Hall, the words: \"The walls of the rooms are covered in beds\". Undo: drop 14169 from ceiling and this line.",
     "99109": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Slanting Cavern, the words: \"Above a gigantic natural fissure extends, the sky barely visible a long way above\". Undo: drop 99109 from ceiling and this line.",
-    "14175": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Chieftain's Quarters, the words: \"in the middle of this large cavern\". Undo: drop 14175 from ceiling and this line."
+    "14175": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Chieftain's Quarters, the words: \"in the middle of this large cavern\". Undo: drop 14175 from ceiling and this line.",
+    "14190": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hall of Rituals, the words: \"The chamber has many different levels linked by rickety wooden staircases\". Undo: drop 14190 from ceiling and this line.",
+    "14191": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Chamber of Mordrath, the words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". Undo: drop 14191 from ceiling and this line.",
+    "97225": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Spacious Cavern, the words: \"This cavern has been only recently extended and carved\". Undo: drop 97225 from ceiling and this line.",
+    "97226": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Slave Pen, the words: \"Iron bars have been erected to isolate this part of the cavern\". Undo: drop 97226 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

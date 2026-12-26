@@ -5678,6 +5678,10 @@
 		"mume:15816807": {
 			"position": {"at": [512.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Heinous Rising 115148 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [510.0, -158.0, 0.0]}
 		},
+		"mume:15819145": {
+			"local": {"at": [335.0, -220.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"It hasn't been fully widened yet\". today x 335.5 y -220.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, the-grey-tiled-tunnel)", "origin": "hand", "space": "space:the-grey-tiled-tunnel", "was": [336.0, -220.0, 0.0]},
+			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, the-grey-tiled-tunnel)", "in": "local", "origin": "hand"}
+		},
 		"mume:15820648": {
 			"local": {"at": [357.0, -34.0, -5.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [357.0, -34.0, -5.0]}
 		},
@@ -6128,6 +6132,10 @@
 		"mume:16448739": {
 			"position": {"at": [209.0, -88.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [187.0, -117.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:16449462": {
+			"local": {"at": [336.5, -220.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"This cavern has been only recently extended and carved\". today x 336.5 y -220.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, the-grey-tiled-tunnel)", "origin": "hand", "space": "space:the-grey-tiled-tunnel", "was": [337.0, -220.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, the-grey-tiled-tunnel)", "in": "local", "origin": "hand"}
 		},
 		"mume:16458569": {
 			"position": {"at": [543, -77.25, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; Bottom of a Crevice, north of the Crevice in the Hills 107805 (\"The crevice leads down into a ravine to the north\"): its way up meets the crevice across its south side; storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [543.0, -75.0, 0.0]},
@@ -8283,6 +8291,10 @@
 		},
 		"mume:4215549": {
 			"local": {"at": [205.0, -51.0, 1.0], "evidence": "FIX.133 the farm house by hand (the user, 2026-10-11: \"If direction says up, it is up\"): the Large Bedroom (117472) one storey directly over the Foyer of the Farm House (117467), its way down; MMapper drew it flat two cells north (205,-49,0), and the S-7 house drew it beside the foyer at half scale. Undo: drop this line and the farm-house spec's rejection of house:map:117470 (the user, 2026-10-11) (tools/place_by_hand.py, farm-house)", "origin": "hand", "space": "space:barnyard", "was": [205.0, -51.0, 1.0]}
+		},
+		"mume:4226165": {
+			"local": {"at": [334.0, -220.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"cut at an extremely steep angle\". today x 334.5 y -220.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, the-grey-tiled-tunnel)", "origin": "hand", "space": "space:the-grey-tiled-tunnel", "was": [335.0, -220.0, 0.0]},
+			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, the-grey-tiled-tunnel)", "in": "local", "origin": "hand"}
 		},
 		"mume:4226750": {
 			"local": {"at": [349.0, -194.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Rounded Tunnel (MMapper 60206): the tunnel's west end, straight under the Tight Cavern Pit's slab (\"a conduit above\"), a level under it", "origin": "hand", "space": "space:dunland"}
@@ -11005,6 +11017,10 @@
 			"position": {"at": [334.0, -167.0, 0.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1286 (the user, 2026-11-28, at Shadowed Path 13421: \"Take this and western rooms out of the instance and place them next to eastern room, where they belong. W N becomes entrasnce to the instance, one instance for all rooms starting N\"): Shadowed Path 13421 out of the Hall of Celebration instance, in the world west of Shadowed Path 13423 (335,-167), its way east (the hidden way through the brushwood). Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "was": [335.0, -155.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand"}
 		},
+		"mume:7740460": {
+			"local": {"at": [337.5, -218.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"The chamber has many different levels linked by rickety wooden staircases\". today x 337.5 y -218.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, the-grey-tiled-tunnel)", "origin": "hand", "space": "space:the-grey-tiled-tunnel", "was": [338.0, -218.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, the-grey-tiled-tunnel)", "in": "local", "origin": "hand"}
+		},
 		"mume:7744848": {
 			"position": {"at": [578.0, -84.0, 0.0], "evidence": "MAPEDIT.1084 (the user, 2026-11-18, at Stygian Shadows of an Ominous Forest 111809: \"this whole area, like this line of 5 rooms and rooms all s - like 5x4 level may be placed at least 2n\"): the Stygian rooms, the line of Stygian Shadows 111802 to Shattered Outcrop 111793 and the rooms south of it to Dead-end 112015 (18 rooms, 578-582, -86..-89 as MMapper has them), two cells north, into the cells the Underground Channel left (MAPEDIT.1083); Stygian Shadows beneath a Dark Canopy 111802 (578,-84). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [578.0, -86.0, 0.0]}
 		},
@@ -11620,6 +11636,10 @@
 		},
 		"mume:8544951": {
 			"local": {"at": [442.0, -87.0, -4.0], "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Narrow Tunnel (9469), its words: \"From above, this passageway heads onwards towards the east.\". today x 440.5 y -87.5 1x1 storey -4 floor 0; after x 441.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [442.0, -87.0, -4.0]}
+		},
+		"mume:8546000": {
+			"local": {"at": [336.0, -218.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". today x 336.5 y -218.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, the-grey-tiled-tunnel)", "origin": "hand", "space": "space:the-grey-tiled-tunnel", "was": [337.0, -218.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, the-grey-tiled-tunnel)", "in": "local", "origin": "hand"}
 		},
 		"mume:8548524": {
 			"local": {"at": [509.0, -63.0, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9700 in the farmstead instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-farmstead", "was": [509.0, -63.0, 0.0]}
@@ -12585,6 +12605,10 @@
 			"elevation": -9.2,
 			"local": {"at": [99.0, -206.0, 14.0], "evidence": "from ways reading S21 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S21 (flat today): \"rising steadily in its eastward progression.\" (stated: up gentle, mume:6652182 east mume:5434879) [from (99, -206) at +66.7 to (99, -206) at +55.2, units over the main floor; Pandora's line: pandora:mume2015:4167]", "origin": "reading", "space": "space:moria", "was": [99.0, -206.0, 14.0]},
 			"note": "from ways reading S21 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:972793": {
+			"local": {"at": [336.5, -219.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"Iron bars have been erected to isolate this part of the cavern\". today x 336.5 y -219.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, the-grey-tiled-tunnel)", "origin": "hand", "space": "space:the-grey-tiled-tunnel", "was": [337.0, -219.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, the-grey-tiled-tunnel)", "in": "local", "origin": "hand"}
 		},
 		"mume:9732316": {
 			"position": {"at": [516.0, -153.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Dead-end, the free cell south of the bridge; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -145.0, 0.0]},
