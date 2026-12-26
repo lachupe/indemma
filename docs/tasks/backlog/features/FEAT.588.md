@@ -68,3 +68,7 @@ Blockers / unverified: entry 3 waits for the user; entry 4 for the UX/UI session
 ## Carried over from FEAT.590 (2026-12-21)
 
 Entry 4, the user, 2026-12-09: "Can he send a message to the combat looks? Can he sent a message to the where the tells appear on the screen? or group tells appear? Can he add a notification himself? blinded mobs counter?" Proposal: #show zones `tells` and `fight`; #gauge NAME=TEXT; needs the user's yes on the places.
+
+## Decision 2026-12-25
+
+User approved replacing #show ZONE TEXT with #notice, #banner, #status, and #print [-to TAB] and building items 1-3 (colours + bold, -for SECONDS / -for 0 / -clear).
