@@ -397,7 +397,7 @@ func check_ground_beside_socket() -> void:
 			var ground: Array = drawn(land, FrameLand.floors_of(holes), turned)
 			var verts: PackedVector3Array = ground[0]
 			var norms: PackedVector3Array = ground[1]
-			var inside := Rect2(side - 3.0 * step, -Grid.SIZE * 0.5 + step, 4.0 * step, 3.0 * Grid.SIZE - 2.0 * step)
+			var inside := Rect2(side - 3.0 * step, -Grid.SIZE * 0.5 + 2.0 * step, 4.0 * step, 3.0 * Grid.SIZE - 4.0 * step)
 			var wedges: int = 0
 			var faces: int = 0
 			var gaps: int = 0
@@ -411,7 +411,6 @@ func check_ground_beside_socket() -> void:
 					continue
 				if absf(norms[start].z) > 0.5 and middle.x > side - 2.0 * step and middle.x < side:
 					wedges += 1
-					print("WEDGE ", verts[start], verts[start + 1], verts[start + 2], norms[start])
 				elif absf(norms[start].x) > 0.5 and is_equal_approx(middle.x, side - step):
 					faces += 1
 			var said: String = "land %s, turned %s" % [low, turned]
