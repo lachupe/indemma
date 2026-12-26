@@ -615,6 +615,7 @@ func read_pairs(own: String) -> Dictionary[int, int]:
 		return pairs
 	var called: Dictionary[String, Array] = ids_called()
 	var passed: Dictionary[String, int] = {}
+	var named_riders: Dictionary[int, bool] = {}
 	for id: int in words:
 		var mount_line: bool = not bool(words[id]["field"]) and not bool(words[id]["rides"])
 		if pairs.has(id) or (ridden.has(id) and not mount_line):
@@ -625,6 +626,8 @@ func read_pairs(own: String) -> Dictionary[int, int]:
 				if not pairs.has(PLAYER):
 					pairs[PLAYER] = id
 					ridden[id] = true
+				continue
+			if mount_line and seated_already(pairs, called.get(wanted, [] as Array[int]), id, named_riders):
 				continue
 			var other: int = int(link) if link is int else -1
 			if not wanted.is_empty():
@@ -662,6 +665,13 @@ static func rides_other_way(carrier: Dictionary, other: Dictionary) -> bool:
 	var carrier_says: bool = carrier.get("riding") != null and not carrier.get("riding") is bool
 	var other_says: bool = other.get("riding") != null and not other.get("riding") is bool
 	return other_says and not carrier_says and mount_link(other) != null
+
+static func seated_already(pairs: Dictionary[int, int], called: Array, mount: int, named: Dictionary[int, bool]) -> bool:
+	for rider: int in called:
+		if pairs.get(rider, -1) == mount and not named.has(rider):
+			named[rider] = true
+			return true
+	return false
 
 func seat_of(rider: int) -> int:
 	var pairs: Dictionary[int, int] = mount_pairs()
