@@ -1259,7 +1259,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		var groups := TypedRead.dict(by_edge, edge)
-		var cave_rock: String = pieces.cave_rock(TileStore.of(catalogue), pieces.edge_index[edge], catalogue) if pieces.edge_index.has(edge) else ""
+		var cave_rock: String = pieces.cave_rock(TileStore.of(catalogue), pieces.edge_index[edge]) if pieces.edge_index.has(edge) else ""
 		if hides_way and closes_edge(catalogue, edge):
 			groups = ClosedBays.of_side(pieces, catalogue, edge, tile).over(groups)
 		if paints and PaintedArch.shown_on(catalogue, edge):

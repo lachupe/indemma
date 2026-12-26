@@ -148,6 +148,14 @@ FOOTPRINT_LIFT = 0.5
 SIDES = dict(vocab.letters(4), **{letter: letter for letter in vocab.letters(4).values()})
 
 
+def untried(e, values=RAISING):
+    """Why mouths_of() tries no seat for the edge `e`, "" where it does."""
+    if e.get("way_kind") != "portal":
+        return "the way is %s, not a portal" % (e.get("way_kind") or "of no kind")
+    value = (e.get("portal") or {}).get("mouth", "")
+    return "" if value in values else "the portal's mouth is %s" % (value or "not set")
+
+
 def mouths_of(edges, values=RAISING):
     """The mouths of an edge table (edges.json.gz's `edges`) whose value is one of `values` (the raising ones; SEATED for this stage): one per
     (room outside, side), [{key, room, side, value}]."""
@@ -156,7 +164,7 @@ def mouths_of(edges, values=RAISING):
         p = e.get("portal") or {}
         value = p.get("mouth", "")
         face = p.get("face")
-        if e.get("way_kind") != "portal" or value not in values or face not in ("a", "b"):
+        if untried(e, values) or face not in ("a", "b"):
             continue
         letter = SIDES.get(str(e.get("dir_" + face, "")).lower())
         room = str(e.get(face, ""))
@@ -1556,8 +1564,9 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))
     building_fronts.apply(world, edges, rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, people, say)
-    from bake.planes import mouth_choice
+    from bake.planes import mouth_choice, small_seats
     mouth_choice.write_drawn(world, edges, falls, say=say)
+    small_seats.seat_knobs(world, edges, plates, fine, box, wet, corridors, sites, say)
     framed = world.load(SEATS)
     say("mouth land: frames: %d models picked, frame: none fits %d" % (len(framed.get("frames", {})), len(framed.get("frame_none_fits", []))))
     laid_check(world, fine, plates, box, mouths)

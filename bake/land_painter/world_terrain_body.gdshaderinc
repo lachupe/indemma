@@ -37,7 +37,6 @@ const int TONE_PASS_ACCENT_SHARES = 8;
 const int TONE_PASS_STATE = 9;
 const int TONE_WORD_NONE = 127;
 const float TONE_WORD_STEPS = 127.0;
-const int TONE_CROP_LAYER_FIRST = 28;
 #endif
 #ifdef GROUND_SURFACE
 LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
@@ -75,7 +74,26 @@ LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
 	return n;
 }
 #ifdef LAND_TONE
-vec3 land_tone_word(CoverMix cm, float wood_class) {
+int land_row_way(vec2 xz) {
+	vec2 r = cover_cell_of(xz);
+	ivec2 home = ivec2(floor(r));
+	vec2 past = fract(r) - 0.5;
+	ivec2 side = ivec2(past.x >= 0.0 ? 1 : -1, past.y >= 0.0 ? 1 : -1);
+	ivec2 near_x = ivec2(side.x, 0);
+	ivec2 near_y = ivec2(0, side.y);
+	bool x_first = abs(past.x) >= abs(past.y);
+	ivec2 cells[4] = ivec2[4](home, home + (x_first ? near_x : near_y), home + (x_first ? near_y : near_x), home + side);
+	for (int i = 0; i < 4; i++) {
+		vec4 tx = cover_cell_texel(cells[i], ROOM_COVER_BASE_LAYER);
+		int kind = cover_kind(tx.r);
+		if (kind >= COVER_CROP_FIRST && kind <= COVER_CROP_LAST) {
+			vec2 along = cover_row_dir(tx);
+			return int(floor(atan(along.y, along.x) * float(COVER_ROW_WAYS) / PI + 0.5)) % COVER_ROW_WAYS;
+		}
+	}
+	return 0;
+}
+vec3 land_tone_word(CoverMix cm, float wood_class, vec2 xz) {
 	float wood = wood_class * (1.0 - cm.hold) * (1.0 - cm.open);
 	int ids[6] = int[6](cm.layers.x, cm.layers.y, GS_GRASS_SHORT, GS_LITTER, -1, -1);
 	float ws[6] = float[6](cm.weights.x, cm.weights.y, (1.0 - cm.hold) * (1.0 - wood), wood, 0.0, 0.0);
@@ -96,7 +114,7 @@ vec3 land_tone_word(CoverMix cm, float wood_class) {
 		float keep = 1.0 - moved / max(have, 1e-6);
 		ws[0] *= of_first ? keep : 1.0;
 		ws[1] *= of_second ? keep : 1.0;
-		ids[4] = TONE_CROP_LAYER_FIRST + crop;
+		ids[4] = COVER_CROP_IDS[crop * COVER_ROW_WAYS + land_row_way(xz)];
 		ws[4] = moved;
 	}
 	int top0 = -1;
@@ -621,7 +639,7 @@ void fragment() {
 #ifdef LAND_TONE
 	vec3 word = vec3(1.0);
 #ifdef GROUND_SURFACE
-	word = land_tone_word(cover, smoothstep(0.25, 0.6, kind.r));
+	word = land_tone_word(cover, smoothstep(0.25, 0.6, kind.r), world_xz);
 #endif
 	float ice = face_more.x / max(dot(face_kind, vec4(1.0)) + face_more.x, 1.0);
 	vec3 crag_shown = crag;

@@ -23,6 +23,8 @@ const WAYMARK_STONE := Color(0.43, 0.40, 0.35)
 const WAYMARK_FOOT := Color(0.31, 0.28, 0.23)
 const INSIDE_ROW: String = "front_inside"
 const WAY_UP: float = Grid.LEVEL_HEIGHT
+const HEAD_TOP: String = "head_top"
+const BARE_HEAD: String = "bare_head"
 const LANDING_TOP: float = WAY_UP - 0.025
 const LANDING_THICK: float = 0.35
 const LANDING_MARGIN: float = 1.4
@@ -240,7 +242,7 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 	set_meta("entrance_look", look)
 	return true
 
-func place_model(path: String, across: float, deep: float, tallest: float, aside: float, to_front: bool, label: String) -> bool:
+func place_model(path: String, across: float, deep: float, tallest: float, aside: float, to_front: bool, label: String, shift: Vector2 = Vector2.ZERO, claim: bool = true) -> bool:
 	var scene: PackedScene = KitLoad.scene(path) if ResourceLoader.exists(path) else null
 	if scene == null:
 		push_warning("PortalIcon: the model %s of space %s does not load; its icon is drawn instead" % [path, space])
@@ -264,13 +266,15 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		var room: float = maxf(across - bounds.size.x * fit, 0.0) * 0.5
 		at.x += clampf(aside, -room, room)
 		at.z = -deep * 0.5 - bounds.position.z * fit
+	at += Vector3(shift.x, 0.0, shift.y)
 	var seat := Transform3D(Basis.from_scale(Vector3.ONE * fit), at)
 	for each: Array in found:
 		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), model_material(each[2]), label)
 		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true, HouseDoor.of_house(self))); piece.set_meta(HouseDoor.LEAF, each[3])
-	set_meta("model", path)
-	model_path = path
-	model_seat = seat
+	if claim:
+		set_meta("model", path)
+		model_path = path
+		model_seat = seat
 	return true
 
 func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
@@ -1140,9 +1144,12 @@ func build_stair_head(stairwell: Dictionary, look: Dictionary, place: String = "
 	if str(stairwell.get("way", "down")) == "down":
 		StoneRing.border(self, hole, stone)
 		return
+	if bool(stairwell.get(WayMouth.BARE_SKY, false)):
+		set_meta(BARE_HEAD, true)
+		return
 	var back: float = size.y * 0.5
 	var landing := ShapeLibrary.make_box(Vector3(size.x + 0.8, 0.3, 1.8))
-	add_piece(landing, Transform3D(Basis(), Vector3(0.0, WAY_UP - 0.15, back - 0.7)), stone, "Landing")
+	add_piece(landing, Transform3D(Basis(), Vector3(0.0, float(stairwell.get(HEAD_TOP, WAY_UP)) - 0.15, back - 0.7)), stone, "Landing")
 
 const HATCH_DOOR: float = 2.2
 
@@ -1202,9 +1209,13 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		var stuff: String = WayMaterial.STONE if face_stuff == "stone" else WayMaterial.ROCK
 		add_piece(mass.plain_mesh(), Transform3D(), WayMaterial.plain(look.get("tint", Palette.COUNTRY) as Color, stuff), "RockFace")
 		return
+	if not rock and bool(stairwell.get(WayMouth.BARE_SKY, false)):
+		set_meta(BARE_HEAD, true)
+		return
 	var material: ShaderMaterial = Palette.shade(null, tint * LANDING_WOOD, 1.0, 0.0, Palette.DETAIL_TIMBER)
+	var over: float = 0.0 if rock else float(stairwell.get(HEAD_TOP, WAY_UP)) - WAY_UP
 	var landing := ShapeLibrary.make_box(Vector3(reach.x, LANDING_THICK, reach.y))
-	add_piece(landing, Transform3D(Basis(), Vector3(0.0, LANDING_TOP - LANDING_THICK * 0.5, 0.0)), material, "Landing")
+	add_piece(landing, Transform3D(Basis(), Vector3(0.0, LANDING_TOP + over - LANDING_THICK * 0.5, 0.0)), material, "Landing")
 	if rock:
 		var face := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 		face.rock_face(Vector3(0.0, 0.0, size.y / 2.0), size.x - 0.2, LANDING_TOP - LANDING_THICK * 0.5, face_stuff)
@@ -1215,14 +1226,15 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 			[Vector3(0.12, 0.12, reach.y), Vector3(-reach.x * 0.5, WAY_UP + 0.75, 0.0)],
 			[Vector3(0.12, 0.12, reach.y), Vector3(reach.x * 0.5, WAY_UP + 0.75, 0.0)]]:
 		var bar := ShapeLibrary.make_box(rail[0])
-		add_piece(bar, Transform3D(Basis(), rail[1]), material, "Rail")
+		add_piece(bar, Transform3D(Basis(), (rail[1] as Vector3) + Vector3(0.0, over, 0.0)), material, "Rail")
 
 func build_tree_model_rim(stairwell: Dictionary, look: Dictionary) -> bool:
 	var platform: float = float(stairwell.get(WayMouth.TREE_PLATFORM, 0.0))
 	var mesh: Mesh = RoomTrees.model_mesh(WayMouth.tree_model_of(stairwell), platform)
 	if mesh == null:
 		return false
-	add_piece(mesh, RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0), kit_material(mesh, look), RoomTrees.MODEL_NODE)
+	add_piece(mesh, RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0),
+		RoomTrees.model_shade(mesh, 0, look.get("tint", Palette.COUNTRY) as Color, float(look.get("saturation", Palette.SATURATION))), RoomTrees.MODEL_NODE)
 	return true
 
 func build_tree_rim(reach: Vector2, look: Dictionary) -> void:

@@ -1,7 +1,7 @@
 class_name TopStrip
 extends HBoxContainer
 
-enum Mark { CAPTURE, FPS, EXAMINE }
+enum Mark { PK, CAPTURE, FPS, EXAMINE }
 
 const TOP: float = 2.0
 const GAP: float = 8.0
