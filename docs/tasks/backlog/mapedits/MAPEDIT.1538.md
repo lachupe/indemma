@@ -24,7 +24,8 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Each of the three ways shows an open doorway from both sides, with no wall or floor edge of another room in it.
+- The Chamber of Mazarbul keeps its normal size (MAPEDIT.1468) and stands beside the Avenue of Balin.
 
 ## Validation
 

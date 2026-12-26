@@ -25,7 +25,8 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Felak Mahal 22 and 25 have rough rock walls and a rock floor; no laid stone or paving.
+- The gem stalactites, the statues of Mahal and the altar stand as before; the halls around keep their dwarven kit.
 
 ## Validation
 
