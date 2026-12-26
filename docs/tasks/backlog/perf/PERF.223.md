@@ -54,3 +54,7 @@ Child of PERF.50. From the laptop run of 2026-12-26 at 7f443584cd: all 20 walk s
 ## Note 2026-12-26
 
 Branch claude/perf-walk-stalls-1226-6a5891@ec7d737a5f pushed, no Godot run; awaits Performance review.
+
+## Note 2026-12-26
+
+5588ccafae: review findings F1 and F2 fixed; far_ways_smoke and frame_budget_smoke green on the test machine; new cases red on ec7d737a5f. Timing not measured.
