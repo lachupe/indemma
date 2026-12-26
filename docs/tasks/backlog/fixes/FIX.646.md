@@ -5,8 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["fixer-646"]
+owner: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-646"]
+stage: "in-progress"
+branch: "fix/1626-hollow-trunk-doorway-1226"
+worktree: "mume3d-bf-1626"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1626", "branch": "fix/1626-hollow-trunk-doorway-1226", "started": "2026-12-26T00:13:17Z"}
 ---
 
 # FIX.646 — Cave in the Cliff 13237: an opening in its shell wall towards the river (FIX.636 inside)
