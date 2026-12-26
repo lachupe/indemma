@@ -11,9 +11,10 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "plant_colour_smoke"
 deep_check: "graphics_settings_smoke"
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/graphics-colour-793"
 worktree: "mume3d-graphics793"
+stage_note: "Neutral world and living vegetation share. Tests and independent reviews pending. Mixed terrain atlas stays unchanged."
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-graphics793", "branch": "feat/graphics-colour-793", "started": "2026-12-26T00:09:43Z"}
 ---
 
