@@ -1,0 +1,260 @@
+from __future__ import annotations
+
+import json
+import re
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from bake.layout_py import overlay_check
+from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles
+from tests.test_lorien_rooms import parts_of, pierces
+from tools.house_lab import bree_details, ingrove_i3_i4, part_mesh, rivendell_landmarks, rivendell_residual_c
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets" / "house_parts" / "ingrove_i3_i4"
+
+PARTS = (
+    ("ingrove_watchtower_leaf_blind", "watchtower-leaf-blind.glb", "bush", "I3"),
+    ("ingrove_watch_post_bench", "watch-post-bench.glb", "block", "I3"),
+    ("ingrove_warrior_mantle", "warrior-mantle.glb", "block", "I3"),
+    ("ingrove_crossed_swords_shields", "crossed-swords-shields.glb", "panel", "I3"),
+    ("ingrove_warrior_cot", "warrior-cot.glb", "block", "I3"),
+    ("ingrove_simple_table", "simple-table.glb", "block", "I3"),
+    ("ingrove_simple_chair", "simple-chair.glb", "block", "I3"),
+    ("ingrove_curio_shelves_fornost", "curio-shelves-fornost.glb", "panel", "I3"),
+    ("ingrove_curio_shelves_relics", "curio-shelves-relics.glb", "panel", "I3"),
+)
+
+EMISSIVE_PIECES: set[str] = set()
+FLOOR_PIECES = {
+    "ingrove_watchtower_leaf_blind",
+    "ingrove_watch_post_bench",
+    "ingrove_warrior_mantle",
+    "ingrove_warrior_cot",
+    "ingrove_simple_table",
+    "ingrove_simple_chair",
+}
+
+PLOT_FILES = {
+    "mume:5627725": ("house-plank-kept-beorning-2.1.3.0.1-s1-100x100-0.0.e275x340.w275x340.xn-n_in.held0to1600-e_in.corner1600.up460-s_corner1600.json", "0.0", (0.0, 0.0)),
+    "mume:8643013": ("hut-plank-kept-beorning-0.2.1.2.1-s1-100x100-0.0.e275x340.xns-n_in.held0to1600.corner0-w_corner0.json", "0.0", (0.0, 0.0)),
+}
+
+OUT = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+
+
+def _header(path: Path) -> dict:
+    raw = path.read_bytes()
+    size = struct.unpack_from("<I", raw, 12)[0]
+    return json.loads(raw[20:20 + size])
+
+
+def _load(rel: str) -> dict:
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def _stand_in_shapes() -> set[str]:
+    text = (ROOT / "src" / "runtime" / "render" / "stand_ins.gd").read_text(encoding="utf-8")
+    match = re.search(r"const SHAPES: Dictionary\[String, String\] = \{(.*?)\n\}", text, re.S)
+    assert match is not None
+    return set(re.findall(r'"([^"]+)":\s*"[^"]+"', match.group(1)))
+
+
+def _piece_tables() -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], dict, dict]:
+    piece_bounds = {pid: part_mesh.bounds(part_mesh.read(ASSETS / fname)) for pid, fname, _s, _b in PARTS}
+    rules_kinds = _load("data/props/rules.json")["kinds"]
+    imported = _load("data/props/imported_pieces.json")["pieces"]
+    return piece_bounds, rules_kinds, imported
+
+
+def _room_boxes(key: str, floor_y: float = 0.0, wall_top: float = 4.15) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    entry = _load("data/overlays/readings.json")["rooms"][key]
+    piece_bounds, rules_kinds, imported = _piece_tables()
+    boxes: list[tuple[str, np.ndarray, np.ndarray]] = []
+    for item in entry["hand"]:
+        holder_y = wall_top - float(item["drop"]) - float(item["height"]) if item.get("anchor") == "ceiling" else floor_y
+        boxes.extend(
+            bree_details.room_item_world_aabbs(
+                item,
+                [1.0, 1.0],
+                piece_bounds,
+                rules_kinds,
+                imported,
+                holder_y=holder_y,
+                room_scale=1.0,
+            )
+        )
+    return boxes
+
+
+def _sample_route_free(
+    boxes: list[tuple[str, np.ndarray, np.ndarray]],
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    floor_y: float,
+    step: float = 0.2,
+) -> tuple[bool, tuple[float, float] | None]:
+    dx = p1[0] - p0[0]
+    dz = p1[1] - p0[1]
+    dist = float(np.hypot(dx, dz))
+    count = max(2, int(np.ceil(dist / step)) + 1)
+    for idx in range(count):
+        t = idx / float(count - 1)
+        px = p0[0] + dx * t
+        pz = p0[1] + dz * t
+        if not rivendell_landmarks.stand_clear_is_free(boxes, (px, floor_y, pz)):
+            return False, (round(px, 2), round(pz, 2))
+    return True, None
+
+
+class IngroveI3I4Test(unittest.TestCase):
+    def _assert_plot_walls_and_windows(self, key: str) -> None:
+        fname, rkey, (ox, oz) = PLOT_FILES[key]
+        design = _load(f"data/house_kit/plots/{fname}")
+        entry = _load("data/overlays/readings.json")["rooms"][key]
+        stands = _load("data/render/model_stand_ins.json")["models"]
+        imported = _load("data/props/imported_pieces.json")["pieces"]
+        for item in entry["hand"]:
+            if item.get("anchor") != "wall":
+                continue
+            side = item["side"]
+            plane = float(design["frames"][rkey][side]["out"])
+            row = imported[item["pieces"][0]]
+            bounds = stands[row["path"]]
+            back = float(item["off"]) + float(bounds[1][2])
+            self.assertLessEqual(back, plane + 1e-6, (key, item["pieces"][0], side, back, plane))
+            self.assertGreater(back + float(bounds[2][2]), plane, (key, item["pieces"][0], side))
+            half_w = float(row["width"]) * (float(item["height"]) / float(row["height"])) * 0.5
+            along = (float(item["along"]) - 0.5) * 16.0
+            for glass in design.get("miniature_ground", []):
+                if glass.get("part") != "blind_glass":
+                    continue
+                gkey = str(glass.get("key", ""))
+                if not gkey.startswith(side + "/") and not gkey.startswith(side + "-"):
+                    continue
+                gx, gy, gz = glass["origin"]
+                gw, gh, _gd = glass["size"]
+                if abs(gx - ox) > 9.0 or abs(gz - oz) > 9.0:
+                    continue
+                pos = (gx - ox) if side in ("north", "south") else (gz - oz)
+                overlaps_along = abs(pos - along) < (half_w + gw * 0.5)
+                overlaps_y = (float(item["up"]) < gy + gh * 0.5) and (float(item["up"]) + float(item["height"]) > gy - gh * 0.5)
+                self.assertFalse(overlaps_along and overlaps_y, (key, item["pieces"][0], gkey))
+
+    def test_glbs_deterministic_watertight_joined_and_registered(self) -> None:
+        shapes = _stand_in_shapes()
+        provenance = {p.get("id") for p in _load("data/asset-provenance.json")["packs"]}
+        self.assertIn("ingrove-i3-i4-1226", provenance)
+        stand_ins = _load("data/render/model_stand_ins.json")["models"]
+        imported = _load("data/props/imported_pieces.json")["pieces"]
+        spec_map = {s[0]: s for s in ingrove_i3_i4.SPECS}
+        with tempfile.TemporaryDirectory() as tmp:
+            rebuilt = ingrove_i3_i4.generate(Path(tmp))
+            rebuilt_map = {r["piece_id"]: r for r in rebuilt}
+            for piece_id, filename, shape, _batch in PARTS:
+                self.assertIn(shape, shapes)
+                path = ASSETS / filename
+                self.assertTrue(path.is_file(), filename)
+                self.assertEqual(path.read_bytes(), (Path(tmp) / filename).read_bytes(), filename)
+                header = _header(path)
+                self.assertEqual(len(header["nodes"]), 1)
+                for bad_key in ("matrix", "translation", "rotation", "scale"):
+                    self.assertNotIn(bad_key, header["nodes"][0])
+                for prim in header["meshes"][0]["primitives"]:
+                    for attr in ("POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0"):
+                        self.assertIn(attr, prim["attributes"], (filename, attr))
+                    self.assertIn("indices", prim, filename)
+                mesh = part_mesh.read(path)
+                lo, _hi = part_mesh.bounds(mesh)
+                self.assertEqual(part_mesh.open_edges(mesh), 0, filename)
+                self.assertAlmostEqual(part_mesh.turned_away(mesh), 0.0, places=5, msg=filename)
+                self.assertEqual(_coplanar_overlaps(_mesh_triangles(path)), {}, filename)
+                if piece_id in FLOOR_PIECES:
+                    self.assertAlmostEqual(rivendell_landmarks.floor_clear_lift_for_mesh(mesh), 0.0, places=5, msg=filename)
+                    self.assertAlmostEqual(float(lo[1]), 0.0, places=5, msg=filename)
+                kind = spec_map[piece_id][4]
+                if kind == "single":
+                    parts = parts_of(spec_map[piece_id][5]())
+                    joined, waiting = {0}, [0]
+                    while waiting:
+                        cur = parts[waiting.pop()]
+                        for other in set(range(len(parts))) - joined:
+                            if pierces(cur, parts[other]) or pierces(parts[other], cur):
+                                joined.add(other)
+                                waiting.append(other)
+                    self.assertEqual(len(joined), len(parts), f"{filename} has disconnected parts")
+                res_key = f"res://assets/house_parts/ingrove_i3_i4/{filename}"
+                expected = rivendell_residual_c.model_stand_in_row(path, shape)
+                self.assertEqual(stand_ins.get(res_key), expected, res_key)
+                self.assertEqual(rebuilt_map[piece_id]["stand_in_row"], expected, piece_id)
+                piece = imported[piece_id]
+                self.assertEqual(piece["path"], res_key)
+                self.assertEqual(piece["stand_in"], shape)
+                self.assertEqual(piece["kit"], "ingrove-i3-i4-1226")
+                if piece_id in EMISSIVE_PIECES:
+                    self.assertTrue(piece.get("keep_emission"), piece_id)
+                else:
+                    self.assertNotIn("keep_emission", piece, piece_id)
+
+    def test_room_9550_watchtower(self) -> None:
+        entry = _load("data/overlays/readings.json")["rooms"]["mume:6612013"]
+        self.assertEqual(overlay_check.patch_error(entry), "")
+        self.assertEqual(entry["materials"]["roof"], "timber")
+        for item in entry["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        boxes = _room_boxes("mume:6612013", floor_y=0.13)
+        for name, lo, hi in boxes:
+            self.assertAlmostEqual(float(lo[1]), 0.13, places=4, msg=name)
+            for cx in (float(lo[0]), float(hi[0])):
+                for cz in (float(lo[2]), float(hi[2])):
+                    self.assertLessEqual(abs(cx), 7.73, name)
+                    self.assertLessEqual(abs(cz), 7.73, name)
+                    self.assertLessEqual(abs(cx) + abs(cz), 12.70, name)
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                self.assertFalse(_boxes_overlap_3d(boxes[i], boxes[j]), (boxes[i][0], boxes[j][0]))
+        ok1, bad1 = _sample_route_free(boxes, (-7.05, -6.6), (-3.76, -4.04), 0.13)
+        self.assertTrue(ok1, bad1)
+        ok2, bad2 = _sample_route_free(boxes, (-3.76, -4.04), (0.0, 0.0), 0.13)
+        self.assertTrue(ok2, bad2)
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.13, 0.0)))
+
+    def test_room_9564_warrior_home(self) -> None:
+        entry = _load("data/overlays/readings.json")["rooms"]["mume:5627725"]
+        self.assertEqual(overlay_check.patch_error(entry), "")
+        self.assertNotIn("notice", entry["suppress"])
+        for item in entry["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        self._assert_plot_walls_and_windows("mume:5627725")
+        boxes = _room_boxes("mume:5627725", floor_y=0.0)
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                self.assertFalse(_boxes_overlap_3d(boxes[i], boxes[j]), (boxes[i][0], boxes[j][0]))
+        for side in ("east", "west"):
+            sx, sz = OUT[side]
+            ok, bad = _sample_route_free(boxes, (sx * 8.6, sz * 8.6), (0.0, 0.0), 0.0)
+            self.assertTrue(ok, (side, bad))
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+
+    def test_room_9555_travellers_hut(self) -> None:
+        entry = _load("data/overlays/readings.json")["rooms"]["mume:8643013"]
+        self.assertEqual(overlay_check.patch_error(entry), "")
+        self.assertNotIn("notice", entry["suppress"])
+        for item in entry["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        self._assert_plot_walls_and_windows("mume:8643013")
+        boxes = _room_boxes("mume:8643013", floor_y=0.0)
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                self.assertFalse(_boxes_overlap_3d(boxes[i], boxes[j]), (boxes[i][0], boxes[j][0]))
+        ok, bad = _sample_route_free(boxes, (8.6, 0.0), (0.0, 0.0), 0.0)
+        self.assertTrue(ok, bad)
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -17111,6 +17111,105 @@
 			"kit": "rivendell-residual-c-1226",
 			"item": 11,
 			"what": "tall arched leaded-glass daylight window panel with gilded mullions alternating 17/17 with mirror arcades in Hall of Mirrors (105082)"
+		},
+		"ingrove_watchtower_leaf_blind": {
+			"stand_in": "bush",
+			"path": "res://assets/house_parts/ingrove_i3_i4/watchtower-leaf-blind.glb",
+			"width": 4.5918,
+			"depth": 0.6086,
+			"height": 2.05,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 1,
+			"what": "lashed elm-pole camouflage screen woven with elm boughs and leaves leaving a horizontal lookout slit for Watchtower (9550)"
+		},
+		"ingrove_watch_post_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/watch-post-bench.glb",
+			"width": 1.6,
+			"depth": 0.56,
+			"height": 0.52,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 2,
+			"what": "split-elm guard bench on notched timber trestle legs for Watchtower (9550)"
+		},
+		"ingrove_warrior_mantle": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/warrior-mantle.glb",
+			"width": 2.8,
+			"depth": 0.88,
+			"height": 1.62,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 3,
+			"what": "fieldstone Beorning hearth with soot firebox, iron grate, charred logs and broad timber mantle shelf for Home of a Hardened Warrior (9564)"
+		},
+		"ingrove_crossed_swords_shields": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/crossed-swords-shields.glb",
+			"width": 2.6,
+			"depth": 0.2,
+			"height": 1.0636,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 4,
+			"what": "timber mount bar holding two dull crossed iron swords flanked by two battered bronze shields for Home of a Hardened Warrior (9564)"
+		},
+		"ingrove_warrior_cot": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/warrior-cot.glb",
+			"width": 0.96,
+			"depth": 2.0,
+			"height": 0.68,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 5,
+			"what": "small austere Beorning wooden cot with sackcloth mattress, bolster and folded dark wool blanket for Home of a Hardened Warrior (9564)"
+		},
+		"ingrove_simple_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/simple-table.glb",
+			"width": 1.6,
+			"depth": 0.96,
+			"height": 0.78,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 6,
+			"what": "sturdy plain Beorning timber dining table for Home of a Hardened Warrior (9564) and Simple Abode (9557)"
+		},
+		"ingrove_simple_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/simple-chair.glb",
+			"width": 0.52,
+			"depth": 0.52,
+			"height": 0.96,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 7,
+			"what": "sturdy plain Beorning wooden chair for Home of a Hardened Warrior (9564) and Simple Abode (9557)"
+		},
+		"ingrove_curio_shelves_fornost": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/curio-shelves-fornost.glb",
+			"width": 2.9,
+			"depth": 0.44,
+			"height": 1.86,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 8,
+			"what": "haphazardly nailed wall shelves holding Old Fornost wall fragments, Prancing Pony sign scrap and Blue Mountains raw ore for Traveller's Hut (9555)"
+		},
+		"ingrove_curio_shelves_relics": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/curio-shelves-relics.glb",
+			"width": 2.4,
+			"depth": 0.42,
+			"height": 1.68,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 9,
+			"what": "haphazardly nailed wall shelves holding pottery shards, rusted iron relics, river stone and bundled reeds for Traveller's Hut (9555)"
 		}
 	}
 }
