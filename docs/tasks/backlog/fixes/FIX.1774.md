@@ -10,11 +10,12 @@ verification: {"scenario": "the whole-map count of buildings on a gate or wall i
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1774-bree-fronts-gate-hut-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1774-bree-fronts-gate-hut-1226", "started": "2026-12-26T12:29:01Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6c205219eaa4", "verdict": "land", "check": ["test_frame_land.py"], "remaining": "needs the bake (7s on); look at the foot of 11582; left furrow is FIX.1918", "source": "storage/topics/bugfixing-1224b/review-independent-1774.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1774 — Tharbad: a hut stands on top of the north gate, and a dark zigzag trench runs beside it
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Two parts. Right furrow and thin line: earth 13.8 m high under walkable roofs, cured at 6c205219ea (needs step 7s). Left furrow: FIX.1918. The hut on the north gate is NO fault (Bugfixing, 26 Dec): it is part of the gate tower the user chose ('Yes, big tower', MAPEDIT.1522), modelled by hand in tools/house_lab/city_towers.py, as are the turrets on the corner towers. If the user wants it off, it is a map edit of one line and a rebuilt model.
+
+## Independent review 2026-12-26 · 6c205219eaa4 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 6c205219eaa4
+- verdict: land
+- check: test_frame_land.py
+- remaining: needs the bake (7s on); look at the foot of 11582; left furrow is FIX.1918
+- source: storage/topics/bugfixing-1224b/review-independent-1774.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
