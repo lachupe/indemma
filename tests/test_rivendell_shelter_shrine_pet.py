@@ -258,6 +258,16 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
         self.assertEqual(layout["size"]["cells"], [0.25, 1.0])
         self.assertNotIn("wall_kit", layout)
         low_wall_path = ROOT / "assets" / "wallkits" / "low_walls" / "low-wall-elven.glb"
+        booth_verts = np.vstack([s["vertices"] for s in part_mesh.read(ASSETS / "pet-stand-booth.glb")])
+        for sx in (-1.0, 1.0):
+            bar = booth_verts[
+                (booth_verts[:, 1] >= 1.45)
+                & (booth_verts[:, 1] <= 1.55)
+                & ((booth_verts[:, 0] * sx) > 1.10)
+            ]
+            self.assertGreater(len(bar), 0, sx)
+            self.assertLessEqual(float(bar[:, 2].min()), -0.30, sx)
+            self.assertGreaterEqual(float(bar[:, 2].max()), 0.30, sx)
         if low_wall_path.is_file():
             lw_lo, lw_hi = part_mesh.bounds(part_mesh.read(low_wall_path))
             wall_depth = max(abs(float(lw_lo[2])), abs(float(lw_hi[2])))
