@@ -57,6 +57,7 @@ var into_room := Transform3D.IDENTITY
 var lift := Vector3.ZERO
 var ways: int = 0
 var tmp_seen: Array = []
+var tmp_no: String = ""
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
@@ -342,7 +343,7 @@ func _measure() -> void:
 		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + EYE, candidate["floor"])
 		if _crossed(candidate) == 0:
 			tmp_seen.append([candidate["from"], candidate["bearing"], snappedf(candidate["position"].x, 0.1), snappedf(candidate["position"].z, 0.1),
-				snappedf(candidate["position"].y, 0.01), "none" if exact.is_empty() else str([_crossed(exact), exact["position"]])])
+				snappedf(candidate["position"].y, 0.01), tmp_no if exact.is_empty() else str([_crossed(exact), exact["position"]])])
 		if exact.is_empty():
 			continue
 		var crossed: int = _crossed(exact)
@@ -417,24 +418,29 @@ func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionar
 	var way: Vector2 = _way(bearing)
 	var along := Vector2(-way.y, way.x)
 	if _cast(eye, posmod(bearing - QUARTER, BEARINGS), from) < HALF or _cast(eye, posmod(bearing + QUARTER, BEARINGS), from) < HALF:
+		tmp_no = "sides " + str([_cast(eye, posmod(bearing - QUARTER, BEARINGS), from), _cast(eye, posmod(bearing + QUARTER, BEARINGS), from)])
 		return {}
 	var hits: Array[float] = _across(from, bearing, eye)
 	var reach: float = float(hits.min()) - STAND_OFF
 	if reach < NEAREST or reach >= FARTHEST or hits[0] - reach > END_GAP or hits[ACROSS.size() - 1] - reach > END_GAP:
+		tmp_no = "reach " + str([eye, _across(from, bearing, eye)])
 		return {}
 	var corner: float = 0.0
 	for index: int in range(1, ACROSS.size() - 1):
 		corner = maxf(corner, hits[index] - reach)
 	var seat: Vector2 = from + way * reach
 	if corner > MIDDLE_GAP or seat.length() > IN_ROOM or _in_opening(from, way, reach, hits):
+		tmp_no = "corner "
 		return {}
 	for side: float in [-FOOT_SIDE, 0.0, FOOT_SIDE]:
 		var foot: Vector2 = seat - way * FOOT_BACK + along * side
 		if absf(_field.floor_at(foot.x, foot.y) - floor_y) > FOOT_STEP or _field.depth_at(foot.x, foot.y) < FOOT_DEPTH:
+			tmp_no = "foot "
 			return {}
 	for share: float in ACROSS:
 		var under: float = _cast(eye - LOW_DROP, bearing, from + along * HALF * share) - reach
 		if under < LOW_BURIED or (absf(share) == 1.0 and under > LOW_GAP):
+			tmp_no = "low " + str([under, share])
 			return {}
 	var stand: Vector2 = seat - way * FOOT_BACK
 	return {"position": Vector3(seat.x, _field.floor_at(stand.x, stand.y), seat.y), "out": Vector3(-way.x, 0.0, -way.y),
