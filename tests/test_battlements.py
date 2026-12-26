@@ -91,14 +91,54 @@ class Rule(unittest.TestCase):
         self.assertTrue(frames)
         self.assertEqual(bl.placed_kits(frames), {})
 
-    def test_an_elevated_earth_walk_over_mustering_grounds_gets_timber_stakes_and_inner_kerb(self):
-        world, edges = fort(name="Northern Battlements", storey=0, sky="open", yard="Mustering Grounds", facts=False)
-        world["frame_rows"]["w"][bl.FLOOR] = 4.6
-        world["rooms"]["w"]["wall_look"] = "earth"
-        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.KERB, bl.RUN])
-        outer = bl.with_facts(world, edges[1])["kit_a"]
-        self.assertEqual(outer["face_kit"], "earth")
-        self.assertIn("Breastwork_Timber_Stakes", bl.piece_of(outer["face_kit"], False)[0])
+    def test_load_world_carries_wall_look_and_watch_platform_to_earth_fort_walks_and_towers(self):
+        import tempfile, os
+        from types import SimpleNamespace
+        from unittest import mock
+        from bake.coarse_plan import plan_world as pw
+        fake_rooms = [
+            SimpleNamespace(id="1", x=0, y=0, z=0, terrain="INDOORS", name="Northern Battlements", area="Rohan",
+                            desc="A walkway supported with wooden spikes forming the parapets.", loadflags=()),
+            SimpleNamespace(id="2", x=0, y=-1, z=0, terrain="INDOORS", name="Southern Battlements", area="Rohan",
+                            desc="The battlements stand as high as four feet along all the walls.", loadflags=()),
+            SimpleNamespace(id="3", x=0, y=0, z=0, terrain="INDOORS", name="North Tower", area="Rohan",
+                            desc="Above the battlements, leather strips are tied about the posts.", loadflags=()),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            ov = os.path.join(tmp, "ov")
+            os.makedirs(ov)
+            open(os.path.join(ov, "regions.json"), "w").write('{"areas":{},"regions":{}}')
+            facts = {
+                "1": {"wall_look": "earth", "watch_platform": False},
+                "2": {"wall_look": "earth", "watch_platform": False},
+                "3": {"wall_look": "earth", "watch_platform": True},
+            }
+            with mock.patch("bake.shared.mapxml.rooms_of", return_value=fake_rooms), \
+                 mock.patch("bake.inputs.room_reading.load", return_value={}):
+                loaded = pw.load_world(tmp, {"1": 4.6, "2": 4.6, "3": 9.2}, ov, None, set(), set(), facts=facts)
+        loaded["frame_rows"] = {
+            "1": [0.0, 0.0, 1.0, 1.0, 0, 4.6, 1.0, "----", "open", "INDOORS", "", ""],
+            "2": [0.0, -1.0, 1.0, 1.0, 0, 4.6, 1.0, "----", "open", "INDOORS", "", ""],
+            "3": [0.0, 0.0, 1.0, 1.0, 0, 9.2, 1.0, "kkkk", "open", "INDOORS", "", ""],
+        }
+        e1 = bl.with_facts(loaded, closed("1", "north"))["kit_a"]
+        self.assertEqual(e1["face_kit"], "earth_stakes")
+        self.assertIn("Breastwork_Timber_Stakes", bl.piece_of(e1["face_kit"], False)[0])
+        e2 = bl.with_facts(loaded, closed("2", "south"))["kit_a"]
+        self.assertEqual(e2["face_kit"], "earth")
+        self.assertIn("earth-wall-crest", bl.piece_of(e2["face_kit"], False)[0])
+        e3 = bl.with_facts(loaded, closed("3", "north", kit_a=dict(stone(), look="earth", roofed=True)))["kit_a"]
+        self.assertEqual(e3["crest"], bl.WATCH_RAIL)
+        self.assertAlmostEqual(e3["low"], bl.WATCH_LOW)
+        self.assertFalse(e3["roofed"])
+
+    def test_earth_fort_front_with_stone_cause_is_not_demoted_to_field_wall(self):
+        world, _ = fort(name="Fort Road", storey=0, sky="open")
+        world["rooms"]["y"] = {"name": "Courtyard", "text": "", "terrain": "INDOORS", "floor": 0.0}
+        e = {"key": "w:north|y:south", "kind": "drawn", "a": "w", "b": "y", "dir_a": "north", "dir_b": "south",
+             "kit_a": {"built": False, "cause": "stone", "family": "natural", "kit": "", "face_kit": "", "look": "earth", "roofed": True},
+             "kit_b": {"built": False, "cause": "stone", "family": "natural", "kit": "", "face_kit": "", "look": "earth", "roofed": False}}
+        self.assertNotEqual(sk.decide(world, e), "field")
 
     def test_watch_platform_accepts_open_timber_lookout_above_battlements(self):
         from types import SimpleNamespace

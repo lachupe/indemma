@@ -36,9 +36,12 @@ LEAN = re.compile(r"\byou\s+lean\s+(?:on|against|over)\s+(?:the|a|this)\s+(?:bat
 KERB_LOW = 0.5
 MOST = 1.8
 STOREY, FLOOR, SKY = 4, 5, 8
-ELEVATED_WALK = 2.0
+ELEVATED_WALK = grid.LEVEL_HEIGHT - 0.5
 OPEN = "open"
-YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|mustering grounds?|(?:inside|within) the walls?)\b", re.I)
+YARD = re.compile(r"\b(?:court ?yards?|yards?|bailey|ward|square|(?:inside|within) the walls?)\b", re.I)
+SPIKE_WORDS = re.compile(r"\b(?:spikes?|stakes?|palisades?)\b", re.I)
+WATCH_RAIL = "rivendell_wood_rail"
+WATCH_LOW = 1.0
 CLOSED_KINDS = ("closed", "void")
 SIDES = vocab.directions(4)
 OPPOSITE = vocab.opposite(4)
@@ -52,7 +55,8 @@ PIECES = {
     "numenorean_ruined": (PROPS + "meshy-mapedit-models/Numenorean_Battlement_Ruined", 1.3, 1.0),
     "elven": ("low_walls/parapet-elven", 1.7, 1.0),
     "kept": ("low_walls/parapet-mannish", 1.7, 1.0),
-    "earth": (PROPS + "meshy-models-1123/Breastwork_Timber_Stakes", 1.8, 1.0),
+    "earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
+    "earth_stakes": (PROPS + "meshy-models-1123/Breastwork_Timber_Stakes", 1.8, 1.0),
 }
 
 PLAIN_FACTS = {"built": False, "cause": "stone", "face_kit": "numenorean", "family": "worked", "hewn": False, "kit": "numenorean", "look": "",
@@ -89,11 +93,7 @@ def faces_in(world, rid, side):
     here = rows[rid]
     strip = grid.sized(beyond(here, side))
     for other, row in rows.items():
-        if other == rid or len(row) <= SKY or row[SKY] != OPEN:
-            continue
-        lower = int(row[STOREY]) < int(here[STOREY]) or (
-            int(row[STOREY]) == int(here[STOREY]) and float(row[FLOOR]) + 1.0 < float(here[FLOOR]))
-        if not lower:
+        if other == rid or len(row) <= SKY or int(row[STOREY]) >= int(here[STOREY]) or row[SKY] != OPEN:
             continue
         if not YARD.search(((world.get("frame_facts") or world.get("rooms") or {}).get(other) or {}).get("name") or ""):
             continue
@@ -133,17 +133,25 @@ def piece_of(kit, ruined):
 
 def with_facts(world, e):
     """Edge `e` as side_kits reads it: each battlement face's kit facts carry `battlement` (RUN or KERB) and `low` (the piece's height over the
-    floor), a battlement face with none gets PLAIN_FACTS. `e` itself where no face is a battlement room's."""
+    floor), a battlement face with none gets PLAIN_FACTS, and a watch platform's closed face gets a low timber rail. `e` itself where no face changes."""
     out, placed = None, world.get("placed") or {}
     for k in ("a", "b"):
         how = side_of(world, e, k)
+        room_rec = (world.get("rooms") or {}).get(e.get(k)) or {}
         if how is None:
+            if e.get("kind") in CLOSED_KINDS and e.get(k) and room_rec.get("watch_platform"):
+                facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
+                facts["crest"] = WATCH_RAIL
+                facts["low"] = WATCH_LOW
+                facts["roofed"] = False
+                out = dict(out or e)
+                out["kit_" + k] = facts
             continue
         facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
-        room_rec = (world.get("rooms") or {}).get(e[k]) or {}
         earth_walk = str(room_rec.get("wall_look") or "") == "earth" or str(facts.get("look") or "") == "earth"
         if earth_walk:
-            facts["kit"] = facts["face_kit"] = "earth"
+            earth_kit = "earth_stakes" if SPIKE_WORDS.search(room_rec.get("text") or "") else "earth"
+            facts["kit"] = facts["face_kit"] = earth_kit
             facts["look"] = "earth"
         elif not e.get("kit_" + k) and RUINED_NAME.search(room_rec.get("name") or ""):
             facts["kit"] = facts["face_kit"] = PLAIN_FACTS["kit"] + "_ruined"

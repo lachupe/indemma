@@ -225,7 +225,7 @@ def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     said = [bool(WORDS["hedge"].search(side_sentences(rooms[r].get("text"), d) + " " + (rooms[r].get("name") or "").lower()))
             for r, d in ((a, side), (b, opp))]
     return any(said) and all(said[i] or kinds[i] == "hedge" for i in (0, 1))
-def load_world(map_path, floors, overlays_dir, drawn, hill, dry):
+def load_world(map_path, floors, overlays_dir, drawn, hill, dry, facts=None):
     """The world of the pass from the bake's own files: the MMapper map (cells, terrain, text), `floors` (room id -> floor, and so which rooms
     stand on the world's land: bake/inputs/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
     massifs) and the landmarks. `hill`: the rooms of hill land, `dry`: the rooms of water stated dry (bake/land/landform_field.py hill_and_dry()). `drawn`: the edge bake's `world`
@@ -240,11 +240,15 @@ def load_world(map_path, floors, overlays_dir, drawn, hill, dry):
     filler = {name: held for name, held in keyed_table.column(regions["regions"], "filler").items() if isinstance(held, dict)}
     biomes = keyed_table.column(regions["regions"], "biome")
     rooms = {}
+    room_facts = facts or {}
     for m in mapxml.rooms_of(map_path):
         if m.id in floors:
+            rf = room_facts.get(m.id) or {}
             rooms[m.id] = {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "area": m.area, "region": area_region.get(m.area, ""),
                            "floor": floors[m.id], "text": m.desc, "sky": room_sky.of_room(skies.get(int(m.id), {})),
-                           "deathtrap": "DEATHTRAP" in m.loadflags}
+                           "deathtrap": "DEATHTRAP" in m.loadflags,
+                           "wall_look": str(rf.get("wall_look") or ""),
+                           "watch_platform": bool(rf.get("watch_platform", False))}
     for rid, row in (drawn or {}).items():
         if rid in rooms:
             drawn_at(rooms[rid], row)
