@@ -28,6 +28,7 @@ ICE = (
     "The cleft to the east is coated in ice.",
     "A wall of ice rises to the east.",
     "Great blocks of ice surround the peak.",
+    "The world is split asunder, one half a wall of ice, the other an endless sky.",
     "Ice creeps along the edges of the alcove.",
     "To the east the icy walls of the gorge close in.",
     "A frozen waterfall hangs on the eastern side.",

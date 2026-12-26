@@ -139,7 +139,7 @@ ICE_THERE = (
     r"(?:glaciers?(?![-\s]capped)|ice(?![-\s](?:cold|blue|melts?|water|cycle|floes?)\b)(?![-\s](?:covered|capped)\s+(?:peaks?|mountains?|summits?)\b)"
     r"|(?:icy|frozen)(?=\s+(?:[a-z]+\s+)?(?:walls?|rocks?|cliffs?|face|slopes?|ledges?|boulders?|crags?|ridge|waterfall|falls|curtains?"
     r"|stalactites|stalagmites)\b))")
-ALL_ROUND = re.compile(r"\b(?:walls|edges|sides|surround\w*|enclos\w*|encircl\w*)\b")
+ALL_ROUND = re.compile(r"\b(?:walls|edges|sides|surround\w*|enclos\w*|encircl\w*|wall of (?:snow and )?ice)\b")
 WORD_KINDS = [
     ("crevice", r"crevices?|chasms?|ravines?|fissures?|gorges?|canyons?|crevasses?"),
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
