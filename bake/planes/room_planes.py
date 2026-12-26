@@ -95,11 +95,11 @@ RIVER_BANK_UNDER = 0.1
 RIVER_STEP_MOST = 6.0
 
 
-def step_rivers(level, land_beside, joined, keep=(), course=()):
+def step_rivers(level, land_beside, joined, keep=(), flows=()):
     """The rooms of water's levels stepped under their banks: `level` {water room: level}, `land_beside` {water room: [floors of the land
-    rooms sharing a side with it]}, `joined` [(a, b)] rooms of water side by side; `keep` rooms never moved; `course` {(from, to)} the way
-    the water runs (bake.land.water_course). Returns {room: new level} for the rooms lowered: each no higher than its lowest bank less
-    RIVER_BANK_UNDER, and every room it feeds (on the course from it, or with no course either way and no higher before) no higher than it."""
+    rooms sharing a side with it]}, `joined` [(a, b)] rooms of water side by side; `keep` rooms never moved; `flows` {(from, to)} the FLOW
+    exits. Returns {room: new level} for the rooms lowered: each no higher than its lowest bank less RIVER_BANK_UNDER, and every room it
+    feeds (joined and lower before, or at its level with a FLOW way to it or no FLOW way either way) no higher than it."""
     new = dict(level)
     for w, floors in land_beside.items():
         if w in keep or w not in new or not floors:
@@ -116,8 +116,10 @@ def step_rivers(level, land_beside, joined, keep=(), course=()):
     while todo:
         a = todo.pop()
         for b in sorted(nbrs[a], key=int):
-            if b in keep or (b, a) in course or ((a, b) not in course and level[b] > level[a] + 1e-6):
-                continue
+            if b in keep or level[b] > level[a] + 1e-6:
+                continue                    # upstream of it: the water falls from there to here
+            if abs(level[b] - level[a]) <= 1e-6 and (b, a) in flows and (a, b) not in flows:
+                continue                    # at its level, but it flows from there: a cascade down to here
             if new[b] > new[a] + 1e-6:
                 new[b] = new[a]
                 todo.append(b)
@@ -125,22 +127,30 @@ def step_rivers(level, land_beside, joined, keep=(), course=()):
             for w, v in new.items() if v < level[w] - 1e-3}
 
 
-def cut_course(level, land_beside, course, keep=()):
+def cut_course(level, land_beside, course, keep=(), floors=None, holds=()):
     """The water let down along its course so that it rises nowhere downstream (ADR 0033): `level` {water room: level}, `land_beside`
-    {water room: [floors of the land rooms sharing a side with it]}, `course` {(from, to)}, `keep` rooms never moved. A stretch of rooms
-    to be let down where the land climbs with the water (some room's water within BANK_STEP of its lowest bank would end further than
-    that under it) is left whole as it stands. Returns ({room: new level} for the rooms lowered, the stretches left [[room]])."""
+    {water room: [floors of the land rooms sharing a side with it]}, `course` {(from, to)}, `keep` rooms never moved, `floors` {room:
+    floor} of the rooms that are no water, `holds` [(upper, lower, amount)] the walked steps, orders and guarantees: upper stands at
+    least amount over lower. A course step whose fall a hold asks keeps it. A stretch of rooms to be let down is left whole as it stands where the land climbs with the water (some
+    room's water within BANK_STEP of its lowest bank would end further than that under it) or a hold that was met would break. Returns ({room: new level} for the rooms lowered, the stretches left [[room]])."""
     down = collections.defaultdict(set)
     for a, b in course:
         if a in level and b in level:
             down[a].add(b)
+    before = dict(floors or {}, **level)
+    met = [(u, l, need) for u, l, need in holds if u in before and l in before and before[u] - before[l] >= need - 0.05]
+    falls = {}
+    for u, l, need in met:
+        if need > 0 and l in down.get(u, ()):
+            falls[(u, l)] = max(need, falls.get((u, l), 0.0))
     new = dict(level)
     todo = sorted(down, key=int)
     while todo:
         a = todo.pop()
         for b in sorted(down[a], key=int):
-            if b not in keep and new[b] > new[a] + 1e-6:
-                new[b] = new[a]
+            most = new[a] - falls.get((a, b), 0.0)
+            if b not in keep and new[b] > most + 1e-6:
+                new[b] = most
                 todo.append(b)
     lowered = {w for w in new if new[w] < level[w] - 1e-3}
     near = {w: set() for w in lowered}
@@ -149,7 +159,7 @@ def cut_course(level, land_beside, course, keep=()):
             if b in lowered:
                 near[a].add(b)
                 near[b].add(a)
-    seen, left, out = set(), [], {}
+    seen, stretches = set(), []
     for start in sorted(lowered, key=int):
         if start in seen:
             continue
@@ -159,10 +169,17 @@ def cut_course(level, land_beside, course, keep=()):
                 stretch.add(b)
                 todo.append(b)
         seen |= stretch
-        if any(land_beside.get(w) and min(land_beside[w]) - level[w] <= BANK_STEP < min(land_beside[w]) - new[w] for w in stretch):
-            left.append(sorted(stretch, key=int))
-        else:
-            out.update((w, new[w]) for w in stretch)
+        stretches.append(stretch)
+    left = [s for s in stretches
+            if any(land_beside.get(w) and min(land_beside[w]) - level[w] <= BANK_STEP < min(land_beside[w]) - new[w] for w in s)]
+    while True:
+        out = {w: new[w] for s in stretches if s not in left for w in s}
+        after = dict(before, **out)
+        moved = {w for u, l, need in met if after[u] - after[l] < min(before[u] - before[l], need) - 0.01 for w in (u, l) if w in out}
+        if not moved:
+            break
+        left += [s for s in stretches if s not in left and s & moved]
+    left = sorted((sorted(s, key=int) for s in left), key=lambda s: int(s[0]))
     return {w: float(np.float16(v)) if float(np.float16(v)) <= v else float(np.nextafter(np.float16(v), np.float16(-np.inf)))
             for w, v in out.items()}, left
 
@@ -935,9 +952,16 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     beside[w_].append(planes[l_][0])
             if klass[a] == "water" and klass[b] == "water":
                 joined.append((a, b))
-        stepped = step_rivers({i: planes[i][0] for i in water_ids}, beside, joined, keep=set(hold), course=course)
+        flows = {(i, str(t)) for i in water_ids for d, ts, fl in rooms[i]["exits"] if "FLOW" in fl for t in ts}
+        stepped = step_rivers({i: planes[i][0] for i in water_ids}, beside, joined, keep=set(hold), flows=flows)
         levels = {i: stepped.get(i, planes[i][0]) for i in water_ids}
-        cut, climbing = cut_course(levels, beside, course, keep=set(hold))
+        holds = [(upper, lower, need) for lower, upper, need in orders or ()]
+        for kind, upper, lower, need in bounds:
+            holds += [(upper, lower, -need), (lower, upper, -need)] if kind == "kept_step" else [(upper, lower, need)]
+        for (a, b), pr in pairs.items():
+            if pr["walked"] and not pr["climb"] and "bridge" not in (klass[a], klass[b]):
+                holds += [(a, b, -BANK_STEP), (b, a, -BANK_STEP)]
+        cut, climbing = cut_course(levels, beside, course, keep=set(hold), floors={i: planes[i][0] for i in ids}, holds=holds)
         stepped.update(cut)
         rep["course_left_with_its_land"] = climbing
         for i, v in stepped.items():

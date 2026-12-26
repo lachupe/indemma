@@ -75,11 +75,11 @@ class RiversStep(unittest.TestCase):
         self.assertEqual(out, {}, "a gorge's floor under a river on its top")
 
     def test_upstream_stays_and_the_hand_keeps(self):
-        course = {("110836", "110839"), ("110839", "110840"), ("110840", "110841"), ("110841", "110842")}
-        out = self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined, course=course)
+        flows = {("110836", "110839"), ("110839", "110840"), ("110840", "110841"), ("110841", "110842")}
+        out = self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined, flows=flows)
         self.assertEqual(set(out), {"110841"}, "only it and what it feeds (110842 is lower already): a cascade from 110840")
         self.assertEqual(set(self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined)), {"110839", "110840", "110841"},
-                         "no way either way: one flat reach")
+                         "no FLOW way: one flat reach")
         self.assertEqual(self.rp.step_rivers(self.level, {"110841": [31.0]}, self.joined, keep={"110841"}), {})
 
 

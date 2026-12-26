@@ -96,6 +96,27 @@ class Falls(unittest.TestCase):
         self.assertAlmostEqual(floor["3"], 29.0, delta=0.05, msg=str(floor))
         self.assertEqual(report["course_left_with_its_land"], [["3"]], report)
 
+    def test_a_stretch_whose_let_down_would_break_a_met_hold_is_left(self):
+        levels = {"1": 24.0, "2": 29.0, "3": 29.0}
+        cut, left = room_planes.cut_course(levels, {}, {("1", "2"), ("2", "3")}, floors={"9": 30.0}, holds=[("3", "9", -2.4)])
+        self.assertEqual((cut, left), ({}, [["2", "3"]]))
+        cut, left = room_planes.cut_course(levels, {}, {("1", "2"), ("2", "3")})
+        self.assertEqual((sorted(cut), left), (["2", "3"], []))
+
+    def test_a_fall_an_order_asks_along_the_course_is_kept(self):
+        levels = {"1": 24.0, "2": 29.0, "3": 23.0}
+        cut, left = room_planes.cut_course(levels, {}, {("1", "2"), ("2", "3")}, holds=[("2", "3", 0.5)])
+        self.assertEqual(left, [])
+        self.assertAlmostEqual(cut["2"], 24.0, delta=0.05)
+        self.assertNotIn("3", cut)
+        cut, _ = room_planes.cut_course(dict(levels, **{"1": 22.0}), {}, {("1", "2"), ("2", "3")}, holds=[("2", "3", 0.5)])
+        self.assertAlmostEqual(cut["3"], 21.5, delta=0.05)
+
+    def test_water_taken_down_by_its_bank_leaves_no_drop_on_a_walked_way(self):
+        rooms = stream([30.0, 30.0], "The stream flows east.") + [room("9", 3, 7, 25.0, "FIELD")]
+        floor = solve(rooms, {"1": 30.0, "2": 30.0})
+        self.assertLessEqual(abs(floor["1"] - floor["2"]), room_planes.BANK_STEP, floor)
+
     def test_a_bank_let_down_runs_on_along_the_course_and_not_up_it(self):
         def reaches():
             return [{"level": 20.0, "rooms": ["1"]}, {"level": 20.5, "rooms": ["2"]}]
