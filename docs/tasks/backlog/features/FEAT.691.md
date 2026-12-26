@@ -75,3 +75,7 @@ The user, 2026-12-26: "I think some miniatures are too low poly and need a resha
 ## Correction 2026-12-26, evening
 
 integration/seven-towns-1226 @ af05ac3485 supersedes feat/bree-small-from-town-1225 (Bree there 18553 triangles at LOD0) and already improves the others, still thin: Vale 2732, Forlond 2848, Harlond 2894, Rivendell 2634, Lorien 3904. The rebuilds start from that tip. Dunlending is on its own held branch.
+
+## Rebuilt miniatures, 2026-12-26 late evening
+
+All six built and pushed, not seen by the user, not reviewed, not gated, not landed. LOD0/LOD1/LOD2 triangles: Vale 19237/4838/298 (feat/vale-dense-1226 @ 8ea296b7c9), Forlond 13471/3641/282 and Harlond 16362/4236/292 (feat/havens-dense-1226 @ aca3087150), Rivendell 13380/2852/300 (feat/rivendell-dense-1226 @ beee88a82b), Lorien 18146/4364/294 (feat/lorien-dense-1226 @ cdf7ba06f9), Dunlending 7969/1832/296 (feat/dunlending-dense-1226 @ 13cde8eb40, replaces the held branch). All pass their own tests and the two measures of test_plant_levels. Open for the user: a look at pictures; Lorien's great mallorn trial (6.568 high against 5.126, files on arch in storage/miniatures-1226/great-mallorn); Dunlending's four and Rivendell's four differences from the real place (storage/miniatures-1226/*.md).
