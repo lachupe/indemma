@@ -506,7 +506,7 @@ if [[ -n "$failed" ]]; then
   echo "$failed"
   while read -r name _; do
     [[ -f "$out/$name.log" ]] || continue
-    grep -E '^(ERROR|SCRIPT ERROR|test_support: FAIL|FAILED CHECK|  at:)' "$out/$name.log" | head -n 8 | sed "s/^/  $name: /"
+    grep -E '^(ERROR|SCRIPT ERROR|test_support: FAIL|FAILED CHECK|FAILED:|  at:)' "$out/$name.log" | head -n 8 | sed "s/^/  $name: /"
   done <<< "$failed"
   exit 1
 fi
