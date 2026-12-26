@@ -10,11 +10,12 @@ verification: {"scenario": "whole-map count of rooms that name a lying tree and 
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_footprint_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1779-lying-trees-1226"
 worktree: "mume3d-bf-1779"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1779", "branch": "fix/1779-lying-trees-1226", "started": "2026-12-26T06:16:26Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "393b447b98ed", "verdict": "land", "check": ["test_desolation.py"], "remaining": "landing; bake (props, then 7c); look at 11741 106343 106600 17143 21229 and the four burned rooms", "source": "storage/topics/bugfixing-1224b/review-independent-1779.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1779 — 58 rooms outside burned land name a lying tree in their words and draw none
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, found while curing FIX.1473 by its lying-tree pattern over the whole map; the rooms' words were read by the worker, not by me. The list of 63 with 5 wrong hits (110793, 110794, 13876, 17125, 121308) is in storage/topics/bugfixing-1224b/1473-findings.md. The pattern has no handling of 'no fallen trees'; that must come first.
+
+## Independent review 2026-12-26 · 393b447b98ed · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 393b447b98ed
+- verdict: land
+- check: test_desolation.py
+- remaining: landing; bake (props, then 7c); look at 11741 106343 106600 17143 21229 and the four burned rooms
+- source: storage/topics/bugfixing-1224b/review-independent-1779.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
