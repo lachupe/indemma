@@ -1,5 +1,4 @@
 # tier: map timeout=900
-# world: readonly
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -17,9 +16,9 @@ func run() -> void:
 	root.add_child(draw)
 	draw.catalogue = map
 	draw.follow_origin(Vector3i.ZERO)
-	for probe: Array in [["1590", 2], ["1691", 0], ["1496", 1], ["1583", 0]]:
+	for probe: Array in [["1590", "south"], ["1691", "north"], ["1496", "east"], ["1583", "north"]]:
 		var id: String = probe[0]
-		var key: String = pieces.key_of(BakedEdges.of(map), id, probe[1])
+		var key: String = pieces.key_of(BakedEdges.of(map), id, Grid.SIDES.find(probe[1]))
 		var row := TypedRead.dict(WayRecords.sides(map), key)
 		print("PROBE room %s edge %s entrance %s inside %s course %s spans %s layout %d" % [id, key, str(pieces.entrances.get(key, [])), str(pieces.inside_rooms(map, key)), str(TypedRead.dict(BuildingIndex.resolved(map, "courses"), key).keys()), str(SideKitDraw.edge_spans(map, pieces, key).size()), pieces.wall_layout(key).size()])
 		for face: Variant in TypedRead.dict(row, "faces").values():
@@ -34,7 +33,7 @@ func run() -> void:
 				for mesh: Node in node.find_children("*", "GeometryInstance3D", true, false):
 					if (mesh as Node3D).is_visible_in_tree():
 						shown.append(str(mesh.name))
-				print("PROBE   way face %s state %s shown %s" % [node.face, str(node.draw_state()), str(shown)])
+				print("PROBE   way face %s state %s shown %s" % [node.face, str(node.shown), str(shown)])
 		draw.follow_inside(id)
 		for tile: Vector4i in pieces.tiles_of_room(id):
 			draw.upload(tile)
@@ -51,4 +50,5 @@ func run() -> void:
 				print("PROBE     %s %s x%d visible %s box %s %s" % [child.name, mesh.resource_path if mesh != null else "-", count, str(child.visible), str((child as GeometryInstance3D).get_aabb().size), str(child.get_meta_list())])
 		view.free()
 	draw.free()
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	end_test(0)
