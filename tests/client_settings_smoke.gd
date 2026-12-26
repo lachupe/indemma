@@ -237,8 +237,40 @@ func run() -> void:
 		"the warrior starter places Bash in slot 2: %s" % [app.commands.engine.character.buttons])
 	setup.close()
 	settings.close()
-	app.queue_free()
-	await settle(2)
+	await check_release(core_path)
 	if not failed:
 		print("PASS: Client Settings: six sub-tabs, layer filter, multi-line editor with its syntax check, inline ON/OFF, Slots & Quick in place of the SkillPicker")
 	end_test(1 if failed else 0)
+
+func check_release(path: String) -> void:
+	var commands: CommandRunner = app.commands
+	var active: IoQueue = IoQueue.install(root)
+	await settle()
+	commands.engine.tree.finish()
+	var old: String = ConfigTree.text_at(path)
+	AtomicFile.write_text(path, old + "\n#alias outside=say edited elsewhere\n")
+	var observed: IoJob = IoQueue.run(func() -> bool:
+		var deadline: int = Time.get_ticks_msec() + 2000
+		while not active.pending_for(path) and Time.get_ticks_msec() < deadline:
+			OS.delay_msec(1)
+		return active.pending_for(path))
+	check(commands.poll_rules() and observed.wait_to_finish() == true,
+		"polling tracks the backup read on the changed layer until the file can be read again")
+	check(commands.engine.core.aliases.get("outside", "") == "say edited elsewhere", "polling reads the edit")
+	await settle()
+	var replies: Array[String] = []
+	commands.paths.clipboard = func(text: String) -> void: replies.append(text)
+	commands.run_typed("#bind -core F9=look")
+	commands.reload(true)
+	commands.open_rules_file(path)
+	commands.reset_bindings(func(words: String) -> void: replies.append(words))
+	check(commands.engine.tree.settled.is_connected(commands.reload_settled), "a save holds the requested reload")
+	active.flush_and_wait()
+	app.free()
+	await settle(3)
+	check(replies.is_empty() and not commands.engine.tree.settled.is_connected(commands.reload_settled),
+		"release cancels the reload and ignores queued clipboard and reset callbacks")
+	check(commands.engine.core.bindings.get("play|F9", "") == "look" and ConfigTree.text_at(path).contains("#bind F9=look"),
+		"the queued reset cannot remove bindings after release")
+	active.close()
+	active.queue_free()
