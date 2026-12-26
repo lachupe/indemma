@@ -127,6 +127,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for next: Array[int] in [leaders, hosts_first, guests, flanks, spares]:
 		order.append_array(next)
 	each_hold_first(items, order)
+	var webbed: Array[Vector3] = []
+	var hung: Dictionary = {}
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
@@ -205,6 +207,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			pass
 		elif measured:
 			slot = CaveWebSeats.take(room, spec, taken, side, toward)
+			if slot.is_empty() and not hung.has(name):
+				slot = CaveWebSeats.take(room, spec, taken.filter(func(circle: Vector3) -> bool: return not webbed.has(circle)), side, toward)
 			if slot.is_empty():
 				fates[str(item["id"])] = CaveWebSeats.why_none(room)
 				continue
