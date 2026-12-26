@@ -12,10 +12,10 @@ fast_check: "tests/test_step_schedule.py, tests/test_step_folders.py, tests/test
 deep_check: "a full trial bake with 1 and with 2 on a free machine, outputs compared"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 stage: "handed-over"
-branch: "perf/200-steps-at-once-1225@dfef0e5a7b"
+branch: "perf/200-steps-at-once-1225@33cf65ad5f"
 worktree: "mume3d-bake200"
-stage_note: "waits for the coordinator and a full bake"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake200", "branch": "perf/200-steps-at-once-1225@dfef0e5a7b", "started": "2026-12-26T00:16:38Z"}
+stage_note: "main merged; arch gate queued, rented gate red only for bwrap; needs a bake, then a full trial with 1 and 2 steps before BAKE_STEPS=2"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake200", "branch": "perf/200-steps-at-once-1225@33cf65ad5f", "started": "2026-12-26T08:36:13Z"}
 ---
 
 # BAKE.200 — The bake runs its 45 steps one after another: two at once, by their declared inputs, save about 260 seconds
