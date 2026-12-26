@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+FIX.935 goes out in today's release before this cure (decided by Bugfixing on the worker's count from stored data): of the 57 faces 7 stop 0.1 to 0.6 units deeper in a house than main already does, 117674 S stops short of its door (0.89 instead of 2.47, front 2.66), 110813 S gets much better, the other 48 are no worse. Add 117674 S to the test.
