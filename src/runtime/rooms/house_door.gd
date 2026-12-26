@@ -34,7 +34,7 @@ static func in_whole_wall(catalogue: MapCatalogue, row: Dictionary, room: String
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
 		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
-		var by_kit: bool = TypedRead.text(row, "drawer") == WayObject.DRAWER and own_cover_in_doorway(catalogue, face)
+		var by_kit: bool = own_cover_in_doorway(catalogue, face)
 		if layout.frame_of(id) == layout.frame_of(room) and (house_on(layout, id) or rock_wall_on(catalogue, id, side) or by_kit) \
 				and wall_laid(catalogue, TypedRead.text(row, "key"), id, side):
 			return true
