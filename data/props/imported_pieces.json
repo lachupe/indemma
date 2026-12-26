@@ -16133,7 +16133,7 @@
 			"stand_in": "wall",
 			"path": "res://assets/house_parts/bree_details/animal-track-plaques.glb",
 			"width": 4.4,
-			"depth": 0.33,
+			"depth": 0.64,
 			"height": 1.75,
 			"centre": false,
 			"kit": "bree-details-1226",

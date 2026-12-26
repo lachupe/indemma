@@ -725,7 +725,7 @@ def build_climbing_wall() -> WatertightMesh:
 def build_animal_track_plaques() -> WatertightMesh:
     mesh = WatertightMesh()
     for ry in (0.34, 1.38):
-        mesh.add_box(-2.20, ry - 0.07, -0.17, 2.20, ry + 0.07, -0.02, OAK_DARK, OAK, OAK_DARK)
+        mesh.add_box(-2.20, ry - 0.07, -0.48, 2.20, ry + 0.07, -0.02, OAK_DARK, OAK, OAK_DARK)
     for idx, cx in enumerate((-1.48, 0.0, 1.48)):
         pw, ph = 0.63, 0.78
         y0, y1 = 0.0, 1.75

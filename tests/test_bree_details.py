@@ -437,7 +437,7 @@ class BreeDetailsTest(unittest.TestCase):
             self.assertLessEqual(float(hi[0]), 6.5, name)
             self.assertLess(float(hi[1]), wall_top, name)
         plaques_lo, plaques_hi = by_name["bree_animal_track_plaques"]
-        self.assertLess(float(plaques_lo[2]), -7.40)
+        self.assertLess(float(plaques_lo[2]), -7.70)  # timber face at 0.30 m from the north edge
         self.assertGreater(float(plaques_hi[2]), -7.40)
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
         for pt in ((4.0, 0.0, 7.5), (4.0, 0.0, 4.0), (2.0, 0.0, 2.0), (8.5, 0.0, -4.0), (8.5, 0.0, 0.0), (8.5, 0.0, 4.0)):

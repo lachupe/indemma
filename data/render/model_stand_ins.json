@@ -114,7 +114,7 @@
     "res://assets/house_parts/bree/wall-half.glb": ["wall",[-1.0,0.0,-0.6],[2.0,4.15,0.6],"d6827de7c63b89d9"],
     "res://assets/house_parts/bree/wall-window.glb": ["wall",[-2.0,0.0,-0.652],[4.0,4.15,0.652],"5e0e3f7b85648999"],
     "res://assets/house_parts/bree/wall.glb": ["wall",[-2.0,0.0,-0.6],[4.0,4.15,0.6],"50fdfe7648969d32"],
-    "res://assets/house_parts/bree_details/animal-track-plaques.glb": ["wall",[-2.2,0.0,-0.17],[4.4,1.75,0.33],"d64868c192658034"],
+    "res://assets/house_parts/bree_details/animal-track-plaques.glb": ["wall",[-2.2,0.0,-0.48],[4.4,1.75,0.64],"9f93c80619835a91"],
     "res://assets/house_parts/bree_details/climbing-wall.glb": ["wall",[-1.9,0.0,-0.6],[3.8,3.45,1.22],"4b3af5bd1a9946d5"],
     "res://assets/house_parts/bree_details/hitching-post.glb": ["fence",[-2.01,0.0,-0.7611],[4.02,1.22,1.6928],"bbdc853f14dfb52a"],
     "res://assets/house_parts/bree_details/lane-plank-border.glb": ["block",[-0.247,0.0,-2.5],[0.494,0.135,5.0],"6f1c08b09bcacf57"],
