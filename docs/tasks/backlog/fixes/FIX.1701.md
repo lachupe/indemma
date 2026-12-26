@@ -102,3 +102,7 @@ Capture rooms: 115892
 - remaining: pictures after the bake; the mesh count at 34285 on the new world
 - source: storage/topics/bugfixing-1224b/review-independent-1701.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024312-726413/pics): 115892 north and east, 115893 west, 115894 south: no gap between ceiling and rock. 34381 east is NOT closed (black over a torn wall top): FIX.1768. 96469 east: a band of rock in the opening, FIX.1769.
