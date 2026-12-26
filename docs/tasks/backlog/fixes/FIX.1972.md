@@ -12,12 +12,13 @@ verification: {"test": "smoke test"}
 topic_plan: "self"
 fast_check: "rented smoke tests"
 deep_check: "review and landing gate"
-implementers: ["64208652-83f0-4452-8229-dd427c229837", "Person menu: nod, follow, friend marks, Thurn", "people-menu"]
 stage: "handed-over"
 branch: "claude/feat-people-menu-1545-1547-1555-1556-caf994@b664df9a71"
 worktree: "feat-people-menu-1545-1547-1555-1556-caf994"
 stage_note: "ready for coordinator"
 assignment: {"session": "64208652-83f0-4452-8229-dd427c229837", "name": "Person menu: nod, follow, friend marks, Thurn", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-people-menu-1545-1547-1555-1556-caf994", "branch": "claude/feat-people-menu-1545-1547-1555-1556-caf994@b664df9a71", "started": "2026-12-26T23:17:02Z"}
+implementers: ["64208652-83f0-4452-8229-dd427c229837", "Person menu: nod, follow, friend marks, Thurn", "people-menu"]
+review: {"reviewer": "Opus subagent reviewer", "model": "opus", "day": "2026-12-27", "sha": "b664df9a71", "verdict": "land", "check": ["creatures_smoke"], "source": "independent review 2026-12-27 of b664df9a71, report returned to the building session", "topic": {}, "recorded_by": "64208652-83f0-4452-8229-dd427c229837"}
 ---
 
 # FIX.1972 — Thurn is actually a dwarf, not a man
@@ -140,3 +141,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1555.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-27 · b664df9a71 · Opus subagent reviewer
+
+- reviewer: Opus subagent reviewer
+- model: opus
+- day: 2026-12-27
+- sha: b664df9a71
+- verdict: land
+- check: creatures_smoke
+- source: independent review 2026-12-27 of b664df9a71, report returned to the building session
+- recorded_by: 64208652-83f0-4452-8229-dd427c229837
