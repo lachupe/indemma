@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from FIX.1770 (storage/topics/bugfixing-1224b/1770-findings.md): on the baked heights 799 points stand more than 1 m above all 8 neighbours (745 open land, 52 beside a cut face, 2 under water; 101 over 2 m; 6 inside a room's core box); 276 pits. Proposed rule: a lone needle is a fault unless it is hand-set, on a crag the words name, or a corner of a cliff face. Count again after the bakes of FIX.1773, 1473 and 1770. Each cause is to be cured at the step that writes it, not by smoothing at the end.
+
+## 111064 belongs here (2026-12-26)
+
+The lone raised point at 7337,2083 (111064 west, from FIX.1770) is one of these. Its tile stage solves a two-column ridge; the join lowers all of it but this row (11.07 among about 9). Which join step spares it needs one planes run with world_bake.py --snapshots; compare the planes.* probes at that column and row. Lone points do not gather on the tile lines (18 columns, 26 rows, 18.7 if even). See storage/topics/bugfixing-1224b/1770-findings.md.
