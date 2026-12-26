@@ -590,6 +590,35 @@ class RoomTilesTables(unittest.TestCase):
         self.assertEqual(self.run_step(), 4)
         self.assertEqual(self.run_step(), 0)
 
+    def test_a_shard_that_still_waits_for_a_slot_when_the_rooms_are_made_is_ended(self):
+        class Waiting:
+            code = None
+
+            def poll(self):
+                return self.code
+
+            def terminate(self):
+                self.code = -15
+
+            @property
+            def returncode(self):
+                return self.code
+
+        waiting, shard = [], self.shard
+
+        def started(argv, **kwargs):
+            if "--shard=0/2" in argv:
+                return shard(argv, **kwargs)
+            waiting.append(Waiting())
+            return waiting[-1]
+
+        said = []
+        with patch.object(produce.subprocess, "Popen", started):
+            produce.run(str(self.world), "map", 2, self.store, said.append)
+        self.assertEqual([run.code for run in waiting], [-15])
+        self.assertIn("(1 shards", said[-1])
+        self.assertEqual(self.run_step(), 0)
+
     def recorded_run(self):
         with code_ran.step("room tiles test", root=os.path.join(self.folder, "tables")) as record:
             made = self.run_step()

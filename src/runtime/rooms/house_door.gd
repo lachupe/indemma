@@ -42,7 +42,7 @@ static func rock_wall_on(catalogue: MapCatalogue, id: String, side: int) -> bool
 	var edges := BakedEdges.of(catalogue)
 	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
 	var key := pieces.key_of(edges, id, side) if pieces != null else ""
-	return pieces != null and pieces.edge_index.has(key) and pieces.rock_wall(TileStore.of(catalogue), pieces.edge_index[key], catalogue)
+	return pieces != null and pieces.edge_index.has(key) and pieces.rock_wall(TileStore.of(catalogue), pieces.edge_index[key])
 
 static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: int) -> bool:
 	var edges := BakedEdges.of(catalogue)
