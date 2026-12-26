@@ -3,6 +3,10 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:12857458": {
+			"sky": "open",
+			"note": "FEAT.633 (2026-12-26): 5632 Top of the Ruined Tower (\"this floor, the third, is the highest floor remaining... during clear days, a keen eye can see for many miles from here\"); open sky."
+		},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."

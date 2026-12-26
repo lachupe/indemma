@@ -142,7 +142,7 @@
    "surfaces": {"body": {"material": "earth"}, "trim": {"material": "ashlar", "colour": "8f9a5e"}, "accent": {"material": "mud_brick", "colour": "a8937c"}}
   },
   "fort_river_fort": {
-   "files": ["fort/river-fort"], "made": [8.523, 1.746, 6.754], "hold": [0.0, 0.0, 0.0], "size": [[8.523, 1.746, 6.754], [8.523, 1.746, 6.754]], "takes": ["fort_river_fort"],
+   "files": ["fort/river-fort"], "made": [8.299, 7.98, 6.564], "hold": [0.0, 0.0, 0.0], "size": [[8.299, 7.98, 6.564], [8.299, 7.98, 6.564]], "takes": ["fort_river_fort"],
    "surfaces": {"body": {"material": "ashlar_small", "colour": "c2bcae"}, "trim": {"material": "ashlar_small", "colour": "858f58"}, "accent": {"material": "timber"}}
   },
   "fort_ettenmoors_gate": {
