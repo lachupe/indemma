@@ -14,10 +14,10 @@ deep_check: "tools/play_server.py check trading and tools/play_server.py check n
 track: "Testing track"
 review: {"reviewer": "indemma-reviewer subagent 453e6518", "day": "2026-12-26", "sha": "8f74191672c0", "verdict": "land", "check": ["test_play_server.py", "inspector_smoke"], "source": "subagent 453e6518-7895-4ce9-a71b-5bafe4aee085", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "indemma-fixer subagent aa03aa67"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/795-play-test-plans@8f74191672c06425ab75f40bd5a14cdfaf4ad451"
 worktree: "mume3d-feat-795"
-stage_note: "ready for coordinator; review LAND (test_play_server.py, inspector_smoke) + live check trading/news passed"
+stage_note: "package nq1008"
 assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-795", "branch": "feat/795-play-test-plans@8f74191672c06425ab75f40bd5a14cdfaf4ad451", "started": "2026-12-26T08:55:28Z"}
 ---
 
