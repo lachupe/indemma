@@ -67,8 +67,6 @@ func check_all(catalogue: MapCatalogue) -> void:
 			if bool(way["front"]):
 				measure_front(catalogue, made, fronts, walls, told, outside)
 				measure_readers(catalogue, made, cured, spots, doors)
-			print("walkdump: %s %s %s %s" % [made.space, way["room"], way["dir"],
-				walk_past(made, str(way["room"]), MapLayout.HORIZONTAL.find(str(way["dir"]))).snappedf(0.01)])
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
 	print("way models: %s" % [counts])
