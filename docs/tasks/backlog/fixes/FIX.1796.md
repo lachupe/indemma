@@ -86,3 +86,7 @@ FEAT.754 answered through the coordinating session: its openings do not change w
 ## 2026-12-26 Validation and handoff
 
 Map (test_cave_shell_shipped.py): 113 blind ways: 91 end in the dark, 16 have a hollow that carries on, 5 are shut flush at the side by a built room's footprint of another floor or a house (60218, 37391, 116613, 123176, 123174: no end is made; 60218, 37391 and 116613 still show lit rock, a separate fault in cut_into()'s built clip), 1 has rock rolled below eye height (5402); 0 lit or holed. Before the fix 91 of 113 ended in lit rock on the first form of the test. Gate passed at fc127ae8e5. Needs the cave shell bake; after it picture 111942 west and 2092 east. No picture yet.
+
+## 2026-12-26 red run of the final map test
+
+The final map test run on the code without the fix: 113 blind ways, 91 lit or holed; with it, 0.
