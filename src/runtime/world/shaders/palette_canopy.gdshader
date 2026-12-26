@@ -4,7 +4,6 @@ render_mode cull_back, diffuse_burley;
 #define PALETTE_CROWN
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
-#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 uniform bool from_above = true;

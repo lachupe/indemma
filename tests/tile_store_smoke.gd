@@ -204,6 +204,8 @@ func decodes_what_python_packed(folder: String) -> void:
 	check(worker.size() == 1 and ((worker[0] as Dictionary)[TileStore.GEOMETRY]["batches"] as Array).size() == got.size(), "a worker reads and decodes the tile")
 
 func check_room_reads(store: TileStore, row: Array, tile: Dictionary) -> void:
+	if OS.has_feature("linux") and OS.has_feature("x86_64") and not OS.has_feature("web"):
+		check(BandBodies.native() != null, "the native library is not usable: %s (tools/build_native.sh, tools/worktree_setup.sh)" % BandBodies.native_missing())
 	var tags: Array[int] = [TileStore.RECORDS_ONLY, TileStore.PLACEMENTS]
 	for first: bool in [true, false]:
 		var key: String = str(first)
@@ -334,6 +336,6 @@ func run() -> void:
 	check(ViewRegime.of(false, 0.27, 40.0) == ViewRegime.THIRD and ViewRegime.of(false, 0.8, 4.0) == ViewRegime.THIRD,
 		"regime: an orbit camera looking across, or low among the walls, is third person")
 	check(ViewRegime.of(false, 0.8, 30.0) == ViewRegime.MAP, "regime: one looking down from high is the map's")
-	check(CaveShellDraw.third_cut(1.0) == CaveShellDraw.CUT_RADIUS and CaveShellDraw.third_cut(1000.0) == CaveShellDraw.CUT_RADIUS_MOST
-		and CaveShellDraw.third_cut(30.0) >= CaveShellDraw.third_cut(20.0), "regime: the third-person cut widens with the eye's distance, within its bounds")
+	check(SightCone.Cave.third_radius(1.0) == SightCone.Cave.RADIUS and SightCone.Cave.third_radius(1000.0) == SightCone.Cave.RADIUS_MOST
+		and SightCone.Cave.third_radius(30.0) >= SightCone.Cave.third_radius(20.0), "regime: the third-person cut widens with the eye's distance, within its bounds")
 	end_test(1 if failed else 0)

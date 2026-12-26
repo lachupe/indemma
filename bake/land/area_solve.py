@@ -327,10 +327,9 @@ def _wire(g, run):
             items.append({"rank": SOURCE_RANK["exits"], "value": options["flow_drop"] * sign_of(e["flow"]), "what": "FLOW"})
         if relief and e["pair"] and a in relief_held and b in relief_held and e.get("upper") in (a, b) \
                 and relief_held[e["upper"]] >= relief_held[b if e["upper"] == a else a]:
-            # A way up or down between two rooms the reading stands: its step is in the land already, so the
-            # client is told to leave the pair flat (MapElevation), as for a word step the land took. The upper room
-            # is the one the way goes up to (FIX.125 P3), and a pair the reading stands the wrong way round is not
-            # taken: the client solves it (MapElevation takes back a step under MIN_DRAWN_STEP as well).
+            # A way up or down between two rooms the reading stands: its step is in the land already, so the pair
+            # is marked consumed here, as for a word step the land took. The upper room is the one the way goes up
+            # to (FIX.125 P3), and a pair the reading stands the wrong way round is not taken.
             upper_room = e["upper"]
             lower_room = b if upper_room == a else a
             e["consumed"] = True
@@ -1032,23 +1031,6 @@ def changed_by_area(changed, owned, order, width, rows):
     if left and order:
         result[order[0]] |= left        # no area owns a room at all: the first, as before
     return result
-
-
-def texel_runs(cells):
-    """Cells as rows for the report: {"<y>": [[west, east], ...]} with the runs of each row, north to south."""
-    by_row = collections.defaultdict(list)
-    for x, y in cells:
-        by_row[y].append(x)
-    rows = {}
-    for y in sorted(by_row, reverse=True):
-        runs = []
-        for x in sorted(by_row[y]):
-            if runs and x == runs[-1][1] + 1:
-                runs[-1][1] = x
-            else:
-                runs.append([x, x])
-        rows[str(y)] = runs
-    return rows
 
 
 DROP_ACROSS_LEAST = 5.0      # MapElevation.CLIFF: two rooms side by side further apart than this, with no exit, meet at a face of rock

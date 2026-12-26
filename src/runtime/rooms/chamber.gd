@@ -14,13 +14,6 @@ var trim: StandardMaterial3D
 var transparent_walls: bool = true
 var wall_scale: float = 1.0
 var faded_materials: Dictionary[int, Material] = {}
-## How tall a wall is measured, from its foot, and the share of the screen's height it must fill
-## before it fades. A wall further away than that is not in the way of anything, however it
-## stands. MapWindow reads both to tell which rooms need looking at.
-const FADE_HEIGHT: float = 3.2
-const FADE_SHARE: float = 0.055
-## Which of MapWindow's fading passes last looked at this room's walls, so that a pass looks at
-## each room once and a room built during one is still looked at.
 var fade_pass: int = -1
 ## What stands outside a side's wall group but fades with that side's wall (fade_with_side()), side -> pieces: what backs
 ## onto the side between the camera and the character as the wall faded (FIX.110; EdgeLayer's batches).
@@ -59,7 +52,7 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 		var group: Node3D = wall_groups[side]
 		var middle: Vector3 = group.get_meta("plane_center", Vector3.ZERO)
 		var half: Vector3 = normals[side].cross(Vector3.UP) * (Grid.SIZE * 0.5)
-		var faded: bool = fades(camera, to_global(middle - half), to_global(middle + half), turn * normals[side], subject, transparent_walls, wall_scale)
+		var faded: bool = SightCone.Wall.fades(camera, to_global(middle - half), to_global(middle + half), turn * normals[side], subject, transparent_walls, wall_scale)
 		group.visible = true
 		if group.has_meta("faded") and bool(group.get_meta("faded")) == faded:
 			continue
@@ -92,24 +85,6 @@ func update_wall_visibility(camera: Camera3D, focus_point: Vector3 = Vector3.INF
 				faded_materials[key] = translucent_copy(material)
 			mesh.material_override = faded_materials[key]
 
-static func fades(camera: Camera3D, from: Vector3, to: Vector3, normal: Vector3, subject: Vector3, transparent: bool, scale: float = 1.0) -> bool:
-	if not transparent:
-		return false
-	var plane: Vector3 = (from + to) * 0.5
-	var eye: Vector3 = camera.get_camera_transform().origin
-	if normal.dot(eye - plane) * normal.dot(subject - plane) >= -0.03 * scale * scale:
-		return false
-	var tall: float = FADE_HEIGHT * scale
-	if camera.is_position_behind(plane + Vector3.UP * (tall * 0.5)):
-		return false
-	var screen: float = maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
-	if camera.unproject_position(plane).distance_to(camera.unproject_position(plane + Vector3.UP * tall)) / screen <= FADE_SHARE:
-		return false
-	return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
-
-## What fades of a side's wall group: its own pieces, the batches of a closed side's band of growth or rock
-## (the bake's side pieces), and those of each cell's piece of a long side of a room drawn over several cells
-## (MapRoomView.build_long_side()).
 static func wall_meshes(group: Node3D) -> Array[Node]:
 	var found: Array[Node] = []
 	for child: Node in group.get_children():
