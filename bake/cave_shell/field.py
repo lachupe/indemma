@@ -811,7 +811,7 @@ class Shapes:
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
         self.over = rects([outline_row(*box) for box in [*f.place.open_over(f.storey), *f.void_ledges]])
-        self.pits = columns(pits.hollows(f), 3)
+        self.pits = columns(pits.rings(f), 3)
         self.built = rects([(*r.centre, *r.half, 0.01) for r in f.built])
         self.open = rects([(*o.centre, *o.half, OPEN_CORNER) for o in f.open])
         self.neck_sides = segments([side for side, _windows, _half in f.necks])
