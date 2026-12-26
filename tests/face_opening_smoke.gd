@@ -121,6 +121,10 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(bare.is_empty(), "no underground doorway opens onto nothing (%d of %d): %s" % [bare.size(), ways, ", ".join(bare)])
 	check(narrow.is_empty(), "the dark behind a doorway fills its opening (%d of %d): %s" % [narrow.size(), ways, ", ".join(narrow)])
 	print("underground ways elsewhere on a side with no raised face: %d: %s" % [level.size(), ", ".join(level)])
+	var unfound: Dictionary = SecretsHidden.asking(catalogue, concealed_dark.bind(catalogue))
+	check(int(unfound["sides"]) > 0, "no unfound hidden way on a level side was looked at")
+	check_eq(unfound["dark"], [] as Array[String], "unfound hidden ways that cut a hole or stand a dark")
+	print("unfound hidden sides looked at: %d" % int(unfound["sides"]))
 	print("baked sides level with a way elsewhere: %d" % gated)
 	print("holes cut toward a room across that is not drawn: %d" % toward_nobody)
 	drawn_dark(catalogue, overlay, doorways)
@@ -138,6 +142,20 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var opening: Vector3 = gaps[i][1]
 			check(float(cut[i]["high"]) >= opening.z + RoomFaces.FACE_TOE - 0.001 and float(cut[i]["to"]) - float(cut[i]["from"]) > opening.y * 2.0,
 				"the land is cut to all the face leaves open: %s against %s" % [cut[i], opening])
+
+func concealed_dark(catalogue: MapCatalogue) -> Dictionary:
+	var sides: int = 0
+	var dark: Array[String] = []
+	for id: String in catalogue.layout.room_table:
+		for side: int in 4:
+			if not WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+				continue
+			sides += 1
+			var blind: Array[Vector3] = []
+			var openings: Array[Vector3] = MapRoomView.own_openings(catalogue, id, side, {"rise": 0.0}, blind)
+			if not openings.is_empty() or not blind.is_empty():
+				dark.append("%s %s" % [id, Grid.SIDES[side]])
+	return {"sides": sides, "dark": dark}
 
 func leads_away(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var layout: MapLayout = catalogue.layout

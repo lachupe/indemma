@@ -688,7 +688,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 
 static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary, blind: Array[Vector3] = []) -> Array[Vector3]:
 	var found: Array[Vector3] = []
-	if float(step["rise"]) < -ElevationRead.SAME:
+	if float(step["rise"]) < -ElevationRead.SAME or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
 		return found
 	var layout: MapLayout = catalogue.layout
 	var rows: Dictionary = WayRecords.sides(catalogue)
