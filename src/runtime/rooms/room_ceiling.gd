@@ -78,7 +78,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		var closing := MeshInstance3D.new()
 		closing.name = SEAM_FACE
 		closing.mesh = lifted(face, view.ground_facts.relief, int(plan["turn"]), scale)
-		closing.material_override = skirt_look
+		closing.material_override = material_for(view, as_seen(plan)) if bool(plan.get("unseen", false)) else skirt_look
 		DrawReach.none(closing)
 		node.add_child(closing)
 	var veil: ArrayMesh = dark_veil(plan)
@@ -1329,11 +1329,16 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			add_ledge(surface, a, b, normal, bottom, 0.22, 0.3, colour.darkened(0.28), tex)
 			add_ledge(surface, a, b, normal, top - 0.32, 0.32, 0.26, colour.darkened(0.28), tex)
 
+static func as_seen(plan: Dictionary) -> Dictionary:
+	var seen: Dictionary = plan.duplicate()
+	seen["unseen"] = false
+	return seen
+
 static func seam_face(plan: Dictionary) -> ArrayMesh:
 	var bottoms: Array = plan.get("seam_skirts", [])
 	if bottoms.all(func(bottom: float) -> bool: return bottom < 0.0):
 		return null
-	var closed: Dictionary = plan.duplicate()
+	var closed: Dictionary = as_seen(plan)
 	closed["skirts"] = bottoms
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
