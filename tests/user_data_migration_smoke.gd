@@ -24,7 +24,7 @@ func remove_tree(path: String) -> void:
 		DirAccess.remove_absolute(path.path_join(name))
 	DirAccess.remove_absolute(path)
 
-func failures(base: String) -> void:
+func check_failed_writes(base: String) -> void:
 	var source: String = base.path_join("mixed")
 	var destination: String = source.path_join("child")
 	write(destination.path_join("stays.txt"), "untouched")
@@ -96,7 +96,7 @@ func run() -> void:
 
 	var line: String = UserDataMigration.at_start("indemma", cfg, root.path_join("elsewhere"))
 	check_eq(line, "", "a folder with no old name: at_start does nothing")
-	failures(root.path_join("failures"))
+	check_failed_writes(root.path_join("failures"))
 	remove_tree(root)
 	if failed:
 		print("user data migration FAILED")
