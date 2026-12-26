@@ -77,7 +77,8 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A container shown for a room stands at the same place on every visit, whatever side the player came from and whatever way the view looks.
+- A newly dropped bag or corpse does not move the room's furniture container.
 
 ## Processing and acceptance
 

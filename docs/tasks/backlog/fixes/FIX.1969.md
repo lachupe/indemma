@@ -115,7 +115,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A move MUME reports with no room text (a teleport) is followed by one quiet `look`, so the room's name arrives without the player typing anything.
+- A walked move and a move followed by its room text send nothing.
 
 ## Processing and acceptance
 

@@ -117,7 +117,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The "On the ground" loot list names everything a `get all` there takes: loose things, a carried container lying on the floor (backpack, sack, bag), and what lies on furniture (the book on the bed).
+- Grab all's count matches the list; a row for a thing on furniture takes it from the furniture.
 
 ## Processing and acceptance
 
