@@ -1645,6 +1645,10 @@
 		"mume:10961101": {
 			"position": {"at": [405.0, -59.0, 0.0], "evidence": "Tributary of the Bruinen (119470) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -59.0, 0.0]}
 		},
+		"mume:10966605": {
+			"local": {"at": [354.0, -163.0, 1.0], "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Concealed Fort in the Rock, 109574): its words: \"This fort consists of a single, circular room formed by massive walls of natural rock.\". today x 353.5 y -163.5 1x1 storey 1; after x 353.25 y -163.75 1.5x1.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, concealed-fort-in-the-rock-scale)", "origin": "hand", "space": "space:concealed-fort-in-the-rock", "was": [354.0, -163.0, 1.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Concealed Fort in the Rock, 109574); the size its position's evidence gives (tools/place_by_hand.py, concealed-fort-in-the-rock-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:10976893": {
 			"position": {"at": [437.0, -157.0, 1.0], "evidence": "arrow census A007 (2026-10-10): the part shifted by [2, 0, 0] into free cells [arrow:A007, move; removes 4 arrows (21806 up->22496, 21807 up->22497, 22496 down->21806, 22497 down->21807); undo: take the lines tagged arrow:A007 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [435.0, -157.0, 1.0]}
 		},
@@ -5854,6 +5858,10 @@
 		},
 		"mume:15890684": {
 			"local": {"at": [357.0, -32.0, -6.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -21.0, -6.0]}
+		},
+		"mume:15894452": {
+			"local": {"at": [354.0, -162.875, 3.0], "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Crown of a Fort, 109583): its words: \"The crown of the fort is a crude, small chamber.\". today x 353.5 y -163.5 1x1 storey 3; after x 353.625 y -163.25 0.75x0.75 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, concealed-fort-in-the-rock-scale)", "origin": "hand", "space": "space:concealed-fort-in-the-rock", "was": [354.0, -163.0, 3.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Crown of a Fort, 109583); the size its position's evidence gives (tools/place_by_hand.py, concealed-fort-in-the-rock-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:15895841": {
 			"local": {"at": [389.0, -110.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [387.0, -113.0, -1.0]}
@@ -11668,6 +11676,10 @@
 		"mume:8232637": {
 			"position": {"at": [249.0, -78.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Path 114790 one north (249,-79) to (249,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [249.0, -79.0, 0.0]}
 		},
+		"mume:8233558": {
+			"local": {"at": [354.0, -163.375, 3.0], "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Small Ledge, 109584): its words: \"This narrow ledge is only a couple of feet wide and less than five yards long.\". today x 353.5 y -164.5 1x1 storey 3; after x 353.75 y -163.5 0.5x0.25 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, concealed-fort-in-the-rock-scale)", "origin": "hand", "space": "space:concealed-fort-in-the-rock", "was": [354.0, -164.0, 3.0]},
+			"size": {"cells": [0.5, 0.25], "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Small Ledge, 109584); the size its position's evidence gives (tools/place_by_hand.py, concealed-fort-in-the-rock-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:8233635": {
 			"elevation": 9.2,
 			"local": {"at": [108.5, -200.5, -2.0], "evidence": "from ways reading S32 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S32 (too little today): \"to the east, and down to the south.\" (stated: down gentle, mume:4053650 south mume:928112) [from (108.5, -200.5) at -9.2 to (108.5, -200.5) at +0.0, units over the main floor; Pandora's line: pandora:mume2015:21020]", "origin": "reading", "space": "space:moria", "was": [108.5, -200.5, -2.0]},
@@ -12847,6 +12859,10 @@
 		},
 		"mume:9605579": {
 			"sky": "open"
+		},
+		"mume:9610978": {
+			"local": {"at": [354.0, -163.0, 2.0], "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Barracks, 109581): its words: \"The walls here form a large, circular chamber.\". today x 353.5 y -163.5 1x1 storey 2; after x 353.25 y -163.75 1.5x1.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, concealed-fort-in-the-rock-scale)", "origin": "hand", "space": "space:concealed-fort-in-the-rock", "was": [354.0, -163.0, 2.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Barracks, 109581); the size its position's evidence gives (tools/place_by_hand.py, concealed-fort-in-the-rock-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:9612232": {
 			"local": {"at": [388.0, -112.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [386.0, -115.0, -1.0]}

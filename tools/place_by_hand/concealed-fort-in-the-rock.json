@@ -1,0 +1,62 @@
+{
+ "name": "concealed-fort-in-the-rock-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:109574",
+   "frame": "space:concealed-fort-in-the-rock",
+   "at": [
+    354.0,
+    -163.0,
+    1
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Concealed Fort in the Rock, 109574): its words: \"This fort consists of a single, circular room formed by massive walls of natural rock.\". today x 353.5 y -163.5 1x1 storey 1; after x 353.25 y -163.75 1.5x1.5 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:109581",
+   "frame": "space:concealed-fort-in-the-rock",
+   "at": [
+    354.0,
+    -163.0,
+    2
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Barracks, 109581): its words: \"The walls here form a large, circular chamber.\". today x 353.5 y -163.5 1x1 storey 2; after x 353.25 y -163.75 1.5x1.5 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:109583",
+   "frame": "space:concealed-fort-in-the-rock",
+   "at": [
+    354.0,
+    -162.875,
+    3
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Crown of a Fort, 109583): its words: \"The crown of the fort is a crude, small chamber.\". today x 353.5 y -163.5 1x1 storey 3; after x 353.625 y -163.25 0.75x0.75 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:109584",
+   "frame": "space:concealed-fort-in-the-rock",
+   "at": [
+    354.0,
+    -163.375,
+    3
+   ],
+   "size": [
+    0.5,
+    0.25
+   ],
+   "evidence": "FEAT.776 concealed-fort-in-the-rock layout (Small Ledge, 109584): its words: \"This narrow ledge is only a couple of feet wide and less than five yards long.\". today x 353.5 y -164.5 1x1 storey 3; after x 353.75 y -163.5 0.5x0.25 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ]
+}
