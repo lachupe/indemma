@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "with Discovery on and the way not found nothing of the leaf passes into the covered room"}
+topic_plan: "self"
+fast_check: "covered_side_leaf_smoke"
+deep_check: "pictures of the eight ways"
 ---
 
 # FIX.1513 — A hidden door's leaf comes through into the room it is secret from
