@@ -42,3 +42,7 @@ Deep: `plan.py` and `storage/bake-review-1221/bake-219/coarse.py`, old and new, 
 ## Note 2026-12-26
 
 perf/bake-220-1226 @ 13b1552f7e delivered to af654083: rented landing gate PASSED in 31s (35/35); combined in-process step 5 side_compose 18.7s -> 9.1s (-51.3%), total 39.5s -> 28.9s, all plan.py & coarse.py hashes equal.
+
+## Note 2026-12-26
+
+Review of 13b1552f7e: LAND AFTER FIXES. Wrong word match across a comma in words_of (0 differences on the shipped map, 290 of 300,000 made-up pairs); missing tests; states memo to go back. Side plan 25.1 -> 20.6 s, in one process 13.5 -> 7.8 s, equal hashes.
