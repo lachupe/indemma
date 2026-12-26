@@ -373,6 +373,7 @@ func holders_of(view: MapRoomView, kind: String) -> Array[Node3D]:
 func nearest_seat(view: MapRoomView, at: Vector2) -> Dictionary:
 	var found: Dictionary = {}
 	var least: float = INF
+	CaveWebSeats.of(view).wait_done()
 	for seat: Dictionary in CaveWebSeats.of(view).seats:
 		var position: Vector3 = seat["position"]
 		var away: float = at.distance_to(Vector2(position.x, position.z))
@@ -385,7 +386,7 @@ func check_hand_web(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var was: Array[Dictionary] = [overlay.base["rooms"]["5"], overlay.data["rooms"]["5"]]
 	var taken_places: Array[Vector3] = []
 	var seats_taken: Array[Vector2] = []
-	for case: Array in [[Vector2(4.5, -4.5), 3.5], [Vector2(-4.5, 4.5), 3.5], [Vector2(4.5, 4.5), 1.2]]:
+	for case: Array in [[Vector2(4.5, -4.5), 3.5], [Vector2(-4.5, 4.5), 3.5], [Vector2(4.5, 4.5), 0.8]]:
 		shell_map(map, 8.0, 6.5, RIM, 6.5)
 		var at: Vector2 = case[0]
 		var authored: float = case[1]
