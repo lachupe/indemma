@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1543"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "ffd8dfdea0ce1dde1eac91bcb884b663"
+requested_at: "2026-12-26T21:40:19Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1543 — clicked get all, while seeing just lantern, looted map too
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "123232",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "123232"
+  },
+  "created_at": "2026-12-26T21:40:19Z",
+  "description": "clicked get all, while seeing just lantern, looted map too",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 158662,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        1232,
+        15.79,
+        222.65
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "ffd8dfdea0ce1dde1eac91bcb884b663",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          103,
+          -49
+        ],
+        "frame": "space:cosy-inn",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-tower-hills",
+        "position": [
+          103,
+          -48,
+          0
+        ]
+      },
+      "key": "mume:4831075",
+      "map_id": "123232",
+      "mmapper_cell": [
+        103,
+        -49,
+        0
+      ],
+      "name": "Cosy Room"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-26T21:40:42.643Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera stands inside Cosy Room (map id 123232, the current and viewed room) and looks north (heading 0). It is raised about 15.8 units and tilted down about 46°, so the floor fills the lower half and the north wall rises behind the player figure.
+
+**2. What is drawn:**
+- **Floor:** grey-brown cobblestone, lit warmly in the centre and darker at the edges.
+- **North wall (far):** whitewashed plaster with dark timber framing. A tall arched wooden door sits in the centre, with a lighter band above it.
+- **Windows:** two tall framed windows flank the door on the north wall. The east side shows a wall with a curved stone or timber edge on the right.
+- **Ceiling:** dark beams run across the top of the view.
+- **Player figure:** a character stands at centre on the floor, with a teal ring under its feet.
+- **Light source:** a small glowing point sits on the floor just beside the figure's feet, resembling a lantern.
+- **Right edge:** a row of short white dashes runs along the east side, possibly wall trim or stray markers.
+- **Not visible:** no bed, backpack, or book appears in the 3D view.
+
+**3. What looks wrong:**
+- The glowing lantern-like light on the floor beside the figure is still drawn, although the transcript shows "get all" picked up the lantern. Per the request ("get all, while seeing just lantern"), it should have been removed from the floor and not drawn in the room.
+- Also seen: the room text says a lantern hangs from the rafters, but no hanging lantern is visible in the ceiling beams.
+- Also seen: the white dashes on the east edge look like stray markers rather than wall parts.
+- The request's "looted map too" does not match any 3D object here; the map is part of the client interface, not the room.
+
+**4. Likely target:** Cosy Room, map id 123232. The stale floor lantern beside the player is the most likely piece the request concerns. Confidence is moderate, since the picture does not clearly show whether the light is a prop or a visual effect.
+
+_Read at intake on 2026-12-26 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1543.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

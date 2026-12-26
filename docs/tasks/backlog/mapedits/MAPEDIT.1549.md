@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1549"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "4e967e90ba40c29cd2c39f017d401842"
+requested_at: "2026-12-26T21:49:36Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1549 — the door north is no highlighted
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "123242",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "123242"
+  },
+  "created_at": "2026-12-26T21:49:36Z",
+  "description": "the door north is no highlighted",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 151830,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        1312.13,
+        21.39,
+        257.1
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "4e967e90ba40c29cd2c39f017d401842",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          108,
+          -50
+        ],
+        "frame": "space:the-tower-hills",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-tower-hills",
+        "position": [
+          108,
+          -50,
+          0
+        ]
+      },
+      "key": "mume:10112450",
+      "map_id": "123242",
+      "mmapper_cell": [
+        108,
+        -50,
+        0
+      ],
+      "name": "Goat Paddock"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-26T21:49:43.399Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks straight north (heading 0) and tilts about 46° downward from a high position, giving a wide overhead view over the ground. The viewed and current room is Goat Paddock (map id 123242). The player, Bimbadur, stands near the bottom centre of the picture, with Gandalf labelled just north-east of him.
+
+**2. What is drawn:**
+- **Ground:** Mostly pale green grass with patches of brown mud and a worn dirt track running north from the lower middle toward the top centre.
+- **North of the player:** The dirt track and open grass. A dark grey boulder and reddish-brown rocks sit mid-field, slightly north-east. No door or gate marker is clearly visible on this side.
+- **East and south-east:** Large grey and white boulders, with a dark rock pile. A "Slithering snake" label sits to the right of the player.
+- **West:** Large pale boulders along the left edge, forming a hill ridge.
+- **Other:** A large dark-green tree in the upper right. A cyan ring is drawn under the player. The HUD shows "Door: s · door" at bottom right and the exit strip reads "N (door)" and "E [door]".
+- **Height:** Terrain is flat, with boulders as the only vertical features. No walls, fence or paddock enclosure is clearly visible in the frame.
+
+**3. What looks wrong against the request:**
+- The request says the north door is not highlighted. In the picture, no highlight marks a north door. The room text lists "N (door)", so the north door exists in the data but is not drawn as highlighted in the 3D view.
+- The HUD target marker shows "Door: s · door", so the highlight appears to go to the south door instead of the north one. This is a guess from the small label.
+- Also seen: the paddock's high sapling walls described in the room text are not visible in the picture. The area looks like open hills, which may mean the walls are missing or hidden.
+
+**4. Likely pieces:** The Goat Paddock room, id 123242, most likely, with the north-door highlight as the faulty piece. Confidence is moderate, because the highlight appears in the HUD label and the north exit is listed in the text but the screenshot does not show a clear north door.
+
+_Read at intake on 2026-12-26 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1549.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

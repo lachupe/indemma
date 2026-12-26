@@ -1,0 +1,127 @@
+---
+id: "MAPEDIT.1544"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "d9130612349efa30fb473a16515a59cf"
+requested_at: "2026-12-26T21:42:51Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1544 — output of gandalfs says is broken in several lines in log
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "123232",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "123232"
+  },
+  "created_at": "2026-12-26T21:42:51Z",
+  "description": "output of gandalfs says is broken in several lines in log",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 200520,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        1232,
+        15.79,
+        222.65
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "d9130612349efa30fb473a16515a59cf",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          103,
+          -49
+        ],
+        "frame": "space:cosy-inn",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-tower-hills",
+        "position": [
+          103,
+          -48,
+          0
+        ]
+      },
+      "key": "mume:4831075",
+      "map_id": "123232",
+      "mmapper_cell": [
+        103,
+        -49,
+        0
+      ],
+      "name": "Cosy Room"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-26T21:42:57.723Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks north (heading 0, north up on the map) from a high vantage, tilted down about 46 degrees with a 40-degree field of view. It is aimed at the Cosy Room (#123232), which is the viewed and current room. The player, Bimbadur, is not clearly visible as a separate figure.
+
+**What is drawn:**
+- **Ground:** Grey-tan cobblestone or flagstone covers the whole floor, with a slightly darker band near the bottom edge.
+- **North wall (far, top):** Whitewashed plaster with dark timber framing and a wide central opening. A wooden door post stands on the left side of the opening. This matches the "N (door)" exit label.
+- **East and west walls (left and right of the view):** Tall whitewashed walls with dark oak framing. The left wall has a diamond-leaded glass window. The right wall shows plain plaster and beams.
+- **Props and figures:** A round, dark-cloaked figure stands near the centre, with a teal ring marking it. Gandalf is in the lower foreground, labelled "Gandalf" with a gold ring. A wooden beam or pillar sits near the centre-left.
+- **Overlay:** The chat log at left has lines of Gandalf's speech broken mid-sentence, for example "...but my" followed by "heart fears something darker." The command line holds the partial request text.
+
+**What looks wrong against the request:** The request says Gandalf's "says" output is broken across several lines in the log. That is a chat-log text problem, not a map problem. The broken lines are in the log panel at left (around "but my / heart fears", "great famine / that followed", and "Dwarven halls of / Erebor and Moria"). Nothing in the 3D room itself appears to need changing.
+
+**Also seen:** No gaps, floating pieces or overlapping walls are visible in the room. The minimap at top right shows a yellow route line and several small labels, but they are not part of the request.
+
+**Likely target:** The Cosy Room, #123232 (mmapper key 4831075), is the only captured room, but the request points at the chat log rather than this room. I am low-confidence that any map piece is involved.
+
+_Read at intake on 2026-12-26 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1544.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

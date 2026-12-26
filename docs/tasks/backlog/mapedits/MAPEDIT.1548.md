@@ -1,0 +1,88 @@
+---
+id: "MAPEDIT.1548"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "ed60b6cccd3e0d87d4e01934f976c6f1"
+requested_at: "2026-12-26T21:48:37Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1548 — crate or checst in a room does not remember its place
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "123242",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "123242"
+  },
+  "created_at": "2026-12-26T21:48:37Z",
+  "description": "crate or checst in a room does not remember its place",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "request_id": "ed60b6cccd3e0d87d4e01934f976c6f1",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          108,
+          -50
+        ],
+        "frame": "space:the-tower-hills",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-tower-hills",
+        "position": [
+          108,
+          -50,
+          0
+        ]
+      },
+      "key": "mume:10112450",
+      "map_id": "123242",
+      "mmapper_cell": [
+        108,
+        -50,
+        0
+      ],
+      "name": "Goat Paddock"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-26T21:48:45.620Z"
+  }
+}
+```
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

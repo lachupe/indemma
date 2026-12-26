@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1542"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "93ed7dcc56b684fcb4857097427fdb10"
+requested_at: "2026-12-26T21:39:42Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1542 — door flickers
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "123232",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "123232"
+  },
+  "created_at": "2026-12-26T21:39:42Z",
+  "description": "door flickers",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 154696,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        1232,
+        15.79,
+        222.65
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "93ed7dcc56b684fcb4857097427fdb10",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          103,
+          -49
+        ],
+        "frame": "space:cosy-inn",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-tower-hills",
+        "position": [
+          103,
+          -48,
+          0
+        ]
+      },
+      "key": "mume:4831075",
+      "map_id": "123232",
+      "mmapper_cell": [
+        103,
+        -49,
+        0
+      ],
+      "name": "Cosy Room"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-26T21:39:49.685Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands inside the Cosy Room (id 123232, the current and viewed room), looking north (heading 0). It is raised about 15.8 units and tilted down about 46 degrees, so the floor fills the lower two-thirds of the picture and the north wall rises at the top.
+
+**What is drawn:**
+- **Floor:** Cobblestone in warm brown and orange tones, lit by the lantern glow. The player figure stands near the centre with a teal selection ring under it.
+- **North wall (far side, centre):** A tall arched wooden door, dark oak with orange-red carved or glowing patterns. It is closed. Its label in the target panel reads "Door: n · door".
+- **North wall (flanking the door):** Whitewashed panels framed by dark oak timbers, with large multi-pane windows on either side.
+- **Upper area:** Dark roof beams and rafters across the top edge.
+- **East and west sides (left and right of the view):** Whitewashed walls with timber framing, running toward the camera.
+- **Props:** A small object labelled "Lantern" lies on the floor near the bottom centre, in front of the player.
+- **Labels:** "Lantern" is the only in-world label visible.
+
+**What looks wrong against the request ("door flickers"):**
+- The north door's orange-red glow and carved surface appear to be the spot where flickering would show. A single still frame cannot confirm motion. This is a guess: the door's lighting or texture may be unstable.
+- The room description says a single lantern hangs from the rafters, but the lantern in the picture sits on the floor and the transcript says it was set on the ground. This is a mismatch but unrelated to the door.
+
+**Also seen:** Nothing else clearly broken. No gaps, floating pieces, or stray exit arrows are visible.
+
+**Likely target:** The north door of Cosy Room (id 123232), which is the only exit. I am fairly sure (about 75%) the request points at this door, since it is the only door in the picture and it is the one the transcript mentions. The flicker itself is not visible in the still image.
+
+_Read at intake on 2026-12-26 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1542.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
