@@ -885,15 +885,23 @@ class GodotSlot(unittest.TestCase):
     def peaks(self, **mb):
         (self.slots / "peaks.json").write_text(json.dumps({f"tests/{k}.gd": [v] for k, v in mb.items()}))
 
-    def run_together(self, prefix, script, n):
+    def run_together(self, prefix, script, n, *, fits):
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   31457280 kB\n")
         env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "8"}
+        release = self.release_file(f"{prefix}-release")
         jobs = []
         for i in range(n):
-            body = (f'echo "{prefix}{i} start $(date +%s.%N)" >> "{self.log}"; sleep 0.8; '
-                    f'echo "{prefix}{i} end $(date +%s.%N)" >> "{self.log}"')
+            name = f"{prefix}{i}"
+            body = (f'echo "{name} start $(date +%s.%N)" >> "{self.log}"; '
+                    f'while [ -d "{self.root}" ] && [ ! -e "{release}" ]; do sleep 0.02; done; '
+                    f'echo "{name} end $(date +%s.%N)" >> "{self.log}"')
             jobs.append(self.start("sh", "-c", body, "_", "--headless", "--script", f"tests/{script}.gd", **env))
+            if fits or i < n - 1:
+                self.until_logged(name, "start")
+            else:
+                self.until_waiting_for(jobs[-1], "memory")
+        release.touch()
         self.finish(*jobs)
         e = self.events()
         starts = sorted(e[(f"{prefix}{i}", "start")] for i in range(n))
@@ -939,9 +947,9 @@ class GodotSlot(unittest.TestCase):
     def test_each_command_is_charged_its_measured_peak_within_the_budget(self):
         self.limit(6)
         self.peaks(small=2000, big=10000)
-        self.assertTrue(self.run_together("small", "small", 4), "four measured 2 GB commands fit the 24 GB budget at once")
-        self.assertFalse(self.run_together("big", "big", 3), "three of 11.5 GB each would pass the 24 GB budget")
-        self.assertFalse(self.run_together("new", "never_measured", 4), "a command never measured counts GODOT_SLOT_GB")
+        self.assertTrue(self.run_together("small", "small", 4, fits=True), "four measured 2 GB commands fit the 24 GB budget at once")
+        self.assertFalse(self.run_together("big", "big", 3, fits=False), "three of 11.5 GB each would pass the 24 GB budget")
+        self.assertFalse(self.run_together("new", "never_measured", 4, fits=False), "a command never measured counts GODOT_SLOT_GB")
 
     def memory(self, available_gb, **env):
         meminfo = self.root / "meminfo"
