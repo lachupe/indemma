@@ -444,6 +444,16 @@ func wall_foot(wall: Array, floor: float) -> float:
 				foot = minf(foot, base - floor)
 	return foot
 
+## The heights each course of `wall` stands between, over `floor`, lowest first.
+func wall_heights(wall: Array, floor: float) -> Array[Vector2]:
+	var heights: Array[Vector2] = []
+	if not wall.is_empty():
+		for level: Array in wall[1]:
+			var base: float = int(level[0]) * Grid.LEVEL_HEIGHT + int(level[1]) / 100.0
+			heights.append(Vector2(base, base + int(level[2]) / 100.0) - Vector2.ONE * floor)
+	heights.sort()
+	return heights
+
 func kit_way(ways: BakedEdges, id: String, side: int) -> String:
 	var key: String = key_of(ways, id, side)
 	if key.is_empty() or not draws(key) or kit_edges[edge_index[key]] == 0:

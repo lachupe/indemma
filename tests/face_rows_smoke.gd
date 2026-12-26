@@ -13,7 +13,11 @@ func run() -> void:
 	root.add_child(window)
 	window.configure(map, loaded.overlay, START)
 	window.settle_now()
+<<<<<<< ours
 	walled_drop_has_one_face(map, window)
+=======
+	walls_hold_drops()
+>>>>>>> theirs
 	var by_building: Array[String] = []
 	var others: Array[String] = []
 	var at: int = 0
@@ -57,9 +61,28 @@ func run() -> void:
 	await process_frame
 	end_test(0)
 
+<<<<<<< ours
 func walled_drop_has_one_face(map: MapCatalogue, window: MapWindow) -> void:
 	var view: MapRoomView = window.ladder.build_now("38534", map.layout.frame_of("38534"))
 	var faces: Array = RoomGroundFrame.ground_pieces(view, 3).filter(func(node: Node) -> bool: return str(node.name).begins_with("Face"))
 	check(view.side_steps.size() > 3 and bool(view.side_steps[3].get("face", false)), "the sunk room's south side steps up to the land")
 	check(faces.is_empty(), "the bake's wall holds that drop alone, no second face stands before it: %s" % [faces])
 	window.retire(view)
+=======
+func walls_hold_drops() -> void:
+	var whole: Array = [{"from": -8.0, "to": 8.0, "kind": "wall", "face": 7.6}]
+	var stacked: Dictionary = {"walled": true, "outside_model": false, "stretches": whole,
+		"heights": [Vector2(-4.6, 0.0), Vector2(0.0, 4.0)] as Array[Vector2]}
+	check(RoomFaces.wall_holds_drop(stacked, -4.6), "a wall with a lower course holds the drop below its room: no second face stands there")
+	check(RoomFaces.wall_holds_drop(stacked, 4.0), "a wall as high as the land holds the drop above its room")
+	check(not RoomFaces.wall_holds_drop(stacked, -9.2), "a lower course that ends above the lower floor leaves the face")
+	check(not RoomFaces.wall_holds_drop(stacked, 5.0), "a wall lower than the land leaves the face")
+	var gapped: Dictionary = stacked.duplicate()
+	gapped["heights"] = [Vector2(-9.2, -5.2), Vector2(-4.05, 4.0)] as Array[Vector2]
+	check(not RoomFaces.wall_holds_drop(gapped, -9.2), "a gap between two courses leaves the face")
+	var doored: Dictionary = stacked.duplicate()
+	doored["stretches"] = [{"from": -8.0, "to": -2.0, "kind": "wall", "face": 7.6}, {"from": -2.0, "to": 2.0, "kind": "gate", "face": 7.6},
+		{"from": 2.0, "to": 8.0, "kind": "wall", "face": 7.6}]
+	check(not RoomFaces.wall_holds_drop(doored, -4.6), "a way through the wall leaves the face")
+	check(not RoomFaces.wall_holds_drop({}, -4.6), "a side the bake did not wall keeps its face")
+>>>>>>> theirs
