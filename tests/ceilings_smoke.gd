@@ -751,6 +751,7 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var sides: int = 0
 	var bare: Array[String] = []
 	var behind: Array[String] = []
+	var short: Array[String] = []
 	for id: Variant in store.seams:
 		if not catalogue.room_table.has(str(id)):
 			continue
@@ -773,6 +774,7 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				var faces: int = 0
 				var rock: bool = true
 				var front: float = INF
+				var wide: float = 0.0
 				for surface: int in range(closing.mesh.get_surface_count()):
 					var look := closing.get_active_material(surface) as ShaderMaterial
 					var points: PackedVector3Array = closing.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
@@ -782,15 +784,20 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 							continue
 						faces += 1
 						front = minf(front, points[i].dot(toward))
+						for corner: int in range(i, i + 3):
+							wide = maxf(wide, absf(points[corner].dot(Vector3(-toward.z, 0.0, toward.x))))
 						rock = rock and look != null and look.shader == RockMass.SHELL_SHADER
 				sides += 1
 				if faces > 0 and lip_of(built.mesh, toward, bottom) >= front:
 					behind.append("%s %d" % [id, side])
+				if faces > 0 and wide < front - 0.001:
+					short.append("%s %d" % [id, side])
 				if faces == 0 or not rock:
 					bare.append("%s %d" % [id, side])
 		built.free()
 	print("Seams seen from a cave shell: %d" % sides)
 	check(sides > 0 and bare.is_empty(), "From a cave every seam over a room shows the shell's rock (%d of %d do not): %s" % [bare.size(), sides, bare.slice(0, 8)])
+	check(short.is_empty(), "The rock at a seam reaches as far along the wall as it stands out, so two meet at a corner (%d of %d do not): %s" % [short.size(), sides, short.slice(0, 8)])
 	check(behind.is_empty(), "No ceiling stands in front of that rock towards the cave (%d of %d seams): %s" % [behind.size(), sides, behind.slice(0, 8)])
 
 func lip_of(mesh: Mesh, toward: Vector3, above: float) -> float:
