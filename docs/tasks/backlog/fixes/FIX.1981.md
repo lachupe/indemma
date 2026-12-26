@@ -13,28 +13,26 @@ requests: ["MAPEDIT.1018"]
 # FIX.1981 — The razed village's entrance north of 8896 is drawn as a gate again, though the user asked to hide it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: MAPEDIT.1018, the user: "This is a dynamic changing places. Sometimes it is intact, sometimes it is razed. Never both. SO, just keep the normal one north. and the second one - just hide the entrance. Game will sort it out. We need one village to the north, thats it"
+Outcome: the razed village's entrance north of 8896 draws nothing of its own; the intact village keeps its one entrance. The rock door east of 15279 (MAPEDIT.1535) stays.
+Depends on: none. Side effect of b290d4af3e.
+Constraints: a general rule that tells "no model, the game draws its door" from "draw nothing"; no room exception.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: portal_of() (bake/edges/portal_look.py), mirror tools/found_gd/edges/door_look.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- North of 8896 only the intact village's entrance shows, with Discovery on and off.
+- The rock door east of 15279 still stands in the cliff.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 8896, 15279
+Fast: tests/test_edges_portals.py. Needs a bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found by the review of 2026-12-27 (<storage>/topics/mapedits-1226/review-landed-1227.md): both ways have look none; b290d4af3e took the entrance model name off both, so the side row now draws a door at each. Picture: <storage>/ticket-shots/mapedits-1227/secret-1535.png (a closed field gate). Not checked: whether that gate is the razed door or the intact one, and the covered state.
 
 ## Handoff / resume
 
