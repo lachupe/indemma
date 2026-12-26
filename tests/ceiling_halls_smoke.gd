@@ -118,6 +118,9 @@ func seam_looks(closing: MeshInstance3D, map: MapCatalogue, cave: String, seam: 
 	var hall_dark: bool = true
 	var hall_low: float = INF
 	var cave_low: float = INF
+	var hall_reach: float = -INF
+	var soffit_back: float = -INF
+	var soffit_low: float = INF
 	var plan: Dictionary = (closing.get_parent() as Node).get_meta("ceiling_plan")
 	var toward_cave: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[2]).round()
 	for surface: int in range(closing.mesh.get_surface_count()):
@@ -127,7 +130,15 @@ func seam_looks(closing: MeshInstance3D, map: MapCatalogue, cave: String, seam: 
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for i: int in range(0, points.size(), 3):
 			var low: float = minf(points[i].y, minf(points[i + 1].y, points[i + 2].y))
-			if (points[i + 1] - points[i]).cross(points[i + 2] - points[i]).dot(toward_cave) > 0.0:
+			var facing: Vector3 = (points[i + 1] - points[i]).cross(points[i + 2] - points[i])
+			var under: bool = facing.normalized().dot(Vector3.UP) > 0.9
+			var deepest: float = maxf(points[i].dot(toward_cave), maxf(points[i + 1].dot(toward_cave), points[i + 2].dot(toward_cave)))
+			if under:
+				soffit_back = maxf(soffit_back, deepest)
+				soffit_low = minf(soffit_low, low)
+			elif facing.dot(toward_cave) > 0.0:
+				hall_reach = maxf(hall_reach, deepest)
+			if under or facing.dot(toward_cave) > 0.0:
 				var flat := look as BaseMaterial3D
 				hall_dark = hall_dark and flat != null and flat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
 					and flat.cull_mode == BaseMaterial3D.CULL_BACK and flat.vertex_color_use_as_albedo
@@ -141,6 +152,9 @@ func seam_looks(closing: MeshInstance3D, map: MapCatalogue, cave: String, seam: 
 	check(rock != null and cave_rock and cave_low <= seam.x / scale, "from the shell the face is the shell's own rock, down to the jambs")
 	check(hall_dark, "from the hall the face is the dark its other walls vanish into: no lit face, and seen from that side only")
 	check(hall_low <= RoomCeiling.standard_edge(), "and that dark starts no higher than the hall's walls end, over the jambs' torn tops: %.2f" % hall_low)
+	check(hall_reach <= Grid.SIZE / 2.0 - 0.28, "the dark stands before the shell's rock, which may bulge into the hall: %.2f" % hall_reach)
+	check(is_equal_approx(soffit_low, hall_low) and soffit_back >= Grid.SIZE / 2.0 - 0.03,
+		"and is closed from below back to the side: %.2f %.2f" % [soffit_low, soffit_back])
 
 func run() -> void:
 	var map := MapCatalogue.new()
