@@ -67,3 +67,7 @@ Blockers / unverified: <explicit, or none>
 - check: cover_trunk_way_smoke
 - source: storage/bugfix-1226/1793-1794-review.md
 - recorded_by: 13c354b5-cca4-4e4d-95bf-bf3309e5ab06
+
+## Note 2026-12-26
+
+Checked by the lead 2026-12-26: claude/fix-1793-1794-fallen-trees-bf3e13 @ 3738e2bf91 is ready. Its gate is red only in way_models_walk_smoke (105226 north, 8020 north) and test_step_folders.py; the walk smoke fails on bare f66f798a0d in the same lines. It waits for joint 1225k to land and then goes to the landing with FIX.1802 and FIX.1792's lamp half.
