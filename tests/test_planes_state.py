@@ -19,7 +19,8 @@ import numpy as np
 
 from bake.edge_land import land_cells_step, side_banks
 from bake.paint import paint_stage
-from bake.planes import planes_faces, planes_faces_stage as stage
+from bake.planes import planes_faces
+from bake.planes import planes_faces_stage as stage
 from bake.shared import grid, land_samples, pool_size
 from bake.verification import checks
 

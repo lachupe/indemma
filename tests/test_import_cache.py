@@ -2,10 +2,10 @@
 and the busy-checkout rule (a fake /proc)."""
 import fcntl
 import os
-from unittest.mock import patch
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
@@ -197,9 +197,8 @@ class BusyAndDedupe(unittest.TestCase):
     def test_cleanup_holds_default_lock_until_writes_return(self):
         lock = os.path.join(self.tmp.name, "bake.lock")
         def attempt_package(args):
-            with open(lock, "a") as package:
-                with self.assertRaises(BlockingIOError):
-                    fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with open(lock, "a") as package, self.assertRaises(BlockingIOError):
+                fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return 0
         with patch.dict(os.environ, BAKE_LOCK="", MUME_STORAGE=self.tmp.name), \
                 patch.object(ic, "cmd_dedupe", side_effect=attempt_package):
@@ -209,9 +208,8 @@ class BusyAndDedupe(unittest.TestCase):
 
     def test_failed_cleanup_releases_the_package_lock(self):
         lock = os.path.join(self.tmp.name, "bake.lock")
-        with patch.dict(os.environ, BAKE_LOCK=lock), patch.object(ic, "cmd_dedupe", side_effect=RuntimeError):
-            with self.assertRaises(RuntimeError):
-                ic.main(["dedupe", "--all-worktrees", "--apply"])
+        with patch.dict(os.environ, BAKE_LOCK=lock), patch.object(ic, "cmd_dedupe", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+            ic.main(["dedupe", "--all-worktrees", "--apply"])
         with open(lock, "a") as package:
             fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
@@ -359,8 +357,8 @@ class Fill(unittest.TestCase):
 
 class InteractiveImport(unittest.TestCase):
     def test_busy_checkout_refuses_without_starting_another_import(self):
-        import subprocess
         import shutil
+        import subprocess
         from pathlib import Path
 
         with tempfile.TemporaryDirectory() as folder:

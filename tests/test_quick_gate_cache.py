@@ -8,11 +8,11 @@ import re
 import shutil
 import sys
 import unittest
-from unittest import mock
 from pathlib import Path
+from unittest import mock
 
 from tests import part_cache_support
-from tests.quick_gate_support import TIERS, MANIFEST, ParallelSuite, Scratch, pick_tests, test_cache
+from tests.quick_gate_support import MANIFEST, TIERS, ParallelSuite, Scratch, pick_tests, test_cache
 
 
 class Runner(Scratch):
@@ -205,7 +205,7 @@ class Cache(Scratch):
         before = keys()
         for name in ("TEST_ROOM_BUDGET_GB", "INDEMMA_ROOM_BUDGET_GB", "MUME_WATER"):
             with mock.patch.dict(os.environ, {name: "variant"}):
-                for left, right in zip(before, keys()):
+                for left, right in zip(before, keys(), strict=True):
                     self.assertNotEqual(left, right, name)
 
     def test_keys(self):

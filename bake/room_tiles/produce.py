@@ -7,7 +7,7 @@ import os
 import subprocess
 import sys
 import time
-from contextlib import nullcontext
+from contextlib import nullcontext, suppress
 
 from bake.room_tiles import kinds, table_versions
 from bake.shared import code_ran, dirty, game_file, keyed_table, manifest, paths, reads, step_record
@@ -254,10 +254,8 @@ def stop_shards(runs, failure):
             try:
                 run.wait(timeout=STOP_S)
             except subprocess.TimeoutExpired:
-                try:
+                with suppress(ProcessLookupError):
                     run.kill()
-                except ProcessLookupError:
-                    pass
                 run.wait()
         except OSError as error:
             failure.add_note("reaping shard %d: %s" % (shard, error))

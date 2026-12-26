@@ -7,7 +7,6 @@ docstring, or of where the output goes keeps the key; a value a recorded module 
 import importlib
 import os
 import pickle
-from pathlib import Path
 import sys
 import tempfile
 import textwrap
@@ -15,6 +14,7 @@ import unittest
 import unittest.mock
 import uuid
 from functools import partial
+from pathlib import Path
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)

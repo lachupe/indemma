@@ -19,7 +19,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.shared import piece_runner, pool_size, store as store_mod  # noqa: E402
+from bake.shared import piece_runner, pool_size  # noqa: E402
+from bake.shared import store as store_mod
 from bake.shared.dirty import Dirty  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
@@ -131,9 +132,12 @@ class Runner(unittest.TestCase):
                 futures[0].set_result(([0], 0))
             futures[1].set_result(([1], 0))
             pool.submit.side_effect = futures
-            with mock.patch.object(piece_runner, "_executor", return_value=pool), mock.patch.object(piece_runner, "as_completed", return_value=futures):
-                with self.assertRaises(RuntimeError) as caught:
-                    piece_runner.as_done(int, [0, 1], 2, sink, min_items=2)
+            with (
+                mock.patch.object(piece_runner, "_executor", return_value=pool),
+                mock.patch.object(piece_runner, "as_completed", return_value=futures),
+                self.assertRaises(RuntimeError) as caught,
+            ):
+                piece_runner.as_done(int, [0, 1], 2, sink, min_items=2)
             self.assertIs(caught.exception, first)
             self.assertEqual(sink.call_count, 1)
 
@@ -161,6 +165,7 @@ class Runner(unittest.TestCase):
 
     def test_a_worker_ends_on_a_stop_whatever_its_step_installed(self):
         import signal
+
         from bake.shared import dirty
         before = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
         self.addCleanup(lambda: [signal.signal(s, h) for s, h in before.items()])
@@ -171,6 +176,7 @@ class Runner(unittest.TestCase):
 
     def test_a_steps_own_pool_runs_its_workers_as_workers(self):
         import signal
+
         from bake.shared import dirty
         before = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
         self.addCleanup(lambda: [signal.signal(s, h) for s, h in before.items()])
@@ -548,6 +554,7 @@ class Runner(unittest.TestCase):
     def test_a_charge_being_written_is_not_swept(self):
         sys.path.insert(0, ROOT)
         from pathlib import Path
+
         from bake.shared import slot_charge
         with tempfile.TemporaryDirectory() as folder:
             half = Path(folder, "charge.0")
@@ -649,7 +656,8 @@ class LaidAlone(unittest.TestCase):
     """side_keys.isolated(): a key's bytes do not depend on what the same process laid before it."""
 
     def test_props_and_models_by_what_was_written_and_read(self):
-        from bake.side_pieces import side_keys, side_kits as sk
+        from bake.side_pieces import side_keys
+        from bake.side_pieces import side_kits as sk
 
         def lay(name):
             def fn():

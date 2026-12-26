@@ -416,9 +416,8 @@ class Playing(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_cleanup_still_wakes_serve(self):
         one = await self.run_server("cleanup", "stand-in", small_world())
-        with mock.patch.object(one.upstream, "close", side_effect=OSError("close failed")):
-            with self.assertRaisesRegex(OSError, "close failed"):
-                await one.stop()
+        with mock.patch.object(one.upstream, "close", side_effect=OSError("close failed")), self.assertRaisesRegex(OSError, "close failed"):
+            await one.stop()
         self.assertTrue(one.stopped.is_set())
         self.assertFalse(os.path.exists(server.socket_path(one.name)))
 

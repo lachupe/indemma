@@ -19,7 +19,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import bake_inputs, place, recipe, step_folders  # noqa: E402
-from bake.shared import manifest, paths as store_paths, pool_size, store as piece_store  # noqa: E402
+from bake.shared import manifest, pool_size  # noqa: E402
+from bake.shared import paths as store_paths
+from bake.shared import store as piece_store
 from bake.tools import step_contract  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
@@ -52,9 +54,8 @@ class StoppedChild(unittest.TestCase):
             child = mock.Mock(pid=123)
             stop = KeyboardInterrupt("first")
             child.wait.side_effect = [stop, KeyboardInterrupt(), 0] if second else [stop, 0]
-            with mock.patch("bake.shared.dirty.stop_on"), mock.patch.object(os, "killpg", side_effect=ProcessLookupError):
-                with self.assertRaises(KeyboardInterrupt) as caught:
-                    step_folders.wait_stopping(child)
+            with mock.patch("bake.shared.dirty.stop_on"), mock.patch.object(os, "killpg", side_effect=ProcessLookupError), self.assertRaises(KeyboardInterrupt) as caught:
+                step_folders.wait_stopping(child)
             self.assertIs(caught.exception, stop)
             self.assertEqual(child.wait.call_count, 3 if second else 2)
 
@@ -905,9 +906,8 @@ class Runner(StepProject, unittest.TestCase):
     def test_a_recording_collects_the_steps_whose_rows_a_run_wrote(self):
         held = piece_store.Store(store_paths.bake_store())
         try:
-            with piece_store.recording() as collector:
-                with held.tx() as tx:
-                    tx.set_step("one_step", "c")
+            with piece_store.recording() as collector, held.tx() as tx:
+                tx.set_step("one_step", "c")
         finally:
             held.close()
         self.assertEqual(sorted(collector.steps), ["one_step"])

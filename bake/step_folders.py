@@ -39,8 +39,8 @@ import json
 import os
 import re
 import shlex
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -1178,10 +1178,8 @@ def wait_stopping(child, ready=None):
     stop_on((signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
 
     def stop_group(number):
-        try:
+        with contextlib.suppress(ProcessLookupError):
             os.killpg(child.pid, number)
-        except ProcessLookupError:
-            pass
         child.wait()
 
     try:

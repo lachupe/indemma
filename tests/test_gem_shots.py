@@ -2,15 +2,15 @@
 
     python3 -m unittest tests.test_gem_shots
 """
-import math
 import json
-import tempfile
+import math
+import os
 import subprocess
+import sys
+import tempfile
+import unittest
 from pathlib import Path
 from unittest import mock
-import os
-import sys
-import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
