@@ -14,7 +14,7 @@ implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-
 stage: "handed-over"
 branch: "perf/bake-202-1225@b0a995781e"
 worktree: "mume3d-bake-202"
-stage_note: "for the bake after the 10:30 one, together with BAKE.157; reviewed, fixes checked; gate pending"
+stage_note: "landing gate passed; for the bake after the 10:30 one, together with BAKE.157"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-202", "branch": "perf/bake-202-1225@b0a995781e", "started": "2026-12-26T09:27:59Z"}
 ---
 
