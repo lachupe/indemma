@@ -5940,6 +5940,42 @@
 				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
 			],
 			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
+		},
+		"mume:3605071": {
+			"curated": true,
+			"hand": [
+				{"prop": "shelf", "pieces": ["fornost_briefing_lectern"], "anchor": "floor", "at": [-4.8, 2.6], "facing": 0.0, "height": 1.27, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 116181 Entrance Hall): \"you are standing in the large entrance hall to the soldier quarters. this is the place where the daily briefings are held.\""},
+				{"prop": "shelf", "pieces": ["fornost_briefing_lectern"], "anchor": "floor", "at": [4.8, -2.6], "facing": 180.0, "height": 1.27, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 116181 Entrance Hall): south-east briefing lectern and bench clear of N-S and E-W corridors."}
+			],
+			"note": "Fornost F8: Soldier Quarters Entrance Hall (116181) spartan military briefing lecterns and benches in NW/SE corners clearing all four exits."
+		},
+		"mume:11932947": {
+			"curated": true,
+			"suppress": ["workbench"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["fornost_writing_desk"], "anchor": "floor", "at": [-2.1, 2.4], "facing": 0.0, "height": 1.0457, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 3916 The Writing Room): \"most of the people in the room are sitting at special writing-tables, copying the works of long dead masters.\""},
+				{"prop": "shelf", "pieces": ["fornost_writing_desk"], "anchor": "floor", "at": [1.1, 2.4], "facing": 0.0, "height": 1.0457, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 3916 The Writing Room): second scholar writing-table clear of east door and south hidden door."}
+			],
+			"note": "Fornost F8: The Writing Room (3916) scholar writing-tables along the north side, suppressing generic workbench and preserving east and south hidden exits."
+		},
+		"mume:3695638": {
+			"curated": true,
+			"suppress": ["workbench"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["fornost_alchemist_bench"], "anchor": "floor", "at": [0.0, -0.5], "facing": 0.0, "height": 1.414, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 95679 The Alchemist's Workroom): \"strangely shaped bottles, flasks and containers fill the large workbench in the centre of the room. some contain boiling liquids in all different colours.\""}
+			],
+			"note": "Fornost F8: The Alchemist's Workroom (95679) central workbench crowded with colourful flasks, vials and bronze alembic, suppressing generic workbench."
+		},
+		"mume:14535130": {
+			"curated": true,
+			"suppress": ["shelf"],
+			"hand": [
+				{"prop": "apothecary_shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [3.25, 3.8], "facing": 270.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): \"the room has the obvious furniture: shelves, shelves and more shelves, packed with books and scrolls.\""},
+				{"prop": "apothecary_shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [3.25, -3.8], "facing": 270.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): east-wall packed library bookcase."},
+				{"prop": "apothecary_shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [0.0, 7.25], "facing": 0.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): north-wall packed library bookcase."},
+				{"prop": "apothecary_shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [0.0, -7.25], "facing": 180.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): south-wall packed library bookcase."}
+			],
+			"note": "Fornost F8: Among the Bookshelves (17890) tall packed library bookcases along east, north and south walls, keeping west continuation to 17891 and down stair clear."
 		}
 	},
 	"schema": 2,

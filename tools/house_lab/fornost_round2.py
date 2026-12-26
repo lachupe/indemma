@@ -29,6 +29,14 @@ MARBLE_WHITE = "e6e3da"
 PARCHMENT = "d8c9a3"
 SULPHUR_WATER = "c8c27a"
 BRONZE = "a87c3c"
+BOOK_RED = "8f2e28"
+BOOK_BLUE = "2f4a73"
+BOOK_GREEN = "3d6642"
+BOOK_OCHRE = "a87e38"
+FLASK_EMERALD = "3ca36a"
+FLASK_COBALT = "3b6eb8"
+FLASK_AMBER = "d48c2e"
+FLASK_CRIMSON = "b8353a"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -244,6 +252,85 @@ def overhead_machicolations() -> MeshBuilder:
     return mesh
 
 
+def briefing_lectern() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.26, 0.0, -0.34, -0.58, 0.08, 0.34, WOOD_DARK)
+    _box(mesh, -1.04, 0.06, -0.14, -0.80, 1.12, 0.14, WOOD)
+    _box(mesh, -1.24, 1.08, -0.28, -0.60, 1.24, 0.28, WOOD_DARK)
+    _box(mesh, -1.16, 1.22, -0.20, -0.68, 1.27, 0.20, PARCHMENT)
+    for bx in (-0.18, 1.14):
+        _box(mesh, bx - 0.07, 0.0, -0.26, bx + 0.07, 0.44, 0.26, WOOD_DARK)
+    _box(mesh, -0.30, 0.42, -0.29, 1.26, 0.50, 0.29, WOOD)
+    _box(mesh, -0.26, 0.16, -0.05, 1.22, 0.24, 0.05, WOOD_DARK)
+    return mesh
+
+
+def writing_desk() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for sx in (-0.76, 0.76):
+        _box(mesh, sx - 0.06, 0.0, -0.44, sx + 0.06, 0.76, -0.32, WOOD_DARK)
+        _box(mesh, sx - 0.06, 0.0, 0.18, sx + 0.06, 0.76, 0.30, WOOD_DARK)
+        _box(mesh, sx - 0.05, 0.18, -0.34, sx + 0.05, 0.26, 0.20, WOOD_DARK)
+    _box(mesh, -0.84, 0.74, -0.48, 0.84, 0.84, 0.34, WOOD)
+    _box(mesh, -0.78, 0.82, -0.44, 0.78, 0.96, -0.12, WOOD_DARK)
+    _box(mesh, -0.72, 0.83, -0.14, 0.44, 0.87, 0.24, PARCHMENT)
+    _cylinder(mesh, (0.58, 0.83, 0.08), (0.58, 0.95, 0.08), 0.045, 0.032, IRON, 8)
+    _cylinder(mesh, (0.58, 0.92, 0.08), (0.68, 1.04, -0.04), 0.012, 0.008, MARBLE_WHITE, 6)
+    for sx in (-0.42, 0.42):
+        _box(mesh, sx - 0.05, 0.0, 0.38, sx + 0.05, 0.46, 0.48, WOOD_DARK)
+    _box(mesh, -0.52, 0.44, 0.32, 0.52, 0.51, 0.54, WOOD)
+    return mesh
+
+
+def alchemist_bench() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for sx in (-1.06, 1.06):
+        for sz in (-0.46, 0.46):
+            _box(mesh, sx - 0.07, 0.0, sz - 0.07, sx + 0.07, 0.82, sz + 0.07, WOOD_DARK)
+    _box(mesh, -1.10, 0.20, -0.48, 1.10, 0.27, 0.48, WOOD_DARK)
+    _box(mesh, -1.18, 0.80, -0.58, 1.18, 0.90, 0.58, WOOD)
+    _box(mesh, -1.04, 0.88, -0.52, 1.04, 1.24, -0.34, WOOD_DARK)
+    for k, (fx, fz, h, r0, r1, col) in enumerate((
+        (-0.82, 0.14, 0.36, 0.12, 0.045, FLASK_EMERALD),
+        (-0.42, -0.06, 0.44, 0.14, 0.05, FLASK_COBALT),
+        (0.04, 0.18, 0.38, 0.13, 0.048, FLASK_AMBER),
+        (0.46, -0.04, 0.42, 0.13, 0.046, FLASK_CRIMSON),
+        (0.84, 0.16, 0.32, 0.11, 0.042, FLASK_EMERALD),
+    )):
+        _cylinder(mesh, (fx, 0.89, fz), (fx, 0.89 + h * 0.62, fz), r0, r1, col, 8)
+        _cylinder(mesh, (fx, 0.89 + h * 0.58, fz), (fx, 0.89 + h, fz), r1 * 0.92, r1 * 0.85, STONE_LIGHT, 8)
+    _cylinder(mesh, (-0.14, 0.885, -0.20), (-0.14, 1.18, -0.20), 0.12, 0.07, BRONZE, 8)
+    _cylinder(mesh, (-0.14, 1.14, -0.20), (0.18, 1.38, -0.20), 0.04, 0.025, BRONZE, 6)
+    for k, vx in enumerate((-0.78, -0.48, -0.18, 0.12, 0.42, 0.72)):
+        col = (FLASK_CRIMSON, FLASK_AMBER, FLASK_COBALT, FLASK_EMERALD)[k % 4]
+        _cylinder(mesh, (vx, 1.22, -0.43), (vx, 1.39 + 0.012 * (k % 3), -0.43), 0.042, 0.032, col, 6)
+    return mesh
+
+
+def library_bookcase() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.32, 0.0, -0.28, 1.32, 0.12, 0.28, WOOD_DARK)
+    _box(mesh, -1.32, 2.50, -0.28, 1.32, 2.62, 0.28, WOOD_DARK)
+    for sx in (-1.25, 1.25):
+        _box(mesh, sx - 0.055, 0.10, -0.26, sx + 0.055, 2.52, 0.26, WOOD)
+    _box(mesh, -1.24, 0.105, -0.27, 1.24, 2.515, -0.19, WOOD_DARK)
+    book_cols = (BOOK_RED, BOOK_BLUE, BOOK_GREEN, BOOK_OCHRE, PARCHMENT)
+    for s_idx, sy in enumerate((0.56, 1.04, 1.52, 2.00)):
+        _box(mesh, -1.22, sy - 0.035, -0.21, 1.22, sy + 0.035, 0.24, WOOD)
+        base_y = sy + 0.028
+        for b in range(10):
+            bx = -1.10 + b * 0.23
+            bh = 0.28 + 0.025 * ((b + s_idx) % 4)
+            bd = 0.18 + 0.012 * (b % 3)
+            _box(mesh, bx - 0.085, base_y, -0.16, bx + 0.085, base_y + bh, -0.16 + bd, book_cols[(b + s_idx) % len(book_cols)])
+    for b in range(10):
+        bx = -1.10 + b * 0.23
+        bh = 0.29 + 0.022 * (b % 4)
+        bd = 0.18 + 0.012 * ((b + 1) % 3)
+        _box(mesh, bx - 0.085, 0.115, -0.16, bx + 0.085, 0.115 + bh, -0.16 + bd, book_cols[(b + 2) % len(book_cols)])
+    return mesh
+
+
 PARTS = {
     "jesters-stage": jesters_stage,
     "jesters-canopy": jesters_canopy,
@@ -257,6 +344,10 @@ PARTS = {
     "thermal-pool-rim": thermal_pool_rim,
     "wall-bronze-plaque": wall_bronze_plaque,
     "overhead-machicolations": overhead_machicolations,
+    "briefing-lectern": briefing_lectern,
+    "writing-desk": writing_desk,
+    "alchemist-bench": alchemist_bench,
+    "library-bookcase": library_bookcase,
 }
 
 

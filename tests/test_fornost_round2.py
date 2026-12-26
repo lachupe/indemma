@@ -280,6 +280,46 @@ class FornostRound2Test(unittest.TestCase):
                 if rid == "3915":
                     self.assertLess(item["height"], 0.25, item)
 
+    def test_f8_bare_civic_and_library_spaces(self):
+        keys = _room_keys({"116181", "3916", "95679", "17890"})
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+
+        expected = {
+            "116181": (set(), ["fornost_briefing_lectern", "fornost_briefing_lectern"], 8.0, 4.0),
+            "3916": ({"workbench"}, ["fornost_writing_desk", "fornost_writing_desk"], 4.0, 4.0),
+            "95679": ({"workbench"}, ["fornost_alchemist_bench"], 4.0, 4.0),
+            "17890": ({"shelf"}, ["fornost_library_bookcase"] * 4, 4.0, 8.0),
+        }
+        for rid, (sups, pieces, half_x, half_y) in expected.items():
+            entry = readings[keys[rid]]
+            self.assertEqual(overlay_check.patch_error(entry), "", rid)
+            for s in sups:
+                self.assertIn(s, entry.get("suppress", []), rid)
+            hand = entry.get("hand", [])
+            self.assertEqual([item["pieces"][0] for item in hand], pieces, rid)
+            for item in hand:
+                self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
+                kind_pieces = rules[item["prop"]]["pieces"]
+                self.assertEqual(len(kind_pieces), 1, item)
+                first = kind_pieces[0]
+                self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
+                row = catalogue[item["pieces"][0]]
+                self.assertAlmostEqual(item["height"], row["height"], places=3)
+                yaw = math.radians(float(item.get("facing", 0.0)))
+                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
+                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
+                x, y = item["at"]
+                self.assertLessEqual(abs(x) + w_rot * 0.5, half_x - 0.1, item)
+                self.assertLessEqual(abs(y) + d_rot * 0.5, half_y - 0.1, item)
+                if rid == "116181":
+                    self.assertGreater(abs(x) - w_rot * 0.5, 2.0, item)
+                    self.assertGreater(abs(y) - d_rot * 0.5, 1.5, item)
+                if rid == "3916":
+                    self.assertGreater(y - d_rot * 0.5, 1.5, item)
+
 
 if __name__ == "__main__":
     unittest.main()
