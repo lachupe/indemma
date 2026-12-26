@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -80,6 +81,79 @@ class RecordsBranchTest(unittest.TestCase):
     def on_branch(self, path: str) -> str:
         git(self.a, "fetch", "-q", "origin")
         return git(self.a, "show", f"{records.REF}:{path}")
+
+    def test_parallel_first_users_share_one_copy_and_publish_nested_edits_once(self):
+        root = self.base / "new"
+        git(self.base, "clone", "-q", str(self.origin), str(root))
+        barrier = threading.Barrier(4)
+
+        def change(number):
+            barrier.wait(timeout=10)
+            if number == 0:
+                return records.ensure(root)
+            if number == 1:
+                return records.sync(root)
+            with records.write(f"outer {number}", root) as copy:
+                with records.write(f"inner {number}", root):
+                    self.assertEqual(records.sync(root), copy)
+                    (root / f"docs/adr/{number}.md").write_text(str(number))
+                return copy
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            self.assertEqual(list(pool.map(change, range(4))), [records.copy_of(root)] * 4)
+        self.assertTrue(all((root / path).is_symlink() for path in records.LINKS))
+        for number in (2, 3):
+            self.assertEqual(self.on_branch(f"docs/adr/{number}.md"), str(number))
+        self.assertCountEqual(git(root, "log", "-2", "--format=%s", records.REF).splitlines(), ["outer 2", "outer 3"])
+
+    def test_failed_fetch_does_not_stamp_the_copy_or_start_a_write(self):
+        path = "docs/adr/0001-x.md"
+        mine = self.a / path
+        mine.write_text("pending")
+        records.sync(self.a)
+        with patch.object(records, "fetch", return_value=False):
+            with self.assertRaises(records.RecordsError):
+                records.sync(self.a)
+            self.assertFalse((self.a / records.STAMP).exists())
+            with contextlib.redirect_stderr(io.StringIO()) as said:
+                records.fresh(self.a)
+            self.assertIn("fetch", said.getvalue())
+            with self.assertRaises(records.RecordsError), records.write("offline", self.a):
+                self.fail("write opened on a stale base")
+            with self.assertRaises(records.RecordsError):
+                records.commit(self.a, [path], "offline")
+        self.assertEqual(mine.read_text(), "pending")
+        with records.write("online", self.b):
+            (self.b / "docs/adr/new.md").write_text("new")
+        records.fresh(self.a)
+        self.assertTrue((self.a / records.STAMP).is_file())
+        self.assertEqual((self.a / "docs/adr/new.md").read_text(), "new")
+        self.assertEqual(mine.read_text(), "pending")
+
+    def test_newer_tracking_ref_survives_an_earlier_writers_push(self):
+        original = records.git
+        copy = records.copy_of(self.a)
+
+        def race(cwd, *args, **kwargs):
+            done = original(cwd, *args, **kwargs)
+            if cwd == copy and args[0] == "push" and not done.returncode:
+                with records.write("later", self.b):
+                    (self.b / "docs/adr/later.md").write_text("later")
+                self.assertTrue(records.fetch(self.a))
+            return done
+
+        with patch.object(records, "git", race), records.write("first", self.a):
+            (self.a / "docs/adr/first.md").write_text("first")
+        self.assertEqual(git(self.a, "rev-parse", records.REF), git(self.origin, "rev-parse", records.BRANCH))
+        self.assertEqual((self.a / "docs/adr/later.md").read_text(), "later")
+        self.assertEqual((self.a / "docs/adr/first.md").read_text(), "first")
+
+    def test_single_branch_checkout_also_advances_its_tracking_ref(self):
+        git(self.a, "config", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main")
+        with records.write("narrow", self.a):
+            (self.a / "docs/adr/new.md").write_text("new")
+        self.assertEqual(git(self.a, "rev-parse", records.REF), git(self.origin, "rev-parse", records.BRANCH))
+        self.assertEqual((self.a / "docs/adr/new.md").read_text(), "new")
 
     def test_a_checkout_reads_records_through_its_links(self):
         self.assertTrue((self.a / "docs/tasks").is_symlink())
@@ -344,6 +418,26 @@ class RecordsBranchTest(unittest.TestCase):
         self.assertIn("priority: both changed it", told)
         self.assertIn("stage: both changed it", told)
 
+    def test_ticket_body_keeps_literal_markers_and_refuses_incomplete_or_failed_merges(self):
+        literal = "<" * records.MARKS + " records\n"
+        merged = records.merge_body("base\n", literal + "mine\n", "theirs\n")
+        self.assertEqual(merged, "theirs\n" + literal + "mine\n")
+        for code, text in ((-9, ""), (255, ""), (1, ""), (1, literal + "truncated")):
+            result = subprocess.CompletedProcess([], code, stdout=text, stderr="broken")
+            with self.subTest(code=code, text=text), patch.object(subprocess, "run", return_value=result), self.assertRaises(records.Conflict):
+                records.merge_body("base", "mine", "theirs")
+
+    def test_binary_body_merge_keeps_the_unpublished_ticket(self):
+        path = "docs/tasks/backlog/fixes/FIX.1.md"
+        with records.write("other", self.b):
+            (self.b / path).write_text(record("FIX.1", body="other\n"))
+        mine = record("FIX.1", body="mine\x00\n")
+        (self.a / path).write_text(mine)
+        with self.assertRaises(records.Conflict):
+            records.commit(self.a, [path], "broken")
+        self.assertEqual(self.kept(path), [mine])
+        self.assertEqual(self.on_branch(path), record("FIX.1", body="other\n").strip())
+
     def test_a_body_with_a_heading_rule_merges_both_sides(self):
         base, mine, theirs = (record("FIX.1") + f"Title\n=======\n\nline{end}\n" for end in ("", " mine", " theirs"))
         merged = records.merge_ticket(base, mine, theirs, [])
@@ -379,6 +473,32 @@ class RecordsBranchTest(unittest.TestCase):
         self.assertEqual(sorted(done), ["FIX.1", "FIX.2"])
         for ident in ("FIX.1", "FIX.2"):
             self.assertIn('"parked"', self.on_branch(f"docs/tasks/backlog/fixes/{ident}.md"))
+
+    def test_rollback_restores_preexisting_changes_even_when_they_disappear_from_status(self):
+        copy = records.copy_of(self.a)
+        edited = copy / "docs/adr/0001-x.md"
+        removed = copy / "docs/tasks/backlog/fixes/FIX.1.md"
+        loose = copy / "docs/adr/draft.md"
+        untouched = copy / "docs/tasks/backlog/fixes/FIX.2.md"
+        original, deleted = edited.read_bytes(), removed.read_bytes()
+        edited.write_bytes(b"draft\r\n")
+        removed.unlink()
+        loose.write_bytes(b"")
+        for whole in (False, True):
+            with (self.subTest(whole=whole), patch.object(records, "publish", side_effect=RuntimeError("publish")),
+                  self.assertRaisesRegex(RuntimeError, "publish" if whole else "interrupted"), records.write("broken", self.a, whole=whole)):
+                edited.write_bytes(original if whole else b"changed")
+                removed.write_bytes(deleted)
+                loose.unlink()
+                untouched.unlink()
+                (copy / "docs/adr/new.md").write_text("new")
+                if not whole:
+                    raise RuntimeError("interrupted")
+            self.assertEqual(edited.read_bytes(), b"draft\r\n")
+            self.assertFalse(removed.exists())
+            self.assertEqual(loose.read_bytes(), b"")
+            self.assertTrue(untouched.exists())
+            self.assertFalse((copy / "docs/adr/new.md").exists())
 
     def test_a_failed_write_publishes_nothing_and_puts_the_record_back(self):
         path = self.a / "docs/tasks/backlog/fixes/FIX.1.md"
