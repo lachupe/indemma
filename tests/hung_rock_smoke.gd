@@ -58,8 +58,6 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
-	overlay.data = overlay.data.duplicate()
-	overlay.data["rooms"] = (overlay.data["rooms"] as Dictionary).duplicate()
 	for id: String in HOLDER_ROOMS:
 		var asked: int = empty_the_holders(catalogue, overlay, id)
 		check(asked > 0, "%s has a holder its words name" % id)
@@ -90,18 +88,27 @@ func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		check((found[key] as Array).is_empty(), "No empty holder is %s: %s" % [key, str(found[key])])
 
 func empty_the_holders(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
-	var entry: Dictionary = overlay.resolve(catalogue, id).duplicate(true)
+	var baked: Callable = overlay.looks
+	var look: Dictionary = overlay.resolve(catalogue, id).duplicate(true)
+	var named: int = 0
 	for list: String in ["baked_props", "props", "add", "hand"]:
-		if not entry.has(list):
+		if not look.has(list):
 			continue
 		var values: Array = []
-		for value: Variant in entry[list]:
+		for value: Variant in look[list]:
 			var one: Dictionary = MapOverlay.entry_of(value)
 			if PropNames.kind_of(str(one["prop"])) in ["torch", "lamp"]:
 				one["state"] = "empty"
+				named += 1
 			values.append(one)
-		entry[list] = values
-	overlay.set_room_entry(id, entry)
+		look[list] = values
+	if named == 0:
+		var added: Array = (look.get("add", []) as Array).duplicate()
+		added.append({"prop": "torch", "state": "empty"})
+		look["add"] = added
+		print("%s bakes no holder: one is added, as its words name it" % id)
+	overlay.looks = func(asked: String) -> Variant:
+		return look if asked == id else baked.call(asked)
 	return overlay.room_items(catalogue, id, false).filter(func(item: Dictionary) -> bool:
 		return PropNames.kind_of(str(item["prop"])) in ["torch", "lamp"] and str(item.get("state", "")) == "empty").size()
 
