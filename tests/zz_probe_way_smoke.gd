@@ -21,6 +21,7 @@ func run() -> void:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	timing()
+	why()
 	var cases: Array = concealing_faces()
 	print("TOTAL %d" % cases.size())
 	var mixed: Array = cases.filter(func(one: Array) -> bool: return not str(one[3]).is_empty())
@@ -69,6 +70,24 @@ func timing() -> void:
 			var d := Time.get_ticks_usec() - from
 			out.append([Grid.SIDES[side], reads, took, not row.is_empty(), a, b, c, d, wall.size()])
 		print("TIME %s [side, reads, usec, has_row, side_row, known_targets, in_whole_wall, courses] %s" % [room, str(out)])
+
+func why() -> void:
+	for asked: Array in [["707", "north"], ["11315", "west"], ["11318", "south"], ["13229", "east"], ["13231", "north"], ["13393", "north"], ["13765", "north"], ["13970", "south"], ["14146", "east"], ["18800", "north"], ["110034", "east"]]:
+		var row := WayRecords.side_row(map, asked[0], asked[1])
+		var out: Array = []
+		for face: Dictionary in TypedRead.dict(row, "faces").values():
+			var id := TypedRead.text(face, "room")
+			var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
+			var key := pieces.key_of(edges, id, side)
+			var way := TypedRead.text(row, "key")
+			var laid := way if pieces.edge_index.has(way) else key
+			out.append({"room": id, "dir": face.get("dir"), "conceals": DiscoveryPolicy.face_conceals(face), "frame": face.get("frame"),
+				"house": HouseDoor.house_on(map.layout, id), "rock": HouseDoor.rock_wall_on(map, id, side),
+				"kit": HouseDoor.own_cover_in_doorway(map, face), "cover": face.get("cover"), "edge": key, "laid": laid,
+				"inside": Array(pieces.inside_rooms(map, laid)), "socket": map.layout.ground.building_sockets.has(id), "entrance": pieces.entrances.has(laid),
+				"spans": HouseDoor.laid_spans(map, pieces, laid).map(func(span: Dictionary) -> String: return str(span["kind"])) if pieces.edge_index.has(laid) else [],
+				"wall_laid": HouseDoor.wall_laid(map, way, id, side, id)})
+		print("WHY %s %s drawer=%s kind=%s %s" % [asked[0], asked[1], row.get("drawer"), row.get("kind"), JSON.stringify(out)])
 
 func concealing_faces() -> Array:
 	var cases: Array = []
@@ -170,6 +189,10 @@ func snapshot(room: String, direction: String, edge: String) -> Dictionary:
 			var meshes: Array = []
 			shown_under(way, meshes, false)
 			ways.append("%s %s %s" % [way.shown, way.over_wall, str(meshes)])
+	var own_box: Array = []
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == direction and way.visible:
+			boxes(way, own_box)
 	var room_view: Array = []
 	shown_under(view, room_view, true)
 	var others: Array = []
@@ -177,13 +200,27 @@ func snapshot(room: String, direction: String, edge: String) -> Dictionary:
 		if way.direction() != direction and way.visible:
 			shown_under(way, others, false)
 	view.free()
-	var land: Array = [str(LandDoorways.gaps_of(map, room)), str(LandDoorways.ways_shown(map, room))]
+	var land: Array = [str(LandDoorways.gaps_of(map, room)), str(HouseFronts.ways_shown(map, room))]
+	var kerb: Array = [] if side_of(direction) < 0 else [str(StreetDressing._runs(map, room, side_of(direction)))]
 	here.sort()
 	around.sort()
 	room_view.sort()
 	others.sort()
 	ways.sort()
-	return {"way": ways, "edge": here, "tiles": around, "view": room_view, "otherways": others, "land": land}
+	return {"kerb": kerb, "own_box": own_box, "way": ways, "edge": here, "tiles": around, "view": room_view, "otherways": others, "land": land}
+
+func side_of(direction: String) -> int:
+	return Grid.SIDES.find(direction)
+
+func boxes(node: Node, out: Array) -> void:
+	if node is Node3D and not (node as Node3D).visible:
+		return
+	var shape := node as MeshInstance3D
+	if shape != null and shape.mesh != null:
+		var box: AABB = shape.global_transform * shape.mesh.get_aabb()
+		out.append("%s|%.2f %.2f %.2f|%.2f %.2f %.2f" % [node.name, box.position.x, box.position.y, box.position.z, box.end.x, box.end.y, box.end.z])
+	for child: Node in node.get_children():
+		boxes(child, out)
 
 func behind(one: Array) -> Array:
 	var seen: Array = []
@@ -195,7 +232,7 @@ func behind(one: Array) -> Array:
 	draw.follow_inside(one[0])
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == one[4] and way.visible:
-			shown_under(way, seen, false)
+			boxes(way, seen)
 	view.free()
 	seen.sort()
 	return seen
@@ -236,7 +273,7 @@ func report(one: Array, unfound: Dictionary, sighted: Dictionary, found: Diction
 		"rock": side >= 0 and HouseDoor.rock_wall_on(map, room, side), "entrance": pieces.entrances.has(key), "indexed": pieces.edge_index.has(key),
 		"socket": map.layout.ground.building_sockets.has(room),
 		"spans": HouseDoor.laid_spans(map, pieces, key).map(func(span: Dictionary) -> String: return str(span["kind"])) if pieces.edge_index.has(key) else [],
-		"way0": unfound["way"], "way2": found["way"], "edge0": unfound["edge"].slice(0, 12), "edge_n": unfound["edge"].size(),
-		"behind0": unfound["behind"].slice(0, 4), "behind1": sighted["behind"].slice(0, 4),
+		"own0": unfound["own_box"], "kerb0": unfound["kerb"], "kerb1": sighted["kerb"], "way0": unfound["way"], "way2": found["way"], "edge0": unfound["edge"].slice(0, 12), "edge_n": unfound["edge"].size(),
+		"behind0": unfound["behind"], "behind1": sighted["behind"],
 		"d01": differs(unfound, sighted), "d12": differs(sighted, found), "d02": differs(unfound, found).keys()}
 	print("CASE " + JSON.stringify(out))
