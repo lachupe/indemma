@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+From FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md). Four rules are missing: (1) a built open room over another room gets no parapet (kit_face.py room_face(): open_place() asks for CITY terrain); (2) the side words do not read 'parapet', 'battlements', 'crenellations'; (3) a railing named without a direction lays one side only (117647 'a round floor with a stone railing'); (4) 'walls here rise high above the landing' (117951) raises no wall. 18813: 'The battlements stand as high as four feet and run along all the walls'. 120177 names none. Exits never get one.
