@@ -6004,7 +6004,7 @@
 			"hand": [
 				{"prop": "shackles", "pieces": ["dungeon_hanging_chains_bar"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.3, "up": 2.0, "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Inside a Cell (103262): \"torn-off limbs hanging from chains that are nailed to the walls\": the nailed chains. Undo: drop this line"},
 				{"prop": "shackles", "pieces": ["dungeon_hanging_chains_bar"], "anchor": "wall", "side": "east", "along": 0.5, "off": 0.3, "up": 2.0, "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Inside a Cell (103262): \"torn-off limbs hanging from chains that are nailed to the walls\": the nailed chains. Undo: drop this line"},
-				{"prop": "corpse", "pieces": ["carcass_animal"], "anchor": "floor", "at": [4.8, -5.0], "facing": 250.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Inside a Cell (103262): \"the remains of half-eaten small animals\": the half-eaten remains. Undo: drop this line"}
+				{"prop": "corpse", "pieces": ["carcass_animal"], "anchor": "floor", "at": [3.8, -4.0], "facing": 250.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Inside a Cell (103262): \"the remains of half-eaten small animals\": the half-eaten remains. Undo: drop this line"}
 			]
 		},
 		"mume:11921428": {

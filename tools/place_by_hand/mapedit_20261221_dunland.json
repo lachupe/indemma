@@ -35,28 +35,28 @@
    "frame": "space:the-zaugurz-outpost",
    "at": [
     445.5,
-    -34,
+    -34.0,
     0
    ],
    "size": [
-    1,
-    1
+    1.0,
+    0.625
    ],
-   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the tunnel west of 8625, against it; its way up leads to 8627. Undo: drop this line (spec mapedit-20261221-dunland)"
+   "evidence": "FEAT.776 room scale: its words: \"The tunnel narrows and starts sloping upwards\". today x 445 y -34.5 1x1 storey 0. Undo: drop this line"
   },
   {
    "room": "map:8627",
    "frame": "space:the-zaugurz-outpost",
    "at": [
     445.5,
-    -34,
+    -34.0,
     1
    ],
    "size": [
-    1,
-    1
+    1.0,
+    0.625
    ],
-   "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Steep Tunnel one storey over 8626; its one-way south still leaves to Trail End 123122. Undo: drop this line (spec mapedit-20261221-dunland)"
+   "evidence": "FEAT.776 room scale: its words: \"this steeply sloping tunnel\". today x 445 y -34.5 1x1 storey 1. Undo: drop this line"
   },
   {
    "room": "map:116218",

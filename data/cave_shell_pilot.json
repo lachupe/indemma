@@ -163,7 +163,11 @@
     "14190": 8.0,
     "14191": 6.5,
     "97225": 5.6,
-    "97226": 5.6
+    "97226": 5.6,
+    "8602": 2.6,
+    "8617": 6.5,
+    "8620": 6.0,
+    "8609": 5.6
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -243,7 +247,11 @@
     "14190": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hall of Rituals, the words: \"The chamber has many different levels linked by rickety wooden staircases\". Undo: drop 14190 from ceiling and this line.",
     "14191": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Chamber of Mordrath, the words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". Undo: drop 14191 from ceiling and this line.",
     "97225": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Spacious Cavern, the words: \"This cavern has been only recently extended and carved\". Undo: drop 97225 from ceiling and this line.",
-    "97226": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Slave Pen, the words: \"Iron bars have been erected to isolate this part of the cavern\". Undo: drop 97226 from ceiling and this line."
+    "97226": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Slave Pen, the words: \"Iron bars have been erected to isolate this part of the cavern\". Undo: drop 97226 from ceiling and this line.",
+    "8602": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Narrow Tunnel, the words: \"you have to go on your knees to get further\". Undo: drop 8602 from ceiling and this line.",
+    "8617": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Gathering Hall, the words: \"This large cave seems to have been crafted by the powers of nature\". Undo: drop 8617 from ceiling and this line.",
+    "8620": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Forge Cave, the words: \"can barely be seen through the smoke\". Undo: drop 8620 from ceiling and this line.",
+    "8609": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Natural Tunnel, the words: \"hang from the ceiling high above\". Undo: drop 8609 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

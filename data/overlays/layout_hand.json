@@ -3405,8 +3405,8 @@
 		},
 		"mume:13054360": {
 			"elevation": -0.8,
-			"local": {"at": [447.625, -36.0, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Steep Tunnel (8622), its words: \"The tunnel rises to the north into what looks like a crossing.\". today x 447 y -36.5 1.25x1 storey 0 floor 0; after x 447 y -36.5 1.25x1 storey 0 floor -0.8 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [447.0, -37.0, -1.0]},
-			"size": {"cells": [1.25, 1.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+			"local": {"at": [447.3125, -36.25, 0.0], "evidence": "FEAT.776 room scale: its words: \"this narrow, steep tunnel\". today x 447 y -36.5 1.25x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [447.0, -37.0, -1.0]},
+			"size": {"cells": [0.625, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:13057344": {
 			"position": {"at": [203.0, -87.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [181.0, -116.0, 0.0]},
@@ -3732,6 +3732,10 @@
 		"mume:13470979": {
 			"elevation": 4.7,
 			"instance_grade": 0.9
+		},
+		"mume:13477573": {
+			"local": {"at": [448.75, -39.75, 1.0], "evidence": "FEAT.776 room scale: its words: \"you have to go on your knees to get further\". today x 448.5 y -40 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [449.0, -40.0, 1.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:13481864": {
 			"position": {"at": [205.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [183.0, -118.0, 0.0]},
@@ -4175,8 +4179,8 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.57 L10 (the user, 2026-10-17, K10 the lake shore); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
 		},
 		"mume:14098809": {
-			"local": {"at": [451.0, -33.5, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Well Hall (8619), moved half a cell north so that it still meets the larger Gathering Hall. today x 450.5 y -34.5 1x1 storey 0 floor 0; after x 450.5 y -34 1x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [450.0, -35.0, -1.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+			"local": {"at": [450.875, -33.625, 0.0], "evidence": "FEAT.776 room scale: its words: \"in the middle of this small cavern\". today x 450.5 y -34 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [450.0, -35.0, -1.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:14099571": {
 			"elevation": 4.0,
@@ -5090,8 +5094,8 @@
 			"position": {"at": [310.0, -176.0, -1.0], "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [312.0, -171.0, 0.0]}
 		},
 		"mume:15160643": {
-			"local": {"at": [452.5, -35.0, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Inside a Cell (103262), moved half a cell east so that its door still meets the larger Gathering Hall. today x 451.5 y -35.5 1x1 storey 0 floor 0; after x 452 y -35.5 1x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [451.0, -36.0, -1.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+			"local": {"at": [452.375, -35.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"there seems to be no spot for a comfortable rest\". today x 452 y -35.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [451.0, -36.0, -1.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:15163090": {
 			"local": {"at": [353.5, -41.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): as the spaces are laid out as one, the warrens' own split ways are closed with it: Cave 6900 over the Caved-in Tunnel 6832 (its hole), A Stone Stair 6860 over At a Nexus 6831 and A Deserted Cave 6861 over Chamber of the Trolls 17928 (its way up). Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [353.0, -41.0, 1.0]}
@@ -5868,8 +5872,8 @@
 			"instance_grade": 0.2
 		},
 		"mume:16091918": {
-			"local": {"at": [445.5, -34.0, 0.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the tunnel west of 8625, against it; its way up leads to 8627. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, -1.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
+			"local": {"at": [445.5, -34.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"The tunnel narrows and starts sloping upwards\". today x 445 y -34.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, -1.0]},
+			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
 		},
 		"mume:1610297": {
 			"position": {"at": [428.0, -52.0, 0.0], "evidence": "TRIAL 2026-10-08 (MAPEDIT.19; the user: \"Move the climb one north\"): 7648 Climbing one row north of MMapper's cell, so that a free row lies between the climb and the river and the land carries the slope", "origin": "hand"}
@@ -6120,6 +6124,10 @@
 			"elevation": 2.001,
 			"local": {"at": [128.0, -211.0, -9.0], "evidence": "from ways reading R072 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R072 (flat today): \"The ascending passage to the west ends here,\" (stated: up gentle, mume:9713570 west mume:9230120) [from (128, -211) at -41.4 to (128, -211) at -39.4, units over the main floor; Pandora's line: pandora:mume2015:14085]", "origin": "reading", "space": "space:moria", "was": [128.0, -211.0, -9.0]},
 			"note": "from ways reading R072 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:16443185": {
+			"local": {"at": [448.1875, -39.4375, 1.0], "evidence": "FEAT.776 room scale: its words: \"the tunnel continues down into a hole in the mountain\". today x 447.5 y -40 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -40.0, 1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:16443507": {
 			"local": {"at": [229.375, -5.0, 0.0], "evidence": "MAPEDIT.601 (the user, 2026-11-13: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"): the Stables, the Courtyard's eastern room, squeezed in: the east quarter of 229,-5, its way west to the Courtyard; the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:minas-brethil", "was": [234.0, -5.0, 0.0]},
@@ -8011,8 +8019,8 @@
 		},
 		"mume:3856049": {
 			"elevation": -1.6,
-			"local": {"at": [448.5, -38.375, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Winding Tunnel (8607), level with the natural tunnel, one stream bed. today x 448 y -39 1x1.25 storey 0 floor 0; after x 448 y -39 1x1.25 storey 0 floor -1.6 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -39.0, -1.0]},
-			"size": {"cells": [1.0, 1.25], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+			"local": {"at": [448.3125, -38.375, 0.0], "evidence": "FEAT.776 room scale: its words: \"making further travel in that direction impossible for any beast larger than a rat\". today x 448 y -39 1x1.25 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -39.0, -1.0]},
+			"size": {"cells": [0.625, 1.25], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:3859398": {
 			"position": {"at": [450, -50.25, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36)", "origin": "hand", "was": [449.0, -52.0, 0.0]},
@@ -9558,6 +9566,10 @@
 		"mume:585149": {
 			"position": {"at": [398.0, -58.0, 0.0], "evidence": "Cliff (7613) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [399.0, -58.0, 0.0]}
 		},
+		"mume:5853879": {
+			"local": {"at": [447.375, -35.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"This tunnel is very narrow, but clearly not crafted by nature\". today x 447 y -35.5 1.25x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -35.0, 0.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+		},
 		"mume:5854981": {
 			"elevation": -9.2,
 			"local": {"at": [101.0, -206.0, 14.0], "evidence": "from ways reading S21 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S21 (flat today): \"rising steadily in its eastward progression.\" (stated: up gentle, mume:6652182 east mume:5434879) [from (101, -206) at +66.7 to (101, -206) at +55.2, units over the main floor; Pandora's line: pandora:mume2015:4165]", "origin": "reading", "space": "space:moria", "was": [101.0, -206.0, 14.0]},
@@ -9718,8 +9730,8 @@
 		},
 		"mume:6058349": {
 			"elevation": -1.6,
-			"local": {"at": [450.0, -36.0, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Dark Moist Cave (8613), level with the dried-up stream it opens off through its door. today x 449.5 y -36.5 1x1 storey 0 floor 0; after x 449.5 y -36.5 1x1 storey 0 floor -1.6 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [449.0, -37.0, -1.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+			"local": {"at": [449.875, -36.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"This is a small chamber created by a rockslide\". today x 449.5 y -36.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [449.0, -37.0, -1.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:6062549": {
 			"elevation": 0.0,
@@ -10033,8 +10045,8 @@
 		},
 		"mume:6491210": {
 			"elevation": -1.6,
-			"local": {"at": [448.875, -36.0, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Dried-up Underground Stream (8612), its words: \"Small steps have been carved into the western solid rock wall, allowing an easy climb into the extending tunnel.\". today x 448.25 y -36.5 1.25x1 storey 0 floor 0; after x 448.25 y -36.5 1.25x1 storey 0 floor -1.6 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -37.0, -1.0]},
-			"size": {"cells": [1.25, 1.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
+			"local": {"at": [448.5625, -36.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"This tunnel has a very irregular floor\". today x 448.25 y -36.5 1.25x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [448.0, -37.0, -1.0]},
+			"size": {"cells": [1.875, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:6492510": {
 			"local": {"at": [352.0, -20.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [359.0, -8.0, -4.0]}
@@ -12568,8 +12580,8 @@
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60198: \"dug into the western wall of the mountain\"; \"the overhang\""
 		},
 		"mume:9668276": {
-			"local": {"at": [445.5, -34.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Steep Tunnel one storey over 8626; its one-way south still leaves to Trail End 123122. Undo: drop this line (spec mapedit-20261221-dunland) (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
+			"local": {"at": [445.5, -34.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"this steeply sloping tunnel\". today x 445 y -34.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, 0.0]},
+			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
 		},
 		"mume:9675363": {
 			"suppress": ["altar"]
@@ -12641,6 +12653,10 @@
 		},
 		"mume:9761111": {
 			"local": {"at": [388.0, -123.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [386.0, -124.0, -1.0]}
+		},
+		"mume:9762108": {
+			"local": {"at": [448.8125, -34.75, 0.0], "evidence": "FEAT.776 room scale: its words: \"This tunnel is very narrow. Sharp rocks are protruding\". today x 448.25 y -35.5 1.75x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [449.0, -35.0, 0.0]},
+			"size": {"cells": [2.375, 0.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, zaugurz-outpost)", "in": "local", "origin": "hand"}
 		},
 		"mume:9763418": {
 			"elevation": 4.6,
