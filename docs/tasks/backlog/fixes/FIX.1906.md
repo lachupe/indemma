@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Cause A of FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md), proven by the worker: edge_deck() takes the higher deck of the two faces, so side_frames.flat_ground() puts the floor of the room stacked above under the wall pieces. Direction: a ground per edge in side_pieces, or a job of its own for that edge. Needs a bake.
