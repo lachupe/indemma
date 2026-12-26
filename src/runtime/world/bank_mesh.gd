@@ -48,8 +48,8 @@ const HEIGHT_WANDER: float = 0.4
 const OUTLINE_WAVE: float = 2.6
 const CREST_WAVE: float = 3.4
 ## The ground's own grass as drawn (sampled off the terrain around the banks in the pictures), so the bank's foot fades into it.
-const GRASS := Color(0.41, 0.46, 0.35)
-const GRASS_DARK := Color(0.36, 0.42, 0.31)
+static var GRASS: Color = PlantColours.calmed(Color(0.41, 0.46, 0.35))
+static var GRASS_DARK: Color = PlantColours.calmed(Color(0.36, 0.42, 0.31))
 const SOIL := Color(0.36, 0.29, 0.20)
 ## A tint is earth (a bank, a ditch's lip: grass over soil) within this distance of the soil colour in RGB, sand (a dune) beyond SAND_FROM.
 const EARTH_TINT := Color8(0x6b, 0x5a, 0x45)

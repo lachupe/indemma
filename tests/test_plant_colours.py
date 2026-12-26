@@ -50,6 +50,11 @@ class PlantColours(unittest.TestCase):
         for name, group in TABLE.items():
             self.assertTrue(0.0 < group["share"] <= 1.0, name)
 
+    def test_only_living_vegetation_takes_the_shared_reduction(self):
+        self.assertEqual(DATA["vegetation"], 0.92)
+        for name, group in TABLE.items():
+            self.assertIs(group.get("living", True), name not in {"dead_wood", "straw", "mushrooms"}, name)
+
     def test_a_light_only_dims(self):
         for name, group in TABLE.items():
             self.assertTrue(0.0 < group.get("light", 1.0) <= 1.0, name)
