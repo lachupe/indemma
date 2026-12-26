@@ -50,3 +50,7 @@ The user: "Would it be possible to reapply shader warm-up after graphics setting
 ## Dependency taken from this record's own text, after the land shader, together with PERF.207 (2026-12-25)
 
 Depends on: PERF.216
+
+## Note 2026-12-26
+
+Acceptance line 1 replaced 2026-12-26 by the Shaders track lead, after measuring (tools/feature_probe.gd, Mobile and Forward+, each way; logs storage/topics/shaders-1221/probe-200.log, probe-200b.log): the shadow switch asks only for background specialisations (100 on Mobile, 37 on Forward+; worst frame 7 and 14 ms), so it is not held by FeatureWarm and stays with MapLighting as an allowed owner. Compatibility compiles inside the frame: the game must say so before it switches. Its length is measured only on a software renderer (15 to 19 s), not on a real card.
