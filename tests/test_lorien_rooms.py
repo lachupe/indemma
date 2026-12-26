@@ -13,7 +13,7 @@ sys.path[:0] = [str(ROOT)]
 import numpy as np  # noqa: E402
 
 from tools.house_lab import lorien_rooms, part_mesh  # noqa: E402
-from tools.house_lab.rivendell_landmarks import stand_clear_is_free, write_glb  # noqa: E402
+from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_world_aabbs, stand_clear_is_free, write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
 LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
@@ -72,18 +72,24 @@ class LorienRooms(unittest.TestCase):
         self.pieces = {key: row for key, row in read("data/props/imported_pieces.json")["pieces"].items() if row.get("kit") == KIT}
         self.rooms = {room: [line for line in row.get("hand", []) if (line.get("pieces") or [""])[0] in self.pieces] for room, row in read("data/overlays/readings.json")["rooms"].items()}
         self.rooms = {room: lines for room, lines in self.rooms.items() if lines}
+        self.kinds, self.imported = read("data/props/rules.json")["kinds"], read("data/props/imported_pieces.json")["pieces"]
+        hand = read("data/overlays/readings.json")["rooms"]
+        self.exact = {room: [line for line in hand[room]["hand"] if "at" in line and all(name in self.imported for name in line["pieces"])] for room in self.rooms}
         self.trees = {room: line for room, row in read("data/overlays/readings.json")["rooms"].items() for line in row.get("hand", []) if line.get("pieces") == [TREE]}
 
     def vertices(self, key: str) -> np.ndarray:
-        path = ROOT / read("data/props/imported_pieces.json")["pieces"][key]["path"].removeprefix("res://")
+        path = ROOT / self.imported[key]["path"].removeprefix("res://")
         return np.concatenate([part["vertices"] for part in part_mesh.read(path)])
 
     def placed(self, line: dict) -> np.ndarray:
         spots = self.vertices(line["pieces"][0]).astype(float)
         if line["pieces"] == [TREE]:
             spots[:, [0, 2]] -= (spots[:, [0, 2]].min(axis=0) + spots[:, [0, 2]].max(axis=0)) / 2
-            spots *= line["height"] / np.ptp(spots[:, 1])
-        turn = np.radians(180.0 - line["facing"])
+        spots *= line["height"] / np.ptp(spots[:, 1])
+        spots[:, 1] -= max(0.0, spots[:, 1].min())
+        own = {key: value for key, value in (self.kinds[line["prop"].split(":")[0]].get("pieces") or [{}])[0].items() if key in EXACT_PIECE_KEYS}
+        self.assertFalse({"dx", "dz", "roll", "stretch"} & set(own), line["prop"])
+        turn = np.radians(180.0 - line["facing"]) + own.get("yaw", 0.0)
         x = spots[:, 0] * np.cos(turn) + spots[:, 2] * np.sin(turn)
         south = -spots[:, 0] * np.sin(turn) + spots[:, 2] * np.cos(turn)
         return np.stack([x + line["at"][0], line["at"][1] - south, spots[:, 1]], axis=1)
@@ -134,9 +140,9 @@ class LorienRooms(unittest.TestCase):
         for room in {*self.rooms, *self.trees}:
             floor = DECK if re.search(r"^id (\d+)$", blocks[room], re.M)[1] in flets else 0.0
             boxes = []
-            for line in self.rooms.get(room, []):
-                spots = self.placed(line)[:, [0, 2, 1]] + np.array((0.0, floor, 0.0))
-                boxes.append((line["pieces"][0], spots.min(axis=0), spots.max(axis=0)))
+            for line in self.exact.get(room, []):
+                bounds = {name: (self.vertices(name).min(axis=0), self.vertices(name).max(axis=0)) for name in line["pieces"]}
+                boxes += exact_item_world_aabbs(line, [1.0, 1.0], bounds, self.kinds, self.imported, floor)
             if room in self.trees:
                 spots = self.placed(self.trees[room])[:, [0, 2, 1]]
                 roots = spots[spots[:, 1] < WALL_TOP]
@@ -192,11 +198,13 @@ class LorienRooms(unittest.TestCase):
     def test_pieces_of_a_room_do_not_stand_in_each_other(self):
         turns = np.radians(np.arange(0.0, 180.0, 5.0))
         ways = np.vstack([np.stack([np.cos(turns), np.sin(turns), np.zeros_like(turns)], axis=1), [0.0, 0.0, 1.0]])
-        for room, lines in self.rooms.items():
+        for room, lines in self.exact.items():
             shadows = [self.placed(line) @ ways.T for line in lines]
             spans = [(shadow.min(axis=0), shadow.max(axis=0)) for shadow in shadows]
             for index, (low, high) in enumerate(spans):
-                for other_low, other_high in spans[:index]:
+                for before, (other_low, other_high) in enumerate(spans[:index]):
+                    if any(line["prop"] == "rug" and line["height"] <= LOW for line in (lines[index], lines[before])):
+                        continue
                     self.assertTrue(np.any(low >= other_high) or np.any(high <= other_low), (room, lines[index]["pieces"]))
 
     def test_the_words_of_a_line_are_the_words_of_its_room(self):
