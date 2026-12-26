@@ -624,14 +624,15 @@ static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: 
 	var openings: Array[Vector3] = []
 	for neighbour: Variant in step_neighbours(catalogue, id, side, step):
 		openings.append_array(openings_of(catalogue, id, side, str(neighbour), blind))
-	var own: Array[Vector3] = own_openings(catalogue, id, side, step)
-	openings.append_array(own)
-	if BakedRooms.sky(catalogue, id) == BakedRooms.UNDERGROUND:
-		blind.append_array(own)
+	openings.append_array(own_openings(catalogue, id, side, step, blind))
 	return openings
 
 static func leads_elsewhere(layout: MapLayout, room: String, side: int, far: String) -> bool:
 	return far.is_empty() or not (layout.room_table.has(far) and abuts(layout, room, side, far))
+
+static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String) -> bool:
+	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND \
+		and (leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far))
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():
@@ -681,12 +682,11 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 		var centre: float = opening_centre(layout, pieces, ways, id, across, side, window)
 		var opening := Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0)))
 		found.append(opening)
-		if layout.ground.floor_gap(across, id) < -ElevationRead.SAME and BakedRooms.sky(catalogue, across) == BakedRooms.UNDERGROUND \
-				and leads_elsewhere(layout, across, (side + 2) % 4, str(face.get("far", ""))):
+		if layout.ground.floor_gap(across, id) < -ElevationRead.SAME and dark_behind(catalogue, across, (side + 2) % 4, str(face.get("far", ""))):
 			blind.append(opening)
 	return found
 
-static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
+static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary, blind: Array[Vector3] = []) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	if float(step["rise"]) <= ElevationRead.SAME:
 		return found
@@ -706,7 +706,10 @@ static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: D
 		if (not far.is_empty() and far == str(step.get("room", ""))) or not leads_elsewhere(layout, id, side, far):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, id, side, window)
-		found.append(Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0))))
+		var opening := Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0)))
+		found.append(opening)
+		if dark_behind(catalogue, id, side, far):
+			blind.append(opening)
 	return found
 
 static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdges, id: String, across: String, side: int, window: Dictionary) -> float:
