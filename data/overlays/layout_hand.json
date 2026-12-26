@@ -3259,6 +3259,8 @@
 		},
 		"mume:12811393": {
 			"culture": "orcish",
+			"local": {"at": [470.0, -81.0, 0.0], "evidence": "FEAT.776 entering-a-damp-chamber layout (Entering a Damp Chamber, 101674): its words: \"Behind a small wooden gate a chamber opens up, larger than one might expect from the outside.\". today x 469.5 y -81.5 1x1 storey 0; after x 469.25 y -81.5 1.5x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, entering-a-damp-chamber-scale)", "origin": "hand", "space": "space:entering-a-damp-chamber", "was": [470.0, -81.0, 0.0]},
+			"size": {"cells": [1.5, 1.0], "evidence": "FEAT.776 entering-a-damp-chamber layout (Entering a Damp Chamber, 101674); the size its position's evidence gives (tools/place_by_hand.py, entering-a-damp-chamber-scale)", "in": "local", "origin": "hand"},
 			"sky": "underground"
 		},
 		"mume:12823013": {
