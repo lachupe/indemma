@@ -73,9 +73,9 @@ const DECK_DOOR_HEIGHT: float = 2.2
 const DECK_DOOR_POST: float = 0.18
 const DECK_DOOR_HEADROOM: float = 0.3
 const DECK_DOOR_CELL: float = 0.08
-const DECK_DOOR_DARK_LIFT: float = 0.07
-const DECK_DOOR_POST_LIFT: float = 0.11
-const DECK_DOOR_HOLLOW_STEP: float = 0.5
+const DECK_DOOR_DARK_LIFT: float = 0.1
+const DECK_DOOR_POST_LIFT: float = 0.15
+const DECK_DOOR_RECEDE: float = 0.5
 
 static func way_lift(icon: Node3D) -> float:
 	var front: Variant = icon.get_meta(META, {})
@@ -134,7 +134,7 @@ static func spans(marks: PackedFloat32Array, cell: float) -> PackedFloat32Array:
 	return out
 
 static func bark_depths(shapes: Array[Array], xs: PackedFloat32Array, ys: PackedFloat32Array, start_z: float,
-		hollow_step: float) -> Array[PackedFloat32Array]:
+		recede: float) -> Array[PackedFloat32Array]:
 	var columns: Array[PackedFloat32Array] = []
 	for x: float in xs:
 		var column := PackedFloat32Array()
@@ -142,8 +142,8 @@ static func bark_depths(shapes: Array[Array], xs: PackedFloat32Array, ys: Packed
 		var above: float = INF
 		for i: int in range(ys.size() - 1, -1, -1):
 			var z: float = front_hit_z(shapes, Vector3(x, ys[i], start_z))
-			if is_finite(above) and z > above + hollow_step:
-				z = above
+			if is_finite(above):
+				z = minf(z, above + recede * (ys[i + 1] - ys[i]))
 			if not is_finite(z):
 				return []
 			column[i] = z
@@ -170,7 +170,7 @@ static func stand_deck_doorway(icon: PortalIcon, front: Dictionary, look: Dictio
 	var cx: float = box.get_center().x
 	var xs: PackedFloat32Array = spans(PackedFloat32Array([cx - half - post, cx - half, cx + half, cx + half + post]), DECK_DOOR_CELL * unit)
 	var ys: PackedFloat32Array = spans(PackedFloat32Array([deck_y, lintel_y, lintel_y + post]), DECK_DOOR_CELL * unit)
-	var depths: Array[PackedFloat32Array] = bark_depths(bark_shapes(icon), xs, ys, box.position.z - 1.0, DECK_DOOR_HOLLOW_STEP * unit)
+	var depths: Array[PackedFloat32Array] = bark_depths(bark_shapes(icon), xs, ys, box.position.z - 1.0, DECK_DOOR_RECEDE)
 	if depths.is_empty():
 		return false
 	var timber := SurfaceTool.new()
