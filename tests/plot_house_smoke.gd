@@ -19,11 +19,17 @@ func run() -> void:
 	check(not crowns.is_empty(), "Bree's houses are shipped")
 	for anchor: String in crowns:
 		await drawn_in_steps(anchor, TypedRead.dict(crowns, anchor))
-	for path: String in [HouseKitCrown.ROOM_CROWNS_PATH, HouseKitCrown.SHACK_CROWNS_PATH, HouseKitCrown.STONE_PATH]:
+	for path: String in [HouseKitCrown.ROOM_CROWNS_PATH, HouseKitCrown.SHACK_CROWNS_PATH, HouseKitCrown.ROOF_CROWNS_PATH]:
 		var authored := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "crowns")
 		check(not authored.is_empty(), path + " has room crowns")
 		for anchor: String in authored:
-			await drawn_in_steps(anchor, TypedRead.dict(authored, anchor))
+			var plan := TypedRead.dict(authored, anchor)
+			if path == HouseKitCrown.ROOF_CROWNS_PATH:
+				check(TypedRead.arr(plan, "rooms") == [anchor] and TypedRead.dict(plan, "frames").is_empty(), anchor + " has a single roof-only room")
+				var pieces := TypedRead.arr(plan, "placements")
+				check(not pieces.is_empty() and pieces.all(func(piece: Dictionary) -> bool:
+					return TypedRead.text(piece, "layer") == "roof" and not TypedRead.flag(piece, "ground")), anchor + " has only roof pieces")
+			await drawn_in_steps(anchor, plan)
 	var standalone := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.STANDALONE_PATH)), "roofs")
 	check(not standalone.is_empty(), "Standalone roofs are shipped")
 	for anchor: String in standalone:
