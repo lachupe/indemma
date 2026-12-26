@@ -11,12 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py"
 deep_check: "rented.sh gate --landing"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "fix/guide-old-mascot-1226"
 worktree: "mume3d-guide-mascot"
 stage_note: "Replace old hobbit mascot on 3 legacy guide slides"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-guide-mascot", "branch": "fix/guide-old-mascot-1226", "started": "2026-12-26T21:37:24Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer (ed06b883-46cd-4b73-aff9-82e93afa3aa8)", "model": "inherit", "day": "2026-12-26", "sha": "8760c718068c", "verdict": "land", "check": ["guide_smoke"], "source": "storage/small-fixes-1225/review-guide-mascot.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1954 — Guide: replace old hobbit mascot on leave_it_behind, how_the_world_is_drawn, and help_the_map_grow
@@ -54,3 +55,14 @@ Implemented: porting the 3 slides in `tools/guide_canvas.py` and `tools/guide_pa
 Validation: pending render, visual inspection, review, and landing gate
 Next action: render, inspect, review, gate, and hand over
 Blockers / unverified: none
+
+## Independent review 2026-12-26 · 8760c718068c · indemma-reviewer (ed06b883-46cd-4b73-aff9-82e93afa3aa8)
+
+- reviewer: indemma-reviewer (ed06b883-46cd-4b73-aff9-82e93afa3aa8)
+- model: inherit
+- day: 2026-12-26
+- sha: 8760c718068c
+- verdict: land
+- check: guide_smoke
+- source: storage/small-fixes-1225/review-guide-mascot.md
+- recorded_by: unregistered
