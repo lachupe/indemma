@@ -6266,6 +6266,63 @@
 				{"prop": "shelf", "pieces": ["harlond_cobweb_trellis"], "anchor": "floor", "at": [3.6, -6.8], "facing": 180.0, "height": 2.4, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1666 Spider Garden): south-east dew-glistening cobweb trellis preserving open E-W garden sight-line."}
 			],
 			"note": "Harlond H3: Spider Garden (1666) dew-glistening cobweb garden trellises along N/S edges preserving open E-W sight-line and garden trees."
+		},
+		"mume:6072474": {
+			"curated": true,
+			"materials": {"floor": "planks", "roof": "timber", "how": {"floor": "implied", "roof": "desc"}},
+			"suppress": ["shelf", "counter", "barrel", "crate", "table"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["tv_store_branch_shelves"], "anchor": "floor", "at": [-7.12, 0.4], "facing": 90.0, "height": 2.27, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"Many different items sit in this room on shelves supported by branches of the tree.\""},
+				{"prop": "shelf", "pieces": ["tv_store_branch_shelves"], "anchor": "floor", "at": [7.12, 0.4], "facing": 270.0, "height": 2.27, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"Many different items sit in this room on shelves supported by branches of the tree.\""},
+				{"prop": "column", "pieces": ["tv_living_branch_rib"], "anchor": "floor", "at": [0.0, 7.12], "facing": 180.0, "height": 3.65, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"shelves supported by branches of the tree\""},
+				{"prop": "counter", "pieces": ["tv_store_counter"], "anchor": "floor", "at": [0.0, 1.4], "facing": 180.0, "height": 1.44, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"a large counter that stands in the middle of the room. There is a board on the counter that lists many prices of different things\""},
+				{"prop": "barrel", "pieces": ["tv_store_floor_wares"], "anchor": "floor", "at": [2.95, 1.4], "facing": 180.0, "height": 1.16, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"There are a few larger items that rest on the floor beside a large counter\""}
+			],
+			"note": "FEAT.633 Tree Village General Store (11311): living-branch wall shelves, arching north branch rib, central rough counter with erased price board facing south, floor wares beside counter."
+		},
+		"mume:15448019": {
+			"curated": true,
+			"suppress": ["bow_rack", "crate", "weapon_rack"],
+			"hand": [
+				{"prop": "bow_rack", "pieces": ["tv_archer_perch_kit"], "anchor": "floor", "at": [-4.2, 4.0], "facing": 135.0, "height": 1.67, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11314, 2026-12-26): \"Archer's Post ... The entire forest, and most of the village can be seen and watched from up within this high tree.\""},
+				{"prop": "log", "pieces": ["tv_archer_rope_corner"], "anchor": "floor", "at": [4.2, 4.2], "facing": 225.0, "height": 1.37, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11314, 2026-12-26): \"with a square made out of rope as the only guard rail for an experienced tree climber.\""}
+			],
+			"note": "FEAT.633 Tree Village Archer's Post (11314): lashed archery perch gear and knotted rope watch stanchion well inside WoodsmanDeck rails and clear of the central descent."
+		},
+		"mume:2167287": {
+			"curated": true,
+			"materials": {"floor": "planks", "roof": "timber", "how": {"floor": "implied", "roof": "desc"}},
+			"suppress": ["rug", "banner", "wall_painting"],
+			"hand": [
+				{"prop": "rug", "pieces": ["tv_bearskin_rug"], "anchor": "floor", "at": [-4.2, 0.0], "facing": 270.0, "height": 0.18, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"A large bear skin lies on the floor near the entrance, its mouth grimly shut and facing the door.\""},
+				{"prop": "wall_painting", "pieces": ["tv_leafy_window"], "anchor": "wall", "side": "north", "along": 0.5, "up": 1.1, "off": 0.58, "facing": 0.0, "height": 1.79, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"A window along the north side exposes the ground below, however the branches and leaves provide excellent cover.\""},
+				{"prop": "banner", "pieces": ["tv_wall_furs"], "anchor": "wall", "side": "east", "along": 0.5, "up": 1.15, "off": 0.58, "facing": 0.0, "height": 1.62, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"Animal furs hang along the walls of the home, their fur now only a decoration.\""},
+				{"prop": "banner", "pieces": ["tv_wall_furs"], "anchor": "wall", "side": "south", "along": 0.5, "up": 1.15, "off": 0.58, "facing": 0.0, "height": 1.62, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"Animal furs hang along the walls of the home, their fur now only a decoration.\""},
+				{"prop": "column", "pieces": ["tv_home_branch_brace"], "anchor": "floor", "at": [5.4, 7.1], "facing": 180.0, "height": 3.53, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"the branches and leaves provide excellent cover.\""}
+			],
+			"note": "FEAT.633 Tree Village Large Lovely Home (11315): bearskin rug with snout facing west door, leafy north window, hanging woodland furs on east/south walls, NE living branch brace."
+		},
+		"mume:7908869": {
+			"curated": true,
+			"materials": {"floor": "planks", "roof": "timber", "how": {"floor": "implied", "roof": "desc"}},
+			"suppress": ["bedroll", "bow_rack", "weapon_rack"],
+			"hand": [
+				{"prop": "column", "pieces": ["tv_backwall_branches"], "anchor": "floor", "at": [0.0, 7.12], "facing": 180.0, "height": 3.84, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11317, 2026-12-26): \"Branches run up along the back wall, providing more evidence that the house is supported solely by the trees.\""},
+				{"prop": "bedroll", "pieces": ["tv_fur_bed"], "anchor": "floor", "at": [-5.6, 4.8], "facing": 180.0, "height": 1.02, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11317, 2026-12-26): \"A large bed made of furs lies in one of the corners of the room, with a large goose down pillow and many smaller ones piled up on top of it.\""},
+				{"prop": "bow_rack", "pieces": ["tv_bow_quiver_stand"], "anchor": "floor", "at": [5.8, -5.6], "facing": 315.0, "height": 1.8, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11317, 2026-12-26): \"A large bow and quiver rests neatly in the opposite corner of the house, with arrows that have beautifully coloured feathers within them.\""}
+			],
+			"note": "FEAT.633 Tree Village Home within the Trees (11317): living branches climbing back north wall, fur bed with goose-down pillows in NW corner, bow and colourful-arrow quiver in opposite SE corner."
+		},
+		"mume:7800488": {
+			"curated": true,
+			"materials": {"walls": "living_wood", "floor": "planks", "roof": "timber", "how": {"walls": "stated", "floor": "implied", "roof": "implied"}},
+			"suppress": ["stove", "hearth", "shelf", "table", "chair"],
+			"hand": [
+				{"prop": "stove", "pieces": ["tv_tree_brick_oven"], "anchor": "floor", "at": [0.0, 7.05], "facing": 180.0, "height": 3.16, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11318, 2026-12-26): \"A large oven is embedded in the side of possibly the largest tree in this forest. Its bricks have decayed from a bright red colour, to one of blackened grey.\""},
+				{"prop": "shelf", "pieces": ["tv_pastry_shelves"], "anchor": "floor", "at": [-7.12, 0.4], "facing": 90.0, "height": 2.1, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11318, 2026-12-26): \"There are pastries, wrapped delicately, sitting on shelves.\""},
+				{"prop": "table", "pieces": ["tv_baker_table_chair"], "anchor": "floor", "at": [3.2, -5.6], "facing": 180.0, "height": 0.94, "tint": "none", "evidence": "by hand: FEAT.633 (Tree Village 11318, 2026-12-26): \"A small chair and table sit beside the door of the house.\""}
+			],
+			"note": "FEAT.633 Tree Village Baker's Home (11318): living_wood wall override (replacing false brick-wall reading from the oven), decayed red-to-black brick oven embedded in north tree trunk, west pastry shelves, small table and chair beside south door."
 		}
 	},
 	"schema": 2,

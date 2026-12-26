@@ -17844,6 +17844,183 @@
 			"kit": "harlond-h3-1226",
 			"item": 7,
 			"what": "iron-banded vertical pale-timber ship mast shaft spanning deck for Below Decks (95615)"
+		},
+		"tv_store_branch_shelves": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/tree_village/store-branch-shelves.glb",
+			"width": 2.76,
+			"depth": 0.64,
+			"height": 2.2646,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 1,
+			"what": "shelves supported by living tree branches stocked with wares for General Store (11311)"
+		},
+		"tv_store_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tree_village/store-counter.glb",
+			"width": 3.32,
+			"depth": 0.99,
+			"height": 1.44,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 2,
+			"what": "large rough-hewn wooden store counter with erased chalk price board for General Store (11311)"
+		},
+		"tv_store_floor_wares": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tree_village/store-floor-wares.glb",
+			"width": 1.76,
+			"depth": 0.96,
+			"height": 1.16,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 3,
+			"what": "large supply cask, grain sack and strapped crate beside the counter for General Store (11311)"
+		},
+		"tv_living_branch_rib": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/tree_village/living-branch-rib.glb",
+			"width": 4.8,
+			"depth": 0.8146,
+			"height": 3.6471,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 4,
+			"what": "arching living oak branches cradling the ceiling timber wall for General Store (11311)"
+		},
+		"tv_archer_perch_kit": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tree_village/archer-perch-kit.glb",
+			"width": 1.56,
+			"depth": 0.88,
+			"height": 1.6703,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 5,
+			"what": "lashed plank arrow chest, quiver, spare longbow and watch rope for Archer's Post (11314)"
+		},
+		"tv_archer_rope_corner": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/tree_village/archer-rope-corner.glb",
+			"width": 1.12,
+			"depth": 1.12,
+			"height": 1.3702,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 6,
+			"what": "forked-branch stanchion with knotted safety rope and signal horn for Archer's Post (11314)"
+		},
+		"tv_bearskin_rug": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tree_village/bearskin-rug.glb",
+			"width": 2.44,
+			"depth": 2.84,
+			"height": 0.18,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 7,
+			"what": "large bear-skin rug near the west entrance with closed mouth facing the door for Large Lovely Home (11315)"
+		},
+		"tv_wall_furs": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/tree_village/wall-furs.glb",
+			"width": 2.76,
+			"depth": 0.27,
+			"height": 1.62,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 8,
+			"what": "decorative woodland animal furs hanging along the wooden walls for Large Lovely Home (11315)"
+		},
+		"tv_leafy_window": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/tree_village/leafy-window.glb",
+			"width": 2.58,
+			"depth": 0.444,
+			"height": 1.79,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 9,
+			"what": "north timber window framed by living oak branches and leaves for Large Lovely Home (11315)"
+		},
+		"tv_home_branch_brace": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/tree_village/home-branch-brace.glb",
+			"width": 1.703,
+			"depth": 0.741,
+			"height": 3.529,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 10,
+			"what": "living branch brace rising up the wooden corner wall for Large Lovely Home (11315)"
+		},
+		"tv_backwall_branches": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/tree_village/backwall-branches.glb",
+			"width": 10.4,
+			"depth": 0.8293,
+			"height": 3.8376,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 11,
+			"what": "living branches running up the back north wall holding the house for Home within the Trees (11317)"
+		},
+		"tv_fur_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tree_village/fur-bed.glb",
+			"width": 2.36,
+			"depth": 2.6,
+			"height": 1.02,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 12,
+			"what": "large fur-covered corner log bed with piled goose-down pillows for Home within the Trees (11317)"
+		},
+		"tv_bow_quiver_stand": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/tree_village/bow-quiver-stand.glb",
+			"width": 1.04,
+			"depth": 0.92,
+			"height": 1.7982,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 13,
+			"what": "large recurved bow and quiver of colourful feathered arrows for Home within the Trees (11317)"
+		},
+		"tv_tree_brick_oven": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tree_village/tree-brick-oven.glb",
+			"width": 3.76,
+			"depth": 1.52,
+			"height": 3.16,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 14,
+			"what": "large decayed red-to-blackened brick oven embedded in living tree trunk for Baker's Home (11318)",
+			"keep_emission": true
+		},
+		"tv_pastry_shelves": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/tree_village/pastry-shelves.glb",
+			"width": 2.64,
+			"depth": 0.64,
+			"height": 2.1033,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 15,
+			"what": "branch-bracketed shelves displaying linen-wrapped pastries and loaves for Baker's Home (11318)"
+		},
+		"tv_baker_table_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tree_village/baker-table-chair.glb",
+			"width": 2.24,
+			"depth": 1.92,
+			"height": 0.94,
+			"centre": false,
+			"kit": "tree-village-1226",
+			"item": 16,
+			"what": "small rustic table and chair sitting beside the south door for Baker's Home (11318)"
 		}
 	}
 }
