@@ -50,5 +50,6 @@ and may be bigger fuller and be the ceiling fir the room, if needed - tree goes 
 - The game's trunk and boughs are gone. Every room up a tree stands in one whole tree (`RoomTrees.build_tree`,
   `data/props/deck_tree.json`): its trunk through the deck beside the middle, clear of the stairs and the middle lines, its crown
   over the room. In a lone room it shows with the deck while the figure is inside.
-- The side canopy stays the leaves round the deck's sides; this crown is the roof. A tree the room's words name, and the tree in
-  the middle of the room under it, are this tree and are not drawn again; a tree a hand stood is kept.
+- The side canopy stays the leaves round the deck's sides; this crown is the roof. A tree the room's words name is this tree and is not
+  drawn again; the tree in the middle of the room under it stands there and hides while the figure is up here. A tree a hand
+  stood is kept.
