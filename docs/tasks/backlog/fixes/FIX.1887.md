@@ -10,13 +10,13 @@ verification: {"visual": "No house roof stands over the cave hollow of the six r
 topic_plan: "self"
 fast_check: "tests/test_edges_houses.py: a room the shell draws is no building; a stated building is"
 deep_check: "tools/quick_gate.sh --landing, then the shipped layout after the bake holds no building for a shell room"
+review: {"reviewer": "indemma-reviewer agent, 2026-12-26", "model": "opus", "day": "2026-12-26", "sha": "b9cfebfb0172", "verdict": "land", "check": ["test_edges_houses.py"], "source": "storage/topics/six-lids-1226/review-1887.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114"}
+implementers: ["32dd8989-1197-4493-b6b7-8813e331d114", "Check six cave rooms for a second roof"]
 stage: "handed-over"
-branch: "fix/no-roof-over-shell-rooms-1226@b9cfebfb0172a3d1b84fc154183ce0b743b6d821"
+branch: "fix/no-roof-over-shell-rooms-1226@a43ef063f06417e7f9a1278b84502bde876f43c9"
 worktree: "modest-hermann-129dbc"
 stage_note: "Lands after MAPEDIT.891; needs a bake"
-assignment: {"session": "32dd8989-1197-4493-b6b7-8813e331d114", "name": "Check six cave rooms for a second roof", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "fix/no-roof-over-shell-rooms-1226@b9cfebfb0172a3d1b84fc154183ce0b743b6d821", "started": "2026-12-26T11:42:54Z"}
-implementers: ["32dd8989-1197-4493-b6b7-8813e331d114", "Check six cave rooms for a second roof"]
-review: {"reviewer": "indemma-reviewer agent, 2026-12-26", "model": "opus", "day": "2026-12-26", "sha": "b9cfebfb0172", "verdict": "land", "check": ["test_edges_houses.py"], "source": "storage/topics/six-lids-1226/review-1887.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114"}
+assignment: {"session": "32dd8989-1197-4493-b6b7-8813e331d114", "name": "Check six cave rooms for a second roof", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "fix/no-roof-over-shell-rooms-1226@a43ef063f06417e7f9a1278b84502bde876f43c9", "started": "2026-12-26T11:47:10Z"}
 ---
 
 # FIX.1887 — Six rooms the cave shell draws are also buildings with a house roof (120746, 7593, 112597, 98628, 17282, 110128)
