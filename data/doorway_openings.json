@@ -61,6 +61,12 @@
    "shape": "arch",
    "width": 2.0
   },
+  "house_parts/hobbit/great-burrow-leaf": {
+    "width": 2.0,
+    "height": 1.95,
+    "depth": 0.3,
+    "shape": "arch"
+  },
   "house_parts/hobbit/great-house-leaf": {
    "depth": 0.32,
    "height": 2.2,

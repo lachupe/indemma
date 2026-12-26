@@ -121,11 +121,6 @@
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
 		},
-		"mm:96167": {
-			"house_in_place": {"icon": "house", "with": "mm:96165"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
-		},
 		"mume:10073935": {
 			"house_in_place": {"icon": "hut", "with": "mume:10073935"}
 		},

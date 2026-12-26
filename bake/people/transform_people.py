@@ -3,10 +3,11 @@ the piece store. The rules stay bake/inputs/folk.py build_people(); this step ru
 
     python3 -m bake.people.transform_people --map=M --out=FILE [--store=P]
 
-Call = a room key. Reach (PROOF.md finding 4: people read nothing of another room): a changed `room.rr` wakes its room; a changed entry of
-a per-room section (`rooms` of layout_hand, readings_materials, readings.json, place_culture) wakes that room; any other changed entry
-(instances_hand `spaces`, readings_instances `rows`, regions.json, folk_sizes.json, found `spaces`, layout_hand's other sections) wakes
-every room. Output kind `people` keyed by room: {people, by, id}; a woken room no source names is removed.
+Call = a room key. Reach: a changed `room.rr` wakes its room (and, when it is a named-area room or an empty-area room, any empty-area
+rooms that reach it through empty-area links, including one-way links); a changed entry of a per-room section (`rooms` of layout_hand,
+readings_materials, readings.json, place_culture) wakes that room; any other changed entry (instances_hand `spaces`, readings_instances
+`rows`, regions.json, folk_sizes.json, found `spaces`, layout_hand's other sections) wakes every room. Output kind `people` keyed by room:
+{people, by, id}; a woken room no source names is removed.
 """
 from __future__ import annotations
 
@@ -42,6 +43,28 @@ def all_calls(got):
     return set(got.keys.values())
 
 
+def _empty_area_closure(mm_rr, rids):
+    adj = {}
+    for i, room in mm_rr.items():
+        s = adj.setdefault(i, set())
+        for targets in (room.get("exs") or {}).values():
+            for t in targets or ():
+                if t in mm_rr:
+                    s.add(t)
+                    adj.setdefault(t, set()).add(i)
+    seen = {i for i in rids if i in mm_rr and not str(mm_rr[i].get("area") or "")}
+    queue = list(seen)
+    out = set(seen)
+    while queue:
+        cur = queue.pop()
+        for nb in adj.get(cur, ()):
+            out.add(nb)
+            if nb not in seen and not str(mm_rr[nb].get("area") or ""):
+                seen.add(nb)
+                queue.append(nb)
+    return out
+
+
 def wakes(changed, tx, got):
     calls = set()
     for kind, key in changed:
@@ -55,6 +78,30 @@ def wakes(changed, tx, got):
     if calls:
         fronts = folk._legend_fronts(docs_of(got))
         calls.update(room for room, front in fronts.items() if front in calls)
+        seed_rids = set()
+        named_woken = set()
+        for k in calls:
+            rid = got.by_key.get(k)
+            if rid is None:
+                continue
+            if not str(got.mm_rr[rid].get("area") or ""):
+                seed_rids.add(rid)
+            else:
+                named_woken.add(rid)
+                for targets in (got.mm_rr[rid].get("exs") or {}).values():
+                    for t in targets or ():
+                        if t in got.mm_rr and not str(got.mm_rr[t].get("area") or ""):
+                            seed_rids.add(t)
+        if named_woken:
+            for erid, room in got.mm_rr.items():
+                if str(room.get("area") or ""):
+                    continue
+                if any(t in named_woken for targets in (room.get("exs") or {}).values() for t in (targets or ())):
+                    seed_rids.add(erid)
+        if seed_rids:
+            for rid in _empty_area_closure(got.mm_rr, seed_rids):
+                if not str(got.mm_rr[rid].get("area") or "") and rid in got.keys:
+                    calls.add(got.keys[rid])
     return calls
 
 
@@ -66,7 +113,9 @@ def compute(calls, tx, got):
     docs = docs_of(got)
     fronts = folk._legend_fronts(docs)
     need = set(calls) | {fronts[k] for k in calls if k in fronts}
-    sub = {got.by_key[k]: got.mm_rr[got.by_key[k]] for k in need if k in got.by_key}
+    rids = {got.by_key[k] for k in need if k in got.by_key}
+    rids |= _empty_area_closure(got.mm_rr, rids)
+    sub = {rid: got.mm_rr[rid] for rid in rids if rid in got.mm_rr}
     built = folk.build_people(sub, docs, keys=got.keys)
     return {(OUTPUT, k): {"people": v, "by": built["by"][k], "id": str(got.by_key[k])}
             for k, v in built["people"].items() if k in calls}

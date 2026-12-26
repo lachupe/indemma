@@ -219,15 +219,39 @@ def build_old_mill_stones_chute() -> MeshBuilder:
 
 def build_old_mill_waterwheel() -> MeshBuilder:
     m = MeshBuilder()
-    _box(m, 0.0, 0.0, -0.98, 2.60, 2.15, 0.10, STONE_DARK)
-    for sx in (-0.98, 0.98):
-        _box(m, sx, 0.0, 0.08, 0.22, 1.38, 0.56, WEATHERED_DARK)
-    _box(m, 0.0, 1.08, 0.08, 2.16, 0.20, 0.20, WEATHERED_WOOD)
-    for sx in (-0.52, 0.52):
-        _box(m, sx, 0.22, 0.08, 0.14, 1.90, 0.16, WEATHERED_WOOD)
-        _box(m, sx, 1.10, 0.08, 0.12, 0.16, 1.90, WEATHERED_WOOD)
-    for py, pz in ((0.22, 0.08), (2.06, 0.08), (1.10, -0.80), (1.10, 0.96)):
-        _box(m, 0.0, py, pz, 1.24, 0.14, 0.26, WEATHERED_DARK)
+    _box(m, 0.0, 0.0, -1.62, 3.20, 3.20, 0.12, STONE_DARK)
+    for sx in (-1.28, 1.28):
+        _box(m, sx, 0.0, 0.02, 0.24, 1.88, 0.64, WEATHERED_DARK)
+    _box(m, 0.0, 1.60, 0.02, 2.76, 0.24, 0.24, WEATHERED_WOOD)
+    cy, cz, r_in, r_out = 1.72, 0.02, 1.22, 1.48
+    segs = 16
+    for sx in (-0.82, 0.82):
+        c = np.array(WEATHERED_WOOD, dtype=float)
+        x0, x1 = sx - 0.08, sx + 0.08
+        for i in range(segs):
+            a0 = math.tau * i / segs
+            a1 = math.tau * ((i + 1) % segs) / segs
+            p0i = (cy + r_in * math.sin(a0), cz + r_in * math.cos(a0))
+            p1i = (cy + r_in * math.sin(a1), cz + r_in * math.cos(a1))
+            p0o = (cy + r_out * math.sin(a0), cz + r_out * math.cos(a0))
+            p1o = (cy + r_out * math.sin(a1), cz + r_out * math.cos(a1))
+            v = [
+                np.array((x0, p0i[0], p0i[1])), np.array((x0, p0o[0], p0o[1])),
+                np.array((x0, p1o[0], p1o[1])), np.array((x0, p1i[0], p1i[1])),
+                np.array((x1, p0i[0], p0i[1])), np.array((x1, p0o[0], p0o[1])),
+                np.array((x1, p1o[0], p1o[1])), np.array((x1, p1i[0], p1i[1])),
+            ]
+            # outer, inner, left, right faces of ring segment (outward winding under MeshBuilder's -x,-z mirror)
+            for a, b, d, e in ((1, 5, 6, 2), (0, 3, 7, 4), (0, 1, 2, 3), (4, 7, 6, 5)):
+                m.add_tri(v[a], v[b], v[d], c)
+                m.add_tri(v[a], v[d], v[e], c)
+        _box(m, sx, cy - 1.24, cz, 0.12, 2.48, 0.16, WEATHERED_WOOD)
+        _box(m, sx, cy - 0.08, cz, 0.10, 0.16, 2.48, WEATHERED_WOOD)
+    for k in range(8):
+        ang = math.tau * k / 8.0
+        py = cy + 1.44 * math.sin(ang)
+        pz = cz + 1.44 * math.cos(ang)
+        _box(m, 0.0, py - 0.09, pz, 1.88, 0.18, 0.24, WEATHERED_DARK)
     return m
 
 

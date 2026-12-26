@@ -663,7 +663,8 @@ GLASS_FAR = (0.1, 0.13, 0.17)
 def openings_of(spec):
     """Every opening of a house: its name, its foot on the outside of the wall, the way it looks."""
     if "bank" in spec:
-        return [(name, (at, sill, 0.0), 0.0) for name, at, sill in spec["bank"]["front"]]
+        z = float(spec["bank"].get("z", 0.0))
+        return [(name, (at, sill, z), 0.0) for name, at, sill in spec["bank"]["front"]]
     found = []
     for block in spec["blocks"]:
         a, b = block["half"]
@@ -782,6 +783,44 @@ class Bank:
             flat = base - out * 0.6
             edge.append((flat[0], self.top(x) + 0.05, flat[1]))
         start = edge[-1][2]
+        if self.spec.get("cut_ne"):
+            z_cut = -float(self.spec.get("z", 0.0)) + 1.5
+            x_cut = -1.5
+            z_north = -deep
+            x_west = -wide
+            x_east = wide
+            seg = max(3, count // 3)
+            pts = []
+            for t in np.linspace(0.0, 1.0, seg + 1)[1:]:
+                pts.append((x_east - 0.5 * t, start + (z_cut - start) * t))
+            for t in np.linspace(0.0, 1.0, seg + 1)[1:]:
+                pts.append((x_east - 0.5 + (x_cut - (x_east - 0.5)) * t, z_cut))
+            for t in np.linspace(0.0, 1.0, seg + 1)[1:]:
+                pts.append((x_cut, z_cut + (z_north - z_cut) * t))
+            for t in np.linspace(0.0, 1.0, seg + 1)[1:]:
+                pts.append((x_cut + (x_west - x_cut) * t, z_north))
+            for t in np.linspace(0.0, 1.0, seg + 1)[1:-1]:
+                pts.append((x_west, z_north + (start - z_north) * t))
+            for px, pz in pts:
+                edge.append((px, -0.05, pz))
+            made = Solid("body", smooth=70.0)
+            rings = [[made.at((x, -0.35, z), meadow(x, z) * 0.6) for x, _, z in edge]]
+            for step in range(steps):
+                share = step / steps
+                rise = math.sin(math.pi / 2 * share) ** 0.9
+                row = []
+                for x, y, z in edge:
+                    if x >= x_cut and z >= z_cut - 1e-6:
+                        cx, cz = min(max(x * 0.35 + 2.0, -7.0), 6.5), max(z_cut + 5.5, -5.5)
+                    elif z <= z_cut and x <= x_cut + 1e-6:
+                        cx, cz = -8.0, min(max(z * 0.45 - 8.5, z_north + 7.5), z_cut - 6.0)
+                    else:
+                        cx, cz = -7.0, max(z_cut + 5.5, -5.5)
+                    px, pz = x + (cx - x) * share, z + (cz - z) * share
+                    lump = 0.12 * math.sin(1.3 * px + 0.7) * math.sin(1.1 * pz) * min(1.0, 3.0 * share)
+                    row.append(made.at((px, y + (crown - y) * rise + lump, pz), meadow(px, pz)))
+                rings.append(row)
+            return made.loft(rings)
         for t in np.linspace(0.0, math.pi, count + 2)[1:-1]:
             edge.append((wide * math.cos(t) ** 3 * 0.12 + wide * math.cos(t) * 0.88, -0.05, start - (deep + start) * math.sin(t) ** 0.8))
         made, centre = Solid("body", smooth=70.0), (0.0, -deep * 0.42)
@@ -818,7 +857,8 @@ def grown(solid, block):
 def walls_of(table, house, level):
     spec, openings, made = table["houses"][house], table["openings"], []
     if "bank" in spec:
-        made.append(Bank(table, spec["bank"] if level != FAR else {**spec["bank"], "front": []}, level).build())
+        z = float(spec["bank"].get("z", 0.0))
+        made += moved([Bank(table, spec["bank"] if level != FAR else {**spec["bank"], "front": []}, level).build()], (0.0, z))
     for block in spec.get("blocks", []):
         body = Walls(table, block, level == FAR, {NEAR: 6, MIDDLE: 3, FAR: 3}[level]).build()
         made += moved([body, *(feet(block, level) if level != FAR else [])], block["at"])
@@ -838,7 +878,8 @@ def roof_of(table, house, level):
     spec, made = table["houses"][house], []
     turf = table["looks"][spec["look"]]["roof"][0] == "turf"
     if "bank" in spec:
-        made += Bank(table, {**spec["bank"], "front": []}, level).brow(level)
+        z = float(spec["bank"].get("z", 0.0))
+        made += moved(Bank(table, {**spec["bank"], "front": []}, level).brow(level), (0.0, z))
     for block in spec.get("blocks", []):
         body = loaf(block, table["openings"], turf, level)
         extra = [] if level == FAR else [comb(block, level)] if not turf else grown(body, block) if level == NEAR else []

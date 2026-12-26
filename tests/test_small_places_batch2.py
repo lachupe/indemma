@@ -19,9 +19,9 @@ ROOM_EXITS = {
     "mm:96165": ("east", "west"),
     "mm:96166": ("east",),
     "mm:96167": (),
-    "mume:8033898": ("west", "south", "east"),
-    "mume:1340670": ("south",),
-    "mume:14806673": ("west",),
+    "mume:8033898": ("south", "east"),
+    "mume:1340670": (),
+    "mume:14806673": ("west", "east"),
     "mume:9994115": ("west",),
     "mume:16594391": (),
     "mm:2473": ("west",),
@@ -59,7 +59,6 @@ def _piece_bounds() -> dict:
 
 
 def _back_panel_areas(mesh: list[dict], facing_deg: float, side: str) -> tuple[float, float, float]:
-    """Return (back_face_area, front_face_area, local_wall_reach) for a wall piece turned by facing_deg."""
     verts = mesh[0]["vertices"]
     faces = mesh[0]["triangles"]
     yaw = math.radians(180.0 - facing_deg)
@@ -156,6 +155,12 @@ class SmallPlacesBatch2(unittest.TestCase):
             self.assertEqual(overlay_check.patch_error(row), "", key)
             if "house_model" in row:
                 self.assertTrue(overlay_check.valid_house_model(row["house_model"]), key)
+        self.assertEqual(lh["mm:96165"]["house_model"], "res://data/house_kit/hobbit/great-house.json")
+        self.assertEqual(lh["mm:96166"]["house_model"], "res://data/house_kit/hobbit/great-house.json")
+        self.assertNotIn("house_group", lh["mm:96167"])
+        self.assertNotIn("house_model", lh["mm:96167"])
+        hc = json.loads((ROOT / "data/overlays/house_census.json").read_text(encoding="utf-8"))["rooms"]
+        self.assertNotIn("mm:96167", hc)
         self.assertEqual(lh["mm:96167"]["roof_state"], "unknown")
 
 
