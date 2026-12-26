@@ -212,7 +212,7 @@ func tiles_apart(cases: Array) -> Array:
 	var batches: Array = []
 	var taken: Array[Dictionary] = []
 	for one: Array in cases:
-		var tiles: Array = pieces.tiles_of_room(one[0]) + pieces.tiles_of_room(one[3])
+		var tiles: Array = pieces.tiles_of_room(one[0]).keys() + pieces.tiles_of_room(one[3]).keys()
 		var i := 0
 		while i < batches.size() and tiles.any(func(tile: Vector4i) -> bool: return taken[i].has(tile)):
 			i += 1
