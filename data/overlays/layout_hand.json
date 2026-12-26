@@ -3935,6 +3935,10 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
+		"mume:13808175": {
+			"local": {"at": [426.8125, -80.1875, 1.0], "evidence": "FEAT.776 room scale: its words: \"the sidewalls of the narrow tunnel\". today x 426.5 y -80.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, well-in-the-cavern)", "origin": "hand", "space": "space:well-in-the-cavern", "was": [427.0, -80.0, 1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, well-in-the-cavern)", "in": "local", "origin": "hand"}
+		},
 		"mume:13812796": {
 			"local": {"at": [350.0, -34.0, -1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [357.0, -23.0, -1.0]}
 		},
@@ -4420,6 +4424,10 @@
 			"local": {"at": [0.0, 0.0, 0.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): the Hut's rooms in its own frame, entered through a door west of End of the Path 8344, so that they claim no cells of the slope (drawn there as two flying houses) (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:inside-the-hut", "was": [460.0, -59.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
+		"mume:14420947": {
+			"local": {"at": [426.0, -79.5, 1.0], "evidence": "FEAT.776 room scale: its words: \"the great stone walls turn outward to create a truly enormous tunnel\". today x 425.5 y -80.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, well-in-the-cavern)", "origin": "hand", "space": "space:well-in-the-cavern", "was": [426.0, -80.0, 1.0]},
+			"size": {"cells": [1.0, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, well-in-the-cavern)", "in": "local", "origin": "hand"}
+		},
 		"mume:14426783": {
 			"position": {"at": [198.0, -80.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [175.0, -107.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -4655,6 +4663,10 @@
 		"mume:14675025": {
 			"position": {"at": [543.0, -75.0, 0.0], "evidence": "MAPEDIT.1064 (the user, 2026-11-18, at At the Bottom of a Ravine 107792: \"unsqueeze and move this room 1n\"): At the Bottom of a Ravine 107792 a whole cell, half a cell north (543,-75), west of In a Narrow Ravine 107791 (its way east). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [543.0, -72.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1064 (the user, 2026-11-18, at At the Bottom of a Ravine 107792; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand"}
+		},
+		"mume:14683148": {
+			"local": {"at": [423.5, -83.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"This is a significant cavern's westernmost segment\". today x 423.5 y -83.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, well-in-the-cavern)", "origin": "hand", "space": "space:well-in-the-cavern", "was": [424.0, -83.0, 1.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, well-in-the-cavern)", "in": "local", "origin": "hand"}
 		},
 		"mume:14700319": {
 			"position": {"at": [206.0, -94.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [184.0, -123.0, 0.0]},
@@ -8472,6 +8484,10 @@
 		"mume:4535346": {
 			"position": {"at": [376.75, -214.0, 0.0], "evidence": "arrow census A013 (2026-10-10): 21364 squashed into the west half of 20985's cell [377, -214, 0] (as 7515/7516 share (398,-62)) [arrow:A013, squash; removes 4 arrows (20984 east->21364, 20985 west->21364, 21364 east->20985, 21364 west->20984); undo: take the lines tagged arrow:A013 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [377.0, -216.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "arrow census A013 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mume:4539263": {
+			"local": {"at": [429.8125, -84.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"This small, cramped space\". today x 429.5 y -84.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, well-in-the-cavern)", "origin": "hand", "space": "space:well-in-the-cavern", "was": [430.0, -84.0, 1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, well-in-the-cavern)", "in": "local", "origin": "hand"}
 		},
 		"mume:4543070": {
 			"local": {"at": [295.0, -198.0, -1.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [295.0, -197.0, -1.0]}

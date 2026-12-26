@@ -122,7 +122,21 @@
     "15333": 2.6,
     "104292": 2.2,
     "15310": 7.0,
-    "15311": 5.6
+    "15311": 5.6,
+    "118502": 6.0,
+    "118503": 6.0,
+    "118504": 6.0,
+    "118505": 6.0,
+    "118506": 6.0,
+    "118507": 6.0,
+    "118508": 6.0,
+    "118509": 6.0,
+    "118510": 6.0,
+    "118511": 6.0,
+    "118512": 6.0,
+    "118513": 6.0,
+    "118518": 2.6,
+    "123215": 2.6
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -168,7 +182,21 @@
     "15333": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Redhorn Pass Watchtower, the words: \"This is a low room with grey rock walls\". Undo: drop 15333 from ceiling and this line.",
     "104292": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Warg Pen, the words: \"so low, that even smaller orcs cannot enter here unbent\". Undo: drop 104292 from ceiling and this line.",
     "15310": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); An Underground Lake, the words: \"A great underground lake stretches out in the cavern\". Undo: drop 15310 from ceiling and this line.",
-    "15311": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Sleeping Quarters, the words: \"This is a spacious cavern with reddish stone walls\". Undo: drop 15311 from ceiling and this line."
+    "15311": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Sleeping Quarters, the words: \"This is a spacious cavern with reddish stone walls\". Undo: drop 15311 from ceiling and this line.",
+    "118502": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Eastern Edge of the Large Cavern, the words: \"This enormous cavern stretches out to the west\". Undo: drop 118502 from ceiling and this line.",
+    "118503": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Cauldron in the Cavern, the words: \"piled up against the cavern's natural wall\". Undo: drop 118503 from ceiling and this line.",
+    "118504": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Death Pit in the Cavern, the words: \"The southeast portion of the cavern contains a sizable, deep hole\". Undo: drop 118504 from ceiling and this line.",
+    "118505": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Training Grounds in the Cavern, the words: \"On the far southern side of this cavern\". Undo: drop 118505 from ceiling and this line.",
+    "118506": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Slave Cages in the Cavern, the words: \"fixed on the floor at the cavern's centre\". Undo: drop 118506 from ceiling and this line.",
+    "118507": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Well in the Cavern, the words: \"In the midst of this cavern's northern wall\". Undo: drop 118507 from ceiling and this line.",
+    "118508": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Butchery in the Large Cavern, the words: \"in this section of the vast cavern\". Undo: drop 118508 from ceiling and this line.",
+    "118509": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Sleeping Area in the Cavern, the words: \"the enormous stone rock in the middle serves as a table\". Undo: drop 118509 from ceiling and this line.",
+    "118510": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Dome in the Large Cavern, the words: \"The entire cavern has a vaulted ceiling that rises to a cleverly crafted dome\". Undo: drop 118510 from ceiling and this line.",
+    "118511": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Stone Forge in the Cavern, the words: \"the cavern's uneven floor\". Undo: drop 118511 from ceiling and this line.",
+    "118512": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Fireplace in the Corner of the Cavern, the words: \"This dark cavern's ceiling\". Undo: drop 118512 from ceiling and this line.",
+    "118513": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Entrance of a Large Cavern, the words: \"an oculus positioned in the dome's centre to the east\". Undo: drop 118513 from ceiling and this line.",
+    "118518": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Debris filled Tunnel, the words: \"A tunnel that is nearly eight feet high\". Undo: drop 118518 from ceiling and this line.",
+    "123215": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Snaga Pit, the words: \"This small, cramped space\". Undo: drop 123215 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
@@ -198,6 +226,12 @@
       "height": 14.0,
       "hole": 0.0,
       "why": "FEAT.776 (the user, 2026-12-26: \"start work on other orcish places too\"): \"You have entered a high majestic cavehall\" (15317), \"The red rock walls of the cavehall disappear into the darkness high above\" (15318); one vault over the four High Cavehall rooms. Undo: drop this dome."
+    },
+    "the Morruhk hall": {
+      "rooms": ["118502", "118503", "118504", "118505", "118506", "118507", "118508", "118509", "118510", "118511", "118512", "118513"],
+      "height": 20.0,
+      "hole": 4.0,
+      "why": "FEAT.776 (the user, 2026-12-26: \"start work on other orcish places too\"): \"The ceiling of the entire cavern vaults upward to a cleverly designed dome\" (118502), \"an oculus positioned in the dome\" (118513); one vault over the twelve cavern rooms, its oculus 4 wide. Undo: drop this dome."
     }
   },
   "top": 2.6,
