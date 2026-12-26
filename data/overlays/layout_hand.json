@@ -5863,6 +5863,10 @@
 		"mume:16121906": {
 			"local": {"at": [354.0, -24.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -12.0, -4.0]}
 		},
+		"mume:16127988": {
+			"local": {"at": [441.125, -57.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"crowd this small room\". today x 440.5 y -57.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, mine-entrance)", "origin": "hand", "space": "space:mine-entrance", "was": [441.0, -57.0, 0.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mine-entrance)", "in": "local", "origin": "hand"}
+		},
 		"mume:16140467": {
 			"position": {"at": [581.0, -85.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111768 two cells north (581,-85). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [581.0, -87.0, 0.0]}
 		},
@@ -9407,6 +9411,10 @@
 		},
 		"mume:5762737": {
 			"local": {"at": [221.0, -4.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (104201), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894); one cell, no longer a long lane over 221,0..3 (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [221.0, 4.0, 0.0]}
+		},
+		"mume:5773370": {
+			"local": {"at": [442.0, -56.125, 0.0], "evidence": "FEAT.776 room scale: its words: \"The cavern itself is not very large\". today x 441.5 y -56.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, mine-entrance)", "origin": "hand", "space": "space:mine-entrance", "was": [442.0, -56.0, 0.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mine-entrance)", "in": "local", "origin": "hand"}
 		},
 		"mume:5773815": {
 			"hand": [

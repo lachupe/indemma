@@ -6448,10 +6448,10 @@
 		},
 		"mume:16127988": {
 			"hand": [
-				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-4.4, 4.0], "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Storage Room (109559): \"Crates, chests and barrels crowd this small room.\": a barrel. Undo: drop this line"},
-				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-4.6, 2.0], "facing": 30.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Storage Room (109559): \"Crates, chests and barrels crowd this small room.\": another barrel. Undo: drop this line"},
-				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-4.4, -4.0], "facing": 45.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Storage Room (109559): \"Crates, chests and barrels crowd this small room.\": a heap with a chest among the stores. Undo: drop this line"},
-				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [2.6, 4.6], "facing": 20.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Storage Room (109559): \"Crates, chests and barrels crowd this small room.\": a crate. Undo: drop this line"}
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-3.0, 2.6], "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Storage Room (109559): \"Crates, chests and barrels crowd this small room.\": a barrel. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-3.2, 0.8], "facing": 30.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Storage Room (109559): \"Crates, chests and barrels crowd this small room.\": another barrel. Undo: drop this line"},
+				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-3.0, -2.6], "facing": 45.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Storage Room (109559): \"Crates, chests and barrels crowd this small room.\": a heap with a chest among the stores. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [2.6, 3.2], "facing": 20.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Storage Room (109559): \"Crates, chests and barrels crowd this small room.\": a crate. Undo: drop this line"}
 			]
 		},
 		"mume:15577975": {

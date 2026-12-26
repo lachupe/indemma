@@ -10,7 +10,8 @@
       "8147",
       "8148",
       "8149",
-      "8150"
+      "8150",
+      "109552"
     ],
     "rough": [
       "15295",
@@ -58,7 +59,8 @@
     "112196": "FEAT.776 (the user, 2026-12-26); Dark Tunnel, the words: \"A small and narrow tunnel has been delved\". Undo: drop 112196 from finish.rough and this line.",
     "112174": "FEAT.776 (the user, 2026-12-26); Nether Route, the words: \"The walls have been carefully worked to be free of protruding rocks\". Undo: drop 112174 from finish.finished and this line.",
     "112365": "FEAT.776 (the user, 2026-12-26); Hidden Guardpost, the words: \"This large hall is equipped with a table and two beds\". Undo: drop 112365 from finish.finished and this line.",
-    "112176": "FEAT.776 (the user, 2026-12-26); Austere Chamber, the words: \"This room is a nearly perfect cube\". Undo: drop 112176 from finish.finished and this line."
+    "112176": "FEAT.776 (the user, 2026-12-26); Austere Chamber, the words: \"This room is a nearly perfect cube\". Undo: drop 112176 from finish.finished and this line.",
+    "109552": "FEAT.776 (the user, 2026-12-26); Hollow in the Mountain, the words: \"A vast cave opens up inside the mountain, rising more than thirty feet tall\". Undo: drop 109552 from finish.natural and this line."
   },
   "shape": {
     "111213": "circle",
@@ -107,7 +109,8 @@
     "112177": 2.6,
     "112174": 3.0,
     "112176": 4.3,
-    "112178": 4.3
+    "112178": 4.3,
+    "109552": 10.0
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -138,7 +141,8 @@
     "112177": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Atop a Narrow Set of Stairs, the words: \"A low, narrow corridor meets the top of a set of stairs\". Undo: drop 112177 from ceiling and this line.",
     "112174": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Nether Route, the words: \"The walls have been carefully worked to be free of protruding rocks\". Undo: drop 112174 from ceiling and this line.",
     "112176": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Austere Chamber, the words: \"This room is a nearly perfect cube\". Undo: drop 112176 from ceiling and this line.",
-    "112178": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Underground Crossway, the words: \"This junction is wide and tall\". Undo: drop 112178 from ceiling and this line."
+    "112178": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Underground Crossway, the words: \"This junction is wide and tall\". Undo: drop 112178 from ceiling and this line.",
+    "109552": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hollow in the Mountain, the words: \"A vast cave opens up inside the mountain, rising more than thirty feet tall\". Undo: drop 109552 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
