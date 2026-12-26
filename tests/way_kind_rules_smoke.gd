@@ -74,11 +74,11 @@ func run() -> void:
 		check(flagged["kind"] == row[1] and flagged["origin"] == "flag", "a CLIMB exit in %s is a %s by its flag: %s" % [row[0], row[1], flagged])
 	const STEEP: String = "The western side is a sheer cliff."
 	var sided: String = pair(map, "FIELD", "FIELD", STEEP, "", ["DOOR"], "xyzzy")
-	map.rooms[sided]["exits"]["west"] = exit_to(upper_of(sided), [], "")
+	map.room_table.set_exit(sided, "west", exit_to(upper_of(sided), [], ""))
 	var yields: Dictionary = RoomWays.way_of(map, overlay, sided, "up")
 	check(yields["kind"] == "hole" and yields["origin"] == "door", "a level side's sentence yields to the door's name: %s" % yields)
 	var alone: String = pair(map, "FIELD", "FIELD", STEEP)
-	map.rooms[alone]["exits"]["west"] = exit_to(upper_of(alone), [], "")
+	map.room_table.set_exit(alone, "west", exit_to(upper_of(alone), [], ""))
 	var lone: Dictionary = RoomWays.way_of(map, overlay, alone, "up")
 	check(lone["kind"] == "climb" and lone["origin"] == "words", "a level side's sentence still speaks when nothing else does: %s" % lone)
 	var worded: Dictionary = RoomWays.way_of(map, overlay, pair(map, "FOREST", "FOREST", SAID["rope"], "", ["CLIMB"]), "up")

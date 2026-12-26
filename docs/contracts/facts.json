@@ -19885,7 +19885,7 @@
    "guards": [
     "tests/test_city_fillers.py"
    ],
-   "drawn_check": "",
+   "drawn_check": "tests/test_city_fillers.py (the laid house stands inside its cell, is shown with its anchor room, and no side piece reaches into the cell)",
    "ticket": "FEAT.278",
    "state": "open"
   }
