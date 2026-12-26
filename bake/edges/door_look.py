@@ -47,7 +47,8 @@ FURNITURE_PIECES = (
 )
 LEAF_MATERIAL = {"thicket": "growth", "branches": "growth", "log": "growth", "growth": "growth", "boulder": "rock", "heap": "rock",
                  "plug": "rock", "inlay": "rock", "rockdoor": "rock", "burrow": "earth", "cloth": "cloth", "carpet": "cloth"}
-METAL_MATERIALS = ("iron", "metal", "steel", "bronze", "brass", "silver", "copper", "gold")
+IRON_MATERIALS = ("iron", "metal", "steel")
+NON_IRON_READS = re.compile(r"\b(?:wood|wooden|oak|oaken|timber|pine|plank|stone|rock|marble|granite)\b")
 WAY_ONLY_NAMES = "^passage(?:way)?s?$"
 WORD_LEAVES = {"growth": "thicket", "cloth": "cloth", "rock": "boulder"}
 BUILT_LEAVES = ("plank", "kit", "pair", "timber_gate", "slab")
@@ -396,6 +397,18 @@ def cloth_of(name):
     return "hide" if lowered.endswith(("hide", "fur")) else "folded"
 
 
+def contradicts_iron(rows):
+    return any(isinstance(row, dict) and str(row.get("said", "")) == "stated"
+               and NON_IRON_READS.search(str(row.get("material", "")).lower()) is not None for row in rows)
+
+
+def iron_word(rows):
+    if contradicts_iron(rows):
+        return ""
+    return next((str(row.get("material", "")).lower() for row in rows
+                 if isinstance(row, dict) and str(row.get("material", "")).lower() in IRON_MATERIALS), "")
+
+
 def material_of(facts, leaf, by):
     door = facts.get("door", {})
     name = str(door.get("named", "")).lower()
@@ -420,10 +433,9 @@ def material_of(facts, leaf, by):
     if made:
         by["material"] = "the leaf %s" % leaf
         return made
-    said_metal = next((str(row.get("material", "")).lower() for row in facts.get("words", ())
-                       if str(row.get("material", "")).lower() in METAL_MATERIALS), "")
+    said_metal = "" if leaf == "slab" or str(door.get("leaf_said", "")) else iron_word(facts.get("words", ()))
     if said_metal:
-        by["material"] = "a metal in the rooms' words (%s, door_reads)" % said_metal
+        by["material"] = "iron or metal in the rooms' words (%s, door_reads)" % said_metal
         return "iron"
     if leaf in ("slab", "kit", "pair") and (str(kit.get("family", "")) == "natural" or str(door.get("family", "")) == "rock"):
         by["material"] = "a leaf of the wall's natural rock (the face's kit family)"

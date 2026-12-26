@@ -408,17 +408,32 @@ class TheFinishTheWordsName(MadeUpSides):
         self.assertEqual([model["finish"] for model in shown], [[0.5, 0.6, 0.7]] * 2)
         self.assertEqual(self.models(a="tin", secret=True), shown)
 
-    def test_a_shared_metal_finish_applies_to_a_kits_own_leaf_and_to_material_iron(self):
-        shared = dict(KITS, finishes={"iron": [0.38, 0.4, 0.43], "bronze": [0.62, 0.53, 0.4]})
+    def test_a_shared_metal_finish_applies_only_to_iron_metal_steel_without_contradiction(self):
+        shared = dict(KITS, finishes={"iron": [0.38, 0.4, 0.43], "metal": [0.42, 0.44, 0.47], "steel": [0.56, 0.59, 0.63]})
         with mock.patch.object(wall_kits, "table", return_value=shared):
-            for said, mat, expected in (({"a": "iron"}, "iron", [0.38, 0.4, 0.43]),
-                                        ({"b": "bronze"}, "iron", [0.62, 0.53, 0.4]),
+            for said, mat, expected in (({"a": ("iron", "stated")}, "iron", [0.38, 0.4, 0.43]),
+                                        ({"b": ("steel", "stated")}, "iron", [0.56, 0.59, 0.63]),
+                                        ({"a": ("wood", "context"), "b": ("metal", "stated")}, "iron", [0.42, 0.44, 0.47]),
                                         ({}, "iron", [0.38, 0.4, 0.43])):
-                found = lambda step, rid, direction, s=said: {"kind": "door", "look": "", "material": s.get("a" if rid == "1" else "b", ""), "said": "stated"}
+                def found(step, rid, direction, s=said):
+                    val = s.get("a" if rid == "1" else "b", ("", ""))
+                    return {"kind": "door", "look": "", "material": val[0], "said": val[1]}
                 with mock.patch.object(way_sides.doors, "door_read", found):
                     row = self.row(way_kind="door", doorway={"piece": "gate", "of": "gate", "kit": "hall", "opening": SQUARE},
                                    kit_a=WEAR, kit_b=WEAR, door=door(leaf="kit", material=mat))
                 self.assertEqual([row["leaf"]["per_face"][f]["model"]["finish"] for f in ("a", "b")], [expected] * 2, (said, mat))
+            for said in ({"a": ("bronze", "stated")}, {"a": ("silver", "stated")}, {"a": ("brass", "stated")},
+                         {"a": ("copper", "stated")}, {"a": ("gold", "stated")},
+                         {"a": ("wood", "stated"), "b": ("steel", "stated")},
+                         {"a": ("stone", "stated"), "b": ("iron", "stated")}):
+                def found(step, rid, direction, s=said):
+                    val = s.get("a" if rid == "1" else "b", ("", ""))
+                    return {"kind": "door", "look": "", "material": val[0], "said": val[1]}
+                with mock.patch.object(way_sides.doors, "door_read", found):
+                    row = self.row(way_kind="door", doorway={"piece": "gate", "of": "gate", "kit": "hall", "opening": SQUARE},
+                                   kit_a=WEAR, kit_b=WEAR, door=door(leaf="kit", material="timber"))
+                for f in ("a", "b"):
+                    self.assertNotIn("finish", row["leaf"]["per_face"][f]["model"], said)
 
 
 class TheLeafFittedToTheOpening(MadeUpSides):

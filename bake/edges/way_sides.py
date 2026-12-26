@@ -207,13 +207,17 @@ def gate_of(e):
 
 
 def finish_of(step, e, leaf, material=""):
-    finishes = leaf.get("finishes") or wall_kits.finishes()
-    if not finishes:
+    rows = [doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))) for f in FACES]
+    own_finishes = leaf.get("finishes")
+    if own_finishes:
+        said = [str(row.get("material", "")) for row in rows]
+        return next((own_finishes[metal] for metal in said if metal in own_finishes), None)
+    finishes = wall_kits.finishes()
+    if not finishes or door_look.contradicts_iron(rows):
         return None
-    said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
-    found = next((finishes[metal] for metal in said if metal in finishes), None)
-    if found is not None:
-        return found
+    metal = door_look.iron_word(rows)
+    if metal in finishes:
+        return finishes[metal]
     return finishes.get(material) if material else None
 
 

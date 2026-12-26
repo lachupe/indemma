@@ -195,16 +195,33 @@ class TheMaterial(unittest.TestCase):
         self.assertEqual(door_look.of(facts(side_kind="rock", kit=dict(CAVE, kit="orcish")))["material"], "rock")
 
     def test_a_metal_in_the_rooms_words_makes_a_built_leaf_iron(self):
-        for metal in ("iron", "metal", "steel", "bronze", "silver"):
+        for metal in ("iron", "metal", "steel"):
             words_ = [{"kind": "door", "look": "", "material": metal, "said": "stated"}, {}]
             self.assertEqual(door_look.of(facts({"named": "door"}, side_kind="stone", kit=KIT, words=words_))["material"], "iron", metal)
             self.assertEqual(door_look.of(facts({"named": "door"}, side_kind="rock", kit=dict(CAVE, kit="orcish"), words=words_))["material"], "iron", metal)
             self.assertEqual(door_look.of(facts({"named": "door"}, words=words_))["material"], "iron", metal)
 
-    def test_a_doors_own_name_or_natural_leaf_beats_a_metal_in_the_rooms_words(self):
+    def test_other_metals_in_the_rooms_words_are_not_repainted_as_iron(self):
+        for metal in ("bronze", "brass", "copper", "gold", "silver"):
+            words_ = [{"kind": "door", "look": "", "material": metal, "said": "stated"}, {}]
+            self.assertEqual(door_look.of(facts({"named": "door"}, side_kind="stone", kit=KIT, words=words_))["material"], "timber", metal)
+            self.assertEqual(door_look.of(facts({"named": "door"}, words=words_))["material"], "timber", metal)
+
+    def test_explicit_wood_or_stone_on_either_face_beats_iron_in_the_rooms_words(self):
+        for other in ("wood", "oak", "stone", "rock", "wood and iron", "iron-bound wood"):
+            words_ = [{"kind": "door", "look": "", "material": "iron", "said": "stated"},
+                      {"kind": "door", "look": "", "material": other, "said": "stated"}]
+            self.assertEqual(door_look.of(facts({"named": "door"}, side_kind="stone", kit=KIT, words=words_))["material"], "timber", other)
+        context_only = [{"kind": "door", "look": "", "material": "wood", "said": "context"},
+                        {"kind": "door", "look": "", "material": "metal", "said": "stated"}]
+        self.assertEqual(door_look.of(facts({"named": "door"}, side_kind="stone", kit=KIT, words=context_only))["material"], "iron")
+
+    def test_a_doors_own_name_authored_choice_or_natural_leaf_beats_iron_in_the_rooms_words(self):
         words_ = [{"kind": "door", "look": "", "material": "iron", "said": "stated"}, {}]
         self.assertEqual(door_look.of(facts({"named": "oakdoor"}, side_kind="stone", kit=KIT, words=words_))["material"], "timber")
         self.assertEqual(door_look.of(facts({"named": "stonedoor"}, side_kind="stone", kit=KIT, words=words_))["material"], "stone")
+        self.assertEqual(door_look.of(facts({"leaf_said": "plank"}, side_kind="stone", kit=KIT, words=words_))["material"], "timber")
+        self.assertEqual(door_look.of(facts({"family": "wall", "named": "wall", "called": "wall"}, side_kind="stone", kit=KIT, words=words_))["material"], "stone")
         self.assertEqual(door_look.of(facts({"look": "rock"}, words=words_))["material"], "rock")
 
 
