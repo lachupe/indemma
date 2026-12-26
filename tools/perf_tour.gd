@@ -80,6 +80,7 @@ func run() -> void:
 		get_root().get_visible_rect().size])
 	var warmup: ShaderWarmup = app.startup_watch.warmup
 	var rises: SurfaceRises = null
+	warmup.place = place_of
 	if timed_after_start:
 		rises = SurfaceRises.new()
 		if not await start_ended(warmup, rises):

@@ -138,6 +138,18 @@
       "picture": "res://assets/guide/walking_from_above.webp"
     },
     {
+      "id": "finding_your_way",
+      "chapter": "around",
+      "headline": "Find a room, pan the map, travel there",
+      "footer": "Click the search icon beside the minimap to find a room by name. Drag to pan, double click a room to travel, or right click the minimap for Reset view.",
+      "body": [
+        "Double click any mapped room to walk there",
+        "Use the magnifying glass to search rooms and places by name",
+        "Drag to pan the camera; double click the minimap or choose Reset view to return"
+      ],
+      "picture": "res://assets/guide/finding_your_way.webp"
+    },
+    {
       "id": "where_you_are",
       "chapter": "screen",
       "headline": "Left: your frame and the room",
@@ -193,6 +205,18 @@
       "picture": "res://assets/guide/click_on_anyone.webp"
     },
     {
+      "id": "fighting",
+      "chapter": "playing",
+      "headline": "In a fight: strike, flee, and command followers",
+      "footer": "Group frames show your party's health and mana. Ctrl+F1 to Ctrl+F12 order your followers to assist, hit, kill, bash, rescue or stand.",
+      "body": [
+        "F1 kills your target (slot 1); F flees and Shift+F escapes",
+        "Hold Space and left click a room on the minimap to escape in that direction",
+        "Z or Keypad 5 peeks at exits without leaving the fight"
+      ],
+      "picture": "res://assets/guide/fighting.webp"
+    },
+    {
       "id": "the_action_panel",
       "chapter": "playing",
       "headline": "The quick action bar",
@@ -211,7 +235,7 @@
       "footer": "A right click on a slot chooses what it holds. From the command line: #slot 5 bash, or #slot 6 Heal=cast 'cure light' $target.",
       "body": [
         "A slot holds a skill, a spell, a command or one of your aliases",
-        "Slots come without keys. Bind any key you like: #bind 1=#slot 1, or Settings › Client Settings › Bindings",
+        "F1 to F12 press slots 1 to 12 out of the box; rebind any key with #bind 1=#slot 1 or Settings › Client Settings › Bindings",
         "The key belongs to the slot: change what it holds and the key stays"
       ],
       "picture": "res://assets/guide/skills_at_hand.webp"
@@ -229,6 +253,18 @@
       "headline": "Shops, guilds and inns open as windows",
       "footer": "Click a keeper for Trade, Practise or Rent. The window asks MUME and shows the answer; nothing is bought until you press Buy.",
       "picture": "res://assets/guide/keepers_and_teachers.webp"
+    },
+    {
+      "id": "logging_off",
+      "chapter": "playing",
+      "headline": "Rent at an inn to leave safely",
+      "footer": "Click an innkeeper for Rent to see the quote before confirming. Quitting outside an inn drops your gear on the ground.",
+      "body": [
+        "Renting at an inn keeps all worn and carried gear between sessions",
+        "Typing quit outside an inn leaves your gear behind",
+        "Closing the game without renting leaves your character in the world briefly"
+      ],
+      "picture": "res://assets/guide/logging_off.webp"
     },
     {
       "id": "two_keyboards",
@@ -265,6 +301,13 @@
         "Y asks for your target, X for your door, Ctrl+W for your wimpy"
       ],
       "picture": "res://assets/guide/prompting_keys.webp"
+    },
+    {
+      "id": "help_with_keys",
+      "chapter": "keys_client",
+      "headline": "Key hints and the full Keymap",
+      "footer": "Hold Alt any time to see timestamps on the Log and key badges on HUD controls. Shift+/ (or gear menu › Keymap…) opens every binding at a glance.",
+      "picture": "res://assets/guide/help_with_keys.webp"
     },
     {
       "id": "the_built_in_client",
@@ -310,6 +353,39 @@
       "headline": "Every setting can be changed later",
       "footer": "What these pages show chosen is your current setting. Every one of them can be changed from the gear menu › Settings…, whenever you like.",
       "picture": "res://assets/guide/change_it_later.webp"
+    },
+    {
+      "id": "connecting",
+      "chapter": "setup",
+      "headline": "Built-in core, MMapper, or your own client",
+      "footer": "Choose Built-in core or MMapper on the start window or in Settings › Connection & Proxy. You can also let another client connect on localhost:4242 and turn on MMapper _ commands there (both off by default).",
+      "body": [
+        "Built-in core (default): connects straight to MUME over TLS",
+        "Separate MMapper: connects to your local MMapper WebSocket (editable host and port, default 4243)",
+        "Another client: turn on in Connection & Proxy to listen on localhost:4242, with optional MMapper _ commands"
+      ],
+      "picture": "res://assets/guide/connecting.webp"
+    },
+    {
+      "id": "discovery_and_offline",
+      "chapter": "setup",
+      "headline": "Discovery mode and offline exploring",
+      "footer": "Turn on Discovery mode in Settings › Gameplay & Discovery (or Minimap › Map) to hide unvisited places. Offline characters can walk the whole world and change time, weather and snow from gear menu › World.",
+      "picture": "res://assets/guide/discovery_and_offline.webp"
+    },
+    {
+      "id": "sound",
+      "chapter": "setup",
+      "headline": "Sound, music, and your own overrides",
+      "footer": "The speaker on the top-right strip mutes or adjusts audio; full controls live in Settings › Sound & Alerts. Drop custom files into user://sounds to override any sound.",
+      "picture": "res://assets/guide/sound.webp"
+    },
+    {
+      "id": "report_a_problem",
+      "chapter": "setup",
+      "headline": "Spot a map problem? Flag it in place",
+      "footer": "Click the flag on the top-right strip, or type #createticket on the command line. It notes the room you stand in so builders can fix missing doors, walls or descriptions.",
+      "picture": "res://assets/guide/report_a_problem.webp"
     },
     {
       "id": "help_the_map_grow",
