@@ -298,6 +298,7 @@ class Pieces(unittest.TestCase):
 
     def test_windows_only_inherit_fresh_constraint_bytes(self):
         import sqlite3
+
         from bake.shared.store import recording
 
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {cp.ENV: os.path.join(tmp, "owner.sqlite")}):
@@ -319,7 +320,9 @@ class Pieces(unittest.TestCase):
             self.assertIsNone(cp.window_pieces())
 
     def test_overlapping_windows_keep_portals_ridges_and_local_edits(self):
-        from bake.planes import planes_faces as pf, planes_faces_stage as stage, planes_keep
+        from bake.planes import planes_faces as pf
+        from bake.planes import planes_faces_stage as stage
+        from bake.planes import planes_keep
         from bake.shared.surface_resume import unshared
 
         def inputs(floor):
