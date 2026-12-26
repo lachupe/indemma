@@ -19,6 +19,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.shared import grid, map_seed
+from bake.side_pieces import frame_land
 from tools.house_lab import log_houses
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,6 +50,7 @@ WATCH_PLATFORM = np.array([0.52, 0.43, 0.32], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
+GROUND_STEPS = (24, 14, 6)
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -102,7 +104,8 @@ def landmark_sources() -> dict:
     dimensions = {piece: {axis: models[piece][axis] for axis in ("width", "depth", "height")}
                   for piece in LANDMARK_PIECES | {"rustic_barrel"}}
     return {"landmarks": landmarks, "fences": relevant_fences, "dimensions": dimensions,
-            "watchtower": str(watchtower.id)}
+            "watchtower": str(watchtower.id),
+            "watchtower_ground": next(exit.to[0] for exit in watchtower.exits if exit.dir == "down")}
 
 
 def load_frame_land(world_dir: Path) -> dict:
@@ -299,6 +302,17 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
     return {"tris": len(idx) // 3, "min": pmin, "max": pmax}
 
 
+def ground_below_watchtower(fl: dict, rows: dict, tower_id: str, ground_id: str) -> None:
+    tower, ground = list(rows[tower_id]), rows[ground_id]
+    if ground[4] != 0 or tower[4] <= ground[4] or fl["per"] != frame_land.PER:
+        raise ValueError("Ingrove watchtower does not lead down to ground level")
+    ground_rows = {rid: row for rid, row in rows.items() if row[4] == 0}
+    tower[4], tower[5] = ground[4], ground[5]
+    ground_rows[tower_id] = tower
+    land = frame_land.make(ground_rows)
+    fl["heights"] = land.at_points(int(fl["west"]), int(fl["north"]), fl["heights"].shape).astype(np.float64)
+
+
 def load_vale_data(world_dir: Path) -> dict:
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
     rows = edges["frames"]["space:homestead-road"]["rooms"]
@@ -363,6 +377,7 @@ def load_vale_data(world_dir: Path) -> dict:
                               "rect": rect, "size": (dimensions["width"] * factor, dimensions["depth"] * factor, item["height"]),
                               "turn": item["facing"], "anchor": item["anchor"]})
     tower = rows[source["watchtower"]]
+    ground_below_watchtower(fl, rows, source["watchtower"], source["watchtower_ground"])
     watchtower = {"room": source["watchtower"], "centre": ((tower[0] + tower[2] / 2) * CELL, -(tower[1] + tower[3] / 2) * CELL),
                   "storey": tower[4]}
     cage = next(l for l in landmarks if l["piece"] == "vale_bear_cage")
@@ -372,7 +387,7 @@ def load_vale_data(world_dir: Path) -> dict:
                             if edge["kind"] == "closed" and edge["key"] != open_fence
                             for face in ("a", "b") if edge.get(face) == cage["room"]]
 
-    return {
+    data = {
         "houses": houses,
         "landmarks": landmarks,
         "watchtower": watchtower,
@@ -385,13 +400,14 @@ def load_vale_data(world_dir: Path) -> dict:
         "cz": cz,
         "base_floor": base_floor,
     }
+    return with_terrain(data, 0)
 
 
 def town_to_bed(data: dict, tx: float, tz: float) -> tuple[float, float]:
     return (tx - data["cx"]) * data["scale"], (tz - data["cz"]) * data["scale"]
 
 
-def ground_height(data: dict, bx: float, bz: float) -> float:
+def source_ground_height(data: dict, bx: float, bz: float) -> float:
     tx = data["cx"] + bx / data["scale"]
     tz = data["cz"] + bz / data["scale"]
     fl_h, _ = sample_frame_land(data["fl"], tx, tz)
@@ -399,6 +415,48 @@ def ground_height(data: dict, bx: float, bz: float) -> float:
     edge = max(abs(bx), abs(bz))
     fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, edge)
     return max(0.0, raw * fade)
+
+
+def with_terrain(data: dict, lod: int) -> dict:
+    if data.get("terrain_lod") == lod:
+        return data
+    coords = np.linspace(-BED_HALF, BED_HALF, GROUND_STEPS[lod] + 1)
+    heights = np.array([[source_ground_height(data, float(x), float(z)) for x in coords] for z in coords])
+    return {**data, "terrain_lod": lod, "terrain_coords": coords, "terrain_heights": heights}
+
+
+def ground_height(data: dict, bx: float, bz: float) -> float:
+    coords = data["terrain_coords"]
+    heights = data["terrain_heights"]
+    steps = len(coords) - 1
+    step = (coords[-1] - coords[0]) / steps
+    i = max(0, min(steps - 1, math.floor((bx - coords[0]) / step)))
+    j = max(0, min(steps - 1, math.floor((bz - coords[0]) / step)))
+    u = float(np.clip((bx - coords[i]) / step, 0.0, 1.0))
+    v = float(np.clip((bz - coords[j]) / step, 0.0, 1.0))
+    if u + v <= 1:
+        return float(heights[j, i] * (1 - u - v) + heights[j, i + 1] * u + heights[j + 1, i] * v)
+    return float(heights[j + 1, i + 1] * (u + v - 1) + heights[j + 1, i] * (1 - u) + heights[j, i + 1] * (1 - v))
+
+
+def ground_range(data: dict, rect: tuple[float, float, float, float]) -> tuple[float, float]:
+    x0, z0, x1, z1 = rect
+    coords = data["terrain_coords"]
+    xs = [x0, x1, *(x for x in coords if x0 < x < x1)]
+    zs = [z0, z1, *(z for z in coords if z0 < z < z1)]
+    samples = [(x, z) for x in xs for z in zs]
+    for x in (x0, x1):
+        cell = int(np.searchsorted(coords, x, side="right")) - 1
+        cell = min(max(cell, 0), len(coords) - 2)
+        off = coords[cell + 1] - x
+        samples.extend((x, z + off) for z in coords[:-1] if z0 < z + off < z1)
+    for z in (z0, z1):
+        cell = int(np.searchsorted(coords, z, side="right")) - 1
+        cell = min(max(cell, 0), len(coords) - 2)
+        off = coords[cell + 1] - z
+        samples.extend((x + off, z) for x in coords[:-1] if x0 < x + off < x1)
+    heights = [ground_height(data, x, z) for x, z in samples]
+    return min(heights), max(heights)
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
@@ -417,14 +475,14 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
     return np.clip(inside * (1.0 - rim_t) + surround * rim_t, 0.0, 1.0)
 
 
-def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
-    coords = np.linspace(-BED_HALF, BED_HALF, steps + 1)
-    n = steps + 1
-    hs = np.zeros((n, n), dtype=np.float64)
+def add_ground_grid(builder: MeshBuilder, data: dict) -> None:
+    coords = data["terrain_coords"]
+    hs = data["terrain_heights"]
+    n = len(coords)
+    steps = n - 1
     cols = np.zeros((n, n, 3), dtype=np.float64)
     for j in range(n):
         for i in range(n):
-            hs[j, i] = ground_height(data, float(coords[i]), float(coords[j]))
             cols[j, i] = ground_colour(data, float(coords[i]), float(coords[j]))
     norms = np.zeros((n, n, 3), dtype=np.float64)
     step_w = (2.0 * BED_HALF) / steps
@@ -471,8 +529,7 @@ def house_geometry(data: dict, house: dict) -> tuple:
     x0, z0 = town_to_bed(data, a, b)
     x1, z1 = town_to_bed(data, c, d)
     x0, x1, z0, z1 = x0 + .12, x1 - .12, z0 + .12, z1 - .12
-    by = ground_height(data, (x0 + x1) / 2, (z0 + z1) / 2)
-    base = min(by, *(ground_height(data, x, z) for x in (x0, x1) for z in (z0, z1)))
+    base, by = ground_range(data, (x0, z0, x1, z1))
     vertical = upright_scale(data)
     return x0, z0, x1, z1, max(0.0, base - .02), by + house["eave"] * vertical, by + house["ridge"] * vertical, by
 
@@ -549,10 +606,10 @@ def prism(builder: MeshBuilder, x: float, z: float, low: float, high: float, r0:
 def add_watchtower(builder: MeshBuilder, data: dict, lod: int) -> None:
     watch = data["watchtower"]
     x, z = town_to_bed(data, *watch["centre"])
-    by = ground_height(data, x, z)
+    foot, by = ground_range(data, (x - .11, z - .11, x + .11, z + .11))
     tower = by + watch["storey"] * grid.LEVEL_HEIGHT * upright_scale(data)
     sides = 6 if lod < 2 else 4
-    prism(builder, x, z, max(0.0, by - .03), tower + .25, .11, .065, sides, ELM, False)
+    prism(builder, x, z, max(0.0, foot - .03), tower + .25, .11, .065, sides, ELM, False)
     if lod == 2:
         builder.add_fan([np.array([x + .32 * math.cos(math.tau * i / sides), tower, z + .32 * math.sin(math.tau * i / sides)])
                          for i in reversed(range(sides))], WATCH_PLATFORM)
@@ -693,16 +750,34 @@ def add_small_landmark(builder: MeshBuilder, data: dict, item: dict, lod: int) -
             pz = z + a * width / 2
             floor = ground_height(data, x, pz)
             builder.add_box(x - .012, max(0.0, floor - .02), pz - .012, x + .012, by + height, pz + .012, ELM)
+        points = np.linspace(z - width / 2, z + width / 2, (9, 5)[lod])
+        rope_heights = by + height * (.94 - .093 * (1.0 - ((points - z) / (width / 2)) ** 2))
+        rope_colour = np.array([.73, .65, .49])
+        half = .005
+        for i, (a, b) in enumerate(pairwise(points)):
+            y0, y1 = rope_heights[i:i + 2]
+            for side in (-1, 1):
+                face = [np.array([x + side * half, y0 - half, a]), np.array([x + side * half, y0 + half, a]),
+                        np.array([x + side * half, y1 + half, b]), np.array([x + side * half, y1 - half, b])]
+                builder.add_fan(face if side > 0 else face[::-1], rope_colour)
+            builder.add_fan([np.array([x - half, y0 + half, a]), np.array([x - half, y1 + half, b]),
+                             np.array([x + half, y1 + half, b]), np.array([x + half, y0 + half, a])], rope_colour)
         for fraction in (-.29, .02, .30):
-            a = z + fraction * width
-            builder.add_box(x - .008, by + height * .62, a - width * .09,
-                            x + .008, by + height * .95, a + width * .09, np.array([.88, .85, .72]))
+            centre = z + fraction * width
+            lo, hi = centre - width * .09, centre + width * .09
+            ends = [lo, *(p for p in points if lo < p < hi), hi]
+            for a, b in pairwise(ends):
+                y0, y1 = np.interp([a, b], points, rope_heights)
+                face = [np.array([x, y0 - height * .29, a]), np.array([x, y0, a]),
+                        np.array([x, y1, b]), np.array([x, y1 - height * .29, b])]
+                builder.add_fan(face, np.array([.88, .85, .72]))
+                builder.add_fan(face[::-1], np.array([.88, .85, .72]))
 
 
 def build_lod(data: dict, lod: int) -> MeshBuilder:
     b = MeshBuilder()
-    steps = 24 if lod == 0 else (14 if lod == 1 else 6)
-    add_ground_grid(b, data, steps)
+    data = with_terrain(data, lod)
+    add_ground_grid(b, data)
     add_palisade(b, data, lod)
     for house in data["houses"]:
         add_house(b, data, house, lod)
