@@ -201,7 +201,7 @@ func has_posture_control() -> bool:
 	return hero and run.is_valid() and not state.is_empty() and state != AvatarState.DEAD
 
 func state_room() -> float:
-	var chevron: float = CHEVRON_ROOM if has_posture_control() and state != AvatarState.RIDING else 0.0
+	var chevron: float = CHEVRON_ROOM if has_posture_control() else 0.0
 	return state_lead(self, state) + chevron
 
 func place_posture() -> void:
@@ -513,10 +513,9 @@ func draw_posture_mark(baseline: float) -> void:
 	var colour: Color = HudStyle.ink(self, state_token(state))
 	var word_width: float = state_lead(self, state) - STATE_GAP
 	var start: float = _effects_rect.position.x
-	if state != AvatarState.RIDING:
-		var centre := Vector2(start + word_width + CHEVRON_ROOM * 0.6, baseline - 4.0)
-		draw_colored_polygon(PackedVector2Array([centre + Vector2(-3.0, -1.5), centre + Vector2(3.0, -1.5),
-			centre + Vector2(0.0, 2.0)]), colour)
+	var centre := Vector2(start + word_width + CHEVRON_ROOM * 0.6, baseline - 4.0)
+	draw_colored_polygon(PackedVector2Array([centre + Vector2(-3.0, -1.5), centre + Vector2(3.0, -1.5),
+		centre + Vector2(0.0, 2.0)]), colour)
 	if posture.is_hovered():
 		draw_line(Vector2(start, baseline + 2.0), Vector2(start + word_width, baseline + 2.0), colour, 1.0)
 

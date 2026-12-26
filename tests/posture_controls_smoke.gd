@@ -71,6 +71,8 @@ func run() -> void:
 	sent.clear()
 	frame.set_state(AvatarState.RIDING)
 	await settle()
+	check(frame.state_room() > UnitFrame.state_lead(frame, frame.state) and "dismount" in frame.posture.tooltip_text,
+		"riding, a mark and a tooltip say the word dismounts: %s" % frame.posture.tooltip_text)
 	for button: MouseButton in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		await click(frame.posture.get_global_rect().get_center(), button)
 	check(sent == PackedStringArray(["dismount", "dismount"]) and not frame.posture_menu.visible,

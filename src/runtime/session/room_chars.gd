@@ -498,7 +498,6 @@ static func unarmed(mob: Dictionary) -> bool:
 #
 #     the mount   "A pack horse is standing here, ridden by you."    -> the player rides it
 #                 "A hungry warg is standing here, ridden by *an Orc*."
-#                 "A horse of the Rohirrim is standing here, ridden by Gandalf and you."  -> both ride it, Gandalf driving
 #     the rider   "*an Orc* is here, riding a hungry warg."
 #
 # MUME's GMCP also names `riding` and `driving` fields carrying the other one as an id in this room, a name or
@@ -616,7 +615,9 @@ func read_pairs(own: String) -> Dictionary[int, int]:
 	var called: Dictionary[String, Array] = ids_called()
 	var passed: Dictionary[String, int] = {}
 	var named_riders: Dictionary[int, bool] = {}
-	for id: int in words:
+	var by_id: Array = words.keys().filter(func(id: int) -> bool: return words[id]["link"] is int)
+	var by_words: Array = words.keys().filter(func(id: int) -> bool: return not words[id]["link"] is int)
+	for id: int in by_id + by_words:
 		var mount_line: bool = not bool(words[id]["field"]) and not bool(words[id]["rides"])
 		if pairs.has(id) or (ridden.has(id) and not mount_line):
 			continue

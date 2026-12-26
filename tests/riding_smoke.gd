@@ -317,6 +317,29 @@ func pillion_checks() -> void:
 	link.receive('Room.Chars.Remove 1.0')
 	await process_frame
 	check(actor.saddle.mount == horse and seated(actor, horse), "a passenger leaving does not take the player's horse")
+
+	link.receive('Room.Chars.Set [{"desc":"A hungry warg is standing here, ridden by *an Orc*.","flags":[],"id":30.0,' +
+		'"labels":[],"name":"warg","position":"standing","type":"npc"},{"desc":"*an Orc* is here, riding a hungry warg.",' +
+		'"driving":33.0,"flags":[],"id":31.0,"labels":[],"name":"*an Orc*","position":"standing","type":"enemy"},' +
+		'{"desc":"*an Orc* is here, riding a hungry warg.","driving":30.0,"flags":[],"id":32.0,"labels":[],' +
+		'"name":"*an Orc*","position":"standing","type":"enemy"},{"desc":"A hungry warg is standing here, ridden by *an Orc*.",' +
+		'"flags":[],"id":33.0,"labels":[],"name":"warg","position":"standing","type":"npc"}]')
+	var pairs: Dictionary[int, int] = chars.mount_pairs()
+	check(pairs.get(31, -1) == 33 and pairs.get(32, -1) == 30 and pairs.size() == 2,
+		"two orcs with ids for their wargs keep one warg each: %s" % str(pairs))
+
+	link.receive('Room.Chars.Set [{"desc":"A grey mule is standing here, ridden by you.","flags":[],"id":5.0,"labels":[],' +
+		'"name":"mule","position":"standing","type":"npc"},{"desc":"Gandalf is here riding a horse of the Rohirrim.",' +
+		'"driving":2.0,"flags":[],"id":1.0,"labels":[],"name":"Gandalf","position":"standing","type":"npc"},{"desc":' +
+		'"A horse of the Rohirrim is standing here, ridden by Gandalf.","flags":[],"id":2.0,"labels":[],' +
+		'"name":"horse of the Rohirrim","position":"standing","type":"npc"}]')
+	await process_frame
+	link.receive('Room.Chars.Update {"desc":"A horse of the Rohirrim is standing here, ridden by Gandalf and you.","id":2.0}')
+	link.receive('Room.Chars.Update {"desc":"A grey mule is standing here.","id":5.0}')
+	await process_frame
+	horse = occupants.views[2]
+	check(actor.saddle.mount == horse and actor.saddle.seat == 1 and behind(actor, occupants.views[1], horse) > 0.2,
+		"from a mule straight to behind Gandalf, still behind him: seat %d" % actor.saddle.seat)
 	actor.queue_free()
 	occupants.queue_free()
 	chars.free()
