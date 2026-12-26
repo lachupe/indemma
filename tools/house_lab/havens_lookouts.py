@@ -91,7 +91,7 @@ def glass_roof(plan):
         for j in range(nz + 1):
             box(f"glass/mullion-z-{i}-{j}", "glass_frame", "carved_wood", (a, top + .1, -z + j * dz), (dx - beam, .22, beam), "d8d0b9")
         for j in range(nz):
-            box(f"glass/pane-{i}-{j}", "roof_plane", "clear_glass", (a, top + .12, -z + (j + .5) * dz), (dx - beam, .035, dz - beam))
+            box(f"glass/pane-{i}-{j}", "glass_pane", "clear_glass", (a, top + .12, -z + (j + .5) * dz), (dx - beam, .035, dz - beam))
     return {**plan, "clear_ceiling": True, "placements": rows}
 
 

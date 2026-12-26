@@ -241,8 +241,22 @@ class BlockRoofs(unittest.TestCase):
     def test_runs_fit_the_parts_that_are_laid_for_them(self):
         takes = {part: spec for spec in PARTS["pieces"].values() for part in spec.get("takes", [])}
         written = json.loads((ROOT / "data" / "house_kit" / "elven_roofs.json").read_text(encoding="utf-8"))["roofs"].values()
+        for roof in written:
+            if not roof.get("clear_ceiling"):
+                continue
+            width, depth = (size * CELL_UNITS for size in roof["size"])
+            dx, dz = width / round(width / 2), depth / round(depth / 2)
+            spans = {"glass_frame": {(0.14, 0.22, round(depth + 0.14, 4)), (round(dx - 0.14, 4), 0.22, 0.14)},
+                     "glass_pane": {(round(dx - 0.14, 4), 0.035, round(dz - 0.14, 4))}}
+            self.assertEqual({row["part"] for row in roof["placements"]}, set(spans))
+            for row in roof["placements"]:
+                self.assertEqual(row["shape"], "box")
+                self.assertTrue(row["key"].startswith("glass/"))
+            for part, sizes in spans.items():
+                actual = {tuple(row["size"]) for row in roof["placements"] if row["part"] == part and row["shape"] == "box"}
+                self.assertEqual(actual, sizes, part)
         plain = {shape["verge"] for shape in LOOKS["shapes"].values() if "verge" in shape} | {part for look in LOOKS["looks"].values() for part in look.get("dress", {}).get("plain", [])}
-        for rows in [rows for shape in SHAPES for spots in BLOCKS.values() for rows in planned(spots, shape).values()] + [roof["placements"] for roof in written]:
+        for rows in [rows for shape in SHAPES for spots in BLOCKS.values() for rows in planned(spots, shape).values()] + [roof["placements"] for roof in written if not roof.get("clear_ceiling")]:
             for row in rows:
                 if row["shape"] in ("box", "profile") and row["part"] not in plain:
                     low, high = takes[row["part"]]["size"]
