@@ -878,6 +878,13 @@ func erase_view(id: String) -> void:
 	_stale.erase(id)
 	_side_stale.erase(id)
 
+func discard_view(id: String) -> void:
+	var old: MapRoomView = views[id]
+	plans.forget(old)
+	remove_child(old)
+	old.queue_free()
+	erase_view(id)
+
 func replace_view(id: String) -> void:
 	if _side_stale.has(id):
 		rebuilt_for_sides += 1
@@ -904,11 +911,10 @@ func flush_stale() -> void:
 
 func drop_stale_rooms() -> void:
 	var dropped: Array[String] = []
-	for id: String in _stale:
+	for id: String in _stale.keys():
 		if views.has(id):
 			retire(views[id])
-			views.erase(id)
-			views_changed()
+			erase_view(id)
 			dropped.append(id)
 			if _welcomed == id:
 				_welcomed = ""
@@ -1740,10 +1746,7 @@ func rebuild_rooms(ids: Array[String]) -> void:
 		if not views.has(id):
 			hidden.append(id)
 			continue
-		var old: MapRoomView = views[id]
-		remove_child(old)
-		old.queue_free()
-		erase_view(id)
+		discard_view(id)
 		if _welcomed == id:
 			_welcomed = ""
 		create_room(id)
@@ -1785,12 +1788,8 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 			_welcomed = ""
 	else:
 		flush_stale()
-		for id: String in views:
-			guides.forget(id)
-			remove_child(views[id])
-			views[id].queue_free()
-		views.clear()
-		views_changed()
+		for id: String in views.keys():
+			discard_view(id)
 		for roof: MapRoof in roofing.roofs.values():
 			remove_child(roof)
 			roof.queue_free()
