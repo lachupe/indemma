@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "From the stored camera at 1378 no pale torn shard stands on the south-east bank"}
 topic_plan: "self"
 fast_check: "a made-up bank beside a stream channel"
 deep_check: "whole-map count of steps inside one plan cell, before and after"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1773-bank-shards-1226"
+worktree: "mume3d-bf-1773"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1773", "branch": "fix/1773-bank-shards-1226", "started": "2026-12-26T04:17:42Z"}
 ---
 
 # FIX.1773 — Pale straight-edged shards of land on the river bank south-east of 1162
