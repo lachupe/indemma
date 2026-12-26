@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"visual": "The Shire foreground has a fine fruit tree crown with readable branches through zoom"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "far_levels_smoke"
 deep_check: "tree_kit_switch_smoke"
 track: "Improving visuals track"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
+stage: "in-progress"
+branch: "trial/trees-794"
+worktree: "mume3d-trees794"
+stage_note: "Trial only. User: Yes, let's try it with the apple tree and the broad oak. Show me the before and after, and check what it costs us performance wise, particularly on the laptop. Keep working!"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-trees794", "branch": "trial/trees-794", "started": "2026-12-26T02:16:08Z"}
 ---
 
 # FEAT.794 — Shire orchard crowns at Full quality and through zoom, starting with the left apple tree
