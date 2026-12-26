@@ -72,6 +72,7 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"night_troll_cooking_pit": "campfire",
 	"procedural:campfire": "campfire",
 	"single_hearth_stone": "hearth",
+	"bmc_bloomery_furnace": "hearth",
 	"bmh_dwarven_fireplace": "hearth",
 	"next_hut_hearth_fire_pit": "hearth",
 	"procedural:hearth": "hearth",

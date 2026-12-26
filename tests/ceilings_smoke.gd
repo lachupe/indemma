@@ -897,7 +897,14 @@ func crosses(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	var into: Transform3D = into_mesh(view)
 	var a: Vector3 = into * from
 	var b: Vector3 = into * to
-	var probe: Dictionary = probe_of(view.ceiling.mesh)
+	var closing := view.ceiling.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+	for mesh: Mesh in [view.ceiling.mesh, closing.mesh if closing != null else null]:
+		if segment_meets(mesh, a, b):
+			return true
+	return false
+
+func segment_meets(mesh: Mesh, a: Vector3, b: Vector3) -> bool:
+	var probe: Dictionary = probe_of(mesh)
 	var faces: PackedVector3Array = probe["faces"]
 	var seen: Dictionary = {}
 	for x: int in range(floori(minf(a.x, b.x)), floori(maxf(a.x, b.x)) + 1):

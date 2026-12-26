@@ -243,8 +243,10 @@ def side_rules(map_path, folder, overlays=None):
     from bake.cave_shell import shell_members
     from bake.side_pieces import side_frames
     from bake.side_pieces import side_pieces
+    with gzip.open(os.path.join(folder, "rooms.json.gz"), "rt", encoding="utf-8") as handle:
+        facts = json.load(handle)["rooms"]
     shell = shell_members.shell_record(os.path.join(folder, "edges.json.gz"), map_path)
-    result, framed, text = side_pieces.stage(map_path, folder, overlays or os.path.join(ROOT, "data", "overlays"), shell)
+    result, framed, text = side_pieces.stage(map_path, folder, overlays or os.path.join(ROOT, "data", "overlays"), shell, facts=facts)
     failures = {rule: len(rows) for rule, rows in result["failures"].items() if rows}
     return failures, len(side_frames.failures(framed)), text
 

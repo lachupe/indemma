@@ -156,7 +156,7 @@ SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water
               "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8w", hand_receipts.FILE), ("8", "*"), ("8o", "*"),
-                 ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8n", land_place_file.NAME), ("8te", "room_tiles.bin"), ("8ue", floor_pictures_kinds.OUT), ("8ce", side_chunks_kinds.OUT),
+                 ("8i", "*"), ("8x", "*"), ("8f", "*"), *(("8n", name) for name in land_place_file.NAMES), ("8te", "room_tiles.bin"), ("8ue", floor_pictures_kinds.OUT), ("8ce", side_chunks_kinds.OUT),
                  ("8m", map_table.OUT))
 LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "height.bin", "height_fine.bin", "heights.json", "landform_groups.json",
                      "mouth_seats.json", "paint.bin", "paint_classes.bin", "paint_ways.bin", "planes_faces.json", "rock.bin",
@@ -269,11 +269,11 @@ RELEASE_STEPS = {
                writes=verdicts("land") + (("store", "verify.sheet.code"), ("store", "verify.sheet.window"))),
     "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json", split_way.ROOF_WALKS, outer_crowns.TABLE),
                reads=world_files(SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))
-               + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
+               + tuple(("store", kind) for kind in ("shell_room", "shell_frame", "room_fact", hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),
     "7sy": Code(data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(SIDES_VERIFY_FILES), writes=verdicts("sides")),
     "7k": Code(sources=MASONRY, rows=("cave_shell_ways",), entry="bake.cave_shell.step",
-               reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND)),
+               reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND, shell_pieces.PEOPLE)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
     "7ky": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(("cave_shell.bin", "edges.json.gz")), writes=verdicts("caves")),
     "8s": Code(sources=MAP, rows=("way_seat",), entry="bake.ways.seat_pieces", queued=True,
@@ -316,7 +316,7 @@ RELEASE_STEPS = {
                + tuple(("store", kind) for kind in land_drawn.KINDS)),
     "8n": Code(rows=("land_place",), entry="bake.far.land_place",
                reads=tuple(("store", kind) for kind in LAND_DRAWN_KINDS + FAR_RASTER_KINDS + LAYOUT_KINDS + ("land_inputs.tile", "paint.world.tile", secret_walks.KIND)),
-               writes=(land_place_file.NAME,) + tuple(("store", kind) for kind in LAND_PLACE_KINDS)),
+               writes=tuple(land_place_file.NAMES) + tuple(("store", kind) for kind in LAND_PLACE_KINDS)),
     "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.produce",
                reads=ROOM_TILES_READS, writes=ROOM_TILE_PIECES + (("store", room_tiles_kinds.NUMBERS), ("store", room_tiles_kinds.FILE), ("store", room_tiles_kinds.HELD))),
     "8tp": Code(rows=("room_tiles_packed",), entry="bake.room_tiles.packed",

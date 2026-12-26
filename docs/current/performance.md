@@ -199,7 +199,7 @@ rooms' built geometry and grounds, scatter, figures, water, horizon. Towns with 
 
 ### How the land is drawn
 
-The bake draws the land; the game shows it (PERF.216). The near land comes from the place pictures of `land_place.bin`
+The bake draws the land; the game shows it (PERF.216). The near land comes from the place pictures of `land_place.N.bin`
 (`LandPlace`, a ring of tiles round the camera), farther land from the far levels, both with the material layers of
 `land_look.dds` and `land_slope.dds`. Nothing is painted or baked in play. The land's shader is held under 6,000
 instructions (the painter in play was about 82,000). Far levels: 2, 8 and 32 units a texel, three passes each,

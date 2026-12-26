@@ -68,6 +68,12 @@ STAGES = {
 }
 
 
+def mouth_doors(seats):
+    """The doors of mouth_seats.json (`seats`) whose land a cave mouth laid, so no threshold is asked of them. A house front and a small piece
+    (`markers`: a waymark, a thicket) lay land too, and their doors keep their thresholds: one left out gives its ground to the door next to it."""
+    return set(seats.get("laid") or {}) - set(seats.get("buildings") or {}) - set(seats.get("markers") or {})
+
+
 def verify_bands():
     """data/count_bands.json and, over it, the rows only the verify reads (data/verify_bands.json)."""
     shared, own = count_bands.load(), count_bands.load(OWN_BANDS)
@@ -447,7 +453,7 @@ def _verify_fine(folder, pieces, exported=False):
                     seats = json.load(handle)
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
-                mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
+                mouths = mouth_doors(seats)
             from bake.edges.door_sites import game_floors
             decks = {}
             if os.path.exists(os.path.join(folder, "water.json")):
@@ -1307,8 +1313,9 @@ def verify_far_levels(folder, expect, store_file=None):
 def verify_land_place(folder, expect, store_file=None):
     from bake.far import land_place_check, land_place_file
     from bake.shared.store import Store, store_path
-    present = os.path.exists(os.path.join(folder, land_place_file.NAME))
-    expect(present, "place pictures: no %s: the near land has no pictures (python3 -m bake.far.land_place RELEASE)" % land_place_file.NAME, "land_place")
+    gone = [name for name in land_place_file.NAMES if not os.path.exists(os.path.join(folder, name))]
+    present = not gone
+    expect(present, "place pictures: no %s: the near land has no pictures (python3 -m bake.far.land_place RELEASE)" % ", ".join(gone), "land_place")
     if not present:
         return
     store = Store(store_file or store_path(), create=False)

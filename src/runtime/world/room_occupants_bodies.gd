@@ -230,7 +230,7 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 	if view == null:
 		return
 	if "name" in changed or "type" in changed or "labels" in changed:
-		occ.line.forget_sides()
+		occ.line.names_changed()
 	if "name" in changed:
 		# The body is left alone on a rename. MUME relabels the same creature as its state
 		# changes -- a magpie becomes an angry magpie -- and swapping the model for that
