@@ -1,14 +1,16 @@
 """The floor of each outdoor land room that people can stand on (FEAT.768), measured from the ground's heights.
 
-    python3 -m bake.people_floor --out=DIR [--store=FILE]    release step 5p: people_floors.json and its twin, from the piece store
+    python3 -m bake.people_floor --out=DIR [--store=FILE]    release step 8p: people_floors.json and its twin, from the piece store
     floor_of(height, size, floor, stand, ways, limits, deep) -> {"zone", "stand", "unreached", "climbing"} or {"none": why}
 
-The step reads pieces only (the laid land of step 5, the rooms' facts, the map's rooms, the hand's layout) and the hand's play zones. A
-room with a play zone, a bridge and a room of water get no record.
+The step reads pieces only (the laid land of step 5, the rooms' facts, the map's rooms, the game's layout of step 8, the hand's
+layout) and the hand's play zones. A room with a play zone, a bridge and a room of water get no record.
 
-Every place is in the room's own frame as bake/play_zones.py's records: x east, z south of the room's middle, in room units.
-`height(xs, zs)` gives the ground at arrays of places, `size` is the room's (width, depth), `floor` its floor height, `stand` the
-point the figure stands on and `ways` the door points of its exits on the cell's sides.
+The record is in the room's own units as bake/play_zones.py's: x east, z south of the room's middle, 16 across the room as it is drawn,
+whatever its size. The ground is measured in map units over that drawn room (its rectangle times its relief scale). `height(xs, zs)`
+gives the ground at arrays of places in map units from the middle, `size` is the drawn room's (width, depth) in map units, `floor` its
+floor height; `stand`, the point the figure stands on, `ways`, the door points of its exits on the room's sides, and the zone returned
+are in room units.
 
 The room is sampled `step` apart. A sample is walkable where the ground's slope is at most `slope` and it is not `deep` (under more
 water than a figure wades, bake/shared/wading.py), and floor where it is also within `off` of the room's floor; a side no exit leaves
@@ -30,13 +32,16 @@ import zlib
 import numpy as np
 
 from bake.inputs import hand_layers, input_view
-from bake.play_zones import FIGURE_ROOM, area2, edge_distance, hand_records, inside, mask_outline, simple
+from bake.layout import baked_layout
+from bake.play_zones import FIGURE_ROOM, HALF, area2, edge_distance, hand_records, inside, mask_outline, simple
 from bake.shared import game_rows, grid, land_codecs, land_samples, land_surface_pieces, vocab, wading
 from bake.shared.store import Store, store_path
 from bake.shared.world_io import WorldFolder
 from bake.side_plan import closed_sides
+from bake.layout.drawn_rooms import LAYOUT_FIELDS, Laid
 
 FILE = "people_floors.json"
+ROOM_ACROSS = 2 * HALF
 
 Limits = collections.namedtuple("Limits", "off slope step margin way_half tolerance")
 LIMITS = Limits(off=1.5, slope=0.75, step=0.5, margin=1.0, way_half=1.0, tolerance=0.4)
@@ -51,6 +56,9 @@ NORMALS = ((-1, 0), (0, -1), (1, 0), (0, 1))
 
 def floor_of(height, size, floor, stand, ways, limits=LIMITS, deep=None):
     width, depth = size
+    unit = (width / ROOM_ACROSS, depth / ROOM_ACROSS)
+    at = (stand[0] * unit[0], stand[1] * unit[1])
+    ways = [(x * unit[0], z * unit[1]) for x, z in ways]
     nx, nz = max(2, round(width / limits.step)), max(2, round(depth / limits.step))
     dx, dz = width / nx, depth / nz
     xs, zs = np.meshgrid((np.arange(nx) + 0.5) * dx - width / 2, (np.arange(nz) + 0.5) * dz - depth / 2)
@@ -58,7 +66,7 @@ def floor_of(height, size, floor, stand, ways, limits=LIMITS, deep=None):
     wet = np.zeros(xs.shape, bool) if deep is None else deep(xs, zs)
     walkable = (np.hypot(_rise(ground, 1) / dx, _rise(ground, 0) / dz) <= limits.slope) & _clear(xs, zs, size, ways, limits) & ~wet
     level = walkable & (np.abs(ground - floor) <= limits.off)
-    from_stand = np.hypot(xs - stand[0], zs - stand[1])
+    from_stand = np.hypot(xs - at[0], zs - at[1])
     start = np.unravel_index(np.argmin(from_stand), from_stand.shape)
     if not level[start]:
         return {"none": DEEP_STAND if wet[start] else OFF_STAND if walkable[start] else STEEP_STAND}
@@ -75,12 +83,12 @@ def floor_of(height, size, floor, stand, ways, limits=LIMITS, deep=None):
                 piece |= walkable & (np.hypot(xs - xs[j, i], zs - zs[j, i]) <= limits.way_half)
     keep = from_stand <= max(FIGURE_ROOM, float(from_stand[start]))
     mask = _one_outline(piece_of(piece, start), start, keep)
-    zone = None if mask is None else _traced(mask, (dx, dz), size, stand, limits.tolerance)
-    if zone is None:
+    outline = None if mask is None else _traced(mask, (dx, dz), size, unit, stand, limits.tolerance)
+    if outline is None:
         return {"none": CRAMPED}
-    unreached = [k for k, door in enumerate(ways) if not (inside(zone, door) or edge_distance(zone, door) <= limits.way_half)]
-    return {"zone": zone, "stand": (float(stand[0]), float(stand[1])), "unreached": unreached,
-            "climbing": [k for k in climbing if k not in unreached]}
+    unreached = [k for k, door in enumerate(ways) if not (inside(outline, door) or edge_distance(outline, door) <= limits.way_half)]
+    return {"zone": [(round(x / unit[0], 3), round(z / unit[1], 3)) for x, z in outline], "stand": (float(stand[0]), float(stand[1])),
+            "unreached": unreached, "climbing": [k for k in climbing if k not in unreached]}
 
 
 def _rise(ground, axis):
@@ -182,16 +190,17 @@ def _one_outline(mask, start, keep):
         mask = _unpinched(piece_of(mask, start), start)
 
 
-def _traced(mask, cell, size, stand, tolerance):
+def _traced(mask, cell, size, unit, stand, tolerance):
     corners = mask_outline({"rows": ["".join("1" if v else "0" for v in row) for row in mask]})
     raw = [(i * cell[0] - size[0] / 2, j * cell[1] - size[1] / 2) for i, j in corners]
     if area2(raw) < 0:
         raw.reverse()
     for within in (tolerance, tolerance / 2, 0.0):
-        zone = _simplified(raw, within) if within else raw
+        outline = _simplified(raw, within) if within else raw
+        zone = [(round(x / unit[0], 3), round(z / unit[1], 3)) for x, z in outline]
         if (len(zone) >= 3 and area2(zone) > 0 and simple(zone) and inside(zone, stand)
                 and edge_distance(zone, stand) >= FIGURE_ROOM):
-            return [(round(x, 3), round(z, 3)) for x, z in zone]
+            return outline
     return None
 
 
@@ -226,13 +235,21 @@ def ways_of(sides, centre, size):
             seen.add(side)
             nx, nz = NORMALS[side]
             east, north = centre
-            x, z = nx * size[0] / 2, nz * size[1] / 2
+            x, z = nx * HALF, nz * HALF
             if side % 2 == 0:
-                z = -(facts.get("along", north) - north) * grid.CELL_UNITS
+                z = -(facts.get("along", north) - north) * grid.CELL_UNITS * ROOM_ACROSS / size[1]
+                z = max(-HALF, min(HALF, z))
             else:
-                x = (facts.get("along", east) - east) * grid.CELL_UNITS
+                x = (facts.get("along", east) - east) * grid.CELL_UNITS * ROOM_ACROSS / size[0]
+                x = max(-HALF, min(HALF, x))
             ways.append((x, z))
     return ways
+
+
+def drawn_room(laid, reader, rid, seen):
+    west, south, wide, long = laid.drawn(rid, (seen["x"], seen["y"], seen["z"]))[0]
+    scale = (reader.get(baked_layout.GROUND, rid) or {}).get("s", 1.0)
+    return (west + wide / 2, south + long / 2), (wide * scale * grid.CELL_UNITS, long * scale * grid.CELL_UNITS)
 
 
 def records(reader, limits=LIMITS):
@@ -247,6 +264,7 @@ def records(reader, limits=LIMITS):
     heights = world.load("heights.json")["rooms"]
     blocks = closed_sides.blocks_of(heights, box)
     survey = reader.all("room.pm")
+    laid = Laid(baked_layout.read(reader, LAYOUT_FIELDS))
     zoned = hand_records(hand_layers.read("play_zones").get("play_zones") or ())
     water = vocab.terrain("water_and_under")
     out, none = {}, collections.Counter()
@@ -255,8 +273,7 @@ def records(reader, limits=LIMITS):
         if (facts["indoor"] or facts["bridge"] or key in zoned or survey[key]["terrain"] in water or rid not in blocks
                 or "floor" not in heights[rid]):
             continue
-        east, north, wide, long = blocks[rid][:4]
-        size = (wide * grid.CELL_UNITS, long * grid.CELL_UNITS)
+        (east, north), size = drawn_room(laid, reader, rid, survey[key])
 
         def place(xs, zs):
             return east + xs / grid.CELL_UNITS, north - zs / grid.CELL_UNITS

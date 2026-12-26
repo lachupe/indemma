@@ -407,7 +407,6 @@ takes the whole map.
 | `3y` | judges the edges and the doors and stops the bake on a fault | check |
 | `5h` | solves the height of every room and lays the coarse land | room |
 | `5` | lays the land on those heights: water, cliffs, and the floors in the ground (the deck of a room up a tree is a fixed floor and lays no ground: the land under it is the land round it, and the deck stands 2.0 over the highest land under its whole rect and 1.2 over its ladder's lower room, raised once on the finished surface by `bake/land/aloft_deck.py`, joined decks together and from the bottom up, so a ladder that starts on another deck counts that deck's raised floor; the planes stage keeps the land of its cells as the raise measured it, a neighbour's wall in words is not laid in there (a stated non-walked rise beside a deck cell stands in the neighbour's own cell, capped at `blade_census.BLADE_DROP`, and a side only partly along a platform gets the capped form as a whole), and keeps the floors at its ladder's foot; `aloft_decks` checks both heights on the finished files; a building entered off that deck stands on that land, its way in at the deck: `bake/planes/aloft_fronts.py`; a bridge drawn as a model stands `settle.model_floor()` over the rooms below it, the model's hang `walk.under` of `data/props/imported_pieces.json` and the game's seat `MODEL_SEAT` counted, raised by `deck_floor.deck_floor()`, read back by the rule check `deck_headroom`, which counts and names the bridges of `settle.MODEL_KEPT`, each a room with its reason (7.4), left out of both) | tile |
-| `5p` | finds the floor of each outdoor land room that people can stand on, out to its edges, from the final heights (no earlier step can hold it: the heights are final only when `5` has laid them, and `5` takes the whole map) | room |
 | `6e` | answers the sides that step 3 left open because they depend on the land | side |
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |
@@ -423,6 +422,7 @@ takes the whole map.
 | `8s` | seats every way on the finished land and fixes its heights | room |
 | `8w` | writes the ways as one file for the game, and the hand receipts | file |
 | `8` | finds the last place of every space and lays the layout out for the game | space |
+| `8p` | finds the floor of each outdoor land room that people can stand on, out to its edges, from the final heights, over the room as the layout draws it (no earlier step can hold it: `8` decides where a room is drawn and how large) | room |
 | `8o` | lists who draws the ground at every point | cell |
 | `8i` | makes the small pictures that the land shader reads | tile |
 | `8x` | writes the layout as one file for the game | file |

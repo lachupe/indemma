@@ -179,7 +179,6 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
 | 3y | verify of the doors | Python | not timed | store `edge`, `door`, `edge_land` | verdict pieces |
 | 5 | the land | Python, forked tiles | 745 s | store `heights_*`, `fact`, settle, census, `layout_room`, `room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `room_floor`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
-| 5p | people's floor | Python | 90 s on a loaded machine | store `land_surface.land`, `room_fact`, `room.pm`, `entry`; the layout and play zone hand files | `people_floors.json`/`.var` **E** |
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `side_way` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
 | 6w | ways on the land | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | store `land_surface.land`, `land_answer`, rooms, `shell_room`, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
@@ -195,6 +194,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, `heights_report`, 7s's receipt book, the surface piece | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
+| 8p | people's floor | Python | 90 s on a loaded machine | store `land_surface.land`, `room_fact`, `room.pm`, `entry`, baked layout and ground; the layout and play zone hand files | `people_floors.json`/`.var` **E** |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
@@ -456,16 +456,6 @@ the result alone; what hangs on the documents (the letter a side has, whether a 
 **The stage's own work** for all tiles: reading the grids, the keys, pasting, the fold, writing the files, and unpacking every result for the massifs, the cliffs and the census. It is
 for the whole map each run; the log has a line for each part. To see what a tile did step by step: `tools/planes_tile_replay.py`.
 
-### 5p: the floor people stand on
-
-- **Does**: for every outdoor land room, the outline of the ground that people can stand on, reached on foot from the room's
-  middle or the hand's standing spot (`bake/people_floor.py`): slope and step limits, water no deeper than people wade
-  (`bake/shared/wading.py`), and a margin to the edge of the room of at most 1.0 and at most an eighth of the room's size.
-- **Writes**: `people_floors.json`/`.var`, one outline for each room. A room with a play zone, a room with a bridge deck, a
-  water room and an indoor room get none; nor does a room whose stand point is off the floor, under deep water or too steep
-  (the step prints how many). The game keeps such a room's people in today's area.
-- **When**: after 5, the last writer of the land's heights. It reads pieces alone, so it can run again without the land.
-
 ### 6e: the edges on the land
 
 - **Does**: answers the edge table's land questions with this bake's land (`bake/edge_land/transform_edge_land.py`):
@@ -574,6 +564,19 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Why**: where a space stands beside its front room is searched in the layout, never an input of the next bake (BAKE.16); the search reads cells and claims, no land.
 - **Hard part**: the whole map is laid out after any change; `8s` has laid out the same map before (BAKE.119).
 - **Tickets**: FEAT.599 (the port), FEAT.586.
+
+### 8p: the floor people stand on
+
+- **Does**: for every outdoor land room, the outline of the ground that people can stand on, reached on foot from the room's
+  middle or the hand's standing spot (`bake/people_floor.py`): slope and step limits, water no deeper than people wade
+  (`bake/shared/wading.py`), and a margin to the edge of the room of at most 1.0 and at most an eighth of the room's size.
+  The ground is measured in map units over the room as the game draws it (the layout's rectangle times its relief scale).
+- **Writes**: `people_floors.json`/`.var`, one outline for each room, in the room's own units: 16 across, whatever its size. A
+  room with a play zone, a room with a bridge deck, a water room and an indoor room get none; nor does a room whose stand
+  point is off the floor, under deep water or too steep (the step prints how many). The game keeps such a room's people in
+  today's area.
+- **When**: after 8, which decides where each room is drawn and how large; the land's heights are final since 5. It reads
+  pieces alone, so it can run again without the land.
 
 ### 8o, 8i, 8x: what the game reads of the layout and the land
 

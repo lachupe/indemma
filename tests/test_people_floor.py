@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import people_floor
+from bake.layout import baked_layout
 from bake.play_zones import FIGURE_ROOM, area2, edge_distance, inside, simple
 from bake.shared import fineio, godot_variant, land_codecs, land_surface_pieces
 from bake.shared.store import Store
@@ -103,13 +104,35 @@ class PeopleFloorTest(unittest.TestCase):
 
     def test_a_small_room_keeps_an_eighth_of_its_size_clear_not_the_whole_margin(self):
         zone = people_floor.floor_of(flat, (4.0, 4.0), 0.0, (0.0, 0.0), [])["zone"]
-        self.assertEqual((max(x for x, _ in zone), min(x for x, _ in zone)), (1.5, -1.5))
+        self.assertEqual((max(x for x, _ in zone), min(x for x, _ in zone)), (6.0, -6.0))
 
     def test_deep_water_is_not_floor(self):
         found = people_floor.floor_of(flat, SIZE, 0.0, (0.0, 0.0), [], deep=lambda xs, zs: xs > 3)
         self.assertLessEqual(max(x for x, _ in found["zone"]), 3.3)
         self.assertEqual(people_floor.floor_of(flat, SIZE, 0.0, (0.0, 0.0), [], deep=lambda xs, zs: xs < 3),
                          {"none": people_floor.DEEP_STAND})
+
+
+class RoomUnitsTest(unittest.TestCase):
+    HALF_SIZE, ONE_AND_A_HALF, OBLONG = (8.0, 8.0), (24.0, 24.0), (16.0, 8.0)
+
+    def test_a_room_of_any_size_gets_its_zone_in_sixteen_units_across(self):
+        for size in (self.HALF_SIZE, self.ONE_AND_A_HALF, self.OBLONG):
+            with self.subTest(size=size):
+                found = people_floor.floor_of(lambda xs, zs: np.where(xs > size[0] / 4, -6.0, 0.0), size, 0.0, (-4.0, 0.0), [])
+                xs, zs = zip(*found["zone"])
+                self.assertEqual(found["stand"], (-4.0, 0.0))
+                self.assertTrue(inside(found["zone"], (-4.0, 0.0)))
+                self.assertAlmostEqual(max(xs), 4.0, delta=1.0)
+                margin = [min(MARGIN, side / 8) * 16 / side for side in size]
+                self.assertAlmostEqual(min(xs), margin[0] - 8, delta=0.1)
+                self.assertAlmostEqual(max(zs), 8 - margin[1], delta=0.1)
+                self.assertAlmostEqual(min(zs), margin[1] - 8, delta=0.1)
+
+    def test_the_way_points_are_in_room_units(self):
+        open_side = {"targets": [1]}
+        sides = {"found": [open_side, open_side, {}, {}]}
+        self.assertEqual(people_floor.ways_of(sides, (0.0, 0.0), self.OBLONG), [(-8.0, 0.0), (0.0, -8.0)])
 
 
 class WriterTest(unittest.TestCase):
@@ -130,7 +153,24 @@ class WriterTest(unittest.TestCase):
         self.assertTrue(inside(rooms[str(self.FIELD)]["zone"], (0.0, 0.0)))
         self.assertIn(people_floor.DEEP_STAND, said[0])
 
-    def tiny_world(self, store_file):
+    def test_the_record_is_in_the_units_of_the_room_as_it_is_drawn(self):
+        for size, scale in (((0.5, 0.5), 1.0), ((1.5, 1.5), 1.0), ((1.0, 0.5), 1.0), ((1.0, 1.0), 0.5)):
+            with self.subTest(size=size, scale=scale), tempfile.TemporaryDirectory() as folder:
+                store_file = os.path.join(folder, "pieces.sqlite")
+                self.tiny_world(store_file, size, scale)
+                store = Store(store_file, create=False)
+                try:
+                    with mock.patch.object(people_floor, "hand_records", return_value={}):
+                        zone = people_floor.records(store.reader())[0][str(self.FIELD)]["zone"]
+                finally:
+                    store.close()
+                for axis, cells in enumerate(size):
+                    across = cells * scale * 16
+                    reach = 8 - min(MARGIN, across / 8) * 16 / across
+                    self.assertAlmostEqual(max(point[axis] for point in zone), reach, delta=0.1)
+                    self.assertAlmostEqual(min(point[axis] for point in zone), -reach, delta=0.1)
+
+    def tiny_world(self, store_file, size=(1.0, 1.0), scale=1.0):
         land = np.zeros((32, 48), np.float32)
         runs = np.array([[row, 32, 16, 1] for row in range(32)], np.int32)
         water = np.full(32 * 16, 2.0, np.float32)
@@ -150,7 +190,13 @@ class WriterTest(unittest.TestCase):
                 for rid in ids:
                     tx.put("room_fact", str(rid), {"id": rid, "indoor": rid == self.INDOOR, "bridge": rid == self.BRIDGE,
                                                    "sides": {"found": [], "hidden": []}}, "test")
-                    tx.put("room.pm", str(rid), {"terrain": "WATER" if rid == self.WATER else "FIELD"}, "test")
+                    cell = {"x": 4.5 if rid == self.FLOODED else 1, "y": 2, "z": 0}
+                    tx.put("room.pm", str(rid), dict(cell, terrain="WATER" if rid == self.WATER else "FIELD"), "test")
+                layout = {"frames": {"frame_of": {}, "chain": {}}, "places": {"local": {}},
+                          "rects": {"centres": {}, "sizes": {str(self.FIELD): list(size)}, "realised": {}}}
+                baked_layout.put(tx, {"rooms": 0, "room_ids": [], "layout": layout, "meta": {}, "catalogue": {}, "room_rows": {}},
+                                 "test")
+                tx.put("baked_ground", str(self.FIELD), {"s": scale}, "test")
         finally:
             store.close()
 

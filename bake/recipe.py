@@ -155,7 +155,7 @@ COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
 SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "sides.json",
               "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
-                 ("3l", "front_stairs.var"), ("5p", "people_floors.json"), ("5p", "people_floors.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8w", hand_receipts.FILE), ("8", "*"), ("8o", "*"),
+                 ("3l", "front_stairs.var"), ("8p", "people_floors.json"), ("8p", "people_floors.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8w", hand_receipts.FILE), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), *(("8n", name) for name in land_place_file.NAMES), ("8te", "room_tiles.bin"), ("8ue", floor_pictures_kinds.OUT), ("8ce", side_chunks_kinds.OUT),
                  ("8m", map_table.OUT))
 LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "height.bin", "height_fine.bin", "heights.json", "landform_groups.json",
@@ -238,9 +238,6 @@ RELEASE_STEPS = {
     "5": Code(sources=True, entry=WORLD_BAKE, data=(split_way.ROOF_WALKS,),
               reads=SMALL_READS + (("store", transform_people.OUTPUT), ("store", "layout_stair")) + EDGE_READS + ROOM_IDS + tuple(("store", kind) for kind in heights_pieces.KINDS),
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + HANDED_KINDS + surface_resume.STORE_KINDS)),
-    "5p": Code(entry="bake.people_floor", data=tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT) for layer in ("layout", "play_zones")),
-               reads=tuple(("store", kind) for kind in (land_surface_pieces.kind("land"), "room_fact", "room.pm", "entry")),
-               writes=("people_floors.json", "people_floors.var")),
     "6e": Code(sources=MAP, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("store", kind) for kind in transform_edge_land.inputs("land")),
                writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", side_way_pieces.KIND, "edge_land.inputs", "edge_land.code"))),
@@ -294,6 +291,10 @@ RELEASE_STEPS = {
               + (("8w", WAYS_RECORDS), ("8w", "ways.var")) + ROOM_IDS + (("store", "entry"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair"),
                  ("store", "shell_room"), ("store", "shell_frame"), ("store", "side_row")),
               writes=("overlay.var",) + tuple(("store", kind) for kind in LAYOUT_KINDS)),
+    "8p": Code(entry="bake.people_floor", data=tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT) for layer in ("layout", "play_zones")),
+               reads=tuple(("store", kind) for kind in (land_surface_pieces.kind("land"), "room_fact", "room.pm", "entry",
+                                                     *LAYOUT_KINDS)),
+               writes=("people_floors.json", "people_floors.var")),
     "8o": Code(
         entry="bake.ground_owners.ground_owners",
         reads=GROUND_READS + (("store", "baked_layout"), ("store", "baked_ground"), ("store", "baked_room"),

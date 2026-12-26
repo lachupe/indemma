@@ -215,7 +215,7 @@ its own width (`HALF_WIDTH` at its drawn size) in from the edge.
 
 The people's floor (`PeopleFloor`, fact `people.floor`) is for people only: props, trees, cover and furniture keep
 `RoomArea.of()` and `dressing_of()`. In an outdoor land room it is the floor the bake measured
-(`people_floors.json`, [bake step 5p](bake-steps.md)), with the margin already in it. A record whose outline does not
+(`people_floors.json`, [bake step 8p](bake-steps.md)), in the room's own units with the margin already in it. A record whose outline does not
 hold the room's stand point (the road or the hand's spot) is not used. Without a record it is the active area and its
 ways inside nine tenths of the room's drawn size. `FigureFloor.in_middle()` stays today's area, on that floor, and
 `RoomArea.hold_in()` keeps the player in today's area and then on the floor. Bystanders fill today's area and its ways

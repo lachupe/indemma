@@ -219,7 +219,6 @@ mapfile -t command < <(python3 -m bake.recipe heights "--map=$map" "--arda=$arda
 step 5h "the heights of the rooms and the coarse land" "${command[@]}"
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "the land, laid once, and the pieces later steps read of it" "${command[@]}"
-step 5p "the floor of each outdoor room that people can stand on" python3 -m bake.people_floor "--out=$(out_of 5p)"
 step 6e "edges on the land (the edge table's land-dependent sides answered)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested
 step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--map=$map"
 step 6w "the land's layout, then every way end decided on it, as pieces" python3 -m bake.ways.land_ways \
@@ -243,6 +242,7 @@ step 8s "the ground ways seated on the final land (its layout, the ends decided 
   "--map=$map" "--world=$(in_of 8s)"
 step 8w "the game's way records from the pieces, and the hand receipts" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
 step 8 "found land (the placement answers searched on the land, the game's layout into the store)" python3 -m bake.layout.transform_layout step "--map=$map" "--in=$(in_of 8)" "--out=$(out_of 8)"
+step 8p "the floor of each outdoor room that people can stand on" python3 -m bake.people_floor "--out=$(out_of 8p)"
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--in=$(in_of 8o)" "--out=$(out_of 8o)"
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "--in=$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
 step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--out=$(out_of 8x)"

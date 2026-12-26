@@ -1205,6 +1205,8 @@
     "bake.people_floor"
    ],
    "imports": {
+    "bake.layout.baked_layout": "the layout step's interface: the people's floor reads where each room is drawn and its relief scale",
+    "bake.layout.drawn_rooms": "the layout's one answer to the rectangle a room is drawn on (Laid), read by the people's floor",
     "bake.play_zones": "the zone outline geometry, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
    }
   },
@@ -1749,6 +1751,7 @@
   "layout": {
    "modules": [
     "bake.layout.baked_layout",
+    "bake.layout.drawn_rooms",
     "bake.layout.land_layout",
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
