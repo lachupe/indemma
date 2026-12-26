@@ -10,10 +10,10 @@ verification: {"scenario": "way_models_walk_smoke judges the front and the walk 
 topic_plan: "self"
 fast_check: "way_models_walk_smoke"
 deep_check: "test_way_window_gates.py"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "4dd0aab5ce8a 2026-12-26"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 way_models_walk_smoke judges the front and the walk ends at the leaf"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1776 — At 13 house fronts whose door stands to one side the figure walks to the side's middle, up to 5 m beside the door
