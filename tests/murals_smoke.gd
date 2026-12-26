@@ -272,6 +272,13 @@ func check_faded_and_few() -> void:
 	var kept: Dictionary = PropWallArt.first_places({3: 0, 0: 1, 1: 0}, 2)
 	check(kept == {0: 1, 1: 0}, "Few pictures keep the first places in the layout's order: %s" % kept)
 
+func check_reread_amount() -> void:
+	var entry: Dictionary = PropWallArt.wall_art("mume:13057693")
+	var several: Array[Dictionary] = PropWallArt.read_wall_art(entry, [{"prop": "wall_painting", "id": "baked:wall_painting#0",
+		"origin": "reading", "authored": false, "amount": "few", "n": 2, "where": "north and south walls"}])
+	check(several.size() == 1 and not (several[0]["art"] as Dictionary).has("few"),
+		"13353 \"Large murals cover the north and south walls\" is not capped by the reread's amount of several: %s" % [several])
+
 func synthetic_walled_room() -> MapRoomView:
 	var view := MapRoomView.new()
 	view.id = "synthetic_mural"
