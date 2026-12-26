@@ -3218,7 +3218,11 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hunter's Guild (1689, grey-havens), a building: proofreading class A1 (I1), \"airy comfortable house\"; roofed and indoors."
 ,
 			"hand": [
-				{"prop": "column", "pieces": ["havens_hunters_guild_truss"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 5.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): \"Solid wooden beams criss-cross the angled ceiling... wooden columns support the roof. During the day, light streams through the many round skylights.\""}
+				{"prop": "column", "pieces": ["havens_hunters_guild_post"], "anchor": "floor", "at": [-4.6, -4.6], "facing": 0.0, "height": 4.12, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): southwest wooden roof-support column."},
+				{"prop": "column", "pieces": ["havens_hunters_guild_post"], "anchor": "floor", "at": [4.6, -4.6], "facing": 0.0, "height": 4.12, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): southeast wooden roof-support column."},
+				{"prop": "column", "pieces": ["havens_hunters_guild_post"], "anchor": "floor", "at": [-4.6, 4.6], "facing": 0.0, "height": 4.12, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): northwest wooden roof-support column."},
+				{"prop": "column", "pieces": ["havens_hunters_guild_post"], "anchor": "floor", "at": [4.6, 4.6], "facing": 0.0, "height": 4.12, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): northeast wooden roof-support column."},
+				{"prop": "column", "pieces": ["havens_hunters_guild_ceiling"], "anchor": "wall", "side": "south", "along": 0.5, "off": 8.0, "up": 3.98, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): \"Solid wooden beams criss-cross the angled ceiling... During the day, light streams through the many round skylights.\""}
 			]
 		},
 		"mume:3275877": {
