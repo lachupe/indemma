@@ -415,9 +415,9 @@ def derive_variant(catalogue, rid, book=None):
             weight = 3 if source == "name" else 1
             if source == "contents":
                 for line in texts["contents"]:
-                    score += len(list(word_lists.said_present(pattern, line))) * weight
+                    score += len(list(pattern.finditer(line))) * weight
             else:
-                score += len(list(word_lists.said_present(pattern, texts[source]))) * weight
+                score += len(list(pattern.finditer(texts[source]))) * weight
         if score > 0:
             scores[rule["variant"]] = scores.get(rule["variant"], 0) + score
     best, best_score, tied = -1, 0, False

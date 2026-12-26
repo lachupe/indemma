@@ -177,6 +177,8 @@ def denied(text, start, end):
     if "," in gap and not rx("denial.LIST_GOES_ON").search(gap + " " + text[end:]):
         return False
     stop = rx("denial.STOP_WORD")
+    if rx("denial.OF_A_SORT").search(parts[-1]):
+        return False
     return all(len(DENIAL_WORD.findall(part)) <= 3 and not stop.search(part) for part in parts)
 
 

@@ -262,5 +262,6 @@
 	"denial.GONE_AFTER": "(?:\\s+(?:is|are|was|were|has|have|had))?(?:\\s+(?:long|all|now|since))*\\s+(?:gone|absent|no longer (?:here|there))\\b(?!\\s+(?:to|wild)\\b)",
 	"denial.BUT_SOME": "[^.;:!?]{0,40}?\\bexcept\\b",
 	"denial.ONLY_WHILE": "\\b(?:when|once|if|until|after|whenever)\\b[^,.;:!?]*$",
-	"denial.NOT_THE_THING": "(?:on|in|at|of|from|over|under|across|along|through|with|beneath|near|by|the)\\b"
+	"denial.NOT_THE_THING": "(?:on|in|at|of|from|over|under|across|along|through|with|beneath|near|by|the)\\b",
+	"denial.OF_A_SORT": "[a-z](?<!\\ba)(?<!\\ban)(?<!\\bany)(?<!\\bsingle)(?<!\\bsuch)(?![a-z'-])"
 }

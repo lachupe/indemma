@@ -26,6 +26,7 @@ DENIED = (
     ("flowers", "The hills are devoid of any trees or flowers."),
     ("flowers", "There do not seem to be any flowers though."),
     ("rubble", "The floor is surprisingly free of rubble."),
+    ("trees", "The hills are devoid of any trees."),
     ("shelf", "This one does not contain any books."),
 )
 SAID = (
@@ -43,9 +44,12 @@ SAID = (
     ("mushrooms", "No bark is visible in the rare gaps devoid of fungi."),
     ("stumps", "There is no trace except the rare stump."),
     ("columns", "Not a few sturdy log columns are placed about."),
+    ("trees", "No golden trees grow here."),
+    ("trees", "There is a lack of young trees or grass."),
+    ("mushrooms", "There are no large fungi here."),
 )
 MENTION = {"torch": "torch", "flowers": "flower", "rubble": "rubble", "shelf": "book", "mushrooms": "fung", "stumps": "stump",
-           "columns": "column"}
+           "columns": "column", "trees": "tree"}
 
 
 def mention(kind, text):
