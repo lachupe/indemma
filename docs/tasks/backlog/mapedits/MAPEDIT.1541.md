@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1541.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## The user's correction, 2026-12-26
+
+The user: "Bree was not empty, bree only loaded very slowly. So the base of the miniature was there, but not the city". Cause from the code: on main gem.bree is a settlement, SmallTown plans and builds the houses live on a worker (small_town.gd stand/arrive) and the hedge stands before they arrive. integration/seven-towns-1226 replaces it by one ready-made model with three levels (bree_small), which needs no live plan. To check once it is in the game: how long Bree takes to appear from 117097. Not measured yet.
