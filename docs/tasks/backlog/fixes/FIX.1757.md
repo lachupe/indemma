@@ -6,7 +6,6 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing laptop"
-implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1757-1792-fronts-0f35dd"
 worktree: "fix-1757-1792-fronts-0f35dd"
@@ -15,6 +14,8 @@ verification: {"test": "tests/test_auto_display.py: a settlement drawn as its mo
 topic_plan: "self"
 fast_check: "python3 -m unittest tests/test_auto_display.py"
 deep_check: "pictures of 14094 and 117802 from above after the bake"
+implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "4b7821a74a", "verdict": "land", "check": ["test_auto_display.py"], "remaining": "visible only after a bake (3l, 6e, 6w, 8, 8s): pictures of 14094 and 117802; 117802 facing 270 is the user's call; the GDScript copy of this step in tools/found_gd/layout/layout_placement.gd keeps the old rule; Lorien 21821 north is a hand placement (FIX.1783)", "source": "independent review 2026-12-26, run fix-1757-village-on-road-1226-1226-103752-1429831", "topic": {}, "recorded_by": "02145e90-a40a-4b1b-9bf0-f117c511578b"}
 ---
 
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road
@@ -40,3 +41,15 @@ Source: storage/topics/bugfixing-1224b/review-independent-1748.md.
 ## 117802 east
 
 117802 east is not cured and need not be by this fix: its front is a hand placement, data/overlays/layout_hand.json facing 0.0, while the other east town and village fronts face 270. Turning it to 270 is the user's call (MAPEDIT.719); not done here. The proof of this fix is tests/test_auto_display.py test_a_settlement_drawn_as_its_model_on_a_fitted_footprint_is_centred_on_its_way, not way_models_walk_smoke, which passes with the bug. Acceptance at 14094 is visible only after a bake (3l, 6e, 6w, 8, 8s). Another village front stays 8.00 off: Lorien 21821 north, a hand placement (FIX.1783).
+
+## Independent review 2026-12-26 · 4b7821a74a · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: opus
+- day: 2026-12-26
+- sha: 4b7821a74a
+- verdict: land
+- check: test_auto_display.py
+- remaining: visible only after a bake (3l, 6e, 6w, 8, 8s): pictures of 14094 and 117802; 117802 facing 270 is the user's call; the GDScript copy of this step in tools/found_gd/layout/layout_placement.gd keeps the old rule; Lorien 21821 north is a hand placement (FIX.1783)
+- source: independent review 2026-12-26, run fix-1757-village-on-road-1226-1226-103752-1429831
+- recorded_by: 02145e90-a40a-4b1b-9bf0-f117c511578b
