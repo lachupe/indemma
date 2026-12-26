@@ -10,12 +10,12 @@ verification: {"visual": "From the stored camera at 1378 no pale torn shard stan
 topic_plan: "self"
 fast_check: "a made-up bank beside a stream channel"
 deep_check: "whole-map count of steps inside one plan cell, before and after"
-stage: "in-progress"
-branch: "fix/1773-bank-shards-1226"
-worktree: "mume3d-bf-1773"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1773", "branch": "fix/1773-bank-shards-1226", "started": "2026-12-26T04:17:42Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "36a0ea949df7", "verdict": "land", "check": ["test_water_bake.py", "test_water_verdict.py"], "remaining": "landing; bake; look at 1378, 1199 north, 14889 west, 101600 east", "source": "storage/topics/bugfixing-1224b/review-independent-1773.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225j@c3415e17a2"
+worktree: "mume3d-bf-1773"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1773", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T06:00:03Z"}
 ---
 
 # FIX.1773 — Pale straight-edged shards of land on the river bank south-east of 1162
