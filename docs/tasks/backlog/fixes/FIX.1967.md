@@ -5,19 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1548"]
-owner: "loot and room data"
+owner: "Get all, chest place, Halls of Mandos name"
 request_id: "ed60b6cccd3e0d87d4e01934f976c6f1"
 requested_at: "2026-12-26T21:48:37Z"
 verification: {"scenario": "A room's container stands at the same place on every visit"}
 topic_plan: "self"
 fast_check: "containers_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4997c0b4e4d4", "verdict": "land", "check": ["containers_smoke"], "source": "subagent adb9582ba45e81021 final report, 2026-12-27", "topic": {}, "recorded_by": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0"}
+implementers: ["Get all, chest place, Halls of Mandos name", "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
+stage: "handed-over"
 branch: "claude/fix-loot-rooms-1543-1548-1554-106ac8"
 worktree: "fix-loot-rooms-1543-1548-1554-106ac8"
-assignment: {"session": "local_loot", "name": "loot and room data", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-loot-rooms-1543-1548-1554-106ac8", "branch": "claude/fix-loot-rooms-1543-1548-1554-106ac8", "started": "2026-12-26T22:57:29Z"}
-implementers: ["f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4997c0b4e4d4", "verdict": "land", "check": ["containers_smoke"], "source": "subagent adb9582ba45e81021 final report, 2026-12-27", "topic": {}, "recorded_by": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0"}
+assignment: {"session": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "name": "Get all, chest place, Halls of Mandos name", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-loot-rooms-1543-1548-1554-106ac8", "branch": "claude/fix-loot-rooms-1543-1548-1554-106ac8", "started": "2026-12-26T23:31:59Z"}
 ---
 
 # FIX.1967 — crate or checst in a room does not remember its place
