@@ -18,5 +18,17 @@ class RivendellDetailsTest(unittest.TestCase):
         self.assertIn("ale_barrels", readings["mume:8861838"]["suppress"])
 
 
+class GreyHavensDetailsTest(unittest.TestCase):
+    def test_grey_havens_distant_and_stray_prop_suppressions(self):
+        readings = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
+        self.assertIn("boat", readings["mume:11697272"]["suppress"])
+        self.assertIn("boat", readings["mume:8517471"]["suppress"])
+        self.assertIn("statue", readings["mume:15686679"]["suppress"])
+        self.assertIn("anvil", readings["mume:11387321"]["suppress"])
+        self.assertIn("anvil", readings["mume:12322771"]["suppress"])
+        self.assertIn("ale_barrels", readings["mume:2510496"]["suppress"])
+        self.assertIn("ale_barrels", readings["mume:6457160"]["suppress"])
+
+
 if __name__ == "__main__":
     unittest.main()

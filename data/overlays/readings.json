@@ -1410,8 +1410,19 @@
 		},
 		"mume:11697272": {
 			"curated": true,
-			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Aboard the Ferry (at the quay in Forlond) (1711), aboard by its name; Ferry Quay (1661), which it leaves for, lies east of it on MMapper's grid",
+			"suppress": ["boat"],
+			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Aboard the Ferry (at the quay in Forlond) (1711), aboard by its name; Ferry Quay (1661), which it leaves for, lies east of it on MMapper's grid. FEAT.633 (2026-12-26): suppress stray boat prop on top of the ferry deck.",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["north", "south", "west"]}
+		},
+		"mume:8517471": {
+			"curated": true,
+			"suppress": ["boat"],
+			"note": "FEAT.633 (Grey Havens, 2026-12-26): Light Court (1645) is a round stone plaza; \"The quay, lined with boats of all sizes, begins to the south\" refers to the south quay, not a boat on the plaza. Undo: drop this entry"
+		},
+		"mume:15686679": {
+			"curated": true,
+			"suppress": ["statue"],
+			"note": "FEAT.633 (Grey Havens, 2026-12-26): Isolated House (110583) mentions small finely-carved wooden figures on the hearth mantle, not a full-size statue. Undo: drop this entry"
 		},
 		"mume:7810462": {
 			"add": ["bridge:stone@east"],
@@ -2227,7 +2238,8 @@
 		"mume:11387321": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Kevlar's Fine Armour (1634, grey-havens), a building: proofreading class A1 (I1), \"Kevlar's armour shop which specializes\"; roofed and indoors."
+			"suppress": ["anvil"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Kevlar's Fine Armour (1634, grey-havens), a building: proofreading class A1 (I1), \"Kevlar's armour shop which specializes\"; roofed and indoors. FEAT.633 (2026-12-26): forge is in a back room, suppress stray showroom anvil."
 		},
 		"mume:11396600": {
 			"environment": "interior",
@@ -2317,7 +2329,8 @@
 		"mume:12322771": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Faldor's Fine Weapons (1676, grey-havens), a building: proofreading class A1 (I1), \"exit from the small shop\"; roofed and indoors."
+			"suppress": ["anvil"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Faldor's Fine Weapons (1676, grey-havens), a building: proofreading class A1 (I1), \"exit from the small shop\"; roofed and indoors. FEAT.633 (2026-12-26): small showroom for elven weapons, suppress stray anvil."
 		},
 		"mume:12417593": {
 			"add": ["bridge@east"],
@@ -2883,7 +2896,8 @@
 		"mume:2510496": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Fishnet Reception (1768, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
+			"suppress": ["ale_barrels"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Fishnet Reception (1768, grey-havens), a building: proofreading class A1 (I2); roofed and indoors. FEAT.633 (2026-12-26): bar is downstairs, suppress stray ale_barrels."
 		},
 		"mume:2536506": {
 			"environment": "interior",
@@ -3278,7 +3292,8 @@
 		"mume:6457160": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Reception (1675, grey-havens), a building: proofreading class A1 (I1), \"The Inn is downstairs\"; roofed and indoors."
+			"suppress": ["ale_barrels"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Reception (1675, grey-havens), a building: proofreading class A1 (I1), \"The Inn is downstairs\"; roofed and indoors. FEAT.633 (2026-12-26): inn is downstairs, suppress stray ale_barrels."
 		},
 		"mume:6527585": {
 			"environment": "interior",
