@@ -10,12 +10,12 @@ verification: {"scenario": "a closed side underground without a wall at the lowe
 topic_plan: "self"
 fast_check: "tests/test_edges_sides.py"
 deep_check: "tests/test_side_compose.py"
-stage: "in-progress"
-branch: "fix/1778-walls-to-lower-floor-1226"
-worktree: "mume3d-bf-1778"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1778", "branch": "fix/1778-walls-to-lower-floor-1226", "started": "2026-12-26T04:22:47Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "accbe42919c3", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "test_look_ahead on arch at the landing; pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1778.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k@0a2fc6f742"
+worktree: "mume3d-bf-1776"
+stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@0a2fc6f742", "started": "2026-12-26T08:31:51Z"}
 ---
 
 # FIX.1778 — 17 closed sides underground still have no wall at the lower room's floor, and the check of the side pieces passes them
