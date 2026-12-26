@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-26
+
+Left over from FIX.1796 (review 2026-12-26 assumes this ticket). At 60218, 37391, 116613, 123176 and 123174 a built room's footprint lies across the way, so cut_into() at its end (bake/cave_shell/field.py) makes the footprint rock and the wall stands flush at the side, with no end to darken. At 60218, 37391 and 116613 that room is 4.6 to 15.3 away in height, so it should not shut the way; 123176 and 123174: establish what stands there. Wanted: a built room shuts a way only where it stands at the way's height; count over the whole map, before and after; the map test in tests/test_cave_shell_shipped.py stops skipping these five. Details: storage/bugfix-1226/1796-review.md.
