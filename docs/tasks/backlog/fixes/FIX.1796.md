@@ -90,3 +90,7 @@ Map (test_cave_shell_shipped.py): 113 blind ways: 91 end in the dark, 16 have a 
 ## 2026-12-26 red run of the final map test
 
 The final map test run on the code without the fix: 113 blind ways, 91 lit or holed; with it, 0.
+
+## Note 2026-12-26
+
+Lands with fix/bugfixing-laptop-1226b @ f69b1d5c6e0a9aa2193e85bbd62337c72ad71dc4, together with FIX.1892; landing gate passed on that SHA.
