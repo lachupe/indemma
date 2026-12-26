@@ -6,6 +6,7 @@ const HUNG_KINDS: Array[String] = ["lamp", "torch", "vine", "shackles"]
 const HAND: float = 0.1
 const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP, CaveShellMeshes.HIGH]
 const OFF_ROCK: float = 0.02
+const ROOMS_OF_ROCK: int = 16
 const HOLDER_ROOMS: Array[String] = ["5095", "13422", "13424", "17480", "37854", "37969", "38009", "79973", "79990",
 	"102814", "112623", "113024", "113402", "120746", "122411"]
 
@@ -33,6 +34,9 @@ func run() -> void:
 func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var store: TileStore = TileStore.of(catalogue)
 	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
+	var entered: Array[String] = []
+	var jobs: Array[WeakRef] = []
+	var costs: Array[Vector2i] = []
 	for id: String in catalogue.room_table.ids():
 		if CaveRoomField.in_shell(store, id) == null \
 				or not overlay.room_props(catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in HUNG_KINDS):
@@ -42,8 +46,16 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		view.build_map_room(catalogue, overlay, id)
 		MapProps.build(view, catalogue, overlay)
 		check_room(view, catalogue, id, found)
+		var job: CaveWebSeats = CaveWebSeats.of(view)
+		if job != null and job.hung:
+			job.wait_done()
+			entered.append(id)
+			jobs.append(weakref(job))
+			costs.append(Vector2i(job.main_usec, job.work_usec))
+		job = null
 		view.free()
 	CaveWebSeats.finish_all(catalogue)
+	check_let_go(catalogue, overlay, entered, jobs, costs)
 	print("hung pieces in shell rooms: %d rooms, %d pieces, %d with no rock behind them, %d mounts" % [
 		found["rooms"], found["pieces"], (found["bare"] as Array).size(), found["mounts"]])
 	print("no rock behind: %s" % str(found["bare"]))
@@ -55,6 +67,27 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		for case: String in cases:
 			rooms[case.get_slice(" ", 0)] = true
 		check(cases.is_empty(), "No hung piece is %s: %d are, in %d rooms, the first %s" % [key, cases.size(), rooms.size(), str(cases.slice(0, 8))])
+
+func check_let_go(catalogue: MapCatalogue, overlay: MapOverlay, entered: Array[String], jobs: Array[WeakRef], costs: Array[Vector2i]) -> void:
+	var alive: int = jobs.filter(func(job: WeakRef) -> bool: return job.get_ref() != null).size()
+	check(entered.size() > ROOMS_OF_ROCK, "More rooms hang pieces than are kept: %d" % entered.size())
+	check(alive <= ROOMS_OF_ROCK, "Rooms left long ago let their rock go: %d of %d are still held" % [alive, jobs.size()])
+	var last: Dictionary = enter_again(catalogue, overlay, entered.back(), jobs.back())
+	check(bool(last["same"]), "The room just left keeps its rock")
+	var first: Dictionary = enter_again(catalogue, overlay, entered[0], jobs[0])
+	print("rock kept for %d of %d rooms left; %s entered again: main %d us, worker %d us, first entry %d and %d us" % [
+		alive, jobs.size(), entered[0], first["main"], first["worker"], costs[0].x, costs[0].y])
+
+func enter_again(catalogue: MapCatalogue, overlay: MapOverlay, id: String, before: WeakRef) -> Dictionary:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(catalogue, overlay, id)
+	var job: CaveWebSeats = CaveWebSeats.of(view)
+	job.wait_done()
+	var seen: Dictionary = {"same": is_same(job, before.get_ref()), "main": job.main_usec, "worker": job.work_usec}
+	view.free()
+	CaveWebSeats.finish_all(catalogue)
+	return seen
 
 func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
