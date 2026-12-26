@@ -37,7 +37,6 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 	var reached: bool = PropSlots.reaches_way(catalogue, room, holder)
 	for part: Array[Node] in _parts(holder, hung):
 		for way: Vector3 in ways:
-			var extent: AABB = MapProps.extent_of(holder)
 			var by := Vector3.ZERO
 			for step: int in range(STEPS):
 				var next: Vector3 = way * _shift(job, holder, part, way)
@@ -52,7 +51,6 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 					node.set_meta(SHIFT, by)
 				break
 			_move(holder, part, -by)
-			holder.set_meta("extent", extent)
 	_mounts(job, holder, out)
 
 static func _parts(holder: Node3D, hung: Array[Node]) -> Array[Array]:
@@ -94,9 +92,7 @@ static func _move(holder: Node3D, part: Array[Node], by: Vector3) -> void:
 	for child: Node in part:
 		if child is Node3D:
 			(child as Node3D).position += local
-	var extent: AABB = MapProps.extent_of(holder)
-	var after := AABB(extent.position + local, extent.size)
-	holder.set_meta("extent", after if part.size() == holder.get_child_count() else extent.merge(after))
+	holder.set_meta("extent", MapProps.extent_of(holder))
 
 static func _mounts(job: CaveWebSeats, holder: Node3D, out: Vector3) -> void:
 	var plates: Array[Node] = holder.get_children().filter(
