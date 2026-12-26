@@ -102,13 +102,17 @@ func motion_lifetime() -> void:
 	check(not view.moving() and view.position == Vector3.RIGHT and is_equal_approx(view.rotation.y, PI / 2.0),
 		"detached travel and turning place the figure immediately")
 	root.add_child(view)
+	var prior: Array[Tween] = view.get_tree().get_processed_tweens()
 	view.moves.glance(1.0)
 	view.moves.nudge(0.5, 1.0)
-	var glance: Tween = view.moves._glancing
-	var nudge: Tween = view.moves._nudging
-	check(glance != null and glance.is_valid() and nudge != null and nudge.is_valid(), "motion resumes on attachment")
+	var started: Array[Tween] = []
+	for movement: Tween in view.get_tree().get_processed_tweens():
+		if movement not in prior and movement.is_valid() and movement.is_running():
+			started.append(movement)
+	check(started.size() == 2, "glance and nudge both resume on attachment")
 	view.rebody({"model": Silhouettes.path_of("troll")}, "")
-	check(not glance.is_running() and not nudge.is_running(), "the old unpooled body releases its glance and nudge")
+	for movement: Tween in started:
+		check(not movement.is_running(), "the old unpooled body releases its glance and nudge")
 	view.move_path(PackedVector3Array([Vector3.ZERO]), 1.0)
 	view.face_towards(Vector3.BACK)
 	var walk: Tween = view.motion
