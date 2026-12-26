@@ -21,7 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- Only dry rooms open to the sky set the level of a frame's outer land; a cellar, a cave or a river or lake bed lies in its own hollow and never lowers the land on any side. A test holds this rule.
+- The outer land follows the dry room it borders on each side, not one level for the whole frame; only water keeps the frame's low base. A test holds this rule. No frame has more dry rooms lying under the outer land than before, or each is named with its reason.
 - North of Tharbad (space:tharbad) the field runs on level, without the dark zigzag step; the river keeps its cut and its banks inside and out.
 - The far land's level follows the dry border; only the water's strip runs on at the water's level, with no dry sheet over a river or the sea.
 - Every frame whose outer land changes is listed with old and new level; Dunland keeps its slope down to its low open rooms.
