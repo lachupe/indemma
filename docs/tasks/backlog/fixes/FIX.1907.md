@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "117725 east and 117726 east closed from the lower floor up, no side walled twice, counted over the map"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures after the bake"
 ---
 
 # FIX.1907 — Above ground a higher room's wall ends over the lower floor and leaves a see-through strip (117725 east, 117726 east)
