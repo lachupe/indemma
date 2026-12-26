@@ -335,8 +335,7 @@ static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> i
 		return -1
 	return found
 
-static func fenced(catalogue: MapCatalogue, room: String, side: int) -> bool:
-	var fences: Dictionary = JsonFile.fixed(FENCES)
+static func fenced(catalogue: MapCatalogue, room: String, side: int, fences: Dictionary = JsonFile.fixed(FENCES)) -> bool:
 	for edge: String in fences:
 		if TypedRead.num(TypedRead.dict(fences, edge), "height") > 0.0 and fence_side(catalogue, edge, room) == side:
 			return true

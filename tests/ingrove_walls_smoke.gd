@@ -141,7 +141,8 @@ func zero_and_positive_fences() -> void:
 	check(SideKitDraw.stand_fence(tall_holder, pieces, OPEN_EDGE, TILE, map, 2.0), "positive-height fence consumes edge")
 	check(tall_holder.get_child_count() > 0, "positive-height fence builds fence geometry")
 	tall_holder.free()
-	check(not StreetDressing.fenced(map, "road", 0), "street_fences entry with height 0 does not mark side fenced")
+	check(not StreetDressing.fenced(map, "road", 0, {OPEN_EDGE: {"height": 0.0}}), "open boundary leaves the street unfenced")
+	check(StreetDressing.fenced(map, "road", 0, {OPEN_EDGE: {"height": 2.0}}), "raised fence closes the street side")
 
 func hidden_way_concealed_until_learned() -> void:
 	var map := MapCatalogue.new()
