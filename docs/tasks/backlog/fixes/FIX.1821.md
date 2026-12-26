@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY Stage E"
 verification: {"test": "launcher_run_smoke"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "launcher_run_smoke"
 deep_check: "Verify installer locking and update behavior"
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
+stage: "in-progress"
+branch: "fix/agy-e-batch"
+worktree: "mume3d-agy-e-batch"
+stage_note: "Verified failure paths, isolated regression work"
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage E", "machine": "archalpha", "worktree": "mume3d-agy-e-batch", "branch": "fix/agy-e-batch", "started": "2026-12-26T09:30:10Z"}
 ---
 
 # FIX.1821 — Own launcher checks through fetch and retry
