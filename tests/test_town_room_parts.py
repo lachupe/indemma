@@ -16,7 +16,9 @@ from tools.plant_levels import Model
 
 ROOT = Path(__file__).resolve().parents[1]
 MEMOIR, MARQUEE, MAYOR = "mume:13708690", "mume:8414000", "mume:2290925"
-DOORS = {MEMOIR: "south", MARQUEE: "north", MAYOR: "south"}
+SHED, POST = "mume:12865757", "mume:12427992"
+DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east")}
+WALL_FACE = 0.5
 
 
 def read(path: str) -> dict:
@@ -32,8 +34,9 @@ class TownRoomParts(unittest.TestCase):
     def setUp(self) -> None:
         self.pieces = read("data/props/imported_pieces.json")["pieces"]
         self.rooms = read("data/overlays/readings.json")["rooms"]
+        self.kinds = read("data/props/rules.json")["kinds"]
         sizes = read("data/overlays/layout_hand.json")["rooms"]
-        self.cells = {room: sizes[room].get("size", {}).get("cells", [1.0, 1.0]) for room in DOORS}
+        self.cells = {room: sizes.get(room, {}).get("size", {}).get("cells", [1.0, 1.0]) for room in DOORS}
 
     def inside(self, room: str) -> np.ndarray:
         return np.array(self.cells[room]) * parts.CELL / 2 - bree.CORE
@@ -42,6 +45,10 @@ class TownRoomParts(unittest.TestCase):
         spots = vertices(ROOT / self.pieces[line["pieces"][0]]["path"].removeprefix("res://")).astype(float)
         spots *= line["height"] / np.ptp(spots[:, 1])
         spots[:, 1] -= spots[:, 1].min()
+        own = (self.kinds[line["prop"].split(":")[0]].get("pieces") or [{}])[0]
+        lean, x, z = own.get("yaw", 0.0), spots[:, 0].copy(), spots[:, 2].copy()
+        spots[:, 0] = x * math.cos(lean) + z * math.sin(lean) + own.get("dx", 0.0)
+        spots[:, 2] = z * math.cos(lean) - x * math.sin(lean) + own.get("dz", 0.0)
         if line["anchor"] == "wall":
             self.assertEqual(line["side"], "north")
             east, north, facing = (line["along"] - 0.5) * parts.CELL, parts.CELL / 2 - line["off"], 180.0
@@ -72,13 +79,15 @@ class TownRoomParts(unittest.TestCase):
             self.assertEqual(patch_error(self.rooms[room]), "")
 
     def test_everything_stands_in_the_room_and_off_the_way_in(self):
-        for room, door in DOORS.items():
+        for room, doors in DOORS.items():
             half = self.inside(room)
             for line in self.rooms[room]["hand"]:
                 spots = self.placed(room, line)
                 self.assertTrue(np.all(np.abs(spots[:, :2]) <= half + 0.05), line["pieces"])
-                lane = (np.abs(spots[:, 0]) < 1.5) & (spots[:, 1] * (1 if door == "north" else -1) > 1.0)
-                self.assertFalse(lane.any(), line["pieces"])
+                for door in doors:
+                    across, out = {"north": (0, 1), "south": (0, -1), "east": (1, 1)}[door]
+                    lane = (np.abs(spots[:, across]) < 1.5) & (spots[:, 1 - across] * out > 1.0)
+                    self.assertFalse(lane.any(), (line["pieces"], door))
 
     def test_curve_and_canvas_run_from_wall_to_wall(self):
         for room, piece, reach in ((MEMOIR, "town_marble_curve", parts.CURVE), (MARQUEE, "town_canvas_corner", parts.CUT)):
@@ -103,13 +112,23 @@ class TownRoomParts(unittest.TestCase):
 
     def test_the_bed_has_its_head_to_the_wall_and_the_pattern_lies_on_the_boards(self):
         line, = (row for row in self.rooms[MARQUEE]["hand"] if row["pieces"] == ["made_bed_box"])
-        own = read("data/props/rules.json")["kinds"]["bed"]["pieces"][0]
-        spots = self.placed(MARQUEE, {**line, "facing": line["facing"] - math.degrees(own["yaw"])})
+        spots = self.placed(MARQUEE, line)
         self.assertLess(spots[spots[:, 2].argmax(), 1], spots[:, 1].mean())
         pattern, = self.lines(MAYOR, "town_red_pattern")
         boards = parts.CELL / 2 - bree.CORE - 0.034
         self.assertTrue(np.all((pattern[:, 1] < boards) & (pattern[:, 1] > boards - 0.02)))
         self.assertLess(pattern[:, 2].max(), bree.HEAD)
+
+    def test_the_shelters_stand_at_the_city_wall_with_their_doors_to_the_street(self):
+        for room in (SHED, POST):
+            line, = self.rooms[room]["hand"]
+            spots = self.placed(room, line)
+            back = parts.CELL / 2 + spots[:, 0].min()
+            self.assertGreaterEqual(back, WALL_FACE - 0.05, room)
+            self.assertLessEqual(back, bree.CORE + 0.01, room)
+            self.assertAlmostEqual(line["height"], self.pieces[line["pieces"][0]]["height"], places=3)
+        self.assertEqual(self.rooms[SHED]["hand"][0]["facing"], 90.0)
+        self.assertEqual(self.rooms[POST]["hand"][0]["facing"], 180.0)
 
 
 if __name__ == "__main__":

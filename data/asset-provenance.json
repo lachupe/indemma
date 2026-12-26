@@ -33529,7 +33529,7 @@
 			"added": "2026-12-26",
 			"notes": [
 				"72 pieces, 48,314 triangles, 74 to 1,700 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
-				"Four single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand), 3,289 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
+				"Five single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand, coach shed), 5,017 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
 			]
 		},
 		{

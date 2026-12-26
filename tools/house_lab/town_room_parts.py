@@ -24,6 +24,10 @@ CURVE, CUT = 1.6, 5.0
 COURSES, BLOCKS, ARC_STEPS = 7, 3, 4
 PATTERN_WIDE, PATTERN_HIGH, REPEAT, LAYER = 14.0, 1.5, 1.4, 0.003
 FRAME_LONG, FRAME_WIDE, FRAME_HIGH = 3.3, 2.1, 1.75
+SHED_WIDE, SHED_DEEP, SHED_BACK, SHED_FRONT, SHED_EAVE = 6.0, 3.0, 3.95, 3.25, 0.25
+SHED_DOOR, SHED_LINTEL, SHED_FOOT = 2.8, 2.4, 0.4
+WEATHERED, STONE, IRON, SHINGLE = (0.2, 0.15, 0.1), (0.3, 0.29, 0.27), (0.03, 0.03, 0.035), (0.13, 0.11, 0.09)
+BOARD, INK = (0.55, 0.49, 0.36), (0.09, 0.06, 0.05)
 
 
 class Maker:
@@ -49,6 +53,22 @@ class Maker:
             self.smooth([a + p * wide, a + q * wide, b + q * wide, b + p * wide], [p, q, q, p], [shade] * 4)
         for end, way in ((a, -along), (b, along)):
             self.patch([end + w * wide for w in ways], way, shade)
+
+    def shaded(self, tone, spread):
+        by = self.rng.uniform(1.0 - spread, 1.0 + spread)
+        return tuple(c * by for c in tone)
+
+    def block(self, low, high, tone, spread=0.1) -> None:
+        shade = self.shaded(tone, spread)
+        ends = (np.asarray(low, float), np.asarray(high, float))
+        for axis in range(3):
+            across, up = (axis + 1) % 3, (axis + 2) % 3
+            for end in (0, 1):
+                ring = np.empty((4, 3))
+                ring[:, axis] = ends[end][axis]
+                ring[:, across] = [ends[k][across] for k in (0, 1, 1, 0)]
+                ring[:, up] = [ends[k][up] for k in (0, 0, 1, 1)]
+                self.patch(ring, np.eye(3)[axis] * (1 if end else -1), shade)
 
 
 def marble_curve(name: str) -> Maker:
@@ -191,11 +211,96 @@ def hammock_stand(name: str) -> Maker:
     return made
 
 
-PARTS = {"memoir-marble-curve": marble_curve, "marquee-canvas-corner": canvas_corner, "mayor-red-pattern": red_pattern, "marquee-hammock-stand": hammock_stand}
+def coach_shed(name: str) -> Maker:
+    made = Maker(name)
+    half, back, front = SHED_WIDE / 2, -SHED_DEEP / 2, SHED_DEEP / 2
+    door = SHED_DOOR / 2
+
+    def roof(z):
+        return SHED_BACK + (SHED_FRONT - SHED_BACK) * (z - back) / SHED_DEEP
+
+    def planks(a, b, foot, head, lay) -> None:
+        marks = np.linspace(a, b, max(1, round((b - a) / 0.24)) + 1)
+        for u, v in pairwise(marks):
+            lay(u + 0.006, v - 0.006, foot, head, made.rng.uniform(0.0, 0.018))
+
+    def fore(u, v, foot, head, proud) -> None:
+        made.block((u, foot, front - 0.09), (v, head, front - 0.03 + proud), WEATHERED, 0.18)
+
+    for side in (-1, 1):
+        def flank(u, v, foot, _head, proud, side=side) -> None:
+            outer, inner = side * (half - 0.03 + proud), side * (half - 0.09)
+            shade = made.shaded(WEATHERED, 0.18)
+            made.patch([(outer, foot, u), (outer, foot, v), (outer, roof(v), v), (outer, roof(u), u)], (side, 0.0, 0.0), shade)
+            for z, way in ((u, -1.0), (v, 1.0)):
+                made.patch([(inner, foot, z), (outer, foot, z), (outer, roof(z), z), (inner, roof(z), z)], (0.0, 0.0, way), shade)
+
+        planks(back, front - 0.1, SHED_FOOT, 0.0, flank)
+        made.patch([(side * (half - 0.09), SHED_FOOT, back), (side * (half - 0.09), SHED_FOOT, front - 0.1), (side * (half - 0.09), roof(front), front - 0.1), (side * (half - 0.09), SHED_BACK, back)], (side, 0.0, 0.0), IRON)
+        planks(*sorted((side * (door + 0.16), side * (half - 0.09))), SHED_FOOT, SHED_FRONT, fore)
+        made.patch([(side * (door + 0.1), SHED_FOOT, front - 0.08), (side * half, SHED_FOOT, front - 0.08), (side * half, SHED_FRONT, front - 0.08), (side * (door + 0.1), SHED_FRONT, front - 0.08)], (0.0, 0.0, 1.0), IRON)
+        for k in range(6):
+            made.block((side * half - 0.06, 0.0, back + k * 0.5 + 0.005), (side * half + 0.06, SHED_FOOT, back + k * 0.5 + 0.495), STONE)
+        stones = np.linspace(door + 0.16, half + 0.06, 4)
+        for u, v in pairwise(stones):
+            made.block((min(side * u, side * v) + 0.005, 0.0, front - 0.12), (max(side * u, side * v) - 0.005, SHED_FOOT, front + 0.05), STONE)
+        made.block((side * half - 0.09, SHED_FOOT, front - 0.1), (side * half + 0.05, SHED_FRONT, front + 0.04), OAK)
+        made.block((side * (door + 0.08) - 0.09, 0.0, front - 0.1), (side * (door + 0.08) + 0.09, SHED_LINTEL + 0.02, front + 0.06), OAK)
+
+        def leaf(u, v, foot, head, proud) -> None:
+            made.block((u, foot, front - 0.07), (v, head, front - 0.02 + proud * 0.5), WEATHERED, 0.14)
+
+        planks(*sorted((side * 0.012, side * (door - 0.02))), 0.05, SHED_LINTEL, leaf)
+        for y in (0.4, SHED_LINTEL - 0.4):
+            made.block((min(side * 0.25, side * door), y - 0.045, front - 0.012), (max(side * 0.25, side * door), y + 0.045, front + 0.012), IRON)
+        made.block((side * 0.14 - 0.03, 1.05, front - 0.012), (side * 0.14 + 0.03, 1.35, front + 0.03), IRON)
+    made.block((-door - 0.3, SHED_LINTEL, front - 0.1), (door + 0.3, SHED_LINTEL + 0.18, front + 0.08), OAK)
+    planks(-door - 0.16, door + 0.16, SHED_LINTEL + 0.18, SHED_FRONT, fore)
+    made.patch([(-half, SHED_FOOT, back), (half, SHED_FOOT, back), (half, SHED_BACK, back), (-half, SHED_BACK, back)], (0.0, 0.0, -1.0), WEATHERED)
+
+    low, high, face = SHED_LINTEL + 0.22, SHED_FRONT - 0.08, front + 0.035
+    made.block((-1.15, low, front - 0.02), (1.15, high, face), OAK)
+    made.patch([(-1.1, low + 0.04, face + LAYER), (1.1, low + 0.04, face + LAYER), (1.1, high - 0.04, face + LAYER), (-1.1, high - 0.04, face + LAYER)], (0.0, 0.0, 1.0), BOARD)
+
+    def ink(x0, x1, y0, y1, tone=INK) -> None:
+        made.patch([(x0, y0, face + 2 * LAYER), (x1, y0, face + 2 * LAYER), (x1, y1, face + 2 * LAYER), (x0, y1, face + 2 * LAYER)], (0.0, 0.0, 1.0), tone)
+
+    ink(-0.5, 0.5, high - 0.1, high - 0.065, RED)
+    for x in (-0.36, 0.36):
+        ink(x - 0.006, x + 0.006, low + 0.07, high - 0.13)
+    for row in range(4):
+        y = high - 0.17 - row * 0.065
+        for column in (-0.73, 0.0, 0.73):
+            at = column - 0.29
+            while at < column + 0.2:
+                word = made.rng.uniform(0.05, 0.14)
+                ink(at, min(at + word, column + 0.29), y - 0.011, y + 0.011)
+                at += word + 0.035
+
+    slope = unit((0.0, SHED_DEEP, SHED_BACK - SHED_FRONT))
+    rows = np.linspace(back, front + SHED_EAVE, 9)
+    for upper, lower in pairwise(rows):
+        marks = np.linspace(-half - 0.2, half + 0.2, 21)
+        for u, v in pairwise(marks):
+            drop = made.rng.uniform(0.0, 0.05) if lower < rows[-1] else 0.0
+            shade = made.shaded(SHINGLE, 0.22)
+            y0, y1, end = roof(upper) + 0.05, roof(lower + drop) + 0.095, lower + drop
+            made.patch([(u + 0.005, y0, upper), (v - 0.005, y0, upper), (v - 0.005, y1, end), (u + 0.005, y1, end)], slope, shade)
+            made.patch([(u + 0.005, y1, end), (v - 0.005, y1, end), (v - 0.005, y1 - 0.045, end), (u + 0.005, y1 - 0.045, end)], (0.0, 0.0, 1.0), shade)
+    for y, way in ((0.0, -1.0), (0.05, 1.0)):
+        made.patch([(x, roof(z) + y, z) for x, z in ((-half - 0.2, back), (half + 0.2, back), (half + 0.2, rows[-1]), (-half - 0.2, rows[-1]))], slope * way, OAK)
+    for side in (-1, 1):
+        x = side * (half + 0.2)
+        made.patch([(x, roof(back), back), (x, roof(rows[-1]), rows[-1]), (x, roof(rows[-1]) + 0.095, rows[-1]), (x, roof(back) + 0.095, back)], (side, 0.0, 0.0), OAK)
+    return made
+
+
+PARTS = {"memoir-marble-curve": marble_curve, "marquee-canvas-corner": canvas_corner, "mayor-red-pattern": red_pattern, "marquee-hammock-stand": hammock_stand,
+         "tharbad-coach-shed": coach_shed}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Models the single pieces that finish one room in Bree or Fornost (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the single pieces that finish one room in Bree, Fornost or Tharbad (docs/current/house-parts.md)")
     parser.add_argument("--out", default=str(FOLDER))
     out = Path(parser.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)
