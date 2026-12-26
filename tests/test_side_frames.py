@@ -674,6 +674,24 @@ class KitWalls(unittest.TestCase):
         self.assertTrue([p for p in pieces if p.role == "kit_lining" and p.z <= 0.5 and p.z + p.h >= 3.5],
                         sorted({(p.role, round(p.z, 2), round(p.z + p.h, 2)) for p in pieces}))
 
+    def test_a_ways_arch_stands_on_the_floor_it_opens_from_over_the_course_below(self):
+        """FIX.1754: the lowered floors are the walls' own. The arch of a way over a drop stays on the higher floor: read on them it stood alone at
+        the foot of the lower course, its opening over its head unfilled."""
+        table, facts = house_frame(floors={"h0r2": 4.6})
+        rooms = table["frames"][HOUSE]["rooms"]
+        rooms["under"] = rooms["h0r2"][:5] + [0.0] + rooms["h0r2"][6:]
+        facts["under"] = fact("INDOORS")
+        for row in rooms.values():
+            row.append("underground")
+        way = next(e for e in table["edges"] if e["key"] == "h0r1:east|h0r2:west")
+        way.update(kind="opening", doorway={"piece": "gate", "file": "dungeonkit/gate"})
+        framed = laid(table, facts)
+        pieces = kit_pieces(framed)[way["key"]]
+        arch = [p for p in pieces if p.role in ("kit_door", "kit_mouth")]
+        self.assertEqual(len(arch), 1, sorted({p.role for p in pieces}))
+        self.assertAlmostEqual(arch[0].z, 4.6, delta=0.1)
+        self.assertTrue([p for p in pieces if p.role == "kit_wall" and p.z <= 0.5])
+
     def test_a_higher_room_over_a_hall_reads_no_drop_to_the_hall_beside_a_room_on_its_own_floor(self):
         """FIX.1754: a side between two rooms on one floor, each over a hall and on different decks, has no drop: the hall below the lower deck's room
         is not that room's floor (Angmar 102815 east got a course and its door on the hall's floor)."""
