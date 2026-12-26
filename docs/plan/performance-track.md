@@ -98,6 +98,20 @@ connections in two forked children. Measure representative blob sizes, peak memo
 and transaction visibility before changing the reader. Source and timings in
 `<storage>/topics/performance-laptop-1226/agy-sqlite-check.py` and `agy-sqlite-check.txt`.
 
+### What the current traces can resolve
+
+The second run's retained slow frames include 222 marked rest, 135 filling and 20 walk steps
+(excluding relocation frame 3226). Median `walls.lids` time was 0.190 ms at rest and 1.362 ms on
+steps, with a 4.798 ms step maximum. This scope includes surrounding work. Roof updates already
+check for a change in `wall_fade.gd`. Sky inputs also have a change check in `sky_dome.gd`, while
+cloud drift and flashes are continuous. Measure each separately before changing frequency.
+
+The entire `land` scope had a 0.431 ms median at rest and 0.446 ms on steps. It cannot isolate
+shader polling. The 20 recorded steps had median `hud.console` 0.071 ms, maximum 2.364 ms. A simulated
+newline cannot represent the repeated suffix extraction in `console_panel.gd` on long lines.
+Minimap preparation checks cancellation every 64 rooms, then the caller joins the worker.
+Trace reconfiguration during preparation separately from shutdown.
+
 ## Order since 2026-12-22
 
 The user: "I am more interested in runtime speed, ram usually is ok", then "Go on with your plan." Speed comes first, memory where it stalls play:
