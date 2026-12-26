@@ -5414,6 +5414,47 @@
 				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-3.8, 3.0], "facing": 50.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: A Flooded Escape Tunnel (9182): \"there are the remains of old barrels and stands of chests\": a broken stand. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [3.6, -3.2], "facing": 35.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: A Flooded Escape Tunnel (9182): \"there are the remains of old barrels and stands of chests\": a sunken chest. Undo: drop this line"}
 			]
+		},
+		"mume:6185052": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.2, 4.0], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Confluence of Tunnels (8115): \"everything from feces to bones covered with clinging bits of rotting meat has been strewn haphazardly about the area\": goblin filth. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.6, -4.2], "facing": 150.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Confluence of Tunnels (8115): \"everything from feces to bones covered with clinging bits of rotting meat has been strewn haphazardly about the area\": more filth. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [4.2, 3.6], "facing": 60.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Confluence of Tunnels (8115): \"everything from feces to bones covered with clinging bits of rotting meat has been strewn haphazardly about the area\": bones with rotting meat. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-3.6, -3.6], "facing": 210.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Confluence of Tunnels (8115): \"everything from feces to bones covered with clinging bits of rotting meat has been strewn haphazardly about the area\": more rotting bones. Undo: drop this line"}
+			]
+		},
+		"mume:9729715": {
+			"hand": [
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-4.4, 1.6], "facing": 40.0, "height": 0.18, "tint": "none", "evidence": "FEAT.776: A Steep Passage (8116): \"Only the occasional gnawed bone litters the stone floor.\": a gnawed bone. Undo: drop this line"}
+			]
+		},
+		"mume:8419282": {
+			"hand": [
+				{"prop": "altar", "pieces": ["temple_stone_altar"], "anchor": "floor", "at": [0.0, 4.4], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"an altar to darkness rises among the smoke like a throne to Morgoth\": the dark altar on the far side. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.2, -2.8], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"the floor is covered with a stinking litter\": stinking litter. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.2, -3.0], "facing": 120.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"the floor is covered with a stinking litter\": more litter. Undo: drop this line"}
+			]
+		},
+		"mume:2085927": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.4, 2.4], "facing": 80.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": bones at the rear. Undo: drop this line"},
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-4.6, -0.4], "facing": 100.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": a rotting carcass. Undo: drop this line"},
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-3.6, -3.4], "facing": 200.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": another carcass. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [1.8, 3.4], "facing": 0.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"The ground is littered with feces, some fresh, others old.\": fouled ground. Undo: drop this line"}
+			]
+		},
+		"mume:10619066": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.4, 4.2], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Inner Caves (8122): \"It becomes apparent from the filthy clothes and other signs that these caves are the home of the Goblins and were recently occupied.\": filthy clothes left lying. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.4, -4.0], "facing": 170.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Inner Caves (8122): \"It becomes apparent from the filthy clothes and other signs that these caves are the home of the Goblins and were recently occupied.\": more filthy clothes. Undo: drop this line"}
+			]
+		},
+		"mume:12031736": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.0, 3.8], "facing": 30.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Inner Caves (8123): \"an abundance of deer, elk, and elf bones on the floor of the cavern\": bones of the feasts. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [3.8, -3.8], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Inner Caves (8123): \"an abundance of deer, elk, and elf bones on the floor of the cavern\": more feast bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skull_human"], "anchor": "floor", "at": [3.6, 3.4], "facing": 220.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Inner Caves (8123): \"an abundance of deer, elk, and elf bones on the floor of the cavern\": an elf skull. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
