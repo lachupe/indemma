@@ -6,12 +6,13 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-stage: "in-progress"
-branch: "fix/1741-land-over-floor-1225"
-worktree: "mume3d-bf-1741"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1741", "branch": "fix/1741-land-over-floor-1225", "started": "2026-12-25T18:17:13Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b2b6441f6299", "verdict": "hold", "check": ["test_shell_rock.py"], "remaining": "facts.json row and frame_land.py text; bake 7k 7s; pictures of several of the 128 storeys", "source": "storage/topics/bugfixing-1224b/review-independent-1741.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-1741"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1741", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:32:30Z"}
 ---
 
 # FIX.641 — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs
