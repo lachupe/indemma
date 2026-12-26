@@ -716,6 +716,44 @@ class Runner(StepProject, unittest.TestCase):
         self.assertIn("stray.txt", self.log("a"))
         self.assertIn("outside its folder", self.log("a"))
 
+    def test_flat_cache_writes_keep_only_the_two_entry_formats(self):
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one")
+        bad = []
+        for kind in ("bake-arda", "bake-story"):
+            folder = store_paths.cache(kind)
+            nested = os.path.join(folder, "nested")
+            link = os.path.join(folder, "f" * 64 + ".pkl")
+            os.mkdir(nested)
+            os.symlink(self.project, link)
+            bad.extend((nested, link))
+            wrong = ".reads.json" if kind == "bake-arda" else ".code.json"
+            for name in ("extra.pkl", "e" * 64 + ".pkl.9.part", "a" * 64 + wrong):
+                path = os.path.join(folder, name)
+                open(path, "wb").close()
+                bad.append(path)
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.check(self.work, "a")
+        for path in bad:
+            self.assertIn(path, str(caught.exception))
+
+    def test_flat_cache_entries_can_be_published_and_pruned(self):
+        from bake.shared import surface_resume
+        folder = store_paths.cache("bake-story")
+        partial = os.path.join(folder, "d" * 64 + ".parts.json.123456.part")
+        open(partial, "wb").close()
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one")
+        with mock.patch.object(surface_resume, "_alive", return_value=False):
+            surface_resume.save(folder, "a" * 64, {"shifts": b"{}"}, {}, [])
+        self.assertFalse(os.path.exists(partial))
+        for prefix in ("", "pictures-"):
+            for suffix in (".pkl", ".code.json"):
+                open(os.path.join(store_paths.cache("bake-arda"), prefix + "b" * 64 + suffix), "wb").close()
+        step_folders.check(self.work, "a")
+
     def test_a_kind_the_record_says_was_written_counts_though_the_journal_saw_no_change(self):
         step_folders.prepare(self.work, "a", self.command("a"))
         with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
