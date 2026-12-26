@@ -12,10 +12,6 @@ var land: GroundLand = GroundLand.new()
 var _layout: WeakRef = null
 var building_sockets: Dictionary = {}
 var building_approaches: Dictionary = {}
-var _wall_level: Callable
-var _leveled: Dictionary[String, PackedFloat32Array] = {}
-var _leveling: Mutex = Mutex.new()
-var _deciding: bool = false
 var ring0_tiled: bool = false
 var ring0_step: float = 0.5
 
@@ -38,9 +34,6 @@ func frozen() -> GroundHeight:
 	copy.hold(land)
 	copy.building_sockets = building_sockets
 	copy.building_approaches = building_approaches
-	_leveling.lock()
-	copy._leveled = _leveled.duplicate()
-	_leveling.unlock()
 	copy._land_rooms = land_room_ids()
 	copy.ring0_tiled = ring0_tiled
 	copy.ring0_step = ring0_step
@@ -931,25 +924,7 @@ func holes_in(frame: StringName) -> Array[Vector3i]:
 func relief(id: String) -> PackedFloat32Array:
 	if building_approaches.has(id):
 		return building_approaches[id]
-	_leveling.lock()
-	var found: PackedFloat32Array = _leveled[id] if _leveled.has(id) else baked_relief(id) if _deciding else _leveled_relief(id)
-	_leveling.unlock()
-	return found
-
-func level_walls(holding: Callable) -> void:
-	_leveling.lock()
-	_wall_level = holding
-	_leveled.clear()
-	_leveling.unlock()
-
-func _leveled_relief(id: String) -> PackedFloat32Array:
-	var baked: PackedFloat32Array = baked_relief(id)
-	if not _wall_level.is_valid() or not ReliefMaths.built_floor(baked) or baked.size() < ReliefMaths.LIFT_AT + 9:
-		return baked
-	_deciding = true
-	_leveled[id] = _wall_level.call(id, baked)
-	_deciding = false
-	return _leveled[id]
+	return baked_relief(id)
 
 func baked_relief(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):

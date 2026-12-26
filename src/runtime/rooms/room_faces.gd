@@ -32,25 +32,6 @@ static func full_wall(baked: Dictionary, gates: bool) -> bool:
 static func wall_holds_drop(baked: Dictionary, rise: float, gates: bool = false) -> bool:
 	return full_wall(baked, gates) and wall_reach(baked, rise) >= maxf(rise, 0.0) - SidePieces.STANDS_FROM
 
-static func level_on_walls(id: String, relief: PackedFloat32Array, of: WeakRef) -> PackedFloat32Array:
-	var catalogue: MapCatalogue = of.get_ref()
-	if catalogue == null or not catalogue.room_table.has(id):
-		return relief
-	var build := RoomBuild.new(catalogue, null)
-	if build.in_shell(id):
-		return relief
-	var facts: Array[Dictionary] = []
-	var held: Array[int] = []
-	for side: int in range(4):
-		var rise: float = ReliefMaths.side_rise(relief, side)
-		if rise <= SidePieces.STANDS_FROM:
-			continue
-		if facts.is_empty():
-			facts = build.read_sides(id)
-		if wall_holds_drop(facts[side], rise, ReliefMaths.ramped(relief, side)):
-			held.append(side)
-	return relief if held.is_empty() else ReliefMaths.level_sides(relief, held)
-
 static func wall_reach(baked: Dictionary, rise: float) -> float:
 	var reach: float = minf(rise, 0.0)
 	for course: Vector2 in TypedRead.arr(baked, "heights"):
