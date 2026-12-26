@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 worker_size: "small"
 verification: {"scenario": "TestAccountLines and full indemma-libs ctest pass with 0 failures"}
 topic_plan: "self"
 fast_check: "TestAccountLines"
 deep_check: "ctest in indemma-libs"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "fix/account-unicode-names-1226"
+worktree: "mume3d-libs-account-names"
+stage_note: "AccountLines Unicode names and short no-host Delete fix"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-account-names", "branch": "fix/account-unicode-names-1226", "started": "2026-12-26T21:19:34Z"}
 ---
 
 # FIX.1952 — AccountLines drops non-ASCII character names and short no-host Delete columns
