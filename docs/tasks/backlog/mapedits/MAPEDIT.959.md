@@ -165,3 +165,7 @@ Not fixed by FIX.798: on the bake of 12-25 two points 4.4 and 4.9 over the floor
 - remaining: bake; picture 111644 north
 - source: <storage>/topics/mapedits-1226/review-959.md
 - recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
+
+## Picture 2026-12-27
+
+Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>/ticket-shots/mapedits-1227/: gate-959.png, gate-959-in.png: no spike north of 111644; the rock wall stands with its opening behind the branches in the middle, nothing covers the exit north.
