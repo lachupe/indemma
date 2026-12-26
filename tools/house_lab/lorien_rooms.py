@@ -376,7 +376,9 @@ def flet_bench() -> WatertightMesh:
     for x in (-half + 0.18, half - 0.18):
         for side in (-1.0, 1.0):
             mesh.add_tube([at(x * 1.06, 0.0, side * 0.17), at(x, high - 0.05, side * 0.1)], [0.026, 0.034], 6, one(PALE_DARK))
-    mesh.add_tube([at(-half + 0.18, 0.17, 0.0), at(0.0, 0.24, 0.0), at(half - 0.18, 0.17, 0.0)], [0.022] * 3, 6, one(PALE_DARK))
+    for x in (-0.59, 0.59):
+        mesh.add_tube([at(x, 0.17, -0.15), at(x, 0.17, 0.15)], [0.024, 0.024], 6, one(PALE_DARK))
+    mesh.add_tube([at(-0.6, 0.17, 0.0), at(0.0, 0.24, 0.0), at(0.6, 0.17, 0.0)], [0.022] * 3, 6, one(PALE_DARK))
     return mesh
 
 
@@ -391,8 +393,8 @@ def council_chair() -> WatertightMesh:
         mesh.add_tube([at(x, seat - 0.04, 0.25), at(x, 0.7, 0.24), at(x, 0.72, -0.26)], [0.028, 0.03, 0.026], 6, one(PALE))
     for k in range(5):
         x = (k - 2) * 0.095
-        mesh.add_box(x - 0.022, seat + 0.02, -0.3, x + 0.022, high - 0.12 - 0.05 * abs(k - 2), -0.275, PALE, PALE)
-    mesh.add_octa_cluster(at(0.0, high - 0.16, -0.27), 0.06, 0.09, 0.02, SILVER_BRIGHT)
+        mesh.add_box(x - 0.022, seat - 0.02, -0.32, x + 0.022, high - 0.03 - 0.075 * abs(k - 2), -0.265, PALE, PALE)
+    mesh.add_octa_cluster(at(0.0, high - 0.16, -0.262), 0.06, 0.09, 0.02, SILVER_BRIGHT)
     return mesh
 
 
@@ -428,40 +430,48 @@ def reading_table() -> WatertightMesh:
     for x in (-half + 0.16, half - 0.16):
         for side in (-1.0, 1.0):
             mesh.add_tube([at(x, 0.0, side * 0.36), at(x, 0.36, side * 0.26), at(x, high - 0.05, side * 0.37)], [0.034, 0.04, 0.034], 6, one(PALE_DARK))
-    mesh.add_box(-half + 0.16, 0.3, -0.025, half - 0.16, 0.37, 0.025, PALE_DARK, PALE)
+    for x in (-half + 0.16, half - 0.16):
+        mesh.add_box(x - 0.03, 0.3, -0.29, x + 0.03, 0.37, 0.29, PALE_DARK, PALE)
+    mesh.add_box(-half + 0.15, 0.31, -0.025, half - 0.15, 0.36, 0.025, PALE_DARK, PALE)
     for x, turn, tone in ((-0.42, 1.0, BOOKS[0]), (0.34, -1.0, BOOKS[2])):
         mesh.add_box(x - 0.24, high, -0.17, x + 0.24, high + 0.015, 0.17, tone, tone)
         for side in (-1.0, 1.0):
             low, top = sorted((x + side * 0.01, x + side * 0.22))
             mesh.add_box(low, high + 0.015, -0.15, top, high + 0.04 + 0.006 * turn * side, 0.15, PARCHMENT, PARCHMENT)
     for k, (tall, tone) in enumerate(((0.07, BOOKS[3]), (0.06, BOOKS[1]), (0.05, BOOKS[4]))):
-        low = high + sum((0.07, 0.06, 0.05)[:k])
-        mesh.add_box(-0.05 + 0.01 * k, low, 0.16 - 0.36, 0.13 - 0.01 * k, low + tall - 0.004, 0.4 - 0.34, tone, tone)
+        low = high - 0.002 + sum((0.07, 0.06, 0.05)[:k])
+        mesh.add_box(-0.05 + 0.01 * k, low, 0.16 - 0.36, 0.13 - 0.01 * k, low + tall + 0.002, 0.4 - 0.34, tone, tone)
     return mesh
 
 
-def rope_span() -> WatertightMesh:
+SPAN = 3.0
+
+
+def rope_planks() -> WatertightMesh:
     mesh, rng = WatertightMesh(), random.Random("rope-span")
-    wide, long = 1.5, 3.0
-    count = 13
+    wide, count = 1.35, 13
     for k in range(count):
-        z = -long / 2 + long * (k + 0.5) / count
+        z = -SPAN / 2 + SPAN * (k + 0.5) / count
         tone = WOOD[k % 3] * rng.uniform(0.93, 1.05)
         slip = rng.uniform(-0.05, 0.05)
-        mesh.add_box(-wide + 0.08 + slip, 0.02, z - 0.1, wide - 0.08 + slip, 0.06, z + 0.095, tone * 0.8, tone)
-    for side in (-1.0, 1.0):
-        x = side * wide
-        mesh.add_tube([at(x * 0.93, 0.03, -long / 2), at(x * 0.93, 0.03, long / 2)], [0.03, 0.03], 6, one(CORD))
-        for z in (-long / 2 + 0.08, long / 2 - 0.08):
-            mesh.add_tube([at(x, 0.0, z), at(x, 1.18, z)], [0.065, 0.055], 8, one(BARK[1]))
-            mesh.add_octa_cluster(at(x, 1.22, z), 0.06, 0.08, 0.06, SILVER)
-            for y in (0.58, 1.06):
-                turned(mesh, x, z, [(0.078, y - 0.03), (0.078, y + 0.05)], 8, one(CORD))
-        ropes = [[at(x, high - drop * math.sin(math.pi * t), (t - 0.5) * (long - 0.16)) for t in np.linspace(0.0, 1.0, 9)] for high, drop in ((1.08, 0.2), (0.6, 0.14))]
-        for rope in ropes:
-            mesh.add_tube(rope, [0.022] * 9, 6, one(CORD))
-        for k in range(1, 8):
-            mesh.add_tube([at(x * 0.93, 0.04, ropes[0][k][2]), ropes[0][k]], [0.011, 0.011], 4, one(CORD))
+        mesh.add_box(-wide + slip, 0.0, z - 0.1, wide + slip, 0.06, z + 0.095, tone * 0.8, tone)
+    for x in (-1.325, 1.325):
+        mesh.add_tube([at(x, 0.03, -SPAN / 2), at(x, 0.03, SPAN / 2)], [0.03, 0.03], 6, one(CORD))
+    return mesh
+
+
+def rope_rail() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for z in (-SPAN / 2 + 0.08, SPAN / 2 - 0.08):
+        mesh.add_tube([at(0.0, 0.0, z), at(0.0, 1.18, z)], [0.065, 0.055], 8, one(BARK[1]))
+        mesh.add_octa_cluster(at(0.0, 1.22, z), 0.06, 0.08, 0.06, SILVER)
+        for y in (0.58, 1.06):
+            turned(mesh, 0.0, z, [(0.078, y - 0.03), (0.078, y + 0.05)], 8, one(CORD))
+    ropes = [[at(0.0, high - drop * math.sin(math.pi * t), (t - 0.5) * (SPAN - 0.16)) for t in np.linspace(0.0, 1.0, 9)] for high, drop in ((1.08, 0.2), (0.6, 0.14))]
+    for rope in ropes:
+        mesh.add_tube(rope, [0.022] * 9, 6, one(CORD))
+    for k in range(1, 8):
+        mesh.add_tube([at(0.0, 0.0, ropes[0][k][2]), ropes[0][k]], [0.011, 0.011], 4, one(CORD))
     return mesh
 
 
@@ -493,7 +503,7 @@ PARTS = {"marble-harp": (marble_harp, 0.45), "harp-statue": (harp_statue, 0.4), 
          "twin-thrones": (twin_thrones, 0.6), "instrument-screen": (instrument_screen, 0.6), "armour-shelf": (armour_shelf, 0.5), "dye-buckets": (dye_buckets, 0.6),
          "garden-knot": (garden_knot, 0.95), "garden-fields": (garden_fields, 0.95), "hill-stair": (hill_stair, 0.6), "hill-steps": (hill_steps, 0.6),
          "round-table": (round_table, 0.55), "flet-table": (flet_table, 0.55), "flet-bench": (flet_bench, 0.6), "council-chair": (council_chair, 0.6),
-         "book-case": (book_case, 0.7), "reading-table": (reading_table, 0.6), "rope-span": (rope_span, 0.8), "silver-inlay": (silver_inlay, 0.35)}
+         "book-case": (book_case, 0.7), "reading-table": (reading_table, 0.6), "rope-planks": (rope_planks, 0.8), "rope-rail": (rope_rail, 0.8), "silver-inlay": (silver_inlay, 0.35)}
 
 
 def main() -> None:

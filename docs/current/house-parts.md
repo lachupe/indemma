@@ -155,7 +155,7 @@ In the same table `laid` names the rooms whose floor, walls and rails are parts 
 | `lorien_round_table`, `lorien_council_chair` | the Talan of the Council 22019; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
 | `lorien_book_case`, `lorien_reading_table` | the Great Library 22020: four ranks of two cases with books on both faces, and three tables |
 | `lorien_flet_table`, `lorien_flet_bench` | the homes 22029 to 22032, with `m3_elven_chair` |
-| `lorien_rope_span` | A Flet 22031, at its east, south and west way: the decks of neighbouring platforms touch, so the rope bridge lies over the seam |
+| `lorien_rope_planks`, `lorien_rope_rail` | A Flet 22031, at its east, south and west way: planks and a rail on either side, each a line of its own, so a figure can stand between the rails. The decks of neighbouring platforms touch, so the bridge lies over the seam |
 | `lorien_silver_inlay` | the boards of On a Great Talan 22023 |
 
 A platform's rail opens at each way out. A bridge carries its curve in the deck: no part of the city is an arch, and the gate is post and lintel.
