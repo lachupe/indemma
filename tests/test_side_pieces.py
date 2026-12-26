@@ -142,6 +142,45 @@ class MouthTrim(unittest.TestCase):
             sp.candidates(c, key)
 
 
+class MouthOpening(unittest.TestCase):
+    """FIX.1770: the back of a cave mouth's line. Only what stands in the mouth's opening goes, the barrier beside it stays; an unfound
+    (secret) mouth's side is left as it is (ADR 0504)."""
+
+    HALF = 2.0
+
+    def lay(self, secret=False, openings=True):
+        world = pw.make_world({"a": room(0, 0), "b": room(1, 0)})
+        world["plates"] = {}
+        back = closed("a", "east")
+        edges = [dict(back, beside="b")]
+        if secret:
+            edges.append(dict(closed("b", "west"), discovery={"secret": True}))
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        ground = flat_ground()
+        world["mouth_laid"] = {("b", "w"): MouthTrim.part_footprint(world, back, ground, 6.0 / 16.0, 1.0)}
+        if openings:
+            world["mouth_openings"] = {("b", "w"): {"at": 0.0, "half": self.HALF, "floor": 10.0, "top": 3.0}}
+        result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
+        return result, [p for p in result["pieces"].get(back["key"], ()) if p.role not in sp.NONBLOCK_ROLES and p.lift <= 0]
+
+    def test_the_opening_is_clear_and_the_barrier_stands_either_side_of_it(self):
+        result, ps = self.lay()
+        self.assertEqual([(round(p.y, 2), round(p.ar, 2)) for p in ps if p.y + p.ar > -self.HALF + 0.01 and p.y - p.ar < self.HALF - 0.01], [])
+        below, above = [p for p in ps if p.y < -self.HALF], [p for p in ps if p.y > self.HALF]
+        self.assertTrue(below and above, [round(p.y, 2) for p in ps])
+        self.assertGreaterEqual(max(p.y + p.ar for p in below), -self.HALF - gap_rule.GAP_MOST)
+        self.assertLessEqual(min(p.y - p.ar for p in above), self.HALF + gap_rule.GAP_MOST)
+        self.assertEqual(result["failures"]["T0"], [])
+
+    def test_an_unfound_mouths_side_stays_as_it_is(self):
+        def row(ps):
+            return [(p.mesh, round(p.x, 3), round(p.y, 3), round(p.h, 3)) for p in ps]
+        as_today = row(self.lay(secret=True, openings=False)[1])
+        self.assertTrue(as_today)
+        self.assertEqual(row(self.lay(secret=True)[1]), as_today)
+
+
 class Lip(unittest.TestCase):
     """The crags on a ridge's lip (bake/surface/ridge_lips.py, side_bodies.lay_lip): behind the step, bulk reaching over it, T1/T3/T9 as everywhere."""
     LIP = {"id": "coarse:ridge:t:0/a#0", "room": "a", "ridge": "coarse:ridge:t:0", "a": [0.0, 0.0], "b": [30.0, 0.0], "n": [0.0, 1.0], "crest": 13.0, "step": 3.0}

@@ -759,18 +759,6 @@ class MouthHold(unittest.TestCase):
         self.assertFalse(hold_proofs.holds_cover(spans, length))                  # 4 units open past it: the side's course is laid there
         self.assertTrue(spans and spans[0][0] > 1.0 and spans[-1][1] <= 14.0, spans)      # on the land's fine grid (2 units)
 
-    def test_the_back_of_a_mouths_line_is_held_where_the_mouth_covers_it(self):
-        ground = type("G", (), {"west": 0, "north": 0})()
-        line = ((0.0, 0.0), (16.0, 0.0))
-        laid = {("9", "w"): self.footprint(6.0, 17.0)}      # the mark at 4 lies past the mouth's land, those at 8 and 12 on it
-        back = {"key": "8:east|", "kind": "closed", "a": "8", "beside": "9"}
-        self.assertTrue(sm.under_mouth(back, laid, line, 0, 0), "rocks of the other face of the mouth's own line stand in its opening")
-        spans, length = sm.mouth_hold(back, laid, set(), line, ground, lambda: side(16.0))
-        self.assertTrue(spans and spans[0][0] >= 4.0 and spans[-1][1] == length, spans)
-        self.assertFalse(sm.under_mouth(dict(back, beside="7"), laid, line, 0, 0), "a neighbour's side keeps the three marks")
-        self.assertFalse(sm.under_mouth(back, {("9", "w"): self.footprint(20.0, 30.0)}, line, 0, 0), "the mouth's land misses the line")
-        self.assertFalse(sm.under_mouth(dict(back, kind="opening"), laid, line, 0, 0), "a way is never held")
-
     def test_a_mouth_hold_is_a_span_hold(self):
         self.assertIn("mouth", hold_proofs.SPAN_HOLDERS)
         self.assertNotIn(sm.KNOB, hold_proofs.SPAN_HOLDERS)
