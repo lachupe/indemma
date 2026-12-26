@@ -562,8 +562,9 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 						var old := grades.get(k, Vector2(INF, INF)) as Vector2
 						if distance < old.x or (distance == old.x and top < old.y):
 							grades[k] = Vector2(distance, top)
-						if distance <= 1.5 and plots[k] == OPEN:
-							seeds[k] = maxi(storey, seeds.get(k, storey) as int)
+						if distance <= 1.5:
+							var had: int = seeds.get(k, storey)
+							seeds[k] = maxi(storey, had)
 					continue
 				heights[k] = top
 				seeds[k] = storey
