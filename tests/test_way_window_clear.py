@@ -1,0 +1,151 @@
+import gzip
+import os
+import sys
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake.layout_py import map_layout, space_doors, space_schema  # noqa: E402
+from bake.layout_py.godot_values import GodotObject, Vector2  # noqa: E402
+from bake.shared import game_file, grid, mapxml  # noqa: E402
+from tools import house_drawers  # noqa: E402
+
+SPACE = "space:made-up"
+LAYOUT = os.path.join(ROOT, "data", "world", "layout.var")
+NORMALS = {"west": (-1.0, 0.0), "north": (0.0, 1.0), "east": (1.0, 0.0), "south": (0.0, -1.0)}
+SIDES = ("west", "north", "east", "south")
+EPSILON = 1e-4
+HALF_CELL = 0.5
+
+
+def made_up(at, size=(0.5, 0.4), **said):
+    rooms = {rid: {"map_position_enu": [x, y, 0], "exits": {}, "fields": {}} for rid, x, y in (("1", 0, 0), ("3", 0, 9))}
+    rooms["1"]["exits"]["north"] = {"flags": ["EXIT"], "outgoing": ["3"]}
+    rooms["3"]["exits"]["south"] = {"flags": ["EXIT"], "outgoing": ["1"]}
+    layout = map_layout.new(GodotObject("MapCatalogue", {"rooms": rooms, "cells": {}, "server_ids": {}}))
+    front = {"room": "1", "dir": "north", "to": "3"}
+    record = {"display": "portal", "front": front, "parent": "", "claimed": ["3"], "members": ["3"], "icon": "house",
+              "entry": {}, "inside": False, "front_fit": {"at": Vector2(*at), "size": Vector2(*size), "toward": Vector2(*at), "facing": 0.0}}
+    record.update(said)
+    layout.frames.spaces[SPACE] = record
+    layout.frames.order.append(SPACE)
+    layout.doors.front_ways[SPACE] = front
+    return layout
+
+
+def placed(layout):
+    with mock.patch.object(space_doors.ml, "resolve_key", lambda _layout, key: key):
+        space_doors.place_side_doors(layout)
+    return layout.doors
+
+
+class TheHouseStandingBeforeAWay(unittest.TestCase):
+    def test_a_house_centred_on_the_cells_edge_is_before_the_way(self):
+        found = placed(made_up((0.0, 0.5))).props.get("way_fronts", {})
+        self.assertEqual(list(found), ["1"])
+        entry = found["1"][SIDES.index("north")]
+        self.assertEqual(entry["space"], SPACE)
+        self.assertEqual((entry["at"].x, entry["at"].y), (0.0, 0.5 * grid.CELL_UNITS))
+        self.assertEqual((entry["size"].x, entry["size"].y), (0.5 * grid.CELL_UNITS, 0.4 * grid.CELL_UNITS))
+
+    def test_a_house_not_before_the_way_is_not(self):
+        for name, at, said in (("past the cell", (0.0, 0.75), {}), ("behind the middle", (0.0, -0.3), {}), ("off the line", (0.3, 0.4), {}),
+                               ("hidden", (0.0, 0.3), {"display": "hidden"}), ("own cells", (0.0, 0.3), {"footprint_by": "own cells"}),
+                               ("in another frame", (0.0, 0.3), {"parent": "space:other"})):
+            with self.subTest(name):
+                self.assertEqual(placed(made_up(at, **said)).props.get("way_fronts", {}), {})
+
+    def test_the_new_fact_changes_nothing_else_the_side_records_are_read_from(self):
+        with mock.patch.object(space_doors, "write_way_fronts", lambda _layout: None, create=True):
+            before = made_up((0.0, 0.5))
+            old = placed(before)
+        after = made_up((0.0, 0.5))
+        new = placed(after)
+        for name in old.props:
+            if name != "way_fronts":
+                self.assertEqual(repr(old.props[name]), repr(new.props[name]), name)
+        side = SIDES.index("north")
+        self.assertEqual(space_doors.inner_footprint(after, "1", side), {})
+        self.assertEqual(space_doors.outer_portal(after, "1", side), space_doors.outer_portal(before, "1", side))
+
+    def test_no_bake_of_side_records_reads_it(self):
+        for folder in ("bake/room_rules", "bake/edges"):
+            for top, _, names in os.walk(os.path.join(ROOT, folder)):
+                for name in names:
+                    if name.endswith(".py"):
+                        with open(os.path.join(top, name), encoding="utf-8") as handle:
+                            self.assertNotIn("way_fronts", handle.read(), name)
+
+
+def stored():
+    tables = game_file.read_file(LAYOUT)["tables"]
+    held = house_drawers.dict_rows(tables["fields"], {"layout/frames", "layout/doors", "layout/places", "layout/rects"})
+    found = {}
+    for name, row in held.items():
+        ref = str(next(iter(row.values()))["@"])
+        found[name.split("/")[1]] = house_drawers.dict_rows(tables["objects"], {ref})[ref]
+    return found
+
+
+def world_name(frame):
+    return "" if str(frame or "") == "world" else str(frame or "")
+
+
+def side_keyed(table):
+    return {(str(room), int(side)) for room, sides in table.items() for side in sides}
+
+
+class EveryWayIntoAHouseOnTheMap(unittest.TestCase):
+    def test_a_house_standing_before_a_way_in_has_its_front_in_the_layout(self):
+        if not os.path.exists(LAYOUT) or not os.path.exists(mapxml.default_map()):
+            self.skipTest("no baked world")
+        layout = stored()
+        frames, doors, rects = layout["frames"], layout["doors"], layout["rects"]
+        local = {str(k): v for k, v in layout["places"]["local"].items()}
+        rooms = {str(room.id): room for room in mapxml.rooms_of(mapxml.default_map())}
+        frame_of = {str(k): world_name(v) for k, v in frames["frame_of"].items()}
+        centres = {str(k): v for k, v in rects["centres"].items()}
+        spaces = {str(k): v for k, v in frames["spaces"].items()}
+        into = {}
+        for room in rooms.values():
+            for way in room.exits:
+                for target in map(str, way.to):
+                    into.setdefault(target, []).append((str(room.id), way.dir))
+        have = side_keyed(doors.get("way_fronts", {}))
+        wanted = {}
+        for space, record in spaces.items():
+            fit = record.get("front_fit", {})
+            front = record.get("front", {})
+            if str(record.get("display", "")) == "hidden" or space_schema.door_only(record) or "at" not in fit or "size" not in fit:
+                continue
+            if record.get("inside") and front.get("dir") in SIDES:
+                have.add((str(front["room"]), SIDES.index(front["dir"])))
+            if str(record.get("footprint_by", "")) == "own cells":
+                continue
+            own = set(map(str, record["claimed"]))
+            members = set(map(str, record["members"]))
+            faces = {(str(front.get("room", "")), str(front.get("dir", "")))}
+            faces |= {way for member in members & own for way in into.get(member, ()) if way[0] not in own}
+            faces |= {(str(hand.get("room", "")), str(hand.get("side", ""))) for hand in record.get("hand_ways", [])
+                      if isinstance(hand, dict) and str(hand.get("display", "")) == "portal"}
+            for room, direction in faces:
+                if direction not in SIDES or room not in rooms or frame_of.get(room, "") != world_name(record.get("parent")):
+                    continue
+                centre = centres.get(room)
+                cell = local.get(room) or (rooms[room].x, rooms[room].y)
+                x, y = (centre[0], centre[1]) if centre is not None else (cell[0], cell[1])
+                normal = NORMALS[direction]
+                across = normal[0] != 0.0
+                rel = (fit["at"][0] - x, fit["at"][1] - y)
+                out = rel[0] * normal[0] + rel[1] * normal[1]
+                along = rel[1] if across else rel[0]
+                depth, width = (fit["size"][0], fit["size"][1]) if across else (fit["size"][1], fit["size"][0])
+                if out > EPSILON and out - depth * 0.5 < HALF_CELL - EPSILON and abs(along) < width * 0.5 - EPSILON:
+                    wanted[(room, SIDES.index(direction))] = space
+        without = sorted("%s:%s %s" % (room, SIDES[side], space) for (room, side), space in wanted.items() if (room, side) not in have)
+        self.assertEqual(without, [], "%d of %d ways into a house standing before them have no front" % (len(without), len(wanted)))
+
+
+if __name__ == "__main__":
+    unittest.main()
