@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no drawn pair leaf is narrower than its opening, counted over the map"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures of 111187 and 111188 north"
 ---
 
 # FIX.1921 — 111187 north: the elven door leaf is half as wide as its pointed arch, bare stone blocks show on both sides of it
