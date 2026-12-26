@@ -374,7 +374,13 @@ class BreeLandmarksTest(unittest.TestCase):
                 row = catalogue[item["pieces"][0]]
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
                 if rid == "117644":
-                    self.assertEqual(float(item["facing"]), 180.0)
+                    verts = part_mesh.read(bree_landmarks.FOLDER / "guard-fortification.glb")[0]["vertices"]
+                    yaw = math.radians(180.0 - float(item["facing"]))
+                    c, s = math.cos(yaw), math.sin(yaw)
+                    wz = -s * verts[:, 0] + c * verts[:, 2]
+                    plates_z = float(wz[verts[:, 1] > 1.2].mean())
+                    sacks_z = float(wz[verts[:, 1] <= 1.0].mean())
+                    self.assertGreater(plates_z, sacks_z, "iron plates must lie south (wall side) of dirt sacks")
                 item_boxes = rivendell_landmarks.exact_item_world_aabbs(item, [1.0, 1.0], piece_bounds, rules, catalogue)
                 for _n, bmin, bmax in item_boxes:
                     self.assertGreaterEqual(float(bmin[0]), -7.9, item)
