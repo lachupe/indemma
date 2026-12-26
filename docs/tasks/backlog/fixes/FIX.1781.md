@@ -10,12 +10,13 @@ verification: {"scenario": "On a warm start the first frame the player sees has 
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "rented warm start with the panel's state and the land's textures frame by frame"
-stage: "in-progress"
-branch: "fix/1781-white-land-at-start-1226"
-worktree: "mume3d-bf-1763"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/1781-white-land-at-start-1226", "started": "2026-12-26T03:58:04Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "e49cc05c4abd", "verdict": "land", "check": ["kit_load_smoke"], "remaining": "landing", "source": "storage/topics/bugfixing-1224b/review-independent-1781.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-1763"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:40Z"}
 ---
 
 # FIX.1781 — The land is white for up to a few seconds when a start is warm, and stays white if a second map is loaded in the first seconds
