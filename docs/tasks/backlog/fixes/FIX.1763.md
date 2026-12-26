@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence, 26 Dec 2026
+
+Seen on the rented machine, main 7f443584cd. Runs that start with 'Shader warm-up: this start is proven warm (its stamp matches)' draw the outdoor land near white, without the ground pattern and the road's stones: main-1226-021100-254841 (field = room 110, tower = 16749), main-1226-011723-4062971 (all, low), fix-546-green-banks-separator-1226-1226-012923-4123291 (b1058, b10160, b106286). Cold starts draw the same land right: fix-808-one-sight-rule-1226-1226-014432-4187286 (field, tower; a branch that does not touch land colour), main-1226-001350-3360469 (cliff, hillside), mapedit-1536-deck-1226-1226-015639-59305. All in storage/rented/results. The file sets logged for 808 and main are the same. Texture memory at the end: 4107 to 4111 MB warm, 4049 MB cold. Things that are not land look alike in both. Correlation only, cause not proven: look first at what the cold pass sets or waits for on the land's materials that a proven warm start skips (src/runtime/render/shader_warmup.gd _later), and at whether it is only the capture path. Not known whether a player's own warm start shows it.
