@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 From FIX.1886 (storage/topics/bugfixing-1224b/1886-findings.md): 120175 has a plot record and no socket record; the land round it stands 2.2 to 7.9 above its floor, cut by under_plot. Not looked at in a picture by Bugfixing.
+
+## The pit was a misreading
+
+26 Dec: by picture there is no pit; 2.2 to 7.9 were absolute heights. What is wrong is an earth wedge, 7.88 against 5.58, already in the baked frame_land.bin, not from FIX.1886's function. Picture storage/topics/bugfixing-1224b/seen-1910/120175-bearing135.png, notes 1910-findings.md.
