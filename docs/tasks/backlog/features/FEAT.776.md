@@ -13,10 +13,10 @@ fast_check: "place_by_hand.py check on goblin-town.json"
 deep_check: "independent review of the layout"
 implementers: ["Orcish caves house kit", "a80945aa-f17b-526d-8a11-8388f20be118"]
 stage: "in-progress"
-branch: "feat/orc-instruments-776-1226"
-worktree: "mume3d-orc-instruments"
-stage_note: "Six orc models and the rule that a hand-placed floor piece stands clear of the cave rock; for the bake after tonight's."
-assignment: {"session": "a80945aa-f17b-526d-8a11-8388f20be118", "name": "Orcish caves house kit", "machine": "archalpha", "worktree": "mume3d-orc-instruments", "branch": "feat/orc-instruments-776-1226", "started": "2026-12-26T00:16:34Z"}
+branch: "feat/wall-pieces-on-rock-776-1226"
+worktree: "mume3d-orc-hall"
+stage_note: "see State 2026-12-26 10:05"
+assignment: {"session": "a80945aa-f17b-526d-8a11-8388f20be118", "name": "Orcish caves house kit", "machine": "archalpha", "worktree": "mume3d-orc-hall", "branch": "feat/wall-pieces-on-rock-776-1226", "started": "2026-12-26T09:03:16Z"}
 ---
 
 # FEAT.776 — Orc caves reshaped: Goblin-town, the Zaugurz caves, the Old Orc Caves and the smaller orc places (look, layout, insides)
