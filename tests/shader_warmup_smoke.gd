@@ -614,6 +614,17 @@ func updated_shader(make: Callable, list: String, stamp: String, edited: Diction
 		check(not moved.resumed and moved.holding_load() and int(moved.progress()["left"]) == wanted, "%s holds for every kind" % what)
 		moved.queue_free()
 		await process_frame
+	var recipe_only: Dictionary = whole.duplicate()
+	recipe_only["recipe"] = 0
+	ShaderWarmup.write_stamp(stamp, "test|device", recipe_only)
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	var redrawn: ShaderWarmup = make.call()
+	redrawn.begin(true)
+	await verdict(redrawn)
+	check(not redrawn.warm_start and not redrawn.resumed and int(redrawn.progress()["left"]) == wanted,
+		"a raised recipe number alone holds for every kind")
+	redrawn.queue_free()
+	await process_frame
 	var wrong: Dictionary = whole.duplicate()
 	wrong["build"] = "the last release"
 	ShaderWarmup.write_stamp(stamp, "test|device", wrong)

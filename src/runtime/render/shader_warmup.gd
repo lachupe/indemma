@@ -1091,8 +1091,6 @@ func _judge() -> void:
 		_resume(proven)
 
 static func reusable(saved: Dictionary, now: Dictionary) -> bool:
-	if TypedRead.int_of(saved, "recipe", -1) != TypedRead.int_of(now, "recipe", -2):
-		return false
 	var then: PackedStringArray = TypedRead.strings(saved, "features")
 	var here: PackedStringArray = TypedRead.strings(now, "features")
 	for group: String in FeatureGroups.GROUPS:
@@ -2096,6 +2094,8 @@ static func stamp_reason(saved: Dictionary, now: Dictionary) -> String:
 			return key + "_changed"
 		if key != "view" and str(saved[key]).is_empty():
 			return key + "_missing"
+	if TypedRead.int_of(saved, "recipe", 1) != TypedRead.int_of(now, "recipe", 1):
+		return "recipe_changed"
 	var files_then: int = TypedRead.int_of(saved, "shader_cache_files", -1)
 	var files_now: int = TypedRead.int_of(now, "shader_cache_files", -1)
 	if files_then >= 0 and files_now < files_then:
