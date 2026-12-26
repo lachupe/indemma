@@ -7123,8 +7123,8 @@
 			"local": {"at": [584.0, -60.0, 0.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Dark Burrow 111727 next to its parent. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -60.0, 0.0]}
 		},
 		"mume:266748": {
-			"local": {"at": [500.0, -157.25, 0.0], "evidence": "FEAT.776 Outpost under the Hills layout (the user, 2026-12-26: \"start work on other orcish places too\"): Outpost under the Hills (114359), its words: \"Twenty feet across, this orkish armory is roughly square\". today x 499.5 y -157.5 1x1 storey 0 floor 0; after x 499.75 y -157.5 0.5x0.5 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, outpost-under-the-hills)", "origin": "hand", "space": "space:outpost-under-the-hills", "was": [500.0, -157.0, 0.0]},
-			"size": {"cells": [0.5, 0.5], "evidence": "FEAT.776 Outpost under the Hills layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, outpost-under-the-hills)", "in": "local", "origin": "hand"}
+			"local": {"at": [499.9375, -157.1875, 0.0], "evidence": "FEAT.776 room scale: its words: \"Twenty feet across, this orkish armory is roughly square\". today x 499.75 y -157.5 0.5x0.5 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, outpost-under-the-hills)", "origin": "hand", "space": "space:outpost-under-the-hills", "was": [500.0, -157.0, 0.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, outpost-under-the-hills)", "in": "local", "origin": "hand"}
 		},
 		"mume:2669676": {
 			"position": {"at": [405.0, -46.0, 0.0], "evidence": "Broken Forest (7981) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -46.0, 0.0]}
@@ -12199,6 +12199,10 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"The granite walls stand like curtains between sets of large carved columns\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:9070246": {
+			"local": {"at": [500.875, -158.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"in this cramped living space\". today x 500.5 y -158.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, outpost-under-the-hills)", "origin": "hand", "space": "space:outpost-under-the-hills", "was": [501.0, -158.0, 0.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, outpost-under-the-hills)", "in": "local", "origin": "hand"}
 		},
 		"mume:9079284": {
 			"position": {"at": [250.0, -65.75, 0.0], "evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"): On a Ridge 17763 stays in its cell (250,-66), the north half, 17764 in the south half. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [253.0, -63.0, 0.0]},
