@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.1770 (storage/topics/bugfixing-1224b/1770-findings.md): on the baked heights 799 points stand more than 1 m above all 8 neighbours (745 open land, 52 beside a cut face, 2 under water; 101 over 2 m; 6 inside a room's core box); 276 pits. Proposed rule: a lone needle is a fault unless it is hand-set, on a crag the words name, or a corner of a cliff face. Count again after the bakes of FIX.1773, 1473 and 1770. Each cause is to be cured at the step that writes it, not by smoothing at the end.
