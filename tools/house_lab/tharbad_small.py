@@ -40,7 +40,10 @@ ROOF = np.array([0.37, 0.38, 0.37])
 WOOD = np.array([0.37, 0.28, 0.20])
 DARK = np.array([0.20, 0.20, 0.19])
 PAVING = np.array([0.52, 0.49, 0.43])
-LOD_LIMITS = (19500, 4900, 440)
+LOD_LIMITS = (19500, 4900, 300)
+BLOCK_WASTE = 10.0
+STREET_HEIGHT = .30
+SENTRIES = ((-13.25, 14.25), (14.9, 29.5))
 
 
 def gem_row() -> dict:
@@ -288,6 +291,73 @@ def banded_box(mesh: MeshBuilder, rect, low: float, bands: list, cap=None) -> No
         mesh.add_fan([np.array([x, low, z]) for x, z in boundary], cap)
 
 
+def buried(rect, top: float, solids: list, own: int) -> bool:
+    x0, y0, x1, y1 = rect
+    return any(i != own and high >= top - 1e-6 and a <= x0 + 1e-6 and b <= y0 + 1e-6 and c >= x1 - 1e-6 and d >= y1 - 1e-6
+               for i, ((a, b, c, d), high, _, _) in enumerate(solids))
+
+
+def add_solids(mesh: MeshBuilder, solids: list) -> None:
+    out = .001
+    for own, ((x0, y0, x1, y1), top, shade, cap) in enumerate(solids):
+        sides = (((x0, -y1), (x0, -y0), (x0 - out, y0, x0 - out, y1)), ((x0, -y0), (x1, -y0), (x0, y0 - out, x1, y0 - out)),
+                 ((x1, -y0), (x1, -y1), (x1 + out, y0, x1 + out, y1)), ((x1, -y1), (x0, -y1), (x0, y1 + out, x1, y1 + out)))
+        for (a, b), (c, d), beyond in sides:
+            if not buried(beyond, top, solids, own):
+                mesh.add_fan([np.array([a, 0.0, b]), np.array([c, 0.0, d]), np.array([c, top, d]), np.array([a, top, b])], shade)
+        if not buried((x0, y0, x1, y1), top + out, solids, own):
+            mesh.add_fan([np.array([x, top, z]) for x, z in ((x0, -y1), (x0, -y0), (x1, -y0), (x1, -y1))], cap)
+
+
+def joint(rects) -> tuple[float, ...]:
+    return (min(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects), max(r[3] for r in rects))
+
+
+def area(rect) -> float:
+    return (rect[2] - rect[0]) * (rect[3] - rect[1])
+
+
+def house_blocks(plans: list[dict]) -> list[list[dict]]:
+    blocks = [[plan] for plan in plans if not plan["tower"] and "exterior" not in plan]
+    apart = [tuple(plan["box"]) for plan in plans if plan["tower"] or "exterior" in plan]
+    while True:
+        options = []
+        for i, j in itertools.combinations(range(len(blocks)), 2):
+            rects = [plan["box"] for plan in blocks[i] + blocks[j]]
+            whole = joint(rects)
+            waste = area(whole) - sum(area(rect) for rect in rects)
+            others = apart + [joint([plan["box"] for plan in block]) for k, block in enumerate(blocks) if k not in (i, j)]
+            if waste <= BLOCK_WASTE and not any(gap(whole, other) for other in others):
+                options.append((waste, i, j))
+        if not options:
+            return blocks
+        _, i, j = min(options)
+        blocks[i] += blocks.pop(j)
+
+
+def far_solids(town: dict, gem: dict) -> list:
+    solids = []
+    for horizontal, start, end, low, high in wall_intervals(gem):
+        solids.append(((start, low, end, high) if horizontal else (low, start, high, end), WALL_HEIGHT, STONE, STONE_LIGHT))
+    for x, y in SENTRIES:
+        solids.append(((x - 1.5, y - 1.5, x + 1.5, y + 1.5), 6.0, STONE, STONE_LIGHT))
+    for entry in gem["exits"]:
+        solids.extend((rect, 5.6, STONE_LIGHT, STONE) for rect in gate_posts(entry))
+    plans = house_plans(town, gem)
+    for plan in plans:
+        if plan["tower"]:
+            solids.append((tuple(plan["box"]), 7.1, house_tones(plan)[0], STONE_LIGHT))
+        elif "exterior" in plan:
+            look = plan["exterior"]
+            solids.append((tuple(plan["box"]), look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
+    for block in house_blocks(plans):
+        weights = [area(plan["box"]) for plan in block]
+        ridge = float(np.average([house_heights(plan)[1] for plan in block], weights=weights))
+        wall, roof = (np.average([house_tones(plan)[i] for plan in block], axis=0, weights=weights) for i in (0, 1))
+        solids.append((joint([plan["box"] for plan in block]), ridge, wall, roof))
+    return solids
+
+
 def spans(lo: float, hi: float, cuts: list[tuple[float, float]]) -> list[tuple[float, float]]:
     result = []
     for a, b in sorted(cuts):
@@ -335,28 +405,24 @@ def wall_intervals(gem: dict):
 def add_ring(mesh: MeshBuilder, gem: dict, lod: int) -> None:
     for i, (horizontal, start, end, low, high) in enumerate(wall_intervals(gem)):
         rect = (start, low, end, high) if horizontal else (low, start, high, end)
-        bands = []
-        if lod < 2:
-            bands.append((.48, DAMP))
+        bands = [(.48, DAMP)]
         if lod == 0:
             for level in (.85, 1.7, 2.55, 3.4):
                 bands.extend(((level, STONE), (level + .045, STONE * .84)))
         bands.append((WALL_HEIGHT, STONE))
         banded_box(mesh, rect, 0, bands, STONE_LIGHT)
-        if lod < 2:
-            for k, x in enumerate(np.linspace(start + .35, end - .35, max(1, int((end - start) / 1.12)))):
-                along = (max(start, x - .34), min(end, x + .34))
-                if along[1] > along[0]:
-                    merlon = (along[0], high - .58, along[1], high) if horizontal else (high - .58, along[0], high, along[1])
-                    box(mesh, merlon, WALL_HEIGHT, WALL_HEIGHT + .48 + .12 * ((i + k) % 3), STONE_LIGHT)
-    for x, y in ((-13.25, 14.25), (14.9, 29.5)):
+        for k, x in enumerate(np.linspace(start + .35, end - .35, max(1, int((end - start) / 1.12)))):
+            along = (max(start, x - .34), min(end, x + .34))
+            if along[1] > along[0]:
+                merlon = (along[0], high - .58, along[1], high) if horizontal else (high - .58, along[0], high, along[1])
+                box(mesh, merlon, WALL_HEIGHT, WALL_HEIGHT + .48 + .12 * ((i + k) % 3), STONE_LIGHT)
+    for x, y in SENTRIES:
         rect = (x - 1.5, y - 1.5, x + 1.5, y + 1.5)
         box(mesh, rect, 0, 6.0, STONE, STONE_LIGHT)
-        if lod < 2:
-            box(mesh, (rect[0] - .12, rect[1] - .12, rect[2] + .12, rect[3] + .12), 5.2, 5.6, STONE_LIGHT)
-            for xx in (x - 1.15, x + 1.15):
-                for yy in (y - 1.15, y + 1.15):
-                    box(mesh, (xx - .38, yy - .38, xx + .38, yy + .38), 6.0, 6.5, STONE_LIGHT)
+        box(mesh, (rect[0] - .12, rect[1] - .12, rect[2] + .12, rect[3] + .12), 5.2, 5.6, STONE_LIGHT)
+        for xx in (x - 1.15, x + 1.15):
+            for yy in (y - 1.15, y + 1.15):
+                box(mesh, (xx - .38, yy - .38, xx + .38, yy + .38), 6.0, 6.5, STONE_LIGHT)
 
 
 def land_leaves(mesh: MeshBuilder, entry: dict, lod: int) -> None:
@@ -400,21 +466,26 @@ def river_gates(mesh: MeshBuilder, gem: dict, lod: int) -> None:
             box(mesh, rail, height, height + .07, srgb_hex(river.IRON))
 
 
+def gate_depth(entry: dict) -> tuple[float, float]:
+    return (12.9, 16.0) if entry["side"] == "N" else (0.0, 3.1)
+
+
+def gate_posts(entry: dict) -> list[tuple[float, ...]]:
+    x, (y0, y1) = float(entry["at"]), gate_depth(entry)
+    pairs = (sorted((x + sign * GATE_HALF, x + sign * GATE_BODY_HALF)) for sign in (-1, 1))
+    return [(a, y0, b, y1) for a, b in pairs]
+
+
 def add_gate(mesh: MeshBuilder, entry: dict, lod: int) -> None:
-    x = float(entry["at"])
-    north = entry["side"] == "N"
-    y0, y1 = (12.9, 16.0) if north else (0.0, 3.1)
-    for sign in (-1, 1):
-        a, b = sorted((x + sign * GATE_HALF, x + sign * GATE_BODY_HALF))
-        rect = (a, y0, b, y1)
-        if lod < 2:
+    x, (y0, y1) = float(entry["at"]), gate_depth(entry)
+    if lod < 2:
+        for sign, rect in zip((-1, 1), gate_posts(entry), strict=True):
+            a, _, b, _ = rect
             banded_box(mesh, rect, 0, [(4.75, STONE_LIGHT)])
             trim = (a - .09 if sign < 0 else a, y0 - .06, b if sign < 0 else b + .09, y1 + .06)
             box(mesh, trim, 4.75, 5.1, STONE)
             box(mesh, rect, 5.1, 5.6, STONE_LIGHT, STONE)
             box(mesh, (a + .10, y0 + .25, b - .10, y1 - .25), 5.6, 6.15, STONE_LIGHT)
-        else:
-            box(mesh, rect, 0, 5.6, STONE_LIGHT, STONE)
     width = GATE_HALF
     if lod == 2:
         for y in (y0, y1):
@@ -458,14 +529,12 @@ def gable(mesh: MeshBuilder, rect, eave: float, ridge: float, wall, roof, base: 
         mesh.add_fan(face if along_x else face[::-1], colour)
 
 
-def add_street_building(mesh: MeshBuilder, rect, exterior: dict, lod: int) -> None:
+def add_street_building(mesh: MeshBuilder, rect, exterior: dict) -> None:
     x0, y0, x1, y1 = rect
-    height_scale = .30
+    height_scale = STREET_HEIGHT
     wall, roof = srgb_hex(exterior["wall"]), srgb_hex(exterior["roof"])
     gable(mesh, rect, exterior["eave"] * height_scale, exterior["ridge"] * height_scale,
           wall, roof, 0.0, exterior["along_x"])
-    if lod == 2:
-        return
     for window in exterior["windows"]:
         x, h, z = window["origin"]
         width, height, _ = window["size"]
@@ -489,28 +558,33 @@ def add_street_building(mesh: MeshBuilder, rect, exterior: dict, lod: int) -> No
         mesh.add_fan(points, colour)
 
 
+def house_tones(building: dict) -> tuple:
+    value = anchor_val(building["rooms"][0])
+    return STONE * (.88 + .25 * value), ROOF * (.9 + .2 * value)
+
+
+def house_heights(building: dict) -> tuple[float, float]:
+    x0, y0, x1, y1 = building["box"]
+    eave = 2.6 + anchor_val(building["rooms"][0]) * .5 + (.4 if building["mansion"] else 0)
+    return eave, eave + .4 + min(x1 - x0, y1 - y0) * .52
+
+
 def add_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
     rect = building["box"]
     if "exterior" in building:
-        add_street_building(mesh, rect, building["exterior"], lod)
+        add_street_building(mesh, rect, building["exterior"])
         return
     x0, y0, x1, y1 = rect
     value = anchor_val(building["rooms"][0])
-    wall = STONE * (.88 + .25 * value)
-    roof = ROOF * (.9 + .2 * value)
+    wall, roof = house_tones(building)
     if building["tower"]:
         box(mesh, rect, 0, 7.1, wall, STONE_LIGHT)
-        if lod < 2:
-            box(mesh, (x0 - .12, y0 - .12, x1 + .12, y1 + .12), 6.5, 6.8, STONE_LIGHT)
-            box(mesh, (x0, y0, x1, y0 + .32), 7.1, 7.8, wall)
-            box(mesh, (x1 - .32, y0 + .32, x1, y1), 7.1, 7.55, wall)
+        box(mesh, (x0 - .12, y0 - .12, x1 + .12, y1 + .12), 6.5, 6.8, STONE_LIGHT)
+        box(mesh, (x0, y0, x1, y0 + .32), 7.1, 7.8, wall)
+        box(mesh, (x1 - .32, y0 + .32, x1, y1), 7.1, 7.55, wall)
         return
-    eave = 2.6 + value * .5 + (.4 if building["mansion"] else 0)
-    ridge = eave + .4 + min(x1 - x0, y1 - y0) * .52
-    if lod == 2:
-        box(mesh, rect, 0.0, ridge, wall, roof)
-    else:
-        gable(mesh, rect, eave, ridge, wall, roof, .22 if lod == 0 else 0.0)
+    eave, ridge = house_heights(building)
+    gable(mesh, rect, eave, ridge, wall, roof, .22 if lod == 0 else 0.0)
     if lod == 0:
         banded_box(mesh, rect, 0, [(.22, DAMP)])
         for y in (y0, y1):
@@ -584,9 +658,16 @@ def add_river_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
 def add_bridge(mesh: MeshBuilder, rect, stone: bool, lod: int) -> None:
     x0, y0, x1, y1 = rect
     colour = STONE_LIGHT if stone else WOOD
-    box(mesh, rect, 0.0, .38 if stone else .17, colour, PAVING if stone else WOOD)
+    top, deck = .38 if stone else .17, PAVING if stone else WOOD
+    if lod == 2:
+        for face, shade in ((((x0, 0.0, -y1), (x0, 0.0, -y0), (x0, top, -y0), (x0, top, -y1)), colour),
+                            (((x1, 0.0, -y0), (x1, 0.0, -y1), (x1, top, -y1), (x1, top, -y0)), colour),
+                            (((x0, top, -y1), (x0, top, -y0), (x1, top, -y0), (x1, top, -y1)), deck)):
+            mesh.add_fan([np.array(point) for point in face], shade)
+        return
+    box(mesh, rect, 0.0, top, colour, deck)
     if stone:
-        steps = (12, 8, 4)[lod]
+        steps = (12, 8)[lod]
         half = (y1 - y0) / 2
         middle = (y0 + y1) / 2
         curve = [(middle - half * math.cos(math.pi * k / steps), -1.7 + 1.5 * math.sin(math.pi * k / steps)) for k in range(steps + 1)]
@@ -595,9 +676,8 @@ def add_bridge(mesh: MeshBuilder, rect, stone: bool, lod: int) -> None:
                 face = [np.array([x, h0, -a]), np.array([x, h1, -b]), np.array([x, 0.0, -b]), np.array([x, 0.0, -a])]
                 mesh.add_fan(face if x == x1 else face[::-1], colour)
             mesh.add_fan([np.array([x0, h0, -a]), np.array([x1, h0, -a]), np.array([x1, h1, -b]), np.array([x0, h1, -b])][::-1], DAMP)
-    if lod < 2:
-        for x in (x0, x1 - .17):
-            box(mesh, (x, y0, x + .17, y1), .38 if stone else .17, .86 if stone else .48, colour)
+    for x in (x0, x1 - .17):
+        box(mesh, (x, y0, x + .17, y1), top, .86 if stone else .48, colour)
     if lod == 0 and not stone:
         for y in np.arange(y0, y1, .28):
             box(mesh, (x0 + .17, y, x1 - .17, min(y + .025, y1)), .17, .183, DARK)
@@ -625,7 +705,10 @@ def write(path: Path, mesh: MeshBuilder, extra: dict) -> dict:
 
 def build_lod(town: dict, gem: dict, lod: int) -> MeshBuilder:
     mesh = MeshBuilder()
-    add_ring(mesh, gem, lod)
+    if lod == 2:
+        add_solids(mesh, far_solids(town, gem))
+    else:
+        add_ring(mesh, gem, lod)
     for entry in gem["exits"]:
         add_gate(mesh, entry, lod)
         land_leaves(mesh, entry, lod)
@@ -636,7 +719,8 @@ def build_lod(town: dict, gem: dict, lod: int) -> MeshBuilder:
                 x0, y0, x1, y1 = rect
                 mesh.add_fan([np.array([x0, .035, -y0]), np.array([x1, .035, -y0]), np.array([x1, .035, -y1]), np.array([x0, .035, -y1])], PAVING)
     for house in house_plans(town, gem):
-        add_building(mesh, house, lod)
+        if lod < 2:
+            add_building(mesh, house, lod)
     if lod < 2:
         for building in river_plans(town, gem):
             add_river_building(mesh, building, lod)

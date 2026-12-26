@@ -16,6 +16,8 @@ from tools.house_lab import lorien_parts as L  # noqa: E402
 from tools.house_lab import ring_parts as R  # noqa: E402
 
 LONG, HIGH, DEEP = 4.0, 4.15, 0.56
+FACE = -0.04
+BACK = FACE - DEEP
 SLIT_HALF, SLIT_LOW, SLIT_HIGH = 0.24, 1.15, 2.55
 GATE_HALF_LONG, GATE_HIGH, GATE_DEEP = 2.2, 4.4, 0.7
 CLEAR_HALF, CLEAR_TOP = 1.4, 3.41
@@ -41,10 +43,10 @@ def _rails(made: R.Part, x0: float, x1: float, z0: float, z1: float) -> None:
 
 def wall(name: str, half: float = LONG / 2) -> R.Part:
     made = R.Part(name)
-    _planks(made, -half, half, 0.26, HIGH - 0.26, -DEEP, 0.0)
-    _rails(made, -half, half, -DEEP, 0.0)
+    _planks(made, -half, half, 0.26, HIGH - 0.26, BACK, FACE)
+    _rails(made, -half, half, BACK, FACE)
     for x in (-half + 0.12, half - 0.12):
-        made.box((x - 0.12, 0.0, -DEEP - 0.04), (x + 0.12, HIGH, 0.04), L.pale(made.rng, 0.86, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.016)
+        made.box((x - 0.12, 0.0, BACK - 0.04), (x + 0.12, HIGH, FACE + 0.04), L.pale(made.rng, 0.86, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.016)
     return made
 
 
@@ -55,17 +57,17 @@ def half_wall(name: str) -> R.Part:
 def slit(name: str) -> R.Part:
     made = R.Part(name)
     half = LONG / 2
-    _planks(made, -half, -SLIT_HALF, 0.26, HIGH - 0.26, -DEEP, 0.0)
-    _planks(made, SLIT_HALF, half, 0.26, HIGH - 0.26, -DEEP, 0.0)
-    _planks(made, -SLIT_HALF, SLIT_HALF, 0.26, SLIT_LOW, -DEEP, 0.0)
-    _planks(made, -SLIT_HALF, SLIT_HALF, SLIT_HIGH, HIGH - 0.26, -DEEP, 0.0)
-    _rails(made, -half, half, -DEEP, 0.0)
+    _planks(made, -half, -SLIT_HALF, 0.26, HIGH - 0.26, BACK, FACE)
+    _planks(made, SLIT_HALF, half, 0.26, HIGH - 0.26, BACK, FACE)
+    _planks(made, -SLIT_HALF, SLIT_HALF, 0.26, SLIT_LOW, BACK, FACE)
+    _planks(made, -SLIT_HALF, SLIT_HALF, SLIT_HIGH, HIGH - 0.26, BACK, FACE)
+    _rails(made, -half, half, BACK, FACE)
     for x in (-half + 0.12, half - 0.12):
-        made.box((x - 0.12, 0.0, -DEEP - 0.04), (x + 0.12, HIGH, 0.04), L.pale(made.rng, 0.86, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.016)
+        made.box((x - 0.12, 0.0, BACK - 0.04), (x + 0.12, HIGH, FACE + 0.04), L.pale(made.rng, 0.86, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.016)
     for x in (-SLIT_HALF - 0.06, SLIT_HALF + 0.06):
-        made.box((x - 0.06, SLIT_LOW - 0.08, -DEEP - 0.03), (x + 0.06, SLIT_HIGH + 0.08, 0.03), L.silver(made.rng), R.OUTER, 1.2, 0.01)
+        made.box((x - 0.06, SLIT_LOW - 0.08, BACK - 0.03), (x + 0.06, SLIT_HIGH + 0.08, FACE + 0.03), L.silver(made.rng), R.OUTER, 1.2, 0.01)
     for y in (SLIT_LOW - 0.05, SLIT_HIGH + 0.05):
-        made.box((-SLIT_HALF - 0.12, y - 0.05, -DEEP - 0.04), (SLIT_HALF + 0.12, y + 0.05, 0.04), L.silver(made.rng), R.OUTER, 1.5, 0.01)
+        made.box((-SLIT_HALF - 0.12, y - 0.05, BACK - 0.04), (SLIT_HALF + 0.12, y + 0.05, FACE + 0.04), L.silver(made.rng), R.OUTER, 1.5, 0.01)
     return made
 
 

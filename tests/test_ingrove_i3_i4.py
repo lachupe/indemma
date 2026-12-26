@@ -12,7 +12,7 @@ import numpy as np
 from bake.layout_py import overlay_check
 from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _triangles_overlap_2d
 from tests.test_lorien_rooms import parts_of, pierces
-from tools.house_lab import bree_details, ingrove_i3_i4, part_mesh, rivendell_landmarks, rivendell_residual_c
+from tools.house_lab import bree_details, ingrove_i3_i4, part_mesh, rivendell_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "house_parts" / "ingrove_i3_i4"
@@ -316,7 +316,7 @@ class IngroveI3I4Test(unittest.TestCase):
                             waiting.append(other)
                 self.assertEqual(len(joined), len(parts), f"{filename} has disconnected parts")
                 res_key = f"res://assets/house_parts/ingrove_i3_i4/{filename}"
-                expected = rivendell_residual_c.model_stand_in_row(path, shape)
+                expected = rivendell_landmarks.model_stand_in_row(path, shape)
                 self.assertEqual(stand_ins.get(res_key), expected, res_key)
                 self.assertEqual(rebuilt_map[piece_id]["stand_in_row"], expected, piece_id)
                 piece = imported[piece_id]

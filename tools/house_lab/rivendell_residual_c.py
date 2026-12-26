@@ -9,7 +9,6 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.house_lab import part_mesh
 from tools.house_lab.rivendell_landmarks import (
     ROOT,
     WatertightMesh,
@@ -315,14 +314,6 @@ def write_multi_glb(
         "triangles": total_tris,
         "sha256_16": hashlib.sha256(data).hexdigest()[:16],
     }
-
-
-def model_stand_in_row(path: Path, shape: str) -> list:
-    lo_arr, hi_arr = part_mesh.bounds(part_mesh.read(path))
-    lo = [round(float(v), 4) for v in lo_arr]
-    hi = [round(float(v), 4) for v in hi_arr]
-    dim = [round(hi[i] - lo[i], 4) for i in range(3)]
-    return [shape, lo, dim, hashlib.sha256(path.read_bytes()).hexdigest()[:16]]
 
 
 def build_blue_room_table() -> tuple[list[tuple[WatertightMesh, dict]], list[str]]:
