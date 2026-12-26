@@ -72,7 +72,7 @@ class Asked:
         return bool(self.ask("%s|%s|%d|%d,%d" % (SEA, rid, side, cell[0], cell[1]), False))
 
     def face(self, w, rid, side):
-        if w.layout.on_ground(rid):
+        if w.layout.never_raised(rid):
             return False
         none = bool(w.layout.raised_face(rid, side))
         return bool(self.ask("%s|%s|%d|%d" % (FACE, rid, side, 1 if none else 0), none))

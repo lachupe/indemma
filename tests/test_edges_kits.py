@@ -428,12 +428,9 @@ class AWayAnOuterCrownFrames(MadeUpKits):
             return self.worn(record, {"1": face(kit="timber"), "2": face(kit="timber")})
 
     def test_the_crowns_own_wall_frames_the_way_so_no_gate_piece_is_laid_and_the_opening_is_plain(self):
-        got = self.worn_way("space:crowned", self.CROWN)
-        for name in ("doorway", "climb_doorway"):
-            self.assertEqual(got[name]["piece"], "")
-            self.assertEqual(got[name]["file"], "")
-            self.assertEqual(got[name]["arch"], "")
-            self.assertEqual(got[name]["opening"], self.CROWN["space:crowned"]["opening"])
+        got = self.worn_way("space:crowned", self.CROWN)["doorway"]
+        self.assertEqual((got["piece"], got["file"], got["arch"]), ("", "", ""))
+        self.assertEqual(got["opening"], self.CROWN["space:crowned"]["opening"])
 
     def test_a_way_into_another_space_keeps_its_gate(self):
         got = self.worn_way("space:other", self.CROWN)

@@ -862,10 +862,9 @@ def framed(record):
     opening = outer_crowns.opening_of(str((record.get("portal") or {}).get("space", "")))
     if not opening:
         return
-    for name in ("doorway", "climb_doorway"):
-        old = record.get(name)
-        if isinstance(old, dict):
-            record[name] = {**old, "piece": "", "file": "", "arch": "", "drawn": "", "kit": "", "of": "", "opening": opening}
+    old = record.get("doorway")
+    if isinstance(old, dict):
+        record["doorway"] = {**old, "piece": "", "file": "", "arch": "", "drawn": "", "kit": "", "of": "", "opening": opening}
 
 
 def annotate(step, record):
