@@ -10,11 +10,12 @@ verification: {"scenario": "no whole ceiling under a roof that is gone, counted 
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 9714 and 9169"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1782-covers-and-panels-1226"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T20:40:11Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "4a96729d65a8", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "A green landing gate.", "source": "storage/topics/bugfixing-1224b/review-independent-36.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1947 — Inside a ruin whose roof is gone a whole plank ceiling is drawn (9714, 9169)
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-26
 
 Seen in the pictures of FIX.1929: storage/topics/bugfixing-1224b/seen-1929/sheet.png. src/runtime/rooms/room_ceiling.gd reads no roof state; fact house.ruin says the lid of a named ruin is dropped.
+
+## Independent review 2026-12-26 · 4a96729d65a8 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 4a96729d65a8
+- verdict: land
+- check: roofless_ceiling_smoke
+- remaining: A green landing gate.
+- source: storage/topics/bugfixing-1224b/review-independent-36.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
