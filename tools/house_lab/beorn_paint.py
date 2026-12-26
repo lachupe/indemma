@@ -59,7 +59,7 @@ def painted_levels(shapes: list[Shape]) -> list[bytes]:
     tile_of = {tuple(key): i for i, key in enumerate(unique)}
     cells = side // TILE
     result = []
-    for shape, (rows, order), (keys, turns) in zip(shapes, meshes, keyed, strict=True):
+    for level, (shape, (rows, order), (keys, turns)) in enumerate(zip(shapes, meshes, keyed, strict=True)):
         tiles = np.array([tile_of[tuple(key)] for key in keys])
         xy = np.column_stack((tiles % cells, tiles // cells)) * TILE
         pixels = xy[:, None, :] + CORNERS[turns]
@@ -77,5 +77,7 @@ def painted_levels(shapes: list[Shape]) -> list[bytes]:
         model.doc["textures"] = [{"source": 0, "sampler": 0}]
         model.doc["samplers"] = [{"magFilter": 9729, "minFilter": 9729, "wrapS": 33071, "wrapT": 33071}]
         model.pictures[0] = image
+        if level:
+            model.drop_pictures()
         result.append(model.packed())
     return result

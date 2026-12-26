@@ -106,7 +106,7 @@ def png(image: Image.Image) -> bytes:
 def textured_levels(shapes: list[Shape], radius_at: list[float]) -> list[bytes]:
     colour, relief = (png(image) for image in texture(radius_at))
     result = []
-    for shape in shapes:
+    for level, shape in enumerate(shapes):
         rows, order = faces_of(shape)
         used, order = np.unique(order, return_inverse=True)
         pos = rows[used, :3].astype("<f4")
@@ -121,5 +121,7 @@ def textured_levels(shapes: list[Shape], radius_at: list[float]) -> list[bytes]:
         model.doc["textures"] = [{"source": i, "sampler": 0} for i in range(2)]
         model.doc["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 33071}]
         model.pictures[0], model.pictures[1] = colour, relief
+        if level:
+            model.drop_pictures()
         result.append(model.packed())
     return result

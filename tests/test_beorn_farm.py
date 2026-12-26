@@ -43,6 +43,27 @@ def file_of(name: str, level: int) -> str:
     return os.path.join(farm.FOLDER, f"beorn-{name}{farm.SUFFIX[level]}.glb")
 
 
+def assert_levels_draw_the_full_picture(case, models: list, shapes: list, name: str) -> None:
+    full = models[0]
+    whole, = full.primitives()
+    picture = full.picture(full.sheet(whole["material"], "color"))
+    case.assertGreater(len(picture.getcolors(picture.width * picture.height)), 20)
+    for level, (model, shape) in enumerate(zip(models, shapes, strict=True)):
+        primitive, = model.primitives()
+        case.assertNotIn("COLOR_0", primitive["attributes"])
+        case.assertEqual(model.doc["materials"][primitive["material"]]["name"], full.doc["materials"][whole["material"]]["name"], (name, level))
+        if level:
+            case.assertFalse({"images", "textures", "samplers"} & set(model.doc), (name, level))
+        rows, order = faces_of(shape)
+        uv = model.read(primitive["attributes"]["TEXCOORD_0"])
+        indices = model.read(primitive["indices"]).reshape(-1)
+        sample = (uv[indices] * picture.width).astype(int)
+        actual = np.asarray(picture)[sample[:, 1], sample[:, 0], :3]
+        expected = rows[order.reshape(-1), 6:9]
+        expected = np.where(expected <= 0.0031308, expected * 12.92, 1.055 * expected ** (1 / 2.4) - 0.055) * 255
+        case.assertLessEqual(float(np.abs(actual - expected).max()), 4.0, (name, level))
+
+
 def mesh_of(made: farm.Yard) -> tuple[np.ndarray, np.ndarray]:
     rows = np.array(made.shape.rows, float)
     return rows[:, :3], np.array(made.shape.faces)
@@ -173,27 +194,13 @@ class BeornFarmParts(unittest.TestCase):
                 with open(file_of(name, level), "rb") as handle:
                     self.assertEqual(handle.read(), data, (name, level))
 
-    def test_distance_levels_use_the_same_real_colour_texture(self):
+    def test_distance_levels_draw_the_full_models_real_colour_texture(self):
         for name in farm.NAMES:
-            pictures = []
+            models = []
             for level in (farm.NEAR, farm.MIDDLE, farm.FAR):
                 with open(file_of(name, level), "rb") as handle:
-                    model = Model(handle.read())
-                primitive, = model.primitives()
-                self.assertNotIn("COLOR_0", primitive["attributes"])
-                picture = model.picture(model.sheet(primitive["material"], "color"))
-                self.assertGreater(len(picture.getcolors(picture.width * picture.height)), 20)
-                rows, order = faces_of(self.built[name, level].shape)
-                uv = model.read(primitive["attributes"]["TEXCOORD_0"])
-                indices = model.read(primitive["indices"]).reshape(-1)
-                sample = (uv[indices] * picture.width).astype(int)
-                actual = np.asarray(picture)[sample[:, 1], sample[:, 0], :3]
-                expected = rows[order.reshape(-1), 6:9]
-                expected = np.where(expected <= 0.0031308, expected * 12.92, 1.055 * expected ** (1 / 2.4) - 0.055) * 255
-                self.assertLessEqual(float(np.abs(actual - expected).max()), 4.0, name)
-                pictures.append(picture.tobytes())
-            self.assertEqual(pictures[0], pictures[1])
-            self.assertEqual(pictures[0], pictures[2])
+                    models.append(Model(handle.read()))
+            assert_levels_draw_the_full_picture(self, models, [self.built[name, level].shape for level in (farm.NEAR, farm.MIDDLE, farm.FAR)], name)
 
     def test_levels_are_present_and_fall(self):
         for name in farm.NAMES:
