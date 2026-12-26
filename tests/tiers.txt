@@ -925,3 +925,4 @@ hung_rock_smoke map
 tree_foliage_smoke fast
 shared_input_smoke fast
 hidden_way_other_room_smoke map timeout=900
+roofless_ceiling_smoke fast own
