@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "instance_cache_smoke passes with the objects left at exit back near 19"}
 topic_plan: "self"
 fast_check: "a smoke that frees a session's readers and sees them gone"
 deep_check: "instance_cache_smoke"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1767-pk-switch-cycle-1226"
+worktree: "mume3d-bf-808"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/1767-pk-switch-cycle-1226", "started": "2026-12-26T02:25:07Z"}
 ---
 
 # FIX.1767 — The PK switch and its callbacks hold each other alive, so the session's readers leak at exit
