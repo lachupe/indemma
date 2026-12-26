@@ -66,6 +66,7 @@ func veil(on: bool) -> void:
 
 func lay_veil() -> void:
 	lift_veil()
+	MaterialLibrary.keep_under(view)
 	_laid = look_opacity()
 	if _laid >= 1.0 or view.spirit or view.model == null or not is_instance_valid(view.model):
 		return

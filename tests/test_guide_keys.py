@@ -37,6 +37,8 @@ class TestGuideKeys(unittest.TestCase):
             "Tab", "Enter", "Escape", "Keypad Enter", "Physical QuoteLeft",
             "Ctrl+L", "Ctrl+W", "Ctrl+Keypad 6", "Alt+Keypad 6",
             "Alt+1", "Alt+2", "Alt+3", "Alt+4", "Alt+5", "Alt+6",
+            "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
+            "Shift+F", "Space", "Alt", "Shift+Slash", "Ctrl+F1", "Ctrl+F2", "Ctrl+F9",
         ]
         for key in required_keys:
             self.assertIn(key, by_key, f"guide names {key} but keys.txt does not bind it")

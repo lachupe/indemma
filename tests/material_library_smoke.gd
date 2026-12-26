@@ -87,7 +87,6 @@ func check_library() -> void:
 	check(MaterialLibrary.kept() == kept_before + 1, "one material kept for a combination of features, whatever its colour")
 	check(MaterialLibrary.shader_key(odd) == MaterialLibrary.shader_key(same) and MaterialLibrary.shader_key(odd) != MaterialLibrary.shader_key(a),
 		"the key is the switches and modes, not the colours")
-	# keep_under(): every plain material the geometry under a node is drawn in, each looked at once.
 	var room := Node3D.new()
 	var piece := MeshInstance3D.new()
 	var box := BoxMesh.new()
@@ -99,12 +98,17 @@ func check_library() -> void:
 	over.anisotropy_enabled = true
 	piece.material_override = over
 	room.add_child(piece)
+	var hidden := MeshInstance3D.new()
+	hidden.mesh = box
+	hidden.set_surface_override_material(0, over)
+	room.add_child(hidden)
 	var before_under: int = MaterialLibrary.kept()
 	MaterialLibrary.keep_under(room)
-	check(MaterialLibrary.kept() == before_under + 2, "keep_under() keeps a piece's override and its mesh's own material (%d more)" % (MaterialLibrary.kept() - before_under))
+	check(MaterialLibrary.kept() == before_under + 1, "keep_under() keeps what is drawn, not a mesh material an override hides (%d more)" % (MaterialLibrary.kept() - before_under))
+	piece.material_override = null
 	MaterialLibrary.keep_under(room)
 	MaterialLibrary.keep_under(null)
-	check(MaterialLibrary.kept() == before_under + 2, "looked at once: a second pass keeps nothing more")
+	check(MaterialLibrary.kept() == before_under + 2, "the mesh's own material is kept once a piece is drawn in it (%d more)" % (MaterialLibrary.kept() - before_under))
 	room.free()
 	MaterialLibrary.keep(null)
 	MaterialLibrary.pin("")

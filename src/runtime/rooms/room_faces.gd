@@ -130,12 +130,16 @@ static func face_piece(arrays: Array, material: Material) -> MeshInstance3D:
 static func warm_drawn() -> Array[Dictionary]:
 	var normal: Vector3 = FaceInput.NORMALS[0]
 	var rise: float = RoomCliffs.CLIFF_LOOK_LEAST * 0.5
+	var shell: ShaderMaterial = RockMass.shell_rock(Color.WHITE, [])
+	var linings: Array[Material] = [HouseScans.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]
 	var drawn: Array[Dictionary] = []
-	for lining: Material in [HouseScans.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]:
-		for rocky: bool in [false, true]:
-			var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
-			if rows.drawn():
-				drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
+	for rocky: bool in [false, true]:
+		var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
+		if not rows.drawn():
+			continue
+		drawn.append({"piece": face_piece(rows.arrays, shell), "bare": true})
+		for lining: Material in linings:
+			drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
 	return drawn
 
 static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Dictionary) -> FaceRows:

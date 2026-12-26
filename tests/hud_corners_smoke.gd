@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
-const SIZES: Array[Vector2] = [Vector2(1280, 800), Vector2(1920, 1080)]
+const SIZES: Array[Vector2] = [Vector2(1280, 720), Vector2(1280, 800), Vector2(1600, 900), Vector2(1920, 1080), Vector2(2560, 1440)]
 const SAND := Color8(0xc2, 0xb2, 0x8c)
 const SEAM: float = 0.08
 const ROW_GAP: float = 8.0
@@ -40,7 +40,7 @@ func words_of(hud: Hud, console: ConsolePanel, name: StringName) -> Rect2:
 		&"clock":
 			return hud.top_strip.get_global_rect()
 	var words := Rect2()
-	for block: Control in [hud.stats, hud.mode_row]:
+	for block: Control in [hud.stats, hud.status_corner.progress_row, hud.mode_row, hud.status_corner.purse_money]:
 		if block.visible:
 			words = block.get_global_rect() if not words.has_area() else words.merge(block.get_global_rect())
 	return words
@@ -202,6 +202,17 @@ func run() -> void:
 		var buttons: Rect2 = hud.system.get_global_rect()
 		check(hud.system.is_visible_in_tree() and grounds.alpha_at(buttons.get_center()) == 0.0 and grounds.alpha_at(Vector2(buttons.get_center().x, buttons.position.y + 1.0)) == 0.0,
 			"%s: the figures' ground ends above the buttons under them: %s" % [said, buttons])
+		var figures_ground: Dictionary = grounds.shown[names.find(&"figures")] if &"figures" in names else {}
+		var figures_block: Rect2 = figures_ground.get("block", Rect2())
+		var stats_rect: Rect2 = hud.stats.get_global_rect()
+		var progress_rect: Rect2 = hud.status_corner.progress_row.get_global_rect()
+		var modes_rect: Rect2 = hud.mode_row.get_global_rect()
+		var purse_rect: Rect2 = hud.status_corner.purse_money.get_global_rect()
+		check(figures_block.encloses(stats_rect) and figures_block.encloses(progress_rect)
+			and figures_block.encloses(modes_rect) and figures_block.encloses(purse_rect)
+			and not stats_rect.intersects(progress_rect) and not progress_rect.intersects(modes_rect)
+			and not modes_rect.intersects(purse_rect) and purse_rect.end.y <= buttons.position.y,
+			"%s: status ground encloses figures, XP/TP bars, modes and purse money with no overlap above system buttons" % said)
 		var worst: float = 0.0
 		for row: int in range(41):
 			for column: int in range(41):

@@ -50,7 +50,7 @@ HELD_FOR = timedelta(hours=24)
 HASHED_UP_TO = 16 << 20
 CLOCK_SLACK_NS = 20_000_000
 FRAMING = ("tools/py_tests.sh", "tools/preflight.sh", "tools/part_cache.py", "tools/test_cache.py", "tools/machine.sh",
-           "tools/lib/machine.sh")
+           "tools/lib/machine.sh", "tests/python_test_timeout.py")
 RUNS_STRACE = ("test_quick_gate_cache.py", "test_quick_gate_verifier.py")
 SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN", "BAKE_JOBS", "SHAPE_LAND_ONLY")
 SETTINGS_WHOLE = ("PATH", "HOME")
@@ -58,8 +58,8 @@ MOUNTS = "/proc/mounts"
 KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", MOUNTS, "/sys/devices/system/cpu", "/sys/fs/cgroup")
 TRACE = ("%file,clone,clone3,fork,vfork,unshare,setns,kill,pidfd_open,process_vm_readv,fchdir,connect,sendto,sendmsg,"
          "sendmmsg")
-LOAD = ("import os, sys, unittest; sys.path.insert(0, os.path.abspath('tests')); "
-        "unittest.main(module=None, argv=['unittest', sys.argv[1]])")
+LOAD = ("-m", "tests.python_test_timeout", "--plain")
+MODULE_COMMAND = "\0".join(LOAD)
 
 LINE = re.compile(r"^(\d+)\s+(.*)$")
 RESUMED = re.compile(r"^<\.\.\. (\w+) resumed>(.*)$")
@@ -382,7 +382,7 @@ class Parts(Keys):
         self.settings = [f"env {k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(SETTINGS) or k in SETTINGS_WHOLE]
 
     def own(self, name: str) -> list[str] | None:
-        return ["part", PARTS_VERSION, sys.executable, sys.version, self.commands.get(name, LOAD), *self.settings]
+        return ["part", PARTS_VERSION, sys.executable, sys.version, self.commands.get(name, MODULE_COMMAND), *self.settings]
 
     def framing(self, name: str) -> tuple[str, ...]:
         return FRAMING
@@ -411,7 +411,7 @@ class Parts(Keys):
         hashed = not path.startswith("/") or path.startswith(KERNEL_CONSTANTS)
         if hashed and found.st_size <= HASHED_UP_TO:
             return f"{link}{mode} {file_digest(Path(os.path.realpath(full)))}"
-        return f"{link}{mode} stat {found.st_size} {found.st_mtime_ns}"
+        return f"{link}{mode} stat {found.st_size} {found.st_mtime_ns} {found.st_ctime_ns}"
 
 
 def witness_of(name: str) -> str:
@@ -545,12 +545,19 @@ def started(command: list[str], root: Path, log) -> int:
 def recorded(root: Path, name: str, command: list[str], identity: str, own: list[str], log: Path | None) -> tuple[int, str]:
     with tempfile.TemporaryDirectory(prefix="indemma-part-") as folder:
         trace = Path(folder) / "trace"
+        passed = Path(folder) / "passed"
+        if name.startswith("python."):
+            command = [*command, str(passed)]
         began, began_ns, mounted = time.monotonic(), time.time_ns(), mounts()
         with open(log, "wb") if log else open(os.devnull, "wb") as out:
             code = started(["strace", "-f", "-q", "-y", "--kill-on-exit", "--seccomp-bpf", "-e", f"trace={TRACE}", "-e", "signal=none",
                             "-o", str(trace), *command], root, out if log else None)
+        if code == 77 and name.startswith("python."):
+            return code, "all checks skipped"
         if code != 0:
             return code, "its last run was red"
+        if name.startswith("python.") and not passed.exists():
+            return code, "its run skipped checks"
         try:
             entries = Trace(root, git_dirs(root), own).read(trace.read_text(errors="surrogateescape"))
             keep(root, name, identity, entries, time.monotonic() - began, began_ns, log.read_bytes() if log else b"", mounted)
@@ -571,14 +578,14 @@ def say(path: str, line: str) -> None:
 def run_module(root: Path, module: str, limit: str, said: str) -> int:
     name = f"python.{module}"
     timed = ["timeout", "-k", "10", limit, "python3"]
-    bare = [*timed, "-m", "unittest", "discover", "-s", "tests", "-p", module]
+    bare = [*timed, *LOAD, module]
     if os.environ.get("PY_TEST_REUSE", "1") != "1":
         os.execvp(bare[0], bare)
     why = "it runs strace itself" if module in RUNS_STRACE else not_recorded(root, name)
     if why:
         say(said, f"{module} asked ({why})")
         os.execvp(bare[0], bare)
-    code, why = recorded(root, name, [*timed, "-c", LOAD, module.removesuffix(".py")], LOAD, [], None)
+    code, why = recorded(root, name, [*timed, *LOAD, module.removesuffix(".py")], MODULE_COMMAND, [], None)
     say(said, f"{module} asked" + (f" ({why})" if why else ""))
     return code
 
