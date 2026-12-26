@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "the next bakes' pool lines show each pool sized by its measured need"}
 topic_plan: "self"
 fast_check: "tests/test_side_frames_pool.py, tests/test_piece_runner.py"
 deep_check: "pool lines of the next two bakes"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/198-pool-workers-1225@8ced681754"
+worktree: "mume3d-bake198"
+stage_note: "waits for the coordinator; contained in 199 and 200"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake198", "branch": "perf/198-pool-workers-1225@8ced681754", "started": "2026-12-26T00:17:52Z"}
 ---
 
 # BAKE.198 — Bake pools: storeys, surface tiles, planes tiles and cave shells run on 2-3 of 12 threads, because of old one-off memory peaks and a 10 GB reserve
