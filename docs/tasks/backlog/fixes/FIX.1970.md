@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1546"
-kind: "mapedit"
+id: "FIX.1970"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1546"]
 owner: "unassigned"
 request_id: "0d67e0497d4679fb14a22531d0eac1e8"
 requested_at: "2026-12-26T21:45:17Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1546 — this messages about auto examines, equipmentauto etc are not needed in this window
+# FIX.1970 — this messages about auto examines, equipmentauto etc are not needed in this window
 
 ## Request and captured context
 
