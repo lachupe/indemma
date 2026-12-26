@@ -2070,6 +2070,7 @@
    "owner": "bake/edges/kit_face.py:one_wall",
    "record": "data/world/edges.json.gz (owned_by, kit_a, kit_b)",
    "readers": [
+    "bake/side_pieces/foot_course.py",
     "bake/side_pieces/side_kits.py",
     "bake/side_pieces/side_one_wall.py"
    ],
