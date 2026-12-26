@@ -10,14 +10,22 @@ from pathlib import Path
 import numpy as np
 
 from tools.house_lab.rivendell_landmarks import ROOT, WatertightMesh, regular_ring, srgb_hex, write_glb
-from tools.house_lab.rivendell_northern_open import MARBLE_LIT, MARBLE_MID, MARBLE_SHADE, build_marble_harp
+from tools.house_lab.rivendell_northern_open import MARBLE_LIT, MARBLE_MID, MARBLE_SHADE, SILVER_BRIGHT, build_marble_harp
 
 FOLDER = ROOT / "assets" / "house_parts" / "lorien_rooms"
 BARK = tuple(srgb_hex(code) for code in ("#8f9088", "#a3a49b", "#7f8078"))
 LEAF = tuple(srgb_hex(code) for code in ("#b59a45", "#a08a3c", "#c4ab58", "#8d8f4a"))
 BRONZE, BRONZE_DARK = srgb_hex("#94713f"), srgb_hex("#6b5030")
-CORD = srgb_hex("#8a7d62")
-BASE_HIGH = 0.32
+PALE, PALE_DARK, SILVER, SILVER_DARK = srgb_hex("#cfc7b3"), srgb_hex("#b3a98f"), srgb_hex("#b9c2c6"), srgb_hex("#8a959b")
+CORD, LEATHER, HONEY, CHERRY = srgb_hex("#8a7d62"), srgb_hex("#5c4a36"), srgb_hex("#b98a4c"), srgb_hex("#7c4a30")
+STONES = tuple(srgb_hex(code) for code in ("#9c9a90", "#8b8a82", "#aaa89c", "#7f7e77"))
+GREEN_CLOTH = srgb_hex("#5f7a5a")
+DYES = tuple(srgb_hex(code) for code in ("#4e7a49", "#3f6190", "#cfae45", "#e6e3d8", "#8f9496", "#86466a", "#a4523c"))
+BASE_HIGH, HARP_HIGH = 0.32, 2.6
+PAD_ACROSS, PAD_HIGH = 3.4, 0.06
+TRUNK_HIGH, DAIS_HIGH = 6.9, 0.15
+SCREEN_WIDE, SCREEN_HIGH = 3.4, 2.3
+SHELF_WIDE, SHELF_HIGH, SHELF_DEEP = 2.2, 1.9, 0.5
 
 
 def at(x: float, y: float, z: float) -> np.ndarray:
@@ -30,6 +38,11 @@ def one(tone: np.ndarray) -> Callable:
 
 def turned(mesh: WatertightMesh, x: float, z: float, rings, sides: int, tone: Callable) -> None:
     mesh.add_loft([[at(x + r * math.cos(math.tau * k / sides), y, z + r * math.sin(math.tau * k / sides)) for k in range(sides)] for r, y in rings], tone, closed_caps=True)
+
+
+def laid(mesh: WatertightMesh, x: float, y: float, z: float, wide: float, tall: float, deep: float, sides: int, tone: np.ndarray) -> None:
+    ring = [(x + wide * math.cos(math.tau * k / sides), y + tall * math.sin(math.tau * k / sides)) for k in range(sides)]
+    mesh.add_loft([[at(px, py, z + side * deep / 2) for px, py in ring] for side in (-1, 1)], one(tone), closed_caps=True)
 
 
 def marble_harp() -> WatertightMesh:
@@ -73,11 +86,170 @@ def bronze_bells() -> WatertightMesh:
     return mesh
 
 
-PARTS = {"marble-harp": (marble_harp, 0.45), "harp-statue": (harp_statue, 0.4), "bronze-bells": (bronze_bells, 0.7)}
+def bonfire_stones() -> WatertightMesh:
+    mesh, rng = WatertightMesh(), random.Random("bonfire-stones")
+    rows = ((0.0, 0.62, 5), (0.68, 1.3, 9), (1.36, 2.0, 14), (2.06, 2.7, 19), (2.76, PAD_ACROSS, 24))
+    for near, far, count in rows:
+        first = rng.uniform(0.0, 1.0)
+        for k in range(count):
+            a, b = (math.tau * (first + k + gap) / count for gap in (0.03, 0.97))
+            out = far - rng.uniform(0.0, 0.05) if far < PAD_ACROSS else far - rng.uniform(0.0, 0.3)
+            low = max(near + 0.02, 0.05)
+            ring = [(r * math.cos(t), r * math.sin(t)) for r, t in ((low, a), (out, a), (out * 1.0, (a + b) / 2), (out, b), (low, b))]
+            tone = rng.choice(STONES) * (0.62 if far < 0.7 else 0.8 if far < 1.4 else 1.0)
+            mesh.add_prism(ring, 0.0, PAD_HIGH - rng.uniform(0.0, 0.018), tone * 0.8, tone)
+    return mesh
+
+
+def throne(mesh: WatertightMesh, x: float, z: float, cloth: np.ndarray) -> None:
+    foot, half = DAIS_HIGH, 0.42
+    mesh.add_box(x - half, foot, z - 0.36, x + half, foot + 0.12, z + 0.4, PALE_DARK, PALE)
+    mesh.add_box(x - half + 0.05, foot + 0.12, z - 0.3, x + half - 0.05, foot + 0.42, z + 0.3, PALE, PALE)
+    mesh.add_box(x - half + 0.08, foot + 0.42, z - 0.26, x + half - 0.08, foot + 0.5, z + 0.32, cloth, cloth)
+    for side in (-1.0, 1.0):
+        arm = x + side * (half - 0.03)
+        mesh.add_tube([at(arm, foot + 0.1, z + 0.34), at(arm, foot + 0.7, z + 0.36), at(arm, foot + 0.74, z - 0.3)], [0.035, 0.04, 0.035], 6, one(SILVER))
+        mesh.add_tube([at(arm, foot + 0.1, z - 0.32), at(arm, foot + 1.3, z - 0.36), at(x + side * 0.24, foot + 1.85, z - 0.36), at(x, foot + 2.12, z - 0.36)], [0.045, 0.045, 0.036, 0.02], 6, one(SILVER))
+        mesh.add_octa_cluster(at(arm, foot + 1.34, z - 0.34), 0.07, 0.1, 0.05, SILVER_BRIGHT)
+    mesh.add_box(x - half + 0.04, foot + 0.45, z - 0.37, x + half - 0.04, foot + 1.3, z - 0.31, PALE, PALE)
+    laid(mesh, x, foot + 1.3, z - 0.34, 0.36, 0.52, 0.05, 12, PALE)
+    laid(mesh, x, foot + 1.12, z - 0.3, 0.22, 0.4, 0.03, 10, cloth)
+    for lean in (-0.5, 0.0, 0.5):
+        tip = at(x + 0.22 * math.sin(lean), foot + 1.4 + 0.26 * math.cos(lean), z - 0.27)
+        mesh.add_tube([at(x, foot + 0.95, z - 0.27), tip], [0.018, 0.008], 4, one(SILVER_BRIGHT))
+        mesh.add_octa_cluster(tip, 0.045, 0.06, 0.018, SILVER_BRIGHT)
+
+
+def twin_thrones() -> WatertightMesh:
+    mesh, rng = WatertightMesh(), random.Random("twin-thrones")
+    bark = lambda s, i: BARK[(s * 2 + i) % 3]
+    turned(mesh, 0.0, 0.0, [(1.12, 0.0), (0.92, 0.35), (0.82, 1.2), (0.74, 3.0), (0.62, 5.0), (0.42, TRUNK_HIGH)], 14, bark)
+    mesh.add_box(-1.75, 0.0, 0.7, 1.75, DAIS_HIGH, 2.1, PALE_DARK, PALE)
+    throne(mesh, -0.72, 1.35, GREEN_CLOTH)
+    throne(mesh, 0.72, 1.35, srgb_hex("#d9d6c8"))
+    for side in (-1.0, 1.0):
+        limb = [at(side * 0.45, 2.9, 0.45), at(side * 1.15, 3.2, 0.95), at(side * 0.95, 3.32, 1.7), at(side * 0.2, 3.22, 2.05)]
+        mesh.add_tube(limb, [0.12, 0.085, 0.06, 0.025], 6, bark)
+        for start, end in ((1, (1.7, 3.1, 1.5)), (2, (1.35, 3.05, 2.15))):
+            mesh.add_tube([limb[start], at(side * end[0], end[1], end[2])], [0.045, 0.015], 5, bark)
+    for _ in range(46):
+        here = at(rng.uniform(-1.75, 1.75), 0.0, rng.uniform(0.6, 2.2))
+        here[1] = 3.22 + 0.2 * (1.0 - (here[0] / 1.75) ** 2) + rng.uniform(-0.1, 0.12)
+        mesh.add_octa_cluster(here, rng.uniform(0.2, 0.32), rng.uniform(0.06, 0.11), rng.uniform(0.18, 0.3), rng.choice(LEAF), yaw=rng.uniform(0.0, math.pi))
+    return mesh
+
+
+def lute(mesh: WatertightMesh, x: float, y: float, z: float, size: float, tone: np.ndarray) -> None:
+    laid(mesh, x, y, z, 0.17 * size, 0.23 * size, 0.09 * size, 10, tone)
+    laid(mesh, x, y + 0.04 * size, z + 0.05 * size, 0.05 * size, 0.05 * size, 0.012, 8, LEATHER)
+    mesh.add_box(x - 0.022 * size, y + 0.18 * size, z + 0.01, x + 0.022 * size, y + 0.66 * size, z + 0.045 * size, LEATHER, LEATHER)
+    mesh.add_box(x - 0.045 * size, y + 0.64 * size, z, x + 0.045 * size, y + 0.76 * size, z + 0.04, tone, tone)
+
+
+def small_harp(mesh: WatertightMesh, x: float, y: float, z: float) -> None:
+    corner, top, end = at(x - 0.2, y, z), at(x - 0.22, y + 0.72, z), at(x + 0.26, y + 0.56, z)
+    mesh.add_tube([corner, top], [0.03, 0.022], 6, one(PALE))
+    mesh.add_tube([top, at(x + 0.02, y + 0.6, z), end], [0.026, 0.022, 0.026], 6, one(PALE))
+    mesh.add_tube([corner, end], [0.05, 0.032], 6, one(HONEY))
+    for k in range(1, 7):
+        share = k / 7.0
+        low = corner + (end - corner) * share
+        high = top + (end - top) * share
+        mesh.add_tube([low, at(low[0], high[1] - 0.03 * math.sin(math.pi * share), z)], [0.005, 0.005], 3, one(SILVER_BRIGHT))
+
+
+def instrument_screen() -> WatertightMesh:
+    mesh = WatertightMesh()
+    half = SCREEN_WIDE / 2
+    for x in (-half, 0.0, half):
+        mesh.add_tube([at(x, 0.0, 0.0), at(x, SCREEN_HIGH, 0.0)], [0.055, 0.04], 6, one(PALE))
+        mesh.add_box(x - 0.05, 0.0, -0.3, x + 0.05, 0.08, 0.3, PALE_DARK, PALE)
+        mesh.add_octa_cluster(at(x, SCREEN_HIGH + 0.05, 0.0), 0.06, 0.1, 0.06, SILVER)
+    for y in (0.4, 1.2, SCREEN_HIGH - 0.1):
+        mesh.add_box(-half, y - 0.03, -0.025, half, y + 0.03, 0.025, PALE_DARK, PALE)
+    for k in range(17):
+        x = -half + SCREEN_WIDE * (k + 0.5) / 17
+        mesh.add_box(x - 0.012, 0.4, -0.012, x + 0.012, SCREEN_HIGH - 0.1, 0.012, PALE_DARK, PALE)
+    lute(mesh, -1.35, 1.0, 0.09, 1.25, HONEY)
+    lute(mesh, -0.32, 1.25, 0.09, 1.0, CHERRY)
+    small_harp(mesh, -0.85, 1.12, 0.08)
+    small_harp(mesh, 1.3, 1.15, 0.08)
+    for k, long in enumerate((0.72, 0.6, 0.48)):
+        x = 0.24 + 0.12 * k
+        mesh.add_tube([at(x, 1.95 - long, 0.07), at(x, 1.95, 0.07)], [0.018, 0.015], 6, one((HONEY, PALE, CHERRY)[k]))
+    laid(mesh, 0.82, 1.55, 0.09, 0.26, 0.26, 0.1, 14, CHERRY)
+    laid(mesh, 0.82, 1.55, 0.145, 0.235, 0.235, 0.012, 14, PALE)
+    horn = [at(0.5, 0.72, 0.08), at(0.72, 0.62, 0.08), at(0.94, 0.68, 0.08), at(1.08, 0.86, 0.08)]
+    mesh.add_tube(horn, [0.014, 0.026, 0.045, 0.09], 8, lambda s, _i: SILVER if s == 2 else PALE)
+    return mesh
+
+
+def helm(mesh: WatertightMesh, x: float, y: float, z: float, tone: np.ndarray) -> None:
+    turned(mesh, x, z, [(0.13, y), (0.14, y + 0.12), (0.115, y + 0.22), (0.05, y + 0.31), (0.01, y + 0.38)], 10, one(tone))
+    mesh.add_box(x - 0.015, y + 0.0, z + 0.12, x + 0.015, y + 0.14, z + 0.155, SILVER_BRIGHT, SILVER_BRIGHT)
+    for side in (-1.0, 1.0):
+        mesh.add_octa_cluster(at(x + side * 0.14, y + 0.2, z), 0.02, 0.1, 0.05, SILVER_BRIGHT)
+
+
+def sword(mesh: WatertightMesh, x: float, y: float, z: float, long: float) -> None:
+    mesh.add_box(x - 0.02, y, z - 0.006, x + 0.02, y + long * 0.76, z + 0.006, SILVER_BRIGHT, SILVER_BRIGHT)
+    mesh.add_box(x - 0.09, y + long * 0.76, z - 0.015, x + 0.09, y + long * 0.79, z + 0.015, SILVER_DARK, SILVER)
+    mesh.add_tube([at(x, y + long * 0.79, z), at(x, y + long * 0.96, z)], [0.016, 0.014], 5, one(LEATHER))
+    mesh.add_octa_cluster(at(x, y + long, z), 0.025, 0.03, 0.02, SILVER)
+
+
+def armour_shelf() -> WatertightMesh:
+    mesh = WatertightMesh()
+    half, deep = SHELF_WIDE / 2, SHELF_DEEP
+    for x in (-half, half - 0.06):
+        mesh.add_box(x, 0.0, 0.0, x + 0.06, SHELF_HIGH, deep, PALE_DARK, PALE)
+    for y in (0.12, 0.62, 1.12):
+        mesh.add_box(-half + 0.06, y, 0.0, half - 0.06, y + 0.045, deep, PALE_DARK, PALE)
+    mesh.add_box(-half + 0.06, 0.12, 0.0, half - 0.06, SHELF_HIGH, 0.03, PALE_DARK, PALE_DARK)
+    mesh.add_box(-half - 0.05, SHELF_HIGH, 0.0, half + 0.05, SHELF_HIGH + 0.06, deep, PALE_DARK, PALE)
+    for x, tone in ((-0.8, SILVER), (-0.35, SILVER_DARK), (0.35, SILVER)):
+        helm(mesh, x, 1.165, 0.27, tone)
+    for x in (0.68, 0.8, 0.92):
+        sword(mesh, x, 1.17, 0.07, 0.68)
+    for x, tone in ((-0.72, GREEN_CLOTH), (-0.2, SILVER_DARK)):
+        laid(mesh, x, 0.88, 0.09, 0.19, 0.21, 0.05, 12, tone)
+        mesh.add_octa_cluster(at(x, 0.88, 0.12), 0.05, 0.05, 0.03, SILVER_BRIGHT)
+    turned(mesh, 0.38, 0.27, [(0.15, 0.665), (0.14, 0.78), (0.19, 0.95), (0.17, 1.02), (0.07, 1.05)], 10, lambda s, _i: SILVER_DARK if s % 2 else SILVER)
+    for side in (-1.0, 1.0):
+        mesh.add_octa_cluster(at(0.38 + side * 0.19, 0.98, 0.27), 0.08, 0.055, 0.1, SILVER_BRIGHT)
+    for x in (0.74, 0.92):
+        turned(mesh, x, 0.27, [(0.055, 0.665), (0.05, 0.85), (0.065, 1.0)], 8, one(SILVER))
+    for x in (-0.75, -0.35):
+        for side in (-0.09, 0.09):
+            turned(mesh, x + side, 0.24, [(0.06, 0.165), (0.05, 0.3), (0.065, 0.5)], 8, one(SILVER_DARK))
+    mesh.add_box(0.15, 0.165, 0.1, 0.85, 0.27, 0.42, GREEN_CLOTH, GREEN_CLOTH)
+    for k in range(5):
+        mesh.add_tube([at(0.22 + 0.13 * k, 0.29, 0.12), at(0.24 + 0.13 * k, 0.29, 0.4)], [0.03, 0.03], 6, one(SILVER if k % 2 else SILVER_DARK))
+    return mesh
+
+
+def dye_buckets() -> WatertightMesh:
+    mesh = WatertightMesh()
+    spots = ((-1.2, 0.0), (-0.72, 0.42), (-0.6, -0.12), (-0.08, 0.2), (0.42, -0.1), (0.55, 0.42), (1.08, 0.1))
+    for k, (x, z) in enumerate(spots):
+        wide, high, dye = 0.2 + 0.015 * (k % 3), 0.36 + 0.03 * (k % 2), DYES[k]
+        rings = ((wide * 0.82, 0.0), (wide * 0.92, high * 0.55), (wide, high), (wide * 0.86, high), (wide * 0.84, high - 0.05))
+        turned(mesh, x, z, rings, 12, lambda s, i, dye=dye: dye if s >= 3 else PALE if (i + s) % 2 else PALE_DARK)
+        for y in (high * 0.25, high * 0.78):
+            r = wide * (0.82 + 0.18 * y / high) + 0.008
+            turned(mesh, x, z, [(r, y - 0.014), (r, y + 0.014)], 12, one(SILVER_DARK))
+        mesh.add_prism(regular_ring(x, z, wide * 0.84, 12), high - 0.06, high - 0.045, dye, dye)
+        arc = [at(x + (wide + 0.012) * math.cos(t), high - 0.03 + 0.17 * math.sin(t), z) for t in np.linspace(0.0, math.pi, 6)]
+        mesh.add_tube(arc, [0.009] * 6, 4, one(SILVER_DARK))
+    return mesh
+
+
+PARTS = {"marble-harp": (marble_harp, 0.45), "harp-statue": (harp_statue, 0.4), "bronze-bells": (bronze_bells, 0.7), "bonfire-stones": (bonfire_stones, 0.92),
+         "twin-thrones": (twin_thrones, 0.6), "instrument-screen": (instrument_screen, 0.6), "armour-shelf": (armour_shelf, 0.5), "dye-buckets": (dye_buckets, 0.6)}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Models the single pieces of rooms of Caras Galadhon (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the single pieces of eight rooms of Caras Galadhon (docs/current/house-parts.md)")
     parser.add_argument("--out", default=str(FOLDER))
     out = Path(parser.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)

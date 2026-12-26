@@ -3,6 +3,9 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:15278304": {"curated": true, "suppress": ["campfire"], "hand": [{"prop": "rug", "pieces": ["lorien_bonfire_stones"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.06, "tint": "none", "evidence": "by hand: FEAT.633 (Clearing 21999, 2026-12-26); the words: \"In the centre of the clearing stones are laid out, covering the ground\": the stones in the middle. Undo: drop this line"}, {"prop": "campfire", "pieces": ["rustic_campfire"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 0.95, "tint": "none", "evidence": "by hand: FEAT.633 (Clearing 21999, 2026-12-26); the words: \"A large bonfire is burning here.\": the fire of the feasts, on the stones. Undo: drop this line"}], "note": "hand entry, 2026-12-26: the words' own fire burns on the stones. Undo: drop this entry"},
+		"mume:14360365": {"curated": true, "hand": [{"prop": "tool_rack", "pieces": ["lorien_instrument_screen"], "anchor": "floor", "at": [-2.6, 6.9], "facing": 180.0, "height": 2.45, "tint": "none", "evidence": "by hand: FEAT.633 (Flet of the Bards 22528, 2026-12-26); the words: \"walls hung with instruments\": the north side. Undo: drop this line"}, {"prop": "tool_rack", "pieces": ["lorien_instrument_screen"], "anchor": "floor", "at": [-6.9, -1.5], "facing": 90.0, "height": 2.45, "tint": "none", "evidence": "by hand: FEAT.633 (Flet of the Bards 22528, 2026-12-26); the words: \"walls hung with instruments\": the west side. Undo: drop this line"}], "note": "hand entry, 2026-12-26: an open flet has no walls to hang them on, so they hang on lattice screens. Undo: drop this entry"},
+		"mume:3196460": {"curated": true, "suppress": ["shelf", "shield", "armour_display"], "hand": [{"prop": "shelf", "pieces": ["lorien_armour_shelf"], "anchor": "floor", "at": [-2.2, -7.4], "facing": 0.0, "height": 1.96, "tint": "none", "evidence": "by hand: FEAT.633 (Flet of the Armourers 21983, 2026-12-26); the words: \"shelves stand along the edges, laden with exquisite armour and weapons\": the south edge. Undo: drop this line"}, {"prop": "shelf", "pieces": ["lorien_armour_shelf"], "anchor": "floor", "at": [2.4, -7.4], "facing": 0.0, "height": 1.96, "tint": "none", "evidence": "by hand: FEAT.633 (Flet of the Armourers 21983, 2026-12-26); the words: \"shelves stand along the edges, laden with exquisite armour and weapons\": the south edge. Undo: drop this line"}, {"prop": "shelf", "pieces": ["lorien_armour_shelf"], "anchor": "floor", "at": [7.4, -1.0], "facing": 270.0, "height": 1.96, "tint": "none", "evidence": "by hand: FEAT.633 (Flet of the Armourers 21983, 2026-12-26); the words: \"shelves stand along the edges, laden with exquisite armour and weapons\": the east edge. Undo: drop this line"}], "note": "hand entry, 2026-12-26: the arms lie on these shelves. Undo: drop this entry"},
 		"mume:4996265": {"curated": true, "suppress": ["statue"], "hand": [{"prop": "statue", "pieces": ["lorien_harp_statue"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 2.92, "tint": "none", "evidence": "by hand: FEAT.633 (A Vibrant Clearing 21975, 2026-12-26); the words: \"In the centre of this small clearing stands a polished marble statue in the shape of a harp.\": the statue in the middle. Undo: drop this line"}], "note": "hand entry, 2026-12-26: the words' own statue is this harp. Undo: drop this entry"},
 		"mume:12845006": {"curated": true, "suppress": ["statue"], "hand": [{"prop": "statue", "pieces": ["lorien_marble_harp"], "anchor": "floor", "at": [3.6, 3.0], "facing": 210.0, "height": 2.6, "tint": "none", "evidence": "by hand: FEAT.633 (Golden Forest 22011, 2026-12-26); the words: \"A large and finely decorated harp of white marble has been built here.\": the harp off the paths, turned to the middle. Undo: drop this line"}], "note": "hand entry, 2026-12-26: the words' own statue is this harp. Undo: drop this entry"},
 		"mume:374912": {"curated": true, "hand": [{"prop": "tree", "pieces": ["lorien_bronze_bells"], "anchor": "floor", "at": [4.8, 3.8], "facing": 0.0, "height": 5.6341, "tint": "none", "evidence": "by hand: FEAT.633 (Below the Bronze Bells 21970, 2026-12-26); the words: \"Just off the path into the magnificent forest, a few bells hang from a branch.\": a tree of the forest with the bells on the bough that reaches for the path. Undo: drop this line"}], "note": "hand entry, 2026-12-26: a piece for the words. Undo: drop this entry"},
@@ -3299,6 +3302,10 @@
 			"note": "read from the room's words: a wooden bridge, axis unclear, over water. Solid wooden bridge over a small clear river; exits are north (castle) and west (Fornost walls), so the span direction cannot be fixed to one axis."
 		},
 		"mume:388443": {
+			"hand": [
+				{"prop": "throne", "pieces": ["lorien_twin_thrones"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 6.9, "tint": "none", "evidence": "by hand: FEAT.633 (Hall of Celeborn 22021, 2026-12-26); the words: \"Beside the bole of the tree and canopied by a living bough stand two thrones\": the trunk in the middle of the hall, the bough and both thrones, facing the door. Undo: drop this line"}
+			],
+			"suppress": ["throne", "column"],
 			"environment": "outdoor",
 			"sky": "roofed",
 			"up_a_tree": true,
@@ -5509,8 +5516,12 @@
 			"note": "FEAT.633 (Lorien L1, 2026-12-26): A Small Stream through the Lawn (22008) describes an open stream across the lawn with no archway; suppress stray archway. Undo: drop this entry"
 		},
 		"mume:2303576": {
+			"hand": [
+				{"prop": "barrel", "pieces": ["lorien_dye_buckets"], "anchor": "floor", "at": [-4.6, -6.6], "facing": 180.0, "height": 0.5305, "tint": "none", "evidence": "by hand: FEAT.633 (The Tailors' Flet 22028, 2026-12-26); the words: \"buckets of dyes of all colours\": the back of the flet, away from the ladder. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["lorien_dye_buckets"], "anchor": "floor", "at": [-6.7, -2.6], "facing": 90.0, "height": 0.5305, "tint": "none", "evidence": "by hand: FEAT.633 (The Tailors' Flet 22028, 2026-12-26); the words: \"buckets of dyes of all colours\": the back of the flet, away from the ladder. Undo: drop this line"}
+			],
 			"curated": true,
-			"suppress": ["shield", "stall"],
+			"suppress": ["shield", "stall", "barrel"],
 			"note": "FEAT.633 (Lorien L1, 2026-12-26): The Tailors' Flet (22028) holds textiles and dyes, not armour shields or a market stall; suppress stray shield and stall. Undo: drop this entry"
 		},
 		"mume:3845053": {

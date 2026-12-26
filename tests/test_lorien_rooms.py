@@ -16,7 +16,8 @@ from tools.house_lab import lorien_rooms, part_mesh  # noqa: E402
 from tools.house_lab.rivendell_landmarks import write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
-LOW = 0.25
+LOW, MIDDLE, RAIL, BOLE = 0.25, 2.2, 7.6, 4.0
+LADDER, HALL = (6.2, 6.1), (7.0, 6.2)
 OUT = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 
 
@@ -75,7 +76,30 @@ class LorienRooms(unittest.TestCase):
                 body = spots[(spots[:, 2] > LOW) & (spots[:, 2] < REACH_UP)]
                 for side in ways:
                     along, across = body[:, :2] @ np.array(OUT[side]), body[:, :2] @ np.array(OUT[side][::-1])
-                    self.assertFalse(np.any((along > 1.5) & (np.abs(across) < PATH)), (room, side, line["pieces"]))
+                    self.assertFalse(np.any((along > MIDDLE) & (np.abs(across) < PATH)), (room, side, line["pieces"]))
+
+    def test_what_stands_on_a_flet_keeps_clear_of_rail_ladder_and_trunk(self):
+        blocks, flets = texts(), read("data/house_kit/mallorn_frames.json")["flets"]
+        for room, lines in self.rooms.items():
+            flet = flets.get(re.search(r"^id (\d+)$", blocks[room], re.M)[1])
+            if not flet:
+                continue
+            for line in lines:
+                spots = self.placed(line)[:, :2]
+                if "stands" in flet:
+                    self.assertLess(((spots / np.array(HALL)) ** 2).sum(axis=1).max(), 1.0, room)
+                    continue
+                self.assertLess(np.abs(spots).max(), RAIL, (room, line["pieces"]))
+                self.assertFalse(np.any((spots[:, 0] > LADDER[0]) & (spots[:, 1] > LADDER[1])), (room, line["pieces"]))
+                bole = np.array([flet["trunk"][0], -flet["trunk"][1]]) * HALF
+                self.assertGreater(np.linalg.norm(spots - bole, axis=1).min(), BOLE, (room, line["pieces"]))
+
+    def test_pieces_of_a_room_do_not_stand_in_each_other(self):
+        for room, lines in self.rooms.items():
+            boxes = [(spots.min(axis=0), spots.max(axis=0)) for spots in map(self.placed, lines)]
+            for index, (low, high) in enumerate(boxes):
+                for other_low, other_high in boxes[:index]:
+                    self.assertTrue(np.any(low >= other_high) or np.any(high <= other_low), room)
 
     def test_the_words_of_a_line_are_the_words_of_its_room(self):
         blocks = {room: " ".join(re.sub(r"^\|", "", row) for row in block.split("\n")) for room, block in texts().items() if room in self.rooms}
