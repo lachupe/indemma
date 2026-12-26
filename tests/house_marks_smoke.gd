@@ -113,7 +113,9 @@ func far_ways_before_the_house() -> void:
 	var found: int = 0
 	for face: String in faces:
 		var id: String = face.get_slice(":", 0)
-		if layout.frame_of(id) == MapLayout.WORLD:
+		var direction: String = face.get_slice(":", 1)
+		var leads_far: Callable = func(way: Dictionary) -> bool: return way["direction"] == direction
+		if not FarWays.ways_of(app.catalogue, id).any(leads_far):
 			continue
 		if tried >= FAR_TRIES or found >= 2:
 			break
@@ -122,9 +124,9 @@ func far_ways_before_the_house() -> void:
 			continue
 		await process_frame
 		await process_frame
-		var side: int = Grid.SIDES.find(face.get_slice(":", 1))
+		var side: int = Grid.SIDES.find(direction)
 		for way: Dictionary in far_ways().ways:
-			if way["room"] != id or way["direction"] != face.get_slice(":", 1):
+			if way["room"] != id or way["direction"] != direction:
 				continue
 			found += 1
 			var node: Node3D = way["node"]
