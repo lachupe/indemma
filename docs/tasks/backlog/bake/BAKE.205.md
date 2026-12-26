@@ -56,3 +56,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the board session "Bake worker" builds it after BAKE.202, 203, 197, 196 and 204
 Blockers / unverified: BAKE.201 has to be handed over first
+
+## Note 2026-12-26
+
+Independent review of 17ecf9d8b7: HOLD. A partial props run drops a report row and the next change of that room stops the bake; a building key can depend on the worker split; no test added (14 of 27 planted faults stay green); 24.6 s outside the pools with 4 workers against 20 s. Review: storage/bake-review-1221/review-205.md
