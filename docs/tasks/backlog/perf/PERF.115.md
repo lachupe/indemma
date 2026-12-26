@@ -6,6 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+verification: {"measurement": "All requested legs match actual rooms, measured stay meets requested duration and walk FPS uses only walk frames and elapsed walk time"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "Synthetic room references, route durations, and walking vs settling frame cases, tests/test_perf_tour.py"
+deep_check: "Offscreen single leg compared with later leg, confirm actual start and elapsed stay, including failure on missing room"
 ---
 
 # PERF.115 — Verify the actual spawn before timing a tour leg with a local room ID
