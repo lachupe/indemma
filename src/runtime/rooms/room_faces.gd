@@ -35,6 +35,7 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 	mesh.size = box.size
 	var node := MeshInstance3D.new()
 	node.name = "Blind"
+	node.set_meta(BLIND, normal)
 	node.mesh = mesh
 	node.position = box.get_center()
 	node.material_override = OpeningDark.volume(mesh, normal, OpeningDark.ROCK * tint)
@@ -739,6 +740,8 @@ static func face_march(input: FaceInput, spans: Array, from: Vector3, way: Vecto
 const FACE_TOE: float = 0.25
 
 const JAMB_HAIR: float = 0.0005
+
+const BLIND: StringName = &"blind_dark"
 
 const BLIND_BACK: float = 0.35
 
