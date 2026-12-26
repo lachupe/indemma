@@ -60,3 +60,7 @@ Found by the pictures of FIX.1887 (<storage>/topics/six-lids-1226/ sheet-a.png, 
 ## Gap seen by the FIX.1892 session 2026-12-26
 
 On fix/built-rooms-not-caves-1226 @ 3bc3b67988, CaveRule.hollow() (tools/found_gd/rooms/cave_rule.gd) and its twin hollow() in bake/room_rules/room_facts/look.py still ignore the hand's building: true, so 112597 (TUNNEL up a tree) stays a hollow: family natural from default_family() in found_tool masonries(), and in hollow_room(). mapedit/891-trunk-inside-1226 does not touch masonry_rule.gd. FIX.1892 (claude/fix-1892-1891-built-caves-722747) changes bake/cave_shell/field.py and mesh.py: a built room now shuts a cave way only where it stands at the way's height; your change adds built rooms, so the second to land re-counts.
+
+## Rule and count 2026-12-26
+
+Words read. 11674 (jagged walls, shards of rock) and 37787 (rough-hewn walls, jagged rocks) are rock and stay in the shell; 11675 names no walls and is the end of 11674's passage: stays. The reading files jagged rock and masonry alike as rough_stone, so the rule also asks the description for laid stone. 12497 Hollow Cave and 100981 Storage Cave name laid blocks but are caverns named cave: they stay rock by the user's ADR 0136. A dry found run over the whole map changes exactly three records, all out of the shell: 112597 (hand row), 120746 (its words), 17176 Inside the Den (accepted place reading, walls of a broken-down mill). CaveRule.hollow() and look.hollow() now take building too.
