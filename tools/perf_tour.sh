@@ -79,7 +79,7 @@ if (( proof )); then
 fi
 if (( table )); then
   python3 "$root/tools/perf_tour.py" add "$out/tour.txt" --commit="$(git -C "$root" rev-parse --short HEAD)" \
-    --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --method="$method" --display="${shown:-none}" --table="$root/docs/perf/tour-results.md"
+    --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --method="$method" --display="${shown:-none}" --table="$root/docs/perf/tour-results.md" --tour="$root/tools/perf_tour.json" --legs="$legs"
 else
-  python3 "$root/tools/perf_tour.py" check "$out/tour.txt"
+  python3 "$root/tools/perf_tour.py" check "$out/tour.txt" --tour="$root/tools/perf_tour.json" --legs="$legs"
 fi

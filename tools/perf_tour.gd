@@ -121,6 +121,11 @@ static func route_reference(value: String) -> String:
 	return local_reference(value) if RoomKey.kind_of(value) == RoomKey.Kind.MAP_ID else value
 
 
+func server_key(id: String) -> String:
+	var server: String = app.catalogue.room_table.server_of(id)
+	return RoomKey.server(server) if not server.is_empty() else "-"
+
+
 func leg_cap(leg: Dictionary) -> float:
 	var states: int = (leg.get("states", []) as Array).size() + (tour.get("reset", []) as Array).size() + 1
 	var steps: float = float(leg.get("rooms", 20)) * leg_seconds(leg, "step_s", 1.0)
@@ -286,8 +291,7 @@ func run_leg(leg: Dictionary, first: bool) -> String:
 	if actual != start:
 		return "start mismatch: requested %s resolved %s actual %s" % [requested, start, actual]
 	_leg["requested"] = requested
-	var server: String = app.catalogue.room_table.server_of(actual)
-	_leg["server"] = RoomKey.server(server) if not server.is_empty() else "-"
+	_leg["server"] = server_key(actual)
 	if proof and not _quiet_reached:
 		return "not built in time: the window was not quiet in %.0f s" % arrive_most
 	var failure: String = await apply_states(leg, leg.get("states", []) as Array)
@@ -344,6 +348,8 @@ func run_leg(leg: Dictionary, first: bool) -> String:
 	if not spans.is_empty():
 		_leg["walk_s"] = (Time.get_ticks_usec() - began) / 1000000.0
 	_leg["rooms"] = visits.size()
+	_leg["end"] = app.body_view.body_room
+	_leg["end_server"] = server_key(app.body_view.body_room)
 	_leg["settle_s"] = await until_quiet(leg_seconds(leg, "settle_s", 15.0), "settle")
 	note_not_quiet(str(leg["name"]), "after_walk")
 	if proof and steps > 0 and visits.size() < 2 and failure.is_empty():
@@ -507,9 +513,9 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		owner_words.append("%s:%.0f" % [owner, float(owners[owner])])
 	var place: LandPlace = app.world_terrain.place
 	var format: String = "TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f " \
-		+ "walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f " \
+		+ "walking_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f " \
 		+ "kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_settled=%d " \
-		+ "%s scale_median=%.2f scale_changes=%d stay_changes=%d %s owners=%s requested=%s local=%s server=%s walk_s=%.6f walk_frames=%d settle_frames=%d stay_s=%.6f stay_frames=%d stay_filling=%d"
+		+ "%s scale_median=%.2f scale_changes=%d stay_changes=%d %s owners=%s requested=%s local=%s server=%s walk_s=%.6f walk_frames=%d settle_frames=%d stay_s=%.6f stay_frames=%d stay_filling=%d end=%s end_server=%s"
 	print(format % [
 		label, name, start, int(s["rooms"]), float(s["arrive_s"]), float(s["settle_s"]), int(s["steps"]), int(s["late"]),
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
@@ -521,7 +527,8 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		int(place.settled()) if place != null else -1, held_words(s["held"]), pct(s["scale"], 0.5),
 		scale_changes() - int(s["changes0"]), int(s["stay_changes"]), delay_words(s),
 		",".join(owner_words) if not owner_words.is_empty() else "-", s.get("requested", "-"), local_reference(start) if start != "-" else "-", s.get("server", "-"),
-		s["walk_s"], (s["walk"] as Array).size(), (s["settle"] as Array).size(), s["stay_s"], (s["stay"] as Array).size(), s["stay_filling"]])
+		s["walk_s"], (s["walk"] as Array).size(), (s["settle"] as Array).size(), s["stay_s"], (s["stay"] as Array).size(), s["stay_filling"],
+		s.get("end", "-"), s.get("end_server", "-")])
 	var detail: String = GraphicsSettings.live_land_detail() if place != null else "off"
 	print("TOUR_LAND %s leg=%s detail=%s %s" % [label, name, detail, land_words(s["land0"])])
 	var slow: String = delay_warning(s)

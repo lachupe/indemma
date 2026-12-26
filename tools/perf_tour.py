@@ -2,13 +2,13 @@
 """PERF.1, the load test tour's results table (docs/perf/tour-results.md).
 
     tools/perf_tour.py extract RUN/godot.log RUN/tour.txt
-    tools/perf_tour.py check RUN/tour.txt
-    tools/perf_tour.py add RUN/tour.txt --commit=SHA --machine=HOST --mode=gpu --preset=laptop --caches=warm --table=PATH
+    tools/perf_tour.py check RUN/tour.txt [--tour=tools/perf_tour.json] [--legs=a,b]
+    tools/perf_tour.py add RUN/tour.txt --commit=SHA --machine=HOST --mode=gpu --preset=laptop --caches=warm --table=PATH [--tour=...] [--legs=a,b]
     tools/perf_tour.py proof RUN/tour.txt --mode=gpu --method=forward_plus [--tour=tools/perf_tour.json]
     tools/perf_tour.py compare BEFORE_LABEL AFTER_LABEL [--machine=HOST] [--noise=PCT] [--table=PATH]
 
 extract: the lines of KINDS from a run's godot.log into RUN/tour.txt, the one list of what the table reads.
-check: verify completion, measured rooms, steps and sample windows without publishing.
+check: verify completion, the legs the tour file and --legs ask for, their rooms, steps and sample windows, without publishing.
 add: one row per leg of the run's TOUR lines and its total, appended under the table's header (made where missing).
 proof: the result of tools/perf_tour.sh --every-place (PERF.18): exit 1 on any pipeline of any source compiled in
 play after the warm-up, any kind drawn but not held, an unmeasured run, a start that never ended, a number of finished proof legs other
@@ -39,18 +39,32 @@ COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "le
            "method", "scale_median", "scale_changes", "stay_changes", "display",
            "send_n", "send_median", "send_p95", "send_worst", "send_late", "show_n", "show_median", "show_p95",
            "show_worst", "heartbeat_gap_worst", "requested", "start", "server", "walk_s", "walk_frames", "settle_frames",
-           "stay_s", "stay_frames", "stay_filling"]
+           "stay_s", "stay_frames", "stay_filling", "walking_fps", "end"]
 # The renderer of the rows from before the method column: perf_tour.sh's default then.
 OLD_METHOD = "mobile"
 # The deciding numbers and which way is better: (column, lower is better).
-DECIDING = [("stay_median", True), ("gpu_ms", True), ("walk_fps", False), ("step_median", True), ("late_steps", True),
+DECIDING = [("stay_median", True), ("gpu_ms", True), ("walk_fps", False), ("walking_fps", False), ("step_median", True), ("late_steps", True),
             ("over50", True), ("arrive_s", True), ("rss_mb", True), ("swap_mb", True), ("held_p99", True),
             ("held_over100", True), ("held_over33", True)]
 HEADER = """# The load test tour's results (PERF.1)
 
 One row per leg and run, and its `total`; every PERF ticket adds its before and after runs (`tools/perf_tour.sh`), and
-`tools/perf_tour.py compare BEFORE AFTER` reads them. Columns: see tools/perf_tour.gd. Frame times in ms; `stamp` is
-the hottest CPU zone at the start and end in degrees, and AC power.
+`tools/perf_tour.py compare BEFORE AFTER` reads them. A leg is arrive (relocated there until the window is quiet; a
+run's first leg is its spawn), walk (a step every `step_s` by the clock, whatever the frames), settle (until quiet
+again) and stay (still). Frame times in ms; `stamp` is the hottest CPU zone at the start and end in degrees, and AC power.
+
+Columns:
+- `walking_fps`: walking frames over walking time. `walk_fps` (older rows) also counted the settling frames over the
+  same time: the two are never compared.
+- `stay_fps`, `stay_median`: the still picture. `median`, `p90`, `worst`: walk, settle and stay together.
+- `step_median`, `step_worst`: from a step until the window is quiet for 3 frames, or the next step; `late_steps`: the
+  next step came first.
+- `over50`, `over250`: frames over that many ms; `owners`: the frames over 50 ms summed by their top owner.
+- `held_*`: how long each frame held the main thread in the walk and the stay. `send_*`, `show_*`: input and output delay.
+- `gpu_ms`, `draws`, `prims`: 0 in a headless run. `kit_ms`, `pipelines`, `rss_mb`, `swap_mb`, `majflt`,
+  `main_cpu_s`, `worker_cpu_s`, `io_wait_s`: the run's costs. A throttled run (see `stamp`) is thrown away.
+- `requested`, `start`, `end`: the room asked for, the room the leg began in and the room its walk ended in.
+  `stay_filling`: stay frames that were still building.
 
 """
 TABLE = "docs/perf/tour-results.md"
@@ -161,6 +175,19 @@ def catalogue_of(lines: list[str]) -> list[str]:
     return said
 
 
+def asked_tour(path: Path, legs: str = "", every_place: bool = False) -> dict:
+    tour = json.loads(path.read_text())
+    only = [name for name in legs.split(",") if name]
+    unknown = sorted(set(only) - {leg["name"] for leg in tour["legs"]})
+    if unknown:
+        raise ValueError("unknown legs asked for: %s" % ", ".join(unknown))
+    if every_place:
+        tour["legs"] = [leg for leg in tour["legs"] if leg.get("proof")]
+    else:
+        tour["legs"] = [leg for leg in tour["legs"] if (leg["name"] in only if only else not leg.get("extra"))]
+    return tour
+
+
 def proof_legs(path: Path) -> list[str]:
     tour = json.loads(path.read_text())
     return [str(leg["name"]) for leg in tour["legs"] if leg.get("proof")]
@@ -224,10 +251,10 @@ def proof(args: argparse.Namespace) -> int:
     try:
         late_models = completion(lines)
         tours = timing_rows(lines)
-        check_measurements(lines, tours)
+        check_measurements(lines, tours, asked_tour(Path(args.tour), every_place=True))
         if [row["leg"] for row in tours[:-1]] != finished:
             red.append("proof steps disagree with timed legs")
-    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as problem:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as problem:
         red.append("invalid proof measurements: %s" % problem)
     listed = compiles_of(lines)
     for each in listed:
@@ -336,7 +363,7 @@ def check_steps(lines: list[str], legs: list[dict], tours: list[dict[str, str]])
         raise ValueError("extra step evidence")
 
 
-def check_measurements(lines: list[str], tours: list[dict[str, str]]) -> None:
+def check_measurements(lines: list[str], tours: list[dict[str, str]], asked: dict) -> None:
     for line in lines:
         if line.startswith(("TOUR_FAIL ", "PROOF_FAIL ", "SCRIPT ERROR")):
             raise ValueError(line)
@@ -344,6 +371,8 @@ def check_measurements(lines: list[str], tours: list[dict[str, str]]) -> None:
     if len(plans) != 1:
         raise ValueError("need one TOUR_PLAN to verify the measured legs")
     plan = json.loads(plans[0])
+    if plan != asked:
+        raise ValueError("the run's plan is not what was asked for (the tour file and --legs)")
     legs = plan["legs"]
     names = [leg["name"] for leg in legs]
     if not names or len(set(names)) != len(names) or "total" in names or [row["leg"] for row in tours] != names + ["total"]:
@@ -360,27 +389,33 @@ def check_measurements(lines: list[str], tours: list[dict[str, str]]) -> None:
         stayed = float(row["stay_s"])
         if not (math.isfinite(stayed) and 0 <= seconds <= stayed) or (seconds > 0 and int(row["stay_frames"]) <= 0):
             raise ValueError("leg %s requested %s s but stayed %s s" % (row["leg"], seconds, stayed))
+        if "to" in leg:
+            target, end = str(leg["to"]), row["end"]
+            if not end.isdecimal() or target not in (end, "local:" + end, row["end_server"]):
+                raise ValueError("leg %s should end in %s but ended in %s" % (row["leg"], target, end))
     for row in tours:
         if int(row["settle_frames"]) < 0 or not 0 <= int(row["stay_filling"]) <= int(row["stay_frames"]):
             raise ValueError("invalid settle or filling frame count for %s" % row["leg"])
-        frames, seconds = int(row["walk_frames"]), float(row["walk_s"])
-        fps = frames / seconds if seconds > 0 else 0
-        if not math.isfinite(seconds) or seconds < 0 or frames < 0 or (frames and not seconds) or not math.isclose(
-                float(row["walk_fps"]), fps, rel_tol=0, abs_tol=0.050001):
-            raise ValueError("leg %s walk FPS disagrees with %d walking frames in %s s" % (row["leg"], frames, seconds))
+        for rate, count, time, word in (("walking_fps", "walk_frames", "walk_s", "walking"), ("stay_fps", "stay_frames", "stay_s", "stay")):
+            frames, seconds = int(row[count]), float(row[time])
+            fps = frames / seconds if seconds > 0 else 0
+            if not math.isfinite(seconds) or seconds < 0 or frames < 0 or (frames and not seconds) or not math.isclose(
+                    float(row[rate]), fps, rel_tol=0, abs_tol=0.050001):
+                raise ValueError("leg %s %s disagrees with %d %s frames in %s s" % (row["leg"], rate, frames, word, seconds))
 
     for key in ("walk_frames", "steps", "settle_frames", "stay_frames", "stay_filling"):
         if int(tours[-1][key]) != sum(int(row[key]) for row in tours[:-1]):
             raise ValueError("total %s disagrees with legs" % key)
-    if round(float(tours[-1]["walk_s"]) * 1e6) != sum(round(float(row["walk_s"]) * 1e6) for row in tours[:-1]):
-        raise ValueError("total walking time disagrees with legs")
+    for key, word in (("walk_s", "walking"), ("stay_s", "stay")):
+        if abs(round(float(tours[-1][key]) * 1e6) - sum(round(float(row[key]) * 1e6) for row in tours[:-1])) > len(tours):
+            raise ValueError("total %s time disagrees with legs" % word)
 
 
-def check_run(lines: list[str], tours: list[dict[str, str]]) -> int:
+def check_run(lines: list[str], tours: list[dict[str, str]], tour: str, legs: str) -> int:
     try:
         late = completion(lines)
-        check_measurements(lines, tours)
-    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as problem:
+        check_measurements(lines, tours, asked_tour(Path(tour), legs))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as problem:
         print("perf_tour.py: invalid tour measurements: %s" % problem, file=sys.stderr)
         return 1
     if late:
@@ -392,13 +427,13 @@ def check_run(lines: list[str], tours: list[dict[str, str]]) -> int:
 
 def check(args: argparse.Namespace) -> int:
     lines = Path(args.run).read_text().splitlines()
-    return check_run(lines, timing_rows(lines))
+    return check_run(lines, timing_rows(lines), args.tour, args.legs)
 
 
 def add(args: argparse.Namespace) -> int:
     lines = Path(args.run).read_text().splitlines()
     tours = timing_rows(lines)
-    if check_run(lines, tours):
+    if check_run(lines, tours, args.tour, args.legs):
         return 1
     label = next(line.split()[1] for line in lines if line.startswith("TOUR "))
     red, said = warm_red([parse_line(line) for line in lines if line.startswith("TOUR_WARM ")], args.caches == "warm",
@@ -475,6 +510,12 @@ def compare(args: argparse.Namespace) -> int:
     print("%s -> %s (%s); counts beyond %.0f %%, grey band %.0f-%.0f %%" % (args.before, args.after,
           before[-1]["machine"], threshold, args.noise, threshold))
     for column, lower_better in DECIDING:
+        if column in ("walk_fps", "walking_fps"):
+            sides = bool(before[-1][column]), bool(after[-1][column])
+            if sides != (True, True):
+                if column == "walk_fps" and any(sides):
+                    print("  walk FPS     not compared: walk_fps counted settling frames, walking_fps does not; measure both sides again")
+                continue
         a, b = float(before[-1][column] or 0), float(after[-1][column] or 0)
         change = (b - a) / a * 100.0 if a else 0.0
         agree = sum(1 for row in after if row["leg"] != "total" and row["leg"] in legs_before
@@ -493,9 +534,12 @@ def main() -> int:
     three = sub.add_parser("extract")
     three.add_argument("log")
     three.add_argument("out")
-    sub.add_parser("check").add_argument("run")
+    five = sub.add_parser("check")
     one = sub.add_parser("add")
-    one.add_argument("run")
+    for each in (five, one):
+        each.add_argument("run")
+        each.add_argument("--tour", default=str(TOUR_JSON))
+        each.add_argument("--legs", default="")
     for name in ["commit", "machine", "mode", "preset", "caches", "method", "display"]:
         one.add_argument("--" + name, required=True)
     one.add_argument("--table", default=TABLE)
