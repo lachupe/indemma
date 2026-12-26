@@ -221,7 +221,12 @@
     "119272": 5.0,
     "119278": 8.0,
     "119144": 6.0,
-    "119143": 7.0
+    "119143": 7.0,
+    "98165": 3.0,
+    "98195": 10.0,
+    "105775": 8.0,
+    "109574": 2.8,
+    "109581": 4.3
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -351,7 +356,12 @@
     "119272": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Security Checkpoint, the words: \"this well-lit and spacious cavern\". Undo: drop 119272 from ceiling and this line.",
     "119278": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Chieftain's Throneroom, the words: \"the domed ceiling\". Undo: drop 119278 from ceiling and this line.",
     "119144": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Shattered Forge, the words: \"this large, square chamber\". Undo: drop 119144 from ceiling and this line.",
-    "119143": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Ornate Hall, the words: \"a large, square feasting hall\". Undo: drop 119143 from ceiling and this line."
+    "119143": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Ornate Hall, the words: \"a large, square feasting hall\". Undo: drop 119143 from ceiling and this line.",
+    "98165": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Wolf Den, the words: \"The cave is large, yet not very high\". Undo: drop 98165 from ceiling and this line.",
+    "98195": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Smelly Chamber, the words: \"This dark cavern opens as wide as high\". Undo: drop 98195 from ceiling and this line.",
+    "105775": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Morbid Throne Hall, the words: \"the vast hall to the south\". Undo: drop 105775 from ceiling and this line.",
+    "109574": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Concealed Fort in the Rock, the words: \"to the ceiling only a short distance above\". Undo: drop 109574 from ceiling and this line.",
+    "109581": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Barracks, the words: \"a large, circular chamber\". Undo: drop 109581 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
