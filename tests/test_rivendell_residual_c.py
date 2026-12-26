@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import struct
 import tempfile
 import unittest
 from pathlib import Path
+
+import numpy as np
 
 from bake.layout_py import overlay_check
 from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _way_corridor_is_free
@@ -23,6 +26,8 @@ PARTS = (
     ("rivendell_parchment_flatfile", "parchment-flatfile.glb", "block", "C2"),
     ("rivendell_deeds_map_table", "deeds-map-table.glb", "block", "C2"),
     ("rivendell_green_highback_chair", "green-highback-chair.glb", "block", "C2"),
+    ("rivendell_ranger_bed", "ranger-bed.glb", "block", "C3"),
+    ("rivendell_ranger_foot_chest", "ranger-foot-chest.glb", "block", "C3"),
 )
 
 
@@ -220,6 +225,43 @@ class RivendellResidualCTest(unittest.TestCase):
                 self.assertLess(float(hi[2]), 3.85, name)
                 if name == "rivendell_parchment_flatfile":
                     self.assertLess(float(hi[1]), 1.15, name)
+
+    def test_c3_rangers_quarters(self) -> None:
+        row = self.readings["mume:3008063"]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertTrue(row["curated"])
+        self.assertEqual(row["environment"], "interior")
+        self.assertEqual(row["suppress"], ["bed", "chest", "bow_rack", "target"])
+        self.assertEqual(len(row["hand"]), 8)
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        for scale in (1.0, None):
+            boxes = self._world_boxes("mume:3008063", dims=[1.0, 0.5], room_scale=scale)
+            self._assert_no_pair_overlap(boxes, f"8040@{scale}")
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+            self.assertTrue(_way_corridor_is_free(boxes, (0.0, -4.0), (0.0, 0.0)))
+            for name, lo, hi in boxes:
+                self.assertGreater(float(lo[0]), -7.85, name)
+                self.assertLess(float(hi[0]), 7.85, name)
+                self.assertGreater(float(lo[2]), -3.85, name)
+                self.assertLess(float(hi[2]), 3.85, name)
+                self.assertFalse(float(hi[0]) > -4.5 and float(lo[0]) < 4.5, f"8040 central aisle blocked by {name}")
+                if name == "rivendell_ranger_bed":
+                    self.assertLess(float(hi[1]), 1.15, name)
+
+        bed_mesh = part_mesh.read(ASSETS / "ranger-bed.glb")
+        verts = np.vstack([s["vertices"] for s in bed_mesh])
+        head_z = float(verts[verts[:, 1] > 0.75][:, 2].mean())
+        foot_z = float(verts[(verts[:, 1] > 0.45) & (verts[:, 1] < 0.55) & (verts[:, 2] < -0.9)][:, 2].mean())
+        piece_yaw = float(self.rules_kinds["bed"]["pieces"][0]["yaw"])
+        for facing, expect_west in ((90.0, True), (270.0, False)):
+            total_yaw = math.radians(180.0 - facing) + piece_yaw
+            head_x = math.sin(total_yaw) * head_z
+            foot_x = math.sin(total_yaw) * foot_z
+            if expect_west:
+                self.assertLess(head_x, foot_x)
+            else:
+                self.assertGreater(head_x, foot_x)
 
 
 if __name__ == "__main__":

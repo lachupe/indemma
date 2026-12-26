@@ -480,6 +480,8 @@
     "res://assets/house_parts/rivendell_residual_c/green-highback-chair.glb": ["block",[-0.34,0.0,-0.35],[0.68,1.24,0.7],"c047120b41184c6d"],
     "res://assets/house_parts/rivendell_residual_c/mirror-arcade.glb": ["panel",[-0.88,0.0,-0.06],[1.76,3.505,0.3],"27510b82f2765c43"],
     "res://assets/house_parts/rivendell_residual_c/parchment-flatfile.glb": ["block",[-1.6,0.0,-0.39],[3.2,1.06,0.78],"969729173930c2ef"],
+    "res://assets/house_parts/rivendell_residual_c/ranger-bed.glb": ["block",[-0.59,0.0,-1.08],[1.18,0.88,2.16],"cfd93467b9632b1a"],
+    "res://assets/house_parts/rivendell_residual_c/ranger-foot-chest.glb": ["block",[-0.47,0.0,-0.268],[0.94,0.54,0.54],"48754e553298147f"],
     "res://assets/house_parts/rivendell_residual_c/victory-painting.glb": ["panel",[-1.05,0.0,-0.06],[2.1,2.25,0.232],"9ad5ec1c042a729b"],
     "res://assets/house_parts/rivendell_look/crest-bud.glb": ["block",[-1.5,-0.45,-0.17],[3.0,0.88,0.34],"adadaea47a13d0aa"],
     "res://assets/house_parts/rivendell_look/crest-wave.glb": ["block",[-1.5,-0.45,-0.17],[3.0,0.88,0.34],"6e6b2692354d64fd"],

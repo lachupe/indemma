@@ -3226,7 +3226,18 @@
 		"mume:3008063": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Ranger's Quarters (8040, rivendell), a building: proofreading class A1 (I1), \"comfortable beds against the west\"; roofed and indoors."
+			"suppress": ["bed", "chest", "bow_rack", "target"],
+			"hand": [
+				{"prop": "bed", "pieces": ["rivendell_ranger_bed"], "anchor": "floor", "at": [-6.62, 3.6], "facing": 90.0, "height": 0.88, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C3, 8040 Ranger's Quarters, 2026-12-26): \"just some comfortable beds against the west and east walls with a simple chest at the foot of each.\""},
+				{"prop": "chest", "pieces": ["rivendell_ranger_foot_chest"], "anchor": "floor", "at": [-4.95, 3.6], "facing": 90.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C3, 8040 Ranger's Quarters, 2026-12-26): \"with a simple chest at the foot of each. No possessions are left here\""},
+				{"prop": "bed", "pieces": ["rivendell_ranger_bed"], "anchor": "floor", "at": [-6.62, -3.6], "facing": 90.0, "height": 0.88, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C3, 8040 Ranger's Quarters, 2026-12-26): \"just some comfortable beds against the west and east walls with a simple chest at the foot of each.\""},
+				{"prop": "chest", "pieces": ["rivendell_ranger_foot_chest"], "anchor": "floor", "at": [-4.95, -3.6], "facing": 90.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C3, 8040 Ranger's Quarters, 2026-12-26): \"with a simple chest at the foot of each. No possessions are left here\""},
+				{"prop": "bed", "pieces": ["rivendell_ranger_bed"], "anchor": "floor", "at": [6.62, 3.6], "facing": 270.0, "height": 0.88, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C3, 8040 Ranger's Quarters, 2026-12-26): \"just some comfortable beds against the west and east walls with a simple chest at the foot of each.\""},
+				{"prop": "chest", "pieces": ["rivendell_ranger_foot_chest"], "anchor": "floor", "at": [4.95, 3.6], "facing": 270.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C3, 8040 Ranger's Quarters, 2026-12-26): \"with a simple chest at the foot of each. No possessions are left here\""},
+				{"prop": "bed", "pieces": ["rivendell_ranger_bed"], "anchor": "floor", "at": [6.62, -3.6], "facing": 270.0, "height": 0.88, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C3, 8040 Ranger's Quarters, 2026-12-26): \"just some comfortable beds against the west and east walls with a simple chest at the foot of each.\""},
+				{"prop": "chest", "pieces": ["rivendell_ranger_foot_chest"], "anchor": "floor", "at": [4.95, -3.6], "facing": 270.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C3, 8040 Ranger's Quarters, 2026-12-26): \"with a simple chest at the foot of each. No possessions are left here\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Ranger's Quarters (8040, rivendell), a building: proofreading class A1 (I1), \"comfortable beds against the west\"; roofed and indoors. FEAT.633 (Rivendell C3, 2026-12-26): pair two oak beds and simple foot chests on both west and east walls below west window sill, keeping north corridor and central aisle clear; suppress generic bed, chest, bow_rack, and target while retaining guild_banner:ranger."
 		},
 		"mume:3026623": {
 			"add": ["bridge:rope@north"],
