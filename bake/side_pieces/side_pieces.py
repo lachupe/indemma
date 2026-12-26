@@ -39,7 +39,7 @@ from bake.inputs import hand_receipts, ring_course
 from bake.land import landform_field
 from bake.ways import wall_pieces, way_records
 from bake.room_rules import aloft_tree, model_doors
-from bake.planes import building_fronts as bf
+from bake.planes import front_rules as bf
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT

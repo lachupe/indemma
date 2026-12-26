@@ -38,7 +38,7 @@ from bake.land import landform_field, side_ground
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
-from bake.planes import building_fronts as bf
+from bake.planes import front_rules as bf
 from bake.shared import call_cache, lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs
 from bake.side_pieces import side_houses as sh, side_miniature
