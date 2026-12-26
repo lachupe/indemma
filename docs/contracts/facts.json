@@ -14732,6 +14732,24 @@
    "state": "settled"
   },
   {
+   "id": "light.ways_known",
+   "sees": "which neighbours may light a room: the open sky and the cave mouth beyond a way are read only through a way the player knows; a hidden way not yet found lights the room as if it were not there, and finding it lights the room at once",
+   "stage": "6 game",
+   "owner": "src/runtime/render/map_lighting.gd:ways_on",
+   "record": "the room table's exits, less those DiscoveryPolicy.way_unknown() names",
+   "readers": [
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (a room beyond a way not found, before and after finding it)",
+   "ticket": "FIX.1898",
+   "state": "open"
+  },
+  {
    "id": "side.inside_rooms",
    "sees": "which rooms look at a side's edge from inside, so that its wall is laid for them alone: the rooms the side step lists for it (`inside_only`) unless one of those has a house front of its own, else the rooms of the edge a house-kit room group owns; a second room of the same enclosed storey looks in too. Empty: the wall is laid for every view",
    "stage": "6 game",
