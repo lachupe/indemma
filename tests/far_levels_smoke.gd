@@ -216,9 +216,13 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
 		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
 		% [piece, box.size.y, stands, box.position.y, foot])
-	var wide: float = maxf(box.size.x, box.size.z) * 0.5
+	var width: float = NatureMeshes.drawn_width_of(piece)
+	var depth: float = NatureMeshes.drawn_depth_of(piece)
+	var wide: float = (box.size.x if depth > width else maxf(box.size.x, box.size.z)) * 0.5
 	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
 		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
+	if depth > width:
+		check(absf(box.size.z - depth) < box.size.z * 0.1, "%s: its drawn depth matches its length (%.2f, %.2f)" % [piece, depth, box.size.z])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
 
 ## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface

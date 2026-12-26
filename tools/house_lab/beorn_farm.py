@@ -160,6 +160,8 @@ class Yard:
 
     def wall(self, axis: str, fixed: float, length: float, shift: float, hole: tuple | None, label: str) -> None:
         half = length / 2 + OVER
+        first_row, first_face = len(self.shape.rows), len(self.shape.faces)
+        first_trunk = len(self.trunks)
         for k in range(self.spec.courses):
             y, dia = self.course_y(k, shift), self.dia_of(k)
             runs = [(-half, half)]
@@ -169,6 +171,27 @@ class Yard:
                 for lo, hi in self.pieces(a, b, k % 2):
                     p, q = ((lo, y, fixed), (hi, y, fixed)) if axis == "x" else ((fixed, y, lo), (fixed, y, hi))
                     self.trunk(p, q, dia + self.rng.uniform(-0.01, 0.01), label)
+        if self.level == FAR:
+            self.coarse_wall(axis, first_row, first_face, first_trunk)
+
+    def coarse_wall(self, axis: str, first_row: int, first_face: int, first_trunk: int) -> None:
+        along = 0 if axis == "x" else 2
+        groups = {}
+        for trunk in self.trunks[first_trunk:]:
+            a, b = trunk["a"], trunk["b"]
+            radius = trunk["dia"] / 2
+            margin = np.full(3, radius)
+            margin[along] = 0.0
+            low, high = a - margin, b + margin
+            key = (a[along], b[along])
+            if key in groups:
+                before, after = groups[key]
+                low, high = np.minimum(low, before), np.maximum(high, after)
+            groups[key] = low, high
+        del self.shape.rows[first_row:]
+        del self.shape.faces[first_face:]
+        for index, (low, high) in enumerate(groups.values()):
+            self.slab(low, high, linear(BARK[index % len(BARK)]))
 
     def build(self) -> Yard:
         s = self.spec
@@ -219,12 +242,13 @@ class Yard:
         for i in range(count):
             lo = c - w / 2 + i * each + 0.02
             hi = lo + each - 0.04
-            for strip in range(4):
-                a, b = lo + (hi - lo) * strip / 4, lo + (hi - lo) * (strip + 1) / 4 - 0.01
+            strips = 1 if self.level == FAR else 4
+            for strip in range(strips):
+                a, b = lo + (hi - lo) * strip / strips, lo + (hi - lo) * (strip + 1) / strips - 0.01
                 tone = linear(LEAF, 0.9 + 0.2 * self.rng.random())
                 box = ((a, 0.02, plane - 0.05), (b, height - 0.04, plane + 0.05)) if along == "x" else ((plane - 0.05, 0.02, a), (plane + 0.05, height - 0.04, b))
                 self.slab(*box, tone)
-            for y in (0.4, height - 0.5):
+            for y in (() if self.level == FAR else (0.4, height - 0.5)):
                 box = ((lo, y, plane + 0.05), (hi, y + 0.14, plane + 0.1)) if along == "x" else ((plane + 0.05, y, lo), (plane + 0.1, y + 0.14, hi))
                 self.slab(*box, linear(LEAF, 0.7))
 
@@ -234,6 +258,8 @@ class Yard:
 
     def gable(self, z: float, edge: float, top: float, tan: float) -> None:
         k = self.spec.courses
+        first_row, first_face = len(self.shape.rows), len(self.shape.faces)
+        first_trunk = len(self.trunks)
         while True:
             y = self.course_y(k)
             dia = self.dia_of(k)
@@ -242,6 +268,17 @@ class Yard:
                 break
             self.trunk((-half, y, z), (half, y, z), dia, "gable")
             k += 1
+        if self.level == FAR and len(self.trunks) > first_trunk:
+            base, crest = self.trunks[first_trunk], self.trunks[-1]
+            del self.shape.rows[first_row:]
+            del self.shape.faces[first_face:]
+            def corners(trunk, height):
+                x0, x1 = trunk["a"][0], trunk["b"][0]
+                radius = trunk["dia"] / 2
+                return [(x0, height, z - radius), (x1, height, z - radius),
+                        (x1, height, z + radius), (x0, height, z + radius)]
+            self.prism(corners(base, base["a"][1] - base["dia"] / 2),
+                       corners(crest, crest["a"][1] + crest["dia"] / 2), linear(BARK[0]))
 
     def thatch(self, s: Spec, edge: float, top: float, tan: float) -> None:
         d, rng = self.look, self.rng
