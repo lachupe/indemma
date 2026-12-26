@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 
 const MapSource = preload("res://tests/map_source.gd")
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const LAMPS_LIT_MOST: int = 24
 const TINTS: Dictionary = {"golden": "c8a868", "green": "93aa80", "red": "bd7c62", "silver": "b9bdc0", "white": "d9d7cf",
 	"blue": "8f9db0", "grey": "a9a9a5", "pale": "d2cec0"}
@@ -152,7 +153,12 @@ func run() -> void:
 					or now["position"] != was["position"]):
 				problems.append("%s: a roofed room's lamp moved or shortened" % id)
 			var at: Vector3 = now["position"]
-			if float(now["range"]) > RoomLamps.reach(at) + 0.0001 and was.is_empty() and not bool(RoomLamps.KINDS[kind].get("past_neighbours", false)):
+			if bool(RoomLamps.KINDS[kind].get("past_neighbours", false)):
+				var hall: Dictionary = RoomCeiling.hall_of(map, overlay, id)
+				var box: Rect2 = hall.get("box", Rect2())
+				if (hall.get("members", []) as Array).size() < 2 or float(now["range"]) > box.size.length() * 0.5 * Grid.SIZE:
+					problems.append("%s: a lamp past its room's neighbours hangs in no hall as wide as its light" % id)
+			elif float(now["range"]) > RoomLamps.reach(at) + 0.0001 and was.is_empty():
 				problems.append("%s: the lamp reaches a diagonal neighbour's floor" % id)
 	var unhung: Array = said.keys().filter(func(id: String) -> bool: return not id in lamp_rooms)
 	check(unhung.is_empty(), "Every lamp of the layer is a room's: %d of %d unhung %s" % [unhung.size(), said.size(), unhung.slice(0, 5)])

@@ -4756,11 +4756,6 @@
 				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [5.0, -5.0], "facing": 140.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Abandoned Warehouse (14165): \"with various rusty tools\": the rusty tools. Undo: drop this line"}
 			]
 		},
-		"mume:1985686": {
-			"hand": [
-				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [5.0, -3.0], "facing": 90.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: The Supported Passage (14181): \"its ceiling supported with rickety wooden props\": a rickety prop frame. Undo: drop this line"}
-			]
-		},
 		"mume:11719120": {
 			"hand": [
 				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.2, "up": 1.4, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: The Grey-tiled Tunnel (14186): \"the ominous trophies hanging on the wall\": a trophy on the wall. Undo: drop this line"},

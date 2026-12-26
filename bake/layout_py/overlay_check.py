@@ -109,7 +109,7 @@ ENVELOPE_STRENGTH_MOST = 2.0
 ENVELOPE_SIDE_EDGES = ("wall", "rim", "drop", "open")
 ENVELOPE_RECESSES_MOST = 6
 ENVELOPE_DOORS = ("boulder",)
-LAMP_KINDS = ("torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches")
+LAMP_KINDS = ("torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches", "great_fire")
 LAMP_FROM = ("north", "east", "south", "west", "northeast", "northwest", "southeast", "southwest", "above", "below")
 SPACE_KINDS = ("dark tower", "tower", "gate", "keep", "temple", "barrow", "mine", "cave", "inn", "hut", "house", "stair", "shaft", "door",
                "path", "town", "village", "wreck")

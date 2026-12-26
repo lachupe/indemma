@@ -150,10 +150,14 @@ func check_floor_pieces(view: MapRoomView) -> void:
 			var holder := Node3D.new()
 			group.add_child(holder)
 			holder.position = at
-			holder.set_meta("anchor", "floor")
-			holder.set_meta("extent", AABB(Vector3(-0.8, 0.0, -0.4), Vector3(1.6, 1.0, 0.8)))
+			var block := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(1.6, 1.0, 0.8)
+			block.mesh = box
+			block.position = Vector3(0.0, 0.5, 0.0)
+			holder.add_child(block)
 			var stood_free: bool = field.least_depth(at, PropAnchor.feet_of(holder)) >= 0.0
-			PropAnchor.meet_the_rock(holder, view, group)
+			PropAnchor.meet_the_rock(holder, "floor", view, group)
 			check(field.least_depth(holder.position, PropAnchor.feet_of(holder)) >= 0.0, "a floor item's whole foot stands clear of the rock: %s" % [holder.position])
 			check(holder.position.is_equal_approx(at) == stood_free, "only an item in the rock is moved: %s" % [holder.position])
 			check(absf(angle_difference(atan2(holder.position.x, holder.position.z), atan2(at.x, at.z))) < 0.01, "it stays on its own line from the middle")

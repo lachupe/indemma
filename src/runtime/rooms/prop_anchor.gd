@@ -36,11 +36,11 @@ static func on_the_rock(slot: Dictionary, line: Dictionary, room: MapRoomView) -
 		slot["yaw"] = atan2(out.x, out.z) - deg_to_rad(float(line.get("facing", 0.0)))
 	return slot
 
-static func meet_the_rock(holder: Node3D, room: MapRoomView, group: Node3D) -> void:
+static func meet_the_rock(holder: Node3D, anchor: String, room: MapRoomView, group: Node3D) -> void:
 	var field: CaveRoomField = CaveRoomField.of(room)
 	if field == null:
 		return
-	match str(holder.get_meta("anchor")):
+	match anchor:
 		"wall":
 			CaveWallArt.onto_rock(holder)
 		"floor":
@@ -51,7 +51,7 @@ static func meet_the_rock(holder: Node3D, room: MapRoomView, group: Node3D) -> v
 			holder.position = Vector3(clear.x, from.y + rise, clear.z)
 
 static func feet_of(holder: Node3D) -> PackedVector2Array:
-	var extent: AABB = holder.get_meta("extent")
+	var extent: AABB = MapProps.extent_of(holder)
 	var feet := PackedVector2Array()
 	for share: Vector2 in [Vector2(0.5, 0.5), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
 		var foot: Vector3 = holder.basis * (extent.position + extent.size * Vector3(share.x, 0.0, share.y))

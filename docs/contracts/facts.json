@@ -6330,7 +6330,8 @@
     "tests/readings_places_smoke.gd",
     "tools/found_gd/steps/found_tool.gd",
     "bake/cave_shell/masonry.py",
-    "bake/cave_shell/rooms.py"
+    "bake/cave_shell/rooms.py",
+    "bake/props/transform_props.py"
    ],
    "mirrors": [],
    "forbid": [
