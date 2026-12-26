@@ -32,7 +32,10 @@ import argparse
 import json
 import math
 import os
+import re
 import shlex
+import shutil
+from pathlib import Path
 import subprocess
 import sys
 
@@ -195,18 +198,24 @@ def ssh_out(host, command):
     return subprocess.run(["ssh", host, command], capture_output=True, text=True)
 
 
+def remote_word(word):
+    if word.startswith("~/"):
+        return '"$HOME"/' + shlex.quote(word[2:])
+    return shlex.quote(word)
+
+
 def load_world(world, host, checkout):
     """(sockets, plates) from a local data/world folder, or from the test machine's checkout."""
     if world:
         with open(os.path.join(world, "surface.json")) as handle:
             surface = json.load(handle)
     elif host:
-        p = ssh_out(host, "cat %s/data/world/surface.json" % checkout)
+        p = ssh_out(host, "cat -- " + remote_word(checkout + "/data/world/surface.json"))
         if p.returncode:
             raise SystemExit("gem_shots: cannot read surface.json on %s:%s: %s" % (host, checkout, p.stderr.strip()))
         surface = json.loads(p.stdout)
     else:
-        with open(os.path.join(ROOT, "data/world/surface.json")) as handle:
+        with open(os.path.join(checkout, "data/world/surface.json")) as handle:
             surface = json.load(handle)
     return surface["sockets"], surface.get("plates", {})
 
@@ -221,8 +230,10 @@ def run(argv=None):
     ap.add_argument("--perimeter", nargs=2, metavar=("ROOM_A", "ROOM_B"))
     args = ap.parse_args(argv)
     host = machine("TEST_HOST")
-    default = remote_checkout(host) if host else REMOTE_DIR
+    default = remote_checkout(host) if host else ROOT
     checkout = args.checkout or default
+    if not host:
+        checkout = os.path.abspath(os.path.expanduser(checkout))
     sockets, plates = load_world(args.world, host, checkout)
     row = find_row(sockets, args.id)
     lines = plan(row, plates)
@@ -235,36 +246,39 @@ def run(argv=None):
         sys.stdout.write(vlines(lines))
         return 0
     name = short_id(args.id)
+    if not re.fullmatch(r"[a-zA-Z0-9._-]+", name) or name in (".", ".."):
+        ap.error("the gem id must be a job name")
     storage = subprocess.run([sys.executable, os.path.join(HERE, "store_paths.py"), "storage"], capture_output=True,
                              text=True).stdout.strip()
     out = args.out or os.path.join(storage, "tmp", "gem-shots", name)
     os.makedirs(out, exist_ok=True)
     job = "shots-" + name
     here = host == ""
-    rdir = os.path.join(ROOT) if here and not args.checkout else (args.checkout or default)
-    rwork = "%s/../storage/gem-shots/%s" % (default if not here else ROOT, name)
-    # The first picture of a cold Godot (first run on a fresh bake, shaders and the land still compiling) can come out flat
-    # black: a throwaway `_warm` copy of the first view goes first and its picture is dropped.
+    rwork = "%s/../storage/gem-shots/%s" % (default, name)
     sent = ["_warm" + lines[0][lines[0].index(":"):]] + lines
-    start = ("mkdir -p %s && cat > %s/views.txt" % (rwork, rwork))
+    views = rwork + "/views.txt"
     if here:
         os.makedirs(rwork, exist_ok=True)
-        with open(rwork + "/views.txt", "w") as handle:
-            handle.write(vlines(sent))
+        Path(views).write_text(vlines(sent))
     else:
+        start = "mkdir -p -- %s && cat > %s" % (remote_word(rwork), remote_word(views))
         subprocess.run(["ssh", host, start], input=vlines(sent), text=True, check=True)
-    inner = "cd %s && tools/job.sh start %s -- tools/verify_capture.sh %s/views.txt %s/raw %s" % (
-        REMOTE_DIR if not here else shlex.quote(ROOT), job, rwork, rwork, rdir)
-    wait = "cd %s && tools/wait_for.sh --appear=120 --timeout=9000 %s" % (REMOTE_DIR if not here else shlex.quote(ROOT), job)
-    runner = (lambda c: subprocess.run(c, shell=True)) if here else (lambda c: subprocess.run(["ssh", host, c]))
+
+    def runner(words):
+        if here:
+            return subprocess.run(words, cwd=ROOT)
+        command = "cd " + remote_word(default) + " && " + " ".join(map(remote_word, words))
+        return subprocess.run(["ssh", host, command])
+
     print("gem_shots: %d views of %s -> job %s on %s" % (len(lines), args.id, job, host or "this machine"))
-    if runner(inner).returncode:
+    if runner(["tools/job.sh", "start", job, "--", "tools/verify_capture.sh", views, rwork + "/raw", checkout]).returncode:
         return 1
-    waited = runner(wait).returncode
+    waited = runner(["tools/wait_for.sh", "--appear=120", "--timeout=9000", job]).returncode
     if here:
-        subprocess.run("cp %s/raw/*.png %s/" % (rwork, shlex.quote(out)), shell=True)
+        for image in Path(rwork, "raw").glob("*.png"):
+            shutil.copy2(image, out)
     else:
-        subprocess.run(["rsync", "-a", "%s:%s/raw/*.png" % (host, rwork), out + "/"])
+        subprocess.run(["rsync", "-a", "--", "%s:%s/raw/*.png" % (host, rwork), out + "/"], check=True)
     warm_png = os.path.join(out, "_warm.png")
     if os.path.exists(warm_png):
         os.remove(warm_png)

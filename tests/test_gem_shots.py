@@ -3,6 +3,11 @@
     python3 -m unittest tests.test_gem_shots
 """
 import math
+import json
+import tempfile
+import subprocess
+from pathlib import Path
+from unittest import mock
 import os
 import sys
 import unittest
@@ -27,6 +32,32 @@ PLATES = {"1": {"middle": [9.0, 20.0]}, "2": {"middle": [11.0, 20.0]}, "3": {"mi
 
 
 class Plan(unittest.TestCase):
+    def test_remote_and_local_checkout_words_are_literal(self):
+        with tempfile.TemporaryDirectory() as home:
+            folder = Path(home, "a b; echo bad", "data", "world")
+            folder.mkdir(parents=True)
+            data = {"sockets": {"list": []}}
+            (folder / "surface.json").write_text(json.dumps(data))
+            self.assertEqual(gem_shots.load_world(None, "", str(folder.parents[1])), (data["sockets"], {}))
+
+            def local_shell(host, command):
+                return subprocess.run(["bash", "-c", command], env={**os.environ, "HOME": home}, text=True, capture_output=True)
+
+            with mock.patch.object(gem_shots, "ssh_out", local_shell):
+                self.assertEqual(gem_shots.load_world(None, "fixture", "~/a b; echo bad"), (data["sockets"], {}))
+
+    def test_legacy_checkout_is_used_for_each_remote_command(self):
+        socket = row([approach("1", [-1, 0])], "1")
+        result = subprocess.CompletedProcess([], 0, stdout="old")
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(gem_shots, "machine", return_value="fixture"), \
+                mock.patch.object(gem_shots, "load_world", return_value=({"list": [socket]}, PLATES)), \
+                mock.patch.object(subprocess, "run", return_value=result) as invoke:
+            gem_shots.run(["fixture", "--out", out, "--checkout", "a; b"])
+            commands = [c.args[0][2] for c in invoke.call_args_list if c.args[0][0] == "ssh"]
+            self.assertIn("'a; b'", commands[-2])
+            for command in commands[-2:]:
+                self.assertIn("mume/mume3d &&", command)
+
     def test_one_view_per_approach_plus_top_and_gate(self):
         lines = gem_shots.plan(row([approach("1", [-1, 0]), approach("2", [1, 0]), approach("3", [0, -1])], "1"), PLATES)
         names = [line.split(":")[0] for line in lines]
