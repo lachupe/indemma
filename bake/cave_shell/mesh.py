@@ -1394,8 +1394,8 @@ def parted_at_mouths(low, high, low_n, high_n, n, rows, edges):
             wall = [(first + r * n + beside, r / whole) for r in range(whole + 1)]
             return np.array(brows.seam(*((end, wall) if onward else (wall, end))), dtype=int).reshape(-1, 3)
 
-        low = np.concatenate([low, between(low_n, min(rung, LOW_ROWS), LOW_ROWS)])
-        high = np.concatenate([high, between(high_n, max(rung - LOW_ROWS, 0), rows)])
+        low = np.concatenate([low, between(low_n, LOW_ROWS, LOW_ROWS)])
+        high = np.concatenate([high, between(high_n, rung - LOW_ROWS, rows)])
     return low, high
 
 
@@ -1467,7 +1467,8 @@ def walls(f, loops, own, seed, mouths):
     of the loop's, in the loop's own order, that the floor and the ceiling take as their outer edge (hollow()). Lean and bump move them for
     both; column_bounds() keeps a point within its neighbours' half-planes, led by a smooth bound that never reaches them, so neighbouring
     columns never cross.
-    At a brow (`mouths`, Mouths) the wall goes on over the mouth from the column at its one end to the column at the other (brow_wall())."""
+    At a brow (`mouths`, Mouths) the wall goes on over the mouth from the column at its one end to the column at the other (brow_wall());
+    where the passage's roof meets an end's column under the rock's top, the lower wall ends there, as it does beside it in the passage."""
     low_v, low_i, high_v, high_i, rim_v, rim_i, feet, heads = [], [], [], [], [], [], [], []
     low_n = high_n = rim_n = 0
     stood = {}
@@ -1481,6 +1482,9 @@ def walls(f, loops, own, seed, mouths):
         # the wall rises to the rock's top, never past its cap (rock_top()): where the rock rolls down at its edge (a way leaving the shell
         # near it, a hidden way's patch at its far end) the wall and its rim stood at full height over nothing (FIX.655: flaps at 110035)
         top = np.minimum(np.minimum(fl + f.place.top, ce), rock_top(f, px, py, f(px, py), seed, fl, ce)[0])
+        under = {c: float(heights(f, px[[c]], py[[c]], np.array([k]))[1][0]) for c, k in ends}
+        for c, roof in under.items():
+            top[c] = min(top[c], roof)
         fl = water_bed(f, px, py, fl)     # by a room of water the wall goes down to its bed, so the water's face meets its rough middle, not its foot
         top = np.maximum(top, fl - SINK + 0.05)
         natural, fine, notch = f.blends(px, py, ("soft", "fine", "notch"))
@@ -1520,13 +1524,13 @@ def walls(f, loops, own, seed, mouths):
             high = [row(top + (ce - top) * r / rows) for r in range(rows + 1)]
             column = low + high[1:]
             meets = {}
-            for c, k in ends:
-                under = float(heights(f, px[[c]], py[[c]], np.array([k]))[1][0])
-                rung = np.arange(1, LOW_ROWS) if under < top[c] else np.arange(LOW_ROWS + 1, LOW_ROWS + rows)
-                rung = int(rung[np.argmin(np.abs([column[r][c, 1] - under for r in rung]))])
-                column[rung][c] = row(np.where(np.arange(n) == c, under, column[rung][:, 1]))[c]
-                meets[c] = rung
-            for c, k in ends:
+            for c, _k in ends:
+                meets[c] = LOW_ROWS
+                if under[c] > top[c]:
+                    rungs = np.arange(LOW_ROWS + 1, LOW_ROWS + rows)
+                    meets[c] = rung = int(rungs[np.argmin(np.abs([column[r][c, 1] - under[c] for r in rungs]))])
+                    column[rung][c] = row(np.where(np.arange(n) == c, under[c], column[rung][:, 1]))[c]
+            for c, _k in ends:
                 stood[int(ids[c])] = Stood(np.array([level[c] for level in column]), meets[c], line, c)
             low_v[-1] = np.concatenate(low)
             high_v.append(np.concatenate(high))
