@@ -487,8 +487,11 @@ static func dress_weapon(model: Node, bearer: WeakRef) -> void:
 		DrawReach.none(model as GeometryInstance3D)
 	for node: Node in model.find_children("*", "GeometryInstance3D", true, false):
 		DrawReach.none(node as GeometryInstance3D)
-	var view := bearer.get_ref() as EntityView
-	if view != null and view.is_ancestor_of(model):
+	var held: Variant = bearer.get_ref()
+	if not held is EntityView:
+		return
+	var view: EntityView = held
+	if view.is_ancestor_of(model):
 		view.marks.refresh_equipment()
 
 static func add_model(prop: Node3D, name: String, kind: String, side: String, dress: Callable) -> bool:
