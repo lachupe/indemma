@@ -87,6 +87,7 @@ func no_open_strip(built: MeshInstance3D, side: int, seam: Vector2) -> void:
 func dark_shell(map: MapCatalogue) -> void:
 	var shells := TileStore.new()
 	shells.owned["3"] = true
+	shells.rock_of["3"] = "6a6058"
 	shells.set("seams", {"2": {"2": [4.5, 17.0]}})
 	map.set_meta(&"cave_shells", shells)
 	var dark := MapOverlay.new()
@@ -104,11 +105,42 @@ func dark_shell(map: MapCatalogue) -> void:
 	check(bool(plan.get("unseen", false)), "the hall beside the shell has its ceiling out of sight")
 	no_open_strip(built, 2, Vector2(4.5, 17.0))
 	var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
-	var look := (closing.material_override if closing != null else null) as BaseMaterial3D
-	check(closing != null and (look == null or (look.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and look.cull_mode == BaseMaterial3D.CULL_BACK)),
-		"the face towards the shell is rock in the light, each side seen from its own room only, never a sheet of the dark")
+	seam_looks(closing, map, "3", Vector2(4.5, 17.0))
 	built.free()
 	map.remove_meta(&"cave_shells")
+
+func seam_looks(closing: MeshInstance3D, map: MapCatalogue, cave: String, seam: Vector2) -> void:
+	check(closing != null, "the seam of the hall out of sight has its face")
+	if closing == null:
+		return
+	var rock: Material = RockMass.shell_face(map, cave)
+	var cave_rock: bool = true
+	var hall_dark: bool = true
+	var hall_low: float = INF
+	var cave_low: float = INF
+	var plan: Dictionary = (closing.get_parent() as Node).get_meta("ceiling_plan")
+	var toward_cave: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[2]).round()
+	for surface: int in range(closing.mesh.get_surface_count()):
+		var look: Material = closing.get_surface_override_material(surface)
+		look = closing.material_override if closing.material_override != null else look
+		var arrays: Array = closing.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in range(0, points.size(), 3):
+			var low: float = minf(points[i].y, minf(points[i + 1].y, points[i + 2].y))
+			if (points[i + 1] - points[i]).cross(points[i + 2] - points[i]).dot(toward_cave) > 0.0:
+				var flat := look as BaseMaterial3D
+				hall_dark = hall_dark and flat != null and flat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
+					and flat.cull_mode == BaseMaterial3D.CULL_BACK and flat.vertex_color_use_as_albedo
+				for tone: Color in arrays[Mesh.ARRAY_COLOR] as PackedColorArray:
+					hall_dark = hall_dark and tone.get_luminance() <= CaveLight.BACKDROP.get_luminance() + 0.004
+				hall_low = minf(hall_low, low)
+			else:
+				cave_rock = cave_rock and look != null and look == rock
+				cave_low = minf(cave_low, low)
+	var scale: float = float(plan["scale"])
+	check(rock != null and cave_rock and cave_low <= seam.x / scale, "from the shell the face is the shell's own rock, down to the jambs")
+	check(hall_dark, "from the hall the face is the dark its other walls vanish into: no lit face, and seen from that side only")
+	check(hall_low <= RoomCeiling.standard_edge(), "and that dark starts no higher than the hall's walls end, over the jambs' torn tops: %.2f" % hall_low)
 
 func run() -> void:
 	var map := MapCatalogue.new()
