@@ -11,11 +11,14 @@ CAP_Y = 864
 CENTRES = (272, 752)
 
 
-def mapping(section, radius):
+def mapping(section, radius, length, offset):
     ends = [[[round((centre + RADIUS * z / radius) / SIZE, 6), round((CAP_Y - RADIUS * y / radius) / SIZE, 6)]
              for z, y in section] for centre in CENTRES]
     levels = [round((8 + (WRAP - 16) * i / len(section)) / SIZE, 6) for i in range(len(section) + 1)]
-    return ends + [[[0.008, a], [0.008, b], [0.992, b], [0.992, a]] for a, b in pairwise(levels)]
+    span = min(0.984, length / (9.12 * radius))
+    start = round(0.008 + offset * (0.984 - span), 6)
+    stop = round(start + span, 6)
+    return ends + [[[start, a], [start, b], [stop, b], [stop, a]] for a, b in pairwise(levels)]
 
 
 def surface():
