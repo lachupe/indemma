@@ -64,3 +64,7 @@ Review of 3ebb021db4: HOLD. Any module skipped as a whole would block landing on
 ## Note 2026-12-26
 
 fix/bake-214-1226 @ f2c1a0c2fd delivered to af654083 after HOLD fixes (exit 76 sandbox_skipped separate from exit 77 skipped, unified bwrap probe + timeout, single gate_verdict + result=partial, shared skip_without_sandbox); rented landing gate PARTIAL (37 passed, 5 sandbox_skipped).
+
+## Note 2026-12-26
+
+Fixes at f2c1a0c2fd read: sandbox skips have their own exit code 76 and record field, ordinary whole skips land again, one probe, the board hears partial. Rented gate PARTIAL as intended. Still needs a full gate on arch, after package nb1226.
