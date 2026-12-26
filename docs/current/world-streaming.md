@@ -469,6 +469,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
   the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
   at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.
+- The stamp also names, for every kind, what it was compiled from (`proven`: the kind and a hash of its shader's text with
+  includes and the code settings; a standard material or a node has the settings' hash alone). A start whose stamp does not
+  match only for another game version, warm list or shader text sends the kinds with an unchanged hash to the tail, as a
+  note's sealed kinds go, and holds for the changed and new ones (PERF.226). Another engine, device or view setting, a
+  missing or shrunk pipeline cache or a shrunk shader cache hold for every kind.
 - A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
   after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.
   A noted kind is `waiting` until its pipelines are proven to be in the engine's saved cache (two saves seen after the

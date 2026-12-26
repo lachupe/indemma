@@ -17669,6 +17669,22 @@
    "state": "settled"
   },
   {
+   "id": "render.shaders_proven",
+   "sees": "which kinds a start may leave to after the view as compiled here before: all of them where the stamp matches, else those whose shader text with includes and code settings the stamp names unchanged, on the same engine, device and view with the pipeline cache kept (PERF.226), and a cut-short start's sealed ones",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/shader_warmup.gd:_proven_by_stamp",
+   "record": "user://warm_up_stamp.json",
+   "readers": [
+    "src/runtime/render/shader_catalogue.gd"
+   ],
+   "guards": [
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (an update that edited one shader holds for its kinds alone)",
+   "ticket": "PERF.226",
+   "state": "settled"
+  },
+  {
    "id": "render.warm_features",
    "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere, terrain lighting, its word the effective one lighting_for resolves) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
    "stage": "game runtime",

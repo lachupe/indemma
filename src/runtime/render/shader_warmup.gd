@@ -187,6 +187,9 @@ var _stamped: bool = false
 var cache_evidence: Dictionary = {}
 var stamp_stale: bool = false
 var shader_text: Callable = ShaderCatalogue.text_hash
+var shader_hashes: Callable = ShaderCatalogue.kind_hashes
+var _hashes: Dictionary = {}
+var _set_ids: PackedStringArray = []
 var _text: Array[String] = []
 var _text_task: int = -1
 var _growth: Array[int] = []
@@ -1003,6 +1006,9 @@ func begin(force: bool = false) -> void:
 	_queue = parts[0]
 	dropped = int(parts[1])
 	total = _queue.size()
+	_set_ids.clear()
+	for kind: Dictionary in _queue:
+		_set_ids.append(kind_id(kind))
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick))
 	if pass_mode == Pass.PLAIN:
@@ -1030,9 +1036,14 @@ func begin(force: bool = false) -> void:
 
 func _read_text() -> void:
 	var into: Array[String] = []
+	var hashes: Dictionary = {}
 	var read: Callable = shader_text
+	var read_each: Callable = shader_hashes
 	_text = into
-	_text_task = Workers.start(func() -> void: into.append(str(read.call())), null, true, "the shaders' text")
+	_hashes = hashes
+	_text_task = Workers.start(func() -> void:
+		into.append(str(read.call()))
+		hashes.merge(TypedRead.dict_of(read_each.call())), null, true, "the shaders' text")
 
 func _text_known() -> bool:
 	if _text_task < 0:
@@ -1047,10 +1058,12 @@ func _text_hash() -> String:
 	return _text[0] if _text_task < 0 and not _text.is_empty() else ""
 
 func _judge() -> void:
+	if _text_known():
+		_observed["shaders"] = _text_hash()
 	var warm: bool = warm_by(_saved, _observed, cache_evidence)
 	var reason: String = TypedRead.text(cache_evidence, "reason")
 	var note_reason: String = stamp_reason(_noted, _observed) if not warm and not _noted.is_empty() else "none"
-	if TEXT_UNREAD in [reason, note_reason] and _text_task >= 0 and pass_mode == Pass.BACKGROUND:
+	if pass_mode == Pass.BACKGROUND and _text_task >= 0 and (TEXT_UNREAD in [reason, note_reason] or not warm and _saved.has("proven")):
 		stage = Stage.JUDGE
 		return
 	report_shader("verdict", "reason=%s note=%s" % [reason, note_reason])
@@ -1060,19 +1073,51 @@ func _judge() -> void:
 		_begin_warm()
 		return
 	stage = Stage.PUMP
-	if note_reason == "match" and pass_mode == Pass.BACKGROUND:
-		_resume()
-	elif not note_reason in ["match", "none"]:
+	if not note_reason in ["match", "none"]:
 		pass_note.drop()
+	if pass_mode != Pass.BACKGROUND:
+		return
+	var proven: Dictionary[String, bool] = _proven_by_stamp()
+	if note_reason == "match":
+		for id: String in TypedRead.strings(_noted, "sealed"):
+			proven[id] = true
+	if not proven.is_empty():
+		_resume(proven)
 
-func _resume() -> void:
-	var sealed: Dictionary[String, bool] = {}
-	for id: String in TypedRead.strings(_noted, "sealed"):
-		sealed[id] = true
+static func reusable(saved: Dictionary, now: Dictionary) -> bool:
+	var rebased: Dictionary = saved.duplicate()
+	for key: String in ["build", "shaders", "features"]:
+		rebased[key] = now.get(key)
+	return warm_by(rebased, now)
+
+func _hash_of(id: String) -> String:
+	var material: String = id.get_slice("#", 0)
+	return TypedRead.text(_hashes, material if material.begins_with("res://") else "")
+
+func _proven_by_stamp() -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	if not reusable(_saved, _observed):
+		return found
+	var saved: Dictionary = TypedRead.dict(_saved, "proven")
+	for id: String in saved:
+		if not _hash_of(id).is_empty() and str(saved[id]) == _hash_of(id):
+			found[id] = true
+	return found
+
+func _proven_now() -> Dictionary:
+	var found: Dictionary = {}
+	for id: String in _proven_by_stamp():
+		found[id] = _hash_of(id)
+	for id: String in _set_ids:
+		if not _hash_of(id).is_empty():
+			found[id] = _hash_of(id)
+	return found
+
+func _resume(proven: Dictionary[String, bool]) -> void:
 	var rest: Array[Dictionary] = []
 	for kind: Dictionary in _queue:
 		var id: String = kind_id(kind)
-		if sealed.has(id):
+		if proven.has(id):
 			_trusted[id] = true
 			_later.append(kind)
 		else:
@@ -1086,7 +1131,7 @@ func _resume() -> void:
 	var trusted_materials: Array[String] = materials_of(_later, needs)
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick + trusted_materials))
-	print("Shader warm-up: the last start was cut short; %d of its kinds are noted as compiled and saved and come after the view, %d are held for." % [
+	print("Shader warm-up: %d kinds were compiled here before and are unchanged, and come after the view; %d are held for." % [
 		_later.size(), _queue.size()])
 
 func _begin_warm() -> void:
@@ -1789,7 +1834,9 @@ func _begin_seal() -> void:
 
 func _stamp_through() -> bool:
 	if view_words() == str(_observed.get("view", "")):
-		write_stamp(stamp_path, sentinel_key, stamp_now())
+		var stamp: Dictionary = stamp_now()
+		stamp["proven"] = _proven_now()
+		write_stamp(stamp_path, sentinel_key, stamp)
 		return true
 	remove_stamp(stamp_path, sentinel_key)
 	return false
@@ -2059,7 +2106,7 @@ func summary() -> String:
 	if warm_start:
 		said += "; proven warm by its stamp, nothing held"
 	if resumed:
-		said += "; went on where the last start was cut short, %d kinds not held for" % _trusted.size()
+		said += "; %d kinds not held for, compiled before and unchanged" % _trusted.size()
 	if tail_done:
 		said += "; after LET ME IN, or on a warm or resumed start, %d kinds in play: %d pipelines in %.1f s" % [tail_kinds,
 			tail_pipelines, tail_ms / 1000.0]

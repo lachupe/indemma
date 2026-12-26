@@ -64,6 +64,36 @@ static func text_hash(under: String = UNDER) -> String:
 	return sum.finish().hex_encode()
 
 
+static func kind_hashes(under: String = UNDER) -> Dictionary:
+	var settings: String = "\n".join(code_settings())
+	var found: Dictionary = {"": settings.sha256_text()}
+	for path: String in files(under):
+		var text: String = expanded(path, PackedStringArray())
+		if not text.is_empty():
+			found[path] = (settings + "\n" + text).sha256_text()
+	return found
+
+
+static func expanded(path: String, seen: PackedStringArray) -> String:
+	seen.append(path)
+	var text: String = FileAccess.get_file_as_string(path)
+	var whole: String = text
+	for line: String in text.split("\n"):
+		var stripped: String = line.strip_edges()
+		if not stripped.begins_with("#include"):
+			continue
+		var target: String = stripped.get_slice("\"", 1)
+		if not target.begins_with("res://"):
+			target = path.get_base_dir().path_join(target).simplify_path()
+		if target in seen:
+			continue
+		var inner: String = expanded(target, seen)
+		if inner.is_empty():
+			return ""
+		whole += "\n" + inner
+	return whole
+
+
 static func code_settings() -> PackedStringArray:
 	var said: PackedStringArray = []
 	for name: String in CODE_SETTINGS:
