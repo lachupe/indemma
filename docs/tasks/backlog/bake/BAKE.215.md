@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance height reduction"
 verification: {"measurement": "On a story miss reduce repeated initial solves while preserving all ordered height outputs and each floor adjustment."}
 topic_plan: "self"
 fast_check: "tests/test_window_problem.py, tests/test_window_pieces.py and tests/test_story_cache.py for changed shifts, a stale input and mixed hits"
 deep_check: "Compare cold and resumed passes, dependencies, shifts and ground.bin. Measure elapsed time, memory and worker transfer."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "in-progress"
+branch: "perf/215-1226"
+worktree: "mume3d-perf215-1226"
+stage_note: "User 2026-12-26 \u201cGO with all 3, parallel workers\u201d. Implementation with focused Arch checks, package verification pending."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf215-1226", "branch": "perf/215-1226", "started": "2026-12-26T11:15:09Z"}
 ---
 
 # BAKE.215 — Reuse the initial room heights across matching windows of step 5h
