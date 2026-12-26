@@ -33,7 +33,7 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var after := Rect2(before.position + Vector2(move.x, move.z), before.size)
 	var newly: Array[String] = []
 	var roads: Array[String] = []
-	for other: String in catalogue.room_table:
+	for other: String in catalogue.room_table.ids():
 		if other == room or layout.frame_of(other) != frame:
 			continue
 		var there: Transform3D = RectIndex.room_transform(layout, other, frame, Vector3i.ZERO)
