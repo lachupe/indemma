@@ -35,7 +35,7 @@ def dome_grid(bounds, spring, rise, steps):
 
 def shell_panels(bounds, spring, rise, steps, depth=0.16):
     points, faces = dome_grid(bounds, spring, rise, steps)
-    outer = Counter(tuple(sorted((a, b))) for face in faces for a, b in zip(face, face[1:] + face[:1]))
+    outer = Counter(tuple(sorted((a, b))) for face in faces for a, b in zip(face, face[1:] + face[:1], strict=True))
     for face in faces:
         top = [points[i] for i in face]
         panel = top + [[x, y - depth, z] for x, y, z in top]
@@ -81,11 +81,13 @@ def replace_roof(crown, spec):
         high_point = [max(p[k] for p in points) for k in range(3)]
         roof.append({"key": f"dome/cap-{index}", "part": "roof_plane", "shape": "hull", "role": "exterior", "layer": "roof",
                      "ground": False, "origin": [0.0, 0.0, 0.0],
-                     "size": [round(b - a, 4) for a, b in zip(low_point, high_point)],
+                     "size": [round(b - a, 4) for a, b in zip(low_point, high_point, strict=True)],
                      "yaw": 0.0, "pitch": 0.0, "material": material, "colour": colour,
                      "points": points, "faces": faces})
     crown["placements"] = [p for p in crown["placements"] if p["layer"] != "roof"] + roof
     crown["dome"] = dict(bounds=bounds, spring=spring, rise=rise, material=material, colour=colour)
+    if spec.get("hillside_crown"):
+        crown["hillside_crown"] = True
     return crown
 
 

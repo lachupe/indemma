@@ -25,7 +25,7 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 		var members: Array = TypedRead.arr(TypedRead.dict(candidates, anchor), "rooms")
 		if key.is_empty():
 			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.room_table.has(anchor):
-				register_hillside_home(anchor)
+				register_hillside_home(anchor, TypedRead.dict(candidates, anchor))
 			continue
 		if not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
 			var joined := join_planned_rooms(members, keys, clusters)
@@ -526,12 +526,13 @@ static func hillside_ways(map_data: MapCatalogue, room: String) -> Array[Array]:
 		ways.append([cell, side, outside, not edge.door.is_empty(), room])
 	return ways
 
-func register_hillside_home(room: String) -> void:
+func register_hillside_home(room: String, plan: Dictionary) -> void:
 	var ways := hillside_ways(catalogue, room)
 	if ways.is_empty():
 		return
 	var cell := RectIndex.authored_cell(catalogue.layout, room)
-	var roof := {"smial": true, "wall_entrances": true, "ways": ways, "house": {}}
+	var turf := not TypedRead.flag(plan, "hillside_crown")
+	var roof := {"smial": turf, "wall_entrances": turf, "ways": ways, "house": {}}
 	var house := {"rooms": [room], "front": front_of(roof, [cell])}
 	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}

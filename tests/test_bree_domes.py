@@ -37,7 +37,7 @@ class BreeDomeTest(unittest.TestCase):
                 vertices = [tuple(round(v, 4) for v in point) for point in placed(row, row["points"])]
                 points.extend(vertices)
                 for face in row["faces"]:
-                    for a, b in zip(face, face[1:] + face[:1]):
+                    for a, b in zip(face, face[1:] + face[:1], strict=True):
                         edges[tuple(sorted((vertices[a], vertices[b])))] += 1
             self.assertEqual(set(edges.values()), {2}, rid)
             heights = [p[1] for p in points]
@@ -78,6 +78,22 @@ class BreeDomeTest(unittest.TestCase):
             triangles = triangles[np.min(triangles[:, :, 1], axis=1) >= spring - 0.001]
             area = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])[:, 1].sum() / 2
             self.assertAlmostEqual(area, (x1 - x0) * (z1 - z0), delta=0.001)
+
+    def test_named_high_windows_and_clay_crown_metadata(self):
+        clay = self.crowns["117696"]
+        self.assertTrue(clay["hillside_crown"])
+        stone = self.crowns["117681"]
+        self.assertNotIn("hillside_crown", stone)
+        panes = [row for row in stone["miniature_ground"] if row["part"] == "blind_glass"]
+        self.assertEqual(Counter(row["yaw"] for row in panes), {90.0: 2, 270.0: 2})
+        self.assertEqual(len(stone["small"]["panes"]), 4)
+        for row in panes:
+            y = row["origin"][1]
+            width, height, _ = row["size"]
+            self.assertGreaterEqual(y - height / 2, 2.6)
+            self.assertLessEqual(y + height / 2, 3.8)
+            self.assertLessEqual(width, 0.9)
+            self.assertLessEqual(height, 1.0)
 
     def test_the_red_clay_coating_is_reproducible_and_named_on_the_dome(self):
         overlays = json.loads((ROOT / "data/overlays/readings.json").read_text())["rooms"]

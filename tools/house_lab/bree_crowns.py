@@ -764,7 +764,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
         fixture = replace(fixture, higher=higher(fixture) if higher else higher_rooms(rows, member_rooms[0], member_rooms, float(P.STOREY), anchor_xz))
     if ways is not None:
         fixture = with_ways(fixture, anchor_xz, rooms, member_rooms, ways)
-    if size != (1.0, 1.0):
+    if size != (1.0, 1.0) and not LOOKS["own"].get(member_rooms[0], {}).get("fixed_windows"):
         fixture = with_bays(fixture, around, size)
     if body:
         fixture = unglazed(fixture, body, (anchor_xz[0] + body.middle[0], anchor_xz[1] - body.middle[1]))
