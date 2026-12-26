@@ -10,11 +10,12 @@ verification: {"scenario": "the eight named ways stop at the house's front"}
 topic_plan: "self"
 fast_check: "house_door_point_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1774-bree-fronts-gate-hut-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1774-bree-fronts-gate-hut-1226", "started": "2026-12-26T13:24:58Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "3549f9cbf450", "verdict": "land", "check": ["house_door_point_smoke", "test_way_window_clear.py"], "remaining": "needs the bake (8t for the floor kept clear); no test guards a relief-scaled room with a way front (0 on the map)", "source": "storage/topics/bugfixing-1224b/review-independent-1896.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1905 — In rooms larger or smaller than one cell the house's inner footprint is read in the wrong unit: in eight of them figures walk into the house
@@ -54,3 +55,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 FIX.935 goes out in today's release before this cure (decided by Bugfixing on the worker's count from stored data): of the 57 faces 7 stop 0.1 to 0.6 units deeper in a house than main already does, 117674 S stops short of its door (0.89 instead of 2.47, front 2.66), 110813 S gets much better, the other 48 are no worse. Add 117674 S to the test.
+
+## Independent review 2026-12-26 · 3549f9cbf450 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 3549f9cbf450
+- verdict: land
+- check: house_door_point_smoke, test_way_window_clear.py
+- remaining: needs the bake (8t for the floor kept clear); no test guards a relief-scaled room with a way front (0 on the map)
+- source: storage/topics/bugfixing-1224b/review-independent-1896.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
