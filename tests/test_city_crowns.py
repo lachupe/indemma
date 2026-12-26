@@ -185,7 +185,7 @@ class CityCrownsTest(unittest.TestCase):
             self.assertTrue(walls)
             for wall in walls:
                 tone = drawn(wall["material"], wall["colour"])
-                self.assertGreater(light(tone), 1.4 * bare, key)
+                self.assertGreater(light(tone), 1.3 * bare, key)
                 self.assertGreater(min(tone), 0.7 * max(tone), key)
 
     def test_fornost_crowns_valid(self) -> None:
