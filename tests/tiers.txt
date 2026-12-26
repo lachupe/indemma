@@ -55,6 +55,7 @@ frame_budget_smoke fast
 editor_move_layout_smoke fast
 io_queue_smoke fast
 saved_store_smoke fast
+closing_panel_smoke fast
 frame_cache_smoke fast
 frame_state_smoke fast
 window_seen_smoke fast

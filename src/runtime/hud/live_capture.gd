@@ -146,6 +146,7 @@ var _all_name := RegEx.new()
 var paths := PathTeller.new()
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	HeldNodes.own(self)
 	name = "LiveCapture"
 	_pass_prompt.compile("(pass ?phrase|password)[^:]*: *$")
@@ -470,6 +471,9 @@ func save_at_exit() -> bool:
 	if wrote:
 		QuitClock.mark("the live capture written")
 	return wrote
+
+func leave_at_quit() -> void:
+	write_all(true)
 
 func _exit_tree() -> void:
 	write_all(true)
