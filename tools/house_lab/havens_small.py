@@ -706,6 +706,7 @@ def add_harbour_vessels(builder: MeshBuilder, data: dict, lod: int) -> None:
     rib_offsets = (-0.22, -0.11, 0.0, 0.11, 0.22) if lod == 0 else (-0.20, 0.0, 0.20)
     for dx in rib_offsets:
         rx = r29["cx"] + dx
+        builder.add_box(rx - 0.015, qy29 + 0.04, r29["cz"] - 0.10, rx + 0.015, qy29 + 0.075, r29["cz"] + 0.10, BOAT_WOOD)
         for sz in (-1.0, 1.0):
             builder.add_box(rx - 0.018, qy29 + 0.06, r29["cz"] + sz * 0.10 - 0.022, rx + 0.018, qy29 + 0.22, r29["cz"] + sz * 0.10 + 0.022, BOAT_DECK)
 
