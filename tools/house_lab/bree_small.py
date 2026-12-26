@@ -41,6 +41,7 @@ STONY_TONE = np.array([0.48, 0.47, 0.44], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
+GROUND_GRID_STEPS = (32, 20, 6)
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -120,6 +121,21 @@ def input_fingerprint(grow: float) -> str:
     h.update(json.dumps(stable_gem, sort_keys=True).encode("utf-8"))
     h.update(json.dumps(inner_ring(), sort_keys=True).encode("utf-8"))
     return h.hexdigest()
+
+
+def world_fingerprint(world_dir: Path) -> str:
+    world = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
+    ground = world["ground"]
+    fine = world["height_fine"]
+    fields = {"box": {key: world["box"][key] for key in ("west", "north")},
+              "ground": {key: ground[key] for key in ("file", "width", "height", "texels_per_room")},
+              "height_fine": {key: fine.get(key) for key in ("file", "width", "height", "points_per_cell", "codec")}}
+    digest = hashlib.sha256(json.dumps(fields, sort_keys=True).encode())
+    for name in ("edges.json.gz", "frame_land.bin", ground["file"], fine["file"]):
+        digest.update(name.encode())
+        with (world_dir / name).open("rb") as handle:
+            digest.update(hashlib.file_digest(handle, "sha256").digest())
+    return digest.hexdigest()
 
 
 def load_frame_land(world_dir: Path) -> dict:
@@ -318,7 +334,7 @@ class MeshBuilder:
         return len(self.indices) // 3
 
 
-def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
+def glb_bytes(name: str, builder: MeshBuilder, extras: dict) -> tuple[bytes, dict]:
     pos = np.asarray(builder.verts, dtype="<f4")
     nrm = np.asarray(builder.norms, dtype="<f4")
     col = np.asarray(builder.cols, dtype="<f4")
@@ -344,7 +360,7 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
         "asset": {"version": "2.0", "generator": "indemma-bree-small", "extras": extras},
         "scene": 0,
         "scenes": [{"nodes": [0]}],
-        "nodes": [{"mesh": 0, "name": path.stem}],
+        "nodes": [{"mesh": 0, "name": name}],
         "materials": [{
             "name": "BreeSmall",
             "pbrMetallicRoughness": {
@@ -354,7 +370,7 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
             },
         }],
         "meshes": [{
-            "name": path.stem,
+            "name": name,
             "primitives": [{
                 "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
                 "indices": 3,
@@ -377,9 +393,14 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
     header = struct.pack("<4sII", b"glTF", 2, total)
     jchunk = struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
     bchunk = struct.pack("<II", len(bin_buf), 0x004E4942) + bytes(bin_buf)
+    return header + jchunk + bchunk, {"tris": len(idx) // 3, "min": pmin, "max": pmax}
+
+
+def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
+    raw, measurements = glb_bytes(path.stem, builder, extras)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(header + jchunk + bchunk)
-    return {"tris": len(idx) // 3, "min": pmin, "max": pmax}
+    path.write_bytes(raw)
+    return measurements
 
 
 def inner_ring() -> dict:
@@ -637,13 +658,17 @@ def hill_place(bx: float, bz: float) -> tuple[float, float]:
     return bx, bz
 
 
+def crown_floor_points(crown: dict) -> list[tuple]:
+    return [tuple(face[i:i + 3]) for face in crown["small"]["faces"] for i in range(1, len(face), 3) if float(face[i + 1]) < 0.3]
+
+
 def crown_pose(data: dict, crown: dict) -> tuple[float, float, float]:
     anchor = data["by_id"][crown["rooms"][0]]
     tx = 0.5 * (anchor["x0"] + anchor["x1"])
     tz = 0.5 * (anchor["z0"] + anchor["z1"])
     bx, bz = town_to_bed(data, tx, tz)
     bx, bz = hill_place(bx, bz)
-    floors = [tuple(face[i:i + 3]) for face in crown["small"]["faces"] for i in range(1, len(face), 3) if float(face[i + 1]) < 0.3]
+    floors = crown_floor_points(crown)
     by = max([ground_height(data, bx, bz)] + [ground_height(data, bx + x * data["scale"], bz + z * data["scale"]) for x, _, z in floors])
     return bx, by + 0.03, bz
 
@@ -708,7 +733,7 @@ def add_houses_lod0(builder: MeshBuilder, data: dict, min_area: float) -> None:
         bx, by, bz = crown_pose(data, crown)
         s = crown_summary(data, anchor, crown)
         foot_y = s["y0"]
-        floor_points = [tuple(face[i:i + 3]) for face in crown["small"]["faces"] for i in range(1, len(face), 3) if float(face[i + 1]) < 0.3]
+        floor_points = crown_floor_points(crown)
         if by - foot_y > 0.04 and floor_points:
             wall_x = [bx + p[0] * scale for p in floor_points]
             wall_z = [bz + p[2] * scale for p in floor_points]
@@ -820,7 +845,7 @@ def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
 def build_lod0(data: dict) -> MeshBuilder:
     for min_area in (0.0005, 0.001, 0.002, 0.004, 0.008, 0.015):
         b = MeshBuilder()
-        add_ground_grid(b, data, 32)
+        add_ground_grid(b, data, GROUND_GRID_STEPS[0])
         add_ring_wall(b, data, coarse=False)
         add_houses_lod0(b, data, min_area)
         if b.tri_count() <= LOD0_LIMIT:
@@ -830,7 +855,7 @@ def build_lod0(data: dict) -> MeshBuilder:
 
 def build_lod1(data: dict) -> MeshBuilder:
     b = MeshBuilder()
-    add_ground_grid(b, data, 20)
+    add_ground_grid(b, data, GROUND_GRID_STEPS[1])
     add_ring_wall(b, data, coarse=True)
     add_houses_lod1(b, data)
     return b
@@ -838,52 +863,106 @@ def build_lod1(data: dict) -> MeshBuilder:
 
 def build_lod2(data: dict) -> MeshBuilder:
     b = MeshBuilder()
-    add_ground_grid(b, data, 6)
+    add_ground_grid(b, data, GROUND_GRID_STEPS[2])
     add_houses_lod2(b, data)
     return b
 
 
-def check_existing(out_dir: Path, name: str, grow: float) -> int:
+def model_extras(data: dict, grow: float, world_hash: str) -> dict:
+    return {"bree_small_fingerprint": input_fingerprint(grow), "world_fingerprint": world_hash, "grow": grow, "crowns": len(data["crowns"])}
+
+
+def world_geometry_proof(data: dict, meshes: list[MeshBuilder]) -> str:
+    seam_error = 0.0
+    for mesh, steps in zip(meshes, GROUND_GRID_STEPS, strict=True):
+        ground = np.asarray(mesh.verts[:steps * steps * 6])
+        seam = ground[np.isclose(ground[:, 2], NORTH_JOIN)]
+        if len(seam) == 0:
+            raise ValueError("a terrain LOD is missing Bree's northern join")
+        seam_error = max(seam_error, max(abs(y - hill_height(data, -x, -z)) for x, y, z in seam))
+    if seam_error > 1e-5:
+        raise ValueError(f"northern terrain seam differs from the world by {seam_error:.5f} units")
+
+    north = []
+    clearance = 0.0
+    for anchor, crown in data["crowns"].items():
+        bx, by, bz = crown_pose(data, crown)
+        floor_points = crown_floor_points(crown)
+        if not floor_points:
+            raise ValueError(f"crown {anchor} has no floor samples")
+        samples = [ground_height(data, bx, bz)] + [ground_height(data, bx + x * data["scale"], bz + z * data["scale"]) for x, _, z in floor_points]
+        summary = crown_summary(data, anchor, crown)
+        gap = by - max(samples)
+        if gap < -1e-5 or gap > 0.031 or summary["y0"] > min(samples) + 1e-5:
+            raise ValueError(f"crown {anchor} misses its sampled footing (upper clearance {gap:.4f}, footing {summary['y0']:.4f}, ground {min(samples):.4f})")
+        clearance = max(clearance, gap)
+        if bz < -BED_HALF:
+            north.append(by)
+    if not north:
+        raise ValueError("no crowns climb Bree's northern hill")
+    return (f"north seam max error {seam_error:.5f} units; {len(data['crowns'])} crown footings checked, "
+            f"max floor clearance {clearance:.3f}; {len(north)} northern crowns at {min(north):.3f}..{max(north):.3f} above the road")
+
+
+def check_existing(out_dir: Path, name: str, grow: float, world_dir: Path | None = None) -> int:
     expected = input_fingerprint(grow)
-    for suffix in ("", "_LOD1", "_LOD2"):
-        target = out_dir / f"{name}{suffix}.glb"
-        if not target.exists():
-            print(f"FAIL: missing {target}", file=sys.stderr)
-            return 1
-        raw = target.read_bytes()
-        jlen = struct.unpack_from("<I", raw, 12)[0]
-        doc = json.loads(raw[20:20 + jlen].decode("utf-8"))
-        found = doc.get("asset", {}).get("extras", {}).get("bree_small_fingerprint", "")
-        if found != expected:
-            print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
-            return 1
+    try:
+        source_world = world_fingerprint(world_dir) if world_dir is not None else None
+        targets = [out_dir / f"{name}{suffix}.glb" for suffix in ("", "_LOD1", "_LOD2")]
+        saved = []
+        model_world = None
+        for target in targets:
+            raw = target.read_bytes()
+            jlen = struct.unpack_from("<I", raw, 12)[0]
+            doc = json.loads(raw[20:20 + jlen].decode("utf-8"))
+            extras = doc.get("asset", {}).get("extras", {})
+            found = extras.get("bree_small_fingerprint", "")
+            if found != expected:
+                raise ValueError(f"{target} fingerprint {found[:12]} != current {expected[:12]}")
+            found_world = extras.get("world_fingerprint", "")
+            if not found_world:
+                raise ValueError(f"{target} is missing the source world fingerprint")
+            if model_world is not None and found_world != model_world:
+                raise ValueError(f"{target} world fingerprint {found_world[:12]} != other model {model_world[:12]}")
+            model_world = found_world
+            if source_world is not None and found_world != source_world:
+                raise ValueError(f"{target} world fingerprint {found_world[:12]} != supplied world {source_world[:12]}")
+            saved.append(raw)
+        if source_world is not None:
+            data = load_bree_data(world_dir, grow)
+            extras = model_extras(data, grow, source_world)
+            meshes = [build_lod0(data), build_lod1(data), build_lod2(data)]
+            for target, mesh, raw in zip(targets, meshes, saved, strict=True):
+                reproduced, _ = glb_bytes(target.stem, mesh, extras)
+                if reproduced != raw:
+                    raise ValueError(f"{target} does not reproduce from the supplied world")
+            print(f"OK: all three models reproduce from the supplied world ({source_world[:12]}); {world_geometry_proof(data, meshes)}")
+    except (OSError, ValueError, KeyError, struct.error) as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
     print(f"OK: {out_dir / name}.glb (+ LOD1/LOD2) matches current town inputs ({expected[:12]})")
     return 0
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--world", default="data/world")
+    ap.add_argument("--world", help="source world directory (optional with --check)")
     ap.add_argument("--out", default="assets/house_parts/small_towns")
     ap.add_argument("--name", default="bree")
     ap.add_argument("--grow", type=float, default=1.5)
     ap.add_argument("--check", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     out_dir = Path(args.out)
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
 
     if args.check:
-        return check_existing(out_dir, args.name, args.grow)
+        return check_existing(out_dir, args.name, args.grow, ROOT / args.world if args.world is not None else None)
 
-    world_dir = Path(args.world)
-    if not world_dir.is_absolute():
-        world_dir = ROOT / world_dir
-
+    world_dir = ROOT / (args.world or "data/world")
     data = load_bree_data(world_dir, args.grow)
-    fp = input_fingerprint(args.grow)
-    extras = {"bree_small_fingerprint": fp, "grow": args.grow, "crowns": len(data["crowns"])}
+    extras = model_extras(data, args.grow, world_fingerprint(world_dir))
 
     lod0 = build_lod0(data)
     lod1 = build_lod1(data)

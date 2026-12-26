@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import struct
+import tempfile
 import unittest
 from itertools import pairwise
 from pathlib import Path
@@ -48,6 +51,35 @@ class BreeSmallTests(unittest.TestCase):
         at = small.hill_place(1.0, -2.3)
         near = small.hill_place(1.0, -2.301)
         self.assertLess(abs(near[1] - at[1]), 0.01)
+
+    def test_world_check_is_explicit_and_rejects_a_mismatched_fingerprint(self):
+        with patch.object(small, "world_fingerprint") as world, patch.object(small, "load_bree_data") as load:
+            self.assertEqual(0, small.main(["--check"]))
+            world.assert_not_called()
+            load.assert_not_called()
+            world.return_value = "0" * 64
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors):
+                self.assertEqual(1, small.main(["--check", "--world", "unused-world"]))
+            world.assert_called_once_with(ROOT / "unused-world")
+            load.assert_not_called()
+            self.assertIn("!= supplied world", errors.getvalue())
+
+    def test_world_fingerprint_reads_the_actual_baked_inputs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            world = Path(temp)
+            fields = {"box": {"west": 0, "north": 0}, "ground": {"file": "ground.bin", "width": 1, "height": 1, "texels_per_room": 1},
+                      "height_fine": {"file": "height.bin", "width": 1, "height": 1, "points_per_cell": 1, "codec": "zstd"}}
+            (world / "world.json").write_text(json.dumps(fields))
+            inputs = ("edges.json.gz", "frame_land.bin", "ground.bin", "height.bin")
+            for name in inputs:
+                (world / name).write_bytes(b"first")
+            before = small.world_fingerprint(world)
+            for name in inputs:
+                (world / name).write_bytes(b"changed")
+                self.assertNotEqual(before, small.world_fingerprint(world), name)
+                (world / name).write_bytes(b"first")
+                self.assertEqual(before, small.world_fingerprint(world))
 
     def test_prebuilt_models_are_current_single_draws_with_valid_normals_and_lods(self):
         self.assertEqual(0, small.check_existing(ASSETS, "bree", 1.5))
