@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- By day Fornost's cliff reads as the same rock as other cliffs, or the ticket says why it is only shade.
+- The slope beside it has no saw-toothed edge.
 
 ## Validation
 
