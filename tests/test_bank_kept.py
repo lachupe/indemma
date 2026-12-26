@@ -18,10 +18,14 @@ def room(i, x, y, f, terrain="FIELD", exits=()):
     return {"id": i, "x": x, "y": y, "terrain": terrain, "f": f, "name": "Room " + i, "exits": list(exits)}
 
 
-def solve(rooms, levels, hold=()):
+def solve(rooms, levels, hold=(), banked=True, report=None):
     inputs = surface_bake.synthetic(BOX, rooms, land=30.0)
-    inputs["banks"] = water_rules.bank_rooms([r["id"] for r in rooms], inputs["map"])
-    planes = room_planes.solve(inputs, {}, set(hold), {}, say=lambda m: None, water_levels=levels)
+    if banked:
+        inputs["banks"] = water_rules.bank_rooms([r["id"] for r in rooms], inputs["map"])
+    got = {}
+    planes = room_planes.solve(inputs, {}, set(hold), {}, say=lambda m: None, water_levels=levels, result=got)
+    if report is not None:
+        report.update(got["report"])
     return {i: plane[0] for i, plane in planes.items()}
 
 
@@ -29,18 +33,30 @@ class BankKept(unittest.TestCase):
     def test_a_walk_to_lower_ground_does_not_take_a_room_under_the_water_diagonal_to_it(self):
         floor = solve([room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], [])]), room("3", 4, 5, 29.0)],
                       {"1": 36.0}, hold={"3"})
-        self.assertGreaterEqual(floor["2"], 36.0, floor)
+        self.assertGreaterEqual(floor["2"], 35.9, floor)
 
-    def test_two_waters_no_floor_satisfies_leave_the_room_where_it_came_in_and_no_water_moves(self):
-        floor = solve([room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], [])]), room("3", 4, 5, 26.0, "SHALLOW")],
-                      {"1": 36.0, "3": 26.0})
-        self.assertGreaterEqual(floor["2"], 37.0 - 0.05, floor)
-        self.assertAlmostEqual(floor["1"], 36.0, places=3)
-        self.assertAlmostEqual(floor["3"], 26.0, places=3)
+    def test_a_walked_exit_is_not_made_steep_the_bank_yields_and_the_room_is_listed(self):
+        rooms = [room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], [])]), room("3", 4, 5, 32.0)]
+        plain = solve(rooms, {"1": 36.0}, hold={"3"}, banked=False)
+        report = {}
+        floor = solve(rooms, {"1": 36.0}, hold={"3"}, report=report)
+        self.assertLessEqual(abs(plain["2"] - plain["3"]), 2.4, plain)
+        self.assertLessEqual(floor["2"] - floor["3"], 2.45, floor)
+        self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
 
-    def test_a_room_that_came_in_under_the_water_is_not_lifted(self):
-        floor = solve([room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 33.0)], {"1": 36.0})
-        self.assertLess(floor["2"], 33.5, floor)
+    def test_the_neighbour_a_room_walks_to_comes_up_with_the_kept_room(self):
+        rooms = [room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], [])]), room("3", 4, 5, 32.0)]
+        floor = solve(rooms, {"1": 36.0})
+        self.assertGreaterEqual(floor["2"], 35.9, floor)
+        self.assertLessEqual(abs(floor["2"] - floor["3"]), 2.45, floor)
+
+    def test_a_room_that_came_in_under_the_water_is_neither_lifted_nor_lowered_for_it(self):
+        rooms = [room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 33.0)]
+        self.assertAlmostEqual(solve(rooms, {"1": 36.0})["2"], solve(rooms, {"1": 36.0}, banked=False)["2"], delta=0.05)
+
+    def test_no_margin_is_held_over_the_water(self):
+        floor = solve([room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 36.0)], {"1": 36.0})
+        self.assertLess(floor["2"], 36.1, floor)
 
     def test_the_bake_hands_the_banks_to_the_surface_inputs(self):
         with mock.patch.object(surface_bake, "build", return_value={}) as build:

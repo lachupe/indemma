@@ -126,6 +126,9 @@ def step_rivers(level, land_beside, joined, keep=(), flows=()):
             for w, v in new.items() if v < level[w] - 1e-3}
 
 
+BANK_STEP = 2.4
+BANK_WEIGHT_KEPT = 1e4
+KEPT_ORDERS = ("bank kept", "walk kept")
 WALK_CAP = 4.6                  # a walked step's rise at most (relief_read's rough_step_max, Grid.LEVEL_HEIGHT), unless the story solve's
                                 # floors already step more there: the plane solve never makes a walked step steeper than both (redhorn_pass_smoke)
 WAY_IN_CAP = "way-in walk cap"  # a compass way into a miniature's land room steps WALK_CAP at most (FIX.798 step 4), an agreed wall's upper
@@ -480,7 +483,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     # step is a cap); not across a bridge's deck (its banks meet it) nor a climb. The plane solve's meets (W_MEET) split the story's
     # 4-4.5 a room of a mountain road between flat road planes and piled them up beside the held rooms: 15263-15264 6.2 (story 4.4)
     caps = shores = 0
-    walked_water = collections.defaultdict(list)
     for (a, b), pr in pairs.items():
         if not pr["walked"] or pr["climb"] or (a not in col and b not in col) or "bridge" in (klass[a], klass[b]):
             continue
@@ -492,8 +494,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             ineq.append((w_, l_, -shore_cap(rooms[l_]["cls"]), "walked shore", SHORE_WEIGHT_MOST))
             ineq.append((l_, w_, -most, "walk cap", 1e6))
             shores += 1
-            if w_ not in col:
-                walked_water[l_].append(held[w_][0])
         else:
             ineq.append((a, b, -most, "walk cap", 1e6))
             ineq.append((b, a, -most, "walk cap", 1e6))
@@ -518,20 +518,14 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             elif under <= BANK_RAISE_MOST and rooms[l_].get("space") not in entered:
                 ineq.append((l_, w_, BANK_OVER, "bank over water", BANK_WEIGHT_MOST))
                 banks += 1
-    steps_at_shores = []
+    banked = []
     for w_, lands in (inputs.get("banks") or {}).items():
         if klass.get(w_) != "water" or w_ in col:
             continue
         level = held[w_][0]
         for l_ in lands:
-            if l_ not in col or klass[l_] in ("water", "bridge") or rooms[l_].get("space") in entered:
-                continue
-            least = level + BANK_OVER
-            if walked_water[l_] and min(walked_water[l_]) + shore_cap(rooms[l_]["cls"]) < least:
-                least = rooms[l_]["f"]
-                steps_at_shores.append((l_, w_, round(min(walked_water[l_]), 2), round(level, 2)))
-            ineq.append((l_, w_, min(rooms[l_]["f"], least) - level, "bank kept", 1e6))
-    rep["bank_shore_steps"] = sorted(steps_at_shores)
+            if l_ in col and klass[l_] not in ("water", "bridge") and rooms[l_].get("space") not in entered:
+                banked.append((l_, w_, min(rooms[l_]["f"], level) - level, "bank kept", BANK_WEIGHT_KEPT))
     rep["banks_over_water"] = banks
     rep["banks_over_the_sea"] = sea_banks
     # the orders the story solve held (story_orders(): the readings' and the hand's, "the road rises from ... to ...", the crest's), where
@@ -784,8 +778,11 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
 
     seat = {i: k for k, i in enumerate([*free, *held])}
     held_at = np.array([held[i][0] for i in held], np.float64)
-    over, under = (np.array([seat[q[k]] for q in ineq], np.int64) for k in (0, 1))
-    least = np.array([q[2] for q in ineq], np.float64)
+
+    def orders():
+        over, under = (np.array([seat[q[k]] for q in ineq], np.int64) for k in (0, 1))
+        return over, under, np.array([q[2] for q in ineq], np.float64)
+    over, under, least = orders()
 
     def gaps(x):
         """How far the upper room of each order of `ineq` stands over the lower one, middle to middle: value() of the one less the other's."""
@@ -821,9 +818,9 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         for rounds in range(1, 26):
             added = False
             for q in np.flatnonzero(gaps(x) < least - 1e-3).tolist():
-                hi, lo, st, _why, most = ineq[q]
+                hi, lo, st, why, most = ineq[q]
                 coef, k = diff(hi, rooms[hi]["cx"], rooms[hi]["cy"], lo, rooms[lo]["cx"], rooms[lo]["cy"])
-                tighten(("ineq", hi, lo), coef, st + 0.05 - k, 40.0, most)
+                tighten((why if why in KEPT_ORDERS else "ineq", hi, lo), coef, st + 0.05 - k, 40.0, most)
                 added = True
             for q in np.flatnonzero(face_gaps(x) < face_least - 1e-3).tolist():
                 hi, lo, st = side_ineq[q][:3]
@@ -852,6 +849,20 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         return x, rounds
     if n:
         x, rounds = refine(x)
+    if n and banked:
+        before = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
+        for (a, b), pr in pairs.items():
+            if pr["walked"] and not pr["climb"] and (a in col or b in col) and "bridge" not in (klass[a], klass[b]) \
+                    and abs(before[a] - before[b]) <= BANK_STEP:
+                ineq.append((a, b, -BANK_STEP, "walk kept", 1e6))
+                ineq.append((b, a, -BANK_STEP, "walk kept", 1e6))
+        ineq.extend(banked)
+        over, under, least = orders()
+        x, more = refine(x)
+        rounds += more
+    after = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
+    rep["bank_yields"] = sorted((l_, w_, round(after[l_], 2), round(after[w_] + by, 2)) for l_, w_, by, _why, _most in banked
+                                if after[l_] < after[w_] + by - 0.05)
     for (hi, lo), rec in steps.items():
         rec.update(letter=(pairs.get((hi, lo)) or pairs.get((lo, hi)) or {}).get("letter"), klass=(klass[hi], klass[lo]),
                    walked=bool((pairs.get((hi, lo)) or pairs.get((lo, hi)) or {}).get("walked")))
