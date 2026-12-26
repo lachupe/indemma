@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen
+
+2026-12-26, world of nb1226. 9280 from above (storage/rented/results/fix-1787-room-9280-1226-1226-171839-1352212/pics/a9280.png): the lit floor runs out in jagged pieces over the rock on the south and east sides, with a black straight-edged wedge in it; no rock rim stands there. 5113 (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-164928-549136/pics/h5113.png): the same jagged pieces along the north wall. At eye level the walls stand, with narrow dark slits at the foot (n9280, s9280). Cause not looked into; FIX.655 had a torn cave shell elsewhere. Count the class first.
