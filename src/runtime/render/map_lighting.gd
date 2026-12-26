@@ -218,8 +218,19 @@ func _ready() -> void:
 
 const _WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
+var shadows_compile_in_frame: bool = RenderPath.method() == "gl_compatibility"
+var _sun_shadows_wanted: bool = false
+var sun_shadows_drawn: Dictionary[bool, bool] = {}
+
 func set_sun_shadows(on: bool) -> void:
-	sun.shadow_enabled = on
+	_sun_shadows_wanted = on
+	sun_shadows_drawn[sun.shadow_enabled] = true
+	if shadows_compile_in_frame and is_inside_tree() and not sun_shadows_drawn.has(on):
+		await get_tree().process_frame
+		said.emit("Compiling shaders for the sun's shadows; the picture stands still until they are ready.")
+		await get_tree().process_frame
+		await get_tree().process_frame
+	sun.shadow_enabled = _sun_shadows_wanted
 
 func set_sun_cascades(count: int) -> void:
 	lay_cascades(sun, count)
