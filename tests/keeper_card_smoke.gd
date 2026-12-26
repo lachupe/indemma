@@ -863,7 +863,7 @@ func refusals() -> void:
 	link.driving = false
 	await click_at(row_point(51))
 	var why: String = "Observing: another client drives this session, so nothing is asked from here."
-	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)", "(Group)"]) + marks_of(51),
+	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)", "(Group)", "(Track)"]) + marks_of(51),
 		"observing, a click on the innkeeper asks nothing; the card says why, dim, and has Rent, off: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	var reason: Label = null
 	for child: Node in card.column.get_children():

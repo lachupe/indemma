@@ -293,9 +293,9 @@ func test_pill_dialogs_and_pk() -> void:
 	contexts.session.link = link
 	contexts.session.readers = readers
 	contexts.session.gate.playing_source = func() -> bool: return true
-	contexts.commands._send_to_mume = func(cmd: String, _echo: bool = true) -> bool:
+	contexts.commands.send_through(func(cmd: String, _echo: bool = true) -> bool:
 		sent.append(cmd)
-		return true
+		return true)
 	var dialogs := TextDialogs.new()
 	dialogs.bind_contexts(contexts)
 	hud.add_child(dialogs)
@@ -470,11 +470,12 @@ func test_verbs_info_and_room_menu() -> void:
 		"fields": {"terrain": ["CITY"], "description": ["A square."]}, "exits": {}})
 	catalogue.index_room({"room_id": "101", "server_id": "101", "name": "Lane", "map_position_enu": [1, 0, 0],
 		"fields": {"terrain": ["CITY"], "description": ["A lane."]}, "exits": {}})
+	BakedFixture.room_rows(catalogue, {"100": {}, "101": {}})
 	var link := OfflineLink.new()
 	var contexts := Contexts.new()
 	contexts.session.link = link
 	contexts.map.bind_ports(func() -> MapCatalogue: return catalogue, func() -> MapOverlay: return null, func() -> MapWindow: return null)
-	contexts.body_view.body_room = "100"
+	contexts.body_view.stand("100")
 	var popup := PopupMenu.new()
 	var search := LineEdit.new()
 	root.add_child(popup)
