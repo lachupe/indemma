@@ -10,12 +10,13 @@ verification: {"scenario": "Entering a room with a heap, nobody walks off the he
 topic_plan: "self"
 fast_check: "the crowd placing smoke"
 deep_check: "landing gate; pictures where a room is named"
-stage: "in-progress"
-branch: "fix/1727-off-the-heap-1225"
-worktree: "mume3d-bf-1727"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1727", "branch": "fix/1727-off-the-heap-1225", "started": "2026-12-25T18:10:09Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4e084c3ac590", "verdict": "land", "check": ["ground_entry_smoke"], "remaining": "a follower walking in during the 40-80 ms before the first listing can jump", "source": "storage/topics/bugfixing-1224b/review-independent-1727.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-1727"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1727", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:32:25Z"}
 ---
 
 # FIX.1727 — Entering a room with things on the floor, people walk off the heap's place in view
