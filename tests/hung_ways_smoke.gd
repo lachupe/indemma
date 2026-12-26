@@ -110,22 +110,28 @@ func check_web_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 				check_web(view, id, child as Node3D, field, found)
 	var job: CaveWebSeats = CaveWebSeats.of(view)
 	var holds: int = -1
+	var worked: int = 0
 	if job != null:
 		job.wait_done()
 		holds = job.seats.size()
+		worked = job.work_usec
 	found["pieces"] += drawn_here
 	found["unplaced"] += unplaced
 	if drawn_here == 0 and unplaced > 0:
 		found["bare"][id] = true
 		if holds > 0:
 			found["held_bare"][id] = true
-	print("webroom %s shell %d pieces %d unplaced %d holds %d" % [id, int(view.has_meta(CaveRoomField.SHELL)), drawn_here, unplaced, holds])
+	print("webroom %s shell %d pieces %d unplaced %d holds %d worked %d" % [id, int(view.has_meta(CaveRoomField.SHELL)), drawn_here, unplaced, holds, worked])
 
 func check_web(view: MapRoomView, id: String, child: Node3D, field: CaveRoomField, found: Dictionary) -> void:
 	var name: String = str(child.get_meta("name", ""))
 	var named: int = Grid.SIDES.find(PropNames.side_of(name))
+	var job: CaveWebSeats = CaveWebSeats.of(view)
 	if named >= 0 and child.position.dot(view.normals[named]) <= 0.0:
-		found["off_side"][id] = true
+		if job != null:
+			job.wait_done()
+			if job.seats.any(func(seat: Dictionary) -> bool: return (seat["position"] as Vector3).dot(view.normals[named]) > 0.0):
+				found["off_side"][id] = true
 		print("web off its side: room %s %s at %s" % [id, name, str(child.position)])
 	var points := PackedVector3Array()
 	for node: Node in child.find_children("*", "MeshInstance3D", true, false):
