@@ -67,6 +67,7 @@ def room_of(w, rid):
     exits = {d: exit_of(w, rid, d, own[d]) for d in DIRECTIONS if d in own}
     floor_terrain = w.floors.terrain_of(rid)
     look_sky = w.sky.look_sky(rid)
+    look.night_lamp_shown(w, rid, patch, look_sky)
     family = wear.family_of(w, rid, patch)
     wears = wear.of(w, rid, patch, family)
     materials = w.resolve(wears["from"]).get("materials")

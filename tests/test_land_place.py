@@ -28,7 +28,7 @@ from land_place_fixture import (  # noqa: E402
     write_made_up_file,
 )
 
-from bake.far import far_geometry, land_place, land_place_check  # noqa: E402
+from bake.far import far_geometry, land_drawn, land_place, land_place_check  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
 from bake.paint import surface_paint  # noqa: E402
 
@@ -52,12 +52,42 @@ class Shares(unittest.TestCase):
         shares[:4, 0, 1] = 0
         out = land_place.share_layers([1, 2, 3, 4, 5, 6], shares, [1, 2, 3, 4], np.ones((4, 8, 8), bool), 1)
         total = shares.sum(0)
-        total[0, 1] = 0
         self.assertTrue(np.array_equal(out.sum((0, 3), dtype=np.int64), total))
 
     def test_a_layer_left_out_gives_its_share_to_those_beside_it_in_proportion(self):
         out = land_place.share_layers([1, 2, 3], np.array([100, 50, 90], np.uint8).reshape(3, 1, 1), [1, 2], np.ones((2, 1, 1), bool), 1)
         self.assertEqual(out[0, 0, 0].tolist(), [160, 80, 0, 0])
+
+    def test_a_texel_holding_only_layers_left_out_takes_the_nearest_shown_layer_by_colour(self):
+        colours = {1: (0, (1.0, 0.0, 0.0)), 2: (0, (0.0, 1.0, 0.0)), 3: (0, (0.0, 0.9, 0.1))}
+        out = land_place.share_layers([3], np.full((1, 1, 1), 200, np.uint8), [1, 2], np.ones((2, 1, 1), bool), 1, look=colours.get)
+        self.assertEqual(out[0, 0, 0].tolist(), [0, 200, 0, 0])
+
+    def test_a_trace_of_a_shown_layer_is_not_blown_up_to_the_whole_texel(self):
+        layers = dict(palette=[1, 2], shown=np.ones((2, 1, 1), bool), share_layers=1)
+        without = land_place.share_layers([3], np.full((1, 1, 1), 255, np.uint8), **layers)
+        with_one = land_place.share_layers([1, 3], np.array([8, 247], np.uint8).reshape(2, 1, 1), **layers)
+        self.assertEqual(int(with_one.sum()), 255)
+        self.assertLessEqual(int(np.abs(without.astype(int) - with_one).max()), 32)
+
+    def test_a_way_of_a_crop_left_out_gives_its_share_to_a_held_way_of_the_same_crop(self):
+        ways = next(ways for ways in land_drawn.CROP_IDS if len(set(ways)) == len(ways))
+        ids, shares = [1, ways[0], ways[1], ways[2]], np.array([100, 50, 20, 60], np.uint8).reshape(4, 1, 1)
+        one = land_place.share_layers(ids[:3], shares[:3], [1, ways[0]], np.ones((2, 1, 1), bool), 1)
+        self.assertEqual(one[0, 0, 0].tolist(), [100, 70, 0, 0])
+        stronger = land_place.share_layers(ids, shares, [1, ways[0], ways[2]], np.ones((3, 1, 1), bool), 1)
+        self.assertEqual(stronger[0, 0, 0].tolist(), [100, 50, 80, 0])
+        behind_a_line = land_place.share_layers(ids, shares, [1, ways[0], ways[2]], np.array([True, True, False]).reshape(3, 1, 1), 1)
+        self.assertEqual(behind_a_line[0, 0, 0].tolist(), [100, 130, 0, 0])
+
+    def test_a_crop_with_no_way_held_is_counted_and_its_weight_left_out(self):
+        ways = next(ways for ways in land_drawn.CROP_IDS if len(set(ways)) == len(ways))
+        other = {layer: 100.0 for layer in range(lpf.PALETTE - 1)}
+        kept = {(0, 0): ({**other, ways[0]: 50.0, ways[1]: 10.0}, {})}
+        lost = {(0, 0): ({**other, 20: 100.0, ways[0]: 50.0, ways[1]: 10.0}, {})}
+        for summaries, fields, weight in ((kept, 0, 0.0), (lost, 1, 60.0 / 1260.0)):
+            self.assertEqual(land_place.fields_without_rows(summaries, land_place.palettes(summaries)), fields)
+            self.assertAlmostEqual(land_place.left_out(summaries, ways=land_drawn.CROP_IDS), weight)
 
     def test_the_tiles_own_shares_sum_to_what_the_painter_covered(self):
         land = Land()
@@ -484,7 +514,7 @@ class Patches(unittest.TestCase):
 
 class Fixture(unittest.TestCase):
     def test_the_made_up_file_holds_all_three_patch_kinds_more_than_one_tile_and_spots(self):
-        doc = lpf.read_file(made_up_file())
+        doc = lpf.read_parts(made_up_file())
         self.assertGreater(len(doc.tiles), 1)
         kinds = {patch.kind for tile in doc.tiles.values() for patch in tile.patches}
         self.assertEqual(kinds, {lpf.PAIR, lpf.MINIATURE, lpf.ROOMS})
@@ -496,10 +526,8 @@ class Fixture(unittest.TestCase):
 class MadeUp(unittest.TestCase):
     def test_the_file_the_generator_writes_is_the_file_the_reader_opens(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "land_place.bin")
-            write_made_up_file(path)
-            with open(path, "rb") as handle:
-                doc = lpf.read_file(handle.read())
+            write_made_up_file(folder)
+            doc = lpf.read(folder)
             self.assertEqual((doc.codec, sorted(doc.tiles)), (lpf.TONE_CODEC, sorted(TILES)))
             for key, tile in doc.tiles.items():
                 self.assertEqual(lpf.pictures(doc.codec, tile).shape, (lpf.LAYERS, lpf.SIDE, lpf.SIDE, 4))
@@ -539,7 +567,7 @@ class Partial(unittest.TestCase):
         points = painted()
         kept = [(0, 0), (1, 0)]
         tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), blank_at(key), (), (), weaker_far) for key in kept]
-        doc = lpf.read_file(lpf.pack_file(tiles, land_place.words_of(tiles, {}, ()), lpf.TONE_CODEC))
+        doc = lpf.read_parts(lpf.split(tiles, land_place.words_of(tiles, {}, ()), lpf.TONE_CODEC))
         self.assertEqual(sorted(doc.tiles), kept)
         for key in kept:
             self.assertTrue(np.array_equal(lpf.compose(doc, key, set())[lpf.FAR], lpf.pictures(lpf.TONE_CODEC, tiles[kept.index(key)])[lpf.FAR]))

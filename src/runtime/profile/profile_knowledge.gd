@@ -48,7 +48,6 @@ const SCHEMA: int = 1
 const FILE: String = "knowledge.json"
 ## A save is due this long after the first change not yet written: at most once a minute (IoQueue).
 const SAVE_DELAY_MS: int = IoQueue.DB_SAVE_INTERVAL_MS
-const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 
 var path: String = ""
 var persist: bool = true
@@ -67,7 +66,6 @@ var _rekeyed_for: WeakRef = null
 static func empty() -> Dictionary:
 	return {"schema": SCHEMA, "rooms": {}, "exits": {}, "glimpsed": {}, "mume_known": {}, "zones": {}}
 
-## Reads the knowledge kept in `folder`, or starts with none.
 func open(folder: String, keep: bool) -> void:
 	flush()
 	persist = keep
@@ -76,21 +74,25 @@ func open(folder: String, keep: bool) -> void:
 	data = empty()
 	dirty = false
 	saver.clear()
-	if path.is_empty() or not FileAccess.file_exists(path):
+	if path.is_empty() or not IoQueue.has_file(path):
 		return
-	var parsed: Dictionary = ProfileStoreScript.read_json(path)
-	# A file of another schema is not understood, and not written over either.
-	if TypedRead.int_of(parsed, "schema", SCHEMA) != SCHEMA:
+	var raw: Variant = IoQueue.read_json(path)
+	if not raw is Dictionary:
+		error = "Could not read map knowledge from %s. New discoveries will not be saved." % path
+		persist = false
+		return
+	var parsed: Dictionary = JsonFile.whole_numbers(raw)
+	var schema: Variant = parsed.get("schema", SCHEMA)
+	if not schema is int or schema != SCHEMA:
 		error = "%s has knowledge schema %s; it is left as it is." % [path, str(parsed.get("schema"))]
 		persist = false
 		return
-	# Every section and field is kept, those this client does not know too, to be written back as read.
-	data.merge(parsed, true)
 	for section: String in ["rooms", "exits", "glimpsed", "mume_known", "zones"]:
-		if not data.get(section) is Dictionary:
-			data[section] = {}
-	# Opened with a map already loaded (a profile switched to): brought up to that map now, as a map loaded
-	# later brings it (rekey()).
+		if parsed.has(section) and not parsed[section] is Dictionary:
+			error = "Could not read %s in %s. New discoveries will not be saved." % [section, path]
+			persist = false
+			return
+	data.merge(parsed, true)
 	var map: MapCatalogue = null
 	if _rekeyed_for != null:
 		map = _rekeyed_for.get_ref()

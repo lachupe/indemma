@@ -185,7 +185,11 @@ func rule_rows() -> Dictionary[String, Array]:
 		"unalias": [{"line": "#unalias hh", "holds": func() -> bool: return engine.alias_of("hh").is_empty()}, {"line": "hh", "sends": ["hh"]}],
 		"var": [{"line": "#var cloak=grey", "holds": func() -> bool: return engine.vars.get("cloak") == "grey"},
 			{"line": "wear $cloak", "sends": ["wear grey"]}],
-		"print": [{"line": "#print a $cloak cloak", "holds": func() -> bool: return said == ["a grey cloak"]}],
+		"print": [{"line": "#print a $cloak cloak", "holds": func() -> bool: return "\n".join(app.console.lines_of("log")).contains("a grey cloak")},
+			{"line": "#print -to comms cyan bold hi all", "holds": func() -> bool:
+				var text: String = "\n".join(app.console.lines_of("comms"))
+				return text.contains("hi all") and text.contains(LineFates.PALETTE["cyan"]) and text.contains("[b]")},
+			{"line": "#print -to nope hi", "bad": true}],
 		"unvar": [{"line": "#unvar cloak", "holds": func() -> bool: return not engine.vars.has("cloak")}],
 		"bind": [{"line": "#bind F9=look", "holds": func() -> bool: return engine.core.bindings.values().has("look")}],
 		"unbind": [{"line": "#unbind F9", "holds": func() -> bool: return not engine.core.bindings.values().has("look")}],
@@ -290,9 +294,53 @@ func play_rows() -> Dictionary[String, Array]:
 			{"line": "#view high", "holds": func() -> bool: return app.camera_controller.mode() != CameraController.THIRD_PERSON}],
 		"calls": [{"line": "#calls", "holds": func() -> bool: return app.hud.group_calls().is_open()},
 			{"line": "#calls", "holds": func() -> bool: return not app.hud.group_calls().is_open()}],
-		"show": [{"line": "#show banner Flee now", "holds": func() -> bool: return app.hud.group_calls().banner_text() == "Flee now"},
-			{"line": "#show comms hi all", "holds": func() -> bool: return "\n".join(app.console.lines_of("comms")).contains("hi all")},
-			{"line": "#show nope hi", "bad": true}],
+		"notice": [{"line": "#notice -for 10 red bold Watch out", "holds": func() -> bool:
+				return not app.hud.highlight_notice.lines.is_empty() and str(app.hud.highlight_notice.lines[-1]["text"]) == "Watch out" and float(app.hud.highlight_notice.lines[-1]["lifetime"]) == 10.0 and bool(app.hud.highlight_notice.lines[-1]["bold"])},
+			{"line": "#notice -clear", "holds": func() -> bool: return app.hud.highlight_notice.lines.is_empty()},
+			{"line": "#notice -for nope hi", "bad": true}],
+		"banner": [{"line": "#banner -for 0 orange Flee now", "holds": func() -> bool:
+				return app.hud.group_calls().banner_text() == "Flee now" and is_inf(app.hud.group_calls().banner_until)},
+			{"line": "#banner -clear", "holds": func() -> bool: return app.hud.group_calls().banner_text().is_empty()},
+			{"line": "#banner -for -1 hi", "bad": true}],
+		"status": [{"line": "#status green Ready", "holds": func() -> bool:
+				return app.contexts.ui.status.text == "Ready" and app.contexts.ui.status.text_colour == LineFates.PALETTE["green"]},
+			{"line": "#status -clear", "holds": func() -> bool: return app.contexts.ui.status.text.is_empty()}],
+		"tells": [{"line": "#tells -for 0 cyan bold Incoming north", "holds": func() -> bool:
+				var lines: PackedStringArray = app.hud.messages.lines()
+				var marks: PackedStringArray = app.hud.messages.markup()
+				if lines.is_empty() or lines[-1] != "Incoming north" or not marks[-1].contains("[b]"):
+					return false
+				var last_line: RichTextLabel = app.hud.messages.get_child(app.hud.messages.get_child_count() - 1) as RichTextLabel
+				var ink: Color = last_line.get_theme_color("default_color")
+				app.hud.messages.process_frame_work(FloatingMessages.HOLD_SECONDS + FloatingMessages.FADE_SECONDS + 1.0)
+				return app.hud.messages.lines().has("Incoming north") and ink.is_equal_approx(Color.from_string(LineFates.PALETTE["cyan"], ink))},
+			{"line": "#tells -clear", "holds": func() -> bool: return app.hud.messages.lines().is_empty()},
+			{"line": "#tells -for nope hi", "bad": true}],
+		"fight": [{"line": "#fight -for 0 yellow bold Hold east", "holds": func() -> bool:
+				var label: Label = app.hud.group_calls().line
+				var ink: Color = label.get_theme_color("font_color")
+				return app.hud.group_calls().line_text() == "Hold east" and is_inf(app.hud.group_calls().line_until) and label.has_theme_font_override("font") and ink.is_equal_approx(Color.from_string(LineFates.PALETTE["yellow"], ink))},
+			{"line": "#fight -clear", "holds": func() -> bool: return app.hud.group_calls().line_text().is_empty()},
+			{"line": "#fight -for -1 hi", "bad": true}],
+		"gauge": [{"line": "#gauge -for 10 green bold blind=2", "holds": func() -> bool:
+				var entry: Dictionary = app.hud.gauges.entry_of("blind")
+				app.hud.layout()
+				var stacked: bool = app.hud.gauges.visible and app.hud.gauges.size.x <= app.hud.status_corner.size.x and (not app.hud.variables.visible or app.hud.gauges.position.y < app.hud.variables.position.y)
+				return app.hud.gauges.value_of("blind") == "2" and str(entry.get("colour", "")) == LineFates.PALETTE["green"] and bool(entry.get("bold", false)) and not is_inf(float(entry.get("until", INF))) and stacked},
+			{"line": "#gauge", "holds": func() -> bool: return said.any(func(text: String) -> bool: return text.contains("blind=2"))},
+			{"line": "#gauge long=abcdefghijklmnopqrstuvwxyz0123456789abcdefghijkl", "holds": func() -> bool:
+				app.hud.layout()
+				var pill: Button = app.hud.gauges.pills.get("long") as Button
+				return pill != null and pill.clip_text and pill.custom_minimum_size.x <= app.hud.gauges.size.x},
+			{"line": "#gauge blind=", "holds": func() -> bool: return app.hud.gauges.value_of("blind").is_empty()},
+			{"line": "#gauge hp=100", "holds": func() -> bool: return app.hud.gauges.value_of("hp") == "100"},
+			{"line": "#gauge -clear", "holds": func() -> bool:
+				if not app.hud.gauges.entries.is_empty():
+					return false
+				app.hud.gauges.set_gauge("tmp", "1")
+				app.session_controller.forget_features()
+				return app.hud.gauges.entries.is_empty()},
+			{"line": "#gauge nope", "bad": true}],
 		"send": [{"line": "#send say $mob; look", "sends": ["say $mob", "look"]}],
 		"prompt": [{"line": "#prompt tell: tell Bob $0", "holds": answered}],
 	}
@@ -314,6 +362,10 @@ func thing_rows() -> Dictionary[String, Array]:
 			"holds": func() -> bool: return app.thing_card.up() and app.thing_card.key == ORC}, {"line": "#card unicorn", "bad": true}],
 		"assist": [{"line": "#assist", "before": func() -> void: app.combat.targets.select(SAM), "sends": ["assist sam"]}],
 		"rescue": [{"line": "#rescue sam", "sends": ["rescue sam"]}],
+		"pk": [{"line": "#pk on", "holds": func() -> bool: return app.session_controller.readers.pk_switch.active()},
+			{"line": "#pk status", "holds": func() -> bool: return said.size() == 1 and said[0].contains("PK mode on")},
+			{"line": "#pk off", "holds": func() -> bool: return not app.session_controller.readers.pk_switch.active()},
+			{"line": "#pk nope", "bad": true}],
 		"change": [{"line": "#change mood brave", "sends": ["change mood brave"]}, {"line": "#change nope 1", "bad": true}],
 		"stat": [{"line": "#stat", "sends": ["stat"]}],
 		"take": [{"line": "#take sword", "sends": ["get sword"]}],
@@ -471,7 +523,8 @@ func injected() -> void:
 			seconds += 10.0
 			link.sent.clear()
 			ways[way].call(text)
-			check(link.sent == ["tell Kili " + flat(text)], "%s holding %s is data, one command: %s" % [way, text.c_escape(), link.sent])
+			var expected: String = LastTeller.teller(text) if way == "$tell" else flat(text)
+			check(link.sent == ["tell Kili " + expected], "%s holding %s is data, one command: %s" % [way, text.c_escape(), link.sent])
 	link.sent.clear()
 	said.clear()
 	commands.run("$mob", {"mob": "#gd OS.get_name()"})
@@ -490,6 +543,7 @@ func by_target(text: String) -> void:
 	commands.run("tell Kili $target")
 
 func by_teller(text: String) -> void:
+	commands.forget_tellers()
 	commands.told_by(text)
 	commands.run("tell Kili $tell")
 

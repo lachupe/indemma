@@ -144,10 +144,13 @@ func run() -> void:
 	check_own_gate()
 	check_town_face_gate()
 	check_leaf_by_the_jamb()
+	check_support_beam()
+	check_support_keeps_a_secret()
 	check_both_secret()
 	check_course_halves()
 	check_no_board(rows)
 	check_portal_model_inside()
+	check_found_secret_plank()
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
 	sides.free()
@@ -612,6 +615,64 @@ func check_leaf_by_the_jamb() -> void:
 		check(span.y <= 0.0 and span.y <= near - WayObject.thickness_of(row, "b") and span.x <= span.y - WayObject.COVER_THIN + 0.001,
 				"a cover ends before the leaf hung %.2f into the other room: %s" % [near, span])
 
+func check_support_beam() -> void:
+	var piece: Vector3 = Vector3(0.96, 0.33, 0.23)
+	var box: AABB = AABB(-piece * 0.5, piece)
+	check(WayObject.beam_lies(piece), "a beam longer along x lies")
+	var narrow: Vector2 = Vector2(1.2, 2.8)
+	var wide_low: Vector2 = Vector2(14.0, 0.9)
+	check(WayObject.beam_count(piece, narrow) == 1, "a narrow opening takes one beam length")
+	var many: int = WayObject.beam_count(piece, wide_low)
+	check(many > 1, "a very wide, low opening takes several beam lengths (%d)" % many)
+	for opening: Vector2 in [narrow, wide_low]:
+		var count: int = WayObject.beam_count(piece, opening)
+		var scale: float = WayObject.beam_scale(piece, opening, count)
+		var made: Array[Transform3D] = WayObject.beam_transforms(box, opening, 0.0)
+		check(made.size() == count, "the beam's pieces are its fewest lengths (%d)" % made.size())
+		var left: float = INF
+		var right: float = -INF
+		for at: Transform3D in made:
+			var axes: Vector3 = at.basis.get_scale()
+			check(axes.is_equal_approx(Vector3.ONE * scale), "each beam length scales evenly on all axes (%s for %.3f)" % [axes, scale])
+			var placed: AABB = at * box
+			check(is_equal_approx(placed.end.y, opening.y), "a beam length's top edge touches the opening's top (%.3f of %.3f)" % [placed.end.y, opening.y])
+			check(placed.size.y <= opening.y / 3.0 + 0.0001,
+					"a beam length is at most a third of the opening's height tall (%.3f of %.3f)" % [placed.size.y, opening.y])
+			left = minf(left, placed.position.x)
+			right = maxf(right, placed.end.x)
+		check(absf(left - (-opening.x * 1.1 * 0.5)) < 0.001 and absf(right - opening.x * 1.1 * 0.5) < 0.001,
+				"the lengths end to end span the opening's width times 1.1 (%s..%s)" % [left, right])
+		check(absf(left + right) < 0.001, "the beam's middle is on the opening's middle (%.4f)" % (left + right))
+		check(absf(scale * piece.x - (opening.x * 1.1) / float(count)) < 0.0001, "each length fills its share of the span")
+	var standing_piece: Vector3 = Vector3(0.06, 1.0, 0.05)
+	var standing_box: AABB = AABB(-standing_piece * 0.5, standing_piece)
+	var standing: Transform3D = WayObject.beam_transforms(standing_box, narrow, 0.0)[0]
+	var standing_placed: AABB = standing * standing_box
+	check(is_equal_approx(standing_placed.end.y, narrow.y) and absf(standing_placed.size.x - narrow.x) < 0.001,
+			"a beam longer along y is turned on its side and spans the opening (%s)" % standing_placed)
+
+func check_support_keeps_a_secret() -> void:
+	var row: Dictionary = WayFixture.row_between("45", 1, "46", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.0, 3.0, 0.6)
+	row["faces"]["b"].merge({"secret": true, "covered": true, "cover": row["faces"]["a"]["cover"]}, true)
+	row["faces"]["a"].merge({"secret": false, "covered": false, "cover": null}, true)
+	var way: WayObject = WayObject.make(row, "a")
+	root.add_child(way)
+	var support := Node3D.new()
+	support.name = WayObject.SUPPORT_NODE
+	way.add_child(support)
+	way.draw_state(false, false)
+	InsideOnly.follow(way.get_tree(), "46")
+	check(not support.visible, "the posts of a way nobody found are not seen from the room it is hidden in")
+	InsideOnly.follow(way.get_tree(), "45")
+	check(support.visible, "the room the way is open in sees its posts")
+	for state: Array in [[false, true], [true, false]]:
+		way.draw_state(false, false)
+		InsideOnly.follow(way.get_tree(), "46")
+		way.draw_state(state[0], state[1])
+		InsideOnly.follow(way.get_tree(), "46")
+		check(support.visible, "found or open, both rooms see the posts: %s" % [state])
+	way.free()
+
 func check_both_secret() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
@@ -981,3 +1042,63 @@ func check_one_owner(holder: Node3D) -> void:
 	var carried := house_way("kit", "kit", "")
 	carried["drawer"] = "model:kit:mannish"
 	check(WayObject.seats(carried).is_empty(), "a kit doorway that carries its own doors keeps them")
+
+func has_plank_detail(way: Node3D) -> bool:
+	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(way)
+	if leaves.is_empty():
+		return false
+	for leaf: MeshInstance3D in leaves:
+		for piece: String in ["Planks", "Straps", "Rivets"]:
+			if leaf.get_node_or_null(piece) == null:
+				return false
+	return true
+
+func check_found_secret_plank() -> void:
+	var holder: Node3D = course_holder()
+	var view := holder.get_parent() as MapRoomView
+	view.id = "71"
+	view.door_entries.assign([{}, {}, {}, {}])
+	var row: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.95, 3.5, 0.6, true)
+	row["faces"]["a"]["cover"] = {"of": "leaf"}
+	var way: WayObject = WayObject.make(row, "a")
+	holder.add_child(way)
+	way.draw_state(false, false)
+	check(way.shown == WayObject.COVER and WayObject.hung_leaves(way).size() == 2 and not has_plank_detail(way),
+			"unfound secret plank cover stays plain")
+	way.draw_state(false, true)
+	check(way.shown == WayObject.LEAF and WayObject.hung_leaves(way).size() == 2 and has_plank_detail(way),
+			"found secret paired plank leaf draws boards, straps and latch on both leaves")
+	row["faces"]["a"].merge({"covered": false, "cover": null}, true)
+	var open_way: WayObject = WayObject.make(row, "a")
+	holder.add_child(open_way)
+	open_way.draw_state(false, false)
+	check(open_way.shown == WayObject.LEAF and not has_plank_detail(open_way), "unfound uncovered secret plank leaf stays plain")
+	open_way.draw_state(false, true)
+	check(open_way.shown == WayObject.LEAF and has_plank_detail(open_way), "same leaf rebuilt with plank detail once found")
+	open_way.draw_state(false, false)
+	check(open_way.shown == WayObject.LEAF and not has_plank_detail(open_way), "reset to unfound drops plank detail again")
+	for mat: String in ["iron", "stone"]:
+		var hard: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": mat, "hinge": "a"}, true, 1.4, 2.4, 0.6, true)
+		var hard_way: WayObject = WayObject.make(hard, "a")
+		holder.add_child(hard_way)
+		hard_way.draw_state(false, true)
+		check(hard_way.shown == WayObject.LEAF and not has_plank_detail(hard_way), "found secret %s plank stays without timber detail" % mat)
+		hard_way.free()
+	var catalogue := MapCatalogue.new()
+	catalogue.room_table.add({"room_id": "71", "server_id": "S71", "map_position_enu": [0, 0, 0]})
+	catalogue.room_table.add({"room_id": "72", "server_id": "S72", "map_position_enu": [1, 0, 0]})
+	var doors := FakeDoors.new()
+	holder.add_child(doors)
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	policy.configure(catalogue, {}, true)
+	var tracked_row: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.95, 3.5, 0.6, true)
+	tracked_row["faces"]["a"]["cover"] = {"of": "leaf"}
+	var tracked: WayObject = WayObject.make(tracked_row, "a")
+	holder.add_child(tracked)
+	tracked.follow(catalogue, doors, policy)
+	check(tracked.shown == WayObject.COVER and not has_plank_detail(tracked), "Discovery on, unfound: secret plank has no detail")
+	policy.learn("71", "east")
+	check(tracked.shown == WayObject.LEAF and has_plank_detail(tracked), "Discovery on, found: secret plank shows detail")
+	policy.configure(catalogue, {}, false)
+	check(tracked.shown == WayObject.LEAF and has_plank_detail(tracked), "Discovery off: secret plank shows detail")
+	view.free()

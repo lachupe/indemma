@@ -27,14 +27,10 @@ def shaders():
 
 
 class Faults(unittest.TestCase):
-    def test_the_street_tone_power_is_one_constant_and_every_street_stone_reads_it(self):
+    def test_no_street_stone_is_toned_a_second_time(self):
         held = shaders()
-        defined = [rel for rel, code in held.items() if re.search(r"const\s+float\s+STREET_TONE_POWER\s*=", code)]
-        self.assertEqual(defined, [ROAD_STONES])
-        old = [rel for rel, code in held.items() if re.search(r"\bsrgb_tone\b", code)]
+        old = [rel for rel, code in held.items() if re.search(r"\b(?:srgb_tone|street_tone|STREET_TONE_POWER)\b", code)]
         self.assertEqual(old, [])
-        reads = sum(len(re.findall(r"\bstreet_tone\(", code)) for rel, code in held.items() if rel.startswith("bake/land_painter"))
-        self.assertEqual(reads, 2)
 
     def test_the_drawn_mean_of_a_ground_is_one_function_both_painters_call(self):
         held = shaders()
@@ -49,8 +45,8 @@ class Faults(unittest.TestCase):
     def test_the_tool_reads_both_from_the_shaders_and_holds_no_copy(self):
         with open(os.path.join(ROOT, TOOL_ROWS), encoding="utf-8") as handle:
             code = handle.read()
-        self.assertEqual(re.findall(r"^STREET_TONE_POWER\s*=|^def cover_mean_drawn\b", code, re.M), [])
-        self.assertIn("STREET_TONE_POWER", code)
+        self.assertEqual(re.findall(r"^STREET_DWARVEN_SRGB\s*=|^DWARVEN_TILES_SRGB\s*=|^def cover_mean_drawn\b", code, re.M), [])
+        self.assertIn("STREET_DWARVEN_SRGB", code)
         self.assertIn("cover_mean_drawn", code)
 
 

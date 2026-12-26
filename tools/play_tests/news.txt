@@ -1,0 +1,17 @@
+asks: does the News window list unread posts and show a post when read?
+world: stand-in
+touches: nothing outside this machine
+
+the character is in the game
+  ready
+  login
+  enter
+  is 20s session.playing true
+the News window lists unread posts
+  typed #window news
+  send news
+  reads 10s GlobalReaderWindow Winter roads in Eriador
+  reads 10s GlobalReaderWindow Bree market hours
+reading a post shows its body in the News window
+  send news 21002
+  reads 10s GlobalReaderWindow The shops of Bree-town are open from dawn until dusk

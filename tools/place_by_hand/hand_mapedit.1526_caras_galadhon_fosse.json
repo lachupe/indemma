@@ -1,0 +1,105 @@
+{
+ "name": "hand-mapedit.1526-caras-galadhon-fosse",
+ "who": "the user, 2026-12-24 (MAPEDIT.1526, FEAT.751)",
+ "rooms": [
+  {
+   "room": "map:21829",
+   "frame": "",
+   "at": [
+    440.375,
+    -155.875,
+    0
+   ],
+   "size": [
+    1.75,
+    0.25
+   ],
+   "evidence": "MAPEDIT.1526 (the user, 2026-12-24: \"We have an issue with lorien that there is like no place for the city cell and miniature.\"; of the city in the middle of its four fosse rooms: \"Go for it\"): A Deep Fosse 21829 (\"Just southeast of you, the great hill rises\") is the north strip of the fosse round the city, 28 x 4 m: north the white road 22495, east 21830, south 21824. Before: at 440,-156.25, 1 x 0.5. Undo: take this spec's lines out; the older line is in arrows.json (A004)."
+  },
+  {
+   "room": "map:21830",
+   "frame": "",
+   "at": [
+    441.375,
+    -156.5,
+    0
+   ],
+   "size": [
+    0.25,
+    1.5
+   ],
+   "evidence": "MAPEDIT.1526 (the user, 2026-12-24: \"We have an issue with lorien that there is like no place for the city cell and miniature.\"; of the city in the middle of its four fosse rooms: \"Go for it\"): A Deep Fosse 21830 (\"runs along the circular base of the great green hill\") is the east strip, 4 x 24 m, level with 21829 so that the 16 x 4 m north of the ring are the grass brink of Before the Walls 21800 (\"The road turns from the north to the west, following the brink of a deep fosse\"): east the forest border 21798, south 21823, west 21829. Before: the whole cell 441,-156. Undo: take this spec's lines out; the older line is in no hand line."
+  },
+  {
+   "room": "map:21823",
+   "frame": "",
+   "at": [
+    440.625,
+    -157.375,
+    0
+   ],
+   "size": [
+    1.75,
+    0.25
+   ],
+   "evidence": "MAPEDIT.1526 (the user, 2026-12-24: \"We have an issue with lorien that there is like no place for the city cell and miniature.\"; of the city in the middle of its four fosse rooms: \"Go for it\"): A Deep Fosse 21823 (\"the deep shadowed dike that encircles the fair city\") is the south strip, 28 x 4 m, under the white bridge from End of a Forest Road 21821 into the city: south the forest path 21822, east the spring 21797, north 21830, west 21824; it has no way to 21821. Before: the whole cell 441,-157. Undo: take this spec's lines out; the older line is in no hand line."
+  },
+  {
+   "room": "map:21824",
+   "frame": "",
+   "at": [
+    439.625,
+    -156.75,
+    0
+   ],
+   "size": [
+    0.25,
+    1.5
+   ],
+   "evidence": "MAPEDIT.1526 (the user, 2026-12-24: \"We have an issue with lorien that there is like no place for the city cell and miniature.\"; of the city in the middle of its four fosse rooms: \"Go for it\"): A Deep Fosse 21824 (\"Curving softly ... the glittering line that reaches across the fosse, leading from the eaves of the Golden Wood into the fair city\") is the west strip, 4 x 24 m: west the white road 21825, north 21829, east 21823. Before: at 440,-156.625, 1 x 0.25. Undo: take this spec's lines out; the older line is in hand_20261118_lorien_room.json."
+  },
+  {
+   "room": "map:22495",
+   "frame": "",
+   "at": [
+    440.0,
+    -155.625,
+    0
+   ],
+   "size": [
+    1.0,
+    0.25
+   ],
+   "evidence": "MAPEDIT.1526 (the user, 2026-12-24: \"We have an issue with lorien that there is like no place for the city cell and miniature.\"; of the city in the middle of its four fosse rooms: \"Go for it\"): A White Stone Road 22495 (\"passes below the high green wall that encircles the bright city\") keeps the north edge of its cell, 16 x 4 m: north the White Steps 21801, west the road 21828, south the fosse 21829. Before: at 440,-155.75, 1 x 0.5. Undo: take this spec's lines out; the older line is in arrows.json (A004)."
+  }
+ ],
+ "spaces": {
+  "space:lorien": {
+   "front": "map:21821 north",
+   "portals": {
+    "map:21821 north": {
+     "at": [
+      440.5,
+      -156.625
+     ],
+     "size": [
+      1.5,
+      1.25
+     ],
+     "evidence": "MAPEDIT.1526 (the user, 2026-12-24: \"We have an issue with lorien that there is like no place for the city cell and miniature.\"; of the city in the middle of its four fosse rooms: \"Go for it\"): the city's bed is the middle of the 2 x 2 cells of its fosse, 24 x 20 m, the four Deep Fosse rooms round it as a moat 4 m wide; the way in stays north of End of a Forest Road 21821, over the south strip 21823 (\"Just north of the cross lies the graceful bridge\"). The present model is fitted evenly into it: 18.6 x 20 m, 9.9 m high. Before: at 440,-157.125, 1 x 0.75 (MAPEDIT.906). Undo: that place and size back"
+    }
+   },
+   "evidence": "MAPEDIT.1526 (the user, 2026-12-24: \"We have an issue with lorien that there is like no place for the city cell and miniature.\"; of the city in the middle of its four fosse rooms: \"Go for it\"): the city's place on the map is the middle of its fosse, 24 x 20 m in place of 16 x 12 m"
+  }
+ },
+ "watch": [
+  21821,
+  21822,
+  21825,
+  21828,
+  21801,
+  21800,
+  21797,
+  21798
+ ]
+}

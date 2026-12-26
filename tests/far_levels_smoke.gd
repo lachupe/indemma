@@ -40,6 +40,7 @@ func run() -> void:
 	check_light_kit()
 	check_level_pixels()
 	check_change_in_play()
+	check_built_levels()
 	if checked == 0:
 		skip("no kit or prop model installed")
 		return
@@ -210,7 +211,8 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var drawn_first: AABB = NatureMeshes.geometry_of(levels[0]).get_aabb()
 	var grown: float = modelled / full.get_aabb().size.y
 	var stands: float = drawn_first.size.y * grown
-	var foot: float = (drawn_first.position.y - full.get_aabb().position.y) * grown
+	var ground: float = full.get_aabb().position.y if bool(own.get("centre", false)) else 0.0
+	var foot: float = (drawn_first.position.y - ground) * grown
 	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
 		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
 		% [piece, box.size.y, stands, box.position.y, foot])
@@ -299,6 +301,17 @@ func box_scene(size: Vector3) -> PackedScene:
 	scene.pack(holder)
 	holder.free()
 	return scene
+
+func check_built_levels() -> void:
+	for piece: String in ImportedPieces.column("lod"):
+		var path: String = NatureMeshes.path_of(piece)
+		if not path.begins_with("res://assets/house_parts/") or not ResourceLoader.exists(path):
+			continue
+		var drawn: Mesh = CaveKit.loaded("far_levels_smoke/" + piece, path)
+		var wanted: Array = NatureMeshes.mesh(piece).get_meta(GpuReadback.WHOLE)
+		var got: Array = drawn.get_meta(GpuReadback.WHOLE, [])
+		check(got.size() == wanted.size() and (got[0] as Dictionary).keys() == (wanted[0] as Dictionary).keys(),
+			"%s: a wall line and a gate draw the levels its row names" % piece)
 
 func check_level_size() -> void:
 	var measures: Dictionary[Vector3, float] = {Vector3(2.0, 0.1, 1.0): 2.0, Vector3(1.0, 0.1, 2.0): 2.0,

@@ -44,7 +44,7 @@ def members(table, map_path=None):
     names = room_data.read_map(resolved_map)
     with open(step.PILOT) as handle:
         pilot = json.load(handle)
-    forms, chambers = masonry.forms(map_path), masonry.chambers(map_path)
+    forms, chambers = masonry.forms(table, map_path), masonry.chambers(table, map_path)
     frames = list(step.wave_frames(table=table))
     out = {}
     for frame in frames:

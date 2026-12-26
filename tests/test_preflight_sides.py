@@ -106,7 +106,7 @@ class KeptWorld(unittest.TestCase):
         other = {"kit": "cave", "piece": "gate", "file": "old/gate"}
         path = os.path.join(self.world, "edges.json.gz")
         with gzip.open(path, "wt") as handle:
-            json.dump({"kit_table": old, "edges": [{"a": "1", "doorway": way}, {"a": "2", "climb_doorway": wide, "doorway": other}]}, handle)
+            json.dump({"kit_table": old, "edges": [{"a": "1", "doorway": way}, {"a": "2", "doorway_a": wide, "doorway": other}]}, handle)
         with mock.patch("bake.room_rules.wall_kits.kit_path", side_effect=lambda own: own), \
                 mock.patch("bake.edges.kit_face.model_file", side_effect=lambda own: own.replace("../", "").replace(".glb", "")):
             self.assertEqual(preflight.renew_kits(self.world, new), (1, 4))
@@ -115,7 +115,7 @@ class KeptWorld(unittest.TestCase):
             self.assertEqual(preflight.renew_kits(self.world, new), (0, 0), "a copy with this code's table is left")
         self.assertEqual(doc["kit_table"], new)
         self.assertEqual(doc["edges"][0]["doorway"], {**way, "file": "new/gate", "drawn": "new/gate", "arch": "new/gate"})
-        self.assertEqual(doc["edges"][1]["climb_doorway"], {**wide, "arch": "new/gate"})
+        self.assertEqual(doc["edges"][1]["doorway_a"], {**wide, "arch": "new/gate"})
         self.assertEqual(doc["edges"][1]["doorway"], other)
 
     def test_a_rule_failure_or_a_crash_is_red(self):
@@ -166,13 +166,15 @@ class KeptWorld(unittest.TestCase):
         from bake.side_pieces import side_frames, side_pieces
         missing_store = os.path.join(self.tmp, "missing-store", "pieces.sqlite")
         fake_shell = {"rooms": ["1"], "frames": ["f1"]}
+        facts = {"1": {"watery": False, "sky": "underground"}}
+        self.put(self.world, "rooms.json.gz", gzip.compress(json.dumps({"rooms": facts}).encode()))
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": missing_store}), \
                 mock.patch.object(shell_members, "shell_record", return_value=fake_shell) as record, \
                 mock.patch.object(side_pieces, "stage", return_value=({"failures": {}}, {}, "ok")) as stage, \
                 mock.patch.object(side_frames, "failures", return_value=[]):
             failures, frame_bad, text = preflight.side_rules("map.xml", self.world)
         record.assert_called_once_with(os.path.join(self.world, "edges.json.gz"), "map.xml")
-        self.assertEqual(stage.call_args[0][3], fake_shell)
+        self.assertEqual((stage.call_args[0][3], stage.call_args[1]["facts"]), (fake_shell, facts))
         self.assertEqual((failures, frame_bad, text), ({}, 0, "ok"))
 
     def test_a_check_only_output_the_kept_world_lacks_is_no_layout_change(self):

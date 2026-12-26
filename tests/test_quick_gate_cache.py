@@ -37,7 +37,7 @@ class Runner(Scratch):
         done, results = self.run_all(*names)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.engine_ran(), ["timed_smoke"])
-        self.assertTrue(all("CACHED" in results[n] for n in names if n != "timed_smoke"))
+        self.assertEqual({name for name in names if "CACHED" in results[name]}, set(names[:3]))
         self.assertIn("5 of 5 passed", done.stdout)
 
     def test_named_python_does_not_read_or_write_the_suite_pass(self):
@@ -558,6 +558,37 @@ class Trace(Scratch):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertTrue(done.stdout.startswith("# deps 2"))
 
+    def test_what_a_trace_touched(self):
+        root = Path("/repo")
+        trace = """
+1 execve("/usr/bin/godot", ["godot"], 0x7ff /* 3 vars */) = 0
+1 openat(AT_FDCWD, "/repo/src/a.gd", O_RDONLY|O_CLOEXEC) = 5
+1 openat(AT_FDCWD, "/repo/src/missing.gd", O_RDONLY) = -1 ENOENT (No such file or directory)
+2 openat(AT_FDCWD, "/repo/data/folder", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 6
+2 newfstatat(AT_FDCWD, "/repo/data/folder", {st_mode=S_IFDIR|0755, st_size=4096, ...}, 0) = 0
+2 access("/repo/assets/pack", F_OK) = -1 ENOENT (No such file or directory)
+[pid 7] statx(AT_FDCWD, "/repo/src/a.gd", AT_STATX_SYNC_AS_STAT, STATX_ALL, {...}) = 0
+1 openat(AT_FDCWD, "/repo/assets/tree.glb.import", O_RDONLY) = 7
+1 openat(AT_FDCWD, "/repo/.godot/imported/tree.glb-0123.scn", O_RDONLY) = 8
+1 openat(AT_FDCWD, "relative/file.json", O_RDONLY <unfinished ...>
+1 openat(9</repo/src>, "below.gd", O_RDONLY) = 3
+1 openat(AT_FDCWD, "/etc/passwd", O_RDONLY) = 3
+1 unlink("/repo/data/removed.json") = 0
+1 openat(AT_FDCWD, "/repo/data/../data/thing.json", O_RDONLY) = 3
+"""
+        self.assertEqual(pick_tests.touched(trace, root), [
+            ("d", "data/folder"), ("e", "assets/pack"), ("f", "assets/tree.glb"), ("f", "assets/tree.glb.import"),
+            ("f", "data/thing.json"), ("f", "relative/file.json"), ("f", "src/a.gd"), ("f", "src/below.gd"),
+            ("f", "src/missing.gd")])
+
+    def test_a_trace_that_read_the_git_state_makes_no_list(self):
+        with self.assertRaisesRegex(ValueError, "it reads the git state: .git/HEAD"):
+            pick_tests.touched('1 openat(AT_FDCWD, "/repo/.git/HEAD", O_RDONLY) = 8\n', Path("/repo"))
+
+    def test_a_path_below_a_folder_the_trace_does_not_name_makes_no_list(self):
+        with self.assertRaisesRegex(ValueError, "a folder the trace does not name"):
+            pick_tests.touched('1 openat(9, "inside/an/open/folder", O_RDONLY) = 3\n', Path("/repo"))
+
 
 @unittest.skipUnless(shutil.which("strace"), "strace is not installed")
 class Fine(Scratch):
@@ -665,37 +696,6 @@ class Fine(Scratch):
         self.git("checkout", "-q", "--detach", first)
         self.assertEqual(self.kind()[0], "fine", "the earlier tree's list is still there for it")
         self.assertFalse(self.ran())
-
-    def test_what_a_trace_touched(self):
-        root = Path("/repo")
-        trace = """
-1 execve("/usr/bin/godot", ["godot"], 0x7ff /* 3 vars */) = 0
-1 openat(AT_FDCWD, "/repo/src/a.gd", O_RDONLY|O_CLOEXEC) = 5
-1 openat(AT_FDCWD, "/repo/src/missing.gd", O_RDONLY) = -1 ENOENT (No such file or directory)
-2 openat(AT_FDCWD, "/repo/data/folder", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 6
-2 newfstatat(AT_FDCWD, "/repo/data/folder", {st_mode=S_IFDIR|0755, st_size=4096, ...}, 0) = 0
-2 access("/repo/assets/pack", F_OK) = -1 ENOENT (No such file or directory)
-[pid 7] statx(AT_FDCWD, "/repo/src/a.gd", AT_STATX_SYNC_AS_STAT, STATX_ALL, {...}) = 0
-1 openat(AT_FDCWD, "/repo/assets/tree.glb.import", O_RDONLY) = 7
-1 openat(AT_FDCWD, "/repo/.godot/imported/tree.glb-0123.scn", O_RDONLY) = 8
-1 openat(AT_FDCWD, "relative/file.json", O_RDONLY <unfinished ...>
-1 openat(9</repo/src>, "below.gd", O_RDONLY) = 3
-1 openat(AT_FDCWD, "/etc/passwd", O_RDONLY) = 3
-1 unlink("/repo/data/removed.json") = 0
-1 openat(AT_FDCWD, "/repo/data/../data/thing.json", O_RDONLY) = 3
-"""
-        self.assertEqual(pick_tests.touched(trace, root), [
-            ("d", "data/folder"), ("e", "assets/pack"), ("f", "assets/tree.glb"), ("f", "assets/tree.glb.import"),
-            ("f", "data/thing.json"), ("f", "relative/file.json"), ("f", "src/a.gd"), ("f", "src/below.gd"),
-            ("f", "src/missing.gd")])
-
-    def test_a_trace_that_read_the_git_state_makes_no_list(self):
-        with self.assertRaisesRegex(ValueError, "it reads the git state: .git/HEAD"):
-            pick_tests.touched('1 openat(AT_FDCWD, "/repo/.git/HEAD", O_RDONLY) = 8\n', Path("/repo"))
-
-    def test_a_path_below_a_folder_the_trace_does_not_name_makes_no_list(self):
-        with self.assertRaisesRegex(ValueError, "a folder the trace does not name"):
-            pick_tests.touched('1 openat(9, "inside/an/open/folder", O_RDONLY) = 3\n', Path("/repo"))
 
 
 def load_tests(loader, standard_tests, pattern):

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from bake.room_rules import aloft_tree
-from bake.side_pieces import side_canopy
+from bake.side_pieces import side_canopy, side_city
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "a_tree"
@@ -143,18 +143,34 @@ class CanopyOfATreeRoom(unittest.TestCase):
         faces = [("field", world["rooms"]["field"], "W"), ("lone", world["rooms"]["lone"], "E")]
         self.assertEqual(side_canopy.tree_of(world, faces, MODEL), "")
 
+    def test_a_flet_of_the_citys_kit_has_no_canopy(self):
+        flet = sorted(aloft_tree.kit_flets())[0]
+        for framed in (True, False):
+            world = {"aloft": {flet}, "framed": framed, "rooms": {}}
+            self.assertEqual(side_canopy.tree_of(world, [(flet, {"floor": 4.6}, "north")], ""), aloft_tree.FLET)
+        self.assertEqual(side_canopy.lay(None, None, None, {"tree": aloft_tree.FLET}, None), [])
+
+    def test_the_screened_flets_are_the_ones_the_client_closes_with_screens(self):
+        self.assertIn("22020", aloft_tree.screened_flets())
+        self.assertLess(aloft_tree.screened_flets(), aloft_tree.kit_flets())
+
+    def test_a_room_the_city_draws_itself_gets_no_piece_on_any_side(self):
+        laid = sorted(aloft_tree.laid_rooms())[0]
+        edges = [{"key": "a", "a": laid, "b": "far"}, {"key": "b", "a": "far", "b": laid}, {"key": "c", "a": "far", "b": None}]
+        self.assertEqual(side_city.laid_keys(edges, aloft_tree.laid_rooms()), {"a", "b"})
+
     def test_the_canopy_lays_no_leaves_where_the_tree_model_stands(self):
         self.assertEqual(side_canopy.lay(None, None, None, {"tree": MODEL, "platform": 4.6}, None), [])
 
 
 class OneCrownWriter(unittest.TestCase):
-    def test_the_game_draws_no_crown_of_its_own_round_a_room_up_a_tree(self):
+    def test_the_game_builds_no_leaves_in_code_round_a_room_up_a_tree(self):
         found = []
         for path in sorted((ROOT / "src").rglob("*.gd")):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 if re.search(r"\bbuild_tree_crown\b|\"TreeCrown\"|\"TreeLeaves\"", line):
                     found.append("%s:%d" % (path.relative_to(ROOT), number))
-        self.assertEqual(found, [], "a room up a tree has one crown writer: the bake's side canopy, or its tree model")
+        self.assertEqual(found, [], "the leaves round a room up a tree are the bake's side canopy, and its roof a whole tree model")
 
 
 if __name__ == "__main__":

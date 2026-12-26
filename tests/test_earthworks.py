@@ -243,7 +243,8 @@ class Made(unittest.TestCase):
         for told in ([], ["space:t: its dike is whole ground by 7 A House"]):
             made = ({"dikes": told, "failures": {}}, [], "")
             with mock.patch.object(side_pieces, "stage", return_value=made), mock.patch("bake.cave_shell.shell_members.shell_record"), \
-                    mock.patch("bake.people.people_pieces.stored_ids"), mock.patch("builtins.print"):
+                    mock.patch("bake.people.people_pieces.stored_ids"), mock.patch.object(side_pieces, "room_facts_in", return_value={}), \
+                    mock.patch("builtins.print"):
                 codes.append(side_pieces.main(["--map", ""]))
         self.assertEqual(codes, [0, 1])
 
@@ -282,7 +283,8 @@ class Made(unittest.TestCase):
         from bake.side_pieces import side_pieces
         made = ({"dikes": ["space:t: its dike is whole ground by 7 A House"], "failures": {}}, [], "")
         with mock.patch.object(side_pieces, "stage", return_value=made), mock.patch("bake.cave_shell.shell_members.read"), \
-                mock.patch("bake.people.people_pieces.stored_ids"), self.assertRaisesRegex(SystemExit, "space:t.*A House"):
+                mock.patch("bake.people.people_pieces.stored_ids"), mock.patch.object(side_pieces, "room_facts_in", return_value={}), \
+                self.assertRaisesRegex(SystemExit, "space:t.*A House"):
             side_pieces.extras("", "", "", ways_store="none")
 
 

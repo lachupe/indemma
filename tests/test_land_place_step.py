@@ -72,8 +72,11 @@ class Step(unittest.TestCase):
         said = []
         exits, minis = land_place.step(store, self.layout, said.append)
         land_place.export(store, self.tmp.name, exits, minis, said.append)
-        with open(os.path.join(self.tmp.name, lpf.NAME), "rb") as handle:
-            return handle.read(), "\n".join(said)
+        data = b""
+        for name in lpf.NAMES:
+            with open(os.path.join(self.tmp.name, name), "rb") as handle:
+                data += handle.read()
+        return data, "\n".join(said)
 
     def test_an_edit_gives_the_file_of_a_cold_run_and_a_second_run_makes_nothing(self):
         store = self.store("edited.sqlite")
@@ -92,15 +95,14 @@ class Step(unittest.TestCase):
 
     def test_the_verify_holds_the_file_to_the_pieces_and_the_paint(self):
         store = self.store("one.sqlite", home=32)
-        data, _said = self.made(store)
+        self.made(store)
         self.assertEqual(land_place_check.faults(self.tmp.name, store)[1], {"store": [], "ways": [], "pairs": [], "lines": []})
-        doc = lpf.read_file(data)
+        doc = lpf.read(self.tmp.name)
         tile = doc.tiles[WEST_TILE]
         layers = lpf.pictures(doc.codec, tile).copy()
         lpf.quadrants(layers[lpf.WAYS])[1][20, 131] ^= 64
         spoiled = lpf.tile_of(0, 0, tile.grounds, tile.spots, layers, [patch for patch in tile.patches if patch.kind == lpf.MINIATURE], doc.codec)
-        with open(os.path.join(self.tmp.name, lpf.NAME), "wb") as handle:
-            handle.write(lpf.pack_file([spoiled, *(held for key, held in doc.tiles.items() if key != WEST_TILE)], doc.words, doc.codec))
+        lpf.write(self.tmp.name, [spoiled, *(held for key, held in doc.tiles.items() if key != WEST_TILE)], doc.words, doc.codec)
         found = land_place_check.faults(self.tmp.name, store)[1]
         self.assertTrue(found["ways"] and found["pairs"] and found["lines"], found)
 

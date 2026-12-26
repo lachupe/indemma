@@ -24,6 +24,7 @@ func _initialize() -> void:
 func run() -> void:
 	check_statement()
 	check_land_beside_the_lane()
+	check_land_between_two_floors()
 	var map := made_up_map()
 	check_shown_storey(map)
 	check_walked_floor(map)
@@ -90,6 +91,31 @@ func check_land_beside_the_lane() -> void:
 	FrameLand.join_slope(corners, heights, kinds, waters, plot, frame, PER, Vector3i.ZERO)
 	check(is_nan(corners[PER * (side + 1) + side / 2 - 2]), "a cliff beside the lane stays a cliff")
 	check(not FrameLand.slopes({"rect": rect, "floor": FLOOR}), "a level floor is no slope")
+
+func check_land_between_two_floors() -> void:
+	var frame := {"wide": 3, "deep": 3, "west": -1, "north": 1}
+	var side: int = 3 * PER
+	var spacing: float = Grid.SIZE / PER
+	var heights := PackedFloat32Array()
+	heights.resize(side * side)
+	heights.fill(FLOOR)
+	var kinds := PackedByteArray()
+	kinds.resize(side * side)
+	var waters := PackedByteArray()
+	waters.resize(side * side)
+	var low: float = FLOOR - 0.15
+	var sloped := {"rect": Rect2(0.0, -8.0, 8.0, 16.0), "floor": FLOOR, "drawn_relief": [flat_relief(), slope_edge(0.0)]}
+	var level := {"rect": Rect2(-8.0, -8.0, 8.0, 16.0), "floor": low}
+	var offset: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	for floors: Array in [[level, sloped], [sloped, level]]:
+		var corners := PackedFloat32Array()
+		corners.resize((side + 1) * (side + 1))
+		corners.fill(NAN)
+		FrameLand.join_slope(corners, heights, kinds, waters, sloped, frame, PER, Vector3i.ZERO, floors)
+		for row: int in range(PER, 2 * PER + 1):
+			var corner: float = corners[row * (side + 1) + side / 2]
+			check(corner <= low + offset + 0.001, "the land between two floors stays under the lower one in row %d (%.3f)" % [row, corner])
+		check(is_equal_approx(corners[PER * (side + 1) + side / 2 + PER / 2], FLOOR + offset), "the far bank still meets its own floor")
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary) -> void:
 	var built: Dictionary = {}

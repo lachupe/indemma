@@ -238,6 +238,88 @@ func land_at_point(x: float, z: float) -> float:
 		return split_height(h, cut_bits(x0, y0), cut_bits(x1, y0), cut_bits(x0, y1), f, even)
 	return triangle_height(h[0], h[1], h[2], h[3], f, even)
 
+const WINDOW_LEAST: int = 4096
+
+func land_on(world: PackedVector3Array, east_by: float, south_by: float) -> PackedVector3Array:
+	var corners := PackedVector2Array()
+	var window := Rect2i()
+	if land.source == Source.FINE:
+		corners.resize(world.size())
+		window = quads_under(world, east_by, south_by, corners)
+	var cuts_fit: bool = land.source == Source.FINE and (land.cuts == null or land.cuts.get_size() == land.image.get_size())
+	if not window.has_area() or not cuts_fit or window.get_area() > maxi(WINDOW_LEAST, world.size() * 8):
+		for i: int in range(world.size()):
+			var at: Vector3 = world[i]
+			world[i] = Vector3(at.x, land_at_point(at.x + east_by, at.z - south_by), at.z)
+		return world
+	var piece: Image = land.image.get_region(window)
+	piece.convert(Image.FORMAT_RF)
+	var heights: PackedFloat32Array = piece.get_data().to_float32_array()
+	var bits := PackedByteArray()
+	if land.cuts != null:
+		var cut_piece: Image = land.cuts.get_region(window)
+		cut_piece.convert(Image.FORMAT_R8)
+		bits = cut_piece.get_data()
+		if bits.count(0) == bits.size():
+			bits = PackedByteArray()
+	var stride: int = window.size.x
+	var last_x: int = land.wide * land.per - 1
+	var last_y: int = land.deep * land.per - 1
+	var cut_here: bool = not bits.is_empty()
+	for i: int in range(world.size()):
+		var at: Vector3 = world[i]
+		var p: Vector2 = corners[i]
+		if p.x == INF:
+			world[i] = Vector3(at.x, 0.0, at.z)
+			continue
+		var corner: Vector2 = p.floor()
+		var f: Vector2 = p - corner
+		var cx: int = int(corner.x)
+		var cy: int = int(corner.y)
+		var x0: int = clampi(cx, 0, last_x) - window.position.x
+		var x1: int = clampi(cx + 1, 0, last_x) - window.position.x
+		var row0: int = (clampi(cy, 0, last_y) - window.position.y) * stride
+		var row1: int = (clampi(cy + 1, 0, last_y) - window.position.y) * stride
+		var h00: float = heights[row0 + x0]
+		var h10: float = heights[row0 + x1]
+		var h01: float = heights[row1 + x0]
+		var h11: float = heights[row1 + x1]
+		var even: bool = ((cx + cy) & 1) == 0
+		var height: float
+		if cut_here and ((bits[row0 + x0] & (LandCodecs.CUT_EAST | LandCodecs.CUT_SOUTH)) != 0 or (bits[row1 + x0] & LandCodecs.CUT_EAST) != 0 \
+				or (bits[row0 + x1] & LandCodecs.CUT_SOUTH) != 0):
+			height = split_height(PackedFloat32Array([h00, h10, h01, h11]), bits[row0 + x0], bits[row0 + x1], bits[row1 + x0], f, even)
+		else:
+			height = triangle_height(h00, h10, h01, h11, f, even)
+		world[i] = Vector3(at.x, height, at.z)
+	return world
+
+func quads_under(world: PackedVector3Array, east_by: float, south_by: float, into: PackedVector2Array) -> Rect2i:
+	var per: float = float(land.per)
+	var half: float = 0.5
+	var west_line: float = land.west - half
+	var east_line: float = land.west + land.wide - half
+	var north_line: float = land.north + half
+	var south_line: float = land.north - land.deep + 1 - half
+	var least := Vector2(INF, INF)
+	var most := Vector2(-INF, -INF)
+	for i: int in range(world.size()):
+		var east: float = (world[i].x + east_by) / Grid.SIZE
+		var north: float = -(world[i].z - south_by) / Grid.SIZE
+		if east < west_line or east > east_line or north > north_line or north < south_line:
+			into[i] = Vector2(INF, INF)
+			continue
+		var p := Vector2((east - west_line) * per - 0.5, (north_line - north) * per - 0.5)
+		into[i] = p
+		least = least.min(p)
+		most = most.max(p)
+	if least.x == INF:
+		return Rect2i()
+	var last := Vector2i(land.wide * land.per - 1, land.deep * land.per - 1)
+	var from: Vector2i = Vector2i(least.floor()).clamp(Vector2i.ZERO, last)
+	var to: Vector2i = (Vector2i(most.floor()) + Vector2i.ONE).clamp(Vector2i.ZERO, last)
+	return Rect2i(from, to - from + Vector2i.ONE)
+
 func cut_bits(i: int, j: int) -> int:
 	if land.cuts == null or i < 0 or j < 0 or i >= land.cuts.get_width() or j >= land.cuts.get_height():
 		return 0

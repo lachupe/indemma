@@ -31,6 +31,7 @@ const TOPS: String = "mouth_tops"
 const SKIRT_TOPS: String = "mouth_skirt_tops"
 const OPEN_AIR: String = "open_air"
 const INTO_TREE: String = "into_tree"
+const BARE_SKY: String = "bare_sky"
 const TREE_MODEL: String = "tree_model"
 const TREE_PLATFORM: String = "tree_platform"
 const TREE_MARKS: Array[String] = ["aloft", "one_tree"]
@@ -123,11 +124,21 @@ static func open_air(catalogue: MapCatalogue, id: String, direction: String, anc
 		return true
 	if BakedRooms.look_sky(catalogue, far) != BakedRooms.OPEN:
 		return false
-	for key: String in WayShape.overhead_marks():
-		var mark: Variant = BakedRooms.value(catalogue, far, key)
+	return not marked_any(catalogue, far, WayShape.overhead_marks())
+
+static func bare_sky(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if catalogue == null or BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
+		return false
+	var far: String = KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
+	var standing: Array[String] = WayShape.standing_over_marks()
+	return not marked_any(catalogue, id, standing) and (far.is_empty() or not marked_any(catalogue, far, standing))
+
+static func marked_any(catalogue: MapCatalogue, id: String, keys: Array[String]) -> bool:
+	for key: String in keys:
+		var mark: Variant = BakedRooms.value(catalogue, id, key)
 		if TypedRead.flag_of(mark) or (typeof(mark) == TYPE_STRING and not TypedRead.text_of(mark).is_empty()):
-			return false
-	return true
+			return true
+	return false
 
 static func into_tree_of(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	if catalogue == null or direction != "up":

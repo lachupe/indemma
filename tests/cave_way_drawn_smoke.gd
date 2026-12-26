@@ -4,13 +4,14 @@ extends "res://tests/closed_bays_smoke.gd"
 const CAVE_ROCK: String = "6b5a48"
 
 class CaveSides extends RoofedSides:
-	func _init() -> void:
+	func _init(taken: int) -> void:
 		super()
 		kit_edges = PackedByteArray([1, 1])
+		_taken = PackedByteArray([taken, 0])
 
-func cave_town(inside: String, street: String, built: Dictionary = {}) -> MapCatalogue:
+func cave_town(inside: String, street: String, built: Dictionary = {}, taken: int = SidePieces.TAKEN_ROCK_WALL) -> MapCatalogue:
 	var map := elven_town(inside, street)
-	var sides := CaveSides.new()
+	var sides := CaveSides.new(taken)
 	sides.kit_meshes = facts()
 	BakedEdges.of(map).bake_pieces = sides
 	var shells := TileStore.new()
@@ -57,13 +58,13 @@ func unseen_sighted_found() -> void:
 	says(map, false, "a hidden way into a cave, found")
 
 func built_room_in_water() -> void:
-	var map := cave_town("covered", "", {"sky": BakedRooms.ROOFED, "watery": true})
+	var map := cave_town("covered", "", {"sky": BakedRooms.ROOFED, "watery": true}, SidePieces.TAKEN_SHELL)
 	DiscoveryPolicy.of(map).configure(map, {}, true)
 	check(not HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "a watery room's side beside a cave is no hewn wall")
 	check(halved(map), "its side keeps what the shell leaves")
 
 func open_sky_way() -> void:
-	var map := cave_town("covered", "", {"sky": BakedRooms.OPEN})
+	var map := cave_town("covered", "", {"sky": BakedRooms.OPEN}, SidePieces.TAKEN_SHELL)
 	DiscoveryPolicy.of(map).configure(map, {}, true)
 	check(not HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "a way into a room under the open sky stays the shell's mouth")
 
@@ -78,8 +79,8 @@ func rock_worn() -> void:
 	check_eq(SideKitDraw.cave_look(own, "", cut), own, "a wall of no cave keeps its look")
 	var map := cave_town("covered", "")
 	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
-	check_eq(pieces.cave_rock(TileStore.of(map), 0, map), CAVE_ROCK, "the rock is the cave room's own")
-	check_eq(pieces.cave_rock(TileStore.of(map), 1, map), "", "a side between two built rooms has no cave rock")
+	check_eq(pieces.cave_rock(TileStore.of(map), 0), CAVE_ROCK, "the rock is the cave room's own")
+	check_eq(pieces.cave_rock(TileStore.of(map), 1), "", "a side between two built rooms has no cave rock")
 
 func run() -> void:
 	own_plans()

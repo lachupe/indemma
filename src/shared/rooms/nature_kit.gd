@@ -583,7 +583,19 @@ static func crown_between(shares: Dictionary, tree_scale: float) -> float:
 static func is_kit_tree(piece: String, light: bool = GraphicsWords.light()) -> bool:
 	return not PIECES.has(piece) and bool(entry_of(piece, light).get("tree", false))
 
+const HOLDER: StringName = &"held_entries"
+
 static func entry_of(piece: String, light: bool = GraphicsWords.light()) -> Dictionary:
+	var loop: MainLoop = Engine.get_main_loop()
+	var sides: Array = loop.call(HOLDER) if loop != null and loop.has_method(HOLDER) else []
+	if sides.is_empty():
+		return entry_read(piece, light)
+	var held: Dictionary = sides[1 if light else 0]
+	if not held.has(piece):
+		held[piece] = entry_read(piece, light)
+	return held[piece]
+
+static func entry_read(piece: String, light: bool) -> Dictionary:
 	var model: Dictionary = ModelSet.entry_in(piece, light)
 	return model if not model.is_empty() else PIECES[piece] if PIECES.has(piece) else ImportedPieces.row(piece)
 

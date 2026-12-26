@@ -3,7 +3,6 @@ render_mode cull_disabled, diffuse_burley;
 
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
-#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
 uniform bool opens = false;
 uniform float plate_top = -1.0e6;

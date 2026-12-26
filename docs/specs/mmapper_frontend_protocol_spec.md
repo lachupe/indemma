@@ -632,6 +632,17 @@ Initial message:
 MMapper.Input.Command {"text":"north"}
 ```
 
+Every line sent to MUME — whether from a classic telnet/built-in client, a frontend, or MMapper
+itself — is published to subscribed frontends as `MMapper.Input.Echo`:
+
+```text
+MMapper.Input.Echo {"source":"telnet","text":"flee"}
+```
+
+- `source` is `"telnet"`, `"frontend"`, or `"mmapper"`.
+- `text` is the line sent to MUME, omitted while `echo` is false (such as at a password prompt) so
+  secrets are never echoed over the protocol.
+
 A frontend that wants MUME's answer to a command without the player seeing either sends
 `MMapper.Input.Quiet` instead (section 36): MMapper sends the line, keeps the reply out of the
 terminal and returns it as `MMapper.Input.Reply`.
@@ -763,17 +774,26 @@ MMapper.Session.State {
   behind; changes that leave the map as it was do not count.
 - `echo` is false while MUME has taken over echoing (telnet `WILL ECHO`), as it does at a
   password prompt: a frontend should then not show what is typed.
-- `role` is `driving` or `observing`, and differs between connections.
+- `role` is `driving`, `shared`, or `observing`, and differs between connections.
 
-MMapper accepts a single downstream client, so any number of frontends may watch a session
-but at most one may drive it. The first frontend to connect while that slot is free takes it
-and drives: it may send `MMapper.Input.Command`, and closing it ends the MUME connection
-exactly as closing a telnet client does. Every other frontend observes, as does one that
-connects while a telnet client or MMapper's built-in client owns the session; its input is
-refused with the `read-only` error (section 23). When the slot comes free again it is offered
-to the frontend that has been connected longest. The package is sent to each frontend on
+MMapper allows a single active frontend to send `MMapper.Input.Command`:
+
+- `driving`: no classic telnet or built-in client is attached; this frontend owns the downstream
+  session and closing it ends the MUME connection.
+- `shared`: a classic telnet or built-in client holds the downstream socket alongside this
+  frontend; both may send commands to MUME (interactive `MMapper.Input.Command` is accepted in
+  `shared` just as in `driving`). Closing the classic client hands the session to the shared
+  frontend (`driving`); closing the shared frontend leaves the classic client and MUME running;
+  the last one to quit ends the MUME connection. When `echo` is true, shared frontend commands are
+  echoed to the classic client as `> <command>` (controlled by `connection.echoFrontendToClient`,
+  default on).
+- `observing`: another frontend already drives or shares the session; this frontend is read-only
+  and its input is refused with the `read-only` error (section 23). When the active slot comes
+  free it is offered to the frontend that has been connected longest.
+
+The package is sent to each frontend on
 subscribing, and again when the MUME connection opens or closes, when `game` or `echo` changes, when
-a waiting frontend takes the session, and when a map is loaded or started, the map changes, or
+a waiting frontend takes the session or transitions between `driving` and `shared`, and when a map is loaded or started, the map changes, or
 a save gives it a new name. The map is announced at most once a second: the first change after
 a quiet second goes out at once, and what follows within the second goes out together when it
 is over, so mapping at speed or editing a whole selection costs one message a second.

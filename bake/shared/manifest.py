@@ -216,7 +216,7 @@ def _row_code(row, root, project):
 
 
 KNOBS = (
-    "BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS",
+    "BAKE_WORKERS", "BAKE_JOBS", "BAKE_STEPS", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS",
     "PF_LAND_FEATURES", "PF_MASSIFS", "PF_MASSIF_DEBUG",
     "PF_SIDE_FACTS", "PF_SIDE_STRIPS", "PF_STEPS", "PF_STEP_DEBUG", "PF_TERRAIN_MASS",
     "PF_WORD_CLIFFS",
@@ -224,7 +224,7 @@ KNOBS = (
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_JOIN_CASE",
     "MUME_CUTS", "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH", "BAKE_LOOK_AHEAD",
 )
-RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
+RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "BAKE_STEPS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
              "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE", "BAKE_LOCK", "BAKE_LOCK_HELD",
              "BAKE_STEP_SCRATCH", "BAKE_LOOK_AHEAD")
 
@@ -287,7 +287,10 @@ OUTPUTS = {
     "side_land.json": ("bake", False),
     "room_tiles.bin": ("world", True),
     "floor_pictures.bin": ("world", True),
-    "land_place.bin": ("world", True),
+    "land_place.0.bin": ("world", True),
+    "land_place.1.bin": ("world", True),
+    "land_place.2.bin": ("world", True),
+    "land_place.3.bin": ("world", True),
     "cave_shell.bin": ("world", True),
     "play_zones_cave.json": ("bake", False),
     "side_pieces.bin": ("world", True),

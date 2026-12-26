@@ -16,11 +16,7 @@ static func land_heights(land: GroundHeight, origin: Vector3i, to_window: Transf
 		flat.resize(points.size())
 		for i: int in range(points.size()):
 			flat[i] = Vector3(points[i].x, 0.0, points[i].z)
-		var world: PackedVector3Array = to_window * flat
-		for i: int in range(world.size()):
-			var at: Vector3 = world[i]
-			world[i] = Vector3(at.x, land.land_at_point(at.x + east, at.z - south), at.z)
-		var home: PackedVector3Array = back * world
+		var home: PackedVector3Array = back * land.land_on(to_window * flat, east, south)
 		var out := PackedFloat64Array()
 		out.resize(home.size())
 		for i: int in range(home.size()):

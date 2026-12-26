@@ -22,6 +22,10 @@
 			"\\bbroken\\b|\\bcrack(?:ed|s)?\\b|crumbl|shatter|heav(?:ed|ing)|\\bmissing (?:stones|slabs|flags)|\\bgaps (?:between|in)\\b|\\bruined (?:road|street|way|paving|pavement)"
 		],
 		[
+			"dark_setts",
+			"\\bdark (?:\\w+ )?squared? (?:stones|cobbles)"
+		],
+		[
 			"setts",
 			"\\bsetts?\\b|\\bsquared? (?:stones|cobbles)|\\bdressed cobbles?"
 		],

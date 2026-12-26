@@ -388,7 +388,7 @@ func connecting_words() -> String:
 		"connecting":
 			return "Connecting to %s…" % peer
 		"connected":
-			if ports.session.link.role != "driving" and ports.session.link.role != "":
+			if ports.session.link.role == "observing":
 				return "Connected. Another client holds MMapper's session: this one can only watch it."
 			return "Connected. MMapper is connecting to MUME…"
 	return "Connecting to %s…" % peer

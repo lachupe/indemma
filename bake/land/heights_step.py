@@ -83,7 +83,6 @@ class Pass:
     width: Any = None
     rows: Any = None
     land_inputs: Any = None
-    area_reports: Any = None
     surface: Any = None
     rooms_height: Any = None
     ground_mume: Any = None

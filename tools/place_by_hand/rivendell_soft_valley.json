@@ -1,0 +1,22 @@
+{
+	"name": "rivendell-soft-valley",
+	"who": "the user, 2026-12-25, asked: \"One square is one full room size? I'd prefer to extend north and south at the same time and at best 1/3 of the room size\"",
+	"note": "Before / after (cells of 16 m; MAPEDIT.1367, FEAT.733; x, y of the middle, width x depth): 119699 High Moor (north of the miniature): 386, -75, 1x1 -> 386, -74.833, 1x0.667 (south edge -75.5 -> -75.167, north edge -74.5 kept) | 7487 High Moors (south): 386, -77, 1x1 -> 386, -77.167, 1x0.667 (north edge -76.5 -> -76.833, south edge -77.5 kept). The valley at the miniature grows from 1 to 1.667 cells (16 to 26.7 units). No other room moves; 7058, 7488, 7135, 7136, 6969, 6945 stay.",
+	"rooms": [
+		{
+			"room": "map:119699",
+			"frame": "",
+			"at": [386.0, -74.833333, 0.0],
+			"size": [1.0, 0.666667],
+			"evidence": "High Moor 119699 north of Rivendell's miniature cell (386,-76): 386, -75, 1x1 -> 386, -74.833, 1x0.667, the south edge a third of a cell north, the north edge kept, so the valley takes a third of a room on this side; it keeps touching 120218 (north) and 6977 (west). The user, 2026-12-25: \"I'd prefer to extend north and south at the same time and at best 1/3 of the room size\". Undo: drop this line."
+		},
+		{
+			"room": "map:7487",
+			"frame": "",
+			"at": [386.0, -77.166667, 0.0],
+			"size": [1.0, 0.666667],
+			"evidence": "High Moors 7487 south of Rivendell's miniature cell (386,-76): 386, -77, 1x1 -> 386, -77.167, 1x0.667, the north edge a third of a cell south, the south edge kept, so the valley takes a third of a room on this side; it keeps touching 7492 (south) and 7488 (east). The user, 2026-12-25: \"I'd prefer to extend north and south at the same time and at best 1/3 of the room size\". Undo: drop this line."
+		}
+	],
+	"watch": [119699, 7487, 120218, 6977, 7492, 7488, 7058, 7135, 7136, 6969, 6945]
+}

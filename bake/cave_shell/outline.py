@@ -150,3 +150,52 @@ def cells(xs, ys, f):
             k = nxt[k]
         loops.append(np.array(loop, np.int64))
     return pts, np.concatenate(tris), np.concatenate(where), loops
+
+
+def split(pts, tri, cell, loops, wanted):
+    """cells()' mesh with every edge `wanted`(middle x, middle y, length) asks for cut in two: (points, triangles, cells, loops, parents
+    [(a, b)] of each point added). An edge is cut for both its triangles at once, so the mesh stays whole; a cut edge of a loop puts its
+    middle into the loop."""
+    first = len(pts)
+    if not len(tri):
+        return pts, tri, cell, loops, np.zeros((0, 2), np.int64)
+    edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
+    edges, back = np.unique(edges, axis=0, return_inverse=True)
+    middle = (pts[edges[:, 0]] + pts[edges[:, 1]]) / 2.0
+    cut = wanted(middle[:, 0], middle[:, 1], np.hypot(*(pts[edges[:, 0]] - pts[edges[:, 1]]).T))
+    if not cut.any():
+        return pts, tri, cell, loops, np.zeros((0, 2), np.int64)
+    number = np.full(len(edges), -1, np.int64)
+    number[cut] = first + np.arange(int(cut.sum()))
+    sides = number[back.reshape(-1)].reshape(3, -1).T
+    out, where = [tri[(sides < 0).all(axis=1)]], [cell[(sides < 0).all(axis=1)]]
+    touched = (sides >= 0).any(axis=1)
+    for t, at, mids in zip(tri[touched], cell[touched], sides[touched], strict=True):
+        made = split_one(t.tolist(), mids.tolist())
+        out.append(np.array(made, np.int64))
+        where.append(np.repeat(at[None, :], len(made), axis=0))
+    at_edge = {(int(a), int(b)): int(k) for (a, b), k in zip(edges[cut], number[cut], strict=True)}
+    grown = []
+    for ids in loops:
+        ring = []
+        for a, b in zip(ids.tolist(), np.roll(ids, -1).tolist(), strict=True):
+            ring.append(a)
+            k = at_edge.get((min(a, b), max(a, b)))
+            if k is not None:
+                ring.append(k)
+        grown.append(np.array(ring, np.int64))
+    return np.concatenate([pts, middle[cut]]), np.concatenate(out), np.concatenate(where), grown, edges[cut]
+
+
+def split_one(corners, middles):
+    """The triangles of one triangle whose sides (0 1), (1 2), (2 0) are cut at `middles` (-1: whole), wound as it was."""
+    count = sum(m >= 0 for m in middles)
+    a, b, c = corners
+    ab, bc, ca = middles
+    if count == 3:
+        return [(a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)]
+    while ab < 0 or (count == 2 and bc < 0):
+        a, b, c, ab, bc, ca = b, c, a, bc, ca, ab
+    if count == 1:
+        return [(a, ab, c), (ab, b, c)]
+    return [(ab, b, bc), (a, ab, bc), (a, bc, c)]

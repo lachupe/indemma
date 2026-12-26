@@ -72,7 +72,7 @@ const WANTS_MODEL: Array[String] = ["wildflowers", "clover", "thistles", "roses"
 const ROAD_STONE_DENSITY: Dictionary = {
 	"dirt": [0.0, 3.0, 5.0, 14.0], "grassy": [0.0, 3.0, 7.0, 14.0], "rutted": [0.0, 5.0, 7.0, 16.0], "gravel": [3.0, 8.0, 10.0, 20.0],
 	"stony": [6.0, 14.0, 16.0, 30.0], "broken": [2.0, 7.0, 10.0, 20.0], "paved": [0.0, 2.0, 5.0, 12.0], "cobbles": [0.0, 2.0, 5.0, 12.0],
-	"white_stone": [0.0, 0.0, 2.0, 7.0], "flagstones": [0.0, 0.0, 2.0, 8.0], "setts": [0.0, 0.0, 2.0, 8.0], "dwarven_tiles": [0.0, 0.0, 2.0, 8.0],
+	"white_stone": [0.0, 0.0, 2.0, 7.0], "flagstones": [0.0, 0.0, 2.0, 8.0], "setts": [0.0, 0.0, 2.0, 8.0], "dark_setts": [0.0, 0.0, 2.0, 8.0], "dwarven_tiles": [0.0, 0.0, 2.0, 8.0],
 }
 
 const TUFTS: Dictionary = {

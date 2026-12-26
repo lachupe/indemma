@@ -22,7 +22,7 @@ from tests.test_land_queue import git
 
 ROOT = Path(__file__).resolve().parent.parent
 DROPPED = ("GIT_", "GODOT", "MUME", "INDEMMA", "MACHINE_LEASE", "LAND_", "BAKE_", "LANDING_", "NICE", "SCRATCH", "STAGGER", "PYTHON_JOBS", "PY_TEST", "JOBS_DIR")
-COPIED = ("run.sh", "tools/machine_lease.py", "tools/godot_slot.sh", "tools/py_tests.sh", "tools/package_locks.sh", "tools/python_test_timeout.py", "tools/machine.sh",
+COPIED = ("run.sh", "tools/machine_lease.py", "tools/godot_slot.sh", "tools/py_tests.sh", "tools/package_locks.sh", "tests/python_test_timeout.py", "tools/machine.sh",
           "tools/package_status.py", "tools/store_paths.py", "tools/lib/machine.sh", "tools/lib/peak_rss.py", "tools/lib/job.sh", "tools/preview_bake.sh", "tools/lib/tool_user.sh", "tools/part_cache.py",
           "tools/test_cache.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/shared/slot_charge.py", "bake/shared/code_ran.py")
 
@@ -240,7 +240,6 @@ class AWorkingHolder(Scratch):
         self.assertEqual(process.wait(timeout=20), 0)
 
     def test_python_tests_longer_than_30_minutes_keep_it(self):
-        (self.repo / "tests").mkdir()
         (self.repo / "tests/test_one.py").write_text("import pathlib, time, unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n"
                                                      f"        pathlib.Path('{self.tmp}/on').touch()\n        while not pathlib.Path('{self.tmp}/end').exists():\n            time.sleep(0.02)\n")
         process = self.begin("tools/py_tests.sh", str(self.tmp / "out"), "test_one.py", MACHINE_LEASE="wide")
@@ -282,7 +281,6 @@ class WhoMayStart(Scratch):
         self.assertEqual(self.slot("--package-wait=0").returncode, 75)
 
     def test_python_tests_end_the_same_way_and_the_holders_run(self):
-        (self.repo / "tests").mkdir()
         (self.repo / "tests/test_one.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        pass\n")
         self.lease("take", "wide")
         refused = self.run_in("tools/py_tests.sh", str(self.tmp / "out"), "test_one.py")

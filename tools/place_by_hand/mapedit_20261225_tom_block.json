@@ -1,0 +1,234 @@
+{
+ "name": "mapedit-20261225-tom-block",
+ "who": "the user, 2026-12-25",
+ "rooms": [
+  {
+   "room": "map:3298",
+   "frame": "",
+   "at": [
+    200,
+    -96.5,
+    0
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "supersedes": {
+    "position": {
+     "at": [
+      200.0,
+      -97.0,
+      0.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand",
+     "was": [
+      177.0,
+      -124.0,
+      0.0
+     ]
+    },
+    "size": {
+     "cells": [
+      1.0,
+      1.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand"
+    }
+   }
+  },
+  {
+   "room": "map:3299",
+   "frame": "",
+   "at": [
+    200,
+    -95,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "supersedes": {
+    "position": {
+     "at": [
+      200.0,
+      -96.0,
+      0.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand",
+     "was": [
+      177.0,
+      -123.0,
+      0.0
+     ]
+    },
+    "size": {
+     "cells": [
+      1.0,
+      1.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand"
+    }
+   }
+  },
+  {
+   "room": "map:3300",
+   "frame": "",
+   "at": [
+    201,
+    -95,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "supersedes": {
+    "position": {
+     "at": [
+      201.0,
+      -96.0,
+      0.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand",
+     "was": [
+      178.0,
+      -123.0,
+      0.0
+     ]
+    },
+    "size": {
+     "cells": [
+      1.0,
+      1.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand"
+    }
+   }
+  },
+  {
+   "room": "map:3301",
+   "frame": "",
+   "at": [
+    201,
+    -96,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "supersedes": {
+    "position": {
+     "at": [
+      201.0,
+      -97.0,
+      0.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand",
+     "was": [
+      178.0,
+      -124.0,
+      0.0
+     ]
+    },
+    "size": {
+     "cells": [
+      1.0,
+      1.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand"
+    }
+   }
+  },
+  {
+   "room": "map:3302",
+   "frame": "",
+   "at": [
+    199,
+    -94,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "supersedes": {
+    "position": {
+     "at": [
+      199.0,
+      -95.0,
+      0.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand",
+     "was": [
+      176.0,
+      -122.0,
+      0.0
+     ]
+    },
+    "size": {
+     "cells": [
+      1.0,
+      1.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand"
+    }
+   }
+  },
+  {
+   "room": "map:3303",
+   "frame": "",
+   "at": [
+    200,
+    -94,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "supersedes": {
+    "position": {
+     "at": [
+      200.0,
+      -95.0,
+      0.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand",
+     "was": [
+      177.0,
+      -122.0,
+      0.0
+     ]
+    },
+    "size": {
+     "cells": [
+      1.0,
+      1.0
+     ],
+     "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)",
+     "origin": "hand"
+    }
+   }
+  }
+ ]
+}

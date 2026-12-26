@@ -1259,7 +1259,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		var groups := TypedRead.dict(by_edge, edge)
-		var cave_rock: String = pieces.cave_rock(TileStore.of(catalogue), pieces.edge_index[edge], catalogue) if pieces.edge_index.has(edge) else ""
+		var cave_rock: String = pieces.cave_rock(TileStore.of(catalogue), pieces.edge_index[edge]) if pieces.edge_index.has(edge) else ""
 		if hides_way and closes_edge(catalogue, edge):
 			groups = ClosedBays.of_side(pieces, catalogue, edge, tile).over(groups)
 		if paints and PaintedArch.shown_on(catalogue, edge):
@@ -1326,7 +1326,7 @@ static func hidden_ways(catalogue: MapCatalogue, edge: String) -> Array[Dictiona
 		if side < 0:
 			continue
 		var row := own if not own.is_empty() else WayRecords.side_row(catalogue, id, Grid.SIDES[side])
-		if DiscoveryPolicy.row_conceals(row) and HouseDoor.in_house_wall(catalogue, row, id):
+		if DiscoveryPolicy.row_conceals(row) and HouseDoor.in_whole_wall(catalogue, row, id):
 			ways.append(row)
 	return ways
 
@@ -1482,7 +1482,7 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
 				if Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
 					var span: Array = holder.get_meta("plane_span")
-					faded = Chamber.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
+					faded = SightCone.Wall.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
 						transparent, drawn_scale(holder, layout))
 			if faded == was and over == was_over and not cut_changed:
 				continue

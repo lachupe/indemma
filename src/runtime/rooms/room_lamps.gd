@@ -9,7 +9,8 @@ extends RefCounted
 # One lamp a room at most, so the budget MapLighting.LAMP_NEAR and LAMP_FAR keep holds as it is: at most the lamps of
 # about twenty rooms lit in a frame, under the Compatibility renderer's 32. A lamp's reach is cut short of the
 # diagonal neighbours' floors wherever the words put it (reach()), so no floor has more than its own and its four
-# side neighbours' lamps and the carried light, under the eight a mesh may have.
+# side neighbours' lamps and the carried light, under the eight a mesh may have. A kind written `past_neighbours` is
+# not cut short: it lights the rooms round its own, and is one more light on every mesh it reaches.
 #
 # In a room under a roof the room already has its lamp (MapRoomView.LAMPS): the source takes it over, in a colour
 # between the two and never weaker, at the middle where it reaches as far as before. Elsewhere the source is a lamp
@@ -37,13 +38,16 @@ const KINDS: Dictionary = {
 	# low, wide and soft, so a shaft's floor reads lit under the dark levels over it.
 	# It lights the whole place, not only near the character (`whole_place`): from the rim, 46 units over it, the floor reads lit.
 	"glow": {"energy": 6.0, "color": Color(0.74, 0.88, 1.0), "range": 12.0, "height": 1.2, "inset": 0.0, "attenuation": 0.5, "whole_place": true},
+	"great_fire": {"energy": 8.0, "color": Color(1.0, 0.40, 0.24), "range": 38.0, "height": 3.5, "inset": 8.0, "attenuation": 0.8, "whole_place": true, "past_neighbours": true},
 	# The light of the torches and lamps a hand stood along a room's walls (from_props()): one warm light high over the
 	# middle reaching every wall, so the room is lit by them (FEAT.285, the user 2026-12-01: "its quite dark in blue
 	# mountains, the torches do not light it up much"; a torch prop is a glowing shape, never a light of its own).
 	"wall_torches": {"energy": 2.0, "color": Color(1.0, 0.74, 0.47), "range": 12.0, "height": 3.2, "inset": 0.0, "attenuation": 1.0},
 }
-## The hand props that give a room its light when its words name none (from_props()).
-const PROP_LIGHTS: Array[String] = ["torch", "wall_lantern", "stone_bowl_lamp", "gem_chandelier", "lantern", "brazier", "hearth"]
+## The hand props that give a room its light when its words name none, each with the lamp kind it gives (from_props()).
+const PROP_LIGHTS: Dictionary = {"torch": "wall_torches", "wall_lantern": "wall_torches", "stone_bowl_lamp": "wall_torches",
+	"gem_chandelier": "wall_torches", "lantern": "wall_torches", "brazier": "wall_torches", "hearth": "wall_torches",
+	"campfire": "campfire"}
 
 ## The lamp a room hangs from its overlay entry `patch`: the one its words name (`lamp`), else the one its hand props
 ## give (from_props()), else null. The one reader of a room's lamp source (MapRoomView, the lamps' smoke).
@@ -54,15 +58,24 @@ static func source(patch: Dictionary) -> Variant:
 	var lit: Dictionary = from_props(patch.get("hand"))
 	return lit if not lit.is_empty() else null
 
-## The lamp a room's hand props give it, {} when none of them is a light: `hand` is the overlay's `hand` list.
+## The lamp a room's hand props give it, {} when none of them is a light: `hand` is the overlay's `hand` list. Torches
+## and other wall lights give `wall_torches`, which wins over a campfire.
 static func from_props(hand: Variant) -> Dictionary:
 	if not hand is Array:
 		return {}
+	var lit: Dictionary = {}
 	for line: Variant in hand:
-		if line is Dictionary and str((line as Dictionary).get("prop", "")).get_slice(":", 0) in PROP_LIGHTS:
-			return {"kind": "wall_torches", "origin": "hand",
-				"evidence": "the light of its own %s (a hand prop)" % str((line as Dictionary)["prop"])}
-	return {}
+		if not line is Dictionary:
+			continue
+		var prop: String = str((line as Dictionary).get("prop", ""))
+		var kind: String = str(PROP_LIGHTS.get(prop.get_slice(":", 0), ""))
+		if kind.is_empty() or (not lit.is_empty() and kind != "wall_torches"):
+			continue
+		lit = {"kind": kind, "origin": "hand", "evidence": "the light of its own %s (a hand prop)" % prop}
+		if kind == "wall_torches":
+			break
+	return lit
+
 ## Where a `from` puts the lamp, on the floor's square (x east, z south): a side, a corner, overhead or low.
 const FROM: Dictionary = {
 	"north": Vector2(0, -1), "south": Vector2(0, 1), "east": Vector2(1, 0), "west": Vector2(-1, 0),
@@ -93,9 +106,10 @@ static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_heig
 		return {"energy": float(roofed["energy"]), "color": roofed["color"], "position": Vector3(0, roofed_height, 0),
 			"range": roofed_range, "attenuation": 1.6}
 	var kind: Dictionary = KINDS[str(lamp["kind"])]
+	var colour: Color = Color.html(str(lamp["tint"])) if (lamp as Dictionary).has("tint") else kind["color"]
 	if own:
 		return {"energy": maxf(float(roofed["energy"]), float(kind["energy"])),
-			"color": (roofed["color"] as Color).lerp(kind["color"] as Color, ROOFED_BLEND),
+			"color": (roofed["color"] as Color).lerp(colour, ROOFED_BLEND),
 			"position": Vector3(0, roofed_height, 0), "range": roofed_range, "attenuation": 1.6}
 	var where: String = str(lamp.get("from", ""))
 	var across: Vector2 = (FROM.get(where, Vector2.ZERO) as Vector2) * float(kind["inset"])
@@ -109,8 +123,11 @@ static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_heig
 	if sky == BakedRooms.UNDERGROUND:
 		energy *= UNDER_ROCK_ENERGY
 	var at := Vector3(across.x, height, across.y)
-	return {"energy": energy, "color": kind["color"], "position": at, "range": minf(range_, reach(at)),
-		"attenuation": float(kind["attenuation"]), "whole_place": bool(kind.get("whole_place", false))}
+	if not bool(kind.get("past_neighbours", false)):
+		range_ = minf(range_, reach(at))
+	return {"energy": energy, "color": colour, "position": at, "range": range_,
+		"attenuation": float(kind["attenuation"]), "whole_place": bool(kind.get("whole_place", false)),
+		"night_only": bool(lamp.get("night", false))}
 
 ## Marks a room's lamp for MapLighting.apply_lamps(): its full strength (`energy`), and whether it is lit wherever the character is
 ## in the place (`whole_place`, a floor that lights a shaft) or fades with distance as every other room lamp.
@@ -118,6 +135,8 @@ static func mark(lamp: Light3D, settings: Dictionary) -> void:
 	lamp.set_meta("energy", float(settings["energy"]))
 	if bool(settings.get("whole_place", false)):
 		lamp.set_meta("whole_place", true)
+	if bool(settings.get("night_only", false)):
+		lamp.set_meta("night_only", true)
 
 ## How far a lamp at `at` (room-local, over a floor at 0) may reach and still stop short of the four diagonal
 ## neighbours' floors, the nearest corner of which is Grid.SIZE / 2 from the middle on both axes.

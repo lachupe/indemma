@@ -698,6 +698,8 @@ func kind_of(record: Dictionary) -> void:
 			score += settings.kind_said
 		if score > 0.0:
 			scores[str(settings.kinds[k][0])] = snappedf(score, 0.01)
+	var claim: Dictionary = record.get("claim", {})
+	cellars = maxi(cellars, int(claim.get("cellars", 0)))
 	var rules: Array = record["rules"]
 	if "tower" in rules:
 		scores["tower"] = scores.get("tower", 0.0) + settings.kind_rule_tower

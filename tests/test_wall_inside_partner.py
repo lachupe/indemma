@@ -38,7 +38,7 @@ BASE_TABLE = wall_kits.table()
 LOAD_TABLE = {
     **{key: BASE_TABLE[key] for key in ("schema", "varied_share", "whole_files", "look_gates", "ring_gates", "solid_for_art",
                                         "packs", "wide_open_ways", "way_files")},
-    "roofed": {}, "places": {},
+    "roofed": {}, "places": {}, "streets": {},
     "leaves": {},
     "look_leaves": {},
     "windows": {},

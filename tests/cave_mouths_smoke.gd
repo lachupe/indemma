@@ -605,7 +605,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 			var hand: bool = str(record.get("outside", "")) == "none" or GemStand.fronts(layout, str(way["space"])) \
 				or not str(record.get("model", "")).is_empty()
 			if icon == null or icon.pieces.is_empty():
-				if not hand:
+				if not hand and not (icon != null and icon.has_meta(PortalIcon.BARE_HEAD)):
 					bad.append("%s: %s, nothing drawn" % [key, look])
 			elif icon.kind == "cave" and icon.has_meta(CaveMouth.LOOK):
 				var drawn: String = str(icon.get_meta(CaveMouth.LOOK))

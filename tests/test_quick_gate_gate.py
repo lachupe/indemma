@@ -482,11 +482,11 @@ class Gate(Scratch):
         self.assertEqual(done.returncode, 0, said)
         self.assertIn("python: 3 modules passed (3 modules, 0 failed", said)
         self.assertNotIn("quick_gate: part: ", said, "recording is off unless TEST_RECORD=1")
-        runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
+        runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m tests.python_test_timeout --plain" in line]
         self.assertEqual(sorted(line.split()[-1] for line in runs), ["test_one.py", "test_three.py", "test_two.py"])
         done = self.run_in("tests/run_all.sh", "test_two.py", "test_three.py", PATH=f"{shim}:{self.env['PATH']}")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        after = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
+        after = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m tests.python_test_timeout --plain" in line]
         self.assertEqual(sorted(line.split()[-1] for line in after[len(runs):]), ["test_three.py", "test_two.py"])
         times = (self.repo / ".git/python-durations").read_text().split()
         self.assertIn("test_two.py", times, "the run's times are kept for the next one's order")

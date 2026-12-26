@@ -144,11 +144,13 @@ def encloses(outer, rect):
             and rect[1] + rect[3] <= outer[1] + outer[3])
 
 
-def fits(rect, depths, frame=UNIT):
+def stands_in(rect, depths, frame=UNIT):
     room = inner(depths, frame)
-    if room[2] <= 0.0 or room[3] <= 0.0 or not encloses(ws.rect_grow(room, 0.05), rect):
-        return False
-    return clear_of_people(rect, frame)
+    return room[2] > 0.0 and room[3] > 0.0 and encloses(ws.rect_grow(room, 0.05), rect)
+
+
+def fits(rect, depths, frame=UNIT):
+    return stands_in(rect, depths, frame) and clear_of_people(rect, frame)
 
 
 def clear_of_people(rect, frame=UNIT):

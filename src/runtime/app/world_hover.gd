@@ -234,10 +234,11 @@ static func collect_meshes(ports: Contexts, thing_card: ThingCard, ground_loot: 
 			var map_win: MapWindow = ports.map.window() if ports.map != null else null
 			var room_view: MapRoomView = map_win.view_of(room) if map_win != null and not room.is_empty() else null
 			if room_view != null:
-				for leaf: MeshInstance3D in WayLid.door_leaves(room_view, dir):
+				for leaf: MeshInstance3D in WayLid.shown_leaves(room_view, dir):
 					out.append(leaf)
 				for frame_mesh: MeshInstance3D in WayObject.meshes_at(room_view, dir):
-					out.append(frame_mesh)
+					if frame_mesh.is_visible_in_tree():
+						out.append(frame_mesh)
 		"item":
 			if context.has("thing") and thing_card != null and thing_card.containers != null:
 				var cview: Node = thing_card.containers
@@ -284,12 +285,14 @@ static func describe(ports: Contexts, hud: Hud, thing_card: ThingCard, kind: Str
 			return "%s (%s · %s) · 2×L toggle · R menu" % [door_word, dir, state]
 		"item":
 			var named: String = TypedRead.text(context, "item")
+			var note: String = ""
 			if context.has("loot"):
 				var row: Dictionary = TypedRead.dict(context, "loot")
 				if not TypedRead.text(row, "name").is_empty():
 					named = TypedRead.text(row, "name")
 				elif named.is_empty():
 					named = "On the ground"
+				note = ItemNotes.note_for(named)
 			elif context.has("thing") and thing_card != null and thing_card.containers != null and thing_card.containers.contents != null:
 				var idx: int = TypedRead.int_of(context, "thing", -1)
 				var raw_obj: Variant = thing_card.containers.contents.call("object_at", idx)
@@ -297,5 +300,11 @@ static func describe(ports: Contexts, hud: Hud, thing_card: ThingCard, kind: Str
 				var raw_name: String = GroundItems.shown_name(obj)
 				if not raw_name.is_empty():
 					named = raw_name
-			return "%s · L card · 2×L take · R examine" % named if not named.is_empty() else ""
+				note = ItemNotes.note_for_object(obj)
+			else:
+				note = ItemNotes.note_for(named)
+			if named.is_empty():
+				return ""
+			var head: String = "%s (%s)" % [named, note] if not note.is_empty() else named
+			return "%s · L card · 2×L take · R examine" % head
 	return ""

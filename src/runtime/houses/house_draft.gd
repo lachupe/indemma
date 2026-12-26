@@ -11,6 +11,8 @@ var pour: HouseKitCrown.Pour
 var panes: HouseKitCrown.Panes
 var laid: bool = false
 var task: int = -1
+var lay_scale: float = 1.0
+var meshes_ahead: bool = false
 
 
 func _init(name: String, plans: Array[Dictionary], shown: bool, at_hand: bool = false) -> void:
@@ -72,6 +74,7 @@ func lay() -> void:
 	if targets.is_empty() and not fitted.is_empty():
 		targets = used_as(HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(fitted))), use)
 	pour = HouseKitCrown.Pour.new(only_shown)
+	pour.lod_scale = lay_scale
 	panes = HouseKitCrown.Panes.new(anchor, false)
 	for entry: Dictionary in targets:
 		var shift: Vector3 = entry["shift"]
@@ -80,6 +83,9 @@ func lay() -> void:
 		HouseKitCrown._append_plan(TypedRead.dict(entry, "crown"), shift, pour, pour, panes, null, stock)
 	if stock.complete():
 		pour.press()
+		if meshes_ahead:
+			for key: String in pour.kinds:
+				pour.mesh_of(key)
 
 
 func ready() -> bool:
@@ -97,7 +103,9 @@ func step(until: int) -> bool:
 			var key: String = pour.kinds.keys()[pour.meshes.size()]
 			pour.mesh_of(key)
 			pour.material_of(key)
-		elif not stock.supply():
+		elif not stock.files_there():
+			return false
+		else:
 			start()
 			return false
 		if Time.get_ticks_usec() >= until:
@@ -105,9 +113,14 @@ func step(until: int) -> bool:
 	return ready()
 
 
+func supply_and_lay() -> void:
+	stock.supply_all()
+	lay()
+
+
 func start() -> void:
 	var own := self
-	task = Workers.start(func() -> void: own.lay(), null, true, "House draft")
+	task = Workers.start(func() -> void: own.supply_and_lay(), null, true, "House draft")
 
 
 func finish_task() -> void:

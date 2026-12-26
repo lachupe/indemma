@@ -72,7 +72,7 @@ func street(room: String) -> void:
 		var points: PackedVector3Array = GpuReadback.arrays(mesh.mesh, 0)[Mesh.ARRAY_VERTEX]
 		for point: Vector3 in points:
 			var side := int(profile.w) + (0 if point[across] < 0.0 else 2)
-			var clear := StreetDressing.flank_edge(profile, bend, side, point[2 - across], spread) - StreetDressing.lane_edge(profile, point[2 - across], spread[side % 2])
+			var clear := StreetDressing.bent_edge(profile, bend, side, point[2 - across], spread) - StreetDressing.lane_edge(profile, point[2 - across], spread[side % 2])
 			minimum = minf(minimum, absf(point[across]) * spread[side % 2] - clear)
 	var expected := minf(profile.y, minf(profile.x if profile.x > 0 else INF, profile.z if profile.z > 0 else INF))
 	print(room, " narrowest paving gap ", minimum * 2.0, " planned ", expected)
@@ -106,7 +106,7 @@ func street(room: String) -> void:
 					var local := batch.get_instance_transform(index).affine_inverse() * into
 					distance = minf(distance, frontage_distance(batch.mesh, local, start, normal))
 			print(room, " ", direction, " at ", along, " wall from centre ", distance)
-			check(distance >= StreetDressing.flank_edge(profile, bend, side, start[2 - across]) and distance < 3.0, room + " alley wall outside its strip " + direction)
+			check(distance >= StreetDressing.bent_edge(profile, bend, side, start[2 - across]) and distance < 3.0, room + " alley wall outside its strip " + direction)
 
 func frontage_distance(mesh: Mesh, local: Transform3D, start: Vector3, normal: Vector3) -> float:
 	var hit := GpuReadback.triangles(mesh).intersect_segment(local * start, local * (start + normal * Grid.SIZE * 0.5))
@@ -441,14 +441,14 @@ func walk(route: PackedStringArray) -> void:
 		var here := route[i - 1]
 		var far := route[i]
 		var directions: Array[String] = []
-		for side: String in Grid.SIDES:
+		for side: String in Grid.SIDES + ["up", "down"]:
 			if far in app.catalogue.room_table.leads(here, side):
 				directions.append(side)
 		if directions.size() != 1:
 			check(false, here + " needs one unambiguous exit to " + far)
 			return
 		var direction := directions[0]
-		if WayRecords.shuts(WayRecords.side_row(app.catalogue, here, direction)):
+		if direction in Grid.SIDES and WayRecords.shuts(WayRecords.side_row(app.catalogue, here, direction)):
 			await command("open " + direction, here)
 		await command(direction, far)
 		if app.body_view.body_room != far:

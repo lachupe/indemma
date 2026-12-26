@@ -190,16 +190,17 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the closed sides' banks (water_bake.closed_side_banks(), MAPEDIT.111/113/117): the water taken back off a closed side and the land raised to a storey
     # over it, on the final grid before the beds are let down under the sheet (the planes' water is the whole plate of a room to the cell's line); water.bin and the paint follow
     banks = None
+    from bake.water import bank_backs
     if inputs is not None:
         meta_box = world.load("world.json")["box"]
         plates_doc = world.load("surface.json")["plates"]
         cores = [r["core"] for rid, r in world.load("heights.json")["rooms"].items()
                  if r.get("core") and rid not in doc["rooms"]]
         before = final.copy()
-        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask)
+        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask, cuts=bank_backs.land_cuts(world))
         doc["checks"]["closed_sides"] = banks["sides"]
         doc["checks"]["closed_sides_banked"] = len(banks["banked"])
-        doc.update(closed_sides=[list(b) for b in banks["closed"]], open_corners=banks["open_corners"])
+        doc.update(closed_sides=[list(b) for b in banks["closed"]], open_corners=banks["open_corners"], open_ways=banks["open_ways"])
         if banks["cut"]:
             count = np.bincount(before[(before > 0) & (final == 0)], minlength=len(doc["reaches"]) + 1)
             for r in doc["reaches"]:
@@ -327,9 +328,20 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # line south of the doorway nudged a point into it, 10.7 over floors of 5.7)
     from bake.edges import doorways as doorways_
     no_door = {k for k, p in surface_doc["plates"].items() if "water" in p or p.get("kind") == "bridge"} | {k for k, r in hdoc_rooms.items() if r.get("storey")}
+    from bake.land import aloft_deck
+    from bake.shared.grid import fine_points
+    aloft_mask = np.zeros(fine.shape, bool)
+    for cx, cy in aloft_deck.deck_cells(world.load("heights.json").get("fixed") or {}):
+        ai0, ai1, aj0, aj1 = fine_points((cx - 0.5, cy - 0.5, 1.0, 1.0), meta["box"])
+        aloft_mask[max(aj0, 0):min(aj1, fine.shape[0]), max(ai0, 0):min(ai1, fine.shape[1])] = True
+    aloft_edge = aloft_mask.copy()
+    aloft_edge[1:, :] |= aloft_mask[:-1, :]
+    aloft_edge[:-1, :] |= aloft_mask[1:, :]
+    aloft_edge[:, 1:] |= aloft_mask[:, :-1]
+    aloft_edge[:, :-1] |= aloft_mask[:, 1:]
     platforms |= doorways_.map_mask(fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
                                     {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
-                                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door)
+                                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door) | aloft_edge
     unstraightened = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=list(door_list), hold=platforms)
     print("planes and faces: faces off the cell lines: %d runs moved, %d points" % (unstraightened["runs"], unstraightened["points"]), flush=True)
     lap("wander_off")
@@ -430,6 +442,12 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     socket_rows = (socket_doc.get("sockets") or {}).get("list") or []
     held_beds = socket_fit.hold_beds(socket_rows, fine, meta["box"]["west"], meta["box"]["north"], pf.FINE, mouth_wet, open_strips)
     channels.hold(fine)
+    # FIX.1773: the closed sides' banks' backs again on the final land (bank_backs.py): the steps since the banks may have lowered the land behind one
+    backs = bank_backs.raise_backs(fine, meta["box"], surface_doc["plates"], doc, level_of,
+                                   [r["core"] for rid, r in world.load("heights.json")["rooms"].items() if r.get("core") and rid not in doc["rooms"]],
+                                   bank_backs.exit_sides((inputs or {}).get("map")), final > 0, firm | faces.mask | guard.mask | channels.mask, bank_backs.land_cuts(world))
+    print("planes and faces: closed sides' banks backed: %d points, %d sides lacked it, %d steeper than the bank's fall for a middle or an exit's line%s" % (
+        backs["points"], backs["sides"], len(backs["steeper"]), "".join(" %s %s %.1f" % tuple(b) for b in backs["steeper"])), flush=True)
     if held_beds:
         print("planes and faces: the AWAY gems' beds held at their levels: %s" % ", ".join("%s %d" % kv for kv in sorted(held_beds.items())), flush=True)
     socket_fails = socket_fit.post(socket_rows, side_land.Fine(fine, meta["box"]["west"], meta["box"]["north"]).at,
@@ -459,6 +477,6 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     if store is not None:
         print("planes and faces: join pieces (%s): %s" % (store, ", ".join("%s %s" % (name, p.done()) for name, p in opened)), flush=True)
     print("planes and faces:" + clock.line("join (steps between reaches, sheet beds, pits, doors, banks, land, decks, water verdicts)"), flush=True)
-    return {"steps_added": dict(added), "sheet_bed_lowered": lowered, "pits": pit_report, "banks": {k: v for k, v in bank_report.items() if k != "cells"}, "doors": door_report, "mouth_land": mouths_report, "mouths_held": dict(guard.restored), "faces_held": dict(faces.restored), "land_under_decks": under_decks, "walked_beds_raised": walked_raised, "side_land": {k: v for k, v in land_report.items() if k not in ("still_steep", "steep_pairs")},
+    return {"steps_added": dict(added), "sheet_bed_lowered": lowered, "pits": pit_report, "banks": {k: v for k, v in bank_report.items() if k != "cells"}, "doors": door_report, "mouth_land": mouths_report, "mouths_held": dict(guard.restored), "faces_held": dict(faces.restored), "land_under_decks": under_decks, "walked_beds_raised": walked_raised, "bank_backs": backs, "side_land": {k: v for k, v in land_report.items() if k not in ("still_steep", "steep_pairs")},
             "socket_fails": [[g, f["rule"], f["room"], f["detail"]] for g, f in socket_fails],
             "closed_side_banks": None if banks is None else {k: (v if k != "banked" else len(v)) for k, v in banks.items()}}
