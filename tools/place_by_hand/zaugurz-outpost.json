@@ -77,14 +77,14 @@
    "frame": "space:the-zaugurz-outpost",
    "at": [
     449.0,
-    -34.0,
+    -33.75,
     0
    ],
    "size": [
     1.0,
-    1.0
+    1.5
    ],
-   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Warm Ledge (8618), its words: \"To the south a tunnel slopes sharply downward into the depths of the mountain.\", \"Looking down, one can see a large forge cave below.\". today x 448.5 y -34.5 1x1 storey 0 floor 0; after x 448.5 y -34.5 1x1 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line",
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Warm Ledge (8618), its words: \"The warm floor of this ledge slopes slightly inwards to the middle.\", \"To the south a tunnel slopes sharply downward into the depths of the mountain.\", \"Looking down, one can see a large forge cave below.\". today x 448.5 y -34.5 1x1 storey 0 floor 0; after x 448.5 y -34.5 1x1.5 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line",
    "fields": {
     "elevation": 2.3
    }

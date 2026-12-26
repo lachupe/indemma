@@ -145,6 +145,14 @@
     0.625
    ],
    "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): Small Chamber (15303), its words: \"A small, totally isolated room has been carved into the solid mountain\". today x 375.5 y -147.5 1x1 storey 0 floor 0; after x 375.6875 y -147.5 0.625x0.625 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:15333",
+   "frame": "space:the-old-orc-caves",
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): The Redhorn Pass Watchtower (15333), its words: \"Looking out of those you can see the Misty Mountains stretching far and wide to all directions\", A Winding Stone Staircase (15332): \"Here the stairs have been carved into the rock, rising sharply upwards.\". today x 377.5 y -149.5 1x1 storey 2 floor 0; after x 377.5 y -149.5 1x1 storey 2 floor 4.5, three floors over the guardroom (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 4.5
+   }
   }
  ],
  "watch": []
