@@ -16083,6 +16083,22 @@
    "state": "open"
   },
   {
+   "id": "water.over_low_spot",
+   "sees": "which water rooms stand over a stretch of water no FLOW exit says they feed, so that no bank is raised to them (the water is wrong there, not the bank)",
+   "stage": "planes",
+   "owner": "bake/planes/room_planes.py:water_over_low_spots",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bank_kept.py"
+   ],
+   "drawn_check": "tests/test_bank_kept.py (solved floors on a made-up map)",
+   "ticket": "FIX.1842",
+   "state": "open"
+  },
+  {
    "id": "water.channel",
    "sees": "how narrow the water may get between two rooms of water side by side (R10)",
    "stage": "planes",
