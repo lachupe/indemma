@@ -32,7 +32,8 @@
       "112178",
       "112187",
       "112179",
-      "112196"
+      "112196",
+      "104292"
     ],
     "finished": [
       "101110",
@@ -60,7 +61,8 @@
     "112174": "FEAT.776 (the user, 2026-12-26); Nether Route, the words: \"The walls have been carefully worked to be free of protruding rocks\". Undo: drop 112174 from finish.finished and this line.",
     "112365": "FEAT.776 (the user, 2026-12-26); Hidden Guardpost, the words: \"This large hall is equipped with a table and two beds\". Undo: drop 112365 from finish.finished and this line.",
     "112176": "FEAT.776 (the user, 2026-12-26); Austere Chamber, the words: \"This room is a nearly perfect cube\". Undo: drop 112176 from finish.finished and this line.",
-    "109552": "FEAT.776 (the user, 2026-12-26); Hollow in the Mountain, the words: \"A vast cave opens up inside the mountain, rising more than thirty feet tall\". Undo: drop 109552 from finish.natural and this line."
+    "109552": "FEAT.776 (the user, 2026-12-26); Hollow in the Mountain, the words: \"A vast cave opens up inside the mountain, rising more than thirty feet tall\". Undo: drop 109552 from finish.natural and this line.",
+    "104292": "FEAT.776 (the user, 2026-12-26); A Warg Pen, the words: \"so low, that even smaller orcs cannot enter here unbent\". Undo: drop 104292 from finish.rough and this line."
   },
   "shape": {
     "111213": "circle",
@@ -72,10 +74,10 @@
     "space:sloping-corridor": "4f4a47"
   },
   "ceiling": {
-    "15318": "unseen",
-    "15317": 9.0,
-    "15319": 9.0,
-    "15320": 6.5,
+    "15318": 7.0,
+    "15317": 7.0,
+    "15319": 7.0,
+    "15320": 4.5,
     "15283": "unseen",
     "9417": 12.0,
     "9232": 14.0,
@@ -110,7 +112,17 @@
     "112174": 3.0,
     "112176": 4.3,
     "112178": 4.3,
-    "109552": 10.0
+    "109552": 10.0,
+    "15286": 2.2,
+    "15289": 2.2,
+    "15287": 2.6,
+    "111212": 2.6,
+    "15303": 2.4,
+    "111221": 2.4,
+    "15333": 2.6,
+    "104292": 2.2,
+    "15310": 7.0,
+    "15311": 5.6
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -142,7 +154,21 @@
     "112174": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Nether Route, the words: \"The walls have been carefully worked to be free of protruding rocks\". Undo: drop 112174 from ceiling and this line.",
     "112176": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Austere Chamber, the words: \"This room is a nearly perfect cube\". Undo: drop 112176 from ceiling and this line.",
     "112178": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Underground Crossway, the words: \"This junction is wide and tall\". Undo: drop 112178 from ceiling and this line.",
-    "109552": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hollow in the Mountain, the words: \"A vast cave opens up inside the mountain, rising more than thirty feet tall\". Undo: drop 109552 from ceiling and this line."
+    "109552": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hollow in the Mountain, the words: \"A vast cave opens up inside the mountain, rising more than thirty feet tall\". Undo: drop 109552 from ceiling and this line.",
+    "15318": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); High Cavehall, the words: \"disappear into the darkness high above\". Undo: drop 15318 from ceiling and this line.",
+    "15317": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); High Cavehall, the words: \"a high majestic cavehall\". Undo: drop 15317 from ceiling and this line.",
+    "15319": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); High Cavehall, the words: \"beam high above your head\". Undo: drop 15319 from ceiling and this line.",
+    "15320": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); High Cavehall, the words: \"the cavehall seems to become considerably lower\". Undo: drop 15320 from ceiling and this line.",
+    "15286": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Low Tunnel, the words: \"you have to bend your head to be able to pass through\". Undo: drop 15286 from ceiling and this line.",
+    "15289": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Low Tunnel, the words: \"The low, greystone tunnel\". Undo: drop 15289 from ceiling and this line.",
+    "15287": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Dark Cell, the words: \"With its low ceiling\". Undo: drop 15287 from ceiling and this line.",
+    "111212": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Dark Cell, the words: \"With its low ceiling\". Undo: drop 111212 from ceiling and this line.",
+    "15303": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Small Chamber, the words: \"austere stone walls and low ceiling\". Undo: drop 15303 from ceiling and this line.",
+    "111221": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Torturer's Laboratory, the words: \"A long, low tunnel extends to the east\". Undo: drop 111221 from ceiling and this line.",
+    "15333": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Redhorn Pass Watchtower, the words: \"This is a low room with grey rock walls\". Undo: drop 15333 from ceiling and this line.",
+    "104292": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Warg Pen, the words: \"so low, that even smaller orcs cannot enter here unbent\". Undo: drop 104292 from ceiling and this line.",
+    "15310": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); An Underground Lake, the words: \"A great underground lake stretches out in the cavern\". Undo: drop 15310 from ceiling and this line.",
+    "15311": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Sleeping Quarters, the words: \"This is a spacious cavern with reddish stone walls\". Undo: drop 15311 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
@@ -166,6 +192,12 @@
       "height": 30.0,
       "hole": 4.0,
       "why": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): one dome over the sixteen rooms, its hole in the middle; the words: \"The entire hall vaults up to a cunningly crafted dome\" (9316), \"The hall extends about an equal distance to each side as it does to the ceiling\" (9322: 32 units to each side), \"The hall peaks at an oculus\" (9321). Undo: drop this row."
+    },
+    "the High Cavehall": {
+      "rooms": ["15317", "15318", "15319", "15320"],
+      "height": 14.0,
+      "hole": 0.0,
+      "why": "FEAT.776 (the user, 2026-12-26: \"start work on other orcish places too\"): \"You have entered a high majestic cavehall\" (15317), \"The red rock walls of the cavehall disappear into the darkness high above\" (15318); one vault over the four High Cavehall rooms. Undo: drop this dome."
     }
   },
   "top": 2.6,

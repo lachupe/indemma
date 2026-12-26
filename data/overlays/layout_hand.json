@@ -2712,6 +2712,10 @@
 			"position": {"at": [210.0, -87.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [188.0, -116.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:12272352": {
+			"local": {"at": [379.8125, -147.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"A small niche leaves the main cave here\". today x 379.5 y -147.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [380.0, -147.0, 0.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
 		"mume:12281351": {
 			"local": {"at": [433.5, -84.5, -3.0], "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): An Underground Stream (9449), its words: \"height is immense, reaching as high as the eye can see\". today x 435.5 y -85.5 1x1 storey -3 floor 0; after x 432.5 y -85.5 2x2 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [436.0, -86.0, -3.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
@@ -3503,7 +3507,9 @@
 			"local": {"at": [505.0, -170.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Vast Dragon's Hoard 116212. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -136.0, 0.0]}
 		},
 		"mume:13156908": {
-			"elevation": 4.5
+			"elevation": 4.5,
+			"local": {"at": [378.0, -149.0, 2.0], "evidence": "FEAT.776 room scale: its words: \"This is a low room with grey rock walls\". today x 377.5 y -149.5 1x1 storey 2. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [378.0, -149.0, 2.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
 		"mume:13159286": {
 			"local": {"at": [29.0, -40.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak-Narag 15 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -41.0, -2.0]},
@@ -4939,6 +4945,10 @@
 			"instance_grade": 0.5,
 			"local": {"at": [237.0, -103.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Junction of Westhill Way and North Ridge Avenue, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [237.0, -101.0, 0.0]}
 		},
+		"mume:15021866": {
+			"local": {"at": [377.8125, -146.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"A small cave leaves the main tunnel\". today x 377.5 y -146.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [378.0, -146.0, 0.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
 		"mume:15026239": {
 			"road_style": "dirt"
 		},
@@ -5797,6 +5807,10 @@
 		},
 		"mume:160301": {
 			"position": {"at": [510.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Barren Hillocks 115146 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [508.0, -158.0, 0.0]}
+		},
+		"mume:16031273": {
+			"local": {"at": [381.875, -145.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"a natural burrow\". today x 381.5 y -145.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [382.0, -145.0, 0.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
 		"mume:1605287": {
 			"local": {"at": [350.0, -188.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Entrance to a Small Cavern (MMapper 60193): west of the Pathway: \"to the west the entrance of a small natural cavern\" (as today)", "origin": "hand", "space": "space:dunland"}
@@ -6840,6 +6854,10 @@
 		},
 		"mume:2408324": {
 			"local": {"at": [356.0, -186.0, 0.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: a fall (MMapper 60807): off the pass, east of 60178 and north of 60180: cell, storey and height as today", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:2408342": {
+			"local": {"at": [378.5, -144.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"This is a spacious cavern with reddish stone walls\". today x 377.5 y -144.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [378.0, -144.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
 		"mume:2408665": {
 			"elevation": 2.3,
@@ -8039,6 +8057,10 @@
 			"local": {"at": [380.0, -148.0, 0.0], "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): Tunnel Bend (15292), its words: High Cavehall (15317): \"East of you, a tunnel leaves upwards into the mountain.\". today x 379.5 y -148.5 1x1 storey 0 floor 0; after x 379.5 y -148.5 1x1 storey 0 floor 1.15 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [380.0, -148.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
+		"mume:4005117": {
+			"local": {"at": [383.75, -146.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"A long, low tunnel extends to the east\". today x 382.5 y -146.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [383.0, -146.0, 0.0]},
+			"size": {"cells": [2.5, 0.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
 		"mume:4009687": {
 			"elevation": 6.1,
 			"instance_grade": 1.5
@@ -8801,6 +8823,10 @@
 			"elevation": -6.1333,
 			"local": {"at": [352.0, -193.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Chasm Trail (MMapper 60834): \"cut a few yards into the southern wall\"; the last room of level 2, the way down to the Dry Stream; no wall to the north and east and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"},
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60834: \"cut a few yards into the southern wall\"; \"the low rocky ceiling\"; \"Small stalactites have formed on the ceiling\""
+		},
+		"mume:5000458": {
+			"local": {"at": [381.8125, -148.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"With its low ceiling\". today x 381.5 y -148.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [382.0, -148.0, 0.0]},
+			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
 		"mume:5009787": {
 			"position": {"at": [353.0, -139.0, 0.0], "evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). High Cliff, directly north of On a Mountain 118663 (its way down). Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit142-147-redhorn-west)", "origin": "hand", "was": [351.0, -138.0, 0.0]}
@@ -10544,6 +10570,10 @@
 			"instance_grade": 1.9,
 			"local": {"at": [241.0, -105.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Entrance to the Westhill, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [241.0, -103.0, 0.0]}
 		},
+		"mume:7262178": {
+			"local": {"at": [379.875, -146.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"Here the small grotto leaves the passage\". today x 379.5 y -146.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [380.0, -146.0, 0.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
 		"mume:7266861": {
 			"local": {"at": [392.0, -27.0, -1.0], "evidence": "8051 Grand Hallway 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -27.0, -1.0]}
 		},
@@ -10997,6 +11027,10 @@
 		"mume:7830074": {
 			"local": {"at": [423.0, -139.0, 1.0], "evidence": "FIX.212: A Small Treehouse (22030) straight over 21987, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [423.0, -136.0, 1.0]}
 		},
+		"mume:7830564": {
+			"local": {"at": [381.0, -143.1875, 0.0], "evidence": "FEAT.776 room scale: its words: \"slants downward at an almost vertical angle\". today x 380.5 y -143.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [381.0, -143.0, 0.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
 		"mume:7842652": {
 			"position": {"at": [75.0, -64.0, 1.0], "evidence": "arrow census A022 (2026-10-10): the part shifted by [1, -5, 1] into free cells [arrow:A022, move; removes 3 arrows (1055 up->17221, 17221 down->1055, 17804 down->1054); undo: take the lines tagged arrow:A022 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [74.0, -59.0, 0.0]}
 		},
@@ -11041,6 +11075,10 @@
 		},
 		"mume:7902069": {
 			"local": {"at": [218.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (3897), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -1.0, 0.0]}
+		},
+		"mume:790457": {
+			"local": {"at": [381.9375, -144.8125, -1.0], "evidence": "FEAT.776 room scale: its words: \"a stairwell which has been hewn into the grey rock\". today x 381.5 y -145.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [382.0, -145.0, -1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
 		"mume:7910088": {
 			"position": {"at": [391.0, -50.0, 0.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Town Hall (7576), north of the yard, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573. (the user, 2026-10-20) (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand", "was": [392.0, -50.0, 0.0]},
@@ -11699,6 +11737,10 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of A Dwarven Hall 102618, whose words are \"polished by the wise and skillful hands of master Dwarven craftsmen\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
+		"mume:8763926": {
+			"local": {"at": [377.0, -147.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"apparently widening to the south\". today x 376.5 y -147.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [377.0, -147.0, 0.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
 		"mume:8764279": {
 			"position": {"at": [200.0, -83.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [200.0, -81.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -12199,6 +12241,10 @@
 		"mume:9347753": {
 			"local": {"at": [352.0, -33.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [359.0, -22.0, -2.0]}
 		},
+		"mume:9351893": {
+			"local": {"at": [381.8125, -147.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"With its low ceiling\". today x 381.5 y -147.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [382.0, -147.0, 0.0]},
+			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
 		"mume:9359142": {
 			"position": {"at": [346.0, -152.0, 1.0], "evidence": "MAPEDIT.556 (the user, 2026-11-09: \"... and rooms west and 2 west ... and then west of it\"): Path Along a Ridge 15007, the ridge's west end, west of 15008 on the ridge's storey; its way down to 14865 (345,-155) stays a long way down as before. Undo: drop this line (spec hand-20261110-rocks-b4) (the user, 2026-11-09 (mapedit requests 553, 555, 556; batch B4 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-rocks-b4)", "origin": "hand", "was": [346.0, -151.0, 0.0]}
 		},
@@ -12462,6 +12508,10 @@
 		"mume:9692476": {
 			"hand": [{"at": [2.0, 2.5], "evidence": "by hand (FEAT.200 village trial, 2026-11-06, the user: a Dunlending village's houses are its round huts, no Mannish or Bree house; the coordinator's brief: try the urgent-batch palisade, gatehouse and house in place): the palisaded Dunlending village under the Misty Mountains: In a Small Village (13969), \"quite a few wooden houses spread out inside the palisade\". So a hut beside the room, its people's round one. Undo: drop this line", "facing": 180.0, "prop": "hut:round", "scale": 1.8}]
 		},
+		"mume:9695512": {
+			"local": {"at": [381.8125, -144.1875, -1.0], "evidence": "FEAT.776 room scale: its words: \"The narrow tunnel comes from the south\". today x 381.5 y -144.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [382.0, -144.0, -1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
+		},
 		"mume:9698366": {
 			"local": {"at": [29.0, -48.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -48.0, 0.0]}
 		},
@@ -12639,6 +12689,10 @@
 		"mume:9940890": {
 			"elevation": 9.2,
 			"local": {"at": [448.0, -92.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9321), its words: \"The hall peaks at an oculus directly above.\". today x 447.5 y -92.5 1x1 storey 0 floor 0; after x 447.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [448.0, -92.0, 0.0]}
+		},
+		"mume:9944": {
+			"local": {"at": [378.0, -149.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"the stairs have been carved into the rock\". today x 377.5 y -149.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, old-orc-caves)", "origin": "hand", "space": "space:the-old-orc-caves", "was": [378.0, -149.0, 1.0]},
+			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
 		"mume:9945508": {
 			"local": {"at": [354.0, -18.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -6.0, -4.0]}

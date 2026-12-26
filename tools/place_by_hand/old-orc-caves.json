@@ -149,10 +149,201 @@
   {
    "room": "map:15333",
    "frame": "space:the-old-orc-caves",
-   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): The Redhorn Pass Watchtower (15333), its words: \"Looking out of those you can see the Misty Mountains stretching far and wide to all directions\", A Winding Stone Staircase (15332): \"Here the stairs have been carved into the rock, rising sharply upwards.\". today x 377.5 y -149.5 1x1 storey 2 floor 0; after x 377.5 y -149.5 1x1 storey 2 floor 4.5, three floors over the guardroom (low corner, cells, north larger y). Undo: drop this line",
+   "evidence": "FEAT.776 room scale: its words: \"This is a low room with grey rock walls\". today x 377.5 y -149.5 1x1 storey 2. Undo: drop this line",
    "fields": {
     "elevation": 4.5
-   }
+   },
+   "at": [
+    378.0,
+    -149.0,
+    2
+   ],
+   "size": [
+    0.75,
+    0.75
+   ]
+  },
+  {
+   "room": "map:15332",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    378.0,
+    -149.0,
+    1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"the stairs have been carved into the rock\". today x 377.5 y -149.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:119641",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    381.0,
+    -143.1875,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"slants downward at an almost vertical angle\". today x 380.5 y -143.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:15311",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    378.5,
+    -144.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This is a spacious cavern with reddish stone walls\". today x 377.5 y -144.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:15288",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    381.875,
+    -145.0,
+    0
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"a natural burrow\". today x 381.5 y -145.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:111221",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    383.75,
+    -146.0,
+    0
+   ],
+   "size": [
+    2.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A long, low tunnel extends to the east\". today x 382.5 y -146.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:15315",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    377.8125,
+    -146.0,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A small cave leaves the main tunnel\". today x 377.5 y -146.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:15316",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    379.875,
+    -146.0,
+    0
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"Here the small grotto leaves the passage\". today x 379.5 y -146.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:15291",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    379.8125,
+    -147.0,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A small niche leaves the main cave here\". today x 379.5 y -147.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:15301",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    377.0,
+    -147.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"apparently widening to the south\". today x 376.5 y -147.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:111212",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    381.8125,
+    -147.0,
+    0
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"With its low ceiling\". today x 381.5 y -147.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:15287",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    381.8125,
+    -148.0,
+    0
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"With its low ceiling\". today x 381.5 y -148.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:15322",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    381.8125,
+    -144.1875,
+    -1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The narrow tunnel comes from the south\". today x 381.5 y -144.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:15321",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    381.9375,
+    -144.8125,
+    -1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"a stairwell which has been hewn into the grey rock\". today x 381.5 y -145.5 1x1 storey -1. Undo: drop this line"
   }
  ],
  "watch": []

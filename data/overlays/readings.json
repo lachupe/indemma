@@ -772,7 +772,7 @@
 		"mume:12272352": {
 			"suppress": ["hearth"],
 			"hand": [
-				{"prop": "hearth", "pieces": ["orc_forge_bellows"], "anchor": "floor", "at": [2.0, 0.8], "facing": 270.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: A Niche (15291): \"There is an open furnace in the east wall, blasts of hot air are coming from there.\": the open burning furnace against the east wall. Undo: drop this line"}
+				{"prop": "hearth", "pieces": ["orc_forge_bellows"], "anchor": "floor", "at": [1.0, 0.8], "facing": 270.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: A Niche (15291): \"There is an open furnace in the east wall, blasts of hot air are coming from there.\": the open burning furnace against the east wall. Undo: drop this line"}
 			]
 		},
 		"mume:14886924": {
@@ -791,7 +791,7 @@
 		"mume:4005117": {
 			"suppress": ["workbench"],
 			"hand": [
-				{"prop": "torture_rack", "pieces": ["orc_torment_rack"], "anchor": "floor", "at": [0.0, 2.55], "facing": 90.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Torturer's Laboratory (111221): \"The northern wall is dominated by a large wooden device\": the rack with its straps along the north wall. Undo: drop this line"}
+				{"prop": "torture_rack", "pieces": ["orc_torment_rack"], "anchor": "floor", "at": [0.0, 0.9], "facing": 90.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Torturer's Laboratory (111221): \"The northern wall is dominated by a large wooden device\": the rack with its straps along the north wall. Undo: drop this line"}
 			]
 		},
 		"mume:6876717": {
@@ -2379,7 +2379,7 @@
 		},
 		"mume:3921180": {
 			"hand": [
-				{"prop": "corpse", "pieces": ["carcass_animal"], "anchor": "floor", "at": [5.0, -5.0], "facing": 300.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: A Warg Pen (104292): \"a few hunks of half-eaten meat are lying around\": the half-eaten meat. Undo: drop this line"}
+				{"prop": "corpse", "pieces": ["carcass_animal"], "anchor": "floor", "at": [1.8, -1.4], "facing": 300.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: A Warg Pen (104292): \"a few hunks of half-eaten meat are lying around\": the half-eaten meat. Undo: drop this line"}
 			],
 			"look_sky": "underground",
 			"curated": true,
@@ -6028,10 +6028,10 @@
 			"note": "FEAT.776: people by the room's own words, so its flag and word furniture takes the orc look: Sleeping Quarters (15311), \"A wiry and furtive-looking orc crouches here\". Undo: drop these two lines",
 			"suppress": ["bedroll"],
 			"hand": [
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-5.4, 4.6], "facing": 120.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"Bundles of blankets and rugs are lying all around\": a bundle of blankets and rugs. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.4, 4.8], "facing": 230.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"Bundles of blankets and rugs are lying all around\": a bundle of blankets and rugs. Undo: drop this line"},
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-5.2, -4.0], "facing": 60.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"Bundles of blankets and rugs are lying all around\": a bundle of blankets and rugs. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [5.0, -4.6], "facing": 310.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"the remnants of food\": the food remains. Undo: drop this line"}
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-8, 4.6], "facing": 120.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"Bundles of blankets and rugs are lying all around\": a bundle of blankets and rugs. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [8, 4.8], "facing": 230.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"Bundles of blankets and rugs are lying all around\": a bundle of blankets and rugs. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-8, -4.0], "facing": 60.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"Bundles of blankets and rugs are lying all around\": a bundle of blankets and rugs. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [8, -4.6], "facing": 310.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Sleeping Quarters (15311): \"the remnants of food\": the food remains. Undo: drop this line"}
 			]
 		},
 		"mume:4669240": {
