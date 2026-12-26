@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, review of FIX.1513 (storage/topics/bugfixing-1224b/review-independent-546-1513.md): the room's words say nothing of the south side, the cover is our choice, against ADR 0504. Picture: storage/rented/results/probe-546-1513-bookcase-1226-041329-1852961/pics/d34334_from.png.
