@@ -483,24 +483,19 @@ static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 			side = other
 	return side
 
-static func across_way(room: MapRoomView, at: Vector3, along: Vector3, half: float, named: int) -> bool:
+static func across_way(room: MapRoomView, at: Vector3, out: Vector3, half: float, depth: Vector2, named: int) -> bool:
 	var lane: float = OPENING_HALF - WAY_SLACK
+	var way := PackedVector2Array([Vector2(0.0, -lane), Vector2(Grid.SIZE, -lane), Vector2(Grid.SIZE, lane), Vector2(0.0, lane)])
+	var along := Vector3(out.z, 0.0, -out.x) * half
+	var corners: Array[Vector3] = [at + out * depth.x - along, at + out * depth.x + along, at + out * depth.y + along, at + out * depth.y - along]
 	for side: int in range(mini(room.open_sides.size(), room.normals.size())):
 		if not room.open_sides[side] or side == named:
 			continue
 		var normal: Vector3 = room.normals[side]
-		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		var from: Vector3 = at - along * half
-		var to: Vector3 = at + along * half
-		var near: float = from.dot(normal)
-		var far: float = to.dot(normal)
-		if maxf(near, far) <= 0.0:
-			continue
-		if near < 0.0:
-			from = from.lerp(to, near / (near - far))
-		elif far < 0.0:
-			to = to.lerp(from, far / (far - near))
-		if minf(from.dot(tangent), to.dot(tangent)) < lane and maxf(from.dot(tangent), to.dot(tangent)) > -lane:
+		var held := PackedVector2Array()
+		for corner: Vector3 in corners:
+			held.append(Vector2(corner.dot(normal), corner.dot(Vector3(-normal.z, 0.0, normal.x))))
+		if not Geometry2D.intersect_polygons(held, way).is_empty():
 			return true
 	return false
 

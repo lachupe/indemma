@@ -119,21 +119,22 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], nam
 		return {}
 	job.wait_done()
 	var radius: float = minf(float(spec.get("footprint", 0.5)), TAKEN_MOST)
+	var spans: bool = bool(spec.get("spans", false))
 	var area: ActiveArea = RoomArea.dressing_of(room)
 	for seat: Dictionary in job.seats:
 		var position: Vector3 = seat["position"]
 		var out: Vector3 = seat["out"]
-		if not bool(spec.get("spans", false)):
+		if not spans:
 			var behind: float = seat["behind"]
 			if behind > MIDDLE_GAP:
 				continue
 			position -= out * behind
-		if PropSlots.across_way(room, position, Vector3(out.z, 0.0, -out.x), HALF if bool(spec.get("spans", false)) else radius, named) \
+		if PropSlots.across_way(room, position, out, HALF if spans else radius, Vector2(0.0, MapProps.HELD_DEEP) if spans else Vector2(-radius, radius), named) \
 				or not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
 				or not PropSlots.unoccupied(position, radius, taken):
 			continue
 		return {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
-			"hang_top": 0.0 if bool(spec.get("spans", false)) else EYE}
+			"hang_top": 0.0 if spans else EYE}
 	return {}
 
 static func _desk_of(store: TileStore) -> Desk:

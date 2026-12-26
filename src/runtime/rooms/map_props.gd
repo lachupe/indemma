@@ -817,10 +817,11 @@ static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Arr
 	return false
 
 const HELD_ENDS: float = RoomObjectView.COBWEB_HEIGHT * RoomObjectView.COBWEB_ASPECT / 2.0
+const HELD_DEEP: float = RoomObjectView.COBWEB_HEIGHT * 0.253
 
 static func clear_of_ways(room: MapRoomView, slot: Dictionary, named: int) -> bool:
 	var at: Vector3 = slot["position"]
-	return room == null or not PropSlots.across_way(room, at, Vector3(-at.z, 0.0, at.x).normalized(), HELD_ENDS, named)
+	return room == null or not PropSlots.across_way(room, at, -Vector3(at.x, 0.0, at.z).normalized(), HELD_ENDS, Vector2(0.0, HELD_DEEP), named)
 
 static func held_at(room: MapRoomView, slot: Dictionary, named: int = -1) -> bool:
 	if room == null or not slot.has("position"):
