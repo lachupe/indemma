@@ -61,6 +61,13 @@ static func has_piece(kit: String, piece: String) -> bool:
 static func kit_file(own: String) -> String:
 	return (FOLDER + own).simplify_path()
 
+static func window_share(mesh_name: String) -> float:
+	var file: String = mesh_name.trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:")
+	for own: String in windows():
+		if kit_file(own) == file:
+			return float(windows()[own])
+	return 0.0
+
 static func kit_path(own: String) -> String:
 	return ROOT % kit_file(own)
 
