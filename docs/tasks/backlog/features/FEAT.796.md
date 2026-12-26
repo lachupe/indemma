@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 worker_size: "medium"
 fast_check: "tests/startup_monitor_smoke.gd"
 deep_check: "tests/startup_in_game_smoke.gd"
 verification: {"test": "startup_monitor_smoke: ordered stages with status marks, remaining_ms ETA on bar and details, compact 1-line rows with explanations in tooltips"}
 topic_plan: "self"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/loading-details-1226"
+worktree: "mume3d-loading-details"
+stage_note: "Loading details redesign"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-details", "branch": "feat/loading-details-1226", "started": "2026-12-26T07:57:44Z"}
 ---
 
 # FEAT.796 — Loading details: clear stage order, status marks, remaining-time ETA, less clutter
