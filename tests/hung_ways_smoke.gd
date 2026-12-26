@@ -7,12 +7,11 @@ const WEB_KINDS: Array[String] = ["cobweb", "cocoon"]
 const SAMPLES: int = 6
 const HEAD_SLACK: float = 0.02
 const LEAST_WHERE_HELD: float = 1.0
-const ROCK_CELL: float = 1.0
 const PRESS_STEP: float = 0.05
-const BRUSHED: float = RoomOccupants.PROP_CLEARANCE
 
 var failed: bool = false
-var rock: Dictionary = {}
+var rock: CaveWebSeats = null
+var bare_rock := CaveWebSeats.new()
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -78,7 +77,7 @@ func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 				print("in a way: room %s %s side %d, %.2f along, at %s" % [id, child.get_meta("kind", ""), side, along, str(at)])
 
 func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var found: Dictionary = {"rooms": 0, "shell": 0, "pieces": 0, "unplaced": 0, "reaching": 0, "in_rooms": {}, "off_side": {}, "bare": {}, "held_bare": {}, "flat": 0, "across": 0, "free": 0, "small": 0, "small_beside": {}, "pressable": {}, "outgrown": {}, "unhung": {}, "pinned": 0, "sizes": {}}
+	var found: Dictionary = {"rooms": 0, "shell": 0, "pieces": 0, "unplaced": 0, "reaching": 0, "in_rooms": {}, "off_side": {}, "bare": {}, "held_bare": {}, "against": 0, "across": 0, "small": 0, "small_beside": {}, "pressable": {}, "outgrown": {}, "unhung": {}, "pinned": 0, "sizes": {}}
 	for id: String in catalogue.room_table.ids():
 		if not overlay.room_props(catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in WEB_KINDS):
 			continue
@@ -95,7 +94,7 @@ func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	print("webs on the map: %d rooms (%d cave shells), %d pieces, %d unplaced, %d in a walked line in %d rooms, %d rooms bare, %d of them with a measured hold, %d off the named side" % [
 		found["rooms"], found["shell"], found["pieces"], found["unplaced"], found["reaching"], (found["in_rooms"] as Dictionary).size(),
 		(found["bare"] as Dictionary).size(), (found["held_bare"] as Dictionary).size(), (found["off_side"] as Dictionary).size()])
-	print("webs in the lane: %d flat on rock, %d across a way, %d hanging free, %d hand-placed pieces" % [found["flat"], found["across"], found["free"], found["pinned"]])
+	print("webs in the lane: %d against rock, %d across a way, %d hand-placed pieces" % [found["against"], found["across"], found["pinned"]])
 	print("web heights: %s, %d under %.1f m, in rooms with a free taller seat: %s" % [str(found["sizes"]), found["small"], LEAST_WHERE_HELD, str((found["small_beside"] as Dictionary).keys())])
 	check((found["pressable"] as Dictionary).is_empty(), "A cocoon is small only where a full one pressed to the rock would still stand in a way: %s" % str((found["pressable"] as Dictionary).keys()))
 	check((found["outgrown"] as Dictionary).is_empty(), "A drawn cocoon stays inside the room its seat is judged by: %s" % str(found["outgrown"]))
@@ -208,10 +207,10 @@ func pressed_fits(view: MapRoomView, piece: Node3D, field: CaveRoomField) -> boo
 		if child != piece:
 			var other := child as Node3D
 			others.append_array(PropSlots.footprints(PropNames.kind_row(str(child.get_meta("kind", ""))), {"position": other.position, "yaw": other.rotation.y}))
-	var group := Node3D.new()
-	view.add_child(group)
-	var full: Node3D = null
-	var fits: bool = false
+	var normals: Array[Vector3] = []
+	for side: int in range(mini(4, view.open_sides.size())):
+		if view.open_sides[side]:
+			normals.append(view.normals[side])
 	for seat: Dictionary in job.seats:
 		if bool(seat["raised"]) or not is_equal_approx(float(seat["height"]), RoomObjectView.COBWEB_HEIGHT):
 			continue
@@ -220,39 +219,12 @@ func pressed_fits(view: MapRoomView, piece: Node3D, field: CaveRoomField) -> boo
 		if not RoomArea.dressing_of(view).clears_swing(from, radius) or not PropSlots.unoccupied(from, radius, others) \
 				or PropSlots.in_stairwell(view, from, radius):
 			continue
-		if full == null:
-			full = MapProps.place(group, spec, str(piece.get_meta("appearance", "")),
-				{"position": from, "yaw": atan2(out.x, out.z), "side": -1, "measured": true, "hang_top": CaveWebSeats.EYE}, view)
-		full.rotation.y = atan2(out.x, out.z)
-		for step: int in range(roundi(BRUSHED / PRESS_STEP) + 1):
-			full.position = from - out * (step * PRESS_STEP)
-			if not stands_in_way(view, full, field):
-				fits = shows(view, full)
+		for step: int in range(roundi(CaveWebSeats.BRUSHED / PRESS_STEP) + 1):
+			var at: Vector3 = from - out * (step * PRESS_STEP)
+			if not rock.stands_across(normals, at, out, RoomObjectView.COBWEB_HEIGHT, false):
+				if rock.shows_at(at, out, RoomObjectView.COBWEB_HEIGHT):
+					return true
 				break
-		if fits:
-			break
-	view.remove_child(group)
-	group.free()
-	return fits
-
-func shows(view: MapRoomView, piece: Node3D) -> bool:
-	for point: Vector3 in points_of(view, piece):
-		if stand_off(point) > BRUSHED * 0.5:
-			return true
-	return false
-
-func stands_in_way(view: MapRoomView, piece: Node3D, field: CaveRoomField) -> bool:
-	var points: PackedVector3Array = points_of(view, piece)
-	for side: int in range(mini(4, view.open_sides.size())):
-		if not view.open_sides[side]:
-			continue
-		var normal: Vector3 = view.normals[side]
-		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		for point: Vector3 in points:
-			var height: float = point.y - (field.floor_at(point.x, point.z) if field != null else piece.position.y)
-			if point.dot(normal) > 0.0 and height < PropSlots.HEAD_HEIGHT - HEAD_SLACK \
-					and absf(point.dot(tangent)) < PropSlots.OPENING_HALF - PropSlots.WAY_SLACK and stand_off(point) > BRUSHED:
-				return true
 	return false
 
 const CORNERS: Array[Vector3] = [Vector3(1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(-1, 0, -1)]
@@ -301,89 +273,32 @@ func height_of(view: MapRoomView, child: Node3D) -> float:
 func check_web(view: MapRoomView, id: String, child: Node3D, field: CaveRoomField, found: Dictionary) -> void:
 	var name: String = str(child.get_meta("name", ""))
 	var named: int = Grid.SIDES.find(PropNames.side_of(name))
-	var points: PackedVector3Array = points_of(view, child)
+	var low: float = INF
+	for point: Vector3 in points_of(view, child):
+		low = minf(low, point.y - (field.floor_at(point.x, point.z) if field != null else child.position.y))
+	if low >= PropSlots.HEAD_HEIGHT - HEAD_SLACK:
+		return
+	var height: float = CaveWebSeats.rung_of(height_of(view, child))
+	var spans: bool = bool(PropNames.kind_row(str(child.get_meta("kind", ""))).get("spans", false))
+	var out: Vector3 = child.basis.z.normalized()
 	for side: int in range(4):
 		if side >= view.open_sides.size() or not view.open_sides[side] or side == named:
 			continue
-		var normal: Vector3 = view.normals[side]
-		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		var nearest: float = INF
-		var low: float = INF
-		var most: float = 0.0
-		var least: float = INF
-		var seen: Dictionary = {}
-		for point: Vector3 in points:
-			var height: float = point.y - (field.floor_at(point.x, point.z) if field != null else child.position.y)
-			var off: float = absf(point.dot(tangent))
-			if point.dot(normal) <= 0.0 or height >= PropSlots.HEAD_HEIGHT - HEAD_SLACK or off >= PropSlots.OPENING_HALF - PropSlots.WAY_SLACK:
-				continue
-			var key := Vector3i((point * 20.0).round())
-			if seen.has(key):
-				continue
-			seen[key] = true
-			var stands: float = stand_off(point)
-			most = maxf(most, stands)
-			least = minf(least, stands)
-			if stands > BRUSHED:
-				nearest = minf(nearest, off)
-				low = minf(low, height)
-		if seen.is_empty():
+		var normals: Array[Vector3] = [view.normals[side]]
+		if not bare_rock.stands_across(normals, child.position, out, height, spans):
 			continue
-		var how: String = "flat" if most <= BRUSHED else ("across" if least <= BRUSHED else "free")
-		found[how] += 1
-		print("web in the lane: room %s %s side %s %s, stands %.2f to %.2f off the rock, %.2f high, shell %s pinned %s" % [id, name, Grid.SIDES[side], how, least, most,
-			height_of(view, child), str(view.has_meta(CaveRoomField.SHELL)), str(child.get_meta("pinned", false))])
-		if nearest < INF:
+		var across: bool = rock.stands_across(normals, child.position, out, height, spans)
+		found["across" if across else "against"] += 1
+		print("web in the lane: room %s %s side %s %s, %.2f high, shell %s pinned %s" % [id, name, Grid.SIDES[side], "across" if across else "against",
+			height, str(view.has_meta(CaveRoomField.SHELL)), str(child.get_meta("pinned", false))])
+		if across:
 			found["reaching"] += 1
 			found["in_rooms"][id] = true
-			print("web in a way: room %s %s side %s %.2f from the middle, %.2f high, at %s" % [id, name, Grid.SIDES[side], nearest, low, str(child.position)])
+			print("web in a way: room %s %s side %s %.2f high, at %s" % [id, name, Grid.SIDES[side], height, str(child.position)])
 
-func rock_of(view: MapRoomView, catalogue: MapCatalogue, id: String) -> Dictionary:
-	var cells: Dictionary = {}
-	var layout: MapLayout = catalogue.layout
+func rock_of(view: MapRoomView, catalogue: MapCatalogue, id: String) -> CaveWebSeats:
+	var seats := CaveWebSeats.new()
 	var store: TileStore = TileStore.of(catalogue)
-	if not view.has_meta(CaveRoomField.SHELL) or layout == null or not store.frame_of.has(id):
-		return cells
-	var points: PackedVector3Array = CaveWebSeats.new().drawn_rock(store, layout, id)
-	var reach := Vector3.ONE * ROCK_CELL
-	for first: int in range(0, points.size(), 3):
-		var triangle: Array[Vector3] = [points[first], points[first + 1], points[first + 2]]
-		var low: Vector3i = Vector3i(((triangle[0].min(triangle[1]).min(triangle[2]) - reach) / ROCK_CELL).floor())
-		var high: Vector3i = Vector3i(((triangle[0].max(triangle[1]).max(triangle[2]) + reach) / ROCK_CELL).floor())
-		for x: int in range(low.x, high.x + 1):
-			for y: int in range(low.y, high.y + 1):
-				for z: int in range(low.z, high.z + 1):
-					var cell := Vector3i(x, y, z)
-					if not cells.has(cell):
-						cells[cell] = []
-					(cells[cell] as Array).append(triangle)
-	return cells
-
-func stand_off(point: Vector3) -> float:
-	var nearest: float = ROCK_CELL
-	var behind: bool = false
-	for triangle: Array in rock.get(Vector3i((point / ROCK_CELL).floor()), []):
-		var a: Vector3 = triangle[0]
-		var b: Vector3 = triangle[1]
-		var c: Vector3 = triangle[2]
-		var front: Vector3 = (c - a).cross(b - a)
-		if front.is_zero_approx():
-			continue
-		var at: Vector3 = closest(point, a, b, c)
-		var far: float = point.distance_to(at)
-		if far < nearest - 0.001 or far < nearest + 0.001 and (point - at).dot(front) >= 0.0:
-			nearest = far
-			behind = (point - at).dot(front) < 0.0
-	return 0.0 if behind else nearest
-
-func closest(p: Vector3, a: Vector3, b: Vector3, c: Vector3) -> Vector3:
-	var normal: Vector3 = (b - a).cross(c - a).normalized()
-	var on: Vector3 = p - normal * (p - a).dot(normal)
-	if Geometry3D.ray_intersects_triangle(on + normal, -normal, a, b, c) != null:
-		return on
-	var best: Vector3 = Geometry3D.get_closest_point_to_segment(p, a, b)
-	for edge: Array in [[b, c], [c, a]]:
-		var other: Vector3 = Geometry3D.get_closest_point_to_segment(p, edge[0], edge[1])
-		if p.distance_squared_to(other) < p.distance_squared_to(best):
-			best = other
-	return best
+	if view.has_meta(CaveRoomField.SHELL) and catalogue.layout != null and store.frame_of.has(id):
+		seats.drawn_rock(store, catalogue.layout, id)
+	return seats

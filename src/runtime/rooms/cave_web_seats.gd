@@ -37,6 +37,7 @@ const STRAND_HEIGHTS: Array[float] = [0.9, 1.3, 1.7, 1.95]
 const HELD_SHARES: Array[float] = [0.25, 0.5, 0.75, 1.0]
 const STRIP: float = 0.2
 const PRESS_STEP: float = 0.05
+const ASKED_FROM: float = 1.5
 const PRESSED_SHOWS: float = BRUSHED * 0.5
 const BOX: float = Grid.SIZE
 const BOX_LOW: float = -2.0
@@ -245,22 +246,44 @@ static func _stands_in(normal: Vector3, at: Vector3, out: Vector3, half: float, 
 			return true
 	return false
 
+func stands_across(normals: Array[Vector3], at: Vector3, out: Vector3, height: float, spans: bool) -> bool:
+	var half: float = half_of(height) if spans else ObjectVariety.COCOON_HALF
+	var depth := Vector2(0.0, deep_of(height)) if spans else Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP)
+	return _in_a_way(normals, at, out, half, depth, _gaps_at(at, out, height, half), 0.0)
+
+func shows_at(at: Vector3, out: Vector3, height: float) -> bool:
+	var gaps: PackedFloat32Array = _gaps_at(at, out, height, ObjectVariety.COCOON_HALF)
+	return Array(gaps).max() + ObjectVariety.COCOON_DEEP >= PRESSED_SHOWS
+
+static func rung_of(drawn: float) -> float:
+	var found: float = INF
+	for rung: Vector2 in RUNGS:
+		if rung.x >= drawn - PRESS_STEP:
+			found = minf(found, rung.x)
+	return drawn if is_inf(found) else found
+
+func _gaps_at(at: Vector3, out: Vector3, height: float, half: float) -> PackedFloat32Array:
+	var bearing: int = posmod(roundi(atan2(-out.x, -out.z) / TAU * BEARINGS), BEARINGS)
+	return _gaps(Vector2(at.x, at.z) - _way(bearing) * ASKED_FROM, bearing, at, height, half)
+
 func _backs(seat: Dictionary, half: float) -> PackedFloat32Array:
-	var bearing: int = seat["bearing"]
-	var from: Vector2 = seat["from"]
+	var backs: PackedFloat32Array = _gaps(seat["from"], seat["bearing"], seat["position"], seat["height"], half)
+	for index: int in range(backs.size()):
+		backs[index] = maxf(backs[index], 0.0)
+	return backs
+
+func _gaps(from: Vector2, bearing: int, position: Vector3, height: float, half: float) -> PackedFloat32Array:
 	var way: Vector2 = _way(bearing)
 	var along := Vector2(-way.y, way.x)
-	var position: Vector3 = seat["position"]
-	var height: float = seat["height"]
 	var reach: float = (Vector2(position.x, position.z) - from).dot(way)
-	var backs := PackedFloat32Array()
+	var gaps := PackedFloat32Array()
 	for share: float in ACROSS:
-		var back: float = 0.0
+		var gap: float = -INF
 		for down: float in HELD_SHARES:
 			var level: float = position.y + minf(EYE - height * down, PropSlots.HEAD_HEIGHT)
-			back = maxf(back, _cast(snappedf(level, EYE_STEP), bearing, from + along * half * share) - reach)
-		backs.append(back)
-	return backs
+			gap = minf(gap if gap > -INF else INF, _cast(snappedf(level, EYE_STEP), bearing, from + along * half * share) - reach)
+		gaps.append(gap)
+	return gaps
 
 static func half_of(height: float) -> float:
 	return height * RoomObjectView.COBWEB_ASPECT / 2.0
