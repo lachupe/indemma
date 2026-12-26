@@ -518,10 +518,8 @@ def main() -> None:
     if args.lab:
         Path(args.lab).write_text(json.dumps(lab_plan(), separators=(",", ":")), encoding="utf-8")
     if args.write:
-        path = ROOT / "data" / "house_kit" / "outer_crowns.json"
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        doc["spaces"][SPACE] = plan()
-        path.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+        from tools.house_lab import outer_crowns
+        outer_crowns.main()
     rows = exterior()
     print(f"outside {len(rows)} rows, inside {len(interior())} rows")
 

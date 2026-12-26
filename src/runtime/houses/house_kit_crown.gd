@@ -150,9 +150,9 @@ static func outer_row(key: String) -> Dictionary:
 	return {}
 
 
-static func portal_plan(space_id: String, way: String = "") -> Dictionary:
+static func portal_plan(space_id: String, way: String = "", whole: bool = true) -> Dictionary:
 	var of_way := outer_row(space_id + "|" + way)
-	return of_way if not of_way.is_empty() else outer_row(space_id)
+	return outer_row(space_id) if whole and of_way.is_empty() else of_way
 
 
 static func gem_plan(space_id: String) -> Dictionary:
@@ -1466,7 +1466,7 @@ static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
 
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
-	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")])
+	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")], icon.kind != PortalIcon.WAYMARK)
 	if src.is_empty():
 		return false
 	src = shut_bays(icon.catalogue_of(), src)

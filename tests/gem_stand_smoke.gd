@@ -50,6 +50,7 @@ func run() -> void:
 		icon.free()
 	for file: String in DirAccess.get_files_at("res://data/house_kit/outer"):
 		check(HouseKitCrown.OUTER_FILES.has("res://data/house_kit/outer/" + file), "the game reads every file of outside plans: %s" % file)
+	_beorn_portals()
 	_plan_foot()
 	await _gem_warm()
 	_floor_model(surface)
@@ -64,6 +65,61 @@ func run() -> void:
 	_hedge_ring()
 	_lift()
 	end_test(1 if failed else 0)
+
+func _beorn_portals() -> void:
+	var map := MapCatalogue.new()
+	var records := WayRecords.new()
+	records.side_rows = {
+		"court|hall": {"faces": {"a": {"room": "9705", "dir": "south", "exit": true, "secret": true, "covered": true},
+			"b": {"room": "9706", "dir": "north", "exit": true, "secret": true, "covered": true}}},
+		"hall|porch": {"faces": {"a": {"room": "9706", "dir": "south", "exit": true, "secret": true, "covered": true},
+			"b": {"room": "103153", "dir": "north", "exit": true, "secret": true, "covered": true}}},
+	}
+	map.set_meta(WayRecords.HELD, records)
+	var knowledge := DiscoveryPolicy.of(map)
+	knowledge.enabled = true
+	var front := LocalSpaceRoot.new()
+	front.catalogue = map
+	front.entry = {"room": "9703", "dir": "south"}
+	root.add_child(front)
+	var rear := LocalSpaceRoot.new()
+	rear.catalogue = map
+	rear.entry = {"room": "9709", "dir": "north"}
+	root.add_child(rear)
+	for state: Array in [[false, false], [true, false], [true, true]]:
+		knowledge.secrets.clear()
+		if state[0]:
+			knowledge.secrets["9705"] = {"south": true}
+		if state[1]:
+			knowledge.secrets["9706"] = {"south": true}
+		check(WayRecords.side_concealed(map, "9705", "south") != bool(state[0]), "the north bay's way record follows its discovery")
+		check(WayRecords.side_concealed(map, "9706", "south") != bool(state[1]), "the south bay's way record follows its discovery")
+		var icon := PortalIcon.new()
+		front.add_child(icon)
+		icon.kind = "house"
+		check(HouseKitCrown.build_portal(icon, "space:beorns-hall"), "the farm front builds its hall")
+		check(_bay_filled(icon, 0.0, -2.0) != bool(state[0]), "the north bay's drawn centre follows discovery")
+		check(_bay_filled(icon, 0.0, 8.0) != bool(state[1]), "the south bay's drawn centre follows discovery")
+		check(_bay_filled(icon, 4.0, -2.0) and _bay_filled(icon, 4.0, 8.0), "the log walls beside either bay remain drawn")
+		var marker := PortalIcon.new()
+		rear.add_child(marker)
+		marker.kind = PortalIcon.WAYMARK
+		check(not HouseKitCrown.build_portal(marker, "space:beorns-hall") and marker.pieces.is_empty(), "the rear waymark owns no duplicate hall while the front is drawn")
+		marker.free()
+		icon.free()
+	rear.free()
+	front.free()
+
+func _bay_filled(icon: PortalIcon, x: float, z: float) -> bool:
+	var from := Vector3(x, 1.54, z - 0.5)
+	var to := Vector3(x, 1.54, z + 0.5)
+	for piece: MeshInstance3D in icon.pieces:
+		var faces := piece.mesh.get_faces()
+		for at: int in range(0, faces.size(), 3):
+			if Geometry3D.segment_intersects_triangle(from, to, piece.transform * faces[at], piece.transform * faces[at + 1], piece.transform * faces[at + 2]) != null:
+				return true
+	return false
+
 
 func _gem_warm() -> void:
 	var id: String = "space:the-old-castle-of-the-lone-lands"
