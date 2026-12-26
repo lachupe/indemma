@@ -52,7 +52,7 @@ static func overlay(shape: GeometryInstance3D, over: ShaderMaterial) -> ShaderMa
 	return _twin(over) if shape.has_meta(HELD_AT) else over
 
 static func warm_drawn() -> Array[Dictionary]:
-	var fire: FireView = FireView.make("torch", 1.0, 1.0)
+	var fire: FireView = FireView.make("brazier", 1.0, 1.0)
 	_hold_under(fire, fire, Vector3.ZERO)
 	var plain := StandardMaterial3D.new()
 	var both := StandardMaterial3D.new()
