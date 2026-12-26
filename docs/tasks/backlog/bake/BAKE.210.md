@@ -10,12 +10,13 @@ verification: {"measurement": "Step 8f on the whole map takes less wall time in 
 topic_plan: "self"
 fast_check: "tests/test_far_levels.py and tests/test_land_drawn.py"
 deep_check: "Step 8f cold on the whole map, old and new code on one store copy with no package running, the four files compared by sha256"
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Bake", "Performance height reduction", "af654083-97a6-5dbc-ba28-41be259894a9"]
 stage: "in-progress"
 branch: "perf/209-recovery-1226@859e050d67"
 worktree: "mume3d-perf209-recovery"
 stage_note: "Both reviewed at 859e050d67. Two timing-dependent tests corrected. 113 tests passed. Final gate running. Package bake pending."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf209-recovery", "branch": "perf/209-recovery-1226@859e050d67", "started": "2026-12-26T08:40:23Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Bake", "Performance height reduction", "af654083-97a6-5dbc-ba28-41be259894a9"]
+review: {"reviewer": "reviewfinal", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "859e050d671a", "verdict": "land", "check": ["land_tone_passes_smoke", "test_far_levels.py", "test_land_drawn.py"], "measured": "Matched 8f wall 285.5 to 251.4 s at fffb1f7cca with equal files, 34.1 s saved.", "source": "<storage>/topics/performance-laptop-1226/next/review-final.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # BAKE.210 — Far view: Godot loads and draws a near tile in less time
@@ -80,3 +81,15 @@ Pair 1 is not matched: only its old side packed the 678 far tiles again (8.7 s).
 Godot's peak on the saved folder: 2212-2325 MB before, 2420-2468 MB after.
 
 The final code c7aa4855df, one cold run that also packed the far tiles (8.6 s): wall 255.5 s, Godot 197.4 s; its peak was not measured. The four far_levels files equal the shipped ones, and the 363 near and 51 miniature tiles equal the stored ones. tests/land_tone_passes_smoke.gd guards the pass masks.
+
+## Independent review 2026-12-26 · 859e050d671a · reviewfinal
+
+- reviewer: reviewfinal
+- model: gpt-6.3-astra
+- day: 2026-12-26
+- sha: 859e050d671a
+- verdict: land
+- check: land_tone_passes_smoke, test_far_levels.py, test_land_drawn.py
+- measured: Matched 8f wall 285.5 to 251.4 s at fffb1f7cca with equal files, 34.1 s saved.
+- source: <storage>/topics/performance-laptop-1226/next/review-final.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
