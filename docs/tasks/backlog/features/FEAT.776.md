@@ -81,3 +81,7 @@ Waiting on the bake: feat/wall-pieces-on-rock-776-1226 @ da20c549c8 (six orc mod
 ## Slave pit and chasm 2026-12-26
 
 Built on feat/orc-pit-chasm-776-1226 @ 0298e0fcae, pushed, not gated, not reviewed, not baked, not seen in the game. 9427 has a round pit 3 deep before its south wall; 9458 N, 9459 N and 9456 N and E end at a sheer drop. Offline: holes 0, folds 0. To do before landing: rim more broken, the thin dark cracks and stripes in the chasm's walls explained, figures on the pit's steep side, merge with the openings branch (same mesh.py) and holes and folds measured again, independent review.
+
+## Further orc places, 26 December
+
+Orc places measured twice: by the rooms' words and, at the user's wish ("Check places where orc mobs are known to be, just in case"), by recorded mobs (knowledge readings/orc-caves-2026-12-25/mob-census.txt). In work: outposts (orkish, hidden, blackened), holds (dilapidated hut, Ettenmoors barracks, small dens), the troll caves with goblins in 18 rooms, seven homes found only by mobs (savage-garden, concealed-fort-in-the-rock, small-cave-5, entering-a-damp-chamber, ruins-of-a-building, smelly-chamber, dirty-cave, and the wolf-rider's den a-wolf-den), four models (forge, anvil, alarm bell, rack), and a study of Moria's orc quarters (120 rooms with orcs seen, 145 named in words).
