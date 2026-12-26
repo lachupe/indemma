@@ -12,17 +12,13 @@ verification: {}
 # FIX.1908 — Built stone rooms closed by a raw brown earth or rock face from floor to ceiling (60230 west, 60233 east, 60832 north, 37206 south)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: see the title and the evidence below.
+Constraints: cured at the cause, for every place it affects; no room list; closed comes from the exits only.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The named sides of built rooms show the room's own wall, not a cut of earth or rock.
+- The map is asked for every built room closed this way; caves keep their rock.
 
 ## Validation
 

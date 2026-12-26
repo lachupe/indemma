@@ -12,17 +12,13 @@ verification: {}
 # FIX.1907 — Above ground a higher room's wall ends over the lower floor and leaves a see-through strip (117725 east, 117726 east)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: see the title and the evidence below.
+Constraints: cured at the cause, for every place it affects; no room list; closed comes from the exits only.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 117725 east and 117726 east are closed from the lower floor up.
+- No side that is already walled gets a second wall.
 
 ## Validation
 

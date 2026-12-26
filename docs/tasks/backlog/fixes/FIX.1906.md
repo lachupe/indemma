@@ -12,17 +12,13 @@ verification: {}
 # FIX.1906 — A wall between two ground rooms hangs in the air where another room stands above one of them (102808 south, 8 walls, most in Angmar)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: see the title and the evidence below.
+Constraints: cured at the cause, for every place it affects; no room list; closed comes from the exits only.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No wall piece starts above both floors it stands between with nothing below it, over the whole map, or the case is named with its reason.
+- The wall of the room stacked above does not change.
 
 ## Validation
 
