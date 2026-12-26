@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Validation
+
+tests/scripts_compile_smoke.gd, tests/startup_monitor_smoke.gd, tests/startup_in_game_smoke.gd, tests/loading_panel_let_in_hidden_smoke.gd, rented.sh gate
