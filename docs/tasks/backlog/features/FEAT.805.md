@@ -8,15 +8,15 @@ renamed_from: ["MAPEDIT.1559"]
 owner: "hud-keymap"
 request_id: "eb7cf3850554f4cd12c7c5cc8760f0f1"
 requested_at: "2026-12-26T22:23:29Z"
-verification: {"scenario": "Drawn, Missing and Read lines under Exits show only with Room props info on; off by default, kept per character"}
-topic_plan: "self"
-fast_check: "tests/developer_words_smoke.gd"
-deep_check: "Focused smokes on the rented machine and the landing package's full gate"
 implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
 stage: "in-progress"
 branch: "claude/feat-hud-keymap-1540-8b0e1c"
 worktree: "feat-hud-keymap-1540-8b0e1c"
 assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
+verification: {"scenario": "Drawn, Missing and Read lines under Exits show only with Room props info on; off by default, kept per character"}
+topic_plan: "self"
+fast_check: "tests/room_notes_smoke.gd"
+deep_check: "Focused smokes on the rented machine and the landing package's full gate"
 ---
 
 # FEAT.805 — The stuff below exits, print it only if "room props info" is enabled in room info settings above, di
