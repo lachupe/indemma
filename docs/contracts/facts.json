@@ -3491,7 +3491,7 @@
   },
   {
    "id": "face.covered",
-   "sees": "whether a face of a way with a secret door hides it from its room until it is found: the face is secret and its OWN room's words or a hand do not describe the door openly (ADR 0504: \"a HIDDEN door whose own room's words describe the gate or door openly\"). An opening the room's own words state is described openly too, on a hidden door without a name only: a reading of kind doorway or curtain, said `stated`; a gap, an archway or a word only inferred does not count. Then the leaf is the opening itself (none for a doorway, a hanging for a curtain or a doorway whose words say curtain, flap or drapery), except where the far face has a door of its own: a plain door that is no secret, or one its room's words state. That door keeps its leaf, and the hidden face is only uncovered and shows it (door_look.named_opening(), opening_leaf(), FIX.1532). Each face asks for itself, so of a door hidden from both rooms the one that names it shows it and the other keeps its cover (FIX.1508). In the game WayRecords.conceals() alone answers it. A house front is one piece: a way covered on either face is a hidden way of its design, and is drawn on both sides of the wall once found or once the room that shows it was visited (house.side_concealed). A face that is not covered stays a secret for exits, labels, paths and the map until found (way.secret)",
+   "sees": "whether a face of a way with a secret door hides it from its room until it is found: the face is secret and its OWN room's words or a hand do not describe the door openly (ADR 0504: \"a HIDDEN door whose own room's words describe the gate or door openly\"). An opening the room's own words state is described openly too, on a hidden door without a name only: a reading of kind doorway or curtain, said `stated`; a gap, an archway or a word only inferred does not count. Then the leaf is the opening itself (none for a doorway, a hanging for a curtain or a doorway whose words say curtain, flap or drapery), except where the far face has a door of its own: a plain door that is no secret, or one its room's words state. That door keeps its leaf, and the hidden face is only uncovered and shows it (door_look.named_opening(), opening_leaf(), FIX.1532). Each face asks for itself, so of a door hidden from both rooms the one that names it shows it and the other keeps its cover (FIX.1508). In the game WayRecords.conceals() alone answers it. A wall that follows house.side_concealed (a house's, a cave shell's kit wall, a wall with our own cover in the kit's doorway) is one piece: a way covered on either face is a hidden way of its design, and is drawn on both sides of that wall once found or once a room whose own face is an exit that shows it was visited, while the secret face's name, exits, labels and paths stay silent until found (way.secret). A face that is not covered is such a secret too",
    "stage": "4 edges",
    "owner": "bake/edges/doors.py:covers",
    "record": "data/world/edges.json.gz#edges[].discovery.covered_a|covered_b (written by bake/edges/step.py:emitted), carried as #sides rows[].faces.a|b.covered",
@@ -10615,6 +10615,7 @@
    "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/room_rules/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/ways/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",
    "readers": [
     "bake/room_rules/model_doors.py",
+        "src/runtime/rooms/portal_icon.gd",
     "bake/side_pieces/side_pieces.py",
     "bake/ways/way_records.py",
     "tools/door_fit.py",
@@ -11436,16 +11437,16 @@
     "tests/test_edges_sides.py",
     "tests/test_way_window_gates.py"
    ],
-   "drawn_check": "tests/far_ways_smoke.gd: a far way's drawn doorway stands at the face's window (SidePieces.opened_door()), at RectIndex.door_local() where the side has none; the walk stands there too except where a drawer wrote where it drew the opening (way.drawn_opening)",
+   "drawn_check": "tests/far_ways_smoke.gd: a far way's drawn doorway stands at the face's window (SidePieces.opened_door()), at RectIndex.door_local() where the side has none; the walk stands there too except where a drawer wrote where it drew the opening (way.drawn_opening), or else where a house stands before the window (way.house_front); walker.gd:way_opening is the one order",
    "ticket": "the edges port (feat/edges-python, the sides slice): bake/room_rules/side_records/geometry.py door_local / way_stretch answer the shared rows of tests/fixtures/parity/door_local.json as RectIndex does, in single precision; the rule the owner calls is RectIndex.door_local (src/shared), which the layout and the game also call: whether it belongs on the list of deciding left in shared is asked of the coordinator",
    "state": "settled"
   },
   {
    "id": "way.drawn_opening",
-   "sees": "the figure walks through the door that is drawn: where a drawer stood an opening away from the side's middle or inside the room (a front stood by the bake or placed by the layout footprint, a model seated in a knob of rock), the walk out, the arrival and the doorway of a walk between two spaces go to that door; a hidden way tells nothing before it is found",
+   "sees": "the figure walks through the door that is drawn: where a drawer stood an opening away from the side's middle or inside the room (a front stood by the bake or placed by the layout footprint, a mouth or door stood at its side and then set aside along it at the bake's seat, a model seated in a knob of rock), the walk out, the arrival and the doorway of a walk between two spaces go to that door; a hidden way tells nothing before it is found",
    "stage": "game runtime",
    "owner": "src/runtime/world/model_footing.gd",
-   "record": "the meta `drawn_opening` (ModelFooting.DRAWN_OPENING) {room, side, at: the room's own units} on the drawer's space root, never shipped: written by src/runtime/world/model_footing.gd:stand_back (a model seated in a knob) and src/runtime/world/building_front.gd:keep_opening (called by stand() for bake-stood fronts and record_opening() for layout-footprint fronts; no record where its door is in the middle and outside the walk's reach, where its place lies outside the room, or for a layout-footprint front with no real door or mouth whose face is not inside the walk's reach and whose face's window.at does not lie at the drawn door (SidePieces.window_spot()): its walk keeps way.window_at; and none where the drawn door lies at or past the side's corner, which is no door to walk beside: the walk keeps the side's own opening, SidePieces.opened_door()). It holds only while the space is built; else the reader takes way.window_at. The bake form (the bake writes the face's opening from the drawn final place) is not made",
+   "record": "the meta `drawn_opening` (ModelFooting.DRAWN_OPENING) {room, side, at: the room's own units} on the drawer's space root, never shipped: written by src/runtime/world/model_footing.gd:stand_back (a model seated in a knob) and src/runtime/world/building_front.gd:keep_opening (called by stand() for bake-stood fronts and record_opening() for layout-footprint fronts and for a cave's or door's model stood at its side (ModelFooting.AT_SIDE, kinds ModelFooting.INSET_ICONS) whose door is not in the side's middle, an inset's door being its opening's middle, not its box's, and a model with a door leaf's the leaf's middle (PortalIcon.DOOR_LEAF_MIDDLE: the front face's leaves as data/model_doors.json names them, measured on the placed mesh), where such a model stood at its side is recorded too; no record where its door is in the middle and outside the walk's reach, where its place lies outside the room, or for a layout-footprint front with no real door or mouth whose face is not inside the walk's reach and whose face's window.at does not lie at the drawn door (SidePieces.window_spot()): its walk keeps way.window_at; and none where the drawn door lies at or past the side's corner, which is no door to walk beside: the walk keeps the side's own opening, SidePieces.opened_door()). It holds only while the space is built; else the reader (walker.gd:way_opening, asked by the walk out, the arrival and crossing_door()) takes way.house_front, and where there is none way.window_at; at a hidden way not yet found it takes neither record nor front, except for the player's own arrival (walker.gd:own_opening), who came through it. The bake form (the bake writes the face's opening from the drawn final place) is not made",
    "readers": [
     "src/runtime/app/walker.gd"
    ],
@@ -11455,8 +11456,28 @@
     "tests/way_models_walk_smoke.gd",
     "tests/knob_seat_smoke.gd"
    ],
-   "drawn_check": "tests/way_models_walk_smoke.gd: on every front stood by the bake or placed by the layout footprint, the walk out ends along the side at the drawn door (a bake-stood front, a real door or mouth, or a face inside the walk's reach) or else at its face's baked window.at, or, where the drawn door lies past the side's corner and its face past the side line, at the side's own opening, accepted only where the side draws one there (a gap between its pieces, or a way object's gate) with the figure's width clear, each such front printed by name (front exempt:), never past its wall or outside its room, and the arrival spot and the point the doorway reads (crossing_door()) lie at it. No such front's walk takes a point from doorways() in that test (it counts them: 0), so on a front the doorway is checked at what it reads, not on a walk",
+   "drawn_check": "tests/way_models_walk_smoke.gd: on every front stood by the bake, placed by the layout footprint or stood at its side as a cave's or door's mouth, the walk out ends along the side at the drawn door (a bake-stood front, a real door or mouth, or a face inside the walk's reach) or else at its face's baked window.at, or, where the drawn door lies past the side's corner and its face past the side line, at the side's own opening, accepted only where the side draws one there (a gap between its pieces, or a way object's gate) with the figure's width clear, each such front printed by name (front exempt:) and refused unless it is one of the two seen and accepted (the smoke's SEEN), never past its wall or outside its room, and the arrival spot and the point the doorway reads (crossing_door()) lie at it. No such front's walk takes a point from doorways() in that test (it counts them: 0), so on a front the doorway is checked at what it reads, not on a walk",
    "ticket": "FIX.1740",
+   "state": "settled"
+  },
+  {
+   "id": "way.house_front",
+   "sees": "where a house stands inside its room before a side's window and no drawer wrote where it drew the opening, the walk out, the arrival and the doorway of a walk between two spaces stop at the house's front, not behind it at the window; a hidden way tells nothing about others before it is found, while the player's own arrival, who came through it, stops at the front",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/walker.gd:footprint_front",
+   "record": "data/world layout frames: the fronting space's inner footprint (src/shared/map/space_claims_read.gd:inner_footprint)",
+   "readers": [
+    "src/runtime/app/walker.gd:own_opening",
+    "tools/model_door_check.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/house_door_point_smoke.gd",
+    "tests/model_door_passage_smoke.gd"
+   ],
+   "drawn_check": "tests/house_door_point_smoke.gd: on every side with an inner footprint others never stop behind the house's front, the player arrives his step before them, and an unfound hidden way stops where a side without a way does",
+   "ticket": "FIX.935",
    "state": "settled"
   },
   {
@@ -14643,7 +14664,7 @@
   },
   {
    "id": "house.closed_bays",
-   "sees": "what stands in a wall of kit pieces over a hidden way the player does not know, in a house under a roof of the kit: no doorway and no half panel, but the whole bay that stands beside them on each side, once more, with its lining. A side too short for a whole bay beside its door takes its half panels' whole piece: the first of the kit's `front` bays where it looks at the open, else the plain wall. So the bays stand where the side step lays those of a side without a way",
+   "sees": "what stands in a wall of kit pieces over a hidden way the player does not know, in a wall that is one piece (house.side_concealed): no doorway and no half panel, but on each side one whole bay with its lining, where the bay beside them stands. Where the bay beside is the first of the kit's `front` bays, the bake laid a front there (side_kits.record(), whose flag no record keeps: the bay itself tells it, whatever the sky of the rooms the side's key names), so that bay goes on; else it is the kit's plain wall, never a second copy of a detail bay, which would stand out as a pair. Which detail bay the side step would draw for a side without a way is not known here (bake/side_pieces/side_kits.py file_of() draws it by chance per side and bay), so none is drawn. A side too short for a whole bay beside its door takes its half panels' whole piece: the first of the kit's `front` bays where it looks at the open, else the plain wall. So the bays stand where the side step lays those of a side without a way",
    "stage": "6 game",
    "owner": "src/runtime/world/closed_bays.gd:over",
    "record": "none stored; made from the side's own pieces (data/world/side_pieces.bin kit batches), its doorway's mesh (`entrances`) and data/props/wall_kits.json `front`",
@@ -14719,10 +14740,10 @@
   },
   {
    "id": "house.side_concealed",
-   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, a room of a house model, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); so does the kit wall between a built room and a cave shell's room (side.rock_wall); any other wall keeps its cover. Props keep clear of the door in every state (FIX.1284)",
+   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, a room of a house model, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); so does the kit wall between a built room and a cave shell's room (side.rock_wall); so does a wall that is laid round a way WayObject draws where a face has its own kit cover in the kit's doorway (frame `kit_doorway`, HouseDoor.own_cover_in_doorway()). All of these are one piece: seen from the other face, the way is drawn on both sides although its name, exits, labels and paths stay silent until found. A wall none of these names, or one with no wall laid (HouseDoor.wall_laid()), keeps its cover. Props keep clear of the door in every state (FIX.1284)",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:side_concealed",
-   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall that a planned house, or a house under a fitting roof of the kit (data/house_kit/elven_roofs.json), really lays",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall that is really laid and that a house, a cave shell's kit wall or our own cover in the kit's doorway makes whole (HouseDoor.in_whole_wall())",
    "readers": [
     "src/shared/map/map_catalogue.gd",
     "src/shared/map/way_records.gd",
@@ -14742,7 +14763,8 @@
    "forbid": [],
    "guards": [
     "tests/hidden_house_side_smoke.gd",
-    "tests/closed_bays_smoke.gd"
+    "tests/closed_bays_smoke.gd",
+    "tests/way_object_rows_smoke.gd"
    ],
    "drawn_check": "tests/hidden_house_side_smoke.gd (the pieces of a hidden side are those of the same house without the way, and with the way found those of Discovery off)",
    "ticket": "FIX.1503 (ADR 0504)",

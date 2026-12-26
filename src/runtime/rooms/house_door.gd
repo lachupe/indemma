@@ -27,16 +27,29 @@ static func known_face(catalogue: MapCatalogue, room: String, direction: String)
 static func house_on(layout: MapLayout, id: String) -> bool:
 	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id) or SpaceRead.house_model(layout, layout.space_of(id))
 
-static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+static func in_whole_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
 	if catalogue == null or catalogue.layout == null:
 		return false
 	var layout := catalogue.layout
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
-		if layout.frame_of(id) == layout.frame_of(room) and (house_on(layout, id) or rock_wall_on(catalogue, id, Grid.SIDES.find(TypedRead.text(face, "dir")))) \
-				and wall_laid(catalogue, TypedRead.text(row, "key"), id, Grid.SIDES.find(TypedRead.text(face, "dir"))):
+		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
+		var by_kit: bool = TypedRead.text(row, "drawer") == WayObject.DRAWER and own_cover_in_doorway(catalogue, face)
+		if layout.frame_of(id) == layout.frame_of(room) and (house_on(layout, id) or rock_wall_on(catalogue, id, side) or by_kit) \
+				and wall_laid(catalogue, TypedRead.text(row, "key"), id, side):
 			return true
 	return false
+
+static func own_cover_in_doorway(catalogue: MapCatalogue, face: Dictionary) -> bool:
+	if TypedRead.text(TypedRead.dict(face, "cover"), "of") != "kit":
+		return false
+	var edges := BakedEdges.of(catalogue)
+	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
+	if pieces == null:
+		return false
+	var key := pieces.key_of(edges, TypedRead.text(face, "room"), Grid.SIDES.find(TypedRead.text(face, "dir")))
+	var entrance := TypedRead.arr(pieces.entrances, key)
+	return entrance.size() > 4 and TypedRead.text(TypedRead.dict_of(entrance[4]), "frame") == "kit_doorway"
 
 static func rock_wall_on(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var edges := BakedEdges.of(catalogue)
@@ -64,7 +77,7 @@ static func laid_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String
 	return pieces.wall_spans(pieces.wall_layout(edge)) if course.is_empty() else TypedRead.arr(course, "spans")
 
 static func walled_up(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
-	return catalogue != null and catalogue.side_concealed(row) and in_house_wall(catalogue, row, room)
+	return catalogue != null and catalogue.side_concealed(row) and in_whole_wall(catalogue, row, room)
 
 static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, side: String) -> Transform3D:
 	var opening := outside * WayObject.window_transform(face)

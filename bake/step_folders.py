@@ -931,6 +931,32 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
     return seen
 
 
+SANDBOX_BASE = ("--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev")
+STEP_SANDBOX_EXTRA = ("--tmpfs", "/dev/shm")
+SANDBOX_PROBE_TIMEOUT = 15
+
+
+def sandbox_reason(extra=STEP_SANDBOX_EXTRA):
+    bwrap = shutil.which("bwrap")
+    if not bwrap:
+        return "bwrap is not on PATH"
+    try:
+        tried = subprocess.run(
+            [bwrap, *SANDBOX_BASE, *extra, "--", sys.executable, "-c", ""],
+            capture_output=True, text=True, timeout=SANDBOX_PROBE_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        return "bwrap timed out after %d s" % SANDBOX_PROBE_TIMEOUT
+    if tried.returncode:
+        why = " ".join(tried.stderr.split()) or ("exit %d" % tried.returncode)
+        return "bwrap cannot start namespaces: %s" % why
+    return ""
+
+
+def sandbox_available(extra=STEP_SANDBOX_EXTRA):
+    return not sandbox_reason(extra)
+
+
 def isolated(tag, work, command, code=None, env=None):
     """`command` wrapped in `bwrap`: filesystem read-only, fresh tmpfs for the system temp dir and XDG_RUNTIME_DIR, the checkout's parent
     hidden except the checkout and declared sources (map, Arda, store), `<work>` hidden except `<work>/<tag>/` (`in/` read-only from its
@@ -948,7 +974,7 @@ def isolated(tag, work, command, code=None, env=None):
     tmp = os.path.join(base, "tmp")
     world_real = os.path.realpath(WORLD)
     sys_tmp = os.path.realpath(os.path.join(os.sep, "tmp"))
-    args = [bwrap, "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/dev/shm", "--tmpfs", sys_tmp]
+    args = [bwrap, *SANDBOX_BASE, *STEP_SANDBOX_EXTRA, "--tmpfs", sys_tmp]
     runtime = env.get("XDG_RUNTIME_DIR")
     if runtime:
         args += ["--perms", "0700", "--tmpfs", os.path.realpath(runtime)]
