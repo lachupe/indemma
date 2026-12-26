@@ -22,16 +22,20 @@ assignment: {"session": "fe32b205-4b57-4341-aefa-1056c65ffa0d", "name": "shader 
 
 Request: the user, 2026-12-26: "Again, shaders are not compiled. I just left blue mountains and went outside." and "Ignore the
 ram issue, all the locking happens when the shaders compile". They then chose to have all three causes fixed; this is the first.
-Outcome: the whole pipeline cache file is not rewritten in ordinary play. One rule on every adapter: saves in chunks of 64 MB
-while a start lasts, none during play, one save at the quit and only when pipelines were made since the last save.
-A crash or a kill may lose the pipelines made since the last save; that is accepted.
+Outcome: the whole pipeline cache file is not rewritten in play. One rule on every adapter: saves in chunks of 64 MB while
+the world is held, one save before a held start shows the world, none after that, and one at the quit when pipelines were
+asked for since the last confirmed save. A crash or a kill loses the pipelines made since the world was shown, and a stamp
+that a warm tail or a warm start still owes; that is accepted.
 Constraints: ADR 0478 (the stamp only over a saved cache, FIX.1009), FIX.190 (a whole cache file at the quit).
 
 ## Acceptance
 
-- After the start settles the engine's save chunk is never reached, so entering a new place rewrites nothing.
-- A quit after pipelines were made asks the engine for one save; a quit with none made asks for none.
-- The cache file is whole after the quit.
+- Once the world is shown the engine's save chunk is never reached, whether or not the start has settled.
+- A held start saves once before the world is shown; no save is asked for between that and the quit.
+- A save counts only when the file changed and is whole; an unconfirmed one writes no stamp and no "saved" line. A save
+  that starts late is waited for.
+- A quit with no pipeline asked for since the last confirmed save asks for none and waits for nothing.
+- A quit with no map loaded waits for nothing.
 
 ## Validation
 
@@ -43,7 +47,18 @@ Proved on the laptop 2026-12-26, 12:38:42-12:39:01 (Mobile, Intel): four full re
 3.4 s, resident memory down 1.2 GB. Not separated: the lock, the disk and the eviction.
 Cause: the project's save chunk of 0.25 MB came back once the start settled.
 
+Review of 1b47d51833 (2026-12-26, hold): F1-F7 and F9 fixed, F8 stated in world-streaming.md. Limits left:
+- A held start is longer by about 15-20 s on the laptop (10 s wait for a save in flight, then the write; estimated, not measured).
+- The engine exposes no sign that the cache grew, and its pipeline counts include cache hits. A quit after a map load with
+  nothing new therefore waits up to 10 s for a write that does not come; the window is already minimised. F3 is met only
+  for a quit with no pipeline asked since the last confirmed save.
+- A save the engine skips because another runs is covered by the 10 s wait before the ask, not by a proof.
+- FIX.1830 (fix/agy-e-batch @ 29505615b4) lands first. One textual conflict, in pipeline_cache_seal.gd's constants: keep
+  its VULKAN_MAGIC and VULKAN_HEADER_BYTES from QuitExit and this branch's QUIET_MS = 10000.
+- Unverified until a live run: that the new pipeline of the held save adds a cache entry on Intel, and that the file is
+  accepted by the next start.
+
 ## Handoff / resume
 
 Updated: 2026-12-26
-Next action: implementation.
+Next action: green smokes on the test machine, then re-review and the two-start run.
