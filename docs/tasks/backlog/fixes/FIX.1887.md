@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No house roof stands over the cave hollow of the six rooms, seen from the room and from a neighbour"}
+topic_plan: "self"
+fast_check: "tests/test_edges_houses.py: a room the shell draws is no building; a stated building is"
+deep_check: "tools/quick_gate.sh --landing, then the shipped layout after the bake holds no building for a shell room"
 ---
 
 # FIX.1887 — Six rooms the cave shell draws are also buildings with a house roof (120746, 7593, 112597, 98628, 17282, 110128)
