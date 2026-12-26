@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "the next bake makes the planes tiles and their windows in one shared pool, faster than step 5's former tiles"}
 topic_plan: "self"
 fast_check: "tests/test_planes_tiles.py, tests/test_planes_keep.py, tests/test_piece_runner.py"
 deep_check: "next bake that runs step 5"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/199-planes-windows-1225@6be093dfba"
+worktree: "mume3d-bake199"
+stage_note: "waits for the coordinator, needs a bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake199", "branch": "perf/199-planes-windows-1225@6be093dfba", "started": "2026-12-26T00:17:55Z"}
 ---
 
 # BAKE.199 — Planes tiles: 3 of 12 threads at a charge of 1,700 MB, while the processes that make their windows are charged to nobody
