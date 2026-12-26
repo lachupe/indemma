@@ -104,3 +104,7 @@ Capture rooms: 118675
 ## User decision, 2026-12-25
 
 Asked whether the repaired wall pieces may go in, with 1681-before-after.png: "Yes, let them in. look better".
+
+## 26 December
+
+FIX.1922 is the same cause at more places; its branch fix/1922-wall-gaps-1226 carries this cure and the low copies. Models are installed with the next joint branch.
