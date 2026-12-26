@@ -16,7 +16,7 @@ from tools.house_lab import lorien_rooms, part_mesh  # noqa: E402
 from tools.house_lab.rivendell_landmarks import write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
-LOW, MIDDLE, RAIL, BOLE = 0.25, 2.2, 7.6, 4.0
+LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
 LADDER, HALL = (6.2, 6.1), (7.0, 6.2)
 OUT = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 
@@ -88,6 +88,11 @@ class LorienRooms(unittest.TestCase):
                 spots = self.placed(line)[:, :2]
                 if "stands" in flet:
                     self.assertLess(((spots / np.array(HALL)) ** 2).sum(axis=1).max(), 1.0, room)
+                    continue
+                if line["pieces"][0] == "lorien_rope_span":
+                    way = next(side for side, ahead in OUT.items() if np.dot(line["at"], ahead) > 1.0)
+                    self.assertRegex(blocks[room], rf"(?m)^exit {way}$")
+                    self.assertLess(np.abs(spots @ np.array(OUT[way][::-1])).max(), OPENING, room)
                     continue
                 self.assertLess(np.abs(spots).max(), RAIL, (room, line["pieces"]))
                 self.assertFalse(np.any((spots[:, 0] > LADDER[0]) & (spots[:, 1] > LADDER[1])), (room, line["pieces"]))

@@ -40,7 +40,7 @@ LAID = {"21954": "stretches across the deep, shadowed fosse in a graceful arch .
 STANDS = {"22021": "hall-celeborn"}
 CHIMES = {"22015": "west"}
 DRAPES = {"22017": True}
-DIVIDERS = {"22035": True}
+DIVIDERS = {"22032": True, "22035": True}
 TREES = (((422.5, -142.5), 1.0, 200.0, True), ((423.5, -143.5), 1.0, 75.0, False), ((423.5, -139.5), 0.95, 310.0, False),
          ((421.5, -139.5), 0.95, 20.0, False), ((425.5, -139.5), 0.95, 140.0, False), ((426.5, -143.5), 0.95, 260.0, False))
 ROAD = (25.0, 29.0)
