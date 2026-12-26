@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and count
+
+Found with FIX.1922 (same fault as FIX.1681): wallkits/orcish/gate has 1348 of 7034 triangles wound inside out; the shader culls back faces. Offline slit positions 95, after tools/meshy_kit/turn_blocks.py 9. 75 edges draw it. Not seen in the engine yet. The user's yes on FIX.1681 covered the mannish panels only: show a before/after picture. Notes: storage/topics/bugfixing-1224b/1922-findings.md.
