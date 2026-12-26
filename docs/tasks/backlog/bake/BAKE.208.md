@@ -15,36 +15,24 @@ deep_check: "Compare shipped height grid, manifest and log values, measure extre
 # BAKE.208 — Reduce coarse heights for the world manifest without sorting the whole grid
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request in Performance, 2026-12-26, on AGY height calculation: “How does NumPy does it? Anyways, implement. Look for similar application in the slowest bake steps”.
+Outcome: replace the full coarse grid sort in bake/world_bake.py with NumPy reductions on the existing float32 conversion. The audit of other stages is separate.
+Owner: bake/world_bake.py write_stage publishes extrema from bake/shared/world_io.py derived_coarse. No new fact or writer.
+Constraints: bake rules 3.4, 5.3 and 7.5. Preserve source shape and dtype, the existing room_land interface and both rounding policies.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Match the old stable sorted endpoints including tied signed zero on finite height grids. Keep log and metadata values identical.
+- Avoid sorting and avoid creating a second full Python list. Benchmark the same actual grid before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run tests/test_world_bake.py including synthetic equivalence and compare the shipped grid. Measure conversion and extrema separately. No trial bake. Verify generated outputs in the coordinator package.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The AGY review identified sorting to find two values. See docs/plan/performance-track.md for the isolated timing.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: implement and review the measurement.
