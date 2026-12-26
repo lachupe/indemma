@@ -54,7 +54,9 @@ def _middles(box, plates, doc, exits):
     return out
 
 
-def _kept_middle(i, j, box, middles):
+def _kept_middle(i, j, box, middles, ways=()):
+    """Whether the back stops at (i, j): a dry room's middle, or the line of one of its exits. Beside an open way into the water (ways:
+    bank_ways.open_ways()) that line keeps only the way's own width: the land from there to the full bank is the bank's end and gets its back."""
     from bake.water import water_bake as W
     cell = (int(round((i + 0.5) / W.FINE - 0.5 + box["west"])), int(round(box["north"] + 0.5 - (j + 0.5) / W.FINE)))
     if cell not in middles:
@@ -62,7 +64,9 @@ def _kept_middle(i, j, box, middles):
     (ci, cj), lines = middles[cell]
     if np.hypot(i - ci, j - cj) * W.UNIT <= W.CLOSED_HOLD_DISC:
         return True
-    return bool(lines) and bool(W._near_segments(np.float64(i), np.float64(j), lines, W.water_verdict.CHANNEL_HALF / W.UNIT))
+    if not lines or not W._near_segments(np.float64(i), np.float64(j), lines, W.water_verdict.CHANNEL_HALF / W.UNIT):
+        return False
+    return not 0.0 < float(bank_ways.share(i, j, ways, box)) < 1.0
 
 
 def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None):
@@ -108,7 +112,7 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None)
                         break
                     if not stand[j, i] or (wet is not None and wet[j, i]) or (keep is not None and keep[j, i]):
                         break
-                    if _kept_middle(i, j, box, middles):
+                    if _kept_middle(i, j, box, middles, doc.get("open_ways")):
                         middle = under
                         break
                     path.append((j, i))
