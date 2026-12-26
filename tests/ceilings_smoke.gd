@@ -182,6 +182,35 @@ func run() -> void:
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.TIMBER, "", false), "", "Boards have no stone picture")
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.VAULT, "", true), "", "nor a dome")
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.VAULT, "plain_masonry", false), "stone", "and plain masonry has it")
+	var slate_map := MapCatalogue.new()
+	var slate_overlay := MapOverlay.new()
+	for id: String in ["1", "2", "3", "4"]:
+		slate_map.index_room(room(id, "INDOORS", "A plain chamber.", "NO_SUNDEATH", [int(id) * 3, 0, 0]))
+	slate_overlay.set_room_entry("1", {"materials": {"culture": "silvan", "roof": "stone", "roof_stone": "dark_slate", "how": {"roof": "named", "culture": "stated"}}})
+	slate_overlay.set_room_entry("2", {"materials": {"culture": "silvan", "roof": "stone", "roof_stone": "slate", "how": {"roof": "named", "culture": "stated"}}})
+	slate_overlay.set_room_entry("3", {"materials": {"culture": "elven", "roof": "stone", "how": {"roof": "named", "culture": "stated"}}})
+	slate_overlay.set_room_entry("4", {"materials": {"culture": "silvan", "roof": "stone", "how": {"roof": "desc", "culture": "stated"}}})
+	slate_map.set_meta(PlacePeople.HELD, {"rooms": {"1": ["silvan", "room reading"], "2": ["silvan", "room reading"], "3": ["elven", "room reading"], "4": ["silvan", "room reading"]}})
+	bake_made_up(slate_map, slate_overlay)
+	var slate_view := MapRoomView.new()
+	for each: Array in [["1", "dark_slate"], ["2", "slate_slab"], ["3", "pale_ashlar"], ["4", "white_plaster"]]:
+		slate_view.id = str(each[0])
+		check_eq(RoomCeiling.stone_picture(slate_view, slate_map, slate_overlay, RoomCeiling.VAULT, "", false), str(each[1]),
+			"A named stone roof picks '%s' for room %s" % [each[1], each[0]])
+	slate_view.free()
+	for mat_name: String in ["slate_slab", "dark_slate"]:
+		check(HouseScans.material_layer(mat_name) >= 0 and not HouseScans.scan_values(mat_name).is_empty(),
+			"The slate ceiling picture '%s' is a material the house scans hold" % mat_name)
+		check_eq(RoomCeiling.picture_coat(mat_name), 0.0, "The slate ceiling picture '%s' is uncoated so pale walls never wash it out" % mat_name)
+	var dark_tint: Color = HouseScans.scan_values("dark_slate")["tint"]
+	var slate_tint: Color = HouseScans.scan_values("slate_slab")["tint"]
+	var stone_tint: Color = HouseScans.scan_values("stone")["tint"]
+	check(dark_tint.get_luminance() < slate_tint.get_luminance() and slate_tint.get_luminance() < stone_tint.get_luminance(),
+		"Dark slate is darker than slate and slate darker than pale stone")
+	check(OverlaySchema.valid_materials({"roof": "stone", "roof_stone": "slate", "how": {"roof": "named"}})
+		and OverlaySchema.valid_materials({"roof": "stone", "roof_stone": "dark_slate", "how": {"roof": "named"}})
+		and not OverlaySchema.valid_materials({"roof": "stone", "roof_stone": "obsidian", "how": {"roof": "named"}}),
+		"OverlaySchema accepts the closed roof_stone values only")
 	seen_room.free()
 	check(RoomCeiling.dwarven_made("dwarven", "") and RoomCeiling.dwarven_made("", "dwarven_cut"), "A room of the dwarven people, or with a dwarven kit and no people stated, is dwarven-made")
 	check(not RoomCeiling.dwarven_made("mannish", "dwarven_cut") and not RoomCeiling.dwarven_made("elven", ""), "and a room of another people stated is not, whatever its kit")
@@ -427,9 +456,12 @@ func run() -> void:
 				elven_view.free()
 				if not layer.is_empty():
 					elven_pictures += 1
+					var resolved_mats: Variant = visuals.resolve(world, id).get("materials")
 					var cut: bool = stone_named(visuals.resolve(world, id))
+					var expected_stone: String = TypedRead.text(TypedRead.dict(TypedRead.dict(JsonFile.fixed(RoomCeiling.CEILINGS), "stone_picture"), "stones"), RoomCeiling.roof_stone(resolved_mats))
+					var wanted_layer: String = expected_stone if not expected_stone.is_empty() else ("pale_ashlar" if cut else "white_plaster")
 					(dressed_ids if cut else plaster_ids).append(id)
-					if layer != ("pale_ashlar" if cut else "white_plaster"):
+					if layer != wanted_layer:
 						rough_elven.append(id)
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
 				var drawn_under: String = SkyRule.on(world, visuals).look_sky(id)
@@ -442,14 +474,17 @@ func run() -> void:
 		print("Elven and silvan stone rooms: %d with a pale layer, %d whose words name stone overhead, %d with the wrong layer" % [elven_pictures, dressed_ids.size(), rough_elven.size()])
 		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, or pale dressed stone where its words name stone overhead, never the rough stone or rubble: %d rooms, %d wrong %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
 		var named_drawn: Dictionary = {}
-		for id: String in dressed_ids + ["8071", "13343", "13355", "13387", "17870", "110118", "111188", "113476", "119800", "119841"] as Array[String]:
+		for id: String in dressed_ids + ["8071", "13343", "13355", "13387", "17870", "102075", "110118", "111188", "113476", "119778", "119779", "119800", "119841"] as Array[String]:
 			var drawn_view := MapRoomView.new()
 			drawn_view.begin_build(world, visuals, id)
 			named_drawn[id] = str(RoomCeiling.plan_for(drawn_view, world, visuals).get("picture", ""))
 			drawn_view.free()
 		print("Stone named overhead, what is drawn: %s" % named_drawn)
-		for id: String in ["8071", "13343", "13355", "17870", "110118", "111188", "113476", "119800", "119841"]:
+		for id: String in ["8071", "13343", "13355", "17870", "110118", "111188", "113476", "119841"]:
 			check_eq(named_drawn[id], "pale_ashlar", "Room %s names stone overhead and draws it dressed" % id)
+		for id: String in ["102075", "119778", "119779"]:
+			check_eq(named_drawn[id], "dark_slate", "Room %s names black slate overhead and draws dark slate" % id)
+		check_eq(named_drawn["119800"], "slate_slab", "Room 119800 names slate overhead and draws slate")
 		check_eq(named_drawn["13387"], "white_plaster", "Room 13387 names granite walls only and keeps the plaster")
 		var sampled: Array[String] = []
 		for named: String in ["108331", "1832"]:
@@ -1115,10 +1150,10 @@ func lay_roof_record(world: MapCatalogue, visuals: MapOverlay) -> void:
 	var baked: Callable = visuals.looks
 	for id: String in world.room_table.ids():
 		var told: Variant = baked.call(id)
-		if told is Dictionary and stone_named(told as Dictionary):
-			print("Roof record: the baked looks carry the named basis, nothing is laid over them")
+		if told is Dictionary and not RoomCeiling.roof_stone(TypedRead.dict(told as Dictionary, "materials")).is_empty():
+			print("Roof record: the baked looks carry the named basis and roof stone, nothing is laid over them")
 			return
-	print("Roof record: the baked looks predate the named basis, the committed record is laid over them")
+	print("Roof record: the baked looks predate the roof stone record, the committed record is laid over them")
 	visuals.looks = func(id: String) -> Variant:
 		var look: Variant = baked.call(id)
 		var entry: Dictionary = TypedRead.dict(record.data["rooms"], id)

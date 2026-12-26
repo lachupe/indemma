@@ -76,6 +76,7 @@ MATERIAL_CULTURES = ("dwarven", "numenorean", "elven", "silvan", "mannish", "dun
 MATERIAL_STATES = ("ruined", "forgotten", "abandoned", "neglected", "worn", "defiled")
 MATERIAL_BASES = ("stated", "implied", "lore", "desc", "building", "region", "road", "named")
 MATERIAL_ROOFS = ("timber", "stone")
+MATERIAL_ROOF_STONES = ("slate", "dark_slate")
 FLOOR_LOOKS = ("grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels")
 ENVIRONMENTS = ("interior", "outdoor")
 SKY_NAMES = ("open", "roofed", "underground")
@@ -631,7 +632,7 @@ def valid_materials(value):
     if not isinstance(value, dict):
         return False
     lists = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES, "culture": MATERIAL_CULTURES,
-             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "floor_look": FLOOR_LOOKS}
+             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_look": FLOOR_LOOKS}
     for part, said in value.items():
         if part in lists:
             if not among(said, lists[part]):

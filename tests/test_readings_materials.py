@@ -358,7 +358,8 @@ class Shipped(unittest.TestCase):
             rooms = json.load(f)['rooms']
         self.assertTrue(rooms)
         allowed = {'walls': rm.WALLS, 'floor': rm.FLOORS, 'culture': rm.CULTURES, 'state': rm.STATES,
-                   'family': ('natural', 'worked'), 'tone': tuple(k for k, _ in rm.TONES), 'roof': rm.ROOFS}
+                   'family': ('natural', 'worked'), 'tone': tuple(k for k, _ in rm.TONES), 'roof': rm.ROOFS,
+                   'roof_stone': rm.ROOF_STONES}
         for key, entry in rooms.items():
             self.assertEqual(set(entry), {'materials'}, key)
             m = entry['materials']
@@ -466,6 +467,39 @@ class Roofs(unittest.TestCase):
         }
         roofs = rm.roof_plan(mm, {}, {})
         self.assertEqual([k for k in mm if roofs.get(k, ('', ''))[1] == 'named'], [])
+
+    def test_roof_stone_slate_overhead(self):
+        mm = {
+            1: room(desc='The pillars come to an end at the ceiling, adding support to the large sheet of black slate.'),
+            2: room(desc='The ceiling is made of another massive sheet of black slate, similar to the material used for the floor.'),
+            3: room(desc='A huge piece of slate forms the ceiling.'),
+            4: room(desc='Four slender pillars keep a black sheet of slate, used as the ceiling, in its place.'),
+            5: room(desc='The ceiling and walls of this room are covered in a shimmering white stone of unknown origin.'),
+            6: room(desc='Large hand blown glass chandeliers hang along the granite ceiling.'),
+            7: room(desc='In a dark chamber, a huge piece of slate forms the ceiling.'),
+            8: room(desc='Large slabs of slate have fallen from the ceiling, forming jagged piles.'),
+        }
+        rooms, _ = rm.plan(mm, {'k:%d' % i: i for i in mm}, {})
+        def stone_of(i):
+            return rooms.get('k:%d' % i, {}).get('materials', {}).get('roof_stone')
+        def basis_of(i):
+            return rooms.get('k:%d' % i, {}).get('materials', {}).get('how', {}).get('roof')
+        self.assertEqual({k: (basis_of(k), stone_of(k)) for k in mm}, {
+            1: ('named', 'dark_slate'),
+            2: ('named', 'dark_slate'),
+            3: ('named', 'slate'),
+            4: ('named', 'dark_slate'),
+            5: ('named', None),
+            6: ('named', None),
+            7: ('named', 'slate'),
+            8: (None, None),
+        })
+
+    def test_roof_stone_valid_materials(self):
+        from bake.layout_py import overlay_check
+        for stone in ('slate', 'dark_slate'):
+            self.assertTrue(overlay_check.valid_materials({'roof': 'stone', 'roof_stone': stone, 'how': {'roof': 'named'}}))
+        self.assertFalse(overlay_check.valid_materials({'roof': 'stone', 'roof_stone': 'obsidian', 'how': {'roof': 'named'}}))
 
     def test_reading_row(self):
         mm = {1: room(desc='A plain room.')}
