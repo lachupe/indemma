@@ -72,6 +72,7 @@ DECIDED_WHY = ('crowd', 'loose', 'system', 'skip', 'reread', 'none',
                'placement',
                'merged',
                'doorway_elsewhere',
+               'no_arch',
                'no_wall',
                'over_limit',
                'unregistered')
@@ -89,6 +90,7 @@ def outcome(name):
 
 
 NEAR = 100
+ARCH_STATED = re.compile(r'\b(?:arch(?:es|ed|way|ways)?|arcades?|gateways?)\b', re.I)
 NAMES = {
     'ruins': r'ruin|crumbl|collapsed|foundations|remains',
     'graves': r'grave|tomb|barrow|burial|headstone|cemetery|graveyard',
@@ -542,6 +544,11 @@ def ceiling_roots(p):
     return bool(ROOT_ROOF.search(text) and not ROOT_FLOOR.search(text))
 
 
+def arch_stated(category, p, quote):
+    named_as = p.get('kind' if category == 'exit' else 'what', '')
+    return ARCH_STATED.search('%s %s' % (named_as, quote)) is not None
+
+
 def item_name(kind, look, suffix):
     return kind + (':' + look if look else '') + ('@' + suffix if suffix else '')
 
@@ -809,6 +816,9 @@ class Baker:
         if not self.placement_allowed(ctx, kind, record=at):
             return
         doorway = builder == 'opening'
+        if doorway and kind == 'archway' and not arch_stated(category, p, quote):
+            decide('no_arch')
+            return
         if doorway:
             suffix = side if category == 'exit' else where_of(p.get('where', ''), True)[0]
             how = 'the exit' if category == 'exit' else 'a side'
