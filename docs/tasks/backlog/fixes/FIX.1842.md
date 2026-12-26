@@ -81,3 +81,7 @@ The three examples read on the kept bake and the room words. 71268 and 8777 stan
 - remaining: Lands as a part, the ticket stays open. 78 rooms of the kept bake still under water by more than 0.3; the 5h passes and the stream at 118771/118814 (FIX.1845, after 1225k); empty-cell banks (FIX.1890); 11 rooms given up to uphill water (FIX.1895); 30 yield rows in 27 rooms; two new water-fin points at the ford 14004/13998. The re-solve differs from the bake's own in 235 rooms by over 0.05, not proven why: count again after the next bake. No test for the hand-overs at fine_stage.py, world_bake.py (silent) and planes_faces_stage.py (bounds).
 - source: reviewer's report to the building session, 2026-12-26; <storage>/bugfix-1226/1842-findings.md
 - recorded_by: a7ee910a-777f-44de-a4ca-93f747924e99
+
+## Part ready to land, 2026-12-26
+
+Branch claude/fix-1845-1842-river-banks-fed486 @ 30a827fde658693eb3f8d7c9015cf0d688aca2cf, no Fixes line, the ticket stays open. The bank round of the plane solve: 25 rooms of the kept bake come out from under water, none go under, no new steep exit, no newly broken order or bound; blades 1451 to 1453 and water fins 88 to 90 on three sample areas. Gate --landing passed on that SHA; needs a bake (plane solve and after). Count the rooms again after it.
