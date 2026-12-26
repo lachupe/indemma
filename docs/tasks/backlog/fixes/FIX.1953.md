@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-26
+
+Left over from FIX.1943 (review-independent-35.md point 4); pictures storage/topics/bugfixing-1224b/seen-1943/all.png. Colour and light of the face not looked into.
