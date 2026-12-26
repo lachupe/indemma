@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-26
+
+Child of PERF.50. From the laptop run of 2026-12-26 at 7f443584cd: all 20 walk steps held the main thread over 100 ms (median 156 ms); before.other 981 of 3455 ms is unattributed. Findings: <storage>/topics/performance-check-1226/walk-worker.md.
