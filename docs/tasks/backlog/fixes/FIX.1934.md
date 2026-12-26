@@ -6,7 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/guide_smoke.gd verifies palette setting row below stays in sync with PaletteCard previews"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tests/guide_smoke.gd and tests/test_guide_keys.py"
+deep_check: "rented.sh gate --landing --add-test=guide_smoke.gd"
 ---
 
 # FIX.1934 — Guide: make palette selector choice obvious with prompt text and selected option row below
