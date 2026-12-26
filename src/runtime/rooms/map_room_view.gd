@@ -712,6 +712,18 @@ static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: D
 			blind.append(opening)
 	return found
 
+static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
+	var step: Dictionary = {"rise": 0.0}
+	if SidePieces.drawer_of(catalogue, id, side) != "bake":
+		return step
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	if not SidePieces.of(ways).door_stands(ways, id, side):
+		return step
+	var blind: Array[Vector3] = []
+	step["openings"] = own_openings(catalogue, id, side, step, blind)
+	step["blind"] = blind
+	return step
+
 static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdges, id: String, across: String, side: int, window: Dictionary) -> float:
 	var mine: Vector2 = layout.rect_of(id).get_center()
 	var back: int = side if across == id else (side + 2) % 4

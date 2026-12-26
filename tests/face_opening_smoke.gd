@@ -89,10 +89,9 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if not bool(step.get("face", false)):
 				if leads_away(catalogue, id, side):
 					level.append("%s %s" % [id, Grid.SIDES[side]])
-				if SidePieces.drawer_of(catalogue, id, side) == "bake":
-					for opening: Vector3 in MapRoomView.own_openings(catalogue, id, side, {"rise": 0.0}):
-						gated += 1
-						(doorways.get_or_add(id, []) as Array).append([side, opening])
+				for opening: Vector3 in MapRoomView.level_step(catalogue, id, side).get("openings", [] as Array[Vector3]):
+					gated += 1
+					(doorways.get_or_add(id, []) as Array).append([side, opening])
 				continue
 			for neighbour: Variant in MapRoomView.step_neighbours(catalogue, id, side, step):
 				if catalogue.drawn(str(neighbour)):
@@ -130,6 +129,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(int(unfound["sides"]) > 0, "no unfound hidden way on a level side was looked at")
 	check_eq(unfound["dark"], [] as Array[String], "unfound hidden ways that cut a hole or stand a dark")
 	print("unfound hidden sides looked at: %d" % int(unfound["sides"]))
+	check(gated > 0, "no doorway the bake stands on a level side was looked at")
 	print("baked sides level with a way elsewhere: %d" % gated)
 	print("holes cut toward a room across that is not drawn: %d" % toward_nobody)
 	drawn_dark(catalogue, overlay, doorways)

@@ -145,12 +145,8 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 			RoomFaces.build_face(view, surface, side, plane, in_wall)
 		elif kind != "none" or not opening or str(step.get("kind", "")) != "tree":
 			RoomFaces.build_face(view, surface, side, plane, step)
-	if not face and view.catalogue_of() != null and SidePieces.drawer_of(view.catalogue_of(), view.id, side) == "bake":
-		var level: Dictionary = {"rise": 0.0}
-		var blind: Array[Vector3] = []
-		level["openings"] = MapRoomView.own_openings(view.catalogue_of(), view.id, side, level, blind)
-		level["blind"] = blind
-		RoomFaces.stand_blind(view, surface, side, plane, RoomFaces.in_piece(level, view.piece_span))
+	if not face and view.catalogue_of() != null:
+		RoomFaces.stand_blind(view, surface, side, plane, RoomFaces.in_piece(MapRoomView.level_step(view.catalogue_of(), view.id, side), view.piece_span))
 	FrameBudget.end(&"side.face")
 	FrameBudget.begin(&"side.lips", view.id)
 	RoomCliffs.build_corner_lips(view, side)

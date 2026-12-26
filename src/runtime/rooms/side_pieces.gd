@@ -11,6 +11,7 @@ const TILE: float = 64.0
 const INWARD: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0)]
 const LENT: String = "stretch"
 const POST: String = "kit_post"
+const DOOR: String = "kit_door"
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -423,6 +424,21 @@ func own_wall_top(id: String, key: String, floor: float) -> float:
 			if role != post and _role_flags[role] & (KIT | PLAIN) and base <= floor + STANDS_FROM:
 				top = maxf(top, tile_key.y * Grid.LEVEL_HEIGHT + top_of_row(row) - floor)
 	return top
+
+func door_stands(ways: BakedEdges, id: String, side: int) -> bool:
+	var key: String = key_of(ways, id, side)
+	if key.is_empty() or not draws(key):
+		return false
+	var edge: int = edge_index[key]
+	var door: int = roles.find(DOOR)
+	for tile_key: Vector4i in tiles_of_room(id):
+		var span := span_of_tile(tile_key)
+		for row: int in range(first_row(span, edge), span.x + span.y):
+			if data.decode_u32(row * RECORD + 17) != edge:
+				break
+			if data[row * RECORD + 1] & ROLE_MASK == door:
+				return true
+	return false
 
 func first_row(span: Vector2i, edge: int) -> int:
 	var low: int = span.x
