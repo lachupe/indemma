@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/guide_smoke.gd verifies palette setting row below stays in sync with PaletteCard previews"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/guide_smoke.gd and tests/test_guide_keys.py"
 deep_check: "rented.sh gate --landing --add-test=guide_smoke.gd"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "fix/guide-palette-selector-1226"
+worktree: "mume3d-guide-palette"
+stage_note: "Make guide palette selector obvious with prompt text and synced option row below"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-palette", "branch": "fix/guide-palette-selector-1226", "started": "2026-12-26T16:51:42Z"}
 ---
 
 # FIX.1934 — Guide: make palette selector choice obvious with prompt text and selected option row below
