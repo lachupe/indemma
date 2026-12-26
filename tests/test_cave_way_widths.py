@@ -1,14 +1,19 @@
 import os
 import sys
 import unittest
+from itertools import pairwise
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import field as fields, mesh, rooms as R, step, tight_ways  # noqa: E402
+from bake.cave_shell import field as fields  # noqa: E402
+from bake.cave_shell import mesh, step, tight_ways, ways  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 from tests.test_cave_shell import place  # noqa: E402
+from tests.test_cave_shell_ways import record  # noqa: E402
 
 CAMERA = 4.0
 WANDER = 1.6
@@ -95,6 +100,62 @@ class Widths(unittest.TestCase):
             p = place(rooms, [("1", "2"), ("2", "3")])
             f = StoreyField(p, 0)
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.storey_parts(f, p, 0))], [0, 0], size)
+
+
+class WaysUpAndDown(unittest.TestCase):
+    SPOTS = ((0.0, 6.0), (6.0, 6.0), (-6.0, -5.0), (0.0, 0.0))
+
+    def cave(self, direction, at, dims=(1.0, 1.0), hidden=False, way=True, **more):
+        """A passage of `dims` cells with a level way out east and west and, with `way`, one up or down at `at`."""
+        r = R.Room("1", "Tunnel", "TUNNEL", 10.0 - dims[0] / 2, 10.0 - dims[1] / 2, *dims, 0, 0.0, "", "rough", False, **more)
+        beside = [R.Room(k, "Tunnel", "TUNNEL", west, 9.5, 1.0, 1.0, 0, 0.0, "", "rough", False)
+                  for k, west in (("2", 10.0 + dims[0] / 2), ("3", 9.0 - dims[0] / 2))]
+        p = place([r, *beside], [("1", "2"), ("1", "3")])
+        if way:
+            p.vertical.append(("1", direction, "9", "hole"))
+            R.spot_ways(p, {"schema": 1, "ends": {"1": {direction: record(direction, "hole", at=at)}}}, {("1", direction)} if hidden else set())
+            ways.seat({0: StoreyField(p, 0)}, p)
+        return p
+
+    def test_a_passage_with_a_way_up_or_down_is_as_wide_as_one_without_away_from_the_way(self):
+        for dims in ((1.0, 1.0), (2.0, 1.0), (3.0, 2.0)):
+            for more in ({}, {"tight": True}, {"bore": 6.0}):
+                for direction in ("up", "down"):
+                    p, plain = (self.cave(direction, (6.0, 6.0), dims, way=way, **more) for way in (True, False))
+                    f, bare, r = StoreyField(p, 0), StoreyField(plain, 0), p.rooms["1"]
+                    self.assertEqual(f.shape(r), bare.shape(plain.rooms["1"]), (dims, more, direction))
+                    x = r.centre[0] - r.half[0] + 1.0
+                    self.assertAlmostEqual(width(f, x, r.centre[1]), width(bare, x, r.centre[1]), delta=0.3, msg=(dims, more, direction))
+
+    def test_the_hollow_runs_out_to_the_way_and_holds_its_spot_its_footprint_and_its_arrow(self):
+        for dims in ((0.625, 0.625), (1.0, 1.0), (2.0, 1.0), (3.0, 2.0)):
+            for at in self.SPOTS:
+                for direction, hidden in (("up", False), ("down", False), ("up", True), ("down", True)):
+                    for tight in (False, True):
+                        p = self.cave(direction, at, dims, hidden, tight=tight)
+                        f, r, anchor = StoreyField(p, 0), p.rooms["1"], p.way_spots[("1", direction)]
+                        what = (dims, at, direction, hidden, tight)
+                        x0, y0, x1, y1 = ways.piece_box(direction, anchor, r)
+                        x, y = np.meshgrid(np.linspace(x0, x1, 5), np.linspace(y0, y1, 5))
+                        self.assertLess(float(f(x.ravel(), y.ravel()).max()), 0.0, what)
+                        walk = [r.centre, way_records.arrow_spot(anchor, r.way_frame), r.way_frame.in_plan(anchor["at"])]
+                        for (ax, ay), (bx, by) in pairwise(walk):
+                            t = np.linspace(0.0, 1.0, 30)
+                            self.assertLess(float(f(ax + (bx - ax) * t, ay + (by - ay) * t).max()), -ways.SEAT_CLEAR, what)
+
+    def test_a_chamber_still_holds_its_way_in_its_whole_room(self):
+        r = sized(1, 10.0, 1.0, chamber=True)
+        p = place([r])
+        p.vertical.append(("1", "up", "9", "hole"))
+        _round, _x, _y, wide, tall, _corner = StoreyField(p, 0).shape(r)
+        self.assertGreater(min(wide, tall), r.half[0] - 1.0)
+
+    def test_a_passage_with_a_way_down_is_closed_rock_all_round(self):
+        for at in self.SPOTS:
+            for direction in ("up", "down"):
+                p = self.cave(direction, at)
+                f = StoreyField(p, 0)
+                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.built_parts(f, p, 0))], [0, 0], (at, direction))
 
 
 if __name__ == "__main__":

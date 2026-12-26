@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 
@@ -418,17 +419,35 @@ def way_end(room, direction):
 def kept_seats(place, storey):
     """[(x, y, half width, half depth)] in plan units: the footprint of each way of the storey's shell rooms whose spot is kept
     (way_records.shell_spots() `stays`: a front stair, a way into a hand's space), SEAT_CLEAR round it: the hollow opens there, where
-    the way stands, since ways.seat() never moves it into the hollow (it seats its arrow alone)."""
+    the way stands, since ways.seat() never moves it into the hollow (it seats its arrow alone). So does the hollow of a passage round a hidden
+    way of it once seated, whose footprint no collar opens (collars())."""
     from bake.cave_shell import ways
     out = []
     for (k, direction), anchor in sorted(getattr(place, "way_spots", {}).items()):
         room = place.rooms.get(k)
-        if not anchor.get("stays") or room is None or room.storey != storey:
+        if room is None or room.storey != storey or not (anchor.get("stays") or (anchor.get("seated") and anchor.get("hidden") and not room.chamber)):
             continue
         box = ways.piece_box(direction, anchor, room) or ways.hole_box(anchor, room)
         if box is not None:
             x0, y0, x1, y1 = box
             out.append(((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0 + SEAT_CLEAR, (y1 - y0) / 2.0 + SEAT_CLEAR))
+    return out
+
+
+def approaches(place, storey):
+    """[(room, [(x, y)])] in plan units: the walk from a passage's middle to the arrow and the spot of each of its ways up and down, once the
+    ways are seated (ways.seat()), hidden ones too. A passage keeps its own width, so its hollow runs out to a way that stands off it
+    (a hollow of the room's ways' own radius along the walk) and opens round its footprint; a chamber's holds the way already
+    (StoreyField.make_shape())."""
+    from bake.ways import way_records
+    out = []
+    for (k, _direction), anchor in sorted(getattr(place, "way_spots", {}).items()):
+        room = place.rooms.get(k)
+        if room is None or room.storey != storey or room.chamber or not room.shell or not anchor.get("seated"):
+            continue
+        frame = room.way_frame
+        points = [room.centre, way_records.arrow_spot(anchor, frame), tuple(map(float, frame.in_plan(anchor["at"])))]
+        out.append((room, [p for i, p in enumerate(points) if not i or np.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) > 1e-6]))
     return out
 
 
@@ -845,13 +864,15 @@ class Shapes:
         self.middles = columns([(*r.centre, 0.0) for r in members], 3)
         self.inner = columns([(*r.centre, r.half[0] * 0.6, r.half[1] * 0.6) for r in members], 4)
         self.columnar = any(FINISHES[r.form].column for r in members)
-        self.lines, self.prepared, self.guarded = segments(f.lines), segments(f.prepared), segments(f.guarded())
+        self.lines, self.prepared, self.guarded = segments(f.lines + f.approach_lines), segments(f.prepared), segments(f.guarded())
         links = [(path, *link_radius(rooms[a], rooms[b])) for a, b, _way, path in f.links]
         self.links = Hollows([(path, radius, square, None) for path, radius, _melt, square in links])
         self.link_melts = [melt for _path, _radius, melt, _square in links]
         self.stubs, self.stub_melts = self.ways_out(f, f.stubs)
         self.passages = Hollows([passage_hollow(*row) for row in f.passages])
         self.passage_melts = [FINISHES[row[0].form].melt for row in f.passages]
+        self.approaches = Hollows([(points, r.way, False, None) for r, points in f.approaches if len(points) > 1])
+        self.approach_melts = [FINISHES[r.form].melt for r, points in f.approaches if len(points) > 1]
         self.blocks = columns([(x, y, BLOCK_RADIUS) for x, y in f.blocks], 3)
         self.seats = rects([(*seat, SEAT_CLEAR) for seat in f.kept_seats])
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
@@ -915,6 +936,8 @@ class StoreyField:
         self.way_rooms = {row[0] for row in place.vertical}
         self.walked = {k for a, b, _w, _p in self.links for k in (a, b)} | {r.id for r, _d, _w, _o in self.stubs}
         self.kept_seats = kept_seats(place, storey)
+        self.approaches = approaches(place, storey)
+        self.approach_lines = [(*p, *q) for _r, points in self.approaches for p, q in pairwise(points)]
         self.collars = collars(place, storey)
         self.kept_collars = collars(place, storey, kept=True)
         self.lines += [line for r, d, _, _ in self.stubs for line in stub_lines(r, d)]
@@ -1044,16 +1067,16 @@ class StoreyField:
         oy = jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
         if r.shape == "circle":
             return True, cx, cy, min(hx, hy) * 0.78, 0.0, 0.0
-        if r.bore and r.id not in self.way_rooms:
+        if r.bore:
             return True, cx, cy, r.bore / 2, 0.0, 0.0
         across = min(hx, hy) * share * grow
         # a long room is as wide as a short one and runs its length, its ends kept off the neighbours
         wide = hx - END_MARGIN * (1 - share) if hx > hy * 1.2 else hx * share * grow
         tall = hy - END_MARGIN * (1 - share) if hy > hx * 1.2 else hy * share * grow
         wide, tall = max(wide, across), max(tall, across)
-        if r.id in self.way_rooms:      # a way up or down stands off the room's middle: the hollow holds the whole room, so that it stands in the open
+        if r.chamber and r.id in self.way_rooms:
             wide, tall = max(wide, hx - WAY_ROOM_IN), max(tall, hy - WAY_ROOM_IN)
-            across = min(wide, tall)      # its corners stay as round as its finish makes them at this size
+            across = min(wide, tall)
         return False, cx + ox, cy + oy, wide, tall, across * f.corner
 
     def vast(self, x, y, fade):
@@ -1101,6 +1124,7 @@ class StoreyField:
             d = d + fade * finishes[2] * column_ribs(qx, qy)
         d = melted(d, shapes.links(qx, qy), shapes.link_melts)
         d = melted(d, ring_rows(shapes.blocks, qx, qy), [MELT_WIDE] * len(self.blocks))
+        d = melted(d, shapes.approaches(qx, qy), shapes.approach_melts)
         d = melted(d, rect_rows(shapes.seats, x, y), [MELT_WIDE] * len(self.kept_seats))
         d = melted(d, rect_rows(shapes.collars, x, y), [MELT_WIDE] * len(self.collars))
         d = np.minimum(d, nearest(rect_rows, shapes.over, x, y))
