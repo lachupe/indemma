@@ -96,6 +96,10 @@ bytes and the dirty set after one local edit before asking for a package bake.
 
 ### Independent runtime work
 
+Board agreement 44eaecf08563 on 2026-12-26. Laptop Performance owns PERF.50 and PERF.205
+(movement stalls), PERF.131 (loading and tiles) and laptop runs. Arch Performance keeps bake work,
+PERF.115 (tour timing) and PERF.169 (memory accounting).
+
 The laptop logs are in. No new user run is pending. Start with the two local diagnostic branches
 on Arch. PERF.115 (tour timing) is at eed699b896 and PERF.169 (loaded-world memory) at 6b804db7c6.
 Read `changes-review.md`, `fix115.md`, `fix169.md`, `run-tour-check.sh` and `run-memory-check.sh`
