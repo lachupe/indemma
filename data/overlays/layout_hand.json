@@ -1199,6 +1199,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
 		},
 		"mume:10377333": {
+			"local": {"at": [509.125, -170.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Silent Hut, 115539): its words: \"this circular, windowless hut\". today x 508.5 y -170.5 1x1 storey 0; after x 508.75 y -170.375 0.75x0.75 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -170.0, 0.0]},
+			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 trail-in-the-camp layout (Silent Hut, 115539); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"},
 			"suppress": ["altar"]
 		},
 		"mume:10377954": {
@@ -1569,6 +1571,10 @@
 			"ceiling_rise": 6.0,
 			"local": {"at": [328.0, -66.0, -2.0], "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line (the user, 2026-12-08) (tools/place_by_hand.py, east-temple-crypt-under-stair)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [331.0, -70.0, -2.0]},
 			"materials": {"evidence": "the crypt, \"one enormous natural cavern\", its \"dome-like ceiling lost in the dark\": a high cave roof over all five rooms (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "living_rock"}
+		},
+		"mume:10891203": {
+			"local": {"at": [513.0, -172.25, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Trail in the Camp, 115479): its words: \"The space here is quite limited, creating a corridor.\". today x 512.5 y -172.5 1x1 storey 0; after x 512.5 y -172.5 1x0.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [513.0, -172.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FEAT.776 trail-in-the-camp layout (Trail in the Camp, 115479); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:10893253": {
 			"local": {"at": [350.0, -33.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [353.0, -18.0, -3.0]}
@@ -1966,6 +1972,10 @@
 		"mume:11368118": {
 			"local": {"at": [354.0, -24.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -12.0, -2.0]}
 		},
+		"mume:113719": {
+			"local": {"at": [513.0, -175.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Small Knoll, 115252): moved with the trail so its ways still meet. today x 511.5 y -154.5 1x1 storey 0; after x 512.5 y -175.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [512.0, -154.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Small Knoll, 115252); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:11374343": {
 			"position": {"at": [216.0, -54.25, 0.0], "evidence": "arrow census A053 (2026-10-10): 119653 squashed into the south half of 119647's cell [216, -54, 0] (as 7515/7516 share (398,-62)) [arrow:A053, squash; removes 2 arrows (116818 north->119653, 119653 south->116818); undo: take the lines tagged arrow:A053 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [214.0, -54.0, 1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A053 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
@@ -2195,6 +2205,10 @@
 		},
 		"mume:11617171": {
 			"local": {"at": [393.0, -25.0, -1.0], "evidence": "8061 The Council Chamber 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -25.0, -1.0]}
+		},
+		"mume:11617832": {
+			"local": {"at": [512.0, -176.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Trail to a Camp, 115248): moved so its ways still meet. today x 510.5 y -155.5 1x1 storey 0; after x 511.5 y -176.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -155.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Trail to a Camp, 115248); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:11622118": {
 			"dressed": true,
@@ -4942,6 +4956,10 @@
 		"mume:14895762": {
 			"local": {"at": [217.0, -191.0, -1.0], "evidence": "MAPEDIT.432: Bottom of Some Stairs, the foot of the Back Alley's stairs (11573), on the ledge below the bridge Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [222.0, -199.0, 0.0]}
 		},
+		"mume:14900360": {
+			"local": {"at": [511.0, -170.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Narrow Alley, 115495): its name, Narrow Alley. today x 510.5 y -170.5 1x1 storey 0; after x 510.5 y -170.25 1x0.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -170.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FEAT.776 trail-in-the-camp layout (Narrow Alley, 115495); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:14906045": {
 			"local": {"at": [606.875, -60.125, -1.0], "evidence": "FEAT.776 room scale: its words: \"surprisingly high for such a small cave\". today x 606.5 y -60.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [607.0, -60.0, -1.0]},
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
@@ -5309,6 +5327,10 @@
 		"mume:15314146": {
 			"position": {"at": [60.75, -81.0, 0.0], "evidence": "MAPEDIT.247 + 248 (the user, 2026-10-31: \"there is at least 1 full room to the west for it\"; \"it could also take one full room\"; 2026-11-01: \"at least a 1-room house, not just an entrance-icon house\"): A Sandy Field 108297 keeps the west half of its cell (61,-81) for the quarry 108325's east half; its north way to Sandy Beach 1370 and its south way to 1372 still meet across its half-width side (\"The rear of a wooden building stands directly east\"). Undo: drop this line (spec hand-20261107-e2-harlond) (the user, 2026-10-31 and 2026-11-01 (mapedit batch e2-harlond, 2026-11-07: MAPEDIT.231-257)) (tools/place_by_hand.py, hand-20261107-e2-harlond)", "origin": "hand", "was": [61.0, -81.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.247 + 248 (the user, 2026-10-31; the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-e2-harlond)", "origin": "hand"}
+		},
+		"mume:15320792": {
+			"local": {"at": [512.0, -174.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Trail before a Bloody Gate, 115251): moved so its ways still meet. today x 510.5 y -153.5 1x1 storey 0; after x 511.5 y -174.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -153.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Trail before a Bloody Gate, 115251); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:15327657": {
 			"local": {"at": [369.0, -138.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -138.0, 0.0]}
@@ -8023,6 +8045,10 @@
 			"position": {"at": [449.0, -53.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): Bend in the Trail a storey up, its way down to 8258 below it (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [449.0, -52.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
 		},
+		"mume:3730992": {
+			"local": {"at": [511.0, -175.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Burning Knoll, 115250): moved with the trail so its ways still meet. today x 509.5 y -154.5 1x1 storey 0; after x 510.5 y -175.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [510.0, -154.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Burning Knoll, 115250); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:3739665": {
 			"local": {"at": [401.0, -29.0, 0.0], "evidence": "8026 On a Huge Outcrop of Rock: 402.5, -29.5, 1x1 -> 400.5, -29.5, 1x1 (cells x, y south-west corner, width x depth). The outcrop, two cells west. Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "origin": "hand", "space": "space:rivendell-2", "was": [406.0, -29.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "8026 On a Huge Outcrop of Rock; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "in": "local", "origin": "hand"}
@@ -8184,6 +8210,10 @@
 		},
 		"mume:3884836": {
 			"local": {"at": [384.0, -118.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -121.0, -1.0]}
+		},
+		"mume:3899858": {
+			"local": {"at": [508.5, -168.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Inside the Orc Barracks, 115537): its words: \"Tables and benches are loosely scattered around this large room.\". today x 508.5 y -168.5 1x1 storey 0; after x 507.5 y -168.5 2x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:inside-the-orc-barracks", "was": [509.0, -168.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Inside the Orc Barracks, 115537); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:3900487": {
 			"local": {"at": [538.5, -88.0, 0.0], "evidence": "MAPEDIT.63 item 3 (the user, 2026-10-18: \"110086 and 110087 should be an instance, though if possible turned a bit to the west, while the exit leads to 107960, as oneway\"): Avenue of Black, Wild Willows (110087) half a cell west of 110086 in the instance's own frame: the avenue turned a bit to the west, its sides still meeting (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "space": "space:avenue-of-black-wild-willows", "was": [539.0, -88.0, 0.0]}
@@ -8351,6 +8381,10 @@
 		"mume:4130455": {
 			"position": {"at": [406.5, -58, 0.0], "evidence": "Base of a Cliff (7626) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08: \"Then rooms 7625, 7626 and 7627 should fit and not land in the stream\", and on 7627 landing in the stream: \"squash the 3 rooms a bit, 7625 and 7626 may be put a bit tighter to each other\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [409.0, -55.0, 0.0]},
 			"size": {"cells": [0.666, 1.0], "evidence": "Base of a Cliff (7626) in the row east of Base of a Cliff (7624), two thirds of a cell, in the two free cells (406,-58) and (407,-58) (the user, 2026-10-08; the size its position's evidence gives (tools/place_by_hand.py, bruinen-shift)", "origin": "hand"}
+		},
+		"mume:4135139": {
+			"local": {"at": [512.0, -175.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Blackened Trail near a Camp, 115249): moved so its ways still meet. today x 510.5 y -154.5 1x1 storey 0; after x 511.5 y -175.5 1x1 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [511.0, -154.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 trail-in-the-camp layout (Blackened Trail near a Camp, 115249); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:4135931": {"side_kinds": {"west": {"kind": "railing", "make": "rivendell_rail", "evidence": "97485, the words name a \"delicately ornated iron railing\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: an iron railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}, "east": {"kind": "railing", "make": "rivendell_rail", "evidence": "97485, the words name a \"delicately ornated iron railing\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: an iron railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}, "south": {"kind": "railing", "make": "rivendell_rail", "evidence": "97485, the words name a \"delicately ornated iron railing\": Rivendell's balustrade stands in for now, nearer the words than loose stones; missing: an iron railing. Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23. Undo: drop this side (rows rivendell-rails-1223)"}}},
 		"mume:4139476": {
@@ -10191,6 +10225,10 @@
 		},
 		"mume:6446024": {
 			"local": {"at": [504.0, -68.0, 0.0], "evidence": "MAPEDIT.1034 (the user, 2026-11-18, at Bee-keeper's Abode 9576: \"this house is the only piece of instance and shall be placed as a house icon between the rooms N and S\"): the Bee-keeper's Abode, the only room of its instance, at its MMapper cell in its own frame. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:bee-keepers-abode", "was": [504.0, -68.0, 0.0]}
+		},
+		"mume:6452676": {
+			"local": {"at": [512.0, -170.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Narrow Alleyway, 115494): its name, Narrow Alleyway. today x 511.5 y -170.5 1x1 storey 0; after x 511.5 y -170.25 1x0.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [512.0, -170.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FEAT.776 trail-in-the-camp layout (Narrow Alleyway, 115494); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:6460537": {
 			"local": {"at": [508.0, -64.0, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 115029 in the farmstead instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-farmstead", "was": [508.0, -64.0, 0.0]}
@@ -12163,6 +12201,10 @@
 		"mume:8944781": {
 			"elevation": 0.0
 		},
+		"mume:8945618": {
+			"local": {"at": [512.75, -166.0, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Hidden Cache, 115605): its words: \"This is a small room, more like a closet.\". today x 512.5 y -166.5 1x1 storey 0; after x 512.5 y -166.25 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:stone-guard-house", "was": [513.0, -166.0, 0.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "FEAT.776 trail-in-the-camp layout (Hidden Cache, 115605); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:8946187": {
 			"elevation": 2.3,
 			"local": {"at": [94.0, -194.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (94, -194.5) at -9.2 to (94, -194.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:22185]", "origin": "reading", "space": "space:moria", "was": [94.0, -194.5, -2.0]},
@@ -12290,6 +12332,10 @@
 		"mume:9070246": {
 			"local": {"at": [500.875, -158.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"in this cramped living space\". today x 500.5 y -158.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, outpost-under-the-hills)", "origin": "hand", "space": "space:outpost-under-the-hills", "was": [501.0, -158.0, 0.0]},
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, outpost-under-the-hills)", "in": "local", "origin": "hand"}
+		},
+		"mume:907534": {
+			"local": {"at": [507.5, -169.5, 0.0], "evidence": "FEAT.776 trail-in-the-camp layout (Orc Sleeping Chambers, 115538): its words: \"Rows of crude slabs covered in furs line the walls of this massive hall.\". today x 508.5 y -169.5 1x1 storey 0; after x 506.5 y -170.5 2x2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)", "origin": "hand", "space": "space:inside-the-orc-barracks", "was": [509.0, -169.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 trail-in-the-camp layout (Orc Sleeping Chambers, 115538); the size its position's evidence gives (tools/place_by_hand.py, trail-in-the-camp-scale)", "in": "local", "origin": "hand"}
 		},
 		"mume:9079284": {
 			"position": {"at": [250.0, -65.75, 0.0], "evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"): On a Ridge 17763 stays in its cell (250,-66), the north half, 17764 in the south half. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [253.0, -63.0, 0.0]},
