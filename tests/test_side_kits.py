@@ -303,7 +303,7 @@ class LoneWallBesideHigherLand(unittest.TestCase):
 
     def lay(self, rise, **north):
         rooms = {"h": room(0, 0, "INDOORS")}
-        face = stone(kit="dwarven", built=False)
+        face = stone("building", "dwarven", built=False)
         edges = [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven", **(north if s == "north" else {}))
                  for s in ("north", "east", "south", "west")]
         _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
