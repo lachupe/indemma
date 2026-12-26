@@ -81,6 +81,34 @@ func no_open_strip(built: MeshInstance3D, side: int, seam: Vector2) -> void:
 	var roof: float = seam.y / float(plan["scale"])
 	check(spans.all(func(span: Vector2) -> bool: return span.x <= bottom), "the side towards the shell is faced both ways down to its jambs: %s" % [spans])
 	check(spans.any(func(span: Vector2) -> bool: return span.y >= roof), "and up to the shell's roof, with no open strip: %s" % [spans])
+	var ceiling: float = minf(roof, float(plan["edge"]))
+	check(spans.all(func(span: Vector2) -> bool: return span.y >= ceiling), "and from its room up to that room's ceiling: %s under %.2f" % [spans, ceiling])
+
+func dark_shell(map: MapCatalogue) -> void:
+	var shells := TileStore.new()
+	shells.owned["3"] = true
+	shells.set("seams", {"2": {"2": [4.5, 17.0]}})
+	map.set_meta(&"cave_shells", shells)
+	var dark := MapOverlay.new()
+	for id: String in ["1", "2"]:
+		dark.set_room_entry(id, {"ceiling_hall": "h4", "ceiling_unseen": true, "masonry": "natural"})
+	dark.set_room_entry("3", {"masonry": "natural"})
+	check_eq(BakedFixture.layout(map, dark), "", "the made-up map's layout is baked under dark")
+	check_eq(BakedFixture.ways(map, dark), "", "the made-up map's edges are baked")
+	var view := MapRoomView.new()
+	view.id = "2"
+	view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
+	var built: MeshInstance3D = RoomCeiling.build(view, map, dark)
+	view.free()
+	var plan: Dictionary = built.get_meta("ceiling_plan")
+	check(bool(plan.get("unseen", false)), "the hall beside the shell has its ceiling out of sight")
+	no_open_strip(built, 2, Vector2(4.5, 17.0))
+	var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+	var look := (closing.material_override if closing != null else null) as BaseMaterial3D
+	check(closing != null and (look == null or (look.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and look.cull_mode == BaseMaterial3D.CULL_BACK)),
+		"the face towards the shell is rock in the light, each side seen from its own room only, never a sheet of the dark")
+	built.free()
+	map.remove_meta(&"cave_shells")
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -127,6 +155,7 @@ func run() -> void:
 	check(float(joined_room["lift"]) + float(joined_room["rise"]) > float(alone["lift"]) + float(alone["rise"]),
 		"it rises with its hall: %.2f over %.2f alone" % [float(joined_room["lift"]) + float(joined_room["rise"]), float(alone["lift"]) + float(alone["rise"])])
 	shell_rooms(map)
+	dark_shell(map)
 	var dark_high := MapOverlay.new()
 	dark_high.set_room_entry("8", {"masonry": "natural", "ceiling_unseen": true, "ceiling_rise": 20.0})
 	check_eq(BakedFixture.layout(map, dark_high), "", "the made-up map's layout is baked under dark_high")
