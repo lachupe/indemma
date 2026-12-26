@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shader Performance Implementation"
 verification: {"measurement": "Report first visible frame wall, draw, fill, sampled waits and request deltas without double counting. Zero misjoined frames in fixtures."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Synthetic first-frame attribution and disabled-path tests"
 deep_check: "Serial isolated warm Mobile first-view trace with valid frame boundaries"
+implementers: ["661c8757-02fd-5bae-ba6c-b85cffa4a597", "Shader Performance Implementation"]
+stage: "in-progress"
+branch: "perf/first-view-1226"
+worktree: "mume3d-first-view-1226"
+assignment: {"session": "661c8757-02fd-5bae-ba6c-b85cffa4a597", "name": "Shader Performance Implementation", "machine": "archalpha", "worktree": "mume3d-first-view-1226", "branch": "perf/first-view-1226", "started": "2026-12-26T12:39:48Z"}
 ---
 
 # PERF.228 — Attribute the first visible frame freeze before changing shader or tile scheduling
