@@ -22,6 +22,7 @@ from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_plan import side_stand as sstand
 from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import side_small
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -630,6 +631,36 @@ class Drops(unittest.TestCase):
         self.assertEqual(result["failures"]["T1"], [])
         self.assertTrue(any(p.z >= 21.0 for p in ps if p.role == "kit_wall"))   # the built cave keeps its wall on its own floor
 
+
+
+class OnASlab(unittest.TestCase):
+    """FIX.1697: a room whose floor is a slab over lower land (a plate with `slab`, bake/sockets/waterway.py) is walled from that floor."""
+
+    def walls(self, slabs, ground):
+        rooms, edges = house_map()
+        world = pw.make_world(rooms)
+        world["plates"], world["slabs"] = {}, slabs
+        composed = sc.compose(world, edges)
+        result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground)
+        spans = {}
+        for key, ps in result["pieces"].items():
+            for p in ps:
+                if key.startswith("h:") and p.role in ("kit_wall", "kit_post"):
+                    foot, top = spans.get((key, p.role, round(p.u, 2)), (p.z, p.z + p.h))
+                    spans[(key, p.role, round(p.u, 2))] = (min(foot, p.z), max(top, p.z + p.h))
+        return spans
+
+    def test_the_wall_stands_to_its_height_over_the_slab_and_reaches_the_land_under_it(self):
+        land = ground_of(lambda X, Y: np.where(X > CELL * 0.5, 7.0, 10.0))     # the house's cell lies 3 under its floor
+        for scale in (None, 0.559):
+            with self.subTest(scale=scale), mock.patch.object(side_small, "scale_of", side_small.scale_of if scale is None else lambda w, e: scale):
+                level = self.walls({}, ground_of(lambda X, Y: 10.0 + 0.0 * X))
+                over = self.walls({"h": 10.0}, land)
+                self.assertTrue(level)
+                self.assertEqual(sorted(over), sorted(level))
+                short = {k: (round(top, 2), round(level[k][1], 2)) for k, (_, top) in over.items() if top < level[k][1] - 0.02}
+                self.assertEqual(short, {})
+                self.assertEqual([k for k, (foot, _) in over.items() if k[0] != "h:west|f:east" and foot > 7.02], [])
 
 
 def corridor(g, u, along_side=False, **more):
