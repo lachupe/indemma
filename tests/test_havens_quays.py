@@ -144,6 +144,19 @@ class HavensQuaysH6Test(unittest.TestCase):
         self.assertEqual(hand[0]["pieces"], ["havens_light_court_tree"])
         self.assertEqual(hand[0]["at"], [0.0, 0.0])
         self.assertAlmostEqual(hand[0]["height"], row["height"])
+        verts = mesh[0]["vertices"]
+        lower = verts[verts[:, 1] < 2.2]
+        self.assertLessEqual(float(np.max(np.hypot(lower[:, 0], lower[:, 2]))), 0.85)
+        self.assertGreater(CELL_UNITS / 2 - max(row["width"], row["depth"]) / 2, 6.0)
+
+        prov = json.loads((ROOT / "data/asset-provenance.json").read_text(encoding="utf-8"))
+        imported_paths = {entry.get("imported") for entry in prov.get("packs", [])}
+        for rel in (
+            "assets/house_parts/havens_harbour/pier-barrier.glb",
+            "assets/house_parts/havens_harbour/mooring-loop.glb",
+            "assets/house_parts/havens_harbour/light-court-tree.glb",
+        ):
+            self.assertIn(rel, imported_paths, rel)
 
         self.assertTrue(overlay_check.valid_waterfront(readings[keys["1731"]]["waterfront"]))
         self.assertTrue(overlay_check.valid_waterfront(readings[keys["1732"]]["waterfront"]))
