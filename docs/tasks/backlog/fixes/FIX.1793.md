@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"test": "on a made-up way no lying trunk reaches across it"}
 topic_plan: "self"
 fast_check: "cover_trunk_way_smoke"
 deep_check: "whole-map count of trunks across a way, before and after"
+implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "claude/fix-1793-1794-fallen-trees-bf3e13"
+worktree: "fix-1793-1794-fallen-trees-bf3e13"
+assignment: {"session": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1793-1794-fallen-trees-bf3e13", "branch": "claude/fix-1793-1794-fallen-trees-bf3e13", "started": "2026-12-26T08:31:34Z"}
 ---
 
 # FIX.1793 — A lying trunk is kept off paths by its middle only, so its ends can lie across the way
