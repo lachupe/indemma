@@ -97,3 +97,7 @@ Rest of FIX.1608 after the bake nb1233. The map has no door at 37392 north and 3
 ## Bugfixing 12-25: follow-ups from the review
 
 None blocks the landing. 60835 south: the face is 7.67 high and 60817's open north way stands at 6.13, so a sill of 1.53 can stay there as before; take a picture. Tests still missing: an off-middle row on a west or east side, a made-up concealed way, the cliff path. The fallback on window.at has the wrong unit in rooms not one cell wide (FIX.1719). Not proven: that a face job already running ends before the discovery state is written.
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics. 37392 north: the opening is clear. 37927 north: NOT cured, stone wall fills the upper half of the opening (f37927_0.png). 9204 east: NOT cured, the black upright slit right of the arch stands over both courses (f9204_90.png); the same gap shows at 102075 north, see FIX.1922. 60835 south: one flat face of streaked rock texture with a square black hole above floor level (f60835_180.png).
