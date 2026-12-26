@@ -19,6 +19,8 @@ if not __package__:
 
 from bake.shared import grid, map_seed
 from tools.house_lab import lorien_guard_parts as guards
+from tools.house_lab import small_mallorns as mallorns
+from tools.house_lab import small_rampart as rampart
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -32,11 +34,12 @@ SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
 LORIEN_CELL = (440, -157)
 DRY_EARTH = np.array([0.46, 0.45, 0.34], dtype=np.float64)
-MOSS_WALL = np.array([0.52, 0.56, 0.44], dtype=np.float64)
+TURF = np.array([0.40, 0.47, 0.27], dtype=np.float64)
+WALK = np.array([0.55, 0.55, 0.40], dtype=np.float64)
+FOSSE_TURF = np.array([0.31, 0.37, 0.23], dtype=np.float64)
+PATH_WHITE = np.array([0.76, 0.75, 0.68], dtype=np.float64)
 BRIDGE_WHITE = np.array([0.84, 0.85, 0.82], dtype=np.float64)
-TRUNK_SILVER = np.array([0.74, 0.76, 0.73], dtype=np.float64)
-FLET_WOOD = np.array([0.62, 0.52, 0.38], dtype=np.float64)
-LAMP_GOLD = np.array([0.92, 0.80, 0.44], dtype=np.float64)
+HALL_GOLD = np.array([0.80, 0.66, 0.34], dtype=np.float64)
 LEAF_GOLDS = (
     np.array([0.76, 0.64, 0.28], dtype=np.float64),
     np.array([0.69, 0.58, 0.24], dtype=np.float64),
@@ -50,6 +53,16 @@ WATER_TONE = np.array([0.28, 0.40, 0.42], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
+FULL_TOP = 5.1264
+UPPER_FLET = 7.0
+GREAT_GROWN = 1.35
+PATH_HALF = 1.45
+PATH_LIFT = 0.014
+GATE_ROOM = "21955"
+BRIDGE_ROOM = "21954"
+CITY = "data/house_kit/lorien_city.json"
+FRAMES = "data/house_kit/mallorn_frames.json"
+HELPERS = ("small_greenery.py", "small_mallorns.py", "small_rampart.py")
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -74,14 +87,30 @@ def anchor_val(key: str) -> float:
 
 def input_fingerprint() -> str:
     h = hashlib.sha256()
-    h.update(b"lorien-small-v2\n")
+    h.update(b"lorien-small-v3\n")
     for rel in ("data/vocab/ground_colours.json",):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
     h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
+    for name in HELPERS:
+        h.update(Path(__file__).with_name(name).read_bytes().replace(b"\r\n", b"\n"))
+    h.update(json.dumps(city_source(), sort_keys=True).encode())
     h.update(json.dumps(gate_source(), sort_keys=True).encode())
     h.update(json.dumps((guards.HIGH, guards.SLIT_HALF, guards.SLIT_LOW, guards.SLIT_HIGH)).encode())
     return h.hexdigest()
+
+
+def city_source() -> dict:
+    city = json.loads((ROOT / CITY).read_text(encoding="utf-8"))
+    frames = json.loads((ROOT / FRAMES).read_text(encoding="utf-8"))
+    return {**{key: city[key] for key in ("wall", "trees", "grove", "lamps", "stair")}, "flets": frames["flets"],
+            "centres": {name: row["centre"] for name, row in frames["frames"].items()}}
+
+
+def path_rooms() -> dict:
+    rooms = {str(room.id): room for room in map_seed.read_cached(ROOT / "data/map").rooms}
+    return {rid: {"roads": sorted(e.to[0] for e in room.exits if e.to and "ROAD" in str(e)),
+                  "lamp": any("crystal lamp" in value for key, value in room.items if key == "contents")} for rid, room in rooms.items()}
 
 
 def gate_source() -> dict:
@@ -243,23 +272,6 @@ class MeshBuilder:
         if cap_top and r1 > 1e-4:
             self.add_fan(list(reversed(top)), col)
 
-    def add_mallorn(self, cx: float, by: float, cz: float, height: float, crown_r: float, col: np.ndarray, has_flet: bool, lod: int) -> None:
-        sides = 6 if lod == 0 else (5 if lod == 1 else 4)
-        trunk_r = crown_r * 0.14
-        canopy_y = by + height * 0.56
-        self.add_prism(cx, cz, max(0.0, by - 0.05), canopy_y + 0.15, trunk_r * 1.35, trunk_r * 0.85, sides, TRUNK_SILVER, cap_top=False)
-        if has_flet and lod < 2:
-            flet_y = by + height * 0.48
-            self.add_prism(cx, cz, flet_y, flet_y + 0.08, crown_r * 0.42, crown_r * 0.44, sides, FLET_WOOD, cap_top=True)
-            if lod == 0:
-                self.add_box(cx - 0.08, flet_y + 0.08, cz - 0.08, cx + 0.08, flet_y + 0.22, cz + 0.08, LAMP_GOLD, LAMP_GOLD)
-        if lod == 2:
-            self.add_prism(cx, cz, canopy_y, by + height, crown_r, crown_r * 0.25, sides, col, cap_top=True)
-            return
-        tier_h = (by + height - canopy_y)
-        self.add_prism(cx, cz, canopy_y, canopy_y + tier_h * 0.48, crown_r * 0.88, crown_r, sides, col * 0.94, cap_top=True)
-        self.add_prism(cx, cz, canopy_y + tier_h * 0.40, by + height, crown_r * 0.86, crown_r * 0.22, sides, col * 1.04, cap_top=True)
-
     def tri_count(self) -> int:
         return len(self.indices) // 3
 
@@ -354,38 +366,30 @@ def load_lorien_data(world_dir: Path) -> dict:
     gate = {"platforms": platforms, "centre": centre["rect"], "tower": tower_id,
             "tower_height": tower[5], "crown": source["crown"]}
 
-    upper = {rid: r for rid, r in rows.items() if r[4] >= 1}
-    trees = [{"id": "great-mallorn", "bx": 0.0, "bz": -0.25, "storey": 3, "flet": True}]
-    seen = {(0, 0)}
-    for rid, r in sorted(upper.items(), key=lambda kv: (-kv[1][4], int(kv[0]))):
-        tx = (float(r[0]) + 0.5 * float(r[2])) * CELL
-        tz = -(float(r[1]) + 0.5 * float(r[3])) * CELL
-        bx, bz = (tx - cx) * scale, (tz - cz) * scale
-        if math.hypot(bx, bz) > 3.65:
-            continue
-        key = (round(bx * 1.4), round(bz * 1.4))
-        if key in seen:
-            continue
-        seen.add(key)
-        trees.append({"id": rid, "bx": bx, "bz": bz, "storey": int(r[4]), "flet": True})
-
-    for rid, r in sorted(s0.items(), key=lambda kv: int(kv[0])):
-        if len(trees) >= 22:
-            break
-        tx = (float(r[0]) + 0.5 * float(r[2])) * CELL
-        tz = -(float(r[1]) + 0.5 * float(r[3])) * CELL
-        bx, bz = (tx - cx) * scale, (tz - cz) * scale
-        if math.hypot(bx, bz) > 3.55 or (bz > 2.4 and abs(bx) < 1.2):
-            continue
-        key = (round(bx * 1.2), round(bz * 1.2))
-        if key in seen:
-            continue
-        seen.add(key)
-        trees.append({"id": rid, "bx": bx, "bz": bz, "storey": 0, "flet": False})
+    city = city_source()
+    plan = rampart.Plan(city["wall"], scale, GATE_Z)
+    frames = {name: edges["frames"][name]["rooms"] for name in city["centres"]}
+    middle_of = lambda name, r: ((float(r[0]) + 0.5 * float(r[2]) - city["centres"][name][0]) * CELL, -(float(r[1]) + 0.5 * float(r[3]) - city["centres"][name][1]) * CELL)
+    seen = path_rooms()
+    ground_rooms = {rid: {"spot": plan.place(*middle_of("space:lorien", r)), "lamp": seen[rid]["lamp"],
+                          "roads": [to for to in seen[rid]["roads"] if to in rows and rows[to][4] == 0 and rows[to][5] == 0]}
+                    for rid, r in rows.items() if r[4] == 0 and r[5] == 0}
+    flets = []
+    for rid, row in sorted(city["flets"].items()):
+        r = frames[row["frame"]][rid]
+        x, z = middle_of(row["frame"], r)
+        trunk = (x + row["trunk"][0] * CELL / 2, z + row["trunk"][1] * CELL / 2)
+        flets.append({"room": rid, "at": (x, z), "trunk": trunk, "corner": tuple(row["trunk"]), "rail": row["rail"], "stands": row.get("stands", ""),
+                      "storey": int(r[4]) - (row["frame"] == "space:lorien"), "talan": row["frame"] != "space:lorien", "lamp": seen[rid]["lamp"]})
 
     return {
-        "trees": trees,
+        "city": city,
+        "plan": plan,
+        "flets": flets,
+        "rooms": ground_rooms,
         "gate": gate,
+        "gate_room": GATE_ROOM,
+        "bridge_room": BRIDGE_ROOM,
         "ground_colours": ground_colours,
         "fl": fl,
         "wg": wg,
@@ -417,66 +421,24 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
     field_col = srgb_hex(data["ground_colours"]["FIELD"])
     forest_col = srgb_hex(data["ground_colours"]["FOREST"])
     inside = (field_col * 0.65 + forest_col * 0.20 + DRY_EARTH * 0.15) * (0.94 + 0.10 * noise) * LAND_GAIN
-    r = math.hypot(bx, bz)
-    if 3.95 < r < 4.55 and not (bz > 3.0 and abs(bx) < 0.9):
-        inside = inside * 0.72 + WATER_TONE * 0.28
     edge = max(abs(bx), abs(bz))
     rim_t = smoothstep(RIM_INNER, RIM_OUTER, edge)
     return np.clip(inside * (1.0 - rim_t) + surround * rim_t, 0.0, 1.0)
 
 
-def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
-    coords = np.linspace(-BED_HALF, BED_HALF, steps + 1)
-    n = steps + 1
-    hs = np.zeros((n, n), dtype=np.float64)
-    cols = np.zeros((n, n, 3), dtype=np.float64)
-    for j in range(n):
-        for i in range(n):
-            hs[j, i] = ground_height(data, float(coords[i]), float(coords[j]))
-            cols[j, i] = ground_colour(data, float(coords[i]), float(coords[j]))
-    norms = np.zeros((n, n, 3), dtype=np.float64)
-    step_w = (2.0 * BED_HALF) / steps
-    for j in range(n):
-        for i in range(n):
-            il, ir = max(0, i - 1), min(n - 1, i + 1)
-            ju, jd = max(0, j - 1), min(n - 1, j + 1)
-            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step_w, 1e-6)
-            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step_w, 1e-6)
-            nv = np.array([dx, 1.0, dz], dtype=np.float64)
-            norms[j, i] = nv / np.linalg.norm(nv)
-    for j in range(steps):
-        for i in range(steps):
-            p00 = np.array([coords[i], hs[j, i], coords[j]])
-            p10 = np.array([coords[i + 1], hs[j, i + 1], coords[j]])
-            p01 = np.array([coords[i], hs[j + 1, i], coords[j + 1]])
-            p11 = np.array([coords[i + 1], hs[j + 1, i + 1], coords[j + 1]])
-            builder.add_tri(p01, p11, p10, cols[j + 1, i], cols[j + 1, i + 1], cols[j, i + 1], norms[j + 1, i], norms[j + 1, i + 1], norms[j, i + 1])
-            builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
+def land_tone(data: dict, kind: str, bx: float, bz: float, u: float) -> np.ndarray:
+    ground = ground_colour(data, bx, bz)
+    if kind in ("hill", "lane", "rim"):
+        return ground
+    patch = 0.90 + 0.20 * hash2(round(u * 5.0), len(kind))
+    tone = {"foot": 0.5 * (ground + TURF), "turf": TURF, "brow": TURF * 1.06, "crest": TURF * 1.12, "walk": WALK, "cheek": GUARD_WOOD * 0.86,
+            "fosse": FOSSE_TURF, "water": WATER_TONE, "lip": 0.6 * ground + 0.4 * TURF}[kind]
+    return np.clip(tone * (1.0 if kind in ("water", "cheek") else patch), 0.0, 1.0)
 
 
-def add_ring(builder: MeshBuilder, data: dict, lod: int) -> None:
-    if lod == 2:
-        return
-    segs = 20 if lod == 0 else 12
-    r_in, r_out = 3.65, 3.92
-    for k in range(segs):
-        a0 = 2.0 * math.pi * k / segs
-        a1 = 2.0 * math.pi * (k + 1) / segs
-        am = 0.5 * (a0 + a1)
-        if math.sin(am) > 0.88 and abs(math.cos(am)) < 0.35:
-            continue
-        x0i, z0i = r_in * math.cos(a0), r_in * math.sin(a0)
-        x1i, z1i = r_in * math.cos(a1), r_in * math.sin(a1)
-        x0o, z0o = r_out * math.cos(a0), r_out * math.sin(a0)
-        x1o, z1o = r_out * math.cos(a1), r_out * math.sin(a1)
-        h = ground_height(data, 0.5 * (x0i + x1i), 0.5 * (z0i + z1i)) + 0.44
-        p0, p1, p2, p3 = np.array([x0i, 0.0, z0i]), np.array([x1i, 0.0, z1i]), np.array([x1o, 0.0, z1o]), np.array([x0o, 0.0, z0o])
-        q0, q1, q2, q3 = np.array([x0i, h, z0i]), np.array([x1i, h, z1i]), np.array([x1o, h, z1o]), np.array([x0o, h, z0o])
-        builder.add_fan([q0, q1, q2, q3], MOSS_WALL * 1.05)
-        builder.add_fan([p0, p1, q1, q0], MOSS_WALL * 0.92)
-        builder.add_fan([p2, p3, q3, q2], MOSS_WALL)
-        builder.add_fan([p3, p0, q0, q3], MOSS_WALL * 0.96)
-        builder.add_fan([p1, p2, q2, q1], MOSS_WALL * 0.96)
+def land_of(data: dict, lod: int) -> rampart.Terrain:
+    return rampart.terrain(data["plan"], lod, data["scale"] * RISE, BED_HALF, lambda x, z: ground_height(data, x, z),
+                           lambda kind, x, z, u: land_tone(data, kind, x, z, u))
 
 
 def gate_geometry(data: dict) -> dict:
@@ -638,22 +600,208 @@ def add_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
     add_gate_crown(builder, geometry, lod)
 
 
-def build_lod(data: dict, lod: int) -> MeshBuilder:
-    b = MeshBuilder()
-    steps = 26 if lod == 0 else (16 if lod == 1 else 6)
-    add_ground_grid(b, data, steps)
-    add_ring(b, data, lod)
-    add_bridge(b, lod)
-    add_gate(b, data, lod)
-    trees = data["trees"] if lod < 2 else data["trees"][:8]
-    for t in trees:
-        v = anchor_val(t["id"])
-        by = ground_height(data, t["bx"], t["bz"])
-        h = (1.65 + 0.55 * t["storey"] + 0.35 * v) * (1.15 if t["flet"] else 0.85)
-        cr = 0.62 + 0.22 * v + (0.14 if t["flet"] else 0.0)
-        col = LEAF_GOLDS[int(v * len(LEAF_GOLDS)) % len(LEAF_GOLDS)]
-        b.add_mallorn(t["bx"], by, t["bz"], h, cr, col, t["flet"], lod)
-    return b
+def add_gate_posts(builder: MeshBuilder, data: dict, land: rampart.Terrain, lod: int) -> None:
+    geometry = gate_geometry(data)
+    reach = max(p["box"][2] for p in geometry["platforms"])
+    half = 0.03 if lod == 0 else 0.035
+    for side in (-1, 1):
+        for x in (reach - 0.07, reach - 0.30):
+            for z in (GATE_Z - 0.26, GATE_Z + 0.24):
+                foot = min(land.height(side * x + dx, z + dz) for dx in (-half, half) for dz in (-half, half)) - 0.02
+                builder.add_box(side * x - half, foot, z - half, side * x + half, geometry["floor"] - 0.08, z + half, GUARD_WOOD * 0.92)
+
+
+def path_lines(data: dict) -> list[list[np.ndarray]]:
+    rooms = data["rooms"]
+    links = {frozenset((rid, to)) for rid, row in rooms.items() for to in row["roads"]}
+    links = {link for link in links if data["bridge_room"] not in link}
+    lines = []
+    here, line = data["gate_room"], [np.array([0.0, 3.84]), np.array([0.0, 3.25])]
+    waiting = []
+    while True:
+        ways = sorted(next(iter(link - {here})) for link in links if here in link)
+        if not ways:
+            lines.append(line)
+            waiting = [(rid, spot) for rid, spot in waiting if any(rid in link for link in links)]
+            if not waiting:
+                return lines
+            here, spot = waiting.pop(0)
+            line = [spot]
+            continue
+        if len(ways) > 1:
+            waiting.append((here, rooms[here]["spot"]))
+        following = max(ways, key=lambda to: (sum(to in link for link in links), to))
+        links.discard(frozenset((here, following)))
+        here = following
+        if np.linalg.norm(rooms[here]["spot"] - line[0]) > CELL * data["scale"]:
+            line.append(rooms[here]["spot"])
+
+
+def smoothed(line: list[np.ndarray], step: float) -> list[np.ndarray]:
+    for _ in range(3):
+        cut = [line[0]]
+        for a, b in pairwise(line):
+            cut += [a * 0.75 + b * 0.25, a * 0.25 + b * 0.75]
+        line = [*cut, line[-1]]
+    far = np.concatenate(([0.0], np.cumsum([np.linalg.norm(b - a) for a, b in pairwise(line)])))
+    count = max(1, round(far[-1] / step))
+    marks = np.linspace(0.0, far[-1], count + 1)
+    return [np.array([np.interp(mark, far, [p[k] for p in line]) for k in (0, 1)]) for mark in marks]
+
+
+def corner_mix(a: list, b: list, along: float, across: float) -> np.ndarray:
+    left, right = a[0] * (1.0 - along) + b[0] * along, a[1] * (1.0 - along) + b[1] * along
+    return left * (1.0 - across) + right * across
+
+
+def add_path(builder: MeshBuilder, data: dict, land: rampart.Terrain, lod: int) -> None:
+    half = PATH_HALF * data["scale"] * (1.0 if lod == 0 else 1.15)
+    for number, line in enumerate(path_lines(data)):
+        spots = smoothed(line, 0.13 if lod == 0 else 0.34)
+        if number:
+            way = (spots[1] - spots[0]) / np.linalg.norm(spots[1] - spots[0])
+            spots[0] = spots[0] + way * half * 1.02
+        rows = []
+        for i, spot in enumerate(spots):
+            way = spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)]
+            across = np.array([-way[1], way[0]]) / np.linalg.norm(way) * half
+            rows.append([np.array([p[0], land.height(*p) + PATH_LIFT * (1 + lod), p[1]]) for p in (spot - across, spot + across)])
+        lift = PATH_LIFT * (1 + lod)
+        for a, b in [*pairwise(rows)] * 3:
+            short = max(land.height(p[0], p[2]) + lift / 2 - p[1] for p in (corner_mix(a, b, along, across) for along in (0.0, 0.25, 0.5, 0.75, 1.0) for across in (0.0, 0.33, 0.5, 0.67, 1.0)))
+            for spot in (*a, *b):
+                spot[1] += max(0.0, short)
+        for i, (a, b) in enumerate(pairwise(rows)):
+            tone = PATH_WHITE * (0.93 + 0.12 * hash2(i, number))
+            builder.add_fan([a[1], b[1], b[0], a[0]] if np.cross(b[1] - a[1], b[0] - a[1])[1] > 0 else [a[0], b[0], b[1], a[1]], tone)
+
+
+def trees_of(data: dict, land: rampart.Terrain, great: bool) -> list[mallorns.Tree]:
+    city, plan, wide = data["city"], data["plan"], data["scale"]
+    stands = []
+    for row in city["trees"]:
+        spot = plan.place(*row["at"])
+        stands.append((spot, ground_height(data, *spot), row["size"], row))
+    upright = min((FULL_TOP - floor) / (mallorns.TALL * size) for _, floor, size, _ in stands)
+    clear = [p["box"] for p in gate_geometry(data)["platforms"]]
+    rows = [("mallorn-%d" % i, spot, floor, size * (GREAT_GROWN if great and row["stair"] else 1.0), True, row) for i, (spot, floor, size, row) in enumerate(stands)]
+    for i, (x, z, _low, _turn, size) in enumerate(row for row in city["grove"] if plan_inside(plan, row)):
+        spot = plan.place(x, z)
+        rows.append(("grove-%d" % i, spot, ground_height(data, *spot), size, False, {"at": [x, z], "stair": False}))
+    out = []
+    for name, spot, floor, size, big, row in rows:
+        held = [f for f in data["flets"] if math.dist(f["trunk"], row["at"]) < 1.0 and (great or not f["talan"])]
+        low = mallorns.CROWN_OVER_UPPER if any(f["storey"] for f in held) else mallorns.CROWN_FROM
+        reach = mallorns.BOLE[0][1] * size * wide * 1.3
+        foot = min(land.height(spot[0] + reach * math.cos(t), spot[1] + reach * math.sin(t)) for t in np.linspace(0.0, math.tau, 13)) - 0.03
+        value = anchor_val(name)
+        tree = mallorns.Tree(name, spot, floor, foot, size * wide, size * upright, LEAF_GOLDS[int(value * len(LEAF_GOLDS)) % len(LEAF_GOLDS)], big, low)
+        tree.flets, tree.stair, tree.size = held, row["stair"], size
+        if not all(box_distance(spot, box) > 16.0 * size * wide for box in clear):
+            raise ValueError(f"{name} grows through the gate")
+        out.append(tree)
+    return out
+
+
+def box_distance(spot: np.ndarray, box: tuple) -> float:
+    return math.hypot(spot[0] - min(max(spot[0], box[0]), box[2]), spot[1] - min(max(spot[1], box[1]), box[3]))
+
+
+def plan_inside(plan: rampart.Plan, row: list) -> bool:
+    spot = plan.place(row[0], row[1])
+    nearest = int(np.argmin(np.linalg.norm(plan.points - spot, axis=1)))
+    return float((spot - plan.points[nearest]) @ plan.ways[nearest]) < 0.0
+
+
+def add_flets(builder: MeshBuilder, data: dict, tree: mallorns.Tree, lod: int) -> None:
+    scale, stair = data["scale"], data["city"]["stair"]
+    for f in tree.flets:
+        high = (stair["high"] + UPPER_FLET * f["storey"]) / tree.size
+        others = [(round((g["at"][0] - f["at"][0]) / CELL), round((g["at"][1] - f["at"][1]) / CELL)) for g in data["flets"] if g["storey"] == f["storey"] and g["talan"] == f["talan"]]
+        ring = mallorns.flet(builder, tree, data["plan"], f, high, others, lod)
+        if f["lamp"] and lod < 2:
+            corner = max(ring, key=lambda p: math.hypot(p[0] - tree.spot[0], p[2] - tree.spot[1]))
+            mallorns.lamp(builder, corner + (sum(ring) / 8 - corner) * 0.12, 0.14, 0.036, lod == 0)
+        if f["stands"] and lod < 2:
+            mallorns.hall(builder, sum(ring) / 8 + (0.0, 0.002, 0.0), scale, tree.upright, 6.6, 3.5, HALL_GOLD)
+    if tree.stair:
+        out = data["plan"].place(math.cos(stair_turn(data)), -math.sin(stair_turn(data))) - data["plan"].place(0.0, 0.0)
+        treads = 34 if lod == 0 else 14
+        mallorns.stair(builder, tree, math.atan2(out[1], out[0]), stair["steps"], stair["rise"] / tree.size, stair["turn"], 2.0, 4.7, treads)
+        if not any(f["talan"] for f in tree.flets):
+            mallorns.landing(builder, tree, stair["high"] / tree.size, lod)
+
+
+def stair_turn(data: dict) -> float:
+    return next(row["turn"] for row in data["city"]["trees"] if row["stair"])
+
+
+def add_lamps(builder: MeshBuilder, data: dict, land: rampart.Terrain, lod: int) -> None:
+    half = PATH_HALF * data["scale"]
+    line = path_lines(data)
+    on_path = [rid for rid, row in sorted(data["rooms"].items()) if row["lamp"] and row["roads"] and rid not in (data["gate_room"], data["bridge_room"])]
+    courses = [spot for each in line for spot in smoothed(each, 0.05)]
+    spots = []
+    for rid in on_path:
+        nearest = min(range(1, len(courses) - 1), key=lambda i: np.linalg.norm(courses[i] - data["rooms"][rid]["spot"]))
+        way = courses[nearest + 1] - courses[nearest - 1]
+        spots.append(courses[nearest] + np.array([-way[1], way[0]]) / np.linalg.norm(way) * half * 1.7)
+    for x, z, _high in data["city"]["lamps"]:
+        spot = data["plan"].place(x, z)
+        if abs(spot[0]) > GATE_HALF:
+            spots.append(spot)
+    for spot in spots:
+        mallorns.lamp(builder, np.array([spot[0], land.height(*spot), spot[1]]), 0.30, 0.042, lod == 0)
+
+
+def build_parts(data: dict, lod: int, great: bool = False) -> list[tuple[str, MeshBuilder]]:
+    parts: list[tuple[str, MeshBuilder]] = []
+
+    def part(name: str) -> MeshBuilder:
+        parts.append((name, MeshBuilder()))
+        return parts[-1][1]
+
+    land = land_of(data, lod)
+    land.draw(part("land"))
+    add_bridge(part("bridge"), lod)
+    gate = part("gate")
+    add_gate(gate, data, lod)
+    if lod < 2:
+        add_gate_posts(part("gate-posts"), data, land, lod)
+        add_path(part("path"), data, land, lod)
+        add_lamps(part("lamps"), data, land, lod)
+    for tree in trees_of(data, land, great):
+        trunk = part("trunk:" + tree.name)
+        if lod == 0:
+            mallorns.bole(trunk, tree, 12 if tree.great else 9, mallorns.BOLE if tree.great else mallorns.BOLE[::2])
+            if tree.great:
+                mallorns.limbs(trunk, tree)
+            mallorns.crown(part("crown:" + tree.name), tree)
+        elif lod == 1:
+            mallorns.bole(trunk, tree, 7 if tree.great else 4, (mallorns.BOLE[0], mallorns.BOLE[1], mallorns.BOLE[5]) if tree.great else (mallorns.BOLE[0], mallorns.BOLE[4]))
+            mallorns.crown_shell(part("crown:" + tree.name), tree)
+        else:
+            if tree.great:
+                mallorns.bole(trunk, tree, 3, (mallorns.BOLE[1], mallorns.BOLE[5]))
+            mallorns.far_crown(part("crown:" + tree.name), tree)
+        if lod < 2 and (tree.flets or tree.stair):
+            add_flets(part("flets:" + tree.name), data, tree, lod)
+    return parts
+
+
+def joined(parts: list[tuple[str, MeshBuilder]]) -> MeshBuilder:
+    whole = MeshBuilder()
+    for _, part in parts:
+        base = len(whole.verts)
+        whole.verts += part.verts
+        whole.norms += part.norms
+        whole.cols += part.cols
+        whole.indices += [base + i for i in part.indices]
+    return whole
+
+
+def build_lod(data: dict, lod: int, great: bool = False) -> MeshBuilder:
+    return joined(build_parts(data, lod, great))
 
 
 def check_existing(out_dir: Path) -> int:
@@ -679,12 +827,15 @@ def main() -> int:
     ap.add_argument("--world", default="data/world")
     ap.add_argument("--out", default="assets/house_parts/small_towns")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--great-mallorn", action="store_true", help="draw the great mallorn with its talan; needs an --out of its own")
     args = ap.parse_args()
 
     out_dir = Path(args.out)
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
 
+    if args.great_mallorn and out_dir.resolve() == (ROOT / "assets/house_parts/small_towns").resolve():
+        ap.error("--great-mallorn is a trial: give it an --out outside the installed models")
     if args.check:
         return check_existing(out_dir)
 
@@ -694,14 +845,16 @@ def main() -> int:
 
     data = load_lorien_data(world_dir)
     fp = input_fingerprint()
-    extras = {"lorien_small_fingerprint": fp, "trees": len(data["trees"]),
+    trees = trees_of(data, land_of(data, 0), args.great_mallorn)
+    extras = {"lorien_small_fingerprint": fp + ("-great-mallorn" if args.great_mallorn else ""), "trees": len(trees),
+              "flets": sorted(f["room"] for tree in trees for f in tree.flets),
               "gate_platforms": sorted(p["room"] for p in data["gate"]["platforms"]),
               "gate_tower": data["gate"]["tower"]}
-    r0 = write_glb(out_dir / "lorien.glb", build_lod(data, 0), extras)
-    r1 = write_glb(out_dir / "lorien_LOD1.glb", build_lod(data, 1), extras)
-    r2 = write_glb(out_dir / "lorien_LOD2.glb", build_lod(data, 2), extras)
+    r0 = write_glb(out_dir / "lorien.glb", build_lod(data, 0, args.great_mallorn), extras)
+    r1 = write_glb(out_dir / "lorien_LOD1.glb", build_lod(data, 1, args.great_mallorn), extras)
+    r2 = write_glb(out_dir / "lorien_LOD2.glb", build_lod(data, 2, args.great_mallorn), extras)
     print(
-        f"lorien (trees={len(data['trees'])}): "
+        f"lorien (trees={len(trees)}, flets={len(extras['flets'])}): "
         f"LOD0={r0['tris']} tris, LOD1={r1['tris']} tris, LOD2={r2['tris']} tris, "
         f"size={[round(r0['max'][i] - r0['min'][i], 3) for i in range(3)]}, min_y={r0['min'][1]:.4f}"
     )
