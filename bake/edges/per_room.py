@@ -7,7 +7,7 @@ from bake.shared.data_sums import parted
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.edges import accents, checks, exits, frames, houses, kit_face, plots, portals, records, runs, way_sides
-from bake.room_rules.room_facts import presentation as p, reads
+from bake.room_rules.room_facts import presentation as p, reads, wear
 from bake.room_rules.room_facts.catalogue import STREET
 from bake.room_rules.room_facts.layout import SPACE, WORLD
 from bake.room_rules.side_records import door_models
@@ -43,6 +43,7 @@ ASKED = {
     "region_around": lambda step, rid: p.region_around(step, [rid]),
     "palisaded": lambda step, rid: door_models.palisaded_round(step, rid),
     kit_face.UNDER_MODEL: lambda step, rid: step.facts.of(kit_face.UNDER_MODEL, rid, lambda: houses.under_model(step, rid)),
+    wear.WALL_VOTE: lambda step, rid, group: wear.voted(step, rid, group.partition(".")[0], group.endswith(".1")),
     portals.ENTERED: lambda step, rid, at: portals.Portals(step).of_entered(rid, int(at)),
 }
 

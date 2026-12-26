@@ -18,9 +18,10 @@ from __future__ import annotations
 from collections import Counter
 
 from bake.room_rules import wall_kits
-from bake.room_rules.room_facts import look, reads, words
+from bake.room_rules.room_facts import look, words
 from bake.room_rules.room_facts.layout import WORLD
 
+WALL_VOTE = "wall_vote"
 PLACE_STONES = ("dressed_stone", "marble")
 
 
@@ -64,6 +65,8 @@ def group_of(w, rid):
 
 
 def members(w, group):
+    if group is None:
+        return []
     kind, key = group
     if kind == "house":
         return w.layout.house(key)
@@ -99,11 +102,22 @@ def vote(w, members, family, hewn):
     return min((first[key] for key, n in said.items() if n == best), key=by_id)
 
 
+def first_member(w, group):
+    kind, key = group
+    if kind == "house":
+        return key
+    return next(rid for rid in w.layout.space_rooms(key) if not w.layout.house(rid))
+
+
+def voted(w, first, family, hewn):
+    return w.facts.of("%s.%s.%d" % (WALL_VOTE, family, hewn), first, lambda: vote(w, members(w, group_of(w, first)), family, hewn))
+
+
 def chosen(w, rid, family, hewn):
     group = group_of(w, rid)
     if group is None:
         return None
-    return reads.memo(w._wears, (group, family, hewn), lambda: vote(w, members(w, group), family, hewn))
+    return voted(w, first_member(w, group), family, hewn)
 
 
 def own_walls(patch):

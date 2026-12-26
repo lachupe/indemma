@@ -7,7 +7,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.room_rules.room_facts import look, wear  # noqa: E402
+from bake.room_rules.room_facts import look, reads, wear  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 
 
@@ -72,7 +72,7 @@ class World:
         self.sky = Sky(skies or {r: "roofed" for r in patches})
         self.people = People()
         self.layout = Layout(houses, spaces or {})
-        self._wears = {}
+        self.facts = reads.Poured()
 
     def resolve(self, rid):
         return self.patches[rid]

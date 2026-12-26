@@ -11,6 +11,7 @@ from bake.edge_land import answers  # noqa: E402
 from bake.layout_py import layout_facts  # noqa: E402
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
+from bake.room_rules.room_facts import reads  # noqa: E402
 
 
 class Sky:
@@ -68,7 +69,7 @@ class ALegendsHomeInAPlace(unittest.TestCase):
 
     def house(self, patch, around, hand=None, words=""):
         world = SimpleNamespace(resolve=lambda rid: patch, people=SimpleNamespace(kit_culture=lambda rid: "elven"),
-                                overlay=SimpleNamespace(data={"rooms": hand or {}}), _wears={},
+                                overlay=SimpleNamespace(data={"rooms": hand or {}}), facts=reads.Poured(),
                                 sky=SimpleNamespace(look_sky=lambda rid: "roofed"), up_a_tree=lambda rid: False,
                                 catalogue=SimpleNamespace(field=lambda rid, name, fallback="": {"terrain": "INDOORS", "description": words}.get(name, fallback)),
                                 layout=SimpleNamespace(spaces_round=lambda rid: ["space:home", *around], house=lambda rid: [rid],
