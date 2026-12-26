@@ -8,17 +8,22 @@ static func exact(item: Dictionary) -> bool:
 	return item.has("anchor")
 
 static func resolve(line: Dictionary, room: MapRoomView = null, catalogue: MapCatalogue = null, overlay: MapOverlay = null) -> Dictionary:
+	var scale: float = room.wall_scale if room != null else 1.0
 	if str(line["anchor"]) == "ceiling":
 		var at: Array = line["at"]
 		var point := Vector3(float(at[0]), 0.0, -float(at[1]))
 		var ceiling: float = RoomCeiling.height_over(room, catalogue, overlay, point) if room != null else Grid.SIZE / 2.0
-		return {"position": point + Vector3.UP * (ceiling - float(line["drop"]) - float(line["height"])),
+		return {"position": point + Vector3.UP * (ceiling - (float(line["drop"]) + float(line["height"])) * scale),
 			"yaw": Compass.yaw_of(float(line.get("facing", 0.0))), "hung": true, "side": -1}
+	var slot := PropPlan.anchored(line)
 	if room != null and line.has("id"):
 		var saved: Dictionary = room.prop_plan.get(line["id"], {})
 		if saved.has("anchor") and saved["anchor"] == PropPlan.anchor_key(line):
-			return on_the_rock((saved["slot"] as Dictionary).duplicate(), line, room)
-	return on_the_rock(PropPlan.anchored(line), line, room)
+			slot = (saved["slot"] as Dictionary).duplicate()
+	if str(line["anchor"]) == "wall" and not slot.is_empty():
+		var pos: Vector3 = slot["position"]
+		slot["position"] = Vector3(pos.x, pos.y * scale, pos.z)
+	return on_the_rock(slot, line, room)
 
 static func on_the_rock(slot: Dictionary, line: Dictionary, room: MapRoomView) -> Dictionary:
 	if str(line["anchor"]) != "wall" or slot.is_empty():

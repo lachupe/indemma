@@ -140,24 +140,24 @@ def build_watchtower_arrow_slit() -> WatertightMesh:
 def build_meeting_wall_beam() -> WatertightMesh:
     mesh = WatertightMesh()
     mesh.add_box(-0.24, 0.0, -0.20, 0.24, 0.16, 0.20, OAK_MID)
-    mesh.add_box(-0.18, 0.12, -0.188, 0.18, 4.35, 0.16, OAK_PALE, OAK_PALE * 1.05, OAK_WARM)
-    for hy in (0.75, 1.85, 2.95, 3.85):
+    mesh.add_box(-0.18, 0.12, -0.188, 0.18, 3.93, 0.16, OAK_PALE, OAK_PALE * 1.05, OAK_WARM)
+    for hy in (0.68, 1.66, 2.64, 3.44):
         mesh.add_box(-0.20, hy, -0.175, 0.20, hy + 0.08, 0.18, IRON_DARK)
-    mesh.add_box(-0.24, 4.18, -0.20, 0.24, 4.33, 0.22, OAK_WARM)
+    mesh.add_box(-0.24, 3.76, -0.20, 0.24, 3.91, 0.22, OAK_WARM)
     for dx, dz in ((-1.0, 0.0), (1.0, 0.0), (0.0, 1.0)):
-        _add_rod(mesh, (dx * 0.12, 3.45, dz * 0.10), (dx * 0.54, 4.18, dz * 0.52), 0.056, OAK_WARM, 6)
+        _add_rod(mesh, (dx * 0.12, 3.12, dz * 0.10), (dx * 0.54, 3.76, dz * 0.52), 0.056, OAK_WARM, 6)
     return mesh
 
 
 def build_meeting_support_beam() -> WatertightMesh:
     mesh = WatertightMesh()
     mesh.add_box(-0.24, 0.0, -0.24, 0.24, 0.16, 0.24, OAK_MID)
-    mesh.add_box(-0.18, 0.12, -0.18, 0.18, 4.35, 0.18, OAK_PALE, OAK_PALE * 1.05, OAK_WARM)
-    for hy in (0.75, 1.85, 2.95, 3.85):
+    mesh.add_box(-0.18, 0.12, -0.18, 0.18, 3.93, 0.18, OAK_PALE, OAK_PALE * 1.05, OAK_WARM)
+    for hy in (0.68, 1.66, 2.64, 3.44):
         mesh.add_box(-0.20, hy, -0.20, 0.20, hy + 0.08, 0.20, IRON_DARK)
-    mesh.add_box(-0.26, 4.18, -0.26, 0.26, 4.33, 0.26, OAK_WARM)
+    mesh.add_box(-0.26, 3.76, -0.26, 0.26, 3.91, 0.26, OAK_WARM)
     for dx, dz in ((-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)):
-        _add_rod(mesh, (dx * 0.12, 3.45, dz * 0.12), (dx * 0.56, 4.18, dz * 0.56), 0.058, OAK_WARM, 6)
+        _add_rod(mesh, (dx * 0.12, 3.12, dz * 0.12), (dx * 0.56, 3.76, dz * 0.56), 0.056, OAK_WARM, 6)
     return mesh
 
 

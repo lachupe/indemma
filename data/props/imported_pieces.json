@@ -18979,7 +18979,7 @@
 		"sp4_meeting_wall_beam": {
 			"path": "res://assets/house_parts/small_places_b4/meeting-wall-beam.glb",
 			"stand_in": "post",
-			"height": 4.35,
+			"height": 3.93,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 4,
@@ -18988,7 +18988,7 @@
 		"sp4_meeting_support_beam": {
 			"path": "res://assets/house_parts/small_places_b4/meeting-support-beam.glb",
 			"stand_in": "post",
-			"height": 4.35,
+			"height": 3.93,
 			"centre": false,
 			"kit": "small-places-batch4-1226",
 			"item": 5,

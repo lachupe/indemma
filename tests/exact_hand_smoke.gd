@@ -50,6 +50,7 @@ func run() -> void:
 	check_lit_exact()
 	check_lining_fade()
 	check_on_the_rock()
+	check_scaled_rooms(pieces)
 	var lines: Array[Dictionary] = lines_of(pieces)
 	for terrain: String in ["CAVERN", "INDOORS"]:
 		for bridge: bool in [false, true]:
@@ -373,5 +374,83 @@ func check_drawn(lines: Array[Dictionary], terrain: String, bridge: bool) -> voi
 			check(not str(child.get_meta("kind", "")) in ["throne", "torch", "chest"], "%s: the words' %s is suppressed" % [label, child.get_meta("kind", "")])
 	view.free()
 
+func check_scaled_rooms(pieces: Array[String]) -> void:
+	var wall_line: Dictionary = {"prop": "torch", "pieces": [pieces[1]], "anchor": "wall", "side": "west", "along": 0.4, "off": 0.3,
+		"up": 1.2, "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "test: a scaled wall item"}
+	var ceiling_line: Dictionary = {"prop": "chest", "pieces": [pieces[0]], "anchor": "ceiling", "at": [0.0, 0.0], "drop": 0.25,
+		"facing": 0.0, "height": 1.2, "tint": "none", "evidence": "test: a scaled ceiling item"}
+	var edge: float = RoomCeiling.standard_edge()
+	for scale: float in [1.0, 0.4375, 0.25]:
+		var dims: Vector2 = Vector2(0.5, 0.5) if scale < 0.3 else (Vector2(0.4376, 0.4375) if scale < 0.9 else Vector2.ONE)
+		var map := MapCatalogue.new()
+		add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", "")
+		var overlay := MapOverlay.new()
+		var hand: Array = [wall_line.duplicate(true), ceiling_line.duplicate(true)]
+		var ids: Array[String] = []
+		var counted: Dictionary[String, int] = {}
+		for line: Variant in hand:
+			ids.append(MapOverlay.numbered("hand", str((line as Dictionary)["prop"]), counted))
+		overlay.set_room_entry("1", {"hand": hand})
+		PropsLayerFixture.lay(overlay, map)
+		check_eq(BakedFixture.layout(map, overlay), "", "scaled room %.4f layout bakes" % scale)
+		map.layout.rects.scales["1"] = scale
+		map.layout.rects.sizes["1"] = dims
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, "1")
+		var old: Node = view.get_node_or_null("Props")
+		if old != null:
+			view.remove_child(old)
+			old.free()
+		var saved_wall: Dictionary = hand[0].duplicate(true)
+		saved_wall["id"] = ids[0]
+		var unscaled_slot: Dictionary = PropPlan.anchored(saved_wall)
+		view.prop_plan = bytes_to_var(var_to_bytes({ids[0]: {"slot": unscaled_slot, "anchor": PropPlan.anchor_key(saved_wall)}}))
+		var saved_entry: Dictionary = view.prop_plan[ids[0]]
+		var saved_slot: Dictionary = saved_entry["slot"]
+		var saved_pos: Vector3 = saved_slot["position"]
+		var saved_y: float = saved_pos.y
+		MapProps.build(view, map, overlay)
+		LocalSpaceRoot.unstretch_by(view, dims, scale)
+		var group: Node3D = view.get_node_or_null("Props")
+		check(group != null, "scaled room %.4f has props" % scale)
+		if group != null:
+			var ceil_y: float = RoomCeiling.height_over(view, map, overlay, Vector3.ZERO)
+			for index: int in range(2):
+				var line: Dictionary = hand[index]
+				var id: String = ids[index]
+				var found: Array[Node3D] = []
+				for child: Node in group.get_children():
+					if str(child.get_meta("item", "")) == id:
+						found.append(child as Node3D)
+				check(found.size() == 1, "scaled room %.4f draws %s once" % [scale, id])
+				if found.size() != 1:
+					continue
+				var holder: Node3D = found[0]
+				var extent: AABB = holder.get_meta("extent", AABB())
+				var drawn: AABB = holder.transform * extent
+				if str(line["anchor"]) == "wall":
+					var want_low: float = float(line["up"]) * scale
+					var want_high: float = (float(line["up"]) + float(line["height"])) * scale
+					check(absf(drawn.position.y - want_low) < 0.01 and absf(drawn.end.y - want_high) < 0.01 * maxf(1.0, float(line["height"])),
+						"scaled room %.4f wall %s spans %.3f..%.3f, want %.3f..%.3f" % [scale, id, drawn.position.y, drawn.end.y, want_low, want_high])
+					if float(line["up"]) + float(line["height"]) <= edge:
+						check(drawn.position.y >= -0.001 and drawn.end.y <= ceil_y + 0.001,
+							"scaled room %.4f wall %s fits within [0, %.3f]" % [scale, id, ceil_y])
+				else:
+					var want_top: float = ceil_y - float(line["drop"]) * scale
+					var want_bot: float = ceil_y - (float(line["drop"]) + float(line["height"])) * scale
+					check(absf(drawn.end.y - want_top) < 0.01 and absf(drawn.position.y - want_bot) < 0.01,
+						"scaled room %.4f ceiling %s spans %.3f..%.3f, want %.3f..%.3f" % [scale, id, drawn.position.y, drawn.end.y, want_bot, want_top])
+					if float(line["drop"]) + float(line["height"]) <= edge:
+						check(drawn.position.y >= -0.001 and drawn.end.y <= ceil_y + 0.001,
+							"scaled room %.4f ceiling %s fits within [0, %.3f]" % [scale, id, ceil_y])
+		var after_entry: Dictionary = view.prop_plan[ids[0]]
+		var after_slot: Dictionary = after_entry["slot"]
+		var after_pos: Vector3 = after_slot["position"]
+		check(is_equal_approx(after_pos.y, saved_y), "scaled room %.4f does not mutate saved prop_plan" % scale)
+		view.free()
+
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")

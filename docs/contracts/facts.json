@@ -8760,7 +8760,7 @@
    "sees": "room-local prop positions and yaw for fixed items, exact floor and wall fixtures, and resolved approach, corner, quadrant, wall and edge placements",
    "stage": "bake",
    "owner": "bake/room_tiles/room_emit.gd:prop_plan",
-   "record": "Step 8t writes room_tiles.props independently of the floor. Step 8tp packs each plan in slot 3 of its room record. The client checks occupancy, prior blockers, openings and anchors before using the pose and resuming its random sequence. Live edits, missing or incompatible poses and scene-dependent placement use the shared rules.",
+   "record": "Step 8t writes room_tiles.props independently of the floor. Step 8tp packs each plan in slot 3 of its room record. The client checks occupancy, prior blockers, openings and anchors before using the pose and resuming its random sequence. Live edits, missing or incompatible poses and scene-dependent placement use the shared rules. PropAnchor.resolve applies the room's wall_scale to exact wall up and ceiling drop + height after reading the unscaled saved or live slot.",
    "readers": [
     "src/shared/rooms/prop_plan.gd",
     "bake/room_tiles/packed.py",

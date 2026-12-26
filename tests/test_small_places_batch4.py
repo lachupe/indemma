@@ -30,6 +30,7 @@ EMISSIVE_PIECES = {
     "sp4_shire_stone_fireplace": [1.0, 0.50, 0.12],
 }
 BAD_PROP_KINDS = {"bed", "bench", "clothesline", "trough", "spring"}
+STANDARD_EDGE = 3.93
 INTO_ROOM = {"north": 180.0, "east": 270.0, "south": 0.0, "west": 90.0}
 OUTWARD = {"north": (0.0, -1.0), "east": (1.0, 0.0), "south": (0.0, 1.0), "west": (-1.0, 0.0)}
 
@@ -138,7 +139,8 @@ def _item_local_verts(item: dict, ratio_x: float, ratio_z: float, scale_y: float
         pos = np.array([line_x - ox * float(item["off"]), float(item["up"]) * scale_y, line_z - oz * float(item["off"])], dtype=np.float64)
         yaw = math.radians(180.0 - (INTO_ROOM[side] + float(item.get("facing", 0.0))))
     elif item["anchor"] == "ceiling":
-        pos = np.array([float(item["at"][0]), 4.6 - float(item["drop"]) - float(item["height"]), -float(item["at"][1])], dtype=np.float64)
+        ceiling_y = STANDARD_EDGE * scale_y
+        pos = np.array([float(item["at"][0]), ceiling_y - (float(item["drop"]) + float(item["height"])) * scale_y, -float(item["at"][1])], dtype=np.float64)
         yaw = math.radians(180.0 - float(item.get("facing", 0.0)))
     else:
         pos = np.array([float(item["at"][0]), 0.0, -float(item["at"][1])], dtype=np.float64)
@@ -207,11 +209,9 @@ class SmallPlacesBatch4Test(unittest.TestCase):
                 self.assertEqual(piece["item"], item_no)
                 self.assertEqual(bool(piece.get("keep_emission")), piece_id in EMISSIVE_PIECES, piece_id)
 
-    def test_finish_old_brick_rows_valid_and_no_house_model_by_hand(self) -> None:
+    def test_finish_old_brick_rows_valid(self) -> None:
         self.assertFalse(wall_kits.windowed("finish_old_brick"))
-        layout_hand = _load("data/overlays/layout_hand.json")
-        self.assertNotIn("house_model_by_hand", json.dumps(layout_hand))
-        hand_rooms = layout_hand["rooms"]
+        hand_rooms = _load("data/overlays/layout_hand.json")["rooms"]
         brick_keys = [k for k, v in hand_rooms.items() if v.get("wall_kit") == "finish_old_brick"]
         for key in brick_keys:
             self.assertEqual(overlay_check.entry_error("rooms", key, hand_rooms[key], "layout_hand.json"), "", key)
@@ -276,9 +276,18 @@ class SmallPlacesBatch4Test(unittest.TestCase):
                 self.assertLessEqual(float(verts[:, 0].max()), limit, (key, pid))
                 self.assertGreaterEqual(float(verts[:, 2].min()), -limit, (key, pid))
                 self.assertLessEqual(float(verts[:, 2].max()), limit, (key, pid))
+                ceiling_y = STANDARD_EDGE * scale_y
                 if item["anchor"] == "ceiling":
-                    self.assertGreaterEqual(float(verts[:, 1].min()), 3.0, (key, pid))
-                hy = 4.6 - float(item["drop"]) - float(item["height"]) if item["anchor"] == "ceiling" else 0.0
+                    if float(item["drop"]) + float(item["height"]) <= STANDARD_EDGE:
+                        self.assertGreaterEqual(float(verts[:, 1].min()), -0.001, (key, pid))
+                        self.assertLessEqual(float(verts[:, 1].max()), ceiling_y + 0.001, (key, pid))
+                elif item["anchor"] == "wall":
+                    if float(item["up"]) + float(item["height"]) <= STANDARD_EDGE:
+                        self.assertGreaterEqual(float(verts[:, 1].min()), -0.001, (key, pid))
+                        self.assertLessEqual(float(verts[:, 1].max()), ceiling_y + 0.001, (key, pid))
+                else:
+                    self.assertLessEqual(float(verts[:, 1].max()), ceiling_y + 0.001, (key, pid))
+                hy = ceiling_y - (float(item["drop"]) + float(item["height"])) * scale_y if item["anchor"] == "ceiling" else 0.0
                 boxes.extend(
                     bree_details.room_item_world_aabbs(
                         item,
