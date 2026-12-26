@@ -260,6 +260,19 @@
 			"shapes": [
 				{"file": "isengard-guardtower", "kind": "isengard_guardtower", "plinth": [{"box": [-2.75, 2.75, -2.75, 2.75], "material": "dark_slate", "colour": "3e434c"}], "across": 4.5, "high": 11.6, "light": {"wide": 1.75, "tall": 1.5, "sill": 8.72}, "lights": [0.0]}
 			]
+		},
+		"space:barracks": {
+			"rooms": ["7870", "7871", "7872", "7873", "7874", "7875", "7876"],
+			"old": true,
+			"door_foot": [0.0, 0.0, -3.5],
+			"from": [
+				"7642: the grey rock of the road comes to a halt before a massive tower made of the same slate grey rock of the road ... the tower itself seems to be in disrepair ... a small metal plaque has been fixed to the tower wall, beside the door",
+				"7874: once this tower may have been a proud fortress of the kingdom of rhudaur ... narrow slit windows high above the floor",
+				"7875: with four windows, one in each cardinal direction, peering over the broken cold surroundings, this high tower is certainly an excellent look-out. the grey stone of the walls nearly blends in with the grey stone of the mountains"
+			],
+			"shapes": [
+				{"file": "dark-tower", "kind": "dark_tower", "plinth": [{"at": [0.0, 0.0], "across": 6.9, "material": "rock", "colour": "686b70"}], "across": 6.8, "high": 11.5, "door": {"wide": 1.35, "tall": 2.35, "leaf": true}, "light": {"wide": 1.1, "tall": 1.18, "sill": 8.66}, "lights": [0.0]}
+			]
 		}
 	}
 }

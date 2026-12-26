@@ -379,8 +379,97 @@ def build_isengard_guardtower() -> TowerMesh:
     return m
 
 
+def build_dark_tower() -> TowerMesh:
+    """Dark Tower (space:barracks, 7642/7870-7876):
+    Round slate-grey Rhudaur stone watchtower (6.8 x 11.5 x 6.8 m), weathered disrepair
+    (7642), front door with small metal plaque beside it (7642), narrow high slits (7874),
+    and 4 cardinal upper lookout windows (7875)."""
+    m = TowerMesh(seed=7874)
+    slate_grey = (0.52, 0.54, 0.57)
+    slate_dark = (0.44, 0.46, 0.49)
+    slate_pale = (0.58, 0.60, 0.62)
+    metal_plaque = (0.34, 0.36, 0.38)
+    deep_recess = (0.18, 0.19, 0.21)
+
+    # Battered slate-grey Rhudaur stone base (r = 3.40 -> 3.10, y = 0.0..1.45)
+    m.frustum("body", 0.0, 0.0, 3.40, 3.10, 0.0, 1.45, 24, slate_dark, CORE)
+    # Main round grey stone shaft (r = 3.10 -> 2.95, y = 1.45..8.00)
+    m.frustum("body", 0.0, 0.0, 3.10, 2.95, 1.45, 8.00, 24, slate_grey, CORE)
+    # Upper lookout drum (r = 2.95 -> 3.04, y = 8.00..10.50)
+    m.frustum("body", 0.0, 0.0, 2.95, 3.04, 8.00, 10.50, 24, slate_grey, CORE)
+
+    # Weathered Rhudaur parapet ring (y = 10.50..11.05) + deck
+    m.ring_wall("trim", 0.0, 0.0, 2.58, 3.10, 10.50, 11.05, 24, slate_dark, CORE)
+    m.frustum("trim", 0.0, 0.0, 2.65, 2.65, 10.44, 10.58, 24, slate_dark, CORE)
+
+    # String courses (MIDDLE)
+    for y0, y1, r in ((1.40, 1.60, 3.18), (5.20, 5.40, 3.08), (7.90, 8.12, 3.08), (10.35, 10.56, 3.14)):
+        m.frustum("trim", 0.0, 0.0, r, r, y0, y1, 24, slate_dark, MIDDLE)
+
+    # 10 weathered battlements around the crown (two slightly chipped for disrepair per 7642)
+    for i in range(10):
+        ang = math.tau * i / 10.0
+        cx, cz = 2.86 * math.cos(ang), 2.86 * math.sin(ang)
+        top_y = 11.32 if i in (2, 7) else 11.50
+        m.rotated_box("trim", cx, cz, ang, 11.05, top_y, 0.25, 0.44, slate_dark if i % 2 else slate_grey, MIDDLE)
+
+    # Southern front entrance (-Z face, facing 7642) + small metal plaque beside the door (7642)
+    m.box("trim", -1.02, 0.0, -3.40, -0.68, 2.60, -2.88, slate_dark, MIDDLE)
+    m.box("trim", 0.68, 0.0, -3.40, 1.02, 2.60, -2.88, slate_dark, MIDDLE)
+    m.box("trim", -1.06, 2.52, -3.42, 1.06, 2.92, -2.86, slate_grey, MIDDLE)
+    m.box("trim", -1.08, 0.0, -3.56, 1.08, 0.14, -3.10, slate_dark, MIDDLE)
+    # Small metal plaque fixed to the tower wall beside the door (7642)
+    m.box("accent", 1.08, 1.40, -3.32, 1.42, 1.72, -3.14, metal_plaque, FINE)
+
+    # 4 prominent cardinal upper lookout windows (7875: "four windows, one in each cardinal direction")
+    for deg in (0, 90, 180, 270):
+        ang = math.radians(deg)
+        cx, cz = 3.02 * math.cos(ang), 3.02 * math.sin(ang)
+        # Window recess, projecting sill, lintel, and stone jambs
+        m.rotated_box("accent", cx, cz, ang, 8.65, 9.85, 0.10, 0.56, deep_recess, MIDDLE)
+        m.rotated_box("trim", cx, cz, ang, 8.48, 8.66, 0.18, 0.68, slate_pale, MIDDLE)   # sill
+        m.rotated_box("trim", cx, cz, ang, 9.84, 10.04, 0.18, 0.68, slate_pale, MIDDLE)  # lintel
+        # Left & right jambs
+        for sgn in (-1.0, 1.0):
+            tx, tz = -math.sin(ang), math.cos(ang)
+            jx, jz = cx + sgn * 0.60 * tx, cz + sgn * 0.60 * tz
+            m.rotated_box("trim", jx, jz, ang, 8.66, 9.84, 0.15, 0.12, slate_dark, FINE)
+
+    # Narrow slit windows high above the ground floor (7874: "narrow slit windows high above the floor")
+    for deg in (0, 90, 180):
+        ang = math.radians(deg)
+        cx, cz = 3.04 * math.cos(ang), 3.04 * math.sin(ang)
+        m.rotated_box("accent", cx, cz, ang, 3.85, 4.75, 0.08, 0.11, deep_recess, FINE)
+        m.rotated_box("trim", cx, cz, ang, 3.74, 3.86, 0.12, 0.22, slate_dark, FINE)
+        m.rotated_box("trim", cx, cz, ang, 4.74, 4.86, 0.12, 0.22, slate_dark, FINE)
+
+    # Weathered Rhudaur ashlar relief blocks and rough base stones (FINE LOD)
+    for course in range(5):
+        cy = 1.9 + course * 1.35
+        r_here = 3.10 - (cy - 1.45) / (8.00 - 1.45) * 0.15
+        for i in range(10):
+            ang = math.tau * (i + 0.5 * (course % 2)) / 10.0
+            if cy < 3.4 and math.sin(ang) < -0.70:
+                continue
+            cx, cz = (r_here + 0.02) * math.cos(ang), (r_here + 0.02) * math.sin(ang)
+            tone = slate_dark if (i + course) % 2 == 0 else slate_pale
+            m.rotated_box("body", cx, cz, ang, cy, cy + 0.36, 0.06, 0.34, tone, FINE)
+    for i in range(14):
+        ang = math.tau * i / 14.0
+        if math.sin(ang) < -0.80:
+            continue
+        cx, cz = 3.38 * math.cos(ang), 3.38 * math.sin(ang)
+        m.rotated_box("body", cx, cz, ang, 0.0, 0.32, 0.14, 0.26, slate_dark, FINE)
+
+    return m
+
+
 def main() -> int:
-    for name, fn in (("white-tower.glb", build_white_tower), ("isengard-guardtower.glb", build_isengard_guardtower)):
+    for name, fn in (
+        ("white-tower.glb", build_white_tower),
+        ("isengard-guardtower.glb", build_isengard_guardtower),
+        ("dark-tower.glb", build_dark_tower),
+    ):
         out = FORT_DIR / name
         fn().write_glb(out)
         print(f"wrote {out}")

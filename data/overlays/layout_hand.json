@@ -7534,7 +7534,9 @@
 		},
 		"mume:3038659": {
 			"local": {"at": [235.0, -172.0, 1.0], "evidence": "MAPEDIT.1330 (the user, 2026-12-01, at Atop the Tower 11450: \"this room must ne higher and actually above previous, its a tower\"): Atop the Tower 11450 moves from [236, -172, 0] (where MAPEDIT.1298 placed it at ground level beside Old Guardpost 11451) to [235, -172, 1] directly above Old Guardpost 11451 in space:old-guardpost, restoring the vertical up/down exit between them. Undo: drop this line (the user, 2026-12-01 (MAPEDIT.1330)) (tools/place_by_hand.py, hand-mapedit.1330-atop-tower)", "origin": "hand", "space": "space:old-guardpost", "was": [231.0, -176.0, 1.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1330 (the user, 2026-12-01, at Atop the Tower 11450; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1330-atop-tower)", "in": "local", "origin": "hand"}
+			"note": "FEAT.633 (2026-12-26): Atop the Tower 11450 says \"The top of the tower is not enclosed, but a turretted wall stands on all sides\" — open tower top.",
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1330 (the user, 2026-12-01, at Atop the Tower 11450; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1330-atop-tower)", "in": "local", "origin": "hand"},
+			"sky": "open"
 		},
 		"mume:303962": {
 			"local": {"at": [371.0, -133.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [372.0, -133.0, -1.0]}
@@ -14576,10 +14578,9 @@
 		},
 		"space:barracks": {
 			"display": "instance",
-			"evidence": "the Dark Tower's own door is north of A Road through the Grey Mountains; the rules found it nested in the escape passage under the road and entered it from there. Stood by hand on the road's north exit (2026-09-26). FIX.628 (2026-11-25): drawn as the grey stone watchtower, not the black dark keep the name 'Dark Tower' gave it: its words say 'Once this tower may have been a proud fortress of the kingdom of Rhudaur' (7874) and 'this high tower ... The grey stone' (Watchful Tower 7875); the orcs hewed rooms into it (7870-7872). The black keep read as black blocky models from the road (showcase 2026-11-24)",
+			"evidence": "the Dark Tower's own door is north of A Road through the Grey Mountains; the rules found it nested in the escape passage under the road and entered it from there. Stood by hand on the road's north exit (2026-09-26). FIX.628 (2026-11-25): grey stone watchtower (Rhudaur fortress 7874, Watchful Tower 7875). FEAT.633 (2026-12-26): drawn by the house kit as dark-tower.glb (round slate-grey Rhudaur stone watchtower, 7.04 x 11.5 m, front door with metal plaque per 7642, narrow slits per 7874, 4 cardinal upper windows per 7875) in data/house_kit/forts.json. Undo: put back model res://assets/town/meshy-mannish/Stone_Watchtower.glb and drop its place from forts.json",
 			"front": "mume:12541023 north",
 			"icon": "tower",
-			"model": "res://assets/town/meshy-mannish/Stone_Watchtower.glb",
 			"note": "MAPEDIT.16 item 2 (the user, 2026-10-15: \"Can you sink the terrain to the north of 7642 a bit? and then reduce the size of the tower, like twice again?\"): stood on the floor of A Road through the Grey Mountains (7642, 69.3) instead of its cells' land, which the bake laid level at 79; the land of the keep's square on the footprint's front is laid down to that floor and eases back up inside the footprint along a wandering line (LayoutLand.portal_hollows()). Undo: drop `stands` and this note",
 			"portals": {"mume:12541023 north": {"stands": "room"}}
 		},

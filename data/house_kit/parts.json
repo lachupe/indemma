@@ -190,6 +190,10 @@
    "files": ["fort/isengard-guardtower"], "made": [5.52, 11.6, 5.52], "hold": [0.0, 0.0, 0.0], "size": [[5.52, 11.6, 5.52], [5.52, 11.6, 5.52]], "takes": ["fort_isengard_guardtower"],
    "surfaces": {"body": {"material": "dark_slate", "colour": "4a4f58"}, "trim": {"material": "cut_stone", "colour": "60646c"}, "accent": {"material": "iron", "colour": "34363c"}}
   },
+  "fort_dark_tower": {
+   "files": ["fort/dark-tower"], "made": [7.04, 11.5, 7.05], "hold": [0.0, 0.0, 0.0], "size": [[7.04, 11.5, 7.05], [7.04, 11.5, 7.05]], "takes": ["fort_dark_tower"],
+   "surfaces": {"body": {"material": "rock", "colour": "7a7d82"}, "trim": {"material": "ashlar", "colour": "686b70"}, "accent": {"material": "iron", "colour": "424448"}}
+  },
   "door_leaf_ruined": {
    "files": ["door-leaf-ruined-left", "door-leaf-ruined-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],
    "hung": true, "takes": ["door_leaf"], "roles": ["ruined"],
