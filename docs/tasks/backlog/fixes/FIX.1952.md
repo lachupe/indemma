@@ -11,13 +11,13 @@ verification: {"scenario": "TestAccountLines and full indemma-libs ctest pass wi
 topic_plan: "self"
 fast_check: "TestAccountLines"
 deep_check: "ctest in indemma-libs"
-stage: "handed-over"
-branch: "fix/account-unicode-names-1226@359144aaf765"
-worktree: "mume3d-libs-account-names"
-stage_note: "indemma-libs local branch @ 359144aaf765 (base origin/main 36b1780), ctest 39/39 pass, review LAND; not pushed to public origin"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-account-names", "branch": "fix/account-unicode-names-1226@359144aaf765", "started": "2026-12-26T21:23:23Z"}
-implementers: ["Small fixes"]
 review: {"reviewer": "indemma-reviewer (c78b8749-8073-4113-8059-501055536c58)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:b38058c1a828", "verdict": "land", "check": ["indemma-libs:TestAccountLines"], "source": "storage/small-fixes-1225/review-account-names.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "fix/account-unicode-names-1226@b38058c1a828"
+worktree: "mume3d-libs-account-names"
+stage_note: "indemma-libs local branch @ b38058c1a828 (amended with invented names, ctest 39/39 pass, review LAND; not pushed to public origin)"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-account-names", "branch": "fix/account-unicode-names-1226@b38058c1a828", "started": "2026-12-26T21:58:52Z"}
 ---
 
 # FIX.1952 — AccountLines drops non-ASCII character names and short no-host Delete columns
