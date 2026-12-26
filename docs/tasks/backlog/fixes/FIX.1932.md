@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "pictures of 9280 and 5113 show a whole floor to the rock, and the red test turns green"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 9280 and 5113"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1922-wall-gaps-1226"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T16:56:25Z"}
 ---
 
 # FIX.1932 — A cave room's floor is torn at its rim and shows a black wedge, seen from above (9280, 5113)
