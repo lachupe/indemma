@@ -5,8 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["fixer-386"]
+owner: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-386"]
+stage: "in-progress"
+branch: "fix/386-never-failing-tests-1226"
+worktree: "mume3d-bf-386"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-386", "branch": "fix/386-never-failing-tests-1226", "started": "2026-12-26T00:12:38Z"}
 ---
 
 # FIX.386 — Tests: fix or delete the cases that are always skipped or cannot fail (quick_gate strace cases, surface_native, water_flume/water_sheet SKIP passes, side_land, separator_audit)
