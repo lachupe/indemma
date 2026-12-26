@@ -228,7 +228,7 @@ static func _pressed(normals: Array[Vector3], at: Vector3, out: Vector3, half: f
 	var deepest: float = 0.0
 	for back: float in backs:
 		deepest = maxf(deepest, back)
-	for step: int in range(roundi(BRUSHED / PRESS_STEP) + 1):
+	for step: int in range(roundi(2.0 * ObjectVariety.COCOON_DEEP / PRESS_STEP) + 1):
 		var shift: float = behind + step * PRESS_STEP
 		if step > 0 and deepest + ObjectVariety.COCOON_DEEP - shift < PRESSED_SHOWS:
 			break
