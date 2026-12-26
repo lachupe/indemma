@@ -17111,6 +17111,72 @@
 			"kit": "rivendell-residual-c-1226",
 			"item": 11,
 			"what": "tall arched leaded-glass daylight window panel with gilded mullions alternating 17/17 with mirror arcades in Hall of Mirrors (105082)"
+		},
+		"forlond_lore_bookcase": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/lore-bookcase.glb",
+			"width": 3.2,
+			"depth": 0.62,
+			"height": 3.1,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 1,
+			"what": "tall pale-wood elven lore bookcase packed with chronicles and scrolls for Grand Library (1748) and Book Lined Study (1765)"
+		},
+		"forlond_reading_desk": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/reading-desk.glb",
+			"width": 2.1,
+			"depth": 1.2,
+			"height": 0.93,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 2,
+			"what": "elven reading table with open chronicle, scrolls and two benches for Grand Library (1748)"
+		},
+		"forlond_lorien_standard": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/forlond_civic/lorien-standard.glb",
+			"width": 2.36,
+			"depth": 0.32,
+			"height": 3.58,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 3,
+			"what": "towering green-and-red standard of Lorien with golden mallorn emblem for A Grand Foyer (1763)"
+		},
+		"forlond_foyer_tree": {
+			"stand_in": "broadleaf",
+			"path": "res://assets/house_parts/forlond_civic/foyer-tree.glb",
+			"width": 1.48,
+			"depth": 1.48,
+			"height": 2.94,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 4,
+			"what": "young indoor silver-barked tree planted in a carved marble planter bed for A Grand Foyer (1763)"
+		},
+		"forlond_study_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/study-table.glb",
+			"width": 3.2,
+			"depth": 2.04,
+			"height": 1.18,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 5,
+			"what": "carved oak study table with two plush chairs, prophetic scrolls at one end and bound fiction at the other for A Book Lined Study (1765)"
+		},
+		"forlond_court_fountain": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/court-fountain.glb",
+			"width": 4.5602,
+			"depth": 4.5602,
+			"height": 2.36,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 6,
+			"what": "large octagonal white-marble tiered fountain with cerulean water basin for Fountain Court (1756)"
 		}
 	}
 }

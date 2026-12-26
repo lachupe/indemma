@@ -1561,6 +1561,14 @@
 		"mm:1763": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["banner"],
+			"hand": [
+				{"prop": "banner_small", "pieces": ["forlond_lorien_standard"], "anchor": "floor", "at": [-7.45, 0.0], "facing": 90.0, "height": 3.58, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): \"Against the west wall a towering standard hangs, resplendant in green and red. It is a breathtaking depiction of the shining home of Galadriel, Lorien.\""},
+				{"prop": "pot", "pieces": ["forlond_foyer_tree"], "anchor": "floor", "at": [-2.8, 2.8], "facing": 0.0, "height": 2.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): \"several young trees have been planted in the centre of the room.\""},
+				{"prop": "pot", "pieces": ["forlond_foyer_tree"], "anchor": "floor", "at": [2.8, 2.8], "facing": 90.0, "height": 2.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): north-east indoor young tree flanking the marble hall centre."},
+				{"prop": "pot", "pieces": ["forlond_foyer_tree"], "anchor": "floor", "at": [-2.8, -2.8], "facing": 180.0, "height": 2.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): south-west indoor young tree flanking the marble hall centre."},
+				{"prop": "pot", "pieces": ["forlond_foyer_tree"], "anchor": "floor", "at": [2.8, -2.8], "facing": 270.0, "height": 2.94, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1763 A Grand Foyer): south-east indoor young tree flanking the marble hall centre."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Grand Foyer (1763, grey-havens), a building: proofreading class A1 (I1), \"This magnificent hall has\"; roofed and indoors."
 		},
 		"mume:1400501": {
@@ -2129,6 +2137,15 @@
 		"mm:1765": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["shelf", "table", "chair"],
+			"hand": [
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [7.25, 3.0], "facing": 270.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1765 A Book Lined Study): \"Towering shelves of books line the walls of this large room.\""},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [7.25, -3.0], "facing": 270.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1765 A Book Lined Study): east-wall towering bookcase."},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [-7.25, 3.0], "facing": 90.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1765 A Book Lined Study): west-wall towering bookcase."},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [-7.25, -3.0], "facing": 90.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1765 A Book Lined Study): south-west towering bookcase."},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [0.0, -7.25], "facing": 180.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1765 A Book Lined Study): south-wall towering bookcase."},
+				{"prop": "bread_shelf", "pieces": ["forlond_study_table"], "anchor": "floor", "at": [0.0, -0.8], "facing": 0.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1765 A Book Lined Study): \"A large, finely carved oak table is in the centre of the room. A plush chair sits on either side of the rectangular table. One end of the table is covered with many old scrolls, and prophetic texts, while the other is much more clear, save for some fine works of fiction.\""}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Book Lined Study (1765, grey-havens), a building: proofreading class A1 (I1), \"line the walls of this large room\"; roofed and indoors."
 		},
 		"mume:6539914": {
@@ -3017,6 +3034,15 @@
 		"mume:1573653": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["shelf"],
+			"hand": [
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [7.25, 3.2], "facing": 270.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1748 Grand Library): \"This huge building contains the history of the elves in Middle-earth and Valinor.\""},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [7.25, -3.2], "facing": 270.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1748 Grand Library): east-wall lore bookcase."},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [-7.25, 3.2], "facing": 90.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1748 Grand Library): west-wall lore bookcase."},
+				{"prop": "apothecary_shelf", "pieces": ["forlond_lore_bookcase"], "anchor": "floor", "at": [-7.25, -3.2], "facing": 90.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1748 Grand Library): south-west lore bookcase."},
+				{"prop": "bread_shelf", "pieces": ["forlond_reading_desk"], "anchor": "floor", "at": [-3.4, 2.2], "facing": 0.0, "height": 0.93, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1748 Grand Library): \"it is all here and you are free to read whatever you like.\""},
+				{"prop": "bread_shelf", "pieces": ["forlond_reading_desk"], "anchor": "floor", "at": [3.4, 2.2], "facing": 0.0, "height": 0.93, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1748 Grand Library): east scholar reading desk clearing central aisle and north wall notice."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Grand Library (1748, grey-havens), a building: proofreading class A1 (I1), \"This huge building contains\"; roofed and indoors."
 		},
 		"mume:15745703": {
@@ -5940,6 +5966,14 @@
 				{"prop": "rug", "pieces": ["fornost_thermal_pool_rim"], "anchor": "floor", "at": [0.0, 1.4], "facing": 0.0, "height": 0.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F7, 3915 In the Pool): \"warm water of this large, shallow pool... light-yellowish colour, and smells slightly of sulphur.\""}
 			],
 			"note": "Fornost F7: In the Pool (3915) shallow octagonal stone thermal bath basin clearing south entrance to 3914."
+		},
+		"mume:11548067": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"hand": [
+				{"prop": "pot", "pieces": ["forlond_court_fountain"], "anchor": "floor", "at": [0.0, -0.4], "facing": 0.0, "height": 2.36, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond F1, 1756 Fountain Court): \"the road here is covered with white marble blocks arranged in a square. at the centre is a large fountain.\""}
+			],
+			"note": "Forlond F1: Fountain Court (1756) central white-marble tiered fountain suppressing generic fountain while keeping N/E/W plaza routes wide open."
 		}
 	},
 	"schema": 2,
