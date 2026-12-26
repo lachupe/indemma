@@ -17767,6 +17767,83 @@
 			"kit": "ingrove-i3-i4-1226",
 			"item": 21,
 			"what": "freestanding double hemp drying frame hung with clean white cloth diapers for Cosy Home (9567)"
+		},
+		"harlond_armour_display": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h3/armour-display.glb",
+			"width": 3.2,
+			"depth": 0.52,
+			"height": 2.36,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 1,
+			"what": "wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses for Kevlar's Fine Armour (1634)"
+		},
+		"harlond_sea_artefact_shelf": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h3/sea-artefact-shelf.glb",
+			"width": 2.6,
+			"depth": 0.46,
+			"height": 2.24,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 2,
+			"what": "framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell for Inner Room (1702)"
+		},
+		"harlond_inn_dining_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h3/inn-dining-table.glb",
+			"width": 2.2,
+			"depth": 1.8,
+			"height": 1.08,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 3,
+			"what": "inn dining table with four chairs, wine bottle and silver goblets for Inner Room (1702)"
+		},
+		"harlond_cobweb_trellis": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h3/cobweb-trellis.glb",
+			"width": 3.2,
+			"depth": 0.4,
+			"height": 2.4,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 4,
+			"what": "garden timber trellis strung with dew-glistening cobwebs for Spider Garden (1666)"
+		},
+		"harlond_berth_partition": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h3/berth-partition.glb",
+			"width": 2.82,
+			"depth": 0.44,
+			"height": 2.2,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 5,
+			"what": "pale-oak ship frame hung with embroidered blue-and-gold privacy drapery for Below Decks (95615)"
+		},
+		"harlond_spice_dunnage": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h3/spice-dunnage.glb",
+			"width": 2.4,
+			"depth": 1.16,
+			"height": 1.18,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 6,
+			"what": "timber dunnage cargo crib stacked with spice chests and fragrant crates for Below Decks (95615)"
+		},
+		"harlond_mast_shaft": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/harlond_h3/mast-shaft.glb",
+			"width": 0.875,
+			"depth": 0.92,
+			"height": 3.6,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 7,
+			"what": "iron-banded vertical pale-timber ship mast shaft spanning deck for Below Decks (95615)"
 		}
 	}
 }
