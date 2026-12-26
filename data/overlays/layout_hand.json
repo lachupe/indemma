@@ -8853,6 +8853,10 @@
 			"local": {"at": [108.625, -206.5, -6.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-STAIRS (worker \"ledger\", 2026-10-09, from U021, U026 and C028; not the reader's own move, undo with --skip-derived=D-STAIRS): the fix says \"its west way, which slopes down gently, follows\"; laid as: in its cell, the floor a quarter storey under the passage east of it, down to the mine's level at the fourth room west (3196564, which stays) [from (108.625, -206.5) at -27.6 to (108.625, -206.5) at -25.3, units over the main floor; Pandora's line: pandora:mume2015:4365]", "origin": "reading", "space": "space:moria", "was": [108.625, -206.5, -6.0]},
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:4657439": {
+			"local": {"at": [381.0, -177.0, -1.0], "evidence": "FEAT.776 dirty-cave layout (A Dark Cavern, 21417): its words: \"The filthy cavern is wide, its walls jagged, covered with slimy algae of some sort.\". today x 380.5 y -177.5 1x1 storey -1; after x 380.25 y -177.75 1.5x1.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, dirty-cave-scale)", "origin": "hand", "space": "space:dirty-cave", "was": [381.0, -177.0, -1.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 dirty-cave layout (A Dark Cavern, 21417); the size its position's evidence gives (tools/place_by_hand.py, dirty-cave-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:4659826": {
 			"local": {"at": [340.0, -200.0, 0.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dirty Tunnel 13755 east of Dusty Intersection, top level. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [340.0, -199.0, 0.0]}
 		},
