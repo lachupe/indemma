@@ -43,7 +43,7 @@ def size(frame, models):
     """The half width and the height over the floor of the opening of `frame` (a `frames` row of mouth_seats.json, None for the plain pocket)."""
     if frame and frame.get("model") in models:
         opening, (sx, sy) = models[frame["model"]], frame["scale"][:2]
-        return {"half": max(abs(x) for x in opening["x"]) * sx, "top": (opening["sill"] + opening["top"]) * sy}
+        return {"half": max(abs(x) for x in opening["x"]) * sx, "top": (opening["top"] - opening["sill"]) * sy}
     if frame and "bare" in frame:
         return {"half": frame["bare"][0] / 2.0, "top": float(frame["bare"][1])}
     return {"half": mouth_land.POCKET_HALF, "top": mouth_frames.BARE_HEIGHT[1]}

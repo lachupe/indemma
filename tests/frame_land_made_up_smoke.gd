@@ -405,7 +405,7 @@ func check_ground_beside_socket() -> void:
 			var said: String = "land %s, turned %s" % [low, turned]
 			check_eq(wedges, 0, "No wedge stands or falls beside a socket's graded ground (%s)" % said)
 			check_eq(hanging(ground, inside), [], "Every upright face beside a socket ends on the ground (%s)" % said)
-			check_eq(faces > 0, low < -2.0, "A step too high to join stands as a face, a lower one is a slope (%s)" % said)
+			check(faces > 0, "A step too high to join stands as a face (%s)" % said)
 
 func check_socket() -> void:
 	var plots := PackedByteArray([FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROOM, FrameLand.OPEN])

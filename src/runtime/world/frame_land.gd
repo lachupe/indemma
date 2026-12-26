@@ -207,8 +207,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var normal := Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0)
 			if foot:
 				var open: int = k if kinds[k] == OPEN else k + 1
-				foot_face(verts, norms, cols, Vector3(x, heights[k + k + 1 - open], za), Vector3(x, heights[k + k + 1 - open], zb),
-					heights[open] if is_nan(beside[first]) else beside[first], heights[open] if is_nan(beside[second]) else beside[second], normal, colour)
+				var level: float = heights[k + k + 1 - open]
+				foot_face(verts, norms, cols, Vector3(x, joined(corners, first, level), za), Vector3(x, joined(corners, second, level), zb),
+					joined(beside, first, heights[open]), joined(beside, second, heights[open]), normal, colour)
 			else:
 				var sides: PackedFloat32Array = beside if kinds[k] == OPEN and kinds[k + 1] == OPEN else corners
 				open_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO), Vector3(x, lo, zb) + shore.get(second, Vector3.ZERO),
@@ -247,8 +248,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if foot:
 				var open: int = k if kinds[k] == OPEN else k + wide
 				var level: float = heights[k + k + wide - open]
-				foot_face(verts, norms, cols, Vector3(xa, level, z), Vector3(xb, level, z), heights[open] if is_nan(beside[first]) else beside[first],
-					heights[open] if is_nan(beside[first + 1]) else beside[first + 1], normal, colour)
+				foot_face(verts, norms, cols, Vector3(xa, joined(corners, first, level), z), Vector3(xb, joined(corners, first + 1, level), z),
+					joined(beside, first, heights[open]), joined(beside, first + 1, heights[open]), normal, colour)
 			else:
 				var sides: PackedFloat32Array = beside if kinds[k] == OPEN and kinds[k + wide] == OPEN else corners
 				open_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO), Vector3(xb, lo, z) + shore.get(first + run - i, Vector3.ZERO),
@@ -299,7 +300,7 @@ static func join_walled(corners: PackedFloat32Array, gradients: PackedVector3Arr
 	for j: int in range(1, deep):
 		for i: int in range(1, wide):
 			var k := j * wide + i
-			if not is_nan(corners[k + j]) or in_doorway(doorways, Vector2i(i, j), start + Vector2(i, j) * spacing):
+			if not is_nan(corners[k + j]) or in_doorway(doorways, Vector2i(i, j), start + Vector2(i, j) * spacing, spacing):
 				continue
 			var points: Array[int] = [k - wide - 1, k - wide, k - 1, k]
 			var open: Array[bool] = []
@@ -321,22 +322,25 @@ static func join_walled(corners: PackedFloat32Array, gradients: PackedVector3Arr
 				join_corner(beside, gradients, k + j, ground[0], ground[1], ground[2], ground[3], spacing)
 	return beside
 
-static func in_doorway(doorways: Dictionary[Vector2i, Array], corner: Vector2i, at: Vector2) -> bool:
+static func in_doorway(doorways: Dictionary[Vector2i, Array], corner: Vector2i, at: Vector2, spacing: float) -> bool:
 	for axis: int in 2:
 		for way: Dictionary in doorways.get(Vector2i(axis, corner[axis]), []):
-			if at[1 - axis] > float(way["from"]) - SLIVER and at[1 - axis] < float(way["to"]) + SLIVER:
+			if at[1 - axis] > float(way["from"]) - spacing + SLIVER and at[1 - axis] < float(way["to"]) + spacing - SLIVER:
 				return true
 	return false
 
 static func at_wall(corners: PackedFloat32Array, beside: PackedFloat32Array, a: int, b: int) -> bool:
 	return (is_nan(corners[a]) and not is_nan(beside[a])) or (is_nan(corners[b]) and not is_nan(beside[b]))
 
+static func joined(corners: PackedFloat32Array, at: int, level: float) -> float:
+	return level if is_nan(corners[at]) else corners[at]
+
 static func foot_face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, left: float,
 		right: float, normal: Vector3, colour: Color) -> void:
 	var low_a := Vector3(a.x, left, a.z)
 	var low_b := Vector3(b.x, right, b.z)
 	if (left - a.y) * (right - b.y) < 0.0:
-		var cross := a.lerp(b, (a.y - left) / (right - left))
+		var cross := a.lerp(b, (a.y - left) / (a.y - left - b.y + right))
 		verts.append_array(PackedVector3Array([a, low_a, cross, a, cross, low_a, b, cross, low_b, b, low_b, cross]))
 		for point: int in 12:
 			norms.append(normal)
