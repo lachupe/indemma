@@ -80,7 +80,12 @@
 			"suppress": ["hearth"]
 		},
 		"mume:12045328": {
-			"suppress": ["archway"]
+			"suppress": ["archway", "barrel"],
+			"hand": [
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [3.8, 3.6], "facing": 35.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: A Supply Room (37081): \"there seems to be nothing left save for bits of shattered barrels and some tattered bits of flour sacks\": staves of a shattered barrel. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [-1.6, -4.4], "facing": 160.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: A Supply Room (37081): \"there seems to be nothing left save for bits of shattered barrels and some tattered bits of flour sacks\": staves of a shattered barrel. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [4.2, -3.0], "facing": 250.0, "height": 0.2, "tint": "none", "evidence": "FEAT.799: A Supply Room (37081): \"there seems to be nothing left save for bits of shattered barrels and some tattered bits of flour sacks\": staves of a shattered barrel. Undo: drop this line"}
+			]
 		},
 		"mume:10066931": {
 			"suppress": ["table", "rug"],
@@ -98,10 +103,10 @@
 				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.6, 5.6], "facing": 40.0, "height": 1.0, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a large pile of bones stashed in one corner\": the pile in the corner. Undo: drop this line"},
 				{"prop": "table", "pieces": ["orc_table"], "anchor": "floor", "at": [-1.8, 2.0], "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a table of the dining hall. Undo: drop this line"},
 				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.8, 2.0], "facing": 90.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"},
-				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [0.19999999999999996, 2.0], "facing": 270.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [0.2, 2.0], "facing": 270.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"},
 				{"prop": "table", "pieces": ["orc_table"], "anchor": "floor", "at": [-1.8, -2.6], "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a table of the dining hall. Undo: drop this line"},
 				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.8, -2.6], "facing": 90.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"},
-				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [0.19999999999999996, -2.6], "facing": 270.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"}
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [0.2, -2.6], "facing": 270.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: Southern Guardroom (37761): \"a crude dining hall by the orcs of this area\": a seat at the table. Undo: drop this line"}
 			]
 		},
 		"mume:4583718": {
@@ -1976,6 +1981,12 @@
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Mustering Hall (37305), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"The hall is square with a raised platform\""
 		},
 		"mume:1335104": {
+			"suppress": ["shield"],
+			"hand": [
+				{"prop": "shield", "pieces": ["single_shield_gilded_kite"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.2, "up": 1.6, "facing": 0.0, "height": 0.95, "tint": "#2b2320", "evidence": "FEAT.799: Uruk Barracks (37531): \"Some black rusty shields hang on the walls too\": a shield on the wall, its metal blackened. Undo: drop this line"},
+				{"prop": "shield", "pieces": ["single_shield_gilded_kite"], "anchor": "wall", "side": "north", "along": 0.7, "off": 0.2, "up": 1.6, "facing": 0.0, "height": 0.95, "tint": "#2b2320", "evidence": "FEAT.799: Uruk Barracks (37531): \"Some black rusty shields hang on the walls too\": a shield on the wall, its metal blackened. Undo: drop this line"},
+				{"prop": "shield", "pieces": ["single_shield_gilded_kite"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.2, "up": 1.6, "facing": 0.0, "height": 0.95, "tint": "#2b2320", "evidence": "FEAT.799: Uruk Barracks (37531): \"Some black rusty shields hang on the walls too\": a shield on the wall, its metal blackened. Undo: drop this line"}
+			],
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Uruk Barracks (37531), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"You are standing in the second Uruk-Urgingurz barracks\""
