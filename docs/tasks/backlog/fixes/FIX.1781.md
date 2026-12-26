@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On a warm start the player never sees land without its texture; the first frame shown has both land pictures.
+- A second map loaded in the first seconds gets both land pictures.
+- The warm start does not get noticeably longer; the time before and after is measured.
 
 ## Validation
 
