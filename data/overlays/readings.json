@@ -4972,6 +4972,15 @@
 			"hand": [
 				{"prop": "stall", "pieces": ["rivendell_wayside_shelter"], "anchor": "floor", "at": [5.0, 5.2], "facing": 180.0, "height": 3.35, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 101333 Path Bordered by Pine Trees, 2026-12-26); the words: \"A small shelter, built in the typical elven style with lancet arches and a vaulted roof, invites the traveller to rest and offers a pleasant view down to the river Bruinen flowing far below\""}
 			]
+		},
+		"mume:5247016": {
+			"hand": [
+				{"prop": "archway", "pieces": ["rivendell_carved_archway"], "anchor": "floor", "at": [1.0, -5.8], "facing": 352.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 1, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
+				{"prop": "archway", "pieces": ["rivendell_carved_archway"], "anchor": "floor", "at": [0.55, -2.8], "facing": 355.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 2, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
+				{"prop": "archway", "pieces": ["rivendell_carved_archway"], "anchor": "floor", "at": [-0.15, 2.4], "facing": 358.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 3, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
+				{"prop": "archway", "pieces": ["rivendell_carved_archway"], "anchor": "floor", "at": [-0.45, 4.8], "facing": 359.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 4, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
+				{"prop": "archway", "pieces": ["rivendell_carved_archway"], "anchor": "floor", "at": [-0.6, 6.6], "facing": 0.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 5, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""}
+			]
 		}
 	},
 	"schema": 2,
