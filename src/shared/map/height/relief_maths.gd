@@ -100,6 +100,19 @@ static func side_lift(relief: PackedFloat32Array, base: int, side: int, along: f
 	var ends: Array = [[5, 8], [5, 6], [6, 7], [8, 7]]
 	return piece_height(-half, half, relief[base + 1 + side], relief[base + int(ends[side][0])], relief[base + int(ends[side][1])], along)
 
+static func side_rise(relief: PackedFloat32Array, side: int) -> float:
+	var most: float = 0.0
+	for along: int in range(int(-Grid.SIZE * 0.5), int(Grid.SIZE * 0.5) + 1):
+		most = maxf(most, side_lift(relief, LIFT_AT, side, float(along)))
+	return most
+
+static func ramped(relief: PackedFloat32Array, side: int) -> bool:
+	for k: int in range(LIFT_AT + 10, relief.size() - 5, 6):
+		var coded: int = int(relief[k])
+		if coded >= RAMP_CODE and coded % ABUTMENT_CODE == side:
+			return true
+	return false
+
 static func limited_slope(before: float, after: float) -> float:
 	if before * after <= 0.0:
 		return 0.0

@@ -73,39 +73,64 @@ func walled_drop_keeps_the_floor_level(map: MapCatalogue) -> void:
 	var held: int = 0
 	var banked: Array[String] = []
 	var moved: Array[String] = []
+	var unclimbed: Array[String] = []
 	for id: String in map.room_table.ids():
-		if not ground.built(id) or build.in_shell(id):
+		if not ground.built(id) or build.in_shell(id) or ground.building_approaches.has(id):
 			continue
 		var baked: PackedFloat32Array = ground.baked_relief(id)
 		if not ReliefMaths.built_floor(baked) or baked.size() < ReliefMaths.LIFT_AT + 9:
 			continue
 		var facts: Array[Dictionary] = []
+		var shape: PackedFloat32Array = ground.relief(id)
 		for side: int in range(4):
-			var rise: float = baked[ReliefMaths.LIFT_AT + 1 + side]
-			if rise <= SidePieces.STANDS_FROM or ramped(baked, side):
+			var rise: float = ReliefMaths.side_rise(baked, side)
+			if rise <= SidePieces.STANDS_FROM:
 				continue
 			if facts.is_empty():
 				facts = build.read_sides(id)
-			var shape: PackedFloat32Array = ground.relief(id)
-			var middle: Vector2 = Vector2(FaceInput.NORMALS[side].x, FaceInput.NORMALS[side].z) * (Grid.SIZE * 0.5 - 0.01)
-			var lift: float = ReliefMaths.built_lift(shape, ReliefMaths.LIFT_AT, middle)
-			if RoomFaces.wall_holds_drop(facts[side], rise):
+			var ramped: bool = ReliefMaths.ramped(baked, side)
+			var holds: bool = RoomFaces.wall_holds_drop(facts[side], rise, ramped)
+			var worst: float = 0.0
+			var lost: float = 0.0
+			for along: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+				var at: Vector2 = beside(side, along)
+				var lift: float = ReliefMaths.built_lift(shape, ReliefMaths.LIFT_AT, at)
+				worst = maxf(worst, lift - ramp_lift(baked, at))
+				lost = maxf(lost, ReliefMaths.built_lift(baked, ReliefMaths.LIFT_AT, at) - lift)
+			if holds:
 				held += 1
-				if lift > SidePieces.STANDS_FROM:
-					banked.append("%s:%s %.1f" % [id, Grid.SIDES[side], lift])
-			elif lift < ReliefMaths.built_lift(baked, ReliefMaths.LIFT_AT, middle) - SidePieces.STANDS_FROM:
+				if worst > SidePieces.STANDS_FROM:
+					banked.append("%s:%s %.1f" % [id, Grid.SIDES[side], worst])
+			elif lost > SidePieces.STANDS_FROM:
 				moved.append("%s:%s" % [id, Grid.SIDES[side]])
+			for k: int in ramp_rows(baked, side):
+				var top: Vector2 = beside(side, (baked[k + 1] + baked[k + 2]) * 0.5)
+				if ReliefMaths.built_lift(shape, ReliefMaths.LIFT_AT, top) < baked[k + 3] - SidePieces.STANDS_FROM:
+					unclimbed.append("%s:%s" % [id, Grid.SIDES[side]])
 	print("  %d sides of built floors where the room's own wall holds the rise" % held)
 	check(held > 0, "some built floor has a rise its own wall holds")
 	check(banked.is_empty(), "the floor runs level to a wall that holds the rise, no bank before it: %d banked %s" % [banked.size(), banked.slice(0, 40)])
 	check(moved.is_empty(), "a floor with no wall holding the rise keeps its bank: %d moved %s" % [moved.size(), moved.slice(0, 12)])
+	check(unclimbed.is_empty(), "a way's ramp still climbs to its doorway: %d do not %s" % [unclimbed.size(), unclimbed.slice(0, 12)])
 
-func ramped(relief: PackedFloat32Array, side: int) -> bool:
-	for row: int in range(ReliefMaths.LIFT_AT + 10, relief.size() - 5, 6):
-		var coded: int = int(relief[row])
+func beside(side: int, along: float) -> Vector2:
+	var out: Vector2 = Vector2(FaceInput.NORMALS[side].x, FaceInput.NORMALS[side].z) * (Grid.SIZE * 0.5 - 0.01)
+	return out + Vector2(0.0, along) if side % 2 == 0 else out + Vector2(along, 0.0)
+
+func ramp_rows(relief: PackedFloat32Array, side: int) -> Array[int]:
+	var found: Array[int] = []
+	for k: int in range(ReliefMaths.LIFT_AT + 10, relief.size() - 5, 6):
+		var coded: int = int(relief[k])
 		if coded >= ReliefMaths.RAMP_CODE and coded % ReliefMaths.ABUTMENT_CODE == side:
-			return true
-	return false
+			found.append(k)
+	return found
+
+func ramp_lift(relief: PackedFloat32Array, at: Vector2) -> float:
+	var most: float = 0.0
+	for way: int in range(4):
+		for k: int in ramp_rows(relief, way):
+			most = maxf(most, ReliefMaths.ramp_height(relief, k, at))
+	return most
 
 func face_starts_where_the_wall_ends(map: MapCatalogue, window: MapWindow) -> void:
 	var view: MapRoomView = window.ladder.build_now("38534", map.layout.frame_of("38534"))
