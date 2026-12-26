@@ -1,0 +1,21 @@
+{
+ "name": "inner-caves",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:8122",
+   "frame": "space:inner-caves",
+   "at": [
+    433.5,
+    -68.0,
+    1
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "FEAT.776 Inner Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): Inner Caves (8122), its words: \"This is a very large cavern with carved benches and other man made features.\". today x 432.5 y -68.5 1x1 storey 1 floor 0; after x 432.5 y -68.5 2x1 storey 1 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ],
+ "watch": []
+}
