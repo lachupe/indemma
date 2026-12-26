@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings from FIX.1789
+
+Found 2026-12-26 by the laptop session on FIX.1789, from the kept bake. Water room 118771 (level 25.19) stands 7.7 over the ground north of it, plain 118814 (17.16, "by a stream"), with rapids to the west. The two share a side; bank_levels() refuses the drop because it is over BANK_DROP_MOST, so either the plain floor or the place of the fall is wrong. Cause of the floor NOT established. Done when: the step that sets it is named, and 118814 stands at its stream or the fall stands where the words put it. Table: laptop storage/bugfix-1226/1789-findings.md.
