@@ -10,13 +10,13 @@ verification: {"scenario": "webs keep off the walked line and the gem stalactite
 topic_plan: "self"
 fast_check: "cobweb_holds_smoke"
 deep_check: "rock_held_cut_smoke"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "b498d8453bf2", "verdict": "land", "check": ["hung_ways_smoke"], "remaining": "must be merged before the joint bake reaches step 8t; a made-up case for hand-placed webs in cobweb_holds_smoke; the cut of the five authored heights is not reported; pictures of 9280 and 9281", "source": "storage/topics/bugfixing-1224b/review-independent-1787b.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
 branch: "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0"
 worktree: "mume3d-bf-1787"
 stage_note: "Joint branch 1225k with main (nr1614) merged in, needs a bake; smokes on the merge still to run (rented machine lacks the new props pack)."
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0", "started": "2026-12-26T16:53:53Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "30b5700616ae", "verdict": "land", "check": ["cobweb_holds_smoke"], "remaining": "a dropped facing is not noted (small)", "source": "storage/topics/bugfixing-1224b/review-independent-26.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1787 — A gem stalactite can vanish while the cave ceiling it hangs from stays; and the cost of holding props to the rock is unmeasured
@@ -91,4 +91,16 @@ Blockers / unverified: <explicit, or none>
 - check: hung_ways_smoke
 - remaining: must be merged before the joint bake reaches step 8t; a made-up case for hand-placed webs in cobweb_holds_smoke; the cut of the five authored heights is not reported; pictures of 9280 and 9281
 - source: storage/topics/bugfixing-1224b/review-independent-1787b.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 30b5700616ae · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 30b5700616ae
+- verdict: land
+- check: cobweb_holds_smoke
+- remaining: a dropped facing is not noted (small)
+- source: storage/topics/bugfixing-1224b/review-independent-26.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
