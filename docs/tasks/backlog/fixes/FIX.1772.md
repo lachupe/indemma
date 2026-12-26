@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, seen from 8199 on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics/w8199.png). That the slab is the deck of 8088 is read from its place just west of 8199, not measured. First check: which drawer makes the deck, and why it has no stone texture. Earlier: MAPEDIT.49, MAPEDIT.1365.
