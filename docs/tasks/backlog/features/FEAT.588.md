@@ -5,7 +5,13 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Log Analysis"
+implementers: ["Log Analysis", "log-analysis"]
+stage: "handed-over"
+branch: "feat/588-commands-colours-1225@3c5d16470a"
+worktree: "mume3d"
+stage_note: "Items 1-3 built, merged origin/main + added #pk manual/smoke rows, quick_gate --landing passed, handed over to Orga Small (entry 4 still open)."
+assignment: {"session": "log-analysis", "name": "Log Analysis", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/588-commands-colours-1225@3c5d16470a", "started": "2026-12-26T09:22:04Z"}
 ---
 
 # FEAT.588 — Built-in commands still unfinished: one list (colours, how long a notice stays, the form of #show, scripts)
