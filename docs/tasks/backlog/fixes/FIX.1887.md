@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_edges_houses.py: a room the shell draws is no building; a stated building is"
 deep_check: "tools/quick_gate.sh --landing, then the shipped layout after the bake holds no building for a shell room"
 implementers: ["32dd8989-1197-4493-b6b7-8813e331d114", "Check six cave rooms for a second roof"]
-stage: "in-progress"
-branch: "fix/no-roof-over-shell-rooms-1226"
+stage: "handed-over"
+branch: "fix/no-roof-over-shell-rooms-1226@b9cfebfb0172a3d1b84fc154183ce0b743b6d821"
 worktree: "modest-hermann-129dbc"
-stage_note: "Checking with pictures first; cut from mapedit/891-trunk-inside-1226, lands after it"
-assignment: {"session": "32dd8989-1197-4493-b6b7-8813e331d114", "name": "Check six cave rooms for a second roof", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "fix/no-roof-over-shell-rooms-1226", "started": "2026-12-26T11:18:00Z"}
+stage_note: "Lands after MAPEDIT.891; needs a bake"
+assignment: {"session": "32dd8989-1197-4493-b6b7-8813e331d114", "name": "Check six cave rooms for a second roof", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "fix/no-roof-over-shell-rooms-1226@b9cfebfb0172a3d1b84fc154183ce0b743b6d821", "started": "2026-12-26T11:42:54Z"}
 ---
 
 # FIX.1887 — Six rooms the cave shell draws are also buildings with a house roof (120746, 7593, 112597, 98628, 17282, 110128)
