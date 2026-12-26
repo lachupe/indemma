@@ -124,6 +124,23 @@ class Falls(unittest.TestCase):
         self.assertAlmostEqual(floor["2"], 29.0, delta=0.05, msg=str(floor))
         self.assertEqual(report["course_left"], [["2"]], report)
 
+    def test_a_rise_into_a_kept_room_grows_no_further(self):
+        levels = {"1": 24.0, "2": 26.0, "3": 27.0}
+        cut, left = room_planes.cut_course(levels, {}, {("1", "2"), ("2", "3")}, keep={"3"})
+        self.assertEqual((cut, left), ({}, [["2"]]))
+
+    def test_a_way_down_between_two_rooms_of_water_is_not_flattened(self):
+        rooms = stream([24.0, 29.0], "The stream flows east.") + [room("9", 8, 9, 26.0, "WATER")]
+        rooms[1]["exits"].append(("down", ["9"], []))
+        floor = solve(rooms, {"1": 24.0, "2": 29.0, "9": 26.0})
+        self.assertGreater(floor["2"] - floor["9"], 2.9, floor)
+
+    def test_a_way_down_to_a_room_held_by_hand_is_not_turned_up(self):
+        rooms = stream([24.0, 29.0], "The stream flows east.") + [room("9", 8, 9, 26.0, "FIELD")]
+        rooms[1]["exits"].append(("down", ["9"], []))
+        floor = solve(rooms, {"1": 24.0, "2": 29.0, "9": 26.0})
+        self.assertGreater(floor["2"] - floor["9"], 2.9, floor)
+
     def test_a_fall_an_order_asks_along_the_course_is_kept(self):
         levels = {"1": 24.0, "2": 29.0, "3": 23.0}
         cut, left = room_planes.cut_course(levels, {}, {("1", "2"), ("2", "3")}, holds=[("2", "3", 0.5)])
