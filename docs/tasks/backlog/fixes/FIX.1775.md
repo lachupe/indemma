@@ -15,7 +15,7 @@ branch: "fix/1770-ground-needles-1226"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1770-ground-needles-1226", "started": "2026-12-26T06:58:30Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "8073cb74a699", "verdict": "hold", "check": ["frame_land_made_up_smoke"], "remaining": "H1 a new tooth at joined corners, H2 earth faces in doorways, facts row", "source": "storage/topics/bugfixing-1224b/review-independent-1770.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "770f8925f49f", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "after landing look at one cave shell corner in Moria", "source": "storage/topics/bugfixing-1224b/review-independent-1775.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "H1 H2 H3 of the earlier HOLD cured at the cause", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1775 — Tharbad's docks (11597): spikes of ground stand up at the water
@@ -75,4 +75,18 @@ Blockers / unverified: <explicit, or none>
 - remaining: H1 a new tooth at joined corners, H2 earth faces in doorways, facts row
 - source: storage/topics/bugfixing-1224b/review-independent-1770.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 770f8925f49f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 770f8925f49f
+- verdict: land
+- check: frame_land_made_up_smoke
+- remaining: after landing look at one cave shell corner in Moria
+- source: storage/topics/bugfixing-1224b/review-independent-1775.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- answers: H1 H2 H3 of the earlier HOLD cured at the cause
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
