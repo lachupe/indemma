@@ -10,12 +10,13 @@ verification: {"scenario": "No closed water bank stands over ground behind it th
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of such banks, before and after"
-stage: "in-progress"
-branch: "claude/fix-1772-1789-bridge-bank-d041b1"
-worktree: "fix-1772-1789-bridge-bank-d041b1"
-assignment: {"session": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1772-1789-bridge-bank-d041b1", "branch": "claude/fix-1772-1789-bridge-bank-d041b1", "started": "2026-12-26T09:29:00Z"}
-implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "988ee8eceeeb", "verdict": "land", "check": ["test_hand_floor_water.py"], "remaining": "after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264", "source": "the fc21a57cc9 review, the same diff cherry-picked on main; gate --landing green on 988ee8ece", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d"}
+implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "handed-over"
+branch: "fix/bugfixing-laptop-1226"
+worktree: "mume3d"
+stage_note: "Handed to Bake maintenance for the next bake: fix/bugfixing-laptop-1226 @ a807a710be9a8b9149f504a6cdc4ad3d9f3f6072, landing gate passed."
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:01:08Z"}
 ---
 
 # FIX.1789 — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level
