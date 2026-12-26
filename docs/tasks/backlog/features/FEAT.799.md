@@ -53,3 +53,7 @@ Next action: proofread the first package
 ## Durghash stronghold dressed (12-26)
 
 feat/orc-moria-799-1226 @ f7b4987f3c3f79219e43f63f49759004f76b5074: 34 rooms, about 157 hand rows, proofread; not baked or seen yet. No model for: red granite throne with black dais, wall spikes of the battle pit, black Red Eye curtain. Next: Durghash garrison and prison (37084-37101), then Burzruth-Moragog and the kitchen, Black Chasm, barracks, militia.
+
+## Prison and Burzruth halls dressed (12-26)
+
+feat/orc-moria-799-1226 @ 1a8e4a26f6: garrison and prison (6 rooms, 26 rows), Burzruth and Uruk-Moragog halls, outpost, kitchen and barracks (20 rooms, 79 rows), proofread; not baked or seen. Orc corpses are stand-ins: the two cloaked face-down human bodies. Model candidates (paid, ask the user first): dead orc, scalp trellis, basin of organs, red granite throne, wall spikes. Black Chasm, Red Avenue barracks and militia run on feat/orc-moria-2-799-1226.
