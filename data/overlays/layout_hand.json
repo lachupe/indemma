@@ -12739,6 +12739,10 @@
 			"elevation": -4.6,
 			"local": {"at": [352.0, -195.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Circular Tunnel (MMapper 60208): east of the confluence (\"a black hole in the ceiling high above\": the Sewage's, 9.2 over it by height)", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:943745": {
+			"local": {"at": [464.0, -160.0, 0.0], "evidence": "FEAT.776 a-wolf-den layout (A Wolf Den, 98165): its words: \"The cave is large, yet not very high.\". today x 463.5 y -160.5 1x1 storey 0; after x 463 y -161 2x2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-wolf-den-scale)", "origin": "hand", "space": "space:a-wolf-den", "was": [464.0, -160.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 a-wolf-den layout (A Wolf Den, 98165); the size its position's evidence gives (tools/place_by_hand.py, a-wolf-den-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:9439519": {
 			"position": {"at": [96.0, -92.0, 0.0], "evidence": "MAPEDIT.263 (\"it seems this room should be 1 east. At least its north and south connection will work\"): Sandstone Hill 103480 one cell east, under Grassy Plain 10585684 at (96,-91), whose east and south ways both lead to it, so those ways meet; Grasslands 176228 (103479), which held that cell, moves one east with it (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-shire-west) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C)) (tools/place_by_hand.py, hand-20261101-shire-west)", "origin": "hand", "was": [95.0, -92.0, 0.0]}
 		},

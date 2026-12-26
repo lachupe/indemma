@@ -7117,7 +7117,7 @@
 		},
 		"mume:943745": {
 			"hand": [
-				{"prop": "corpse", "pieces": ["m3_carcass_animal_large"], "anchor": "floor", "at": [3.4, 3.2], "facing": 60.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: A Wolf Den (98165): \"others still have remains of rotting meat\": a carcass with meat left on it. Undo: drop this line"}
+				{"prop": "corpse", "pieces": ["m3_carcass_animal_large"], "anchor": "floor", "at": [6.8, 6.4], "facing": 60.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: A Wolf Den (98165): \"others still have remains of rotting meat\": a carcass with meat left on it. Undo: drop this line"}
 			]
 		},
 		"mume:9538585": {
