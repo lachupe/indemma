@@ -135,6 +135,16 @@ func drawn_opening(id: String, side: int) -> Vector3:
 			return at
 	return Vector3.INF
 
+static func footprint_front(layout: MapLayout, id: String, side: int) -> Vector3:
+	var inner: Dictionary = SpaceRead.inner_footprint(layout, id, side)
+	if inner.is_empty():
+		return Vector3.INF
+	var towards: Vector3i = Grid.OFFSETS[side]
+	var at: Vector2 = inner["at"]
+	var size: Vector2 = inner["size"]
+	var depth: float = size.x if towards.x != 0 else size.y
+	return RectIndex.side_normal(side) * (at.x * towards.x + at.y * towards.y - depth * 0.5)
+
 func crossing_door(id: String, side: int) -> Vector3:
 	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side)
 	var stood: Vector3 = drawn_opening(id, side)
@@ -143,10 +153,14 @@ func crossing_door(id: String, side: int) -> Vector3:
 	var normal: Vector3 = RectIndex.side_normal(side)
 	return stood + normal * (door - stood).dot(normal)
 
-func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
+func way_opening(id: String, side: int, view: MapRoomView) -> Vector3:
 	var stood: Vector3 = drawn_opening(id, side)
-	if stood != Vector3.INF:
+	if stood != Vector3.INF or ports.map.catalogue() == null:
 		return stood
+	var front: Vector3 = footprint_front(ports.map.catalogue().layout, id, side)
+	return front + door_across(id, side, view) if front != Vector3.INF else Vector3.INF
+
+func door_across(id: String, side: int, view: MapRoomView) -> Vector3:
 	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
 		else RectIndex.side_normal(side) * Grid.SIZE * 0.5
 	var middle: Vector3 = WayObject.middle_of(view, side) if view != null else Vector3.INF
@@ -155,7 +169,13 @@ func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
 	var normal: Vector3 = RectIndex.side_normal(side)
 	var along: Vector3 = door - normal * door.dot(normal)
 	along.y = 0.0
-	return along + normal * RoomOccupants.ENTRY_RADIUS
+	return along
+
+func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
+	var stood: Vector3 = way_opening(id, side, view)
+	if stood != Vector3.INF:
+		return stood
+	return door_across(id, side, view) + RectIndex.side_normal(side) * RoomOccupants.ENTRY_RADIUS
 
 func step_way(from: String, to: String, walked: String = "") -> String:
 	if ports.map.catalogue() == null or from.is_empty() or not ports.map.catalogue().room_table.has(from):
@@ -715,19 +735,10 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
 		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "player")
 	var from_side: int = Grid.SIDES.find(came_from)
-	var mouth: Vector3 = drawn_opening(id, from_side) if from_side >= 0 else Vector3.INF
-	if mouth != Vector3.INF:
-		return ports.map.window().in_room(id, mouth - RectIndex.side_normal(from_side) * PLAYER_INSET * 0.6)
+	var opening: Vector3 = way_opening(id, from_side, ports.map.window().view_of(id)) if from_side >= 0 else Vector3.INF
+	if opening != Vector3.INF:
+		return ports.map.window().in_room(id, opening - RectIndex.side_normal(from_side) * PLAYER_INSET * 0.6)
 	if from_side >= 0 and ports.map.catalogue() != null:
-		var inner: Dictionary = SpaceRead.inner_footprint(ports.map.catalogue().layout, id, from_side)
-		if not inner.is_empty():
-			var towards: Vector3i = Grid.OFFSETS[from_side]
-			var at: Vector2 = inner["at"]
-			var size: Vector2 = inner["size"]
-			var reach: float = at.x * towards.x + at.y * towards.y
-			var depth: float = size.x if towards.x != 0 else size.y
-			var front: float = reach - depth * 0.5 - PLAYER_INSET * 0.6
-			return ports.map.window().in_room(id, Vector3(float(towards.x), 0.0, -float(towards.y)) * front)
 		if TypedRead.flag(ports.map.catalogue().layout.side_door(id, from_side), "inside") \
 				or ports.map.catalogue().layout.side_portal(id, from_side).has("sized"):
 			return ports.map.window().in_room(id, LocalSpaceRoot.side_door_front(ports.map.catalogue(), ports.map.overlay(), id, from_side, PLAYER_INSET * 0.6))
