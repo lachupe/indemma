@@ -6,10 +6,10 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {"measurement": "files the two kept calls name on the real map before and after; both read back in the next bake with a hand edit they do not read"}
+verification: {"measurement": "a hand edit neither call reads gives both kept results back, about 56 s less in step 5"}
 topic_plan: "self"
 fast_check: "tests/test_call_cache.py"
-deep_check: "next normal bake with a hand edit"
+deep_check: "names of both entries on the real map; next bake with a hand edit"
 ---
 
 # BAKE.157 — Two kept calls of the land step name every hand layer and run again for any hand edit: about 56 seconds a bake
