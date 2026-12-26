@@ -19,6 +19,8 @@ func run() -> void:
 		if loaded.overlay.room_props(loaded.catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in WEB_KINDS):
 			ids.append(id)
 	RockHeld.warm_drawn()
+	if "--only" != "":
+		ids.assign(["108068", "109697", "107038", "112322"])
 	var kept: Dictionary = census(loaded.catalogue, loaded.overlay, ids, true)
 	PropSlots.ways_off = true
 	var freed: Dictionary = census(loaded.catalogue, loaded.overlay, ids, false)

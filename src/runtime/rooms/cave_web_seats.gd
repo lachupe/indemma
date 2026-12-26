@@ -340,6 +340,9 @@ func _measure() -> void:
 			continue
 		tries += 1
 		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + EYE, candidate["floor"])
+		if _crossed(candidate) == 0:
+			tmp_seen.append([candidate["from"], candidate["bearing"], snappedf(candidate["position"].x, 0.1), snappedf(candidate["position"].z, 0.1),
+				snappedf(candidate["position"].y, 0.01), "none" if exact.is_empty() else str([_crossed(exact), exact["position"]])])
 		if exact.is_empty():
 			continue
 		var crossed: int = _crossed(exact)
