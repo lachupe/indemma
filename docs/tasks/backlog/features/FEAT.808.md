@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1547"
-kind: "mapedit"
+id: "FEAT.808"
+kind: "feature"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1547"]
 owner: "unassigned"
 request_id: "3b93d2a3442318418942532e61eaa83a"
 requested_at: "2026-12-26T21:46:39Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1547 — add quick actions on becons to follow, add action in menu to follow
+# FEAT.808 — add quick actions on becons to follow, add action in menu to follow
 
 ## Request and captured context
 
