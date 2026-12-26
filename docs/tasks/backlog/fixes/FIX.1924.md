@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause (study of 2026-12-26)
 
 Three causes. A found rock door hung from the cave side lays its recess out over the land (way_looks/inlay_look.gd; ways 112161|112162, 1124|1125, 8713|109276, 98062|98065). The hill's cap is at most 3.3 high while the cave's roof reaches 6.1 (bake/cave_shell/mesh.py rock_top(), rooms.py top 2.6; 62 cave rooms beside open ones). Cave mouths are given only to edges of kind drawn (bake/planes/mouth_choice.py ways_in()), so 73 level ways from open land into a cave inside one place (49 places) have none. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
+
+## Cause 1 built, not baked
+
+Branch fix/1924-cave-entrances-1226 @ edadf211ba: the row names the land's face and a leaf hung from the cave's side is turned to it; 3 ways change (112161-112162, 1124-1125, 98062-98065). Open: the hill cap over caves (feat/orc-caves-776-1226) and a mouth for the 69 ways between land and cave inside one place, which needs a design. Needs a bake, rock_door_size_smoke and pictures from both sides.
