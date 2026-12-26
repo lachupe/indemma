@@ -107,6 +107,10 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 			if node == null:
 				continue
 			draw.remask([tile])
+			if room == "827":
+				for holder: Node in node.get_children():
+					if str(holder.name).begins_with(named):
+						print("PROBE %s tile %s vis %s mask %d inside %s closed %s kids %s ways %d" % [holder.name, str(tile), str((holder as Node3D).visible), int((draw.masks[tile] as PackedByteArray)[int(holder.get_meta(SideKitDraw.EDGE_META, 0))]), str(holder.get_meta(InsideOnly.META, "-")), str(holder.get_meta(SideKitDraw.CLOSED_META, "-")), str(holder.get_children().map(func(k: Node) -> String: return "%s %s" % [k.name, str(k.get("visible"))])), WayObject.of_view(view).filter(func(w: WayObject) -> bool: return w.direction() == direction and w.visible).size()])
 			for holder: Node in node.get_children():
 				if not str(holder.name).begins_with(named) or not (holder as Node3D).visible:
 					continue
