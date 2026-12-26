@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1560"]
 owner: "unassigned"
 request_id: "9e6e25b17fd037c3183826e141d61bfa"
 requested_at: "2026-12-26T22:36:23Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"scenario": "F sends look, Space flees, L is free; guide and keymap agree; a player's binding wins"}
+topic_plan: "self"
+fast_check: "tests/last_teller_smoke.gd and tests/test_guide_keys.py"
+deep_check: "Focused smokes on the rented machine and the landing package's full gate"
 ---
 
 # FEAT.806 — We have to move L look to a different button closer to wasd, so F is the only one we can take instea
