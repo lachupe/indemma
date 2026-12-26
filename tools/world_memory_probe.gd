@@ -3,22 +3,18 @@ extends SceneTree
 const _HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const _WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 
-enum Sample {
-	BASELINE, BEFORE_COMMIT, COMMITTED, REPEAT,
-	FEATURES, LAND_PICTURES, GROUND_INPUT, SIDE_PIECES,
-	OVERLAY_MEMOS, OVERLAY_BASE, OVERLAY_FOUND_AND_PROVENANCE, OVERLAY_DATA, OVERLAY_REMAINDER,
-	CATALOGUE_MEMOS, EDGE_ROWS_AND_DOORS, BAKED_ROOM_FACTS,
-	GROUND_ROWS, ROOM_ROWS, GROUND_LAND_AND_SETTLED_LAND,
-	HEIGHT_STORY_AND_SHARED_CACHE, LAND_PLATES_AND_SOCKETS, LAND_IMAGES,
-	LAND_CELLS_AND_SIDE_BANKS, LAND_WATER, LAND_SURFACE_REMAINDER, LAND_INPUTS, LAYOUT_FRAMES, LAYOUT_REMAINDER,
-	ROOM_TABLE, CATALOGUE_REMAINDER, WORLD_PACK_CACHE, LOADED_ROOT,
-}
-
-const UNNAMED: Array[int] = [Sample.OVERLAY_REMAINDER, Sample.LAND_SURFACE_REMAINDER, Sample.LAYOUT_REMAINDER,
-	Sample.CATALOGUE_REMAINDER, Sample.WORLD_PACK_CACHE, Sample.LOADED_ROOT]
+const UNNAMED: PackedStringArray = ["overlay remainder", "land surface remainder", "layout remainder",
+	"catalogue remainder", "world pack cache remainder", "loaded root"]
 const LARGE_UNNAMED_BYTES: int = 20 * 1024 * 1024
+const SAMPLES_MOST: int = 256
 
+var _names: PackedStringArray = []
 var _bytes: PackedInt64Array = []
+var _count: int = 0
+var _baseline: int = 0
+var _before_commit: int = 0
+var _committed: int = 0
+var _repeated: int = 0
 var _loaded: BakedMapLoad.Loaded
 
 func _initialize() -> void:
@@ -41,8 +37,10 @@ func _open(path: String) -> void:
 	if _loaded.error.is_empty():
 		FeatureLayer.of(_loaded.catalogue)
 
-func _record(sample: Sample) -> void:
-	_bytes[sample] = OS.get_static_memory_usage()
+func _record(owner: String) -> void:
+	_names[_count] = owner
+	_bytes[_count] = OS.get_static_memory_usage()
+	_count += 1
 
 func _process_sample(tag: String) -> void:
 	print("WORLD_MEMORY_PROCESS " + tag + " " + JSON.stringify(ProcessMemory.read()))
@@ -53,9 +51,10 @@ func _run() -> void:
 	if path.is_empty():
 		quit(1)
 		return
-	_bytes.resize(Sample.size())
+	_names.resize(SAMPLES_MOST)
+	_bytes.resize(SAMPLES_MOST)
 	_process_sample("baseline")
-	_record(Sample.BASELINE)
+	_baseline = OS.get_static_memory_usage()
 	_open(path)
 	if not _loaded.error.is_empty():
 		push_error(_loaded.error)
@@ -76,14 +75,15 @@ func _run() -> void:
 		"shared_room_table": is_same(_loaded.layout.room_table, _loaded.catalogue.room_table),
 		"shared_layout": is_same(_loaded.layout, _loaded.catalogue.layout),
 		"overlay": _loaded.overlay.compiled, "timings_ms": _loaded.timings}))
-	_record(Sample.BEFORE_COMMIT)
+	_before_commit = OS.get_static_memory_usage()
 	BakedMapLoad.commit(_loaded.overlay)
-	_record(Sample.COMMITTED)
+	_committed = OS.get_static_memory_usage()
 	_process_sample("committed")
-	_record(Sample.REPEAT)
+	_repeated = OS.get_static_memory_usage()
+	_record("committed")
 	_release()
 	_loaded = null
-	_record(Sample.LOADED_ROOT)
+	_record("loaded root")
 	_process_sample("released")
 	quit(_report())
 
@@ -147,69 +147,132 @@ func _missing_inputs() -> PackedStringArray:
 
 func _release() -> void:
 	_loaded.catalogue.remove_meta(FeatureLayer.HELD)
-	_record(Sample.FEATURES)
+	_record("features")
 	_loaded.land_pictures = {}
-	_record(Sample.LAND_PICTURES)
+	_record("land pictures")
 	_loaded.ground = null
-	_record(Sample.GROUND_INPUT)
+	_record("ground input")
 	BakedEdges.of(_loaded.catalogue).bake_pieces = null
-	_record(Sample.SIDE_PIECES)
+	_record("side pieces")
 	_loaded.overlay._map_facts = {}
 	_loaded.overlay._resolved = {}
-	_record(Sample.OVERLAY_MEMOS)
+	_record("overlay memos")
 	_loaded.overlay.base = {}
-	_record(Sample.OVERLAY_BASE)
+	_record("overlay base")
 	_loaded.overlay.found = {}
 	_loaded.overlay.provenance_index = {}
 	_loaded.overlay.provenance_paths = []
-	_record(Sample.OVERLAY_FOUND_AND_PROVENANCE)
+	_record("overlay found and provenance")
 	_loaded.overlay.data = {}
-	_record(Sample.OVERLAY_DATA)
+	_record("overlay data")
 	_loaded.overlay = null
-	_record(Sample.OVERLAY_REMAINDER)
+	_record("overlay remainder")
 	_loaded.catalogue._derived = {}
-	_record(Sample.CATALOGUE_MEMOS)
+	_record("catalogue memos")
 	_loaded.layout.edge_ways = null
 	_loaded.catalogue.remove_meta(BakedEdges.HELD)
-	_record(Sample.EDGE_ROWS_AND_DOORS)
+	_record("edge rows and doors")
 	_loaded.catalogue.remove_meta(BakedRooms.HELD)
-	_record(Sample.BAKED_ROOM_FACTS)
+	_record("baked room facts")
 	_loaded.layout.ground_rows = null
 	_loaded.layout.grounds = {}
-	_record(Sample.GROUND_ROWS)
+	_record("ground rows")
 	_loaded.layout.room_rows = null
-	_record(Sample.ROOM_ROWS)
+	_record("room rows")
 	_loaded.layout.ground = null
 	_loaded.layout.land.sampler = Callable()
 	_loaded.layout.remove_meta(&"settled_land")
-	_record(Sample.GROUND_LAND_AND_SETTLED_LAND)
+	_record("ground land and settled land")
 	_release_heights()
-	_record(Sample.HEIGHT_STORY_AND_SHARED_CACHE)
+	_record("height story and its cached file")
 	_release_plates()
-	_record(Sample.LAND_PLATES_AND_SOCKETS)
+	_record("land plates and sockets")
 	_release_images()
-	_record(Sample.LAND_IMAGES)
+	_record("land images")
 	_loaded.surface.land_cells = null
 	_loaded.surface.side_banks = null
-	_record(Sample.LAND_CELLS_AND_SIDE_BANKS)
+	_record("land cells and side banks")
 	_release_water()
-	_record(Sample.LAND_WATER)
+	_record("land water")
 	_loaded.surface = null
-	_record(Sample.LAND_SURFACE_REMAINDER)
+	_record("land surface remainder")
 	_loaded.land_inputs = null
 	_loaded.catalogue.land_inputs = null
-	_record(Sample.LAND_INPUTS)
+	_record("land inputs")
 	_loaded.layout.frames = null
-	_record(Sample.LAYOUT_FRAMES)
+	_record("layout frames")
+	_release_layout()
 	_loaded.layout = null
 	_loaded.catalogue.layout = null
-	_record(Sample.LAYOUT_REMAINDER)
+	_record("layout remainder")
 	_loaded.catalogue.room_table = null
-	_record(Sample.ROOM_TABLE)
+	_record("room table")
 	_loaded.catalogue = null
-	_record(Sample.CATALOGUE_REMAINDER)
+	_record("catalogue remainder")
+	_release_cache()
+
+func _release_layout() -> void:
+	var layout: MapLayout = _loaded.layout
+	layout._laid_cells = {}
+	layout._table_cells = {}
+	_record("layout cells")
+	layout.claimed = null
+	_record("layout space claims")
+	layout.places = null
+	_record("layout room places")
+	layout.lifted = null
+	_record("layout room lifts")
+	layout.rects = null
+	_record("layout room rects")
+	layout.derived = {}
+	_record("layout derived")
+	layout.rules_census = {}
+	layout.rules_dropped = []
+	layout.found_moves = {}
+	_record("layout rules and found moves")
+	layout.fit_answers = {}
+	layout.superseded = {}
+	layout.rejected = []
+	_record("layout fit answers")
+	layout.falls = {}
+	layout.framed_sides = {}
+	layout.in_world = []
+	_record("layout falls, framed sides and world spaces")
+	layout.space_grounds = {}
+	_record("layout space grounds")
+	layout.storeys = {}
+	layout.storey_rule = {}
+	_record("layout storeys")
+	layout.buildings = {}
+	_record("layout buildings")
+	layout.space_facts = {}
+	_record("layout space facts")
+	layout.forest = {}
+	_record("layout forest")
+	layout.sea_levels = {}
+	_record("layout sea levels")
+	layout.elevation_groups = []
+	layout.elevation_counts = {}
+	_record("layout elevation")
+	layout.paths.clear()
+	layout._path_rooms.clear()
+	_record("layout paths")
+	layout.land = null
+	_record("layout land state")
+	for meta: StringName in layout.get_meta_list():
+		layout.remove_meta(meta)
+		_record("layout meta " + meta)
+
+func _release_cache() -> void:
+	var twins: Array = WorldPack._kept.keys()
+	twins.sort()
+	for twin: String in twins:
+		WorldPack._lock.lock()
+		WorldPack._kept.erase(twin)
+		WorldPack._lock.unlock()
+		_record("cached file " + twin.get_file())
 	WorldPack.forget()
-	_record(Sample.WORLD_PACK_CACHE)
+	_record("world pack cache remainder")
 
 func _release_heights() -> void:
 	WorldPack._lock.lock()
@@ -257,35 +320,33 @@ func _release_water() -> void:
 	_loaded.surface._sheet_dense = {}
 
 func _report() -> int:
-	var total: int = _bytes[Sample.COMMITTED] - _bytes[Sample.BASELINE]
+	var total: int = _committed - _baseline
 	var recovered: int = 0
 	var named: int = 0
-	var large_unnamed: Array[String] = []
-	var names: Array[String] = []
-	names.assign(Sample.keys())
-	for at: int in range(Sample.FEATURES, Sample.size()):
+	var large_unnamed: PackedStringArray = []
+	for at: int in range(1, _count):
 		var released: int = _bytes[at - 1] - _bytes[at]
-		var is_named: bool = not at in UNNAMED
+		var is_named: bool = not _names[at] in UNNAMED
 		recovered += released
 		if is_named:
 			named += released
 		elif absi(released) > LARGE_UNNAMED_BYTES:
-			large_unnamed.append(names[at])
-		print("WORLD_MEMORY_GROUP " + JSON.stringify({"owner": names[at], "named": is_named,
+			large_unnamed.append(_names[at])
+		print("WORLD_MEMORY_GROUP " + JSON.stringify({"owner": _names[at], "named": is_named,
 			"last_reference_release_bytes": released, "remaining_static_bytes": _bytes[at]}))
 	var unrecovered: int = total - recovered
 	if absi(unrecovered) > LARGE_UNNAMED_BYTES:
-		large_unnamed.append("UNRECOVERED")
+		large_unnamed.append("unrecovered")
 	var unnamed: int = total - named
 	var recovery_gap: float = float(absi(unrecovered)) / float(total) if total > 0 else INF
 	var attribution_gap: float = float(absi(unnamed)) / float(total) if total > 0 else INF
-	var repeat_drift: int = _bytes[Sample.REPEAT] - _bytes[Sample.COMMITTED]
+	var repeat_drift: int = _repeated - _committed
 	var stable: bool = total > 0 and float(absi(repeat_drift)) <= float(total) * 0.01
 	var recovery_ok: bool = stable and recovery_gap <= 0.1
 	var attribution_ok: bool = stable and attribution_gap <= 0.1
-	print("WORLD_MEMORY_TOTAL " + JSON.stringify({"baseline_bytes": _bytes[Sample.BASELINE],
-		"before_commit_bytes": _bytes[Sample.BEFORE_COMMIT], "committed_bytes": _bytes[Sample.COMMITTED],
-		"repeated_bytes": _bytes[Sample.REPEAT], "released_root_bytes": _bytes[Sample.LOADED_ROOT],
+	print("WORLD_MEMORY_TOTAL " + JSON.stringify({"baseline_bytes": _baseline,
+		"before_commit_bytes": _before_commit, "committed_bytes": _committed,
+		"repeated_bytes": _repeated, "released_root_bytes": _bytes[_count - 1],
 		"live_world_bytes": total, "recovered_bytes": recovered, "unrecovered_bytes": unrecovered,
 		"recovery_gap_fraction": recovery_gap if total > 0 else null, "recovery_within_10_percent": recovery_ok,
 		"named_release_bytes": named, "unnamed_released_bytes": recovered - named, "unnamed_total_bytes": unnamed,
