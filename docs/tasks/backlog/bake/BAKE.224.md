@@ -12,17 +12,20 @@ verification: {}
 # BAKE.224 — Step 5 builds the same rooms, bridges and constraints twice, and parses the marked edge table once more just before deleting it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Proposed by Performance on 2026-12-27, asked for by the user: "Align with performance session on codex. It had some performance ideas for bake."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- `bake/land/land_features.py` (stage_rooms) and `bake/planes/room_planes.py` build the same rooms, bridges and constraints one after the other: 8.6 s and 10.1 s in step 5 of the run of 2026-12-26 23:56. Build them once and hand an unchangeable view to the second reader.
+- `bake/land/world_bake.py` reads the marked edge table for the side plan and opens it again just before it is deleted: hand the marks on instead.
+
+Expected, not measured: 4 to 8 s and 1 to 3 s.
+Depends on: BAKE.219 and BAKE.220 (same files).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every file of step 5 and every piece it writes keep their bytes, cold, resumed and with kept pieces.
+- Each piece still records the files and pieces it read; no part hands a value on that a later pass changes.
+- Active bridge plates and gem beds outside the map are checked by name.
+- Seconds of both laps before and after, three alternating runs, with the load.
 
 ## Validation
 
