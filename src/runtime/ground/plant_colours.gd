@@ -5,7 +5,7 @@ const TABLE: JSON = preload("res://data/render/plant_colours.json")
 const SHARE: String = "share"
 const DYED: String = "dyed"
 const LIGHT: String = "light"
-static var VEGETATION: float = TypedRead.num(TypedRead.dict_of(TABLE.data), "vegetation", 1.0)
+const VEGETATION: float = 0.92
 const LIVING: String = "living"
 const FLAT_LEAVES: PackedStringArray = ["leafsGreen", "leafsDark", "leafsFall", "grass", "corn"]
 
