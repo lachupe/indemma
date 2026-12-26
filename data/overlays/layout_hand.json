@@ -3,6 +3,26 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:10018496": {
+			"note": "FEAT.633 (Trapper's Lodge 9577, 2026-12-26): large run-down wooden shack with a single squarish hole window. Undo: drop wall_kit.",
+			"wall_kit": "finish_gapped_board"
+		},
+		"mm:9579": {
+			"note": "FEAT.633 (Trapper's Stash 9579, 2026-12-26): windowless timber crawlspace under a run-down shack floor. Undo: drop wall_kit.",
+			"wall_kit": "finish_gapped_board"
+		},
+		"mume:953": {
+			"note": "FEAT.633 (Old Mountain Hut 8558, 2026-12-26): \"The hut has no windows or other exits except from the broken door\"; neighbor 8557 names rotten murky walls. Undo: drop wall_kit.",
+			"wall_kit": "finish_gapped_board"
+		},
+		"mume:1598381": {
+			"note": "FEAT.633 (Ruined Farm Stables 119166, 2026-12-26): spartan wooden stable walls matching timber reading. Undo: drop wall_kit.",
+			"wall_kit": "finish_stall"
+		},
+		"mume:418930": {
+			"note": "FEAT.633 (Ruined Barn 119167, 2026-12-26): \"a big, abandoned barn made of medium-sized timbers\" with decaying wooden walls. Undo: drop wall_kit.",
+			"wall_kit": "finish_gapped_board"
+		},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."

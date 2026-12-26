@@ -18043,6 +18043,238 @@
 			"kit": "harlond-h2-1226",
 			"item": 18,
 			"what": "ornate carved marble and pale-timber listening bench for Starlight Square (1679)"
+		},
+		"sp3_trapper_wall_furs": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/small_places_b3/trapper-wall-furs.glb",
+			"width": 2.9,
+			"depth": 0.27,
+			"height": 1.65,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 1,
+			"what": "layered wolf, bear and deer furs hanging from pegs for Trapper's Lodge (9577) and Stash (9579)"
+		},
+		"sp3_trapper_wall_traps": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/small_places_b3/trapper-wall-traps.glb",
+			"width": 2.3,
+			"depth": 0.26,
+			"height": 1.35,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 2,
+			"what": "uncleaned iron wolf and bear traps hanging from wall hooks for Trapper's Lodge (9577) and Stash (9579)"
+		},
+		"sp3_trapper_square_window": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/small_places_b3/trapper-square-window.glb",
+			"width": 1.18,
+			"depth": 0.26,
+			"height": 1.05,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 3,
+			"what": "rough-sawn squarish wall hole window for Trapper's Lodge (9577)"
+		},
+		"sp3_trapper_lock_door": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/small_places_b3/trapper-lock-door.glb",
+			"width": 1.24,
+			"depth": 0.395,
+			"height": 2.35,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 4,
+			"what": "haphazardly hung plank door with finely wrought brass lockbox for Trapper's Lodge (9577)"
+		},
+		"sp3_stash_fur_pile": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/stash-fur-pile.glb",
+			"width": 2.86,
+			"depth": 2.26,
+			"height": 0.5731,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 5,
+			"what": "stashed bear furs and rolled tanned deer skins on the floor for Trapper's Stash (9579)"
+		},
+		"sp3_stash_floor_traps": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/stash-floor-traps.glb",
+			"width": 2.1,
+			"depth": 1.7,
+			"height": 0.7199,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 6,
+			"what": "low stash crate stacked with used animal traps and chains for Trapper's Stash (9579)"
+		},
+		"sp3_mill_central_post": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/small_places_b3/mill-central-post.glb",
+			"width": 0.92,
+			"depth": 0.92,
+			"height": 4.15,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 7,
+			"what": "thick iron-banded oak vertical drive post extending to ceiling for Inside a Run-down Mill (117345)"
+		},
+		"sp3_mill_grain_sacks": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/mill-grain-sacks.glb",
+			"width": 2.3,
+			"depth": 1.04,
+			"height": 1.0995,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 8,
+			"what": "heaped rope-tied burlap grain sacks on a slat pallet for Inside a Run-down Mill (117345)"
+		},
+		"sp3_mill_hook_lantern": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/small_places_b3/mill-hook-lantern.glb",
+			"width": 0.24,
+			"depth": 0.4,
+			"height": 0.62,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 9,
+			"what": "hooded brass lantern hanging from an iron hook in stone for Inside a Run-down Mill (117345)",
+			"keep_emission": true
+		},
+		"sp3_mill_upper_post_stones": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/mill-upper-post-stones.glb",
+			"width": 4.7,
+			"depth": 2.1,
+			"height": 4.15,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 10,
+			"what": "central mill shaft entering ceiling hole straddled by two giant millstones and flour dust for Upper Level of a Mill (117346)"
+		},
+		"sp3_mill_ivy_window": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/small_places_b3/mill-ivy-window.glb",
+			"width": 1.8,
+			"depth": 0.346,
+			"height": 1.55,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 11,
+			"what": "stone tower window draped in thick ivy vines for Upper Level of a Mill (117346)"
+		},
+		"sp3_cellar_junk_heap": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/cellar-junk-heap.glb",
+			"width": 2.2,
+			"depth": 1.7,
+			"height": 0.9864,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 12,
+			"what": "stained cellar junk mound with broken wood, ratty rags and cobwebs for Moist Cellar (117347)"
+		},
+		"sp3_cellar_stained_debris": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/cellar-stained-debris.glb",
+			"width": 2.46,
+			"depth": 1.88,
+			"height": 0.1564,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 13,
+			"what": "low slick red-brown caked muck patch with ratty rags for Moist Cellar (117347)"
+		},
+		"sp3_hut_broken_door": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/small_places_b3/hut-broken-door.glb",
+			"width": 1.24,
+			"depth": 0.356,
+			"height": 2.05,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 14,
+			"what": "splintered weathered plank door skewed off rusted hinge for An Old Mountain Hut (8558)"
+		},
+		"sp3_hut_mountaineer_shelter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/hut-mountaineer-shelter.glb",
+			"width": 2.3,
+			"depth": 1.36,
+			"height": 0.9308,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 15,
+			"what": "primitive rough-log bunk, cold ash ring, waterskin and staff for An Old Mountain Hut (8558)"
+		},
+		"sp3_stable_hitching_post": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/stable-hitching-post.glb",
+			"width": 3.3,
+			"depth": 0.72,
+			"height": 1.24,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 16,
+			"what": "spartan weathered timber hitching rail with looped tether rope for Stables (119166)"
+		},
+		"sp3_barn_chained_gate": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/small_places_b3/barn-chained-gate.glb",
+			"width": 2.36,
+			"depth": 0.6,
+			"height": 2.35,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 17,
+			"what": "weathered barn gate bound with heavy rusted iron chain and padlock for Ruined Barn (119167)"
+		},
+		"sp3_barn_decayed_stall": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/barn-decayed-stall.glb",
+			"width": 2.9,
+			"depth": 1.5,
+			"height": 1.42,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 18,
+			"what": "sagging decayed medium-timber barn partition and chaff for Ruined Barn (119167)"
+		},
+		"sp3_ruined_oak_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/ruined-oak-table.glb",
+			"width": 1.76,
+			"depth": 1.24,
+			"height": 0.88,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 19,
+			"what": "small oaken table with recently used mug, bowl and knife for Ruined Farmhouse (119168)"
+		},
+		"sp3_ruined_straw_pallets": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/ruined-straw-pallets.glb",
+			"width": 2.7,
+			"depth": 2.1,
+			"height": 0.34,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 20,
+			"what": "two straw sleeping pallets with wool blankets for Ruined Farmhouse (119168)"
+		},
+		"sp3_ruined_roof_collapse": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/small_places_b3/ruined-roof-collapse.glb",
+			"width": 2.7,
+			"depth": 2.3,
+			"height": 1.5756,
+			"centre": false,
+			"kit": "small-places-batch3-1226",
+			"item": 21,
+			"what": "collapsed corner heap of broken rafters, fallen straw thatch, rubble and ivy for Ruined Farm (119165, 119168)"
 		}
 	}
 }
