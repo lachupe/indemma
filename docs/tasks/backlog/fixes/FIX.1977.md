@@ -47,3 +47,7 @@ Blockers / unverified: <explicit, or none>
 ## Found while curing FIX.1907
 
 Where the floors of two rooms on a shared side stand far apart, the lower wall course is min(module height, drop) tall (the fronted case of tiers() in bake/side_pieces/side_kits.py, FIX.1754 and FIX.1920). A drop taller than the module leaves a gap under the upper course. An offline lay on an old world counted about 66 keys, mostly underground, e.g. 60217:south|60235:north (floors 0 and 7.667). Related, cause not looked into: 117690 north, both rooms roofed, floor 0.7, the laid course starts at 3.2 on u 0..4 and at 4.35 on the rest. FIX.1907 already covers the whole drop for a house over an open street (housed). Source: storage/topics/bugfixing-1224b/1907-findings.md.
+
+## First part, 2026-12-27
+
+Stacked lower courses are built with FIX.1908 on fix/1907-walls-and-doors-1226 @ 75feaebab4 (in review): keys whose lower course ends below the upper foot fall from 106 to 47 by the worker's offline count. Left: the 47 (most 0.09-0.2 apart; 60192|60196 12.4, not diagnosed) and 117690 north. Source: storage/topics/bugfixing-1224b/1908-findings.md.
