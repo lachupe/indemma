@@ -53,6 +53,9 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	check(Vector2(middle.x, middle.z).length() < 0.01, "the trunk, not the crown's middle, stands on its spot (%s)" % area)
 	var crown := tree.transform * (whole.transform * box.get_center())
 	check(Vector2(crown.x, crown.z).length() < Vector2(tree.position.x, tree.position.z).length(), "its crown leans over the room (%s)" % area)
+	check(minf(absf(tree.position.x), absf(tree.position.z)) >= trunk + StandClear.BODY, "a body walks past the trunk along the room's middle lines (%s)" % area)
+	var solid := TreeStand.solid_of(whole, whole.global_transform * box)
+	check(not StandClear.is_free([solid], tree.global_position), "nobody stands inside the trunk (%s)" % area)
 	check_eq(RoomTrees.trunk_taken(view).size(), 1, "props keep clear of the trunk (%s)" % area)
 
 func check_words() -> void:

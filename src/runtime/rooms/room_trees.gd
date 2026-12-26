@@ -6,6 +6,7 @@ const DECK_TREE: JSON = preload("res://data/props/deck_tree.json")
 const HEAD_ROOM: float = 3.2
 const TALLEST: float = 1.9
 const BESIDE: float = 1.1
+const WALK_GAP: float = StandClear.BODY + 0.15
 const STAIR_GAP: float = 0.3
 const DEEPEST: int = 6
 const TRUNK_TURNS: Array[float] = [-0.75, -0.25, 0.75, 0.25, -0.5, 1.0, 0.0, 0.5]
@@ -34,7 +35,8 @@ static func tree_size(row: Dictionary, mesh: Mesh, foot: float) -> float:
 
 static func trunk_spot(view: MapRoomView, radius: float) -> Vector3:
 	for turn: float in TRUNK_TURNS:
-		var at := Vector3(cos(turn * PI), 0.0, sin(turn * PI)) * (radius + BESIDE)
+		var way := Vector3(cos(turn * PI), 0.0, sin(turn * PI))
+		var at := way * maxf(radius + BESIDE, (radius + WALK_GAP) / maxf(absf(way.x), absf(way.z)))
 		if not RoomExits.in_stairwell(view, at, radius + STAIR_GAP):
 			return at
 	return Vector3(NAN, 0.0, NAN)
@@ -53,8 +55,6 @@ static func mark_tree_steps(steps: Array[Dictionary], catalogue: MapCatalogue, a
 		step["aloft"] = aloft if ours else BakedRooms.flag(catalogue, other, "aloft")
 
 static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
-	if aloft_at(catalogue, catalogue.layout.frame_of(view.id), view.cell() + Vector3i(0, 0, 1)):
-		return
 	var row: Dictionary = DECK_TREE.data["kept" if kept_area(view, catalogue) else "tree"]
 	var mesh := NatureMeshes.mesh(str(row["model"]))
 	if mesh == null:

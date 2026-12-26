@@ -252,4 +252,5 @@ static func solid_of(shape: GeometryInstance3D, box: AABB) -> AABB:
 	if holder == null or not holder.has_meta(TRUNK):
 		return box
 	var reach: float = box.size.y * TRUNK_SHARE
-	return AABB(Vector3(holder.global_position.x - reach, box.position.y, holder.global_position.z - reach), Vector3(reach * 2.0, box.size.y, reach * 2.0))
+	var foot: float = maxf(box.position.y, holder.global_position.y)
+	return AABB(Vector3(holder.global_position.x - reach, foot, holder.global_position.z - reach), Vector3(reach * 2.0, box.end.y - foot, reach * 2.0))
