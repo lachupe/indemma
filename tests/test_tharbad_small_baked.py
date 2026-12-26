@@ -5,7 +5,6 @@ from itertools import combinations
 import numpy as np
 
 from bake.shared import channel
-
 from tools.house_lab import tharbad_small as small
 
 
