@@ -29,10 +29,10 @@ func add_sky_rooms(catalogue: MapCatalogue) -> void:
 	catalogue.index_room(linked("21", "FIELD", "A meadow under the sky.", "SUNDEATH", [41, 0, 0], {"west": "20"}))
 	catalogue.index_room(linked("22", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [60, 0, 0], {"east": "23"}))
 	catalogue.index_room(linked("23", "FIELD", "A meadow under the sky.", "SUNDEATH", [61, 0, 0], {"west": "22"}))
-	catalogue.index_room(linked("24", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [80, 0, 0], {"east": "25"}))
-	catalogue.index_room(linked("25", "FIELD", "A meadow under the sky.", "SUNDEATH", [81, 0, 0], {"west": "24"}))
-	catalogue.index_room(linked("34", "CAVERN", "A cave.", "", [0, 60, 0], {"east": "35"}))
-	catalogue.index_room(linked("35", "CAVERN", "A cave.", "", [1, 60, 0], {"west": "34", "east": "36"}))
+	catalogue.index_room(linked("24", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [80, 0, 0], {"east": "25"}, ["east"]))
+	catalogue.index_room(linked("25", "FIELD", "A meadow under the sky.", "SUNDEATH", [81, 0, 0], {"west": "24"}, ["west"]))
+	catalogue.index_room(linked("34", "CAVERN", "A cave.", "", [0, 60, 0], {"east": "35"}, ["east"]))
+	catalogue.index_room(linked("35", "CAVERN", "A cave.", "", [1, 60, 0], {"west": "34", "east": "36"}, ["west"]))
 	catalogue.index_room(linked("36", "FIELD", "Grass.", "", [2, 60, 0], {"west": "35"}))
 
 
@@ -192,10 +192,12 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func linked(id: String, terrain: String, description: String, sundeath: String, position: Array,
-		ways: Dictionary) -> Dictionary:
+		ways: Dictionary, hidden: Array = []) -> Dictionary:
 	var entry: Dictionary = room(id, terrain, description, sundeath, position)
 	for direction: String in ways:
 		entry["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [ways[direction]]}
+		if direction in hidden:
+			entry["exits"][direction].merge({"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "door"}, true)
 	return entry
 
 func baked_sky_fixture(source: MapCatalogue, overrides: Dictionary = {}) -> MapCatalogue:
@@ -681,10 +683,14 @@ func house_state(lighting: MapLighting) -> Dictionary:
 	return state
 
 func unfound_way_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var secret := {"secret": true, "seamless": false, "delayed": false, "label": ""}
-	BakedFixture.edge_rows(catalogue, {"exit_doors": {"24:east": secret, "34:east": secret}})
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var was: bool = policy.enabled
+	check(KnownWays.secret_of(catalogue, "24", "east") and KnownWays.secret_of(catalogue, "34", "east")
+		and not KnownWays.secret_of(catalogue, "22", "east"), "unfound: the fixture's ways are baked hidden and plain")
+	policy.enabled = false
+	lighting.enter(catalogue, overlay, "24", true)
+	check(lighting.outside_seen and is_equal_approx(MapLighting.mouth_share(catalogue, "34"), MapLighting.NEAR_MOUTH_SHARE),
+		"unfound: with nothing to find, both are lit by what lies beyond")
 	policy.enabled = true
 	lighting.enter(catalogue, overlay, "24", true)
 	check(not lighting.outside_seen and is_zero_approx(lighting.outside_gloom),
@@ -695,6 +701,9 @@ func unfound_way_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay:
 		"unfound: found where one stands, the room is lit as it is: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
 	policy.learn("34", "east")
 	check(is_equal_approx(MapLighting.mouth_share(catalogue, "34"), MapLighting.NEAR_MOUTH_SHARE), "unfound: and the cave")
+	lighting.enter(catalogue, overlay, "22", true)
+	check(lighting.outside_seen and is_equal_approx(lighting.outside_gloom, 0.55),
+		"unfound: a way that was never hidden lights the room while discovering: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
 	policy.enabled = was
 
 
