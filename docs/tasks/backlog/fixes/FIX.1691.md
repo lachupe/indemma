@@ -14,9 +14,9 @@ deep_check: "plain_houses.py --check and post-bake look"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "b315b7d9a1a8", "verdict": "land", "check": ["test_kit_house.py"], "remaining": "Its bake, then pictures of 117590 and 117589; model_doors.py --check on the merged head.", "source": "storage/topics/bugfixing-1224b/review-independent-1691.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1691"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@8fb36aef92"
+branch: "fix/bugfixing-joint-1225j@c3415e17a2"
 worktree: "mume3d-bf-1691"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1691", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:06:44Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1691", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:06Z"}
 ---
 
 # FIX.1691 — 117590, whose text says the room is intact, is drawn as a ruin like the rest of the Rickety Residence
