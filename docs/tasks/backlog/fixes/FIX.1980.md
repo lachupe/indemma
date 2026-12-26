@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["MAPEDIT.1354"]
+verification: {"visual": "The land under 109989 draws whole, no dark square, from 109989 and from 109990"}
+topic_plan: "self"
+fast_check: "tests/test_ground_owners.py"
+deep_check: "drawn_ground_smoke, plate_cut_smoke"
 ---
 
 # FIX.1980 — 27 rooms up a tree cut a hole one room large in the land under them (109989 On a Branch)
