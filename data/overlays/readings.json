@@ -4889,7 +4889,8 @@
 		},
 		"mume:8502270": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["opening_gate_frame_timber"], "anchor": "floor", "at": [-0.75, 2.5], "facing": 0.0, "height": 4.14, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a frame of two posts and a beam that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.4, 2.5], "facing": 0.0, "height": 4.14, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [0.9, 2.5], "facing": 0.0, "height": 3.91, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a log post that reaches the rock over it. Undo: drop this line"},
 				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [5.5, 1.75], "facing": 0.0, "height": 3.66, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a log post that reaches the rock over it. Undo: drop this line"}
 			]
 		},
