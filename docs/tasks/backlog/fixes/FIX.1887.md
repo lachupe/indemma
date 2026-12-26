@@ -12,28 +12,28 @@ verification: {}
 # FIX.1887 — Six rooms the cave shell draws are also buildings with a house roof (120746, 7593, 112597, 98628, 17282, 110128)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-26, passed on by the session that built MAPEDIT.891 (the wooden inside of rooms in a tree's trunk): "Start a session. A new session checks them with pictures and fixes the rule if needed".
+Outcome: a room whose hollow the cave shell draws has no second roof. Six rooms have both a cave shell and a building in the shipped layout.var: 120746 Dusty Passage, 7593 Troll Hole, 112597 Ranger's Home in a Large Tree, 98628 A Dark Burrow, 17282 Mossy Den, 110128 Razputin's Den. First pictures, then the rule.
+Depends on: MAPEDIT.891 (branch mapedit/891-trunk-inside-1226 @ 938ef69716), which stops trunk rooms from being buildings in the same function; this lands after it and needs a bake.
+Constraints: one rule in MapBuildings.housed(), read from the fact that says who draws the room; a room a person calls a building keeps its roof; rooms that are really houses keep what their words say.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: building.one_roof (bake/layout_py/map_buildings.py) reads the cave shell's rooms (bake/cave_shell/shell_members.py, pieces shell_room).
+
+Capture rooms: 120746 120747 7593 7594 112597 98628 17282 110128
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No room the cave shell draws has a building in layout.var, unless a person calls it a building.
+- No house roof stands over the hollow of these rooms, seen from the room and from a neighbour.
+- No other room loses its building.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_edges_houses.py for the rule; tools/quick_gate.sh --landing; the shipped layout after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-26, measured on the shipped layout: 3,710 rooms are the shell's, exactly these six have a building.
 
 ## Handoff / resume
 
