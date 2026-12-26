@@ -233,9 +233,11 @@ func dump(args: PackedStringArray) -> Variant:
 		return dump_sides(",".join(args.slice(1)).split(",", false))
 	if args.size() >= 2 and args[0] == "ceiling":
 		return dump_ceiling(",".join(args.slice(1)).split(",", false))
+	if args.size() >= 2 and args[0] == "webs":
+		return dump_webs(",".join(args.slice(1)).split(",", false))
 	if args.size() == 5 and args[0] == "near":
 		return dump_near(Vector2(float(args[1]), float(args[2])), Vector2(float(args[3]), float(args[4])))
-	return "#dump takes sides ID,..., ceiling ID,... or near X0 Z0 X1 Z1"
+	return "#dump takes sides ID,..., ceiling ID,..., webs ID,... or near X0 Z0 X1 Z1"
 
 ## Every drawn node (and MultiMesh piece) whose place lies in the box, grouped by its path's first three parts: a count and
 ## the span it covers.
@@ -262,6 +264,135 @@ func dump_near(lo: Vector2, hi: Vector2) -> PackedStringArray:
 	for key: String in found:
 		lines.append("near %s: %d, x %.1f..%.1f, y %.2f..%.2f" % [key, found[key][0], found[key][1], found[key][2], found[key][3], found[key][4]])
 	return lines
+
+const WEB_REACH: float = 8.0
+const WEB_ROOF: float = 30.0
+const WEB_RAYS: int = 16
+
+## Each web (cobweb, cocoon) a room draws: its place, top and bottom, its holder's tags, and from the web's middle and from
+## both ends the distance to the nearest drawn surface (the room's shell and kit walls, not its props) sideways and straight up.
+func dump_webs(ids: PackedStringArray) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	var meshes: Array[MeshInstance3D] = []
+	for node: Node in app.window.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		if mesh.mesh != null and mesh.is_visible_in_tree() and not drawn_by_prop(mesh):
+			meshes.append(mesh)
+	var trees: Dictionary = {}
+	lines.append("webs: %d drawn surfaces to measure against" % meshes.size())
+	for id: String in ids:
+		var view: MapRoomView = app.window.views.get(id) as MapRoomView
+		if view == null:
+			lines.append("webs %s: not drawn" % id)
+			continue
+		var count: int = 0
+		for holder: Node in view.find_children("*", "Node3D", true, false):
+			if not (holder.has_meta("kind") and str(holder.get_meta("kind")) in ["cobweb", "cocoon"]):
+				continue
+			count += 1
+			lines.append(web_line(id, holder as Node3D, meshes, trees))
+			if count == 1:
+				lines.append("  drawn near the first web: " + "; ".join(drawn_around((holder as Node3D).global_position + Vector3.UP * 2.5)))
+		lines.append("webs %s: %d drawn" % [id, count])
+		var measured: CaveWebSeats = CaveWebSeats.of(view)
+		if measured != null:
+			lines.append("  measured from inside: %d seats, %d us on the main thread, %d us on a worker" % [measured.seats.size(),
+				measured.main_usec, measured.work_usec])
+	return lines
+
+func drawn_around(from: Vector3) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for node: Node in app.window.find_children("*", "GeometryInstance3D", true, false):
+		var item: GeometryInstance3D = node as GeometryInstance3D
+		if not item.is_visible_in_tree() or drawn_by_prop(item):
+			continue
+		var world: AABB = item.global_transform * item.get_aabb()
+		if world.grow(3.0).has_point(from):
+			found.append("%s %s/%s faces %d box %.1f,%.1f,%.1f size %.1f,%.1f,%.1f" % [item.get_class(), str(app.window.get_path_to(item)).get_slice("/", 0), item.name,
+					(item as MeshInstance3D).mesh.get_faces().size() / 3 if item is MeshInstance3D and (item as MeshInstance3D).mesh != null else -1,
+				world.position.x, world.position.y, world.position.z, world.size.x, world.size.y, world.size.z])
+	return found
+
+func drawn_by_prop(node: Node) -> bool:
+	var up: Node = node
+	while up != null and up != app.window:
+		if up.has_meta("item") or up.name == &"Figure" or up.name == &"figure":
+			return true
+		up = up.get_parent()
+	return false
+
+func web_line(id: String, holder: Node3D, meshes: Array[MeshInstance3D], trees: Dictionary) -> String:
+	var low: float = INF
+	var high: float = -INF
+	var wide := AABB()
+	var first: bool = true
+	var back: Transform3D = holder.global_transform.affine_inverse()
+	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		var piece: MeshInstance3D = child as MeshInstance3D
+		if piece.mesh == null:
+			continue
+		var box: AABB = (back * piece.global_transform) * piece.mesh.get_aabb()
+		wide = box if first else wide.merge(box)
+		first = false
+		var world: AABB = piece.global_transform * piece.mesh.get_aabb()
+		low = minf(low, world.position.y)
+		high = maxf(high, world.end.y)
+	var middle: Vector3 = wide.get_center()
+	var spots: Array[Vector3] = [middle, middle - Vector3(wide.size.x / 2.0, 0.0, 0.0), middle + Vector3(wide.size.x / 2.0, 0.0, 0.0)]
+	var seen: PackedStringArray = []
+	for spot: Vector3 in spots:
+		var from: Vector3 = holder.global_transform * spot
+		var side: Array = nearest_drawn(from, meshes, trees, false)
+		var up: Array = nearest_drawn(from, meshes, trees, true)
+		seen.append("side %s up %s" % [reading(side), reading(up)])
+	var floor_at: Vector3 = holder.global_position + Vector3.UP * 0.5
+	var ground: Array = nearest_drawn(floor_at + Vector3.UP * 6.0, meshes, trees, false, true)
+	var wall: Array = nearest_drawn(floor_at, meshes, trees, false)
+	var roof: Array = nearest_drawn(floor_at, meshes, trees, true)
+	seen.append("floor under it: ground %s wall %s roof %s" % [reading(ground), reading(wall), reading(roof)])
+	var tags: PackedStringArray = []
+	for key: String in ["side", "corner", "held", "tree", "item"]:
+		if holder.has_meta(key):
+			tags.append("%s=%s" % [key, holder.get_meta(key)])
+	var at: Vector3 = holder.global_position
+	return "web %s %s at %.2f,%.2f,%.2f yaw %.0f bottom %.2f top %.2f width %.2f tags [%s] | middle: %s | end A: %s | end B: %s | %s" % [id, holder.get_meta("kind"),
+		at.x, at.y, at.z, rad_to_deg(holder.global_rotation.y), low, high, wide.size.x, ", ".join(tags), seen[0], seen[1], seen[2], seen[3]]
+
+func reading(hit: Array) -> String:
+	return "none" if hit.is_empty() else "%.2f (%s)" % [hit[0], hit[1]]
+
+func nearest_drawn(from: Vector3, meshes: Array[MeshInstance3D], trees: Dictionary, upward: bool, down: bool = false) -> Array:
+	var best: Array = []
+	var reach: float = WEB_ROOF if upward else WEB_REACH
+	var rays: Array[Vector3] = []
+	if upward:
+		rays.append(Vector3.UP)
+	elif down:
+		rays.append(Vector3.DOWN)
+	else:
+		for k: int in range(WEB_RAYS):
+			rays.append(Vector3(cos(TAU * k / WEB_RAYS), 0.0, sin(TAU * k / WEB_RAYS)))
+	for mesh: MeshInstance3D in meshes:
+		var world: AABB = mesh.global_transform * mesh.mesh.get_aabb()
+		if not world.grow(reach).has_point(from):
+			continue
+		if not trees.has(mesh.mesh):
+			var built := TriangleMesh.new()
+			var faces: PackedVector3Array = mesh.mesh.get_faces()
+			trees[mesh.mesh] = built if not faces.is_empty() and built.create_from_faces(faces) else null
+		var tree: TriangleMesh = trees[mesh.mesh]
+		if tree == null:
+			continue
+		var back: Transform3D = mesh.global_transform.affine_inverse()
+		for ray: Vector3 in rays:
+			var hit: Dictionary = tree.intersect_ray(back * from, (back.basis * ray).normalized())
+			if hit.is_empty():
+				continue
+			var spot: Vector3 = mesh.global_transform * (hit["position"] as Vector3)
+			var gap: float = from.distance_to(spot)
+			if gap <= reach and (best.is_empty() or gap < float(best[0])):
+				best = [gap, str(app.window.get_path_to(mesh)).get_slice("/", 1).left(20) + "/" + str(mesh.name).left(20)]
+	return best
 
 ## What stands on each side of the rooms: the room's own nodes, its copy of each side, the edge layer's nodes, and the side's
 ## kind, drawer and owner (SideNodes, SidePieces, EdgeLayer).
