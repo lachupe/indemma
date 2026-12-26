@@ -716,7 +716,8 @@ class KitWalls(unittest.TestCase):
                 self.assertTrue(x0 - 1.0 <= p.x <= x1 + 1.0 and y0 - 1.0 <= p.y <= y1 + 1.0, (key, p.role, p.x, p.y))
 
     def test_an_underground_room_beside_a_higher_floor_keeps_a_wall_on_its_own_floor(self):
-        """FIX.1754: under the rock the land beside a room is no face to show it (Moria 96979 east, 116587 west: earth where a wall was due)."""
+        """FIX.1754: under the rock the land beside a room is no face to show it (Moria 96979 east, 116587 west: earth where a wall was due).
+        FIX.1920: a house's front beside higher land under open sky stands on the house's own floor too."""
         for sky, own_course in (("underground", True), ("open", False)):
             table, facts = house_frame(floors={"h0r2": 4.6})
             rooms = table["frames"][HOUSE]["rooms"]
@@ -728,10 +729,10 @@ class KitWalls(unittest.TestCase):
             west["key"] = "rest:west/h0r0#0"
             framed = laid(table, facts)
             self.assertEqual(sf.failures(framed), [])
-            for key in ("h0r1:east|h0r2:west", west["key"]):
+            for key, due in (("h0r1:east|h0r2:west", own_course), (west["key"], True)):
                 feet = sorted({(round(p.z, 2), round(p.z + p.h, 2)) for p in kit_pieces(framed)[key] if p.role == sk.KIT})
                 self.assertTrue(any(foot >= 4.0 for foot, _ in feet), (sky, key, feet))
-                self.assertEqual(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), own_course, (sky, key, feet))
+                self.assertEqual(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), due, (sky, key, feet))
 
     def test_an_underground_room_below_a_higher_rooms_wall_has_a_wall_on_its_own_floor(self):
         table, facts = house_frame(floors={"h0r2": 4.6})
