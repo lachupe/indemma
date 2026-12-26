@@ -643,7 +643,7 @@ def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None,
     w.resolve = lambda rid: {"ways": {"down": hand}} if hand and rid == "1" else {}
     w.room_props = lambda rid: ()
     w.up_a_tree = lambda rid: False
-    w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: True)})()
+    w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: True), "look_sky": staticmethod(lambda rid: "roofed")})()
     w.layout = None
     ways = placed_ways.Ways(w, laid.land, laid, tuple(shell) + tuple(more or ()), ground_placed.Ground())
     ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]

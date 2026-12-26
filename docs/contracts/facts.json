@@ -3872,7 +3872,7 @@
   },
   {
    "id": "tree.canopy",
-   "sees": "which room draws a tree's leaves",
+   "sees": "which room draws a tree's leaves (stands_aloft: up a tree, no span prop, indoor veto falls where look_sky is open; canopy_of: bake in WORLD, frame in a local frame)",
    "stage": "2 found layer",
    "owner": "tools/found_gd/rooms/room_facts.gd:canopy_of",
    "record": "data/overlays/found.json#bake.aloft",
@@ -3882,11 +3882,17 @@
      "file": "bake/room_rules/room_facts/trees.py:up_a_tree",
      "of": "tools/found_gd/rooms/room_facts.gd:up_a_tree",
      "parity": "tests/test_room_facts.py"
+    },
+    {
+     "file": "bake/room_rules/room_facts/presentation.py:stands_aloft",
+     "of": "tools/found_gd/rooms/room_facts.gd:stands_aloft",
+     "parity": "tests/test_room_facts.py"
     }
    ],
    "forbid": [],
    "guards": [
-    "tests/test_one_canopy_rule.py"
+    "tests/test_one_canopy_rule.py",
+    "tests/test_stands_aloft_reading.py"
    ],
    "drawn_check": "",
    "ticket": "",
