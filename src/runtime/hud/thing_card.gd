@@ -748,6 +748,9 @@ func lines() -> Array[Dictionary]:
 	var object: Dictionary = object_at(key)
 	var named: String = InfoBar.thing_name(object)
 	HoverCard.add(said, HoverCard.first_up(named), HudStyle.BODY_SIZE, &"title")
+	var note: String = ItemNotes.note_for_object(object)
+	if not note.is_empty():
+		HoverCard.add(said, note, HudStyle.SMALL_SIZE, &"accent")
 	var line: String = AnsiText.strip(str(object.get("line", ""))).strip_edges()
 	if line.trim_suffix(".") != named:
 		HoverCard.add(said, line, HudStyle.SMALL_SIZE, &"text_dim")

@@ -12918,7 +12918,7 @@
   },
   {
    "id": "spell.identity",
-   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) its aim (self, target or area: whether the caster throws it, FEAT.527), its group (one of 14, what it is for its sound, FEAT.542) and the level an orc shaman learns it at: the colour and size of its effects and the school, level, group and class its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school, spell-to-level or spell-to-group map",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) its aim (self, target or area: whether the caster throws it, FEAT.527), its group (one of 14, what it is for its sound, FEAT.542) and the level an orc shaman learns it at: the colour and size of its effects and the school, level, group and class its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school, spell-to-level or spell-to-group map; and its MUME incantation words (words, FEAT.587) used to name uttered spells in the Log",
    "stage": "game runtime",
    "owner": "src/runtime/data/spells.gd",
    "record": "data/spells/spells.json",
@@ -12928,7 +12928,8 @@
     "src/runtime/world/fx_player.gd:spell_cue",
     "src/runtime/world/fx_player.gd:_draw",
     "src/runtime/world/combat_blows.gd:release",
-    "src/runtime/world/combat_states.gd:on_affect"
+    "src/runtime/world/combat_states.gd:on_affect",
+    "src/runtime/session/important_log.gd:_annotate_spell"
    ],
    "mirrors": [],
    "forbid": [
@@ -12980,9 +12981,10 @@
    "guards": [
     "tests/spell_sounds_smoke.gd",
     "tests/test_spell_table.py",
-    "tests/combat_smoke.gd"
+    "tests/combat_smoke.gd",
+    "tests/item_notes_smoke.gd"
    ],
-   "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
+   "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell); tests/item_notes_smoke.gd (checks ImportantLog names a cast's spell words in the Log)",
    "ticket": "FEAT.536",
    "state": "settled"
   },
@@ -19577,6 +19579,38 @@
    "drawn_check": "tests/test_cave_supports.py (the support table, record, placement and hidden-face rule are checked on made-up rows)",
    "ticket": "FEAT.754",
    "state": "open"
+  },
+  {
+   "id": "items.notes",
+   "sees": "what a key opens and which herb a plant or item look names (FEAT.587): data/items/item_notes.json keyed as ItemDatabase.item_key() keys items, read only through ItemNotes; shown on the item card (ItemTooltip), the thing card (ThingCard) and the world hover pill (WorldHover), never printed to the Log",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/item_notes.gd",
+   "record": "data/items/item_notes.json",
+   "readers": [
+    "src/runtime/hud/item_tooltip.gd:build",
+    "src/runtime/hud/thing_card.gd:lines",
+    "src/runtime/app/world_hover.gd:describe"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "data/items/item_notes\\.json",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/data/item_notes.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.587"
+    }
+   ],
+   "guards": [
+    "tests/item_notes_smoke.gd"
+   ],
+   "drawn_check": "tests/item_notes_smoke.gd (builds an ItemTooltip for a noted key and a noted herb and checks the note is on the card; checks ThingCard.lines() and WorldHover.describe() name noted room objects and ground loot)",
+   "ticket": "FEAT.587",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
