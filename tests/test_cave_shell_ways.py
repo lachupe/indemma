@@ -243,6 +243,15 @@ class Cut(unittest.TestCase):
             self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)
             self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0))[0]), 0, "at %s" % x)
 
+    def test_a_way_ups_rim_runs_round_whole_beside_a_wall(self):
+        for kind in ("ladder", "climb"):
+            for at in ((0.0, 5.0), (0.0, 6.0), (0.0, 6.8), (0.0, 7.4), (5.0, 5.0), (5.6, 5.6), (6.8, 0.0)):
+                p = cave("up", kind, at=at)
+                whole, box = mesh.build(StoreyField(p, 0)), ways.up_boxes(p, 0)[0][1]
+                cut = ways.cut_shafts(whole, [box], ways.CEILING_PARTS)
+                loops = ways.rim_loops(whole, cut, ways.RIMMED["up"], [box])[0]
+                self.assertEqual([closed for _loop, closed in loops], [True], (kind, at))
+
     def test_a_point_two_parts_share_moves_as_one(self):
         """The cut draws an opening's edge onto its outline: a point the floor shares with another part moves in both, so the cut never
         opens a seam between them (the troll caves' way up: the ceiling's copy drawn, the dark sheet's left)."""

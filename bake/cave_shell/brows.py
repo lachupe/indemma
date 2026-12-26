@@ -157,7 +157,8 @@ def ends_of(cut, pts, rings):
 def laid(found, pts, tri, rings):
     """([Laid], the cut each plan point's roof belongs to the passage of, -1 for none, points, triangles, the triangle each was cut from):
     the storey's cuts on its plan mesh, `rings` the outline's loops. A brow runs straight between the outline's points nearest the mouth's
-    two ends, and the triangles it crosses are cut along it (outline.slit())."""
+    two ends, and the triangles it crosses are cut along it (outline.slit()). The points past the crossing are the passage's too, unless the
+    room across has a brow of its own there: read off where the walls moved them, some would stand in the high room and take its ceiling."""
     chains, from_ = [], np.arange(len(tri))
     fixed = np.zeros(len(pts), bool)
     fixed[np.concatenate(rings) if len(rings) else []] = True
@@ -182,9 +183,10 @@ def laid(found, pts, tri, rings):
         if behind is None:
             continue
         mine = near[behind[(d[near][behind] >= 0.0) | (cut.other < 0) | np.isin(tri[near[behind]], chain).any(axis=1)]]
-        points = np.unique(tri[mine])
+        points = np.unique(tri[near[behind]])
+        parted = any((other.x, other.y, other.room) == (cut.x, cut.y, cut.other) for other in found)
         way[way == k] = -1
-        way[points[(cut.seen(pts[points, 0], pts[points, 1])[0] >= 0.0) | (cut.other < 0)]] = k
+        way[points[cut.seen(pts[points, 0], pts[points, 1])[0] >= 0.0] if parted else points] = k
         way[chain] = -1
         out.append(Laid(k, chain, mine))
     return out, way, pts, tri, from_

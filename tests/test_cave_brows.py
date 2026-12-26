@@ -11,6 +11,7 @@ from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 from tests.test_cave_throats import OWNERS, ROCK, SPOTS, WINDOW, overhead, wide  # noqa: E402
+from tests.test_cave_untangle import turned  # noqa: E402
 
 HIGH, MIDDLE, LOW = 12.0, 8.0, 4.4
 WALLS = ("walls", "walls_high")
@@ -86,6 +87,32 @@ class Brows(unittest.TestCase):
                         mine = clear(parts, x + off, line + d)
                         at = "%s, room of %s: %.2f, without a brow %.2f at %s, %s" % (said, low, mine, without, off, d)
                         self.assertGreater(mine, min(without, low) - 0.1, at)
+
+    def test_a_bare_passage_is_no_higher_than_the_lower_rooms_own_ceiling_on_either_side_of_its_crossing(self):
+        """Over the whole way through, but for the lumps of the rock (a natural cave's are the largest)."""
+        for said, _f, parts, x, line in openings():
+            if said.startswith("bare"):
+                lumps = 1.5 if "natural" in said else 0.5
+                for d in np.arange(-1.5, 3.1, 0.25):
+                    for off in (-2.0, -0.4, 0.0, 0.4, 2.0):
+                        self.assertLess(clear(parts, x + off, line + d), LOW + lumps, "%s at %s, %s" % (said, off, d))
+
+    def test_the_roof_beside_a_brow_gives_way_and_turns_no_cell_over(self):
+        for said, _f, parts, _x, _line in openings():
+            self.assertEqual(turned(parts["ceiling"]), 0, said)
+
+    def test_the_rock_across_a_ways_end_does_not_press_its_arch_down(self):
+        """A framed way out to a room on no storey here ends in rock: its arch is as high at its outer end as at its inner one."""
+        for owner in OWNERS:
+            for x, y in SPOTS:
+                p = place([room(1, x, y, owner=owner, ceiling=HIGH)])
+                p.stubs.append(("1", (0, 1), "open", "9"))
+                p.windows = [("1", "north", WINDOW, "9")]
+                r, parts = p.rooms["1"], mesh.build(StoreyField(p, 0))
+                line = r.centre[1] + r.half[1]
+                for off in (-1.0, -0.6, 0.6, 1.0):
+                    inner, outer = (clear(parts, r.centre[0] + off, line + d) for d in (-0.25, 0.25))
+                    self.assertGreater(outer, inner - 0.1, "%s at %s, %s: %.2f, %.2f" % (owner, (x, y), off, inner, outer))
 
     def test_the_floor_under_a_brow_lies_where_it_lies_without_one(self):
         for said, f, parts, _x, _line in openings():
