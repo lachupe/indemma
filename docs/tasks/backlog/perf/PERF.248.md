@@ -6,23 +6,23 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A comparison with held_over100 0 before and 50 after says worse"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "tests/test_perf_tour.py"
+deep_check: "none: one pure Python function, covered by the fast test"
 ---
 
 # PERF.248 — Tour comparison reports a rise from zero as no change
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+From the independent review of PERF.115 at 8af3d2595d, 2026-12-26. `compare` in `tools/perf_tour.py` gives a 0 % change whenever the
+value before was 0. `held_over100` going from 0 to 50 long frames reads "no matter", so a new freeze can pass a comparison.
+Starts after PERF.115 has landed.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A rise from 0 is reported as worse, with both values, for every column where more is worse.
+- 0 to 0 stays "no matter", and a fall to 0 is reported as better.
 
 ## Validation
 
