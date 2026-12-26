@@ -134,12 +134,18 @@ HOLLOW_GROUND = (
     r"|\s+(?:of|in|on|to|at|for|from|by|with|within|between|amongst|among|under|underneath|beneath|near|behind|below|here|there|as|where|which"
     r"|that|while|and|or|but|a|is|are|was|has|have|itself|far|completely|make|contains|gives|seems?|lie|lies|lying|sits|offers|provides|suggests"
     r"|continues|stretches|covered|surrounded|hidden|close|affording|tangling|trickling|northwards|stands|opens|the|north|south|east|west)\b)")
+ICE_THERE = (
+    r"(?<!\blike )(?<!\bas )(?<!\bby )(?<!\bfrom )(?<!\bancient )"
+    r"(?:glaciers?(?![- ]capped)|ice(?![- ](?:cold|blue|melts?|water|cycle|floes?)\b)(?![- ](?:covered|capped) (?:peaks?|mountains?|summits?)\b)"
+    r"|(?:icy|frozen)(?= (?:[a-z]+ )?(?:walls?|rocks?|cliffs?|face|slopes?|ledges?|boulders?|crags?|ridge|waterfall|falls|curtains?"
+    r"|stalactites|stalagmites)\b))")
+ALL_ROUND = re.compile(r"\b(?:walls|edges|sides|surround\w*|enclos\w*|encircl\w*)\b")
 WORD_KINDS = [
     ("crevice", r"crevices?|chasms?|ravines?|fissures?|gorges?|canyons?|crevasses?"),
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
     ("rockfall", r"landslides?|rockfalls?|rock ?slides?|fallen rocks?|avalanche"),
     ("scree", r"scree|loose stones?|shingle"),
-    ("ice", r"glaciers?|icy|ice|frozen"),
+    ("ice", ICE_THERE),
     ("snow", r"snow\w*|snowdrifts?"),
     ("crag", r"crags?|tors?|outcrops?|pinnacles?"),
     ("boulder_field", r"boulders?"),
@@ -340,7 +346,7 @@ def faces_of(world, e):
 
 def words_of(world, e):
     """({kind: weight} of the words, the sentences). Side sentences of either face count strong, the descriptions weak; built kinds only from
-    the side sentences (D4)."""
+    the side sentences (D4), ice from a description only where its sentence is about what stands all round."""
     side_text, whole = [], []
     for _, room, side in faces_of(world, e):
         side_text.append(sentences_for(room, side))
@@ -351,6 +357,9 @@ def words_of(world, e):
     for i, (kind, rx) in enumerate(WORD_RES):
         if rx.search(side_text):
             found[kind] = 8.0 - 0.1 * i
+        elif kind == "ice":
+            if any(rx.search(said) and ALL_ROUND.search(said) for said in re.split(r"(?<=[.!?])\s+", whole)):
+                found[kind] = 2.0 - 0.01 * i
         elif kind not in BUILT and rx.search(whole):
             found[kind] = 2.0 - 0.01 * i
     return found, side_text
