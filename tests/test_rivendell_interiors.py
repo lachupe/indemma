@@ -1,6 +1,7 @@
 import gzip
 import json
 import os
+import re
 import struct
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from bake.shared import game_file
 from bake.side_pieces import side_pieces_file
 from tools.blender import glb_share_picture
 from tools.house_lab import part_mesh
@@ -58,7 +60,7 @@ def packed_sides(path, requested):
                     continue
                 record = records[index]
                 role = head["roles"][int(record["role"]) & 127]
-                if role not in ("kit_lining", "kit_door", "kit_post"):
+                if role not in ("kit_lining", "kit_door", "kit_post", "kit_wall"):
                     continue
                 name = head["meshes"][int(record["mesh"])]
                 kit = head["kits"]["meshes"][name]
@@ -109,7 +111,8 @@ def placed_wall_points(item, room, points, rise, height):
 class RivendellInteriors(unittest.TestCase):
     def test_artwork_is_reproducible_closed_and_catalogued(self):
         names = ("rivendell_crystal_inlay", "rivendell_sword_display", "rivendell_silver_tree", "rivendell_gold_tree",
-                 "rivendell_carved_alcoves_west", "rivendell_carved_alcoves_east", "rivendell_crystal_inlay_single")
+                 "rivendell_carved_alcoves_west", "rivendell_carved_alcoves_east", "rivendell_crystal_inlay_single",
+                 "rivendell_last_pavilion_ivy", "rivendell_last_pavilion_rail_ivy", "rivendell_white_balcony_bench")
         stand_ins = data("data/render/model_stand_ins.json")["models"]
         with tempfile.TemporaryDirectory() as folder:
             art.generate(Path(folder))
@@ -231,6 +234,8 @@ class RivendellInteriors(unittest.TestCase):
         bounds = {"kit_door": [], "kit_post": [], "kit_lining": []}
         north_parts = packed_sides(pieces_path, {"111187:north"})["111187:north"]
         for role, transform, origin, triangles in north_parts:
+            if role not in bounds:
+                continue
             corners = (triangles @ transform.T + origin - centre).reshape(-1, 3)[:, [0, 2]]
             bounds[role].append((np.min(corners, axis=0), np.max(corners, axis=0)))
         self.assertTrue(bounds["kit_door"])
@@ -266,6 +271,125 @@ class RivendellInteriors(unittest.TestCase):
                 low, high = plane_depths(triangles, rear)
                 mounted |= (rear[:, 2] >= low) & (rear[:, 2] <= high)
             self.assertTrue(len(backs) > 0 and mounted.all())
+
+
+    def test_pavilion_cap_and_balcony_lid_have_existing_ownership(self):
+        layout = WORLD / "layout.var"
+        rooms_path = WORLD / "rooms.json.gz"
+        if not layout.is_file() or not rooms_path.is_file():
+            self.skipTest("no baked building clusters")
+        table = game_file.read_file(str(layout))["tables"]["fields"]
+        index = table["index"]["layout/buildings"]
+        cluster_rows = next(iter(game_file.decode(table["bytes"][table["starts"][index]:table["starts"][index + 1]]).values()))["clusters"]
+        plans = data("data/house_kit/elven_roofs.json")["roofs"]
+        self.assertNotIn("104156", plans)
+        self.assertNotIn("111190", plans)
+        pavilion = cluster_rows["104156"]
+        self.assertTrue(all(pavilion["capped"]))
+        balcony = cluster_rows["111190"]
+        self.assertEqual(balcony["roof"]["culture_around"], "elven")
+        self.assertFalse(balcony["capped"][balcony["rooms"].index("111190")])
+        room = json.loads(gzip.decompress(rooms_path.read_bytes()))["rooms"]["111190"]
+        names = data("data/vocab/room_words.json")["map_roof.PAVILION_NAMES"]
+        self.assertIsNotNone(re.search(names, room["text"].split(" . ")[0]))
+
+    def test_pavilion_ivy_mounts_on_existing_white_structure_and_clears_ways(self):
+        authored = data("data/overlays/readings.json")["rooms"]["mume:2953510"]
+        self.assertEqual(authored["suppress"], ["vine"])
+        world = WORLD / "edges.json.gz"
+        pieces = WORLD / "side_pieces.bin"
+        ways = WORLD / "ways.json.gz"
+        side_ways = WORLD / "side_ways.json.gz"
+        if not all(path.is_file() for path in (world, pieces, ways, side_ways)):
+            self.skipTest("no baked side and way geometry")
+        edges = json.loads(gzip.decompress(world.read_bytes()))
+        frame = edges["frames"]["space:rivendell-2"]["rooms"]
+        room = frame["104156"]
+        above = frame["18141"]
+        self.assertGreater(above[4], room[4])
+        self.assertTrue(above[0] <= room[0] and above[0] + above[2] >= room[0] + room[2])
+        self.assertTrue(above[1] <= room[1] and above[1] + above[3] >= room[1] + room[3])
+        centre = np.array([(room[0] + room[2] / 2) * 16, room[5], -(room[1] + room[3] / 2) * 16])
+        parts = packed_sides(pieces, {"104156:" + side for side in ("north", "east", "west", "south")})
+        stair = json.loads(gzip.decompress(ways.read_bytes()))["ends"]["104156"]["down"]
+        x, north = np.array(stair["at"]) * room[2:4]
+        dx0, dn0, dx1, dn1 = np.array(stair["opening_off"]) * room[6]
+        hole = (x + dx0, -north - dn1, x + dx1, -north - dn0)
+        corridors = [row for row in json.loads(gzip.decompress(side_ways.read_bytes()))["ways"] if "104156" in row[0]]
+        for item in authored["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            row, path = installed(item["pieces"][0])
+            mesh = part_mesh.read(path)
+            lo, hi = part_mesh.bounds(mesh)
+            vertices = np.unique(np.concatenate([surface["vertices"] for surface in mesh]), axis=0)
+            rail = "rail_ivy" in item["pieces"][0]
+            backs = vertices[(vertices[:, 1] > .7) & (vertices[:, 2] < -.04)] if rail else vertices[vertices[:, 2] < -.06]
+            rear_points = placed_wall_points(item, room, backs, lo[1], row["height"])
+            front = backs.copy()
+            front[:, 2] = hi[2]
+            front_points = placed_wall_points(item, room, front, lo[1], row["height"])
+            mounted = np.zeros(len(backs), dtype=bool)
+            for role, transform, origin, triangles in parts["104156:" + item["side"]]:
+                if role != ("kit_wall" if rail else "kit_lining"):
+                    continue
+                inverse = np.linalg.inv(transform)
+                rear = (rear_points - origin) @ inverse.T
+                face = (front_points - origin) @ inverse.T
+                low, high = plane_depths(triangles, rear)
+                mounted |= (rear[:, 2] >= low) & (rear[:, 2] <= high) & ((face[:, 2] < low) | (face[:, 2] > high))
+            self.assertTrue(len(backs) > 0 and mounted.all())
+            points = placed_wall_points(item, room, vertices, lo[1], row["height"])
+            local = points - centre
+            self.assertTrue(local[:, 0].max() < hole[0] or local[:, 0].min() > hole[2] or local[:, 2].max() < hole[1] or local[:, 2].min() > hole[3])
+            for way in corridors:
+                delta = points[:, [0, 2]] - np.array([way[4], -way[5]])
+                along = np.array([way[6], -way[7]])
+                across = np.array([-along[1], along[0]])
+                self.assertFalse(((np.abs(delta @ along) <= way[9]) & (np.abs(delta @ across) <= way[8])).any(), (item["side"], way[0]))
+            for side in parts.values():
+                for role, transform, origin, triangles in side:
+                    if role != "kit_post":
+                        continue
+                    coords = (points - origin) @ np.linalg.inv(transform).T
+                    low, high = plane_depths(triangles, coords)
+                    self.assertFalse(((coords[:, 2] >= low) & (coords[:, 2] <= high)).any())
+
+    def test_balcony_retains_rail_and_lid_and_seats_bench_away_from_stair(self):
+        room_reading = data("data/overlays/readings.json")["rooms"]["mume:16182123"]
+        self.assertEqual(set(room_reading["suppress"]), {"bench", "fence_run"})
+        side = data("data/overlays/layout_hand.json")["rooms"]["mume:16182123"]["side_kinds"]["south"]
+        self.assertEqual(side["make"], "rivendell_rail")
+        world = WORLD / "edges.json.gz"
+        ways = WORLD / "ways.json.gz"
+        side_ways = WORLD / "side_ways.json.gz"
+        if not all(path.is_file() for path in (world, ways, side_ways)):
+            self.skipTest("no baked side and way geometry")
+        edges = json.loads(gzip.decompress(world.read_bytes()))
+        room = edges["frames"]["space:rivendell-2"]["rooms"]["111190"]
+        stair = json.loads(gzip.decompress(ways.read_bytes()))["ends"]["111190"]["down"]
+        x, north = np.array(stair["at"]) * room[2:4]
+        dx0, dn0, dx1, dn1 = np.array(stair["opening_off"]) * room[6]
+        hole = (x + dx0, -north - dn1, x + dx1, -north - dn0)
+        item = room_reading["hand"][0]
+        self.assertEqual(overlay_check.exact_hand_error(item), "")
+        self.assertEqual(item["anchor"], "floor")
+        row, path = installed(item["pieces"][0])
+        lo, hi = part_mesh.bounds(part_mesh.read(path))
+        x, north = np.array(item["at"]) * room[2:4]
+        box = (x + lo[0], -north + lo[2], x + hi[0], -north + hi[2])
+        self.assertAlmostEqual(lo[1], 0.0)
+        self.assertLess(box[2], hole[0] - .4)
+        self.assertLess(box[3], 16 * room[3] / 2 - .7)
+        self.assertGreater(box[0], -16 * room[2] / 2 + .4)
+        centre = np.array([(room[0] + room[2] / 2) * 16, -(room[1] + room[3] / 2) * 16])
+        corners = np.array([[a, b] for a in (box[0], box[2]) for b in (box[1], box[3])]) + centre
+        for way in json.loads(gzip.decompress(side_ways.read_bytes()))["ways"]:
+            if "111190" not in way[0]:
+                continue
+            delta = corners - np.array([way[4], -way[5]])
+            along = np.array([way[6], -way[7]])
+            across = np.array([-along[1], along[0]])
+            self.assertTrue((np.abs(delta @ along) > way[9]).all() or (np.abs(delta @ across) > way[8]).all())
 
 
 if __name__ == "__main__":

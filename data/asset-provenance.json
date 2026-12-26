@@ -37076,7 +37076,7 @@
 		},
 		{
 			"id": "rivendell-interiors-1226",
-			"name": "Rivendell Hall of Crystal, Hall of Swords, Domed Chamber and Bruinen ledge",
+			"name": "Rivendell Hall of Crystal, Hall of Swords, Domed Chamber, Bruinen ledge and pavilion fittings",
 			"author": "modelled by the project with tools/house_lab/rivendell_interiors.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
@@ -37088,7 +37088,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Watertight vertex-coloured GLBs built deterministically from the four rooms’ own descriptions."
+				"Watertight vertex-coloured GLBs built deterministically from the six rooms’ own descriptions."
 			]
 		},
 		{
