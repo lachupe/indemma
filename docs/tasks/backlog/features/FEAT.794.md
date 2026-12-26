@@ -47,3 +47,7 @@ Capture rooms: 1882
 ## Apple B and broad oak crown trial, 26 Dec
 
 User asked for before and after plus performance, especially laptop. Isolated trial only, no game asset or LOD edit. Two static reviews passed at a134b4d62e33. See <storage>/trees794/{trees.html,portraits.png,lod.md,model/README.md,tree_trial_794.gd}. Forward+ ABBA 36 trees, 240 samples each. Desktop GPU median ms before→after at 1600×1000 with shadows apple 0.924→1.027, broad oak 1.146→1.444, oak LOD1 0.926→1.121. Same desktop at scale .7 without shadows apple 0.488→0.509 (within block drift), LOD1 0.432→0.537. These two are relevant to Laptop. No zero samples. Real laptop request 3b4bd341fd9a pending. Before adoption check mid oak bark, transition to distant oak and Shire zoom. No inference from Bree.
+
+## Shire and foliage trials
+
+User approved prototype appearance for further trial in actual Shire. Check LODs, possible extra close level, real laptop, parallel branches per species and trial for common blurry undergrowth. No adoption yet.
