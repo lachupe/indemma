@@ -4928,7 +4928,7 @@
 			"hand": [
 				{"prop": "weapon_rack", "pieces": ["outpost_spear_rack"], "anchor": "floor", "at": [-2.4, 2.4], "facing": 20.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Racks of weapons sit in the centre of a large chamber near the entrance to a cave.\": a rack in the centre. Undo: drop this line"},
 				{"prop": "weapon_rack", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [2.4, -2.4], "facing": 200.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Racks of weapons sit in the centre of a large chamber near the entrance to a cave.\": another rack in the centre. Undo: drop this line"},
-				{"prop": "weapon_rack", "pieces": ["outpost_round_shield_spear"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.5, "up": 0.0, "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Sets of leather and chain mail armour rest against the western wall\": war gear resting on the west wall. Undo: drop this line"}
+				{"prop": "weapon_rack", "pieces": ["outpost_round_shield_spear"], "anchor": "floor", "at": [-6.4, 0.4], "facing": 90.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Well-Stocked Armoury (111725): \"Sets of leather and chain mail armour rest against the western wall\": war gear resting on the west wall. Undo: drop this line"}
 			]
 		},
 		"mume:6011701": {
@@ -4956,9 +4956,9 @@
 		},
 		"mume:10281734": {
 			"hand": [
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.35, "off": 10.6, "up": 1.9, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.5, "off": 10.6, "up": 2.03, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
-				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.65, "off": 10.6, "up": 2.23, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 0.35, "off": 5.4, "up": 1.9, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 0.5, "off": 5.4, "up": 2.03, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 0.65, "off": 5.4, "up": 2.23, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Rows of carcasses hang down from the low ceiling of a broad chamber.\": a meat hook for the hanging carcasses. Undo: drop this line"},
 				{"prop": "corpse", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-4.4, -4.2], "facing": 40.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Cast-off mounds of reeking entrails sit in a corner.\": offal in the corner. Undo: drop this line"},
 				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [2.0, -4.8], "facing": 180.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Bloody Butchery (111730): \"Piles of skins and furs lie on a natural rock shelf in the deepest part of the cavern\": the piled skins at the back. Undo: drop this line"}
 			]
@@ -5551,7 +5551,8 @@
 				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [0.1, -2.1], "facing": 0.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Garbage-strewn Tunnel (115342): \"Broken furniture, rotten food, and brown muddy clothing has all been shoved aside\": rotten food and muddy clothing on the south wall. Undo: drop this line"},
 				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [2.5, 2.0], "facing": 170.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Garbage-strewn Tunnel (115342): \"Broken furniture, rotten food, and brown muddy clothing has all been shoved aside\": rotten food and muddy clothing on the north wall. Undo: drop this line"},
 				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [2.4, -1.8], "facing": 340.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Garbage-strewn Tunnel (115342): \"Both walls of the tunnel are lined with every sort of cast off.\": cast-off things on the south wall. Undo: drop this line"}
-			]
+			],
+			"suppress": ["rubble"]
 		},
 		"mume:13745090": {
 			"hand": [
