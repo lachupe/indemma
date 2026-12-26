@@ -258,20 +258,10 @@ func rock_of(view: MapRoomView, catalogue: MapCatalogue, id: String) -> Dictiona
 	var store: TileStore = TileStore.of(catalogue)
 	if not view.has_meta(CaveRoomField.SHELL) or layout == null or not store.frame_of.has(id):
 		return cells
-	var job := CaveWebSeats.new()
-	job.place(layout, id)
-	job._store = store
-	job._desk = CaveWebSeats._desk_of(store)
-	job._gather(layout, id)
-	for tile: Array in job._tiles:
-		var soup: Dictionary = job._soup(tile[0], tile[1])
-		for cell: Vector2i in soup:
-			var world: PackedVector3Array = soup[cell]
-			for first: int in range(0, world.size(), 3):
-				job._keep(job.into_room * (world[first] + job.lift), job.into_room * (world[first + 1] + job.lift), job.into_room * (world[first + 2] + job.lift))
+	var points: PackedVector3Array = CaveWebSeats.new().drawn_rock(store, layout, id)
 	var reach := Vector3.ONE * ROCK_CELL
-	for first: int in range(0, job._points.size(), 3):
-		var triangle: Array[Vector3] = [job._points[first], job._points[first + 1], job._points[first + 2]]
+	for first: int in range(0, points.size(), 3):
+		var triangle: Array[Vector3] = [points[first], points[first + 1], points[first + 2]]
 		var low: Vector3i = Vector3i(((triangle[0].min(triangle[1]).min(triangle[2]) - reach) / ROCK_CELL).floor())
 		var high: Vector3i = Vector3i(((triangle[0].max(triangle[1]).max(triangle[2]) + reach) / ROCK_CELL).floor())
 		for x: int in range(low.x, high.x + 1):

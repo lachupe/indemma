@@ -160,7 +160,7 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 	var wished: int = side if side >= 0 else Grid.SIDES.find(toward)
 	var named: int = wished if spans else side
 	var over_stairs: Dictionary = {}
-	for seat: Dictionary in job._offered(wished, spans, side):
+	for seat: Dictionary in job.offered(wished, spans, side):
 		var position: Vector3 = seat["position"]
 		var out: Vector3 = seat["out"]
 		var height: float = seat["height"]
@@ -188,7 +188,7 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 		over_stairs = slot if over_stairs.is_empty() else over_stairs
 	return over_stairs
 
-func _offered(wished: int, spans: bool, side: int) -> Array[Dictionary]:
+func offered(wished: int, spans: bool, side: int) -> Array[Dictionary]:
 	var tiers: Array[Array] = [[], [], [], []]
 	for seat: Dictionary in seats:
 		var other_half: bool = false
@@ -312,11 +312,32 @@ func _in_opening(from: Vector2, way: Vector2, reach: float, hits: Array[float], 
 	held.append(from + way * reach + along * half)
 	return _openings.any(func(opening: PackedVector2Array) -> bool: return not Geometry2D.intersect_polygons(held, opening).is_empty())
 
+func drawn_rock(store: TileStore, layout: MapLayout, id: String) -> PackedVector3Array:
+	place(layout, id)
+	_store = store
+	_desk = _desk_of(store)
+	_gather(layout, id)
+	_read_rock()
+	_store = null
+	_desk = null
+	_tiles = []
+	return _points
+
 func _run(_index: int) -> void:
 	var begun: int = Time.get_ticks_usec()
+	var faults: int = _store.faults
+	_read_rock()
+	_measure()
+	unread = _store.faults != faults
+	_field = null
+	_store = null
+	_desk = null
+	_tiles = []
+	work_usec = Time.get_ticks_usec() - begun
+
+func _read_rock() -> void:
 	var low: Vector2 = _low - Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
 	var high: Vector2 = _high + Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
-	var faults: int = _store.faults
 	for tile: Array in _tiles:
 		var cells: Dictionary = _soup(tile[0], tile[1])
 		for cell: Vector2i in cells:
@@ -325,13 +346,6 @@ func _run(_index: int) -> void:
 			var world: PackedVector3Array = cells[cell]
 			for first: int in range(0, world.size(), 3):
 				_keep(into_room * (world[first] + lift), into_room * (world[first + 1] + lift), into_room * (world[first + 2] + lift))
-	_measure()
-	unread = _store.faults != faults
-	_field = null
-	_store = null
-	_desk = null
-	_tiles = []
-	work_usec = Time.get_ticks_usec() - begun
 
 func _soup(key: String, row: Array) -> Dictionary:
 	_desk.lock.lock()
