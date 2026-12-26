@@ -63,11 +63,11 @@ Fact and owner: `data/guide/pages.json` (`GuideBook`).
 
 ## Handoff / resume
 
-Updated: 2026-12-26 +01:00
-Commit: fix/guide-fighting-keymap-1226 (in progress)
-Implemented: pending render, review, and gate.
-Validation: pending.
-Next action: re-render `fighting.webp`, verify visually, review, gate via `rented.sh`, and hand over.
+Updated: 2026-12-26 13:43 +01:00
+Commit: fix/guide-fighting-keymap-1226 @ efa58a4e86620dae4a4732241fd871683f04186b
+Implemented: Removed `help_with_keys` and `logging_off`; refocused `fighting`, `panels_and_the_map`, `words_and_commands`, `doors` (`the_action_panel`), `a_new_way_to_see` (`a_fresh_look`), `instances` (West Gate of Moria `14967` + Inside Durin's Gate `34357`), and `this_is_indemma` headline. All 6 updated `.webp` slides re-rendered from fresh Forward+ captures and visually inspected.
+Validation: PASS — independent review `d709c07a` (PASS/land); `ruff_check.py` (0 findings); `rented.sh gate fix/guide-fighting-keymap-1226 --landing --add-test=guide_smoke.gd` PASSED (5/5 Godot smokes including `guide_smoke`, 29/29 Python modules; gate record on arch).
+Next action: Coordinator lands `fix/guide-fighting-keymap-1226 @ efa58a4e86620dae4a4732241fd871683f04186b`.
 Blockers / unverified: none
 
 ## Independent review 2026-12-26 · efa58a4e8662 · indemma-reviewer (d709c07a)
