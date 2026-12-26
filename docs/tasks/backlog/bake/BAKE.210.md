@@ -10,38 +10,26 @@ verification: {}
 ---
 
 # BAKE.210 — Far view: Godot loads and draws a near tile in less time
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+From the user's order of 2026-12-25 for the bake: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+After BAKE.209 step 8f takes 290 s, and its 12 workers are busy 41 % of the drawing: Godot is the limit.
+`bake/steps/far_tiles.gd` `draw_place` handles the 414 near inputs one after the other. Measured in the old code's run
+on 267 of them: 504 ms to load and draw, 78 ms to reduce, 4 ms to read back.
+In those 504 ms: inflating about 31 MB, cutting it into images, uploading the texture array, the draws and two waits for a frame.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+To find out first: how the 504 ms split, and whether a frame wait is held by the display's refresh or a frame cap.
+Candidates after that: inflate and cut the next input on a thread while the current one draws; fewer frame waits; more
+prepared input files uncompressed. Preparation in Python (BAKE.209) and the shader's result stay as they are.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The parts of the 504 ms are measured and written here before any change.
+- Step 8f is at least 60 s faster in a matched pair on the whole map, or the ticket says why it cannot be.
+- The four far_levels files and the stored near tiles are byte equal.
+- Peak memory of Godot is reported before and after.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: measure the parts on a saved jobs folder with about 20 near tiles.
