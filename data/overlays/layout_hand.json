@@ -8546,7 +8546,7 @@
 			"local": {"at": [356.0, -23.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [363.0, -11.0, -3.0]}
 		},
 		"mume:4423844": {
-			"wall_kit": "bree_board",
+			"wall_kit": "bree_board_blind",
 			"elevation": 2.3,
 			"scale": 1.0
 		},
