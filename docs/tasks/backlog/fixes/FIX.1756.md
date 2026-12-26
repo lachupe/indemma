@@ -79,3 +79,7 @@ Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics
 ## Note 2026-12-26
 
 26 Dec: lands as a PART at dcb0c00f18 (branch fix/1756-doorway-part-1226), no Fixes trailer; stays open. Open: 11719 east unchanged in code (dark in the picture) and the other deathtrap ways. These remaining sides and the sky/black ways have their home in FIX.1909. The red test is on fix/1756-way-beyond-test-1226 @ 21d6a2bcc0.
+
+## Note 2026-12-26
+
+26 Dec, fresh Opus review of exactly dcb0c00f18 AS A PART: LAND, nothing made worse found; not a verdict on closing, the HOLD stays. Non-blocking: no test fails if level_step omits a level side; no pictures at this SHA (79982 S dark is gone and unseen since). Report <storage>/bugfix-1226/review-1756-dcb0c00f18.md
