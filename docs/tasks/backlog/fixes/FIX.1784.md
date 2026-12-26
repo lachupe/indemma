@@ -10,11 +10,12 @@ verification: {"visual": "14190 and 118520, flames on the torches"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_prefabs_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1784-flames-on-torches-1226"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1784-flames-on-torches-1226", "started": "2026-12-26T04:48:09Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ac0171938617", "verdict": "hold", "check": ["props_smoke", "test_props_unlit.py"], "remaining": "15 empty holders must be drawn; 12244, 98907, 18577, 22467 out", "source": "storage/topics/bugfixing-1224b/review-independent-1784.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1784 — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520
@@ -58,3 +59,16 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, seen in /home/aza/mume/storage/rented/results/fix-1708c-cut-with-the-rock-1226-1226-053429-2407030/before: t14190_270 has both flames beside their torch heads; t118520_180 shows a flame with no torch near it, and t118520_0 a torch without a flame. Older than FIX.1708 (same with its cut disabled). Cause unknown. Verify: each hung torch's flame stands on its head, counted over the shell rooms, and the four views above.
+
+## Independent review 2026-12-26 · ac0171938617 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: ac0171938617
+- verdict: hold
+- check: props_smoke, test_props_unlit.py
+- remaining: 15 empty holders must be drawn; 12244, 98907, 18577, 22467 out
+- source: storage/topics/bugfixing-1224b/review-independent-1784.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
