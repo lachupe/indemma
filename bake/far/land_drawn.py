@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from bake.shared import cover_codecs as cc
+
 STEP = "land_drawn"
 MINI = "land_drawn.mini"
 MINI_BOX = "land_drawn.mini_box"
@@ -24,10 +26,17 @@ LEVEL = 9
 WORD_NONE = 127
 WORD_STEPS = 127.0
 WORD_FLOOR = 128
-WORD_PICTURES = 9
+WORD_PICTURES = 16
 WORD_COVERED = -2
 UNUSED = -1
 MATERIAL_ROWS = 33
+ROW_WAYS = 4
+CROP_FIRST_ID = 28
+TURNED_FIRST = 52
+STRIPED = tuple(name for name in cc.CROP_KINDS if any(row["name"] == name and row["ridge"] > 0 for row in cc.CROP_ROW_ROWS))
+CROP_IDS = tuple(tuple(CROP_FIRST_ID + crop if way == 0 or name not in STRIPED else TURNED_FIRST + (way - 1) * len(STRIPED) + STRIPED.index(name)
+                       for way in range(ROW_WAYS)) for crop, name in enumerate(cc.CROP_KINDS))
+MATERIALS = frozenset(range(MATERIAL_ROWS)) | frozenset(k for ids in CROP_IDS for k in ids)
 SPOT_STEPS = 32
 SPOT_KINDS = 24
 SPOT_PICTURES = 6
@@ -246,8 +255,8 @@ def drawn_of(pictures, rooms):
     p = pictures
     held = np.stack([p["words%d" % k][..., c] for k in range(WORD_PICTURES) for c in range(4)])
     present = [k for k in range(held.shape[0]) if held[k].any()]
-    if any(k >= MATERIAL_ROWS for k in present):
-        raise ValueError("land drawn: the ground ids %s are no material row (0 to %d)" % ([k for k in present if k >= MATERIAL_ROWS], MATERIAL_ROWS - 1))
+    if any(k not in MATERIALS for k in present):
+        raise ValueError("land drawn: the ground ids %s are no material row (%s)" % ([k for k in present if k not in MATERIALS], sorted(MATERIALS)))
     shares = whole_sum(held[present], p["covered"][..., 0]) if present else np.zeros((0,) + held.shape[1:], np.uint8)
     spots = {}
     for k in range(SPOT_KINDS):

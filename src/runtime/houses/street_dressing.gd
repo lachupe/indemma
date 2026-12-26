@@ -43,6 +43,26 @@ static func lane_edge(profile: Vector4, along: float, across: float = 1.0) -> fl
 		return lerpf(profile.y, end, t) * 0.5
 	return lerpf(profile.y * 0.5, maxf(profile.y * 0.5, HALF * across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5), smoothstep(0.0, 1.0, t))
 
+static func ordinary_edge(units: float) -> float:
+	return HALF * units - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
+
+static func is_plated(lane: Vector4, units: float) -> bool:
+	for step: int in range(-8, 9):
+		if ordinary_edge(units) - lane_edge(lane, float(step), units) > SIDEWALK_WIDTH:
+			return true
+	return false
+
+static func fronted(profile: Dictionary, across: int, sign: float) -> bool:
+	var fronts := TypedRead.dict(profile, "fronts")
+	for side: int in range(Grid.SIDES.size()):
+		var normal: Vector3 = RectIndex.side_normal(side)
+		if is_equal_approx(normal[across], sign) and fronts.has(Grid.SIDES[side]):
+			return true
+	return false
+
+static func keeps_width(profile: Dictionary, lane: Vector4, across: int, sign: float, units: float) -> bool:
+	return lane.y > 0.0 and not fronted(profile, across, sign) and is_plated(lane, units)
+
 static func lane_bend(catalogue: MapCatalogue, id: String) -> Vector2:
 	var lane := HouseKitCrown.street_widths(id)
 	var bend := Vector2.ZERO
@@ -56,50 +76,65 @@ static func lane_bend(catalogue: MapCatalogue, id: String) -> Vector2:
 			bend[end] = RoomAttach.face_opening(HouseDoor.known_face(catalogue, id, Grid.SIDES[side]), side, plot, 1.0).x
 	return bend
 
-static func flank_edge(profile: Vector4, bend: Vector2, side: int, along: float, plot: Vector2 = Vector2.ONE) -> float:
-	var edge := lane_edge(profile, along, plot[side % 2])
+static func bent_edge(lane: Vector4, bend: Vector2, side: int, along: float, plot: Vector2 = Vector2.ONE) -> float:
+	var edge := lane_edge(lane, along, plot[side % 2])
 	var offset := bend.x if along < 0.0 else bend.y
 	if offset == 0.0:
 		return edge
 	var reach := HALF * plot[1 - side % 2]
-	var wide := profile.x if along < 0.0 else profile.z
+	var wide := lane.x if along < 0.0 else lane.z
 	var out := absf(along) * plot[1 - side % 2]
 	var slope := RoadLines.road_bend_slope(offset, reach, wide, out)
 	return edge * sqrt(1.0 + slope * slope) + RoadLines.road_bend(offset, reach, wide, out) * (-1.0 if side < 2 else 1.0)
 
-static func in_lane(profile: Vector4, bend: Vector2, at: Vector3, radius: float, plot: Vector2) -> bool:
-	var across := 2 if profile.w > 0.5 else 0
-	var first := int(profile.w)
+static func flank_edge(profile: Dictionary, lane: Vector4, bend: Vector2, side: int, along: float, plot: Vector2) -> float:
+	var edge := bent_edge(lane, bend, side, along, plot)
+	var axis: int = 2 if side % 2 == 1 else 0
+	if keeps_width(profile, lane, axis, signf(RectIndex.side_normal(side)[axis]), plot[side % 2]):
+		return maxf(edge, ordinary_edge(plot[side % 2]))
+	return edge
+
+static func in_lane(lane: Vector4, bend: Vector2, at: Vector3, radius: float, plot: Vector2) -> bool:
+	var across := 2 if lane.w > 0.5 else 0
+	var first := int(lane.w)
 	var from_middle := at[across] * plot[first]
-	return from_middle < flank_edge(profile, bend, first + 2, at[2 - across], plot) + radius \
-		and -from_middle < flank_edge(profile, bend, first, at[2 - across], plot) + radius
+	return from_middle < bent_edge(lane, bend, first + 2, at[2 - across], plot) + radius \
+		and -from_middle < bent_edge(lane, bend, first, at[2 - across], plot) + radius
 
 static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
-	var plot := breadth(view.catalogue_of(), view.id)
+	var lane := HouseKitCrown.street_widths(view.id)
+	if lane.y > 0.0 and flank_is_open(view, lane, at):
+		lane = Vector4.ZERO
+	var ground := func(point: Vector3) -> float: return DrawnGround.in_room(view, point)
+	return shape(breadth(view.catalogue_of(), view.id), lane, lane_bend(view.catalogue_of(), view.id), HouseKitCrown.street_profile(view.id), paving_of(view) in ["earth", "sand"], at, inward, raised, ground)
+
+static func shape(plot: Vector2, lane: Vector4, bend: Vector2, profile: Dictionary, loose: bool, at: Vector3, inward: Vector3, raised: bool, ground: Callable) -> PackedVector3Array:
 	var within := inward / Vector3(plot.x, 1.0, plot.y)
 	var lip := at + within * (SIDEWALK_WIDTH - CURB_WIDTH * 0.5)
 	var toe := at + within * (SIDEWALK_WIDTH + CURB_WIDTH * 0.5)
-	var lane := HouseKitCrown.street_widths(view.id)
-	if lane.y > 0.0 and not flank_is_open(view, lane, at):
+	if lane.y > 0.0:
 		var across := 2 if lane.w > 0.5 else 0
 		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
 			var wide := plot.y if across == 2 else plot.x
 			var side := int(lane.w) + (0 if at[across] < 0.0 else 2)
-			var edge := flank_edge(lane, lane_bend(view.catalogue_of(), view.id), side, at[2 - across], plot)
+			var edge := flank_edge(profile, lane, bend, side, at[2 - across], plot)
 			toe[across] = signf(at[across]) * edge / wide
 			lip[across] = signf(at[across]) * (edge + CURB_WIDTH) / wide
-	at.y = DrawnGround.in_room(view, at)
-	lip.y = DrawnGround.in_room(view, lip)
-	toe.y = DrawnGround.in_room(view, toe)
+	var at_height: float = ground.call(at)
+	var lip_height: float = ground.call(lip)
+	var toe_height: float = ground.call(toe)
+	at.y = at_height
+	lip.y = lip_height
+	toe.y = toe_height
 	if raised:
 		var between := PackedFloat32Array()
 		for step: int in range(1, ACROSS_STEPS):
-			between.append(DrawnGround.in_room(view, at.lerp(lip, float(step) / ACROSS_STEPS)))
+			var here: float = ground.call(at.lerp(lip, float(step) / ACROSS_STEPS))
+			between.append(here)
 		var over := swell(at.y, between, lip.y)
 		at.y += over
 		lip.y += over
-	# Loose road edges wear down towards the wheel tracks without a stone lip.
-	if raised and paving_of(view) in ["earth", "sand"]:
+	if raised and loose:
 		return PackedVector3Array([at, at + Vector3.UP * 0.075, lip + Vector3.UP * 0.05, lip + Vector3.UP * 0.05, toe, toe])
 	var slab := Vector3.UP * (SIDEWALK_HEIGHT if raised else 0.0)
 	var curb := Vector3.UP * (CURB_HEIGHT if raised else 0.0)
@@ -368,9 +403,15 @@ static func lamp_sites(run: Vector2, radius: float, long: float = 1.0) -> Array[
 			sites.append(along)
 	return sites
 
+static func lamp_edge(profile: Dictionary, lane: Vector4, bend: Vector2, side: int, along: float, reach: float, plot: Vector2) -> float:
+	if lane.y <= 0.0 or side % 2 != int(lane.w):
+		return ordinary_edge(plot[side % 2])
+	return maxf(flank_edge(profile, lane, bend, side, along - reach, plot), flank_edge(profile, lane, bend, side, along + reach, plot))
+
 static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], preferred: Dictionary) -> Dictionary:
 	var runs := pavement_runs(id, catalogue, true)
 	var lane := HouseKitCrown.street_widths(id)
+	var profile := HouseKitCrown.street_profile(id)
 	var bend := lane_bend(catalogue, id)
 	var plot := breadth(catalogue, id)
 	var radius := TypedRead.num(spec, "footprint")
@@ -387,9 +428,7 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 		var across := HALF * plot[side % 2]
 		for run: Vector2 in runs[side]:
 			for along: float in lamp_sites(run, radius, long):
-				var edge := across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
-				if lane.y > 0.0 and side % 2 == int(lane.w):
-					edge = maxf(flank_edge(lane, bend, side, along - radius / long, plot), flank_edge(lane, bend, side, along + radius / long, plot))
+				var edge := lamp_edge(profile, lane, bend, side, along, radius / long, plot)
 				var reach := maxf(across - 1.1, edge + CURB_WIDTH + radius + 0.08)
 				if reach + radius > across - 0.5:
 					continue

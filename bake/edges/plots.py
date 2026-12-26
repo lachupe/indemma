@@ -170,10 +170,14 @@ class Plot:
 
 
 def roof_mark(state, key):
+    if state in plot_house.WALKED_ROOFS:
+        return state
     return "%s%d" % (state, drawn(key, "broken roof", 0, ROOF_LAYOUTS)) if state in BROKEN_ROOFS else ""
 
 
 def read_roof(word):
+    if word in plot_house.WALKED_ROOFS:
+        return word, 0
     return next(((state, int(word[len(state):])) for state in BROKEN_ROOFS if word.startswith(state) and word[len(state):].isdigit()), ("", 0))
 
 

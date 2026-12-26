@@ -49,7 +49,7 @@ func run() -> void:
 	var folder: String = ProjectSettings.globalize_path(test_path("side_pieces_refused_smoke"))
 	DirAccess.make_dir_recursive_absolute(folder)
 	var good: Dictionary = {"schema": SidePieces.SCHEMA, "inside_only": {}, "count": 0, "tiles": [],
-		"side_index": {"flags": [], "role_flags": [], "walls": [], "tile_edges": []}}
+		"side_index": {"flags": [], "shell": [], "role_flags": [], "walls": [], "tile_edges": []}}
 	var old: Dictionary = good.duplicate()
 	old["schema"] = SidePieces.SCHEMA - 1
 	write_pieces(folder, old)

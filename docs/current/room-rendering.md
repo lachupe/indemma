@@ -14,10 +14,9 @@ how large is in [map-layout.md](map-layout.md); its floor and the ground under i
 |---|---|
 | `src/runtime/rooms/map_room_view.gd` | `MapRoomView`: one room's build (`build_map_room()`), its faces and cliffs, cave and stone boundaries, town fronts |
 | `src/runtime/rooms/room_sides.gd` | `RoomSides`: what stands on a side: `build_side()`, and `build_segments()` for a side built a piece at a time |
-| `src/runtime/rooms/room_bands.gd` | `RoomBands`: the closed sides of open country: a band of growth or rock along a wandering line |
-| `src/runtime/rooms/side_kind_bands.gd` | `SideKindBands`: the finer side kinds the readings name (cliff, crag, scree, ruin_wall, thorns, brush, wood_edge, fence, bank) |
-| `src/runtime/rooms/band_bodies.gd`, `native/band_body/` | Which body a band gets: the C++ body (`NativeBands`) or GDScript's, and how many plan workers |
-| `src/runtime/rooms/room_hedges.gd`, `src/runtime/rooms/room_marks.gd` | Hedgerows and gates in them; the low mark along a side too steep for a band |
+| `src/runtime/rooms/room_bands.gd` | `RoomBands`: what the room code asks about a closed side of open country: its facts and finer kind, the slope limits, the line's wander |
+| `src/runtime/rooms/band_bodies.gd`, `native/band_body/` | `BandBodies`: whether the room tiles are unpacked in C++ (`NativeBands`) or GDScript, and how many plan workers |
+| `src/runtime/rooms/room_hedges.gd`, `src/runtime/rooms/room_marks.gd` | Hedgerows and gates in them; the low mark along a steep side |
 | `src/runtime/rooms/sea_cliffs.gd` | `SeaCliffs`: a cliff top's open side onto the sea, a face of rock down into the water |
 | `src/runtime/rooms/room_doors.gd` | `RoomDoors`: doorways cut in a side and every kind of leaf hung in them; swing |
 | `src/runtime/rooms/door.gd` | `Door`: one leaf's hinge and swing state, kept on the leaf under the meta `door` |
@@ -95,7 +94,7 @@ binds the pack's palette texture itself.
 `MapPresentation.local_boundary()`), room-high as a building's (`KitFace.of()`, `built`); round an open place of the town
 (`Settlements.open_place()`: a balcony, a terrace, a garden, a rampart, by the room's name) it is a waist-high one (`low`).
 That wall is a default: a row on the side, or what the room across states, wins (`Settlements.merge_side()`). The side stays
-open only for a reason the edge table records on the closure (`open_by`: waterfront, bridge, hand, sea, bank, palisade);
+open only for a reason the edge table records on the closure (`open_by`: waterfront, bridge, hand, sea, bank, palisade, lawn: a wood city's grass and wall tops, whose wall its own kit draws);
 `EdgeTable.problems()` stops the edge bake on a town side with neither, and the side pass holds a side open (`unstated`) only
 where the table says why. "Nothing closes a side under the sky unless something states it" (Fable E1) is the open country's
 rule, where the land's course closes the side. An archway or portcullis the props layer stands on a way makes the way an
@@ -214,31 +213,21 @@ Its stone and timber walls are open courses of `ring_course` with the assemblies
 Not yet the ring's: the symbols a town or a
 palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`).
 
-## Bands of open country
+## Closed sides of open country
 
-A closed side under the sky is not masonry. The bake lays a band of the land's growth or rock along a
-wandering line across the edge (`band_line()`), never along the cell's straight edge: places along it
-(`band_places()`), how far it runs (`band_range()`), where it thins (`band_open()`), each piece varied in size, turn,
-lean and shade. It is drawn from the edge, not the room, so both rooms build the same band. A hedgerow
-(`RoomHedges.hedge_run()`) varies the same way in shrubs; a side too steep for either gets a low mark
-(`RoomMarks.lay_steep_mark()`).
+A closed side under the sky is not masonry. The bake lays the land's growth or rock along a wandering line across the
+edge (`bake/side_pieces/side_pieces.py`), never along the cell's straight edge, and `SideDraw` draws it. A hedgerow
+(`RoomHedges.hedge_run()`) varies in shrubs; a steep side gets a low mark (`RoomMarks.lay_steep_mark()`).
 
 Which of these a natural side lays is decided once (`SidePlan.decide()` from `RoomBorders.side_facts()`): nothing, the
 land's border, a band, a town's fence run, a hedgerow or an inline bank or row of shrubs, with the stretch it lays.
 `RoomBorders.lay_border()` draws it; a fence run, a hedgerow and an inline run go into one `BarrierBatch` (a MultiMesh a
 mesh and material, the piece's shade its instance colour), laid into the window's `EdgeLayer` where the edge is shared.
 
-`side_kinds` from `readings_sides.json` (`MapPresentation.side_style()`) draw a finer band each (`SideKindBands`):
-`cliff` (a face of tall crags where the land steps), `crag` (low crags on level ground), `scree`, `ruin_wall`, `thorns`,
-`brush`, `wood_edge`, `fence` (with `WallPieces.build_gate()` for a gate), `bank` (a soft mound in the ground's colour).
-`railing` (a hand's only, with the balustrade it is made as in `make`) is no band: the edge step gives the side that balustrade.
+`side_kinds` from `readings_sides.json` (`MapPresentation.side_style()`) name a finer kind of side: `cliff`, `crag`,
+`scree`, `ruin_wall`, `thorns`, `brush`, `wood_edge`, `fence`, `bank`.
+`railing` (a hand's only, with the balustrade it is made as in `make`) gives the side that balustrade.
 `sea_edge` with a cliff is a `SeaCliffs` face: the side stays open, a ragged lip and a face of rock fall to the sea.
-
-**Native bodies.** A band's mesh body is built by `RoomBands.band_body()` or, line for line, by the C++ `NativeBands`
-(`native/band_body/`), chosen by `BandBodies`: `INDEMMA_NATIVE_BANDS=0|1` or `--native-bands`, else on with fast rooms.
-Where the library does not load (no `.so`, another OS, the web) GDScript builds it and one start line says why. The twins
-are kept equal by `tests/native_bands_smoke.gd`; [architecture.md](architecture.md#native-extensions-and-their-twins)
-has the rule.
 
 ## Faces and cliffs between floors
 
@@ -318,6 +307,10 @@ Both rooms read it the same way, so their copies agree. The looks: `growth` a ga
 tall flanks and two halves of the growth (or cut branches, `BRANCH_DOOR`) as leaves, shaped by `growth_look()`; `rock`
 a boulder between two shoulder stones that rolls aside; `ground` a low earth mound with a dark mouth;
 `fence` a post-and-rail fence with a timber field gate; `log` a fallen trunk. Nothing gets a frame unless built.
+A way in that stands a house model (a portal with a `model`) is drawn by that model, which hangs its leaf on its inside face only. Where
+a hand states the look `fence` on the outside room's side of that way, the portal says `gated`: the way draws that gate with its own
+leaf on the outside, the portal's model stands behind it, and the side pass lays the way as a course gate's (`portal_look.fence_gate()`,
+`WaySides.model_of()`): the fence runs from the gate to both corners (`building_fronts.beyond()` gives no front for it) and the house stands at least the course gate's gap (5.0) behind the fence line. No other look and no unstated look does this.
 
 **Secrets.** With Discovery mode on, a secret door not found is not in `exits_of()`, so its side is a side with no way
 out: no gap, leaf, frame or label, and `door_look()` is never asked. Found (`search`), the side is built again with its
@@ -416,8 +409,8 @@ variant and sides.
 6. Buildings are grouped by exits within one frame, never by touching (`MapBuildings.key_of()`;
    `tests/buildings_smoke.gd`).
 7. The lid of the building the character stands in is off (`MapRoof.take_off()`).
-8. The C++ band body equals GDScript's, and the game runs without it (`BandBodies`; `tests/native_bands_smoke.gd`,
-   `tests/native_fallback_smoke.gd`).
+8. The C++ tile unpacker gives GDScript's arrays, and the game runs without it (`BandBodies`;
+   `tests/tile_store_smoke.gd`, `tests/native_fallback_smoke.gd`).
 9. Code-built vertex-colour materials set `vertex_color_is_srgb`; kit pieces go through `Palette.shade()`.
 
 ## How to verify
@@ -427,7 +420,7 @@ variant and sides.
 | `tests/doors_smoke.gd`, `tests/outdoor_doors_smoke.gd`, `tests/door_state_smoke.gd` | fast | leaves, labels, outdoor looks, swing |
 | `tests/wall_kits_smoke.gd`, `tests/elven_roof_smoke.gd`, `tests/plain_roof_smoke.gd` | fast | wall kits, roofs |
 | `tests/cliff_face_smoke.gd`, `tests/native_fallback_smoke.gd` | fast | the cliff look; the GDScript fallback |
-| `tests/native_bands_smoke.gd`, `tests/side_kinds_smoke.gd` | map | band bodies, side kinds |
+| `tests/side_kinds_smoke.gd` | map | side kinds |
 | `tests/buildings_smoke.gd`, `tests/ceilings_smoke.gd`, `tests/smial_roofs_smoke.gd` | map | buildings, lids, ceilings |
 | `tests/town_sides_smoke.gd` | map | towns' sides |
 

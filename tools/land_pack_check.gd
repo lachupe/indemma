@@ -1,14 +1,14 @@
 extends SceneTree
 
 const PATHS: Array[String] = ["res://assets/floors/land_look.dds", "res://assets/floors/land_slope.dds", "res://data/render/land_tiles.json"]
-const LAYERS: int = 37
+const LAYERS: int = 49
 const SHADER: String = """shader_type spatial;
 uniform sampler2DArray land_look;
 uniform sampler2DArray land_slope;
 uniform vec4 land_tile[64];
 uniform vec4 land_mean[64];
 uniform vec4 spot_row[75];
-uniform vec4 way_row[360];
+uniform vec4 way_row[384];
 uniform vec4 earth_base;
 uniform vec4 leaf_base;
 uniform vec4 mud_base;
@@ -47,7 +47,7 @@ func _bound() -> PackedStringArray:
 	var material: ShaderMaterial = MaterialLibrary.of_shader(shader, {}) as ShaderMaterial
 	var materials: Array[ShaderMaterial] = [material]
 	LandMaterials.bind(materials)
-	var sizes: Dictionary[StringName, int] = {&"land_tile": 64, &"land_mean": 64, &"spot_row": 75, &"way_row": 360, &"kerb_base": 2}
+	var sizes: Dictionary[StringName, int] = {&"land_tile": 64, &"land_mean": 64, &"spot_row": 75, &"way_row": 384, &"kerb_base": 2}
 	for key: StringName in sizes:
 		var rows: Array = material.get_shader_parameter(key)
 		if rows.size() != sizes[key]:

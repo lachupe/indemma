@@ -1992,8 +1992,8 @@ func view_words() -> String:
 	var root: Viewport = get_tree().root if is_inside_tree() else null
 	if root == null:
 		return ""
-	return "msaa=%d ssaa=%d taa=%s deband=%s atlas=%d/%s" % [root.msaa_3d, root.screen_space_aa, root.use_taa,
-		root.use_debanding, root.positional_shadow_atlas_size, root.positional_shadow_atlas_16_bits]
+	return "msaa=%d taa=%s atlas=%d/%s" % [root.msaa_3d, root.use_taa, root.positional_shadow_atlas_size,
+		root.positional_shadow_atlas_16_bits]
 
 func _features_warmed() -> Array[String]:
 	var found: Array[String] = []

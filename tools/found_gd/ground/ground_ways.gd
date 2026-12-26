@@ -902,8 +902,9 @@ static func anchor_for(layout: MapLayout, id: String, way: Dictionary) -> Dictio
 	var here: Vector3 = way["a"] if str(way["lo"]) == id else way["b"]
 	var there: Vector3 = way["b"] if str(way["lo"]) == id else way["a"]
 	var middle: Vector2 = layout.rect_of(id).get_center()
-	var east: float = here.x - middle.x * Grid.SIZE
-	var north: float = -here.z - middle.y * Grid.SIZE
+	var dims: Vector2 = layout.dims_of(id)
+	var east: float = (here.x - middle.x * Grid.SIZE) / dims.x
+	var north: float = (-here.z - middle.y * Grid.SIZE) / dims.y
 	var bearing: float = fposmod(rad_to_deg(atan2(there.x - here.x, -(there.z - here.z))), 360.0)
 	if way.has("deck_ladder"):
 		var out: Vector3 = (way["deck_ladder"] as Dictionary)["out"]

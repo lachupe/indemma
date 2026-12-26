@@ -4,7 +4,7 @@
 
 architecture_smoke        gd,data
 overlay_source_smoke      gd,data
-warm_kinds_smoke          assets
+warm_kinds_smoke          warm_kinds,shader
 props_smoke               props
 found_fresh_smoke         rules
 shader_compile_smoke      shader

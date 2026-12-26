@@ -347,10 +347,12 @@ static func directions_near(text: String, found: RegExMatch) -> Array[String]:
 		result = directions_in(text.substr(from, to - from))
 	return result
 
-static func directions_in(text: String) -> Array[String]:
+static func directions_in(text: String, except_after: RegEx = null) -> Array[String]:
 	var result: Array[String] = []
 	for seen: RegExMatch in _direction.search_all(text):
 		var side: String = seen.get_string(1)
+		if except_after != null and except_after.search(text.substr(0, seen.get_start())) != null:
+			continue
 		if not side in result:
 			result.append(side)
 	return result

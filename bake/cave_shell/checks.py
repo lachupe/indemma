@@ -106,12 +106,27 @@ def formations_fault(raw: bytes, kinds: int) -> str:
     return "" if at == len(raw) else "a formations section with bytes past its last room"
 
 
+def layers_fault(raw, expected: int) -> str:
+    """Why a batch does not carry the header's layer bytes, "" when it does."""
+    try:
+        geometry = pack.read_tile(raw).get(pack.GEOMETRY)
+    except (ValueError, struct.error):
+        return ""
+    if not geometry:
+        return ""
+    for batch in geometry[1]:
+        if batch["layers"].shape[1] != expected:
+            return "a batch with %d layer bytes, the header says %d" % (batch["layers"].shape[1], expected)
+    return ""
+
+
 def file_faults(path):
     """Every way the game would fail to read a cave_shell.bin whole, as "frame what: why": each section inside the file and unpacking to
     the size its header gives, each tile, secret patch, formations section and fields block reading to its end and no further, no
     room map smaller than 2 by 2 cells. [] for a sound file."""
     header, start, data = pack.read_store(path)
     kinds = len(header.get("formations", []))
+    expected = int(header["layer_bytes"]) if "layer_bytes" in header else None
     out = []
 
     def section(frame, what, row):
@@ -121,16 +136,20 @@ def file_faults(path):
             out.append("%s %s: %s" % (frame, what, error))
             return None
 
+    def tile_fault(raw):
+        why = pack.tile_fault(raw)
+        return why if why or expected is None else layers_fault(raw, expected)
+
     for frame, row in header.get("frames", {}).items():
         for storey, cells in row.get("storeys", {}).items():
             for cell, at in cells.items():
                 raw = section(frame, "tile %s %s" % (storey, cell), at)
-                if raw is not None and pack.tile_fault(raw):
-                    out.append("%s tile %s %s: %s" % (frame, storey, cell, pack.tile_fault(raw)))
+                if raw is not None and tile_fault(raw):
+                    out.append("%s tile %s %s: %s" % (frame, storey, cell, tile_fault(raw)))
         for key, patch in row.get("secrets", {}).items():
             raw = section(frame, "secret " + key, patch["block"])
-            if raw is not None and pack.tile_fault(raw):
-                out.append("%s secret %s: %s" % (frame, key, pack.tile_fault(raw)))
+            if raw is not None and tile_fault(raw):
+                out.append("%s secret %s: %s" % (frame, key, tile_fault(raw)))
         for storey, cells in row.get("formations", {}).items():
             for cell, at in cells.items():
                 raw = section(frame, "formations %s %s" % (storey, cell), at)

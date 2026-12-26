@@ -4,6 +4,31 @@
 # drawn. tools/asset_census.py check fails on a used file missing here.
 ambientcg-planks/weathered_deck_planks_albedo.jpg
 ambientcg-planks/weathered_deck_planks_normal.jpg
+leaf-crowns/Orchard_Apple_Tree_A.res
+leaf-crowns/Orchard_Apple_Tree_B.res
+leaf-crowns/Orchard_Apple_Tree_C.res
+leaf-crowns/Tree_Ancient_Giant.res
+leaf-crowns/Tree_Ash.res
+leaf-crowns/Tree_Beech.res
+leaf-crowns/Tree_Birch.res
+leaf-crowns/Tree_Broad_Oak.res
+leaf-crowns/Tree_Elm.res
+leaf-crowns/Tree_Fir.res
+leaf-crowns/Tree_Holly.res
+leaf-crowns/Tree_Mirkwood_Oak.res
+leaf-crowns/Tree_Pine.res
+leaf-crowns/Tree_Slender_Poplar.res
+leaf-crowns/Tree_Willow.res
+leaf-crowns/Tree_Yew.res
+leaf-crowns/Tree_Young_Broadleaf.res
+leaf-crowns/Tree_Young_Fir.res
+leaf-crowns/apple.png
+leaf-crowns/broadleaf.png
+leaf-crowns/holly.png
+leaf-crowns/light_broadleaf.png
+leaf-crowns/needles.png
+leaf-crowns/oak.png
+leaf-crowns/willow.png
 meshy-alchemists-works/Alchemy_Bench_Laboratory.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
@@ -1720,20 +1745,30 @@ meshy-orcish/Banner_Red_Eye.glb
 meshy-orcish/Banner_Red_Eye_Image_0.jpg
 meshy-orcish/Barricade_Stakes.glb
 meshy-orcish/Barricade_Stakes_Image_0.jpg
+meshy-orcish/Bone_Rattle_Horn_Rack.glb
+meshy-orcish/Bone_Rattle_Horn_Rack_Image_0.jpg
 meshy-orcish/Bunks_Hide.glb
 meshy-orcish/Bunks_Hide_Image_0.jpg
 meshy-orcish/Cage_Iron_Bars.glb
 meshy-orcish/Cage_Iron_Bars_Image_0.jpg
 meshy-orcish/Cauldron_Black.glb
 meshy-orcish/Cauldron_Black_Image_0.jpg
+meshy-orcish/Cave_Support_Beam.glb
+meshy-orcish/Cave_Support_Beam_Image_0.jpg
+meshy-orcish/Cave_Support_Post.glb
+meshy-orcish/Cave_Support_Post_Image_0.jpg
 meshy-orcish/Firepit_Skulls.glb
 meshy-orcish/Firepit_Skulls_Image_0.jpg
 meshy-orcish/Fur_Heap.glb
 meshy-orcish/Fur_Heap_Image_0.jpg
+meshy-orcish/Hide_Partition.glb
+meshy-orcish/Hide_Partition_Image_0.jpg
 meshy-orcish/Junk_Heap_Loot.glb
 meshy-orcish/Junk_Heap_Loot_Image_0.jpg
 meshy-orcish/Pallet_Furs.glb
 meshy-orcish/Pallet_Furs_Image_0.jpg
+meshy-orcish/Shop_Counter.glb
+meshy-orcish/Shop_Counter_Image_0.jpg
 meshy-orcish/Skull_Arch.glb
 meshy-orcish/Skull_Arch_Image_0.jpg
 meshy-orcish/Skull_Pyramid.glb
@@ -1742,11 +1777,17 @@ meshy-orcish/Stool_Crude.glb
 meshy-orcish/Stool_Crude_Image_0.jpg
 meshy-orcish/Table_Rickety.glb
 meshy-orcish/Table_Rickety_Image_0.jpg
+meshy-orcish/Trophy_Rack.glb
+meshy-orcish/Trophy_Rack_Image_0.jpg
+meshy-orcish/War_Drum.glb
+meshy-orcish/War_Drum_Image_0.jpg
+meshy-orcish/War_Gong.glb
+meshy-orcish/War_Gong_Image_0.jpg
 meshy-orcish/Weapon_Rack_Crooked.glb
 meshy-orcish/Weapon_Rack_Crooked_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-outpost-forge-watchtower/Outpost_Banner_Skull_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-outpost-forge-watchtower/Outpost_Banner_Skull_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb
+meshy-outpost-forge-watchtower/Outpost_Banner_Skull_Image_0.jpg
+meshy-outpost-forge-watchtower/Outpost_Banner_Skull_Image_2.jpg
 meshy-outpost-forge-watchtower/Outpost_Campfire_Logs.glb
 meshy-outpost-forge-watchtower/Outpost_Campfire_Logs_Image_0.jpg
 meshy-outpost-forge-watchtower/Outpost_Campfire_Logs_Image_2.jpg

@@ -55,7 +55,7 @@ STREET_SURFACES = {"flags": "flagstones", "cobbles": "setts", "broken": "broken"
                    "elven": "white_stone", "dwarven": "dwarven_tiles"}
 STREET_PEOPLE = ("elven", "dwarven")
 STREET_STONE = ("flags", "cobbles", "broken") + STREET_PEOPLE
-CUT = {"paved": ("flagstones", "setts"), "cobbles": ("flagstones", "setts")}
+CUT = {"paved": ("flagstones", "setts", "dark_setts"), "cobbles": ("flagstones", "setts", "dark_setts")}
 FLOOR_STONE = {"flagstones": "flagstones", "cobbles": "cobbles", "tiles": "flagstones", "marble": "white_stone"}
 FLOOR_STATE = {"ruined": "ruined", "worn": "worn"}
 CONDITION_DEFAULT = {"street": "kept", "country": "worn"}
@@ -270,7 +270,7 @@ def decide(rooms, own):
     return out
 
 
-BREAKS = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "dwarven_tiles", "stony", "rutted")
+BREAKS = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "dark_setts", "dwarven_tiles", "stony", "rutted")
 
 
 def floor_condition(surface, condition, state):

@@ -766,12 +766,12 @@ func pass_hidden(make: Callable, stamp: String, wanted: int) -> void:
 func view_changed(make: Callable, stamp: String) -> void:
 	ShaderWarmup.remove_stamp(stamp, "test|device")
 	DirAccess.remove_absolute(WarmNote.path_of(stamp))
-	var debanding: bool = root.use_debanding
+	var small_atlas: bool = root.positional_shadow_atlas_16_bits
 	var changing: ShaderWarmup = make.call()
 	changing.begin(true)
-	root.use_debanding = not debanding
+	root.positional_shadow_atlas_16_bits = not small_atlas
 	await run_through(changing)
-	root.use_debanding = debanding
+	root.positional_shadow_atlas_16_bits = small_atlas
 	check(changing.done() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
 		"view settings changed during a pass: it writes no stamp that calls the next start warm")
 	changing.queue_free()
@@ -782,12 +782,19 @@ func view_changed(make: Callable, stamp: String) -> void:
 	await run_through(next)
 	check(ShaderWarmup.read_stamps(stamp).has("test|device"), "and its own stamp is written")
 	next.queue_free()
+	var edges: Viewport.ScreenSpaceAA = root.screen_space_aa
+	var debanding: bool = root.use_debanding
+	root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if edges != Viewport.SCREEN_SPACE_AA_FXAA else Viewport.SCREEN_SPACE_AA_DISABLED
+	root.use_debanding = not debanding
 	var last: ShaderWarmup = make.call()
 	last.begin(true)
 	await verdict(last)
-	check(last.warm_start and not last.holding_load(), "and the start after that is warm again")
+	check(last.warm_start and not last.holding_load(),
+		"and the start after that is warm again, though the anti-aliasing was changed in between")
 	await run_through(last)
 	last.queue_free()
+	root.screen_space_aa = edges
+	root.use_debanding = debanding
 
 func fade_steps(stage: Node, shown_frames: Dictionary[Node, int], faded: float) -> Array[String]:
 	var wrong: Array[String] = []

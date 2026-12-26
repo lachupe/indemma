@@ -6,7 +6,7 @@ const KINDS: Array[int] = [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_
 	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
 	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]
 const FEATURES: PackedStringArray = ["none", "ssao", "ssr", "ssil", "sdfgi", "glow", "volumetric_fog", "msaa2", "msaa4",
-	"taa", "fxaa", "debanding", "shadow_atlas_16", "shadows_off"]
+	"taa", "fxaa", "smaa", "debanding", "shadow_atlas_16", "shadows_off", "sun_shadow"]
 
 var label: String = "run"
 var environment: Environment
@@ -71,6 +71,8 @@ func toggle(feature: String, on: bool) -> void:
 			view.use_taa = on
 		"fxaa":
 			view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if on else Viewport.SCREEN_SPACE_AA_DISABLED
+		"smaa":
+			view.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if on else Viewport.SCREEN_SPACE_AA_DISABLED
 		"debanding":
 			view.use_debanding = on
 		"shadow_atlas_16":
@@ -78,6 +80,8 @@ func toggle(feature: String, on: bool) -> void:
 		"shadows_off":
 			sun.shadow_enabled = not on
 			omni.shadow_enabled = not on
+		"sun_shadow":
+			sun.shadow_enabled = on
 
 
 func seen_by_view(feature: String, blind: bool = false) -> void:
@@ -147,7 +151,10 @@ func run() -> void:
 	world.add_child(camera)
 	camera.look_at_from_position(Vector3(0.0, 14.0, 24.0), Vector3.ZERO, Vector3.UP)
 	camera.current = true
-	if at_start:
+	if feature == "sun_shadow":
+		omni.shadow_enabled = false
+		sun.shadow_enabled = false
+	if at_start or at == "play_off":
 		toggle(feature, true)
 	if at == "view":
 		seen_by_view(feature)
@@ -173,6 +180,9 @@ func run() -> void:
 			worst = maxf(worst, (now - stamp) / 1000.0)
 			stamp = now
 		print("PHASE %s feature_warm ms=%d worst_ms=%.1f" % [label, Time.get_ticks_msec() - began, worst])
+	if at == "play_off":
+		toggle(feature, false)
+		await settle("feature_off_first", 60, 20000)
 	if not at_start:
 		toggle(feature, true)
 		await settle("feature_on", 60, 20000)

@@ -66,11 +66,13 @@ static func loaded(key: String, path: String) -> Mesh:
 	var found: Mesh = ModelMeshes.of(made, _file_mesh.bind(path, open or first != owner))
 	if found == null or ModelMeshes.is_stand_in(found):
 		return found
-	_cache[key] = found
+	if Threads.main():
+		_cache[key] = found
 	return found
 
 static func _file_mesh(path: String, copied: bool) -> Mesh:
-	var found: Mesh = _first_mesh(path, "*")
+	var row: Dictionary = ImportedPieces.leveled_row(path)
+	var found: Mesh = NatureMeshes.from_scene(KitLoad.scene(path), row) if not row.is_empty() else _first_mesh(path, "*")
 	if found == null:
 		return null
 	return GpuReadback.copy(found) if copied else found

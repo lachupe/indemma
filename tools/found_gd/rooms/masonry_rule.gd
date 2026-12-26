@@ -71,10 +71,13 @@ static func drawer(answer: Dictionary, terrain: String, name: String, descriptio
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
 	var woven: bool = up_a_tree and CaveRule.applies_to(terrain)
 	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS
-	if not wet(terrain) and not cave_terrain(terrain):
+	var city_cave: bool = terrain == "CITY" and under_rock and _has("masonry_rule.INDOOR_CAVE", name) \
+			and (bool(answer.get("hewn", false)) or kit.begins_with("orcish") or family == "natural")
+	if not wet(terrain) and not cave_terrain(terrain) and not city_cave:
 		return built
 	if terrain == "INDOORS":
-		if not has_walls and not _has("masonry_rule.INDOOR_CAVE", name):
+		if not has_walls and not _has("masonry_rule.INDOOR_CAVE", name) \
+				and not (under_rock and family == "natural" and _has("masonry_rule.INDOOR_CAVE_DESC", name + "\n" + description)):
 			return built
 	elif not under_rock and not woven and not _has("masonry_rule.INDOOR_CAVE", name):
 		return built

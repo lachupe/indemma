@@ -8,6 +8,7 @@ import math
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -17,7 +18,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from bake.ways import way_lean  # noqa: E402
+from bake.ways import way_columns, way_lean  # noqa: E402
 
 
 SIZE = {"hole": [2.0, 2.0], "stairs": [1.8, 5.0], "climb": [2.2, 1.3], "tree": [2.2, 2.2], "ladder": [1.4, 1.3]}
@@ -680,6 +681,41 @@ class RoomFrame(unittest.TestCase):
             self.assertAlmostEqual(spot[0], middle(box)[0], 1, dims)
             self.assertAlmostEqual(spot[1], middle(box)[1], 1, dims)
             self.assertTrue(a["seated"])
+
+
+class ClimbStandsUnderTheRoomAbove(unittest.TestCase):
+    """FIX.1707: the room above covers only the east half of the room under it, which has a way down of its own."""
+
+    def climb(self, width, centre):
+        dims = {"low": (1.0, 1.0), "high": (width, 1.0)}
+        cells = {"low": (0, 0, 0), "high": (0, 0, 1)}
+        middles = {"low": (0.0, 0.0), "high": (centre, 0.0)}
+        laid = SimpleNamespace(rooms=cells, cell_of=cells.get, dims_of=dims.get, centre_of=middles.get, relief_scale=lambda rid: 1.0,
+                               room_floor=lambda rid: 0.0, frame_of=lambda rid: "", storey_of=lambda rid: cells[rid][2],
+                               rect_of=lambda rid: (middles[rid][0] - dims[rid][0] / 2.0, -dims[rid][1] / 2.0, *dims[rid]))
+        ctx = SimpleNamespace(laid=laid, far=lambda rid, direction: "high", frame=lambda rid: way_lean.rs.UNIT, depths=lambda rid: [0.5] * 4,
+                              modelled=lambda rid, direction: False, hand_stairwell=lambda rid, direction: False,
+                              w=SimpleNamespace(catalogue=SimpleNamespace(rooms={})), in_passage=lambda rid, direction, placed: "",
+                              on_doorway=lambda rid, direction, anchor: "")
+        result = {"up": {"way": "climb", "at": [5.9, 4.0], "size": [2.2, 1.3], "facing": 270.0, "placed_by": "shell", "shell_rule": True},
+                  "down": {"way": "slope", "at": [2.4, 3.9], "size": [2.4, 3.4], "facing": 270.0, "placed_by": "shell", "shell_rule": True}}
+        with mock.patch.object(way_lean, "face_sides", return_value=[True, False, False, False]), \
+                mock.patch.object(way_lean.presentation, "stands_aloft", return_value=False):
+            way_lean.lean(ctx, "low", result, {}, [False] * 4)
+        return result["up"], way_columns.column_under(laid, "high", "low", way_lean.rs.linked(result["up"], "climb"))
+
+    def test_under_a_narrower_room_the_climb_and_its_hole_are_one_spot_inside_both(self):
+        up, hole = self.climb(0.5, 0.25)
+        half = up["size"][1] / 2.0
+        self.assertGreaterEqual(up["at"][0] - half, 0.0)
+        self.assertLessEqual(abs(hole["at"][0]) + half, 8.0)
+        self.assertAlmostEqual(4.0 + 0.5 * hole["at"][0], up["at"][0], places=2)
+        self.assertEqual((up["at"], up["facing"], up["support"]), ([5.9, 4.0], 270.0, {"kind": "none"}))
+        self.assertEqual((hole["at"], hole["facing"]), ([3.8, 4.0], 90.0))
+
+    def test_under_a_room_as_wide_the_climb_still_leans_on_its_face(self):
+        up, _hole = self.climb(1.0, 0.0)
+        self.assertEqual((up["at"], up["support"]["kind"], up["support"]["side"]), ([-4.45, 0.0], "face", "west"))
 
 
 if __name__ == "__main__":

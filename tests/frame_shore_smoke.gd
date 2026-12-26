@@ -54,7 +54,29 @@ func run() -> void:
 	for point: Vector3 in lifted["water"][1][0]:
 		check(is_equal_approx(point.y, -4.6), "A storey change keeps the water at the same physical height")
 	check_quay()
+	check_land_taken_away()
 	end_test()
+
+func check_land_taken_away() -> void:
+	for turned: bool in [false, true]:
+		var file := river(FrameLand.OPEN, 0)
+		for k: int in 256:
+			file.body.encode_s16(k * 2, 460 if (floori(k / 16.0) if turned else k % 16) >= 8 else 0)
+			file.body[2 * 256 + k] = FrameLand.OPEN
+			file.body[4 * 256 + k] = 0
+		var high: Array[Rect2] = [Rect2(-200.0, -8.0, 400.0, 400.0) if turned else Rect2(-8.0, -200.0, 400.0, 400.0)]
+		var low: Array[Rect2] = [Rect2(-200.0, -408.0, 400.0, 400.0) if turned else Rect2(-408.0, -200.0, 400.0, 400.0)]
+		check(rises(FrameLand.make(file, &"river", Vector3i(4, -4, 0), [Color.GRAY], 0)) > 0, "A terrace shows its face")
+		check(rises(FrameLand.make(file, &"river", Vector3i(4, -4, 0), [Color.GRAY], 0, [], low)) > 0, "Ground that stands keeps its face where the ground below it is taken away")
+		check_eq(rises(FrameLand.make(file, &"river", Vector3i(4, -4, 0), [Color.GRAY], 0, [], high)), 0, "Ground that is taken away leaves no face standing over what is left")
+
+func rises(made: Dictionary) -> int:
+	var count := 0
+	var points: PackedVector3Array = made["ground"][0]
+	for i: int in points.size():
+		if points[i].y > 2.0 and absf((made["ground"][1][i] as Vector3).y) < 0.5 and absf(points[i].x) < 40.0 and absf(points[i].z) < 40.0:
+			count += 1
+	return count
 
 func check_quay() -> void:
 	var file := river(FrameLand.ROOM, 460)

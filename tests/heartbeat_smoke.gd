@@ -26,8 +26,7 @@ func _initialize() -> void:
 func run() -> void:
 	var missing: String = CoreTransport.library_missing()
 	if not missing.is_empty():
-		print("heartbeat_smoke: 0 checks, passed; skipped: %s" % missing)
-		end_test(0)
+		skip(missing)
 		return
 	budget.log_path = ""
 	budget.watch(self)

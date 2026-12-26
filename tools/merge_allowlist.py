@@ -74,10 +74,17 @@ def main() -> int:
             out.write(json.dumps(merged, indent=indent, ensure_ascii=False) + "\n")
         print(f"merge_allowlist: {ALLOWLIST} merged ({len(merged.get('counts', merged))} kinds)")
     if SMOKE in conflicted:
+        stages = subprocess.check_output(
+            ["git", "ls-files", "--unmerged", "--format=%(stage) %(objectmode)", "--", SMOKE], text=True
+        )
+        modes = dict(line.split() for line in stages.splitlines())
+        if any(modes.get(stage) not in ("100644", "100755") for stage in ("2", "3")):
+            print(f"merge_allowlist: {SMOKE} needs a regular file on both sides; resolve it by hand", file=sys.stderr)
+            return 1
         text = open(SMOKE).read()
-        text = re.sub(r"<<<<<<< [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n", lambda m: m.group(1) + m.group(2), text, flags=re.S)
-        if "<<<<<<<" in text:
-            print(f"merge_allowlist: {SMOKE} still has conflict markers; resolve it by hand", file=sys.stderr)
+        text, blocks = re.subn(r"<<<<<<< [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n", lambda m: m.group(1) + m.group(2), text, flags=re.S)
+        if not blocks or "\0" in text or "<<<<<<<" in text:
+            print(f"merge_allowlist: {SMOKE} has no resolvable text conflict blocks; resolve it by hand", file=sys.stderr)
             return 1
         open(SMOKE, "w").write(text)
         print(f"merge_allowlist: {SMOKE} kept both sides")

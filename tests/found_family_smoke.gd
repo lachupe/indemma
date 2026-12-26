@@ -58,6 +58,7 @@ func run() -> void:
 	table_checks()
 	refine_checks()
 	id_checks()
+	cellar_checks()
 	end_test(1 if failed else 0)
 
 func table_checks() -> void:
@@ -113,3 +114,24 @@ func id_checks() -> void:
 	for id: String in finds:
 		check_eq(str(second["ids"][id]), id, "%s keeps its id on the next run" % id)
 		check_eq(str(second_next[id]["family"]), str(next[id]["family"]), "%s keeps its family on the next run" % id)
+
+func made_room(id: String, terrain: String, cell: Array, exits: Dictionary, sundeath: String, title: String) -> Dictionary:
+	var built: Dictionary = {}
+	for direction: String in exits:
+		built[direction] = {"flags": ["EXIT"], "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
+	return {"room_id": id, "server_id": "", "name": title, "attributes": {}, "map_position_enu": cell,
+		"fields": {"terrain": [terrain], "description": ["Plain walls and a floor."], "sundeath": [sundeath]}, "exits": built}
+
+func cellar_checks() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room(made_room("1", "CITY", [0, 0, 0], {"south": "2"}, "SUNDEATH", "A Street"))
+	catalogue.index_room(made_room("2", "INDOORS", [0, -1, 0], {"north": "1", "down": "3"}, "NO_SUNDEATH", "A Small Stone Building"))
+	catalogue.index_room(made_room("3", "TUNNEL", [0, -1, -1], {"up": "2", "west": "4"}, "NO_SUNDEATH", "Hidden Storage Chamber"))
+	catalogue.index_room(made_room("4", "TUNNEL", [-1, -1, -1], {"east": "3"}, "NO_SUNDEATH", "Small Chamber"))
+	var rules: SpaceRules = SpaceRulesLoad.derive(catalogue, RoomLook.adopt(MapOverlay.new()), false)
+	var houses: Array = rules.entries.values().filter(func(entry: Dictionary) -> bool: return str(entry.get("rule", "")) == "house")
+	check_eq(houses.size(), 1, "the roofed room and its two cellars are one house: %s" % [rules.entries])
+	if houses.size() == 1:
+		var house: Dictionary = houses[0]
+		check_eq(str(house.get("kind", "")), "house", "a house's own rock cellars do not make it a cave: %s" % [house])
+		check_eq(str(house.get("icon", "")), "house", "its way in is drawn as a house's")

@@ -1,13 +1,24 @@
 class_name PlantColours
 extends RefCounted
 
+const MODEL: StringName = &"plant_model"
 const TABLE: JSON = preload("res://data/render/plant_colours.json")
 const SHARE: String = "share"
 const DYED: String = "dyed"
 const LIGHT: String = "light"
+const VEGETATION: float = 0.92
+const LIVING: String = "living"
+const FLAT_LEAVES: PackedStringArray = ["leafsGreen", "leafsDark", "leafsFall", "grass", "corn"]
 
-static func share_of(source: StandardMaterial3D) -> float:
-	return TypedRead.num(_group_of(source), SHARE, 0.0)
+static func share_of(source: StandardMaterial3D, kept: float = 1.0, unlisted: float = 0.0) -> float:
+	return _share(_group_of(source), kept, unlisted)
+
+static func flat_kept(material_name: String) -> float:
+	return VEGETATION if material_name in FLAT_LEAVES else 1.0
+
+static func calmed(colour: Color) -> Color:
+	var grey: float = colour.get_luminance()
+	return Color(grey, grey, grey, colour.a).lerp(colour, VEGETATION)
 
 static func light_of(source: StandardMaterial3D) -> float:
 	return TypedRead.num(_group_of(source), LIGHT, 1.0)
@@ -30,7 +41,7 @@ static func takes_dye(source: StandardMaterial3D) -> bool:
 	return TypedRead.flag(_group_of(source), DYED, true)
 
 static func share_at(path: String) -> float:
-	return TypedRead.num(_group_named(model_in(path)), SHARE, 0.0)
+	return _share(_group_named(model_in(path)))
 
 static func key_of(path: String) -> String:
 	var file: String = path.get_slice("::", 0).get_basename()
@@ -48,6 +59,12 @@ static func model_in(path: String) -> String:
 static func models() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict_of(TABLE.data), "models")
 
+static func _share(group: Dictionary, kept: float = 1.0, unlisted: float = 0.0) -> float:
+	if group.is_empty():
+		return unlisted
+	var share: float = clampf(TypedRead.num(group, SHARE, 0.0) * kept, 0.0, 1.0)
+	return share * VEGETATION if TypedRead.flag(group, LIVING, true) else share
+
 static func _group_named(model: String) -> Dictionary:
 	var group: String = TypedRead.text(models(), model)
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(TABLE.data), "groups"), group)
@@ -55,4 +72,6 @@ static func _group_named(model: String) -> Dictionary:
 static func _group_of(source: StandardMaterial3D) -> Dictionary:
 	if source == null:
 		return {}
+	if source.has_meta(MODEL):
+		return _group_named(str(source.get_meta(MODEL)))
 	return _group_named(source.resource_name if source.albedo_texture == null else model_in(source.albedo_texture.resource_path))

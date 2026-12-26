@@ -79,7 +79,7 @@ def gem_corners(row, points):
 
 def part_corners(part, record):
     """The corners, in the gem's frame, of hand part `part` ({piece, at, turn, scale}) with its piece's `record` (imported_pieces.json:
-    `width` east and `depth` north at turn 0): its footprint at its `scale`, turned its `turn` about its `at` (GemStand.part_spot()). Pure."""
+    `width` east and `depth` north at turn 0): its footprint at its `scale`, turned its `turn` about its `at` (GemLeaves.part_spot()). Pure."""
     k = float(part.get("scale") or 1.0)
     w, d = float(record.get("width", 0.0)) * k / 2.0, float(record.get("depth", record.get("width", 0.0))) * k / 2.0
     return turned(rect_points(-w, -d, w, d), part.get("turn"), (float(part["at"][0]), float(part["at"][1])))

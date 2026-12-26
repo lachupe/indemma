@@ -16,7 +16,8 @@ from PIL import features
 from bake.far import land_drawn, land_shown
 from bake.far import land_place_file as lpf
 from bake.paint import secret_walks
-from bake.shared import cover_codecs, piece_runner, pool_size, tile_pieces
+from bake.shared import code_ran, cover_codecs, piece_runner, pool_size, tile_pieces
+from bake.shared.common import PROJECT
 from bake.shared.grid import CELL_UNITS
 from bake.shared.store import Store, store_path
 from bake.shared.tile_pieces import digest_of
@@ -28,6 +29,8 @@ TILE_POINTS = lpf.TILE_UNITS // 2
 APRON_POINTS = lpf.APRON // 2
 BAND = 8
 PATH_KIND = 0.65
+LOOKS = "data/render/land_tiles.json"
+MOST_GAIN = 2.0
 PATH_FAR = 4.0
 OFFSET_STEP = 16.0
 OFFSET_ZERO = 128.0
@@ -157,7 +160,6 @@ def strengths(minis, places, share_at, key):
 
 FLOWER_KINDS = ("wildflowers", "named_bloom", "clover", "roses")
 GROUNDS, SPOTS = "grounds", "spots"
-MATERIAL_ROWS = 33
 MARKED = 115
 STONY_WIDER = 0.2
 WIDTH_ONE = 127.5
@@ -262,11 +264,17 @@ def palettes(summaries, limit=lpf.PALETTE):
     return {key: sorted(sorted(layers, key=lambda layer: (-layers[layer], layer))[:limit]) for key, layers in lost.items()}
 
 
-def left_out(summaries, limit=lpf.PALETTE):
+def left_out(summaries, limit=lpf.PALETTE, ways=()):
     held = palettes(summaries, limit)
     whole = sum(sum(weights.values()) for weights, _ in summaries.values())
-    lost = sum(weight for key, (weights, _) in summaries.items() for layer, weight in weights.items() if layer not in held[key])
+    kept = {key: set(layers).union(*(crop for crop in ways if not set(crop).isdisjoint(layers))) for key, layers in held.items()}
+    lost = sum(weight for key, (weights, _) in summaries.items() for layer, weight in weights.items() if layer not in kept[key])
     return lost / whole if whole else 0.0
+
+
+def fields_without_rows(summaries, held):
+    return sum(1 for key, (weights, _) in summaries.items() for ways in land_drawn.CROP_IDS
+               if len(set(ways)) > 1 and not set(ways).isdisjoint(weights) and set(ways).isdisjoint(held[key]))
 
 
 def shown_layers(key, around, size=lpf.SIDE):
@@ -283,17 +291,66 @@ def shown_layers(key, around, size=lpf.SIDE):
     return out
 
 
-def share_layers(ids, shares, palette, shown, share_layers=lpf.SHARE_LAYERS):
+def keep_the_crop(exact, ids, shares, palette, shown, ways):
+    held = [n for n, layer in enumerate(palette) if layer in ways]
+    if not held:
+        return
+    dropped = np.zeros(shares.shape[1:])
+    for layer in set(ways).intersection(ids):
+        here = shown[palette.index(layer)] if layer in palette else False
+        dropped += np.where(here, 0, shares[ids.index(layer)])
+    takes = np.argmax([np.where(shown[n], 1 + exact[n], 0) for n in held], axis=0)
+    for at, n in enumerate(held):
+        exact[n] += np.where((takes == at) & shown[n], dropped, 0)
+
+
+@code_ran.memo()
+def ground_looks():
+    with open(os.path.join(PROJECT, LOOKS), encoding="utf-8") as handle:
+        return tuple((0, tuple(float(v) for v in mean[:3])) for mean in json.load(handle)["means"])
+
+
+def ground_look(kind):
+    return ground_looks()[kind]
+
+
+def stand_in(exact, ids, shares, palette, shown, rest, look):
+    dropped = {}
+    for n, layer in enumerate(ids):
+        here = shown[palette.index(layer)] if layer in palette else False
+        for ways in land_drawn.CROP_IDS:
+            if layer in ways:
+                for way in set(ways).intersection(palette):
+                    here = here | shown[palette.index(way)]
+        part = np.where(here, 0, shares[n])
+        if part.any():
+            dropped[layer] = part
+    whole = sum(dropped.values(), np.zeros(shares.shape[1:]))
+    for layer, part in dropped.items():
+        left = rest * part / np.maximum(whole, 1)
+        for other in nearest(layer, palette, look):
+            take = shown[palette.index(other)] & (left > 0)
+            exact[palette.index(other)] += np.where(take, left, 0)
+            left = np.where(take, 0, left)
+
+
+def share_layers(ids, shares, palette, shown, share_layers=lpf.SHARE_LAYERS, look=ground_look):
     shape = shares.shape[1:]
     exact = np.zeros((4 * share_layers,) + shape)
     for n, layer in enumerate(palette):
         if layer in ids:
             exact[n] = np.where(shown[n], shares[ids.index(layer)], 0)
+    for ways in land_drawn.CROP_IDS:
+        keep_the_crop(exact, ids, shares, palette, shown, ways)
     total = shares.sum(0, dtype=np.int64)
     held = exact.sum(0)
-    exact *= np.where(held > 0, total / np.maximum(held, 1), 0.0)
+    gain = np.where(held > 0, np.minimum(total / np.maximum(held, 1), MOST_GAIN), 0.0)
+    exact *= gain
+    rest = total - gain * held
+    if (rest > 1e-9).any():
+        stand_in(exact, ids, shares, palette, shown, np.maximum(rest, 0), look)
     low = np.floor(exact + 1e-9)
-    left = np.where(held > 0, total - low.sum(0), 0).astype(np.int64)
+    left = np.where(exact.sum(0) > 0, total - low.sum(0), 0).astype(np.int64)
     order = np.argsort(-(exact - low), axis=0, kind="stable")
     rank = np.empty_like(order)
     np.put_along_axis(rank, order, np.broadcast_to(np.arange(len(exact)).reshape(-1, 1, 1), order.shape).copy(), axis=0)
@@ -663,8 +720,8 @@ def inputs_of(store, layout, pieces, say=print, secret=True):
     digests.update({mini.space: hashlib.sha256(reader.get_bytes(land_drawn.MINI, mini.space)).hexdigest() for mini in minis})
     summaries = [piece_runner.compute(STEP, keys, lambda key, what=what: summary(key, land_drawn.unpack(pieces[key]), minis, what)) for what in (GROUNDS, SPOTS)]
     held = tuple(palettes(part) for part in summaries)
-    say("  land place: %d tiles, %d secret pairs, %d miniatures; the weight left out of the materials %s, of the spot kinds %s" % (
-        len(keys), len(pairs), len(minis), said_left(summaries[0]), said_left(summaries[1])))
+    say("  land place: %d tiles, %d secret pairs, %d miniatures; the weight left out of the materials %s, of the spot kinds %s; %d crop fields of a tile without rows" % (
+        len(keys), len(pairs), len(minis), said_left(summaries[0], land_drawn.CROP_IDS), said_left(summaries[1]), fields_without_rows(summaries[0], held[0])))
     return Inputs(keys, homes, points, minis, exits, pairs, digests, summaries, held)
 
 
@@ -672,7 +729,7 @@ def trial_file(store, layout, pieces, say=print, secret=True):
     made = inputs_of(store, layout, pieces, say, secret)
     tiles = [built(key, land_drawn.unpack(pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.homes.blank(key), made.pairs, made.minis,
                    land_shown.miniature_share, codec=lpf.TONE_CODEC) for key in made.keys]
-    return lpf.pack_file(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)
+    return lpf.split(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)
 
 
 def step(store, layout, say=print):
@@ -686,7 +743,7 @@ def step(store, layout, say=print):
     try:
         names = {key: tile_name(key) for key in keys}
         tile_in = piece_runner.compute(STEP, keys, lambda key: tile_inputs(key, digests, neighbours(held, key), points, homes, pairs, minis))
-        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.TONE_QUALITY, lpf.ROOMS_QUALITY, lpf.PACKING, lpf.ROOMS_PACKING], "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
+        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.TONE_QUALITY, lpf.PACKING], "looks": digest_of(ground_looks()), "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
         todo = [key for key in keys if names[key] in dirty]
 
         def solve(key):
@@ -704,15 +761,14 @@ def step(store, layout, say=print):
     return exits, minis
 
 
-def said_left(summaries):
+def said_left(summaries, ways=()):
     try:
-        return "%.3f %%" % (100.0 * left_out(summaries))
+        return "%.3f %%" % (100.0 * left_out(summaries, ways=ways))
     except ValueError:
         return "not to be told, too many materials at a line"
 
 
 def export(store, out_dir, exits, minis, say=print):
-    path = os.path.join(out_dir, lpf.NAME)
     with store.tx() as tx:
         held = [unpack_tile(name, data) for name, data in sorted(tx.all_bytes("%s.tile" % STEP).items())]
     codecs = {codec for codec, _tile in held}
@@ -720,11 +776,9 @@ def export(store, out_dir, exits, minis, say=print):
         raise RuntimeError("land place: the tiles are of the codecs %s" % sorted(codecs))
     tiles = [tile for _codec, tile in held]
     words = words_of(tiles, exits, minis)
-    data = lpf.pack_file(tiles, words, codecs.pop())
-    with open(path, "wb") as handle:
-        handle.write(data)
-    say("land place: %d tiles, %d patches of %d secret pairs and %d miniatures, %.1f MB -> %s" % (
-        len(tiles), sum(len(tile.patches) for tile in tiles), len(words["pairs"]), len(words["miniatures"]), len(data) / 1e6, path))
+    files = lpf.write(out_dir, tiles, words, codecs.pop())
+    say("land place: %d tiles, %d patches of %d secret pairs and %d miniatures, %s MB -> %s" % (
+        len(tiles), sum(len(tile.patches) for tile in tiles), len(words["pairs"]), len(words["miniatures"]), " + ".join("%.1f" % (row["bytes"] / 1e6) for row in files), out_dir))
 
 
 def run(store, out_dir, say=print):
@@ -735,7 +789,7 @@ def run(store, out_dir, say=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m bake.far.land_place", description="land_place.bin, the near land as place pictures (8n).")
+    parser = argparse.ArgumentParser(prog="python3 -m bake.far.land_place", description="land_place.0.bin .. land_place.3.bin, the near land as place pictures (8n).")
     parser.add_argument("world")
     parser.add_argument("--store", default=None)
     args = parser.parse_args(argv)

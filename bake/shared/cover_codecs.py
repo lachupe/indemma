@@ -234,7 +234,7 @@ for _name in ACCENT_KINDS:
 # country roads"); "flagstones" and "setts" are cut, dressed stone, drawn as flags and setts in courses: a town's streets (its floor's look,
 # road_surfaces.street_surface(), the recorded street) and a way whose words name cut flags, setts or its builders' great road (data/vocab/road_words.json).
 ROAD_SURFACES = ("unknown", "dirt", "grassy", "paved", "cobbles", "broken", "white_stone", "stony", "gravel", "rutted", "sand", "mud",
-                 "flagstones", "setts", "dwarven_tiles")
+                 "flagstones", "setts", "dwarven_tiles", "dark_setts")
 ROAD_CONDITIONS = ("kept", "worn", "overgrown", "ruined")      # lc-3's `unknown` condition is decided by bake/surface/road_surfaces.py (area, else worn)
 ROAD_SURFACE_SHIFT = 4      # in the region texel's A
 ROAD_SURFACE_MASK = 15
@@ -262,8 +262,9 @@ ROAD_ROWS = {
     "setts": ("cobbles", (0.98, 0.98, 0.99), 0.12, 0.08, 0.0, 1.8, 1.8, 0, 0.0, 0.0),
     # FEAT.313: the dwarves' street, large squared cut stone, dark grey (the game's floor, CultureFloors dwarven_tiles)
     "dwarven_tiles": ("flagstones", (0.92, 0.93, 0.96), 0.12, 0.08, 0.0, 3.4, 1.0, 0, 0.0, 0.0),
+    "dark_setts": ("cobbles", (0.98, 0.98, 0.99), 0.12, 0.08, 0.0, 1.8, 1.8, 0, 0.0, 0.0),
 }
-ROAD_PAVED = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "dwarven_tiles")     # a hard edge: no worn verge into the land
+ROAD_PAVED = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "dwarven_tiles", "dark_setts")     # a hard edge: no worn verge into the land
 ROAD_SURFACE_ROWS = [{"name": n, "layer": L[r[0]], "tint": r[1], "edge": r[2], "wander": r[3], "spill": r[4], "scale": r[5], "relief": r[6],
                       "ruts": r[7], "crown": r[8], "gaps": r[9], "paved": 1 if n in ROAD_PAVED else 0}
                      for n, r in ((n, ROAD_ROWS[n]) for n in ROAD_SURFACES)]

@@ -1,7 +1,9 @@
 resolve_script_conflicts() {
-  if grep -q -x -E 'tests/architecture_(allowlist\.json|smoke\.gd)' <(git diff --name-only --diff-filter=U); then
+  local -a architecture_conflicts=()
+  mapfile -t architecture_conflicts < <(git diff --name-only --diff-filter=U -- tests/architecture_allowlist.json tests/architecture_smoke.gd)
+  if (( ${#architecture_conflicts[@]} )); then
     python3 tools/merge_allowlist.py >&2 \
-      && git add -- tests/architecture_allowlist.json tests/architecture_smoke.gd && echo "architecture allowlist merged by tools/merge_allowlist.py"
+      && git add -- "${architecture_conflicts[@]}" && echo "architecture allowlist merged by tools/merge_allowlist.py"
   fi
   if grep -q -x -E 'docs/contracts/facts\.json|docs/architecture/where-things-are-decided\.md' <(git diff --name-only --diff-filter=U); then
     python3 tools/facts.py merge >&2 \

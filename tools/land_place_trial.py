@@ -64,7 +64,7 @@ def drawn_pieces(args, copy, wanted):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="A partial land_place.bin: the near tiles named are drawn and written by 8n's own writer; the game shows only these and keeps the far levels elsewhere.")
+    parser = argparse.ArgumentParser(description="A partial land_place.0.bin .. land_place.3.bin: the near tiles named are drawn and written by 8n's own writer; the game shows only these and keeps the far levels elsewhere.")
     parser.add_argument("--in", dest="input_dir", required=True)
     parser.add_argument("--store", required=True)
     parser.add_argument("--work", required=True)
@@ -89,10 +89,10 @@ def main():
         layout = baked_layout.plain(baked_layout.read(store.reader(), fields=("frames", "space_grounds"))["layout"])
         data = land_place.trial_file(store, layout, pieces, say, not args.without_secret_pairs)
     os.makedirs(args.out, exist_ok=True)
-    path = os.path.join(args.out, lpf.NAME)
-    with open(path, "wb") as handle:
-        handle.write(data)
-    say("land place trial: %d tiles, %.2f MB -> %s" % (len(pieces), len(data) / 1e6, path))
+    for name, part in zip(lpf.NAMES, data, strict=True):
+        with open(os.path.join(args.out, name), "wb") as handle:
+            handle.write(part)
+    say("land place trial: %d tiles, %.2f MB -> %s" % (len(pieces), sum(len(part) for part in data) / 1e6, args.out))
 
 
 if __name__ == "__main__":

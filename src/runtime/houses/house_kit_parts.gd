@@ -26,6 +26,7 @@ class Laid:
 	var core := PackedInt32Array()
 	var rows := PackedInt32Array()
 	var alone: bool = false
+	var only: String = ""
 
 
 class Fill:
@@ -65,6 +66,7 @@ class Stock:
 	var parts_short: Dictionary[String, bool] = {}
 	var solids_short: Dictionary[Array, PrimitiveShape] = {}
 	var waits := PackedStringArray()
+	var fetched_on_main: int = 0
 
 	func _init(at_hand: bool = true) -> void:
 		live = at_hand
@@ -93,6 +95,8 @@ class Stock:
 		return solids[key]
 
 	func fetch(file: String) -> void:
+		if Threads.main():
+			fetched_on_main += 1
 		KitLoad.open_scope()
 		var kept := HouseKitParts.shapes(file)
 		waits.append_array(KitLoad.close_scope())
@@ -103,6 +107,19 @@ class Stock:
 
 	func complete() -> bool:
 		return parts_short.is_empty() and solids_short.is_empty()
+
+	func files_there() -> bool:
+		var there := true
+		for file: String in parts_short:
+			var path := TypedRead.text(HouseKitParts.table(), "folder") + file + ".glb"
+			KitLoad.ask(path)
+			if not KitLoad.has(path):
+				there = false
+		return there
+
+	func supply_all() -> void:
+		while supply():
+			pass
 
 	func supply() -> bool:
 		if not parts_short.is_empty():
@@ -454,8 +471,24 @@ static func _finish(laid: Laid, row: Dictionary) -> void:
 	laid.colour = TypedRead.text(row, "colour")
 
 
+static func _fill_file(out: Fill, at: int, row: Dictionary, stock: Stock) -> void:
+	var given := PackedInt32Array([at])
+	var pose := Transform3D(turn_of(row), point(row, "origin"))
+	var surfaces := TypedRead.dict(row, "surfaces")
+	out.taken[at] = Level.BOTH
+	for shape: Dictionary in stock.part(TypedRead.text(row, "part")):
+		var laid := lay(shape, pose, Vector3.ONE, Vector3.ZERO, Vector3.ONE)
+		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
+		laid.alone = true
+		laid.only = TypedRead.text(row, "only")
+		out.keep(laid, given)
+
+
 static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary, stock: Stock) -> void:
 	if TypedRead.text(row, "shape") not in ["box", "anchor", "profile"]:
+		return
+	if TypedRead.text(row, "shape") == "anchor" and not TypedRead.text(row, "only").is_empty():
+		_fill_file(out, at, row, stock)
 		return
 	var spec := piece_for(row, kit)
 	if spec.is_empty() or TypedRead.flag(spec, "hung"):
@@ -546,6 +579,12 @@ static func piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
 
 static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictionary) -> Array[Laid]:
 	var made: Array[Laid] = []
+	if not TypedRead.text(row, "file").is_empty():
+		for shape: Dictionary in shapes(TypedRead.text(row, "file")):
+			var laid := lay(shape, Transform3D.IDENTITY, Vector3.ONE, Vector3.ZERO, Vector3.ONE)
+			_finish(laid, TypedRead.dict_of(TypedRead.dict(row, "surfaces").get(shape["surface"], row)))
+			made.append(laid)
+		return made
 	var spec := piece_for(row.merged({"size": [size.x, size.y, size.z]}, true), kit)
 	if not TypedRead.flag(spec, "hung"):
 		return made

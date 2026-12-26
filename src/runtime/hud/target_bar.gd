@@ -19,6 +19,7 @@ var targets: TargetState
 var send: Callable
 var gate: SessionGate
 var group: GroupState
+var pk_switch: PkSwitch = null
 var bindings: InputBindings:
 	set(value):
 		bindings = value
@@ -88,6 +89,7 @@ func _init() -> void:
 	inputs.fact(func() -> int: return model.revision if model != null else -1)
 	inputs.fact(func() -> int: return bindings.laid if bindings != null else -1)
 	inputs.fact(func() -> Variant: return [targets.target_id(), targets.state_words()] if targets != null else null)
+	inputs.fact(pk_active)
 	inputs.fact(target_view_state)
 	HudStyle.soft_button(flee, FLEE_TEXT)
 	flee.name = "Flee"
@@ -159,6 +161,18 @@ func bind_actions(source: ActionModel) -> void:
 	if model != null:
 		model.noticed.connect(on_noticed)
 	_shown = ""
+
+func bind_pk(switch: PkSwitch) -> void:
+	pk_switch = switch
+	if pk_switch != null:
+		pk_switch.register(&"save_pick", _on_pk_changed)
+	refresh()
+
+func pk_active() -> bool:
+	return pk_switch != null and pk_switch.active()
+
+func _on_pk_changed(_on: bool) -> void:
+	refresh()
 
 func allowed(action: StringName, facts: Dictionary = {}) -> bool:
 	return model == null or model.press(action, facts)
@@ -310,7 +324,7 @@ func request_rescue(word: String, member: int = -1, facts: Dictionary = {}) -> v
 
 
 func save_candidate() -> Dictionary:
-	if group == null or targets == null or targets.chars == null:
+	if pk_active() or group == null or targets == null or targets.chars == null:
 		saving = {}
 		return saving
 	var all: Array[Dictionary] = group.endangered(targets.chars, buffer_name())
@@ -330,7 +344,15 @@ func save_candidate() -> Dictionary:
 
 func press_save() -> void:
 	var playing: bool = gate != null and gate.playing()
-	var one: Dictionary = save_candidate() if playing else {}
+	if not playing:
+		return
+	if pk_active():
+		if not waiting("rescue") and allowed(&"rescue", rescue_about()):
+			if dispatch("rescue"):
+				pending["rescue"] = {"at": now(), "buffer": buffer_name(), "member": -1}
+				refresh()
+		return
+	var one: Dictionary = save_candidate()
 	request_rescue(str(one.get("word", "")), int(one.get("id", -1)), rescue_about(int(one.get("occupant", -1))))
 
 func has_company() -> bool:

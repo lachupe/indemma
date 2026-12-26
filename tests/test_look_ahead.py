@@ -20,6 +20,7 @@ sys.path.insert(0, ROOT)
 from bake import look_ahead, recipe, step_folders  # noqa: E402
 from bake.shared import fault, manifest, paths  # noqa: E402
 from bake.shared import store as piece_store  # noqa: E402
+from tests import python_test_timeout  # noqa: E402
 from tests.test_step_folders import StepProject  # noqa: E402
 
 CHILD = [sys.executable, "-c", "import sys; sys.path.insert(0, %r); from tests import test_look_ahead; test_look_ahead.child(*sys.argv[1:])" % ROOT]
@@ -193,7 +194,7 @@ class Red(StepProject):
             return look_ahead._take(lock)
 
 
-@unittest.skipUnless(shutil.which("bwrap"), "needs bwrap")
+@python_test_timeout.skip_without_sandbox()
 class InItsSandbox(Red, unittest.TestCase):
     def test_every_fault_is_told_and_nothing_real_changes(self):
         before = self.real()
@@ -254,7 +255,7 @@ class BeforeABake(Red):
         return [run for run in (look_ahead.runs() if os.path.isdir(look_ahead.home()) else []) if os.path.isdir(look_ahead.copy_of(run))]
 
 
-@unittest.skipUnless(shutil.which("bwrap"), "needs bwrap")
+@python_test_timeout.skip_without_sandbox()
 class Trial(BeforeABake, unittest.TestCase):
     def test_it_names_every_red_step_and_changes_nothing_real(self):
         before = self.real()
@@ -431,6 +432,14 @@ class InTheCopy(Red, unittest.TestCase):
         self.assertIn("[c] left out: it reads what b never made", found)
         self.assertIn("[f] held", found)
 
+    def test_an_earlier_step_the_red_one_overtook_is_looked_at_too(self):
+        """d was red beside b, which never ended: b and c are run for their own faults, and neither is called lost."""
+        found = self.inside(first="d")
+        self.assertIn("b is crooked", found)
+        self.assertIn("c leans on b", found)
+        self.assertIn("[d] CRASHED: the bake's own failure, not run again", found)
+        self.assertNotIn("[a]", found)
+
     def test_a_held_step_hands_the_mark_of_the_first_fault_on(self):
         """c reads b's file and holds, z reads c's pieces and is red: z may follow from b."""
         work = look_ahead.work_of(self.one)
@@ -572,6 +581,7 @@ class Places(unittest.TestCase):
         made = (dict({"dikes": [], "failures": {}, "unseated": [], "face_walls": {}}, **result), [], "the report")
         with mock.patch.object(side_pieces, "stage", return_value=made), mock.patch("bake.cave_shell.shell_members.read"), \
                 mock.patch("bake.people.people_pieces.stored_ids"), mock.patch.object(side_pieces, "seat_ceiling", return_value=1), \
+                mock.patch.object(side_pieces, "room_facts_in", return_value={}), \
                 mock.patch("bake.side_pieces.side_frames.write", return_value=b"written"), mock.patch.object(side_pieces.wall_pieces, "step"), \
                 contextlib.redirect_stderr(io.StringIO()):
             return side_pieces.extras("", self.out, "", ways_store="none")

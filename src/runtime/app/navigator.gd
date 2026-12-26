@@ -354,7 +354,9 @@ func room_dressed(id: String) -> void:
 ## in and out are, so that arrivals come through the right one.
 func place_people(id: String) -> void:
 	ports.session.occupants.forget_corpses(id)
+	FrameBudget.begin(&"step.people.doors")
 	ports.session.occupants.doors = walker.doors_of(id)
+	FrameBudget.end(&"step.people.doors")
 	ports.session.occupants.ground_view = ports.map.window().view_of(id)
 	ports.session.occupants.water_at = func(at: Vector3) -> String: return walker.water_at(id, at)
 	ports.session.occupants.stand_player = func(at: Vector3) -> Vector3: return walker.on_drawn_ground(at, id)
@@ -370,11 +372,15 @@ func place_people(id: String) -> void:
 			var taken_here: Array = feature.call("taken_in", id)
 			taken.assign(taken_here)
 			break
+	FrameBudget.begin(&"step.people.spot")
 	var player_at: Vector3 = walker.player_spot(id, ports.body.came_from())
+	FrameBudget.end(&"step.people.spot")
 	ports.ui.objects_view.keep_off(player_at, walker.crowd_look())
 	ports.session.occupants.lying = ports.ui.objects_view.lying()
+	FrameBudget.begin(&"step.people.crowd")
 	ports.session.occupants.set_viewer(player_at, ports.body.facing(), not TypedRead.flag(crowd, "by_hand"),
 		walker.floor_rect(id), taken, walker.crowd_look(), ports.body.first_person() and not ports.body_view.peeking, RoomOccupants.floor_turn_of(ports.map.window().placement(id)))
+	FrameBudget.end(&"step.people.crowd")
 
 func request_direction(direction: String) -> void:
 	var target: String = step_target(ports.body_view.current, direction)

@@ -17,6 +17,9 @@ const BOTTOM_BAND: StringName = &"hud_bottom_band"
 const TOP_BAND: StringName = &"hud_top_band"
 const FILL: StringName = &"hud_window_fill"
 const FULL_HEIGHT: StringName = &"hud_window_full_height"
+const BASE_MIN_SIZE: StringName = &"hud_popup_base_min_size"
+const BASE_LABEL_MIN_X: StringName = &"hud_popup_base_label_min_x"
+const BASE_WRAP_CONTROLS: StringName = &"hud_popup_base_wrap_controls"
 
 var hud: Hud
 var taken: Array[Control] = []
@@ -133,13 +136,81 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO) -> void:
 			HudStyle.window_type(part as Control)
 	if window is AcceptDialog:
 		HudStyle.set_role((window as AcceptDialog).get_ok_button(), &"primary")
-	var size := Vector2(wanted.max(window.min_size).max(Vector2i(window.get_contents_minimum_size().ceil())))
+	if not window.has_meta(BASE_MIN_SIZE):
+		window.set_meta(BASE_MIN_SIZE, window.min_size)
+	if not window.has_meta(BASE_WRAP_CONTROLS):
+		window.set_meta(BASE_WRAP_CONTROLS, window.wrap_controls)
+	var base_min: Vector2i = window.get_meta(BASE_MIN_SIZE)
+	window.min_size = base_min
+	window.max_size = Vector2i.ZERO
+	window.wrap_controls = bool(window.get_meta(BASE_WRAP_CONTROLS))
+	_restore_autowrap_width(window)
 	var board: Hud = hud_of(window)
-	var area: Rect2 = board.windows.region(size) if board != null else window.get_parent().get_viewport().get_visible_rect()
+	var viewport_area: Rect2 = window.get_parent().get_viewport().get_visible_rect()
+	var initial_area: Rect2 = board.windows.region(Vector2(wanted)) if board != null else viewport_area
+	var max_w: int = int(floorf(initial_area.size.x))
+	var explicit_both: bool = wanted.x > 0 and wanted.y > 0
+	if explicit_both:
+		window.wrap_controls = false
+	if wanted.x > 0:
+		var target_w: int = mini(wanted.x, max_w) if max_w > 0 else wanted.x
+		if window.wrap_controls:
+			window.min_size.x = mini(maxi(base_min.x, target_w), max_w) if max_w > 0 else maxi(base_min.x, target_w)
+		window.size.x = target_w
+		_fit_autowrap_width(window, target_w)
+		if window.wrap_controls:
+			window.reset_size()
+	var size := Vector2(wanted.max(window.min_size).max(Vector2i(window.get_contents_minimum_size().ceil())))
+	var area: Rect2 = board.windows.region(size) if board != null else viewport_area
+	if wanted.x > 0 and area.size.y > 0.0 and size.y > area.size.y and int(floorf(area.size.x)) > int(ceilf(size.x)):
+		var wide_w: int = int(floorf(area.size.x))
+		if window.wrap_controls:
+			window.min_size.x = maxi(window.min_size.x, wide_w)
+		window.size.x = wide_w
+		_fit_autowrap_width(window, wide_w)
+		if window.wrap_controls:
+			window.reset_size()
+		size = Vector2(wanted.max(window.min_size).max(Vector2i(window.get_contents_minimum_size().ceil())))
+		area = board.windows.region(size) if board != null else viewport_area
+	if area.size.x > 0.0:
+		size.x = minf(size.x, area.size.x)
+		window.min_size.x = mini(window.min_size.x, int(floorf(area.size.x)))
+	if area.size.y > 0.0:
+		size.y = minf(size.y, area.size.y)
+		window.min_size.y = mini(window.min_size.y, int(floorf(area.size.y)))
+	if area.size.x > 0.0 and area.size.y > 0.0:
+		window.max_size = Vector2i(maxi(int(floorf(area.size.x)), 1), maxi(int(floorf(area.size.y)), 1))
 	var placed: Rect2 = window_rect(area, size)
 	if not window.is_embedded():
 		placed = window.get_parent().get_viewport().get_screen_transform() * placed
-	window.popup(Rect2i(placed))
+	var placed_rect := Rect2i(placed)
+	window.popup(placed_rect)
+	if explicit_both:
+		window.position = placed_rect.position
+		window.size = placed_rect.size
+
+static func _fit_autowrap_width(window: Window, target_w: int) -> void:
+	if not window is AcceptDialog:
+		return
+	var dialog := window as AcceptDialog
+	var label: Label = dialog.get_label()
+	if not dialog.dialog_autowrap or label == null:
+		return
+	if not dialog.has_meta(BASE_LABEL_MIN_X):
+		dialog.set_meta(BASE_LABEL_MIN_X, label.custom_minimum_size.x)
+	var panel_style: StyleBox = dialog.get_theme_stylebox(&"panel", &"AcceptDialog")
+	var pad: int = int(ceilf(panel_style.get_minimum_size().x)) if panel_style != null else 16
+	var inner_w: float = float(maxi(target_w - pad, 1))
+	label.custom_minimum_size.x = inner_w
+	label.reset_size()
+
+static func _restore_autowrap_width(window: Window) -> void:
+	if not window is AcceptDialog or not window.has_meta(BASE_LABEL_MIN_X):
+		return
+	var label: Label = (window as AcceptDialog).get_label()
+	if label != null:
+		label.custom_minimum_size.x = float(window.get_meta(BASE_LABEL_MIN_X))
+		label.reset_size()
 
 static func menu_at(menu: PopupMenu, point: Vector2) -> void:
 	menu.reset_size()

@@ -5,7 +5,7 @@ const DECK: String = "bridge"
 const WET: String = "water_and_under"
 const MODEL_LOOKS: Dictionary = {"br1219_stone_arch": "stone", "br1219_plank_rotten": "plank_ruined",
 	"br1219_narrow_weathered_stone": "stone_bare", "br1219_fallen_trunk": "log", "ks2_dwarven_causeway_span": "stone",
-	"br1219_ruined_stone": "stone_ruined", "br1219_elven_ornate": "marble", "br1219_web": "web", "opening_last_bridge": "stone",
+	"br1219_ruined_stone": "stone_ruined", "br1219_elven_ornate": "marble", "lorien_stone_bridge": "marble", "br1219_web": "web", "opening_last_bridge": "stone",
 	"opening_durins_bridge": "stone_bare"}
 
 static func ways_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, known: Array[Dictionary]) -> PackedVector3Array:

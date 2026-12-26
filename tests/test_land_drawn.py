@@ -110,6 +110,20 @@ class Reduce(unittest.TestCase):
         with self.assertRaises(ValueError):
             land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
 
+    def test_a_turned_crops_id_reaches_the_drawn_tile(self):
+        turned = max(land_drawn.MATERIALS)
+        held = passes_of()
+        held["N2"][..., :3] = word(turned)
+        made = land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
+        self.assertEqual(made.ids, [turned])
+
+    def test_every_crop_and_way_has_a_material_of_its_own(self):
+        named = [ids[way] for ids in land_drawn.CROP_IDS for way in range(land_drawn.ROW_WAYS)]
+        self.assertLess(max(named), land_drawn.WORD_PICTURES * 4)
+        turned = [k for k in set(named) if k >= land_drawn.TURNED_FIRST]
+        self.assertEqual(len(turned), len(land_drawn.STRIPED) * (land_drawn.ROW_WAYS - 1))
+        self.assertEqual(len({k for k in named if k < land_drawn.MATERIAL_ROWS}), len(land_drawn.CROP_IDS))
+
     def test_the_owner_of_a_texel_is_the_one_most_samples_name(self):
         held = passes_of()
         held["N0"][..., 3] = 5
@@ -328,8 +342,10 @@ class Resume(unittest.TestCase):
 
 
 class Drawing:
-    def __init__(self, jobs, driver):
-        self.jobs, self.stopped, self.most = jobs, False, 0
+    def __init__(self, jobs, driver, feed):
+        self.jobs, self.stopped, self.feed = jobs, False, feed
+        self.ahead = self.pending = 0
+        self.stale = set()
         with open(os.path.join(jobs, "jobs.json"), encoding="utf-8") as handle:
             self.left = json.load(handle)["tiles"]
         with open(os.path.join(jobs, "driver.json"), "w", encoding="utf-8") as handle:
@@ -339,7 +355,11 @@ class Drawing:
         self.stopped = os.path.exists(os.path.join(self.jobs, "stop"))
         if self.stopped or not self.left:
             return 1 if self.stopped else 0
-        self.most = max(self.most, sum(name.startswith("cover_") for name in os.listdir(self.jobs)))
+        self.ahead = max(self.ahead, sum(row["name"] in self.feed.given for row in self.left))
+        self.pending = max(self.pending, len(self.feed.giving))
+        live = {row.name for row in self.feed.left}
+        self.stale.update(name for name in os.listdir(self.jobs) if name.startswith("cover_") and
+                          name.removeprefix("cover_").removesuffix(".part").removesuffix(".bin") not in live)
         name = self.left[0]["name"]
         if os.path.exists(os.path.join(self.jobs, "cover_%s.bin" % name)):
             fl.publish(os.path.join(self.jobs, "drawn_%s.bin" % name), name.encode())
@@ -355,7 +375,7 @@ class Handover(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.kept, self.runs = [], []
-        for patch in (mock.patch.dict(os.environ, {pool_size.ENV: "1"}), mock.patch.object(fl, "machine_allows", return_value=True),
+        for patch in (mock.patch.dict(os.environ, {pool_size.ENV: "1", "GODOT_SLOT_DIR": os.path.join(self.tmp.name, "slots")}), mock.patch.object(fl, "machine_allows", return_value=True),
                       mock.patch.object(fl, "link_handed", return_value=None), mock.patch.object(fl, "POLL_S", 0.0),
                       mock.patch.object(fl.keyed_table, "hand", return_value=None), mock.patch.object(fl.keyed_table, "godot_parts", return_value=[])):
             patch.start()
@@ -363,19 +383,22 @@ class Handover(unittest.TestCase):
 
     def run_on(self, driver, size=None):
         def start(command, cwd=None, env=None):
-            self.runs.append(Drawing(next(part.split("=", 1)[1] for part in command if part.startswith("--jobs=")), driver))
+            self.runs.append(Drawing(next(part.split("=", 1)[1] for part in command if part.startswith("--jobs=")), driver, feed))
             return self.runs[-1]
         rows = [fl.Row(n, "row_%d" % n, {"name": "row_%d" % n}, size or len("row_%d" % n), lambda: b"given", bytes.upper, self.kept.append) for n in range(30)]
         feed = fl.Feed(os.path.join(self.tmp.name, "jobs"), rows, "planned")
+        self.addCleanup(feed.close)
         with mock.patch.object(fl.subprocess, "Popen", start):
             return feed, fl.GodotDraw(self.tmp.name, {}, lambda line: None)(feed)
 
     def test_every_row_is_given_kept_and_cleared_while_the_drawing_runs(self):
         feed, (driver, failure) = self.run_on("planned")
-        feed.take()
+        feed.finish()
         self.assertEqual((driver, failure, feed.left), ("planned", "", []))
-        self.assertEqual(self.kept, [b"ROW_%d" % n for n in range(30)])
-        self.assertLessEqual(self.runs[0].most, fl.AHEAD)
+        self.assertCountEqual(self.kept, [b"ROW_%d" % n for n in range(30)])
+        self.assertFalse(self.runs[0].stale)
+        self.assertLessEqual(self.runs[0].ahead, fl.AHEAD)
+        self.assertLessEqual(self.runs[0].pending, 1 + fl.SPARE)
         self.assertEqual([name for name in os.listdir(feed.folder) if name.startswith(("cover_", "drawn_"))], [])
 
     def test_a_drawing_on_another_driver_is_stopped_and_nothing_of_it_kept(self):

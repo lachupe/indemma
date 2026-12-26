@@ -38,6 +38,7 @@ static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_ex
 		kept.append_array(of_buildings(catalogue, id))
 		return kept
 	kept.append_array(of_ways(vertical_exits, anchors))
+	kept.append_array(MallornFrames.kept_clear(id))
 	for side: int in range(4):
 		var inner: Dictionary = SpaceRead.inner_footprint(catalogue.layout, id, side)
 		if inner.is_empty():

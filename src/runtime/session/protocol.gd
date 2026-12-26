@@ -104,6 +104,7 @@ const MMAPPER_INN_OFFER: String = "MMapper.Inn.Offer"
 
 ## Sent, not received: one line of player input.
 const MMAPPER_INPUT_COMMAND: String = "MMapper.Input.Command"
+const MMAPPER_INPUT_ECHO: String = "MMapper.Input.Echo"
 ## Sent: one read-only command MMapper sends to MUME itself, keeping the reply out of the terminal: {id, text}
 ## (the spec's section 36; QuietRead). Only where MMapper.Session.State has `quiet` >= 1.
 const MMAPPER_INPUT_QUIET: String = "MMapper.Input.Quiet"

@@ -106,6 +106,38 @@ class TheWayIntoASpace(unittest.TestCase):
             self.assertFalse(portal_look.course_gate(*kept), kept)
 
 
+class TheFenceGateOfAHouse(unittest.TestCase):
+    def baked(self, look="fence", model="house.glb", hand=True):
+        way_in = row(icon="house", by="hand")
+        way_in["model"] = model
+        said = {"1": {"door_looks": {"east": look}, "boundaries": {"east": "fence"}}} if hand else None
+        step = entered_world({"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}, {"1": [way_in]}, hand=said)
+        made = emitted(step)["1:east|2:west"]
+        piece(step, "2").update(frame=SPACE, space=SPACE)
+        return made, way_sides.row(step, made)
+
+    def test_a_stated_fence_look_on_a_house_way_hangs_the_gate_outside_and_keeps_the_house(self):
+        made, side = self.baked()
+        self.assertEqual(made["door"]["leaf"], "field_gate")
+        self.assertTrue(made["portal"]["gated"])
+        self.assertEqual((made["portal"]["model"], made["portal"]["piece"]), ("house.glb", "house"))
+        self.assertEqual(side["drawer"], "way_object")
+
+    def test_no_other_look_and_no_unstated_look_draws_that_gate(self):
+        for look, hand in (("stone", True), ("inlay", True), ("growth", True), ("fence", False)):
+            made, side = self.baked(look, hand=hand)
+            self.assertNotIn("gated", made["portal"], (look, hand))
+            self.assertNotIn("fenced", made["portal"], (look, hand))
+            self.assertEqual(side["drawer"], "model:" + SPACE, (look, hand))
+
+    def test_a_fence_look_keeps_its_gate_to_the_leaves_of_a_field_gate(self):
+        gate = {"fenced": True, "piece": "house"}
+        self.assertTrue(portal_look.fence_gate(gate, "", "field_gate"))
+        self.assertTrue(portal_look.fence_gate(gate, "", "palisade_gate"))
+        for kept in (({}, "", "field_gate"), (gate, "keep", "field_gate"), (gate, "", "plank")):
+            self.assertFalse(portal_look.fence_gate(*kept), kept)
+
+
 class ThePieceOfAPortal(unittest.TestCase):
     def test_a_look_that_is_no_model_is_its_own_piece(self):
         for look, piece_named in (("window", "window"), ("door", "door"), ("", "none"), ("none", "none")):

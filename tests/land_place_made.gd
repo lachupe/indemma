@@ -5,6 +5,7 @@ const SIDE: int = 264
 const LAYER_BYTES: int = SIDE * SIDE * 4
 const LOSSY: String = "lossy"
 const LOSSLESS: String = "lossless"
+const SPLIT: String = "split"
 const TILES: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
 
 static func make(folder: String, full: bool) -> String:

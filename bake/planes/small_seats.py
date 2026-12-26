@@ -1,0 +1,230 @@
+"""FIX.1304: the seat of every small way-in piece (a waymark, a thicket) and the land laid for it. The game reads the row and hangs no foot."""
+
+import numpy as np
+
+from bake.planes import mouth_land as ml
+from bake.shared import vocab
+from bake.shared.grid import FINE, east_cells, north_cells
+
+MARKERS = ("waymark", "thicket")
+SIZES = {("waymark", True): (2.0, 1.6), ("waymark", False): (2.0, 1.6), ("thicket", True): (2.8, 2.4), ("thicket", False): (7.0, 5.0), ("knob", True): (5.25, 5.25)}
+KNOBS = ("knob", "free_rock")
+BACK = 0.25
+STEPS_IN = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5)
+FURTHER = (3.0, 3.5)
+LETTER = vocab.letters(4)
+FILL = 0.5
+GRADE = 0.5
+POINT = 16.0 / FINE
+
+
+def ways_of(edges):
+    """{(room, dir name): (piece, stands inside the room, the room across)} of the side ways drawn as a small piece; a hand's model keeps its own place."""
+    out = {}
+    for e in edges:
+        portal = e.get("portal") or {}
+        face = portal.get("face")
+        if face not in ("a", "b") or portal.get("gem") or portal.get("model"):
+            continue
+        name, room = str(e.get("dir_" + face, "")).lower(), str(e.get(face, ""))
+        if name not in LETTER or not room:
+            continue
+        for look in (portal, *(portal.get("by_space") or {}).values()):
+            if look.get("piece") in MARKERS:
+                out.setdefault((room, name), (str(look["piece"]), bool(look.get("inside", True)), str(e.get("b" if face == "a" else "a") or "")))
+    return out
+
+
+def span(piece, inside, extra=0.0):
+    """(out from the side, along it) of the piece's edges in units: inside, its back BACK behind the side line; else its inner edge on it; `extra` units further in."""
+    wide, deep = SIZES[(piece, inside)]
+    low, high = (-(BACK + deep), -BACK) if inside else (0.0, deep)
+    low, high = low - extra, high - extra
+    return (low, high), (-wide / 2.0, wide / 2.0)
+
+
+def footprint(plate, letter, box, win, piece, inside, extra=0.0):
+    """(the fine points of the window the pad is laid level on, the piece's own nine spots as fine (rows, columns) of the window). The pad
+    takes one point round the piece: a waymark is narrower than the grid."""
+    j0, j1, i0, i1 = win
+    ex, ny = np.meshgrid(east_cells(box, np.arange(i0, i1)), north_cells(box, np.arange(j0, j1)))
+    out, along, _half = ml.frame(plate, letter, ex, ny)
+    (low, high), (left, right) = span(piece, inside, extra)
+    mask = (out >= low - POINT) & (out <= high + POINT) & (along >= left - POINT) & (along <= right + POINT)
+    (cx, cy), (pw, ph) = ml.middle(plate), (plate.get("part") or [ml.CELL, ml.CELL])[:2]
+    out, along = np.meshgrid(np.linspace(low, high, 3), np.linspace(left, right, 3))
+    sign = 1.0 if letter in "en" else -1.0
+    past = sign * (out + (pw if letter in "ew" else ph) / 2.0) / ml.CELL
+    ex, ny = (cx + past, cy + along / ml.CELL) if letter in "ew" else (cx + along / ml.CELL, cy + past)
+    return mask, ((box["north"] + 0.5 - ny) * FINE - 0.5 - j0, (ex - box["west"] + 0.5) * FINE - 0.5 - i0)
+
+
+def sample(land, spots):
+    """The land at the spots (fine rows, columns), bilinear."""
+    j, i = spots
+    a, b = np.floor(j).astype(int), np.floor(i).astype(int)
+    v, u = j - a, i - b
+    return (land[a, b] * (1 - u) * (1 - v) + land[a, b + 1] * u * (1 - v) + land[a + 1, b] * (1 - u) * v + land[a + 1, b + 1] * u * v)
+
+
+def nearest(mask):
+    """Distance in units from every point of the window to its nearest point of `mask`."""
+    points = np.argwhere(mask)
+    apart = ((np.indices(mask.shape).reshape(2, -1).T[:, None, :] - points[None]) ** 2).sum(-1)
+    return np.sqrt(apart.min(1)).reshape(mask.shape) * POINT
+
+
+def fall(land, plate, letter, box, win, piece, inside, extra):
+    """How far the land under the piece's place `extra` further in falls under its middle height."""
+    under = sample(land, footprint(plate, letter, box, win, piece, inside, extra)[1])
+    return float(np.median(under) - under.min())
+
+
+def clear_of(plate, letter, box, win, piece, inside, extra, cores):
+    """Whether the piece `extra` further in stays off the room's standing spot (knob_rows()) and off its `cores` (c0, c1, d0, d1 fine)."""
+    deep = (plate.get("part") or [ml.CELL, ml.CELL])[0 if letter in "ew" else 1] / 2.0
+    j, i = footprint(plate, letter, box, win, piece, inside, extra)[1]
+    j, i = j + win[0], i + win[2]
+    return span(piece, inside, extra)[0][0] >= 1.0 - deep and not any(
+        ((j >= d0) & (j <= d1 - 1) & (i >= c0) & (i <= c1 - 1)).any() for c0, c1, d0, d1 in cores)
+
+
+def step_in(land, plate, letter, box, win, piece, inside, further=()):
+    """How far further in than its place at the side the piece stands: the first step of STEPS_IN, then of `further`, where the land under it
+    falls no more than FILL under its middle height (a side line at a cliff's edge), else the step of STEPS_IN where it falls least."""
+    steps = STEPS_IN + tuple(further)
+    falls = [fall(land, plate, letter, box, win, piece, inside, extra) for extra in steps]
+    fit = [extra for extra, drop in zip(steps, falls, strict=True) if drop <= FILL]
+    return fit[0] if fit else STEPS_IN[int(np.argmin(falls[:len(STEPS_IN)]))]
+
+
+def pad(before, foot, spots, wet, keep):
+    """(after, seat): the land of `foot` laid level, cut into the uphill side and raised at most FILL, running out at GRADE: beyond it no point moves further than the pad itself did. No point of `keep`
+    or of the window's edge moves, and none near one moves more than GRADE allows. The seat is the lowest dry land under the piece after,
+    so no air shows under it where the pad could not be laid."""
+    dry = ~wet[np.rint(spots[0]).astype(int), np.rint(spots[1]).astype(int)]
+    read = dry if dry.any() else np.ones_like(dry)
+    under = sample(before, spots)[read]
+    level = min(float(np.median(under)), float(under.min()) + FILL)
+    keep = keep.copy()
+    keep[[0, -1], :] = True
+    keep[:, [0, -1]] = True
+    far = nearest(foot)
+    want = np.minimum(np.clip(before, level - GRADE * far, level + GRADE * far), before + FILL) - before
+    deep = float(np.abs(want[foot]).max())
+    most = np.minimum(GRADE * nearest(keep), np.maximum(deep - GRADE * far, 0.0))
+    after = before + np.clip(want, -most, most)
+    return after, float(sample(after, spots)[read].min())
+
+
+def lay(edges, plates, fine, box, wet, cores, corridors, held):
+    """The rows {"room:dir": {piece, inside, back behind the side line, rise over the room's floor, raised, cut, laid}} of every small piece, its pad laid on `fine`."""
+    rows, boxes = {}, ml.corridor_boxes(corridors)
+    for (room, name), (piece, inside, _across) in sorted(ways_of(edges).items()):
+        row = {"piece": piece, "inside": inside}
+        rows["%s:%s" % (room, name)] = row
+        plate = plates.get(room)
+        if not plate or "c" not in plate:
+            row["no_ground"] = "no plate"
+            continue
+        letter = LETTER[name]
+        win = ml.window_of(plate, letter, box, 0.5)
+        j0, j1, i0, i1 = win
+        if j0 < 0 or i0 < 0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
+            row["no_ground"] = "the window leaves the map"
+            continue
+        wet_here = wet[j0:j1, i0:i1]
+        keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(ml.near_rows(corridors, boxes, win, box), win, box) | ml.floor_points(plate, box, win)
+        for other, (c0, c1, d0, d1) in cores:
+            if str(other) != room and c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
+                keep[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True
+        before = fine[j0:j1, i0:i1].astype(float)
+        own = [rect for other, rect in cores if str(other) == room]
+        further = [more for more in FURTHER if clear_of(plate, letter, box, win, piece, inside, more, own)]
+        extra = step_in(before, plate, letter, box, win, piece, inside, further)
+        row["back"] = extra + (BACK if inside else 0.0)
+        after, seat = pad(before, *footprint(plate, letter, box, win, piece, inside, extra), wet_here, keep)
+        moved = np.abs(after - before) > 0.005
+        fine[j0:j1, i0:i1][moved] = ml.stored(after)[moved]
+        row.update(rise=round(seat - ml.door_floor(plate), 2), raised=round(float(np.max(after - before)), 2),
+                   cut=round(float(np.max(before - after)), 2), laid=" ".join("%d:%d-%d" % tuple(run) for run in ml.runs_of(moved, j0, i0)))
+    return rows
+
+
+def on_a_way(plate, letter, corridors, inside, extra):
+    """Whether a corridor's own width reaches the knob's square, at its level: a way more than the knob's size above or below it passes."""
+    (low, high), (left, right) = span("knob", inside, extra)
+    tall, floor = SIZES[("knob", True)][0], ml.door_floor(plate)
+    for c in corridors:
+        line = np.array(c[8]).reshape(-1, 3)
+        points = (line[:-1] + (line[1:] - line[:-1]) * np.linspace(0.0, 1.0, 33)[:, None, None]).reshape(-1, 3)
+        out, along, _half = ml.frame(plate, letter, points[:, 0], points[:, 1])
+        reached = np.hypot(out - np.clip(out, low, high), along - np.clip(along, left, right)) <= float(c[2]) / 2.0
+        if (reached & (np.abs(points[:, 2] - floor) < tall)).any():
+            return True
+    return False
+
+
+def knob_rows(edges, drawn, plates, fine, box, wet, corridors, sites, laid):
+    """{"room:side": {piece "knob", inside, back behind the side line | no_place why}} of every way `drawn` (mouth_choice.drawn_table()) as
+    a knob of rock: the small pieces' step in from the side. No land is laid for it; the game moves only a knob that would hang. `laid`:
+    mouth_seats.json's, the other seats' land."""
+    from bake.planes import building_fronts, mouth_choice
+    rows, boxes = {}, ml.corridor_boxes(corridors)
+    held = {}
+    for owner, runs in (laid or {}).items():
+        for run in runs.split():
+            j, between = run.split(":")
+            a, b = between.split("-")
+            held.update(((int(j), i), owner) for i in range(int(a), int(b)))
+    for key, edge, portal in mouth_choice.ways_in(edges):
+        if key in rows or (drawn.get(key) or {}).get("drawn") not in KNOBS:
+            continue
+        rows[key] = row = {"piece": "knob", "inside": True}
+        room, name = key.split(":")
+        plate, letter = plates.get(room), LETTER.get(name)
+        hand = portal.get("hand_front") or {}
+        if edge.get("way_kind") != "portal":
+            row["no_place"] = "not a way to walk through"
+        elif building_fronts.set_into_of(sites, str(edge.get("key", ""))) == "building":
+            row["no_place"] = "a building's doorway"
+        elif "depth" in hand or "width" in hand:
+            row["no_place"] = "a hand's front keeps its place"
+        elif not plate or "c" not in plate or not letter:
+            row["no_place"] = "no plate"
+        if "no_place" in row:
+            continue
+        win = ml.window_of(plate, letter, box, 1.0)
+        j0, j1, i0, i1 = win
+        if j0 < 0 or i0 < 0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
+            row["no_place"] = "the window leaves the map"
+            continue
+        land = fine[j0:j1, i0:i1].astype(float)
+        extra = step_in(land, plate, letter, box, win, "knob", True)
+        foot, spots = footprint(plate, letter, box, win, "knob", True, extra)
+        across = str(edge.get("b" if portal.get("face") == "a" else "a") or "")
+        walks = [c for c in ml.near_rows(corridors, boxes, win, box) if {str(c[0]), str(c[1])} != {room, across}]
+        deep = (plate.get("part") or [ml.CELL, ml.CELL])[0 if letter in "ew" else 1] / 2.0
+        under = sample(wet[j0:j1, i0:i1].astype(float), spots)
+        if fall(land, plate, letter, box, win, "knob", True, extra) > FILL:
+            row["no_place"] = "no level step"
+        elif under.max() > 0.5:
+            row["no_place"] = "water under it"
+        elif span("knob", True, extra)[0][0] < 1.0 - deep:
+            row["no_place"] = "the room's standing spot"
+        elif on_a_way(plate, letter, walks, True, extra):
+            row["no_place"] = "a walked way"
+        elif any(held.get((j0 + int(j), i0 + int(i)), key) != key for j, i in np.argwhere(foot)):
+            row["no_place"] = "another seat"
+        else:
+            row["back"] = extra + BACK
+    return rows
+
+
+def seat_knobs(world, edges, plates, fine, box, wet, corridors, sites, say):
+    """knob_rows() into mouth_seats.json `markers`, after its `drawn` is written (mouth_land.apply())."""
+    doc = world.load(ml.SEATS)
+    rows = knob_rows(edges, doc["drawn"], plates, fine, box, wet, corridors, sites, doc.get("laid"))
+    doc["markers"] = {**doc.get("markers", {}), **rows}
+    world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
+    say("knob seats: %d, no place %s" % (len(rows), {key: row["no_place"] for key, row in rows.items() if "no_place" in row}))

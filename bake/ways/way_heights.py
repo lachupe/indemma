@@ -23,6 +23,7 @@ SEATED_BY = "seated_by"
 FIELDS = (ws.FLOOR_RISE, ws.REACH, ws.FOOT_BY, REACH_BY)
 SAMPLES = 5
 LAND_KINDS = ("hole", "trapdoor", "ladder", "rope", "rope_ladder", "stairs", "winding")
+UP_LAND_KINDS = (*LAND_KINDS, "slope", "climb", "tree")
 LEAST = 0.3
 MOST_STOREYS = 2.0
 
@@ -119,7 +120,8 @@ def foot(laid, rid, direction, anchor, frame):
 
 
 def on_land(direction, anchor):
-    return direction == "down" and str(anchor.get("way", "")) in LAND_KINDS and not ws.arrow_only(anchor)
+    kinds = UP_LAND_KINDS if direction == "up" else LAND_KINDS
+    return str(anchor.get("way", "")) in kinds and not ws.arrow_only(anchor)
 
 
 def lowest_ground(laid, rid, direction, anchor):

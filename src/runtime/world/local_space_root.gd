@@ -23,7 +23,6 @@ var cap: MeshInstance3D
 var cap_faded: bool = false
 var _cap_clear_at: int = 0
 const CAP_HOLD_MS: int = 600
-const CAP_MARGIN: float = 1.5
 const STAIR_WAYS: Array[String] = ["stairs", "winding", "slope"]
 const STAIRWELL_ICONS: Array[String] = ["stair", "shaft"]
 const STAIRWELL_ROOM: float = 1.3
@@ -119,7 +118,9 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		var shown: Dictionary = record.duplicate()
 		shown["stairwell"] = {"way": way, "size": WayShape.size_of(place), "hole": WayShape.hole(place),
 			"kind": str(place.get("way", "")), "material": str(place.get("way_material", "")),
-			WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way, place)}
+			WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way, place),
+			WayMouth.BARE_SKY: WayMouth.bare_sky(map, outside_room(), way),
+			PortalIcon.HEAD_TOP: float(place.get(WayShape.FLOOR_RISE, 0.0)) + float(place.get(WayShape.REACH, PortalIcon.WAY_UP))}
 		(shown["stairwell"] as Dictionary).merge(WayMouth.tree_of(map, outside_room(), way), true)
 		shown["icon"] = SpaceSchema.LEGEND_DOOR if SpaceSchema.door_only(record) else stairwell_model(record, str(place.get("way", "")))
 		shown.erase("model")
@@ -165,6 +166,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
 			icon.position.y = ship_seat(map, id)
+			BuildingFront.record_opening(self, origin)
 			return
 		stand_model(CaveMouth.front_shown(map, record), origin, true)
 		PalisadeRing.stand(self, map, id)
@@ -175,6 +177,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
+			BuildingFront.record_opening(self, origin)
 			BuildingFront.mark_structure(self)
 		return
 	if not BuildingFront.stand_front(self, shown, origin, ground_too):
@@ -187,6 +190,7 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
 			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
 	ModelFooting.submerge(self, origin)
+	BuildingFront.record_opening(self, origin)
 	BuildingFront.mark_structure(self)
 
 func add_icon(shown: Dictionary) -> void:
@@ -1085,58 +1089,8 @@ func build_ground() -> void:
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), rim)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
-	if seated and icon != null and not ModelFooting.applies(self):
-		if str(record.get("stands", "")) == "room":
-			build_foot(layout, placed)
-		else:
-			icon.position.y += seat_of(layout, placed, level)
-
-const FOOT_OUTSET: float = 0.3
-const FOOT_BATTER: float = 0.1
-const FOOT_REACH: float = 1.2
-const FOOT_SINK: float = 0.8
-const FOOT_PIECE: String = "night_crag_foot"
-const FOOT_SHELF := Rect2(0.265, 0.13, 0.621, 0.687)
-
-func build_foot(layout: MapLayout, placed: Transform3D) -> void:
-	var footprint: Vector2 = SpaceSchema.fit_units(record, Vector2.ZERO)
-	var box: AABB = icon.transform * icon.extent
-	var low := Vector2(maxf(box.position.x - FOOT_OUTSET, -footprint.x * 0.5), -footprint.y * 0.5)
-	var high := Vector2(minf(box.end.x + FOOT_OUTSET, footprint.x * 0.5), minf(box.end.z + FOOT_OUTSET, footprint.y * 0.5))
-	var lowest: float = 0.0
-	for j: int in range(5):
-		for i: int in range(5):
-			var local := Vector3(lerpf(low.x - FOOT_REACH, high.x + FOOT_REACH, i / 4.0), 0.0, lerpf(low.y, high.y + FOOT_REACH, j / 4.0))
-			var at: Vector3 = placed * local
-			lowest = minf(lowest, GroundHeight.land_between(layout, Vector2(at.x / Grid.SIZE, -at.z / Grid.SIZE)) - SurfaceRank.LAND_UNDER - float(record.get("land", 0.0)))
-	var depth: float = -lowest + FOOT_SINK
-	var lean: float = minf(depth * FOOT_BATTER, FOOT_REACH)
-	var top: float = box.position.y + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
-	var upper: Array[Vector3] = [Vector3(low.x, top, low.y), Vector3(high.x, top, low.y), Vector3(high.x, top, high.y), Vector3(low.x, top, high.y)]
-	var under: Array[Vector3] = [Vector3(low.x - lean, top - depth, low.y), Vector3(high.x + lean, top - depth, low.y),
-		Vector3(high.x + lean, top - depth, high.y + lean), Vector3(low.x - lean, top - depth, high.y + lean)]
-	var crag: Mesh = NatureMeshes.mesh(FOOT_PIECE)
-	if crag != null:
-		var shape: AABB = crag.get_aabb()
-		var across: float = (high.x - low.x) / (FOOT_SHELF.size.x * shape.size.x)
-		var along: float = (high.y - low.y) / (FOOT_SHELF.size.y * shape.size.z)
-		var down: float = depth / shape.size.y
-		var seat := Vector3(low.x - (shape.position.x + FOOT_SHELF.position.x * shape.size.x) * across, top - shape.end.y * down,
-			low.y - (shape.position.z + FOOT_SHELF.position.y * shape.size.z) * along)
-		var rock: ShaderMaterial = Palette.shade(crag.surface_get_material(0) as StandardMaterial3D, look()["tint"] as Color, float(look()["saturation"]))
-		icon.add_piece(crag, icon.transform.affine_inverse() * Transform3D(Basis.from_scale(Vector3(across, down, along)), seat), rock, Placement.FOOT)
-		return
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(-1)
-	for corner: Vector3 in [upper[0], upper[1], upper[2], upper[0], upper[2], upper[3]]:
-		tool.add_vertex(corner)
-	for side: int in range(4):
-		var next: int = (side + 1) % 4
-		for corner: Vector3 in [upper[side], under[side], under[next], upper[side], under[next], upper[next]]:
-			tool.add_vertex(corner)
-	tool.generate_normals()
-	icon.add_piece(GpuReadback.made(tool), Transform3D(icon.transform.affine_inverse()), PortalIcon.plain_material((look()["tint"] as Color) * RockMass.ROCK_TONE), Placement.FOOT)
+	if seated and icon != null and not ModelFooting.applies(self) and str(record.get("stands", "")) != "room":
+		icon.position.y += seat_of(layout, placed, level)
 
 const SEAT_LIMIT: float = Grid.LEVEL_HEIGHT
 
@@ -1308,8 +1262,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 	if cap != null:
 		cap.visible = body_room.is_empty()
 		var box: AABB = cap.global_transform * (cap.get_meta("rooms_box", cap.mesh.get_aabb()) as AABB)
-		var blocking: bool = see_through and (box.grow(CAP_MARGIN).has_point(eye)
-			or box.grow(CAP_MARGIN).intersects_segment(eye, focus) != null)
+		var blocking: bool = see_through and SightCone.Model.blocks_box(box, eye, focus)
 		var now: int = Time.get_ticks_msec()
 		if blocking:
 			_cap_clear_at = now + CAP_HOLD_MS

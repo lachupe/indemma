@@ -22,12 +22,9 @@ var failed: bool = false
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	# a bake from before the rule (mouth_seats.json without `buildings`: bake/planes/building_fronts.py) has nothing to hold yet
 	var seats: Variant = JsonFile.read(BakeFolder.folder().path_join(BuildingFront.SEATS))
 	if not seats is Dictionary or not (seats as Dictionary).has("buildings"):
-		print("building_fronts_smoke: the bake has no building fronts yet (baked before the rule): skipped")
-		check(true, "a bake before the rule: nothing to hold")
-		end_test(0)
+		skip("the bake has no building fronts yet (baked before the rule)")
 		return
 	var map_path: String = MapSource.require()
 	var loaded: Dictionary = open_baked_parts(map_path)
@@ -94,7 +91,7 @@ func towns_alone(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(towns > 0, "the map has towns drawn as their model to measure")
 
 func kit_homes(catalogue: MapCatalogue, overlay: MapOverlay, rows: Array) -> void:
-	var held: Array[String] = HouseKitCrown.portal_ids()
+	var held: Array[String] = HouseKitCrown.way_ids()
 	for row: Dictionary in rows:
 		if row["space"] in held:
 			home_stands(row, str(row["space"]))
@@ -109,17 +106,14 @@ func kit_homes(catalogue: MapCatalogue, overlay: MapOverlay, rows: Array) -> voi
 			window = face["window"]
 	check(not inside.is_empty() and layout.scale_of(str(way.get("room", ""))) < 0.999, "%s is entered from a room drawn smaller than its cell" % SMALL_ROOM_HOME)
 	var like: Array[String] = held.filter(func(id: String) -> bool:
-		return HouseKitCrown.portal_plan(id).get("door_side") == inside.get("dir") and HouseKitCrown.portal_plan(id).has("way_opening"))
+		return id != str(SMALL_ROOM_HOME) and HouseKitCrown.portal_plan(id).get("door_side") == inside.get("dir") and HouseKitCrown.portal_plan(id).has("way_opening"))
 	check(not like.is_empty(), "a kit home opens to the %s" % str(inside.get("dir", "")))
 	if inside.is_empty() or like.is_empty():
 		return
 	var plans: Dictionary = (JsonFile.fixed(HouseKitCrown.OUTER_PATH) as Dictionary)["spaces"]
 	var plan: Dictionary = HouseKitCrown.portal_plan(like[0]).duplicate(true)
 	plan.merge({"rooms": [inside["room"]], "way": row["key"], "way_opening": [window["width"], window["height"]], "leaf_kind": row["leaf"]["kind"]}, true)
-	var had: bool = plans.has(str(SMALL_ROOM_HOME))
-	check(not had, "%s keeps its bought model, so the test may lend it a plan" % SMALL_ROOM_HOME)
-	if had:
-		return
+	var own: Variant = plans.get(str(SMALL_ROOM_HOME))
 	plans[str(SMALL_ROOM_HOME)] = plan
 	var buildings := BuildingIndex.new()
 	buildings.configure(catalogue)
@@ -131,7 +125,10 @@ func kit_homes(catalogue: MapCatalogue, overlay: MapOverlay, rows: Array) -> voi
 	if made.icon != null and made.icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
 		home_stands(Census.front_of(made, made.icon, layout, str(way["room"]), str(way["dir"])), "%s with a lent plan" % SMALL_ROOM_HOME)
 	made.free()
-	plans.erase(str(SMALL_ROOM_HOME))
+	if own == null:
+		plans.erase(str(SMALL_ROOM_HOME))
+	else:
+		plans[str(SMALL_ROOM_HOME)] = own
 
 func home_stands(row: Dictionary, label: String) -> void:
 	print("  kit home %s: off %s aside %s turned %s" % [label, row.get("off", "-"), row.get("aside", "-"), row.get("facing_error", "-")])

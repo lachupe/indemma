@@ -78,7 +78,7 @@ static func on_refused(dir: CombatDirector, _event: Dictionary) -> void:
 	if dir.actor != null:
 		dir.actor.actions.act("stumble")
 	CombatBlows.say(dir, dir.actor, "Engaged!", CombatDirector.INCOMING)
-	dir.step_refused.emit(CombatFeed.refusal_words("fighting"))
+	dir.step_refused.emit(CombatFeed.refusal_notice("fighting"))
 	dir.notice.emit("Engaged: only flee or escape will get you out.", "fight.engaged")
 
 ## Any other move MUME refused, with MMapper's reason: too tired, get up first, asleep, the door
@@ -110,8 +110,9 @@ static func on_move_refused(dir: CombatDirector, reason: String, obstacle: Strin
 			dir.actor.actions.act("stumble")
 	if words.is_empty():
 		return
+	var notice_words: String = CombatFeed.refusal_notice(reason, obstacle)
 	CombatBlows.say(dir, dir.actor, words, CombatDirector.BYSTANDER)
-	dir.step_refused.emit(words)
+	dir.step_refused.emit(notice_words if not notice_words.is_empty() else words)
 
 ## An attack MUME refused (CombatFeed.ATTACK_REFUSALS): not a move, so no stumble and nothing on the
 ## room panel's line; a few words beside the player, none for a second kill typed in a fight. The

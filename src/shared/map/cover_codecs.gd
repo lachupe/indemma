@@ -30,7 +30,7 @@ const ACCENT_SEEDED: int = 128
 const ACCENT_SLOTS: int = 4
 const ROAD_SURFACE_SHIFT: int = 4
 const ROAD_SURFACE_MASK: int = 15
-const ROAD_SURFACE_COUNT: int = 15
+const ROAD_SURFACE_COUNT: int = 16
 const ROAD_CONDITION_SHIFT: int = 5
 const ROAD_CONDITION_MASK: int = 3
 const EDGE_SHIFT: int = 5
@@ -76,6 +76,7 @@ const ROAD_MUD: int = 11
 const ROAD_FLAGSTONES: int = 12
 const ROAD_SETTS: int = 13
 const ROAD_DWARVEN_TILES: int = 14
+const ROAD_DARK_SETTS: int = 15
 const ROAD_KEPT: int = 0
 const ROAD_WORN: int = 1
 const ROAD_OVERGROWN: int = 2
@@ -115,7 +116,7 @@ const BASE_KINDS: Array[String] = ["unknown", "grass", "meadow", "turf", "tall_g
 const ACCENT_KINDS: Array[String] = ["none", "wildflowers", "clover", "named_bloom", "bushes", "hedge", "thorns", "thistles", "nettles", "brambles", "roses", "thicket", "weeds", "bracken", "gorse", "reeds", "boulders", "stones", "stumps", "fallen_trees", "charred_beams", "debris", "burned_trees", "ruined_barn", "burned_house"]
 const SIZES: Array[String] = ["none", "few", "patches", "whole"]
 const STATES: Array[String] = ["growing", "harvested", "fallow", "withered", "burnt", "frozen", "unknown"]
-const ROAD_SURFACES: Array[String] = ["unknown", "dirt", "grassy", "paved", "cobbles", "broken", "white_stone", "stony", "gravel", "rutted", "sand", "mud", "flagstones", "setts", "dwarven_tiles"]
+const ROAD_SURFACES: Array[String] = ["unknown", "dirt", "grassy", "paved", "cobbles", "broken", "white_stone", "stony", "gravel", "rutted", "sand", "mud", "flagstones", "setts", "dwarven_tiles", "dark_setts"]
 const ROAD_CONDITIONS: Array[String] = ["kept", "worn", "overgrown", "ruined"]
 const FLOOR_MATERIALS: Array[String] = ["flagstones", "cobbles", "tiles", "marble", "planks", "earth", "rushes", "carpet", "rock", "sand", "broken", "mud", "filth", "unknown"]
 const PEOPLES: Array[String] = ["elven", "dwarven", "mannish", "numenorean", "hobbit", "orcish", "trollish", "natural", "unknown"]
@@ -244,6 +245,7 @@ const ROAD_TABLE: Array = [
 	[19.0, 0.99, 0.99, 1.0, 0.12, 0.08, 0.0, 3.4, 1.6, 0.0, 0.0, 0.0, 1.0],
 	[20.0, 0.98, 0.98, 0.99, 0.12, 0.08, 0.0, 1.8, 1.8, 0.0, 0.0, 0.0, 1.0],
 	[19.0, 0.92, 0.93, 0.96, 0.12, 0.08, 0.0, 3.4, 1.0, 0.0, 0.0, 0.0, 1.0],
+	[20.0, 0.98, 0.98, 0.99, 0.12, 0.08, 0.0, 1.8, 1.8, 0.0, 0.0, 0.0, 1.0],
 ]
 
 const ROAD_CONDITION_TABLE: Array = [

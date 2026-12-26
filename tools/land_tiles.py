@@ -251,8 +251,10 @@ def pack(out, look_path, slope_path):
                 with open(os.path.join(out, "encoded", raw_names(n, m)[which == "slope"] + ".bc7"), "rb") as handle:
                     chain.append(Blocks(made["size"] >> m, handle.read()))
             chains.append(chain)
-        with open(path, "wb") as handle:
+        new = path + ".new"
+        with open(new, "wb") as handle:
             handle.write(dds_array(chains, lambda level: level.data))
+        os.replace(new, path)
 
 
 def main():

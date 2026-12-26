@@ -1,0 +1,37 @@
+asks: do the Inn, Trophies, Shop, and Guild windows open, read MUME's replies, and handle room changes?
+world: stand-in
+touches: nothing outside this machine
+
+the character is in the game
+  ready
+  login
+  enter
+  is 20s session.playing true
+the Inn dialog shows the per-day rent offer
+  call trade_windows.open_inn ["an old innkeeper"]
+  press Offer
+  reads 15s InnDialog 1 gold coin, 2 silver pennies, and 27 copper pennies
+  reads 15s InnDialog five years
+  call trade_windows.close_all []
+the Trophies window lists the trophy table
+  call trade_windows.open_trophies []
+  reads 15s TrophiesWindow grey wolf
+  call trade_windows.close_all []
+the Shop window lists a shopkeeper's stock
+  world person a shopkeeper
+  call trade_windows.open_shop ["a shopkeeper"]
+  reads 15s ShopWindow great helm
+  call trade_windows.close_all []
+the Guild window shows the teacher and skills even when opened with a different keeper description
+  world room 71
+  is 5s room.id 71
+  call trade_windows.open_guild ["a tall elven warrior"]
+  reads 20s GuildWindow Glorfindel teaches skills
+  reads 20s GuildWindow Bash
+  call trade_windows.close_all []
+the Guild window reports no teacher after moving to a non-guild room
+  world room 3926
+  is 5s room.id 3926
+  call trade_windows.open_guild ["Nobody"]
+  reads 20s GuildWindow No teacher answered here
+  call trade_windows.close_all []

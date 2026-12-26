@@ -8,6 +8,7 @@ func run() -> void:
 	held_room_left_to_land_until_its_floor_draws()
 	held_room_cut_exactly_once_its_floor_draws()
 	one_storey_land_lies_under_a_hidden_floor()
+	cut_land_stands_behind_an_underground_side()
 	land_inputs_of_another_version_refused()
 	land_inputs_name_the_held_rooms()
 	end_test(1 if failed else 0)
@@ -108,6 +109,45 @@ func one_storey_land_lies_under_a_hidden_floor() -> void:
 		land.body[64 + k] = FrameLandFile.ROCK
 	var none: Array[Dictionary] = []
 	check(land_levels(land, hut, none).all(func(level: float) -> bool: return is_nan(level)), "Rock leaves the cell with no land")
+
+func walls_at(land: FrameLandFile, hole: Dictionary, x: float, z: float, y: float, others: Array[Dictionary] = []) -> bool:
+	var holes: Array[Dictionary] = [hole]
+	holes.append_array(others)
+	var ground: Array = FrameLand.make(land, &"space:yard", Vector3i.ZERO, [Color.WHITE], 0, FrameLand.floors_of(holes))["ground"]
+	var points: PackedVector3Array = ground[0]
+	var normals: PackedVector3Array = ground[1]
+	for k: int in range(0, points.size(), 3):
+		if absf(normals[k].x) > 0.5 and is_equal_approx(points[k].x, x) and Geometry2D.point_is_inside_triangle(Vector2(z, y),
+				Vector2(points[k].z, points[k].y), Vector2(points[k + 1].z, points[k + 1].y), Vector2(points[k + 2].z, points[k + 2].y)):
+			return true
+	return false
+
+func cut_land_stands_behind_an_underground_side() -> void:
+	var land: FrameLandFile = one_storey_land()
+	for k: int in range(32):
+		land.body.encode_s16(2 * k, 1000)
+		land.body[64 + k] = FrameLandFile.ROCK
+		land.body.encode_s8(160 + k, 1)
+	var room := Rect2(0.0, -4.0, 8.0, 8.0)
+	var deep: Dictionary = {"rect": room, "floor": -4.6, "sky": BakedRooms.UNDERGROUND}
+	for z: float in [-2.3, 1.7]:
+		check(not walls_at(land, deep, room.end.x, z, -2.1), "No step of the cut land stands on an underground room's side (z %.1f)" % z)
+		check(walls_at(land, deep, room.end.x + 4.0, z, -2.1), "The cut land's step stands one point behind the side (z %.1f)" % z)
+		check(walls_at(land, deep, room.position.x - 4.0, z, -2.1), "The same behind the other side (z %.1f)" % z)
+	var house: Dictionary = {"rect": room, "floor": -4.6}
+	check(walls_at(land, house, room.end.x, 1.7, -2.1), "A room not under the ground keeps the step on its side")
+	var door: Dictionary = deep.duplicate()
+	door["doorways"] = [{"axis": 0, "plane": room.end.x, "from": -3.0, "to": -1.0, "low": -4.6, "high": -2.0}]
+	check(not walls_at(land, door, room.end.x, -2.3, -3.1) and not walls_at(land, door, room.end.x + 4.0, -2.3, -3.1),
+		"No land stands in the doorway's opening")
+	check(walls_at(land, door, room.end.x, -2.3, -1.1), "Over the doorway the step stays on the side")
+	for k: int in range(32):
+		land.body[64 + k] = FrameLandFile.OPEN
+		land.body.encode_s8(160 + k, 0)
+	check(walls_at(land, deep, room.end.x, 1.7, -2.1), "Land that is not cut away keeps its height beside the room")
+	var higher: Dictionary = {"rect": Rect2(room.end.x, room.position.y, 8.0, 8.0), "floor": -1.6, "sky": BakedRooms.UNDERGROUND}
+	check(not walls_at(land, deep, room.end.x, 1.7, -3.1, [higher]), "No step up to a higher room's floor stands on the underground room's side")
+	check(walls_at(land, deep, room.end.x + 4.0, 1.7, -3.1, [higher]), "The step up to the higher floor stands one point behind the side")
 
 func write_inputs(folder: String, value: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)

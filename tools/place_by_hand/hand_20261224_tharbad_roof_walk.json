@@ -1,0 +1,36 @@
+{
+	"name": "hand-20261224-tharbad-roof-walk",
+	"who": "the user, 2026-12-21 (FEAT.692)",
+	"rooms": [
+		{
+			"room": "map:11583",
+			"frame": "space:tharbad",
+			"at": [217, -189, 2],
+			"evidence": "FEAT.692 (the user, 2026-12-21: \"I think the real eastern roofs are actually across the street and on the tower\"; \"Keep the four western roofs, move the tower roof onto the actual tower and try the eastern roofs across the street. Make them walkable and preserve the falls\"): On the Roofs one east, over the Illusionist's House 11493, across the Old Tower Street 11528 from Atop the Roof 11582 (its way west) and south of the tower 11491. Takes the place of MAPEDIT.567. Undo: drop this line"
+		},
+		{
+			"room": "map:11586",
+			"frame": "space:tharbad",
+			"at": [217, -188, 3],
+			"evidence": "FEAT.692 (the user, 2026-12-21: \"move the tower roof onto the actual tower\"): On the Tower-Roof over the Old Tower 11491, beside On the Roofs 11583 (its way down), a storey over it. Takes the place of MAPEDIT.567. Undo: drop this line"
+		},
+		{
+			"room": "map:11585",
+			"frame": "space:tharbad",
+			"at": [216, -188, 3],
+			"evidence": "FEAT.692: Off the Tower-roof 11585 (west of the Tower-Roof 11586) moves with it, over the Old Tower Street 11529, where its fall ends. Takes the place of MAPEDIT.567. Undo: drop this line"
+		},
+		{
+			"room": "map:11587",
+			"frame": "space:tharbad",
+			"at": [218, -188, 3],
+			"evidence": "FEAT.692: Off the Tower-roof 11587 (east of the Tower-Roof 11586) moves with it, so the way east still meets. Takes the place of MAPEDIT.567. Undo: drop this line"
+		},
+		{
+			"room": "map:11588",
+			"frame": "space:tharbad",
+			"at": [217, -187, 3],
+			"evidence": "FEAT.692: Off the Tower-roof 11588 (north of the Tower-Roof 11586) moves with it, so the way north still meets. Takes the place of MAPEDIT.567. Undo: drop this line"
+		}
+	]
+}

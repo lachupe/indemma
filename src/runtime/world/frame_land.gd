@@ -106,7 +106,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
 	for cut_floor: Dictionary in floors:
 		if slopes(cut_floor):
-			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin)
+			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin, floors)
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
 	var levels := {}
@@ -117,6 +117,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var cover := land.cover_plane(frame)
 	var masonry: Dictionary[int, Vector2] = {}
 	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
+	var doorways := doorway_lines(floors, Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0)), Grid.SIZE / per)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -183,10 +184,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var k: int = j * wide + i
 			if kinds[k] == ROCK or kinds[k + 1] == ROCK:
 				continue
-			if not blocked.is_empty() and blocked[k] != 0 and blocked[k + 1] != 0:
-				continue
 			var step: float = heights[k] - heights[k + 1]
-			if is_zero_approx(step):
+			if is_zero_approx(step) or (not blocked.is_empty() and blocked[k if step > 0.0 else k + 1] != 0):
 				continue
 			var x: float = window_x(e, per, origin, i + 1)
 			var za: float = window_z(e, per, origin, j)
@@ -196,9 +195,10 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var first := j * (wide + 1) + i + 1
 			var retaining := retaining_body(k, k + 1, step, kinds, waters, cover, levels, sockets)
 			var start := verts.size()
-			step_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO),
+			open_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO),
 				Vector3(x, lo, zb) + shore.get(first + wide + 1, Vector3.ZERO), hi, corners[first], corners[first + wide + 1],
-				Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0), face_colour(faces[k if step > 0.0 else k + 1], families, k))
+				Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0), face_colour(faces[k if step > 0.0 else k + 1], families, k),
+				doorways.get(Vector2i(0, i + 1), []))
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, start, retaining, levels.get(retaining, lo))
 	for j: int in range(deep - 1):
@@ -207,7 +207,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var k: int = j * wide + i
 			var step: float = heights[k] - heights[k + wide]
 			if kinds[k] == ROCK or kinds[k + wide] == ROCK or is_zero_approx(step) \
-					or (not blocked.is_empty() and blocked[k] != 0 and blocked[k + wide] != 0):
+					or (not blocked.is_empty() and blocked[k if step > 0.0 else k + wide] != 0):
 				i += 1
 				continue
 			var run: int = i + 1
@@ -216,7 +216,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var start := verts.size()
 			while run < wide and not edge_tapered(corners, first, first + 1) and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
 					and not edge_tapered(corners, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
-					and (blocked.is_empty() or blocked[j * wide + run] == 0 or blocked[(j + 1) * wide + run] == 0) \
+					and (blocked.is_empty() or blocked[(j if step > 0.0 else j + 1) * wide + run] == 0) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
 					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide] \
 					and retaining_body(j * wide + run, j * wide + run + wide, step, kinds, waters, cover, levels, sockets) == retaining:
@@ -226,9 +226,10 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var xb: float = window_x(e, per, origin, run)
 			var lo: float = minf(heights[k], heights[k + wide])
 			var hi: float = maxf(heights[k], heights[k + wide])
-			step_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO),
+			open_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO),
 				Vector3(xb, lo, z) + shore.get(first + run - i, Vector3.ZERO), hi, corners[first], corners[first + run - i],
-				Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0), face_colour(faces[k if step > 0.0 else k + wide], families, k))
+				Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0), face_colour(faces[k if step > 0.0 else k + wide], families, k),
+				doorways.get(Vector2i(1, j + 1), []))
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, start, retaining, levels.get(retaining, lo))
 			i = run
@@ -299,28 +300,42 @@ static func slopes(plot: Dictionary) -> bool:
 	return drawn.size() == 2 and (drawn[1] as PackedFloat32Array).size() == ReliefMaths.GRID_SIZE
 
 static func join_slope(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
-		plot: Dictionary, e: Dictionary, per: int, origin: Vector3i) -> void:
-	var drawn: Array[PackedFloat32Array] = []
-	drawn.assign(plot["drawn_relief"])
+		plot: Dictionary, e: Dictionary, per: int, origin: Vector3i, floors: Array = []) -> void:
 	var rect: Rect2 = plot["rect"]
-	var level: float = float(plot["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 	var spacing: float = Grid.SIZE / float(per)
 	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
 	var first := Vector2i(((rect.position - start) / spacing).round())
 	var last := Vector2i(((rect.end - start) / spacing).round())
 	var wide := int(e["wide"]) * per
 	var deep := int(e["deep"]) * per
+	var reach: Rect2 = rect.grow(spacing)
+	var beside: Array = floors.filter(func(other: Dictionary) -> bool:
+		return not other.has("socket") and not other.has("channel") and reach.intersects(other["rect"]))
 	for j: int in range(maxi(1, first.y), mini(last.y + 1, deep)):
 		for i: int in range(maxi(1, first.x), mini(last.x + 1, wide)):
 			if i != first.x and i != last.x and j != first.y and j != last.y:
 				continue
-			var share: Vector2 = ((start + Vector2(i, j) * spacing - rect.position) / rect.size).clamp(Vector2.ZERO, Vector2.ONE)
-			var y: float = level + GroundHeight.room_drawn_at(drawn[0], drawn[1], (share - Vector2.ONE * 0.5) * Grid.SIZE)
+			var point: Vector2 = start + Vector2(i, j) * spacing
+			var y: float = floor_at(plot, point)
+			for other: Dictionary in beside:
+				if (other["rect"] as Rect2).grow(SLIVER).has_point(point):
+					y = minf(y, floor_at(other, point))
 			var meets: bool = true
 			for k: int in [(j - 1) * wide + i - 1, (j - 1) * wide + i, j * wide + i - 1, j * wide + i]:
 				meets = meets and kinds[k] != ROCK and waters[k] == 0 and absf(heights[k] - y) <= minf(spacing, 2.0)
 			if meets:
 				corners[j * (wide + 1) + i] = y
+
+static func floor_at(plot: Dictionary, at: Vector2) -> float:
+	var level: float = float(plot["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var relief: Array = plot.get("drawn_relief", [])
+	if relief.is_empty():
+		return level
+	var drawn: Array[PackedFloat32Array] = []
+	drawn.assign(relief)
+	var rect: Rect2 = plot["rect"]
+	var share: Vector2 = ((at - rect.position) / rect.size).clamp(Vector2.ZERO, Vector2.ONE)
+	return level + GroundHeight.room_drawn_at(drawn[0], drawn[1], (share - Vector2.ONE * 0.5) * Grid.SIZE)
 
 static func floors_of(holes: Array[Dictionary]) -> Array:
 	var out: Array = []
@@ -342,10 +357,14 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 				out.append(cut)
 			continue
 		var plot := {"rect": hole["rect"], "floor": floor}
+		if hole.has("doorways"):
+			plot["doorways"] = hole["doorways"]
 		if bool(hole.get("over_dike", false)):
 			plot["over_dike"] = true
 		if hole.has("drawn_relief"):
 			plot["drawn_relief"] = hole["drawn_relief"]
+		if hole.get("sky") == BakedRooms.UNDERGROUND:
+			plot["behind"] = true
 		out.append(plot)
 	return out
 
@@ -376,7 +395,52 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 		plots = body.slice(kinds, kinds + count)
 	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets,
 			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray())
+	if floors.any(func(record: Dictionary) -> bool: return record.has("behind")):
+		behind_sides(heights, plots, e, per, origin, floors, body.slice(storeys, storeys + count), shown)
 	return heights
+
+## Beside an underground room the cut land (storey over `shown`) and the land under a higher room's floor lie on the room's floor for one
+## point behind each side, so that the step up from the room stands behind what closes the side and not through it; at a doorway the
+## step stays on the side (FIX.1754).
+static func behind_sides(heights: PackedFloat32Array, plots: PackedByteArray, e: Dictionary, per: int, origin: Vector3i, floors: Array,
+		levels: PackedByteArray, shown: int) -> void:
+	var wide: int = int(e["wide"]) * per
+	var deep: int = int(e["deep"]) * per
+	var step: float = Grid.SIZE / float(per)
+	var corner := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
+	var floored: Dictionary[int, bool] = {}
+	for found: Dictionary in floors:
+		if found.has("socket") or found.has("channel"):
+			continue
+		var inner: Rect2 = (found["rect"] as Rect2).grow(-SLIVER)
+		var from := Vector2i(((inner.position - corner) / step).floor()).max(Vector2i.ZERO)
+		var to := Vector2i(((inner.end - corner) / step).ceil()).min(Vector2i(wide, deep))
+		for j: int in range(from.y, to.y):
+			for i: int in range(from.x, to.x):
+				floored[j * wide + i] = true
+	for found: Dictionary in floors:
+		if not found.has("behind"):
+			continue
+		var rect: Rect2 = found["rect"]
+		var top: float = float(found["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+		var first := Vector2i(((rect.position + Vector2.ONE * SLIVER - corner) / step).floor())
+		var last := Vector2i(((rect.end - Vector2.ONE * SLIVER - corner) / step).ceil())
+		for j: int in range(maxi(first.y - 1, 0), mini(last.y + 1, deep)):
+			for i: int in range(maxi(first.x - 1, 0), mini(last.x + 1, wide)):
+				var k: int = j * wide + i
+				if (i >= first.x and i < last.x and j >= first.y and j < last.y) or heights[k] <= top \
+						or (not floored.has(k) and levels.decode_s8(k) <= shown) or at_doorway(found.get("doorways", []), Rect2(corner + Vector2(i, j) * step, Vector2.ONE * step)):
+					continue
+				heights[k] = top
+				if not plots.is_empty() and plots[k] == OPEN:
+					plots[k] = ROOM
+
+static func at_doorway(doorways: Array, column: Rect2) -> bool:
+	return doorways.any(func(way: Dictionary) -> bool:
+		var axis: int = way["axis"]
+		var along: int = 1 - axis
+		return absf(column.get_center()[axis] - float(way["plane"])) <= column.size[axis] \
+				and minf(column.end[along], float(way["to"])) - maxf(column.position[along], float(way["from"])) > SLIVER)
 
 static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray(),
 		water := PackedByteArray(), sockets := PackedByteArray(), levels := PackedByteArray()) -> void:
@@ -708,6 +772,47 @@ static func step_face(verts: PackedVector3Array, norms: PackedVector3Array, cols
 	for k: int in 6:
 		norms.append(normal)
 		cols.append(colour)
+
+static func doorway_lines(floors: Array, start: Vector2, spacing: float) -> Dictionary[Vector2i, Array]:
+	var lines: Dictionary[Vector2i, Array] = {}
+	for record: Dictionary in floors:
+		for way: Dictionary in record.get("doorways", []):
+			var axis: int = way["axis"]
+			var at: float = (float(way["plane"]) - start[axis]) / spacing
+			for line: int in range(ceili(at - 1.001), floori(at + 1.001) + 1):
+				(lines.get_or_add(Vector2i(axis, line), []) as Array).append(way)
+	return lines
+
+static func open_face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3,
+		hi: float, left: float, right: float, normal: Vector3, colour: Color, doorways: Array) -> void:
+	var along: int = 2 if normal.z == 0.0 else 0
+	var parts: Array[Rect2] = [Rect2(a[along], a.y, b[along] - a[along], hi - a.y)]
+	var whole := parts[0]
+	if is_nan(left) and is_nan(right):
+		for way: Dictionary in doorways:
+			var gap := Rect2(way["from"], way["low"], float(way["to"]) - float(way["from"]), float(way["high"]) - float(way["low"]))
+			var kept: Array[Rect2] = []
+			for part: Rect2 in parts:
+				if not part.intersects(gap):
+					kept.append(part)
+					continue
+				var shared := part.intersection(gap)
+				for rest: Rect2 in [Rect2(part.position.x, part.position.y, shared.position.x - part.position.x, part.size.y),
+						Rect2(shared.end.x, part.position.y, part.end.x - shared.end.x, part.size.y),
+						Rect2(shared.position.x, part.position.y, shared.size.x, shared.position.y - part.position.y),
+						Rect2(shared.position.x, shared.end.y, shared.size.x, part.end.y - shared.end.y)]:
+					if rest.size.x > SLIVER and rest.size.y > SLIVER:
+						kept.append(rest)
+			parts = kept
+	if parts.size() == 1 and parts[0] == whole:
+		step_face(verts, norms, cols, a, b, hi, left, right, normal, colour)
+		return
+	for part: Rect2 in parts:
+		var from := a.lerp(b, (part.position.x - whole.position.x) / whole.size.x)
+		var to := a.lerp(b, (part.end.x - whole.position.x) / whole.size.x)
+		from.y = part.position.y
+		to.y = part.position.y
+		step_face(verts, norms, cols, from, to, part.end.y, NAN, NAN, normal, colour)
 
 static func retaining_body(a: int, b: int, step: float, kinds: PackedByteArray, waters: PackedByteArray,
 		cover: PackedByteArray, levels: Dictionary, sockets: PackedByteArray) -> int:

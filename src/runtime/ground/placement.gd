@@ -145,7 +145,7 @@ static func place(node: Node3D, where: Spot, footing: Footing) -> Dictionary:
 		node.set_meta(WATER, water)
 	done["y"] = node.position.y
 	node.set_meta(META, {"footing": int(footing), "lift": where.lift, "low": done["low"], "high": done["high"], "level": where.level,
-		"foot": done["foot"], "bottom": bottom_of(node, where.box), "box": where.box, "close_air": where.close_air})
+		"foot": done["foot"], "bottom": bottom_of(node, where.box), "box": where.box, "close_air": where.close_air, "no_foot": where.no_foot})
 	return done
 
 ## How far under the land a draped model's base is laid (drape()): a hair, as LEVEL_SINK, so its yard neither floats nor fights the land.

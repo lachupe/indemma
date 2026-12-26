@@ -11,17 +11,15 @@ static func bind(materials: Array[ShaderMaterial]) -> void:
 	var bases: Array[Vector4] = _vectors(TypedRead.arr(data, "bases"))
 	var flat: Array = TypedRead.arr(data, "flat")
 	var slope_on: bool = RenderPath.method() != "gl_compatibility"
-	var look: Texture2DArray = KitLoad.loaded(LOOK_PATH) as Texture2DArray
-	var slope: Texture2DArray = KitLoad.loaded(SLOPE_PATH) as Texture2DArray if slope_on else null
+	KitLoad.late(LOOK_PATH, _bind_picture.bind(materials, &"land_look"))
+	if slope_on:
+		KitLoad.late(SLOPE_PATH, _bind_picture.bind(materials, &"land_slope"))
 	var kerb: Array[Vector4] = [_row(bases, 4), _row(bases, 5)]
 	var tile: Array[Vector4] = _vectors(TypedRead.arr(data, "tiles"))
 	var mean: Array[Vector4] = _vectors(TypedRead.arr(data, "means"))
 	var spot: Array[Vector4] = _vectors(TypedRead.arr(data, "spots"))
 	var way: Array[Vector4] = _vectors(TypedRead.arr(data, "ways"))
 	for material: ShaderMaterial in materials:
-		material.set_shader_parameter(&"land_look", look)
-		if slope_on:
-			material.set_shader_parameter(&"land_slope", slope)
 		material.set_shader_parameter(&"land_tile", tile)
 		material.set_shader_parameter(&"land_mean", mean)
 		material.set_shader_parameter(&"spot_row", spot)
@@ -34,6 +32,10 @@ static func bind(materials: Array[ShaderMaterial]) -> void:
 		material.set_shader_parameter(&"rock_tile", ROCK_TILE)
 		material.set_shader_parameter(&"crowns_mean", TypedRead.num_of(flat[0]) if flat.size() > 0 else 0.0)
 		material.set_shader_parameter(&"hollow_mean", TypedRead.num_of(flat[1]) if flat.size() > 1 else 0.0)
+
+static func _bind_picture(picture: Resource, materials: Array[ShaderMaterial], parameter: StringName) -> void:
+	for material: ShaderMaterial in materials:
+		material.set_shader_parameter(parameter, picture as Texture2DArray)
 
 static func pictures() -> PackedStringArray:
 	var out: PackedStringArray = [LOOK_PATH]

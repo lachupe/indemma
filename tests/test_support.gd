@@ -166,6 +166,87 @@ func await_frames_until(condition: Callable, seconds: float = 120.0) -> bool:
 		await process_frame
 	return true
 
+const WINDOW_STALL_FRAMES: int = 120
+const WINDOW_CAP_SECONDS: float = 480.0
+
+static func window_work_stamp(window: MapWindow) -> Array[int]:
+	var space_lids: int = 0
+	for space_root: LocalSpaceRoot in window.local_spaces.space_roots.values():
+		space_lids += space_root.lids_waiting.size()
+	return [
+		window.created_count,
+		window.views_serial,
+		window.revision,
+		window.pending.size(),
+		window.ladder.shells_waiting(),
+		window.ladder.props_waiting(),
+		window.ladder.props_replaced,
+		window.resting_pool.waking.size(),
+		window.local_spaces.spaces_waiting.size(),
+		window.local_spaces.spaces_built,
+		window.local_spaces.spaces_ahead_built,
+		window.local_spaces.space_roots.size(),
+		window.roofing.roofs_dirty.size(),
+		window.roofing.ceilings_pending.size(),
+		window.roofing.roofs.size(),
+		space_lids,
+		window.retiring.size(),
+		window.sides.built.size(),
+		1 if window.sides.building() else 0,
+		window.plans.pending(),
+		KitLoad.pending(),
+		KitLoad.in_flight(),
+	]
+
+static func window_busy_async(window: MapWindow) -> bool:
+	return window.plans.pending() > 0 or window.roofing.draft != null \
+		or window.surround.building or window.surround.preparing() \
+		or window.horizon.building or window.horizon.making_any() \
+		or window.sides.building() or KitLoad.reading()
+
+static func window_unsettled_summary(window: MapWindow) -> String:
+	return "pending=%d shells=%d props=%d waking=%d spaces=%d lids_missing=%s lids_waiting=%s ceilings=%d retiring=%d sides_building=%s surround=%s horizon=%s plans=%d kit_pending=%d kit_flight=%d" % [
+		window.pending.size(), window.ladder.shells_waiting(), window.ladder.props_waiting(),
+		window.resting_pool.waking.size(), window.local_spaces.spaces_waiting.size(),
+		str(window.roofing.lids_missing()), str(window.roofing.lids_waiting()),
+		window.roofing.ceilings_pending.size(), window.retiring.size(),
+		str(window.sides.building()), str(window.surround.building),
+		str(window.horizon.building or window.horizon.making_any()),
+		window.plans.pending(), KitLoad.pending(), KitLoad.in_flight(),
+	]
+
+func await_window(window: MapWindow, ready: Callable = Callable(), cap_seconds: float = WINDOW_CAP_SECONDS) -> bool:
+	var done: Callable = ready if ready.is_valid() else window.drawn_whole
+	var started: int = Time.get_ticks_msec()
+	var cap_ms: int = int(cap_seconds * 1000.0)
+	var last_stamp: Array[int] = []
+	var stalled: int = 0
+	while not done.call():
+		if not is_instance_valid(window):
+			check(false, "The window stayed valid while waiting")
+			return false
+		if Time.get_ticks_msec() - started >= cap_ms:
+			check(false, "The window settled before %.0f s (%s)" % [cap_seconds, window_unsettled_summary(window)])
+			return false
+		var stamp: Array[int] = window_work_stamp(window)
+		if stamp != last_stamp or window_busy_async(window):
+			last_stamp = stamp
+			stalled = 0
+		else:
+			stalled += 1
+			if stalled >= WINDOW_STALL_FRAMES:
+				check(false, "The window made progress (stalled %d frames: %s)" % [stalled, window_unsettled_summary(window)])
+				return false
+		await process_frame
+	return true
+
+func settle_window(window: MapWindow, ready: Callable = Callable(), cap_seconds: float = WINDOW_CAP_SECONDS) -> bool:
+	var done: Callable = ready if ready.is_valid() else window.drawn_whole
+	if not done.call():
+		window.settle_now()
+		await process_frame
+	return await await_window(window, done, cap_seconds)
+
 static func detached_link() -> OfflineLink:
 	var link := OfflineLink.new()
 	link.attached = false
@@ -352,7 +433,7 @@ var _fast_rooms_before: Variant = null
 
 func skip(reason: String) -> void:
 	_skipped = true
-	print("skipped: " + reason)
+	print("test_support: SKIPPED " + reason)
 	end_test(0)
 
 static func fixture_layer(path: String) -> InputProfile:
@@ -415,7 +496,7 @@ func _finalize() -> void:
 	if not reasons.is_empty():
 		printerr("test_support: FAIL, exit 1 (%s; %d checks ran)" % [", ".join(reasons), checks_run])
 		end_test(1)
-	else:
+	elif not _skipped:
 		print("test_support: ok, %d checks ran" % checks_run)
 
 static func first_level_box(mesh: Mesh) -> AABB:

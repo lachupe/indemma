@@ -147,6 +147,15 @@
    "origin": "hand",
    "evidence": "MAPEDIT.334 (the user, 2026-11-06, of Outside a Grove 555: \"i bet room west also is actually a green grove - it is BELOW the ridges south and north\"; e1 worker 2026-11-07): Between Hills 556, the valley floor west of 555, has the same hill on its north as 555 (line mapedit194-grove-hill-north, HS.604); its words: \"This valley floor is draped with dense green shrubbery\". Undo: delete this line from sides_hand.json"
   },
+  "rivendell-soft-valley-1225": {
+   "kind": "slope",
+   "sides": [
+    "119699 south",
+    "7487 north"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.733 / MAPEDIT.1367 (the user, 2026-12-25: \"Right now its one full cliff sides drop. It should be something softer. ... the drop from high moors to the valley shouldn't be as dramatic as now.\"): the south side of High Moor 119699 and the north side of High Moors 7487 are the land falling to the valley, a grass slope, not a cliff, a hedge or a mound with scrub (the rooms: \"A deep fall blocks your way southward\", \"A sheer precipice opens a few steps to the north, but there is no way to climb down it\"); the two rooms lowered by HS.60 and HS.65, no wall on those sides in layout_hand.json. Undo: drop this line."
+  },
   "mapedit660-lost-trail-plateau": {
    "kind": "slope",
    "sides": [
@@ -731,6 +740,29 @@
    ],
    "origin": "hand",
    "evidence": "98679: \"The way further south is blocked by a grey wall of fine set stones and to the east and west long rows of dense planted hazel bushes form impassable hedges.\" Hand line instead of a rule, FIX.1660, 2026-12-24, decided by the Bugfixing session."
+  },
+  "tom-garden-hedge-1528": {
+   "kind": "hedge",
+   "sides": [
+    "3273 north",
+    "3273 west",
+    "17336 east",
+    "17336 west",
+    "3274 east",
+    "17334 east",
+    "17333 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: the flower garden goes inside the house's instance): the garden's outer sides are a hedge; the ways out (the gate north of 3274, 17333 south and west) stay open. Undo: drop this line"
+  },
+  "tom-garden-fence-1528": {
+   "kind": "fence",
+   "sides": [
+    "3267 south",
+    "3268 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: the whole place becomes one instance): the post-and-rail fence of the garden gate runs along the lot's front, the two cells 3267 and 3268 south, from corner to corner; the gate stands in it on 3268 south. Undo: drop this line"
   },
   "mapedit589-greenway-120416-east": {
    "kind": "cliff",

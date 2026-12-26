@@ -31,6 +31,7 @@ class TabView:
 	var paragraphs: PackedInt32Array = []
 	var total: int = 0
 	var edited: bool = false
+	var last_replaced: bool = false
 
 	func _init(shown_in: RichTextLabel = null) -> void:
 		if shown_in != null:
@@ -602,16 +603,16 @@ func write_viewed(title: String, text: String) -> void:
 	var note: String = "· viewed: %s (whole in the Transcript)" % title
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
-func write_reply(text: String, color: String = "") -> void:
+func write_reply(text: String, color: String = "", bold: bool = false) -> void:
 	write_notice(text, color)
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
-		"tags": ["client"]})
+		"tags": ["client"]}, bold)
 
-func write_status(words: String, color: String = "") -> void:
+func write_status(words: String, color: String = "", bold: bool = false) -> void:
 	if words.is_empty():
 		return
 	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
-		"tags": ["client"]})
+		"tags": ["client"]}, bold)
 
 func echo(text: String, color: String = "") -> void:
 	line_shown.emit(text)
@@ -666,8 +667,8 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	else:
 		write_highlighted(tab, text, style)
 
-func write_log_note(text: String, color: String = "", entry: Dictionary = {}) -> void:
-	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim")), entry)
+func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
+	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
 signal auto_filter_changed
@@ -739,7 +740,9 @@ func write_log(line: String, entry: Dictionary) -> void:
 		if not _log_all.is_empty():
 			_log_all[_log_all.size() - 1]["line"] = collapsed
 			_log_all[_log_all.size() - 1]["time"] = time
-		_views["log"].written = false
+		var log_view: TabView = _views["log"]
+		if log_view.written and log_view.to >= _store["log"].dropped + _store["log"].size():
+			log_view.last_replaced = true
 		if channel == "log":
 			queue_render()
 		return
@@ -774,6 +777,7 @@ func refilter_log() -> void:
 			log_entries.append(kept["entry"])
 	_store["log"].replace(lines, times, kinds)
 	_views["log"].written = false
+	_views["log"].last_replaced = false
 	if channel == "log":
 		render()
 
@@ -967,21 +971,23 @@ func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
 	elif not line.is_empty():
 		append_to(tab, line)
 
-func write_to(tab: String, text: String, color: String = "") -> void:
+func write_to(tab: String, text: String, color: String = "", bold: bool = false) -> void:
 	if not _store.has(tab):
 		return
-	var line: String = sorted_line(text, color)
+	var line: String = sorted_line(text, color, bold)
 	if tab == "log":
 		write_log(line, {})
 	elif not line.is_empty():
 		append_to(tab, line)
 
-func sorted_line(text: String, color: String = "") -> String:
+func sorted_line(text: String, color: String = "", bold: bool = false) -> String:
 	var trimmed: String = AnsiText.trim(text.replace("\r", ""))
 	if trimmed.is_empty():
 		return ""
 	_sorted_ansi.reset()
 	var line: String = _sorted_ansi.to_bbcode(trimmed)
+	if bold:
+		line = "[b]%s[/b]" % line
 	return "[color=%s]%s[/color]" % [color, line] if not color.is_empty() else line
 
 func highlighted_line(text: String, style: Dictionary) -> String:
@@ -1103,6 +1109,7 @@ func render_all(view: TabView) -> void:
 		view.label.text = ""
 	view.label.text = body
 	view.edited = false
+	view.last_replaced = false
 	view.written = true
 	view.from = _store[channel].dropped
 	view.to = view.from + lines.size()
@@ -1140,6 +1147,17 @@ func render_new(view: TabView) -> bool:
 		var continued: String = store.line_at(view.to - first) if add > 0 else pending
 		if not continued.begins_with(view.pending):
 			return false
+	if view.last_replaced:
+		if open or shown - drop <= 1 or keep:
+			return false
+		var tail: int = view.paragraphs[view.paragraphs.size() - 1]
+		for _index: int in tail:
+			label.remove_paragraph(label.get_paragraph_count() - 1, true)
+		view.paragraphs.resize(view.paragraphs.size() - 1)
+		view.total -= tail
+		view.to -= 1
+		view.last_replaced = false
+		view.edited = true
 	var text: String = ""
 	for index: int in range(view.to - first, line_count):
 		var line: String = store.line_at(index)
@@ -1190,6 +1208,9 @@ func mark_unread(tab: String, unread: bool) -> void:
 
 func lines_of(tab: String) -> PackedStringArray:
 	return _store[tab].lines if _store.has(tab) else PackedStringArray()
+
+func edited_of(tab: String) -> bool:
+	return _views.has(tab) and _views[tab].edited
 
 func set_expanded(on: bool) -> void:
 	if expanded == on:

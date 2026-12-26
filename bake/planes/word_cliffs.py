@@ -46,7 +46,7 @@ import numpy as np
 
 from bake.inputs.spaces import cells_mask
 from bake.land import aloft_deck
-from bake.planes import massifs as ms
+from bake.planes import blade_census, massifs as ms
 from bake.planes.walked_surface import surface_of, water_surface  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
@@ -77,7 +77,7 @@ EASE = 4                    # points over which walks and water ease into the la
 WALK_SHARE = 0.02           # the share of the held strip's middle a walk or water may take; more, and the side is skipped (a road
                             # running beyond the wall would be notched into fins)
 CUT_SIDE_SHARE = 0.5        # the share of the side's middle edges cut for its letter to become C
-BLADE_DROP, BLADE_WIDTH = 4.0, 2   # shape_checks.blade_points(): a side whose land makes a new blade point in its window is skipped
+BLADE_DROP, BLADE_WIDTH = blade_census.BLADE_DROP, 2
 GRID_KEEP = 1.5             # points either side of the straight line between two walked rooms' middles kept (shape_checks'
                             # grid_walked_cliffs walks it, not the walk's tube)
 FIN_GAP = 6.0               # units between the foot line and a room's stand area beyond, at the least, for a wall to stand as a fin

@@ -1,4 +1,4 @@
-# tier: fast
+# tier: map
 extends "res://tests/test_support.gd"
 
 const Census = preload("res://tools/warm_kinds_census.gd")
@@ -13,9 +13,15 @@ func _initialize() -> void:
 
 func run() -> void:
 	fixture = test_path("warm_kinds_fixture")
+	var baked: String = BakeFolder.folder().path_join(SidePieces.FILE)
+	check(FileAccess.file_exists(baked), "the side pieces whose kinds the side kits answer are baked: %s" % baked)
 	var census := Census.new()
 	var text: String = census.held_set(root, Census.shipped_of(Census.WALK), Census.walks_shipped())
-	check(FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) == text,
+	print("warm_kinds_smoke: parts %s" % census.timing_summary())
+	var shipped: String = FileAccess.get_file_as_string(ShaderWarmup.SHIPPED)
+	if shipped != text:
+		report_diff(shipped, text)
+	check(shipped == text,
 		"data/render/warm_kinds.json is what the figures, catalogues and owners give (%s): else run tools/warm_kinds.sh and commit it" % census.counts())
 	check(census.dropped.is_empty(), "every held kind can be made: %s" % ", ".join(census.dropped))
 	check(census.needs_dropped.is_empty(), "every need names a shader: %s" % ", ".join(census.needs_dropped))
@@ -44,6 +50,25 @@ func run() -> void:
 	looks_and_worn()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
+
+
+func report_diff(shipped: String, generated: String) -> void:
+	var old_set: Dictionary[String, bool] = {}
+	for line: String in shipped.split("\n"):
+		old_set[line] = true
+	var new_set: Dictionary[String, bool] = {}
+	for line: String in generated.split("\n"):
+		new_set[line] = true
+	var shown: int = 0
+	for line: String in old_set:
+		if not new_set.has(line) and shown < 10:
+			print("warm_kinds_smoke: MISSING ", line.strip_edges())
+			shown += 1
+	shown = 0
+	for line: String in new_set:
+		if not old_set.has(line) and shown < 10:
+			print("warm_kinds_smoke: EXTRA ", line.strip_edges())
+			shown += 1
 
 
 func fade_follows_every_source() -> void:
@@ -83,7 +108,8 @@ func walks_expire() -> void:
 			and not Census.unseen_too_long(by_id[ShaderWarmup.kind_id(stays)], walk) and int(by_id[ShaderWarmup.kind_id(stays)]["w"]) == walk,
 			"a walk kind unseen in %d walks %s, one seen stays" % [unseen, "leaves" if unseen >= Census.UNSEEN_MOST else "stays"])
 	var census := Census.new()
-	var text: String = census.held_set(root, held, 1 + Census.UNSEEN_MOST)
+	census.take_walked(held, 1 + Census.UNSEEN_MOST)
+	var text: String = census.document()
 	check(census.expired.has(ShaderWarmup.kind_id(leaves)) and not census.found.has(ShaderWarmup.kind_id(leaves))
 		and text.contains("\"walks\": %d," % (1 + Census.UNSEEN_MOST)), "the held set leaves it out and counts the walks")
 

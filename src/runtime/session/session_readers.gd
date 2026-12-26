@@ -27,6 +27,7 @@ var char_sheet: CharSheet = null
 var char_modes: CharModes = null
 var skills: KnownSkills = null
 var group: GroupState = null
+var pk_switch: PkSwitch = null
 var avatar_state: AvatarState = null
 var char_moments: CharMoments = null
 var world_clock: WorldClock = null
@@ -96,6 +97,8 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.char_modes = CharModes.new()
 	readers.skills = KnownSkills.new()
 	readers.group = GroupState.new()
+	readers.pk_switch = PkSwitch.new()
+	readers.pk_switch.watch(vitals, readers.room_chars)
 	readers.avatar_state = AvatarState.new()
 	readers.avatar_state.watch(vitals, readers.group, readers.room_chars)
 	readers.world_clock = WorldClock.new()
@@ -159,6 +162,8 @@ func forget(reason: String) -> void:
 		skills.forget(reason)
 	if group != null:
 		group.clear()
+	if pk_switch != null:
+		pk_switch.forget()
 	if world_clock != null and reason == LINK_DOWN:
 		world_clock.clear()
 	if weather != null:

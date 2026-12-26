@@ -154,6 +154,32 @@ class AcrossAFrame(unittest.TestCase):
         self.assertIn("3", boundary.across_side(self.step(), "1", SIDE["east"]))
 
 
+WOOD_CITY = {"1": ("CITY", "Northern Wall"), "2": ("CITY", "The Shimmering Fountain"), "3": ("CITY", "The Gate of the City"), "4": ("FOREST", "Golden Forest"),
+         "5": ("FOREST", "Golden Forest"), "6": ("FOREST", "Golden Forest"), "7": ("FOREST", "Golden Forest")}
+
+
+class CityInAWood(unittest.TestCase):
+    def step(self, wood):
+        step = step_of({rid: {} for rid in WOOD_CITY}, spaces={rid: "space:city" for rid in WOOD_CITY})
+        for rid, (terrain, name) in WOOD_CITY.items():
+            step.catalogue.rooms[rid]["fields"]["terrain"] = [terrain if wood else "CITY"]
+            step.catalogue.rooms[rid]["name"] = name
+        return edges.Step(step.catalogue, step.overlay, step.people, step.layout)
+
+    def closure(self, rid, wood=True):
+        step = self.step(wood)
+        step.prepare()
+        return accents.closure(step, rid, SIDE["north"])
+
+    def test_a_lawn_of_a_city_in_a_wood_says_why_its_side_is_open(self):
+        for rid in ("1", "2"):
+            self.assertEqual({key: self.closure(rid)[key] for key in ("kind", "open_by")}, {"kind": "none", "open_by": "lawn"}, rid)
+
+    def test_a_built_room_of_it_and_a_city_with_no_wood_keep_their_wall(self):
+        self.assertNotEqual(self.closure("3")["kind"], "none")
+        self.assertNotEqual(self.closure("1", wood=False)["kind"], "none")
+
+
 class RaisedFace(unittest.TestCase):
     def side(self, raised, has_elevation):
         step = step_of({"1": {}})

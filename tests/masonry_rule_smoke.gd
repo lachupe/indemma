@@ -125,6 +125,28 @@ func check_drawer() -> void:
 		check(CaveRule.default_family("TUNNEL", sky, true) == "natural", "A tunnel up a tree defaults to natural masonry: " + sky)
 	check(drawn("mannish", "INDOORS", "A Flet", "roofed", false, "worked", "", "", true) == "built", "A house up a tree stays a house")
 	check(drawn("", "FOREST", "On top of the Highest Tree", "open", false, "worked", "", "", true) == "built", "A wood up a tree is no hollow")
+	check(drawn("", "INDOORS", "Narrow Opening", "underground", false, "natural", "The mining has broken through into another cavern with stalagmites.") == "natural",
+		"An underground kitless indoor room of natural rock whose words say cavern goes to the shell")
+	check(drawn("", "INDOORS", "Old Pass", "underground", false, "natural", "Guided only by the thick granite walls.") == "natural",
+		"An underground kitless indoor room of natural rock whose words say granite walls goes to the shell")
+	check(drawn("", "INDOORS", "Underground Stream", "underground", false, "natural", "A cold underground stream flows past.") == "natural",
+		"An underground kitless indoor room of natural rock with an underground stream goes to the shell")
+	check(drawn("", "INDOORS", "A Small Ledge", "underground", false, "natural", "It widens out ahead.") == "natural",
+		"An underground kitless indoor ledge of natural rock goes to the shell")
+	check(drawn("", "INDOORS", "Dusty Cellar", "underground", false, "natural", "Old shelves line the cellar walls.") == "built",
+		"An underground cellar with no cave words stays built")
+	check(drawn("", "INDOORS", "Temple Hall", "underground", false, "natural", "Smooth pillars line the sanctuary.") == "built",
+		"An underground temple or built hall with no cave words stays built")
+	check(drawn("", "INDOORS", "Stairway", "underground", false, "natural", "The way south was sealed by a cave-in.") == "built",
+		"A cave-in is not a cave")
+	check(drawn("", "INDOORS", "A Cozy Hut", "roofed", false, "natural", "Built near a cavern.") == "built",
+		"A roofed indoor room is not turned into a cave by its words")
+	check(drawn("", "INDOORS", "Barracks", "underground", false, "worked", "Built beside a cave.") == "built",
+		"A worked indoor room is not turned into a cave by its words")
+	check(drawn("orcish_hewn", "CITY", "Cobwebbed Tunnel", "underground", true, "worked") == "rough",
+		"An underground city tunnel cut in rock goes to the shell")
+	check(drawn("dwarven", "CITY", "Broad Tunnel", "underground", false, "worked") == "built",
+		"An underground city room of worked masonry stays built")
 
 ## FIX.816: rock cut by hand in a tunnel or a cavern (cut_in_rock(); decided by Fable, 2026-12-03, call B).
 func check_cut_in_rock() -> void:

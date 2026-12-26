@@ -1,0 +1,469 @@
+{
+ "name": "nether-route",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:112162",
+   "frame": "space:nether-route",
+   "at": [
+    603.0,
+    -58.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fungal Cavern (112162), its words: \"numerous shrubs are visible outside the cavern entrance to the east\", Lumbering Oaks (112161): \"The undergrowth has been flattened and trampled in the western part of the forest, at the feet of steep cliffs\". today x 610.5 y -60.5 1x1 storey -2 floor 0; after x 602.5 y -58.5 1x1 storey -2 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112166",
+   "frame": "space:nether-route",
+   "at": [
+    603.0,
+    -58.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Cavernous Slope (112166), moved with the hold behind the Fungal Cavern. today x 610.5 y -60.5 1x1 storey -3 floor 0; after x 602.5 y -58.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112167",
+   "frame": "space:nether-route",
+   "at": [
+    603.0,
+    -58.0,
+    -5
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Nether Route (112167), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 610.5 y -60.5 1x1 storey -4 floor 0; after x 602.5 y -58.5 1x1 storey -5 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112168",
+   "frame": "space:nether-route",
+   "at": [
+    602.0,
+    -58.0,
+    -5
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Nether Route (112168), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 609.5 y -60.5 1x1 storey -4 floor 0; after x 601.5 y -58.5 1x1 storey -5 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112169",
+   "frame": "space:nether-route",
+   "at": [
+    604.0,
+    -58.0,
+    -5
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Nether Route (112169), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 611.5 y -60.5 1x1 storey -4 floor 0; after x 603.5 y -58.5 1x1 storey -5 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112170",
+   "frame": "space:nether-route",
+   "at": [
+    602.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Narrow Crawlspace (112170), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 609.5 y -60.5 1x1 storey -3 floor 0; after x 601.5 y -58.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112171",
+   "frame": "space:nether-route",
+   "at": [
+    601.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Narrow Crawlspace (112171), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 608.5 y -60.5 1x1 storey -3 floor 0; after x 600.5 y -58.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112172",
+   "frame": "space:nether-route",
+   "at": [
+    601.0,
+    -58.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Narrow Crawlspace (112172), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 608.5 y -60.5 1x1 storey -2 floor 0; after x 600.5 y -58.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112173",
+   "frame": "space:nether-route",
+   "at": [
+    601.0,
+    -57.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fissured Cavern (112173), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 608.5 y -59.5 1x1 storey -2 floor 0; after x 600.5 y -57.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112174",
+   "frame": "space:nether-route",
+   "at": [
+    605.0,
+    -58.0,
+    -5
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Nether Route (112174), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 612.5 y -60.5 1x1 storey -4 floor 0; after x 604.5 y -58.5 1x1 storey -5 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112175",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -58.0,
+    -5
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Nether Route (112175), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 613.5 y -60.5 1x1 storey -4 floor 0; after x 605.5 y -58.5 1x1 storey -5 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112176",
+   "frame": "space:nether-route",
+   "at": [
+    607.0,
+    -58.0,
+    -5
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Austere Chamber (112176), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 614.5 y -60.5 1x1 storey -4 floor 0; after x 606.5 y -58.5 1x1 storey -5 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112177",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -57.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Atop a Narrow Set of Stairs (112177), its words: Nether Route (112175): \"It is interrupted only by a narrow opening in its northern wall where a steep set of stairs ascends to a higher level of these caves.\". today x 614.5 y -57.5 1x1 storey -3 floor 0; after x 605.5 y -57.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112178",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -56.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Underground Crossway (112178), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor, and two cells south so that the stair stands north of the Nether Route. today x 614.5 y -56.5 1x1 storey -3 floor 0; after x 605.5 y -56.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112179",
+   "frame": "space:nether-route",
+   "at": [
+    607.0,
+    -56.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Orkish Sleeping Quarters (112179), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor, and two cells south so that the stair stands north of the Nether Route. today x 615.5 y -56.5 1x1 storey -3 floor 0; after x 606.5 y -56.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112180",
+   "frame": "space:nether-route",
+   "at": [
+    605.0,
+    -56.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Crate-filled Storeroom (112180), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor, and two cells south so that the stair stands north of the Nether Route. today x 613.5 y -56.5 1x1 storey -3 floor 0; after x 604.5 y -56.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112181",
+   "frame": "space:nether-route",
+   "at": [
+    605.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Irregular, Malodorous Corridor (112181), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 612.5 y -60.5 1x1 storey -3 floor 0; after x 604.5 y -58.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112182",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Irregular, Malodorous Corridor (112182), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 613.5 y -60.5 1x1 storey -3 floor 0; after x 605.5 y -58.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112183",
+   "frame": "space:nether-route",
+   "at": [
+    607.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Irregular, Malodorous Corridor (112183), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 614.5 y -60.5 1x1 storey -3 floor 0; after x 606.5 y -58.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112184",
+   "frame": "space:nether-route",
+   "at": [
+    604.0,
+    -58.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Irregular, Malodorous Corridor (112184), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 611.5 y -60.5 1x1 storey -3 floor 0; after x 603.5 y -58.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112185",
+   "frame": "space:nether-route",
+   "at": [
+    604.25,
+    -58.0,
+    -3
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Bat Trainer's Cave (112185), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor and not in it. today x 612 y -60.5 0.5x1 storey -2 floor 0; after x 604 y -58.5 0.5x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112186",
+   "frame": "space:nether-route",
+   "at": [
+    604.0,
+    -59.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Spacious Cage (112186), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 611.5 y -61.5 1x1 storey -2 floor 0; after x 603.5 y -59.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112187",
+   "frame": "space:nether-route",
+   "at": [
+    607.0,
+    -59.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Wolf Cage (112187), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 614.5 y -61.5 1x1 storey -3 floor 0; after x 606.5 y -59.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112188",
+   "frame": "space:nether-route",
+   "at": [
+    605.0,
+    -59.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Warg Training Ground (112188), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 612.5 y -61.5 1x1 storey -3 floor 0; after x 604.5 y -59.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112189",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -59.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Wolf Cage (112189), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 613.5 y -61.5 1x1 storey -3 floor 0; after x 605.5 y -59.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112190",
+   "frame": "space:nether-route",
+   "at": [
+    602.0,
+    -57.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fissured Cavern (112190), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 609.5 y -59.5 1x1 storey -2 floor 0; after x 601.5 y -57.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112191",
+   "frame": "space:nether-route",
+   "at": [
+    600.0,
+    -57.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fissured Cavern (112191), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 607.5 y -59.5 1x1 storey -2 floor 0; after x 599.5 y -57.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112192",
+   "frame": "space:nether-route",
+   "at": [
+    601.0,
+    -56.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fissured Cavern (112192), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 608.5 y -58.5 1x1 storey -2 floor 0; after x 600.5 y -56.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112193",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -56.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Massive Wooden Gate (112193), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor, and two cells south so that the stair stands north of the Nether Route. today x 614.5 y -56.5 1x1 storey -2 floor 0; after x 605.5 y -56.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112194",
+   "frame": "space:nether-route",
+   "at": [
+    607.0,
+    -56.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Guard Room (112194), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor, and two cells south so that the stair stands north of the Nether Route. today x 615.5 y -56.5 1x1 storey -2 floor 0; after x 606.5 y -56.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112195",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -55.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Dark Tunnel at a Gate (112195), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor, and two cells south so that the stair stands north of the Nether Route. today x 614.5 y -55.5 1x1 storey -2 floor 0; after x 605.5 y -55.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112196",
+   "frame": "space:nether-route",
+   "at": [
+    606.0,
+    -55.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Dark Tunnel (112196), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor, and two cells south so that the stair stands north of the Nether Route. today x 614.5 y -55.5 1x1 storey -1 floor 0; after x 605.5 y -55.5 1x1 storey -2 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:112365",
+   "frame": "space:nether-route",
+   "at": [
+    605.0,
+    -57.0,
+    -4
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Hidden Guardpost (112365), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 612.5 y -59.5 1x1 storey -3 floor 0; after x 604.5 y -57.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ],
+ "watch": []
+}
