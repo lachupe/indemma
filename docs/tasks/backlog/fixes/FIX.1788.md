@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Behind a water bank the land rises without an upright step over the face step; no shards or needles.
+- The 17 sides are measured again on the nb1226/nr1614 world, and every side with the same cause is cured by one rule.
 
 ## Validation
 

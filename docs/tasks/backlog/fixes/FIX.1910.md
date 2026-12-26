@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A house plot in a hill is not seen as a pit: the ground meets the house's margin and eases into the slope (ADR 0146).
+- Every plot below the land round it is counted, before and after.
 
 ## Validation
 
