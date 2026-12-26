@@ -10,6 +10,7 @@ verification: {}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tools/facts.py check; tests/test_fact_owners.py; the feature probe (tools/feature_probe.gd --at=feature_warm)"
 deep_check: "Mobile: switching anti-aliasing in the graphics dialog shows no pipeline compile after the switch shows (the PERF.18 counter once it exists)"
+review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "e4ee93581431", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "anti-aliasing and debanding switches: 0 pipelines on Mobile and Forward+; the next start was cold after a change, now warm", "source": "storage/topics/shaders-1221/200-207-review.md", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
 ---
 
 # PERF.207 — Screen-space anti-aliasing and debanding switch through FeatureGroups, compiled before they show
@@ -60,3 +61,15 @@ Depends on: PERF.216
 ## Note 2026-12-26
 
 Acceptance line 1 replaced 2026-12-26 by the Shaders track lead, after measuring (tools/feature_probe.gd, Mobile and Forward+, each way; logs storage/topics/shaders-1221/probe-200.log, probe-200b.log): anti-aliasing and debanding compile no pipeline of the drawn kinds, so they switch at once and AntiAliasing stays an allowed owner. SMAA's own first frame takes 63 to 76 ms, once: accepted. New: changing them no longer makes the next start cold (they left the warm-up's stamp).
+
+## Independent review 2026-12-26 · e4ee93581431 · independent reviewer (fresh context)
+
+- reviewer: independent reviewer (fresh context)
+- model: opus
+- day: 2026-12-26
+- sha: e4ee93581431
+- verdict: land
+- check: shader_warmup_smoke
+- measured: anti-aliasing and debanding switches: 0 pipelines on Mobile and Forward+; the next start was cold after a change, now warm
+- source: storage/topics/shaders-1221/200-207-review.md
+- recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
