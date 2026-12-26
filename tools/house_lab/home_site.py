@@ -43,6 +43,19 @@ class World:
     route: Callable[[float, float], float]
     pieces: list[tuple[str, float, float, float]] = field(default_factory=list)
     homes: dict[str, list] = field(default_factory=dict)
+    local_frames: dict[str, str] = field(default_factory=dict)
+
+    @classmethod
+    def from_spaces(cls, ground: Callable[[float, float], float], route: Callable[[float, float], float],
+                    pieces: list[tuple[str, float, float, float]], spaces: dict[str, dict]) -> World:
+        local_frames = {key: held["parent"] for key, held in spaces.items() if held.get("parent")}
+        standing = {key: row_of(held["front_fit"]["at"], held["front_fit"]["size"], held["land"]) for key, held in spaces.items()
+                    if key not in local_frames and held.get("front_fit") and held.get("display") == "portal"}
+        return cls(ground, route, pieces, standing, local_frames)
+
+    def frame_problem(self, space: str) -> str:
+        frame = self.local_frames.get(space)
+        return f"site is in local frame {frame}; world land cannot measure it" if frame else ""
 
 
 @dataclass(frozen=True)
@@ -73,6 +86,8 @@ def grid(low: float, high: float, step: float = 0.5) -> np.ndarray:
 
 
 def open_sides(site: Site, look: homes.Look, world: World) -> tuple[str, ...]:
+    if found := world.frame_problem(site.space):
+        raise ValueError(f"{site.space}: {found}")
     row = site.row(look)
     rows, facing = world.homes | {site.space: row}, open_air.SIDES.index(site.side)
     land = open_air.grounds({site.space: row}, lambda east, north: (False, world.ground(east * CELL_UNITS, north * CELL_UNITS)))
@@ -86,6 +101,8 @@ def open_sides(site: Site, look: homes.Look, world: World) -> tuple[str, ...]:
 
 
 def problem(site: Site, look: homes.Look, world: World) -> str:
+    if found := world.frame_problem(site.space):
+        return found
     wide, deep = body_of(look)
     low, high = -look.shift - wide / 2, -look.shift + wide / 2
     over = (EAVE, VERGE) if look.front == "long" else (VERGE, EAVE)
@@ -114,6 +131,8 @@ def problem(site: Site, look: homes.Look, world: World) -> str:
 
 
 def porch_problem(site: Site, world: World) -> str:
+    if found := world.frame_problem(site.space):
+        return found
     half, reach = PORCH
     for out in grid(0.0, reach):
         if world.ground(*site.spot(0.0, out)) - site.land > DOORSTEP:
@@ -172,6 +191,4 @@ def read(folder: Path, spaces: dict[str, dict]) -> World:
 
     land = np.flatnonzero(at["frame"] == 0)
     pieces = [(head["meshes"][rows["mesh"][i]], float(at["x"][i]), float(at["y"][i]), rows["w"][i] / 200.0) for i in land]
-    standing = {key: row_of(held["front_fit"]["at"], held["front_fit"]["size"], held["land"]) for key, held in spaces.items()
-                if held.get("front_fit") and held.get("display") == "portal"}
-    return World(ground, route, pieces, standing)
+    return World.from_spaces(ground, route, pieces, spaces)

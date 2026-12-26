@@ -82,6 +82,23 @@ class HomeSiteTest(unittest.TestCase):
             bank = self.world(site, ground=lambda along, out: 5.0 if along > self.look.length / 2 else 0.0)
             self.assertEqual(home_site.open_sides(site, self.look, bank), ("back", "left"))
 
+    def test_sites_in_a_local_frame_are_not_measured_against_world_ground(self):
+        site = site_at("west")
+
+        def world_only(x: float, y: float) -> float:
+            self.fail("a local site sampled the world raster")
+
+        portal = {"front_fit": {"at": [10, 20], "size": [0.5, 0.5]}, "land": LAND, "display": "portal"}
+        spaces = {site.space: portal | {"parent": "local-yard"}, "world-home": portal | {"parent": ""}}
+        world = home_site.World.from_spaces(world_only, world_only, [], spaces)
+        self.assertEqual(list(world.homes), ["world-home"])
+        self.assertIn("local frame local-yard", home_site.problem(site, self.look, world))
+        self.assertIn("local frame local-yard", home_site.porch_problem(site, world))
+        with self.assertRaisesRegex(ValueError, "local frame local-yard"):
+            home_site.chosen(site, "cottage", "", world)
+        with self.assertRaisesRegex(ValueError, "local frame local-yard"):
+            home_site.open_sides(site, self.look, world)
+
 
 if __name__ == "__main__":
     unittest.main()
