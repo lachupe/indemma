@@ -90,8 +90,8 @@ ELVEN_ROOFS = ("white_tile",)
 ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
-SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make")
-RAIL_MAKES = ("rivendell_rail", "havens_rail")
+SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps")
+RAIL_MAKES = ("rivendell_rail", "havens_rail", "rivendell_wood_rail")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -843,6 +843,12 @@ def valid_side_kinds(value):
             return False
         if ("make" in entry) != (entry["kind"] == "railing") or ("make" in entry and not among(entry["make"], RAIL_MAKES)):
             return False
+        if "end_gaps" in entry:
+            gaps = entry["end_gaps"]
+            ends = ("west", "east") if side in ("north", "south") else ("south", "north")
+            if entry["kind"] != "railing" or not isinstance(gaps, dict) or not gaps or any(
+                    end not in ends or not finite_number(width) or width <= 0.0 for end, width in gaps.items()):
+                return False
         if not isinstance(entry.get("evidence", ""), str):
             return False
     return True

@@ -11,7 +11,7 @@ from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts.catalogue import SIDES
-from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.room_facts.layout import GRID_SIZE, WORLD
 from bake.room_rules.side_records import boundary, geometry, split_way
 
 PARAPET_LOW = 1.6
@@ -37,7 +37,7 @@ NARROW_TERRAINS = ["CAVERN", "TUNNEL"]
 STANDS = "stands"
 OWNERS = (("hand", "hand"), ("rock", "cave"), ("walled", "building"), ("says", "stated"))
 WORN = ("family", "hewn", "kit", "look", "tint", "walls", "culture", "palette", "saturation")
-LOWERED = ("low", "crest")
+LOWERED = ("low", "crest", "crest_gaps")
 
 
 def pack_has(pack, piece):
@@ -175,6 +175,19 @@ def crest_of(step, rid, side, face, placed, open_side, beside):
     return "", 0.0
 
 
+def crest_gaps(layout, rid, side, patch):
+    if not p.hand_rail(patch, side):
+        return []
+    gaps = patch["side_kinds"][SIDES[side]].get("end_gaps", {})
+    if not gaps:
+        return []
+    low, high = map(float, geometry.side_span(geometry.piece_rect(layout, rid), side))
+    if sum(gaps.values()) >= (high - low) * GRID_SIZE:
+        raise ValueError(f"room {rid}: railing end gaps fill its {SIDES[side]} side")
+    return [[low, low + width / GRID_SIZE] if end in ("west", "south") else [high - width / GRID_SIZE, high]
+            for end, width in sorted(gaps.items())]
+
+
 def builds_its_own(step, rid):
     return p.walled_building(step, rid) and not p.in_rock(step, rid) and not p.natural_city(step, rid)
 
@@ -234,6 +247,9 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
         if crest:
             face["low"] = low
             face["crest"] = crest
+            gaps = crest_gaps(layout, rid, side, patch)
+            if gaps:
+                face["crest_gaps"] = gaps
         elif p.hand_parapet(step.resolve(rid), side) or p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
             face["low"] = PARAPET_LOW
     return face

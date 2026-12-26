@@ -116,6 +116,7 @@ ELVEN_LOW = "elven_low"
 CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
           "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
           "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
+          "rivendell_wood_rail": ("../house_parts/rivendell/wooden-balustrade-run", 1.0, 1.0),
           ELVEN_LOW: ("low_walls/low-wall-elven", 1.0, 1.0)}
 RAILS = frozenset(CRESTS) - {"earth"}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
@@ -397,6 +398,8 @@ def record(world, e):
                 faces[k][name] = f[name]
         if f.get("crest") in CRESTS:
             faces[k]["crest"] = f["crest"]
+            if f.get("crest_gaps"):
+                faces[k]["crest_gaps"] = f["crest_gaps"]
     faces = slabbed(world, e, faces)
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
     for k, o in (("b", "a"), ("a", "b")):
@@ -968,7 +971,7 @@ def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
     crest = next((f["crest"] for f in faces.values() if f.get("crest")), "")
     if crest:
         file, high, _ = CRESTS[crest]
-        return run(P, g, file, high, look, yaw, ground, gaps, "crest", faces)
+        return run(P, g, file, high, look, yaw, ground, list(gaps) + crest_gaps(g, faces), "crest", faces)
     from bake.side_pieces import side_frames as sf
     mesh = mesh_name(file_of(WALL, faces["a"], g.key, "a", 0)) + ":box"
     out = []
@@ -976,6 +979,18 @@ def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
         lows = ground_sides(g, ground, (lo + hi) / 2.0, (hi - lo) / 2.0, faces)
         out.append(piece(P, g, mesh, PLAIN, (lo + hi) / 2.0, lifted_in(lows), hi - lo, low + PARAPET_SINK, yaw, look, 1, max(lows[:2]) - PARAPET_SINK, True, sf.PLANK_WALL[0]))
     return out
+
+
+def crest_gaps(g, faces):
+    origin, direction = (g.px, g.dx) if abs(g.dx) > abs(g.dy) else (g.py, g.dy)
+    held = []
+    for face in faces.values():
+        for start, end in face.get("crest_gaps", ()):
+            low, high = sorted(((start * sc.CELL - origin) / direction, (end * sc.CELL - origin) / direction))
+            low, high = max(0.0, low), min(g.L, high)
+            if high > low:
+                held.append(((low + high) / 2.0, (high - low) / 2.0))
+    return held
 
 
 def spans_of(g, gaps):

@@ -165,7 +165,7 @@ const ELVEN_ROOFS: Array[String] = ["white_tile"]
 const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone", "unknown"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]
-const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail"]
+const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "rivendell_wood_rail"]
 const SIDE_HEIGHTS: Array[String] = ["low", "high"]
 const SIDE_ALONG: Array[String] = ["west half", "east half", "north half", "south half", "west end", "east end",
 	"north end", "south end"]
@@ -614,7 +614,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				if not side is String or not side in BOUNDARY_SIDES or not entry is Dictionary or not entry.get("kind") is String or not entry.get("kind") in SIDE_KINDS:
 					return false
 				for part: Variant in entry:
-					if not part in ["kind", "height", "evidence", "along", "gate", "cliff", "seen", "make"]:
+					if not part in ["kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps"]:
 						return false
 				if entry.has("height") and not finite_number(entry["height"]) and not (entry["height"] is String and entry["height"] in SIDE_HEIGHTS):
 					return false
@@ -628,6 +628,16 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 				if entry.has("make") != (entry.get("kind") == "railing") or (entry.has("make") and not (entry["make"] is String and entry["make"] in RAIL_MAKES)):
 					return false
+				if entry.has("end_gaps"):
+					var gaps: Variant = entry["end_gaps"]
+					if entry.get("kind") != "railing" or not gaps is Dictionary or (gaps as Dictionary).is_empty():
+						return false
+					for rail_end: Variant in gaps:
+						if not rail_end is String or not rail_end in BOUNDARY_SIDES or ((side in ["north", "south"]) == (rail_end in ["north", "south"])):
+							return false
+						var width: Variant = gaps[rail_end]
+						if not finite_number(width) or TypedRead.num_of(width) <= 0.0:
+							return false
 				if not entry.get("evidence", "") is String:
 					return false
 			return true

@@ -118,21 +118,43 @@
 			"room": "map:111194",
 			"frame": "space:the-path-over-the-bruinen",
 			"fields": {
-				"wall_kit": "rivendell_house",
+				"wall_kit": "rivendell_terrace",
 				"side_kinds": {
 					"south": {
 						"kind": "railing",
-						"make": "rivendell_rail",
-						"evidence": "FEAT.633 Summer Terrace. A rock wall runs along the northern edge. The carved wooden balustrade faces the valley on the closed south and west sides. Keep the east path and north door clear."
+						"make": "rivendell_wood_rail",
+						"evidence": "FEAT.633 Summer Terrace: carved wooden balustrade, interrupted in the southwestern corner for the stated valley view; leave the east path and north door clear. North wall is rock, floor planks, retain roof treatment.",
+						"end_gaps": {
+							"west": 1.6
+						}
 					},
 					"west": {
 						"kind": "railing",
-						"make": "rivendell_rail",
-						"evidence": "FEAT.633 Summer Terrace. A rock wall runs along the northern edge. The carved wooden balustrade faces the valley on the closed south and west sides. Keep the east path and north door clear."
+						"make": "rivendell_wood_rail",
+						"evidence": "FEAT.633 Summer Terrace: carved wooden balustrade, interrupted in the southwestern corner for the stated valley view; leave the east path and north door clear. North wall is rock, floor planks, retain roof treatment.",
+						"end_gaps": {
+							"south": 1.6
+						}
 					}
+				},
+				"materials": {
+					"culture": "elven",
+					"floor": "planks",
+					"roof": "timber",
+					"walls": "rough_stone",
+					"how": {
+						"culture": "implied",
+						"floor": "stated",
+						"roof": "desc",
+						"walls": "stated"
+					},
+					"evidence": "North wall: a rock wall runs along the northern edge of the terrace. Wooden boards form the floor; carved wooden balustrade on the south and west. FEAT.633."
+				},
+				"boundaries": {
+					"east": "none"
 				}
 			},
-			"evidence": "FEAT.633 Summer Terrace. A rock wall runs along the northern edge. The carved wooden balustrade faces the valley on the closed south and west sides. Keep the east path and north door clear."
+			"evidence": "FEAT.633 Summer Terrace: carved wooden balustrade, interrupted in the southwestern corner for the stated valley view; leave the east path and north door clear. North wall is rock, floor planks, retain roof treatment."
 		},
 		{
 			"room": "map:111195",

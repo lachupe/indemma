@@ -366,6 +366,62 @@
 				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
+		"rivendell_terrace": {
+			"dir": "elven_house",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "none",
+			"rail": "rivendell_wood_rail",
+			"files": {
+				"wall": "../house_parts/rivendell/bay-plain",
+				"wall_half": "../house_parts/rivendell/bay-half",
+				"wall_detail": "../house_parts/rivendell/bay-plain",
+				"corner": "../house_parts/rivendell/corner",
+				"gate": "../house_parts/rivendell/gate",
+				"gate_hewn": "../house_parts/elven/gate-wide",
+				"gate_open": "../house_parts/rivendell/gate",
+				"gate_carved": "../house_parts/rivendell/gate-carved"
+			},
+			"detail_share": 0,
+			"own_leaf": {
+				"file": "../house_parts/rivendell/door-leaf",
+				"size": [
+					0.82,
+					3.6,
+					0.12
+				],
+				"pair": true
+			},
+			"gate_leaves": {
+				"gate_hewn": {
+					"file": "../house_parts/elven/gate-wide-leaf",
+					"size": [
+						1.4,
+						3.6,
+						0.12
+					],
+					"pair": true,
+					"finishes": {
+						"bronze": [
+							0.62,
+							0.53,
+							0.4
+						],
+						"silver": [
+							0.8,
+							0.83,
+							0.86
+						]
+					}
+				}
+			},
+			"pillar_parts": {
+				"foot": "../house_parts/rivendell/pillar-foot",
+				"shaft": "../house_parts/rivendell/pillar-shaft",
+				"head": "../house_parts/rivendell/pillar-head"
+			}
+		},
 		"havens_wall": {
 			"dir": "elven_house",
 			"base": "worked",

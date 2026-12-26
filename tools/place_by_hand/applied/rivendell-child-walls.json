@@ -16,6 +16,8 @@
 "rooms map:110119 wall_kit",
 "rooms map:110148 wall_kit",
 "rooms map:111191 wall_kit",
+"rooms map:111194 boundaries",
+"rooms map:111194 materials",
 "rooms map:111194 side_kinds",
 "rooms map:111194 wall_kit",
 "rooms map:111195 wall_kit",
