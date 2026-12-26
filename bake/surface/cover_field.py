@@ -304,7 +304,7 @@ def natural(window, pe, ps, r_u, fade):
     raw_sum = np.sum(raw4, axis=0)
     for k in range(4):
         w = np.where(raw_sum > 0.0, raw4[k] / np.maximum(raw_sum, 1e-12), 0.0)
-        w = np.where((w >= 0.002) & (kind_of(base4[k][..., 0]) > 0), w, 0.0)
+        w = np.where((w >= 0.002) & ((kind_of(base4[k][..., 0]) > 0) | (acc4[k] != 0).any(-1)), w, 0.0)
         mix.cell_accents(acc4[k], w, np.full(count, k == 0), k)
     brought = np.rint(row[:, 6]).astype(np.int64)
     mix.accent(brought, np.where(pull > 0.0, pull * row[:, 7], 0.0), np.zeros(count, bool), 4 * cc.ACCENT_SLOTS)
@@ -491,7 +491,7 @@ def pack_file(tiles):
 
 
 def tiles_of(window):
-    rows, cols = np.nonzero(window.base[..., 0])
+    rows, cols = np.nonzero(window.base[..., 0] | window.accent.any(-1))
     found = set()
     for dx in (-REACH, 0, REACH):
         for ds in (-REACH, 0, REACH):
