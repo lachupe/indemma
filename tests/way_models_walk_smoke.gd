@@ -125,6 +125,11 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		if str(probed.get("dir", "")) == way["dir"]:
 			print("front face: %s %s %s drawer=%s kind=%s leaf=%s exit=%s secret=%s window=%s" % [room, pair[0], pair[1], probe.get("drawer"),
 				probe.get("kind"), TypedRead.dict(probe, "leaf").get("kind"), probed.get("exit"), probed.get("secret"), probed.get("window")])
+	var probed_pieces: SidePieces = SidePieces.of(BakedEdges.of(catalogue))
+	var probed_key: String = probed_pieces.key_of(BakedEdges.of(catalogue), room, side)
+	print("front piece: %s %s key=%s draws=%s middle=%s parts=%s" % [room, way["dir"], probed_key, probed_pieces.draws(probed_key),
+		probed_pieces.way_middle(layout, probed_key, room, side) if not probed_key.is_empty() else Vector3.INF,
+		probed_pieces.wall_parts(BakedEdges.of(catalogue), layout, room, side).slice(0, 12)])
 	if stood == "side":
 		return
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
