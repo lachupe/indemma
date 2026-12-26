@@ -76,3 +76,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: landing; bake; look at 1378, 1199 north, 14889 west, 101600 east
 - source: storage/topics/bugfixing-1224b/review-independent-1773.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics (1378 1199 116680 100982 118996 117186 12906 14889 101600): no pale straight-edged shard on the banks. The stored camera itself was not used.
