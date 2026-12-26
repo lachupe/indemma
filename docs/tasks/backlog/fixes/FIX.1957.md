@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-26
+
+Found while counting for FIX.1936 (1936-findings.md): of 1688 concealing faces 147 draw nothing new in their own room once found; 41 of them are drawn by the neighbour, 103 have no showing face opposite (not measured), these 3 by nobody. Owner: the model drawer.
