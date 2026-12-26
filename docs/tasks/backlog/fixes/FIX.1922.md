@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Wall pieces of this rubble kit that stand beside each other meet: no upright gap at 102075 north or at 9204 east (FIX.1669).
+- The class is counted over the whole map before and after, and a rule test holds it.
+- 37927 north: the doorway is open over its whole height, no wall of the higher room stands in its upper half (FIX.1669).
 
 ## Validation
 

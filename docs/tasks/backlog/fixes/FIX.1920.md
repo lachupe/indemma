@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 105226 north the house, its door leaf and the ground meet: no sky or far land shows under the walls.
+- All house fronts are counted whose leaf stands at another height than the house round it; the count after is 0 or each one is named with its reason.
+- way_models_walk_smoke or another test goes red on such a front.
 
 ## Validation
 
