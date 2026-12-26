@@ -27,6 +27,7 @@ func run() -> void:
 	a_held_up_batch_does_not_hold_the_step()
 	the_facts_are_made_while_pieces_are_still_to_make()
 	a_new_setting_in_mid_fill_makes_the_facts_again()
+	no_batch_starts_while_rooms_are_waiting()
 	a_find_while_a_batch_is_out_leaves_nothing_stale()
 	a_find_after_a_batch_is_made_leaves_nothing_stale()
 	a_first_visit_with_discovery_off_keeps_the_batch()
@@ -168,6 +169,26 @@ func the_facts_are_made_while_pieces_are_still_to_make() -> void:
 	run_out(fill)
 	check_eq(fill.closures_made, ROOMS, "every room's facts are made once")
 	prepared_as_on_demand(fill, map, "made beside the pieces")
+
+func no_batch_starts_while_rooms_are_waiting() -> void:
+	var map: MapCatalogue = corridor()
+	var fill: RoomFill = started(map)
+	fill.rooms_waiting = true
+	for _k: int in PIECES_WAITING:
+		fill._to_piece.append(func() -> void: pass)
+	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
+	while (fill.stage == RoomFill.READING or fill.pieces_made < PIECES_WAITING) and Time.get_ticks_msec() < deadline:
+		fill.step(Time.get_ticks_usec())
+		OS.delay_msec(1)
+	for _k: int in ROOMS:
+		fill.step(Time.get_ticks_usec() + SLICE_USEC)
+	check_eq(fill.pieces_made, PIECES_WAITING, "the pieces are made while rooms are waiting")
+	check_eq(fill.facts_batches, 0, "no batch of facts starts while rooms are waiting")
+	check(fill.stage != RoomFill.READY, "the fill is not ready before its facts are made")
+	fill.rooms_waiting = false
+	run_out(fill)
+	check_eq(fill.closures_made, ROOMS, "every room's facts are made once the rooms are there")
+	prepared_as_on_demand(fill, map, "made after the rooms")
 
 func a_new_setting_in_mid_fill_makes_the_facts_again() -> void:
 	var map: MapCatalogue = corridor()
