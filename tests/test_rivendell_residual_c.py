@@ -202,7 +202,7 @@ class RivendellResidualCTest(unittest.TestCase):
             self.assertAlmostEqual(row["width"], float(size[0]), delta=0.001)
             self.assertAlmostEqual(row["height"], float(size[1]), delta=0.001)
             self.assertAlmostEqual(row["depth"], float(size[2]), delta=0.001)
-            self.assertEqual(self.stand_ins[res_path], rivendell_residual_c.model_stand_in_row(path, shape))
+            self.assertEqual(self.stand_ins[res_path], rivendell_landmarks.model_stand_in_row(path, shape))
             if key == "rivendell_blue_room_table":
                 self.assertTrue(row.get("keep_emission") is True, key)
             else:

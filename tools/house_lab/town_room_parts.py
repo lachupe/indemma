@@ -11,7 +11,6 @@ import numpy as np
 
 from tools.house_lab import bree_stone_parts as bree
 from tools.house_lab.beorn_paint import painted_levels
-from bake.shared.grid import CELL_UNITS as CELL
 from tools.house_lab.log_parts import Shape, unit
 from tools.house_lab.town_finish_parts import RED, WOOL
 from tools.plant_levels import Model
