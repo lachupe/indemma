@@ -5,18 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1555"]
-owner: "people-menu"
+owner: "Person menu: nod, follow, friend marks, Thurn"
 request_id: "66f29501bb35287f47f46bab54163654"
 requested_at: "2026-12-26T22:08:51Z"
 verification: {"test": "smoke test"}
 topic_plan: "self"
 fast_check: "rented smoke tests"
 deep_check: "review and landing gate"
-implementers: ["64208652-83f0-4452-8229-dd427c229837", "people-menu"]
-stage: "in-progress"
-branch: "claude/feat-people-menu-1545-1547-1555-1556-caf994"
+implementers: ["64208652-83f0-4452-8229-dd427c229837", "Person menu: nod, follow, friend marks, Thurn", "people-menu"]
+stage: "handed-over"
+branch: "claude/feat-people-menu-1545-1547-1555-1556-caf994@b664df9a71"
 worktree: "feat-people-menu-1545-1547-1555-1556-caf994"
-assignment: {"session": "64208652-83f0-4452-8229-dd427c229837", "name": "people-menu", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-people-menu-1545-1547-1555-1556-caf994", "branch": "claude/feat-people-menu-1545-1547-1555-1556-caf994", "started": "2026-12-26T23:00:16Z"}
+stage_note: "ready for coordinator"
+assignment: {"session": "64208652-83f0-4452-8229-dd427c229837", "name": "Person menu: nod, follow, friend marks, Thurn", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-people-menu-1545-1547-1555-1556-caf994", "branch": "claude/feat-people-menu-1545-1547-1555-1556-caf994@b664df9a71", "started": "2026-12-26T23:17:02Z"}
 ---
 
 # FIX.1972 — Thurn is actually a dwarf, not a man
