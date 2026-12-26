@@ -73,6 +73,8 @@ func check_drawn(map: MapCatalogue) -> void:
 	engine.settings.set_value(SoundSettings.MUSIC_ON, false, false)
 	engine.music.tick(0.1)
 	check(angmar != null and angmar.stream_paused and angmar.stream != null, "music off pauses the track and keeps it")
+	engine.reload()
+	check(engine.music.track.fade.places.is_empty(), "reload invalidates saved and currently playing positions")
 	engine.queue_free()
 	await settle()
 

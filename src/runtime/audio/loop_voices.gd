@@ -65,6 +65,7 @@ func renew() -> void:
 		slot.key = ""
 		slot.level = 0.0
 		slot.loading = false
+	fade.places.clear()
 
 func arrived(stream: AudioStream, index: int) -> void:
 	var ticket: SoundEngine.Request = pending[index]
