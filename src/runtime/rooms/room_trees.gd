@@ -137,7 +137,11 @@ static func trunk_piece(model: Mesh, base: Vector3, reach: float, height: float)
 		if held.is_empty():
 			continue
 		arrays[Mesh.ARRAY_INDEX] = held
-		GpuReadback.add_surface(piece, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var cut := SurfaceTool.new()
+		cut.create_from_arrays(arrays)
+		cut.deindex()
+		cut.index()
+		GpuReadback.made(cut, piece)
 		piece.surface_set_material(piece.get_surface_count() - 1, model.surface_get_material(surface))
 	kept[asked] = piece
 	model.set_meta(TRUNK_PIECE, kept)
