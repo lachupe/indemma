@@ -37010,6 +37010,13 @@
 			]
 		},
 		{
+			"id": "bree-landmarks-1226",
+			"source": "in-house (tools/house_lab/bree_landmarks.py)",
+			"license": "project",
+			"imported": "assets/house_parts/bree_landmarks",
+			"note": "Bree round-2 civic landmark props (FEAT.633)"
+		},
+		{
 			"id": "fornost-landmarks-1226",
 			"name": "Fornost landmark structures and pavement crests (F1-F5)",
 			"author": "modelled by the project with tools/house_lab/fornost_landmarks.py",
