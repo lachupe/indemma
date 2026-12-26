@@ -1272,6 +1272,7 @@
     "bake.side_pieces.kit_batches",
     "bake.side_pieces.leaf_frame",
     "bake.side_pieces.model_floor",
+    "bake.side_pieces.mouth_opening",
     "bake.side_pieces.piece_footing",
     "bake.side_pieces.ruined_kits",
     "bake.side_pieces.shell_rock",
@@ -1328,6 +1329,7 @@
     "bake.planes.building_fronts": "the building front's rule (beyond, size_of): what lies past a house's front and how big its model stands, as the planes lay the front",
     "bake.planes.building_size": "the model fit rule (WALL_OUT, HOUSE_TALLEST) and the model size reader with its cache (model_size, BOUNDS, READ): a drawn footprint and the kept model sizes are the building front's rule",
     "bake.planes.face_kinds": "the planes' face families (KINDS, Room, edge_kind, the drops): a frame's land marks its faces by the same families",
+    "bake.planes.mouth_frames": "the frames' table and the bare opening's height: how wide and high a mouth's drawn opening is, as the planes seat it",
     "bake.planes.mouth_choice": "which drawn model a cave mouth stands (DRAWN_KEY): the one rule of the mouths' choice, owned by the planes",
     "bake.planes.mouth_land": "the mouths' land (SEATS, SIDES, laid_of): a side the mouth's own land stands on is held to it",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a side two drawn rooms share is one side",
@@ -1354,6 +1356,7 @@
       "data/props/gate_assembly.json",
       "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
       "data/house_kit/mallorn_frames.json",
@@ -1369,6 +1372,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
       "data/house_kit/mallorn_frames.json"
@@ -1383,6 +1387,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
       "data/house_kit/mallorn_frames.json"
@@ -1397,6 +1402,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
       "data/house_kit/mallorn_frames.json"

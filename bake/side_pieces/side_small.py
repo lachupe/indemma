@@ -389,8 +389,7 @@ def mouth_knobs_of(folder):
 
 def under_mouth(e, laid, ends, west, north, knobs=()):
     """Whether closure side `e` lies in a cave mouth's land (FEAT.224 E12, held "mouth" by side_pieces.run()): the side's line, at a quarter,
-    the middle and three quarters of it (`ends`: its two ends in world units), lies in a mouth's footprint (the back of the mouth's own line:
-    any of the three, mouth_behind()), whichever room the side is
+    the middle and three quarters of it (`ends`: its two ends in world units), lies in a mouth's footprint, whichever room the side is
     listed under (the cell beyond a lip's mouth is another room's, whose own one-sided closed side lies on the same line) (`laid`: bake/planes/mouth_land.py laid_of(), {(room, side): {(j, i)}} on the fine grid of the land box `west`, `north`): the
     land stage drew that rock (a lip on the side line where the cell beyond is another room's), so the side lays no stones and no course,
     and stays listed. A way's side is never held here (only closed sides), but the side a laid mouth opens in: its own face ("room:dir|",
@@ -407,30 +406,14 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
         return False
     if not ends or e.get("kind") not in ("closed", "void"):
         return False
-    marks = line_marks(ends, west, north)
-    first = owners.get(marks[0])
-    return bool(first) and any(all(i in (owners.get(m) or ()) for m in marks[1:]) for i in first) or mouth_behind(e, laid, marks) is not None
-
-
-def line_marks(ends, west, north):
-    """The fine points (j, i) at a quarter, the middle and three quarters of the line between `ends` (world units)."""
     from bake.shared.grid import CELL_UNITS, FINE
     (x0, y0), (x1, y1) = ends
-    return [(int(math.floor((north + 0.5 - (y0 + (y1 - y0) * t) / CELL_UNITS) * FINE)), int(math.floor(((x0 + (x1 - x0) * t) / CELL_UNITS - west + 0.5) * FINE)))
-            for t in (0.25, 0.5, 0.75)]
-
-
-def mouth_behind(e, laid, marks):
-    """The footprint of the laid mouth whose own line `e` is the back of: a one-sided closed side of the cell beyond the mouth ("room:dir|",
-    `beside` the mouth's room, facing it), where the mouth's land covers any of `marks`. None for any other. Its rocks stand in the opening
-    wherever that land stops short of a mark (FIX.1770, 5706 W: two rocks of 5705's side over half the hole)."""
-    from bake.planes.mouth_land import SIDES
-    face, _, other = str(e.get("key", "")).partition("|")
-    if not laid or ":" not in face or other or e.get("kind") not in ("closed", "void") or not e.get("beside"):
-        return None
-    facing = {"n": "s", "s": "n", "e": "w", "w": "e"}.get(SIDES.get(face.split(":")[1], ""))
-    points = laid.get((str(e["beside"]), facing))
-    return points if points is not None and any(m in points for m in marks) else None
+    marks = []
+    for t in (0.25, 0.5, 0.75):
+        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+        marks.append((int(math.floor((north + 0.5 - y / CELL_UNITS) * FINE)), int(math.floor((x / CELL_UNITS - west + 0.5) * FINE))))
+    first = owners.get(marks[0])
+    return bool(first) and any(all(i in (owners.get(m) or ()) for m in marks[1:]) for i in first)
 
 
 @code_ran.memo(8, key=lambda laid, knobs: (id(laid), id(knobs)))
@@ -468,8 +451,11 @@ def mouth_points(e, laid, ends, west, north):
     """The footprint (fine points) of the laid mouth that holds closed side `e` (under_mouth()'s three marks on its line), None for none."""
     if not laid or not ends:
         return None
-    marks = line_marks(ends, west, north)
-    return next((points for points in laid.values() if all(m in points for m in marks)), mouth_behind(e, laid, marks))
+    from bake.shared.grid import CELL_UNITS, FINE
+    (x0, y0), (x1, y1) = ends
+    marks = [(int(math.floor((north + 0.5 - (y0 + (y1 - y0) * t) / CELL_UNITS) * FINE)), int(math.floor(((x0 + (x1 - x0) * t) / CELL_UNITS - west + 0.5) * FINE)))
+             for t in (0.25, 0.5, 0.75)]
+    return next((points for points in laid.values() if all(m in points for m in marks)), None)
 
 
 def mouth_face(e, laid):
