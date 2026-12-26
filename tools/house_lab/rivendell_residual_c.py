@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import math
+import struct
 from pathlib import Path
 
 import numpy as np
 
+from tools.house_lab import part_mesh
 from tools.house_lab.rivendell_landmarks import (
     ROOT,
     WatertightMesh,
@@ -202,19 +206,163 @@ def build_grand_chandelier() -> WatertightMesh:
     return mesh
 
 
-def build_blue_room_table() -> WatertightMesh:
-    mesh = WatertightMesh()
-    mesh.add_box(-0.62, 0.0, -0.10, 0.62, 0.11, 0.10, OAK_DARK, OAK_POLISH, OAK_DARK)
-    mesh.add_box(-0.10, 0.01, -0.62, 0.10, 0.10, 0.62, OAK_DARK, OAK_POLISH, OAK_DARK)
-    _add_collar(mesh, 0.0, 0.0, 0.09, 0.72, 0.18, OAK_POLISH, 12)
-    _add_collar(mesh, 0.0, 0.0, 0.70, 0.77, 0.26, OAK_DARK, 12)
-    _add_collar(mesh, 0.0, 0.0, 0.75, 0.82, 1.02, OAK_POLISH, 16)
-    _add_collar(mesh, 0.0, 0.0, 0.81, 0.88, 0.14, STONE_SLATE, 12)
-    _add_collar(mesh, 0.0, 0.0, 0.87, 0.95, 0.28, STONE_SLATE, 12)
-    _add_collar(mesh, 0.0, 0.0, 0.94, 1.03, 0.36, MARBLE_VEIN, 14)
-    mesh.add_octa_cluster(np.array([0.0, 1.07, 0.0], dtype=np.float64), 0.24, 0.09, 0.24, BLUE_GLOW, yaw=0.2)
-    mesh.add_octa_cluster(np.array([0.0, 1.09, 0.0], dtype=np.float64), 0.14, 0.07, 0.14, BLUE_CORE, yaw=0.7)
-    return mesh
+def _pad4(b: bytes, fill: bytes = b"\x00") -> bytes:
+    rem = len(b) % 4
+    return b if rem == 0 else b + fill * (4 - rem)
+
+
+def write_multi_glb(
+    path: Path,
+    parts: list[tuple[WatertightMesh, dict]],
+    name: str,
+    generator: str,
+    extensions_used: list[str] | None = None,
+) -> dict:
+    chunks: list[bytes] = []
+    offset = 0
+    buffer_views: list[dict] = []
+    accessors: list[dict] = []
+    materials: list[dict] = []
+    primitives: list[dict] = []
+    all_mins: list[np.ndarray] = []
+    all_maxs: list[np.ndarray] = []
+    total_tris = 0
+
+    for mat_idx, (mesh, material) in enumerate(parts):
+        verts = np.array(mesh.verts, dtype="<f4")
+        norms = np.array(mesh.norms, dtype="<f4")
+        uvs = np.array(mesh.uvs, dtype="<f4")
+        cols = np.array(mesh.cols, dtype="<f4")
+        idx_dtype = "<u2" if len(verts) < 65535 else "<u4"
+        idx_comp = 5123 if idx_dtype == "<u2" else 5125
+        indices = np.array(mesh.indices, dtype=idx_dtype)
+
+        vmin_arr = verts.min(axis=0)
+        vmax_arr = verts.max(axis=0)
+        all_mins.append(vmin_arr)
+        all_maxs.append(vmax_arr)
+        vmin = [float(x) for x in vmin_arr]
+        vmax = [float(x) for x in vmax_arr]
+
+        base_bv = len(buffer_views)
+        base_acc = len(accessors)
+        for arr, target in (
+            (verts, 34962),
+            (norms, 34962),
+            (uvs, 34962),
+            (cols, 34962),
+            (indices, 34963),
+        ):
+            raw = arr.tobytes()
+            padded = _pad4(raw)
+            buffer_views.append({"buffer": 0, "byteOffset": offset, "byteLength": len(raw), "target": target})
+            chunks.append(padded)
+            offset += len(padded)
+
+        accessors.extend([
+            {"bufferView": base_bv, "componentType": 5126, "count": len(verts), "type": "VEC3", "min": vmin, "max": vmax},
+            {"bufferView": base_bv + 1, "componentType": 5126, "count": len(norms), "type": "VEC3"},
+            {"bufferView": base_bv + 2, "componentType": 5126, "count": len(uvs), "type": "VEC2"},
+            {"bufferView": base_bv + 3, "componentType": 5126, "count": len(cols), "type": "VEC4"},
+            {"bufferView": base_bv + 4, "componentType": idx_comp, "count": len(indices), "type": "SCALAR"},
+        ])
+        materials.append(material)
+        primitives.append({
+            "attributes": {
+                "POSITION": base_acc,
+                "NORMAL": base_acc + 1,
+                "TEXCOORD_0": base_acc + 2,
+                "COLOR_0": base_acc + 3,
+            },
+            "indices": base_acc + 4,
+            "material": mat_idx,
+        })
+        total_tris += len(indices) // 3
+
+    blob = b"".join(chunks)
+    gltf: dict = {
+        "asset": {
+            "version": "2.0",
+            "generator": generator,
+        },
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"mesh": 0, "name": name}],
+        "materials": materials,
+        "meshes": [{"name": name, "primitives": primitives}],
+        "buffers": [{"byteLength": len(blob)}],
+        "bufferViews": buffer_views,
+        "accessors": accessors,
+    }
+    if extensions_used:
+        gltf["extensionsUsed"] = list(extensions_used)
+
+    json_bytes = _pad4(json.dumps(gltf, separators=(",", ":"), sort_keys=True).encode("utf-8"), b" ")
+    total_len = 12 + 8 + len(json_bytes) + 8 + len(blob)
+    header = struct.pack("<III", 0x46546C67, 2, total_len)
+    chunk_json = struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
+    chunk_bin = struct.pack("<II", len(blob), 0x004E4942) + blob
+    data = header + chunk_json + chunk_bin
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+    gmin = [float(x) for x in np.vstack(all_mins).min(axis=0)]
+    gmax = [float(x) for x in np.vstack(all_maxs).max(axis=0)]
+    return {
+        "min": gmin,
+        "max": gmax,
+        "size": [gmax[i] - gmin[i] for i in range(3)],
+        "triangles": total_tris,
+        "sha256_16": hashlib.sha256(data).hexdigest()[:16],
+    }
+
+
+def model_stand_in_row(path: Path, shape: str) -> list:
+    lo_arr, hi_arr = part_mesh.bounds(part_mesh.read(path))
+    lo = [round(float(v), 4) for v in lo_arr]
+    hi = [round(float(v), 4) for v in hi_arr]
+    dim = [round(hi[i] - lo[i], 4) for i in range(3)]
+    return [shape, lo, dim, hashlib.sha256(path.read_bytes()).hexdigest()[:16]]
+
+
+def build_blue_room_table() -> tuple[list[tuple[WatertightMesh, dict]], list[str]]:
+    opaque = WatertightMesh()
+    opaque.add_box(-0.62, 0.0, -0.10, 0.62, 0.11, 0.10, OAK_DARK, OAK_POLISH, OAK_DARK)
+    opaque.add_box(-0.10, 0.01, -0.62, 0.10, 0.10, 0.62, OAK_DARK, OAK_POLISH, OAK_DARK)
+    _add_collar(opaque, 0.0, 0.0, 0.09, 0.72, 0.18, OAK_POLISH, 12)
+    _add_collar(opaque, 0.0, 0.0, 0.70, 0.77, 0.26, OAK_DARK, 12)
+    _add_collar(opaque, 0.0, 0.0, 0.75, 0.82, 1.02, OAK_POLISH, 16)
+    _add_collar(opaque, 0.0, 0.0, 0.81, 0.88, 0.14, STONE_SLATE, 12)
+    _add_collar(opaque, 0.0, 0.0, 0.87, 0.95, 0.28, STONE_SLATE, 12)
+    _add_collar(opaque, 0.0, 0.0, 0.94, 1.03, 0.36, MARBLE_VEIN, 14)
+
+    glow = WatertightMesh()
+    glow.add_octa_cluster(np.array([0.0, 1.07, 0.0], dtype=np.float64), 0.24, 0.09, 0.24, BLUE_GLOW, yaw=0.2)
+    glow.add_octa_cluster(np.array([0.0, 1.09, 0.0], dtype=np.float64), 0.14, 0.07, 0.14, BLUE_CORE, yaw=0.7)
+
+    mat_opaque = {
+        "name": "rivendell_blue_room_table",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.88,
+        },
+    }
+    mat_glow = {
+        "name": "rivendell_blue_room_table_glow",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+            "metallicFactor": 0.05,
+            "roughnessFactor": 0.22,
+        },
+        "emissiveFactor": [0.35, 0.78, 1.0],
+        "extensions": {
+            "KHR_materials_emissive_strength": {
+                "emissiveStrength": 2.0,
+            }
+        },
+    }
+    return [(opaque, mat_opaque), (glow, mat_glow)], ["KHR_materials_emissive_strength"]
 
 
 def build_blue_room_chair() -> WatertightMesh:
@@ -253,8 +401,8 @@ def build_parchment_flatfile() -> WatertightMesh:
             for k in range(3):
                 sx = bay_x + (k - 1) * 0.23
                 col = PARCHMENT if (k + tier) % 2 == 0 else CANDLE_WAX
-                _add_rod(mesh, (sx, base_y + 0.008 * k, -0.22), (sx, base_y + 0.008 * k, 0.32 - 0.02 * k), 0.048, col, 8)
-                _add_rod(mesh, (sx, base_y + 0.008 * k, 0.14), (sx, base_y + 0.008 * k, 0.18), 0.052, GREEN_CLOTH if k % 2 == 0 else GILDED_GOLD, 8)
+                _add_rod(mesh, (sx, base_y, -0.22), (sx, base_y, 0.32 - 0.02 * k), 0.048, col, 8)
+                _add_rod(mesh, (sx, base_y, 0.14), (sx, base_y, 0.18), 0.052, GREEN_CLOTH if k % 2 == 0 else GILDED_GOLD, 8)
     mesh.add_box(-1.60, 0.99, -0.39, 1.60, 1.06, 0.39, WHITE_WOOD)
     return mesh
 
@@ -354,9 +502,13 @@ def generate(out_dir: Path = OUT_DIR, batches: tuple[str, ...] | None = None) ->
     reports: list[dict] = []
     for batch in selected:
         for key, fname, shape, builder in SPECS[batch]:
-            mesh = builder()
+            built = builder()
             path = out_dir / fname
-            info = write_glb(path, mesh, key, GENERATOR, roughness=0.88)
+            if isinstance(built, tuple):
+                parts, extensions_used = built
+                info = write_multi_glb(path, parts, key, GENERATOR, extensions_used=extensions_used)
+            else:
+                info = write_glb(path, built, key, GENERATOR, roughness=0.88)
             info["key"] = key
             info["file"] = fname
             info["shape"] = shape

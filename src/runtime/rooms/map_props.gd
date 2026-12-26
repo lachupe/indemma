@@ -1067,6 +1067,10 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
 		var drawn: MeshInstance3D = board if board != null else node as MeshInstance3D
+		if room != null and drawn != null and bool(slot.get("exact", false)) and pieces.size() == 1:
+			var side := int(slot.get("side", -1))
+			if side >= 0 and TypedRead.flag(NatureKit.entry_of(laid[0]), "wall_fade"):
+				room.fade_with_side(side, drawn)
 		if watch and room != null and room.queue_prop.is_valid() and drawn != null:
 			var missing: PackedStringArray = KitLoad.paths_of(drawn.mesh)
 			if not missing.is_empty():

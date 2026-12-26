@@ -56,6 +56,32 @@ def _cylinder(mesh: MeshBuilder, a: tuple[float, float, float], b: tuple[float, 
     mesh.add_fan([pb + r1 * p for p in ring], paint)
 
 
+def _octa_cluster(mesh: MeshBuilder, centre: tuple[float, float, float], rx: float, ry: float, rz: float, colour: str) -> None:
+    paint = srgb_hex(colour)
+    cx, cy, cz = centre
+    top = np.array([cx, cy + ry, cz])
+    bot = np.array([cx, cy - ry, cz])
+    eq = [np.array([cx + rx * cos(i * pi / 3.0), cy, cz + rz * sin(i * pi / 3.0)]) for i in range(6)]
+    for p, q in pairwise([*eq, eq[0]]):
+        mesh.add_fan([q, p, top], paint)
+        mesh.add_fan([p, q, bot], paint)
+
+
+def _ring_wall(mesh: MeshBuilder, y0: float, y1: float, r_in: float, r_out: float, sides: int, colour: str) -> None:
+    paint = srgb_hex(colour)
+    for i in range(sides):
+        a0, a1 = 2.0 * pi * i / sides, 2.0 * pi * (i + 1) / sides
+        c0, s0, c1, s1 = cos(a0), -sin(a0), cos(a1), -sin(a1)
+        p = [
+            np.array([r_out * c0, y0, r_out * s0]), np.array([r_out * c1, y0, r_out * s1]),
+            np.array([r_out * c1, y1, r_out * s1]), np.array([r_out * c0, y1, r_out * s0]),
+            np.array([r_in * c0, y0, r_in * s0]), np.array([r_in * c1, y0, r_in * s1]),
+            np.array([r_in * c1, y1, r_in * s1]), np.array([r_in * c0, y1, r_in * s0]),
+        ]
+        for face in ((0, 1, 2, 3), (5, 4, 7, 6), (3, 2, 6, 7), (4, 5, 1, 0), (0, 3, 7, 4), (1, 5, 6, 2)):
+            mesh.add_fan([p[idx] for idx in face], paint)
+
+
 def jesters_stage() -> MeshBuilder:
     mesh = MeshBuilder()
     _box(mesh, -1.70, 0.0, -1.45, 1.70, 0.28, 1.45, WOOD_DARK)
@@ -141,10 +167,19 @@ def valar_temple_statue() -> MeshBuilder:
     _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.24, 0.0), 0.56, 0.52, STONE_DARK, 8)
     _cylinder(mesh, (0.0, 0.24, 0.0), (0.0, 1.04, 0.0), 0.44, 0.42, STONE_LIGHT, 8)
     _cylinder(mesh, (0.0, 1.04, 0.0), (0.0, 1.14, 0.0), 0.48, 0.48, MARBLE_WHITE, 8)
-    _cylinder(mesh, (0.0, 1.12, 0.0), (0.0, 2.04, 0.0), 0.24, 0.16, MARBLE_WHITE, 10)
-    _cylinder(mesh, (0.0, 2.02, 0.0), (0.0, 2.38, 0.0), 0.17, 0.20, MARBLE_WHITE, 10)
-    _cylinder(mesh, (0.0, 2.36, 0.0), (0.0, 2.64, 0.0), 0.11, 0.10, MARBLE_WHITE, 10)
-    _cylinder(mesh, (0.0, 2.58, 0.0), (0.0, 2.66, 0.0), 0.125, 0.125, GOLD, 10)
+    _cylinder(mesh, (0.0, 1.12, 0.0), (0.0, 1.88, 0.0), 0.28, 0.19, MARBLE_WHITE, 10)
+    _cylinder(mesh, (0.0, 1.86, 0.0), (0.0, 2.24, 0.0), 0.19, 0.22, MARBLE_WHITE, 10)
+    _box(mesh, -0.32, 2.02, -0.15, 0.32, 2.26, 0.13, STONE_LIGHT)
+    _cylinder(mesh, (0.0, 2.24, 0.0), (0.0, 2.34, 0.0), 0.08, 0.075, MARBLE_WHITE, 8)
+    _octa_cluster(mesh, (0.0, 2.48, 0.01), 0.13, 0.16, 0.14, MARBLE_WHITE)
+    _box(mesh, -0.025, 2.43, 0.11, 0.025, 2.51, 0.17, MARBLE_WHITE)
+    _ring_wall(mesh, 2.55, 2.61, 0.10, 0.135, 8, GOLD)
+    _cylinder(mesh, (-0.28, 2.14, 0.02), (-0.18, 1.82, 0.18), 0.068, 0.056, MARBLE_WHITE, 8)
+    _cylinder(mesh, (-0.18, 1.82, 0.18), (-0.02, 1.86, 0.22), 0.052, 0.048, MARBLE_WHITE, 8)
+    _box(mesh, -0.10, 1.76, 0.20, 0.08, 1.98, 0.26, GOLD)
+    _cylinder(mesh, (0.28, 2.14, 0.02), (0.34, 1.88, 0.16), 0.068, 0.056, MARBLE_WHITE, 8)
+    _cylinder(mesh, (0.34, 1.12, 0.16), (0.34, 2.68, 0.16), 0.026, 0.026, GOLD, 8)
+    _octa_cluster(mesh, (0.34, 2.74, 0.16), 0.09, 0.11, 0.09, GOLD)
     return mesh
 
 
@@ -181,9 +216,10 @@ def post_counter() -> MeshBuilder:
 
 def thermal_pool_rim() -> MeshBuilder:
     mesh = MeshBuilder()
-    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.18, 0.0), 3.36, 3.36, STONE_DARK, 12)
-    _cylinder(mesh, (0.0, 0.18, 0.0), (0.0, 0.34, 0.0), 3.22, 3.22, STONE, 12)
-    _cylinder(mesh, (0.0, 0.34, 0.0), (0.0, 0.38, 0.0), 2.74, 2.74, SULPHUR_WATER, 12)
+    _ring_wall(mesh, 0.0, 0.14, 2.74, 3.28, 8, STONE_DARK)
+    _ring_wall(mesh, 0.14, 0.22, 2.70, 3.20, 8, STONE)
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.08, 0.0), 2.74, 2.74, STONE_DARK, 8)
+    _cylinder(mesh, (0.0, 0.08, 0.0), (0.0, 0.15, 0.0), 2.70, 2.70, SULPHUR_WATER, 8)
     return mesh
 
 

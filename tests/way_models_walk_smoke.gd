@@ -5,9 +5,14 @@ const MapSource = preload("res://tests/map_source.gd")
 
 const OFF: float = 0.5
 const KNOWN: Array[String] = ["117032", "117802", "108548"]
+const SEEN: Array[String] = ["21821:north", "3268:south"]
 const OUT: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0)]
 
 var app: Node
+var counts_of_fronts: Dictionary = {"judged": 0, "off": 0, "excused": 0}
+var excused: Array[String] = []
+var leaves: Dictionary = {"fronts": 0, "off_box": 0, "off_walk": 0, "window_at_model": 0}
+var beside_leaf: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -65,6 +70,12 @@ func check_all(catalogue: MapCatalogue) -> void:
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
 	print("way models: %s" % [counts])
+	print("front counts: %s excused=%s" % [counts_of_fronts, excused])
+	print("front leaves: %s" % [leaves])
+	check(int(leaves["fronts"]) > 0, "A front model's door leaf was read")
+	check(beside_leaf.is_empty(), "%d fronts are walked beside their door leaf: %s" % [beside_leaf.size(), beside_leaf])
+	var further: Array = excused.filter(func(front: String) -> bool: return not front in SEEN)
+	check(further.is_empty(), "%d further fronts are excused from the walk: %s" % [further.size(), further])
 	gem_ways(catalogue)
 	print("cured fronts read: %s" % [cured])
 	check(int(cured["arrivals"]) > 0 and int(cured["doorways"]) > 0, "A cured front's arrival and doorway were read: %s" % [cured])
@@ -90,9 +101,17 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var layout: MapLayout = catalogue.layout
 	var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
 	var door: Vector3 = BuildingFront.door_of(icon, box)[0]
+	var beside: bool = icon.has_meta(ModelFooting.AT_SIDE) and icon.kind in ModelFooting.INSET_ICONS
+	if beside and icon.has_meta("inset"):
+		door.x = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
 	if icon.has_meta("mouth_front"):
 		door = Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
 	var drawn: Vector3 = in_room.affine_inverse() * (made.transform * icon.transform * door)
+	var middled: Vector3 = drawn
+	var leaf: float = NAN if beside or icon.has_meta("mouth_front") else leaf_middle(icon)
+	if is_finite(leaf):
+		middled = in_room.affine_inverse() * (made.transform * icon.transform * Vector3(box.get_center().x, door.y, door.z))
+		drawn = in_room.affine_inverse() * (made.transform * icon.transform * Vector3(leaf, door.y, door.z))
 	var walk: Vector3 = walk_past(made, room, side)
 	var scale: float = in_room.basis.get_scale()[0 if side % 2 == 1 else 2]
 	var deep: float = in_room.basis.get_scale()[2 if side % 2 == 1 else 0]
@@ -104,15 +123,25 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
 	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
 	var window: Vector3 = baked_window(catalogue, room, side)
-	var faced: bool = bake or real or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
+	var known: Vector3 = SidePieces.window_spot(catalogue, room, side)
+	var windowed: bool = is_finite(leaf) and known.is_finite() and absf(along(known - middled, side)) <= BuildingFront.OPENING_IN_PLACE
+	var aside: bool = icon.has_meta(ModelFooting.AT_SIDE) and is_finite(leaf)
+	var faced: bool = bake or real or beside or aside or windowed or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
 	var half: float = Grid.SIZE * scale * 0.5
 	var past: bool = face > Grid.SIZE * deep * 0.5 + OFF and absf(along(drawn, side)) * scale >= half - BuildingFront.OPENING_IN_PLACE * scale \
 			and own_opening(catalogue, room, side, along(opening, side) * scale)
+	counts_of_fronts["judged"] += 1
 	if past:
+		excused.append("%s:%s" % [room, way["dir"]])
+		counts_of_fronts["excused"] += 1
 		print("front exempt: %s %s %s drawn=%.2f face=%.2f walk=%.2f opening=%.2f" % [made.space, room, way["dir"], along(drawn, side) * scale, face,
 			along(walk, side) * scale, along(opening, side) * scale])
 	var target: Vector3 = opening if past else drawn if faced else window if window.is_finite() else opening
 	var missed: float = along(walk - target, side) * scale
+	if absf(missed) > 0.3:
+		counts_of_fronts["off"] += 1
+	if is_finite(leaf):
+		judge_leaf(catalogue, made, room, side, [middled, drawn, walk], scale, faced and not past)
 	var middle: bool = absf(along(walk, side)) * scale <= OFF and absf(along(opening, side)) * scale <= OFF
 	if absf(apart) <= OFF and middle and end <= face + OFF and absf(missed) <= OFF and not room in KNOWN:
 		return
@@ -124,8 +153,6 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end, real, along(opening, side) * scale,
 		along(window, side) * scale if window.is_finite() else NAN]
 	print("front: " + line)
-	if stood == "side":
-		return
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var was: bool = policy.enabled
 	policy.enabled = true
@@ -140,8 +167,70 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		fronts.append(line)
 	if absf(along(walk, side)) >= Grid.SIZE * 0.5 - 0.01 or walk.dot(normal) <= -Grid.SIZE * 0.5:
 		outside.append(line)
-	if end > face + OFF:
+	if end > face + OFF and not (stood == "side" and not is_finite(leaf) and absf(along(drawn, side)) * scale <= OFF):
 		walls.append(line)
+
+static func leaf_middle(icon: PortalIcon) -> float:
+	var path: String = str(icon.get_meta("model", ""))
+	if icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or not path.ends_with(".glb") or icon.model_path != path:
+		return NAN
+	var record: Dictionary = TypedRead.dict(OverlaySchema.plain_designs(), path.trim_prefix("res://assets/").trim_suffix(".glb"))
+	var names: Array = TypedRead.arr(TypedRead.dict(TypedRead.dict(record, "faces"), "front"), "leaves")
+	var scene: Node = KitLoad.scene(path).instantiate()
+	var found: Array[Array] = []
+	PortalIcon.model_meshes(scene, Transform3D(Basis(Vector3.UP, PI)), found)
+	scene.free()
+	var box := AABB()
+	for each: Array in found:
+		if str(each[3]) in names:
+			var part: AABB = (each[1] as Transform3D) * (each[0] as Mesh).get_aabb()
+			box = part if box.size == Vector3.ZERO else box.merge(part)
+	return NAN if box.size == Vector3.ZERO else (icon.model_seat * box.get_center()).x
+
+func judge_leaf(catalogue: MapCatalogue, made: LocalSpaceRoot, room: String, side: int, at: Array[Vector3], scale: float, faced: bool) -> void:
+	var apart: float = along(at[1] - at[0], side) * scale
+	var missed: float = along(at[2] - at[1], side) * scale
+	leaves["fronts"] += 1
+	if absf(apart) <= 0.3:
+		return
+	leaves["off_box"] += 1
+	var line: String = "%s %s %s box=%.2f leaf=%.2f walk=%.2f faced=%s model=%s" % [made.space, room, made.entry["dir"], along(at[0], side) * scale,
+		along(at[1], side) * scale, along(at[2], side) * scale, faced, str(made.icon.get_meta("model")).get_file()]
+	print("front leaf: " + line)
+	print("front leaf course: %s %s piece at the leaf=%s at the box=%s" % [room, made.entry["dir"],
+		piece_stands(catalogue, room, side, along(at[1], side) * scale), piece_stands(catalogue, room, side, along(at[0], side) * scale)])
+	if faced:
+		if absf(missed) > 0.3:
+			leaves["off_walk"] += 1
+			beside_leaf.append(line)
+		return
+	var later: float = window_at_model(catalogue, made, room, side, at[0])
+	if is_finite(later):
+		leaves["window_at_model"] += 1
+		print("front leaf, window at the model: %s walk=%.2f leaf=%.2f" % [room, later * scale, along(at[1], side) * scale])
+		if absf(later - along(at[1], side)) * scale > 0.3:
+			beside_leaf.append("window at the model, walk=%.2f: %s" % [later * scale, line])
+
+func window_at_model(catalogue: MapCatalogue, made: LocalSpaceRoot, room: String, side: int, model: Vector3) -> float:
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, room):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret"):
+			continue
+		var was: Array = window["at"]
+		var held: Variant = made.get_meta(ModelFooting.DRAWN_OPENING) if made.has_meta(ModelFooting.DRAWN_OPENING) else null
+		window["at"] = [model.x, was[1]] if side % 2 == 1 else [was[0], -model.z]
+		made.remove_meta(ModelFooting.DRAWN_OPENING)
+		BuildingFront.record_opening(made, Vector3i.ZERO)
+		var walk: float = along(walk_past(made, room, side), side)
+		window["at"] = was
+		if held == null:
+			made.remove_meta(ModelFooting.DRAWN_OPENING)
+		else:
+			made.set_meta(ModelFooting.DRAWN_OPENING, held)
+		return walk
+	return NAN
 
 static func own_opening(catalogue: MapCatalogue, room: String, side: int, at: float) -> bool:
 	var layout: MapLayout = catalogue.layout
@@ -162,6 +251,20 @@ static func own_opening(catalogue: MapCatalogue, room: String, side: int, at: fl
 			before = before or stands < at
 			after = after or stands > at
 	return (before and after) or gate_stands(catalogue, room, side, at)
+
+static func piece_stands(catalogue: MapCatalogue, room: String, side: int, at: float) -> bool:
+	var layout: MapLayout = catalogue.layout
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var middle: Vector2 = layout.rect_of(room).get_center()
+	var centre := Vector3(middle.x, 0.0, -middle.y) * Grid.SIZE
+	for key: String in pieces.keys_along(ways, layout, room, side):
+		if key.is_empty() or not pieces.draws(key):
+			continue
+		for row: int in pieces.side_rows(room, pieces.edge_index[key]):
+			if absf(along(pieces.place_of_row(room, row) - centre, side) - at) < pieces.data.decode_u16(row * SidePieces.RECORD + 10) / 200.0:
+				return true
+	return false
 
 static func gate_stands(catalogue: MapCatalogue, room: String, side: int, at: float) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
@@ -192,7 +295,7 @@ static func baked_window(catalogue: MapCatalogue, room: String, side: int) -> Ve
 
 func measure_readers(catalogue: MapCatalogue, made: LocalSpaceRoot, cured: Dictionary, spots: Array[String], doors: Array[String]) -> void:
 	var icon: PortalIcon = made.icon
-	if icon == null or icon.has_meta(ModelFooting.AT_SIDE) or not made.has_meta(ModelFooting.DRAWN_OPENING):
+	if icon == null or not made.has_meta(ModelFooting.DRAWN_OPENING):
 		return
 	var record: Dictionary = made.get_meta(ModelFooting.DRAWN_OPENING)
 	var room: String = record["room"]

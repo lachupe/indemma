@@ -188,6 +188,77 @@ def carved_alcoves(offset: int) -> WatertightMesh:
             alcove(mesh, x, .065 + row * .99, offset + row * 2 + column)
     return mesh
 
+
+IVY = tuple(srgb_hex(colour) for colour in ("22452e", "315c36", "486c3d", "6b834b"))
+STEM = srgb_hex("635444")
+PAINT = srgb_hex("e9e7da")
+PAINT_SHADE = srgb_hex("c8c9bd")
+
+
+def ivy_leaf(mesh: WatertightMesh, x: float, y: float, angle: float, size: float, tone: int, depth: float) -> None:
+    along = np.array([math.cos(angle), math.sin(angle)])
+    across = np.array([-along[1], along[0]])
+    base = np.array([x, y])
+    profile = ((0., 0.), (.20, -.36), (.55, -.34), (.77, -.20), (1., 0.), (.77, .20), (.55, .34), (.20, .36))
+    outline = [tuple(base + size * (a * along + b * across)) for a, b in profile]
+    colour = IVY[tone % len(IVY)]
+    mesh.add_extruded_xy(outline, depth - .009, depth + .009, colour, colour * .83)
+    vein = [np.array([*base, depth + .011]), np.array([*(base + along * size * .82), depth + .011])]
+    mesh.add_tube(vein, [.006, .002], 5, lambda _l, _s: colour * 1.15)
+
+
+def pavilion_ivy() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for branch in range(5):
+        x = (branch - 2) * .155
+        stem = [np.array([x + .057 * math.sin(index * .64 + branch), .06 + index * .158, -.046 + .025 * math.sin(index * .38)])
+                for index in range(20)]
+        mesh.add_tube(stem, [.019 - .010 * k / 19 for k in range(20)], 7, lambda _l, span: STEM * (.85 + .047 * span))
+        for k, point in enumerate(stem[1:-1]):
+            sign = (-1) ** (k + branch)
+            angle = math.pi / 2 + sign * .85
+            size = .12 + .035 * ((k + branch) % 4) / 3
+            xx = float(point[0]) + .025 * sign
+            yy = float(point[1])
+            depth = .035 + .015 * math.sin(k + branch)
+            mesh.add_tube([point, np.array([xx, yy, depth])], [.008, .005], 6, lambda _l, _s: STEM)
+            ivy_leaf(mesh, xx, yy, angle, size, k + branch, depth + .012)
+            if k % 3 == 0:
+                ivy_leaf(mesh, xx, yy, -math.pi / 3 + sign * .52, size * .87, k + branch + 2, depth + .024)
+    return mesh
+
+
+def rail_ivy() -> WatertightMesh:
+    mesh = WatertightMesh()
+    path = [np.array([-2.10 + k * .105, .78 + .025 * math.sin(k * .69), -.03 + .02 * math.cos(k * .52)]) for k in range(41)]
+    mesh.add_tube(path, [.025] * len(path), 8, lambda _l, _s: STEM)
+    for index in range(1, 40, 2):
+        px, py, pz = path[index]
+        reach = .26 + .34 * ((index // 2) % 5) / 4
+        points = [np.array([px + .045 * math.sin(k + index), py - k * reach / 5, pz + k * .018]) for k in range(6)]
+        points[0] = path[index]
+        mesh.add_tube(points, [.015 - .008 * k / 5 for k in range(6)], 6, lambda _l, _s: STEM)
+        for k, point in enumerate(points[1:]):
+            ivy_leaf(mesh, float(point[0]), float(point[1]), (-1) ** (index + k) * .85 - math.pi / 2,
+                     .13 + .025 * (k % 3), index + k, float(point[2]) + .026)
+    return mesh
+
+
+def white_bench() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sign in (-1, 1):
+        x = sign * .62
+        for z in (-.175, .175):
+            mesh.add_box(x - .095, 0.0, z - .064, x + .095, .065, z + .064, PAINT_SHADE, PAINT)
+            points = [np.array([x, .06, z]), np.array([x + sign * .035, .20, z]), np.array([x, .388, z])]
+            mesh.add_tube(points, [.062, .043, .075], 7, lambda _l, s: PAINT * (.92 + .025 * (s % 3)))
+        mesh.add_box(x - .075, .28, -.23, x + .075, .39, .23, PAINT_SHADE)
+    mesh.add_box(-.67, .20, -.035, .67, .27, .035, PAINT)
+    for k in range(4):
+        z = -.245 + k * .126
+        mesh.add_box(-.875, .39, z, .875, .455, z + .112, PAINT_SHADE, PAINT * (1.0 - k * .012))
+    return mesh
+
 def write(path: Path, mesh: WatertightMesh, name: str, metal: float = 0.0) -> None:
     write_glb(path, mesh, name, "indemma-rivendell-interiors", .4 if metal else .8)
     doc, binary = glb_share_picture.read(path.read_bytes())
@@ -205,6 +276,9 @@ def generate(out: Path = OUT) -> None:
     write(out / "gold-tree.glb", tree(False), "Small golden tree")
     write(out / "carved-alcoves-west.glb", carved_alcoves(0), "Six carved statues in west cliff alcoves")
     write(out / "carved-alcoves-east.glb", carved_alcoves(6), "Six carved statues in east cliff alcoves")
+    write(out / "pavilion-ivy.glb", pavilion_ivy(), "Dense climbing ivy on the white pavilion")
+    write(out / "pavilion-rail-ivy.glb", rail_ivy(), "Trailing ivy on the pavilion marble rail")
+    write(out / "white-balcony-bench.glb", white_bench(), "White-painted balcony bench")
 
 
 def main() -> None:
