@@ -327,9 +327,20 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # line south of the doorway nudged a point into it, 10.7 over floors of 5.7)
     from bake.edges import doorways as doorways_
     no_door = {k for k, p in surface_doc["plates"].items() if "water" in p or p.get("kind") == "bridge"} | {k for k, r in hdoc_rooms.items() if r.get("storey")}
+    from bake.land import aloft_deck
+    from bake.shared.grid import fine_points
+    aloft_mask = np.zeros(fine.shape, bool)
+    for cx, cy in aloft_deck.deck_cells(world.load("heights.json").get("fixed") or {}):
+        ai0, ai1, aj0, aj1 = fine_points((cx - 0.5, cy - 0.5, 1.0, 1.0), meta["box"])
+        aloft_mask[max(aj0, 0):min(aj1, fine.shape[0]), max(ai0, 0):min(ai1, fine.shape[1])] = True
+    aloft_edge = aloft_mask.copy()
+    aloft_edge[1:, :] |= aloft_mask[:-1, :]
+    aloft_edge[:-1, :] |= aloft_mask[1:, :]
+    aloft_edge[:, 1:] |= aloft_mask[:, :-1]
+    aloft_edge[:, :-1] |= aloft_mask[:, 1:]
     platforms |= doorways_.map_mask(fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
                                     {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
-                                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door)
+                                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door) | aloft_edge
     unstraightened = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=list(door_list), hold=platforms)
     print("planes and faces: faces off the cell lines: %d runs moved, %d points" % (unstraightened["runs"], unstraightened["points"]), flush=True)
     lap("wander_off")

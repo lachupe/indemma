@@ -1,0 +1,23 @@
+{
+	"name": "rivendell-naron-mansion-1706",
+	"who": "the user, 2026-12-25 (FIX.1706: legend homes follow the lanes; Rivendell plan MAPEDIT.1527)",
+	"note": "Before / after: space:naron-s-mansion (103760, front 101332 south): 393.5, -20.5, 1x1 (over 110120 Day's Laboratory at 393.5, -20.5, 1x0.5) -> 394.5, -20.5, 1x1 (centre 395.0, -20.0, east half of 101332's south side, free on all storeys).",
+	"spaces": {
+		"space:naron-s-mansion": {
+			"portals": {
+				"map:101332 south": {
+					"look": "door",
+					"at": [
+						395.0,
+						-20.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			},
+			"evidence": "FIX.1706: Naron's Mansion (103760) stands on the east half of Small Park among the Vineyards' (101332) south side (at 395.0, -20.0, 1x1), freeing 393.5, -20.5 for Day's Laboratory (110120). Undo: drop `at` and `size`"
+		}
+	}
+}

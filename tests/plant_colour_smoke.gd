@@ -31,6 +31,7 @@ func run() -> void:
 		check_unchanged(model)
 	check_flat()
 	check_shared(plant)
+	check_calmed(plant)
 	check_built()
 	check_straw()
 	check_light()
@@ -81,7 +82,14 @@ func check_flat() -> void:
 	var leaf := StandardMaterial3D.new()
 	leaf.resource_name = "leafsGreen"
 	var tint: Color = Palette.shade(leaf, Palette.COUNTRY).get_shader_parameter("tint")
-	check(same(tint, Color(str(Palette.TONES["leafsGreen"]))), "a flat toy leaf keeps its tone in ordinary country")
+	check(same(tint, PlantColours.calmed(Color(str(Palette.TONES["leafsGreen"])))), "a flat toy leaf is its tone, calmed once, in ordinary country")
+	var bright: Color = Palette.shade(leaf, Palette.COUNTRY, 1.0).get_shader_parameter("tint")
+	var tone: Color = Color(str(Palette.TONES["leafsGreen"]))
+	check(same(bright, PlantColours.calmed(Palette.toned(tone, 1.0) * Palette.COUNTRY)), "a flat leaf retains the reduction in a strongly coloured region")
+	var bark := StandardMaterial3D.new()
+	bark.resource_name = "woodBark"
+	var bare: Color = Palette.shade(bark, Palette.COUNTRY).get_shader_parameter("tint")
+	check(same(bare, Color(str(Palette.TONES["woodBark"]))), "bark is not calmed")
 
 func check_shared(plant: StandardMaterial3D) -> void:
 	var one: ShaderMaterial = Palette.shade(plant, Palette.COUNTRY)
@@ -90,6 +98,44 @@ func check_shared(plant: StandardMaterial3D) -> void:
 	var far: ShaderMaterial = Palette.foliage(one)
 	check(far.get_shader_parameter("tint") == one.get_shader_parameter("tint") \
 		and far.get_shader_parameter("saturation") == one.get_shader_parameter("saturation"), "a plant's twin has its colours")
+
+func own_share(model: String) -> float:
+	var table: Dictionary = TypedRead.dict_of(PlantColours.TABLE.data)
+	var group: String = TypedRead.text(PlantColours.models(), PlantColours.model_in(model))
+	return TypedRead.num(TypedRead.dict(TypedRead.dict(table, "groups"), group), "share", 0.0)
+
+func chroma(colour: Color) -> float:
+	return maxf(colour.r, maxf(colour.g, colour.b)) - minf(colour.r, minf(colour.g, colour.b))
+
+func check_calmed(plant: StandardMaterial3D) -> void:
+	var kept: float = PlantColours.VEGETATION
+	check(is_equal_approx(kept, 0.92), "living vegetation keeps 92 percent of its neutral colour")
+	check(is_equal_approx(PlantColours.share_of(plant), own_share(PLANT + "_smoke.png") * kept), "a plant's own share is calmed once")
+	var flowers: StandardMaterial3D = pictured("res://assets/props/meshy-enchanted-forest/Forest_Flowers_Purple_Spikes")
+	var bright: float = Palette.shade(flowers, Palette.COUNTRY, 1.0).get_shader_parameter("saturation")
+	check(is_equal_approx(bright, kept), "flowers at full regional saturation still take the vegetation reduction")
+	var straw: String = "res://assets/props/meshy-generated/Haystack_Pole"
+	check(is_equal_approx(PlantColours.share_of(pictured(straw)), own_share(straw + "_smoke.png")), "straw is not living and keeps its share")
+	var calm: Color = PlantColours.calmed(OWN)
+	check(is_equal_approx(chroma(calm), chroma(OWN) * kept) and is_equal_approx(calm.get_luminance(), OWN.get_luminance()), "calming takes colour and no light")
+	check_grass(kept)
+
+func check_grass(kept: float) -> void:
+	var spec: Dictionary = CoverPlan.CLUMPS["blades"]
+	var foot: Color = spec["foot"]
+	var tip: Color = spec["tip"]
+	var tint := Color(0.82, 0.95, 0.77)
+	var clump: PackedColorArray = CoverSettle.clump_arrays(spec, tint)[Mesh.ARRAY_COLOR]
+	check(same(clump[0], PlantColours.calmed(foot) * tint) and same(clump[2], PlantColours.calmed(tip) * tint), "a grass clump is calmed once before its meadow tint")
+	var fine: Dictionary = CoverPlan.CLUMPS["fine_grass"]
+	var lush: Dictionary = fine.duplicate()
+	lush["dry"] = 0.0
+	lush["hue"] = 0.0
+	var root_colour: Color = lush["foot"]
+	for variant: int in range(CoverPlan.VARIANTS.size()):
+		var grass: PackedColorArray = CoverSettle.clump_arrays(lush, Color.WHITE, variant)[Mesh.ARRAY_COLOR]
+		check(is_equal_approx(chroma(grass[0]) / grass[0].get_luminance(), kept * chroma(root_colour) / root_colour.get_luminance()),
+			"fine grass keeps its shade and loses eight percent chroma")
 
 func check_built() -> void:
 	for piece: String in ["bush", "m1121_tussock", "m1121_thicket_dense"]:
@@ -102,7 +148,7 @@ func check_straw() -> void:
 	check(PlantColours.takes_dye(pictured(PLANT)) and PlantColours.takes_dye(pictured(ROCK)), "other pieces take a kind's dye")
 
 func check_light() -> void:
-	var mallorn: StandardMaterial3D = pictured("res://assets/props/meshy-trees-1119/Tree_Mallorn")
+	var mallorn: StandardMaterial3D = pictured("res://assets/house_parts/lorien/mallorn-tree")
 	var light: float = PlantColours.light_of(mallorn)
 	check(light > 0.0 and light < 1.0, "a mallorn is dimmed by its light: %.2f" % light)
 	var near: ShaderMaterial = Palette.shade(mallorn, Palette.COUNTRY)
@@ -215,10 +261,10 @@ func check_side_lean() -> void:
 			modelled = name
 			break
 	check(not modelled.is_empty(), "a modelled tuft or thicket is drawn by the side")
-	draw.learn(PackedStringArray([SideDraw.FACT_TREE + tree, tree, modelled, "crown", "block"]))
+	draw.learn(PackedStringArray([SideDraw.FACT_TREE + tree, tree, modelled, "crown", "post"]))
 	var facts: Dictionary = draw.shared_facts()
 	check(bool((facts[tree] as Dictionary)["plant"]) and bool((facts[modelled] as Dictionary)["plant"]) and bool((facts["crown"] as Dictionary)["plant"]), "a side tree, tuft and crown are learnt as plants")
-	check(not bool((facts["block"] as Dictionary)["plant"]), "a side block is no plant")
+	check(not bool((facts["post"] as Dictionary)["plant"]), "a side post is no plant")
 	var in_mirkwood: Dictionary = layer_in(side_posed(draw, tree, tree, true, 0), true)
 	var at_home: Dictionary = layer_in(side_posed(draw, tree, tree, true, 1), false)
 	check(not in_mirkwood.is_empty() and not at_home.is_empty(), "a side oak on a Mirkwood edge is a layer of its own, one on a Bree edge is not")
@@ -241,12 +287,13 @@ func check_side_lean() -> void:
 	var crown_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "crown", "crown", false, 0), false))
 	var crown_home: Color = instance_colour(layer_in(side_posed(draw, "crown", "crown", false, 1), false))
 	check(leans_like(crown_mirkwood, crown_home, RegionTint.factor(patch, "mirkwood")), "a side crown on a Mirkwood edge carries the region's palette and tint: %s against %s" % [crown_mirkwood, crown_home])
-	var block_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "block", "block", false, 0), false))
-	var block_home: Color = instance_colour(layer_in(side_posed(draw, "block", "block", false, 1), false))
-	check(block_mirkwood == block_home, "a side block on a Mirkwood edge takes none")
+	var post_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "post", "post", false, 0), false))
+	var post_home: Color = instance_colour(layer_in(side_posed(draw, "post", "post", false, 1), false))
+	check(post_mirkwood == post_home, "a side post on a Mirkwood edge takes none")
 	check(wood != Color.WHITE and RegionTint.sameness(patch, "mirkwood") != "" and RegionTint.sameness({}, "") == "", "a region of its own look is told from ordinary country")
 	var lorien_patch: Dictionary = LORIEN
 	check(RegionTint.sameness(lorien_patch, "lorien") != "", "Lorien, with no tint but a palette, is a look of its own")
+	check(same(post_home, Color8(100, 120, 60)), "a side post keeps its original colour")
 	draw.free()
 
 func check_leans_by_region() -> void:

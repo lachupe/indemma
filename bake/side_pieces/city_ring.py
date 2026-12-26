@@ -11,13 +11,13 @@ Walls have two layers, one owner each:
 
 FIX.536 (the user, 2026-11-15, overturning FIX.535's "no wall named, no ring"): "It is in general always a ring, except for exceptions:
 piers, harbours, ferries, places where descriptions literally state, that there is some opening and exit out." Every town, village and camp
-has a ring; the words choose only its KIND.
+has a ring; the words choose only its KIND. A city that stands in a wood (bake/shared/wood_city.py) has none: its wall is part of its own dressing.
 
 A settlement is a frame (an instance, a miniature, a hidden space) with settled ground (a CITY room under the open sky) and MIN_ROOMS rooms
 that has MIN_SKY such rooms or whose names say what it is (NAMED: a camp, an encampment, a village, a hamlet, a settlement; a house with
 a yard is a building); a frame with no CITY room whose names say so (a camp on open ground: every room of it); a cluster of MIN_ROOMS
 neighbouring CITY rooms of the land; a palisaded settlement (the edge table's `rings` row). Its ring's kind, the first that answers:
-  a hand's word here (HAND, by frame or area), the frame's `rings` row (palisade), its area's stated `town_edge` of regions.json (town_wall:
+  the frame's `rings` row (palisade), its area's stated `town_edge` of regions.json (town_wall:
   stone; hedge, fence, low_wall), then the words of its rooms (a city wall, a palisade, a fence, a hedge: the one most rooms name, in one
   room of a place under SMALL rooms, two of a larger, a stone wall three), then the place's default (decided by Fable, 2026-11-15): a
   city (CITY_ROOMS rooms under the sky) and a dwarven place stone, a hobbit village and a farm a fence, an elven place its low wall, any

@@ -2,7 +2,7 @@
 start, in_order), the planes tiles and the cave shell.
 
 workers_for(step): the processes wanted (BAKE_PIECE_WORKERS in the environment, else BAKE_JOBS of machine.conf, all cores by default),
-capped by memory: MemAvailable less the pool's reserve (RESERVE_MB; the cave shell keeps GODOT_SLOT_GB) and less the growth promised in
+capped by memory: MemAvailable less the pool's reserve (RESERVE_MB) and less the growth promised in
 godot_slot.sh's ledger (<git common dir>/godot-slots or GODOT_SLOT_DIR, bake/shared/slot_charge.py owed(live())): each running Godot's
 charge and each other live pool's promise less what it holds now, over the step's worker charge. The charge is the step's floor (FLOOR_MB,
 else DEFAULT_MB) or, where larger, what a worker of the step was measured to take, with MARGIN. The record holds two kinds of number:
@@ -37,6 +37,7 @@ FLOOR_MB = {
     "side_laid": 400,
     "frame_land": 300,
     "frame_storeys": 600,
+    "world_storeys": 3200,
     "people": 200,
     "pmap": 1000,
     "rooms": 200,
@@ -44,15 +45,16 @@ FLOOR_MB = {
     "far_packed": 200,
     "edges": 3100,
     "cave_shell": 1024,
-    "planes_tiles": 1700,
+    "planes_tiles": 1000,
+    "planes_windows": 1000,
+    "surface_tiles": 1500,
     "way_ends": 700,
 }
-FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "mountain", "mouth_land", "word_cliffs", "planes_records",
-                     "solve_regions", "cover_field", "paint_tiles"))
+FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "frame_storeys", "surface_tiles", "mountain", "mouth_land",
+                     "word_cliffs", "planes_records", "solve_regions", "cover_field", "paint_tiles"))
 DEFAULT_MB = 1000
 MARGIN = 1.15
 RESERVE_MB = 3000
-GODOT_SLOT_GB = 8
 ENV = "BAKE_PIECE_WORKERS"
 RECORD_ENV = "BAKE_POOL_PEAKS"
 SLOTS = "godot-slots"
@@ -82,6 +84,13 @@ def _swapped_kb():
             return next(int(line.split()[1]) for line in f if line.startswith("VmSwap:"))
     except (OSError, ValueError, StopIteration):
         return None
+
+
+def note_swapped():
+    """Notes what of this process is swapped out now, just before it forks workers: worker_peak_mb() leaves it out of theirs."""
+    swapped = _swapped_kb()
+    if swapped is not None:
+        _SWAPPED[os.getpid()] = swapped
 
 
 def worker_peak_mb():
@@ -115,14 +124,6 @@ def jobs():
     if not value.isdigit():
         value = paths.machine("BAKE_JOBS", "")
     return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
-
-
-def godot_slot_mb():
-    """GODOT_SLOT_GB of machine.conf in MB: the room the cave shell keeps for a Godot started beside it."""
-    try:
-        return int(float(paths.machine("GODOT_SLOT_GB", "") or GODOT_SLOT_GB) * 1024)
-    except ValueError:
-        return GODOT_SLOT_GB * 1024
 
 
 def slot_dir():
@@ -289,20 +290,21 @@ def in_test_run():
 
 class promised:
     """`with promised(step, n):` (or end()): the pool's promise of n workers at the step's charge in the ledger while it runs. Made just before
-    the fork: it notes what of this process is swapped out then (worker_peak_mb()), and the pool's workers and start (note_peak())."""
+    the fork: it notes what of this process is swapped out then (worker_peak_mb()), and the pool's workers and start (note_peak()).
+    `beside`: {step: workers} of pools this process runs at the same time. They share the one promise, since what a promise holds is counted over
+    all of the process's descendants."""
 
-    def __init__(self, step, n):
-        pool = _POOLS.setdefault(step, {})
-        pool.update(workers=n, began=time.monotonic())
-        swapped = _swapped_kb()
-        if swapped is not None:
-            _SWAPPED[os.getpid()] = swapped
+    def __init__(self, step, n, beside=None):
+        pools = {step: n, **(beside or {})}
+        for name, workers in pools.items():
+            _POOLS.setdefault(name, {}).update(workers=workers, began=time.monotonic())
+        note_swapped()
         self.folder, self.name = slot_dir(), ""
-        if n > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
+        if sum(pools.values()) > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
             from bake.shared import slot_charge
             _PROMISES[0] += 1
             self.name = "pool.%d.%d" % (os.getpid(), _PROMISES[0])
-            slot_charge.promise(self.folder, self.name, os.getpid(), n * worker_mb(step) / 1024.0)
+            slot_charge.promise(self.folder, self.name, os.getpid(), sum(workers * worker_mb(name) for name, workers in pools.items()) / 1024.0)
 
     def end(self):
         if self.name:

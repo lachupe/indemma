@@ -196,6 +196,8 @@ static func arrays_of(centres: PackedVector3Array, widths: PackedFloat32Array, h
 	var normals := PackedVector3Array()
 	var colours := PackedColorArray()
 	var indices := PackedInt32Array()
+	var grass: Color = PlantColours.calmed(GRASS)
+	var grass_dark: Color = PlantColours.calmed(GRASS_DARK)
 	for a: int in cells:
 		var corners: Array[int] = [a, a + 1, a + nx, a + nx + 1]
 		for v: int in corners:
@@ -209,7 +211,7 @@ static func arrays_of(centres: PackedVector3Array, widths: PackedFloat32Array, h
 				_at(up, covered, v - 1, v) - _at(up, covered, v + 1, v), 2.0 * STEP, _at(up, covered, v - nx, v) - _at(up, covered, v + nx, v))
 			slope = slope.normalized()
 			normals.append(slope)
-			colours.append(paint(slope.y, up[v] - low[v], soil[v] / weight[v], noise(world.x + px, world.y - pz, 1.3, 53)))
+			colours.append(paint(slope.y, up[v] - low[v], soil[v] / weight[v], noise(world.x + px, world.y - pz, 1.3, 53), grass, grass_dark))
 		indices.append_array([order[a], order[a + 1], order[a + nx], order[a + 1], order[a + nx + 1], order[a + nx]])
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -243,10 +245,10 @@ static func earthiness(tint: Color) -> float:
 
 ## The colour of a vertex. An earth piece is the ground's grass on its top and low edge (so the foot fades into the ground, no rim), soil only on
 ## the steep part of its face; a sand piece is its own tint all over, no grass. `rise` is the height above the ground, `patch` -1..1 patchiness.
-static func paint(ny: float, rise: float, tint: Color, patch: float) -> Color:
+static func paint(ny: float, rise: float, tint: Color, patch: float, grass: Color, grass_dark: Color) -> Color:
 	var earth: float = earthiness(tint)
 	var shade: float = clampf(0.5 + 0.5 * patch, 0.0, 1.0)
-	var green: Color = GRASS.lerp(GRASS_DARK, shade * 0.8)
+	var green: Color = grass.lerp(grass_dark, shade * 0.8)
 	var steep: float = 0.85 * smoothstep(0.78, 0.5, ny) * smoothstep(0.06, 0.25, rise)
 	var soil: Color = SOIL.lerp(tint, 0.15)
 	var grassy: Color = green.lerp(soil, steep)
