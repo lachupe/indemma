@@ -8,7 +8,6 @@ renamed_from: ["MAPEDIT.1559"]
 owner: "hud-keymap"
 request_id: "eb7cf3850554f4cd12c7c5cc8760f0f1"
 requested_at: "2026-12-26T22:23:29Z"
-implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
 stage: "in-progress"
 branch: "claude/feat-hud-keymap-1540-8b0e1c"
 worktree: "feat-hud-keymap-1540-8b0e1c"
@@ -17,6 +16,8 @@ verification: {"scenario": "Drawn, Missing and Read lines under Exits show only 
 topic_plan: "self"
 fast_check: "tests/room_notes_smoke.gd"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["room_notes_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
 ---
 
 # FEAT.805 — The stuff below exits, print it only if "room props info" is enabled in room info settings above, di
@@ -105,3 +106,14 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Independent review 2026-12-27 · 172ea4715d · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-opus-5-6
+- day: 2026-12-27
+- sha: 172ea4715d
+- verdict: land
+- check: room_notes_smoke
+- source: review subagent's second verdict at 172ea4715d, hud-keymap session
+- recorded_by: 914414a1-5de1-4a72-a820-940c596eb156
