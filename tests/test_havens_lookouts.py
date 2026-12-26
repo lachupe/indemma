@@ -84,6 +84,12 @@ class Lookouts(unittest.TestCase):
                 self.assertTrue(any(abs(a - f['origin'][2]) <= f['size'][2] / 2 + 1e-5 and abs(x - f['origin'][0]) < f['size'][0] / 2 for f in frame))
         self.assertLess(data('house_kit/materials.json')['materials']['clear_glass']['alpha'], .3)
         shipped = data('house_kit/elven_roofs.json')['roofs']['1704']
+        rows = shipped["placements"]
+        self.assertEqual(rows, glass_roof(shipped)["placements"])
+        self.assertEqual(len({row["key"] for row in rows}), len(rows))
+        grid = [round(span * 8) for span in shipped["size"]]
+        centres = {(row["origin"][0], row["origin"][2]) for row in rows if row["part"] == "glass_pane"}
+        self.assertEqual(len(centres), grid[0] * grid[1])
         self.assertTrue(shipped['clear_ceiling'])
         self.assertEqual({row['material'] for row in shipped['placements']}, {'clear_glass', 'carved_wood'})
 
