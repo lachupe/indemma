@@ -86,4 +86,10 @@ Delta review of 76d3e904d4: H1 and H2 fixed. Known limits:
 ## Handoff / resume
 
 Updated: 2026-12-26
-Next action: green and red smokes on the test machine, then the two-start run.
+Branch @ 21aa91c91a: on the test machine 8 of the nine shader smokes pass and pipeline_cache_smoke skips headless;
+pipeline_cache_smoke@mobile passed at 94c79cf453 (only shader_warmup_smoke changed since). Red on the old code was shown with
+the smokes as they stood at 54b15c8266. The PERF.225 failures found at 54b15c8266 were one game difference (an empty pass
+held for the save, fixed by moving PERF.226's `shown > 0` here) and test fakes or state that did not match a save made
+only at the quit.
+Next action: review of the changes since 54b15c8266, then the two-start run on the laptop
+(storage topic performance-check-1226, prove-225/run.sh).

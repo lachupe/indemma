@@ -69,4 +69,8 @@ was offered text: "I also make an update recompile only the shaders it changed".
 ## Handoff / resume
 
 Updated: 2026-12-26
-Next action: green smokes, re-review, ADR 0561 lands with it.
+Branch @ 59157ce44f (holds PERF.225 @ 21aa91c91a): 8 of the nine shader smokes pass on the test machine and
+pipeline_cache_smoke skips headless; its @mobile run passed at 807a7c6928 (only shader_warmup_smoke changed since). Red on the
+old code was shown with the smokes as they stood at 55ed27f51f. Its updated-shader check now reads `left_for_later()`
+instead of the private list.
+Next action: review of the changes since 55ed27f51f, then the laptop run; ADR 0561 lands with it.
