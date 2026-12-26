@@ -46,14 +46,12 @@ test_edges_houses.py for the rule; tools/quick_gate.sh --landing; the shipped la
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Commit: b9cfebfb0172a3d1b84fc154183ce0b743b6d821 on fix/no-roof-over-shell-rooms-1226, on top of MAPEDIT.891's branch
+Implemented: MapBuildings.housed() asks the cave shell's own record; 120746, 7593, 98628, 17282 and 110128 lose their building, 112597 keeps it.
+Validation: test_edges_houses.py; quick_gate --landing passed on the rented machine; independent review: land (<storage>/topics/six-lids-1226/review-1887.md).
+Next action: land after MAPEDIT.891, in a bake.
+Blockers / unverified: no picture with the fix yet. After the bake look at 7593 from 7594, and at 120746 from 120747 and 120745.
 
 ## Pictures 2026-12-26
 
