@@ -856,6 +856,10 @@ def stand(record, narrowing, holds="", stated="", apart=False):
         record["blind"] = blind_arch
 
 
+def without_piece(way, opening):
+    return {**way, "piece": "", "file": "", "arch": "", "drawn": "", "kit": "", "of": "", "opening": opening}
+
+
 def framed(record):
     if record.get("kind", "") not in WAY_KINDS:
         return
@@ -864,7 +868,7 @@ def framed(record):
         return
     old = record.get("doorway")
     if isinstance(old, dict):
-        record["doorway"] = {**old, "piece": "", "file": "", "arch": "", "drawn": "", "kit": "", "of": "", "opening": opening}
+        record["doorway"] = without_piece(old, opening)
 
 
 def annotate(step, record):
