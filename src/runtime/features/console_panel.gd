@@ -31,6 +31,7 @@ class TabView:
 	var paragraphs: PackedInt32Array = []
 	var total: int = 0
 	var edited: bool = false
+	var last_replaced: bool = false
 
 	func _init(shown_in: RichTextLabel = null) -> void:
 		if shown_in != null:
@@ -739,7 +740,9 @@ func write_log(line: String, entry: Dictionary) -> void:
 		if not _log_all.is_empty():
 			_log_all[_log_all.size() - 1]["line"] = collapsed
 			_log_all[_log_all.size() - 1]["time"] = time
-		_views["log"].written = false
+		var log_view: TabView = _views["log"]
+		if log_view.written and log_view.to >= _store["log"].dropped + _store["log"].size():
+			log_view.last_replaced = true
 		if channel == "log":
 			queue_render()
 		return
@@ -774,6 +777,7 @@ func refilter_log() -> void:
 			log_entries.append(kept["entry"])
 	_store["log"].replace(lines, times, kinds)
 	_views["log"].written = false
+	_views["log"].last_replaced = false
 	if channel == "log":
 		render()
 
@@ -1105,6 +1109,7 @@ func render_all(view: TabView) -> void:
 		view.label.text = ""
 	view.label.text = body
 	view.edited = false
+	view.last_replaced = false
 	view.written = true
 	view.from = _store[channel].dropped
 	view.to = view.from + lines.size()
@@ -1142,6 +1147,17 @@ func render_new(view: TabView) -> bool:
 		var continued: String = store.line_at(view.to - first) if add > 0 else pending
 		if not continued.begins_with(view.pending):
 			return false
+	if view.last_replaced:
+		if open or shown - drop <= 1 or keep:
+			return false
+		var tail: int = view.paragraphs[view.paragraphs.size() - 1]
+		for _index: int in tail:
+			label.remove_paragraph(label.get_paragraph_count() - 1, true)
+		view.paragraphs.resize(view.paragraphs.size() - 1)
+		view.total -= tail
+		view.to -= 1
+		view.last_replaced = false
+		view.edited = true
 	var text: String = ""
 	for index: int in range(view.to - first, line_count):
 		var line: String = store.line_at(index)
@@ -1192,6 +1208,9 @@ func mark_unread(tab: String, unread: bool) -> void:
 
 func lines_of(tab: String) -> PackedStringArray:
 	return _store[tab].lines if _store.has(tab) else PackedStringArray()
+
+func edited_of(tab: String) -> bool:
+	return _views.has(tab) and _views[tab].edited
 
 func set_expanded(on: bool) -> void:
 	if expanded == on:
