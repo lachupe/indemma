@@ -123,6 +123,9 @@ static func edge_copy(view: MapRoomView, direction: String) -> Array:
 			return [other, Grid.SIDES[back]]
 	return [view, direction]
 
+static func shown_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
+	return door_leaves(view, direction).filter(func(leaf: MeshInstance3D) -> bool: return leaf.is_visible_in_tree())
+
 ## The leaves of the door in one direction: the doorway's on a side (and a gem's gate the way passes), the hatch's up or down; [] for none.
 static func door_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
@@ -331,7 +334,7 @@ const LIDS: Array[String] = ["hatch", "trapdoor", "carpet", "growth", "boulder",
 ## What a found secret's `found_leaf` hangs as (D4): cut branches, a boulder of the bank, the rock's own face, a slab flush with the wall.
 const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab"}
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
-const STONY: Array[String] = ["stone", "marble", "granite"]
+const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 
 ## The tally key of faces that had no leaf and hung the placeholder; the census reads it (a caller's `tally` dictionary: leaf name or
 ## UNBAKED -> faces).

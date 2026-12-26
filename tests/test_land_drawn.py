@@ -110,6 +110,20 @@ class Reduce(unittest.TestCase):
         with self.assertRaises(ValueError):
             land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
 
+    def test_a_turned_crops_id_reaches_the_drawn_tile(self):
+        turned = max(land_drawn.MATERIALS)
+        held = passes_of()
+        held["N2"][..., :3] = word(turned)
+        made = land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
+        self.assertEqual(made.ids, [turned])
+
+    def test_every_crop_and_way_has_a_material_of_its_own(self):
+        named = [ids[way] for ids in land_drawn.CROP_IDS for way in range(land_drawn.ROW_WAYS)]
+        self.assertLess(max(named), land_drawn.WORD_PICTURES * 4)
+        turned = [k for k in set(named) if k >= land_drawn.TURNED_FIRST]
+        self.assertEqual(len(turned), len(land_drawn.STRIPED) * (land_drawn.ROW_WAYS - 1))
+        self.assertEqual(len({k for k in named if k < land_drawn.MATERIAL_ROWS}), len(land_drawn.CROP_IDS))
+
     def test_the_owner_of_a_texel_is_the_one_most_samples_name(self):
         held = passes_of()
         held["N0"][..., 3] = 5
