@@ -134,9 +134,17 @@ INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 INDOOR_KIT = "mannish"
 
 
-def built_of(culture, roofed, stated=""):
+ORC_LOOK = "timber"
+ORC_ROCK_KIT = "orcish_hewn"
+
+
+def built_of(culture, roofed, stated="", under=False, stone=False):
     if stated == "dungeon":
         return ["", ""]
+    if culture == "orcish" and not stone:
+        if under:
+            return [under_roof(ORC_ROCK_KIT) if roofed else ORC_ROCK_KIT, ""]
+        return ["", ORC_LOOK]
     if culture in INDOOR_LOOKS:
         return ["", INDOOR_LOOKS[culture]]
     return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]

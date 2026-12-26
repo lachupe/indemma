@@ -133,6 +133,29 @@ class OneBuildingOneWear(unittest.TestCase):
         self.assertEqual(worn(w)["2"], ("", "", "2"))
 
 
+def orcs(patches, skies=None, spaces=None):
+    w = World(patches, skies=skies, spaces=spaces)
+    w.people = People("orcish")
+    return worn(w)
+
+
+class OrcsBuildNoMensWalls(unittest.TestCase):
+    def test_an_orc_room_that_names_no_stuff_is_timber_above_the_ground_and_cut_rock_under_it(self):
+        got = orcs({"1": {}, "2": {}, "3": {}}, skies={"1": "open", "2": "roofed", "3": "underground"})
+        self.assertEqual((got["1"][:2], got["2"][:2]), (("", "timber"), ("", "timber")))
+        self.assertEqual(got["3"][:2], (look.under_roof("orcish_hewn"), ""))
+
+    def test_walls_the_words_call_stone_stay_stone(self):
+        said = {"materials": {"walls": "marble", "how": {"walls": "stated"}}}
+        got = orcs({"1": said, "2": said}, skies={"1": "roofed", "2": "underground"})
+        self.assertEqual({got["1"][0], got["2"][0]}, {look.under_roof(look.INDOOR_KIT)})
+
+    def test_a_place_mostly_roofed_in_stone_keeps_stone_walls_above_the_ground(self):
+        rooms = {"1": {"materials": {"roof": "stone"}}, "2": {"materials": {"roof": "stone"}}, "3": {"materials": {"roof": "timber"}}}
+        got = orcs(rooms, spaces={"space:keep": ("1", "2", "3")})
+        self.assertEqual({kit for kit, _, _ in got.values()}, {look.under_roof(look.INDOOR_KIT)})
+
+
 class OneSpaceOneWear(unittest.TestCase):
     def test_the_rooms_of_a_space_outside_its_buildings_wear_one_kit(self):
         w = World({"1": timber(), "2": {}, "3": stone(), "4": stone(), "5": timber()},

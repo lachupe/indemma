@@ -143,6 +143,9 @@ func check_rule() -> void:
 	check(WallKitRule.built_of("silvan", false) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", false) == ([WallKitRule.INDOOR_KIT, ""]
 		as Array[String]), "An unsaid open-air wall is its builders' too (timber for silvan elves), else the mannish kit unroofed")
 	check(WallKitRule.built_of("numenorean", true, "dungeon") == (["", ""] as Array[String]), "A place stated a dungeon keeps the dungeon kit")
+	check(WallKitRule.built_of("orcish", false) == (["", "timber"] as Array[String]) and WallKitRule.built_of("orcish", true, "", true)
+		== ([WallKits.under_roof("orcish_hewn"), ""] as Array[String]) and not WallKitRule.built_of("orcish", true, "", false, true)[0].is_empty(),
+		"An orc room that names no stuff is timber above the ground and cut rock under it; stone the words state stays stone")
 	check(OverlaySchema.space_error({"walls": "dungeon"}).is_empty() and not OverlaySchema.space_error({"walls": "cellarish"}).is_empty(),
 		"A space's walls are a field of a closed vocabulary")
 
