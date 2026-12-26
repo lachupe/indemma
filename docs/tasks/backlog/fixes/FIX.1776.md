@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from the independent review of FIX.1748: fronts with stood=side are skipped by the walk check and walk to 0.00 while the door is 0.7 to 5.2 aside. The list is in storage/topics/bugfixing-1224b/review-independent-1748b.md. Read by the reviewer from code and baked data, not seen in the game.
