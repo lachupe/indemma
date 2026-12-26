@@ -92,12 +92,27 @@ def gate(name: str) -> R.Part:
     return made
 
 
+def rail(name: str) -> R.Part:
+    made = R.Part(name)
+    half, top = 1.0, 1.0
+    for x in (-half + 0.08, half - 0.08):
+        made.box((x - 0.08, 0.0, -0.09), (x + 0.08, top, 0.09), L.pale(made.rng, 0.90, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.015)
+        made.box((x - 0.09, top - 0.14, -0.10), (x + 0.09, top - 0.08, 0.10), L.silver(made.rng), R.OUTER, 0.7, 0.008)
+    for x in (-0.5, 0.0, 0.5):
+        made.box((x - 0.045, 0.0, -0.055), (x + 0.045, top - 0.06, 0.055), L.pale(made.rng, 0.93, 0.03), R.BASE, made.rng.uniform(0.0, 8.0), 0.012)
+    made.box((-half, 0.0, -0.07), (half, 0.12, 0.07), L.pale(made.rng, 0.88, 0.03), R.BASE, 1.1, 0.012)
+    made.box((-half, top - 0.10, -0.08), (half, top, 0.08), L.pale(made.rng, 0.90, 0.03), R.BASE, 1.7, 0.012)
+    made.box((-half, top - 0.14, -0.085), (half, top - 0.10, 0.085), L.silver(made.rng), R.OUTER, 1.9, 0.008)
+    return made
+
+
 PARTS = {
     "guard-wall": wall,
     "guard-wall-half": half_wall,
     "guard-wall-slit": slit,
     "guard-corner": corner,
     "guard-gate": gate,
+    "guard-rail": rail,
 }
 
 
@@ -157,6 +172,31 @@ def tower_roof_crown() -> dict:
                 "points": pts,
                 "faces": [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
             })
+    cap_r = 0.95
+    cap_pts = []
+    for y_off in (-0.1, 0.1):
+        for k in range(sides):
+            a = math.tau * k / sides
+            cap_pts.append([round(cap_r * math.cos(a), 4), y_off, round(cap_r * math.sin(a), 4)])
+    cap_faces = [list(range(sides)), list(range(2 * sides - 1, sides - 1, -1))]
+    for k in range(sides):
+        kn = (k + 1) % sides
+        cap_faces.append([k, kn, sides + kn, sides + k])
+    placements.append({
+        "key": "dome/cap",
+        "part": "roof_plane",
+        "shape": "hull",
+        "role": "cutaway",
+        "layer": "roof",
+        "material": "carved_wood",
+        "colour": "e4dfd2",
+        "origin": [0.0, 8.95, 0.0],
+        "size": [round(2.0 * cap_r, 4), 0.2, round(2.0 * cap_r, 4)],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "points": cap_pts,
+        "faces": cap_faces,
+    })
     placements.append({
         "key": "spire/finial",
         "part": "spire",

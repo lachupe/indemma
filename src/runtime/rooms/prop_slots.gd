@@ -207,6 +207,7 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 		result.append_array(furniture.footprints)
 	result.append_array(RoomCliffs.cliff_taken(room))
 	result.append_array(RoomTrees.trunk_taken(room))
+	result.append_array(MallornFlet.taken(room))
 	return result
 
 static func on_named_side(slot: Dictionary, toward: String) -> bool:
