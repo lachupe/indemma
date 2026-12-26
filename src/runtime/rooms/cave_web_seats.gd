@@ -177,7 +177,7 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 				continue
 			position -= out * behind
 			if raised:
-				position.y = maxf(position.y, float(seat["sill"]))
+				position = Vector3(position.x, maxf(position.y, float(seat["sill"])), position.z)
 		if (not raised and PropSlots.across_way(room, position, out, half_of(height) if spans else radius,
 				Vector2(0.0, deep_of(height)) if spans else Vector2(-radius, radius), named)) \
 				or not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
