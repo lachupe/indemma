@@ -50,6 +50,7 @@ storeys_below_smoke fast
 floors_smoke fast
 ground_model_fixture_smoke fast
 frame_budget_smoke fast
+cover_trunk_way_smoke fast
 editor_move_layout_smoke fast
 io_queue_smoke fast
 saved_store_smoke fast

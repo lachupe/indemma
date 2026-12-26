@@ -1,0 +1,94 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+
+const WEST: int = -4
+const NORTH: int = 3
+const CELLS: int = 8
+const PATH_X: float = 3.0
+const TOLERANCE: float = 0.05
+
+var meshes: Dictionary[String, PackedVector3Array] = {}
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var settle: CoverSettle = settle_on_path()
+	var stood: int = 0
+	var rows: int = 0
+	var across: PackedStringArray = []
+	for i: int in range(11):
+		for j: int in range(9):
+			var p := Vector2(i - 4.0, j - 4.0)
+			rows += 1
+			var made: Array = settle.settle_row(trunk_at(p, (i * 9 + j) * 0.7, ValueHash.cell(i, j, 3)))
+			if made.is_empty():
+				continue
+			stood += 1
+			for at: Vector2 in ground_points(made):
+				if absf(at.x - PATH_X) < CoverSettle.PATH_TRAIL_HALF - TOLERANCE:
+					across.append("%s -> %.2f" % [p, at.x])
+					break
+	check(across.is_empty(), "no lying trunk reaches across the painted path: %d of %d do: %s"
+		% [across.size(), stood, ", ".join(across.slice(0, 8))])
+	check(stood == rows, "a trunk near a path lies beside it and is not lost: %d of %d stand" % [stood, rows])
+	print("Cover trunk way smoke: %d checks" % checks_run)
+	end_test(0)
+
+func settle_on_path() -> CoverSettle:
+	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+	surface.west = WEST
+	surface.south = NORTH - CELLS + 1
+	surface.east = WEST + CELLS - 1
+	surface.north = NORTH
+	surface.width = CELLS
+	surface.height = CELLS
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surface.fine = Image.create_empty(CELLS * per, CELLS * per, false, Image.FORMAT_RH)
+	surface.fine.fill(Color(1.0, 0.0, 0.0))
+	BakedFixture.whole_land(surface)
+	surface.loaded = true
+	var layout := MapLayout.new(MapCatalogue.new())
+	layout.ground = GroundHeight.new()
+	layout.ground.land = GroundLand.of_surface(surface)
+	var painted: Array = path_images(per)
+	return CoverSettle.new("cover", layout, {}, surface, painted, Vector3i.ZERO, Vector3.ZERO, false, CoverSettle.look_table(), {})
+
+func path_images(per: int) -> Array:
+	var size: int = CELLS * per
+	var paint := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+	var ways := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+	var half: float = CoverSettle.PATH_TRAIL_HALF
+	for u: int in range(size):
+		var x: float = ((u + 0.5) / per + WEST - 0.5) * Grid.SIZE
+		var away: float = PATH_X - x
+		var share: float = clampf(absf(away) / (CoverSettle.PATH_SPREAD * half), 0.0, 1.0)
+		var held: bool = absf(away) <= 7.0
+		for v: int in range(size):
+			paint.set_pixel(u, v, Color(0.0, share, 0.5 if share < 1.0 else 0.0, 0.0))
+			ways.set_pixel(u, v, Color((CoverSettle.PATH_WAY_CENTRE + away * CoverSettle.PATH_WAY_OFFSET) / 255.0 if held else 1.0,
+				CoverSettle.PATH_WAY_CENTRE / 255.0 if held else 1.0, half * CoverSettle.PATH_WAY_WIDTH / 255.0 if held else 0.0,
+				1.0 if held else 0.0))
+	return [paint, Vector2i.ZERO, ways]
+
+func trunk_at(p: Vector2, yaw: float, tall: float) -> Array:
+	return ["fallen_tree", p, yaw, CoverPlan.height_of("fallen_tree", tall), Color.WHITE, 0.0,
+		float(PiecePlacer.CODES[PiecePlacer.COUNT]), 1.0]
+
+func ground_points(made: Array) -> PackedVector2Array:
+	var name: String = str(made[CoverSettle.MADE_OF])
+	if not meshes.has(name):
+		var mesh: Mesh = NatureMeshes.mesh(name, false)
+		var all := PackedVector3Array()
+		for surface: int in (mesh.get_surface_count() if mesh != null else 0):
+			all.append_array(mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+		check(not all.is_empty(), "the mesh of %s can be read" % name)
+		meshes[name] = all
+	var out := PackedVector2Array()
+	var pose: Transform3D = made[CoverSettle.POSE]
+	for v: Vector3 in meshes[name]:
+		var at: Vector3 = pose * v
+		out.append(Vector2(at.x, at.z))
+	return out
