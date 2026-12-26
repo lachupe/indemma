@@ -94,3 +94,7 @@ The final map test run on the code without the fix: 113 blind ways, 91 lit or ho
 ## Note 2026-12-26
 
 Lands with fix/bugfixing-laptop-1226b @ f69b1d5c6e0a9aa2193e85bbd62337c72ad71dc4, together with FIX.1892; landing gate passed on that SHA.
+
+## Cave walls drawn black, found and cured 2026-12-26
+
+The dark end of 6e239c48ec wrote FOG inside "if (lost_face)" in cave_shell_top.gdshader. A FOG write anywhere sets CUSTOM_FOG_USED for the whole surface; Godot 4.7.2 (forward+) then multiplies each pixel that wrote none by 0, so all cave rock came out pure black, in first person on 1226d @ 14946d5e74. Not seen before because the pictures of this ticket (10:50) are older than that commit (11:05) and no test looks at the drawn rock. Cure: the line is gone, the fog under rock is as dark as what lies behind; tests/test_shader_fog.py is red before and green after. Commit 990babc7c0 on fix/1796-cave-fog-1226, gate and pictures running. Bake maintenance told to hold 1226d.
