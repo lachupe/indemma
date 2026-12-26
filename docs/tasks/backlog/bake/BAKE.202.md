@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "steps 7, 8 and 6e give equal output with 1 and 4 workers and step 8 halves its processor time outside the pool"}
+topic_plan: "self"
+fast_check: "tests/test_layout_ground_records.py, tests/test_answered_sides.py, tests/test_game_file.py"
+deep_check: "whole map compared on a store copy; next full bake"
 ---
 
 # BAKE.202 — Step 8 searches the placement of found land on one core: 72 seconds of wall time, 7 and 6e are one-core steps too
