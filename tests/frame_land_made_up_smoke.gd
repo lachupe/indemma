@@ -400,6 +400,11 @@ func check_ground_beside_socket() -> void:
 			var inside := Rect2(side - 3.0 * step, -Grid.SIZE * 0.5 + step, 4.0 * step, 3.0 * Grid.SIZE - 2.0 * step)
 			var wedges: int = 0
 			var faces: int = 0
+			var gaps: int = 0
+			var level: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+			for point: Vector3 in verts:
+				if is_equal_approx(point.x, side) and inside.has_point(Vector2(side - step, point.z)) and point.y < level - 0.001:
+					gaps += 1
 			for start: int in range(0, verts.size(), 3):
 				var middle: Vector3 = (verts[start] + verts[start + 1] + verts[start + 2]) / 3.0
 				if not inside.has_point(Vector2(middle.x, middle.z)) or absf(norms[start].y) > 0.5:
@@ -411,7 +416,8 @@ func check_ground_beside_socket() -> void:
 			var said: String = "land %s, turned %s" % [low, turned]
 			check_eq(wedges, 0, "No wedge stands or falls beside a socket's graded ground (%s)" % said)
 			check_eq(hanging(ground, inside), [], "Every upright face beside a socket ends on the ground (%s)" % said)
-			check(faces > 0, "A step too high to join stands as a face (%s)" % said)
+			check_eq(faces, 0, "A fall the slope can take stands as no face beside a socket (%s)" % said)
+			check_eq(gaps, 0, "The ground reaches the floor along the wall's line (%s)" % said)
 
 func check_socket() -> void:
 	var plots := PackedByteArray([FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROOM, FrameLand.OPEN])
@@ -443,7 +449,12 @@ func check_socket() -> void:
 	check(is_equal_approx(field[2], grade), "High ground is cut below the floor")
 	check(field[4] == -1.0 and field[12] == -1.0 and field[20] == -1.0, "The apron skips water, rock and neighbouring plots")
 	check(is_equal_approx(field[28], grade) and mask[28] == FrameLand.OPEN, "The ground beside the foundation keeps its surface")
-	check(field[29] > -1.0 and field[29] < grade and field[30] == -1.0, "Dry soil eases back to its original grade")
+	var row := field.slice(27, 32)
+	var falls: bool = true
+	for k: int in range(1, row.size()):
+		falls = falls and row[k] <= row[k - 1] and row[k - 1] - row[k] <= 2.0
+	check(falls, "Dry soil falls from a socket in steps the ground joins (%s)" % row)
+	check(field[31] == -1.0, "Past the slope dry soil keeps its original grade")
 
 func check_dry_profile() -> void:
 	var land := FrameLandFile.new()
