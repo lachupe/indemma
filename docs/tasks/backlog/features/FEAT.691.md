@@ -67,3 +67,7 @@ Fornost's small town does not land with the Bree branch (coordinator, from the p
 ## The user on the bought city models, 2026-12-25
 
 On the icons of Grey Havens, Lórien and Ost-in-Edhil, each one bought model: "Grey Havens, Lórien, Ost-in-Edhil / Their ready models looked too smeared". They are to be replaced by small forms of our own houses and walls, cut to their sockets. The same day: "Last one I saw had parts of it hanging, have you applied the gem cutting part of the special objects topic? Bree and esp. rivendell need some really special approach." Work: city-icons-1225/ in the House kit folder.
+
+## User decision 2026-12-26: rebuild the thin miniatures
+
+The user, 2026-12-26: "I think some miniatures are too low poly and need a reshape", then chose "All but Bree: Hold those five branches, rebuild six models worst first; Bree lands as is". Four of the five had already landed at 09:20 that day (Havens, Lorien, Vale, Rivendell, in v0.4.2), so they are replaced on top of main and only feat/dunlending-small-1225 @ 48e2aacc13 is held. Order: Vale (Ingrove), Havens Forlond and Harlond, Rivendell, Lorien, Dunlending. LOD0 triangles without ground before: Vale 278, Forlond 390, Harlond 668, Rivendell 1026 (all), Lorien 1490, Dunlending 1290; Bree about 16200. Way: the real houses' small forms (tools/house_lab/small_form.py), as Bree does.
