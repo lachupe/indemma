@@ -85,20 +85,20 @@ func ui_and_entrance_checks() -> void:
 	bake_made_up(map)
 	app.catalogue = map
 
-	app.body_view.current = "900001"
-	app.body_view.body_room = "900001"
+	app.body_view.view("900001")
+	app.body_view.stand("900001")
 	app.update_room_details()
 	await settle(2)
 	check(not app.hud.place_button.visible, "outside any place, Place button is hidden")
 
-	app.body_view.current = "5616"
-	app.body_view.body_room = "5616"
+	app.body_view.view("5616")
+	app.body_view.stand("5616")
 	app.update_room_details()
 	await settle(2)
 	check(not app.hud.place_button.visible, "in outer portal room, Place button stays hidden")
 
-	app.body_view.current = "103161"
-	app.body_view.body_room = "103161"
+	app.body_view.view("103161")
+	app.body_view.stand("103161")
 	app.update_room_details()
 	await settle(2)
 	check(app.hud.place_button.visible and app.hud.place_slug == "east-temple",
@@ -117,15 +117,15 @@ func ui_and_entrance_checks() -> void:
 	app.zones.place_card.dismiss()
 	check(not app.zones.place_card.visible, "dismiss closes PlaceCard")
 
-	app.body_view.current = "900002"
-	app.body_view.body_room = "900002"
+	app.body_view.view("900002")
+	app.body_view.stand("900002")
 	app.update_room_details()
 	await settle(2)
 	check(app.hud.place_button.visible and app.hud.place_slug == "test-space-place",
 		"space-linked room reveals Place button")
 
-	app.body_view.current = "5616"
-	app.body_view.body_room = "5616"
+	app.body_view.view("5616")
+	app.body_view.stand("5616")
 	app.update_room_details()
 	app.commands.run_bound("#way menu east", {"dir": "east", "door": "gate", "point": Vector2(300.0, 300.0)})
 	var dm: PopupMenu = app.commands.door_menu()
@@ -138,8 +138,8 @@ func ui_and_entrance_checks() -> void:
 		"choosing Place from entrance door menu opens East Temple card")
 	app.zones.place_card.dismiss()
 
-	app.body_view.current = "23"
-	app.body_view.body_room = "23"
+	app.body_view.view("23")
+	app.body_view.stand("23")
 	app.update_room_details()
 	app.commands.run_bound("#way menu north", {"dir": "north", "door": "doors", "point": Vector2(300.0, 300.0)})
 	dm = app.commands.door_menu()
