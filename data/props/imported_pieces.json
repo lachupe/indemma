@@ -4,6 +4,7 @@
 		"havens_furled_sail": {"path": "res://assets/house_parts/havens_harbour/furled-sail.glb", "width": 7.3, "depth": 5.91, "height": 8.4, "centre": false, "kit": "havens-ferry", "item": 1, "what": "Pale mast with bronze foot, stays, a wooden yard and lashed linen sail on the Lhun ferry"},
 		"havens_pier_barrier": {"path": "res://assets/house_parts/havens_harbour/pier-barrier.glb", "width": 2.44, "depth": 0.24, "height": 1.08, "centre": false, "kit": "havens-quays", "item": 1, "what": "Low pale-timber post-and-rail barrier flanking the western end of the Pier of the Grey Havens"},
 		"havens_mooring_loop": {"path": "res://assets/house_parts/havens_harbour/mooring-loop.glb", "width": 0.52, "depth": 0.52, "height": 0.448, "centre": false, "kit": "havens-quays", "item": 2, "what": "Pale stone block with sturdy iron mooring loop along the End of the Pier"},
+		"havens_light_court_tree": {"path": "res://assets/house_parts/havens_harbour/light-court-tree.glb", "width": 3.04, "depth": 2.574, "height": 4.95, "centre": false, "kit": "havens-quays", "item": 3, "what": "Slender white-flowering luminous elven tree planted in the centre of Light Court"},
 		"alchemy_bench_laboratory": {
 			"path": "res://assets/props/meshy-alchemists-works/Alchemy_Bench_Laboratory.glb",
 			"width": 0.5674,

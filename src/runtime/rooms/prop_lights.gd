@@ -40,6 +40,7 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"bmh_pedestal_lamp": "pedestal",
 	"bmh_wall_lantern": "wall_lantern",
 	"bmh_stone_bowl_lamp": "stone_bowl",
+	"havens_light_court_tree": "stone_bowl",
 	"bmh_gem_chandelier": "chandelier",
 	"single_chandelier_candlelit": "chandelier",
 	"east_temple_cold_lamp": "cold_lamp",

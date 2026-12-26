@@ -1424,7 +1424,8 @@
 		"mume:8517471": {
 			"curated": true,
 			"suppress": ["boat"],
-			"note": "FEAT.633 (Grey Havens, 2026-12-26): Light Court (1645) is a round stone plaza; \"The quay, lined with boats of all sizes, begins to the south\" refers to the south quay, not a boat on the plaza. Undo: drop this entry"
+			"hand": [{"prop": "tree", "pieces": ["havens_light_court_tree"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 4.95, "tint": "none", "evidence": "by hand: FEAT.633 (1645 Light Court): \"In the centre, a slender tree has been planted. Its white flowers illuminate the surrounding facades without casting shadows anywhere\"."}],
+			"note": "FEAT.633 (Grey Havens, 2026-12-26): Light Court (1645) is a round stone plaza with a central slender white-flowering tree; \"The quay, lined with boats of all sizes, begins to the south\" refers to the south quay, not a boat on the plaza. Undo: drop this entry"
 		},
 		"mume:15686679": {
 			"curated": true,

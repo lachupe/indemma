@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "assets/house_parts/havens_harbour"
 BARRIER_MODEL = FOLDER / "pier-barrier.glb"
 LOOP_MODEL = FOLDER / "mooring-loop.glb"
+TREE_MODEL = FOLDER / "light-court-tree.glb"
 WOOD, PALE, STONE, IRON = "9c754b", "c8b08a", "d4d6d2", "43484e"
+BARK, LEAF, BLOSSOM = "b8b4aa", "8ca692", "f4f7fa"
 
 
 def box(mesh, x0, y0, z0, x1, y1, z1, colour):
@@ -60,12 +62,58 @@ def mooring_loop():
     return mesh
 
 
+def cylinder(mesh, a, b, r0, r1, colour, sides=10):
+    a, b = np.array(a, float), np.array(b, float)
+    axis = b - a
+    axis = axis / np.linalg.norm(axis)
+    u = np.cross(axis, [1, 0, 0] if abs(axis[0]) < 0.9 else [0, 1, 0])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    ring = [cos(i * 2 * pi / sides) * u + sin(i * 2 * pi / sides) * v for i in range(sides)]
+    paint = srgb_hex(colour)
+    for p, q in pairwise([*ring, ring[0]]):
+        mesh.add_fan([a + r0 * p, a + r0 * q, b + r1 * q, b + r1 * p], paint)
+    mesh.add_fan([a + r0 * p for p in reversed(ring)], paint)
+    mesh.add_fan([b + r1 * p for p in ring], paint)
+
+
+def octa_cluster(mesh, centre, rx, ry, rz, colour):
+    paint = srgb_hex(colour)
+    cx, cy, cz = centre
+    top = np.array([cx, cy + ry, cz])
+    bot = np.array([cx, cy - ry, cz])
+    eq = [np.array([cx + rx * cos(i * pi / 3), cy, cz + rz * sin(i * pi / 3)]) for i in range(6)]
+    for p, q in pairwise([*eq, eq[0]]):
+        mesh.add_fan([p, q, top], paint)
+        mesh.add_fan([q, p, bot], paint)
+
+
+def light_court_tree():
+    mesh = MeshBuilder()
+    cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.28, 0.0), 0.78, 0.74, STONE, 12)
+    cylinder(mesh, (0.0, 0.26, 0.0), (0.0, 3.25, 0.0), 0.20, 0.10, BARK, 10)
+    branches = [
+        ((0.0, 2.55, 0.0), (0.95, 3.55, 0.35)),
+        ((0.0, 2.70, 0.0), (-0.85, 3.65, 0.55)),
+        ((0.0, 2.65, 0.0), (0.30, 3.60, -0.95)),
+        ((0.0, 2.80, 0.0), (-0.65, 3.75, -0.70)),
+        ((0.0, 3.10, 0.0), (0.0, 4.25, 0.0)),
+    ]
+    for a, b in branches:
+        cylinder(mesh, a, b, 0.075, 0.035, BARK, 6)
+        octa_cluster(mesh, b, 0.62, 0.42, 0.62, LEAF)
+        octa_cluster(mesh, (b[0], b[1] + 0.22, b[2]), 0.48, 0.34, 0.48, BLOSSOM)
+    octa_cluster(mesh, (0.0, 4.55, 0.0), 0.56, 0.40, 0.56, BLOSSOM)
+    return mesh
+
+
 def write_all(folder=FOLDER):
     folder = Path(folder)
     out = {}
     for path, builder, name in (
         (folder / BARRIER_MODEL.name, pier_barrier, "pier-barrier"),
         (folder / LOOP_MODEL.name, mooring_loop, "mooring-loop"),
+        (folder / TREE_MODEL.name, light_court_tree, "light-court-tree"),
     ):
         out[name] = write_glb(path, builder(), {"part": name})
     return out

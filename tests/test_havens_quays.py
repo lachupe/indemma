@@ -119,5 +119,37 @@ class HavensQuaysH5Test(unittest.TestCase):
             self.assertGreater(abs(y), 5.5)
 
 
+class HavensQuaysH6Test(unittest.TestCase):
+    def test_light_court_tree_glb_and_1645_placement(self):
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        with tempfile.TemporaryDirectory() as folder:
+            havens_quays.write_all(Path(folder))
+            path = havens_quays.TREE_MODEL
+            self.assertEqual(path.read_bytes(), (Path(folder) / path.name).read_bytes())
+        mesh = _read_single_mesh(havens_quays.TREE_MODEL)
+        self.assertEqual(part_mesh.turned_away(mesh), 0)
+        self.assertEqual(part_mesh.open_edges(mesh), 0)
+        low, high = part_mesh.bounds(mesh)
+        self.assertAlmostEqual(low[1], 0.0, places=3)
+        row = catalogue["havens_light_court_tree"]
+        np.testing.assert_allclose(high - low, [row["width"], row["height"], row["depth"]], atol=0.001)
+
+        keys = _room_keys({"1645", "1731", "1732", "110637"})
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        court = readings[keys["1645"]]
+        self.assertIn("boat", court.get("suppress", []))
+        hand = court.get("hand", [])
+        self.assertEqual(len(hand), 1)
+        self.assertEqual(overlay_check.exact_hand_error(hand[0]), "")
+        self.assertEqual(hand[0]["pieces"], ["havens_light_court_tree"])
+        self.assertEqual(hand[0]["at"], [0.0, 0.0])
+        self.assertAlmostEqual(hand[0]["height"], row["height"])
+
+        self.assertTrue(overlay_check.valid_waterfront(readings[keys["1731"]]["waterfront"]))
+        self.assertTrue(overlay_check.valid_waterfront(readings[keys["1732"]]["waterfront"]))
+        lh = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
+        self.assertEqual(lh[keys["110637"]]["size"]["cells"], [1.0, 0.5])
+
+
 if __name__ == "__main__":
     unittest.main()
