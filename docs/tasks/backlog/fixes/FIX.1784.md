@@ -10,12 +10,12 @@ verification: {"visual": "14190 and 118520, flames on the torches"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_prefabs_smoke"
-stage: "in-progress"
-branch: "fix/1784-flames-on-torches-1226"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1784-flames-on-torches-1226", "started": "2026-12-26T04:48:09Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ff462a65b175", "verdict": "land", "check": ["props_unlit_drawn_smoke", "props_smoke"], "remaining": "needs the bake; look at 5095's empty holder and cold camp fires after it", "source": "storage/topics/bugfixing-1224b/review-independent-1784.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k"
+worktree: "mume3d-bf-1776"
+stage_note: "Reviewed LAND; merged into the next joint branch, handed over after package nb1226"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T12:26:51Z"}
 ---
 
 # FIX.1784 — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520
