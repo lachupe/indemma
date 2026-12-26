@@ -93,7 +93,8 @@
     "bake.shared.walk_opening",
     "bake.shared.way_shape",
     "bake.shared.words",
-    "bake.shared.world_io"
+    "bake.shared.world_io",
+    "bake.shared.write_claims"
    ]
   },
   {
@@ -304,7 +305,8 @@
    "bake.shared.step_record",
    "bake.shared.step_rows",
    "bake.shared.slot_charge",
-   "bake.shared.store"
+   "bake.shared.store",
+   "bake.shared.write_claims"
   ]
  },
  "steps": {
@@ -1952,6 +1954,8 @@
   "bake.recipe",
   "bake.shape_checks",
   "bake.step_folders",
+  "bake.step_schedule",
+  "bake.steps_beside",
   "bake.straight_faces",
   "bake.tools",
   "bake.tools.band_dry_run",

@@ -29,7 +29,7 @@ import os
 import sys
 import tempfile
 
-from bake.shared import code_ran, common, paths
+from bake.shared import code_ran, common, paths, write_claims
 from bake.shared.data_sums import SYSTEM, parted
 
 CODE_SPOOL_SUFFIX = ".code-ran"
@@ -290,6 +290,7 @@ def _read(kind, path):
 
 
 def _wrote(path):
+    write_claims.wrote(path)
     for rec in _ACTIVE:
         rec.wrote(path)
 
@@ -325,8 +326,9 @@ def _audit(event, args):
             _wrote(path)
             return
         _read("f", path)
-    elif event == "os.rename":
-        if len(args) > 1 and args[1] is not None and not isinstance(args[1], int):
+    elif event in write_claims.PATHS:
+        write_claims.moved(event, args)
+        if event == "os.rename" and args[1] is not None and not isinstance(args[1], int):
             _wrote(args[1])
     elif event in ("os.listdir", "os.scandir"):
         path = args[0] if args else "."

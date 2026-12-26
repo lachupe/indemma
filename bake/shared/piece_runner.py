@@ -20,7 +20,7 @@ import weakref
 import numpy as np
 
 from bake.shared import code_ran
-from bake.shared.pool_size import note_peak, promised, worker_peak_mb, workers_for
+from bake.shared.pool_size import note_peak, promised, sizing, worker_peak_mb, workers_for
 from bake.shared.dirty import as_worker
 
 MIN_KEYS = 8
@@ -80,11 +80,12 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
             yield fn(item)
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
-    workers = min(workers, workers_for(step, len(items), want=workers))
-    chunks = [items[k:k + chunk] for k in range(0, len(items), chunk)] if chunk else chunks_of(items, workers)
     peak = 0
-    size = max(1, min(workers, len(chunks)))
-    promise = promised(step, size)
+    with sizing():
+        workers = min(workers, workers_for(step, len(items), want=workers))
+        chunks = [items[k:k + chunk] for k in range(0, len(items), chunk)] if chunk else chunks_of(items, workers)
+        size = max(1, min(workers, len(chunks)))
+        promise = promised(step, size)
     pool = _executor(size, (fn, chunks))
     try:
         futures = [pool.submit(_run_chunk, index) for index in range(len(chunks))]
@@ -129,10 +130,11 @@ def as_done(fn, items, workers, take, step="pmap", isolate=False, min_items=MIN_
             take(item, fn(item))
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
-    workers = min(workers, workers_for(step, len(items), want=workers))
     peak = 0
-    size = max(1, min(workers, len(items)))
-    promise = promised(step, size)
+    with sizing():
+        workers = min(workers, workers_for(step, len(items), want=workers))
+        size = max(1, min(workers, len(items)))
+        promise = promised(step, size)
     pool = _executor(size, (fn, [[item] for item in items]))
     futures, taken, current = {}, set(), None
     try:
@@ -195,10 +197,11 @@ class Pending:
             self.values = [fn(k) for k in self.keys]
             self.workers = 1
             return
-        self.workers = workers = min(workers, workers_for(step, len(self.keys), want=workers))
-        chunks = chunks_of(self.keys, workers)
-        size = max(1, min(workers, len(chunks)))
-        promise = promised(step, size)
+        with sizing():
+            self.workers = workers = min(workers, workers_for(step, len(self.keys), want=workers))
+            chunks = chunks_of(self.keys, workers)
+            size = max(1, min(workers, len(chunks)))
+            promise = promised(step, size)
         try:
             self.pool = _executor(size, (fn, chunks))
             self.futures = [self.pool.submit(_run_chunk, index) for index in range(len(chunks))]
@@ -329,7 +332,6 @@ def in_order(step, items, region, compute, commit, grids, workers=None, check=No
             commit(item, compute(item))
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
-    n = min(n, workers_for(step, len(items), want=n))
     boxes = [clipped(region(item), grids) for item in items]
     ready = {}
     for k, j in enumerate(waits_for(boxes)):
@@ -337,7 +339,9 @@ def in_order(step, items, region, compute, commit, grids, workers=None, check=No
     queue = list(ready.get(0, ()))
     heapq.heapify(queue)
     running, done, committed, peak = {}, {}, 0, 0
-    promise = promised(step, n)
+    with sizing():
+        n = min(n, workers_for(step, len(items), want=n))
+        promise = promised(step, n)
     pool = ProcessPoolExecutor(max_workers=n, mp_context=mp.get_context("fork"), initializer=_enter_in_order,
                                initargs=((items, compute, grids, check), os.getpid()))
     try:
