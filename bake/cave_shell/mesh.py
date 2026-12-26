@@ -1046,7 +1046,7 @@ def jambs(f, seed=SEED, wall=None):
             if framed:
                 continue
             foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT
-            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
+            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, built.floor, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
             if made is None:
                 continue
             v, tri = made
