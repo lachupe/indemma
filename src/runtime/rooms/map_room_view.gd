@@ -588,6 +588,7 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 				result[side]["openings"] = openings
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
+	RoomFaces.stand_on_walls(result, catalogue, id)
 	return [result, spans]
 
 static func steps_across(catalogue: MapCatalogue, id: String, miniature: bool) -> Array[Dictionary]:
