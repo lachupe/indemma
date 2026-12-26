@@ -10,11 +10,12 @@ verification: {"scenario": "no step over the face step behind a water bank, coun
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 116680 south and two others"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1788-banks-and-pits-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1788-banks-and-pits-1226", "started": "2026-12-26T17:11:02Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "077862c6da7f", "verdict": "land", "check": ["test_water_bake.py"], "remaining": "after the bake: read steeper, measure the 17 sides again, picture of 116680 south", "source": "storage/topics/bugfixing-1224b/review-independent-30.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1788 — 17 water banks keep a step of 2.4 to 4 m behind them because the dry room is too small, 116680 south first
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, left over from FIX.1773 (1773-findings.md): 116680s 4.0; 12906e 3.0; 3279s 12830s 14014s 14685s 15666w 17244s 2.7; 4985e 118797e 2.6; 259e 8552e 20716e 118357s 110809e (climb) 114951n (beside a way) 2.5; 12809e 2.4. Look at them after FIX.1773's bake first.
+
+## Independent review 2026-12-26 · 077862c6da7f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 077862c6da7f
+- verdict: land
+- check: test_water_bake.py
+- remaining: after the bake: read steeper, measure the 17 sides again, picture of 116680 south
+- source: storage/topics/bugfixing-1224b/review-independent-30.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
