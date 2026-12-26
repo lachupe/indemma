@@ -116,6 +116,9 @@ class Layout:
     def realised(self, rid):
         return bool(self.of(rid).get("realised", False))
 
+    def on_ground(self, rid):
+        return self.frame_of(rid) == WORLD and self.storey_of(rid) == 0 and not self.realised(rid)
+
     def floor(self, rid):
         return float(self.of(rid).get("floor", 0.0))
 
