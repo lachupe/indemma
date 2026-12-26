@@ -25,6 +25,7 @@ DEEP, FACE = R.DEEP, -0.05
 HALF, TOP = R.HALF, C.HIGH
 POST, BRACE, PLATE, SILL, RAIL = 0.20, 0.16, 0.22, 0.2, 0.18
 CHAMFER = 0.014
+CLEAR = 0.005
 BREAST = 1.0
 PROUD, RAIL_PROUD, BRACE_PROUD = 0.0, -0.008, -0.018
 WINDOW_HALF, WINDOW_SILL, WINDOW_HEAD, CASING = 0.55, 1.15, 2.35, 0.12
@@ -121,6 +122,15 @@ def lying(left, right, y, wide, low, high, seed=0, **more):
     return beam((left, y), (right, y), wide, low, high, seed, **more)
 
 
+def under_oak(place):
+    return lambda point: place((point[0], point[1] * (1.0 - CLEAR / TOP), point[2]))
+
+
+def set_in(part, solids, place):
+    for solid in solids:
+        C.laid(part, solid, under_oak(place) if solid.kind == "plaster" else place)
+
+
 def rectangle(half, foot, head):
     return [(-half, foot), (half, foot), (half, head), (-half, head)]
 
@@ -155,20 +165,18 @@ def wall(part):
     inside = POST / 2
     solids = [plaster(), *frame((0.0,), breasts=((-HALF + inside, -inside), (inside, HALF - inside)))]
     solids += [head_brace(0.0, side, seed=8 + side) for side in (-1, 1)]
-    for solid in solids:
-        C.laid(part, solid, R.about(DEEP))
+    set_in(part, solids, R.about(DEEP))
 
 
 def wall_half(part):
     half = R.QUARTER
-    for solid in [plaster(half), *frame((), half, breasts=((-half + POST / 2, half - POST / 2),))]:
-        C.laid(part, solid, R.about(DEEP))
+    set_in(part, [plaster(half), *frame((), half, breasts=((-half + POST / 2, half - POST / 2),))], R.about(DEEP))
 
 
 def wall_window(part):
     low = FACE - 0.03
     post = WINDOW_HALF + CASING + POST / 2
-    hole = rectangle(WINDOW_HALF, WINDOW_SILL, WINDOW_HEAD)
+    hole = rectangle(WINDOW_HALF + CLEAR, WINDOW_SILL - CLEAR, WINDOW_HEAD + 2 * CLEAR)
     solids = [plaster(hole=hole), *frame((-post, post), breasts=((-HALF + POST / 2, -post - POST / 2), (post + POST / 2, HALF - POST / 2)))]
     reach = post - POST / 2
     solids += [lying(-reach, reach, WINDOW_SILL - RAIL / 2, RAIL, low, 0.03, 11), lying(-reach, reach, WINDOW_HEAD + RAIL / 2, RAIL, low, RAIL_PROUD, 12)]
@@ -180,8 +188,7 @@ def wall_window(part):
     solids.append(pane())
     for side in (-1, 1):
         solids += shutter(side)
-    for solid in solids:
-        C.laid(part, solid, R.about(DEEP))
+    set_in(part, solids, R.about(DEEP))
 
 
 def pane():
@@ -225,7 +232,8 @@ def corner(part):
 
 def gate(part):
     lining = GATE_HALF + POST / 2
-    outline = [(-GATE_END, 0.0), (-lining, 0.0), (-lining, GATE_HEAD + PLATE / 2), (lining, GATE_HEAD + PLATE / 2), (lining, 0.0), (GATE_END, 0.0), (GATE_END, TOP), (-GATE_END, TOP)]
+    end = GATE_END - CLEAR
+    outline = [(-end, 0.0), (-lining, 0.0), (-lining, GATE_HEAD + PLATE / 2), (lining, GATE_HEAD + PLATE / 2), (lining, 0.0), (end, 0.0), (end, TOP), (-end, TOP)]
     body = C.Solid("plaster", wide=2 * GATE_END)
     skin = THICK - 0.05
     body.loops([[(x, y, z) for x, y in outline] for z in (-skin, skin)], (1.0, 1.0))
@@ -244,8 +252,7 @@ def gate(part):
             solids += [lying(*ends, SILL / 2, SILL, low, high, 8, both=True), lying(*ends, BREAST, RAIL, *rail, 9, both=True),
                        upright(side * HALF, POST, SILL, TOP - PLATE, low, high, 10, both=True),
                        upright(side * lining, POST, GATE_HEAD + PLATE, TOP - PLATE, low, high, 11, both=True)]
-    for solid in solids:
-        C.laid(part, solid)
+    set_in(part, solids, lambda point: point)
 
 
 def door_leaf(part):
