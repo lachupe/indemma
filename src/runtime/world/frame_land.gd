@@ -149,9 +149,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 							points[m].y = corners[idx]
 						if shore.has(idx):
 							points[m] += shore[idx] as Vector3
-							shades.append(bed)
-						else:
-							shades.append(bed if w != 0 else soil_at(points[m], grounds, origin, noise))
+						shades.append(bed if w != 0 else soil_at(points[m], grounds, origin, noise))
 					Shore.bank(verts, norms, cols, points, shades, center, bed if w != 0 else soil_at(center, grounds, origin, noise))
 					if w != 0:
 						for m: int in 4:
