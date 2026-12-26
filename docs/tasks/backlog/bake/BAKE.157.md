@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake worker"
 verification: {"measurement": "a hand edit neither call reads gives both kept results back, about 56 s less in step 5"}
 topic_plan: "self"
 fast_check: "tests/test_call_cache.py"
 deep_check: "names of both entries on the real map; next bake with a hand edit"
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "in-progress"
+branch: "perf/bake-157-1226"
+worktree: "mume3d-bake-157"
+stage_note: "queued after BAKE.205"
+assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-157", "branch": "perf/bake-157-1226", "started": "2026-12-26T00:54:38Z"}
 ---
 
 # BAKE.157 — Two kept calls of the land step name every hand layer and run again for any hand edit: about 56 seconds a bake
