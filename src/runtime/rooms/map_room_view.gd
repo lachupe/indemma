@@ -630,9 +630,9 @@ static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: 
 static func leads_elsewhere(layout: MapLayout, room: String, side: int, far: String) -> bool:
 	return far.is_empty() or not (layout.room_table.has(far) and abuts(layout, room, side, far))
 
-static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String) -> bool:
-	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND \
-		and (leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far))
+static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float) -> bool:
+	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (leads_elsewhere(catalogue.layout, room, side, far) \
+		or not catalogue.drawn(far) or absf(catalogue.layout.ground.floor_gap(far, room)) >= high)
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():
@@ -682,7 +682,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 		var centre: float = opening_centre(layout, pieces, ways, id, across, side, window)
 		var opening := Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0)))
 		found.append(opening)
-		if layout.ground.floor_gap(across, id) < -ElevationRead.SAME and dark_behind(catalogue, across, (side + 2) % 4, str(face.get("far", ""))):
+		if layout.ground.floor_gap(across, id) < -ElevationRead.SAME and dark_behind(catalogue, across, (side + 2) % 4, str(face.get("far", "")), float(window.get("height", 0.0))):
 			blind.append(opening)
 	return found
 
@@ -708,7 +708,7 @@ static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: D
 		var centre: float = opening_centre(layout, pieces, ways, id, id, side, window)
 		var opening := Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0)))
 		found.append(opening)
-		if dark_behind(catalogue, id, side, far):
+		if dark_behind(catalogue, id, side, far, opening.z):
 			blind.append(opening)
 	return found
 

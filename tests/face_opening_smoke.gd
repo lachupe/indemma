@@ -94,8 +94,9 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 					continue
 				for opening: Vector3 in MapRoomView.openings_of(catalogue, id, side, str(neighbour)):
 					toward_nobody += 1
-					(doorways.get_or_add(id, []) as Array).append([side, opening])
-					if not (step.get("blind", [] as Array[Vector3]) as Array).has(opening):
+					if (step.get("blind", [] as Array[Vector3]) as Array).has(opening):
+						(doorways.get_or_add(id, []) as Array).append([side, opening])
+					elif not room_behind(catalogue, str(neighbour), (side + 2) % 4, opening.z - layout.ground.floor_gap(str(neighbour), id)):
 						bare.append("%s %s" % [id, Grid.SIDES[side]])
 			for opening: Vector3 in MapRoomView.own_openings(catalogue, id, side, step):
 				ways += 1
@@ -169,13 +170,14 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 
 func dark_behind(window: MapWindow, view: MapRoomView, side: int, opening: Vector3) -> bool:
 	var normal: Vector3 = view.normals[side]
+	var into: Vector3 = normal * signf(RoomFaces.blind_rise(view.side_steps[side]))
 	var along: Vector3 = Vector3(-normal.z, 0.0, normal.x).abs()
 	for node: Node in window.find_children("*", "MeshInstance3D", true, false):
 		var dark := node as MeshInstance3D
-		if not dark.has_meta(RoomFaces.BLIND) or not dark.is_visible_in_tree() or not (dark.get_meta(RoomFaces.BLIND) as Vector3).is_equal_approx(normal):
+		if not dark.has_meta(RoomFaces.BLIND) or not dark.is_visible_in_tree() or not (dark.get_meta(RoomFaces.BLIND) as Vector3).is_equal_approx(into):
 			continue
 		var at: Vector3 = view.to_local(dark.global_position)
-		var deep: float = at.dot(normal) - Grid.SIZE / 2
+		var deep: float = (at - normal * Grid.SIZE / 2).dot(into)
 		if deep > 0.0 and deep < 1.0 and absf(at.dot(along) - opening.x) < 0.5:
 			return true
 	return false
@@ -186,6 +188,12 @@ func shown_copy_cut(window: MapWindow, view: MapRoomView, side: int) -> bool:
 			var there: MapRoomView = window.views[other]
 			return (there.side_steps[(side + 2) % 4] as Dictionary).has("openings")
 	return true
+
+func room_behind(catalogue: MapCatalogue, room: String, side: int, high: float) -> bool:
+	for other: String in catalogue.layout.beside(room, side):
+		if catalogue.drawn(other) and absf(catalogue.layout.ground.floor_gap(other, room)) < high:
+			return true
+	return false
 
 func real_ways(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
