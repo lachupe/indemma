@@ -30,8 +30,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- A roofed room is as bright as its own words, windows and visible openings say, whether or not its ways are found (1763 581 9169 9714 stay bright).
+- A roofed room without the DARK flag has the daylight its own words give it; with silent words, a roof that is gone, half or holed gives it (1763 581 9714). 9169 is flagged DARK and stays dark.
 - An unfound way neither lights nor darkens a room, so the light gives no hidden way away (ADR 0504).
+- Daylight through a window is FIX.1949, a question of look.
 - FIX.1898 lands together with this.
 
 ## Validation
