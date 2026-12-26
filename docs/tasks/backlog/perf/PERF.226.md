@@ -46,15 +46,15 @@ From the laptop log of 2026-12-26 12:18 (7f443584cd to 9183736409): 405 kinds, 3
 project shaders). Estimate, not measured: about 200 s of the 381 saved.
 The first stamp with per-kind proofs is written by the first pass after this lands, so that start still compiles everything.
 
+Checked against the plan's batch 1 rules (2026-12-26). Compared before a kind counts as compiled here: engine, device (renderer
+method, vendor, adapter, driver), view settings, pipeline cache validity and size, and per kind the shader file with its
+includes plus the code settings. Standard materials and nodes carry their flags in the kind's id. Unreadable includes and
+unknown paths are compiled again; added and renamed shaders are new ids; skipped kinds are still drawn after the view.
+Not covered: an update that changes how the warm-up or the renderer draws a kind (its pass, target or instancing
+specialization are not in the kind's id), and framebuffer settings other than MSAA, TAA and the shadow atlas. Such a kind
+would compile after the view without a hold. A resumed start that compiled nothing makes no held save.
+
 ## Handoff / resume
 
 Updated: 2026-12-26
-Next action: implementation.
-
-## Proposed change to ADR 0478 (not decided; the user's)
-
-Item 8 gains: "A start whose stamp differs only in the game's version, the shipped kinds or the shaders' text holds for the
-kinds whose own shader text or code settings differ from the stamp's, and for kinds the stamp does not name; the others go
-to the tail as on a warm start." Item 7 gains: the stamp names each compiled kind with a hash of what it was compiled from.
-Why it fits the rule's intent: nothing whose text is new to this machine is let into play uncompiled. What it assumes: a
-kind whose shader text, engine, device and view are unchanged is still in the pipeline cache.
+Next action: green smokes, review, then the user's word on the ADR 0478 change.
