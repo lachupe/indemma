@@ -38,6 +38,7 @@ func owns(child: Node) -> bool:
 	return child == selection or child == bond_ring
 
 func forget_body() -> void:
+	_ring_node = null
 	_ring_material = null
 	_overlaid.clear()
 	_laid = null
