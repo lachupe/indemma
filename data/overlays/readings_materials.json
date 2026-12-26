@@ -9445,12 +9445,14 @@
   "mume:10152291": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): built by mannish (implied) \"Rohir soldiers of the camp\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Large Tent\"; built by mannish (implied) \"Rohir soldiers of the camp\"; roof timber (implied, its own words)",
     "how": {
      "culture": "implied",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:10152819": {
@@ -10412,17 +10414,17 @@
   "mume:10259622": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls earth (building) as The Chief's Cache, 1 step away, plain earth: \"walls are only plain earth\"; floor carpet (stated) ground carpet: \"fine carpet lies on the ground\"; built by mannish (implied) \"This tent is filled\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"The Chief's Tent\"; floor carpet (stated) ground carpet: \"fine carpet lies on the ground\"; built by mannish (implied) \"This tent is filled\"; roof timber (implied, its own words)",
     "floor": "carpet",
     "how": {
      "culture": "implied",
      "floor": "stated",
      "roof": "implied",
-     "walls": "building"
+     "walls": "implied"
     },
     "roof": "timber",
     "rug": "fine carpet lies on the ground",
-    "walls": "earth"
+    "walls": "hide"
    }
   },
   "mume:10263419": {
@@ -12575,15 +12577,17 @@
   "mume:10514720": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): floor carpet (implied) ground rugs: \"thick piles of furs providing the\"; built by dunlending (implied) \"This is the tent of the village chief,\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"A Large Tent\"; floor carpet (implied) ground rugs: \"thick piles of furs providing the\"; built by dunlending (implied) \"This is the tent of the village chief,\"; roof timber (implied, its own words)",
     "floor": "carpet",
     "how": {
      "culture": "implied",
      "floor": "implied",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
     "roof": "timber",
-    "rug": "thick piles of furs providing the"
+    "rug": "thick piles of furs providing the",
+    "walls": "hide"
    }
   },
   "mume:10516587": {
@@ -13495,15 +13499,15 @@
   },
   "mume:10646613": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Makeshift Armoury, 1 step away, timber: \"makeshift wooden building has been set\"; floor rushes (stated) ground straw: \"Mounds of straw\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Tent Stable\"; floor rushes (stated) ground straw: \"Mounds of straw\"; roof timber (implied, its own words)",
     "floor": "rushes",
     "how": {
      "floor": "stated",
      "roof": "implied",
-     "walls": "building"
+     "walls": "implied"
     },
     "roof": "timber",
-    "walls": "timber"
+    "walls": "hide"
    }
   },
   "mume:10647061": {
@@ -17191,14 +17195,16 @@
   "mume:11075181": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): built by mannish (implied) \"patched together from a number of\"; neglected (stated) \"all of them quite filthy\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Crude Tent\"; built by mannish (implied) \"patched together from a number of\"; neglected (stated) \"all of them quite filthy\"; roof timber (implied, its own words)",
     "how": {
      "culture": "implied",
      "roof": "implied",
-     "state": "stated"
+     "state": "stated",
+     "walls": "implied"
     },
     "roof": "timber",
-    "state": "neglected"
+    "state": "neglected",
+    "walls": "hide"
    }
   },
   "mume:11075357": {
@@ -20754,14 +20760,16 @@
   "mume:11469266": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): built by dunlending (implied) \"stone kiln, along the south wall,\"; worn (stated) \"signs of being well used.\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Under a Hide Roof\"; built by dunlending (implied) \"stone kiln, along the south wall,\"; worn (stated) \"signs of being well used.\"; roof timber (implied, its own words)",
     "how": {
      "culture": "implied",
      "roof": "implied",
-     "state": "stated"
+     "state": "stated",
+     "walls": "implied"
     },
     "roof": "timber",
-    "state": "worn"
+    "state": "worn",
+    "walls": "hide"
    }
   },
   "mume:11470484": {
@@ -28300,15 +28308,15 @@
   },
   "mume:12363124": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Makeshift Armoury, 1 step away, timber: \"makeshift wooden building has been set\"; floor earth (stated) ground dirt: \"cooling in the dirt\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Simple Smithy\"; floor earth (stated) ground dirt: \"cooling in the dirt\"; roof timber (implied, its own words)",
     "floor": "earth",
     "how": {
      "floor": "stated",
      "roof": "implied",
-     "walls": "building"
+     "walls": "implied"
     },
     "roof": "timber",
-    "walls": "timber"
+    "walls": "hide"
    }
   },
   "mume:12364563": {
@@ -28392,12 +28400,12 @@
   },
   "mume:12379961": {
    "materials": {
-    "evidence": "reading (Y.21): walls hide (building) as Spacious Tent, 1 step away, canvas: \"heavy swaths of canvas\"; floor carpet (stated) furs over hard ground: \"layer of fine skins and furs\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Grand Pavilion\"; floor carpet (stated) furs over hard ground: \"layer of fine skins and furs\"; roof timber (implied, its own words)",
     "floor": "carpet",
     "how": {
      "floor": "stated",
      "roof": "implied",
-     "walls": "building"
+     "walls": "implied"
     },
     "roof": "timber",
     "rug": "layer of fine skins and furs",
@@ -31655,12 +31663,14 @@
   "mume:12784919": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): built by dunlending (implied) \"guarding his village against\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Mess Tent\"; built by dunlending (implied) \"guarding his village against\"; roof timber (implied, its own words)",
     "how": {
      "culture": "implied",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:12787507": {
@@ -32098,12 +32108,14 @@
   "mume:12827154": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): built by mannish (implied) \"Oak poles and posts support\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Inside a Large Tent\"; built by mannish (implied) \"Oak poles and posts support\"; roof timber (implied, its own words)",
     "how": {
      "culture": "implied",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:1283032": {
@@ -46560,10 +46572,12 @@
   "mume:14592768": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): built by dunlending (implied) \"the Dunlendings\"",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Tailor's Shop\"; built by dunlending (implied) \"the Dunlendings\"",
     "how": {
-     "culture": "implied"
-    }
+     "culture": "implied",
+     "walls": "implied"
+    },
+    "walls": "hide"
    }
   },
   "mume:14594905": {
@@ -54576,11 +54590,13 @@
   },
   "mume:15508153": {
    "materials": {
-    "evidence": "reading (Y.21): roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Rectangular Tent\"; roof timber (implied, its own words)",
     "how": {
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:15512054": {
@@ -58257,12 +58273,14 @@
   "mume:15935120": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): built by dunlending (implied) \"one of the few shops in\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Grocer's Tent\"; built by dunlending (implied) \"one of the few shops in\"; roof timber (implied, its own words)",
     "how": {
      "culture": "implied",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:15935909": {
@@ -58872,15 +58890,17 @@
   },
   "mume:16011429": {
    "materials": {
-    "evidence": "reading (Y.21): floor earth (stated) ground earth: \"The ground upon which it\"; neglected (stated) \"poor state of repair\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Inside a Tent\"; floor earth (stated) ground earth: \"The ground upon which it\"; neglected (stated) \"poor state of repair\"; roof timber (implied, its own words)",
     "floor": "earth",
     "how": {
      "floor": "stated",
      "roof": "implied",
-     "state": "stated"
+     "state": "stated",
+     "walls": "implied"
     },
     "roof": "timber",
-    "state": "neglected"
+    "state": "neglected",
+    "walls": "hide"
    }
   },
   "mume:16011864": {
@@ -60902,11 +60922,13 @@
   },
   "mume:16266125": {
    "materials": {
-    "evidence": "reading (Y.21): roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Large Tent\"; roof timber (implied, its own words)",
     "how": {
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:16267176": {
@@ -74093,12 +74115,14 @@
   "mume:2861203": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): built by elven (stated) \"the elven cook\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Cooking Tent\"; built by elven (stated) \"the elven cook\"; roof timber (implied, its own words)",
     "how": {
      "culture": "stated",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:2861210": {
@@ -77653,14 +77677,16 @@
   "mume:3278963": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"floor is covered with a brightly\"; built by elven (stated) \"tent are elven beds\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Sleeping Tent\"; floor carpet (stated) ground carpet: \"floor is covered with a brightly\"; built by elven (stated) \"tent are elven beds\"; roof timber (implied, its own words)",
     "floor": "carpet",
     "how": {
      "culture": "stated",
      "floor": "stated",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:3278965": {
@@ -80927,14 +80953,16 @@
   "mume:3704111": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): built by dunlending (stated) \"Dunlendings do not cope\"; neglected (stated) \"untidy and fairly\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Rough Barracks\"; built by dunlending (stated) \"Dunlendings do not cope\"; neglected (stated) \"untidy and fairly\"; roof timber (implied, its own words)",
     "how": {
      "culture": "stated",
      "roof": "implied",
-     "state": "stated"
+     "state": "stated",
+     "walls": "implied"
     },
     "roof": "timber",
-    "state": "neglected"
+    "state": "neglected",
+    "walls": "hide"
    }
   },
   "mume:3705555": {
@@ -81632,12 +81660,14 @@
   "mume:3795325": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): built by mannish (implied) \"soldiers of the camp\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Large Tent\"; built by mannish (implied) \"soldiers of the camp\"; roof timber (implied, its own words)",
     "how": {
      "culture": "implied",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:3795873": {
@@ -84549,12 +84579,14 @@
   "mume:4175127": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): built by elven (stated) \"there are two elven beds\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Sleeping Tent\"; built by elven (stated) \"there are two elven beds\"; roof timber (implied, its own words)",
     "how": {
      "culture": "stated",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:4175924": {
@@ -98302,11 +98334,13 @@
   },
   "mume:5779774": {
    "materials": {
-    "evidence": "reading (Y.21): roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Storage Tent\"; roof timber (implied, its own words)",
     "how": {
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:5780396": {
@@ -99153,11 +99187,13 @@
   },
   "mume:5869407": {
    "materials": {
-    "evidence": "reading (Y.21): roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Common Tent\"; roof timber (implied, its own words)",
     "how": {
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:5870120": {
@@ -104210,14 +104246,16 @@
   "mume:6489997": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): built by dunlending (implied) \"A Dunlending woman is here\"; worn (stated) \"ill repair\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Hovel Tent\"; built by dunlending (implied) \"A Dunlending woman is here\"; worn (stated) \"ill repair\"; roof timber (implied, its own words)",
     "how": {
      "culture": "implied",
      "roof": "implied",
-     "state": "stated"
+     "state": "stated",
+     "walls": "implied"
     },
     "roof": "timber",
-    "state": "worn"
+    "state": "worn",
+    "walls": "hide"
    }
   },
   "mume:6490610": {
@@ -106273,11 +106311,11 @@
   "mume:6729959": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls hide (building) as Dining Area within a Tent, 1 step away, canvas: \"This peaked canvas tent creates\"; built by mannish (stated) \"Cots made of wooden poles and canvas\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Sleeping Quarters\"; built by mannish (stated) \"Cots made of wooden poles and canvas\"; roof timber (implied, its own words)",
     "how": {
      "culture": "stated",
      "roof": "implied",
-     "walls": "building"
+     "walls": "implied"
     },
     "roof": "timber",
     "walls": "hide"
@@ -108804,11 +108842,17 @@
   },
   "mume:7071158": {
    "materials": {
-    "evidence": "reading (Y.21): roof timber (implied, its own words)",
+    "culture": "dunlending",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Barracks Tent\"; built by dunlending (implied) \"guarding his village against\"; worn (implied) \"haphazardly laid bedrolls overlapping in\"; roof timber (implied, its own words)",
     "how": {
-     "roof": "implied"
+     "culture": "implied",
+     "roof": "implied",
+     "state": "implied",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "state": "worn",
+    "walls": "hide"
    }
   },
   "mume:7071903": {
@@ -119676,11 +119720,13 @@
   },
   "mume:8414000": {
    "materials": {
-    "evidence": "reading (Y.21): roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls hide (implied) a tent: \"Heavy Wool Marquee\"; roof timber (desc, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "desc",
+     "walls": "implied"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "hide"
    }
   },
   "mume:8414341": {
