@@ -198,6 +198,16 @@ class Brows(unittest.TestCase):
         with mock.patch.object(brows, "ends_of", lambda *_: None), self.assertRaisesRegex(ValueError, "mouth of 1 to 2"):
             mesh.build(f)
 
+    def test_a_hidden_way_has_no_brow_though_its_rock_stands_open(self):
+        for owner in OWNERS:
+            p = place([room(1, 10, 10, owner=owner, ceiling=HIGH), room(2, 10, 11, owner=owner, ceiling=LOW)], [])
+            p.secrets += [("1", rooms.STEP["north"], "north", "2"), ("2", rooms.STEP["south"], "south", "1")]
+            f = beside_a_kept_way(p, None, "2", (0.0, 7.0), 2.0)
+            line = p.rooms["1"].centre[1] + p.rooms["1"].half[1]
+            along = np.arange(line - 2.0, line + 2.0, 0.1)
+            self.assertLess(f.distance(np.full(len(along), p.rooms["1"].centre[0]), along, False).max(), 0.0, owner)
+            self.assertEqual(mesh.brow_cuts(f), [], owner)
+
     def test_a_window_past_a_passage_is_built(self):
         for x, y in SPOTS:
             p = place([room(1, x, y, ceiling=HIGH), room(2, x, y + 1, ceiling=LOW)], [("1", "2")])

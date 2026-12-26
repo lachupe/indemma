@@ -47,14 +47,17 @@ class Laid(NamedTuple):
 def cuts(f, tall):
     """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW lower than the room
     and which stands on the field's plan with its crossing. A framed one's mouth is its band's face, a bare one's where the room's own hollow
-    begins; a hidden way is closed rock and has none, nor has a mouth no rock closes on both sides. Where a kept way up or down cuts the rock
+    begins; a hidden way (Place.secrets) has none, nor has a mouth no rock closes on both sides. Where a kept way up or down cuts the rock
     beside it open (field.collars()), that second hollow between the two rooms is a mouth too (beside())."""
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
+    hidden = {(room, tuple(way), str(other)) for room, way, _word, other in f.place.secrets}
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]
     xs, ys = f.grid()
     out = []
     for k, step, other, _radius, (x, y) in fields.level_ways(f.place, f.storey):
+        if other is not None and (k, step, other.id) in hidden:
+            continue
         r, i = f.place.rooms[k], at[k]
         j = at.get(other.id, -1) if other is not None else -1
         window = fields.window_of(framed, k, step, other)
