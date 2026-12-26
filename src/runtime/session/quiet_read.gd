@@ -109,11 +109,17 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	return Way.QUIET
 
 func cancel_pending(window: Node) -> void:
+	if window == null:
+		return
+	var cancelled: Array[Dictionary] = []
 	var sent: Dictionary = out.get("request", {})
 	if sent.get("window") == window:
+		cancelled.append(sent.duplicate())
+		sent["window"] = null
 		sent["auto"] = false
 		sent["again"] = false
-	var cancelled: Array[Dictionary] = []
+		sent["on_reply"] = Callable()
+		out["on_reply"] = Callable()
 	for pending: Array[Dictionary] in [held, queue]:
 		for index: int in range(pending.size() - 1, -1, -1):
 			var request: Dictionary = pending[index]

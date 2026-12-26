@@ -69,6 +69,7 @@ func next_turn() -> void:
 func run() -> void:
 	build()
 	the_quiet_command()
+	closed_window()
 	one_at_a_time()
 	after_a_fast_reply()
 	the_player_takes_over()
@@ -97,6 +98,23 @@ func the_quiet_command() -> void:
 	check(info.is_empty(), "a read that was done writes nothing")
 	reply(id, "prac", "refused", "busy")
 	check(replies.size() == 1 and info.is_empty() and packages.size() == 1, "the same id again, late, is nobody's: nothing told, written or sent")
+
+func closed_window() -> void:
+	next_turn()
+	packages.clear()
+	replies.clear()
+	var owner := Node.new()
+	check(reads.ask("stat", remember, "", "", false, owner) == QuietRead.Way.QUIET, "window sends a read")
+	var sent: String = last_id()
+	reads.cancel_pending(owner)
+	reads.cancel_pending(owner)
+	owner.free()
+	check(reads.ask("info", remember) == QuietRead.Way.QUIET and packages.size() == 1, "wait for the old wire reply")
+	reply(sent, "stat", "done")
+	check(replies.size() == 1 and replies[0]["status"] == "stopped", "the closed window only sees cancellation")
+	next_turn()
+	reply(last_id(), "info", "done")
+	check(replies.size() == 2 and replies[1]["status"] == "done", "the next request still completes")
 
 func one_at_a_time() -> void:
 	next_turn()
