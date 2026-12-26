@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance memory"
 verification: {"measurement": "A table naming the loaded world's heap within 10 percent"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Equality tests of each packed part"
 deep_check: "Start memory before and after"
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance memory"]
+stage: "in-progress"
+branch: "perf/169-world-accounting-1226"
+worktree: "mume3d-perf169-1226"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance memory", "machine": "archalpha", "worktree": "mume3d-perf169-1226", "branch": "perf/169-world-accounting-1226", "started": "2026-12-26T01:14:33Z"}
 ---
 
 # PERF.169 — Name what the loaded world holds beyond its dictionaries, then pack overlay, plates and heights by size (ADR world store, step 3)
