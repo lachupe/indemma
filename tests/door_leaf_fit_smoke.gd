@@ -347,10 +347,28 @@ func check_shell_arch_filled() -> void:
 				one_face.global_transform.affine_inverse() * single.global_transform)
 		check(single_box.position.z >= -0.02,
 				"one-faced rubble keeps all stones off the hidden side (%s)" % [single_box])
+		var across: Vector2 = width_in_band(single, one_face.global_transform.affine_inverse() * single.global_transform,
+				arch.y * 0.75, arch.y * 0.85)
+		check(across.x <= -arch.x * 0.85 and across.y >= arch.x * 0.85,
+				"one-faced rubble fills both shoulders of the opening (%s in %.1f)" % [across, arch.x])
 	view.remove_child(one_face)
 	one_face.free()
 	root.remove_child(view)
 	view.free()
+
+func width_in_band(node: Node3D, local: Transform3D, low: float, high: float) -> Vector2:
+	var across := Vector2(INF, -INF)
+	var piece := node as MeshInstance3D
+	if piece != null and piece.mesh != null:
+		for point: Vector3 in piece.mesh.get_faces():
+			var at: Vector3 = local * point
+			if at.y >= low and at.y <= high:
+				across = Vector2(minf(across.x, at.x), maxf(across.y, at.x))
+	for child: Node in node.get_children():
+		if child is Node3D:
+			var inner: Vector2 = width_in_band(child as Node3D, local * (child as Node3D).transform, low, high)
+			across = Vector2(minf(across.x, inner.x), maxf(across.y, inner.y))
+	return across
 
 func check_field_wall_gate() -> void:
 	var row: Dictionary = make_field_wall_row()
