@@ -35,6 +35,6 @@ static func announce(native_on: bool, native_asked: bool, workers: int, why: Str
 	if Engine.has_meta(SAID_META):
 		return
 	Engine.set_meta(SAID_META, true)
-	var bands: String = "C++" if native_on else ("GDScript (%s)" % (why if not why.is_empty() else "the native library did not load")
+	var tiles: String = "C++" if native_on else ("GDScript (%s)" % (why if not why.is_empty() else "the native library did not load")
 		if native_asked else "GDScript")
-	print("fast rooms %s: band bodies %s, plan workers %d" % ["on" if FastRooms.wanted() else "off", bands, workers])
+	print("fast rooms %s: tile arrays %s, plan workers %d" % ["on" if FastRooms.wanted() else "off", tiles, workers])

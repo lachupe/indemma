@@ -163,6 +163,8 @@ func run() -> void:
 	KitLoad.close()
 	land_bound_before_its_pictures()
 	KitLoad.close()
+	a_replaced_window_keeps_the_reads()
+	KitLoad.close()
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	await reads_beside_a_busy_pool()
@@ -193,6 +195,26 @@ func land_bound_before_its_pictures() -> void:
 	check(material.get_shader_parameter(&"land_look") is Texture2DArray, "land bound while its pictures are still queued gets the look array once it arrives")
 	if LandMaterials.pictures().size() > 1:
 		check(material.get_shader_parameter(&"land_slope") is Texture2DArray, "and the slope array")
+
+func a_replaced_window_keeps_the_reads() -> void:
+	var path: String = uncached("res://assets/")
+	if path.is_empty():
+		skip("every model file is in memory already")
+		return
+	var reader := HeldReader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var window := MapWindow.new()
+	root.add_child(window)
+	var called: Array[Resource] = []
+	KitLoad.late(path, func(real: Resource) -> void: called.append(real))
+	window.free()
+	reader.done = true
+	var polls: int = 0
+	while KitLoad.in_flight() > 0 and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	check(called.size() == 1 and called[0] != null, "a window replaced while a file is being read: who waited for it still gets it")
 
 func uncached(prefix: String) -> String:
 	for path: String in ModelPreload.model_files():

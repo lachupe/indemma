@@ -139,6 +139,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `NICE` | niceness of tests, probes, builds, bakes (0) |
 | `SCRATCH` | base folder for temporary files (`<storage>/tmp`, never `/tmp`); `tools/machine.sh` scopes `$SCRATCH` and `$TMPDIR` to `<base>/<agent>/<session>/<ticket>` using `INDEMMA_AGENT`/`INDEMMA_HARNESS`, `INDEMMA_SESSION_NAME`/`INDEMMA_SESSION_ID` (fallback: worktree name), and `INDEMMA_TICKET` (fallback: branch ticket/name or `general`). Setting `SCRATCH` in the environment uses that exact path unchanged. Inspect and sweep with `python3 tools/sweep_scratch.py`. |
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
+| `BAKE_STEPS` | release steps at once, each started when what it reads is made (1) |
 | `DEV_MODE` | 1: the game starts with the developer options on (0; never in a script run) |
 | `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget of commands side by side: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |
 | `GODOT_SLOT_LOAD` | no new Godot while the 1-minute load average is over this (12, the laptop's heat guard; 0 = off; PERF.51 rule A) |

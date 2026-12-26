@@ -276,10 +276,14 @@ class Owner(unittest.TestCase):
     def test_a_door_of_a_flet_with_the_citys_screens_hangs_in_the_screen(self):
         bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
         self.assertEqual(walls(bare)[2], [(KEY, "seat unlaid")])
+        row = leaf_row(leaf="plank")
         with mock.patch.object(aloft_tree, "screened_flets", return_value=frozenset({"a"})):
-            answers, unseated, unlaid = walls(bare)
+            answers, unseated, unlaid = walls(bare, rows={KEY: row})
         self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "none"})
         self.assertEqual((answers[KEY]["hinge"], unseated, unlaid), ("a", [], []))
+        self.assertEqual(answers[KEY]["opening"], dict(aloft_tree.screen_opening(), depth=way_records.depth_of("course:city", "worked")))
+        way_records.set_walls({"sides": {"rows": {KEY: row}}}, answers)
+        self.assertEqual(door_fit.misfit(row, {}), "")
 
     def test_a_gate_under_a_gate_tower_hangs_in_the_room_that_holds_the_tower(self):
         res = dict(passes(), ring={"tower_gate": [KEY]})

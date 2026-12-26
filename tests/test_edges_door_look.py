@@ -127,6 +127,22 @@ class TheLeafOfASideDoor(unittest.TestCase):
     def test_a_gate_read_with_bars_is_an_iron_gate(self):
         self.assertEqual(door_look.read_of(facts(reading={"kind": "gate", "look": "barred", "material": ""}))["family"], "iron_gate")
 
+    def test_a_hedge_gate_into_a_village_hangs_on_its_inner_side(self):
+        from bake.room_rules.side_records.city_way import fenced_inside, into_city
+        edge = {"a": "inside", "b": "outside", "portal": {"piece": "village", "face": "b"},
+                "closure_a": {"kind": "hedge"}, "closure_b": {"kind": "none"}}
+        self.assertTrue(into_city(edge))
+        self.assertEqual(fenced_inside(edge), "a")
+        look = door_look.of(facts({"secret": True, "flags": ["HIDDEN"]}, side_kind="hedge",
+                                  inside_fence=True, hedge_gate=True, seen_gate=True))
+        self.assertEqual((look["leaf"], look["material"]), ("field_gate", "timber"))
+        self.assertTrue(look["described"])
+        self.assertTrue(look["hidden"])
+        self.assertEqual(leaf(facts({"secret": True}, city_gate=True)), "none")
+        for kind in ("rock", "stone", "none"):
+            self.assertEqual(fenced_inside(dict(edge, closure_a={"kind": kind})), "")
+        self.assertEqual(fenced_inside(dict(edge, closure_a={"kind": "fence"})), "a")
+
     def test_a_way_into_a_town_drawn_as_its_model_hangs_no_leaf_and_no_cover(self):
         look = door_look.of(facts({"named": "gate", "cover": "rocks", "secret": True}, side_kind="stone", kit=KIT, city_gate=True))
         self.assertEqual((look["leaf"], look["material"], look["cover"], look["found_leaf"]), ("none", "", "", ""))

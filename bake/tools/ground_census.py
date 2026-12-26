@@ -100,12 +100,13 @@ def spikes(fine, rooms, exits=(), portals=frozenset(), rise=RISE):
     on a way is a blocked way. Worst first. `portals` the (room, side) a portal's door stands on."""
     out = []
     h_, w_ = fine.shape
+    land_ok = {k for k, v in rooms.items() if on_land(fine, v)}
     for a, side, b in exits:
-        va, vb = rooms.get(a), rooms.get(b)
-        if not va or not vb or not on_land(fine, va) or not on_land(fine, vb):
+        if a not in land_ok or b not in land_ok:
             continue
+        va, vb = rooms[a], rooms[b]
         if core_gap(va["core"], vb["core"]) > FAR:
-            continue                    # a long way (3191 N to 3188, 27 cells): the bake walks it by its corridor, not a line
+            continue
         pts = [(x, y) for x, y in walk_of(va["core"], vb["core"]) if 0 <= x < w_ and 0 <= y < h_]
         if not pts:
             continue
@@ -226,8 +227,9 @@ def core_plane(v, plate, box):
         return np.full((c[3] - c[2], c[1] - c[0]), v["floor"], np.float32)
     fx = (plate["c"][0] - box["west"] + 0.5) * CELL - 0.5
     fy = (box["north"] + 0.5 - plate["c"][1]) * CELL - 0.5
-    Y, X = np.mgrid[c[2]:c[3], c[0]:c[1]]
-    return (plate["f"] + plate["tilt"][0] * (X - fx) * UNIT_PT - plate["tilt"][1] * (Y - fy) * UNIT_PT).astype(np.float32)
+    xs = np.arange(c[0], c[1], dtype=np.float64)
+    ys = np.arange(c[2], c[3], dtype=np.float64)[:, None]
+    return (plate["f"] + plate["tilt"][0] * (xs - fx) * UNIT_PT - plate["tilt"][1] * (ys - fy) * UNIT_PT).astype(np.float32)
 
 
 def floor_seams(fine, rooms, cuts=None, under=UNDER, plates=None, box=None, wet=None):
