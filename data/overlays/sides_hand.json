@@ -725,13 +725,12 @@
    "sides": [
     "11564 south",
     "11574 north",
-    "11574 east",
     "11602 east",
     "11602 west",
     "119659 west"
    ],
    "origin": "hand",
-   "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these six sides stand the model in place of the field wall. No exit or door is on any of them."
+   "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these five sides stand the model in place of the field wall. No exit or door is on any of them. 11574 east left the line on 2026-12-26: its words name the massive city wall there, which the town's ring stands (FEAT.633)."
    },
   "fix1660-wall-98679-south": {
    "kind": "wall",
