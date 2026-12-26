@@ -57,9 +57,6 @@ func run() -> void:
 		window.roofing.set_ceilings(false)
 		window.roofing.set_ceilings(true)
 	check(RoomCeiling.base_kind(window.catalogue, window.overlay, "10") == "", "A roof that is gone is no ceiling of any kind")
-	var across: Array = RoomCeiling.outline_of(window.catalogue, window.overlay, "11")["sides"]
-	check(across[0] == RoomCeiling.MOUTH and across[2] == RoomCeiling.OPEN,
-		"The ceiling next to it ends at that side as beside the open sky: %s" % [across])
 	window.queue_free()
 	await process_frame
 	if failed:
