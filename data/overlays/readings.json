@@ -29,7 +29,7 @@
 		"mume:16741941": {
 			"suppress": ["bed", "crate"],
 			"hand": [
-				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: A Captain's Corner (112243): \"a thick mat of pelts in the centre of the room might serve as a bed\": the mat of pelts where the words put it. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: A Captain's Corner (112243): \"a thick mat of pelts in the centre of the room might serve as a bed\": the mat of pelts where the words put it. Undo: drop this line"},
 				{"prop": "trophy_rack", "pieces": ["orc_trophy_rack"], "anchor": "floor", "at": [0.0, 6.6], "facing": 180.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: A Captain's Corner (112243): \"Several furs, skulls, and other trophies hang on the walls\": the trophies against the north wall. Undo: drop this line"}
 			]
 		},
