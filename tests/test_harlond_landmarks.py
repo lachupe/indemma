@@ -64,6 +64,86 @@ def _component_signed_volumes(mesh: list[dict]) -> list[float]:
     return vols
 
 
+def _unsupported_and_coplanar(mesh: list[dict]) -> tuple[int, int]:
+    verts = mesh[0]["vertices"]
+    tris = mesh[0]["triangles"]
+    keys = [tuple(np.round(v, 5)) for v in verts]
+    by_key: dict[tuple, list[int]] = {}
+    for ti, tri in enumerate(tris):
+        for vi in tri:
+            by_key.setdefault(keys[vi], []).append(ti)
+    seen = [False] * len(tris)
+    comps = []
+    for start in range(len(tris)):
+        if seen[start]:
+            continue
+        stack = [start]
+        seen[start] = True
+        c_tris = []
+        while stack:
+            ti = stack.pop()
+            c_tris.append(ti)
+            for vi in tris[ti]:
+                for nxt in by_key[keys[vi]]:
+                    if not seen[nxt]:
+                        seen[nxt] = True
+                        stack.append(nxt)
+        pts = verts[tris[c_tris]].reshape(-1, 3)
+        comps.append((c_tris, pts.min(axis=0), pts.max(axis=0)))
+
+    n = len(comps)
+    grounded = [c[1][1] <= 0.005 for c in comps]
+    adj: list[list[int]] = [[] for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            if np.all(comps[i][1] <= comps[j][2] + 0.002) and np.all(comps[j][1] <= comps[i][2] + 0.002):
+                adj[i].append(j)
+                adj[j].append(i)
+    vis = list(grounded)
+    queue = [i for i, ok in enumerate(grounded) if ok]
+    while queue:
+        u = queue.pop()
+        for v in adj[u]:
+            if not vis[v]:
+                vis[v] = True
+                queue.append(v)
+    unsupported = sum(1 for ok in vis if not ok)
+
+    comp_faces = []
+    for c_tris, _, _ in comps:
+        faces = []
+        for ti in c_tris:
+            a, b, c = verts[tris[ti]]
+            nrm = np.cross(b - a, c - a)
+            ln = float(np.linalg.norm(nrm))
+            if ln < 1e-8:
+                continue
+            nrm = nrm / ln
+            d = float(np.dot(nrm, a))
+            pts = np.array([a, b, c])
+            faces.append((nrm, d, pts.min(axis=0), pts.max(axis=0)))
+        comp_faces.append(faces)
+
+    coplanar = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            if not (np.all(comps[i][1] <= comps[j][2] + 0.005) and np.all(comps[j][1] <= comps[i][2] + 0.005)):
+                continue
+            hit = False
+            for n1, d1, lo1, hi1 in comp_faces[i]:
+                if hit:
+                    break
+                for n2, d2, lo2, hi2 in comp_faces[j]:
+                    if float(np.dot(n1, n2)) > 0.999 and abs(d1 - d2) < 0.004:
+                        ov = np.minimum(hi1, hi2) - np.maximum(lo1, lo2)
+                        axes = [k for k in range(3) if abs(n1[k]) < 0.9]
+                        if all(ov[k] > 0.004 for k in axes):
+                            coplanar += 1
+                            hit = True
+                            break
+    return unsupported, coplanar
+
+
 class HarlondLandmarksTest(unittest.TestCase):
     def test_all_havens_landmark_glbs_closed_uv_grounded_and_stand_ins(self):
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
@@ -85,6 +165,9 @@ class HarlondLandmarksTest(unittest.TestCase):
                 vols = _component_signed_volumes(mesh)
                 self.assertGreater(len(vols), 0, name)
                 self.assertTrue(all(v > 0.0 for v in vols), (name, vols))
+                unsupported, coplanar = _unsupported_and_coplanar(mesh)
+                self.assertEqual(unsupported, 0, (name, "unsupported"))
+                self.assertEqual(coplanar, 0, (name, "coplanar"))
                 low, high = part_mesh.bounds(mesh)
                 self.assertAlmostEqual(low[1], 0.0, places=3, msg=name)
                 piece_id = "havens_" + name.replace("-", "_")
