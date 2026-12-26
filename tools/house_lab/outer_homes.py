@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
+from collections import deque
 from dataclasses import replace
 from pathlib import Path
 
@@ -68,6 +70,46 @@ def _single_entry(space: str, members: list[str], rows: dict) -> tuple[str, dict
     return key, face, rows[key]
 
 
+def rough_room_windows(look: homes.Look, entry: str, rooms: dict, facing: str) -> homes.Look:
+    if look.wall != "patch" and not any(w in look.wear for w in ("roof_holes", "sag")):
+        return look
+    shifts = {"front": 0, "back": 0, "left": -1, "right": 1}
+    offsets = {entry: (0, 0)}
+    pending = deque([entry])
+    while pending:
+        room = pending.popleft()
+        along, storey = offsets[room]
+        for direction, exit in rooms[room]["exits"].items():
+            target = str(exit.get("target"))
+            if target not in rooms or target in offsets:
+                continue
+            if direction in homes.COMPASS:
+                other = along + shifts[homes.compass_to_local(direction, facing)], storey
+            elif direction in ("up", "down"):
+                other = along, storey + (1 if direction == "up" else -1)
+            else:
+                continue
+            offsets[target] = other
+            pending.append(target)
+    groups = []
+    chimney = look.chimney
+    counts = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
+    for room, (along, storey) in offsets.items():
+        if storey < 0:
+            continue
+        text = rooms[room]["text"].partition(" . ")[2].lower()
+        for match in re.finditer(r"\b(a|one|two|three|four) (?:small )?windows? (?:open onto a view of the front yard|(?:on|in) the (north|south|east|west)(?:ern)? wall)\b", text):
+            side = homes.compass_to_local(match.group(2), facing) if match.group(2) else "front"
+            hand = (along > 0) - (along < 0) if side == "front" else 0
+            groups.append(homes.WindowGroup(side, counts[match.group(1)], hand, storey))
+        match = re.search(r"\bfireplace stands on the (north|south|east|west)(?:ern)? wall connected to the chimney\b", text)
+        if match:
+            chimney = homes.compass_to_local(match.group(1), facing)
+    if groups:
+        return replace(look, window_groups=tuple(groups), window_sides=tuple(group.side for group in groups for _ in range(group.count)), chimney=chimney)
+    return look
+
+
 def open_home_plan(look: homes.Look, seed: str, old: bool, members: list[str], face_dir: str) -> dict:
     laid = homes.laid(look, seed, face_dir)
     laid["placements"] = [p for p in laid["placements"] if p["part"] != "door_leaf"]
@@ -113,6 +155,7 @@ def build_outer_homes(world_root: Path | None = None) -> dict:
             text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
             look = home_site.chosen(site, kind, text, near)
+            look = rough_room_windows(look, face["room"], {room: world.rooms[room] for room in members}, face["dir"])
             other_dirs = sorted({
                 f["dir"] for rk, r in rows.items() if rk != key
                 for f in r["faces"].values() if f["room"] in members and f.get("far") not in members and f.get("exit") and not f.get("secret") and f["dir"] in homes.COMPASS and f["dir"] != face["dir"]

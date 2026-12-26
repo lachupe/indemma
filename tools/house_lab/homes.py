@@ -7,6 +7,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 from tools.house_lab import rough, rough_houses
 
@@ -47,6 +48,13 @@ def compass_to_local(direction: str, facing: str) -> str:
     return LOCAL_SIDES[step]
 
 
+class WindowGroup(NamedTuple):
+    side: str
+    count: int
+    hand: int
+    storey: int
+
+
 @dataclass(frozen=True)
 class Look:
     kind: str
@@ -72,6 +80,7 @@ class Look:
     shutters: bool = True
     wear: tuple[str, ...] = ()
     extra_doors: tuple[str, ...] = ()
+    window_groups: tuple[WindowGroup, ...] = ()
 
 
 def spec_of(kind: str, text: str) -> dict:
@@ -546,17 +555,47 @@ class Build:
         self.extras()
         return self.rows
 
+    def rough_windows(self, body: rough_houses.Body, wide: float) -> dict[str, list[rough_houses.Hole]]:
+        look = self.look
+        sides = {"front": "south", "back": "north", "left": "west", "right": "east"}
+        upper: dict[str, list[rough_houses.Hole]] = {side: [] for side in rough_houses.SIDES}
+        for group in look.window_groups:
+            side = sides[group.side]
+            length = body.wall(side)[0]
+            if group.side != "front" and group.side not in look.open_sides:
+                raise ValueError(f"{self.seed}: described windows face a blocked {group.side}")
+            if group.side == look.chimney:
+                raise ValueError(f"{self.seed}: chimney and described windows share the {group.side}")
+            low, high = -length + 0.25, length - 0.25
+            if side == "south" and group.storey == 0:
+                clear = wide / 2 + 0.45
+                gaps = ((low, look.shift - clear), (look.shift + clear, high))
+                low, high = gaps[0 if group.hand < 0 else 1] if group.hand else max(gaps, key=lambda gap: gap[1] - gap[0])
+            if group.storey:
+                if body.wall(side)[2]:
+                    raise ValueError(f"{self.seed}: upper window needs a gable on the {group.side}")
+                low, high = low / 2, high / 2
+            if high - low < group.count * 1.0:
+                raise ValueError(f"{self.seed}: {group.count} windows do not fit the {group.side}")
+            held = upper[side] if group.storey else body.holes[side]
+            sill = look.high + 0.35 if group.storey else 1.35
+            for i in range(group.count):
+                at = low + (high - low) * (i + 0.5) / group.count
+                held.append(rough_houses.Hole(at, 0.72, sill, sill + 0.75, False, False))
+        return upper
+
     def _ramshackle(self) -> list[dict]:
         look = self.look
         wide, high = table()["doors"][look.door]
         holes: dict[str, list[rough_houses.Hole]] = {s: [] for s in rough_houses.SIDES}
         holes["south"].append(rough_houses.Hole(look.shift, wide, -rough_houses.DEEP, high, True, True))
-        if look.shutters:
+        if look.shutters and not look.window_groups:
             for side, word in (("north", "back"), ("west", "left"), ("east", "right")):
                 if word in look.open_sides and look.chimney != word:
                     holes[side].append(rough_houses.Hole(0.0, 0.8, 1.35, 2.1, False, False))
                     break
         body = rough_houses.Body(look.length / 2, look.depth / 2, False, holes)
+        upper = self.rough_windows(body, wide)
         build = rough_houses.Build(self.seed, body, rough_houses.lean_of(body), high=look.high)
         site = build.site
         for side in rough_houses.SIDES:
@@ -572,7 +611,12 @@ class Build:
                 build.boards(side, -0.1, head, lean=0.055)
                 build.patches(side, 2)
             for hole in body.holes[side]:
-                build.doorway(side, hole) if hole.door else build.shuttered(side, hole)
+                if hole.door:
+                    build.doorway(side, hole)
+                elif look.window_groups:
+                    build.open_window(side, hole)
+                else:
+                    build.shuttered(side, hole)
         for a in (-1, 1):
             for c in (-1, 1):
                 foot = body.put(a * (body.along + 0.02), -0.3, c * (body.across + 0.02))
@@ -599,9 +643,12 @@ class Build:
         roof.branches(5)
         for side in rough_houses.SIDES:
             if not body.wall(side)[2]:
-                roof.gable(side)
+                roof.gable(side, upper[side])
+                for hole in upper[side]:
+                    build.open_window(side, hole)
         if look.chimney:
-            rough_houses.chimney(build, roof)
+            chimney_side = {"front": "south", "back": "north", "left": "west", "right": "east"}.get(look.chimney) if look.window_groups else None
+            rough_houses.chimney(build, roof, wall_side=chimney_side)
         build.ground()
         for idx, row in enumerate(site.rows):
             row["key"] = f"{self.seed}/r{idx}/{row['key']}"
@@ -631,4 +678,7 @@ def laid(look: Look, seed: str, side: str) -> dict:
             if name in row:
                 row[name] = round(row[name], 2)
     foot = turned(build.on(build.front, look.shift, 0.0), yaw)
-    return {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look.__dict__ | {"seed": seed}}
+    look_data = look.__dict__ | {"seed": seed}
+    if not look.window_groups:
+        del look_data["window_groups"]
+    return {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look_data}
