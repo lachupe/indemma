@@ -15,7 +15,7 @@ branch: "fix/1922-wall-gaps-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T16:56:25Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0ed13f4a91d9", "verdict": "hold", "check": ["test_cave_shell.py"], "remaining": "the bed must end on the cap's line, two more checks", "source": "storage/topics/bugfixing-1224b/review-independent-28.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "c71329bbe3e3", "verdict": "land", "check": ["test_cave_shell.py"], "remaining": "Look after the 7k bake (9280, 5113); the rest of 1191 points past the cap not split; source of BED_PAST 0.25 to write down.", "source": "storage/topics/bugfixing-1224b/review-independent-34.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1932 — A cave room's floor is torn at its rim and shows a black wedge, seen from above (9280, 5113)
@@ -70,4 +70,17 @@ Blockers / unverified: <explicit, or none>
 - remaining: the bed must end on the cap's line, two more checks
 - source: storage/topics/bugfixing-1224b/review-independent-28.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · c71329bbe3e3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: c71329bbe3e3
+- verdict: land
+- check: test_cave_shell.py
+- remaining: Look after the 7k bake (9280, 5113); the rest of 1191 points past the cap not split; source of BED_PAST 0.25 to write down.
+- source: storage/topics/bugfixing-1224b/review-independent-34.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
