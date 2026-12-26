@@ -10,11 +10,12 @@ verification: {"test": "face_opening_smoke"}
 topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "face_opening_smoke"
-implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1756-1802-under-doorways-50fdd9"
 worktree: "fix-1756-1802-under-doorways-50fdd9"
 assignment: {"session": "64b7a994-05e7-4325-9ca1-d27dbb25f694", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1756-1802-under-doorways-50fdd9", "branch": "claude/fix-1756-1802-under-doorways-50fdd9", "started": "2026-12-26T08:46:50Z"}
+implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-26", "sha": "9d9382f58a", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "Acceptance 2: what stands behind the 254 level-side ways elsewhere is not verified; 116597 west and east cut no hole in the shown copy.", "source": "<storage>/bugfix-1226/review-1756-9d9382f58a.md", "holders": ["indemma-reviewer"], "topic": {}, "recorded_by": "64b7a994-05e7-4325-9ca1-d27dbb25f694"}
 ---
 
 # FIX.1756 — A doorway underground opens onto nothing: 116587 north and 38534 south show a black gap
@@ -40,3 +41,16 @@ Named checks: face_opening_smoke.
 116587 (130,-229) leads north to 96671 at (129,-228): no room stands on the cell straight north. 38534 leads south to 38078, far off on the map. Before FIX.1725 the surround's earth filled both openings; main shows the same gap with the surround hidden.
 The lines at the jambs vanish with the surround hidden: the drawn opening seems slightly wider than the way's record (inferred).
 Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics, measure-1725-glare-main-1225-235754-3008446/pics.
+
+## Independent review 2026-12-26 · 9d9382f58a · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-26
+- sha: 9d9382f58a
+- verdict: hold
+- check: face_opening_smoke
+- remaining: Acceptance 2: what stands behind the 254 level-side ways elsewhere is not verified; 116597 west and east cut no hole in the shown copy.
+- source: <storage>/bugfix-1226/review-1756-9d9382f58a.md
+- holders: indemma-reviewer
+- recorded_by: 64b7a994-05e7-4325-9ca1-d27dbb25f694
