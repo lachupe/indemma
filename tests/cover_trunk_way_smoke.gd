@@ -8,6 +8,8 @@ const NORTH: int = 3
 const CELLS: int = 8
 const PATH_X: float = 3.0
 const TOLERANCE: float = 0.05
+const WATER_EDGE: float = -2.0
+const WATER_LEVEL: float = 1.5
 
 var meshes: Dictionary[String, PackedVector3Array] = {}
 
@@ -35,6 +37,7 @@ func run() -> void:
 		% [across.size(), stood, ", ".join(across.slice(0, 8))])
 	check(stood == rows, "a trunk near a path lies beside it and is not lost: %d of %d stand" % [stood, rows])
 	check_walked_line(settle)
+	check_water_edge(settle_on_path(true))
 	print("Cover trunk way smoke: %d checks" % checks_run)
 	end_test(0)
 
@@ -58,7 +61,23 @@ func check_walked_line(settle: CoverSettle) -> void:
 	check(across == 0, "no lying trunk reaches across a walked line: %d of %d do" % [across, stood])
 	check(stood == 63, "a trunk near a walked line lies beside it: %d of 63 stand" % stood)
 
-func settle_on_path() -> CoverSettle:
+func check_water_edge(settle: CoverSettle) -> void:
+	var wet: int = 0
+	var stood: int = 0
+	for i: int in range(7):
+		for j: int in range(7):
+			var made: Array = settle.settle_row(trunk_at(Vector2(i - 4.0, j - 3.0), (i * 7 + j) * 0.8, ValueHash.cell(i, j, 9)))
+			if made.is_empty():
+				continue
+			stood += 1
+			for at: Vector2 in ground_points(made):
+				if at.x < WATER_EDGE - TOLERANCE:
+					wet += 1
+					break
+	check(wet == 0, "no lying trunk reaches into the water: %d of %d do" % [wet, stood])
+	check(stood == 49, "a trunk near the water lies on the bank: %d of 49 stand" % stood)
+
+func settle_on_path(flooded: bool = false) -> CoverSettle:
 	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
 	surface.west = WEST
 	surface.south = NORTH - CELLS + 1
@@ -71,10 +90,16 @@ func settle_on_path() -> CoverSettle:
 	surface.fine.fill(Color(1.0, 0.0, 0.0))
 	BakedFixture.whole_land(surface)
 	surface.loaded = true
+	if flooded:
+		surface.water_levels = PackedFloat32Array([0.0, WATER_LEVEL])
+		var runs := PackedInt32Array()
+		for j: int in range(CELLS * per):
+			runs.append_array([j, 0, int((WATER_EDGE / Grid.SIZE - WEST + 0.5) * per), 1])
+		surface.water_chunks = {Vector2i.ZERO: runs}
 	var layout := MapLayout.new(MapCatalogue.new())
 	layout.ground = GroundHeight.new()
 	layout.ground.land = GroundLand.of_surface(surface)
-	var painted: Array = path_images(per)
+	var painted: Array = [null, Vector2i.ZERO] if flooded else path_images(per)
 	return CoverSettle.new("cover", layout, {}, surface, painted, Vector3i.ZERO, Vector3.ZERO, false, CoverSettle.look_table(), {})
 
 func path_images(per: int) -> Array:
