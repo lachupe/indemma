@@ -674,6 +674,21 @@ class KitWalls(unittest.TestCase):
         self.assertTrue([p for p in pieces if p.role == "kit_lining" and p.z <= 0.5 and p.z + p.h >= 3.5],
                         sorted({(p.role, round(p.z, 2), round(p.z + p.h, 2)) for p in pieces}))
 
+    def test_a_higher_room_over_a_hall_reads_no_drop_to_the_hall_beside_a_room_on_its_own_floor(self):
+        """FIX.1754: a side between two rooms on one floor, each over a hall and on different decks, has no drop: the hall below the lower deck's room
+        is not that room's floor (Angmar 102815 east got a course and its door on the hall's floor)."""
+        table, facts = house_frame(floors={"h0r1": 4.6, "h0r2": 4.6})
+        rooms = table["frames"][HOUSE]["rooms"]
+        for rid, under, floor in (("hall", "h0r1", 0.0), ("pit", "h0r2", -4.6), ("cellar", "h0r2", 0.0)):
+            rooms[rid] = rooms[under][:5] + [floor] + rooms[under][6:]
+            facts[rid] = fact("INDOORS")
+        for row in rooms.values():
+            row.append("underground")
+        framed = laid(table, facts)
+        pieces = kit_pieces(framed)["h0r1:east|h0r2:west"]
+        self.assertFalse([p for p in pieces if p.z < 4.5], sorted({(p.role, round(p.z, 2), round(p.z + p.h, 2)) for p in pieces}))
+        self.assertEqual(sf.failures(framed), [])
+
     def test_a_door_in_a_kit_wall_is_its_arch_and_the_leafs_entrance(self):
         table, facts = house_frame()
         key = "h0r0:east|h0r1:west"
