@@ -4954,6 +4954,11 @@
 				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [6.0, 3.0], "facing": 270.0, "height": 2.4, "tint": "none", "evidence": "FEAT.776: Inside the Camp (114382): \"A pair of skulls spiked to the end of poles flank the hole leading out onto the trail\": a skull pole by the way out. Undo: drop this line"},
 				{"prop": "bones:skulls", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [6.0, -3.0], "facing": 270.0, "height": 2.4, "tint": "none", "evidence": "FEAT.776: Inside the Camp (114382): \"A pair of skulls spiked to the end of poles flank the hole leading out onto the trail\": a skull pole by the way out. Undo: drop this line"}
 			]
+		},
+		"mume:15829273": {
+			"hand": [
+				{"prop": "stall", "pieces": ["rivendell_wayside_shelter"], "anchor": "floor", "at": [5.0, 5.2], "facing": 180.0, "height": 3.35, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 101333 Path Bordered by Pine Trees, 2026-12-26); the words: \"A small shelter, built in the typical elven style with lancet arches and a vaulted roof, invites the traveller to rest and offers a pleasant view down to the river Bruinen flowing far below\""}
+			]
 		}
 	},
 	"schema": 2,

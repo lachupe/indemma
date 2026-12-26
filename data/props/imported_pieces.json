@@ -15517,6 +15517,17 @@
 			"kit": "woodsman-deck-1225",
 			"item": 8,
 			"what": "rough branch post with two rope lashings"
+		},
+		"rivendell_wayside_shelter": {
+			"stand_in": "house",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter.glb",
+			"width": 3.6,
+			"depth": 1.36,
+			"height": 3.35,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 1,
+			"what": "elven wayside shelter with pointed lancet arches, vaulted grey-green shingle roof, and wooden rest bench for Path Bordered by Pine Trees (101333)"
 		}
 	}
 }

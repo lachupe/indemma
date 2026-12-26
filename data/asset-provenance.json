@@ -36728,6 +36728,23 @@
 					"sha256": "cb5508458e2a3f6103e4a3bd53a1ee7580e37b8e2badcc3f3446d55361f1d037"
 				}
 			]
+		},
+		{
+			"id": "rivendell-landmarks-1226",
+			"name": "Rivendell landmark structures (wayside shelter)",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_landmarks",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLB built deterministically with tools/house_lab/rivendell_shelter.py."
+			]
 		}
 	],
 	"_staged": {
