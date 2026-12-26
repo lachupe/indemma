@@ -120,7 +120,7 @@ func near_wall_goes(shell: CaveShellDraw, viewport: SubViewport, camera: Camera3
 	var beyond: Vector3 = FOCUS + (FOCUS - HIGH_EYE).normalized() * 3.0
 	for wall: Array in [[near, LEANS_AWAY, false, "a near wall's face leaning into view between the eye and the figure is not drawn"],
 			[near, LEANS_TO, true, "a face turned to the eye there is drawn"], [beyond, LEANS_TO, true, "a wall beyond the figure is drawn"]]:
-		var face: MeshInstance3D = wall_face(wall[0], wall[1], shell.material_of("#808080"))
+		var face: MeshInstance3D = wall_face(wall[0], wall[1], shell.material_of("808080"))
 		viewport.add_child(face)
 		shell.clear_to(FOCUS)
 		await settle(10)
