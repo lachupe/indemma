@@ -1223,8 +1223,8 @@ class Rules(unittest.TestCase):
 
     def test_a_way_that_leads_on_has_no_dark_end(self):
         cave = room(1, 10, 10)
-        sky = R.Room("2", "Meadow", "FIELD", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", False, sky="open", shell=False)
-        hall = R.Room("3", "Hall", "INDOORS", 8.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed", shell=False)
+        sky = R.Room("2", "Meadow", "FIELD", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "built", False, sky="open")
+        hall = R.Room("3", "Hall", "INDOORS", 8.5, 9.5, 1.0, 1.0, 0, 0.0, "dwarven", "built", False, sky="roofed")
         for name, other, side in (("the next cave", room(4, 10, 11), "north"), ("open country", sky, "east"), ("a built room", hall, "west")):
             with self.subTest(name):
                 p = place([cave, other], [("1", other.id)] if other.shell else ())
