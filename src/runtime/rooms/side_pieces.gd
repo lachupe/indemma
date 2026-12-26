@@ -894,6 +894,19 @@ static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		return WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
 	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").get_slice(":", 1), str(facts.get("path", "")))
 
+static func window_spot(catalogue: MapCatalogue, id: String, side: int) -> Vector3:
+	if not WayRecords.ours(catalogue):
+		return Vector3.INF
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret"):
+			continue
+		var at: Array = window["at"]
+		return Vector3(float(at[0]), 0.0, -float(at[1]))
+	return Vector3.INF
+
 static func opened_door(catalogue: MapCatalogue, id: String, side: int) -> Vector3:
 	var layout: MapLayout = catalogue.layout
 	var door: Vector3 = RectIndex.door_local(layout, id, side)
