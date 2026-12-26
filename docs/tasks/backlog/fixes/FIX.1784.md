@@ -12,10 +12,10 @@ fast_check: "props_smoke"
 deep_check: "prop_prefabs_smoke"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
+branch: "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0"
 worktree: "mume3d-bf-1776"
-stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:30:28Z"}
+stage_note: "Joint branch 1225k with main (nr1614) merged in, needs a bake; smokes on the merge still to run (rented machine lacks the new props pack)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0", "started": "2026-12-26T16:53:05Z"}
 ---
 
 # FIX.1784 — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520
