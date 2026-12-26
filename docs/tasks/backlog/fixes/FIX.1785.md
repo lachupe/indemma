@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.1708: the reading calls the room's broken timber furniture rubble (many, littered: at least 24), and rubble is drawn as rock heaps. Whole map: timber rubble 63 items in 54 rooms, 12 of them mention furniture. Main drew 3 in 119035 only because webs filled the floor; with FIX.1708 all 23 show, one under the figure. Picture /home/aza/mume/storage/rented/results/fix-1708c-cut-with-the-rock-1226-1226-053429-2407030/pics/low_119035_225.png. Owner of the kind: the reading or the kind's look, not a room list. Best with or right after FIX.1708.
