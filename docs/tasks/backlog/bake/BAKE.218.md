@@ -14,36 +14,28 @@ deep_check: "old and new bank pass on a kept bake's land, equal bytes"
 # BAKE.218 — Step 5: the closed sides' banks take 27 to 33 seconds since FIX.1773, 3 before
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: the lap `closed_side_banks` of step 5, 2.6 to 5.9 s in the bakes of 12-25 and 12-26 02:14, took 27.1 and 32.8 s in the bakes of
+12-26 13:50 and 15:10. It goes back to about its old time with the same output. No other lap of the join changes.
+Cause: FIX.1773's `bank_ways.open_ways()` went through every room of the map for each of the 1,134 closed sides (23.8 million rooms), and
+`bank_backs.raise_backs()` made its fixed parts again each round.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `open_ways()` reads only the rooms with an exit into the water room; same rows, same order.
+- `closed_side_banks()` on a real bake's land gives the same height grid, water labels and report as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_water_bake.py. Deep: `banks.py` (storage/bake-review-1221/bake-218) runs the pass on the shipped land with the store's inputs, old and new.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+2026-12-26, arch, load 12: 54.7 s old, 6.9 s new on the land of package nb1226; land e2db7c546578a64e, labels 442cf63c00f523e9 and report
+0b2a2fd930e4e18f in both. That land already holds its banks, so the pass raises less than in a bake.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: perf/closed-banks-1226. Next action: review, landing gate, hand over for the next bake (the code of step 5 changes).
