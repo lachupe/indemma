@@ -3,6 +3,7 @@ extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const ROOM_CROWNS_PATH: String = "res://data/house_kit/beorn_crowns.json"
+const SHACK_CROWNS_PATH: String = "res://data/house_kit/shack_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
@@ -80,6 +81,7 @@ static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 		if not plan.is_empty():
 			plans[rooms[0]] = plan
 	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_CROWNS_PATH)), "crowns"), true)
+	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SHACK_CROWNS_PATH)), "crowns"), true)
 	return plans
 
 

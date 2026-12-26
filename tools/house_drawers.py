@@ -89,6 +89,11 @@ class Baked:
         self.drawn_in = objects[str(value["layout/rects"]["@"])]["realised"]
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
+        self.room_crowns = {}
+        for name in ("beorn_crowns.json", "shack_crowns.json"):
+            path = os.path.join(kit, name)
+            if os.path.isfile(path):
+                self.room_crowns |= self.read(path)["crowns"]
         self.outer = outer_rows(kit)
         self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
@@ -158,7 +163,7 @@ def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
 
 
 def roofs(world):
-    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    kit = {room for crowns in (world.bree, world.fornost, world.room_crowns) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
