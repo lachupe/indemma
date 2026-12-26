@@ -33497,7 +33497,7 @@
 		},
 		{
 			"id": "house-parts-bree-walls",
-			"name": "Inside walls of Bree: lime plaster in an oak frame, half wall, wall with a shuttered window, corner pier, square doorway, plank door leaf",
+			"name": "Inside walls of Bree: lime plaster or planks in an oak frame, stone, stone-footed timber and brick, half wall, wall with a shuttered window, corner pier, square doorway, plank door leaf",
 			"author": "modelled by the project with tools/blender/bree_wall_parts.py (Blender), in the scans of the house kit: worn_mossy_plasterwall, rough_wood and old_planks_02 (Poly Haven, CC0 1.0)",
 			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
 			"license": "CC0 1.0",
@@ -33510,7 +33510,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 420. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them."
+				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 420; planked: wall 480, half wall 280, window wall 1,052, corner 828, gate 1,432. The stone-*, footed-* and brick-* pieces are modelled in Python by tools/house_lab/bree_stone_parts.py (python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree) and take medieval_red_brick (Poly Haven, CC0 1.0) besides: stone wall 906, half 510, window wall 1,226, corner 1,350, gate 1,448; stone-footed wall 552, half 364, corner 764, gate 828; brick wall 102, half 78, window wall 434, corner 102, gate 308. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them."
 			]
 		},
 		{

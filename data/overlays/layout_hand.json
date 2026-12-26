@@ -188,6 +188,7 @@
 			"local": {"at": [204.0, -51.0, 1.0], "evidence": "FIX.133 the farm house by hand (the user, 2026-10-11): the Closet (117473), west of the Large Bedroom, one storey directly over the Living Room (117469); MMapper drew it flat at (204,-49,0). Undo: drop this line (the user, 2026-10-11) (tools/place_by_hand.py, farm-house)", "origin": "hand", "space": "space:barnyard", "was": [204.0, -51.0, 1.0]}
 		},
 		"mm:117716": {
+			"wall_kit": "bree_house",
 			"elevation": 5.7,
 			"instance_grade": 1.4,
 			"local": {"at": [243.25, -105.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: set `at` back to [243, -105], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -104.0, 0.0]},
@@ -207,6 +208,7 @@
 			"instance_grade": 0.9
 		},
 		"mm:119367": {
+			"wall_kit": "bree_house",
 			"elevation": 4.1,
 			"instance_grade": 0.6
 		},
@@ -216,6 +218,7 @@
 			"local": {"at": [242.0, -105.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Sonlayr's Hall, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [242.0, -103.0, 0.0]}
 		},
 		"mm:119385": {
+			"wall_kit": "bree_board",
 			"elevation": 4.6,
 			"instance_grade": 0.9,
 			"local": {"at": [243.25, -103.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: set `at` back to [243, -103], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -102.0, 0.0]},
@@ -225,6 +228,7 @@
 			"elevation": 0.0
 		},
 		"mm:119401": {
+			"wall_kit": "bree_house",
 			"elevation": 4.3,
 			"instance_grade": 0.7,
 			"local": {"at": [242.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Gilgamel's Sanctuary, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [242.0, -100.0, 0.0]}
@@ -253,11 +257,13 @@
 			"local": {"at": [241.0, -103.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Palatial Bedchamber, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree); repointed 2026-11-12 from space:bree into space:grand-hall-of-eriador, the rules' house that now holds the room (fix/stale-hand-lines)", "origin": "hand", "space": "space:grand-hall-of-eriador", "was": [241.0, -101.0, 0.0]}
 		},
 		"mm:119479": {
+			"wall_kit": "bree_board",
 			"elevation": 0.0,
 			"local": {"at": [239.1875, -117.75, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane, it reaches 6 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -118.0, 0.0]},
 			"size": {"cells": [1.375, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mm:119720": {
+			"wall_kit": "bree_house",
 			"elevation": 4.6,
 			"instance_grade": 0.9
 		},
@@ -290,12 +296,14 @@
 			"local": {"at": [244.0, -99.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Dark Council Chamber of Dwarves, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [244.0, -98.0, 0.0]}
 		},
 		"mm:119754": {
+			"wall_kit": "bree_board_blind",
 			"elevation": 3.1,
 			"instance_grade": 0.2,
 			"local": {"at": [243.0, -100.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: set `at` back to [243, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -99.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
 		"mm:119755": {
+			"wall_kit": "bree_house",
 			"elevation": 3.1,
 			"instance_grade": 0.2,
 			"local": {"at": [245.0, -100.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: set `at` back to [245, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -99.0, 0.0]},
@@ -310,6 +318,7 @@
 			"instance_grade": 1.6
 		},
 		"mm:120171": {
+			"wall_kit": "bree_house",
 			"elevation": 6.3,
 			"instance_grade": 1.6
 		},
@@ -868,6 +877,9 @@
 		"mm:98948": {
 			"note": "A Quaint Living Room 98948: \"large plates of glass mix in with the wooden ceiling allowing rays of sun to warm the room\"",
 			"roof_state": "unknown"
+		},
+		"mm:119721": {
+			"wall_kit": "bree_house"
 		},
 		"mume:10005063": {
 			"elevation": 2.3,
@@ -1680,6 +1692,7 @@
 			"local": {"at": [339.0, -201.0, 0.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dusty Mine Tunnel 13761 north of the entrance, top level. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [339.0, -200.0, 0.0]}
 		},
 		"mume:11043845": {
+			"wall_kit": "bree_house",
 			"elevation": 0.0
 		},
 		"mume:11051407": {
@@ -1742,6 +1755,7 @@
 			"lamp": {"evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): 9556, \"At night, small lanterns reflect light off the foliage, bathing this cove in a green glow\"; from the south, where the green wall stands. Undo: drop this line", "from": "south", "kind": "lamp", "night": true, "origin": "hand", "tint": "#7fd873"}
 		},
 		"mume:11103264": {
+			"wall_kit": "bree_board",
 			"elevation": 2.3
 		},
 		"mume:11107817": {
@@ -2190,6 +2204,7 @@
 			"local": {"at": [357.0, -32.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -21.0, -4.0]}
 		},
 		"mume:11668488": {
+			"wall_kit": "bree_house",
 			"elevation": -0.5
 		},
 		"mume:11673920": {
@@ -2468,6 +2483,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand"}
 		},
 		"mume:11996876": {
+			"wall_kit": "bree_board",
 			"elevation": 0.6,
 			"local": {"at": [240.75, -114.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further west, up to the lane, it reaches 4 m further north, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -115.0, 0.0]},
 			"size": {"cells": [1.5, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -2515,6 +2531,9 @@
 		},
 		"mume:12067283": {
 			"position": {"at": [244.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4606 one north (244,-83) to (244,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [244.0, -83.0, 0.0]}
+		},
+		"mume:12075672": {
+			"wall_kit": "bree_stone_blind"
 		},
 		"mume:12080617": {
 			"local": {"at": [31.0, -47.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -47.0, 0.0]}
@@ -2974,6 +2993,7 @@
 			"local": {"at": [509.0, -166.0, 1.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): In a Broad Guard Tower right above Fenced Duelling Yard (115513); its house miniature turned down (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -166.0, 1.0]}
 		},
 		"mume:12574319": {
+			"wall_kit": "bree_board_blind",
 			"elevation": 0.7,
 			"local": {"at": [239.0, -110.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [239.0, -110.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -3093,6 +3113,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1530 (the user, 2026-12-24, at Secluded Valley 5926; the size its position's evidence gives (tools/place_by_hand.py, hand-20261130-ridges)", "origin": "hand"}
 		},
 		"mume:12729274": {
+			"wall_kit": "bree_footed",
 			"elevation": 4.1,
 			"instance_grade": 0.6
 		},
@@ -3182,6 +3203,7 @@
 			"local": {"at": [369.0, -131.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -131.0, -2.0]}
 		},
 		"mume:12836483": {
+			"wall_kit": "bree_house",
 			"elevation": 0.1,
 			"local": {"at": [245.0, -114.75, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -115.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -4156,6 +4178,7 @@
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14108423": {
+			"wall_kit": "bree_board",
 			"elevation": 4.9,
 			"instance_grade": 1.0
 		},
@@ -4447,6 +4470,7 @@
 			"culture": "hobbit"
 		},
 		"mume:14475497": {
+			"wall_kit": "bree_house",
 			"elevation": 0.1,
 			"local": {"at": [243.25, -113.75, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane, it reaches 8 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -114.0, 0.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -4913,6 +4937,7 @@
 			"note": "from ways reading R079 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:15003990": {
+			"wall_kit": "bree_house",
 			"elevation": 3.3,
 			"instance_grade": 0.3
 		},
@@ -5244,6 +5269,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "123231 Emmanuelle's Boudoir; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mume:15410579": {
+			"wall_kit": "bree_board",
 			"elevation": -0.5,
 			"local": {"at": [238.0, -113.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [238.0, -113.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -5353,6 +5379,7 @@
 			"way_models": {"up": "stair_flight_weathered"}
 		},
 		"mume:15502255": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:15515798": {
@@ -5730,6 +5757,7 @@
 			"local": {"at": [215.0, -189.0, 2.0], "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): Atop the Roof one east, so its way north (Old Tower Street 11542) meets and its way down (11528) is one cell east. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -184.0, 0.0]}
 		},
 		"mume:15949170": {
+			"wall_kit": "bree_board",
 			"elevation": 2.3,
 			"scale": 1.0
 		},
@@ -6506,6 +6534,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:1963579": {
+			"wall_kit": "bree_house",
 			"elevation": 1.2,
 			"local": {"at": [243.25, -112.125, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -112.0, 0.0]},
 			"size": {"cells": [1.5, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -6880,6 +6909,7 @@
 			"local": {"at": [446.0, -89.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9323), its words: \"The tunnel begins a slight decline to the north.\". today x 445.5 y -89.5 1x1 storey 0 floor 0; after x 445.5 y -89.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [446.0, -89.0, 0.0]}
 		},
 		"mume:2496138": {
+			"wall_kit": "bree_board",
 			"elevation": 2.3
 		},
 		"mume:2499087": {
@@ -7360,6 +7390,7 @@
 			"note": "from ways reading R010 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:3180016": {
+			"wall_kit": "bree_board",
 			"elevation": 2.3
 		},
 		"mume:3180603": {
@@ -7548,6 +7579,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:3441889": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:3442357": {
@@ -7998,6 +8030,7 @@
 			"local": {"at": [387.0, -28.0, -1.0], "evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043 (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [385.0, -28.0, -1.0]}
 		},
 		"mume:3983196": {
+			"wall_kit": "bree_house",
 			"elevation": 0.0
 		},
 		"mume:398807": {
@@ -8006,6 +8039,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, old-orc-caves)", "in": "local", "origin": "hand"}
 		},
 		"mume:4009687": {
+			"wall_kit": "bree_board",
 			"elevation": 6.1,
 			"instance_grade": 1.5
 		},
@@ -8331,6 +8365,7 @@
 			"local": {"at": [356.0, -23.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [363.0, -11.0, -3.0]}
 		},
 		"mume:4423844": {
+			"wall_kit": "bree_board",
 			"elevation": 2.3,
 			"scale": 1.0
 		},
@@ -8726,6 +8761,7 @@
 			"culture": "hobbit"
 		},
 		"mume:4956618": {
+			"wall_kit": "bree_board",
 			"elevation": 1.0,
 			"local": {"at": [240.25, -113.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane, it reaches 8 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -113.0, 0.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -8902,6 +8938,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.899 (the user, 2026-11-16, at Bend in the Worn Trail 195; the size its position's evidence gives (tools/place_by_hand.py, hand-20261116-hidden-path-door)", "origin": "hand"}
 		},
 		"mume:5192168": {
+			"wall_kit": "bree_brick",
 			"elevation": 0.1
 		},
 		"mume:5193093": {
@@ -9214,6 +9251,7 @@
 			"position": {"at": [401.0, -57.0, 0.0], "evidence": "End of the Cliff (7608) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [402.0, -57.0, 0.0]}
 		},
 		"mume:557048": {
+			"wall_kit": "bree_board",
 			"elevation": 0.0,
 			"local": {"at": [246.0, -114.75, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -115.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -9654,6 +9692,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
 		},
 		"mume:6129391": {
+			"wall_kit": "bree_stone",
 			"elevation": 0.0,
 			"local": {"at": [240.8125, -119.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further west, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -119.0, 0.0]},
 			"size": {"cells": [1.375, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -9975,6 +10014,7 @@
 			"materials": {"culture": "dunlending", "evidence": "MAPEDIT.573 (the user, 2026-11-13, at A Small Encampment 12855: \"i bet this whole place has no paved road and no proper walls of stone. This is a dunlending place.\"): the camp's street is packed earth and its yards are fenced, as a Dunlending village's are (the camp's huts and corral already read dunlending; this street room named nobody). Undo: drop this line (spec hand-20261113-dunland-camp)", "floor": "earth", "roof": "timber"}
 		},
 		"mume:6574329": {
+			"wall_kit": "bree_house",
 			"elevation": 2.9,
 			"instance_grade": 0.2
 		},
@@ -10857,6 +10897,7 @@
 			"position": {"at": [304.0, -178.0, -1.0], "evidence": "arrow census A031 (2026-10-10): the part shifted by [1, 4, -1] into free cells [arrow:A031, move; removes 2 arrows (12635 down->12825, 12825 up->12635); undo: take the lines tagged arrow:A031 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [303.0, -182.0, 0.0]}
 		},
 		"mume:7722841": {
+			"wall_kit": "bree_house",
 			"elevation": 4.5,
 			"instance_grade": 0.8,
 			"local": {"at": [244.875, -106.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 8 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -106.0, 0.0]},
@@ -10970,6 +11011,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "7988 Under the Graceful Bridge; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "in": "local", "origin": "hand"}
 		},
 		"mume:7892977": {
+			"wall_kit": "bree_house",
 			"elevation": 2.7,
 			"local": {"at": [243.25, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -111.0, 0.0]},
 			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -11425,6 +11467,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
 		"mume:8483210": {
+			"wall_kit": "bree_house",
 			"elevation": 1.7,
 			"local": {"at": [245.0625, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 6 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -111.0, 0.0]},
 			"size": {"cells": [1.625, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -11514,6 +11557,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.230 (the user, 2026-11-15, acceptance; the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:8603761": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 4.9,
 			"instance_grade": 1.0
 		},
@@ -11781,6 +11825,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:8944781": {
+			"wall_kit": "bree_board_blind",
 			"elevation": 0.0
 		},
 		"mume:8946187": {
@@ -12059,6 +12104,7 @@
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:9247510": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:9253225": {
@@ -12224,6 +12270,7 @@
 			"local": {"at": [355.0, -186.0, 0.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Mountain Pass (MMapper 60178): north of it: as today", "origin": "hand", "space": "space:dunland"}
 		},
 		"mume:9449823": {
+			"wall_kit": "bree_stone",
 			"elevation": 1.4,
 			"local": {"at": [240.25, -111.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane, it reaches 8 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -112.0, 0.0]},
 			"size": {"cells": [1.5, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -12256,6 +12303,9 @@
 		"mume:9498985": {
 			"local": {"at": [380.0, -125.0, -3.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -125.0, -3.0]}
 		},
+		"mume:9504238": {
+			"wall_kit": "bree_stone_blind"
+		},
 		"mume:9506489": {
 			"local": {"at": [165.5, -66.5, 0.0], "space": "space:the-green-dragon", "was": [164.0, -77.0, 0.0]},
 			"size": {"cells": [2.0, 2.0], "in": "local"}
@@ -12266,6 +12316,7 @@
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white stone walls are smooth to the touch\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:9512230": {
+			"wall_kit": "bree_house",
 			"elevation": 0.7
 		},
 		"mume:9519060": {
@@ -12594,6 +12645,7 @@
 			"local": {"at": [354.0, -18.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -6.0, -4.0]}
 		},
 		"mume:9957344": {
+			"wall_kit": "bree_house",
 			"elevation": 6.3,
 			"instance_grade": 1.6,
 			"local": {"at": [238.0, -105.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: The Riding Maiden's Inn, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [238.0, -103.0, 0.0]}

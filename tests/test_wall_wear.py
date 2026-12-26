@@ -357,7 +357,7 @@ class TheTownKits(unittest.TestCase):
     def test_the_bree_kits_hang_their_own_pair_of_leaves_in_their_own_doorway(self):
         with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
             measured = json.load(handle)
-        for kit in ("bree_house", "bree_blind"):
+        for kit in [kit for kit in wall_kits.kits() if kit.startswith("bree_")]:
             row = wall_kits.kits()[kit]
             opening = measured["openings"][wall_kits.kit_file(row["files"]["gate"])]
             leaf = measured["leaves"][wall_kits.kit_file(row["own_leaf"]["file"])]
@@ -380,8 +380,7 @@ class TheTownKits(unittest.TestCase):
         self.assertGreater(kits["fornost_mended"]["detail_share"], 0)
 
     def test_only_the_bree_kit_with_windows_shows_a_window(self):
-        self.assertTrue(wall_kits.windowed("bree_house"))
-        self.assertFalse(wall_kits.windowed("bree_blind"))
+        self.assertEqual([kit for kit in wall_kits.kits() if kit.startswith("bree_") and wall_kits.windowed(kit)], ["bree_house", "bree_board", "bree_stone", "bree_brick"])
 
     def test_a_hand_kit_names_a_kit_the_table_has(self):
         with open(os.path.join(self.ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
@@ -397,10 +396,14 @@ class TheTownKits(unittest.TestCase):
         self.assertNotEqual(got["3"][0], "tharbad_town")
 
     def test_a_hand_kit_on_a_room_without_a_house_is_worn_by_every_such_room_of_its_space(self):
-        w = World({"1": {"wall_kit": "tharbad_town"}, "2": {}, "3": {}}, houses=[("3",)], terrains={"1": "CITY", "2": "CITY", "3": "CITY"})
+        hand = {"1": {"wall_kit": "tharbad_town"}}
+        rooms = {**hand, "2": {}, "3": {}, "4": {}}
+        w = World(rooms, houses=[("3",)], spaces={"space:town": ("1", "2", "3")}, hand=hand,
+                  terrains=dict.fromkeys(rooms, "CITY"), skies=dict.fromkeys(rooms, "open"))
         got = worn(w)
         self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_town", "tharbad_town"))
         self.assertNotEqual(got["3"][0], "tharbad_town")
+        self.assertNotEqual(got["4"][0], "tharbad_town")
 
 
 class EachRoomKeepsItsRoof(unittest.TestCase):
