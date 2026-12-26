@@ -71,3 +71,7 @@ Blockers / unverified: the user has asked for the proposal only; on a warm start
 ## Note 2026-12-26
 
 The user's go, 2026-12-26 about 17:22, verbatim: "Lets land all non bake stuff, including trees and shared, then build a release. Then you measure and build all the stuff and build anither release". The Bake session reads this as: measure on the laptop with a hand-made file first, then build; the first release goes out without it, the second one may carry it. If the measurement shows no gain in the time to the end of Loading, the user hears that before anything is built.
+
+## Note 2026-12-26
+
+2026-12-26 17:58, Performance on arch, trial a2132dfd83 (perf/wall-trial-1226): 47 checks passed, no difference in any room, with nothing found and with everything open. File 2,324,616 bytes, read in 302 to 489 ms. Blocking preparation 731 ms with nothing found, 3,984 ms with everything open (3,631 rooms made again), so the 2 s goal is at risk for a character who has found much. Paired laptop starts are ordered (board dea620e67a2b); no production code before them.
