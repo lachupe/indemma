@@ -31,29 +31,35 @@ def profile(part: Part, rings, tone, sides: int = 32, tones=None) -> None:
                tone, BASE, 0.0, sides, tones=tones, capped=True)
 
 
-def bronze_arms(sides: int) -> Part:
+def bronze_arms(sides: int, far: bool = False) -> Part:
     part = Part("bronze-stand")
     base = [(0.0, .78), (.085, .78), (.125, .72), (.17, .72), (.21, .45)]
-    profile(part, base, BRONZE, sides, tones=[BRONZE, BRONZE, GOLD, GOLD, BRONZE])
+    tones = [BRONZE, BRONZE, GOLD, GOLD, BRONZE]
+    kept = (0, 1, 4) if far else range(5)
+    profile(part, [base[i] for i in kept], BRONZE, sides, tones=[tones[i] for i in kept])
     for angle in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2):
         direction = np.array([math.cos(angle), 0.0, math.sin(angle)])
         across = np.array([-math.sin(angle), 0.0, math.cos(angle)])
         curve = ((.44, .17, .105), (.53, .42, .084), (.72, .79, .066), (.84, 1.22, .052),
                  (.84, 1.55, .058), (.74, 1.84, .075), (.59, 2.06, .066))
-        ring_sides = max(6, sides // 3)
+        shades = [BRONZE, BRONZE, GOLD, GOLD, GOLD, BRONZE, GOLD]
+        ring_sides = 4 if far else max(6, sides // 3)
+        if far:
+            curve, shades = curve[::2], shades[::2]
         rings = [(direction * distance + np.array([0.0, y, 0.0]), width, [1.0] * ring_sides)
                  for distance, y, width in curve]
         part.round(rings, GOLD, BASE, 0.0, ring_sides, east=across, capped=True,
-                   tones=[BRONZE, BRONZE, GOLD, GOLD, GOLD, BRONZE, GOLD])
+                   tones=shades)
     return part
 
 
-def marble_pedestal(sides: int) -> Part:
+def marble_pedestal(sides: int, far: bool = False) -> Part:
     part = Part("marble-pedestal")
     contour = [(0.0, .78), (.10, .78), (.13, .72), (.23, .72), (.30, .60), (.34, .55), (.40, .49),
                (.46, .42), (1.20, .42), (1.26, .48), (1.33, .54), (1.40, .63), (1.48, .63), (1.53, .52)]
     tones = [tuple(c * (0.89 + .08 * (i % 3 == 0)) for c in MARBLE) for i in range(len(contour))]
-    profile(part, contour, MARBLE, sides, tones=tones)
+    kept = (0, 1, 4, 7, 8, 11, 12, 13) if far else range(len(contour))
+    profile(part, [contour[i] for i in kept], MARBLE, sides, tones=[tones[i] for i in kept])
     return part
 
 
@@ -90,11 +96,11 @@ def crystal(center: float, radius: float, divisions: int, layers: int) -> Part:
 
 
 def assemble(name: str, lod: int) -> dict[str, Part]:
-    sides = (32, 20, 12)[lod]
+    sides, far = (32, 20, 12)[lod], lod == 2
     orb = crystal(CENTERS[name], RADII[name], (24, 16, 10)[lod], (12, 8, 6)[lod])
     if name == "harlond":
-        return {"bronze": bronze_arms(sides), "crystal": orb}
-    return {"marble": marble_pedestal(sides), "crystal": orb}
+        return {"bronze": bronze_arms(sides, far), "crystal": orb}
+    return {"marble": marble_pedestal(sides, far), "crystal": orb}
 
 
 def write_glb(path: Path, parts: dict[str, Part]) -> None:
