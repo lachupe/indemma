@@ -396,6 +396,30 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
     return out
 
 
+def without_spikes(loop, spot, closed):
+    """`loop` (indices of points in order) without the runs that go out and come back along the same points (`spot`: each point's place on the
+    file's grid): cut_shafts() draws the edge's points onto the opening's outline, and where two of them land on one spot the two edges
+    between them and the point past them lie on each other. The cut parts close that seam themselves, so a lining on it would be a fold."""
+    kept = []
+    for i in loop:
+        if kept and spot[kept[-1]] == spot[i]:
+            continue
+        if len(kept) > 1 and spot[kept[-2]] == spot[i]:
+            kept.pop()
+            continue
+        kept.append(i)
+    while closed and len(kept) > 1:
+        if spot[kept[0]] == spot[kept[-1]]:
+            kept.pop()
+        elif len(kept) > 2 and spot[kept[1]] == spot[kept[-1]]:
+            kept = kept[1:]
+        elif len(kept) > 2 and spot[kept[0]] == spot[kept[-2]]:
+            kept.pop()
+        else:
+            break
+    return kept
+
+
 def rim_loops(whole, parts, names, rects):
     """{index into `rects`: [((N, 3) points, closed)]} of each loop of the edge the cut opened (cut_shafts(): `whole` the parts before it, `parts` after)
     in the parts `names`: the edges used by one triangle after the cut and by two before it, the parts welded on the file's grid by their
@@ -422,6 +446,7 @@ def rim_loops(whole, parts, names, rects):
     _key, first, inverse = np.unique(np.rint(old * pack.QUANTUM).astype(np.int64), axis=0, return_index=True, return_inverse=True)
     pos = np.vstack(vs)[first]
     inverse = inverse.reshape(-1)
+    spot = np.unique(np.rint(pos * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)
 
     def lone(tri):
         tri = inverse[tri]
@@ -445,6 +470,7 @@ def rim_loops(whole, parts, names, rects):
         closed = at_ == start
         if not closed:
             loop.append(at_)
+        loop = without_spikes(loop, spot, closed)
         if len(loop) < (3 if closed else 2):
             continue
         points = pos[np.array(loop)]

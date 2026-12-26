@@ -726,6 +726,43 @@ class ClimbStandsUnderTheRoomAbove(unittest.TestCase):
         self.assertEqual((up["at"], up["support"]["kind"], up["support"]["side"]), ([-4.45, 0.0], "face", "west"))
 
 
+class RimsDrawnTogether(unittest.TestCase):
+    """Two points of an opening's edge drawn onto one spot (ways.cut_shafts()): the cut part closes the seam between them, the lining leaves it."""
+
+    @staticmethod
+    def plate(count, radius, joined):
+        """(whole, cut, box): a flat ring of triangles round a disc, the disc cut out, and the rim points on both sides of each of `joined` on one spot."""
+        turn = np.arange(count) * 2.0 * np.pi / count
+        rings = [np.stack([np.cos(turn) * r, np.zeros(count), np.sin(turn) * r], axis=1) for r in (radius, radius * 2.0)]
+        v = np.concatenate([*rings, np.zeros((1, 3))])
+        i, j = np.arange(count), (np.arange(count) + 1) % count
+        ring = np.concatenate([np.stack([i, i + count, j], axis=1), np.stack([j, i + count, j + count], axis=1)])
+        disc = np.stack([np.full(count, 2 * count), i, j], axis=1)
+        drawn = v.copy()
+        for k in joined:
+            drawn[(k + 1) % count] = drawn[(k - 1) % count]
+        up = np.zeros_like(v)
+        return {"floor": (v, up, np.concatenate([ring, disc]))}, {"floor": (drawn, up, ring)}, (-radius, -radius, radius, radius)
+
+    def test_the_lined_opening_is_closed_and_has_no_fold(self):
+        for count in (8, 13, 24):
+            for radius in (0.6, 1.3, 4.0):
+                for joined in ((), (3,), (0,), (count - 1,), (1,), (2, 6)):
+                    with self.subTest(count=count, radius=radius, joined=joined):
+                        whole, cut, box = self.plate(count, radius, joined)
+                        ((points, closed),) = ways.rim_loops(whole, cut, ("floor",), [box])[0]
+                        self.assertTrue(closed)
+                        self.assertEqual(len(points), count - 2 * len(joined))
+                        parts = [cut["floor"][::2], *ways.lining(points, box, "down").values()]
+                        starts = np.cumsum([0, *(len(v) for v, _tri in parts)])
+                        spots = np.unique(np.rint(np.concatenate([v for v, _tri in parts]) * 64).astype(int), axis=0, return_inverse=True)[1].reshape(-1)
+                        tri = spots[np.concatenate([tri + at for (_v, tri), at in zip(parts, starts, strict=False)])]
+                        edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
+                        used = np.unique(edges[edges[:, 0] != edges[:, 1]], axis=0, return_counts=True)[1]
+                        self.assertEqual(int((used == 1).sum()), count)
+                        self.assertEqual(int((used > 2).sum()), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
 
