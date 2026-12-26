@@ -41,7 +41,7 @@ const BUCKET_MARGIN: float = 4.0
 const TILES_KEPT: int = 8
 const HUNG_FROM: float = 0.5
 const HUNG_TO: float = 4.5
-const HUNG_STEP: float = 0.25
+const HUNG_STEP: float = 0.125
 const CAST_AHEAD: float = 2.5
 const CAST_BEHIND: float = 3.0
 
