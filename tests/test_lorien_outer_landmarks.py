@@ -20,8 +20,9 @@ class LorienOuterLandmarksTest(unittest.TestCase):
         keys = _room_keys({"111169"})
         aloft = json.loads((ROOT / "data/props/aloft_tree.json").read_text(encoding="utf-8"))
         self.assertIn("the Lorien Surroundings", aloft["kept_areas"])
-        stand = aloft["kept_stands"].get(keys["111169"])
-        self.assertEqual(stand, "flet-tarp-shelter")
+        stand_row = aloft["kept_stands"].get(keys["111169"])
+        self.assertEqual(stand_row, {"piece": "flet-tarp-shelter", "walkable": True})
+        stand = stand_row["piece"]
         flets = json.loads((ROOT / "data/house_kit/mallorn_frames.json").read_text(encoding="utf-8"))["flets"]
         self.assertNotIn("111169", flets)
 

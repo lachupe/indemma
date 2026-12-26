@@ -12,6 +12,6 @@
 	"platform": 7.06,
 	"kept_areas": ["Lorien", "the Lorien Surroundings"],
 	"kept_stands": {
-		"mume:3859292": "flet-tarp-shelter"
+		"mume:3859292": {"piece": "flet-tarp-shelter", "walkable": true}
 	}
 }

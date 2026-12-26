@@ -38,6 +38,8 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 		var hall := TreeDeck.piece(standing, TreeDeck.mesh_of(FOLDER + standing), Vector3.UP * TreeDeck.TOP)
 		if hall != null:
 			hall.name = "Hall"
+			if TypedRead.flag(row, "walkable"):
+				hall.set_meta(StandClear.WALKABLE, true)
 			view.add_child(hall)
 	var open := TreeDeck.open_sides(view)
 	var rail := TypedRead.text(row, "rail")
