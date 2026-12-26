@@ -78,6 +78,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var narrow: Array[String] = []
 	var doorways: Dictionary = {}
 	var level: Array[String] = []
+	var toward_nobody: Array[String] = []
 	for id: String in layout.room_table.ids():
 		if not catalogue.drawn(id) or layout.ground.surfaced(id) or BakedRooms.sky(catalogue, id) != BakedRooms.UNDERGROUND:
 			continue
@@ -88,6 +89,9 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				if leads_away(catalogue, id, side):
 					level.append("%s %s" % [id, Grid.SIDES[side]])
 				continue
+			for neighbour: Variant in MapRoomView.step_neighbours(catalogue, id, side, step):
+				if not MapRoomView.openings_of(catalogue, id, side, str(neighbour)).is_empty() and not catalogue.drawn(str(neighbour)):
+					toward_nobody.append("%s %s" % [id, Grid.SIDES[side]])
 			for opening: Vector3 in MapRoomView.own_openings(catalogue, id, side, step):
 				ways += 1
 				(doorways.get_or_add(id, []) as Array).append(side)
@@ -106,6 +110,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(bare.is_empty(), "no underground doorway opens onto nothing (%d of %d): %s" % [bare.size(), ways, ", ".join(bare)])
 	check(narrow.is_empty(), "the dark behind a doorway fills its opening (%d of %d): %s" % [narrow.size(), ways, ", ".join(narrow)])
 	print("underground ways elsewhere on a side with no raised face: %d: %s" % [level.size(), ", ".join(level)])
+	check(toward_nobody.is_empty(), "a doorway cut toward the room across has a drawn room across: %s" % ", ".join(toward_nobody))
 	drawn_dark(catalogue, overlay, doorways)
 	for case: Array in [["116587", 1], ["38534", 3]]:
 		var step: Dictionary = step_at(catalogue, overlay, str(case[0]), int(case[1]))
