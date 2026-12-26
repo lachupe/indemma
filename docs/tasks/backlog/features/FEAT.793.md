@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Neutral world, vegetation at 92 percent of neutral across distances and unchanged house paints"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "plant_colour_smoke"
+deep_check: "graphics_settings_smoke"
 ---
 
 # FEAT.793 — Neutral world saturation and quieter vegetation with house paint preserved
