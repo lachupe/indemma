@@ -45,9 +45,9 @@ func run() -> void:
 	var radius: float = CaveShellDraw.third_cut(EYE.distance_to(FOCUS))
 	var iron := cut.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var twin := iron.material_override as ShaderMaterial
-	check(twin != null and is_equal_approx(float(twin.get_shader_parameter("cut_radius")), radius),
+	check(twin != null and twin.get_shader_parameter("cut_radius") is float and is_equal_approx(twin.get_shader_parameter("cut_radius"), radius),
 		"clear_to reaches the material of a prop held by the rock")
-	check(twin != null and twin.get_shader_parameter("cut_focus") == FOCUS, "clear_to hands the held prop the look-at point")
+	check(twin != null and twin.get_shader_parameter("cut_focus") is Vector3 and twin.get_shader_parameter("cut_focus") == FOCUS, "clear_to hands the held prop the look-at point")
 	check(seen(drawn, camera, cut) == 0, "a torch whose hold the rock is cut at is not drawn (%d pixels)" % seen(drawn, camera, cut))
 	check(seen(drawn, camera, beside) >= SEEN_AT_LEAST, "a torch beside the cut is drawn (%d pixels)" % seen(drawn, camera, beside))
 	check(seen(drawn, camera, standing) >= SEEN_AT_LEAST, "a lamp post standing on the floor stays (%d pixels)" % seen(drawn, camera, standing))
