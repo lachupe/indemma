@@ -564,6 +564,7 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	if floors.is_empty():
 		return
 	var bare := heights.duplicate()
+	var drop: float = storey_height + SLIVER
 	var wide: int = int(e["wide"]) * per
 	var deep: int = int(e["deep"]) * per
 	var step: float = Grid.SIZE / float(per)
@@ -594,7 +595,7 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 				var point := Vector2(west + step * (i + 0.5), north + step * (j + 0.5))
 				var distance := point.distance_to(point.clamp(rect.position, rect.end))
 				if distance > 0.0:
-					if plots[k] == OPEN and distance < 1.5 + minf(step, 2.0):
+					if plots[k] == OPEN and distance < 1.5 + minf(step, 2.0) and not past_storey(top, bare[k], drop):
 						var old := grades.get(k, Vector2(INF, INF)) as Vector2
 						if distance < old.x or (distance == old.x and top < old.y):
 							grades[k] = Vector2(distance, top)
@@ -611,7 +612,11 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
 			if grades[k].x <= 1.5 and not sockets.is_empty() and sockets[k] == 0:
 				sockets[k] = 2
-	run_down(heights, bare, seeds, dug, plots, water, levels, minf(step, 2.0) - SLIVER, storey_height + SLIVER, wide, deep)
+	run_down(heights, bare, seeds, dug, plots, water, levels, minf(step, 2.0) - SLIVER, drop, wide, deep)
+
+## Land more than a storey under a house's floor is neither its margin nor its slope: the footprint keeps its upright face there.
+static func past_storey(top: float, land: float, drop: float) -> bool:
+	return top - land > drop
 
 static func run_down(heights: PackedFloat32Array, bare: PackedFloat32Array, seeds: Dictionary[int, int], dug: Dictionary[int, bool],
 		plots: PackedByteArray, water: PackedByteArray, levels: PackedByteArray, fall: float, drop: float, wide: int, deep: int) -> void:
@@ -631,7 +636,7 @@ static func run_down(heights: PackedFloat32Array, bare: PackedFloat32Array, seed
 			for x: int in range(maxi(at.x - 1, 0), mini(at.x + 2, wide)):
 				var n: int = y * wide + x
 				var down: float = heights[k] - fall * Vector2(Vector2i(x, y) - at).length()
-				if seeds.has(n) or down <= heights[n] or from[k] - bare[n] > drop or plots[n] != OPEN or dug.has(n):
+				if seeds.has(n) or down <= heights[n] or past_storey(from[k], bare[n], drop) or plots[n] != OPEN or dug.has(n):
 					continue
 				if (not water.is_empty() and water[n] != 0) or (not levels.is_empty() and levels.decode_s8(n) > reached[k]):
 					continue
