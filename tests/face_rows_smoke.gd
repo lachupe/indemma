@@ -68,14 +68,15 @@ func walled_drop_has_one_face(map: MapCatalogue, window: MapWindow) -> void:
 
 func face_starts_where_the_wall_ends(map: MapCatalogue, window: MapWindow) -> void:
 	var view: MapRoomView = window.ladder.build_now("38534", map.layout.frame_of("38534"))
-	var rise: float = float(view.side_steps[2]["rise"])
+	var south: int = Grid.SIDES.find("south")
+	var rise: float = float(view.side_steps[south]["rise"])
 	var reach: float = 0.0
-	for course: Vector2 in TypedRead.arr(RoomBuild.side(view, 2), "heights"):
+	for course: Vector2 in TypedRead.arr(RoomBuild.side(view, south), "heights"):
 		reach = maxf(reach, course.y)
 	check(reach > 1.0 and reach < rise, "the wall of the room's south side stops short of its drop: %.2f of %.2f" % [reach, rise])
 	var lowest: float = INF
 	var seen: int = 0
-	for piece: Node in RoomGroundFrame.ground_pieces(view, 2):
+	for piece: Node in RoomGroundFrame.ground_pieces(view, south):
 		if not str(piece.name).begins_with("Face"):
 			continue
 		for found: Node in [piece] + piece.find_children("*", "MeshInstance3D", true, false):
