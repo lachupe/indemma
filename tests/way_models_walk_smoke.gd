@@ -125,7 +125,8 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
 	var window: Vector3 = baked_window(catalogue, room, side)
 	var windowed: bool = is_finite(leaf) and window.is_finite() and absf(along(window - middled, side)) <= BuildingFront.OPENING_IN_PLACE
-	var faced: bool = bake or real or beside or windowed or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
+	var aside: bool = icon.has_meta(ModelFooting.AT_SIDE) and is_finite(leaf)
+	var faced: bool = bake or real or beside or aside or windowed or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
 	var half: float = Grid.SIZE * scale * 0.5
 	var past: bool = face > Grid.SIZE * deep * 0.5 + OFF and absf(along(drawn, side)) * scale >= half - BuildingFront.OPENING_IN_PLACE * scale \
 			and own_opening(catalogue, room, side, along(opening, side) * scale)
@@ -196,6 +197,8 @@ func judge_leaf(catalogue: MapCatalogue, made: LocalSpaceRoot, room: String, sid
 	var line: String = "%s %s %s box=%.2f leaf=%.2f walk=%.2f faced=%s model=%s" % [made.space, room, made.entry["dir"], along(at[0], side) * scale,
 		along(at[1], side) * scale, along(at[2], side) * scale, faced, str(made.icon.get_meta("model")).get_file()]
 	print("front leaf: " + line)
+	print("front leaf course: %s %s piece at the leaf=%s at the box=%s" % [room, made.entry["dir"],
+		piece_stands(catalogue, room, side, along(at[1], side) * scale), piece_stands(catalogue, room, side, along(at[0], side) * scale)])
 	if faced:
 		if absf(missed) > 0.3:
 			leaves["off_walk"] += 1
@@ -248,6 +251,20 @@ static func own_opening(catalogue: MapCatalogue, room: String, side: int, at: fl
 			before = before or stands < at
 			after = after or stands > at
 	return (before and after) or gate_stands(catalogue, room, side, at)
+
+static func piece_stands(catalogue: MapCatalogue, room: String, side: int, at: float) -> bool:
+	var layout: MapLayout = catalogue.layout
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var middle: Vector2 = layout.rect_of(room).get_center()
+	var centre := Vector3(middle.x, 0.0, -middle.y) * Grid.SIZE
+	for key: String in pieces.keys_along(ways, layout, room, side):
+		if key.is_empty() or not pieces.draws(key):
+			continue
+		for row: int in pieces.side_rows(room, pieces.edge_index[key]):
+			if absf(along(pieces.place_of_row(room, row) - centre, side) - at) < pieces.data.decode_u16(row * SidePieces.RECORD + 10) / 200.0:
+				return true
+	return false
 
 static func gate_stands(catalogue: MapCatalogue, room: String, side: int, at: float) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
