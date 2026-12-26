@@ -61,3 +61,7 @@ Implemented: nothing
 Validation: none
 Next action: the user's go-ahead for the build; then Performance builds point 2
 Blockers / unverified: the user has asked for the proposal only; on a warm start little may be won, because graphics loading ends later anyway
+
+## Note 2026-12-26
+
+The user's go, 2026-12-26 about 17:22, verbatim: "Lets land all non bake stuff, including trees and shared, then build a release. Then you measure and build all the stuff and build anither release". The Bake session reads this as: measure on the laptop with a hand-made file first, then build; the first release goes out without it, the second one may carry it. If the measurement shows no gain in the time to the end of Loading, the user hears that before anything is built.
