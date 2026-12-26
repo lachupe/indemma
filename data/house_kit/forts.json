@@ -159,10 +159,11 @@
 				"96168: a large wooden door to the south is the only exit",
 				"96169: arrow slits",
 				"96170: added on to the watchtower after the main building was constructed, as the wood is significantly younger",
+				"96171: sectioned off from the larger room to the south",
 				"96171: a small window, painted over and nailed shut"
 			],
 			"shapes": [
-				{"file": "rohan-watchtower", "kind": "brick_watchtower", "plinth": [{"box": [-2.4, 5.0, -3.4, 3.4], "material": "red_brick", "colour": "b89c8c"}, {"box": [-5.0, -2.4, -2.2, 2.6], "material": "rubble", "colour": "8c8678"}], "base": [-2.4, 5.0], "across": 6.8, "high": 3.7, "door": {"wide": 1.6, "tall": 2.5, "leaf": true}, "tower": {"across": 4.0, "floor": 5.7, "eave": 8.3, "jetty": 0.3}, "annex": {"to": -5.0, "deep": [-2.2, 2.6], "low": 2.35, "high": 3.2, "window": 0.6944}}
+				{"file": "rohan-watchtower", "kind": "brick_watchtower", "plinth": [{"box": [-2.4, 5.0, -3.4, 3.4], "material": "red_brick", "colour": "b89c8c"}, {"box": [-5.0, -2.4, -2.2, 2.6], "material": "rubble", "colour": "8c8678"}], "base": [-2.4, 5.0], "across": 6.8, "high": 3.7, "door": {"wide": 1.6, "tall": 2.5, "leaf": true}, "tower": {"across": 4.0, "floor": 5.7, "eave": 8.3, "jetty": 0.3}, "annex": {"to": -5.0, "deep": [-2.2, 2.6], "low": 2.35, "high": 3.2, "window_z": 1.1333}}
 			]
 		},
 		"space:a-crude-camp": {

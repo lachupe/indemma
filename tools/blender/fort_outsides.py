@@ -1531,7 +1531,7 @@ def brick_watchtower(part, spec):
         crude_bricks(part, frame, high, holes, 46)
     for hand in (-1, 1):
         slab(part, base["north"], sorted((entry.middle + hand * entry.half, entry.middle + hand * (entry.half - 0.1))), (0.0, entry.high), (-0.5, -0.36), "accent", CORE, ((0.4, 0.37, 0.34), (0.56, 0.5, 0.44)))
-    slab(part, base["north"], (entry.middle - entry.half - 0.4, entry.middle + entry.half + 0.4), (entry.high, entry.high + 0.26), (-0.4, 0.11), "accent", CORE, ((0.44, 0.4, 0.36), (0.62, 0.55, 0.48)))
+    slab(part, base["north"], (entry.middle - entry.half - 0.4, entry.middle + entry.half + 0.4), (door["tall"], door["tall"] + 0.29), (-0.4, 0.11), "accent", CORE, ((0.44, 0.4, 0.36), (0.62, 0.55, 0.48)))
     part.box((-1.15, -0.04, -half - 0.6), (1.15, 0.03, -half + 0.4), "body", CORE, (0.8, 0.76, 0.72), (0.6, 1.0), 0.01)
     inner = half - 0.5
     part.box((x0 + 0.5, -0.02, -inner), (x1 - 0.5, 0.04, inner), "accent", CORE, (0.4, 0.37, 0.34))
@@ -1545,7 +1545,7 @@ def brick_watchtower(part, spec):
     for name, frame in shaft.items():
         slab(part, frame, (0.05, frame.long - 0.05), (foot, floor), (-0.14, 0.0), "accent", CORE, ((0.3, 0.28, 0.26), (0.36, 0.34, 0.32)))
         boarded(part, frame, foot, floor, (), OLD_WOOD)
-        stages = [high + 0.75, (high + 0.75 + floor) / 2, floor - 0.12]
+        stages = [high + 1.15, (high + 1.15 + floor) / 2, floor - 0.12]
         for y in stages:
             tint = times(rng.choice(OLD_WOOD), 0.8)
             slab(part, frame, (0.0, frame.long), (y - 0.11, y + 0.11), (0.02, 0.15), "accent", CORE, (times(tint, 0.7), tint))
@@ -1588,7 +1588,7 @@ def annex_of(part, annex, wall):
     long = wall - x0
     head = lambda s: low + (up - low) * s / long
     sides = sides_of(x0, wall, z0, z1)
-    window = Hole((z1 - z0) * annex["window"], 0.66, 1.25, 1.95)
+    window = Hole(z1 - annex["window_z"], 0.66, 1.25, 1.95)
     slopes = {"north": head, "south": lambda s: head(long - s), "west": None}
     for name, slope in slopes.items():
         frame = sides[name]
