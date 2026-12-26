@@ -57,6 +57,9 @@
 		"mm:103783": {
 			"position": {"at": [510.0, -34.0, 2.0], "evidence": "MAPEDIT.1026: The Top of a Large Tree 103783 a storey over Within the Forest Canopy 103782 (its way down), over Dark Trees 103781. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "was": [513.0, -35.0, 0.0]}
 		},
+		"mm:104157": {
+			"wall_kit": "rivendell_wall"
+		},
 		"mm:106086": {
 			"position": {"at": [531.0, -84.75, 0.0], "evidence": "MAPEDIT.1059 (the user, 2026-11-18, at Deep in the Mirkwood Tangle 106086: \"lets try to swap two rooms squeezed in this room, this one goes to the northern border and 123140 goes to the southern\"): Deep in the Mirkwood Tangle 106086 in the north half of the cell (531,-85). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [531.0, -85.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1059 (the user, 2026-11-18, at Deep in the Mirkwood Tangle 106086; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand"}

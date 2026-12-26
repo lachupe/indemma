@@ -101,10 +101,19 @@ class RivendellResidualCTest(unittest.TestCase):
                 self.assertEqual((out_dir / fname).read_bytes(), path.read_bytes(), fname)
                 mesh = part_mesh.read(path)
                 doc = _header(path)
-                self.assertEqual((len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"])), (1, 1, 1), fname)
-                attrs = doc["meshes"][0]["primitives"][0]["attributes"]
-                self.assertIn("TEXCOORD_0", attrs, fname)
-                self.assertIn("COLOR_0", attrs, fname)
+                expected_prims = 2 if fname == "blue-room-table.glb" else 1
+                self.assertEqual(
+                    (len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"]), len(doc["meshes"][0]["primitives"])),
+                    (1, 1, expected_prims, expected_prims),
+                    fname,
+                )
+                for prim in doc["meshes"][0]["primitives"]:
+                    attrs = prim["attributes"]
+                    self.assertIn("POSITION", attrs, fname)
+                    self.assertIn("NORMAL", attrs, fname)
+                    self.assertIn("TEXCOORD_0", attrs, fname)
+                    self.assertIn("COLOR_0", attrs, fname)
+                    self.assertIn("indices", prim, fname)
                 self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), fname)
                 self.assertEqual(rivendell_landmarks.floor_clear_lift_for_mesh(mesh), 0.0, fname)
                 lo, _hi = part_mesh.bounds(mesh)
@@ -127,7 +136,11 @@ class RivendellResidualCTest(unittest.TestCase):
             self.assertAlmostEqual(row["width"], float(size[0]), delta=0.001)
             self.assertAlmostEqual(row["height"], float(size[1]), delta=0.001)
             self.assertAlmostEqual(row["depth"], float(size[2]), delta=0.001)
-            self.assertEqual(self.stand_ins[res_path], rivendell_landmarks.model_stand_in_row(path, shape))
+            self.assertEqual(self.stand_ins[res_path], rivendell_residual_c.model_stand_in_row(path, shape))
+            if key == "rivendell_blue_room_table":
+                self.assertTrue(row.get("keep_emission") is True, key)
+            else:
+                self.assertFalse(row.get("keep_emission", False), key)
         matching = [p for p in self.provenance if p.get("imported") == "assets/house_parts/rivendell_residual_c"]
         self.assertEqual(len(matching), 1)
 
@@ -212,6 +225,52 @@ class RivendellResidualCTest(unittest.TestCase):
             self.assertLessEqual(span[1], 7.20, bname)
 
     def test_c2_blue_room_and_deeds_office(self) -> None:
+        self.assertEqual(self.layout["mm:104157"], {"wall_kit": "rivendell_wall"})
+        self.assertEqual(overlay_check.patch_error(self.layout["mm:104157"]), "")
+        wall_kits = _load("data/props/wall_kits.json")
+        kits = wall_kits["kits"]
+        wall_kit = kits["rivendell_wall"]
+        house_kit = kits["rivendell_house"]
+        windows = set(wall_kits["windows"])
+        self.assertEqual(wall_kit.get("inside", ""), "")
+        self.assertEqual(wall_kit["files"]["wall"], wall_kit["files"]["wall_detail"])
+        self.assertFalse(any(part in windows for part in wall_kit["files"].values()))
+        self.assertEqual(wall_kit["files"]["gate"], house_kit["files"]["gate"])
+        self.assertEqual(wall_kit["own_leaf"], house_kit["own_leaf"])
+
+        table_path = ASSETS / "blue-room-table.glb"
+        table_doc = _header(table_path)
+        self.assertEqual(table_doc["extensionsUsed"], ["KHR_materials_emissive_strength"])
+        mat_opaque, mat_glow = table_doc["materials"]
+        self.assertNotIn("emissiveFactor", mat_opaque)
+        self.assertNotIn("extensions", mat_opaque)
+        emissive = mat_glow["emissiveFactor"]
+        self.assertGreater(emissive[2], max(emissive[0], emissive[1]))
+        self.assertGreaterEqual(mat_glow["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"], 1.5)
+        table_surfaces = part_mesh.read(table_path)
+        self.assertEqual(len(table_surfaces), 2)
+        opaque_verts, glow_verts = table_surfaces[0]["vertices"], table_surfaces[1]["vertices"]
+        self.assertLessEqual(float(opaque_verts[:, 1].max()), 1.031)
+        self.assertGreaterEqual(float(glow_verts[:, 1].min()), 0.97)
+        self.assertLessEqual(float(np.abs(glow_verts[:, 0]).max()), 0.25)
+        self.assertLessEqual(float(np.abs(glow_verts[:, 2]).max()), 0.25)
+
+        flatfile_verts = part_mesh.read(ASSETS / "parchment-flatfile.glb")[0]["vertices"]
+        for sy in (0.08, 0.31, 0.54, 0.77):
+            for bay_x in (-1.0, 0.0, 1.0):
+                for k in range(3):
+                    sx = bay_x + (k - 1) * 0.23
+                    mask = (
+                        (np.abs(flatfile_verts[:, 0] - sx) < 0.06)
+                        & (flatfile_verts[:, 1] > sy + 0.035)
+                        & (flatfile_verts[:, 1] < sy + 0.16)
+                        & (flatfile_verts[:, 2] > 0.13)
+                        & (flatfile_verts[:, 2] < 0.19)
+                    )
+                    band = flatfile_verts[mask]
+                    self.assertGreater(len(band), 0, f"missing roll band at {sx},{sy}")
+                    self.assertAlmostEqual(float(band[:, 1].min()), sy + 0.036, delta=0.002, msg=f"floating roll at {sx},{sy}")
+
         blue = self.readings["mm:104157"]
         self.assertEqual(overlay_check.patch_error(blue), "")
         self.assertTrue(blue["curated"])

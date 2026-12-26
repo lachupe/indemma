@@ -16791,6 +16791,7 @@
 			"depth": 2.04,
 			"height": 1.16,
 			"centre": false,
+			"keep_emission": true,
 			"kit": "rivendell-residual-c-1226",
 			"item": 4,
 			"what": "round polished-oak pedestal table topped with a glowing blue stone bowl for A Blue Room (104157)"
