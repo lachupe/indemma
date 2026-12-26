@@ -650,6 +650,39 @@ class Drops(unittest.TestCase):
         parts = sk.tiers([10.0, 12.9, 10.0], 2.0, [True, True])
         self.assertEqual([round(f, 2) for f, _, _ in parts], [10.0, round(12.9 - sk.TIER_SINK, 2)], "each room's wall on its own floor")
 
+    def test_a_lower_course_reaches_the_higher_floor_however_tall_the_drop(self):
+        for rise in (3.2, 4.6, 7.7, 10.0, 18.4):
+            for told in ({"fronted": (True, True)}, {"housed": (True, False)}):
+                parts = sk.tiers([0.0, rise, 0.0], 4.4, [True, True], **told)
+                under = sorted((foot, tall) for foot, tall, lifted in parts if not lifted)
+                reach = 0.0
+                for foot, tall in under:
+                    self.assertLessEqual(foot, reach + 1e-9, (rise, told, parts))
+                    self.assertLessEqual(tall / 4.4, sk.STRETCH_MOST + 1e-9, (rise, told, parts))
+                    reach = foot + tall
+                self.assertAlmostEqual(reach, rise, msg=(rise, told, parts))
+
+    def test_two_roofed_rooms_a_drop_apart_get_no_housed_course(self):
+        rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1, "INDOORS", floor=15.8)}
+        face = stone("building", "dwarven", built=True, roofed=True)
+        edges = [closed("h", "north", "n", "south", kit_a=face, kit_b=face, side_kit="dwarven")]
+        _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(Y > CELL * 0.5, 15.8, 10.0)))
+        walls = [p for p in result["pieces"]["h:north|n:south"] if p.role == sk.KIT]
+        self.assertTrue(walls)
+        self.assertTrue(all(p.lift > 0.0 for p in walls), [(p.z, p.h) for p in walls])
+
+    def test_a_doorway_beside_a_higher_house_stays_as_it_was(self):
+        got = []
+        for roofed in (False, True):
+            rooms, edges = way_map()
+            rooms["h"]["floor"] = 15.8
+            edges[0]["kit_b"] = dict(edges[0]["kit_b"], roofed=roofed)
+            _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(X > CELL * 0.5, 15.8, 10.0)))
+            ps = result["pieces"]["f:east|h:west"]
+            self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
+            got.append(sorted((p.role, p.mesh, round(p.u, 3), round(p.z, 3), round(p.h, 3)) for p in ps))
+        self.assertEqual(got[0], got[1])
+
     def test_the_lower_course_under_a_lifted_one_ends_at_the_higher_floor(self):
         for low, high, height in ((10.0, 12.9, 2.0), (10.0, 11.5, 1.0), (3.0, 5.5, 2.4)):
             parts = sk.tiers([low, high, low], height, [True, True])
