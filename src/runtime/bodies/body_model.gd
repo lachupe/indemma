@@ -44,19 +44,18 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 		var scene: PackedScene = load_scene(path)
 		if scene == null:
 			return false
-		body = scene.instantiate() as Node3D
+		body = RetargetedBody.instantiate_body(scene)
 		if body == null:
 			return false
 		if RetargetedBody.wants_library(body) and ResourceLoader.exists(path):
-			body.free()
 			var rig := RetargetedBody.new()
 			view.add_child(rig)
 			if rig.build(path):
+				body.free()
 				body = rig
 				view.skeleton = rig.target_skeleton
 			else:
 				rig.queue_free()
-				body = scene.instantiate() as Node3D
 				view.add_child(body)
 		else:
 			view.add_child(body)

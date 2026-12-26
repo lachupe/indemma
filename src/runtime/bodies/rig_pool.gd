@@ -386,7 +386,7 @@ func _advance(making: String, state: String) -> void:
 func _build_spare() -> void:
 	var path: String = _making["path"]
 	var scene: PackedScene = _making.get("scene")
-	var body: Node3D = scene.instantiate() as Node3D if scene != null else null
+	var body: Node3D = RetargetedBody.instantiate_body(scene)
 	if body == null:
 		_give_up()
 		return

@@ -41,6 +41,7 @@ var failed: bool = false
 ## A failed check is reported and the test runs on to its end, which gives the verdict (as creatures_smoke): ending
 ## it here left awaited checks running on in the shared runner after the verdict, on nodes the runner had freed.
 func run() -> void:
+	rig_inputs()
 	await binding_checks()
 	await arm_checks()
 	await lying_checks()
@@ -49,6 +50,59 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 # -- Binding ----------------------------------------------------------------------------
+
+func rig_inputs() -> void:
+	var rig := RetargetedBody.new()
+	var original: PackedScene = RetargetedBody._library_scene
+	for wrong: Node in [Node.new(), Node3D.new()]:
+		var broken := PackedScene.new()
+		check(broken.pack(wrong) == OK, "pack malformed rig")
+		wrong.free()
+		RetargetedBody._library_scene = broken
+		check(not rig.build_source() and rig.get_child_count() == 0, "reject malformed source without an orphan")
+	RetargetedBody._library_scene = original
+	rig.source_skeleton = Skeleton3D.new()
+	rig.add_child(rig.source_skeleton)
+	check(not rig.attach("res://tests/skin_binding_smoke.gd"), "reject a non-scene model")
+	check(RetargetedBody.instantiate_body(PackedScene.new()) == null, "reject an empty packed scene")
+	rig.free()
+	for root_bone: bool in [true, false]:
+		extracted_skin(root_bone)
+
+func extracted_skin(root_bone: bool) -> void:
+	var skeleton := Skeleton3D.new()
+	skeleton.name = "Bones"
+	skeleton.position.x = 2.0
+	skeleton.add_bone("upperarm_l")
+	var model: Node3D = skeleton if root_bone else Node3D.new()
+	if not root_bone:
+		model.add_child(skeleton)
+		skeleton.owner = model
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Body"
+	mesh.mesh = BoxMesh.new()
+	mesh.skin = Skin.new()
+	mesh.skin.add_named_bind("upperarm_l", Transform3D.IDENTITY)
+	mesh.position.x = 3.0
+	model.add_child(mesh)
+	mesh.owner = model
+	mesh.skeleton = mesh.get_path_to(skeleton)
+	var packed := PackedScene.new()
+	var path: String = test_path("root.tscn" if root_bone else "sibling.tscn")
+	check(packed.pack(model) == OK and ResourceSaver.save(packed, path) == OK, "save rig fixture")
+	model.free()
+	var rig := RetargetedBody.new()
+	rig.source_skeleton = Skeleton3D.new()
+	rig.add_child(rig.source_skeleton)
+	check(rig.attach(path, true), "attach rig fixture")
+	if is_instance_valid(rig.target_skeleton):
+		var kept := rig.target_skeleton.get_node_or_null("Body") as MeshInstance3D
+		check(kept != null and kept.get_node_or_null(kept.skeleton) == rig.target_skeleton, "skin follows skeleton")
+		if kept != null:
+			check(kept.skin.get_bind_name(0) == &"LeftUpperArm", "rename extracted skin binds")
+			var position: Vector3 = RetargetedBody.relative_transform(kept, rig).origin
+			check(position.is_equal_approx(Vector3.RIGHT * (5.0 if root_bone else 3.0)), "retain mesh placement")
+	rig.free()
 
 func binding_checks() -> void:
 	var catalogue := CreatureCatalogue.load_default()
