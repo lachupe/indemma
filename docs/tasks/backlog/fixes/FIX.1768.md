@@ -10,12 +10,12 @@ verification: {"visual": "34381 east and 34382 west at eye height"}
 topic_plan: "self"
 fast_check: "tests/test_edges_sides.py"
 deep_check: "tests/test_side_compose.py"
-stage: "in-progress"
-branch: "fix/1778-walls-to-lower-floor-1226"
-worktree: "mume3d-bf-1778"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1778", "branch": "fix/1778-walls-to-lower-floor-1226", "started": "2026-12-26T04:22:51Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "accbe42919c3", "verdict": "land", "check": ["warm_kinds_smoke", "ceiling_halls_smoke"], "remaining": "pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1778.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k@0a2fc6f742"
+worktree: "mume3d-bf-1776"
+stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@0a2fc6f742", "started": "2026-12-26T08:31:43Z"}
 ---
 
 # FIX.1768 — Great hall 34381 looking east: the rock wall to the cave 34382 ends far below the hall's ceiling, torn at its top, with black above it
