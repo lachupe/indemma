@@ -10,11 +10,12 @@ verification: {"scenario": "whole-map count before and after, red test first", "
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1782-covers-and-panels-1226"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T12:00:31Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "dedea56489c1", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066", "source": "storage/topics/bugfixing-1224b/review-independent-30.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1894 — A way drawn by a model without a leaf looks open when it is shut
@@ -61,3 +62,15 @@ Blockers / unverified: <explicit, or none>
 
 Four boulder ways look the same shut and open from one side: 2136 W, 2148 S, 8107 N, 17900 E. Cause: bake/edges/way_sides.py model_of() (about 418-440) hands the way to the model without asking whether that model has a leaf (bake/room_rules/model_doors.py own_leaf()); at runtime way_object.gd seats_face() puts the boulder only on the face in the model's space. 193 model-drawn ways with a shutting leaf cross two frames; only the 6 boulder ones were checked. A model family's file is picked at runtime, so own_leaf() cannot simply be asked in the bake.
 Findings: storage/topics/bugfixing-1224b/1782-findings.md.
+
+## Independent review 2026-12-26 · dedea56489c1 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: dedea56489c1
+- verdict: land
+- check: test_edges_sides.py
+- remaining: a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066
+- source: storage/topics/bugfixing-1224b/review-independent-30.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
