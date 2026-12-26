@@ -63,3 +63,7 @@ Branch perf/bake-202-1225 @ ced5edad6864a11139d10291a45b1bb0ad99cbcf (built on p
 Judged ced5edad68: hold. No wrong output found; steps 7, 8 and 6e not compared on the whole map with several workers, because a landing package ran. Step 8 is not faster on one core (109.5 to 116.5 s), its blends are computed before the pool.
 Goal changed by the Bake session, which set it: step 8 at half its processor time outside the pool; 6e ends at 29.2 to 24.4 s, no more work there. The 23 woken steps are accepted for a bake that runs everything anyway.
 Fixes asked: work into the pool, one path instead of old and new, a test that catches four planted faults, measured pool floors, the whole-map comparison.
+
+## Note 2026-12-26
+
+Checked the fixes: a layout object could no longer be unpickled (endless recursion in GodotObject.__getattr__), fixed with a test in 93f8c3e7f0. The goals of step 8 at most 30 s and steps 7 and 6e at most half stay missed: worker's times step 8 123 -> 57 s wall with 4 workers, step 7 CPU 78 -> 59 s, 6e 55 -> 34 s.
