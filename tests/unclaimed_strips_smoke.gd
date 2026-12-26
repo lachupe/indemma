@@ -23,7 +23,7 @@ class ArrivalWall extends SidePieces:
 		edge_index = {"1:east|": 0}
 		closed = PackedByteArray([1])
 		_walls = PackedInt32Array([0])
-		_layouts = [[0, 0]]
+		_layouts = [[0, []]]
 
 func _initialize() -> void:
 	call_deferred("run")
