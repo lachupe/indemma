@@ -32,7 +32,10 @@ func run() -> void:
 	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
 	switch_env(PerformanceSwitches.PREPARE_PROPS, "0")
-	store = store_of(corridor())
+	var sample: MapCatalogue = corridor()
+	store = store_of(sample)
+	worker_keeps_main_build_clock(sample)
+	concurrent_kit_presence()
 	closing_joins_tile_and_shell_reads()
 	halting_then_resuming_makes_each_shell_once()
 	a_held_up_batch_does_not_hold_the_step()
@@ -133,6 +136,37 @@ func prepared_as_on_demand(fill: RoomFill, map: MapCatalogue, when: String, coun
 			"%s: the walls' facts %s equal the ones made on demand" % [id, when])
 	if counted:
 		check_eq(fill.closures_produced, produced, "every room %s is answered by what the fill prepared" % when)
+
+func worker_keeps_main_build_clock(map: MapCatalogue) -> void:
+	var reading: MapOverlay = overlay.snapshot()
+	var was_on: bool = BuildClock.on
+	BuildClock.clear()
+	BuildClock.on = true
+	var outer: int = BuildClock.enter()
+	map.exits_of("1")
+	var before: Dictionary[StringName, int] = BuildClock.calls.duplicate()
+	var worker: Thread = Workers.thread(func() -> void:
+		var at: int = BuildClock.now()
+		ShellFacts.of(map, reading, "2", null)
+		BuildClock.lap(&"worker", at))
+	worker.wait_to_finish()
+	check(before.has(&"catalogue.exits_of") and BuildClock.calls == before, "worker facts leave the main thread's nested build counts alone")
+	BuildClock.leave(&"outer", outer)
+	check_eq(BuildClock.calls.get(&"outer"), 1, "the main thread still closes its build")
+	BuildClock.on = was_on
+	BuildClock.clear()
+
+func concurrent_kit_presence() -> void:
+	var pieces: Array[String] = NatureKit.BANK_ROCKS.duplicate()
+	pieces.append_array(NatureKit.FOOT_STONES)
+	var answers: Array[Array] = []
+	answers.resize(8)
+	var group: int = FanOut.start(func(i: int) -> void: answers[i] = NatureKit.present(pieces), answers.size(), "kit presence")
+	var main: Array[String] = NatureKit.present(pieces)
+	FanOut.wait(group)
+	check(main.is_read_only(), "the shared piece list cannot be modified")
+	for answer: Array in answers:
+		check(is_same(main, answer), "workers and the main thread keep one piece list on simultaneous misses")
 
 func closing_joins_tile_and_shell_reads() -> void:
 	stopping_during_reads(true)

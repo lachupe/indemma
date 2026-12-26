@@ -301,6 +301,44 @@ func highest_drawn(land: FrameLandFile, shown: int) -> float:
 		highest = maxf(highest, point.y)
 	return highest
 
+class HeldLand:
+	extends FrameLandFile
+	var entered := Semaphore.new()
+	var resume := Semaphore.new()
+
+	func kinds_on(frame: StringName, shown: int) -> PackedByteArray:
+		if not Threads.main():
+			entered.post()
+			var deadline: int = Time.get_ticks_msec() + 3000
+			while not resume.try_wait() and Time.get_ticks_msec() < deadline:
+				OS.delay_msec(1)
+		return super.kinds_on(frame, shown)
+
+func concurrent_caps_and_shells() -> void:
+	var land := HeldLand.new()
+	check(land.from_raw(made_up()), "the shared frame loads")
+	land.header["shells"] = {"f": {"west": 0, "north": 0, "wide": 2, "deep": 1, "count": 8, "storeys": {"0": 48}}}
+	land.body.append(0x33)
+	var worker: Thread = Workers.thread(land.cap_of.bind(&"f", 0))
+	var deadline: int = Time.get_ticks_msec() + 3000
+	while not land.entered.try_wait() and Time.get_ticks_msec() < deadline:
+		OS.delay_msec(1)
+	check(worker.is_alive(), "the worker is still building the missing cap")
+	var first := land.cap_of(&"f", 0)
+	var plane := land.shell_plane(&"f", 0)
+	land.resume.post()
+	var other: Variant = worker.wait_to_finish()
+	check(is_same(first, other) and is_same(first, land.cap_of(&"f", 0)), "a late cap computation keeps the first result")
+	check(is_same(plane, land.shell_plane(&"f", 0)), "computing a cap reuses the same shell plane")
+	var answers: Array[Dictionary] = []
+	answers.resize(FrameLandFile.CAPS_MOST * 2)
+	var group: int = FanOut.start(func(i: int) -> void: answers[i] = land.shell_plane(&"f", i), answers.size(), "shell planes")
+	for i: int in answers.size():
+		land.cap_of(&"f", i)
+	FanOut.wait(group)
+	for i: int in answers.size():
+		check_eq(answers[i], plane if i == 0 else {}, "each storey keeps its own shell under eviction")
+
 func check_hill_over_cave() -> void:
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "The hill fixture loads")
@@ -324,6 +362,7 @@ func check_hill_over_cave() -> void:
 	check(is_equal_approx(highest_drawn(bare, 1), 40.0), "A hill that holds no cave stays while the storey over the ground is shown")
 
 func run() -> void:
+	concurrent_caps_and_shells()
 	var stacked := FrameLandFile.new()
 	check(stacked.from_raw(made_up()), "Stacked room fixture loads")
 	stacked.body[18] = FrameLand.ROCK
