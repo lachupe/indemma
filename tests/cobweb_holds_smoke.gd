@@ -213,7 +213,7 @@ func shell_map(map: MapCatalogue, open_to: float, face: float, high: float, rim_
 		store.frame_of[id] = frame
 		store.owned[id] = true
 		store.rock_of[id] = "#555555"
-	store.path = "user://cobweb_shell.bin"
+	store.path = test_path("cobweb_shell.bin")
 	var written: FileAccess = FileAccess.open(store.path, FileAccess.WRITE)
 	written.store_buffer(file)
 	written.close()
