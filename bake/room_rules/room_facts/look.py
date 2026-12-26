@@ -31,7 +31,6 @@ TIMBER_CULTURES = ("dunlending",)
 
 COMPLEX, NATURAL, OWN = "complex", "natural", "own"
 WALLED = vocab.terrain("walled")
-WATER_TERRAINS = ("WATER", "UNDERWATER", "SHALLOW", "RAPIDS")
 UNCUT_WALLS = ("living_rock", "earth")
 OTHER_WALLS = ("timber", "living_wood", "wattle", "hide")
 KIT_WALLS = ("dressed_stone", "hewn_rock", "marble", "brick")
@@ -77,14 +76,15 @@ def said_built_water(catalogue, overlay, rid):
 
 
 def water_hollow(catalogue, overlay, sky, rid):
-    if catalogue.field(rid, "terrain", "FIELD") not in WATER_TERRAINS:
+    terrain = catalogue.field(rid, "terrain", "FIELD")
+    if terrain not in WATER_AND_UNDER:
         return False
     return sky.look_sky(rid) == sky_mod.UNDERGROUND and not said_built_water(catalogue, overlay, rid)
 
 
 def hollow_room(w, rid):
     terrain = w.catalogue.field(rid, "terrain", "FIELD")
-    if terrain in WATER_TERRAINS:
+    if terrain in WATER_AND_UNDER:
         return water_hollow(w.catalogue, w.overlay, w.sky, rid)
     if not cave(terrain) or cellar_house(w.catalogue, w.overlay, w.sky, rid):
         return False

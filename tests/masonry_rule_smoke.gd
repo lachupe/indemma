@@ -202,7 +202,7 @@ func check_halls_and_ways() -> void:
 			"Still Lake", "Pool of Tar", "Cook's Chambers", "Crypt beneath the Hill"]:
 		for terrain: String in ["INDOORS", "TUNNEL", "WATER"]:
 			check(MasonryRule.chamber(place, terrain), "%s is a chamber in %s" % [place, terrain])
-	for way: String in ["Corridor to the Kennels", "Tunnel by the Lake", "Quarters Passageway", "Mine below the Cellars", "Above the Vault", "Threshold of the Crypt",
+	for passage: String in ["Corridor to the Kennels", "Tunnel by the Lake", "Quarters Passageway", "Mine below the Cellars", "Above the Vault", "Threshold of the Crypt",
 			"Entrance to the Barracks", "Buried River", "Muddy Ramp"]:
 		for terrain: String in ["INDOORS", "TUNNEL", "WATER"]:
-			check(not MasonryRule.chamber(way, terrain), "%s is no chamber in %s" % [way, terrain])
+			check(not MasonryRule.chamber(passage, terrain), "%s is no chamber in %s" % [passage, terrain])

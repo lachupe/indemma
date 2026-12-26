@@ -415,7 +415,7 @@ class UndergroundWaterIsAHollow(unittest.TestCase):
         return w
 
     def test_water_under_the_ground_that_no_words_call_built_is_natural_rock(self):
-        for terrain in look.WATER_TERRAINS:
+        for terrain in look.WATER_AND_UNDER:
             w = self.world("Black water fills the darkness.", terrain=terrain)
             self.assertTrue(look.hollow_room(w, "1"), terrain)
             self.assertEqual(wear.family_of(w, "1", w.resolve("1")), "natural", terrain)

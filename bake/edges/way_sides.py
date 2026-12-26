@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import gate_tower, walk_opening
+from bake.shared import edge_way, gate_tower, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
-from bake.planes import mouth_choice
 from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
@@ -385,7 +384,7 @@ def rock_face(e, leaf, faces):
         return ""
     if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
         return ""
-    outside = [f for f in FACES if mouth_choice.class_of(e, f) in mouth_choice.OPEN_CLASSES + mouth_choice.WATER_CLASSES]
+    outside = [f for f in FACES if edge_way.class_of(e, f) in edge_way.OPEN_CLASSES + edge_way.WATER_CLASSES]
     return outside[0] if len(outside) == 1 else ""
 
 

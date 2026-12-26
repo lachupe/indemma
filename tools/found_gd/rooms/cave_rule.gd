@@ -1,9 +1,6 @@
 class_name CaveRule
 extends RefCounted
 
-
-const WATER_TERRAINS: Array[String] = ["WATER", "UNDERWATER", "SHALLOW", "RAPIDS"]
-
 static func applies_to(terrain: String) -> bool:
 	return terrain in ["TUNNEL", "CAVERN"]
 
@@ -18,13 +15,14 @@ static func said_built_water(catalogue: MapCatalogue, overlay: MapOverlay, id: S
 	return WordLists.rx("cave_rule.BUILT_WATER").search(said) != null
 
 static func water_hollow(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
-	if catalogue.field(id, "terrain", "") not in WATER_TERRAINS:
+	var terrain: String = catalogue.field(id, "terrain", "")
+	if terrain not in Vocab.terrain("water_and_under"):
 		return false
 	return SkyRule.on(catalogue, overlay, layout).look_sky(id) == SkyRule.UNDERGROUND and not said_built_water(catalogue, overlay, id)
 
 static func hollow_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
 	var terrain: String = catalogue.field(id, "terrain", "")
-	if terrain in WATER_TERRAINS:
+	if terrain in Vocab.terrain("water_and_under"):
 		return water_hollow(catalogue, overlay, id, layout)
 	if not applies_to(terrain) or not cellar_house(catalogue, overlay, id).is_empty():
 		return false
