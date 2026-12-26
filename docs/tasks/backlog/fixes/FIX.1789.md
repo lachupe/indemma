@@ -10,11 +10,12 @@ verification: {"scenario": "No closed water bank stands over ground behind it th
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of such banks, before and after"
-implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1772-1789-bridge-bank-d041b1"
 worktree: "fix-1772-1789-bridge-bank-d041b1"
 assignment: {"session": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1772-1789-bridge-bank-d041b1", "branch": "claude/fix-1772-1789-bridge-bank-d041b1", "started": "2026-12-26T09:29:00Z"}
+implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "fc21a57cc970", "verdict": "land", "check": ["test_hand_floor_water.py"], "remaining": "after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264", "source": "review of claude/fix-1789-tower-1226; gate green on the judged SHA (rented run claude-fix-1789-tower-1226-1226-104746-1625481)", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d"}
 ---
 
 # FIX.1789 — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level
@@ -78,3 +79,15 @@ Decided by the user, 2026-12-26: "Yes, raise it" (87, HS.719, and stables 760, H
 ## Note 2026-12-26
 
 Confirmed by the user, 2026-12-26: "Keep 41.0", after being told that the tower ground then stands about 3.5 over trail 89 (1.0 before) and about 5 over river room 264. To look at after the next bake: 87 over 89, the tower foot toward 264, the bank south of 261 and 262.
+
+## Independent review 2026-12-26 · fc21a57cc970 · independent review subagent
+
+- reviewer: independent review subagent
+- model: opus
+- day: 2026-12-26
+- sha: fc21a57cc970
+- verdict: land
+- check: test_hand_floor_water.py
+- remaining: after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264
+- source: review of claude/fix-1789-tower-1226; gate green on the judged SHA (rented run claude-fix-1789-tower-1226-1226-104746-1625481)
+- recorded_by: 94d0fc3b-99c8-4447-9ed6-97f2287e419d
