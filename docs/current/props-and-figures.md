@@ -257,12 +257,17 @@ two things about everybody in it, and `RoomOccupantsFight.fight_places()` only f
 
 - **Side** (`camp_of()`): the player's company is ours. Working outwards along the blows (`settle()`), whoever fights
   the company or is fought by it stands opposite and whoever fights one of those stands with us, whatever
-  `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; the known
-  sides decide only where the company is not in the fight, where of two of one known side the lower id keeps his and the
-  other stands on the flank. Somebody of no known side stands opposite whom he fights; one who trades blows with both
-  sides is the third side, on a flank. Sides given without facts are worked out anew when the company joins in. Nothing
-  depends on the order of the list. People of a known side who take no part stand in their side's back line; people of
-  no side who take no part keep the crowd's places, off the lines.
+  `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
+  company is not in the fight, a blow between two of different known sides settles it the same way
+  (`by_known_foes()`). Sides settled so stay while the fight lasts, also after that blow has run out (FIX.1728), until two
+  on one side trade blows, somebody turns out to be of another known side or the company joins in: then they are worked out
+  anew (`still_settled()`). Somebody whose name is lost keeps his last known side for the fight (`names_changed()`); a
+  mark taken back counts at once (`forget_sides()`). With neither, the known sides decide. Without the company, of two of
+  one known side who hit each other the lower id keeps his side and the other stands on the flank. Somebody of no known
+  side stands opposite whom he fights; one who trades blows with both sides is the third side, on a flank. Sides given
+  without facts are worked out anew when the company joins in. Nothing depends on the order of the list. People of a known
+  side who take no part stand in their side's back line; people of no side who take no part keep the crowd's places, off
+  the lines.
 - **Line** (`stands_first()`): in front whoever is being hit: somebody's `fighting` names him or a blow is aimed at him,
   and for `HOLD_MSEC` (10 s) after the last of either. Everybody else stands behind, whatever his class and whatever he
   does to others. A side where nobody is hit still sends one man forward (`leads`), so that a fight is within reach;
