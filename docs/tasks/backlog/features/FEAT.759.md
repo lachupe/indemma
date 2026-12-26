@@ -43,6 +43,8 @@ Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set
 
 ## Decisions and evidence
 
+- The user, 2026-12-26: "Look button is pressed by a used, command goes out result comes back. The view is adapted as info comes in, if there are changes". The button sends the look; the view follows Room.Chars. Not proven: that a look makes MUME send what Room.Chars lacks.
+
 - Room.Chars already carries `fighting` for everyone and is what the client uses. The lines "X is here, fighting Y." are not parsed (protocol spec).
 - First step: compare the two over a recorded fight. Build the reading of the lines only if Room.Chars proves late or incomplete.
 - Keypad 9 sends `look` today.

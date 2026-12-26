@@ -12,31 +12,32 @@ topic_plan: "docs/plan/combat-track.md"
 requests: ["FEAT.757"]
 ---
 
-# FEAT.768 — Outdoor ramps and ledges get a measured playable area
+# FEAT.768 — Every outdoor land room gets a measured floor for people
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (the user, 2026-12-26): "Do we have playable area placement in the room? Is it smart enough?" Asked then "shall I build them for all outdoor land rooms? I recommend it. It needs one bake.": "Yes, please". First raised by FEAT.757.
+Outcome: the bake measures, for each outdoor land room, the ground people can stand on: near the room's floor in height and reached on foot from the stand point. The crowd, a fight, the theory mobs and the player's own place use it instead of the 4.0 circle and the strips. Small indoor rooms are checked in the same work: today an indoor room takes nine tenths of a full cell whatever its real size.
+Depends on: none.
+Constraints: the look of the land does not change. ActiveArea also decides where props, trees and cover stand, so the floor for people is a separate record and never moves or removes scenery (decided by session Combat, 2026-12-26). FigureFloor.allows() stays the one floor rule (figure.spot). Caves, hand zones and bridge decks keep theirs. Every exit stays reachable. One bake, made by the coordinator.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: figure.spot, src/runtime/world/figure_floor.gd:allows; new: the measured floor, written by the bake
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the rooms of the census (461 with ground more than 1.5 off the room's floor inside the circle, of 18,539 outdoor land rooms) nobody stands off a ledge or on a bank.
+- A flat open room offers at least the floor it offers today.
+- The floor reaches every exit people can walk to, and the stand point lies on it.
+- Props, trees and cover stand exactly where they stood.
+- A room without a record behaves as today.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A Python test of the measuring on made-up ground (flat, ramp, ledge, islands, an exit up a bank), the census before and after over the baked world, crowd_smoke, fight_wells_smoke and bridge_deck_crowd_smoke, one picture run of a few of the worst rooms after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Measured 2026-12-24, height_fine.bin against heights.json, inside the 4.0 circle: 4,775 rooms have ground more than 0.5 off the floor, 1,082 more than 1.0, 461 more than 1.5, 175 more than 3.0 (storage/topics/crowd-review-1224/feat-757.md part F).
+- 2026-12-26: the zone of play_zones.json is not used for this, because a zone also clears scenery and drops the strips to the exits.
 
 ## Handoff / resume
 
@@ -48,7 +49,3 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
-
-## Scope and evidence, 2026-12-24
-
-From FEAT.757: figures keep to the playable area, but an outdoor room without a record in data/world/play_zones.json uses a 4.0 circle round the stand point and strips to the exits, not the drawn ground. Of 18,539 such land rooms on the ground grid, 461 have ground more than 1.5 off the room's floor inside the circle (the game's own limit), 1,082 more than 1.0. There somebody can still stand off a ramp or ledge. Wanted: a measured zone for those rooms. Needs one bake step reusing bake/play_zones.py and one bake. Not decided: the user was asked on 2026-12-24 whether to wait until he has fought with the battle lines (recommended); build nothing before his word. Evidence: storage/topics/crowd-review-1224/feat-757.md part F, review-757.md finding 1.
