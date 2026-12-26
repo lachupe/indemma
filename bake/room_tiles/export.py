@@ -46,7 +46,7 @@ def contents(tx):
 
 
 def write_levels(path, data):
-    if data is None or os.path.isfile(path) and file_sha(path) == hashlib.sha256(data).hexdigest():
+    if data is None or (os.path.isfile(path) and file_sha(path) == hashlib.sha256(data).hexdigest()):
         return
     with open(path + ".part", "wb") as handle:
         handle.write(data)
