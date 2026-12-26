@@ -87,3 +87,7 @@ perf/115-tour-evidence-1226 @ fe08014d4f (eed699b896 plus origin/main 28ba318a07
 - remaining: one tools/perf_tour.sh run end to end including a road leg with a destination; walk_fps of older table rows counted settling frames, so re-measure the before
 - source: <storage>/topics/performance-check-1226/review-115-169.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Shell run 2026-12-26
+
+tools/perf_tour.sh --mode=headless ran end to end on arch at fe08014d4f: two walking legs (shire, east_of_bree, --cold) exit 0 and add 3 rows to the table (discarded after, not a baseline); with a temporary missing-room leg added to tools/perf_tour.json it ends with TOUR_FAIL, exit 1, and adds no row. The checkout was restored. Still not run: a GPU run and a laptop tour.
