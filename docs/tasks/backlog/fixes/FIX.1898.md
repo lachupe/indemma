@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "a roofed room with only an unfound hidden way out is lit as without it"}
 topic_plan: "self"
 fast_check: "map lighting smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1782-covers-and-panels-1226"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T12:29:08Z"}
 ---
 
 # FIX.1898 — A roofed room's light counts a hidden, unfound way to open sky as a view outside
