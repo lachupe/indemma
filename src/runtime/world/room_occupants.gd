@@ -58,7 +58,7 @@ const MAP_FRAME_NEAR: float = 8.0
 ## How wide a person of the crowd stands on the floor's rule (FigureFloor.allows(): off a prop's footprint past its own
 ## radius, out of the wells; the ways in are FigureFloor.DOOR_CLEARANCE off), and how far a place keeps from a
 ## keeper's or the group's spot.
-const PROP_CLEARANCE: float = 0.6
+const PROP_CLEARANCE: float = PropSlots.BODY_CLEARANCE
 const ROLE_CLEARANCE: float = 1.2
 ## How much floor round one standing keeps others' places off it: a person, a mount (a horse is
 ## over two units long), a corpse lying full length.
@@ -456,6 +456,7 @@ var crowd_shown: float = 1.0
 var crowd_level: int = 0
 var crowd_most: int = 0
 var spots_level: int = -1
+var crowd_wide: bool = false
 var crowd_strict: bool = true
 
 class Places extends RefCounted:
@@ -469,6 +470,7 @@ class Places extends RefCounted:
 	var level: int
 	var size: float
 	var eased: bool = false
+	var wide: bool = false
 
 func kept_places() -> Places:
 	var kept := Places.new()
@@ -480,6 +482,7 @@ func kept_places() -> Places:
 	kept.party = _party_at.duplicate()
 	kept.party_roles = _party_as.duplicate()
 	kept.level = crowd_level
+	kept.wide = crowd_wide
 	kept.size = crowd_scale
 	return kept
 
@@ -657,7 +660,7 @@ func fight_points() -> Dictionary[int, Vector3]:
 	return _fight_point
 
 func forget_places() -> void:
-	RoomOccupantsCrowd.take_level(self, 0)
+	RoomOccupantsCrowd.take_level(self, 0, false)
 	crowd_most = 0
 	_spot_of.clear()
 	clear_fight()

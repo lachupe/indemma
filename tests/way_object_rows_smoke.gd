@@ -214,7 +214,9 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 			var edge: String = key if pieces.edge_index.has(key) else pieces.key_of(edges, room, side)
 			var entrance := TypedRead.arr(pieces.entrances, edge)
 			var door: bool = entrance.size() > 4 and TypedRead.text(TypedRead.dict_of(entrance[4]), "frame") == "kit_doorway"
-			var laid: bool = door and HouseDoor.wall_laid(catalogue, key, room, side)
+			var indoors: bool = door and room in pieces.inside_rooms(catalogue, edge) \
+					and HouseDoor.laid_spans(catalogue, pieces, edge).any(func(span: Dictionary) -> bool: return span["kind"] == "wall")
+			var laid: bool = door and (indoors or HouseDoor.wall_laid(catalogue, key, room, side))
 			var walled: bool = HouseDoor.walled_up(catalogue, row, room)
 			var cover := TypedRead.text(TypedRead.dict(face, "cover"), "of")
 			var kind := "%s/%s frame=%s doorway=%s laid=%s walled=%s" % [TypedRead.text(face, "wall").get_slice(":", 0), cover,
@@ -259,7 +261,7 @@ func in_old_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool
 		var id := TypedRead.text(face, "room")
 		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
 		if layout.frame_of(id) == layout.frame_of(room) and (HouseDoor.house_on(layout, id) or HouseDoor.rock_wall_on(catalogue, id, side)) \
-				and HouseDoor.wall_laid(catalogue, TypedRead.text(row, "key"), id, side):
+				and HouseDoor.wall_laid(catalogue, TypedRead.text(row, "key"), id, side, room):
 			return true
 	return false
 

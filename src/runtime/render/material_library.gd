@@ -176,6 +176,19 @@ static func texture_layers(path: String) -> TextureLayered:
 	_cache[key] = found
 	return found
 
+static func texture(path: String) -> Texture2D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var key: String = TEXTURE + path
+	var found: Texture2D = _cache.get(key) as Texture2D
+	if found != null:
+		return found
+	if not ResourceLoader.exists(path):
+		return null
+	found = _read(path) as Texture2D
+	if found != null:
+		_cache[key] = found
+	return found
+
 static func _read(path: String) -> Resource:
 	return load(path)
 
