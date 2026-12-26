@@ -379,13 +379,13 @@ func check_wall_foot_at_joined_soil() -> void:
 
 func socket_file(low: float, turned: bool = false) -> PackedByteArray:
 	return land_of(2, 3, 8, -8.0,
-			func(column: int, row: int) -> float: return low - 0.25 * (row - 8) if column < 8 else 0.0,
+			func(column: int, row: int) -> float: return low - 0.1 * (row - 8) if column < 8 else 0.0,
 			func(column: int, _row: int) -> int: return FrameLand.OPEN if column < 8 else FrameLand.ROOM,
 			turned)
 
 func check_ground_beside_socket() -> void:
 	for turned: bool in [false, true]:
-		for low: float in [-4.0, 0.0]:
+		for low: float in [-3.0, 0.0]:
 			var land := FrameLandFile.new()
 			check(land.from_raw(socket_file(low, turned)), "the socket file decodes (%s)" % land.reason)
 			var step: float = Grid.SIZE / 8.0
@@ -416,7 +416,7 @@ func check_ground_beside_socket() -> void:
 func shore_file(sloping: bool, turned: bool) -> FrameLandFile:
 	var land := FrameLandFile.new()
 	check(land.from_raw(land_of(2, 1, 8, -8.0,
-			func(column: int, row: int) -> float: return -14.0 if row >= 4 else (-minf(1.8 * column, 9.0) if sloping else -9.0),
+			func(column: int, row: int) -> float: return -14.0 if row >= 4 else (-minf(1.8 * column, 9.0) if sloping else -4.0),
 			func(_column: int, row: int) -> int: return FrameLand.WATER if row >= 4 else FrameLand.OPEN,
 			turned)), "the shore file decodes (%s)" % land.reason)
 	var count: int = 128
@@ -584,6 +584,18 @@ func check_socket_runs_down() -> void:
 	check(field[8 + 6] == -7.0 and field[8 + 7] == -7.0, "No water bed is raised")
 	check(field[2 * 8 + 6] == -7.0, "No other room's ground is raised")
 	check(field[3 * 8 + 7] == 9.0, "No higher land is moved by the fall")
+	field.fill(-7.0)
+	FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, water, PackedByteArray(), levels, 4.6)
+	check(is_equal_approx(field[4], grade), "The margin still carries the floor over land far below (%.2f)" % field[4])
+	for column: int in range(5, 8):
+		check(field[column] == -7.0, "Land more than a storey below the floor is not raised into a slope (column %d)" % column)
+	field.fill(-2.0)
+	FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, water, PackedByteArray(), levels, 4.6)
+	check(is_equal_approx(field[5], grade - 2.0 + FrameLand.SLIVER), "Land within a storey of the floor still slopes (%.2f)" % field[5])
+	field.fill(-7.0)
+	field[2 * 8 + 6] = -7.0
+	field[3 * 8 + 7] = 9.0
+	FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, water, PackedByteArray(), levels)
 	for k: int in 64:
 		for next: int in [k + 1, k + 8]:
 			if next < 64 and (next - k == 8 or k % 8 < 7) and water[k] + water[next] + plots[k] + plots[next] == 0 and maxf(field[k], field[next]) < 9.0:

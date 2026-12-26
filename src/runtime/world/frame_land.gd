@@ -511,7 +511,7 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	if plots.is_empty() and floors.any(func(record: Dictionary) -> bool: return record.has("socket")):
 		plots = body.slice(kinds, kinds + count)
 	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets,
-			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray())
+			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray(), float(header.get("level_height", 4.6)))
 	if floors.any(func(record: Dictionary) -> bool: return record.has("behind")):
 		behind_sides(heights, plots, e, per, origin, floors, body.slice(storeys, storeys + count), shown)
 	return heights
@@ -560,9 +560,10 @@ static func at_doorway(doorways: Array, column: Rect2) -> bool:
 				and minf(column.end[along], float(way["to"])) - maxf(column.position[along], float(way["from"])) > SLIVER)
 
 static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray(),
-		water := PackedByteArray(), sockets := PackedByteArray(), levels := PackedByteArray()) -> void:
+		water := PackedByteArray(), sockets := PackedByteArray(), levels := PackedByteArray(), storey_height: float = INF) -> void:
 	if floors.is_empty():
 		return
+	var bare := heights.duplicate()
 	var wide: int = int(e["wide"]) * per
 	var deep: int = int(e["deep"]) * per
 	var step: float = Grid.SIZE / float(per)
@@ -610,10 +611,13 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
 			if grades[k].x <= 1.5 and not sockets.is_empty() and sockets[k] == 0:
 				sockets[k] = 2
-	run_down(heights, seeds, dug, plots, water, levels, minf(step, 2.0) - SLIVER, wide, deep)
+	run_down(heights, bare, seeds, dug, plots, water, levels, minf(step, 2.0) - SLIVER, INF if storey_height > 0.0 else 0.0, wide, deep)
 
-static func run_down(heights: PackedFloat32Array, seeds: Dictionary[int, int], dug: Dictionary[int, bool], plots: PackedByteArray,
-		water: PackedByteArray, levels: PackedByteArray, fall: float, wide: int, deep: int) -> void:
+static func run_down(heights: PackedFloat32Array, bare: PackedFloat32Array, seeds: Dictionary[int, int], dug: Dictionary[int, bool],
+		plots: PackedByteArray, water: PackedByteArray, levels: PackedByteArray, fall: float, drop: float, wide: int, deep: int) -> void:
+	var from: Dictionary[int, float] = {}
+	for k: int in seeds:
+		from[k] = heights[k]
 	var queue: Array[int] = []
 	queue.assign(seeds.keys())
 	var reached: Dictionary[int, int] = seeds.duplicate()
@@ -627,12 +631,13 @@ static func run_down(heights: PackedFloat32Array, seeds: Dictionary[int, int], d
 			for x: int in range(maxi(at.x - 1, 0), mini(at.x + 2, wide)):
 				var n: int = y * wide + x
 				var down: float = heights[k] - fall * Vector2(Vector2i(x, y) - at).length()
-				if seeds.has(n) or down <= heights[n] or plots[n] != OPEN or dug.has(n):
+				if seeds.has(n) or down <= heights[n] or from[k] - bare[n] > drop or plots[n] != OPEN or dug.has(n):
 					continue
 				if (not water.is_empty() and water[n] != 0) or (not levels.is_empty() and levels.decode_s8(n) > reached[k]):
 					continue
 				heights[n] = down
 				reached[n] = reached[k]
+				from[n] = from[k]
 				queue.append(n)
 
 static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug: Dictionary[int, bool], plot: Dictionary, rect: Rect2, top: float,
