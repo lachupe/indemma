@@ -64,3 +64,7 @@ quoted as origin only, no player camera request (requests none. dropped FIX.979,
 - remaining: The picture of 10991, found and not found.
 - source: storage/topics/bugfixing-1224b/review-independent-1750.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, 10991 east. Found: a plank door with straps and latch (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/g10991found.png). Not found: a closed timber wall like the others, no door, no name (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-165913-934763/pics/x10991.png). Both acceptance lines hold.
