@@ -156,6 +156,19 @@ class CityCrownsTest(unittest.TestCase):
             self.assertTrue({"roof_plane", "base_course", "blind_glass"} <= parts)
             self.assertFalse(any("door" in part for part in parts))
 
+    def test_the_plots_the_words_call_white_are_white(self) -> None:
+        with open(os.path.join(ROOT, "data", "house_kit", "street_plots.json"), encoding="utf-8") as handle:
+            plots = json.load(handle)
+        with open(os.path.join(ROOT, "data", "house_kit", "ring_houses.json"), encoding="utf-8") as handle:
+            designs = json.load(handle)
+        for key in ("mume:12905908", "mume:3061762"):
+            house = designs[plots[key]["design"]]
+            tones = {p["colour"] for p in house["placements"] if p["part"] == "base_course" and p.get("colour")}
+            self.assertEqual(len(tones), 1)
+            channels = [int(next(iter(tones))[i:i + 2], 16) for i in (0, 2, 4)]
+            self.assertGreaterEqual(min(channels), 0xB8)
+            self.assertLessEqual(max(channels) - min(channels), 0x18)
+
     def test_fornost_crowns_valid(self) -> None:
         doc = self._check_city(FORNOST_PATH, 13, ("3914", "3888", "3858", "3929", "3863", "3870"))
         crowns = doc["crowns"]

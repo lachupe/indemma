@@ -1,0 +1,163 @@
+from __future__ import annotations
+
+import json
+import math
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+
+from bake.layout_py.overlay_check import patch_error
+from bake.shared.grid import RING_OUT
+from bake.side_pieces.city_ring import MODULE, STONE
+from tools.house_lab import bree_stone_parts as bree
+from tools.house_lab import town_room_parts as parts
+from tools.plant_levels import Model
+
+ROOT = Path(__file__).resolve().parents[1]
+MEMOIR, MARQUEE, MAYOR = "mume:13708690", "mume:8414000", "mume:2290925"
+SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
+DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west")}
+CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
+
+
+def read(path: str) -> dict:
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def vertices(path: Path) -> np.ndarray:
+    model = Model(path.read_bytes())
+    return np.concatenate([model.read(each["attributes"]["POSITION"]) for each in model.primitives()])
+
+
+class TownRoomParts(unittest.TestCase):
+    def setUp(self) -> None:
+        self.pieces = read("data/props/imported_pieces.json")["pieces"]
+        self.rooms = read("data/overlays/readings.json")["rooms"]
+        self.kinds = read("data/props/rules.json")["kinds"]
+        sizes = read("data/overlays/layout_hand.json")["rooms"]
+        self.cells = {room: sizes.get(room, {}).get("size", {}).get("cells", [1.0, 1.0]) for room in DOORS}
+
+    def inside(self, room: str) -> np.ndarray:
+        return np.array(self.cells[room]) * parts.CELL / 2 - bree.CORE
+
+    def placed(self, room: str, line: dict) -> np.ndarray:
+        spots = vertices(ROOT / self.pieces[line["pieces"][0]]["path"].removeprefix("res://")).astype(float)
+        spots *= line["height"] / np.ptp(spots[:, 1])
+        spots[:, 1] -= spots[:, 1].min()
+        own = (self.kinds[line["prop"].split(":")[0]].get("pieces") or [{}])[0]
+        lean, x, z = own.get("yaw", 0.0), spots[:, 0].copy(), spots[:, 2].copy()
+        spots[:, 0] = x * math.cos(lean) + z * math.sin(lean) + own.get("dx", 0.0)
+        spots[:, 2] = z * math.cos(lean) - x * math.sin(lean) + own.get("dz", 0.0)
+        if line["anchor"] == "wall":
+            self.assertEqual(line["side"], "north")
+            east, north, facing = (line["along"] - 0.5) * parts.CELL, parts.CELL / 2 - line["off"], 180.0
+        else:
+            east, north = np.array(line["at"]) * self.cells[room]
+            facing = line["facing"]
+        turn = math.radians(180.0 - facing)
+        x, z = spots[:, 0], spots[:, 2]
+        return np.column_stack((east + x * math.cos(turn) + z * math.sin(turn), north + x * math.sin(turn) - z * math.cos(turn), spots[:, 1] + line.get("up", 0.0)))
+
+    def lines(self, room: str, piece: str) -> list[np.ndarray]:
+        found = [self.placed(room, line) for line in self.rooms[room]["hand"] if line["pieces"] == [piece]]
+        self.assertTrue(found, piece)
+        return found
+
+    def test_the_files_are_what_the_script_models(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch("sys.argv", ["town_room_parts", "--out", folder]), mock.patch("builtins.print"):
+            parts.main()
+            for name in parts.PARTS:
+                self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (parts.FOLDER / f"{name}.glb").read_bytes(), name)
+
+    def test_rows_hold_the_measures_and_lines_are_ones_the_game_reads(self):
+        own = {key: row for key, row in self.pieces.items() if row.get("kit") == "town-rooms-1226"}
+        self.assertEqual({Path(row["path"]).stem for row in own.values()}, set(parts.PARTS))
+        for key, row in own.items():
+            spots = vertices(ROOT / row["path"].removeprefix("res://"))
+            np.testing.assert_allclose(np.ptp(spots, axis=0), [row["width"], row["height"], row["depth"]], atol=0.001, err_msg=key)
+        for room in DOORS:
+            self.assertEqual(patch_error(self.rooms[room]), "")
+
+    def test_everything_stands_in_the_room_and_off_the_way_in(self):
+        for room, doors in DOORS.items():
+            half = self.inside(room)
+            for line in self.rooms[room]["hand"]:
+                spots = self.placed(room, line)
+                west = CITY_WALL + 0.1 if room in (SHED, POST) else half[0] + 0.05
+                north = CITY_WALL + 0.1 if room == RUBBISH else half[1] + 0.05
+                self.assertTrue(np.all((spots[:, 0] >= -west) & (spots[:, 0] <= half[0] + 0.05) & (spots[:, 1] >= -half[1] - 0.05) & (spots[:, 1] <= north)), line["pieces"])
+                low, high = spots[:, :2].min(axis=0), spots[:, :2].max(axis=0)
+                self.assertTrue(np.any(low > 0.6) or np.any(high < -0.6), (line["pieces"], "the player's spot"))
+                for door in doors:
+                    across, out = {"north": (0, 1), "south": (0, -1), "east": (1, 1), "west": (1, -1)}[door]
+                    lane = (np.abs(spots[:, across]) < 1.5) & (spots[:, 1 - across] * out > 1.0)
+                    self.assertFalse(lane.any(), (line["pieces"], door))
+
+    def test_curve_and_canvas_run_from_wall_to_wall(self):
+        for room, piece, reach in ((MEMOIR, "town_marble_curve", parts.CURVE), (MARQUEE, "town_canvas_corner", parts.CUT)):
+            half = self.inside(room)
+            for spots in self.lines(room, piece):
+                depth = half - np.abs(spots[:, :2])
+                self.assertLess(depth.min(axis=0).max(), 0.02, piece)
+                np.testing.assert_allclose(depth.max(axis=0), [reach, reach], atol=0.06, err_msg=piece)
+
+    def test_the_curve_leaves_the_murals_whole(self):
+        layout = read("data/props/mural_layout.json")["numbers"]
+        panels = read("data/render/model_stand_ins.json")
+        panels = panels.get("models", panels)
+        pictures = [each["picture"] for each in read("data/props/murals.json")["walls"][MEMOIR]["pieces"] if each["cover"] == "large"]
+        self.assertTrue(pictures)
+        for picture in pictures:
+            wide, high = panels[f"res://assets/murals/{picture}.tscn"][2][:2]
+            for spots in self.lines(MEMOIR, "town_marble_curve"):
+                tall = np.ptp(spots[:, 2]) * (layout["centre_head_share"] - layout["foot_share"])
+                self.assertGreater(spots[:, 1].min(), tall * wide / high / 2, picture)
+
+    def test_furniture_stands_before_the_canvas_and_apart(self):
+        half = self.inside(MARQUEE)
+        spans = []
+        for line in self.rooms[MARQUEE]["hand"]:
+            if line["pieces"] == ["town_canvas_corner"]:
+                continue
+            spots = self.placed(MARQUEE, line)
+            self.assertLess(np.abs(spots[:, :2]).sum(axis=1).max(), half.sum() - parts.CUT - 0.3, line["pieces"])
+            low, high = spots[:, :2].min(axis=0), spots[:, :2].max(axis=0)
+            for other_low, other_high in spans:
+                self.assertTrue(np.any(low > other_high) or np.any(high < other_low), line["pieces"])
+            spans.append((low, high))
+
+    def test_the_bed_has_its_head_to_the_wall_and_the_pattern_lies_on_the_boards(self):
+        line, = (row for row in self.rooms[MARQUEE]["hand"] if row["pieces"] == ["made_bed_box"])
+        spots = self.placed(MARQUEE, line)
+        self.assertLess(spots[spots[:, 2].argmax(), 1], spots[:, 1].mean())
+        self.assertTrue(0.0 <= spots[:, 1].min() + self.inside(MARQUEE)[1] <= 0.05)
+        pattern, = self.lines(MAYOR, "town_red_pattern")
+        wall = vertices(parts.FOLDER / "ochre-board-wall.glb")
+        foot, head = pattern[:, 2].min(), pattern[:, 2].max()
+        faces = {round(float(z), 4) for z in wall[(wall[:, 1] < foot), 2]} & {round(float(z), 4) for z in wall[(wall[:, 1] > head), 2]}
+        boards = parts.CELL / 2 + min(faces)
+        self.assertTrue(np.all((pattern[:, 1] < boards) & (pattern[:, 1] > boards - 0.02)))
+        self.assertLess(pattern[:, 2].max(), bree.HEAD)
+
+    def test_the_shelters_stand_at_the_city_wall_with_their_doors_to_the_street(self):
+        for room in (SHED, POST):
+            line, = self.rooms[room]["hand"]
+            spots = self.placed(room, line)
+            self.assertTrue(0.0 <= -spots[:, 0].min() - CITY_WALL <= 0.1, room)
+            self.assertAlmostEqual(line["height"], self.pieces[line["pieces"][0]]["height"], places=3)
+        self.assertEqual(self.rooms[SHED]["hand"][0]["facing"], 90.0)
+        self.assertEqual(self.rooms[POST]["hand"][0]["facing"], 180.0)
+
+    def test_the_rubbish_lies_against_the_city_wall(self):
+        lines = self.rooms[RUBBISH]["hand"]
+        self.assertGreater(len(lines), 1)
+        for line in lines:
+            back = self.placed(RUBBISH, line)[:, 1].max() - CITY_WALL
+            self.assertTrue(-0.12 <= back <= 0.1, back)
+
+
+if __name__ == "__main__":
+    unittest.main()
