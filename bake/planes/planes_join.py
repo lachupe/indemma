@@ -446,8 +446,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     backs = bank_backs.raise_backs(fine, meta["box"], surface_doc["plates"], doc, level_of,
                                    [r["core"] for rid, r in world.load("heights.json")["rooms"].items() if r.get("core") and rid not in doc["rooms"]],
                                    bank_backs.exit_sides((inputs or {}).get("map")), final > 0, firm | faces.mask | guard.mask | channels.mask)
-    print("planes and faces: closed sides' banks backed: %d points, %d sides lacked it, %d stopped at a middle or an exit's line" % (
-        backs["points"], backs["sides"], len(backs["stopped"])), flush=True)
+    print("planes and faces: closed sides' banks backed: %d points, %d sides lacked it, %d steeper than the bank's fall for a middle or an exit's line%s" % (
+        backs["points"], backs["sides"], len(backs["steeper"]), "".join(" %s %s %.1f" % tuple(b) for b in backs["steeper"])), flush=True)
     if held_beds:
         print("planes and faces: the AWAY gems' beds held at their levels: %s" % ", ".join("%s %d" % kv for kv in sorted(held_beds.items())), flush=True)
     socket_fails = socket_fit.post(socket_rows, side_land.Fine(fine, meta["box"]["west"], meta["box"]["north"]).at,

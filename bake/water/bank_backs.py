@@ -1,7 +1,7 @@
 """FIX.1773: the back of a closed side's bank. A dry room's stand box keeps its land from the bank pass (water_bake.closed_side_banks()),
 and began one point behind the bank's crest: the crest stood there as a row of straight-edged shards. Behind each bank the land now comes down
 by no more than the bank's own fall, into the box as far as it has to; the room's middle and the lines of its exits keep their
-height. Only raises."""
+height, and where that leaves too little room the back is steeper. Only raises."""
 from __future__ import annotations
 
 import numpy as np
@@ -63,8 +63,9 @@ def _kept_middle(i, j, box, middles):
 
 
 def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None):
-    """The backs `land` still owes: ({(j, i): height}, [(room, side, points of the side whose bank ends abruptly)], {(room, side) whose back
-    stops at a middle or an exit's line}). `cores` are the dry rooms' (i0, i1, j0, j1), `exits` {room: the sides with an exit}."""
+    """The backs `land` still owes: ({(j, i): height}, [(room, side, points of the side whose bank ends abruptly)], {(room, side): the
+    steepest step a point} of the backs that had to be steeper than the bank's fall to leave a middle or an exit's line its height).
+    `cores` are the dry rooms' (i0, i1, j0, j1), `exits` {room: the sides with an exit}."""
     from bake.water import water_bake as W
     from bake.water import water_verdict as V
     rows, columns = land.shape
@@ -72,7 +73,7 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None)
     for i0, i1, j0, j1 in cores:
         stand[max(j0 - STAND_RIM, 0):max(j1 + STAND_RIM + 1, 0), max(i0 - STAND_RIM, 0):max(i1 + STAND_RIM + 1, 0)] = True
     middles, fall = _middles(box, plates, doc, exits), fall_step()
-    need, bare, stopped = {}, [], set()
+    need, bare, stopped = {}, [], {}
     for rid, side, level, J, I in _crests(land.shape, box, plates, doc, levels):
         low = level + V.CLOSED_BANK - V.step_of(level + V.CLOSED_BANK)
         high = level + V.CLOSED_BANK * (1.0 + W.CLOSED_CREST) + W.water_verdict.step_of(level + V.CLOSED_BANK)
@@ -83,23 +84,43 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None)
             if not low <= top <= high:
                 continue
             raised = False
-            for d in range(1, 2 * W.FINE):
+            d = 1
+            while d < 2 * W.FINE:
                 j, i = j0 + dj * d, i0 + di * d
                 if not (0 <= j < rows and 0 <= i < columns):
                     break
-                floor, under = top - fall, float(land[j, i])
-                if under >= floor - TOUCH:
+                under = float(land[j, i])
+                if under >= top - fall - TOUCH:
                     if not low <= under <= high:
                         break
-                    top = under
+                    top, d = under, d + 1
                     continue
-                if not stand[j, i] or under <= level - V.DROP_MOST or (wet is not None and wet[j, i]) or (keep is not None and keep[j, i]):
-                    break
-                if _kept_middle(i, j, box, middles):
-                    stopped.add((rid, side))
-                    break
-                need[(j, i)] = max(need.get((j, i), under), float(f16_up(floor)))
-                top, raised = floor, True
+                path, middle = [], None
+                for e in range(d, 2 * W.FINE):
+                    j, i = j0 + dj * e, i0 + di * e
+                    if not (0 <= j < rows and 0 <= i < columns):
+                        break
+                    under = float(land[j, i])
+                    if under >= top - fall * (len(path) + 1) - TOUCH or under <= level - V.DROP_MOST:
+                        break
+                    if not stand[j, i] or (wet is not None and wet[j, i]) or (keep is not None and keep[j, i]):
+                        break
+                    if _kept_middle(i, j, box, middles):
+                        middle = under
+                        break
+                    path.append((j, i))
+                step = fall
+                if middle is not None:
+                    step = max(fall, (top - middle) / (len(path) + 1))
+                    if step > fall + TOUCH:
+                        stopped[(rid, side)] = max(stopped.get((rid, side), 0.0), step)
+                    step = min(step, V.CLOSED_BANK)
+                for k, (j, i) in enumerate(path, 1):
+                    floor, under = top - step * k, float(land[j, i])
+                    if under < floor - TOUCH:
+                        need[(j, i)] = max(need.get((j, i), under), float(f16_up(floor)))
+                        raised = True
+                break
             lacking += raised
         if lacking:
             bare.append((rid, side, int(lacking)))
@@ -107,16 +128,29 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None)
 
 
 def raise_backs(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None):
-    """owed() laid on `land` (in place): {"points", "largest", "sides": the sides that lacked one, "stopped": those a middle or an exit cut short}."""
+    """owed() laid on `land` (in place) until nothing is owed (the walks of two sides cross): {"points", "largest", "sides": the sides that
+    lacked one, "steeper": [room, side, step] of the backs a middle or an exit's line made steeper than the bank's fall (a step over
+    CLOSED_BANK: left at the line, the line's height wins)}."""
     need, bare, stopped = owed(land, box, plates, doc, levels, cores, exits, wet, keep)
-    largest = 0.0
-    for (j, i), height in need.items():
-        largest = max(largest, height - float(land[j, i]))
-        land[j, i] = height
-    return {"points": len(need), "largest": round(largest, 3), "sides": len(bare),
-            "stopped": [list(s) for s in sorted(stopped, key=lambda rs: (int(rs[0]), rs[1]))]}
+    sides, before = len(bare), {}
+    while need:
+        for (j, i), height in need.items():
+            before.setdefault((j, i), float(land[j, i]))
+            land[j, i] = height
+        need, _, more = owed(land, box, plates, doc, levels, cores, exits, wet, keep)
+        for side, step in more.items():
+            stopped[side] = max(stopped.get(side, 0.0), step)
+    largest = max((float(land[j, i]) - under for (j, i), under in before.items()), default=0.0)
+    return {"points": len(before), "largest": round(largest, 3), "sides": sides,
+            "steeper": [[r, w, round(v, 2)] for (r, w), v in sorted(stopped.items(), key=lambda kv: (int(kv[0][0]), kv[0][1]))]}
 
 
 def exit_sides(rooms):
     """{room: the sides with a way out that leads somewhere} of the surface inputs' map."""
     return {rid: {d for d, targets, flags in r.get("exits") or () if targets and exit_rule.is_exit(flags)} for rid, r in (rooms or {}).items()}
+
+
+def map_exits():
+    """exit_sides() of the default map: for the check of a baked world, which reads no surface inputs."""
+    from bake.shared import mapxml
+    return exit_sides({str(r.id): {"exits": [(e.dir, e.to, e.flags) for e in r.exits]} for r in mapxml.rooms_of(mapxml.default_map())})
