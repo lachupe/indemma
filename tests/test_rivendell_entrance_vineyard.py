@@ -163,7 +163,6 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
             all_boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, dims, pbounds, rules_kinds, imported, holder_y=holder_y))
 
         spans.sort()
-        # The rendered floor grid starts flattening at 36 m, before the hillside knot.
         self.assertAlmostEqual(spans[0][0], -47.2, delta=0.001)
         self.assertAlmostEqual(spans[-1][1], 36.0, delta=0.001)
         for idx in range(len(spans) - 1):

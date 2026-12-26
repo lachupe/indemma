@@ -28,7 +28,6 @@ class BreeSmallTests(unittest.TestCase):
         with patch.object(small, "lod_ground_height", return_value=1.0):
             small.add_landmarks(mesh, data, 0)
         red = np.all(np.isclose(np.array(mesh.cols)[:, :3], small.srgb_hex("b82b24")), axis=1)
-        # GLB export rotates the bed through 180 degrees.
         points = np.array(mesh.verts)[red]
         self.assertTrue(np.all(np.array(mesh.norms)[red, 0] > 0.99))
         self.assertLess(-min(np.array(mesh.verts)[:, 0]), 6.95)

@@ -948,8 +948,6 @@ def add_landmarks(builder: MeshBuilder, data: dict, lod: int) -> None:
 
     if pos := room_bed("117616"):
         bx, bz = pos
-        # The miniature's thick stockade reaches further in than the live wall.
-        # Leave the six painted faces on the range side of its inner surface.
         tx = bx + 6.25 * scale
         for offset in (-4.375, -2.625, -0.875, 0.875, 2.625, 4.375):
             tz = bz + offset * scale
@@ -957,7 +955,6 @@ def add_landmarks(builder: MeshBuilder, data: dict, lod: int) -> None:
             y0, high = foot_span(tx - w, tz - w, tx + w, tz + w)
             cy = high + 1.16 * vscale
             builder.add_box(tx - w * 0.6, y0, tz - w, tx + w * 0.6, cy, tz + w, oak)
-            # Looking west, the red centre and straw rim share a single face.
             rings = []
             for x, radius in ((tx - w, 0.34), (tx - w, 0.62), (tx + w, 0.62)):
                 rings.append([np.array([x, cy + radius * vscale * math.cos(a), tz - radius * scale * math.sin(a)])
