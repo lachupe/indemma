@@ -1445,6 +1445,7 @@ class Rules(unittest.TestCase):
             f = StoreyField(p, 0)
             clear = mesh.side_clear(f, r, step)
             self.assertAlmostEqual(clear[0], 1.0, places=1, msg=side)
+            self.assertAlmostEqual(clear[1], 3.65, places=1, msg=side)
 
 
 class ShellFile(unittest.TestCase):
