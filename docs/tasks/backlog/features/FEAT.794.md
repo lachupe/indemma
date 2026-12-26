@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The Shire foreground has a fine fruit tree crown with readable branches through zoom"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "far_levels_smoke"
+deep_check: "tree_kit_switch_smoke"
 ---
 
 # FEAT.794 — Shire orchard crowns at Full quality and through zoom, starting with the left apple tree
