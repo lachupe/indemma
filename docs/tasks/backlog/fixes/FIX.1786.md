@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "109697 from the map view"}
+topic_plan: "self"
+fast_check: "rock_held_cut_smoke"
+deep_check: "wall_fade_cone_smoke"
 ---
 
 # FIX.1786 — A thin pale strip of cave rock hangs across the opened room 109697
