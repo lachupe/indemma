@@ -86,3 +86,7 @@ The lead takes the shallow stream banks as a part. 264 west and 266 south read a
 - remaining: Part only, no Fixes line: shallow streams have banks and banks no longer fill the ground round lower rooms. Most of the 36 listed sides stay; the whole-map count and 264 W / 266 S need the next bake. No test asserts that _window() passes rooms= or fine_stamp() uses banked_rivers(); bake/folders.json's reason for land importing bake.water.marsh omits the new use.
 - source: LAND as part, nothing blocking: no other storey caps (rooms are those stamped on storey 0, no decks or aloft); the water's edge holds, land behind it toward a lower room can lie under the water. Landing gate on this SHA red only on the two known from 1226d (props_smoke 7 trees_1119, test_look_ahead 9).
 - recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
+
+## Classes B and C in pictures, 2026-12-26 (world before this fix)
+
+Eye level in the water room toward the side, and one view from above: 7722 south, 8554 north, 14707 east, 71268 east. My reading on all four: no water stands in the air, no water edge shows, and the land at the side rises from the water as a bank. A hole behind that crest cannot be judged from these two views. Sheet: the bugfix-1226 storage folder, 1890-pics/sheet-BC.png.
