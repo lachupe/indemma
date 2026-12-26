@@ -10492,7 +10492,7 @@
   },
   {
    "id": "frame.land_height",
-   "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the frame's base, a body's bed under its water and its banks over it; the game lays it on the room's floor one point behind an underground side without a doorway (FrameLand.behind_sides(), guard held_floor_land_smoke, FIX.1754)",
+   "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the ground of the dry room it borders (frame_land.py dry_ground(): at most the frame's ground storey and never under the frame's base, which water keeps), a body's bed under its water and its banks over it; the game lays it on the room's floor one point behind an underground side without a doorway (FrameLand.behind_sides(), guard held_floor_land_smoke, FIX.1754)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/frame_land.py:make",
    "record": "data/world/frame_land.bin#frames (height plane)",
@@ -10551,7 +10551,7 @@
   },
   {
    "id": "frame.far_plane",
-   "sees": "what lies past an instance frame's land, out to the horizon: the far plane at the far level, carrying on each stretch of border points what that stretch is: a sea body's sheet and bed where the border points are that sea's, the plain darker ground where they are land; each corner as its corner point; never one answer for a whole side (MAPEDIT.1465: one sea point on the Grey Havens' east border turned the whole east to sea, under Tharbad and Isengard)",
+   "sees": "what lies past an instance frame's land, out to the horizon: the far plane starts at the border point's height; a dry point's land settles within the edge band (edge_band()) to its side's level (far_levels(), the median of that side's dry border points) and runs on there, so no bump of the border is carried out; a water point carries its bed and its body's sheet straight on, whatever the body's kind, and the dry land beside it comes down to it by a bank; each corner eases the same way; never one answer for a whole side (MAPEDIT.1465: one sea point on the Grey Havens' east border turned the whole east to sea, under Tharbad and Isengard)",
    "stage": "game runtime",
    "owner": "src/runtime/world/frame_land.gd:add_far",
    "record": "",

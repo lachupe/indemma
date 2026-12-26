@@ -741,7 +741,7 @@ static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, 
 			var column := Rect2(window_x(e, per, origin, i), window_z(e, per, origin, j), Grid.SIZE / per, Grid.SIZE / per)
 			if kinds[k] == ROCK or kinds[k] == ROOM or (not blocked.is_empty() and blocked[k] != 0) or floors.any(
 					func(record: Dictionary) -> bool: return column.intersects((record["rect"] as Rect2).grow(-SLIVER))):
-				line.append([0, levels[0], levels[1]])
+				line.append([0, levels[0], levels[1], levels[0], levels[1], levels[0], levels[1]])
 				continue
 			var edges: PackedFloat32Array = beside if kinds[k] == OPEN else corners
 			var first: int = j * (wide + 1) + i + [0, wide + 1, 0, 1][side]
@@ -752,7 +752,15 @@ static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, 
 			for m: int in 2:
 				var y: float = joined(edges, [first, second][m], heights[k]) if shaped else heights[k]
 				ends.append(y if w != 0 else minf(y, levels[m]))
-			line.append(ends)
+			var settled: Array = [ends[1], ends[2]] if w != 0 else levels
+			line.append(ends + settled + settled)
+		for t: int in range(along):
+			if line[t][0] != 0:
+				continue
+			if t > 0 and line[t - 1][0] != 0:
+				line[t][3] = minf(line[t][3], line[t - 1][2])
+			if t < along - 1 and line[t + 1][0] != 0:
+				line[t][4] = minf(line[t][4], line[t + 1][1])
 		out.append(line)
 	return out
 
@@ -768,28 +776,50 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, profile: Array, g
 	var south: float = window_z(e, per, origin, deep)
 	var plain: Color = ground * FAR_SHADE
 	plain.a = 1.0
+	var run_out: float = maxi(edge_band(per, wide, deep), 1) * Grid.SIZE / per
+	var reaches: PackedFloat32Array = [0.0, run_out, FAR]
 	var strips: Array = []
 	for side: int in range(4):
 		var line: Array = profile[side]
 		var start: int = 0
 		for t: int in range(1, line.size() + 1):
-			var run: Array = line[start]
-			if t < line.size() and line[t] == run and run[1] == run[2]:
+			var first: Array = line[start]
+			if t < line.size() and line[t] == first and first[1] == first[2] and first[3] == first[4]:
 				continue
 			var a: float = window_x(e, per, origin, start) if side < 2 else window_z(e, per, origin, start)
 			var b: float = window_x(e, per, origin, t) if side < 2 else window_z(e, per, origin, t)
-			var rect: Rect2 = [Rect2(a, north - FAR, b - a, FAR), Rect2(a, south, b - a, FAR), Rect2(west - FAR, a, FAR, b - a),
-				Rect2(east, a, FAR, b - a)][side]
-			strips.append([rect, run[0], side < 2, run[1], run[2]])
-			if t < line.size() and (line[t] as Array)[1] != run[2]:
-				var step := Rect2(b, rect.position.y, 0.0, FAR) if side < 2 else Rect2(rect.position.x, b, FAR, 0.0)
-				strips.append([step, 0, side < 2, run[2], (line[t] as Array)[1]])
+			for part: int in 2:
+				var from: float = reaches[part]
+				var to: float = reaches[part + 1]
+				var rect: Rect2 = [Rect2(a, north - to, b - a, to - from), Rect2(a, south + from, b - a, to - from),
+					Rect2(west - to, a, to - from, b - a), Rect2(east + from, a, to - from, b - a)][side]
+				var near: Array = [first[1], first[2]] if part == 0 else [first[3], first[4]]
+				strips.append([rect, first[0]] + side_corners(side, near[0], near[1], first[3], first[4]))
+				if t == line.size():
+					continue
+				var next: Array = line[t]
+				var other: float = next[1] if part == 0 else next[3]
+				if is_equal_approx(near[1], other) and is_equal_approx(first[4], next[3]):
+					continue
+				var step := Rect2(b, rect.position.y, 0.0, to - from) if side < 2 else Rect2(rect.position.x, b, to - from, 0.0)
+				strips.append([step, 0] + side_corners(side, near[1], other, first[4], next[3]))
 			start = t
-	for corner: Array in [[0, 0, 1, Vector2(west - FAR, north - FAR)], [0, wide - 1, 2, Vector2(east, north - FAR)],
-			[1, 0, 1, Vector2(west - FAR, south)], [1, wide - 1, 2, Vector2(east, south)]]:
-		var point: Array = (profile[corner[0]] as Array)[corner[1]]
-		var y: float = point[corner[2]]
-		strips.append([Rect2(corner[3], Vector2(FAR, FAR)), point[0], true, y, y])
+	for corner: Array in [[0, 0, 2, 0, -1.0, -1.0], [0, wide - 1, 3, 0, 1.0, -1.0], [1, 0, 2, deep - 1, -1.0, 1.0], [1, wide - 1, 3, deep - 1, 1.0, 1.0]]:
+		var upright: Array = (profile[corner[0]] as Array)[corner[1]]
+		var level: Array = (profile[corner[2]] as Array)[corner[3]]
+		var at_x: int = 1 if corner[4] < 0.0 else 2
+		var at_z: int = 1 if corner[5] < 0.0 else 2
+		var heights_out: Array = [[upright[at_x], upright[at_x + 2], upright[at_x + 2]], [level[at_z + 2], upright[at_x + 4], upright[at_x + 4]],
+			[level[at_z + 2], upright[at_x + 4], upright[at_x + 4]]]
+		var from := Vector2(west if corner[4] < 0.0 else east, north if corner[5] < 0.0 else south)
+		for u: int in 2:
+			for v: int in 2:
+				var rect := Rect2(from + Vector2(corner[4] * reaches[u], corner[5] * reaches[v]), Vector2.ZERO).expand(
+					from + Vector2(corner[4] * reaches[u + 1], corner[5] * reaches[v + 1]))
+				var lows := Vector2i(u if corner[4] > 0.0 else u + 1, v if corner[5] > 0.0 else v + 1)
+				var highs := Vector2i(u + 1 if corner[4] > 0.0 else u, v + 1 if corner[5] > 0.0 else v)
+				strips.append([rect, upright[0], heights_out[lows.x][lows.y], heights_out[highs.x][lows.y], heights_out[highs.x][highs.y],
+					heights_out[lows.x][highs.y]])
 	for hole: Rect2 in voids:
 		var remaining: Array = []
 		for strip: Array in strips:
@@ -798,23 +828,22 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, profile: Array, g
 	for strip: Array in strips:
 		var rect: Rect2 = strip[0]
 		var w: int = strip[1]
-		var along_x: bool = strip[2]
-		var y0: float = strip[3]
-		var y1: float = strip[4]
+		var a := Vector3(rect.position.x, strip[2], rect.position.y)
+		var b := Vector3(rect.end.x, strip[3], rect.position.y)
+		var c := Vector3(rect.end.x, strip[4], rect.end.y)
+		var d := Vector3(rect.position.x, strip[5], rect.end.y)
 		if not rect.has_area():
-			var p := Vector3(rect.position.x, y0, rect.position.y)
-			var q := Vector3(rect.end.x, y0, rect.end.y)
-			quad(arrays[0], arrays[1], arrays[2], p, q, Vector3(q.x, y1, q.z), Vector3(p.x, y1, p.z),
-				Vector3(1.0, 0.0, 0.0) * signf(y0 - y1) if along_x else Vector3(0.0, 0.0, 1.0) * signf(y0 - y1), plain)
+			var facing: Vector3 = Vector3(signf(a.y - b.y + d.y - c.y), 0.0, 0.0) if rect.size.x == 0.0 else Vector3(0.0, 0.0, signf(a.y - d.y + b.y - c.y))
+			quad(arrays[0], arrays[1], arrays[2], a, b, c, d, facing, plain)
 			continue
-		var a := Vector3(rect.position.x, y0, rect.position.y)
-		var b := Vector3(rect.end.x, y1 if along_x else y0, rect.position.y)
-		var c := Vector3(rect.end.x, y1, rect.end.y)
-		var d := Vector3(rect.position.x, y0 if along_x else y1, rect.end.y)
 		var normal: Vector3 = (c - a).cross(b - d).normalized()
 		quad(arrays[0], arrays[1], arrays[2], a, b, c, d, normal if normal.y > 0.0 else -normal, bed if w != 0 else plain)
 		if w != 0 and sheet_shown(e, w, shown, cut):
 			sheet_quad(sheets, w, water_level(e, w) - lift, rect.position.x, rect.end.x, rect.position.y, rect.end.y)
+
+static func side_corners(side: int, near_first: float, near_last: float, far_first: float, far_last: float) -> Array:
+	return [[far_first, far_last, near_last, near_first], [near_first, near_last, far_last, far_first],
+		[far_first, near_first, near_last, far_last], [near_first, far_first, far_last, near_last]][side]
 
 static func outside_hole(strip: Array, hole: Rect2) -> Array:
 	var area: Rect2 = strip[0]
@@ -831,7 +860,7 @@ static func outside_hole(strip: Array, hole: Rect2) -> Array:
 			if span.y > span.x:
 				var part := Rect2(line, span.x, 0.0, span.y - span.x) if down else Rect2(span.x, line, span.y - span.x, 0.0)
 				parts.append(part)
-		return parts.map(func(part: Rect2) -> Array: return [part, strip[1], strip[2], strip[3], strip[4]])
+		return parts.map(func(part: Rect2) -> Array: return part_of(strip, part))
 	var overlap := area.intersection(hole)
 	if not overlap.has_area():
 		return [strip]
@@ -842,13 +871,18 @@ static func outside_hole(strip: Array, hole: Rect2) -> Array:
 		Rect2(overlap.end.x, overlap.position.y, area.end.x - overlap.end.x, overlap.size.y)]:
 		if part.has_area():
 			parts.append(part)
-	var along_x: bool = strip[2]
-	var low: float = area.position.x if along_x else area.position.y
-	var length: float = area.size.x if along_x else area.size.y
-	return parts.map(func(part: Rect2) -> Array:
-		var from: float = ((part.position.x if along_x else part.position.y) - low) / length
-		var to: float = ((part.end.x if along_x else part.end.y) - low) / length
-		return [part, strip[1], along_x, lerpf(strip[3], strip[4], from), lerpf(strip[3], strip[4], to)])
+	return parts.map(func(part: Rect2) -> Array: return part_of(strip, part))
+
+static func part_of(strip: Array, part: Rect2) -> Array:
+	var area: Rect2 = strip[0]
+	var from := Vector2.ZERO
+	var to := Vector2.ONE
+	for axis: int in 2:
+		if area.size[axis] > 0.0:
+			from[axis] = (part.position[axis] - area.position[axis]) / area.size[axis]
+			to[axis] = (part.end[axis] - area.position[axis]) / area.size[axis]
+	var at := func(u: float, v: float) -> float: return lerpf(lerpf(strip[2], strip[3], u), lerpf(strip[5], strip[4], u), v)
+	return [part, strip[1], at.call(from.x, from.y), at.call(to.x, from.y), at.call(to.x, to.y), at.call(from.x, to.y)]
 
 ## Whether body `id`'s sheet is drawn with storey `shown` shown: a body of that storey or under it, or one whose level is under the cut
 ## (`cut`, the frame's units).
