@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "closed_side_banks in step 5's clock at most 5 s with equal output"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "old and new bank pass on the shipped land, equal bytes"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "in-progress"
+branch: "perf/closed-banks-1226"
+worktree: "mume3d-closed-banks"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-closed-banks", "branch": "perf/closed-banks-1226", "started": "2026-12-26T16:06:58Z"}
 ---
 
 # BAKE.218 — Step 5: the closed sides' banks take 27 to 33 seconds since FIX.1773, 3 before
