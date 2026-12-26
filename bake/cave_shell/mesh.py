@@ -1195,10 +1195,11 @@ def drawn_in(push, to, weight):
     return push + weight * np.maximum(to - push, 0.0)
 
 
-def column_bounds(px, py, nx, ny):
+def column_bounds(px, py, nx, ny, apart=0.0):
     """(low, high) of each loop point's push along its normal: the half-planes through the middle of the edges either side of it, squared
     to the loop's outward normal there, and the bisectors to the nearest other point not its neighbours, so each point stays on its own
-    side and the loop's columns keep their order and stay apart at every height."""
+    side and the loop's columns keep their order and stay apart at every height: those of two walls by `apart`, where their feet stand so
+    far apart."""
     nx_next, ny_next = np.roll(nx, -1), np.roll(ny, -1)
     wx, wy = -(ny + ny_next), nx + nx_next
     size = np.maximum(np.hypot(wx, wy), 1e-6)
@@ -1232,6 +1233,8 @@ def column_bounds(px, py, nx, ny):
         sq = ex * ex + ey * ey
         if not np.all(sq > 0.0):
             raise ValueError("a cave wall's loop touches itself at (%.3f, %.3f)" % (px[np.argmin(sq)], py[np.argmin(sq)]))
+        far = np.sqrt(sq)
+        sq = far * np.where(far > apart, far - apart, far)
         along = nx * ex + ny * ey
         forward, backward = along > 0, along < 0
         low[forward] = np.maximum(low[forward], -sq[forward] / (2.0 * along[forward]))
@@ -1512,6 +1515,7 @@ def walls(f, loops, own, seed, mouths):
     columns never cross.
     At a brow (`mouths`, Mouths) the wall goes on over the mouth from the column at its one end to the column at the other (brow_wall());
     where the passage's roof meets an end's column under the rock's top, the lower wall ends there, as it does beside it in the passage."""
+    from bake.tiles import pack
     low_v, low_i, high_v, high_i, rim_v, rim_i, feet, heads = [], [], [], [], [], [], [], []
     low_n = high_n = rim_n = 0
     stood = {}
@@ -1534,7 +1538,7 @@ def walls(f, loops, own, seed, mouths):
         line = under_brows = unparted_line(f, px, py, nx, ny)
         if mouths.laid:
             nx, ny = faces.normal[ids].T
-            bounds = column_bounds(px, py, nx, ny)
+            bounds = column_bounds(px, py, nx, ny, np.sqrt(3.0) / pack.QUANTUM)
             line = wall_line(f, px, py, nx, ny, fl, ce - fl, f.kept("open_throats", lambda: open_throats(f)),
                              (np.maximum(bounds[0], faces.bounds[ids, 0]), np.minimum(bounds[1], faces.bounds[ids, 1])), faces.room[ids])
             line.arch[[c for c, _k in ends]] = 0.0
