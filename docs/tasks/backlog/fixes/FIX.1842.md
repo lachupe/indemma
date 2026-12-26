@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_water_bake.py"}
+topic_plan: "self"
+fast_check: "tests/test_water_bake.py"
+deep_check: "whole-map count of low banks before and after"
 ---
 
 # FIX.1842 — A dry room near the water but sharing no side with it gets a floor under the water level (71268, 708, 110809)
