@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1545"]
 owner: "unassigned"
 request_id: "5e0c216bfbdecf3c1d3cc09a666a0036"
 requested_at: "2026-12-26T21:43:49Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"test": "smoke test"}
+topic_plan: "self"
+fast_check: "rented smoke tests"
+deep_check: "review and landing gate"
 ---
 
 # FEAT.807 — Add option to nod in the action menu on click
