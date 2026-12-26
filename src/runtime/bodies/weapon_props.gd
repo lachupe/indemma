@@ -263,13 +263,11 @@ static func attach(view: Node3D, skeleton: Skeleton3D, slot: String, name: Strin
 	skeleton.add_child(mount)
 	var prop := Node3D.new()
 	prop.name = kind.capitalize()
-	mount.add_child(prop)
-	if not add_model(prop, name, kind, side):
+	var bearer: WeakRef = weakref(view)
+	if not add_model(prop, name, kind, side, dress_weapon.bind(bearer)):
 		build(prop, name, kind)
-	for node: Node in prop.find_children("*", "GeometryInstance3D", true, false):
-		DrawReach.none(node as GeometryInstance3D)
-	# Placed against the bone at rest, which is what the attachment is at rest: from then on it moves
-	# with the bone.
+		dress_weapon(prop, bearer)
+	mount.add_child(prop)
 	prop.transform = (place * skeleton.get_bone_global_rest(bone)).affine_inverse() * goal
 	if slot == "weapon" and WeaponKinds.stance_of(kind, two_handed, false) == "heavy":
 		add_grip(skeleton, prop, bone, place, height, holds, carries)
@@ -484,12 +482,20 @@ static func sided_models(kind: String, side: String) -> Array[String]:
 static func usable(path: String) -> bool:
 	return not path.is_empty() and not _broken.has(path) and ResourceLoader.exists(path)
 
-## Puts the model for the thing under `prop`. False where there is none, or it would not load.
-static func add_model(prop: Node3D, name: String, kind: String, side: String = "") -> bool:
+static func dress_weapon(model: Node, bearer: WeakRef) -> void:
+	if model is GeometryInstance3D:
+		DrawReach.none(model as GeometryInstance3D)
+	for node: Node in model.find_children("*", "GeometryInstance3D", true, false):
+		DrawReach.none(node as GeometryInstance3D)
+	var view := bearer.get_ref() as EntityView
+	if view != null and view.is_ancestor_of(model):
+		view.marks.refresh_equipment()
+
+static func add_model(prop: Node3D, name: String, kind: String, side: String, dress: Callable) -> bool:
 	var path: String = model_path(name, kind, side)
 	if path.is_empty():
 		return false
-	var model: Node = KitLoad.instance(path, prop)
+	var model: Node = KitLoad.instance(path, prop, dress)
 	if not model is Node3D:
 		if model != null:
 			model.free()

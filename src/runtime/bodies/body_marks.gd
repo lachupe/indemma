@@ -85,6 +85,15 @@ func set_selected(on: bool) -> void:
 	if selection != null:
 		selection.visible = on
 
+func refresh_equipment() -> void:
+	if view.spirit:
+		set_spirit(false)
+		set_spirit(true)
+	if overlaid():
+		lift_overlay()
+		refresh_overlay()
+	view.fader.refresh()
+
 func set_spirit(on: bool) -> void:
 	if view.spirit == on:
 		return

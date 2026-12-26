@@ -1197,7 +1197,7 @@ func hang_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 		return actions.acting.is_empty() and target() == "idle" and not moving() and (animator == null or animator.current_animation_position >= BLEND_SECONDS))
 	if prop != null:
 		_worn.append({"kind": kind, "params": params})
-		fader.refresh()
+		marks.refresh_equipment()
 	return prop
 
 func holds_torch_up() -> bool:
