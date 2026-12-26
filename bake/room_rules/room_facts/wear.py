@@ -44,8 +44,13 @@ def own(w, rid, patch, family, side=""):
         stated = w.layout.space_walls(rid)
         kit, wall = look.built_of(culture, roofed, stated)
         default = bool(kit)
+    hand = bool(hand_side or look.hand_kit(w.overlay.data["rooms"].get(rid)))
+    if (not hand and family == "worked" and t == "INDOORS" and w.up_a_tree(rid)
+            and not wall and kit in ("", "mannish", "mannish_ruined")
+            and own_walls(patch) not in look.KIT_WALLS + ("rough_stone", "living_rock")):
+        kit, wall, default, fallback = "", look.TIMBER, False, False
     return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "fallback": fallback, "from": rid,
-            "hand": bool(hand_side or look.hand_kit(w.overlay.data["rooms"].get(rid)))}
+            "hand": hand}
 
 
 def open_kit(kit):

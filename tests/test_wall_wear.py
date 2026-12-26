@@ -141,6 +141,20 @@ class OneBuildingOneWear(unittest.TestCase):
         self.assertEqual(wear.family_of(w, "2", w.resolve("2")), "natural")
         self.assertEqual(worn(w)["2"], ("", "", "2"))
 
+    def test_an_indoor_room_up_a_tree_wears_timber_unless_stone_hand_or_other_people(self):
+        patches = {
+            "1": {"up_a_tree": True, "wall_kit": "mannish"},
+            "2": {"up_a_tree": True, "wall_kit": "mannish", "materials": {"walls": "dressed_stone", "how": {"walls": "stated"}}},
+            "3": {"up_a_tree": True, "wall_kit": "mannish"},
+            "4": {"up_a_tree": True, "wall_kit": "elven_house"},
+        }
+        w = World(patches, hand={"3": {"wall_kit": "mannish"}})
+        got = worn(w)
+        self.assertEqual(got["1"][:2], ("", "timber"))
+        self.assertEqual(got["2"][:2], ("mannish", ""))
+        self.assertEqual(got["3"][:2], ("mannish", ""))
+        self.assertEqual(got["4"][:2], ("elven_house", ""))
+
 
 class OneSpaceOneWear(unittest.TestCase):
     def test_the_rooms_of_a_space_outside_its_buildings_wear_one_kit(self):
