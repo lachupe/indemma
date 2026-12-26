@@ -5001,6 +5001,19 @@
 				{"prop": "archway", "pieces": ["rivendell_carved_archway"], "anchor": "floor", "at": [-0.45, 4.8], "facing": 359.5, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 4, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""},
 				{"prop": "archway", "pieces": ["rivendell_carved_archway"], "anchor": "floor", "at": [-0.6, 6.6], "facing": 0.0, "height": 6.2, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105212 Graceful Archway bay 5, 2026-12-26); the words: \"The sides of the archway are decorated with white, fine carvings of flowers and leaves that intermingle with real leaves and climbing plants. The arch makes a slow curve towards the east and south.\""}
 			]
+		},
+		"mume:11512999": {
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["rivendell_vineyard_railing"], "anchor": "floor", "at": [-6.8, -6.5], "facing": 0.0, "height": 2.0349, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 101335 Steep Path through the Vineyards rail 1, 2026-12-26); the words: \"A railing protects those who travel the path from slipping and sliding down the slope.\""},
+				{"prop": "wall_relief", "pieces": ["rivendell_vineyard_railing"], "anchor": "floor", "at": [-6.8, -3.0], "facing": 0.0, "height": 2.0349, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 101335 Steep Path through the Vineyards rail 2, 2026-12-26); the words: \"A railing protects those who travel the path from slipping and sliding down the slope.\""},
+				{"prop": "wall_relief", "pieces": ["rivendell_vineyard_railing"], "anchor": "floor", "at": [-6.8, 0.5], "facing": 0.0, "height": 2.0349, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 101335 Steep Path through the Vineyards rail 3, 2026-12-26); the words: \"A railing protects those who travel the path from slipping and sliding down the slope.\""},
+				{"prop": "wall_relief", "pieces": ["rivendell_vineyard_railing"], "anchor": "floor", "at": [-6.8, 4.0], "facing": 0.0, "height": 2.0349, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 101335 Steep Path through the Vineyards rail 4, 2026-12-26); the words: \"A railing protects those who travel the path from slipping and sliding down the slope.\""}
+			]
+		},
+		"mume:10942769": {
+			"hand": [
+				{"prop": "archway", "pieces": ["rivendell_entrance_archway"], "anchor": "floor", "at": [-5.6, 0.0], "facing": 90.0, "height": 5.4, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 8037 Entrance to the Last Homely Home, 2026-12-26); the words: \"A beautifully painted archway, with a silver plaque set above it, gives access to the House of Elrond.\""}
+			]
 		}
 	},
 	"schema": 2,
