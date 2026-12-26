@@ -21,14 +21,17 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The rule for what counts as a low bank is written down (FIX.1845) and this group is taken from its count.
+- No dry room beside a water reach stands under its level unless its words say so, or the reason is named; whole-map count before and after.
+- A rule test is red before and green after.
 
 ## Validation
 
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
 Name the actual checks for this ticket and any required visual or live follow-up.
 For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+
+Named checks: test_water_bake.py.
 
 ## Decisions and evidence
 
