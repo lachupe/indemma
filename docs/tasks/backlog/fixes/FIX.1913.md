@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"scenario": "At 784 the crystal in the rock reads as crystal, not as a checkerboard over walls and floor"}
 topic_plan: "self"
 fast_check: "a rule on the facet cells"
 deep_check: "pictures at 784 and one crystal tunnel"
+implementers: ["Bugfixing laptop", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+stage: "in-progress"
+branch: "claude/fix-1909-1913-cave-exits-0e0db1"
+worktree: "perf-walk-stalls-1226-6a5891"
+assignment: {"session": "f84ba557-bd72-40c9-9e92-6ef8eaad1623", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/fix-1909-1913-cave-exits-0e0db1", "started": "2026-12-26T18:06:22Z"}
 ---
 
 # FIX.1913 — A crystal cave's rock is covered in grey and black squares
