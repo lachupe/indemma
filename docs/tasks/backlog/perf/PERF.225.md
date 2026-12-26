@@ -6,42 +6,39 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "a live session on the laptop: no rewrite of the pipeline cache file in play and one at most at the quit"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "warmup_default_smoke, shader_warmup_smoke"
+deep_check: "the player's next live session on the laptop; pipeline_cache_smoke@mobile on the test machine"
 ---
 
 # PERF.225 — Freezes in play: the whole shader pipeline cache is rewritten after entering a new place
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-26: "Again, shaders are not compiled. I just left blue mountains and went outside." and "Ignore the
+ram issue, all the locking happens when the shaders compile". They then chose to have all three causes fixed; this is the first.
+Outcome: the whole pipeline cache file is not rewritten in ordinary play. One rule on every adapter: saves in chunks of 64 MB
+while a start lasts, none during play, one save at the quit and only when pipelines were made since the last save.
+A crash or a kill may lose the pipelines made since the last save; that is accepted.
+Constraints: ADR 0478 (the stamp only over a saved cache, FIX.1009), FIX.190 (a whole cache file at the quit).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After the start settles the engine's save chunk is never reached, so entering a new place rewrites nothing.
+- A quit after pipelines were made asks the engine for one save; a quit with none made asks for none.
+- The cache file is whole after the quit.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Smokes `warmup_default_smoke` and `shader_warmup_smoke`. Live: the player's next session shows no `pipelines.*.cache` rewrite in play.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Proved on the laptop 2026-12-26, 12:38:42-12:39:01 (Mobile, Intel): four full rewrites of 467-476 MB, seven long frames up to
+3.4 s, resident memory down 1.2 GB. Not separated: the lock, the disk and the eviction.
+Cause: the project's save chunk of 0.25 MB came back once the start settled.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Next action: implementation.
