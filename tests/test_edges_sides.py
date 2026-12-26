@@ -253,6 +253,12 @@ class WhereTheWindowStands(MadeUpSides):
         apart = self.row(portal={"face": "b", "hand_front": {"along": 5.25}})["faces"]
         self.assertEqual((apart["a"]["window"]["at"], apart["b"]["window"]["at"]), ([8.0, 0.0], [-8.0, 5.25]))
 
+    def test_a_hand_front_said_in_world_units_is_written_in_the_units_of_its_rooms_own_side(self):
+        for size, along, at in ((0.5, 1.5, 3.0), (2.0, 5.0, 2.5), (0.5, 4.0, 5.25)):
+            self.piece("2")["size"] = [size, size]
+            made = self.row(portal={"face": "b", "hand_front": {"along": along}})["faces"]["b"]["window"]["at"]
+            self.assertEqual(made, [-8.0, at], (size, along))
+
 
 class TheFaces(MadeUpSides):
     def test_one_face_per_room_that_has_the_side(self):
