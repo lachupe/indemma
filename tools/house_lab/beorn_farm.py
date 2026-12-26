@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import random
 import sys
@@ -400,10 +401,75 @@ def triangles(made: Yard) -> int:
     return int((area > 1e-7).sum())
 
 
+EXTENT, SPACING = 130.0, 2.0
+CELL = 16.0
+FARM_SPACE = "space:beorns-farmstead"
+
+
+def reach_of(point: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+    way = np.array(b) - np.array(a)
+    t = float(np.clip((np.array(point) - np.array(a)) @ way / max(float(way @ way), 1e-9), 0.0, 1.0))
+    return float(np.linalg.norm(np.array(point) - np.array(a) - way * t))
+
+
+def land_of(tracks: list) -> dict:
+    wide = 2 * int(EXTENT / SPACING) + 1
+    soil = []
+    for j in range(wide):
+        for i in range(wide):
+            at = (-EXTENT + i * SPACING, -EXTENT + j * SPACING)
+            soil.append(9 if min((reach_of(at, a, b) for a, b in tracks), default=99.0) < 1.4 else 0)
+    return {"x": [-EXTENT, SPACING, wide], "z": [-EXTENT, SPACING, wide], "height": [0] * wide**2, "soil": soil}
+
+
+def prop_row(piece: str, x: float, z: float, yaw: float) -> dict:
+    return {"piece": piece, "at": [round(x, 3), 0.0, round(z, 3)], "turn": round(math.radians(yaw), 4), "height": 0.0, "tint": "none"}
+
+
+def levels_scene() -> tuple[dict, list[str]]:
+    props, views = [], []
+    for i, name in enumerate(NAMES):
+        z0 = (i - len(NAMES) / 2) * 40.0
+        near = build(name, NEAR)
+        lo, hi = near.bounds()
+        span, high = float(max(hi[0] - lo[0], hi[2] - lo[2])), float(hi[1])
+        for x, level in ((-30.0, NEAR), (0.0, MIDDLE), (30.0, FAR)):
+            props.append(prop_row(f"house_parts/beorn_farm/beorn-{name}{SUFFIX[level]}", x, z0, 0.0))
+        views.append(f"close-{name}:{-30.0 + 0.55 * span:.1f},{z0 + 0.95 * span:.1f},-30,{high * 0.4:.1f},{z0},20,{0.3 * high:.1f},0")
+        views.append(f"middle-{name}:{0.3 * 42:.1f},{z0 + 42:.1f},0,{high * 0.4:.1f},{z0},20,{0.5 * high:.1f},0")
+        views.append(f"levels-{name}:0,{z0 + 62:.1f},0,3,{z0},20,2,0")
+    return {"origin": [0.0, 0.0], "pieces": [], "props": props, "land": land_of([])}, views
+
+
+def farm_scene() -> tuple[dict, list[str]]:
+    layout = json.loads((ROOT / "data" / "overlays" / "layout_hand.json").read_text(encoding="utf-8"))
+    readings = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
+    home = layout["rooms"]["mume:2004822"]["local"]["at"]
+    here = lambda key: ((layout["rooms"][key]["local"]["at"][0] - home[0]) * CELL, -(layout["rooms"][key]["local"]["at"][1] - home[1]) * CELL)
+    props = []
+    for key, entry in readings.items():
+        for row in entry.get("hand", []):
+            if row.get("pieces", [""])[0].startswith("vale_beorn_"):
+                x, z = here(key)
+                props.append(prop_row(row["pieces"][0], x + row["at"][0], z - row["at"][1], 180.0 - row["facing"]))
+    spots = [here(key) for key in layout["spaces"][FARM_SPACE]["rooms"] if key in layout["rooms"]] + [here("mume:714704")]
+    tracks = [(a, b) for a in spots for b in spots if a < b and abs(math.hypot(a[0] - b[0], a[1] - b[1]) - CELL) < 0.5]
+    views = ["plan:0,60,0,0,0,0,90,0", "from-south:6,70,0,2.5,-5,20,6,0", "from-west:-70,-4,0,2.5,0,20,6,0", "from-east:70,-6,0,2.5,0,20,6,0", "track:-30,2,0,2.5,0,20,0,0", "hall-side:0,40,10,3,-4,20,0,0"]
+    return {"origin": [0.0, 0.0], "pieces": [], "props": props, "land": land_of(tracks)}, views
+
+
 def main() -> None:
     ask = argparse.ArgumentParser(description="Models the outbuildings of Beorn's farm (stable, barn, byre, shed, granary), each with a near, a middle and a far file (docs/current/house-parts.md)")
     ask.add_argument("--out", default=str(FOLDER))
+    ask.add_argument("--levels", help="write the scene tools/house_lab/ring_view.gd draws, every building at its three levels in a row, and print its views")
+    ask.add_argument("--farm", help="write the scene of the farm on its true positions and print its views")
     given = ask.parse_args()
+    for path, make in ((given.levels, levels_scene), (given.farm, farm_scene)):
+        if path:
+            doc, views = make()
+            Path(path).write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+            print(" ".join(f"--view={v}" for v in views))
+            return
     out = Path(given.out)
     out.mkdir(parents=True, exist_ok=True)
     for name in NAMES:
