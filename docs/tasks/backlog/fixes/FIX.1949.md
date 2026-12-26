@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-26
+
+From the review of FIX.1929 (review-independent-32.md, point 10). About 69 of the 173 rooms FIX.1898 darkens have a window; 5 silent ones name one in their words: 10360 12035 2019 2805 8022. A question of look for the user first: how much light a window gives. The rule must use known ways only: RoomWindows.open_outside reads hidden exits too; building plans and house kits have no shared 'has a visible window' fact.
