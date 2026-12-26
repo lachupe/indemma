@@ -15,7 +15,7 @@ branch: "fix/1473-bank-shards-trunks-1226"
 worktree: "mume3d-bf-1473"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1473", "branch": "fix/1473-bank-shards-trunks-1226", "started": "2026-12-26T00:13:34Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1473"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "80bad5d79916", "verdict": "hold", "check": ["test_desolation.py"], "remaining": "six rooms' lying trees still stand; 98461 wrong hit; the forest row is not filtered", "source": "storage/topics/bugfixing-1224b/review-independent-1473.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "a85a51136a4e", "verdict": "land", "check": ["test_desolation.py"], "remaining": "the picture of 1162 after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1473b.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1473 — 1378: pale torn shards at the south-east bank and two dark trunks without crowns to the north-west
@@ -74,4 +74,17 @@ Blockers / unverified: <explicit, or none>
 - remaining: six rooms' lying trees still stand; 98461 wrong hit; the forest row is not filtered
 - source: storage/topics/bugfixing-1224b/review-independent-1473.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · a85a51136a4e · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: a85a51136a4e
+- verdict: land
+- check: test_desolation.py
+- remaining: the picture of 1162 after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1473b.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
