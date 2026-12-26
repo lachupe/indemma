@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "The branch's own tests and proof named in this record pass on current main"}
 topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225c"
-worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225c", "started": "2026-12-25T13:03:28Z"}
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
