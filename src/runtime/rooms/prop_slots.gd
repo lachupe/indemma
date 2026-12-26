@@ -483,7 +483,11 @@ static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 			side = other
 	return side
 
+static var ways_off: bool = false
+
 static func across_way(room: MapRoomView, at: Vector3, out: Vector3, half: float, depth: Vector2, named: int) -> bool:
+	if ways_off:
+		return false
 	var lane: float = OPENING_HALF - WAY_SLACK
 	var way := PackedVector2Array([Vector2(0.0, -lane), Vector2(Grid.SIZE, -lane), Vector2(Grid.SIZE, lane), Vector2(0.0, lane)])
 	var along := Vector3(out.z, 0.0, -out.x) * half

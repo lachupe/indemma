@@ -14,6 +14,8 @@ const HELD_AT: StringName = &"held_at"
 const TWIN: StringName = &"held_twin"
 const IS_TWIN: StringName = &"held_twin_self"
 
+static var spent: int = 0
+
 static func hold_room(room: MapRoomView) -> void:
 	_hold_holders(room, room)
 
@@ -26,6 +28,11 @@ static func _hold_holders(node: Node, room: MapRoomView) -> void:
 			_hold_holders(child, room)
 
 static func hold(holder: Node3D, room: MapRoomView) -> void:
+	var begun: int = Time.get_ticks_usec()
+	_measured(holder, room)
+	spent += Time.get_ticks_usec() - begun
+
+static func _measured(holder: Node3D, room: MapRoomView) -> void:
 	if room == null or room.miniature or not room.has_meta(CaveRoomField.SHELL) or not holder.has_meta("extent"):
 		return
 	var extent: AABB = MapProps.extent_kept(holder)
