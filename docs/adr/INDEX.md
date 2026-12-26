@@ -293,6 +293,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0528 — A delayed skill is played on its figure from one table](0528-a-delayed-skill-is-played-on-its-figure-from-one-table.md) · accepted · skills, combat, animations, sound
 - [0557 — On a bridge people stand on the whole deck, and an empty heap takes no floor](0557-on-a-bridge-people-stand-on-the-whole-deck-and-an-empty-heap-takes-no.md) · accepted · combat, crowd, bridges
 - [0565 — The Log leaves the automatic command lines out unless asked; the Transcript carries them](0565-the-log-leaves-the-automatic-command-lines-out-unless-asked-the-transc.md) · accepted · hud, log
+- [0566 — A room's containers stand where the room puts them, not where the player looks](0566-a-room-s-containers-stand-where-the-room-puts-them-not-where-the-playe.md) · accepted · rooms, containers, runtime
 
 ## Proposals
 
@@ -330,6 +331,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556, 0564
 - **combat**: 0264, 0268, 0275, 0463, 0528, 0557
 - **communication**: 0508
+- **containers**: 0566
 - **crowd**: 0557
 - **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496
 - **data**: 0047, 0055, 0060, 0120, 0175
@@ -421,7 +423,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **roads**: 0076, 0385
 - **roofs**: 0174, 0259, 0384, 0501, 0530, 0548
 - **room-info**: 0491
-- **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508, 0532
+- **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508, 0532, 0566
+- **runtime**: 0566
 - **scale**: 0069, 0091, 0479
 - **secrets**: 0504
 - **security**: 0468
