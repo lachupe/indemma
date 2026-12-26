@@ -10491,6 +10491,26 @@
    "state": "settled"
   },
   {
+   "id": "side.ground",
+   "sees": "which floor the pieces of a side of a room in an instance stand on: the ground of its deck, without a floor stacked over another room a storey over the side's own floors (it lies over the side, not under its foot, FIX.1906); a higher room over none is a step of the land and keeps its course (FIX.1754)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_frames.py:side_grounds",
+   "record": "",
+   "readers": [
+    "bake/side_pieces/side_pieces.py:of",
+    "bake/side_pieces/side_kits.py:seat",
+    "bake/side_pieces/side_kits.py:lay_posts"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_frames.py"
+   ],
+   "drawn_check": "tests/test_side_frames.py (the pieces laid on made frames)",
+   "ticket": "FIX.1906",
+   "state": "settled"
+  },
+  {
    "id": "frame.land_height",
    "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the frame's base, a body's bed under its water and its banks over it; the game lays it on the room's floor one point behind an underground side without a doorway (FrameLand.behind_sides(), guard held_floor_land_smoke, FIX.1754)",
    "stage": "3 bake Python",

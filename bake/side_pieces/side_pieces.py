@@ -193,6 +193,11 @@ class Ground:
         self.cuts = cuts
         self.sheet = sheet
         self.closed = None
+        self.by_key = None
+
+    def of(self, key):
+        """The ground the pieces of side `key` stand on (side_frames.side_grounds(): `by_key`; this one where no layer says otherwise)."""
+        return self if self.by_key is None else self.by_key(key)
 
     def water_at(self, X, Y):
         """The water's surface at world points (X, Y): the sheet of the nearest grid point, NaN where there is none (no water, or outside the box)."""
@@ -1074,7 +1079,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
             laid_inside.add(key); counts["model_sides_laid_inside"] += 1
         elif key in unreached and model_taken and not sm.inside_kit(rec):
             taken[key] = model_taken
-        spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST, knobs,
+        spans = sm.face_spans(e, rec, mouth_laid, ground.of(key), lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST, knobs,
                               lambda e: sm.line_kept(world["rooms"], courses, e, together)) if e and not rec.get("same_as") else None
         if spans is not None:
             entered[key] = rec
@@ -1112,7 +1117,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
         if "entrance" in rec and e.get("bent") and (wall := stretches.wall_over(world, closed_lines, e)):
             over_wall[key] = wall; held[key] = OVER_WALL; counts["bent_ways_over_walls"] += 1; continue
         geos[key] = g
-        g.seen(rise.look_of(world, e, rec, sb.fine_geo(sys.modules[__name__], world, e, g) if body in sb.LAND else g, ground if support is None else support, sc.terrain_pair(world, e), sm.scale_of(world, e)))
+        g.seen(rise.look_of(world, e, rec, sb.fine_geo(sys.modules[__name__], world, e, g) if body in sb.LAND else g, (ground if support is None else support).of(key), sc.terrain_pair(world, e), sm.scale_of(world, e)))
         if "entrance" in rec:
             ways[key] = corridor_of(g, rec, e, sm.scale_of(world, e), leaf_way(world, e))
     framed_lines = stretches.closed_lines(world["rooms"], [by_key[k] for k in ways if k in by_key])
@@ -1156,7 +1161,7 @@ def candidates(c, key, given=()):
     "bodies", "bridge"}. Laid round `given`, a plot model's or a mouth's spans (`taken`, `trimmed`) and a gate tower's footprint
     (`c.towered`), its own retries (a foot's rocks, a fine course, a vacated cell, a kit wall's course) inside. side_kits.LOOKS is an interning
     table (side_kits.look_of(): a look row's index, the same row the same index), not a decision."""
-    world, by_key, ground, index, trimmed, taken = c.world, c.by_key, c.ground, c.index, c.trimmed, c.taken
+    world, by_key, ground, support, index, trimmed, taken = c.world, c.by_key, c.ground.of(key), c.support.of(key), c.index, c.trimmed, c.taken
     out = {"rec": c.sides[key], "g": c.geos[key], "stones": [], "counts": Counter(), "failures": {t: [] for t in FAILURES}, "wall_extra": [],
            "over_ways": {"over": {}, "twin": {}}, "small_gaps": {}, "by_kind": Counter(), "by_role": Counter(), "why": {}, "held": {}, "landed": set(),
            "made_fine": set(), "bodies": {}, "bridge": {}}
@@ -1166,9 +1171,9 @@ def candidates(c, key, given=()):
     while key not in c.tower_gate:
         rec, g = out["rec"], out["g"]
         edge = c.rims.get(key)
-        small = None if key in trimmed or key in taken or edge else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, c.support, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
+        small = None if key in trimmed or key in taken or edge else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, support, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
         if small is not None:
-            laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], c.support, counts, rise.floor_of(world, by_key.get(key)), sm.scale_of(world, by_key[key]) if key in by_key else 1.0)
+            laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], support, counts, rise.floor_of(world, by_key.get(key)), sm.scale_of(world, by_key[key]) if key in by_key else 1.0)
             laid = off_given(laid, yielded, sk.TILED if small[1] == sk.KIT else ()); kit_clear += yielded
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
@@ -1240,10 +1245,10 @@ def candidates(c, key, given=()):
         by = Counter()
         ps = sm.off_spans(ps, list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded)
         segs = walls_near(c.walls, g) if ("blocker" in rec and label == rec["blocker"]) else []
-        ps = rim.grown(sys.modules[__name__], g, sw.nudge_dry(g, ps, ground, counts), c.support)
+        ps = rim.grown(sys.modules[__name__], g, sw.nudge_dry(g, ps, ground, counts), support)
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
-        ps, dropped = stand_across(g, c.support, ps, counts)
+        ps, dropped = stand_across(g, support, ps, counts)
         counts["dropped_by_footing"] += dropped
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
@@ -1251,14 +1256,14 @@ def candidates(c, key, given=()):
         counts["dropped_in_water"] += wet
         ps, beside = beside_walls(ps, segs)
         over = rise.floor_of(world, by_key.get(key))
-        ps = ps if rec.get("blocker") == cn.CANOPY else rise.raised(sys.modules[__name__], g, ps, c.support, over)
+        ps = ps if rec.get("blocker") == cn.CANOPY else rise.raised(sys.modules[__name__], g, ps, support, over)
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
         counts["beside_walls"] += beside; counts["sides_beside_walls"] += 1 if beside else 0
         extra = wall_spans(g, segs) + (sw.wet_spans(g, ground) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded
         out["wall_extra"] = extra
         if edge:
-            ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, support=c.support)
+            ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, support=support)
             counts["rim_sides_closed"] += int(left < gap_rule.GAP_MOST)
             g, ps = out["g"], rim.settled(out["g"], ps)
         if by["bridge"]:
@@ -1267,7 +1272,7 @@ def candidates(c, key, given=()):
             out["bridge"][key] = by["bridge"]
             if (rec.get("by") or (rec.get("enclosure") or {}).get("by")) in ("words", "closure"):
                 counts["bridge_readings_ignored"] += 1
-        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open")), c.support, over) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
+        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open")), support, over) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
         ps, wet = sw.out_of_water(ps, ground)
         counts["dropped_in_water"] += wet
         if left >= gap_rule.GAP_MOST and fine_land:
@@ -1281,7 +1286,7 @@ def candidates(c, key, given=()):
             out["unframed"] = True; counts["frames_unstood"] += 1
         elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
-            fp, _ = stand(c.support, fp)
+            fp, _ = stand(support, fp)
             fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], ground)
             fp, _ = sw.out_of_water(fp, ground)
             ps = ps + fp
@@ -1616,11 +1621,15 @@ def verify(result, world, edges, doc, ground, support=None, beside=()):
         for why in {one_wall.failing([p.mesh for p in ps_], faces) for ps_, faces in walls + [(course, [face]) for face, course in courses]} - {""}:
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
-        off, hero, hang = piece_footing.check_footing(ground if support is None else support, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
-                                            np.array([p.role.startswith("kit_") or p.mesh in ALONG_MESHES for p in ps], bool))
-        for name, idx in (("band", off), ("hero_bury", hero), ("overhang", hang)):
-            for i in idx:
-                fails["T1"].append((keys[c["edge"][i]], name))
+        along = np.array([p.role.startswith("kit_") or p.mesh in ALONG_MESHES for p in ps], bool)
+        grounds = [(ground if support is None else support).of(k) for k in keys]
+        found = []
+        for stands in {id(g): g for g in grounds}.values():
+            idx = np.nonzero(np.array([grounds[e] is stands for e in c["edge"]], bool))[0]
+            bad = piece_footing.check_footing(stands, *(c[k][idx] for k in ("x", "y", "z", "r", "h", "bhi", "hero", "lift", "yaw")), along[idx])
+            found += [(int(idx[i]), n, name) for n, name in enumerate(("band", "hero_bury", "overhang")) for i in bad[n]]
+        for i, _, name in sorted(found, key=lambda f: (f[1], f[0])):
+            fails["T1"].append((keys[c["edge"][i]], name))
     cell = np.floor(c["x"] / CELL).astype(np.int64) * 100003 + np.floor(c["y"] / CELL).astype(np.int64)
     order = np.argsort(cell, kind="stable")
     sc_ = cell[order]
