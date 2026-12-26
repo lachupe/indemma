@@ -24,6 +24,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - 34381 east has wall or rock up to its ceiling, with no empty black above it.
 - 34382 west has no black rectangle over its opening.
 
+Capture rooms: 34381, 34382
+
 ## Validation
 
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
