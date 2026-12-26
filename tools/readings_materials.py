@@ -629,7 +629,7 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
         return str(walls[i][2]).startswith(TENT_EVIDENCE)
 
     def rule_made(i):
-        return tent_made(i) or i in caves and str(walls[i][2]).startswith(CAVE_EVIDENCE)
+        return tent_made(i) or (i in caves and str(walls[i][2]).startswith(CAVE_EVIDENCE))
     # The area's quoted majority, for guesses.
     votes = collections.defaultdict(collections.Counter)
     for table, field in ((walls, 'walls'), (floors, 'floor')):
