@@ -7,13 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.house_lab.beorn_farm import FOLDER, SUFFIX, linear, reach_of
-from tools.house_lab.beorn_paint import painted_levels
+from tools.house_lab.beorn_farm import FOLDER, SUFFIX, reach_of
+from tools.house_lab import beorn_straw as straw
 from tools.house_lab.log_parts import Shape, unit
 
 HIVE_ROOM = "mume:6673579"
 HIVE_PIECE = "beorn_skep"
-HIVE_STRIPE = ("c6a463", "d5b66e", "b8914f", "e1bd73")
 HEIGHT = 1.64
 PROFILE = ((0.13, 0.60), (0.25, 0.61), (0.55, 0.59), (0.90, 0.48), (1.25, 0.34), (1.49, 0.20), (1.60, 0.07), (HEIGHT, 0.0))
 
@@ -29,15 +28,16 @@ def hive(level: int) -> Shape:
     board = [(0.0, 0.55), (0.035, 0.65), (0.11, 0.65), (0.13, 0.60)]
     bottom = []
     for y, radius in board:
-        bottom.append([made.vertex((radius * math.sin(turn), y, radius * math.cos(turn)), (math.sin(turn), 0.1, math.cos(turn)), linear("59442b"), 1.0, (0.0, 0.0)) for turn in angles])
+        bottom.append([made.vertex((radius * math.sin(turn), y, radius * math.cos(turn)), (math.sin(turn), 0.1, math.cos(turn)), (1.0, 1.0, 1.0), 1.0, straw.board_uv(turn, y / 0.13)) for turn in angles])
     for lower, upper in pairwise(bottom):
         for k in range(sides):
             at = (angles[k] + angles[k+1]) / 2
             made.face([lower[k], lower[k+1], upper[k+1], upper[k]], (math.sin(at), 0.0, math.cos(at)))
     for ring, sign in ((bottom[0], -1), (bottom[-1], 1)):
-        made.flat([tuple(made.rows[i][:3]) for i in ring[:-1]], (0.0, sign, 0.0), linear("59442b"), 1.0, [(0.0, 0.0)] * sides)
+        points = [tuple(made.rows[i][:3]) for i in ring[:-1]]
+        made.flat(points, (0.0, sign, 0.0), (1.0, 1.0, 1.0), 1.0, [straw.board_uv(math.pi * p[0] / 0.65, (p[2] + 0.65) / 1.3) for p in points])
     if level == 0:
-        courses = 16
+        courses = straw.COURSES
         marks = [(0.13, 0.0)]
         for i in range(courses):
             y = 0.13 + (HEIGHT - 0.13) * i / courses
@@ -47,17 +47,14 @@ def hive(level: int) -> Shape:
     else:
         marks = [(y, 0.0) for y, _radius in PROFILE]
     rings = []
-    for i, (y, proud) in enumerate(marks):
+    for y, proud in marks:
         radius = max(0.0, hive_radius(y) + proud)
         pitch = 0.0 if y < 0.55 else 0.30 + 1.0 * (y - 0.55)
-        shade = 0.72 if proud < 0 else 0.95
         ring = []
-        tone = HIVE_STRIPE[(i // 2 if level == 0 else i) % len(HIVE_STRIPE)]
-        for k, turn in enumerate(angles):
+        for turn in angles:
             out = unit((math.sin(turn), pitch, math.cos(turn)))
             varied = radius * (1.0 + 0.018 * math.sin(3 * turn + y * 4))
-            light = shade * (0.94 + 0.06 * math.cos(turn - 0.7))
-            ring.append(made.vertex((varied * math.sin(turn), y, varied * math.cos(turn)), out, linear(tone, light), 1.0, (0.0, 0.0)))
+            ring.append(made.vertex((varied * math.sin(turn), y, varied * math.cos(turn)), out, (1.0, 1.0, 1.0), 1.0, straw.straw_uv(turn, (y - 0.13) / (HEIGHT - 0.13))))
         rings.append(ring)
     for i, (lower, upper) in enumerate(pairwise(rings)):
         for k in range(sides):
@@ -67,8 +64,13 @@ def hive(level: int) -> Shape:
             made.face([lower[k], lower[k+1], upper[k+1], upper[k]], (math.sin(at), 0.0, math.cos(at)))
     for side in (-1, 1):
         points = [(0.0, 0.13, 0.39), (side * 0.25, 0.13, 0.54), (side * 0.20, 0.35, 0.50), (0.0, 0.35, 0.39)]
-        made.flat(points, (0.0, 0.0, 1.0), linear("3b2a16"), 1.0, [(0.0, 0.0)] * 4)
+        made.flat(points, (0.0, 0.0, 1.0), (1.0, 1.0, 1.0), 1.0, [straw.recess_uv(p[0], (p[1] - 0.13) / 0.22) for p in points])
     return made
+
+
+def hive_levels() -> list[bytes]:
+    radii = [hive_radius(0.13 + (HEIGHT - 0.13) * (i + 0.5) / straw.COURSES) for i in range(straw.COURSES)]
+    return straw.textured_levels([hive(level) for level in range(3)], radii)
 
 
 def hive_spots() -> list[tuple[float, float]]:
@@ -84,8 +86,7 @@ def main() -> None:
     given = ask.parse_args()
     out = Path(given.out)
     out.mkdir(parents=True, exist_ok=True)
-    shapes = [hive(level) for level in range(3)]
-    for level, data in enumerate(painted_levels(shapes)):
+    for level, data in enumerate(hive_levels()):
         (out / f"beorn-skep{SUFFIX[level]}.glb").write_bytes(data)
 
 
