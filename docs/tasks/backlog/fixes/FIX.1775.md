@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "11597 without spikes after the bake"}
+topic_plan: "self"
+fast_check: "test_water_bake.py"
+deep_check: "test_edges_sides.py"
 ---
 
 # FIX.1775 — Tharbad's docks (11597): spikes of ground stand up at the water
