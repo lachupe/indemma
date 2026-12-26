@@ -6,6 +6,26 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-26 — Release notes for 0.4.2.
+
+## 2026-12-26 — Figures going in or out of a house now stop at its front instead of walking through it.
+
+## 2026-12-26 — Polished guide slides for veterans: removed Keymap and Logging Off pages, refocused Fighting, Quick Actions, Log vs Transcript, and Main Map slides, fixed A Fresh Look framing, and updated Instances to show West Gate of Moria and Inside Durin's Gate.
+
+## 2026-12-26 — Eighteen trees have finer leaves and matching crowns across three distances on Full and Balanced. Laptop keeps its lighter trees.
+
+## 2026-12-26 — Walking inside a town or cave no longer redoes the exit labels on every step, about 9 ms less a step on a laptop.
+
+## 2026-12-26 — Shared input mode lets a classic client and Indemma play one character together, hiding the Log by default while keeping 3D, room, minimap, vitals and group visible.
+
+## 2026-12-26 — The trunks of the tall trees in Lorien no longer open over a platform when the camera looks down
+
+## 2026-12-26 — Walking out to a house now goes to its drawn door.
+
+## 2026-12-26 — Walking out to a cave mouth or door that stands to one side now goes to it, not to the middle beside it.
+
+## 2026-12-26 — Others now come and go in front of a house that stands before a way out, not through its back.
+
 ## 2026-12-26 — Torches, chains, banners and webs on cave walls no longer sink into the rock.
 
 ## 2026-12-26 — The platforms up in the trees have one whole tree through their boards, its crown the ceiling, and railed plank decks in place of the square slab
@@ -277,23 +297,3 @@ A lost armour, shield or sanctuary rings, and the cure spells, silence, colour s
 ## 2026-12-25 — Fixed casting spinner backspaces accumulating in the transcript and log.
 
 ## 2026-12-25 — Release notes for 0.4.1.
-
-## 2026-12-25 — The ground around houses in Hobbiton, on the coast and near Bree is no longer black.
-
-## 2026-12-25 — Stand-in play server supports timed powwow .mov log replay with speed, cap, and replay-stop
-
-## 2026-12-25 — Long group call banners and lines above the bottom bars now wrap between the Log and the lower-right corner instead of overlapping them.
-
-## 2026-12-25 — Character plays queued while MUME's character list is paging are now held if the entry gate closes or show a warning notice if sending fails, rather than dropping silently.
-
-## 2026-12-25 — Release notes for 0.4.0.
-
-## 2026-12-25 — The newcomer guide now uses six chapters with the data question last and corrected text.
-
-## 2026-12-25 — A house you step behind opens again without risking the graphics limit in a crowded street
-
-## 2026-12-25 — Grass no longer comes up through the floors of houses.
-
-## 2026-12-25 — A ruined house opened toward the camera no longer shows a black floor with grass growing out of it; the ground shows instead.
-
-## 2026-12-25 — A ruined house opened toward the camera no longer shows a black floor with grass growing out of it; the ground shows instead.
