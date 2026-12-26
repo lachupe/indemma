@@ -1,23 +1,21 @@
 ---
 id: "FEAT.796"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 worker_size: "medium"
 fast_check: "tests/startup_monitor_smoke.gd"
 deep_check: "tests/startup_in_game_smoke.gd"
 verification: {"test": "startup_monitor_smoke: ordered stages with status marks, remaining_ms ETA on bar and details, compact 1-line rows with explanations in tooltips"}
 topic_plan: "self"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "3bce681a567d", "verdict": "land", "check": ["startup_monitor_smoke", "startup_in_game_smoke", "loading_panel_let_in_hidden_smoke"], "source": "storage/small-fixes-1225/review-796.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "feat/loading-details-1226@3bce681a567dbc32d8de82081e0cb7d5bfe147be"
-worktree: "mume3d-loading-details"
-stage_note: "package nq0949"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-details", "branch": "feat/loading-details-1226@3bce681a567dbc32d8de82081e0cb7d5bfe147be", "started": "2026-12-26T08:25:10Z"}
+landed: "3bce681a567d 2026-12-26"
+landed_work: "3bce681a567d"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "3bce681a567d", "verdict": "land", "check": ["startup_monitor_smoke", "startup_in_game_smoke", "loading_panel_let_in_hidden_smoke"], "source": "storage/small-fixes-1225/review-796.md", "topic": {}, "recorded_by": "unregistered", "landed": "3bce681a567d 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FEAT.796 — Loading details: clear stage order, status marks, remaining-time ETA, less clutter

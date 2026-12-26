@@ -1,22 +1,20 @@
 ---
 id: "FEAT.587"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"test": "item_notes_smoke: key uses and herb names show on item card/tooltip from data/items/item_notes.json, spell words named in Log from data/spells/spells.json, core.txt cleaned"}
 topic_plan: "self"
 fast_check: "tests/item_notes_smoke.gd"
 deep_check: "tests/item_stats_smoke.gd"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "4eeb7d41b9a2", "verdict": "land", "check": ["item_notes_smoke", "item_stats_smoke", "test_spell_table.py"], "source": "storage/small-fixes-1225/review-587.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "feat/587-reading-aids-1225@4eeb7d41b9a202efa32839cc7ab14268c3f85c4a"
-worktree: "mume3d-reading-aids-587"
-stage_note: "package nq0949"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-reading-aids-587", "branch": "feat/587-reading-aids-1225@4eeb7d41b9a202efa32839cc7ab14268c3f85c4a", "started": "2026-12-26T08:25:50Z"}
+landed: "da0282981e3b 2026-12-26"
+landed_work: "4eeb7d41b9a2"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "4eeb7d41b9a2", "verdict": "land", "check": ["item_notes_smoke", "item_stats_smoke", "test_spell_table.py"], "source": "storage/small-fixes-1225/review-587.md", "topic": {}, "recorded_by": "unregistered", "landed": "da0282981e3b 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FEAT.587 — Reading aids move from the core template into the game: key uses and herb names on the item card, spell words named in the Log

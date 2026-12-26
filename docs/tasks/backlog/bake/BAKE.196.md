@@ -1,21 +1,22 @@
 ---
 id: "BAKE.196"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake worker"
+owner: "unassigned"
 verification: {"test": "space_shell_smoke green three times on a loaded machine and red with a planted stall"}
 topic_plan: "self"
 fast_check: "tests/space_shell_smoke.gd"
 deep_check: "the runs on the rented machine"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "baking"
-branch: "perf/bake-196-1225@79014fe218"
-worktree: "mume3d-bake-196"
-stage_note: "package nq0949"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-196", "branch": "perf/bake-196-1225@79014fe218", "started": "2026-12-26T08:39:32Z"}
+landed: "79014fe218e9 2026-12-26"
+landed_work: "79014fe218e9"
+proven: "91837364094d 2026-12-26 test_tools_conventions.py"
+proof_landing: "79014fe218e9 2026-12-26"
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # BAKE.196 — space_shell_smoke goes red on a busy machine: "The window settled" waits by the clock or a frame count, not for the thing itself
