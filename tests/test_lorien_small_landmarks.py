@@ -18,6 +18,7 @@ WORLD = small.ROOT / "data/world"
 OUT = small.ROOT / "assets/house_parts/small_towns"
 LEVELS = ("", "_LOD1", "_LOD2")
 BAKED = (WORLD / "frame_land.bin").is_file()
+TALAN_FOOT = "22009"
 
 
 @functools.lru_cache(maxsize=1)
@@ -25,9 +26,9 @@ def baked():
     return small.load_lorien_data(WORLD)
 
 
-@functools.lru_cache(maxsize=6)
-def parts_of(lod, great=False):
-    return [(name, part) for name, part in small.build_parts(baked(), lod, great) if part.indices]
+@functools.lru_cache(maxsize=3)
+def parts_of(lod):
+    return [(name, part) for name, part in small.build_parts(baked(), lod) if part.indices]
 
 
 @functools.lru_cache(maxsize=3)
@@ -35,9 +36,9 @@ def land_of(lod):
     return small.land_of(baked(), lod)
 
 
-@functools.lru_cache(maxsize=2)
-def trees_of(great=False):
-    return small.trees_of(baked(), land_of(0), great)
+@functools.lru_cache(maxsize=1)
+def trees_of():
+    return small.trees_of(baked(), land_of(0))
 
 
 def triangles(builder):
@@ -169,9 +170,13 @@ class LorienMiniatureLandmarks(unittest.TestCase):
         grove = {tuple(np.round(plan.place(row[0], row[1]), 6)) for row in city["grove"]}
         self.assertTrue({tuple(np.round(tree.spot, 6)) for tree in trees if not tree.great} <= grove)
         tall = {tuple(np.round(tree.spot, 6)): tree.top - tree.floor for tree in trees}
-        for spot, size in great.items():
-            self.assertAlmostEqual(tall[spot] / size, tall[next(iter(great))] / great[next(iter(great))])
-        self.assertAlmostEqual(max(tree.top for tree in trees), small.FULL_TOP)
+        with_stair = {tuple(np.round(plan.place(*row["at"]), 6)) for row in city["trees"] if row["stair"]}
+        self.assertEqual(len(with_stair), 1)
+        shares = [tall[spot] / size for spot, size in great.items() if spot not in with_stair]
+        np.testing.assert_allclose(shares, shares[0])
+        tallest = max(trees, key=lambda tree: tree.top)
+        self.assertEqual({tuple(np.round(tallest.spot, 6))}, with_stair)
+        self.assertGreater(tall[tuple(np.round(tallest.spot, 6))], 1.2 * max(tree.top - tree.floor for tree in trees if tree is not tallest))
         for lod in (0, 1, 2):
             drawn = {name: standing(part) for name, part in parts_of(lod)}
             for tree in trees:
@@ -206,51 +211,48 @@ class LorienMiniatureLandmarks(unittest.TestCase):
 
     @unittest.skipUnless(BAKED, "no baked frame land")
     def test_crowns_are_ragged_tiers_with_gaps_light_above_and_dark_below(self):
-        for great in (False, True):
-            for lod in (0, 1):
-                drawn = dict(parts_of(lod, great))
-                shapes = []
-                for tree in trees_of(great):
-                    crown = drawn["crown:" + tree.name]
-                    tris, tones = standing(crown), np.asarray(crown.cols, float)[:, :3][np.asarray(crown.indices).reshape(-1, 3)].mean(axis=(1, 2))
-                    normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
-                    lifted = normals[:, 1] / np.linalg.norm(normals, axis=1)
-                    self.assertGreater(tones[lifted > 0.3].mean(), 1.3 * tones[lifted < -0.3].mean(), (lod, tree.name))
-                    middle = np.array([tree.spot[0], 0.0, tree.spot[1]])
-                    reach = np.hypot(*(tris - middle)[:, :, (0, 2)].reshape(-1, 2).T).max()
-                    layers, open_air, tall = [], [], tree.top - tris[:, :, 1].min()
-                    for x, z in np.random.default_rng(3).uniform(-reach, reach, (400, 2)) + tree.spot:
-                        corners = tris[:, :, (0, 2)] - (x, z)
-                        cross = [corners[:, k, 0] * corners[:, (k + 1) % 3, 1] - corners[:, k, 1] * corners[:, (k + 1) % 3, 0] for k in range(3)]
-                        total = sum(cross)
-                        hit = (np.all(np.array(cross) > 0, axis=0) | np.all(np.array(cross) < 0, axis=0)) & (np.abs(total) > 1e-9)
-                        if not hit.any():
-                            continue
-                        heights = sum(np.array(cross[k])[hit] * tris[hit, (k + 2) % 3, 1] for k in range(3)) / total[hit]
-                        order = np.argsort(heights)
-                        heights, up = heights[order], lifted[hit][order] > 0
-                        gaps = [high - low for low, high, under, over in zip(heights, heights[1:], up, up[1:], strict=False) if under and not over]
-                        layers.append(1 + sum(gap > 0.03 * tall for gap in gaps))
-                        open_air.append(sum(gaps) / tall)
-                    self.assertGreater(np.mean(layers), 1.3, (lod, tree.name))
-                    self.assertGreater(np.mean(open_air), 0.08, (lod, tree.name))
-                    turns = np.arctan2(tris[:, :, 2] - tree.spot[1], tris[:, :, 0] - tree.spot[0]).ravel()
-                    far = np.hypot(tris[:, :, 0] - tree.spot[0], tris[:, :, 2] - tree.spot[1]).ravel()
-                    sector = ((turns + np.pi) / (2 * np.pi) * 12).astype(int) % 12
-                    rim = np.array([far[sector == k].max() if (sector == k).any() else 0.0 for k in range(12)])
-                    self.assertGreater(rim.max() - rim.min(), 0.2 * rim.mean(), (lod, tree.name))
-                    shapes.append(tuple(np.round(rim / rim.mean(), 2)))
-                self.assertEqual(len(set(shapes)), len(shapes))
+        for lod in (0, 1):
+            drawn = dict(parts_of(lod))
+            shapes = []
+            for tree in trees_of():
+                crown = drawn["crown:" + tree.name]
+                tris, tones = standing(crown), np.asarray(crown.cols, float)[:, :3][np.asarray(crown.indices).reshape(-1, 3)].mean(axis=(1, 2))
+                normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+                lifted = normals[:, 1] / np.linalg.norm(normals, axis=1)
+                self.assertGreater(tones[lifted > 0.3].mean(), 1.3 * tones[lifted < -0.3].mean(), (lod, tree.name))
+                middle = np.array([tree.spot[0], 0.0, tree.spot[1]])
+                reach = np.hypot(*(tris - middle)[:, :, (0, 2)].reshape(-1, 2).T).max()
+                layers, open_air, tall = [], [], tree.top - tris[:, :, 1].min()
+                for x, z in np.random.default_rng(3).uniform(-reach, reach, (400, 2)) + tree.spot:
+                    corners = tris[:, :, (0, 2)] - (x, z)
+                    cross = [corners[:, k, 0] * corners[:, (k + 1) % 3, 1] - corners[:, k, 1] * corners[:, (k + 1) % 3, 0] for k in range(3)]
+                    total = sum(cross)
+                    hit = (np.all(np.array(cross) > 0, axis=0) | np.all(np.array(cross) < 0, axis=0)) & (np.abs(total) > 1e-9)
+                    if not hit.any():
+                        continue
+                    heights = sum(np.array(cross[k])[hit] * tris[hit, (k + 2) % 3, 1] for k in range(3)) / total[hit]
+                    order = np.argsort(heights)
+                    heights, up = heights[order], lifted[hit][order] > 0
+                    gaps = [high - low for low, high, under, over in zip(heights, heights[1:], up, up[1:], strict=False) if under and not over]
+                    layers.append(1 + sum(gap > 0.03 * tall for gap in gaps))
+                    open_air.append(sum(gaps) / tall)
+                self.assertGreater(np.mean(layers), 1.3, (lod, tree.name))
+                self.assertGreater(np.mean(open_air), 0.08, (lod, tree.name))
+                turns = np.arctan2(tris[:, :, 2] - tree.spot[1], tris[:, :, 0] - tree.spot[0]).ravel()
+                far = np.hypot(tris[:, :, 0] - tree.spot[0], tris[:, :, 2] - tree.spot[1]).ravel()
+                sector = ((turns + np.pi) / (2 * np.pi) * 12).astype(int) % 12
+                rim = np.array([far[sector == k].max() if (sector == k).any() else 0.0 for k in range(12)])
+                self.assertGreater(rim.max() - rim.min(), 0.2 * rim.mean(), (lod, tree.name))
+                shapes.append(tuple(np.round(rim / rim.mean(), 2)))
+            self.assertEqual(len(set(shapes)), len(shapes))
 
     @unittest.skipUnless(BAKED, "no baked frame land")
     def test_flets_hang_where_the_city_has_them(self):
         data = baked()
         design = json.loads((small.ROOT / small.FRAMES).read_text())["flets"]
-        own = {rid for rid, row in design.items() if row["frame"] == "space:lorien"}
-        self.assertEqual({f["room"] for tree in trees_of() for f in tree.flets}, own)
-        self.assertEqual({f["room"] for tree in trees_of(True) for f in tree.flets}, set(design))
+        self.assertEqual(sorted(f["room"] for tree in trees_of() for f in tree.flets), sorted(design))
         document, _tris, _normals, _colours = installed("")
-        self.assertEqual(set(document["asset"]["extras"]["flets"]), own)
+        self.assertEqual(document["asset"]["extras"]["flets"], sorted(design))
         high = data["city"]["stair"]["high"]
         for tree in trees_of():
             for f in tree.flets:
@@ -278,6 +280,32 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                         x, z = data["plan"].place(*f["at"])
                         over = tris[(np.abs(tris[:, :, 0].mean(axis=1) - x) < 0.35) & (np.abs(tris[:, :, 2].mean(axis=1) - z) < 0.35)]
                         self.assertTrue(len(over), (lod, f["room"]))
+
+    @unittest.skipUnless(BAKED, "no baked frame land")
+    def test_the_great_talan_hangs_round_the_tallest_tree_and_its_hall_on_it(self):
+        data = baked()
+        design = json.loads((small.ROOT / small.FRAMES).read_text())["flets"]
+        talan = {rid for rid, row in design.items() if row["frame"] == "space:on-a-great-talan"}
+        self.assertEqual(len(talan), 9)
+        tallest = max(trees_of(), key=lambda tree: tree.top)
+        self.assertLess(np.linalg.norm(tallest.spot - data["rooms"][TALAN_FOOT]["spot"]), small.CELL * data["scale"])
+        holders = [tree for tree in trees_of() if any(f["room"] in talan for f in tree.flets)]
+        self.assertEqual({f["room"] for tree in holders for f in tree.flets if f["talan"]}, talan)
+        self.assertGreater(sum(f["talan"] for f in tallest.flets), 4)
+        self.assertEqual([f["room"] for f in tallest.flets if f["stands"]], [rid for rid in design if design[rid].get("stands") == "hall-celeborn"])
+        for lod in (0, 1):
+            tris = np.concatenate([standing(dict(parts_of(lod))["flets:" + tree.name]) for tree in holders])
+            flat = tris[np.ptp(tris[:, :, 1], axis=1) < 1e-6]
+            levels = set()
+            for f in (f for tree in holders for f in tree.flets if f["talan"]):
+                x, z = data["plan"].place(*f["at"])
+                near = flat[np.hypot(flat[:, :, 0] - x, flat[:, :, 2] - z).max(axis=1) < 9.6 * data["scale"]]
+                self.assertTrue(len(near), (lod, f["room"]))
+                levels.add(f["storey"])
+                over = tris[np.hypot(tris[:, :, 0] - x, tris[:, :, 2] - z).max(axis=1) < 7.5 * data["scale"]]
+                if design[f["room"]].get("stands") == "hall-celeborn":
+                    self.assertGreater(over[:, :, 1].max(), near[:, :, 1].max() + 5.0 * tallest.upright, lod)
+            self.assertEqual(len(levels), 2)
 
     @unittest.skipUnless(BAKED, "no baked frame land")
     def test_stair_winds_up_the_trunk_to_the_first_flet(self):
@@ -355,6 +383,27 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                     self.assertLess((shown & (back > front + 0.004)).sum() / shown.sum(), 0.001, (lod, turn, tilt))
 
     @unittest.skipUnless(BAKED, "no baked frame land")
+    def test_no_view_from_below_looks_into_an_open_surface(self):
+        for lod in (0, 1):
+            held = [(name, standing(part)) for name, part in parts_of(lod) if name not in ("land", "path")]
+            tris = np.concatenate([part for _, part in held])
+            trunk = np.concatenate([np.full(len(part), name.startswith("trunk")) for name, part in held])
+            for tilt in (-0.08, -0.3, -0.7):
+                for turn in np.arange(5) * math.tau / 5 + 0.1:
+                    right, up, towards = view_from(turn, tilt)
+                    front, _, _ = seen(tris, (right, up, towards), 0.03)
+                    inside, _, owner = seen(tris[:, ::-1], (right, up, towards), 0.03)
+                    rows, columns = np.nonzero((inside > front + 0.004) & ~trunk[owner])
+                    spots = np.outer((rows + 0.5) * 0.03 - 9.0, right) + np.outer((columns + 0.5) * 0.03 - 8.0, up) + inside[rows, columns][:, None] * towards
+                    free = sum(all(max(abs(p[0]), abs(p[2])) > 5.3 or p[1] > land_of(lod).height(p[0], p[2]) + 0.01 for p in (spot + far * towards for far in (0.0, 0.08, 0.16, 0.25))) for spot in spots)
+                    self.assertLess(free / np.isfinite(front).sum(), 0.001, (lod, tilt, turn))
+
+    @unittest.skipUnless(BAKED, "no baked frame land")
+    def test_no_two_faces_lie_in_one_plane_over_each_other(self):
+        for lod in range(3):
+            self.assertEqual(coplanar_overlaps(np.concatenate([standing(part) for _, part in parts_of(lod)])), [], lod)
+
+    @unittest.skipUnless(BAKED, "no baked frame land")
     def test_leaves_do_not_hide_the_city(self):
         for lod in range(3):
             held = [(name, standing(part)) for name, part in parts_of(lod)]
@@ -389,17 +438,6 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                 self.assertEqual(files[0].read_bytes(), files[1].read_bytes())
                 _document, tris, _normals, _colours = installed(suffix)
                 np.testing.assert_allclose(standing(fresh), tris, atol=1e-5, err_msg=suffix)
-
-    @unittest.skipUnless(BAKED, "no baked frame land")
-    def test_the_great_mallorn_is_a_trial_that_keeps_the_limits(self):
-        for lod, limit in enumerate((small.LOD0_LIMIT, small.LOD1_LIMIT, small.LOD2_LIMIT)):
-            self.assertLessEqual(sum(part.tri_count() for _, part in parts_of(lod, True)), limit)
-        stands = {tree.name: tree for tree in trees_of(True)}
-        for tree in trees_of():
-            if tree.stair:
-                self.assertGreater(stands[tree.name].top, tree.top)
-            else:
-                self.assertAlmostEqual(stands[tree.name].top, tree.top)
 
 
 if __name__ == "__main__":

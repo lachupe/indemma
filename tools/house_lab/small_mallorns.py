@@ -19,7 +19,6 @@ FAR_TIERS = ((0.12, 0.60, 0.94), (0.56, 1.0, 0.94))
 DECK_HALF, DECK_CUT, DECK_THICK = 7.9, 3.0, 0.55
 ARMS = ((10.6, 4.2, -5.2), (4.2, 10.6, -5.8))
 RAIL_TALL = {"low": 1.35, "chain": 1.25, "screen": 2.6}
-LANDING = 6.4
 LEAF_TOP, LEAF_MID, LEAF_RIM, LEAF_UNDER = 1.10, 1.0, 0.88, 0.58
 SILVER = np.array([0.74, 0.76, 0.73])
 LIMB = np.array([0.66, 0.67, 0.63])
@@ -260,10 +259,14 @@ def octagon(half: float, cut: float) -> list[tuple[float, float]]:
 
 
 def slab(builder, ring: list[np.ndarray], thick: float, level: int) -> None:
-    low = [p - (0.0, thick, 0.0) for p in ring]
     builder.add_fan(ring[::-1], DECK)
-    if level == 0:
-        builder.add_fan(low, DECK_UNDER)
+    if level:
+        heart = sum(ring) / len(ring) - (0.0, thick * 1.6, 0.0)
+        for k in range(len(ring)):
+            builder.add_tri(ring[k], ring[(k + 1) % len(ring)], heart, FASCIA, FASCIA, DECK_UNDER)
+        return
+    low = [p - (0.0, thick, 0.0) for p in ring]
+    builder.add_fan(low, DECK_UNDER)
     for k in range(len(ring)):
         n = (k + 1) % len(ring)
         builder.add_fan([low[n], low[k], ring[k], ring[n]], FASCIA)
@@ -278,11 +281,12 @@ def railing(builder, ring: list[np.ndarray], closed: list[bool], kind: str, tall
     for k, shut in enumerate(closed):
         if not shut:
             continue
+        high = tall + 0.002 * (k % 2)
         a, b = inner[k], inner[(k + 1) % len(ring)]
         marks = [a, (a + b) / 2, b]
         for p, q in pairwise(marks):
             sag = np.array([0.0, tall * (0.22 if kind == "chain" else 0.0), 0.0])
-            path = [p + (0.0, tall, 0.0), (p + q) / 2 + (0.0, tall, 0.0) - sag, q + (0.0, tall, 0.0)] if kind == "chain" else [p + (0.0, tall, 0.0), q + (0.0, tall, 0.0)]
+            path = [p + (0.0, high, 0.0), (p + q) / 2 + (0.0, high, 0.0) - sag, q + (0.0, high, 0.0)] if kind == "chain" else [p + (0.0, high, 0.0), q + (0.0, high, 0.0)]
             limb(builder, path, [thin * 0.7] * len(path), 3, line, rng)
         for spot in marks:
             key = tuple(np.round(spot, 5))
@@ -310,14 +314,6 @@ def flet(builder, tree: Tree, plan, row: dict, high: float, joined: list, level:
             open_sides = {1: (1, 0), 3: (0, 1), 5: (-1, 0), 7: (0, -1)}
             closed = [k not in open_sides or open_sides[k] not in joined for k in range(8)]
             railing(builder, ring, closed, rail, RAIL_TALL[rail] * tree.upright, 0.17 * scale)
-    return ring
-
-
-def landing(builder, tree: Tree, high: float, level: int) -> list[np.ndarray]:
-    ring = [tree.at(x, high, z) for x, z in octagon(LANDING, LANDING * (1.0 - math.tan(math.pi / 8)))]
-    slab(builder, ring, DECK_THICK * tree.upright, level)
-    if level == 0:
-        railing(builder, ring, [k != 0 for k in range(8)], "low", RAIL_TALL["low"] * tree.upright, 0.17 * tree.wide)
     return ring
 
 

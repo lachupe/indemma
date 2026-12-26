@@ -29,7 +29,7 @@ SECTIONS = (
 SPACING = (0.205, 0.52)
 FAR_STATIONS, STRAIGHT_SHARE = 9, 0.12
 HILL_RINGS = (((0.86, 62), (0.68, 44), (0.50, 32), (0.32, 20), (0.15, 9)), ((0.74, 24), (0.42, 12)), ())
-OUTER_RINGS = ((62, 48), (24, 16), (0, 8))
+OUTER_RINGS = ((32, 48), (24, 16), (0, 8))
 
 
 class Plan:

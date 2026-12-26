@@ -247,7 +247,7 @@ class MeshBuilder:
         for i in range(1, len(corners) - 1):
             self.add_tri(corners[0], corners[i], corners[i + 1], colour)
 
-    def add_box(self, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, wall_col: np.ndarray, top_col: np.ndarray | None = None) -> None:
+    def add_box(self, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, wall_col: np.ndarray, top_col: np.ndarray | None = None, under: bool = False) -> None:
         tc = wall_col if top_col is None else top_col
         p000 = np.array([x0, y0, z0])
         p100 = np.array([x1, y0, z0])
@@ -262,8 +262,10 @@ class MeshBuilder:
         self.add_fan([p100, p000, p010, p110], wall_col)
         self.add_fan([p000, p001, p011, p010], wall_col)
         self.add_fan([p101, p100, p110, p111], wall_col)
+        if under:
+            self.add_fan([p000, p100, p101, p001], wall_col)
 
-    def add_prism(self, cx: float, cz: float, y0: float, y1: float, r0: float, r1: float, sides: int, col: np.ndarray, cap_top: bool = True) -> None:
+    def add_prism(self, cx: float, cz: float, y0: float, y1: float, r0: float, r1: float, sides: int, col: np.ndarray, cap_top: bool = True, under: bool = False) -> None:
         bot = [np.array([cx + r0 * math.cos(2.0 * math.pi * k / sides), y0, cz + r0 * math.sin(2.0 * math.pi * k / sides)]) for k in range(sides)]
         top = [np.array([cx + r1 * math.cos(2.0 * math.pi * k / sides), y1, cz + r1 * math.sin(2.0 * math.pi * k / sides)]) for k in range(sides)]
         for k in range(sides):
@@ -271,6 +273,8 @@ class MeshBuilder:
             self.add_fan([bot[kn], bot[k], top[k], top[kn]], col)
         if cap_top and r1 > 1e-4:
             self.add_fan(list(reversed(top)), col)
+        if under:
+            self.add_fan(bot, col)
 
     def tri_count(self) -> int:
         return len(self.indices) // 3
@@ -475,6 +479,8 @@ def add_bridge(builder: MeshBuilder, lod: int) -> None:
             side = [np.array([x, bottom0, z0]), np.array([x, y0, z0]),
                     np.array([x, y1, z1]), np.array([x, bottom1, z1])]
             builder.add_fan(side if x > 0 else side[::-1], BRIDGE_WHITE * .91)
+        builder.add_fan([np.array([-.56, bottom0, z0]), np.array([.56, bottom0, z0]),
+                         np.array([.56, bottom1, z1]), np.array([-.56, bottom1, z1])], BRIDGE_WHITE * .8)
     for z, h in (curve[0], curve[-1]):
         face = [np.array([-.56, 0.0, z]), np.array([.56, 0.0, z]),
                 np.array([.56, h, z]), np.array([-.56, h, z])]
@@ -492,11 +498,11 @@ def add_guard_side(builder: MeshBuilder, rect, side: str, kind: str, floor: floa
     inner = line + (.035 if side in ("north", "west") else -.035)
     a, b = sorted((line, inner))
 
-    def box(lo, hi, bottom, top, colour):
+    def box(lo, hi, bottom, top, colour, under=False):
         if horizontal:
-            builder.add_box(lo, bottom, a, hi, top, b, colour)
+            builder.add_box(lo, bottom, a, hi, top, b, colour, under=under)
         else:
-            builder.add_box(a, bottom, lo, b, top, hi, colour)
+            builder.add_box(a, bottom, lo, b, top, hi, colour, under=under)
 
     if kind == "lorien_screen":
         top = floor + guards.HIGH * vertical
@@ -511,11 +517,11 @@ def add_guard_side(builder: MeshBuilder, rect, side: str, kind: str, floor: floa
             box(p, q, floor, slit_low, GUARD_WOOD * .93)
             box(p, centre - half, slit_low, slit_high, GUARD_WOOD)
             box(centre + half, q, slit_low, slit_high, GUARD_WOOD)
-            box(p, q, slit_high, top, GUARD_WOOD * 1.04)
+            box(p, q, slit_high, top, GUARD_WOOD * 1.04, True)
     else:
         top = floor + vertical
         box(low, high, floor, floor + .025, GUARD_WOOD * .9)
-        box(low, high, top - .025, top, GUARD_WOOD)
+        box(low, high, top - .025, top, GUARD_WOOD, True)
         count = 5 if lod == 0 else 3
         for mid in np.linspace(low + .015, high - .015, count):
             box(mid - .012, mid + .012, floor + .025, top - .025, GUARD_WOOD)
@@ -551,12 +557,13 @@ def add_gate_crown(builder: MeshBuilder, geometry: dict, lod: int) -> None:
             panel(a, mid - span, low, high)
             panel(mid + span, b, low, high)
             panel(a, b, high, eave_low)
+        builder.add_prism(0.0, GATE_Z, low, high, wall_r * .97, wall_r * .97, sides, GUARD_WOOD * .45, cap_top=False)
     else:
         builder.add_prism(0.0, GATE_Z, body_low, eave_low, wall_r, wall_r, sides, GUARD_WOOD, cap_top=False)
     eave_colour = srgb_hex(eave["colour"])
     eave_top = floor + (eave["origin"][1] + eave["size"][1] / 2) * v
     first_radius = dome[0]["points"][0][0] * scale
-    builder.add_prism(0.0, GATE_Z, eave_low, eave_top, first_radius, first_radius, sides, eave_colour, cap_top=False)
+    builder.add_prism(0.0, GATE_Z, eave_low, eave_top, first_radius, first_radius, sides, eave_colour, cap_top=False, under=True)
     tiers = dome if lod < 2 else [dome[0], dome[-1]]
     for i, tier in enumerate(tiers):
         end = dome[-1] if lod == 2 and i else tier
@@ -587,7 +594,7 @@ def add_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
     x1, z1 = max(r[2] for r in rects), max(r[3] for r in rects)
     builder.add_box(-.78, 0.0, 3.60, -GATE_HALF, floor - .08, 3.96, BRIDGE_WHITE)
     builder.add_box(GATE_HALF, 0.0, 3.60, .78, floor - .08, 3.96, BRIDGE_WHITE)
-    builder.add_box(x0, floor - .08, z0, x1, floor, z1, GUARD_WOOD * .9, GUARD_WOOD)
+    builder.add_box(x0, floor - .08, z0, x1, floor, z1, GUARD_WOOD * .9, GUARD_WOOD, under=True)
     if lod < 2:
         for p in geometry["platforms"]:
             for side, kind in p["sides"].items():
@@ -596,7 +603,7 @@ def add_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
             for z in (GATE_Z - .22, GATE_Z + .22):
                 builder.add_box(x - .035, floor, z - .035, x + .035, geometry["tower_floor"] - .04, z + .035, GUARD_WOOD)
         builder.add_prism(0.0, GATE_Z, geometry["tower_floor"] - .04, geometry["tower_floor"],
-                          geometry["horizontal"] * 8.0, geometry["horizontal"] * 8.0, 8, GUARD_WOOD, cap_top=True)
+                          geometry["horizontal"] * 8.0, geometry["horizontal"] * 8.0, 8, GUARD_WOOD, under=True)
     add_gate_crown(builder, geometry, lod)
 
 
@@ -676,7 +683,7 @@ def add_path(builder: MeshBuilder, data: dict, land: rampart.Terrain, lod: int) 
             builder.add_fan([a[1], b[1], b[0], a[0]] if np.cross(b[1] - a[1], b[0] - a[1])[1] > 0 else [a[0], b[0], b[1], a[1]], tone)
 
 
-def trees_of(data: dict, land: rampart.Terrain, great: bool) -> list[mallorns.Tree]:
+def trees_of(data: dict, land: rampart.Terrain) -> list[mallorns.Tree]:
     city, plan, wide = data["city"], data["plan"], data["scale"]
     stands = []
     for row in city["trees"]:
@@ -684,13 +691,13 @@ def trees_of(data: dict, land: rampart.Terrain, great: bool) -> list[mallorns.Tr
         stands.append((spot, ground_height(data, *spot), row["size"], row))
     upright = min((FULL_TOP - floor) / (mallorns.TALL * size) for _, floor, size, _ in stands)
     clear = [p["box"] for p in gate_geometry(data)["platforms"]]
-    rows = [("mallorn-%d" % i, spot, floor, size * (GREAT_GROWN if great and row["stair"] else 1.0), True, row) for i, (spot, floor, size, row) in enumerate(stands)]
+    rows = [("mallorn-%d" % i, spot, floor, size * (GREAT_GROWN if row["stair"] else 1.0), True, row) for i, (spot, floor, size, row) in enumerate(stands)]
     for i, (x, z, _low, _turn, size) in enumerate(row for row in city["grove"] if plan_inside(plan, row)):
         spot = plan.place(x, z)
         rows.append(("grove-%d" % i, spot, ground_height(data, *spot), size, False, {"at": [x, z], "stair": False}))
     out = []
     for name, spot, floor, size, big, row in rows:
-        held = [f for f in data["flets"] if math.dist(f["trunk"], row["at"]) < 1.0 and (great or not f["talan"])]
+        held = [f for f in data["flets"] if math.dist(f["trunk"], row["at"]) < 1.0]
         low = mallorns.CROWN_OVER_UPPER if any(f["storey"] for f in held) else mallorns.CROWN_FROM
         reach = mallorns.BOLE[0][1] * size * wide * 1.3
         foot = min(land.height(spot[0] + reach * math.cos(t), spot[1] + reach * math.sin(t)) for t in np.linspace(0.0, math.tau, 13)) - 0.03
@@ -728,8 +735,6 @@ def add_flets(builder: MeshBuilder, data: dict, tree: mallorns.Tree, lod: int) -
         out = data["plan"].place(math.cos(stair_turn(data)), -math.sin(stair_turn(data))) - data["plan"].place(0.0, 0.0)
         treads = 34 if lod == 0 else 14
         mallorns.stair(builder, tree, math.atan2(out[1], out[0]), stair["steps"], stair["rise"] / tree.size, stair["turn"], 2.0, 4.7, treads)
-        if not any(f["talan"] for f in tree.flets):
-            mallorns.landing(builder, tree, stair["high"] / tree.size, lod)
 
 
 def stair_turn(data: dict) -> float:
@@ -754,7 +759,7 @@ def add_lamps(builder: MeshBuilder, data: dict, land: rampart.Terrain, lod: int)
         mallorns.lamp(builder, np.array([spot[0], land.height(*spot), spot[1]]), 0.30, 0.042, lod == 0)
 
 
-def build_parts(data: dict, lod: int, great: bool = False) -> list[tuple[str, MeshBuilder]]:
+def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
     parts: list[tuple[str, MeshBuilder]] = []
 
     def part(name: str) -> MeshBuilder:
@@ -770,7 +775,7 @@ def build_parts(data: dict, lod: int, great: bool = False) -> list[tuple[str, Me
         add_gate_posts(part("gate-posts"), data, land, lod)
         add_path(part("path"), data, land, lod)
         add_lamps(part("lamps"), data, land, lod)
-    for tree in trees_of(data, land, great):
+    for tree in trees_of(data, land):
         trunk = part("trunk:" + tree.name)
         if lod == 0:
             mallorns.bole(trunk, tree, 12 if tree.great else 9, mallorns.BOLE if tree.great else mallorns.BOLE[::2])
@@ -801,8 +806,8 @@ def joined(parts: list[tuple[str, MeshBuilder]]) -> MeshBuilder:
     return whole
 
 
-def build_lod(data: dict, lod: int, great: bool = False) -> MeshBuilder:
-    return joined(build_parts(data, lod, great))
+def build_lod(data: dict, lod: int) -> MeshBuilder:
+    return joined(build_parts(data, lod))
 
 
 def check_existing(out_dir: Path) -> int:
@@ -828,15 +833,12 @@ def main() -> int:
     ap.add_argument("--world", default="data/world")
     ap.add_argument("--out", default="assets/house_parts/small_towns")
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--great-mallorn", action="store_true", help="draw the great mallorn with its talan; needs an --out of its own")
     args = ap.parse_args()
 
     out_dir = Path(args.out)
     if not out_dir.is_absolute():
         out_dir = ROOT / out_dir
 
-    if args.great_mallorn and out_dir.resolve() == (ROOT / "assets/house_parts/small_towns").resolve():
-        ap.error("--great-mallorn is a trial: give it an --out outside the installed models")
     if args.check:
         return check_existing(out_dir)
 
@@ -846,14 +848,14 @@ def main() -> int:
 
     data = load_lorien_data(world_dir)
     fp = input_fingerprint()
-    trees = trees_of(data, land_of(data, 0), args.great_mallorn)
-    extras = {"lorien_small_fingerprint": fp + ("-great-mallorn" if args.great_mallorn else ""), "trees": len(trees),
+    trees = trees_of(data, land_of(data, 0))
+    extras = {"lorien_small_fingerprint": fp, "trees": len(trees),
               "flets": sorted(f["room"] for tree in trees for f in tree.flets),
               "gate_platforms": sorted(p["room"] for p in data["gate"]["platforms"]),
               "gate_tower": data["gate"]["tower"]}
-    r0 = write_glb(out_dir / "lorien.glb", build_lod(data, 0, args.great_mallorn), extras)
-    r1 = write_glb(out_dir / "lorien_LOD1.glb", build_lod(data, 1, args.great_mallorn), extras)
-    r2 = write_glb(out_dir / "lorien_LOD2.glb", build_lod(data, 2, args.great_mallorn), extras)
+    r0 = write_glb(out_dir / "lorien.glb", build_lod(data, 0), extras)
+    r1 = write_glb(out_dir / "lorien_LOD1.glb", build_lod(data, 1), extras)
+    r2 = write_glb(out_dir / "lorien_LOD2.glb", build_lod(data, 2), extras)
     print(
         f"lorien (trees={len(trees)}, flets={len(extras['flets'])}): "
         f"LOD0={r0['tris']} tris, LOD1={r1['tris']} tris, LOD2={r2['tris']} tris, "
