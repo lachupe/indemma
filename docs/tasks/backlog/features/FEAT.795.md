@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Testing track"
 verification: {"scenario": "Both tools/play_server.py check trading and tools/play_server.py check news pass end-to-end on the stand-in with 0 errors."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "tools/play_server.py check trading and tools/play_server.py check news on the stand-in"
 track: "Testing track"
+implementers: ["Testing track"]
+stage: "in-progress"
+branch: "feat/795-play-test-plans"
+worktree: "mume3d-feat-795"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-795", "branch": "feat/795-play-test-plans", "started": "2026-12-26T07:54:51Z"}
 ---
 
 # FEAT.795 — Add repeatable stand-in play test plans for Trading (Inn, Trophies, Shop, Guild) and News
