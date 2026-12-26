@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from bake.inputs import hand_layers
 from bake.shared import channel, map_seed
 from bake.sockets.curtain_walls import ring_edges
 from tools.blender import glb_share_picture
@@ -19,7 +20,6 @@ from tools.house_lab.havens_small import MeshBuilder, anchor_val, srgb_hex
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/house_parts/small_towns"
 WORLD = ROOT / "data/world"
-GEMS = ROOT / "data/overlays/gems_hand.json"
 KIT = ROOT / "data/house_kit"
 MAP = ROOT / "data/map"
 PIECES = ROOT / "data/props/imported_pieces.json"
@@ -44,7 +44,7 @@ LOD_LIMITS = (19500, 4900, 440)
 
 
 def gem_row() -> dict:
-    return next(row for row in json.loads(GEMS.read_text())["gems"] if row["id"] == "gem.tharbad")
+    return next(row for row in hand_layers.gems() if row["id"] == "gem.tharbad")
 
 
 def street_buildings(rooms: dict) -> list[dict]:
@@ -86,7 +86,7 @@ def river_buildings(rooms: dict) -> list[dict]:
     pieces = json.loads(PIECES.read_text())["pieces"]
     seed = {room.key: room for room in map_seed.read_cached(MAP).rooms}
     buildings = []
-    for row in json.loads(GEMS.read_text())["gems"]:
+    for row in hand_layers.gems():
         piece = row.get("piece", "")
         if piece not in ("tharbad_river_wide_front", "tharbad_river_narrow_front"):
             continue

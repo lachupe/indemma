@@ -17,7 +17,7 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake.inputs import ring_course
+from bake.inputs import hand_layers, ring_course
 from bake.shared import grid
 from tools.house_lab.bree_dome import dome_grid
 
@@ -99,11 +99,10 @@ def anchor_shade(anchor: str) -> float:
 
 
 def load_bree_gem() -> dict:
-    doc = json.loads((ROOT / "data/overlays/gems_hand.json").read_text(encoding="utf-8"))
-    for row in doc.get("gems", []):
+    for row in hand_layers.gems():
         if row.get("id") == "gem.bree":
             return row
-    raise ValueError("gem.bree not found in data/overlays/gems_hand.json")
+    raise ValueError("gem.bree not found in the gem layer")
 
 
 def input_fingerprint(grow: float) -> str:

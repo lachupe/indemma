@@ -4,7 +4,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from bake.inputs.hand_layers import gem_fault
+from bake.inputs import hand_layers
 from bake.sockets import socket_bed, waterway
 from tools.blender import glb_share_picture
 from tools.house_lab import tharbad_small as small
@@ -53,7 +53,7 @@ class TharbadSmall(unittest.TestCase):
 
     def test_piece_resolves_to_land_gate_offsets_and_live_water_portals(self):
         gem = self.gem
-        self.assertEqual(gem_fault(gem), "")
+        self.assertEqual(hand_layers.gem_fault(gem), "")
         keys = set(gem["rooms"]) | {gem["waterway"]["inlet"], gem["waterway"]["outlet"], *waterway.portals(gem["waterway"])}
         ids = {key: str(i + 1) for i, key in enumerate(sorted(keys))}
         ids.update({"map:" + e["key"].split()[0]: e["key"].split()[0] for e in gem["exits"]})
@@ -95,7 +95,7 @@ class TharbadSmall(unittest.TestCase):
                                     (path.name, design, part, appearance))
 
     def test_river_frontages_follow_full_size_bank_models_at_near_lods(self):
-        gems = json.loads(small.GEMS.read_text())["gems"]
+        gems = hand_layers.gems()
         expected = {row["id"] for row in gems if row.get("piece") in ("tharbad_river_wide_front", "tharbad_river_narrow_front")}
         for lod, path in enumerate(small.targets(small.OUT)):
             document, binary = glb_share_picture.read(path.read_bytes())
