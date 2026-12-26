@@ -26,7 +26,6 @@ class Near extends RefCounted:
 	var levels: Image
 
 class Given extends RefCounted:
-	var name: String = ""
 	var task: int = -1
 	var layers: Array[Image] = []
 	var near := Near.new()
@@ -468,7 +467,6 @@ func read_ahead(jobs: String, row: Dictionary) -> void:
 	if not FileAccess.file_exists(jobs.path_join("cover_%s.bin" % row["name"])):
 		return
 	ahead = Given.new()
-	ahead.name = row["name"]
 	ahead.task = WorkerThreadPool.add_task(read_given.bind(jobs, row, ahead))
 
 func finish_reading() -> void:
@@ -479,7 +477,7 @@ func given_of(jobs: String, row: Dictionary) -> Given:
 	finish_reading()
 	var given: Given = ahead
 	ahead = null
-	if given == null or given.name != row["name"]:
+	if given == null:
 		given = Given.new()
 		read_given(jobs, row, given)
 	if given.refused.is_empty():

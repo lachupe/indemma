@@ -309,12 +309,10 @@ void fragment() {
 	}
 #ifdef LAND_TONE
 	bool coloured = bake_pass == TONE_PASS_TONE || bake_pass == TONE_PASS_OWNER;
-	bool painted = coloured || bake_pass == TONE_PASS_FACTS;
-	bool grounded = painted || bake_pass == TONE_PASS_TOLD_A;
+	bool grounded = coloured || bake_pass == TONE_PASS_FACTS || bake_pass == TONE_PASS_TOLD_A;
 	bool rocks = grounded || bake_pass == TONE_PASS_CRAG;
 #else
 	const bool coloured = true;
-	const bool painted = true;
 	const bool grounded = true;
 	const bool rocks = true;
 #endif
@@ -384,7 +382,7 @@ void fragment() {
 	vec3 marsh_ground = wet;
 	color = mix(color, wet, smoothstep(0.25, 0.6, kind.g) * (1.0 - cover.hold));
 	vec3 lowland = color;
-	if (country_on && !mountain_on) {
+	if (country_on && !mountain_on && rocks) {
 		vec3 bare = stony_ground(world_xz, h, stone_grain, near.b);
 		bare = mix(bare, color, smoothstep(0.58, 0.8, near.r * 0.6 + far.r * 0.4) * 0.4);
 		color = mix(color, bare, mountain * (1.0 - 0.65 * smoothstep(0.25, 0.6, kind.r)) * (1.0 - smoothstep(0.25, 0.6, kind.g)));
