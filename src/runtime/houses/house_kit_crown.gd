@@ -3,7 +3,7 @@ extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const ROOM_CROWNS_PATH: String = "res://data/house_kit/beorn_crowns.json"
-const STONE_PATH: String = "res://data/house_kit/stone_crowns.json"
+const ROOF_CROWNS_PATH: String = "res://data/house_kit/roof_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
@@ -1073,10 +1073,12 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 	if crowns.has(anchor_id):
 		targets.append({"crown": TypedRead.dict(crowns, anchor_id), "shift": Vector3.ZERO})
 	else:
-		var stone := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(STONE_PATH)), "crowns"), anchor_id)
-		if not stone.is_empty() and roof.map_catalogue != null and roof.rooms.size() == 1 and roof.rooms[0] == anchor_id \
-				and roof.covered_cells.size() == 1 and HouseKitRoofs.fits(roof.map_catalogue.layout, anchor_id, stone):
-			targets.append({"crown": stone, "shift": Vector3.ZERO})
+		var roof_plan := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOF_CROWNS_PATH)), "crowns"), anchor_id)
+		if not roof_plan.is_empty() and roof.map_catalogue != null and roof.anchor_id == anchor_id and roof.rooms.size() == 1 and roof.rooms[0] == anchor_id \
+				and roof.cells.size() == 1 and roof.covered_cells.size() == 1 and not roof.dug_in and not roof.model_over and roof.named_model.is_empty() \
+				and TypedRead.arr(roof_plan, "rooms") == [anchor_id] and not TypedRead.arr(roof_plan, "placements").is_empty() \
+				and HouseKitRoofs.fits(roof.map_catalogue.layout, anchor_id, roof_plan):
+			targets.append({"crown": roof_plan, "shift": Vector3.ZERO})
 			return targets
 		var legacy: Dictionary = JsonFile.fixed(FORNOST_PATH)
 		var outside := TypedRead.dict(legacy, "crowns")

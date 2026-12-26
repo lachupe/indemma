@@ -7,6 +7,7 @@ import functools
 import glob
 import gzip
 import json
+import math
 import os
 import sys
 
@@ -90,10 +91,8 @@ class Baked:
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
         self.room_crowns = self.read(os.path.join(kit, "beorn_crowns.json"))["crowns"]
-        for key, plan in self.read(os.path.join(kit, "stone_crowns.json"))["crowns"].items():
-            row = edges["frames"].get(plan["frame"], {}).get("rooms", {}).get(key)
-            if row and row[2:4] == plan["size"] and row[6] == plan["tall"] and plan["placements"] and any(
-                    cluster["rooms"] == [key] and drawn(cluster) for cluster in self.clusters.values()):
+        for key, plan in self.read(os.path.join(kit, "roof_crowns.json"))["crowns"].items():
+            if room_roof_fits(key, plan, self.clusters.get(key, {}), edges["frames"]):
                 self.room_crowns[key] = plan
         self.outer = outer_rows(kit)
         self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
@@ -150,6 +149,28 @@ FAMILIES = {
 def drawn(cluster):
     capped = cluster.get("capped") or []
     return bool((cluster["roof"].get("house") or {}).get("model")) or len(capped) < len(cluster["cells"]) or not all(capped)
+
+
+def room_roof_fits(key, plan, cluster, frames):
+    roof = cluster.get("roof", {})
+    if (cluster.get("anchor") != key or cluster.get("rooms") != [key] or len(cluster.get("cells", [])) != 1
+            or any((cluster.get("capped") or [])[:1]) or roof.get("smial") or roof.get("model_over")
+            or (roof.get("house") or {}).get("model") or plan["rooms"] != [key] or not plan["placements"]):
+        return False
+    rows = frames.get(plan["frame"], {}).get("rooms", {})
+    own = rows.get(key)
+    if not own or math.dist(own[2:4], plan["size"]) >= .002 or not math.isclose(own[6], plan["tall"], rel_tol=1e-5, abs_tol=1e-5):
+        return False
+    for side, neighbour in plan.get("beside", {}).items():
+        other = rows.get(neighbour)
+        if not other:
+            return False
+        step = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}[side]
+        delta = [other[i] + other[i + 2] / 2 - own[i] - own[i + 2] / 2 for i in range(2)]
+        shared = [step[i] * (own[i + 2] + other[i + 2]) / 2 for i in range(2)]
+        if math.dist(delta, shared) >= .002:
+            return False
+    return True
 
 
 def lidded(cluster, lids):
