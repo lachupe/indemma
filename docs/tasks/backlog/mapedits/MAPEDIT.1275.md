@@ -12,6 +12,8 @@ covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ee8f748283", "verdict": "hold", "check": ["test_cover_stage.py"], "remaining": "tree count not raised", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+stage: "shots"
+stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.1275 — too few trees for the forest

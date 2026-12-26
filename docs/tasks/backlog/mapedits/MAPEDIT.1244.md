@@ -11,6 +11,8 @@ requested_at: "2026-11-26T22:01:38Z"
 landed: "0b5f16233bb8 2026-12-19"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "391b3f11f5", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "bake; pictures 17235, 3144 west", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+stage: "shots"
+stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.1244 — the door of the southern model stands like 1m in front of the house
