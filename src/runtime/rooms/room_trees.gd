@@ -22,10 +22,28 @@ const TRUNK_TURNS: Array[float] = [-0.75, -0.25, 0.75, 0.25, -0.5, 1.0, 0.0, 0.5
 static func kept_area(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return (ALOFT.data["kept_areas"] as Array).has(catalogue.field(view.id, "area", ""))
 
+static func kept_stands(view: MapRoomView, catalogue: MapCatalogue) -> Array[String]:
+	var stands := TypedRead.dict(ALOFT.data, "kept_stands")
+	var key := OverlayKeys.stable_key(catalogue, view.id)
+	var entry: Variant = stands.get(key)
+	var out: Array[String] = []
+	if entry is Array:
+		for item: Variant in (entry as Array):
+			var name := str(item)
+			if not name.is_empty():
+				out.append(name)
+	elif entry is String and not (entry as String).is_empty():
+		out.append(entry as String)
+	return out
+
 static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holes := TreeDeck.stair_holes(view)
 	if kept_area(view, catalogue):
-		MallornFlet.build(view, {"rail": ""}, holes)
+		var row: Dictionary = {"rail": ""}
+		var stands := kept_stands(view, catalogue)
+		if not stands.is_empty():
+			row["stands"] = stands
+		MallornFlet.build(view, row, holes)
 	else:
 		WoodsmanDeck.build(view, holes)
 

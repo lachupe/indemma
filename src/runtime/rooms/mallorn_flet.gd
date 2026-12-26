@@ -33,11 +33,20 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 			arms.name = "Tree"
 			arms.rotation.y = arms_turn(toward)
 			view.add_child(arms)
-	var standing := TypedRead.text(row, "stands")
-	if not standing.is_empty():
-		var hall := TreeDeck.piece(standing, TreeDeck.mesh_of(FOLDER + standing), Vector3.UP * TreeDeck.TOP)
+	var stands_val: Variant = row.get("stands", "")
+	var stand_names: Array[String] = []
+	if stands_val is Array:
+		for item: Variant in (stands_val as Array):
+			var piece_name := str(item)
+			if not piece_name.is_empty():
+				stand_names.append(piece_name)
+	elif stands_val is String and not (stands_val as String).is_empty():
+		stand_names.append(stands_val as String)
+	for i: int in stand_names.size():
+		var piece_name: String = stand_names[i]
+		var hall := TreeDeck.piece(piece_name, TreeDeck.mesh_of(FOLDER + piece_name), Vector3.UP * TreeDeck.TOP)
 		if hall != null:
-			hall.name = "Hall"
+			hall.name = "Hall" if i == 0 else "Hall%d" % i
 			view.add_child(hall)
 	var open := TreeDeck.open_sides(view)
 	var rail := TypedRead.text(row, "rail")
