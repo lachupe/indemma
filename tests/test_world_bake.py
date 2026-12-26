@@ -22,6 +22,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class WorldBake(unittest.TestCase):
+    def test_coarse_extrema_match_stable_sort_for_metadata_and_log(self):
+        import numpy as np
+        for heights in ([2.625, -1.375, 2.625, -1.375], [0.0, -0.0], [-0.0, 0.0],
+                        [3, -0.0, 0.0, 2], [-2, 0.0, -0.0, -3], [-0.0], [1.01, 2.99]):
+            with self.subTest(heights=heights):
+                flat = np.array(heights, dtype=np.float16).astype(np.float32)
+                ordered = sorted(flat.tolist())
+                expected = ordered[0], ordered[-1]
+                actual = world_bake.coarse_extrema(flat)
+                self.assertEqual([x.hex() for x in actual], [x.hex() for x in expected])
+                self.assertEqual(json.dumps([round(x, 2) for x in actual]), json.dumps([round(x, 2) for x in expected]))
+                self.assertEqual("%.1f..%.1f" % actual, "%.1f..%.1f" % expected)
+
+    def test_coarse_extrema_reject_nonfinite_heights(self):
+        import numpy as np
+        for value in (math.nan, math.inf, -math.inf):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "height.bin"):
+                world_bake.coarse_extrema(np.array([-1, value, 1], dtype=np.float32))
+
     def test_footprints_are_cleared_of_forest_and_water_not_their_own(self):
         try:
             from PIL import Image
