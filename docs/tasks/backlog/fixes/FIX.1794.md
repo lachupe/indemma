@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "words that lay trees on a water room's banks draw them on dry ground"}
+topic_plan: "self"
+fast_check: "test_desolation.py"
+deep_check: "whole-map count of water rooms naming fallen trees"
 ---
 
 # FIX.1794 — Water rooms 18606 and 22340 name fallen trees on their banks and draw none, because a water room has no cover record
