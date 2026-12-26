@@ -64,3 +64,7 @@ On fix/built-rooms-not-caves-1226 @ 3bc3b67988, CaveRule.hollow() (tools/found_g
 ## Rule and count 2026-12-26
 
 Words read. 11674 (jagged walls, shards of rock) and 37787 (rough-hewn walls, jagged rocks) are rock and stay in the shell; 11675 names no walls and is the end of 11674's passage: stays. The reading files jagged rock and masonry alike as rough_stone, so the rule also asks the description for laid stone. 12497 Hollow Cave and 100981 Storage Cave name laid blocks but are caverns named cave: they stay rock by the user's ADR 0136. A dry found run over the whole map changes exactly three records, all out of the shell: 112597 (hand row), 120746 (its words), 17176 Inside the Den (accepted place reading, walls of a broken-down mill). CaveRule.hollow() and look.hollow() now take building too.
+
+## Hand-over 2026-12-26
+
+Commit: fix/built-rooms-not-caves-1226 @ b94a929ca6fe412ee8527408053ca40cb72393ef. Landing gate green on the rented machine; dry found run: main 0 differences, branch 3. Pictures of 11674, 11675, 37787 on main (<storage>/topics/built-rooms-1226/sheet.png) show rough rock, as their words say. Next: the package's found refresh and bake, then pictures of 112597, 120746 and 17176. Left: 17176's walls are read living_rock from the word Den though its text says mill walls, so its builder draws natural rock faces. readings_places_smoke (7973) and buildings_smoke (107263) are red the same way on main.
