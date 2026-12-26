@@ -25,6 +25,9 @@ func run() -> void:
 		policy.visit(id)
 	var after := pictures(cases, false)
 	var elsewhere := pictures(cases, true)
+	for i: int in cases.size():
+		if cases[i][0] in ["1590", "1691", "11331"]:
+			print("PROBE %s %s\nPROBE before %s\nPROBE after %s\nPROBE else %s" % [cases[i][0], cases[i][2], str(before[i]), str(after[i]), str(elsewhere[i])])
 	var changed: Array[String] = []
 	var still_closed := 0
 	for i: int in cases.size():
