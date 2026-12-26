@@ -13004,7 +13004,6 @@
 			"position": {"at": [243.0, -81.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4603 one north (243,-82) to (243,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [243.0, -82.0, 0.0]}
 		},
 		"mume:9896707": {
-			"wall_kits_by_side": {"west": "bree_board"},
 			"elevation": 2.2,
 			"local": {"at": [245.75, -108.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 8 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -108.0, 0.0]},
 			"scale": 1,
@@ -13114,6 +13113,7 @@
 			"wall_kits_by_side": {"east": "fornost_house"}
 		},
 		"mume:3000869": {
+			"side_kinds": {"west": {"evidence": "FEAT.633 (117695 Shielded Balcony): \"The balcony is solidly framed with a railing, walls and a roof stretching overhead. A few hanging potted plants frame the view west, where the intersection between the Old East Road and the Greenway can be seen.\" Open wooden railing on west keeps the view west open under the roof while north, east and south keep solid stone framing.", "kind": "railing", "make": "rivendell_wood_rail"}},
 			"wall_kit": "bree_stone"
 		}
 	},

@@ -1060,7 +1060,7 @@ func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
 
 # Closed outdoor boundaries can have a surveyed fence instead of house
 # panels. Seat the two faces together, including the drop on the low side.
-static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height: float, drop: float, half := Grid.SIZE * 0.5, ground := Callable()) -> void:
+static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height: float, drop: float, half := Grid.SIZE * 0.5, ground := Callable(), open_posts := false) -> void:
 	var tangent := Vector3.UP.cross(normal)
 	var pales: Array[AABB] = []
 	var posts: Array[AABB] = []
@@ -1070,14 +1070,16 @@ static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height:
 		return point + Vector3.UP * float(ground.call(point)) if ground.is_valid() else point
 	var depth := height + drop + 0.22
 	var sunk := Vector3.UP * (drop + 0.22)
-	var count := maxi(1, roundi(half * 8.0))
-	var step := half * 2.0 / count
-	for i: int in count:
-		var tall := depth + 0.045 * sin(i * 7.4)
-		var size := tangent.abs() * (step - 0.008) + normal.abs() * 0.13 + Vector3.UP * tall
-		var point: Vector3 = stand.call((i + 0.5) * step - half) - sunk
-		pales.append(AABB(point - size * 0.5 + Vector3.UP * tall * 0.5, size))
+	if not open_posts:
+		var count := maxi(1, roundi(half * 8.0))
+		var step := half * 2.0 / count
+		for i: int in count:
+			var tall := depth + 0.045 * sin(i * 7.4)
+			var size := tangent.abs() * (step - 0.008) + normal.abs() * 0.13 + Vector3.UP * tall
+			var point: Vector3 = stand.call((i + 0.5) * step - half) - sunk
+			pales.append(AABB(point - size * 0.5 + Vector3.UP * tall * 0.5, size))
 	var gaps := maxi(1, roundi(half * 0.625))
+	var rail_levels: Array[float] = [0.22, 0.58, 0.94] if open_posts else [0.17, 0.78, 1.0]
 	var last := Vector3.ZERO
 	for i: int in gaps + 1:
 		var size := Vector3(0.30, depth + 0.11, 0.30)
@@ -1086,14 +1088,15 @@ static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height:
 		if i > 0:
 			var span := top - last
 			var face := Basis(span, normal.cross(span.normalized()) * 0.14, normal * 0.24)
-			for level: float in [0.17, 0.78, 1.0]:
+			for level: float in rail_levels:
 				rails.append(Transform3D(face, (top + last) * 0.5 + Vector3.UP * height * level))
 		last = top
-	HouseKitCrown.add_course(holder, "FenceBoards", HouseKitCrown.lapped(pales, normal), HouseScans.material_for("boards", "987854"))
+	if not pales.is_empty():
+		HouseKitCrown.add_course(holder, "FenceBoards", HouseKitCrown.lapped(pales, normal), HouseScans.material_for("boards", "987854"))
 	HouseKitCrown.add_course(holder, "FencePosts", posts, HouseScans.material_for("oak", "664932"))
 	HouseKitCrown.add_beams(holder, "FenceRails", rails, HouseScans.material_for("oak", "664932"))
 
-static func stand_fence(holder: Node3D, pieces: SidePieces, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float) -> bool:
+static func stand_fence(holder: Node3D, pieces: SidePieces, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float, open_posts := false) -> bool:
 	if catalogue == null:
 		return false
 	var layout := catalogue.layout
@@ -1111,7 +1114,7 @@ static func stand_fence(holder: Node3D, pieces: SidePieces, edge: String, tile: 
 		var id := face.get_slice(":", 0)
 		levels.append(SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)) - tile.y * Grid.LEVEL_HEIGHT)
 	centre.y = maxf(levels[0], levels[1])
-	yard_fence(holder, centre, normal, height, absf(levels[0] - levels[1]), line.w)
+	yard_fence(holder, centre, normal, height, absf(levels[0] - levels[1]), line.w, Callable(), open_posts)
 	holder.set_meta("plane_center", centre + Vector3.UP * height * 0.5)
 	return true
 
@@ -1187,8 +1190,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_normal", line[2])
 			holder.set_meta("plane_span", [foot + run * float(line[4]), foot + run * float(line[5])])
 		var tile: Vector4i = prepared.get("tile", Vector4i.ZERO)
-		var fence_height := TypedRead.num(TypedRead.dict(fences, edge), "height") if fences.has(edge) else -1.0
-		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, fence_height):
+		var fence_entry := TypedRead.dict(fences, edge) if fences.has(edge) else {}
+		var fence_height := TypedRead.num(fence_entry, "height") if fences.has(edge) else -1.0
+		var fence_open := TypedRead.flag(fence_entry, "open") if fences.has(edge) else false
+		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, fence_height, fence_open):
 			if fence_height > 0.0:
 				node.add_child(holder)
 				made += Vector2i(2, 2)
