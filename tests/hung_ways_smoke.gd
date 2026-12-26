@@ -129,15 +129,21 @@ func check_web_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 			found["held_bare"][id] = true
 	print("webroom %s shell %d pieces %d unplaced %d holds %d worked %d" % [id, int(view.has_meta(CaveRoomField.SHELL)), drawn_here, unplaced, holds, worked])
 
+const CORNERS: Array[Vector3] = [Vector3(1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(-1, 0, -1)]
+
 func check_sides(view: MapRoomView, id: String, sided: Dictionary, found: Dictionary) -> void:
 	var job: CaveWebSeats = CaveWebSeats.of(view)
 	if job != null:
 		job.wait_done()
 	for name: String in sided:
 		var normal: Vector3 = view.normals[Grid.SIDES.find(PropNames.side_of(name))]
-		if not sided[name] and (job == null or job.seats.any(func(seat: Dictionary) -> bool: return (seat["position"] as Vector3).dot(normal) > 0.0)):
+		if sided[name]:
+			continue
+		var could: bool = job.seats.any(func(seat: Dictionary) -> bool: return (seat["position"] as Vector3).dot(normal) > 0.0) if job != null \
+			else CORNERS.any(func(corner: Vector3) -> bool: return corner.dot(normal) > 0.0 and MapProps.held_at(view, {"position": corner}))
+		if could:
 			found["off_side"][id] = true
-			print("web off its side: room %s %s" % [id, name])
+		print("web off its side: room %s %s, could hang there %s" % [id, name, str(could)])
 
 func check_web(view: MapRoomView, id: String, child: Node3D, field: CaveRoomField, found: Dictionary) -> void:
 	var name: String = str(child.get_meta("name", ""))
@@ -165,7 +171,7 @@ func check_web(view: MapRoomView, id: String, child: Node3D, field: CaveRoomFiel
 		var nearest: float = INF
 		var low: float = INF
 		for point: Vector3 in points:
-			var height: float = point.y - (field.floor_at(point.x, point.z) if field != null else 0.0)
+			var height: float = point.y - (field.floor_at(point.x, point.z) if field != null else child.position.y)
 			var off: float = absf(point.dot(tangent))
 			if point.dot(normal) <= 0.0 or height >= PropSlots.HEAD_HEIGHT - HEAD_SLACK or off >= PropSlots.OPENING_HALF - PropSlots.WAY_SLACK:
 				continue

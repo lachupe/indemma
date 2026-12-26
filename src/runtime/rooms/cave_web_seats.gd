@@ -58,6 +58,7 @@ var into_room := Transform3D.IDENTITY
 var lift := Vector3.ZERO
 var ways: int = 0
 var halves: int = 0
+var bundle: float = 0.0
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
@@ -82,10 +83,11 @@ static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalog
 	job.place(layout, id)
 	job.ways = ways_of(view.shell_facts.sides)
 	job.halves = named_halves(names)
+	job.bundle = bundle_of(names)
 	var desk: Desk = _desk_of(store)
 	var held: CaveWebSeats = desk.made.get(id)
 	if held != null and not held.failed() and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift) \
-			and held.ways == job.ways and held.halves == job.halves:
+			and held.ways == job.ways and held.halves == job.halves and held.bundle == job.bundle:
 		view.set_meta(META, held)
 		return
 	desk.made[id] = job
@@ -99,6 +101,14 @@ static func named_halves(names: Array) -> int:
 			var side: int = Grid.SIDES.find(PropNames.side_of(str(name)))
 			found |= 1 << side if side >= 0 else 0
 	return found
+
+static func bundle_of(names: Array) -> float:
+	var widest: float = 0.0
+	for name: Variant in names:
+		var row: Dictionary = PropNames.kind_row(PropNames.kind_of(str(name)))
+		if bool(row.get("holds", false)) and not bool(row.get("spans", false)):
+			widest = maxf(widest, minf(float(row.get("footprint", 0.5)), TAKEN_MOST))
+	return widest
 
 static func ways_of(sides: Array) -> int:
 	var found: int = 0
@@ -163,7 +173,7 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 		var whole: bool = not raised and is_equal_approx(height, FULL)
 		if not spans:
 			var behind: float = seat["behind"]
-			if behind > MIDDLE_GAP or not (raised or whole):
+			if behind > MIDDLE_GAP:
 				continue
 			position -= out * behind
 			if raised:
@@ -363,7 +373,19 @@ func _enough(wanted: int) -> bool:
 		for side: int in DressingSite.SIDE_NORMALS.size():
 			if int(seat["crossed"]) == 1 << side or int(seat["crossed"]) == 0 and (seat["position"] as Vector3).dot(DressingSite.SIDE_NORMALS[side]) > 0.0:
 				missing &= ~(1 << side)
-	return clear >= wanted and missing == 0
+	return clear >= wanted and missing == 0 and (bundle <= 0.0 or seats.any(_takes_bundle))
+
+func _takes_bundle(seat: Dictionary) -> bool:
+	if float(seat["behind"]) > MIDDLE_GAP:
+		return false
+	if seat["raised"]:
+		return true
+	var out: Vector3 = seat["out"]
+	var at: Vector3 = (seat["position"] as Vector3) - out * float(seat["behind"])
+	for side: int in DressingSite.SIDE_NORMALS.size():
+		if ways & 1 << side and PropSlots.crosses(DressingSite.SIDE_NORMALS[side], at, out, bundle, Vector2(-bundle, bundle)):
+			return false
+	return true
 
 func _climb(height: float, raised: bool) -> void:
 	var top: float = PropSlots.HEAD_HEIGHT + OVER_HEAD + height if raised else EYE
