@@ -1752,14 +1752,16 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
     still = beyond_brows(f, mouths)
     apart, cells, line, to, way = parted_roof(mouths, rings, head, over)
     still = np.concatenate([still, np.zeros(len(apart) - len(still), bool)])
-    roof, x, y = spread(f, apart, cells, line, to, way, lambda *at: roof_over(f, *at, way, seed), still)
+    roof, x, y = spread(f, apart, cells, line, to, way, lambda *at: roof_over(f, *at, way, seed), still,
+                        np.concatenate([*(brow.chain for brow in mouths.laid), np.arange(len(pts), len(apart))]))
     return (ground, tri[:, ::-1]), (roof, cells)
 
 
-def spread(f, pts, tri, line, to, way, height, still=None):
+def spread(f, pts, tri, line, to, way, height, still=None, brow=()):
     """The points of a floor's or a roof's plan mesh where they stand between the walls, its outline's (`line`) at `to`: drawn after the walls
-    (drag()), turned cells back (untangle.py), at the `height` of (the place the walls moved each to, where it stands). Those that lie
-    `still` stand as in the unparted roof; where a brow's edge turns their cells over they give way in plan and keep their height."""
+    (drag()), turned cells back (untangle.py), at the `height` of (the place the walls moved each to, where it stands). Those of the unparted
+    roof that lie `still` stand as they do there; one in a cell with a point of a `brow` gives way in plan where that turns the cell over,
+    and keeps its height."""
     inner = np.ones(len(pts), bool)
     inner[line] = False
     px, py = drag(pts, inner, line, to, way)
@@ -1767,6 +1769,9 @@ def spread(f, pts, tri, line, to, way, height, still=None):
         still = np.flatnonzero(still & inner)
         kept = unparted_roof(f)[0][still]
         px[still], py[still] = kept[:, 0], -kept[:, 2]
+        beside = np.zeros(len(pts), bool)
+        beside[tri[np.isin(tri, brow).any(axis=1)]] = True
+        inner[still[~beside[still]]] = False
     x, y = untangle.untangled(pts, tri, inner, px, py)
     left = in_neck(f, px, py) & ~in_neck(f, x, y)
     v = np.stack([x, height(np.where(left, x, px), np.where(left, y, py), x, y), -y], axis=1)
