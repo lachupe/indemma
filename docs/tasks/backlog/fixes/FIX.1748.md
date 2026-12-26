@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "way_models_walk_smoke fails on misaligned footprint fronts and passes with 0 bad fronts"}
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures after bake"
-implementers: ["fixer-1748"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ab800d69a115", "verdict": "hold", "check": ["way_models_walk_smoke"], "remaining": "a placed front's opening recorded only with its face in the room or a real door, never a spot outside the room; the smoke fails on the raw place", "source": "storage/topics/bugfixing-1224b/review-independent-1748.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
+stage: "in-progress"
+branch: "fix/1748-house-front-walk-1225"
+worktree: "mume3d-bf-1748"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225", "started": "2026-12-26T00:14:09Z"}
 ---
 
 # FIX.1748 — A house front placed by the room's footprint stands beside or over the end of its walk
