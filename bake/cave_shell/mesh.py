@@ -532,6 +532,8 @@ def door_clear(f, a, b):
 
 
 def side_clear(f, r, step):
+    """The same for a door on room `r`'s side `step` (dx, dy) with no room of the shell across it. Where the side point is open, the width is the
+    framed neck's, RIB_HALF inside the side line; the top stays the side point's (FIX.432)."""
     mx, my = rooms.side_point(r, step)
     along = (abs(step[1]), abs(step[0]))
     clear = opening_clear(f, mx, my, along)

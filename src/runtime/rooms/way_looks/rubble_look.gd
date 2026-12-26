@@ -2,19 +2,26 @@ class_name WayRubbleLook
 extends RefCounted
 
 const MODEL: String = "res://assets/props/meshy-cave-formations/Cave_Rubble_Collapse.glb"
+## Units past the opening's sides and top that the rubble reaches; how deep one face of it is at least and at most, and as a share of its height; how far its foot is sunk.
 const LIP: float = 0.3
 const DEPTH: float = 1.1
 const MAX_DEPTH: float = 2.0
 const DEPTH_RATIO: float = 0.38
 const SINK: float = 0.9
+## The model is painted pale, to be tinted to its cave's rock.
 const TINT: float = 1.05
+## How much the palette lifts the rubble's colour (tinted()).
 const LIFT: float = 0.02
+## The heap narrows toward its top: how much wider it stands, per unit of an opening taller than TALL, to fill the arch's shoulders.
 const TALL: float = 3.0
 const WIDEN: float = 0.12
 const FOOT_STONES: int = 5
 const SHOULDER_DEPTH: float = 0.7
 const STONE_SIZE := Vector2(0.75, 1.35)
 
+## Hangs the rubble in the opening `clear` (half its width, its top, half its depth) of `view`'s side, in the frame `turn`. False where the model is not
+## installed. `face` 1 or -1: a door hidden from the other room, on this face of the side only (+Z or -Z), so that the rock of the other stays whole;
+## a mirrored heap fills its other shoulder (FIX.432).
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0) -> bool:
 	var mesh: Mesh = model()
 	if mesh == null:
@@ -96,6 +103,7 @@ static func foot_stones(view: MapRoomView, leaf: MeshInstance3D, side: int, foot
 				foot + unstretch * at) * Transform3D(Basis(), -Vector3(own.get_center().x, own.position.y, own.get_center().z))
 			leaf.add_child(stone, true)
 
+## The lowest the shell's floor stands across the opening, `half` either side of its middle, over the frame `turn`: the rubble's foot reaches it all along.
 static func lowest_floor(view: MapRoomView, holder: Node3D, turn: Transform3D, half: float) -> float:
 	var field: CaveRoomField = CaveRoomField.of(view)
 	if field == null:
@@ -113,8 +121,11 @@ static func lowest_floor(view: MapRoomView, holder: Node3D, turn: Transform3D, h
 		lowest = minf(lowest, field.floor_at(foot.x, foot.z) - foot.y)
 	return lowest
 
+## The model's mesh, loaded once (CaveKit's cache); null where it is not installed.
 static func model() -> Mesh:
 	return CaveKit.loaded("cave_formation/rubble_door", MODEL)
 
+## The model's own paint, multiplied by its cave's rock, through the palette (one material a colour, Palette's cache); lifted a little, for the map
+## camera, which looks down where no lamp reaches.
 static func tinted(mesh: Mesh, colour: Color) -> Material:
 	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(minf(colour.r * TINT, 1.0), minf(colour.g * TINT, 1.0), minf(colour.b * TINT, 1.0)), 1.0, LIFT)
