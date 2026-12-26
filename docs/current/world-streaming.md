@@ -469,8 +469,9 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
   the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A wait given up logs "gave up" and the kinds waited for,
   and no stamp is written. From 10 s on the loading line says what is waited for, or that nothing moves.
-- A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
-  the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
+- A quit (`keeps_compiled()`): the save is asked for as soon as the window is minimised, so it runs beside the other
+  closing work, and is waited for at most `LEAVE_WAIT_MS` = 10 s in all; only a write under way then is let finish, at most
+  `LEAVE_MOST_MS` = 30 s. In the pass the pass stops, no stamp is written, and the next start goes on from the caches. A pipeline still compiling
   at that moment is lost. A crash or a kill keeps only what the engine saved by itself, every 64 MB, which a small cache never reaches.
 - A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
   after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.

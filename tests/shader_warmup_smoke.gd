@@ -430,6 +430,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	await two_starts(make, stamp, text, files, wanted)
 	await quit_saves(make, stamp, cache, saves)
 	await late_and_lost_saves(make, stamp, cache)
+	await quit_gives_up(make, stamp, cache)
 	await cut_short(make, stamp, files)
 	note_of_saves(folder)
 	await noted_starts(make, stamp, text, wanted)
@@ -577,6 +578,35 @@ func late_and_lost_saves(make: Callable, stamp: String, cache: String) -> void:
 			check(int(kept.get("pipeline_cache_bytes", -1)) == int(PipelineCacheSeal.state_of(cache)[0]) and int(PipelineCacheSeal.state_of(cache)[0]) > 49,
 				"a save that starts late is waited for, and the stamp names it: %s" % [kept])
 		held.queue_free()
+		await process_frame
+
+func quit_gives_up(make: Callable, stamp: String, cache: String) -> void:
+	for writing: bool in [false, true]:
+		ShaderWarmup.remove_stamp(stamp, "test|device")
+		DirAccess.remove_absolute(WarmNote.path_of(stamp))
+		whole_cache(cache, 1)
+		var cut: ShaderWarmup = make.call()
+		var skew: Array[int] = [0]
+		cut.clock_ms = func() -> int: return Time.get_ticks_msec() + skew[0]
+		var stuck := func() -> void:
+			if writing:
+				bytes_to(cache, "x".to_utf8_buffer())
+		cut.seal.trigger = stuck
+		cut.seal.grow = stuck
+		cut.seal.quiet_ms = 600000
+		cut.begin(true)
+		await verdict(cut)
+		check(cut.keeps_compiled(), "a quit in the pass waits for the save")
+		await process_frame
+		await process_frame
+		skew[0] = 9000
+		check(cut.keeps_compiled(), "for nine seconds")
+		skew[0] = 11000
+		check(cut.keeps_compiled() == writing,
+			"a write under way at ten seconds is let finish" if writing else "and with no write by ten seconds the quit goes on")
+		skew[0] = 31000
+		check(not cut.keeps_compiled() and not ShaderWarmup.read_stamps(stamp).has("test|device"), "no quit waits past thirty, and it leaves no stamp")
+		cut.queue_free()
 		await process_frame
 
 func whole_cache(path: String, bytes: int) -> void:
