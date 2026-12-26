@@ -17670,7 +17670,7 @@
   },
   {
    "id": "render.shaders_proven",
-   "sees": "which kinds a start may leave to after the view as compiled here before: all of them where the stamp matches, else those whose shader text with includes and code settings the stamp names unchanged, on the same engine, device and view with the pipeline cache kept (PERF.226), and a cut-short start's sealed ones",
+   "sees": "which kinds a start may leave to after the view as compiled here before: all of them where the stamp matches, else those whose shader text with includes and code settings the stamp names unchanged, on the same engine, device and view with the pipeline cache kept (PERF.226), and a cut-short start's sealed ones; a switched lighting group or another recipe number holds everything, and a shader compiled after the view on such a start leaves no stamp",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:_proven_by_stamp",
    "record": "user://warm_up_stamp.json",
