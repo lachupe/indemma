@@ -11,12 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/far_ways_smoke.gd: a rebuild with no changed way keeps the nodes and reads no room again"
 deep_check: "Unchanged laptop tour walk leg before and after, not swapping"
-implementers: ["91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "Perf B: walk stalls", "Walking stalls (PERF.50 / PERF.205)"]
 stage: "handed-over"
 branch: "claude/perf-walk-stalls-1226-6a5891@b702bc5224"
 worktree: "perf-walk-stalls-1226-6a5891"
 stage_note: "ready for coordinator once the gate is green"
 assignment: {"session": "91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "name": "Walking stalls (PERF.50 / PERF.205)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/perf-walk-stalls-1226-6a5891@b702bc5224", "started": "2026-12-26T12:31:46Z"}
+implementers: ["91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "Perf B: walk stalls", "Walking stalls (PERF.50 / PERF.205)"]
+review: {"reviewer": "indemma-reviewer (fresh agent); first two commits: review-223.md", "model": "claude-sonnet-5-6", "day": "2026-12-26", "sha": "b702bc522453", "verdict": "land", "check": ["far_ways_smoke"], "measured": "far_ways + far_ways.nodes, median ms a step: 9.72 and 10.22 before, 0.65 and 0.74 after (four paired warm laptop runs, 2026-12-26)", "remaining": "Steps still hold over 100 ms (median 143-154 ms after, within noise of before); before.flush is 82-85 percent of before.other and its cause is not named; PERF.50 stays open", "source": "<storage>/topics/performance-check-1226/review-223-fix.md", "topic": {}, "recorded_by": "91bb110c-fcef-45a8-9cb3-db0f5e0a5701"}
 ---
 
 # PERF.223 — An ordinary walking step holds the main thread over 100 ms on the laptop
@@ -58,3 +59,16 @@ Branch claude/perf-walk-stalls-1226-6a5891@ec7d737a5f pushed, no Godot run; awai
 ## Note 2026-12-26
 
 5588ccafae: review findings F1 and F2 fixed; far_ways_smoke and frame_budget_smoke green on the test machine; new cases red on ec7d737a5f. Timing not measured.
+
+## Independent review 2026-12-26 · b702bc522453 · indemma-reviewer (fresh agent); first two commits: review-223.md
+
+- reviewer: indemma-reviewer (fresh agent); first two commits: review-223.md
+- model: claude-sonnet-5-6
+- day: 2026-12-26
+- sha: b702bc522453
+- verdict: land
+- check: far_ways_smoke
+- measured: far_ways + far_ways.nodes, median ms a step: 9.72 and 10.22 before, 0.65 and 0.74 after (four paired warm laptop runs, 2026-12-26)
+- remaining: Steps still hold over 100 ms (median 143-154 ms after, within noise of before); before.flush is 82-85 percent of before.other and its cause is not named; PERF.50 stays open
+- source: <storage>/topics/performance-check-1226/review-223-fix.md
+- recorded_by: 91bb110c-fcef-45a8-9cb3-db0f5e0a5701
