@@ -60,3 +60,7 @@ User (2026-12-25): "I don't know about supports. Probably for now everywhere, la
 ## State 2026-12-26 10:05
 
 Rock over the passages: feat/cave-openings-754-1226 @ aba42ca7f1, on a branch, not landed and not in the 26 December bake. The independent review holds it: 10 of 967 brows are dropped without a report in bake/cave_shell/brows.py laid() and the hanging sheet of rock stays there (9315 to 9297, 109715 to 109714, 12033 to 17895 and others). To be fixed by cause. FIX.1769 and FIX.1796 are with Laptop Bugfixing; they share heights() and blended() in mesh.py.
+
+## State 2026-12-26 12:35
+
+feat/cave-openings-754-1226 @ 7709c07302, pushed, not landed: the review's findings are cured (all ten missing brows laid; causes: two brows of one room crossing at its corner, and a second hollow beside a kept way; the two hidden Dol Guldur ways have no arch) and FIX.1769 (6db5f383fb) is merged in. Census of all 598 frames against 6db5f383fb alone: holes 0 and 0, folds 10 and 10 (the-troll-warrens +1, cavernous-roots -1), gaps 19 and 19, no crash. 307 cave tests ran, no failure. To do: a short second review of the cure, the landing gate, pictures from the baked world.
