@@ -66,9 +66,25 @@ const BUILT_LOOKS: Array[String] = [MaterialRule.TIMBER, MaterialRule.CANVAS, Ma
 static func _has(key: String, text: String) -> bool:
 	return WordLists.rx(key).search(text) != null
 
+const LAID_WALLS: Array[String] = ["dressed_stone", "rough_stone", "marble", "brick"]
+
+static func said_built(patch: Dictionary, terrain: String, name: String, description: String) -> bool:
+	if CaveRule.said_a_building(patch):
+		return true
+	if bool(patch.get("hewn", false)) or terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_NAME", name):
+		return false
+	var materials: Variant = patch.get("materials")
+	if not materials is Dictionary:
+		return false
+	var how: Variant = (materials as Dictionary).get("how")
+	return how is Dictionary and str((how as Dictionary).get("walls", "")) in MaterialRule.OWN_WORDS \
+			and str((materials as Dictionary).get("walls", "")) in LAID_WALLS and _has("masonry_rule.LAID_WORDS", description)
+
 static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, up_a_tree: bool, kit: String,
-		family: String, look: String = "") -> Dictionary:
+		family: String, look: String = "", said_a_building: bool = false) -> Dictionary:
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
+	if said_a_building:
+		return built
 	var woven: bool = up_a_tree and CaveRule.applies_to(terrain)
 	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS
 	var city_cave: bool = terrain == "CITY" and under_rock and _has("masonry_rule.INDOOR_CAVE", name) \

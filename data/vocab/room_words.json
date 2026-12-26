@@ -27,6 +27,7 @@
 	"masonry_rule.CAVE_NAME": "(?i)\\b(caves?|caverns?|grottos?|grottoes)\\b",
 	"masonry_rule.HAND_WORKED": "(?i)\\b(hewn|carved|chiselled|chiseled|dug|delved|excavat\\w*|mines?|mining|quarr(y|ies)|worked|cut)\\b",
 	"masonry_rule.CAVE_WATER": "(?i)\\bunderground (?:lake|pool|pond|mere)s?\\b",
+	"masonry_rule.LAID_WORDS": "(?i)\\b(?:built|constructed|laid)\\s+(?:(?:up|out|entirely)\\s+)?(?:of|from|with)\\s+(?:[\\w-]+,?\\s+){0,3}(?:stones?|bricks?|blocks?|slabs?|masonry|marble|granite)\\b|\\bmade\\s+(?:up\\s+)?(?:of|from)\\s+(?:[\\w-]+\\s+){0,3}(?:bricks?|blocks?|masonry)\\b|\\bblocks?\\b[^.;]{0,40}\\bfitted\\s+together\\b",
 	"masonry_rule.ROAD_NAME": "(\\w's Way|^The \\w+ Way)$",
 	"masonry_rule.DUG_WORDS": "(?i)\\b(?:mines?|mining|dug|delved|excavat\\w*|quarr(?:y|ies)|extracted)\\b",
 	"masonry_rule.CHAMBER_NAME": "(?i)\\b(hall|cavern|cavehall|chamber|grotto|den|lair|room|cave)\\b",

@@ -5,14 +5,18 @@ extends RefCounted
 static func applies_to(terrain: String) -> bool:
 	return terrain in ["TUNNEL", "CAVERN"]
 
-static func hollow(terrain: String, sky: String, up_a_tree: bool) -> bool:
-	return applies_to(terrain) and (up_a_tree or sky != SkyRule.ROOFED)
+static func hollow(terrain: String, sky: String, up_a_tree: bool, building: bool) -> bool:
+	return applies_to(terrain) and not building and (up_a_tree or sky != SkyRule.ROOFED)
+
+static func said_a_building(patch: Dictionary) -> bool:
+	return bool(patch.get("building", false))
 
 static func hollow_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
 	var terrain: String = catalogue.field(id, "terrain", "")
 	if not applies_to(terrain) or not cellar_house(catalogue, overlay, id).is_empty():
 		return false
-	return hollow(terrain, SkyRule.on(catalogue, overlay, layout).look_sky(id), RoomFacts.up_a_tree(catalogue, overlay, id))
+	return hollow(terrain, SkyRule.on(catalogue, overlay, layout).look_sky(id), RoomFacts.up_a_tree(catalogue, overlay, id),
+		said_a_building(overlay.resolve(catalogue, id)))
 
 static func said_a_cave(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	var description: String = catalogue.field(id, "description", "").replace("\n", " ")
@@ -52,12 +56,12 @@ static func cellar_house(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		return target
 	return ""
 
-static func default_family(terrain: String, sky: String, up_a_tree: bool) -> String:
-	return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
+static func default_family(terrain: String, sky: String, up_a_tree: bool, building: bool) -> String:
+	return "natural" if hollow(terrain, sky, up_a_tree, building) else "worked"
 
 static func family_of(patch: Dictionary, terrain: String, up_a_tree: bool) -> String:
 	var sky: String = str(patch.get("look_sky", patch.get("sky", "")))
-	return str(patch.get("masonry", default_family(terrain, sky, up_a_tree)))
+	return str(patch.get("masonry", default_family(terrain, sky, up_a_tree, said_a_building(patch))))
 
 static func masonry_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary) -> String:
 	return str(patch.get("masonry", "natural" if hollow_room(catalogue, overlay, id) else "worked"))

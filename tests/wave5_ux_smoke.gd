@@ -237,14 +237,25 @@ func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
 	console.transcript.meta_clicked.emit("tell:Kili")
 	check(linked_hits.size() == 1 and linked_hits[0] == ["tell", "Kili"], "clicking link emits link_clicked")
 
+	console.use_log(true)
+	var e0 := {"seq": 9, "plain": "A gull cries overhead.", "text": "A gull cries overhead.", "source": "mud", "priority": 2, "route": "log"}
 	var e1 := {"seq": 10, "plain": "An orc arrives from the east.", "text": "An orc arrives from the east.", "source": "mud", "priority": 2, "route": "log"}
+	console.write_log("A gull cries overhead.", e0)
 	console.write_log("An orc arrives from the east.", e1)
+	await settle(2)
 	console.write_log("An orc arrives from the east.", e1.duplicate())
 	console.write_log("An orc arrives from the east.", e1.duplicate())
 	await settle(2)
 	var log_lines: PackedStringArray = console.lines_of("log")
+	var rendered: String = console.transcript.get_parsed_text()
 	check(not log_lines.is_empty() and "×3" in log_lines[log_lines.size() - 1],
 		"repeated Log lines collapse subtly with ×N badge: %s" % [log_lines[log_lines.size() - 1] if not log_lines.is_empty() else ""])
+	check(console.transcript.get_paragraph_count() == log_lines.size(),
+		"collapsed Log keeps exact paragraph count: %d vs %d" % [console.transcript.get_paragraph_count(), log_lines.size()])
+	check("A gull cries overhead." in rendered and "×3" in rendered,
+		"collapsed Log keeps earlier line and ×3 badge: %s" % [rendered])
+	check(console.edited_of("log"),
+		"collapsed Log repeat updates incrementally via render_new")
 
 	console.use_log(false)
 	console.write("Galadriel arrives from the west.\n")

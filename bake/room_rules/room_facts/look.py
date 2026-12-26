@@ -64,15 +64,19 @@ def cave(terrain):
     return terrain in ("TUNNEL", "CAVERN")
 
 
-def hollow(terrain, sky, up_a_tree):
-    return cave(terrain) and (up_a_tree or sky != "roofed")
+def said_a_building(patch):
+    return bool(patch.get("building", False))
+
+
+def hollow(terrain, sky, up_a_tree, building):
+    return cave(terrain) and not building and (up_a_tree or sky != "roofed")
 
 
 def hollow_room(w, rid):
     terrain = w.catalogue.field(rid, "terrain", "FIELD")
     if not cave(terrain) or cellar_house(w.catalogue, w.overlay, w.sky, rid):
         return False
-    return hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid))
+    return hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid), said_a_building(w.resolve(rid)))
 
 
 def said_a_cave(catalogue, overlay, rid):
@@ -113,13 +117,13 @@ def cellar_house(catalogue, overlay, sky, rid):
     return above
 
 
-def default_family(terrain, sky, up_a_tree):
-    return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
+def default_family(terrain, sky, up_a_tree, building):
+    return "natural" if hollow(terrain, sky, up_a_tree, building) else "worked"
 
 
 def family_of(patch, terrain, up_a_tree):
     sky = str(patch.get("look_sky", patch.get("sky", "")))
-    return str(patch.get("masonry", default_family(terrain, sky, up_a_tree)))
+    return str(patch.get("masonry", default_family(terrain, sky, up_a_tree, said_a_building(patch))))
 
 
 def kit_base(kit):
