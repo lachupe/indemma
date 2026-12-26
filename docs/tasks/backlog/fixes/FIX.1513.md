@@ -10,12 +10,13 @@ verification: {"scenario": "with Discovery on and the way not found nothing of t
 topic_plan: "self"
 fast_check: "covered_side_leaf_smoke"
 deep_check: "pictures of the eight ways"
-stage: "in-progress"
-branch: "fix/546-green-banks-separator-1226"
-worktree: "mume3d-bf-546"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/546-green-banks-separator-1226", "started": "2026-12-26T00:15:59Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "399e9cb7b0be", "verdict": "land", "check": ["covered_side_leaf_smoke"], "remaining": "four own-room views; five house-model doors on the covered face; a leaf found while open has no test", "source": "storage/topics/bugfixing-1224b/review-independent-546b.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-546"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:30Z"}
 ---
 
 # FIX.1513 — A hidden door's leaf comes through into the room it is secret from
