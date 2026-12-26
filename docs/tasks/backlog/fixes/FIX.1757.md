@@ -82,3 +82,7 @@ Lead session, 2026-12-26: checked against e8ef0bcbc4 and tests/test_camp_way.py:
 - remaining: visible only after a bake (3l, 6e, 6w, 8, 8s): pictures of 14094 and 117802; Lorien 21821 north is a hand placement (FIX.1783)
 - source: independent review 2026-12-26; 117802's reason is on the ticket (it is not turned)
 - recorded_by: 02145e90-a40a-4b1b-9bf0-f117c511578b
+
+## Note 2026-12-26
+
+Follow-up 14946d5e74 on fix/bugfixing-laptop-1226d: the centring ran only for automatic displays, so Beorn's farmstead (hand says only "instance", no place) stood 8 aside; now one rule for both. Independent Opus review 26 Dec: land. Two of 1416 spaces change: beorns-farmstead (model 2x1 cells to 1x1, at its gate) and elven-village-2 (front 1597 north, look none, nothing drawn). data/overlays/found.json:2410 holds the old footprint; the found step of land_package.sh refreshes it. After the bake also a picture of 115027 east.
