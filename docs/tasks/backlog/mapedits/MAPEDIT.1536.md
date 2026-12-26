@@ -154,3 +154,7 @@ On the four idea pictures the user said: "But looks good to me". No single pictu
 ## User 2026-12-26
 
 On the pictures of the deck with trunk and four boughs: "The platform - i do not really like this side \"antennas\", lets stick to just one central branch?"
+
+## User 2026-12-26, which branch stays
+
+Asked where the one that stays should stand: "I mean the main branch or main piece of the tree in the middle of the room, that one stays and may be bigger fuller and be the ceiling fir the room, if needed - tree goes futher up and covers the sky etc"
