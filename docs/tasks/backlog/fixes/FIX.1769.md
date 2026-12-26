@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, seen at eye height on main d8e79d7a0e (picture /home/aza/mume/storage/rented/results/main-1226-024312-726413/pics/e96469_90.png). Rock fills the lower third of the opening, with a ceiling directly above it. First check from the map whether that side is an exit one can walk, and the floor heights of both rooms; cause not known.
