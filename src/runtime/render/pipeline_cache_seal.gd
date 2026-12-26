@@ -2,11 +2,11 @@ class_name PipelineCacheSeal
 extends RefCounted
 
 const IN_FLIGHT_MS: int = 10000
-const QUIET_MS: int = 5000
+const QUIET_MS: int = 10000
 const SETTLE_MS: int = 1000
 const CHUNK_SETTING: String = "rendering/rendering_device/pipeline_cache/save_chunk_size_mb"
 const SAVE_NOW_MB: float = 0.000001
-const NEVER_MB: float = 1000000000.0
+const NEVER_MB: float = 1.0e18
 const VULKAN_MAGIC: int = 869
 const VULKAN_HEADER_BYTES: int = 48
 
@@ -14,6 +14,8 @@ enum Step { IDLE, WAIT, TRIGGERED, SEALED }
 
 var file: String = ""
 var trigger: Callable = PipelineCacheSeal.make_pipeline
+var grow: Callable = PipelineCacheSeal.make_new_pipeline
+var grows: bool = false
 var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
 var in_flight_ms: int = IN_FLIGHT_MS
 var quiet_ms: int = QUIET_MS
@@ -51,20 +53,25 @@ static func state_of(path: String) -> Array:
 	return [size, FileAccess.get_modified_time(path)]
 
 static func cut_off(path: String) -> bool:
-	var opened := FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
-	if opened == null:
-		return false
-	if opened.get_length() < VULKAN_HEADER_BYTES or opened.get_32() != VULKAN_MAGIC:
-		return opened.get_length() == 0
-	return opened.get_32() + VULKAN_HEADER_BYTES != opened.get_length()
+	return not QuitExit.cache_state(path) in [QuitExit.CacheState.MISSING, QuitExit.CacheState.WHOLE]
+
+static func written(path: String) -> bool:
+	return QuitExit.cache_state(path) in [QuitExit.CacheState.WHOLE, QuitExit.CacheState.LONG]
 
 static func make_pipeline() -> void:
+	_make("void main() {}")
+
+static func make_new_pipeline() -> void:
+	var nonce: int = int(Time.get_unix_time_from_system() * 1000.0) & 0xffffffff
+	_make("layout(set = 0, binding = 0, std430) buffer Nonce { uint value; };\nvoid main() { value = %du; }" % nonce)
+
+static func _make(body: String) -> void:
 	var device: RenderingDevice = RenderingServer.get_rendering_device()
 	if device == null:
 		return
 	var source := RDShaderSource.new()
 	source.language = RenderingDevice.SHADER_LANGUAGE_GLSL
-	source.source_compute = "#version 450\nlayout(local_size_x = 1) in;\nvoid main() {}\n"
+	source.source_compute = "#version 450\nlayout(local_size_x = 1) in;\n%s\n" % body
 	var spirv: RDShaderSPIRV = device.shader_compile_spirv_from_source(source)
 	if spirv == null or not spirv.compile_error_compute.is_empty():
 		return
@@ -98,11 +105,14 @@ func _ask(now: int) -> void:
 	_made_at_ask = int(made.call())
 	var held: float = TypedRead.num_of(ProjectSettings.get_setting(CHUNK_SETTING))
 	set_chunk(SAVE_NOW_MB)
-	trigger.call()
+	if grows:
+		grow.call()
+	else:
+		trigger.call()
 	set_chunk(held)
 	_alone = state_of(file) == _seen and not cut_off(file)
 	_asks += 1
-	_triggered_ms = now
+	_triggered_ms = int(clock_ms.call())
 	step = Step.TRIGGERED
 
 func sealed() -> bool:
@@ -121,17 +131,16 @@ func tick() -> bool:
 	if now_state != _last:
 		_last = now_state
 		_changed_ms = now
-		if int(now_state[0]) > 0 and not cut_off(file):
+		if int(now_state[0]) > 0 and written(file):
 			_saves += 1
 		return false
-	var saved: bool = now_state != _seen and now - _changed_ms >= settle_ms
-	var nothing_to_save: bool = now_state == _seen and now - _triggered_ms >= quiet_ms
-	if not saved and not nothing_to_save:
+	var saved: bool = now_state != _seen and now - _changed_ms >= settle_ms and written(file)
+	if not saved and now - maxi(_triggered_ms, _changed_ms) < quiet_ms:
 		return false
 	if proves and not _alone and _saves < 2 and _asks < 2:
 		_ask(now)
 		return false
-	bytes = int(now_state[0])
+	bytes = int(now_state[0]) if _saves > 0 and written(file) else -1
 	step = Step.SEALED
 	if bytes > 0:
 		asked_at = _made_at_ask

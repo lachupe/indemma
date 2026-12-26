@@ -13,14 +13,6 @@ extends RefCounted
 #   - in the first START_GRACE_MS of a run: run.sh takes a death within 10 s of the start for a renderer that failed;
 #     and a short run frees in a moment anyway.
 #
-# The pipeline cache (FIX.190 follow-up, 2026-10-16): the engine writes the whole file (623 MB on the user's machine) in
-# place, on a worker, each time the cache has grown by a chunk; Godot 4.7 opens it for writing without a .tmp beside it,
-# and a file cut short fails the engine's check of its header (the data's size and hash) at the next start, which then
-# throws the whole cache away. So now() first waits for a cache file that is being written (wait_for_pipeline_caches():
-# one written within the last CACHE_RECENT_S that is short of its header's size), for at most CACHE_WAIT_MOST_MS; a file that has
-# stopped growing for CACHE_STILL_MS is not being written and is left. In the common case no cache file was written in
-# the last minute and nothing is waited for (one listing of user://vulkan).
-#
 # The save that names less than it holds (2026-10-29, FEAT.154; indemma-knowledge proposals/review-2026-10-28/
 # performance/shader-cache-2026-10-29.md). A save in play asks the driver for the cache's size, and a worker copies
 # it out later; pipelines compiled meanwhile grow the cache, the copy is VK_INCOMPLETE, the driver writes the whole
