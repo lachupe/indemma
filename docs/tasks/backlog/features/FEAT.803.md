@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1551"
-kind: "mapedit"
+id: "FEAT.803"
+kind: "feature"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1551"]
 owner: "unassigned"
 request_id: "4a1b4b625013c9805a0d76da505a45ec"
 requested_at: "2026-12-26T21:54:36Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1551 — Mmm, we need controlls for stand, rest, sleep
+# FEAT.803 — Mmm, we need controlls for stand, rest, sleep
 
 ## Request and captured context
 
