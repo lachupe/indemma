@@ -146,7 +146,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 func concealed_dark(catalogue: MapCatalogue) -> Dictionary:
 	var sides: int = 0
 	var dark: Array[String] = []
-	for id: String in catalogue.layout.room_table:
+	for id: String in catalogue.layout.room_table.ids():
 		for side: int in 4:
 			if not WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
 				continue
