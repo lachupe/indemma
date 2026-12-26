@@ -448,7 +448,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
 - The engine writes the whole pipeline cache file each time the cache has grown by
   `rendering_device/pipeline_cache/save_chunk_size_mb`, several hundred MB on one write (PERF.225). On every adapter the
-  chunk is 64 MB while the world is held (the project's setting; `--pipeline-cache-chunk` overrides it), never reached once
+  chunk is 64 MB while the world is held (`PipelineCacheSeal.HOLD_MB`; `--pipeline-cache-chunk` overrides it), never reached once
   the world has been shown, and small only for the one call with which `PipelineCacheSeal` asks for a save: after a held
   pass, before the world is shown, and at the quit when pipelines were asked for since the last confirmed save. LET ME IN
   before that save has begun leaves it to the quit. With no pass or hold the chunk goes out of reach as the view opens.

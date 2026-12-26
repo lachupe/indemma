@@ -109,13 +109,13 @@ func modes() -> void:
 	var other_card := ShaderWarmup.new()
 	other_card.adopt("mobile", "NVIDIA", "NVIDIA GeForce RTX 3060 Ti", PackedStringArray())
 	check(other_card.hold == ShaderWarmup.Hold.BLIND and other_card.chunk_mb < 0.0 and other_card.modes_default(),
-		"on another card with no flag: the blind hold and the project's chunk")
+		"on another card with no flag: the blind hold and the hold's chunk")
 	other_card.free()
 	var own: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
 	var chunked := ShaderWarmup.new()
 	chunked.raise_chunk()
-	check(own >= 1.0 and is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), own),
-		"while a start lasts the chunk is the project's, a large one on every adapter (%s)" % own)
+	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), PipelineCacheSeal.HOLD_MB) and PipelineCacheSeal.HOLD_MB >= 1.0,
+		"while a start lasts the chunk is the hold's, a large one on every adapter (%s)" % PipelineCacheSeal.HOLD_MB)
 	chunked.restore_chunk()
 	chunked.restore_chunk()
 	check(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) >= 1000000.0,

@@ -493,7 +493,7 @@ func raise_chunk() -> void:
 		return
 	_keep_own_chunk()
 	_chunk_in_play = false
-	var mb: float = chunk_mb if chunk_mb > 0.0 else _chunk_own
+	var mb: float = chunk_mb if chunk_mb > 0.0 else PipelineCacheSeal.HOLD_MB
 	PipelineCacheSeal.set_chunk(mb)
 	print("Pipeline cache: written every %s MB it grows while this start lasts." % number(mb))
 

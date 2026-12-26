@@ -7,6 +7,7 @@ const SETTLE_MS: int = 1000
 const CHUNK_SETTING: String = "rendering/rendering_device/pipeline_cache/save_chunk_size_mb"
 const SAVE_NOW_MB: float = 0.000001
 const NEVER_MB: float = 1.0e18
+const HOLD_MB: float = 64.0
 const VULKAN_MAGIC: int = QuitExit.CACHE_MAGIC
 const VULKAN_HEADER_BYTES: int = QuitExit.CACHE_HEADER_BYTES
 
