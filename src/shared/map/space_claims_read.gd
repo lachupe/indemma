@@ -102,16 +102,6 @@ static func inner_footprint(layout: MapLayout, id: String, side: int) -> Diction
 			return {"space": space, "at": -(fit["toward"] as Vector2), "size": (fit["size"] as Vector2) * Grid.SIZE}
 	return {}
 
-static func footprint_front(layout: MapLayout, id: String, side: int, short: float) -> Vector3:
-	var inner: Dictionary = inner_footprint(layout, id, side)
-	if inner.is_empty():
-		return Vector3.INF
-	var towards: Vector3i = Grid.OFFSETS[side]
-	var at: Vector2 = inner["at"]
-	var size: Vector2 = inner["size"]
-	var depth: float = size.x if towards.x != 0 else size.y
-	return Vector3(float(towards.x), 0.0, -float(towards.y)) * (at.x * towards.x + at.y * towards.y - depth * 0.5 - short)
-
 static func building_beside(layout: MapLayout, id: String, side: int) -> bool:
 	if layout.frames.spaces.is_empty():
 		return false

@@ -133,10 +133,20 @@ func knob_mouth(id: String, side: int) -> Vector3:
 			return at
 	return Vector3.INF
 
+static func footprint_front(layout: MapLayout, id: String, side: int, short: float) -> Vector3:
+	var inner: Dictionary = inner_footprint(layout, id, side)
+	if inner.is_empty():
+		return Vector3.INF
+	var towards: Vector3i = Grid.OFFSETS[side]
+	var at: Vector2 = inner["at"]
+	var size: Vector2 = inner["size"]
+	var depth: float = size.x if towards.x != 0 else size.y
+	return Vector3(float(towards.x), 0.0, -float(towards.y)) * (at.x * towards.x + at.y * towards.y - depth * 0.5 - short)
+
 func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
 	var stood: Vector3 = knob_mouth(id, side)
 	if stood == Vector3.INF and ports.map.catalogue() != null:
-		stood = SpaceRead.footprint_front(ports.map.catalogue().layout, id, side, PLAYER_INSET * 0.6)
+		stood = footprint_front(ports.map.catalogue().layout, id, side, PLAYER_INSET * 0.6)
 	if stood != Vector3.INF:
 		return stood
 	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
@@ -711,7 +721,7 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	if mouth != Vector3.INF:
 		return ports.map.window().in_room(id, mouth - RectIndex.side_normal(from_side) * PLAYER_INSET * 0.6)
 	if from_side >= 0 and ports.map.catalogue() != null:
-		var front: Vector3 = SpaceRead.footprint_front(ports.map.catalogue().layout, id, from_side, PLAYER_INSET * 0.6)
+		var front: Vector3 = footprint_front(ports.map.catalogue().layout, id, from_side, PLAYER_INSET * 0.6)
 		if front != Vector3.INF:
 			return ports.map.window().in_room(id, front)
 		if TypedRead.flag(ports.map.catalogue().layout.side_door(id, from_side), "inside") \
