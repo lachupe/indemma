@@ -41,7 +41,7 @@ def fighting(shots_dir, by_cmd):
     k_flee = g.key_for_command(by_cmd, lambda c: c == "flee", "F")
     k_esc = g.key_for_command(by_cmd, lambda c: c == "escape", "Shift+F")
     k_aim = g.key_for_command(by_cmd, lambda c: c == "#aim flee", "Space")
-    k_ord = g.key_for_command(by_cmd, lambda c: c == "order $follower assist", "Ctrl+F1")
+    k_exits = g.key_for_command(by_cmd, lambda c: c == "#peek exits", "Z")
 
     src = shot_path(shots_dir, "bar-fight.png")
     if src:
@@ -60,35 +60,9 @@ def fighting(shots_dir, by_cmd):
     g.note(s, (986, 92), "target HP bar &\nred combat ring", 24, -1.5)
     g.arrow(s, (980, 126), (748, 114), -14, 7)
 
-    g.key_combo(s, 986, 276, k_ord, size=44, seed=8, fsize=16)
-    g.note(s, (986, 338), "Ctrl+F1..F12\norder followers\n(assist, hit, rescue)", 23, 1.2)
-    g.note(s, (48, 504), "Z or Keypad 5 peeks at exits", 24, 1.0)
-    return s
-
-
-def help_with_keys(_shots_dir, by_cmd):
-    s = g.blank(77)
-    k_alt = g.key_for_command(by_cmd, lambda c: c == "#peek reveal", "Alt")
-    k_map = g.key_for_command(by_cmd, lambda c: c == "#window keymap", "Shift+Slash")
-    map_label = "Shift+/" if k_map == "Shift+Slash" else k_map
-
-    g.note(s, (62, 36), "forgot a key? two ways to look without leaving the game:", 26, 1.0)
-
-    s.rrect((62, 114, 588, 494), 14, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=2)
-    g.note(s, (90, 134), "1. Hold Alt for live hints", 25, 0, path=g.HEADING)
-    g.key_combo(s, 94, 194, k_alt, size=54, seed=3)
-    g.note(s, (90, 276), "Shows timestamps beside every Log\nand transcript line immediately.", 22, 0)
-    g.note(s, (90, 356), "Hold a moment longer and key badges\nappear over your HUD controls.", 22, 0)
-    g.note(s, (90, 434), "Let go of Alt to clear them.", 21, 0, fill=g.RED)
-
-    s.rrect((646, 114, 1236, 494), 14, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=4)
-    g.note(s, (674, 134), "2. Open the full Keymap", 25, 0, path=g.HEADING)
-    g.key_combo(s, 678, 194, map_label, size=54, seed=5, fsize=20)
-    g.note(s, (674, 276), "Lists every shipped and custom binding\non one overlay (also in gear menu > Keymap).", 22, 0)
-    g.note(s, (674, 356), "Press Escape or Shift+/ again to close.", 22, 0)
-    g.mascot(s, 1126, 474, 0.85, "wave", seed=6)
-
-    g.note(s, (62, 540), "Rebind any key any time in gear menu > Client Settings...", 24, -0.6)
+    b5 = g.key_combo(s, 986, 256, k_exits, size=46, seed=8)
+    g.note(s, (b5[2] + 14, 262), "or Keypad 5:\npeek at exits", 23, 1.2)
+    g.mascot(s, 1110, 540, 0.95, "point", seed=9)
     return s
 
 
@@ -106,28 +80,6 @@ def report_a_problem(shots_dir, _by_cmd):
     g.arrow(s, (1126, 214), (1028, 108), -18, 4)
     g.note(s, (1112, 224), "the flag\nbutton", 24, 1.5)
     g.mascot(s, 1126, 540, 1.0, "point", seed=5)
-    return s
-
-
-def logging_off(_shots_dir, _by_cmd):
-    s = g.blank(87)
-    g.note(s, (64, 34), "leaving MUME safely:", 28, 1.2)
-
-    s.rrect((64, 108, 616, 466), 14, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=2)
-    g.note(s, (92, 130), "Rent at an inn (recommended)", 25, 0, path=g.HEADING)
-    g.note(s, (92, 178), "Find an innkeeper, click them and choose Rent.", 22, 0)
-    g.note(s, (92, 234), "The Inn window shows your rent quote first;\nnothing happens until you confirm.", 22, 0)
-    g.note(s, (92, 326), "Your character leaves the world safely and\nkeeps all worn and carried gear.", 22, 0)
-    s.rrect((92, 404, 376, 446), 8, fill=g.DARK, outline=g.INK, width=2.0, seed=3)
-    s.text((112, 414), "offer   /   rent", g.MONO, 20, g.GOLD)
-
-    s.rrect((666, 108, 1236, 360), 14, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=4)
-    g.note(s, (694, 130), "Quit without renting", 25, 0, path=g.HEADING, fill=g.RED)
-    g.note(s, (694, 178), "Typing quit outside an inn drops your gear\non the ground — only use it if you have\nnothing to keep.", 22, 0)
-    g.note(s, (694, 286), "Closing the window without renting leaves\nyour character standing in the world briefly.", 21, 0)
-
-    g.mascot(s, 1090, 540, 1.0, "wave", seed=5)
-    g.note(s, (666, 434), "Safe travels —\nsee you at the inn!", 25, -1.5)
     return s
 
 
@@ -168,9 +120,7 @@ def sound(shots_dir, _by_cmd):
 BATCH_C_NEW = {
     "finding_your_way": finding_your_way,
     "fighting": fighting,
-    "help_with_keys": help_with_keys,
     "report_a_problem": report_a_problem,
-    "logging_off": logging_off,
     "discovery_and_offline": discovery_and_offline,
     "sound": sound,
 }
