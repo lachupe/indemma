@@ -11,12 +11,13 @@ worker_size: "large"
 topic_plan: "self"
 fast_check: "indemma-libs test of the command list"
 deep_check: "play server plans with the real client"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync", "Small fixes"]
 stage: "in-progress"
 branch: "feat/715-step3-readers-1226"
 worktree: "mume3d-libs-715-step3"
 stage_note: "Took over FEAT.715; starting step 3 (text readers ask CommandList)"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-715-step3", "branch": "feat/715-step3-readers-1226", "started": "2026-12-26T08:04:21Z"}
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync", "Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:f61cd4f926f0", "verdict": "land", "check": ["indemma-libs:TestCommandFlow", "indemma-libs:TestCommandList", "indemma-libs:TestExitLooks", "indemma-libs:TestItemLines"], "source": "storage/small-fixes-1225/review-715-step3.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.715 — One owner for the channel to MUME: who may send, in what order, and which reply answers which command
@@ -167,3 +168,14 @@ Border, so that the refresh has one owner: step 5 checks only costly commands wh
 ## Late client after a deal, 2026-12-22
 
 By reading: FrontendPublishers clears the held item listings (ReplayScopeEnum::ITEMS) at an item event and at an item command, not at a deal, so a client that attaches after a sale can get the listing from before it. To do with step 5, with a case in TestPager`s replay test. TestPager has a hidden read over a pager for `equipment` only; add one for `inventory`.
+
+## Independent review 2026-12-26 · indemma-libs:f61cd4f926f0 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: inherit
+- day: 2026-12-26
+- sha: indemma-libs:f61cd4f926f0
+- verdict: land
+- check: indemma-libs:TestCommandFlow, indemma-libs:TestCommandList, indemma-libs:TestExitLooks, indemma-libs:TestItemLines
+- source: storage/small-fixes-1225/review-715-step3.md
+- recorded_by: unregistered
