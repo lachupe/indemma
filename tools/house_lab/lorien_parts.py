@@ -381,8 +381,8 @@ def tarp_shelter(name):
     made = Fine(name)
     rng = made.rng
     wall_h = 2.75
-    x_min, x_max = -3.2, 6.8
-    z_min, z_max = -6.8, 5.2
+    x_min, x_max = -2.8, 5.8
+    z_min, z_max = -5.8, 4.8
     cord = np.array((0.68, 0.58, 0.40))
     tarp = np.array((0.22, 0.46, 0.28))
     tarp_hi = np.array((0.28, 0.54, 0.33))
