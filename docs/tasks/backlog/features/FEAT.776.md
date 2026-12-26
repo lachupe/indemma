@@ -97,3 +97,7 @@ Asked whether to leave out the natural arch or build it as rock, the user answer
 ## Order changed by the user (12-26)
 
 The user: "Well, dressing is fine, we need the walls, layout, room scales etc done right first. This need to be outside of moria first". Furnishing stops where it is; next are walls, layout and room scale of the orc places outside Moria, Moria's after them.
+
+## Scale study of the orc caves (12-26)
+
+Study of 18 orc cave places (360 rooms, 197 to change): storage topics/goblin-shape/round-1226/scale/study-caves.md. Decided by the session on its recommendation, to be judged by the user in pictures: a narrow tunnel is 4 to 5 m wide (today 7, or 15 with a stair), a low roof 2.2 to 2.6; Goblin-town's cave 9417 keeps its cell. Building: job 36 sizes, roofs, vaults and rock walls (feat/orc-shape-776-1226), job 37 narrow ways and chamber rule in the cave shell (feat/cave-narrow-ways-776-1226). First sample for the user: emyn-nu-fuin-2. Outposts and troll caves: study job 35 runs.
