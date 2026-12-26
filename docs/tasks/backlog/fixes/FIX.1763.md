@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The same view of rooms 110 and 16749 is drawn alike on a cold and on a proven warm start"}
 topic_plan: "self"
 fast_check: "a smoke that compares the land materials' inputs after a warm and a cold start"
 deep_check: "rented pictures of 110 and 16749, cold then warm"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1763-pale-land-warm-start-1226"
+worktree: "mume3d-bf-1763"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/1763-pale-land-warm-start-1226", "started": "2026-12-26T02:54:04Z"}
 ---
 
 # FIX.1763 — Land drawn pale and without its ground pattern when the game starts with a warm shader cache
