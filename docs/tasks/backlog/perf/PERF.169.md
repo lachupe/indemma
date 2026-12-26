@@ -68,3 +68,7 @@ perf/169-world-accounting-1226 @ 7aeb5cc14f, tools/world_memory_probe.gd on the 
 - remaining: acceptance 2 and 3: pack the chosen parts with equality tests and delete the old forms, name the parts left alone with reasons, start memory before and after
 - source: <storage>/topics/performance-check-1226/review-115-169.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Review findings fixed 2026-12-26
+
+perf/169-world-accounting-1226 @ 89c75cbe81; this replaces the table under 'Loaded world table'. Two separate final runs: 1,357,242,251 and 1,357,242,247 bytes (1294.4 MiB), unnamed 0.4 %, no unnamed row over 20 MiB, 0.8 MB unrecovered. MiB: land images 194.5, overlay data 188.3, features 97.1, overlay base 85.9, land pictures 69.5, plates and sockets 61.9, layout frames 60.4, edge rows and doors 59.4, ground rows 57.8, height story 53.8, side pieces 52.0, room table 49.6, baked room facts 43.1, room rows 35.9, overlay found and provenance 31.2, layout room places 27.1, land manifest 16.9, layout doors 15.8, world pack cache 15.8, land water 15.1. Held before loading, outside the table: 653.9 MB (engine, project start, the probe's preloads; not broken down). Repeat drift is removed; separate runs replace it. A scratch worktree without features.json.gz is refused: exit 1, names 'features', no rows; the installed world was not touched. Correction: before these two there were five probe logs, not six runs. Landing gate and handover_check pass. Changed since the review, not re-reviewed. Ticket points 2 and 3 are not done.
