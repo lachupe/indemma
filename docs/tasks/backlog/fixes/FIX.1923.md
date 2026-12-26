@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause (study of 2026-12-26)
+
+Smears: src/shared/world/shaders/rock_parallax.gdshaderinc, three times: the blend between two march steps is multiplied by -1 and so always clamped to 0; the ray lands on the step before the hit. Sign checked by hand in the code. Gradients and one march for all three projections add to it. Flecks: cave_shell_top.gdshader and rock_mass.gdshader bend the normal by the picture's height without a limit (up to 46 degrees), so grains turn away from the lantern: 91 % of the fleck pixels of 8610 lie there, none without bump. 3,253 of 3,708 cave rooms. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
