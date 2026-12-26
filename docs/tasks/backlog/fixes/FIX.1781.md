@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "On a warm start the first frame the player sees has both land pictures, also after a second map load"}
+topic_plan: "self"
+fast_check: "kit_load_smoke"
+deep_check: "rented warm start with the panel's state and the land's textures frame by frame"
 ---
 
 # FIX.1781 — The land is white for up to a few seconds when a start is warm, and stays white if a second map is loaded in the first seconds
