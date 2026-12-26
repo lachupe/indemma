@@ -63,3 +63,7 @@ Validation: the fast tests pass; test_bake_folders fails in the worktree for lac
 Review: independent, 2026-12-25, land after fixes; both fixes are in (the floor of surface_tiles, a test for the split pool name)
 Next action: the coordinator lands it; then read the pools' lines of the next two bakes
 Blockers / unverified: no bake measured
+
+## After nb2256
+
+Landed with nb2256; the package log kept no pool lines. Read them from the coming bake (nb1226).
