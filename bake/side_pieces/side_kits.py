@@ -20,7 +20,9 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
                 drop it is stretched from the lower floor to the module's height over the higher one, as RoomSides.build_side() stretches a
                 wall standing in a face, at most STRETCH_MOST; past that it stands at its own height on the floor of each built room
                 (MapPresentation.built_room(): a cave is one), the lower drawn down to the drop, on the higher floor where neither is built
-                (RoomSides.stand_in_tiers(), FIX.103); the room's face between the floors stays the room's (RoomFaces)
+                (RoomSides.stand_in_tiers(), FIX.103); the room's face between the floors stays the room's (RoomFaces), but a built
+                room under the rock, or beside a higher room with no wall of its own, has a course on its own floor too (tiers()'
+                `fronted`), and a room's wall with nobody across is on its own room's floor (stands_on())
   the file      a module is a side_pieces.bin record: mesh "kit:<file>" (":m" its mirrored copy; <file> under assets/, "cavekit/template-wall",
                 "wallkits/dwarven/wall", or "look/<look>/<piece>" for a wall look WallPieces builds), role kit_wall, kit_seam or kit_post, w
                 the footprint along the side (the module's width times its stretch), h its height in units, rgb the look (r << 8 | g, an index
@@ -565,7 +567,7 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False)):
     FACE_STEP or more between the floors is the higher room's wall on its floor (the lower room's side is the face between); a smaller step is one
     wall stretched from the lowest ground, at most STRETCH_MOST (it reaches both floors), else a course of each room's own on its floor. Floors that
     agree (FLOOR_AGREE): one wall stretched over the drop from the lowest ground, or past STRETCH_MOST one on each built floor (the lower drawn down
-    to the drop where both stand), on the higher floor where neither is built. `shared`: a wall of two rooms across the line (not a way's, nor a
+    to the drop where both stand), on the higher floor where neither is built; `built` is stands_on()'s. `shared`: a wall of two rooms across the line (not a way's, nor a
     room's alone beside land), where that rule reads both floors. A lower course under a lifted one ends at the higher floor (FIX.793 C2: it
     rose a full height beside the lifted course, two slabs in one slot). `slab`: the higher floor is a slab (on_slab()), so past STRETCH_MOST a
     course under it always carries the wall down to the land. `fronted`: the bank beside (a's, b's) room is no face to show it -- it lies under the
