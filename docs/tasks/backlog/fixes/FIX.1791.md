@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, also printed as known open by FIX.1778's T12: 37206 S, 37372 N, 60838 N, 9300 E (sunk sides), 38541 S. Above ground: 60230 W, 60233 E, 60832 N, 102808 S, 102817 E, 102819 N, 117080 N, 117092 N, 117611 N, 117617 W, 117618 W, 117690 N and E, 117716 S, 117725 E, 117726 E. None checked in the game.
+
+## Decisions and evidence
+
+Scope after the survey of 26 Dec: this ticket keeps cause C (a higher room's side given to a lower pair's wall that ends at the upper floor: 120176 E and W, 13 lone sides, 7 of them in Moria). 120177 N is an open terrace under the sky: no fault (Bugfixing, from the picture). 116602 S and 116613 N lie under a one-way exit door: 116602 S is filled by its stair; 116613 N still to be seen. Causes A and B and the raw earth faces: FIX.1906, FIX.1907, FIX.1908. Ten listed sides are closed.
