@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Before it is found, the side of a hidden way looks like the ordinary walls beside it, windows included: nothing marks it (ADR 0504).
+- Once found, the way is drawn with its door and no window is left over it.
 
 ## Validation
 

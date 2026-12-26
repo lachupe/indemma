@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 9280 and 5113 the cave floor meets the rock without a black wedge or a torn rim.
+- Every room with the same cause is counted and cured by one rule, no list of rooms.
 
 ## Validation
 
