@@ -19,7 +19,7 @@ WRITER = "layout"
 STAGES = (WORLD, LAND, SEAT)
 
 PATHS = {
-    GROUNDS: GROUND,
+    GROUNDS: GROUND, "layout/neighbours": ROOM,
     "room_rows/rooms": ROOM, "room_rows/feet": SPACE,
     "catalogue/house_floors": ROOM, "catalogue/open_skies": ROOM, "catalogue/rock_floors": ROOM, "catalogue/laid_floors": ROOM,
     "meta/water_flow/flows": ROOM, "meta/water_pace": ROOM,
@@ -50,7 +50,7 @@ LAYOUT_FIELDS = (
     "rules_source", "found_moves", "fit_answers", "superseded", "rejected", "in_world", "warnings",
     "version", "surface_version", "elevation_groups", "elevation_counts", "elevation_version", "paths", "paths_drawn", "doors",
     "repointed_positions", "seat_took_prepared", "falls", "grounds", "space_grounds", "storeys", "buildings", "space_facts", "forest",
-    "sea_levels", "framed_sides",
+    "sea_levels", "framed_sides", "neighbours",
 )
 WAY_LAYOUT_FIELDS = ("_world_cells", "frames", "claimed", "places", "lifted", "land", "rects", "paths", "paths_drawn", "doors", "grounds")
 METAS = ("water_flow", "water_pace")
