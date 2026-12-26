@@ -41,10 +41,10 @@ static func stands_on_ground(catalogue: MapCatalogue, id: String) -> bool:
 		return false
 	var vertical: bool = false
 	for side: String in Grid.SIDES:
-		if not ExitSigns.targets(catalogue, id, side).is_empty():
+		if not catalogue.room_table.leads(id, side).is_empty():
 			return true
 	for way: String in ["up", "down"]:
-		vertical = vertical or not ExitSigns.targets(catalogue, id, way).is_empty()
+		vertical = vertical or not catalogue.room_table.leads(id, way).is_empty()
 	return not vertical
 
 static func ring_inside(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapLayout, space: StringName, storey: int) -> Dictionary:
