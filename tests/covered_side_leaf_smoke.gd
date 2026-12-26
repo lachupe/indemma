@@ -11,6 +11,7 @@ const DEEP: Dictionary[String, Dictionary] = {
 	"boulder": {"material": "rock"},
 	"heap": {"material": "rock"},
 	"furniture": {"material": "timber", "slab": {"family": "worked", "kit": ""}, "furniture": {"piece": "barrel", "width": 0.45, "height": 1.3, "depth": 0.4, "lie": 0}},
+	"shelf": {"kind": "furniture", "material": "timber", "slab": {"family": "worked", "kit": ""}, "furniture": {"piece": "shelf", "width": 0.9, "height": 3.2, "depth": 0.4, "lie": 0}},
 	"cloth": {"material": "cloth", "cloth": "folded"},
 	"thicket": {"material": "growth", "growth": {"style": "thicket", "tall": 1.0, "thorny": false}},
 	"branches": {"material": "growth"},
