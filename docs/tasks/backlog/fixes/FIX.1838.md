@@ -11,13 +11,13 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "test_worktree_setup.py"
 deep_check: "Exercise failure and recovery in local fixtures and run the combined landing gate"
-stage: "in-progress"
-branch: "fix/agy-e-batch"
-worktree: "mume3d-agy-e-batch"
-stage_note: "Verified failure paths, isolated regression work"
-assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage E", "machine": "archalpha", "worktree": "mume3d-agy-e-batch", "branch": "fix/agy-e-batch", "started": "2026-12-26T09:34:16Z"}
-implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
 review: {"reviewer": "Codex second_e and refresh_high", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "29505615b4e4", "verdict": "land", "check": ["test_worktree_setup.py"], "source": "Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
+stage: "handed-over"
+branch: "fix/agy-e-batch@29505615b4e4f6823b105c085600876db40c3088"
+worktree: "mume3d-agy-e-batch"
+stage_note: "Both reviews LAND. 78 Python modules passed plus local Worker suites. 58/59 Godot, shared town geometry failures verified on 1806083aea with exact matching checks. Coordinator bake and main verification pending. Includes Stage C at 6040b17f5a. Service migration and deployment separate."
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage E", "machine": "archalpha", "worktree": "mume3d-agy-e-batch", "branch": "fix/agy-e-batch@29505615b4e4f6823b105c085600876db40c3088", "started": "2026-12-26T11:22:15Z"}
 ---
 
 # FIX.1838 — Keep worktree checks from unlinking shared peak files
