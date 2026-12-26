@@ -58,3 +58,11 @@ Blockers / unverified: <explicit, or none>
 ## Question for the user
 
 - Raise the guard tower's trail end 87 and stables 760 from 38.5 to 41.0, so the ground stands over the river again (no hill comes back)? Recommended: yes.
+
+## Note 2026-12-26
+
+Cause: HS.719/HS.725 (MAPEDIT.1149) set 87 and stables 760 to 38.5, 2.4 under the Nan Duin (40.875) beside them; the tower plot south of 262 takes 87's floor. 1134 closed sides, 20 with land under water behind the crest; only 2 hand floors on the map lie under water (87, 760). No code changed; laptop storage/bugfix-1226/1789-findings.md.
+
+## Note 2026-12-26
+
+Cause: HS.719/HS.725 (MAPEDIT.1149) set 87 and stables 760 to 38.5, 2.4 under the Nan Duin (40.875) beside them; the tower plot south of 262 takes 87's floor. 1134 closed sides, 20 with land under water behind the crest; only 2 hand floors on the map lie under water (87, 760). No code changed; laptop storage/bugfix-1226/1789-findings.md.
