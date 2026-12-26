@@ -10,12 +10,13 @@ verification: {"test": "item_notes_smoke: key uses and herb names show on item c
 topic_plan: "self"
 fast_check: "tests/item_notes_smoke.gd"
 deep_check: "tests/item_stats_smoke.gd"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "feat/587-reading-aids-1225"
 worktree: "mume3d-reading-aids-587"
 stage_note: "Dedicated worker for FEAT.587"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-reading-aids-587", "branch": "feat/587-reading-aids-1225", "started": "2026-12-25T23:00:55Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "4eeb7d41b9a2", "verdict": "land", "check": ["item_notes_smoke", "item_stats_smoke", "test_spell_table.py"], "source": "storage/small-fixes-1225/review-587.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.587 — Reading aids move from the core template into the game: key uses and herb names on the item card, spell words named in the Log
@@ -72,3 +73,14 @@ Implemented: nothing
 Validation: none
 Next action: ask the user for the newer setup's file, then build
 Blockers / unverified: the newer setup's file
+
+## Independent review 2026-12-26 · 4eeb7d41b9a2 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: inherit
+- day: 2026-12-26
+- sha: 4eeb7d41b9a2
+- verdict: land
+- check: item_notes_smoke, item_stats_smoke, test_spell_table.py
+- source: storage/small-fixes-1225/review-587.md
+- recorded_by: unregistered
