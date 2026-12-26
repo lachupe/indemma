@@ -30,6 +30,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Acceptance
 
 - Every way into a house that stands inside its cell has the house's front in the layout, counted on the whole map: 0 without one, or each left with its reason.
+- (2026-12-26: 118122 S, 14431 E and 2482 E are rooms inside a house seen from inside, no fault. `inside` keeps its meaning; the front before the window is a fact of its own, because judging `inside` by the near face would move land and houses in 27 places.)
 - 16946 E, 116167 S, 98918 N, 10341 W, 117421 E, 117664 E and 17760 N: a body walks to the door without going through the house.
 - A Python test over the layout and the way rows (tests/test_way_window_clear.py) holds the rule; it is red on the old layout.
 
