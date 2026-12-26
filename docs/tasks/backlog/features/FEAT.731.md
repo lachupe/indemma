@@ -1,22 +1,20 @@
 ---
 id: "FEAT.731"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"scenario": "tools/play_server.py check with the play-through plan passes with nobody present, and names the step when a window keeps the state of the session before"}
 topic_plan: "self"
 fast_check: "the play-through plan against the stand-in"
 deep_check: "the same plan with a planted window that keeps its old list"
-review: {"reviewer": "indemma-reviewer (ce80d3bc)", "model": "inherit", "day": "2026-12-26", "sha": "369db28c92be", "verdict": "land", "check": ["test_play_server.py"], "measured": "play-through clean 352 s, planted fault 184 s (outside quick_gate.sh)", "source": "storage/small-fixes-1225/review-731.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes", "e45d09ce-b2cf-48a5-8495-f0e16683fa79", "indemma-fixer-medium (be1259ee) + main session"]
-stage: "baking"
-branch: "feat/731-play-through-1226@369db28c92be95fbcf828e6391243d890fc45e81"
-worktree: "mume3d-play-731"
-stage_note: "package nr2100"
-assignment: {"session": "e45d09ce-b2cf-48a5-8495-f0e16683fa79", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-play-731", "branch": "feat/731-play-through-1226@369db28c92be95fbcf828e6391243d890fc45e81", "started": "2026-12-26T19:55:00Z"}
+landed: "369db28c92be 2026-12-26"
+landed_work: "369db28c92be"
+review: {"reviewer": "indemma-reviewer (ce80d3bc)", "model": "inherit", "day": "2026-12-26", "sha": "369db28c92be", "verdict": "land", "check": ["test_play_server.py"], "measured": "play-through clean 352 s, planted fault 184 s (outside quick_gate.sh)", "source": "storage/small-fixes-1225/review-731.md", "topic": {}, "recorded_by": "unregistered", "landed": "369db28c92be 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FEAT.731 — Play-through test: log in, trade, rent and log in again, with every window in the right state
