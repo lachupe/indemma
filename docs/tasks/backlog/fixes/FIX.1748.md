@@ -10,12 +10,12 @@ verification: {"test": "way_models_walk_smoke fails on misaligned footprint fron
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures after bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
 landed: "66b84e8d41b6 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "46d841ce1231", "verdict": "land", "check": ["way_models_walk_smoke", "test_edges_sides.py"], "remaining": "bake; then 105226, 8344 and 8020 must be green; look at 87 east", "source": "storage/topics/bugfixing-1224b/review-independent-1748d.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "66b84e8d41b6 2026-12-26"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: bake; then 105226, 8344 and 8020 must be green; look at 87 east; a review of what landed (7 commit(s) with changes after the judged 46d841ce1231)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
 ---
 
 # FIX.1748 — A house front placed by the room's footprint stands beside or over the end of its walk
