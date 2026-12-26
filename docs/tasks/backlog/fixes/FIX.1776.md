@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "way_models_walk_smoke"
 deep_check: "test_way_window_gates.py"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
 worktree: "mume3d-bf-1776"
-stage_note: "package nr1614"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95", "started": "2026-12-26T13:06:14Z"}
+stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:30:01Z"}
 ---
 
 # FIX.1776 — At 13 house fronts whose door stands to one side the figure walks to the side's middle, up to 5 m beside the door
