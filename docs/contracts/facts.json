@@ -16063,6 +16063,26 @@
    "state": "settled"
   },
   {
+   "id": "water.bank",
+   "sees": "which dry rooms are a water's bank (the eight cells beside it, without the river's channel and the silent rooms), so that no floor takes one under that water",
+   "stage": "planes",
+   "owner": "bake/land/water_rules.py:bank_rooms",
+   "record": "",
+   "readers": [
+    "bake/land/fine_stage.py",
+    "bake/planes/room_planes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bank_kept.py",
+    "tests/test_water_rules.py"
+   ],
+   "drawn_check": "tests/test_bank_kept.py (solved floors on a made-up map)",
+   "ticket": "FIX.1842",
+   "state": "open"
+  },
+  {
    "id": "water.channel",
    "sees": "how narrow the water may get between two rooms of water side by side (R10)",
    "stage": "planes",

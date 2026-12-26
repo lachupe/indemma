@@ -480,6 +480,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     # step is a cap); not across a bridge's deck (its banks meet it) nor a climb. The plane solve's meets (W_MEET) split the story's
     # 4-4.5 a room of a mountain road between flat road planes and piled them up beside the held rooms: 15263-15264 6.2 (story 4.4)
     caps = shores = 0
+    walked_water = collections.defaultdict(list)
     for (a, b), pr in pairs.items():
         if not pr["walked"] or pr["climb"] or (a not in col and b not in col) or "bridge" in (klass[a], klass[b]):
             continue
@@ -491,6 +492,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             ineq.append((w_, l_, -shore_cap(rooms[l_]["cls"]), "walked shore", SHORE_WEIGHT_MOST))
             ineq.append((l_, w_, -most, "walk cap", 1e6))
             shores += 1
+            if w_ not in col:
+                walked_water[l_].append(held[w_][0])
         else:
             ineq.append((a, b, -most, "walk cap", 1e6))
             ineq.append((b, a, -most, "walk cap", 1e6))
@@ -515,6 +518,20 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             elif under <= BANK_RAISE_MOST and rooms[l_].get("space") not in entered:
                 ineq.append((l_, w_, BANK_OVER, "bank over water", BANK_WEIGHT_MOST))
                 banks += 1
+    steps_at_shores = []
+    for w_, lands in (inputs.get("banks") or {}).items():
+        if klass.get(w_) != "water" or w_ in col:
+            continue
+        level = held[w_][0]
+        for l_ in lands:
+            if l_ not in col or klass[l_] in ("water", "bridge") or rooms[l_].get("space") in entered:
+                continue
+            least = level + BANK_OVER
+            if walked_water[l_] and min(walked_water[l_]) + shore_cap(rooms[l_]["cls"]) < least:
+                least = rooms[l_]["f"]
+                steps_at_shores.append((l_, w_, round(min(walked_water[l_]), 2), round(level, 2)))
+            ineq.append((l_, w_, min(rooms[l_]["f"], least) - level, "bank kept", 1e6))
+    rep["bank_shore_steps"] = sorted(steps_at_shores)
     rep["banks_over_water"] = banks
     rep["banks_over_the_sea"] = sea_banks
     # the orders the story solve held (story_orders(): the readings' and the hand's, "the road rises from ... to ...", the crest's), where

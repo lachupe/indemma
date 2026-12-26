@@ -391,7 +391,7 @@ def fine_field_stage(ctx):
               "edges": edges_houses_of(ctx), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in solve["beds"].items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": story["statement_edges"], "unions": story["unions"],
-              "steps": [(u, l, e["need"]) for (u, l), e in story["needs"].items()],
+              "steps": [(u, l, e["need"]) for (u, l), e in story["needs"].items()], "silent": sorted(solve.get("silent") or ()),
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, overlay_ids(rooms, args.map)),
               "land_rooms": land_kept(spaces_source), "aloft": sorted(aloft_tree.found_aloft()),

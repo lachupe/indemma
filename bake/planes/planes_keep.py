@@ -99,6 +99,7 @@ TILE_READS = {
     "in.sea_rooms": ROOM,
     "in.sea_water": ROOM,
     "in.water_held": ROOM,
+    "in.banks": ROOM,
     "in.miniatures": ROOM,
     "in.under_water": ROOM,
     "in.ridges": ROOMS_IN,

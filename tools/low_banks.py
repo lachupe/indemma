@@ -22,7 +22,7 @@ def middle(plate):
     return plate.get("middle") or plate["c"]
 
 
-def rect_of(plate):
+def plate_rect(plate):
     w, h = (v / CELL_UNITS for v in plate.get("part") or (CELL_UNITS, CELL_UNITS))
     x, y = middle(plate)
     return (x - w / 2.0, y - h / 2.0, w, h)
@@ -44,7 +44,7 @@ def low_sides(box, water, plates, fine, wet):
         plate, level = plates.get(room), levels.get(water["rooms"].get(room))
         if not plate or level is None:
             continue
-        rect = rect_of(plate)
+        rect = plate_rect(plate)
         i0, j0, i1, j1 = open_sides.side_bbox(rect, side, box, FINE, BEHIND_TO)
         i0, j0, i1, j1 = max(i0, 0), max(j0, 0), min(i1 + 1, columns), min(j1 + 1, rows)
         J, I = np.meshgrid(np.arange(j0, j1), np.arange(i0, i1), indexing="ij")
@@ -77,7 +77,7 @@ def low_rooms(water, plates):
         near = [w for dx in (-1, 0, 1) for dy in (-1, 0, 1) for w in cells.get((cx + dx, cy + dy), [])]
         if not near:
             continue
-        touching = [w for w in near if side_touch(rect_of(plate), rect_of(plates[w]))]
+        touching = [w for w in near if side_touch(plate_rect(plate), plate_rect(plates[w]))]
         worst = max(near, key=lambda w: wet_rooms[w])
         under = wet_rooms[worst] - plate["f"]
         if under > UNDER_LEAST:
