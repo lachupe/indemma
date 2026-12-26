@@ -68,6 +68,7 @@ func close() -> void:
 
 func release() -> void:
 	close()
+	use_map(null)
 	if _link_thread != null:
 		_link_thread.stop()
 		_link_thread = null

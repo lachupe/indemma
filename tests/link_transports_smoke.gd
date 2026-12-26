@@ -20,7 +20,17 @@ const Bytes = preload("res://tests/mume_session_bytes.gd")
 
 var failed: bool = false
 
+class ObservedTransport extends CoreTransport:
+	func job_ref() -> WeakRef:
+		return weakref(_sync_job)
+
 func run() -> void:
+	var syncing := ObservedTransport.new()
+	syncing.use_map(made_up_catalogue({}))
+	var job: WeakRef = syncing.job_ref()
+	syncing.release()
+	syncing.release()
+	check(job.get_ref() == null and syncing.sync_state.is_empty(), "release joins an unpolled map job and breaks its self-hold")
 	choosing()
 	var before: String = OS.get_environment(CoreTransport.LIBRARY_ENV)
 	library_missing()
