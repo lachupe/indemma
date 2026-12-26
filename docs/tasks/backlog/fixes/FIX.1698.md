@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "House kit track"
 verification: {"scenario": "No sky shows through the north wall of sentry house 93651 from user camera or inside looking north"}
 topic_plan: "self"
 fast_check: "wall piece gap check on 93651 north wall"
 deep_check: "rented picture of 93651 looking north and user camera"
-implementers: ["fixer-1697"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
+stage: "in-progress"
+branch: "fix/1697-sentry-house-gaps-1226"
+worktree: "mume3d-bf-1697"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1697", "branch": "fix/1697-sentry-house-gaps-1226", "started": "2026-12-26T00:13:28Z"}
 ---
 
 # FIX.1698 — Sentry house 93651: sky shows through gaps in the north wall
