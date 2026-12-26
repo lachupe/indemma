@@ -16354,6 +16354,39 @@
 			"kit": "fornost-landmarks-1226",
 			"item": 17,
 			"what": "unfinished white marble ashlar blocks and timber builders scaffold for Marble Palace (102588)"
+		},
+		"havens_observatory_planter_tree": {
+			"stand_in": "broadleaf",
+			"path": "res://assets/house_parts/havens_landmarks/observatory-planter-tree.glb",
+			"width": 2.2,
+			"depth": 2.2,
+			"height": 3.22,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 1,
+			"what": "low octagonal marble curb surrounding an earthen bed and sturdy young leafy tree in A Cluttered Observatory (1704)"
+		},
+		"havens_observatory_telescope": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/havens_landmarks/observatory-telescope.glb",
+			"width": 1.1246,
+			"depth": 2.0324,
+			"height": 2.6379,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 2,
+			"what": "large brass tubular sky-watching telescope on a wooden tripod pointed skyward in A Cluttered Observatory (1704)"
+		},
+		"havens_observatory_lab_drape": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/havens_landmarks/observatory-lab-drape.glb",
+			"width": 3.24,
+			"depth": 0.83,
+			"height": 2.35,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 3,
+			"what": "draped alchemical laboratory bench with glass flasks and stacked timber wine rack for A Cluttered Observatory (1704)"
 		}
 	}
 }
