@@ -121,3 +121,7 @@ The user saw a laptop picture of a near tree with huge leaves and asked: "Plausi
 ## Question for the user
 
 Trees on the Laptop setting: keep their new shapes? Check rooms 3162 (Woody End Forest), 8830 (Old Forest Road) and 117274 (Tangled Bushes) with Graphics set to Laptop, after fix/1500-bush-switch-1222 has landed (it was not on main on 2026-12-24); before that the game still shows the old simple trees. Keep them (recommended), or go back to the old ones and say what is wrong.
+
+## Graphics and Performance, 2026-12-26
+
+The Laptop tree change is on main via 864144a4b6. The Shire report concerns Full and orchard trees with no authored levels. It does not settle the Laptop comparison. Preserve the existing baseline and measure before changing zoom or kit defaults. Graphics requested the current kit and measurements from Performance on the board (d6df817afb92).
