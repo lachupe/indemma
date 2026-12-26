@@ -78,3 +78,7 @@ Entry 4, the user, 2026-12-09: "Can he send a message to the combat looks? Can h
 ## Decision 2026-12-25
 
 User approved replacing #show ZONE TEXT with #notice, #banner, #status, and #print [-to TAB] and building items 1-3 (colours + bold, -for SECONDS / -for 0 / -clear).
+
+## Decision 2026-12-26
+
+User approved Entry 4 (#tells, #fight, #gauge). Implemented #tells (FloatingMessages), #fight (GroupCalls.show_line), and #gauge (GaugesRow in StatusCorner with one-shot ExpiryTimer); gated on 61ef05864f (10/10 Godot smokes, 19/19 Python).
