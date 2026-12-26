@@ -9,12 +9,10 @@ owner: "Tickets Verification"
 request_id: "929c3dc503faa04cfcc28707ad1d40f5"
 requested_at: "2026-10-31T12:23:32Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "in-progress"
-branch: "mapedit/refix-f-1224"
-worktree: "mume3d-refix-f"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "mapedit/refix-f-1224", "started": "2026-12-24T16:07:09Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "55a2607ebc", "verdict": "land", "check": ["test_props_bake.py"], "remaining": "props bake; picture 108350", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+stage: "shots"
+stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.198 — The room description literally says- LITTERED with decaying corpses of animals and bones etc. We hav

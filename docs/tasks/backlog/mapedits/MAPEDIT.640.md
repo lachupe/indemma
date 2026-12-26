@@ -9,12 +9,10 @@ owner: "Tickets Verification"
 request_id: "ba0991f0501921086f750b9b29cada74"
 requested_at: "2026-11-13T20:12:58Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "in-progress"
-branch: "mapedit/refix-f-1224"
-worktree: "mume3d-refix-f"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "mapedit/refix-f-1224", "started": "2026-12-24T16:07:13Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "55a2607ebc", "verdict": "land", "check": ["test_named_walls.py"], "remaining": "bake; pictures 118148, way in from 118143", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+stage: "shots"
+stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.640 — the descritpion suggest walls of logs, i.e. quite village like house
