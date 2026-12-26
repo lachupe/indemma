@@ -440,6 +440,7 @@ class APackage(test_land_queue.LandingScratch):
             k: v for k, v in os.environ.items()
             if not k.startswith(("GIT_", "GODOT_SLOT", "MUME_", "LAND_", "BAKE_", "GATE_", "MACHINE_LEASE"))
         }
+        (self.tmp / "pressure").write_text("some avg10=0.00 avg60=0.00 avg300=0.00 total=0\n")
         self.env.update(
             ROLE="integrator",
             MUME_MACHINE_CONF=str(self.tmp / "machine.conf"),
@@ -453,6 +454,8 @@ class APackage(test_land_queue.LandingScratch):
             BAKE_LOCK=str(self.storage / "bake.lock"),
             BAKE_DIR=str(self.bake),
             DISK_FLOOR_GB="0",
+            GODOT_SLOT_PRESSURE=str(self.tmp / "pressure"),
+            GODOT_SLOT_THERMAL_DIR=str(self.tmp / "zones"),
             GODOT_SLOT_DIR=str(self.slots_dir),
             GODOT_SLOT_POLL="0.02",
             GODOT_SLOT_GB="0",

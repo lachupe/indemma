@@ -128,9 +128,11 @@ class Scratch(unittest.TestCase):
         self.engine_log = self.tmp / "engine.log"
         self.env = status_store.scratch_env({k: v for k, v in os.environ.items()
                     if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_", "TEST_RECORD"))}, self.tmp)
+        (self.tmp / "pressure").write_text("some avg10=0.00 avg60=0.00 avg300=0.00 total=0\n")
         self.env.update(
             PATH=f"{profile}:{self.env['PATH']}", GODOT_BIN=str(engine), ENGINE_LOG=str(self.engine_log),
             MUME_MAP=str(self.tmp / "map.xml"), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), INDEMMA_TEST_DATA=str(self.tmp / "user"), TMPDIR=str(self.tmp),
+            GODOT_SLOT_PRESSURE=str(self.tmp / "pressure"),
             GODOT_SLOT_DIR=str(self.tmp / "slots"), GODOT_SLOT_THERMAL_DIR=str(self.tmp / "none"),
             GODOT_SLOT_LOAD="100000", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_GB="0", STAGGER="0", GODOT_SLOT_POLL="0.05",
             GODOT_SLOT_WAIT="30", VERIFIER_RECORD_BUDGET="0", VERIFIER_WORKTREE=str(self.tmp / "verifier-wt"), VERIFIER_REF="main",
