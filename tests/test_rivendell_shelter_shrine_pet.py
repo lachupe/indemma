@@ -25,6 +25,9 @@ PARTS = (
     ("rivendell_yavanna_tapestry", "yavanna-tapestry.glb", "block", "S2"),
     ("rivendell_yavanna_offering_table", "yavanna-offering-table.glb", "block", "S2"),
     ("rivendell_yavanna_crystal_lamp", "yavanna-crystal-lamp.glb", "item", "S2"),
+    ("rivendell_pet_stand_booth", "pet-stand-booth.glb", "block", "S3"),
+    ("rivendell_pet_hitching_trough", "pet-hitching-trough.glb", "block", "S3"),
+    ("rivendell_pet_stand_sign", "pet-stand-sign.glb", "post", "S3"),
 )
 
 EMISSIVE_PIECES: set[str] = {"rivendell_yavanna_crystal_lamp"}
@@ -196,6 +199,42 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
                 )
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes, (-8.0, 0.0), (0.0, 0.0), half_width=1.5))
+
+    def test_room_8043_pet_stand(self) -> None:
+        readings = _load("data/overlays/readings.json")["rooms"]
+        entry = readings["mume:14364494"]
+        self.assertEqual(overlay_check.patch_error(entry), "")
+        for item in entry["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        self.assertNotIn("materials", entry)
+        self.assertEqual(entry["suppress"], ["signpost", "cage", "hay"])
+        layout = _load("data/overlays/layout_hand.json")["rooms"]["mume:14364494"]
+        self.assertEqual(layout["size"]["cells"], [0.25, 1.0])
+        self.assertNotIn("wall_kit", layout)
+        low_wall_path = ROOT / "assets" / "wallkits" / "low_walls" / "low-wall-elven.glb"
+        if low_wall_path.is_file():
+            lw_lo, lw_hi = part_mesh.bounds(part_mesh.read(low_wall_path))
+            wall_depth = max(abs(float(lw_lo[2])), abs(float(lw_hi[2])))
+        else:
+            wall_depth = 0.25
+        west_limit = -2.0 + wall_depth
+        z_limit = 8.0 - wall_depth
+        for scale_mode in (1.0, None):
+            boxes = _room_boxes("mume:14364494", [0.25, 1.0], room_scale=scale_mode)
+            for name, lo, hi in boxes:
+                self.assertGreaterEqual(float(lo[0]), west_limit, (scale_mode, name))
+                self.assertLessEqual(float(hi[0]), -0.50, (scale_mode, name))
+                self.assertGreaterEqual(float(lo[2]), -z_limit, (scale_mode, name))
+                self.assertLessEqual(float(hi[2]), z_limit, (scale_mode, name))
+                self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=(scale_mode, name))
+            for i in range(len(boxes)):
+                for j in range(i + 1, len(boxes)):
+                    self.assertFalse(
+                        _boxes_overlap_3d(boxes[i], boxes[j]),
+                        (scale_mode, boxes[i][0], boxes[j][0]),
+                    )
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), scale_mode)
+            self.assertTrue(_way_corridor_is_free(boxes, (2.0, 0.0), (0.0, 0.0), half_width=0.5), scale_mode)
 
 
 if __name__ == "__main__":

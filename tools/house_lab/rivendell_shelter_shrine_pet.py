@@ -65,6 +65,10 @@ APPLE_GOLD = srgb_hex("#cc9135")
 PLUM_PURPLE = srgb_hex("#5a2f63")
 CRYSTAL_GOLD = srgb_hex("#f7e5a8")
 CRYSTAL_CORE = srgb_hex("#fff6d6")
+AWNING_SAGE = srgb_hex("#6a856b")
+STONE_PALE = srgb_hex("#c9c6bd")
+STONE_TRIM = srgb_hex("#aba79d")
+WATER_SLATE = srgb_hex("#4b7f96")
 
 
 def build_silk_pavilion_drape() -> WatertightMesh:
@@ -324,6 +328,118 @@ def build_yavanna_crystal_lamp() -> tuple[list[tuple[WatertightMesh, dict]], lis
     return [(opaque, mat_opaque), (glow, mat_glow)], ["KHR_materials_emissive_strength"]
 
 
+def build_pet_stand_booth() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            px = sx * 1.14
+            pz = sz * 0.35
+            mesh.add_box(px - 0.075, 0.0, pz - 0.075, px + 0.075, 0.14, pz + 0.075, ASH_DARK)
+            mesh.add_box(px - 0.052, 0.12, pz - 0.052, px + 0.052, 2.08, pz + 0.052, ASH_WOOD)
+            mesh.add_box(px - 0.070, 2.00, pz - 0.070, px + 0.070, 2.12, pz + 0.070, ASH_DARK)
+    mesh.add_box(-1.18, 0.015, -0.32, 1.18, 0.12, 0.32, ASH_DARK)
+    mesh.add_box(-1.12, 0.36, -0.285, 1.12, 0.42, 0.285, ASH_WOOD)
+    mesh.add_box(-0.72, 0.41, -0.18, -0.34, 0.54, 0.12, CRATE_OAK)
+    _add_collar_local(mesh, 0.36, -0.02, 0.41, 0.49, 0.14, LEATHER_BROWN, 8)
+    _add_collar_local(mesh, 0.72, 0.04, 0.41, 0.47, 0.12, ROPE_HEMP, 8)
+    mesh.add_box(-1.08, 0.10, 0.23, 1.08, 0.90, 0.295, CRATE_OAK)
+    for k in range(5):
+        rx = -0.84 + k * 0.42
+        mesh.add_box(rx - 0.032, 0.14, 0.285, rx + 0.032, 0.86, 0.325, ASH_DARK)
+    mesh.add_box(-1.21, 0.88, -0.40, 1.21, 0.93, 0.40, ASH_DARK)
+    mesh.add_box(-1.25, 0.92, -0.45, 1.25, 0.98, 0.45, ASH_WOOD, CLAY_WITHE_LIGHT, ASH_DARK)
+    for sx in (-1.0, 1.0):
+        hx = sx * 1.20
+        mesh.add_box(hx - 0.025, 1.46, -0.18, hx + 0.025, 1.54, 0.18, ASH_DARK)
+        for tz in (-0.09, 0.09):
+            mesh.add_box(hx - 0.018, 1.08, tz - 0.022, hx + 0.018, 1.48, tz + 0.022, LEATHER_BROWN)
+            mesh.add_box(hx - 0.026, 1.43, tz - 0.030, hx + 0.026, 1.50, tz + 0.030, SILK_SASH_GOLD)
+    for sz in (-1.0, 1.0):
+        mesh.add_box(-1.22, 2.04, sz * 0.35 - 0.045, 1.22, 2.13, sz * 0.35 + 0.045, ASH_DARK)
+    tiers = (
+        (-0.45, 0.45, 2.11, 2.20),
+        (-0.34, 0.34, 2.19, 2.29),
+        (-0.22, 0.22, 2.28, 2.38),
+        (-0.11, 0.11, 2.37, 2.46),
+    )
+    for t_idx, (z0, z1, y0, y1) in enumerate(tiers):
+        stripes = 5
+        step = 2.50 / float(stripes)
+        pad = 0.008 + t_idx * 0.004
+        for idx in range(stripes):
+            sx0 = -1.25 + idx * step + pad
+            sx1 = -1.25 + (idx + 1) * step - pad
+            col = AWNING_SAGE if idx % 2 == 0 else LINEN_CREAM
+            mesh.add_box(sx0, y0, z0, sx1, y1, z1, col)
+    mesh.add_box(-1.25, 2.44, -0.055, 1.25, 2.50, 0.055, ASH_DARK)
+    for idx in range(5):
+        sx0 = -1.20 + idx * 0.48 + 0.02
+        sx1 = sx0 + 0.44
+        col = AWNING_SAGE if idx % 2 == 0 else LINEN_CREAM
+        z1 = 0.445 if idx % 2 == 0 else 0.435
+        mesh.add_box(sx0, 1.94, 0.395, sx1, 2.115, z1, col)
+    return mesh
+
+
+def build_pet_hitching_trough() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        px = sx * 0.92
+        mesh.add_box(px - 0.095, 0.0, -0.375, px + 0.095, 0.14, -0.185, ASH_DARK)
+        mesh.add_box(px - 0.068, 0.12, -0.348, px + 0.068, 1.09, -0.212, ASH_WOOD)
+        mesh.add_box(px - 0.088, 1.07, -0.368, px + 0.088, 1.15, -0.192, ASH_DARK)
+    mesh.add_box(-0.98, 0.88, -0.33, 0.98, 0.98, -0.23, ASH_DARK)
+    for rx in (-0.50, 0.0, 0.50):
+        mesh.add_box(rx - 0.042, 0.78, -0.245, rx + 0.042, 0.91, -0.185, SILK_SASH_GOLD)
+    mesh.add_box(-1.044, 0.0, -0.14, -0.026, 0.16, 0.40, STONE_PALE, STONE_TRIM, STONE_TRIM)
+    mesh.add_box(-1.04, 0.15, -0.135, -0.03, 0.535, -0.025, STONE_PALE)
+    mesh.add_box(-1.04, 0.15, 0.285, -0.03, 0.535, 0.395, STONE_PALE)
+    mesh.add_box(-1.042, 0.155, -0.035, -0.935, 0.545, 0.295, STONE_TRIM)
+    mesh.add_box(-0.135, 0.155, -0.035, -0.028, 0.545, 0.295, STONE_TRIM)
+    mesh.add_box(-1.05, 0.51, -0.14, -0.02, 0.56, -0.015, STONE_TRIM)
+    mesh.add_box(-1.05, 0.51, 0.275, -0.02, 0.56, 0.40, STONE_TRIM)
+    mesh.add_box(-1.044, 0.516, -0.020, -0.925, 0.556, 0.280, STONE_PALE)
+    mesh.add_box(-0.145, 0.516, -0.020, -0.026, 0.556, 0.280, STONE_PALE)
+    mesh.add_box(-0.945, 0.42, -0.030, -0.125, 0.49, 0.290, WATER_SLATE)
+    for lx in (0.14, 0.99):
+        for lz in (-0.06, 0.32):
+            mesh.add_box(lx - 0.042, 0.0, lz - 0.042, lx + 0.042, 0.20, lz + 0.042, ASH_DARK)
+            mesh.add_box(lx - 0.035, 0.18, lz - 0.035, lx + 0.035, 0.72, lz + 0.035, ASH_WOOD)
+    mesh.add_box(0.10, 0.16, -0.10, 1.03, 0.24, 0.36, CRATE_OAK)
+    for s_idx, sy in enumerate((0.36, 0.56)):
+        d_off = 0.008 + s_idx * 0.006
+        mesh.add_box(0.12, sy, -0.095 - d_off, 1.01, sy + 0.06, -0.045, ASH_WOOD)
+        mesh.add_box(0.12, sy, 0.305, 1.01, sy + 0.06, 0.355 + d_off, ASH_WOOD)
+        mesh.add_box(0.105 - d_off, sy + 0.008, -0.055, 0.155, sy + 0.068, 0.315, ASH_DARK)
+        mesh.add_box(0.975, sy + 0.008, -0.055, 1.025 + d_off, sy + 0.068, 0.315, ASH_DARK)
+    mesh.add_box(0.16, 0.22, -0.04, 0.97, 0.66, 0.30, RUSH_GOLD, RUSH_LIGHT, ASH_DARK)
+    mesh.add_box(0.24, 0.62, 0.02, 0.88, 0.74, 0.24, RUSH_LIGHT)
+    return mesh
+
+
+def build_pet_stand_sign() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.45, 0.0, -0.18, -0.23, 0.14, 0.18, ASH_DARK)
+    mesh.add_box(-0.42, 0.12, -0.12, -0.26, 0.24, 0.12, ASH_WOOD)
+    mesh.add_box(-0.39, 0.22, -0.055, -0.29, 2.00, 0.055, ASH_WOOD)
+    mesh.add_box(-0.42, 1.96, -0.085, -0.26, 2.05, 0.085, ASH_DARK)
+    mesh.add_box(-0.34, 1.74, -0.045, 0.45, 1.84, 0.045, ASH_DARK)
+    mesh.add_box(-0.29, 1.62, -0.032, -0.05, 1.75, 0.032, ASH_WOOD)
+    for hx in (-0.08, 0.28):
+        mesh.add_box(hx - 0.026, 1.56, -0.06, hx + 0.026, 1.78, 0.06, IRON_DARK)
+    mesh.add_box(-0.20, 1.02, -0.05, 0.43, 1.62, 0.05, CRATE_OAK)
+    mesh.add_box(-0.15, 1.07, 0.035, 0.38, 1.57, 0.066, LINEN_CREAM)
+    mesh.add_box(-0.15, 1.07, -0.066, 0.38, 1.57, -0.035, LINEN_CREAM)
+    for by in (1.515, 1.085):
+        mesh.add_box(-0.125, by, 0.058, 0.355, by + 0.04, 0.076, AWNING_SAGE)
+    for bx in (-0.13, 0.32):
+        mesh.add_box(bx, 1.12, 0.059, bx + 0.04, 1.52, 0.078, AWNING_SAGE)
+    for ly, lx1 in ((1.43, 0.26), (1.31, 0.28), (1.19, 0.14)):
+        mesh.add_box(-0.07, ly, 0.060, lx1, ly + 0.045, 0.082, ASH_DARK)
+    mesh.add_box(0.20, 1.15, 0.060, 0.29, 1.24, 0.084, SILK_SASH_GOLD)
+    return mesh
+
+
 def _spec_single(piece_id: str, filename: str, shape: str, batch: str, builder) -> tuple:
     return (piece_id, filename, shape, batch, "single", builder)
 
@@ -339,6 +455,9 @@ SPECS = (
     _spec_single("rivendell_yavanna_tapestry", "yavanna-tapestry.glb", "block", "S2", build_yavanna_tapestry),
     _spec_single("rivendell_yavanna_offering_table", "yavanna-offering-table.glb", "block", "S2", build_yavanna_offering_table),
     _spec_multi("rivendell_yavanna_crystal_lamp", "yavanna-crystal-lamp.glb", "item", "S2", build_yavanna_crystal_lamp),
+    _spec_single("rivendell_pet_stand_booth", "pet-stand-booth.glb", "block", "S3", build_pet_stand_booth),
+    _spec_single("rivendell_pet_hitching_trough", "pet-hitching-trough.glb", "block", "S3", build_pet_hitching_trough),
+    _spec_single("rivendell_pet_stand_sign", "pet-stand-sign.glb", "post", "S3", build_pet_stand_sign),
 )
 
 

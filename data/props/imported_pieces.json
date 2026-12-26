@@ -17178,6 +17178,39 @@
 			"kit": "rivendell-shelter-shrine-pet-1226",
 			"item": 6,
 			"what": "carved beechwood and bronze pedestal lamp cradling a glowing golden-white crystal spire for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_pet_stand_booth": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-booth.glb",
+			"width": 2.5,
+			"depth": 0.9,
+			"height": 2.5,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 7,
+			"what": "open-fronted elven timber pet stand counter with shelf, side bridle hooks and sage-and-cream scalloped awning for Pet Stand (8043)"
+		},
+		"rivendell_pet_hitching_trough": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-hitching-trough.glb",
+			"width": 2.089,
+			"depth": 0.775,
+			"height": 1.15,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 8,
+			"what": "timber hitching rail with brass rings beside stone water trough and slatted oak hay manger for Pet Stand (8043)"
+		},
+		"rivendell_pet_stand_sign": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-sign.glb",
+			"width": 0.9,
+			"depth": 0.36,
+			"height": 2.05,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 9,
+			"what": "slender carved elven timber sign post with scrolled cross-arm and hanging painted signboard for Pet Stand (8043)"
 		}
 	}
 }
