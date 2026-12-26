@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, seen at eye height on main d8e79d7a0e (picture /home/aza/mume/storage/rented/results/main-1226-024312-726413/pics/e34381_90.png; from the other side e34382_270.png). The black is empty, not a dark wall: brightened it stays flat and shows no surface. FIX.1701's worker measured a seam of 17.78 units on this side while the jambs rise to 4.5; whether FIX.1701's closing face is missing here or was never laid is not known. Verify: 34381 east has wall or rock up to its ceiling, and 34382 west has no black rectangle over its opening.
+
+## Decisions and evidence
+
+2026-12-26: not FIX.1778's cause. The closing face is there (4.5 to 17.78) but, read from code, faces only towards the cave 34382; from the hall nothing is drawn (room_ceiling.gd add_skirts). Being proven.
