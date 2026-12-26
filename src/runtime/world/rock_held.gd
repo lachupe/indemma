@@ -10,17 +10,22 @@ const FIRE: Shader = preload("res://src/runtime/world/shaders/fire_held.gdshader
 const ICE: Shader = preload("res://src/runtime/world/shaders/ice_coat_held.gdshader")
 const LAMP: Shader = preload("res://src/runtime/world/shaders/lamp_glow.gdshader")
 const HELD_AT: StringName = &"held_at"
+const TWIN: StringName = &"held_twin"
+const IS_TWIN: StringName = &"held_twin_self"
 
-static var _twins: Dictionary[Material, ShaderMaterial] = {}
-static var _cut: Array[ShaderMaterial] = []
+static var _cut: Array[WeakRef] = []
 static var _focus: Vector3 = Vector3.ZERO
 static var _radius: float = 0.0
 
 static func cut_to(focus: Vector3, radius: float) -> void:
 	_focus = focus
 	_radius = radius
-	for material: ShaderMaterial in _cut:
-		_clear(material)
+	for index: int in range(_cut.size() - 1, -1, -1):
+		var material := _cut[index].get_ref() as ShaderMaterial
+		if material == null:
+			_cut.remove_at(index)
+		else:
+			_clear(material)
 
 static func hold_room(room: MapRoomView) -> void:
 	_hold_holders(room, room)
@@ -83,8 +88,11 @@ static func _held_or_kept(material: Material) -> Material:
 	return twin if twin != null else material
 
 static func _twin(material: Material) -> ShaderMaterial:
-	if _twins.has(material):
-		return _twins[material]
+	if material.get_meta(IS_TWIN, 0) == material.get_instance_id():
+		return material as ShaderMaterial
+	var kept: Array = material.get_meta(TWIN, [])
+	if not kept.is_empty() and kept[0] == material.get_instance_id():
+		return kept[1]
 	var made: ShaderMaterial = null
 	var standard := material as StandardMaterial3D
 	var own := material as ShaderMaterial
@@ -100,11 +108,11 @@ static func _twin(material: Material) -> ShaderMaterial:
 		made = _copy(own, ICE)
 	if made == null:
 		return null
-	if not _twins.has(made):
-		_twins[made] = made
-		_cut.append(made)
-		_clear(made)
-	_twins[material] = made
+	if made != material:
+		material.set_meta(TWIN, [material.get_instance_id(), made])
+	made.set_meta(IS_TWIN, made.get_instance_id())
+	_cut.append(weakref(made))
+	_clear(made)
 	return made
 
 static func _clear(material: ShaderMaterial) -> void:
