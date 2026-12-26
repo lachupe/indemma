@@ -4962,7 +4962,7 @@
 		"mume:8939471": {
 			"curated": true,
 			"hand": [
-				{"prop": "smithy", "pieces": ["m3_dwarven_forge"], "anchor": "floor", "at": [-2.2, 2.2], "facing": 135.0, "height": 1.5, "tint": "none", "evidence": "by hand: FEAT.633 (21932 Thatched Workshop): \"A small forge sits in one corner\"; placed in NW corner clear of south doorway."},
+				{"prop": "bloomery_furnace", "pieces": ["m3_dwarven_forge"], "anchor": "floor", "at": [-2.2, 2.2], "facing": 135.0, "height": 1.5, "tint": "none", "evidence": "by hand: FEAT.633 (21932 Thatched Workshop): \"A small forge sits in one corner\"; placed in NW corner clear of south doorway."},
 				{"prop": "workbench", "pieces": ["single_workbench_rustic"], "anchor": "floor", "at": [2.2, 0.6], "facing": 270.0, "height": 0.95, "tint": "none", "evidence": "by hand: FEAT.633 (21932 Thatched Workshop): \"the rest of the structure boasts the tools of a skilled craftsman\"."},
 				{"prop": "lumber", "pieces": ["rustic_logs_crossed"], "anchor": "floor", "at": [0.0, 2.4], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "by hand: FEAT.633 (21932 Thatched Workshop): \"Bundles of ash and other wood are stacked high against one wall\"."},
 				{"prop": "crimson_drapery", "pieces": ["east_temple_dark_curtain"], "anchor": "floor", "at": [2.0, -1.6], "facing": 315.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (21932 Thatched Workshop): \"the meagre living quarters are barely concealed by a curtain just opposite\" the forge."}
