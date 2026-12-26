@@ -47,7 +47,8 @@ class Laid(NamedTuple):
 def cuts(f, tall):
     """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW lower than the room
     and which stands on the field's plan with its crossing. A framed one's mouth is its band's face, a bare one's where the room's own hollow
-    begins; a hidden way is closed rock and has none, nor has a mouth no rock closes on both sides."""
+    begins; a hidden way is closed rock and has none, nor has a mouth no rock closes on both sides. Where a kept way up or down cuts the rock
+    beside it open (field.collars()), that second hollow between the two rooms is a mouth too (beside())."""
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]
@@ -67,9 +68,12 @@ def cuts(f, tall):
             continue
         if not ((px > xs[1]) & (px < xs[-2]) & (py > ys[1]) & (py < ys[-2])).all():
             continue
-        ends = open_between(f, cut, r.half[1] if step[0] else r.half[0])
+        half = r.half[1] if step[0] else r.half[0]
+        ends = open_between(f, cut, half)
         if ends is not None:
             out.append(cut._replace(lo=ends[0], hi=ends[1]))
+            if j >= 0 and tall[j] < tall[i]:
+                out += beside(f, out[-1], half)
     return list(dict.fromkeys(out))
 
 
@@ -88,16 +92,37 @@ def mouth(f, r, step, x, y, window, j):
     return float(d[np.argmax(inside)]) if inside.any() else 0.0
 
 
+def hollows(f, cut, reach):
+    """[(from, to)] along the side at a cut's mouth, `reach` to either side of it: the stretches of hollow rock closes on both sides, as the
+    tiles have the field."""
+    along = np.arange(-reach, reach + SCAN, SCAN)
+    solid = np.flatnonzero(f.distance(*cut.at(max(cut.deep - SCAN, 0.0), along), False) >= 0.0)
+    return [(float(along[a]), float(along[b])) for a, b in zip(solid[:-1], solid[1:], strict=True) if b > a + 1]
+
+
 def open_between(f, cut, half):
-    """The two ends of the hollow along the side at a cut's mouth, as the tiles have the field; None where the way there is closed or the
-    hollow runs on past the room's side."""
+    """The two ends of the hollow along the side at a cut's mouth; None where the way there is closed or the hollow runs on past the room's
+    side."""
     d = np.arange(0.0, cut.deep + SCAN, SCAN)
     if (f.distance(*cut.at(d, 0.0 * d), False) >= 0.0).any():
         return None
-    along = np.arange(-half, half + SCAN, SCAN)
-    solid = f.distance(*cut.at(max(cut.deep - SCAN, 0.0), along), False) >= 0.0
-    low, high = along[solid & (along < 0.0)], along[solid & (along > 0.0)]
-    return (float(low[-1]), float(high[0])) if len(low) and len(high) else None
+    return next((ends for ends in hollows(f, cut, half) if ends[0] < 0.0 < ends[1]), None)
+
+
+def beside(f, cut, half):
+    """[Cut] of the other hollows through the rock a `cut` opens, between the same two rooms: bare mouths on the line of its own. One may
+    bulge past the room's side: it is followed as far as the middle of a room beside it."""
+    other, side = f.members[cut.other], 1 if cut.step[0] else 0
+    d = np.arange(-SCAN, cut.deep + SCAN, SCAN)
+    out = []
+    for lo, hi in hollows(f, cut, 2.0 * half):
+        middle = (lo + hi) / 2.0
+        at = cut.at(0.0, middle)
+        px, py = cut.at(*np.meshgrid(d, np.arange(lo + SCAN, hi, SCAN), indexing="ij"))
+        through = (f.distance(px.ravel(), py.ravel(), False).reshape(px.shape) < 0.0).all(axis=0).any()
+        if not lo < 0.0 < hi and through and abs(at[side] - other.centre[side]) < other.half[side]:
+            out.append(cut._replace(x=float(at[0]), y=float(at[1]), lo=lo - middle, hi=hi - middle, crown=None))
+    return out
 
 
 def passage_at(found, px, py):
@@ -133,8 +158,10 @@ def crossed(a, b, p, q):
     return (side(a, b, p) * side(a, b, q) <= 0.0) & (side(p, q, a) * side(p, q, b) <= 0.0)
 
 
-def ends_of(cut, pts, rings):
-    """The outline's points nearest a cut's two ends with nothing but hollow on the straight line between them; None where there are none."""
+def ends_of(cut, pts, rings, stood):
+    """The outline's points nearest a cut's two ends with nothing but hollow on the straight line between them; None where there are none.
+    `stood` [(start, end)]: the brows already laid. Where two mouths meet at a room's corner the later brow ends on a point of its own past
+    the other's, so that the two lines neither cross nor share an end and a stretch of the room's wall stands between them."""
     fore = np.concatenate(rings)
     after = np.concatenate([np.roll(ring, -1) for ring in rings])
     reach = max(cut.hi - cut.lo, rooms.CELL / 4)
@@ -144,12 +171,14 @@ def ends_of(cut, pts, rings):
     low, high = np.flatnonzero(along < 0.0), np.flatnonzero(along > 0.0)
     if not len(low) or not len(high):
         return None
+    taken = np.array(stood, int).reshape(-1, 2)
+    walls = np.concatenate([np.stack([np.concatenate(rings), np.concatenate([np.roll(ring, -1) for ring in rings])], axis=1), taken])
     far = np.hypot(d[low] - cut.deep, along[low] - cut.lo)[:, None] + np.hypot(d[high] - cut.deep, along[high] - cut.hi)[None, :]
     for pick in np.argsort(far, axis=None, kind="stable"):
         i, j = np.unravel_index(pick, far.shape)
         start, end = int(fore[low[i]]), int(fore[high[j]])
-        others = ~np.isin(fore, (start, end)) & ~np.isin(after, (start, end))
-        if not crossed(pts[start], pts[end], pts[fore[others]], pts[after[others]]).any():
+        others = walls[~np.isin(walls, (start, end)).any(axis=1)]
+        if not np.isin(taken, (start, end)).any() and not crossed(pts[start], pts[end], pts[others[:, 0]], pts[others[:, 1]]).any():
             return start, end
     return None
 
@@ -163,8 +192,8 @@ def laid(found, pts, tri, rings):
     fixed = np.zeros(len(pts), bool)
     fixed[np.concatenate(rings) if len(rings) else []] = True
     for k, cut in enumerate(found):
-        ends = ends_of(cut, pts, rings) if len(rings) else None
-        if ends is None or any(np.isin(ends, chain).any() for _k, chain in chains):
+        ends = ends_of(cut, pts, rings, [(chain[0], chain[-1]) for _k, chain in chains]) if len(rings) else None
+        if ends is None:
             continue
         pts, tri, parents, chain = outline.slit(pts, tri, *ends, fixed)
         from_ = from_[parents]
@@ -173,13 +202,14 @@ def laid(found, pts, tri, rings):
         chains.append((k, chain))
     way = passage_at(found, pts[:, 0], pts[:, 1])
     out = []
+    walls = np.concatenate([np.zeros((0, 2), int)] + [np.stack([chain[:-1], chain[1:]], axis=1) for _k, chain in chains])
     centre = pts[tri].mean(axis=1) if len(tri) else np.zeros((0, 2))
     for k, chain in chains:
         cut = found[k]
         d, along = cut.seen(centre[:, 0], centre[:, 1])
         near = np.flatnonzero((d > -rooms.CELL / 4) & (d < cut.deep + 3.0) & (along > cut.lo - 3.0) & (along < cut.hi + 3.0))
         edges, owner = edges_of(tri[near])
-        behind = flooded(pts, tri[near], edges, owner, chain)
+        behind = flooded(pts, tri[near], edges, owner, chain, walls)
         if behind is None:
             continue
         mine = near[behind[(d[near][behind] >= 0.0) | (cut.other < 0) | np.isin(tri[near[behind]], chain).any(axis=1)]]
@@ -192,15 +222,16 @@ def laid(found, pts, tri, rings):
     return out, way, pts, tri, from_
 
 
-def flooded(pts, tri, edges, owner, chain):
-    """The triangles of `tri` on the passage's side of a brow's `chain`, reached from it without crossing it; None where they run round to
-    the room's side."""
+def flooded(pts, tri, edges, owner, chain, walls):
+    """The triangles of `tri` on the passage's side of a brow's `chain`, reached from it without crossing it or another brow (`walls`, the
+    edges of all); None where they run round to the room's side."""
     key = edges[:, 0] * len(pts) + edges[:, 1]
-    barred = np.sort(np.stack([chain[:-1], chain[1:]], axis=1), axis=1)
-    barred = barred[:, 0] * len(pts) + barred[:, 1]
+    walls = np.sort(walls, axis=1)
+    barred = walls[:, 0] * len(pts) + walls[:, 1]
+    own = np.sort(np.stack([chain[:-1], chain[1:]], axis=1), axis=1)
     centre = pts[tri].mean(axis=1)
     behind, front = np.zeros(len(tri), bool), np.zeros(len(tri), bool)
-    for a, b, wall in zip(chain[:-1], chain[1:], barred, strict=True):
+    for a, b, wall in zip(chain[:-1], chain[1:], own[:, 0] * len(pts) + own[:, 1], strict=True):
         for t in owner[key == wall]:
             side = (pts[b, 0] - pts[a, 0]) * (centre[t, 1] - pts[a, 1]) - (pts[b, 1] - pts[a, 1]) * (centre[t, 0] - pts[a, 0])
             (front if side > 0 else behind)[t] = True

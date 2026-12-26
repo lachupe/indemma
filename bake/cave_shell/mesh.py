@@ -1324,8 +1324,14 @@ class Mouths(NamedTuple):
 
 
 def mouths_of(f, pts, tri, rings, loops):
-    """The Mouths of a plan mesh whose outline's loops `rings` run softened along `loops`."""
+    """The Mouths of a plan mesh whose outline's loops `rings` run softened along `loops`. Every cut has its brow, since heights() lowers the
+    roof by the same cuts: one that cannot be laid stops the bake and is named."""
     laid, way, pts, tri, parents = brows.laid(brow_cuts(f), pts, tri, rings)
+    bare = sorted(set(range(len(brow_cuts(f)))) - {brow.cut for brow in laid})
+    if bare:
+        raise ValueError("no brow over the mouth of %s: its roof would hang without a wall" % ", ".join(
+            "%s to %s at %s, %s" % (f.members[cut.room].id, f.members[cut.other].id if cut.other >= 0 else "a way out", cut.x, cut.y)
+            for cut in (brow_cuts(f)[k] for k in bare)))
     soft = pts.copy()
     for ring, line in zip(rings, loops, strict=True):
         soft[ring] = line

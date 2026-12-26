@@ -6,10 +6,11 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import brows, mesh  # noqa: E402
+from bake.cave_shell import brows, mesh, rooms, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
+from tests.test_cave_shell_blocks import way_end  # noqa: E402
 from tests.test_cave_throats import OWNERS, ROCK, SPOTS, WINDOW, overhead, wide  # noqa: E402
 from tests.test_cave_untangle import turned  # noqa: E402
 
@@ -28,6 +29,51 @@ def openings(low_ceiling=LOW):
                     p.windows = [("1", "north", window, "2"), ("2", "south", dict(window, at=[0.0, -8.0]), "1")]
                 f = StoreyField(p, 0)
                 yield "%s %s at %s" % (kind, owner, (x, y)), f, mesh.build(f), high.centre[0], high.centre[1] + high.half[1]
+
+
+def two_lower_rooms():
+    """A high room with a lower one on each of two sides that meet at a corner, its bare mouths nearly as wide as the room."""
+    for owner in OWNERS:
+        for x, y in SPOTS:
+            for across, along in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+                lower = [room(2, x, y + along, owner=owner, ceiling=LOW), room(3, x + across, y, owner=owner, ceiling=LOW)]
+                p = place([room(1, x, y, owner=owner, ceiling=HIGH)] + lower, [("1", "2"), ("1", "3")])
+                yield "%s at %s, lower %s" % (owner, (x, y), (across, along)), StoreyField(p, 0)
+
+
+def beside_a_kept_way(p, window, down_from, off, size):
+    """The place `p` of rooms 1 and 2 with the opening of a kept way down cut into the rock beside the level way between them."""
+    toward = 1.0 if down_from == "1" else -1.0
+    end = way_end("down", size / 2.0, at=[off[0], off[1] * toward])
+    rooms.spot_ways(p, {"schema": 1, "ends": {down_from: {"down": end}}}, set())
+    p.way_spots[(down_from, "down")]["stays"] = True
+    p.vertical.append((down_from, "down", "98", "hole"))
+    if window is not None:
+        p.windows = [("1", "north", window, "2"), ("2", "south", dict(window, at=[0.0, -8.0]), "1")]
+    ways.seat({0: StoreyField(p, 0)}, p)
+    return StoreyField(p, 0)
+
+
+def round_a_pillar():
+    """A high and a low room with two openings between them, the level way and the hollow a kept way's opening cuts beside it."""
+    spots = [(WINDOW, down_from, off, size) for down_from in "12" for off, size in (((6.0, 7.0), 2.0), ((6.5, 7.0), 1.0), ((7.0, 8.0), 2.0))]
+    for owner in ("rough", "finished"):
+        for window, down_from, off, size in spots + ([(None, "2", (6.5, 6.0), 1.0)] if owner == "finished" else []):
+            p = place([room(1, 10, 10, owner=owner, ceiling=HIGH), room(2, 10, 11, owner=owner, ceiling=LOW)], [("1", "2")])
+            said = "%s %s, kept way of %s at %s" % ("bare" if window is None else "framed", owner, down_from, off)
+            yield said, beside_a_kept_way(p, window, down_from, off, size)
+
+
+def brows_of(f):
+    """(the storey's cuts, its brows, the points of the plan mesh the brows stand on)."""
+    _x, _y, _hollow, pts, tri, _cells, rings, loops, _grid = mesh.plan_of(f)
+    mouths = mesh.mouths_of(f, pts, tri, rings, loops)
+    return mouths.cuts, mouths.laid, mouths.pts
+
+
+def meet(a, b):
+    """Whether two lines of points share a point or cross."""
+    return any(brows.crossed(p, q, b[:-1], b[1:]).any() for p, q in zip(a[:-1], a[1:], strict=True))
 
 
 def wall_from(parts, x, line, height, reach=6.0):
@@ -130,6 +176,27 @@ class Brows(unittest.TestCase):
             with mock.patch.object(brows, "cuts", lambda *_: []):
                 plain = mesh.build(StoreyField(f.place, 0))
             self.assertTrue(np.array_equal(np.unique(parts["floor"][0], axis=0), np.unique(plain["floor"][0], axis=0)), said)
+
+    def test_every_mouth_has_its_brow_where_two_meet_at_a_rooms_corner(self):
+        for said, f in two_lower_rooms():
+            cuts, laid, pts = brows_of(f)
+            self.assertEqual([brow.cut for brow in laid], list(range(len(cuts))), said)
+            for k, brow in enumerate(laid):
+                for other in laid[:k]:
+                    self.assertFalse(meet(pts[brow.chain], pts[other.chain]), said)
+            self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], said)
+
+    def test_every_mouth_has_its_brow_where_two_openings_run_round_a_pillar(self):
+        for said, f in round_a_pillar():
+            cuts, laid, _pts = brows_of(f)
+            self.assertEqual([brow.cut for brow in laid], list(range(len(cuts))), said)
+            self.assertGreater(len({(cut.x, cut.y) for cut in cuts}), 1, said)
+            self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], said)
+
+    def test_a_roof_is_not_brought_down_over_a_mouth_without_its_brow(self):
+        f = StoreyField(place([room(1, 10, 10, ceiling=HIGH), room(2, 10, 11, ceiling=LOW)], [("1", "2")]), 0)
+        with mock.patch.object(brows, "ends_of", lambda *_: None), self.assertRaisesRegex(ValueError, "mouth of 1 to 2"):
+            mesh.build(f)
 
     def test_a_window_past_a_passage_is_built(self):
         for x, y in SPOTS:
