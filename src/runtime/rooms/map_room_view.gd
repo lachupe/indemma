@@ -578,9 +578,12 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 			var gate: Dictionary = gate_against(layout, id, side)
 			if not gate.is_empty():
 				result[side]["gate_hold"] = gate_hold(layout, id, side, gate)
-			var openings: Array[Vector3] = step_openings(catalogue, id, side, result[side])
+			var blind: Array[Vector3] = []
+			var openings: Array[Vector3] = step_openings(catalogue, id, side, result[side], blind)
 			if not openings.is_empty():
 				result[side]["openings"] = openings
+			if not blind.is_empty():
+				result[side]["blind"] = blind
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
 	return [result, spans]
@@ -617,12 +620,19 @@ static func step_neighbours(catalogue: MapCatalogue, id: String, side: int, step
 		neighbours.append(step.get("room", ""))
 	return neighbours
 
-static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
+static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary, blind: Array[Vector3] = []) -> Array[Vector3]:
 	var openings: Array[Vector3] = []
 	for neighbour: Variant in step_neighbours(catalogue, id, side, step):
-		openings.append_array(openings_of(catalogue, id, side, str(neighbour)))
-	openings.append_array(own_openings(catalogue, id, side, step))
+		openings.append_array(openings_of(catalogue, id, side, str(neighbour), blind))
+	openings.append_array(own_openings(catalogue, id, side, step, blind))
 	return openings
+
+static func leads_elsewhere(layout: MapLayout, room: String, side: int, far: String) -> bool:
+	return far.is_empty() or not (layout.room_table.has(far) and abuts(layout, room, side, far))
+
+static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float) -> bool:
+	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (leads_elsewhere(catalogue.layout, room, side, far) \
+		or not catalogue.drawn(far) or absf(catalogue.layout.ground.floor_gap(far, room)) >= high)
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():
@@ -647,7 +657,7 @@ static func abuts(layout: MapLayout, id: String, side: int, across: String) -> b
 
 const OPENING_SLACK: float = 0.1
 
-static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: String) -> Array[Vector3]:
+static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: String, blind: Array[Vector3] = []) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	var layout: MapLayout = catalogue.layout
 	if across.is_empty() or not abuts(layout, id, side, across) or absf(layout.ground.floor_gap(across, id)) >= Grid.LEVEL_HEIGHT * 6.0:
@@ -670,12 +680,15 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 		if ends_here:
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, across, side, window)
-		found.append(Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0))))
+		var opening := Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0)))
+		found.append(opening)
+		if layout.ground.floor_gap(across, id) < -ElevationRead.SAME and dark_behind(catalogue, across, (side + 2) % 4, str(face.get("far", "")), float(window.get("height", 0.0))):
+			blind.append(opening)
 	return found
 
-static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
+static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary, blind: Array[Vector3] = []) -> Array[Vector3]:
 	var found: Array[Vector3] = []
-	if float(step["rise"]) <= ElevationRead.SAME:
+	if float(step["rise"]) < -ElevationRead.SAME or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
 		return found
 	var layout: MapLayout = catalogue.layout
 	var rows: Dictionary = WayRecords.sides(catalogue)
@@ -690,11 +703,33 @@ static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: D
 		if not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret") or WayRecords.shuts(row):
 			continue
 		var far: String = str(face.get("far", ""))
-		if not far.is_empty() and (far == str(step.get("room", "")) or (layout.room_table.has(far) and abuts(layout, id, side, far))):
+		if (not far.is_empty() and far == str(step.get("room", ""))) or not leads_elsewhere(layout, id, side, far):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, id, side, window)
-		found.append(Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0))))
+		var opening := Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0)))
+		found.append(opening)
+		if dark_behind(catalogue, id, side, far, opening.z):
+			blind.append(opening)
 	return found
+
+static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
+	var step: Dictionary = {"rise": 0.0}
+	if SidePieces.drawer_of(catalogue, id, side) != "bake":
+		return step
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	if pieces.wall_layout(pieces.key_of(ways, id, side)).is_empty():
+		return step
+	var blind: Array[Vector3] = []
+	var openings: Array[Vector3] = own_openings(catalogue, id, side, step, blind)
+	var bare := func(opening: Vector3) -> bool: return not room_beside(catalogue, id, side, opening.z)
+	step["openings"] = openings.filter(bare)
+	step["blind"] = blind.filter(bare)
+	return step
+
+static func room_beside(catalogue: MapCatalogue, id: String, side: int, high: float) -> bool:
+	return catalogue.layout.beside(id, side).any(func(other: String) -> bool:
+		return catalogue.drawn(other) and absf(catalogue.layout.ground.floor_gap(other, id)) < high)
 
 static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdges, id: String, across: String, side: int, window: Dictionary) -> float:
 	var mine: Vector2 = layout.rect_of(id).get_center()
