@@ -12,9 +12,10 @@ fast_check: "a unit test: no far level of a kit wall piece opens more of its fac
 deep_check: "pictures of 118675 from the ticket's four cameras"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "fix/1681-1225"
-worktree: "mume3d-bf-1681"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1681", "branch": "fix/1681-1225", "started": "2026-12-25T13:03:03Z"}
+branch: "fix/bugfixing-joint-1225k"
+worktree: "mume3d-bf-1776"
+stage_note: "built, not merged; waits for the answer of session 98eadd96, nobody works on it now"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T08:30:36Z"}
 ---
 
 # FIX.1681 — Open slits between the wall panels of 118675 (Ancient Broken Road), and half of its east wall not drawn
