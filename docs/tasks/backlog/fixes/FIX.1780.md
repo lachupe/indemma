@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the four burned rooms draw no standing trunk"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "prop_footprint_smoke"
 ---
 
 # FIX.1780 — Four burned rooms keep standing trunks although their words only lay trees down (5862, 105938, 106527, 114296)
