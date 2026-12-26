@@ -197,7 +197,18 @@
     "107215": 4.3,
     "20796": 8.0,
     "20786": 5.6,
-    "20790": 5.0
+    "20790": 5.0,
+    "9324": 2.4,
+    "9325": 2.4,
+    "9228": 2.4,
+    "9368": 2.2,
+    "9469": 2.6,
+    "18154": 8.0,
+    "9471": 8.0,
+    "9443": 8.0,
+    "9432": 12.0,
+    "9301": 5.0,
+    "9307": 5.0
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -303,7 +314,17 @@
     "107215": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Rough Tunnel, the words: \"The ceiling is relatively high\". Undo: drop 107215 from ceiling and this line.",
     "20796": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Sullen Cave, the words: \"The ceiling is mostly open\". Undo: drop 20796 from ceiling and this line.",
     "20786": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Exit from the Mines, the words: \"The cave reaches upwards in a ragged arc\". Undo: drop 20786 from ceiling and this line.",
-    "20790": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Enlarged Tunnel, the words: \"The tunnel here has been enlarged greatly\". Undo: drop 20790 from ceiling and this line."
+    "20790": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Enlarged Tunnel, the words: \"The tunnel here has been enlarged greatly\". Undo: drop 20790 from ceiling and this line.",
+    "9324": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Tunnel Bend, the words: \"Though the ceiling is quite low\". Undo: drop 9324 from ceiling and this line.",
+    "9325": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Steep Tunnel, the words: \"The low ceiling makes for slow going\". Undo: drop 9325 from ceiling and this line.",
+    "9228": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Sloping Tunnel, the words: \"low ceilings make travelling rather difficult\". Undo: drop 9228 from ceiling and this line.",
+    "9368": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Mineshaft, the words: \"The ceiling is very low and sagging wooden beams\". Undo: drop 9368 from ceiling and this line.",
+    "9469": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Narrow Tunnel, the words: \"The ceiling is so low, you often hit your head\". Undo: drop 9469 from ceiling and this line.",
+    "18154": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Large Cavern, the words: \"The ceiling in this large natural cavern is filled with stalactites\". Undo: drop 18154 from ceiling and this line.",
+    "9443": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Hall of the Arcane, the words: \"Tall pillars of smooth carved stone stretch upwards\". Undo: drop 9443 from ceiling and this line.",
+    "9432": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Midst of a Quarry, the words: \"illuminating the high ceiling\". Undo: drop 9432 from ceiling and this line.",
+    "9301": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Kennels, the words: \"the westernmost part of a large room\". Undo: drop 9301 from ceiling and this line.",
+    "9307": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); The Kennels, the words: \"This is the central part of a large room\". Undo: drop 9307 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
