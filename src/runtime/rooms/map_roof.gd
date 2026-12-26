@@ -1546,6 +1546,9 @@ func both_faces(material: Material) -> Material:
 	return Palette.both(shaded) if keeps_inside and Palette.opens(shaded) else material
 
 func seen_through(material: Material, plate_top: float) -> Material:
+	var plain := material as BaseMaterial3D
+	if plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and plain.albedo_color.a <= Chamber.PLAIN_FADE_OPACITY:
+		return material
 	var shaded := material as ShaderMaterial
 	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
 

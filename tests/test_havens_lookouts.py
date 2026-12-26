@@ -28,6 +28,8 @@ class Lookouts(unittest.TestCase):
                                                 ("archer-barricade", 1.0, .65, .14)):
             with self.subTest(name=name):
                 triangles = glb_triangles(str(OUT / (name + '.glb')))
+                z = triangles[:, :, 2]
+                np.testing.assert_allclose([z.min(), z.max()], [-.6, 0] if name.startswith("bay-") else [-.21, .21], atol=1e-6)
                 self.assertGreater(np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1).min(), 0)
                 for x in (-clearance, 0, clearance):
                     self.assertTrue(np.isnan(surface(triangles, x, sight)))

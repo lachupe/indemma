@@ -57,6 +57,12 @@ func own_lids() -> Dictionary[String, String]:
 	return found
 
 func run() -> void:
+	var probe := MapRoof.new()
+	var glass := HouseScans.material_for("clear_glass") as BaseMaterial3D
+	check(glass != null and glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and glass.albedo_color.a < Chamber.PLAIN_FADE_OPACITY,
+		"The observatory panes are clearer than a faded roof")
+	check(probe.seen_through(glass, SightCone.NO_PLATE) == glass, "Fading the roof keeps the view through clear glass")
+	probe.free()
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return

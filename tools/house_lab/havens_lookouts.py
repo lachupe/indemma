@@ -48,6 +48,8 @@ def barricade():
 
 def write(path, part):
     rows, faces = part.arrays()
+    if path.stem in ("bay-guard-slit", "bay-lantern"):
+        rows[:, 2] -= .30
     blob = bytearray()
     accessors, views = [], []
     arrays = [(rows[:, :3].astype("<f4"), "VEC3", 5126), (rows[:, 3:6].astype("<f4"), "VEC3", 5126),
