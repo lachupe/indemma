@@ -40,6 +40,7 @@ class Kind:
     rail: float = 0.0
     trim: float = OAK
     corner: Callable | None = None
+    flush: bool = False
 
 
 class Build(B.Build):
@@ -209,7 +210,7 @@ KINDS = {
     "blue-plaster": Kind("town_paint", even(BLUE), bare, posts=True),
     "yellow-plaster": Kind("town_paint", even(PALE_YELLOW), bare, posts=True),
     "green-plaster": Kind("town_paint", ((MAN, GREEN, PAINT), (B.HIGH, WHITE, PAINT)), bare, posts=True, rail=MAN - 0.08),
-    "red-plaster": Kind("town_paint", even(DAUBED), bare),
+    "red-plaster": Kind("town_paint", even(DAUBED), bare, flush=True),
     "blue-board": painted(PALE_BLUE, window=True),
     "yellow-board": painted(BRIGHT_YELLOW, window=True),
     "green-board": painted(BRIGHT_GREEN),
@@ -278,9 +279,12 @@ def gate(name: str, kind: Kind) -> Build:
         build.dress(R.front(deep, way), -half, half, (-half, half), (-jamb, jamb, 0.0, B.CLEAR_TOP + B.LINTEL))
     tone = (1.0, 1.0, 1.0) if kind.trim == SILVER else B.OAK
     slot = MARBLE if kind.trim == SILVER else OAK
+    proud = B.GATE_DEEP
+    if kind.flush:
+        (_, tone, slot), proud = kind.layers[-1], deep + 0.004
     for a, b in ((-jamb, -B.CLEAR_HALF), (B.CLEAR_HALF, jamb)):
-        build.made.box((a, 0.0, -B.GATE_DEEP), (b, B.CLEAR_TOP + 0.004, B.GATE_DEEP), tone, slot, build.seed(), 0.012, 0.1)
-    build.made.box((-jamb - 0.1, B.CLEAR_TOP, -B.GATE_DEEP), (jamb + 0.1, B.CLEAR_TOP + B.LINTEL, B.GATE_DEEP), tone, slot, build.seed(), 0.012)
+        build.made.box((a, 0.0, -proud), (b, B.CLEAR_TOP + 0.004, proud), tone, slot, build.seed(), 0.012, 0.1)
+    build.made.box((-jamb - 0.1, B.CLEAR_TOP, -proud), (jamb + 0.1, B.CLEAR_TOP + B.LINTEL, proud), tone, slot, build.seed(), 0.012)
     return build
 
 

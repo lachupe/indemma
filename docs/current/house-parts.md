@@ -175,7 +175,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 | `finish_hedge_board`, `finish_ochre_board`, `finish_grimy_board` | Mayor's Front Office 117701 with its painted trees and hedge, Mayor's Office 117702, Bill Ferny's House 117649 |
 | `finish_stall`, `finish_log_post`, `finish_wool` | the stable 117613, the sawmill 117706, the marquee 117693 |
 | `finish_drape`, `finish_mahogany`, `finish_sooty_brick` | the guards' kitchen 117642, the Grand Hall of Eriador 119463/119464, the forge 117653 |
-| `finish_red_plaster` | the red rooms under Tharbad 11702, 11703, 11704, 11705, 11707. The rooms of a space with no walls of their own words wear the kit of its lowest room with a hand line, so 11614 states the sewers' own `numenorean`. A wall between two rooms is one piece: 11701 sees its north wall red too. The leaf is red plaster, so the hidden door of 11704 does not stand out |
+| `finish_red_plaster` | the red rooms under Tharbad 11702, 11703, 11704, 11705, 11707. The rooms of a space with no walls of their own words wear the kit of its lowest room with a hand line, so 11614 states the sewers' own `numenorean`. A wall between two rooms is one piece: 11701 sees its north wall red too. The leaf is red plaster and so is the frame of the doorway, flush with the wall, for the hidden door of 11704 |
 | `finish_gapped_board`, `finish_silver_stone` | Fornost's animal market 3859, Arvedui's Memoir Chamber 119654 |
 
 Not drawn: the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690. A missing plank of the barn is a dark gap, not a hole one sees through.
@@ -196,12 +196,14 @@ What a kit cannot say, because it dresses all walls alike and shares its corner 
 | `town_gobelin_murder`, `town_gobelin_death` | ten hang on the four walls of the Hidden Pit 11676 |
 | `town_withered_tapestry` | four in the Narrow Corridor 11589 |
 | `town_back_door` | three padlocked back doors in Chapman's Lane 11578. They are pictures of doors: no way leads through them |
-| `town_sewage_*` | still sewage in the sewers of Tharbad (FEAT.800): a whole floor (11670, 11697; deeper 11687, 11688; sloping 11689), a dry shore on one side (11672, 11690, 11692; deeper 11698), round the platform of 11673 and the landing of 11671, a stream (11678, 11709), a pool (11699). A look only, 7 or 15 cm over the floor: nobody swims or wades, the terrain stays INDOORS |
+| `town_sewage_*` | still sewage in the sewers of Tharbad (FEAT.800): a whole floor (11697; deeper 11687, 11688; sloping 11689), a dry shore on one side (11672, 11690, 11692; deeper 11698), round the platform of 11673 and the landing of 11671, a stream (11678, 11709), a pool (11699), a pool with a dry bank in the south-west (11670). A look only, 7 or 15 cm over the floor: nobody swims or wades, the terrain stays INDOORS |
 | `town_sewer_landing` | the plank landing of 11671, from the middle of the pool to the dry south |
 
 Three door leaves of the sewers are painted by `door_leaves` of the room, a phrase that a `named_leaves` row of the kit `numenorean` answers: `burnished black metal` (93833 south), `green wood` (11684 west), `black wood` (11684 south). A hidden door never takes a named leaf, so the red door north of 11684 and the iron ones of 11675 and 11676 keep the kit's own.
 
-A sheet of sewage stands at the middle of its room, `[0, 0]`: any other place in a cave is moved clear of the rock. Its top stays under 25 cm, so that nobody is kept from standing in it (`StandClear.LOW`), and over the 5.6 cm of the puddles the readings strew. The banks of a cave rise out of it.
+A sheet of sewage stands at the middle of its room, `[0, 0]`: any other place in a cave is moved clear of the rock. Its top stays under 25 cm, so that nobody is kept from standing in it (`StandClear.LOW`), and over the 5.6 cm of the puddles the readings strew. The banks of a cave rise out of it. No sheet may lie over a way in the floor: it would hide the way after it is found (ADR 0504), so the sheet of 11670 leaves a bank there, irregular like the other shores.
+
+A piece on a wall stands at the wall's drawn face, not at the depth of its model: a kit wall is laid at half its depth from the line of the side (`FACE_DEPTH`). The room named first in the side's key sees that half (0.3 in the town kits, 0.325 with a window, 0.5 in `numenorean` and `mannish`); the room named second sees the lining, 0.15 (`LINING_DEPTH`).
 
 A floor place of a hand line is stretched with a room of more or less than one cell, the piece is not: metres are divided by the room's cells. Figures keep clear of a placed piece by its kind's footprint, not its shape, so a building takes a kind of its size (`barn`, `hut`); such a kind stands its piece some way ahead of `at`, which the line counts in.
 
