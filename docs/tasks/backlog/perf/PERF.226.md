@@ -11,10 +11,10 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "the next update's first start on the laptop"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
-stage: "in-progress"
-branch: "fix/shader-release-1226"
+stage: "handed-over"
+branch: "fix/shader-release-1226-b"
 worktree: "mume3d-shaderfix-1226"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-shaderfix-1226", "branch": "fix/shader-release-1226", "started": "2026-12-26T16:35:15Z"}
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-shaderfix-1226", "branch": "fix/shader-release-1226-b", "started": "2026-12-26T17:21:29Z"}
 ---
 
 # PERF.226 — An update recompiles only the shaders it changed: the start holds for those kinds alone
