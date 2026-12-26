@@ -294,14 +294,17 @@ class ClosedSideBanks(unittest.TestCase):
             i = int(round((cx - self.box["west"] + 0.5) * sb.FINE - 0.5))
             self.assertGreater(int(self.label[j, i]), 0, "the water on the river's line at x %.1f" % cx)
 
-    def across(self, exits=()):
+    def across(self, exits=(), to="4", flags=(), hidden=(), seen=None):
         """The pass again with room 5 (across room 2's south side) standing: (the land, room 5's middle in points)."""
         i0, j0 = [math.ceil(v * sb.FINE - 0.5) for v in (4.5 - self.box["west"] + 0.5, self.box["north"] + 0.5 - 4.5)]
         core = [i0 + 2, i0 + sb.FINE - 3, j0 + 2, j0 + sb.FINE - 3]
         inputs = copy.deepcopy(self.inputs)
-        inputs["map"]["5"]["exits"] = [(side, ["4"], []) for side in exits]
+        inputs["map"]["5"]["exits"] = [(side, [to], list(flags)) for side in exits]
+        inputs["map"]["5"]["hidden"] = list(hidden)
         fine, label = self.before_fine.copy(), self.before_label.copy()
-        wb.closed_side_banks(fine, label, self.doc, inputs, self.box, self.result["document"]["plates"], [core], say=lambda m: None)
+        banks = wb.closed_side_banks(fine, label, self.doc, inputs, self.box, self.result["document"]["plates"], [core], say=lambda m: None)
+        if seen is not None:
+            seen.update(banks)
         return fine, ((core[0] + core[1]) / 2.0, (core[2] + core[3]) / 2.0)
 
     def test_a_bank_has_a_back_where_a_dry_room_stands_behind_it(self):
@@ -318,6 +321,80 @@ class ClosedSideBanks(unittest.TestCase):
         fine, (ci, cj) = self.across(exits=("east",))
         for j, i in ((int(cj), int(ci)), (int(cj) + 1, int(ci) + 1), (int(cj), int(ci) + 3)):
             self.assertEqual(float(fine[j, i]), float(self.before_fine[j, i]))
+
+    def way_in(self, **kwargs):
+        """Room 5 with a way north into room 2's water, which has none back: (the land, the pass's result, the crest's row south of room 2,
+        its columns on the way's line, its columns of full bank beside it)."""
+        banks = {}
+        fine, _ = self.across(exits=("north",), to="2", seen=banks, **kwargs)
+        crest = math.ceil((self.box["north"] + 0.5 - 4.5) * sb.FINE - 0.5)
+        mid = int((5.0 - self.box["west"] + 0.5) * sb.FINE - 0.5)
+        return fine, banks, crest, (mid, mid + 1), (mid - 2, mid + 3)
+
+    def full(self):
+        return self.LEVEL + 0.9 * wb.water_verdict.CLOSED_BANK
+
+    def test_a_one_way_way_into_the_water_stays_open(self):
+        """FIX.1773: the exits decide passage: the water's room has no way south, the room there has one in; the bank left that line open."""
+        fine, banks, crest, way, beside = self.way_in()
+        self.assertEqual(banks["open_ways"], [["2", "south", 5.0, 4.5]])
+        for i in way:
+            self.assertLessEqual(float(fine[crest:crest + 6, i].max()), self.LEVEL + wb.CLOSED_LIP + 0.05, "no bank on the way's line")
+        for i in beside:
+            self.assertGreaterEqual(float(fine[crest, i]), self.full(), "the bank stands beside the way")
+        fall = wb.water_verdict.CLOSED_BANK * wb.UNIT / wb.CLOSED_FALL
+        for i in range(way[0] - 4, way[1] + 5):
+            self.assertLessEqual(float(fine[crest, i] - fine[crest + 1, i]), fall + 0.125, "no blade beside the way at column %d" % i)
+        from bake.side_pieces import side_land
+        doc = dict(self.doc, closed_sides=banks["closed"], open_corners=banks["open_corners"], open_ways=banks["open_ways"])
+        plates = self.result["document"]["plates"]
+        strips = side_land.bank_strips(fine.shape, self.box, plates, doc)
+        self.assertTrue(np.isnan(strips[crest, way[0]:way[1] + 1]).all(), "the side land holds no floor on the way")
+        self.assertFalse(np.isnan(strips[crest, list(beside)]).any())
+        faults = wv.closed_faults(fine, self.box, plates, {"rooms": {}}, doc, wv.reach_levels(doc))
+        self.assertNotIn(("2", "south"), [f[:2] for f in faults["bank"] + faults["back"]], "R6 reads the same way through")
+
+    def test_a_hidden_way_keeps_the_full_bank(self):
+        fine, banks, crest, way, _ = self.way_in(hidden=("north",))
+        self.assertEqual(banks["open_ways"], [])
+        for i in way:
+            self.assertGreaterEqual(float(fine[crest, i]), self.full(), "a gap would give the hidden way away")
+
+    def test_a_climb_or_a_fall_keeps_its_cliff(self):
+        for flag in ("CLIMB", "FALL"):
+            fine, banks, crest, way, _ = self.way_in(flags=(flag,))
+            self.assertEqual(banks["open_ways"], [], flag)
+            self.assertGreaterEqual(float(fine[crest, way[0]]), self.full(), flag)
+
+    def test_a_back_cut_short_by_a_middle_comes_down_evenly(self):
+        """FIX.1773: the room's middle keeps its height and lies too near for the bank's own fall: the back is steeper over the whole way to
+        it, never the bank's fall and then a wall at the middle."""
+        banks = {}
+        fine, (ci, cj) = self.across(exits=("east",), seen=banks)
+        crest = math.ceil((self.box["north"] + 0.5 - 4.5) * sb.FINE - 0.5)
+        i = int(ci)
+        low = crest + 1
+        while float(fine[low, i]) != float(self.before_fine[low, i]):
+            low += 1
+        drops = [float(fine[j, i] - fine[j + 1, i]) for j in range(crest, low)]
+        self.assertGreaterEqual(len(drops), 2)
+        self.assertLessEqual(max(drops), sum(drops) / len(drops) + 0.25, "even steps: %s" % drops)
+        self.assertIn(["2", "south"], [s[:2] for s in banks["backs"]["steeper"]])
+
+    def test_a_back_that_makes_a_crest_of_another_side_gets_that_back_too(self):
+        """FIX.1773: one side's back can raise points of another side's strip to its bank's height: that bank owes its back then."""
+        from bake.water import bank_backs
+        box = {"west": 0, "east": 3, "south": 0, "north": 3}
+        plates = {"1": {"c": [1, 2]}, "2": {"c": [2, 1]}}
+        doc = {"reaches": [{"id": 1, "level": 30.0}, {"id": 2, "level": 28.5}], "rooms": {"1": 1, "2": 2},
+               "closed_sides": [["1", "south"], ["2", "west"]]}
+        land = np.full((4 * sb.FINE, 4 * sb.FINE), 28.0, np.float32)
+        land[2 * sb.FINE, 14:16] = 30.0 + wb.water_verdict.CLOSED_BANK + 0.1
+        core = [[9, 14, 2 * sb.FINE + 1, 3 * sb.FINE - 2]]
+        levels = wv.reach_levels(doc)
+        bank_backs.raise_backs(land, box, plates, doc, levels, core)
+        self.assertEqual(bank_backs.owed(land, box, plates, doc, levels, core)[0], {})
+        self.assertGreater(float(land[2 * sb.FINE + 3, 13]), 28.0, "the west side's bank got its back where the south side's made it")
 
     def test_no_bank_on_a_side_with_an_exit(self):
         """Room 2's north side has an exit: nothing raised over its land there."""
