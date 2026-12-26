@@ -317,6 +317,64 @@ class LandBase(unittest.TestCase):
 
 
 class LandShTest(LandBase):
+    def test_push_lock_keeps_manual_locks_including_an_empty_directory(self):
+        wt = self.worktree("a")
+        self.commit(wt, "feature", feature_dot_txt="x")
+        lock = self.main / ".git/landing-lock"
+        lock.mkdir()
+        inode = lock.stat().st_ino
+        for owner in ("", "manual landing"):
+            if owner:
+                (lock / "owner").write_text(owner)
+            done = self.land(wt, "--gate", "--wait=0")
+            self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+            self.assertEqual(lock.stat().st_ino, inode)
+            self.assertEqual((lock / "owner").read_text() if (lock / "owner").exists() else "", owner)
+        self.assertEqual(list(lock.parent.glob("landing-lock.preparing.*")), [])
+
+    def test_push_lock_protects_a_stopped_owner_with_spaces_then_recovers_its_zombie(self):
+        wt = self.worktree("a")
+        self.commit(wt, "feature", feature_dot_txt="x")
+        lock = self.main / ".git/landing-lock"
+        lock.mkdir()
+        with subprocess.Popen(["sh", "-c", 'echo "two ) words" > /proc/self/comm; kill -STOP $$']) as holder:
+            try:
+                os.waitid(os.P_PID, holder.pid, os.WSTOPPED)
+                stat = Path(f"/proc/{holder.pid}/stat").read_text()
+                self.assertIn("two ) words", stat)
+                start = stat.rsplit(") ", 1)[1].split()[19]
+                owner = f"holder (land.sh pid {holder.pid} start {start} host {os.uname().nodename})"
+                (lock / "owner").write_text(owner)
+                done = self.land(wt, "--gate", "--wait=0")
+                self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+                self.assertEqual((lock / "owner").read_text(), owner)
+            finally:
+                holder.kill()
+            os.waitid(os.P_PID, holder.pid, os.WEXITED | os.WNOWAIT)
+            done = self.land(wt, "--gate", "--wait=0")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertFalse(lock.exists())
+            self.assertEqual([p.read_text() for p in lock.parent.glob("landing-lock.stale-*/owner")], [owner])
+
+    def test_interruption_on_push_lock_publication_leaves_a_recoverable_owner(self):
+        wt = self.worktree("a")
+        self.commit(wt, "feature", feature_dot_txt="x")
+        lock = self.main / ".git/landing-lock"
+        stubs = Path(self.tmp.name, "interrupt")
+        stubs.mkdir()
+        move = stubs / "mv"
+        move.write_text("""#!/bin/bash
+"$REAL_MOVE" "$@" || exit 1
+if [[ "${!#}" == */landing-lock ]]; then kill -KILL "$PPID"; fi
+""")
+        move.chmod(0o755)
+        done = self.land(wt, "--gate", "--wait=0", REAL_MOVE=shutil.which("mv"), PATH=f"{stubs}:{os.environ['PATH']}")
+        self.assertEqual(done.returncode, -9, done.stdout + done.stderr)
+        self.assertRegex((lock / "owner").read_text(), r"land.sh pid \d+ start \d+ host .+\)")
+        done = self.land(wt, "--gate", "--wait=0")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertFalse(lock.exists())
+
     def test_named_tests_preserve_spaces_and_literal_globs(self):
         wt = self.worktree("a")
         output = wt.parent / "arguments"
