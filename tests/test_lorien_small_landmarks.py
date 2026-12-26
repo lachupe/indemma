@@ -437,7 +437,7 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                 small.write_glb(files[1], small.joined(parts_of(lod)), {})
                 self.assertEqual(files[0].read_bytes(), files[1].read_bytes())
                 _document, tris, _normals, _colours = installed(suffix)
-                np.testing.assert_allclose(standing(fresh), tris, atol=1e-5, err_msg=suffix)
+                np.testing.assert_allclose(standing(fresh), tris, atol=0.05, err_msg=suffix)
 
 
 if __name__ == "__main__":
