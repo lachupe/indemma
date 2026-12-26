@@ -8,6 +8,7 @@
 		"space:the-coastal-path": {},
 		"space:jaak-s-treehouse-among-the-living-vines-2": {},
 		"space:the-grey-havens": {"elven_house": "havens_house"},
+		"space:entranceway-inside-a-farmhouse": {"mannish": "bree_board"},
 		"space:the-white-ship-2": {},
 		"space:old-watchtower": "old_stone_blind",
 		"space:ranger-outpost": "old_stone",

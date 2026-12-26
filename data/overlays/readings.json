@@ -6477,6 +6477,736 @@
 				{"prop": "chair", "pieces": ["harlond_starlight_plaza_bench"], "anchor": "floor", "at": [-4.4, -4.4], "facing": 45.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1679 Starlight Square, 2026-12-26): \"Many people relax here after a hard day's work and listen to the music\""}
 			],
 			"note": "Harlond H2: Starlight Square (1679) ornate marble bard dais and listening benches along the west edge keeping the street-lamp, north-south road and east garden vista open."
+		},
+		"mume:1891063": {
+			"curated": true,
+			"suppress": [
+				"table",
+				"shelf",
+				"chair",
+				"pottery"
+			],
+			"hand": [
+				{
+					"prop": "stove",
+					"pieces": [
+						"farmhouse_stove_hull"
+					],
+					"anchor": "floor",
+					"at": [
+						-3.8,
+						-7.7
+					],
+					"facing": 0.0,
+					"height": 1.85,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1361, 2026-12-26): \"Part of the iron hull of a stove reaches into this room from the kitchen, providing heat and a place to dry clothes\""
+				},
+				{
+					"prop": "chair",
+					"pieces": [
+						"farmhouse_rocking_chair"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.3,
+						-4.6
+					],
+					"facing": 135.0,
+					"height": 1.15,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1361, 2026-12-26): \"The only other furniture in this room is a large rocking chair near the oven.\""
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"farmhouse_dining_set"
+					],
+					"anchor": "floor",
+					"at": [
+						0.0,
+						5.2
+					],
+					"facing": 180.0,
+					"height": 1.0,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1361, 2026-12-26): \"A small oaken table has been set here.\" \"A wooden table along with three matching chairs stands next to a window by the northern wall.\""
+				},
+				{
+					"prop": "shelf",
+					"pieces": [
+						"farmhouse_keepsake_shelves"
+					],
+					"anchor": "floor",
+					"at": [
+						7.17,
+						0.4
+					],
+					"facing": 270.0,
+					"height": 2.2,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1361, 2026-12-26): \"Shelves filled with pottery and keepsakes line the eastern wall.\""
+				}
+			],
+			"note": "FEAT.633 Road-to-Havens farmhouse Living Room (1361): south-wall iron stove hull matching kitchen 108320 x=-3.8, rocking chair, oaken dining set by north window, east pottery shelves."
+		},
+		"mume:3069718": {
+			"curated": true,
+			"suppress": [
+				"workbench",
+				"barrel",
+				"stove",
+				"pottery"
+			],
+			"hand": [
+				{
+					"prop": "stove",
+					"pieces": [
+						"farmhouse_kitchen_stove"
+					],
+					"anchor": "floor",
+					"at": [
+						-3.8,
+						7.11
+					],
+					"facing": 180.0,
+					"height": 2.08,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"A stove stands against one wall here.\" \"next to a black stove.\""
+				},
+				{
+					"prop": "log",
+					"pieces": [
+						"farmhouse_firewood_pile"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.9,
+						7.09
+					],
+					"facing": 180.0,
+					"height": 0.86,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"Small wood chunks are piled by the northern wall next to a black stove.\""
+				},
+				{
+					"prop": "workbench",
+					"pieces": [
+						"farmhouse_hewn_worktop"
+					],
+					"anchor": "floor",
+					"at": [
+						7.01,
+						3.8
+					],
+					"facing": 270.0,
+					"height": 1.01,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"Below the window a rock has been hewed creating a flat work surface.\""
+				},
+				{
+					"prop": "barrel",
+					"pieces": [
+						"farmhouse_larder_barrels"
+					],
+					"anchor": "floor",
+					"at": [
+						-4.4,
+						-7.09
+					],
+					"facing": 0.0,
+					"height": 1.18,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 108320, 2026-12-26): \"A number of barrels and jars stand by the southern wall apparently containing a variety of preservatives.\""
+				}
+			],
+			"note": "FEAT.633 Road-to-Havens farmhouse Kitchen (108320): north-wall black stove aligned at x=-3.8 with 1361 hull, woodpile, east hewn rock worktop, south larder barrels."
+		},
+		"mume:6230369": {
+			"curated": true,
+			"suppress": [
+				"rug",
+				"candle_stand"
+			],
+			"hand": [
+				{
+					"prop": "rug",
+					"pieces": [
+						"farmhouse_hall_rug"
+					],
+					"anchor": "floor",
+					"at": [
+						0.0,
+						0.0
+					],
+					"facing": 0.0,
+					"height": 0.048,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1385, 2026-12-26): \"The hallway is simply decorated with a worn rug on the wooden floor.\""
+				},
+				{
+					"prop": "candle_stand",
+					"pieces": [
+						"farmhouse_entry_cupboard"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.0,
+						7.15
+					],
+					"facing": 180.0,
+					"height": 1.35,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1385, 2026-12-26): \"A red candle sits upon a small cupboard and some dirty shoes have been left on the floor beside it.\""
+				},
+				{
+					"prop": "banner",
+					"pieces": [
+						"farmhouse_coat_hooks"
+					],
+					"anchor": "wall",
+					"side": "south",
+					"along": 0.78,
+					"off": 0.59,
+					"up": 1.45,
+					"facing": 0.0,
+					"height": 0.98,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1385, 2026-12-26): \"Rugged jackets hang on hooks by the southern wall.\""
+				}
+			],
+			"note": "FEAT.633 Road-to-Havens farmhouse Entranceway (1385): worn hallway rug, small cupboard with lit red candle and dirty shoes, south jacket peg rail keeping all doorways and hidden east/west doors clear."
+		},
+		"mm:1386": {
+			"curated": true,
+			"suppress": [
+				"barrel"
+			],
+			"hand": [
+				{
+					"prop": "rug",
+					"pieces": [
+						"farmhouse_carved_steps"
+					],
+					"anchor": "floor",
+					"at": [
+						6.4,
+						0.0
+					],
+					"facing": 270.0,
+					"height": 0.22,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1386, 2026-12-26): \"Solid rock forms the ground, out of which two steps have been carved to place the main floor of the room below ground level.\""
+				},
+				{
+					"prop": "barrel",
+					"pieces": [
+						"farmhouse_cellar_stores"
+					],
+					"anchor": "floor",
+					"at": [
+						-4.8,
+						4.6
+					],
+					"facing": 135.0,
+					"height": 1.38,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1386, 2026-12-26): \"A number of large barrels and boxes occupy the room.\""
+				},
+				{
+					"prop": "crate",
+					"pieces": [
+						"farmhouse_cellar_crates"
+					],
+					"anchor": "floor",
+					"at": [
+						-4.8,
+						-4.6
+					],
+					"facing": 45.0,
+					"height": 1.24,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1386, 2026-12-26): \"A number of large barrels and boxes occupy the room.\""
+				}
+			],
+			"note": "FEAT.633 Road-to-Havens farmhouse Storage Room (1386): two carved rock steps at east doorway, NW cold-storage barrels, SW slatted root-vegetable crates."
+		},
+		"mume:8880623": {
+			"curated": true,
+			"suppress": [
+				"bed",
+				"rug"
+			],
+			"hand": [
+				{
+					"prop": "bedroll",
+					"pieces": [
+						"farmhouse_master_bed"
+					],
+					"anchor": "floor",
+					"at": [
+						-1.8,
+						6.21
+					],
+					"facing": 180.0,
+					"height": 1.28,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"A sturdy bed made from solid oak lies here, covered in warm blankets.\" \"A large wooden bed takes up most of the space in this room.\""
+				},
+				{
+					"prop": "rug",
+					"pieces": [
+						"farmhouse_animal_hide_rug"
+					],
+					"anchor": "floor",
+					"at": [
+						1.8,
+						-2.4
+					],
+					"facing": 270.0,
+					"height": 0.044,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"Part of the floor is covered with the skin of a large brown animal.\""
+				},
+				{
+					"prop": "chest",
+					"pieces": [
+						"farmhouse_window_chest"
+					],
+					"anchor": "floor",
+					"at": [
+						-7.13,
+						-2.6
+					],
+					"facing": 90.0,
+					"height": 1.05,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"A drawer stands next to a window facing westwards.\""
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"farmhouse_flower_cowhorn"
+					],
+					"anchor": "wall",
+					"side": "east",
+					"along": 0.5,
+					"off": 0.59,
+					"up": 2.85,
+					"facing": 0.0,
+					"height": 0.48,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1387, 2026-12-26): \"Above the door leading east hangs a cowhorn stuffed with some dried flowers.\""
+				}
+			],
+			"note": "FEAT.633 Road-to-Havens farmhouse Master Bedroom (1387): large solid oak bed, brown hide rug, west chest of drawers, cowhorn of dried flowers above east door."
+		},
+		"mume:12812909": {
+			"curated": true,
+			"suppress": [
+				"bedroll",
+				"chair"
+			],
+			"hand": [
+				{
+					"prop": "bedroll",
+					"pieces": [
+						"farmhouse_straw_bed"
+					],
+					"anchor": "floor",
+					"at": [
+						1.2,
+						-6.83
+					],
+					"facing": 0.0,
+					"height": 0.44,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1388, 2026-12-26): \"Bushels of straw lie by the southern wall and are partially covered by a blanket.\""
+				},
+				{
+					"prop": "chair",
+					"pieces": [
+						"farmhouse_rickety_chair"
+					],
+					"anchor": "floor",
+					"at": [
+						-2.4,
+						-6.4
+					],
+					"facing": 70.0,
+					"height": 0.88,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Farmhouse 1388, 2026-12-26): \"A single chair that looks too weak to hold anything, stands next to a makeshift bed.\""
+				}
+			],
+			"note": "FEAT.633 Road-to-Havens farmhouse Plain Bedroom (1388): windowless bree_board_blind walls, earth floor preserved, straw bed, frail chair, zero lights."
+		},
+		"mume:6072474": {
+			"curated": true,
+			"materials": {
+				"floor": "planks",
+				"roof": "timber",
+				"how": {
+					"floor": "implied",
+					"roof": "implied"
+				},
+				"evidence": "enclosed treehouse room; plank floor and timber roof implied by the room's function and setting"
+			},
+			"suppress": [
+				"shelf",
+				"counter",
+				"barrel",
+				"crate",
+				"table"
+			],
+			"hand": [
+				{
+					"prop": "shelf",
+					"pieces": [
+						"tv_store_branch_shelves"
+					],
+					"anchor": "floor",
+					"at": [
+						-7.12,
+						0.4
+					],
+					"facing": 90.0,
+					"height": 2.27,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"Many different items sit in this room on shelves supported by branches of the tree.\""
+				},
+				{
+					"prop": "shelf",
+					"pieces": [
+						"tv_store_branch_shelves"
+					],
+					"anchor": "floor",
+					"at": [
+						7.12,
+						0.4
+					],
+					"facing": 270.0,
+					"height": 2.27,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"Many different items sit in this room on shelves supported by branches of the tree.\""
+				},
+				{
+					"prop": "column",
+					"pieces": [
+						"tv_living_branch_rib"
+					],
+					"anchor": "floor",
+					"at": [
+						0.0,
+						7.12
+					],
+					"facing": 180.0,
+					"height": 3.65,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"shelves supported by branches of the tree\""
+				},
+				{
+					"prop": "counter",
+					"pieces": [
+						"tv_store_counter"
+					],
+					"anchor": "floor",
+					"at": [
+						0.0,
+						1.4
+					],
+					"facing": 180.0,
+					"height": 1.44,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"a large counter that stands in the middle of the room. There is a board on the counter that lists many prices of different things\""
+				},
+				{
+					"prop": "barrel",
+					"pieces": [
+						"tv_store_floor_wares"
+					],
+					"anchor": "floor",
+					"at": [
+						2.95,
+						1.4
+					],
+					"facing": 180.0,
+					"height": 1.16,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11311, 2026-12-26): \"There are a few larger items that rest on the floor beside a large counter\""
+				}
+			],
+			"note": "FEAT.633 Tree Village General Store (11311): living-branch wall shelves, arching north branch rib, central rough counter with erased price board facing south, floor wares beside counter."
+		},
+		"mume:15448019": {
+			"curated": true,
+			"suppress": [
+				"bow_rack",
+				"crate",
+				"weapon_rack"
+			],
+			"hand": [
+				{
+					"prop": "bow_rack",
+					"pieces": [
+						"tv_archer_perch_kit"
+					],
+					"anchor": "floor",
+					"at": [
+						-4.2,
+						4.0
+					],
+					"facing": 135.0,
+					"height": 1.67,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11314, 2026-12-26): \"Archer's Post ... The entire forest, and most of the village can be seen and watched from up within this high tree.\""
+				},
+				{
+					"prop": "log",
+					"pieces": [
+						"tv_archer_rope_corner"
+					],
+					"anchor": "floor",
+					"at": [
+						4.2,
+						4.2
+					],
+					"facing": 225.0,
+					"height": 1.37,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11314, 2026-12-26): \"with a square made out of rope as the only guard rail for an experienced tree climber.\""
+				}
+			],
+			"note": "FEAT.633 Tree Village Archer's Post (11314): lashed archery perch gear and knotted rope watch stanchion well inside WoodsmanDeck rails and clear of the central descent."
+		},
+		"mume:2167287": {
+			"curated": true,
+			"materials": {
+				"floor": "planks",
+				"roof": "timber",
+				"how": {
+					"floor": "implied",
+					"roof": "implied"
+				},
+				"evidence": "enclosed treehouse room; plank floor and timber roof implied by the room's function and setting"
+			},
+			"suppress": [
+				"rug",
+				"banner",
+				"wall_painting"
+			],
+			"hand": [
+				{
+					"prop": "rug",
+					"pieces": [
+						"tv_bearskin_rug"
+					],
+					"anchor": "floor",
+					"at": [
+						-4.2,
+						0.0
+					],
+					"facing": 270.0,
+					"height": 0.18,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"A large bear skin lies on the floor near the entrance, its mouth grimly shut and facing the door.\""
+				},
+				{
+					"prop": "wall_painting",
+					"pieces": [
+						"tv_leafy_window"
+					],
+					"anchor": "wall",
+					"side": "north",
+					"along": 0.5,
+					"up": 1.1,
+					"off": 0.58,
+					"facing": 0.0,
+					"height": 1.79,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"A window along the north side exposes the ground below, however the branches and leaves provide excellent cover.\""
+				},
+				{
+					"prop": "banner",
+					"pieces": [
+						"tv_wall_furs"
+					],
+					"anchor": "wall",
+					"side": "east",
+					"along": 0.5,
+					"up": 1.15,
+					"off": 0.58,
+					"facing": 0.0,
+					"height": 1.62,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"Animal furs hang along the walls of the home, their fur now only a decoration.\""
+				},
+				{
+					"prop": "banner",
+					"pieces": [
+						"tv_wall_furs"
+					],
+					"anchor": "wall",
+					"side": "south",
+					"along": 0.5,
+					"up": 1.15,
+					"off": 0.58,
+					"facing": 0.0,
+					"height": 1.62,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"Animal furs hang along the walls of the home, their fur now only a decoration.\""
+				},
+				{
+					"prop": "column",
+					"pieces": [
+						"tv_home_branch_brace"
+					],
+					"anchor": "floor",
+					"at": [
+						5.4,
+						7.1
+					],
+					"facing": 180.0,
+					"height": 3.53,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11315, 2026-12-26): \"the branches and leaves provide excellent cover.\""
+				}
+			],
+			"note": "FEAT.633 Tree Village Large Lovely Home (11315): bearskin rug with snout facing west door, leafy north window, hanging woodland furs on east/south walls, NE living branch brace."
+		},
+		"mume:7908869": {
+			"curated": true,
+			"materials": {
+				"floor": "planks",
+				"roof": "timber",
+				"how": {
+					"floor": "implied",
+					"roof": "implied"
+				},
+				"evidence": "enclosed treehouse room; plank floor and timber roof implied by the room's function and setting"
+			},
+			"suppress": [
+				"bedroll",
+				"bow_rack",
+				"weapon_rack"
+			],
+			"hand": [
+				{
+					"prop": "column",
+					"pieces": [
+						"tv_backwall_branches"
+					],
+					"anchor": "floor",
+					"at": [
+						0.0,
+						7.12
+					],
+					"facing": 180.0,
+					"height": 3.84,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11317, 2026-12-26): \"Branches run up along the back wall, providing more evidence that the house is supported solely by the trees.\""
+				},
+				{
+					"prop": "bedroll",
+					"pieces": [
+						"tv_fur_bed"
+					],
+					"anchor": "floor",
+					"at": [
+						-5.6,
+						4.8
+					],
+					"facing": 180.0,
+					"height": 1.02,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11317, 2026-12-26): \"A large bed made of furs lies in one of the corners of the room, with a large goose down pillow and many smaller ones piled up on top of it.\""
+				},
+				{
+					"prop": "bow_rack",
+					"pieces": [
+						"tv_bow_quiver_stand"
+					],
+					"anchor": "floor",
+					"at": [
+						5.8,
+						-5.6
+					],
+					"facing": 315.0,
+					"height": 1.8,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11317, 2026-12-26): \"A large bow and quiver rests neatly in the opposite corner of the house, with arrows that have beautifully coloured feathers within them.\""
+				}
+			],
+			"note": "FEAT.633 Tree Village Home within the Trees (11317): living branches climbing back north wall, fur bed with goose-down pillows in NW corner, bow and colourful-arrow quiver in opposite SE corner."
+		},
+		"mume:7800488": {
+			"curated": true,
+			"materials": {
+				"walls": "living_wood",
+				"floor": "planks",
+				"roof": "timber",
+				"how": {
+					"walls": "implied",
+					"floor": "implied",
+					"roof": "implied"
+				},
+				"evidence": "enclosed bakery built into the living tree; overrides the oven's brick reading so walls wear timber"
+			},
+			"suppress": [
+				"stove",
+				"hearth",
+				"shelf",
+				"table",
+				"chair"
+			],
+			"hand": [
+				{
+					"prop": "stove",
+					"pieces": [
+						"tv_tree_brick_oven"
+					],
+					"anchor": "floor",
+					"at": [
+						0.0,
+						7.05
+					],
+					"facing": 180.0,
+					"height": 3.16,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11318, 2026-12-26): \"A large oven is embedded in the side of possibly the largest tree in this forest. Its bricks have decayed from a bright red colour, to one of blackened grey.\""
+				},
+				{
+					"prop": "shelf",
+					"pieces": [
+						"tv_pastry_shelves"
+					],
+					"anchor": "floor",
+					"at": [
+						-7.12,
+						0.4
+					],
+					"facing": 90.0,
+					"height": 2.1,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11318, 2026-12-26): \"There are pastries, wrapped delicately, sitting on shelves.\""
+				},
+				{
+					"prop": "table",
+					"pieces": [
+						"tv_baker_table_chair"
+					],
+					"anchor": "floor",
+					"at": [
+						3.2,
+						-5.6
+					],
+					"facing": 180.0,
+					"height": 0.94,
+					"tint": "none",
+					"evidence": "by hand: FEAT.633 (Tree Village 11318, 2026-12-26): \"A small chair and table sit beside the door of the house.\""
+				}
+			],
+			"note": "FEAT.633 Tree Village Baker's Home (11318): living_wood wall override (replacing false brick-wall reading from the oven), decayed red-to-black brick oven embedded in north tree trunk, west pastry shelves, small table and chair beside south door."
 		}
 	},
 	"schema": 2,
