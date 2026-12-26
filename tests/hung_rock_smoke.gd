@@ -29,7 +29,7 @@ func run() -> void:
 
 func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var store: TileStore = TileStore.of(catalogue)
-	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": 0}
+	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
 	for id: String in catalogue.room_table.ids():
 		if CaveRoomField.in_shell(store, id) == null \
 				or not overlay.room_props(catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in HUNG_KINDS):
@@ -42,7 +42,9 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		view.free()
 	CaveWebSeats.finish_all(catalogue)
 	print("hung pieces in shell rooms: %d rooms, %d pieces, %d with no rock behind them, %d mounts" % [
-		found["rooms"], found["pieces"], found["bare"], found["mounts"]])
+		found["rooms"], found["pieces"], (found["bare"] as Array).size(), found["mounts"]])
+	print("no rock behind: %s" % str(found["bare"]))
+	print("left off the rock because the way there is a way out: %d, %s" % [(found["held"] as Array).size(), str(found["held"])])
 	check(int(found["pieces"]) > 100, "The shell rooms hang their pieces: %d" % found["pieces"])
 	for key: String in ["covered", "floating", "mounts floating"]:
 		var cases: Array = found[key]
@@ -73,18 +75,29 @@ func check_room(view: MapRoomView, catalogue: MapCatalogue, id: String, found: D
 			var flames: Array[Node] = node.find_children("*", "FireView", true, false)
 			var head: Vector3 = NatureMeshes.relative_transform(flames[0] as Node3D, view).origin if not flames.is_empty() \
 				else NatureMeshes.relative_transform(node, view) * node.mesh.get_aabb().get_center()
-			var over: float = proud(rock, head, out)
-			if over > 0.0:
-				found["covered"].append("%s %.2f" % [label, over])
+			var ways: Array[Vector3] = [out, -view.normals[PropSlots.nearest_side(view, holder.position)]]
+			var over: float = INF
 			var gap: float = INF
-			for u: float in [0.1, 0.5, 0.9]:
-				for v: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
-					var at: Vector3 = holder.transform * Vector3(local.position.x + local.size.x * u, local.position.y + local.size.y * v, local.position.z)
-					gap = minf(gap, -proud(rock, at, out))
+			var needs: Array[float] = []
+			for way: Vector3 in ways:
+				var back: float = -INF
+				for u: float in [0.1, 0.5, 0.9]:
+					for v: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
+						var at: Vector3 = holder.transform * Vector3(local.position.x + local.size.x * u, local.position.y + local.size.y * v, local.position.z)
+						back = maxf(back, proud(rock, at, way))
+				needs.append(back)
+				over = minf(over, proud(rock, head, way))
+				gap = minf(gap, -back)
 			if gap == INF:
-				found["bare"] += 1
-			elif gap > HAND:
-				found["floating"].append("%s %.2f" % [label, gap])
+				found["bare"].append(label)
+				continue
+			if over <= 0.0 and gap <= HAND:
+				continue
+			var line: String = "%s %.2f" % [label, over if over > 0.0 else gap]
+			if held_by_way(catalogue, view, holder, ways, needs):
+				found["held"].append(line)
+			else:
+				found["covered" if over > 0.0 else "floating"].append(line)
 		for plate: Node in holder.find_children("Mount*", "MeshInstance3D", true, false):
 			if String(plate.name).begins_with("MountArm"):
 				continue
@@ -93,6 +106,19 @@ func check_room(view: MapRoomView, catalogue: MapCatalogue, id: String, found: D
 			var behind: float = -proud(rock, at, out)
 			if behind > HAND + OFF_ROCK and behind < INF:
 				found["mounts floating"].append("%s %.2f" % [label, behind])
+
+func held_by_way(catalogue: MapCatalogue, view: MapRoomView, holder: Node3D, ways: Array[Vector3], needs: Array[float]) -> bool:
+	if PropSlots.reaches_way(catalogue, view, holder):
+		return false
+	var at: Vector3 = holder.position
+	var held: bool = true
+	for index: int in range(ways.size()):
+		if needs[index] == -INF:
+			continue
+		holder.position = at + ways[index] * needs[index]
+		held = held and PropSlots.reaches_way(catalogue, view, holder)
+	holder.position = at
+	return held
 
 func drawn_rock(catalogue: MapCatalogue, id: String) -> PackedVector3Array:
 	var store: TileStore = TileStore.of(catalogue)

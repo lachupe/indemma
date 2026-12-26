@@ -39,11 +39,10 @@ const BINS: int = 96
 const BUCKET: float = Grid.SIZE
 const BUCKET_MARGIN: float = 4.0
 const TILES_KEPT: int = 8
-const HUNG_FROM: float = 0.5
-const HUNG_TO: float = 4.5
-const HUNG_STEP: float = 0.125
 const CAST_AHEAD: float = 2.5
 const CAST_BEHIND: float = 3.0
+const ROCK_CELL: float = 1.0
+const ROCK_GROWN: float = 0.25
 
 class Desk:
 	extends RefCounted
@@ -60,8 +59,8 @@ var group: int = -1
 var unread: bool = false
 var into_room := Transform3D.IDENTITY
 var lift := Vector3.ZERO
-var rock_low: int = 0
-var rock: Array[PackedFloat32Array] = []
+var hung: bool = false
+var rock: Dictionary = {}
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
@@ -75,7 +74,7 @@ var _facing := PackedVector2Array()
 var _slices: Dictionary = {}
 var _bins: Dictionary = {}
 
-static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id: String) -> void:
+static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id: String, hangs: bool = false) -> void:
 	var begun: int = Time.get_ticks_usec()
 	var job := CaveWebSeats.new()
 	view.set_meta(META, job)
@@ -84,9 +83,10 @@ static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id:
 	if field == null or layout == null or not store.frame_of.has(id):
 		return
 	job.place(layout, id)
+	job.hung = hangs
 	var desk: Desk = _desk_of(store)
 	var held: CaveWebSeats = desk.made.get(id)
-	if held != null and not held.failed() and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift):
+	if held != null and not held.failed() and (held.hung or not hangs) and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift):
 		view.set_meta(META, held)
 		return
 	desk.made[id] = job
@@ -219,16 +219,18 @@ func _run(_index: int) -> void:
 		for cell: Vector3i in cells:
 			if (cell.x + 1) * BUCKET < low.x or cell.x * BUCKET > high.x or (cell.y + 1) * BUCKET < low.y or cell.y * BUCKET > high.y:
 				continue
-			if cell.z == CaveShellMeshes.HIGH:
+			if cell.z != CaveShellMeshes.HIGH:
+				_keep_all(cells[cell])
+			elif hung:
 				above.append(cells[cell])
-				continue
-			_keep_all(cells[cell])
 	_measure()
 	for world: PackedVector3Array in above:
 		_keep_all(world)
-	_cut_rock()
-	_points = PackedVector3Array()
-	_facing = PackedVector2Array()
+	if hung:
+		_bin_rock()
+	else:
+		_points = PackedVector3Array()
+		_facing = PackedVector2Array()
 	_slices.clear()
 	_bins.clear()
 	unread = _store.faults != faults
@@ -421,81 +423,69 @@ func _slice(height: float, key: int) -> PackedFloat32Array:
 		return _slices[key]
 	var lines := PackedFloat32Array()
 	for index: int in range(_facing.size()):
-		_cut(index, height, lines)
+		var a: Vector3 = _points[index * 3]
+		var b: Vector3 = _points[index * 3 + 1]
+		var c: Vector3 = _points[index * 3 + 2]
+		var over_a: bool = a.y >= height
+		var over_b: bool = b.y >= height
+		var over_c: bool = c.y >= height
+		if over_a == over_b and over_b == over_c:
+			continue
+		var lone: Vector3 = a
+		var one: Vector3 = b
+		var two: Vector3 = c
+		if over_b != over_a and over_b != over_c:
+			lone = b
+			one = c
+			two = a
+		elif over_c != over_a and over_c != over_b:
+			lone = c
+			one = a
+			two = b
+		var first: Vector3 = lone.lerp(one, (height - lone.y) / (one.y - lone.y))
+		var second: Vector3 = lone.lerp(two, (height - lone.y) / (two.y - lone.y))
+		var front: Vector2 = _facing[index]
+		lines.append_array(PackedFloat32Array([first.x, first.z, second.x, second.z, front.x, front.y]))
 	_slices[key] = lines
 	return lines
 
-func _cut(index: int, height: float, lines: PackedFloat32Array) -> void:
-	var a: Vector3 = _points[index * 3]
-	var b: Vector3 = _points[index * 3 + 1]
-	var c: Vector3 = _points[index * 3 + 2]
-	var over_a: bool = a.y >= height
-	var over_b: bool = b.y >= height
-	var over_c: bool = c.y >= height
-	if over_a == over_b and over_b == over_c:
-		return
-	var lone: Vector3 = a
-	var one: Vector3 = b
-	var two: Vector3 = c
-	if over_b != over_a and over_b != over_c:
-		lone = b
-		one = c
-		two = a
-	elif over_c != over_a and over_c != over_b:
-		lone = c
-		one = a
-		two = b
-	var first: Vector3 = lone.lerp(one, (height - lone.y) / (one.y - lone.y))
-	var second: Vector3 = lone.lerp(two, (height - lone.y) / (two.y - lone.y))
-	var front: Vector2 = _facing[index]
-	for value: float in [first.x, first.z, second.x, second.z, front.x, front.y]:
-		lines.append(value)
-
-func _cut_rock() -> void:
-	var low: float = INF
-	var high: float = -INF
-	for x: float in ORIGINS:
-		for z: float in ORIGINS:
-			if _field.depth_at(x, z) < 0.0:
-				continue
-			var floor_y: float = _field.floor_at(x, z)
-			low = minf(low, floor_y)
-			high = maxf(high, floor_y)
-	if low > high:
-		return
-	rock_low = floori((low + HUNG_FROM) / HUNG_STEP)
-	rock.resize(ceili((high + HUNG_TO) / HUNG_STEP) - rock_low + 1)
+func _bin_rock() -> void:
+	var grown := Vector3.ONE * ROCK_GROWN
 	for index: int in range(_facing.size()):
-		var a: float = _points[index * 3].y
-		var b: float = _points[index * 3 + 1].y
-		var c: float = _points[index * 3 + 2].y
-		var from: int = maxi(ceili(minf(a, minf(b, c)) / HUNG_STEP) - rock_low, 0)
-		var to: int = mini(floori(maxf(a, maxf(b, c)) / HUNG_STEP) - rock_low, rock.size() - 1)
-		for step: int in range(from, to + 1):
-			_cut(index, (rock_low + step) * HUNG_STEP, rock[step])
+		var a: Vector3 = _points[index * 3]
+		var b: Vector3 = _points[index * 3 + 1]
+		var c: Vector3 = _points[index * 3 + 2]
+		var from := Vector3i(((a.min(b).min(c) - grown) / ROCK_CELL).floor())
+		var to := Vector3i(((a.max(b).max(c) + grown) / ROCK_CELL).floor())
+		for x: int in range(from.x, to.x + 1):
+			for y: int in range(from.y, to.y + 1):
+				for z: int in range(from.z, to.z + 1):
+					var cell := Vector3i(x, y, z)
+					if not rock.has(cell):
+						rock[cell] = []
+					(rock[cell] as Array).append(index)
+	for cell: Vector3i in rock:
+		rock[cell] = PackedInt32Array(rock[cell] as Array)
 
 func proud(at: Vector3, out: Vector3) -> float:
-	if rock.is_empty():
-		return -INF
-	var step: float = clampf(at.y / HUNG_STEP - rock_low, 0.0, rock.size() - 1.0)
-	var way: Vector2 = Vector2(out.x, out.z).normalized()
-	var under: float = _proud_of(rock[floori(step)], at, way)
-	var over: float = _proud_of(rock[ceili(step)], at, way)
-	if under == -INF or over == -INF:
-		return maxf(under, over)
-	return lerpf(under, over, step - floorf(step))
-
-func _proud_of(lines: PackedFloat32Array, at: Vector3, way: Vector2) -> float:
-	var from: Vector2 = Vector2(at.x, at.z) + way * CAST_AHEAD
-	var to: Vector2 = Vector2(at.x, at.z) - way * CAST_BEHIND
+	var way: Vector3 = Vector3(out.x, 0.0, out.z).normalized()
+	var front := Vector2(way.x, way.z)
+	var from: Vector3 = at + way * CAST_AHEAD
+	var reach: float = CAST_AHEAD + CAST_BEHIND
 	var best: float = INF
-	for line: int in range(0, lines.size(), 6):
-		if lines[line + 4] * way.x + lines[line + 5] * way.y <= 0.0:
+	var seen: Dictionary = {}
+	for step: int in range(ceili(reach / ROCK_GROWN) + 1):
+		var cell := Vector3i(((from - way * minf(step * ROCK_GROWN, reach)) / ROCK_CELL).floor())
+		if seen.has(cell):
 			continue
-		var hit: Variant = Geometry2D.segment_intersects_segment(from, to,
-			Vector2(lines[line], lines[line + 1]), Vector2(lines[line + 2], lines[line + 3]))
-		if hit != null:
-			best = minf(best, from.distance_to(hit))
+		seen[cell] = true
+		for index: int in rock.get(cell, PackedInt32Array()):
+			if _facing[index].dot(front) <= 0.0:
+				continue
+			var hit: Variant = Geometry3D.segment_intersects_triangle(from, from - way * reach,
+				_points[index * 3], _points[index * 3 + 1], _points[index * 3 + 2])
+			if hit != null:
+				best = minf(best, from.distance_to(hit))
 	return CAST_AHEAD - best if best < INF else -INF
 
 func _binned(height: float, bearing: int) -> Array:

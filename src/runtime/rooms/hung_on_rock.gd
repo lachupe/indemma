@@ -9,6 +9,15 @@ const PLATE_OFF: float = 0.02
 const ACROSS: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
 const UP: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
 
+static func wanted(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	return overlay != null and catalogue.room_table.has(id) and overlay.room_items(catalogue, id).any(
+		func(item: Dictionary) -> bool: return _hangs(PropNames.kind_row(PropNames.kind_of(str(item["prop"])))))
+
+static func _hangs(spec: Variant) -> bool:
+	if spec is Dictionary:
+		return (spec as Dictionary).has("hang") or (spec as Dictionary).values().any(_hangs)
+	return spec is Array and (spec as Array).any(_hangs)
+
 static func hang_all(group: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	for holder: Node in group.get_children():
 		hang(holder as Node3D, room, catalogue)
