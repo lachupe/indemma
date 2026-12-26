@@ -8,7 +8,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import brows, mesh, outline, rooms, ways  # noqa: E402
+from bake.cave_shell import brows, mesh, outline, rooms, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
@@ -266,7 +266,8 @@ class Brows(unittest.TestCase):
                 wider = flare * np.maximum(deep - 2.0, 0.0)
                 return np.minimum(neck - deep, np.maximum(along - reach - wider, -3.0 - along - wider))
 
-            f = SimpleNamespace(members=[high, low], distance=distance, grid=lambda: (np.array([side]), np.array([middle])))
+            f = SimpleNamespace(members=[high, low], distance=distance, grid=lambda: (np.array([side]), np.array([middle])),
+                                place=SimpleNamespace(way_spots={}, rooms={}), storey=0)
             cut = brows.Cut(room=0, other=1, step=(1, 0), x=side, y=middle, deep=5.0, lo=0.0, hi=0.0, crown=framed)
             mouth = brows.open_between(f, cut, high.half[1])
             said = "a neck from %.1f, %.1f to one side, %.1f wider a unit, %s" % (neck, reach, flare, "framed" if framed else "bare")
@@ -372,6 +373,46 @@ class Brows(unittest.TestCase):
                 xs, ys = f.grid()
                 inside = [(px, py) for px, py in loose[:, [0, 2]] * (1.0, -1.0) if xs[1] < px < xs[-2] and ys[1] < py < ys[-2]] if len(loose) else []
                 self.assertEqual((inside, len(folded)), ([], 0), "%s: window's end %s" % ((x, y), end))
+
+    def test_no_wall_hangs_in_a_way_up_beside_the_mouth(self):
+        for owner in OWNERS:
+            for off in (6.6, 7.0, 7.4):
+                high, low = room(1, 10, 10, owner=owner, ceiling=HIGH), room(2, 10, 11, owner=owner, ceiling=LOW)
+                p = place([high, low], [("1", "2")])
+                rooms.spot_ways(p, {"schema": 1, "ends": {"1": {"up": way_end("up", 1.0, at=[1.0, off])}}}, set())
+                p.way_spots[("1", "up")]["stays"] = True
+                p.vertical.append(("1", "up", "98", "stairs"))
+                ways.seat({0: StoreyField(p, 0)}, p)
+                f = StoreyField(p, 0)
+                x0, y0, x1, y1 = ways.up_boxes(p, 0)[0][1]
+                cuts, laid, pts = brows_of(f)
+                for brow in laid:
+                    x, y = pts[brow.chain].T
+                    self.assertFalse(((x > x0) & (x < x1) & (y > y0) & (y < y1)).any(), (owner, off))
+                self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.built_parts(f, p, 0))], [0, 0], (owner, off))
+
+    def test_a_hollow_wider_than_the_room_is_no_mouth_of_it(self):
+        high, low = room(1, 10, 10, ceiling=HIGH), room(2, 11, 10, ceiling=LOW)
+        side, middle = high.centre[0] + high.half[0], high.centre[1]
+        for reach, found in ((7.0, True), (9.0, False)):
+
+            def distance(px, py, _cut, reach=reach):
+                return np.abs(np.asarray(py) - middle) - reach + 0.0 * np.asarray(px)
+
+            f = SimpleNamespace(members=[high, low], distance=distance, grid=lambda: (np.array([side]), np.array([middle])))
+            cut = brows.Cut(room=0, other=1, step=(1, 0), x=side, y=middle, deep=5.0, lo=0.0, hi=0.0, crown=None)
+            self.assertEqual(brows.closed(f, cut, high.half[1]) is not None, found, reach)
+
+    def test_a_brow_never_runs_through_the_rock(self):
+        """An outline bent like a hook: the straight line between its two tips crosses no wall and lies in the rock."""
+        pts = np.array([(0.0, 0.0), (10.0, 0.0), (10.0, 6.0), (8.0, 6.0), (8.0, 2.0), (2.0, 2.0), (2.0, 6.0), (0.0, 6.0)])
+        ring = np.arange(len(pts))
+        rim = np.stack([ring, np.roll(ring, -1)], axis=1)
+        self.assertFalse(brows.hollow_at((pts[3] + pts[6]) / 2.0, pts, rim))
+        self.assertTrue(brows.hollow_at((pts[1] + pts[5]) / 2.0, pts, rim))
+        cut = brows.Cut(room=0, other=1, step=(0, 1), x=5.0, y=7.0, deep=1.0, lo=-3.0, hi=3.0, crown=None)
+        ends = brows.ends_of(cut, pts, [ring], [])
+        self.assertTrue(ends is None or brows.hollow_at((pts[ends[0]] + pts[ends[1]]) / 2.0, pts, rim), ends)
 
 
 if __name__ == "__main__":

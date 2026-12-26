@@ -51,7 +51,7 @@ def cuts(f, tall):
     and which stands on the field's plan with its crossing. A framed one's mouth is its band's face, a bare one's where the room's own hollow
     begins or the neck behind it (open_between()); a hidden way (Place.secrets) has none, nor has a mouth no rock closes on both sides. Where
     a kept way up or down cuts the rock beside it open (field.collars()), that second hollow between the two rooms is a mouth too (beside()),
-    if the room across is the lower. If it is not, that hollow keeps the room's own roof, and a passage that runs round into it (reached())
+    if the room across is the lower. A mouth the opening of a way up lies across has none either (pierced()). If the room across is not lower, that hollow keeps the room's own roof, and a passage that runs round into it (reached())
     is not closed: its roof comes down to the frame's crown without a brow (mesh.crowned())."""
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
@@ -77,10 +77,12 @@ def cuts(f, tall):
             continue
         half = r.half[1] if step[0] else r.half[0]
         cut = open_between(f, cut, half)
-        if cut is None:
+        if cut is None or pierced(f, cut):
             continue
         if j >= 0 and tall[j] < tall[i]:
-            out += [cut, *beside(f, cut, half)]
+            others = beside(f, cut, half)
+            if not any(pierced(f, other) for other in others):
+                out += [cut, *others]
         elif not reached(f, cut, half, np.arange(max(cut.deep - SCAN, 0.0), -cut.deep, -SCAN), -2.0 * half, cut.lo) \
                 and not reached(f, cut, half, np.arange(max(cut.deep - SCAN, 0.0), -cut.deep, -SCAN), cut.hi, 2.0 * half):
             out.append(cut)
@@ -114,24 +116,35 @@ def hollows(f, cut, reach):
     return [(float(along[a]), float(along[b])) for a, b in pairwise(solid) if b > a + 1]
 
 
+def pierced(f, cut):
+    """Whether the opening of a way up lies across the line of a `cut`'s mouth: the way rises through both roofs there, and a wall between them
+    would hang in it."""
+    from bake.cave_shell import ways
+    ends_x, ends_y = cut.at(cut.deep, np.array([cut.lo, cut.hi]))
+    grow = ways.OPENING_WOBBLE
+    return any(ends_x.min() < x1 + grow and ends_x.max() > x0 - grow and ends_y.min() < y1 + grow and ends_y.max() > y0 - grow
+               for _k, (x0, y0, x1, y1) in ways.up_boxes(f.place, f.storey))
+
+
 def closed(f, cut, half):
     """A `cut` with the two ends of the hollow along the side at its mouth, which may bulge past the room's side: it is followed as far as the
-    middle of a room beside it. None where it runs on there."""
-    return next((cut._replace(lo=lo, hi=hi) for lo, hi in hollows(f, cut, 2.0 * half) if lo < 0.0 < hi), None)
+    middle of a room beside it. None where it runs on there, or is wider than the room's whole side: that hollow is no mouth of the room, the
+    rooms beside it run together in it."""
+    return next((cut._replace(lo=lo, hi=hi) for lo, hi in hollows(f, cut, 2.0 * half) if lo < 0.0 < hi and hi - lo <= 2.0 * half), None)
 
 
 def open_between(f, cut, half):
-    """A `cut` with the two ends of its mouth (closed()). Where a bare one's hollow runs on at the line the room's own begins at, its mouth is
-    the neck behind that line: where the way is narrowest between there and the crossing. None where the way is shut, or open to a side all
+    """A `cut` with the two ends of its mouth (closed()). Where a bare one's hollow runs on at the line the room's own begins at, or
+    a way up opens there (pierced()), its mouth is the neck behind that line: where the way is narrowest between there and the crossing. None where the way is shut, or open to a side all
     along."""
     d = np.arange(0.0, cut.deep + SCAN, SCAN)
     if (solid_at(f, *cut.at(d, 0.0 * d)) >= 0.0).any():
         return None
     mouth = closed(f, cut, half)
-    if mouth is not None or cut.crown is not None:
+    if cut.crown is not None or (mouth is not None and not pierced(f, mouth)):
         return mouth
     necks = [closed(f, cut._replace(deep=float(deep)), half) for deep in d[d < cut.deep][::-1]]
-    return min((neck for neck in necks if neck is not None), key=lambda neck: round((neck.hi - neck.lo) / SCAN), default=None)
+    return min((neck for neck in necks if neck is not None and not pierced(f, neck)), key=lambda neck: round((neck.hi - neck.lo) / SCAN), default=None)
 
 
 def beside(f, cut, half):
@@ -217,8 +230,16 @@ def crossed(a, b, p, q):
     return (side(a, b, p) * side(a, b, q) <= 0.0) & (side(p, q, a) * side(p, q, b) <= 0.0)
 
 
+def hollow_at(at, pts, rim):
+    """Whether a plan point lies within the outline, `rim` its edges as pairs of `pts`."""
+    (ax, ay), (bx, by) = pts[rim[:, 0]].T, pts[rim[:, 1]].T
+    over = (ay > at[1]) != (by > at[1])
+    return bool((ax[over] + (at[1] - ay[over]) / (by[over] - ay[over]) * (bx[over] - ax[over]) > at[0]).sum() % 2)
+
+
 def ends_of(cut, pts, rings, stood):
-    """The outline's points nearest a cut's two ends with nothing but hollow on the straight line between them; None where there are none.
+    """The outline's points nearest a cut's two ends with nothing but hollow on the straight line between them (hollow_at(): a line through
+    nothing but rock crosses no wall either); None where there are none.
     `stood` [(start, end)]: the brows already laid. Where two mouths meet at a room's corner the later brow ends on a point of its own past
     the other's, so that the two lines neither cross nor share an end and a stretch of the room's wall stands between them."""
     fore = np.concatenate(rings)
@@ -237,7 +258,8 @@ def ends_of(cut, pts, rings, stood):
         i, j = np.unravel_index(pick, far.shape)
         start, end = int(fore[low[i]]), int(fore[high[j]])
         others = walls[~np.isin(walls, (start, end)).any(axis=1)]
-        if not np.isin(taken, (start, end)).any() and not crossed(pts[start], pts[end], pts[others[:, 0]], pts[others[:, 1]]).any():
+        if not np.isin(taken, (start, end)).any() and not crossed(pts[start], pts[end], pts[others[:, 0]], pts[others[:, 1]]).any() \
+                and hollow_at((pts[start] + pts[end]) / 2.0, pts, rim):
             return start, end
     return None
 

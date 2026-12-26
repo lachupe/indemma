@@ -297,6 +297,7 @@ def lean_back(depth, anchor, at, frame, inside=None):
 
 OPENING_ROUND = 0.9
 OPENING_WOBBLE = 0.22
+WOBBLE_SHARE = 0.3
 HOLE_CLEAR = 0.6
 EDGE_PASSES = 3
 REACH_SAMPLES = 6
@@ -307,13 +308,13 @@ LINING_ROWS = 4
 
 def opening_field(px, py, box):
     """Units from a way's opening at plan points, negative inside: a rounded box on `box` (x0, y0, x1, y1), its edge wandering by
-    OPENING_WOBBLE."""
+    OPENING_WOBBLE, by WOBBLE_SHARE of its half width where it is so small that this is less."""
     from bake.cave_shell.field import rounded_rect
     from bake.shared.noise import value_noise
     x0, y0, x1, y1 = box
     hx, hy = (x1 - x0) / 2.0, (y1 - y0) / 2.0
     d = rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, hx, hy, min(hx, hy) * OPENING_ROUND)
-    return d + (value_noise(px / 0.9 + 3.1, py / 0.9 + 8.3) - 0.5) * 2.0 * OPENING_WOBBLE
+    return d + (value_noise(px / 0.9 + 3.1, py / 0.9 + 8.3) - 0.5) * 2.0 * min(OPENING_WOBBLE, min(hx, hy) * WOBBLE_SHARE)
 
 
 def openings_field(px, py, rects):
