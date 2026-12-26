@@ -130,6 +130,15 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	print("front piece: %s %s key=%s draws=%s middle=%s parts=%s" % [room, way["dir"], probed_key, probed_pieces.draws(probed_key),
 		probed_pieces.way_middle(layout, probed_key, room, side) if not probed_key.is_empty() else Vector3.INF,
 		probed_pieces.wall_parts(BakedEdges.of(catalogue), layout, room, side).slice(0, 12)])
+	var probed_rect: Rect2 = layout.rect_of(room)
+	var probed_tangent := Vector3(normal.z, 0.0, -normal.x)
+	var probed_rows: Array[String] = []
+	if probed_pieces.draws(probed_key):
+		for row: int in probed_pieces.side_rows(room, probed_pieces.edge_index[probed_key]):
+			var at: Vector3 = probed_pieces.place_of_row(room, row) - Vector3(probed_rect.get_center().x, 0.0, -probed_rect.get_center().y) * Grid.SIZE
+			probed_rows.append("%s@%.1f/%.1f w=%.1f" % [probed_pieces.meshes[probed_pieces.data.decode_u16(row * SidePieces.RECORD + SidePieces.MESH_AT)].get_file(),
+				at.dot(probed_tangent), at.dot(normal), probed_pieces.data.decode_u16(row * SidePieces.RECORD + 10) / 100.0])
+	print("front rows: %s %s rect=%s %s" % [room, way["dir"], probed_rect, probed_rows.slice(0, 60)])
 	if stood == "side":
 		return
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
