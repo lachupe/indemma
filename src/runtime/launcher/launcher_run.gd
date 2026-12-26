@@ -90,6 +90,7 @@ var graphics: LauncherGraphics = null
 var profile_gpu: bool = false
 ## The running check installs because "Update automatically" is on (not because Update was clicked).
 var _automatic_run: bool = false
+var checking: bool = false
 var marker_path: String = UncleanExit.PATH
 var unclean: Dictionary = {}
 
@@ -157,6 +158,15 @@ func set_automatic(on: bool) -> void:
 
 
 func _check(fetch_files: bool, clicked: bool) -> void:
+	if checking:
+		return
+	checking = true
+	await _run_check(fetch_files, clicked)
+	_automatic_run = false
+	checking = false
+
+
+func _run_check(fetch_files: bool, clicked: bool) -> void:
 	_automatic_run = fetch_files and not clicked
 	installer.hold_back = false
 	problem = ""
@@ -229,6 +239,8 @@ func _ready_offline(why: String) -> void:
 
 
 func go_back() -> void:
+	if checking:
+		return
 	var back: String = installer.go_back()
 	if not back.is_empty():
 		_fail(back)
@@ -320,6 +332,8 @@ func _installed(program: String, pack: String) -> bool:
 
 
 func play() -> bool:
+	if checking:
+		return false
 	OS.unset_environment(RESTARTED_ENV)
 	if graphics != null:
 		var unwritten: PackedStringArray = graphics.apply()

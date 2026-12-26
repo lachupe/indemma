@@ -119,6 +119,8 @@ static func command_line() -> PackedStringArray:
 
 
 func wipe_from_command_line(args: PackedStringArray) -> bool:
+	if run.checking:
+		return false
 	var game_too: bool = WIPE_GAME_FLAG in args
 	if not game_too and WIPE_FLAG not in args:
 		return false
@@ -245,7 +247,8 @@ func _refresh_tools(previous: String, can_reset: bool) -> void:
 	popup.clear()
 	if not previous.is_empty():
 		popup.add_item("Go back to %s" % previous, TOOL_ROLLBACK)
-	popup.add_item("Check for updates", TOOL_CHECK)
+	if can_reset:
+		popup.add_item("Check for updates", TOOL_CHECK)
 	popup.add_check_item("Profile GPU on next Play", TOOL_GPU)
 	popup.set_item_checked(popup.get_item_index(TOOL_GPU), run.profile_gpu)
 	if can_reset:
@@ -861,6 +864,8 @@ func _on_graphics_row(index: int, key: String) -> void:
 
 
 func ask_reset() -> void:
+	if run.checking:
+		return
 	reset_game_box.button_pressed = false
 	list_reset()
 	reset_dialog.popup_centered(Vector2i(540, 280))
@@ -881,6 +886,8 @@ func list_reset() -> void:
 
 
 func reset() -> void:
+	if run.checking:
+		return
 	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, reset_game_box.button_pressed)
 	_wiped(wipe, wipe.wipe())
 

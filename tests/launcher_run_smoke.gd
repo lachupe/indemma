@@ -224,11 +224,37 @@ func broken_download(install: String, base: String, releases: String) -> void:
 	write_config(install, base, delta)
 	var shown: LauncherWindow = window(install)
 	var steps: Array[LauncherRun.Step] = []
-	shown.run.changed.connect(func() -> void: steps.append(shown.run.step))
+	var challenged: Array[LauncherRun.Step] = []
+	shown.run.changed.connect(func() -> void:
+		var step: LauncherRun.Step = shown.run.step
+		steps.append(step)
+		if step not in [LauncherRun.Step.FETCHING, LauncherRun.Step.RETRYING] or step in challenged:
+			return
+		challenged.append(step)
+		var popup: PopupMenu = shown.tools_button.get_popup()
+		check(shown.run.checking and popup.get_item_index(LauncherWindow.TOOL_CHECK) < 0
+			and popup.get_item_index(LauncherWindow.TOOL_RESET) < 0, "busy launcher offers no second check or reset")
+		var config: LauncherConfig = shown.run.config
+		var part: String = shown.run.current_part
+		var problem: String = shown.run.problem
+		shown.run.set_automatic(false)
+		shown.run.check()
+		shown.run.update()
+		shown.ask_reset()
+		check(shown.run.step == step and shown.run.config == config and shown.run.current_part == part
+			and shown.run.problem == problem and shown.run.installer.hold_back and not shown.reset_dialog.visible,
+			"a repeated request leaves the active check, progress and automatic toggle alone")
+		shown.run.set_automatic(true))
 	await shown.run.check()
 	check_eq(steps.count(LauncherRun.Step.RETRYING), 1, "a broken download is tried once more by itself")
 	check(shown.run.step == LauncherRun.Step.FAILED and not shown.run.offline, "then fails: %s" % shown.run.problem)
 	check(shown.retry_button.visible and shown.offline_button.visible, "with Retry and Offline start")
+	check_eq(challenged, [LauncherRun.Step.FETCHING, LauncherRun.Step.RETRYING], "fetch and retry both reject reentry")
+	write_config(install, base, "")
+	await shown.run.check()
+	check(not shown.run.checking and shown.run.step == LauncherRun.Step.READY
+		and shown.tools_button.get_popup().get_item_index(LauncherWindow.TOOL_CHECK) >= 0,
+		"a fresh check succeeds after the failed retry and restores the check tool")
 	shown.queue_free()
 
 
