@@ -185,6 +185,7 @@ class Room:
     named_growth: tuple = ()
     big: bool = False              # its words call it big (big_of()): a hall in a hold for big folk
     tight: bool = False
+    small: bool = False
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
@@ -828,7 +829,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "doors": Strict("doors", table.get("doors") or {}, ["%s:%s" % (k, d) for k in keys for d in STEP]),
            "names": Strict("names", names, keys), "art": Strict("wall art", run["art"], keys),
            "forms": Strict("forms", {k: run["forms"](k) for k in keys}, keys), "chambers": Strict("chambers", {k: run["chambers"](k) for k in keys}, keys),
-           "tight": tuple(k for k in keys if k in run["tight"]),
+           "tight": {k: run["tight"][k] for k in keys if k in run["tight"]},
            "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers),
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
@@ -863,7 +864,7 @@ def load_from(inputs) -> Place:
         room.rock = tone.rock_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
-        room.tight = k in inputs["tight"]
+        room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False)
     trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
     for k, tree in trees.items():
         rooms[k].tree = tree

@@ -1059,7 +1059,7 @@ class StoreyField:
         hx, hy = r.half
         f = FINISHES[r.form]
         s = self.seed
-        bore = r.tight and not r.chamber
+        bore = r.tight and not (r.chamber or r.small)
         share = min((r.way - (f.melt / 4.0 if r.id in self.walked else 0.0)) / min(hx, hy) if bore else (f.chamber if r.chamber else f.passage) * r.size.plan, PLAN_MOST)
         jitter = 0.0 if bore else f.jitter
         grow = 1.0 + jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2

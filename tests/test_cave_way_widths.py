@@ -58,8 +58,27 @@ class Words(unittest.TestCase):
                                                                                               + reading("kind", "bridge")["features"]})):
             self.assertFalse(tight_ways.is_tight(name, desc, said), (name, desc))
 
+    def test_words_that_call_the_tight_room_a_chamber_make_it_a_small_room_and_no_tunnel(self):
+        quoted = {"features": [["place", "scale", "cramped", "stated", "a cramped hall"]]}
+        beside = {"features": [["place", "width", "narrow", "stated", "a narrow tunnel beside a hall"]]}
+        for name, desc, said, small in (("Resting Place", "This cramped hall is full of beds.", None, True), ("Resting Place", "", quoted, True),
+                                        ("Resting Place", "", beside, False), ("Rising Ground", "This narrow tunnel climbs.", None, False),
+                                        ("Narrow Shaft", "This cramped chamber goes down.", None, False),
+                                        ("Resting Place", "This narrow tunnel ends in a hall.", None, False)):
+            self.assertEqual(tight_ways.is_small_chamber(name, desc, said), small, (name, desc, said))
+
 
 class Widths(unittest.TestCase):
+    def test_a_small_chambers_own_hollow_is_a_rooms_and_its_ways_are_narrow(self):
+        for owner in ("natural", "rough", "finished"):
+            wide = {}
+            for small in (False, True):
+                a, b = sized(1, 10.0, 1.0, owner, tight=True, small=small), sized(2, 11.0, 1.0, owner, tight=True)
+                f = StoreyField(place([a, b], [("1", "2")]), 0)
+                wide[small] = width(f, a.centre[0], a.centre[1])
+                self.assertLessEqual(width(f, b.centre[0], b.centre[1]), 5.2 + (WANDER if owner == "natural" else 0.0), (owner, small))
+            self.assertGreater(wide[True], wide[False] + 1.5, owner)
+
     def test_a_narrow_passage_is_a_tube_of_its_width_whatever_its_box_and_finish(self):
         for owner in ("natural", "rough", "finished"):
             for size in SIZES:
