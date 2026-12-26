@@ -36,3 +36,7 @@ way_models_walk_smoke; a picture of 14094 and 117802 from above after the bake.
 
 The model covers two cells, so the middle of its box is the room's corner. Do not bend the walk to the model instead (FIX.1748): the opening and the road are right.
 Source: storage/topics/bugfixing-1224b/review-independent-1748.md.
+
+## 117802 east
+
+117802 east is not cured and need not be by this fix: its front is a hand placement, data/overlays/layout_hand.json facing 0.0, while the other east town and village fronts face 270. Turning it to 270 is the user's call (MAPEDIT.719); not done here. The proof of this fix is tests/test_auto_display.py test_a_settlement_drawn_as_its_model_on_a_fitted_footprint_is_centred_on_its_way, not way_models_walk_smoke, which passes with the bug. Acceptance at 14094 is visible only after a bake (3l, 6e, 6w, 8, 8s). Another village front stays 8.00 off: Lorien 21821 north, a hand placement (FIX.1783).
