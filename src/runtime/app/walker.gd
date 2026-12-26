@@ -134,14 +134,8 @@ func drawn_opening(id: String, side: int) -> Vector3:
 	return Vector3.INF
 
 static func footprint_front(layout: MapLayout, id: String, side: int) -> Vector3:
-	var house: Dictionary = SpaceRead.house_front(layout, id, side)
-	if house.is_empty():
-		return Vector3.INF
-	var towards: Vector3i = Grid.OFFSETS[side]
-	var at: Vector2 = house["at"]
-	var size: Vector2 = house["size"]
-	var depth: float = size.x if towards.x != 0 else size.y
-	return RectIndex.side_normal(side) * (at.x * towards.x + at.y * towards.y - depth * 0.5)
+	var near: float = SpaceRead.front_reach(layout, id, side)
+	return Vector3.INF if near == INF else RectIndex.side_normal(side) * near
 
 func crossing_door(id: String, side: int) -> Vector3:
 	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side)
