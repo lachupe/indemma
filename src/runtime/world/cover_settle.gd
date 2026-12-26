@@ -14,8 +14,8 @@ const PATH_WAY_CENTRE: float = 128.0
 const PATH_FAR: float = 1.0 - 0.5 / 255.0
 const RING_SIDES: int = 12
 const RING_STEP_SHARE: float = 0.5
-const DRY_RIM: int = 8
-const RIM_GAP: float = 1.0
+const DISC_GAP: float = 1.5
+const DISC_SIDES: int = 8
 const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
@@ -294,7 +294,7 @@ func settle_row(row: Array) -> Array:
 		if spot != p:
 			p = spot
 			distance = path_distance(p, west, north, paint, paint_origin, trail)
-	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance)
+	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance, counted_class)
 	if is_nan(y):
 		return []
 	var start: float = float(row[5]) if row.size() > 5 else 0.0
@@ -323,23 +323,34 @@ func off_ways(p: Vector2, reach: float, trail: String) -> Vector2:
 				continue
 			if not roofs.is_empty() and roof_share(at, reach, roofs) < 1.0:
 				continue
-			if not is_nan(ground_at(at, PATH_CLEAR, path_distance(at, west, north, paint, paint_origin, trail))):
+			if not is_nan(ground_at(at, PATH_CLEAR, path_distance(at, west, north, paint, paint_origin, trail), true)):
 				return at
 	return Vector2(NAN, NAN)
 
+static func disc_of(p: Vector2, reach: float) -> PackedVector2Array:
+	var out: PackedVector2Array = [p]
+	var radius: float = reach
+	while radius > 0.0:
+		var sides: int = maxi(DISC_SIDES, ceili(TAU * radius / DISC_GAP))
+		for side: int in range(sides):
+			out.append(p + Vector2.from_angle(TAU * side / sides) * radius)
+		radius -= DISC_GAP
+	return out
+
 func dry_round(p: Vector2, reach: float) -> bool:
-	if not dry_at(p):
-		return false
-	for side: int in range(DRY_RIM):
-		if not dry_at(p + Vector2.from_angle(TAU * side / DRY_RIM) * reach):
+	for at: Vector2 in disc_of(p, reach):
+		if not dry_at(at):
 			return false
 	return true
 
 func dry_at(p: Vector2) -> bool:
-	if water_refuses(p, west, north, width, classes):
-		return false
+	return not wet_at(p, layout.ground.at(p.x, p.y))
+
+func wet_at(p: Vector2, y: float) -> bool:
 	var water: float = layout.ground.water_near(p.x, p.y, 0.5)
-	return is_nan(water) or water <= layout.ground.at(p.x, p.y) - WATER_CLEAR
+	if not is_nan(water) and water > y - WATER_CLEAR:
+		return true
+	return water_refuses(p, west, north, width, classes) and is_nan(layout.ground.water_near(p.x, p.y, Grid.SIZE))
 
 func clear_of_ways(p: Vector2, reach: float) -> bool:
 	for line: WayLine in way_lines:
@@ -347,9 +358,8 @@ func clear_of_ways(p: Vector2, reach: float) -> bool:
 			return false
 	if not way_open(p, reach, west, north, paint, paint_origin, ways):
 		return false
-	var sides: int = maxi(RING_SIDES, ceili(TAU * reach / RIM_GAP))
-	for side: int in range(sides):
-		if on_painted_way(p + Vector2.from_angle(TAU * side / sides) * reach, west, north, paint, paint_origin, ways):
+	for at: Vector2 in disc_of(p, reach):
+		if on_painted_way(at, west, north, paint, paint_origin, ways):
 			return false
 	return true
 
@@ -400,7 +410,7 @@ static func scale_basis(piece: String, row: Array, yaw: float, stand: float, hei
 	var foot: float = float(row[CoverPlan.ROW_FOOT]) if piece == "stalks" and row.size() > CoverPlan.ROW_FOOT else height
 	return Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(stand * foot, stand * height, stand * foot))
 
-func ground_at(p: Vector2, path_clear: float, path_margin: float) -> float:
+func ground_at(p: Vector2, path_clear: float, path_margin: float, large: bool = false) -> float:
 	var cell_at: Vector2i = CoverPlan.cell_of(p)
 	if not _cells.has(cell_at):
 		_cells[cell_at] = open_cell(layout, claims, cell_at)
@@ -414,6 +424,8 @@ func ground_at(p: Vector2, path_clear: float, path_margin: float) -> float:
 	var slope: float = maxf(absf(layout.ground.at(p.x + 0.5, p.y) - y), absf(layout.ground.at(p.x, p.y + 0.5) - y)) / 0.5
 	if slope > STEEP:
 		return NAN
+	if large:
+		return NAN if wet_at(p, y) or path_margin < path_clear else y
 	var water: float = layout.ground.water_near(p.x, p.y, 0.5)
 	if not is_nan(water) and water > y - WATER_CLEAR:
 		return NAN

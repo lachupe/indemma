@@ -5646,6 +5646,7 @@
    "owner": "bake/surface/cover_stage.py:lay_banks",
    "record": "cover.bin accent texel",
    "readers": [
+    "bake/surface/cover_field.py:natural",
     "src/runtime/world/cover_plan.gd:plan_cell",
     "src/runtime/world/cover_settle.gd:off_ways"
    ],

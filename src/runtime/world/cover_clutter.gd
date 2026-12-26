@@ -332,16 +332,22 @@ func roofs_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[Rect2]:
 			out.append(Rect2((rooms[id] as Vector2) + floor_rect.position, floor_rect.size))
 	return out
 
+func swings_of(catalogue: MapCatalogue) -> bool:
+	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
+		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
+	return has_ways and WayRecords.ours(catalogue)
+
+func area_near(window: MapWindow, id: String, swings: bool) -> ActiveArea:
+	var view: MapRoomView = window.views.get(id) as MapRoomView
+	return RoomArea.of(view) if view != null else missing_area(window.catalogue, id, swings)
+
 func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 	var out: Array = []
 	var catalogue: MapCatalogue = window.catalogue
-	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
-		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
-	var swings: bool = has_ways and WayRecords.ours(catalogue)
+	var swings: bool = swings_of(catalogue)
 	var rooms: Dictionary = rooms_near(window, chunk, size)
 	for id: String in rooms:
-		var view: MapRoomView = window.views.get(id) as MapRoomView
-		var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
+		var area: ActiveArea = area_near(window, id, swings)
 		out.append(PiecePlacer.clear_of(area, rooms[id]))
 		var floor_rect: Rect2 = floor_under(catalogue, id)
 		if floor_rect.has_area():
@@ -350,12 +356,11 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 
 func way_lines_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[CoverSettle.WayLine]:
 	var out: Array[CoverSettle.WayLine] = []
+	var catalogue: MapCatalogue = window.catalogue
+	var swings: bool = swings_of(catalogue)
 	var rooms: Dictionary = rooms_near(window, chunk, size)
 	for id: String in rooms:
-		var view: MapRoomView = window.views.get(id) as MapRoomView
-		if view == null:
-			continue
-		var area: ActiveArea = RoomArea.of(view)
+		var area: ActiveArea = area_near(window, id, swings)
 		var middle: Vector2 = rooms[id]
 		for way: PackedVector3Array in area.ways:
 			out.append(CoverSettle.WayLine.new(middle + Vector2(way[0].x, way[0].z), middle + Vector2(way[1].x, way[1].z),

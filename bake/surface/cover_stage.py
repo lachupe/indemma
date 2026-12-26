@@ -797,7 +797,6 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
                                                   "patch": cc.PATCHES[region_of.get(rid, ([], 0))[1]], **({"rows": round(float(np.degrees(cc.row_angle(r["row"]))), 1)}
                                                                           if "row" in r else {}), **({"road": list(roads[rid])} if rid in roads else {})}
                                 for rid, r in sorted(records.items(), key=lambda e: int(e[0]))},
-               "banks": {rid: {"cell": list(cell), "accents": [list(a) for a in banks[rid]]} for rid, cell in sorted(bank_cells.items(), key=lambda e: int(e[0]))},
                "local_growth": {rid: v for rid, v in profiles.items() if rid not in records},
                "roads": {rid: list(v) for rid, v in sorted(roads.items(), key=lambda e: int(e[0])) if rid not in records},
                "census": {k: v for k, v in census.items()}}
