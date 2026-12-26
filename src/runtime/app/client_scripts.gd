@@ -20,19 +20,30 @@ const OFF: String = "scripts are off. A script can do anything your account can 
 	+ " Settings › Profiles & Data › Player scripts, if you trust what is in the scripts folder"
 
 class Faults extends Logger:
-	var folder: String = ""
-	var headed: PackedStringArray = []
+	var _folder: String = ""
+	var _headed: PackedStringArray = []
 	var _mutex := Mutex.new()
 	var _found: PackedStringArray = []
 
+	func begin(path: String) -> void:
+		_mutex.lock()
+		_folder = path.get_base_dir()
+		if not _folder.is_empty() and not _folder.ends_with("/"):
+			_folder += "/"
+		if path not in _headed:
+			_headed.append(path)
+		_found.clear()
+		_mutex.unlock()
+
 	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool,
 			error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
-		if error_type != ERROR_TYPE_SCRIPT:
-			return
+		if error_type == ERROR_TYPE_SCRIPT:
+			record(file, line, rationale if not rationale.is_empty() else code)
+
+	func record(file: String, line: int, words: String) -> void:
 		_mutex.lock()
-		if not folder.is_empty() and file.begins_with(folder):
-			var words: String = rationale if not rationale.is_empty() else code
-			_found.append("#gd: " + words if file.get_file() == RUN_NAME else "%s:%d: %s" % [file.get_file(), maxi(line - 1, 1) if file in headed else line, words])
+		if not _folder.is_empty() and file.begins_with(_folder):
+			_found.append("#gd: " + words if file.get_file() == RUN_NAME else "%s:%d: %s" % [file.get_file(), maxi(line - 1, 1) if file in _headed else line, words])
 		_mutex.unlock()
 
 	func take() -> PackedStringArray:
@@ -262,24 +273,23 @@ func compiled(text: String, path: String) -> GDScript:
 	if _faults == null:
 		_faults = Faults.new()
 		OS.add_logger(_faults)
-	_faults.folder = path.get_base_dir()
-	_faults.take()
-	if path not in _faults.headed:
-		_faults.headed.append(path)
+	_faults.begin(path)
 	var made := GDScript.new()
 	made.source_code = source_of(text)
 	made.take_over_path(path)
 	return made if made.reload() == OK else null
 
 func start(made: GDScript, script_name: String, args: PackedStringArray, asked: bool = false) -> Run:
-	var instance: Variant = made.new() if made.can_instantiate() else null
-	if not instance is ClientScript:
-		if instance is Node:
-			var stray: Node = instance
-			stray.free()
+	var base: Script = made.get_base_script()
+	while base != null and base != ClientScript:
+		base = base.get_base_script()
+	if base == null or not made.can_instantiate():
 		say("%s: a script extends ClientScript, or names nothing to extend." % script_name, true)
 		return null
-	var script: ClientScript = instance
+	var script := made.new() as ClientScript
+	if script == null:
+		say("%s: the script could not be started." % script_name, true)
+		return null
 	if not script.has_method(&"run"):
 		say("%s: there is no func run(args) to start." % script_name, true)
 		return null

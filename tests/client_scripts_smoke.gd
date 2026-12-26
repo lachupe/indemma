@@ -199,14 +199,42 @@ func faults() -> void:
 	made.hear_output("A line.\n")
 	check(sent == ["new"], "put right, it is read afresh: %s %s" % [sent, notes])
 	typed("#script stop")
-	write("other", "extends Node\nfunc run():\n\tpass\n")
-	typed("#script other")
-	check(bad.size() == 1 and bad[0].contains("ClientScript"), "a script of another kind is refused: %s" % [notes])
+	for base: String in ["Object", "Node", "RefCounted"]:
+		write("other", "extends %s\nfunc _init():\n\tEngine.set_meta(&\"rejected_script_started\", true)\nfunc run():\n\tpass\n" % base)
+		typed("#script other")
+		check(bad.size() == 1 and bad[0].contains("ClientScript") and not Engine.has_meta(&"rejected_script_started"),
+			"a script extending %s is refused before construction: %s" % [base, notes])
+		if Engine.has_meta(&"rejected_script_started"):
+			Engine.remove_meta(&"rejected_script_started")
 	write("empty", "var x = 1\n")
 	typed("#script empty")
 	check(bad.size() == 1 and bad[0].contains("run"), "one with no run() is told so: %s" % [notes])
 	typed("#script hello Oin")
 	check(sent == ["say hello Oin"], "and the client goes on: %s" % [notes])
+
+func concurrent_faults() -> void:
+	var logger := ClientScripts.Faults.new()
+	var path: String = ROOT.path_join("scripts/test.gd")
+	var beside: String = ROOT.path_join("scripts-other/test.gd")
+	logger.begin(beside)
+	logger.record(beside, 4, "old")
+	var writer := Thread.new()
+	var started: Error = writer.start(func() -> void:
+		for i: int in range(64):
+			logger.record(path, 4, "active")
+			logger.record(beside, 6, "beside"))
+	check(started == OK, "a worker can report script errors")
+	for i: int in range(64):
+		logger.begin(beside)
+		logger.begin(path)
+	if started == OK:
+		writer.wait_to_finish()
+	logger.record(beside, 6, "beside")
+	logger.record(path, 4, "active")
+	var found: PackedStringArray = logger.take()
+	check(not found.is_empty(), "the active script is reported")
+	for line: String in found:
+		check(line == "test.gd:3: active", "the current compilation owns its line correction and errors: %s" % line)
 
 func expressions() -> void:
 	typed("#gd 2 + 2")
@@ -344,6 +372,7 @@ func run() -> void:
 	waiting()
 	hearing()
 	faults()
+	concurrent_faults()
 	expressions()
 	evaluating()
 	stopped_scripts()
