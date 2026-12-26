@@ -392,14 +392,16 @@ def tarp_shelter(name):
         made.round([((px, 0.0, pz), 0.11, [1.0] * 8), ((px, wall_h + 0.15, pz), 0.09, [1.0] * 8)], pale(rng, 0.90, 0.03), BASE, 1.0, 8, capped=True)
         for cy in (0.55, 1.45, 2.35):
             made.round([((px, cy - 0.03, pz), 0.125, [1.0] * 8), ((px, cy + 0.03, pz), 0.125, [1.0] * 8)], cord, OUTER, 0.6, 8, capped=True)
+    mid_y = wall_h * 0.5
+    half_h = wall_h * 0.5 - 0.04
     for i in range(18):
         u0 = x_min + (x_max - x_min) * i / 18.0 + 0.015
         u1 = x_min + (x_max - x_min) * (i + 1) / 18.0 - 0.015
-        made.beam((u0, 0.04, z_min), (u1, 0.04, z_min), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), 0.04, wall_h - 0.08, pale(rng, 0.92, 0.05), TURNED, rng.uniform(0, 8), 1, 0.008, 0.0)
+        made.beam((u0, mid_y, z_min), (u1, mid_y, z_min), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), 0.04, half_h, pale(rng, 0.92, 0.05), TURNED, rng.uniform(0, 8), 1, 0.008, 0.0)
     for i in range(20):
         v0 = z_min + (z_max - z_min) * i / 20.0 + 0.015
         v1 = z_min + (z_max - z_min) * (i + 1) / 20.0 - 0.015
-        made.beam((x_max, 0.04, v0), (x_max, 0.04, v1), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.04, wall_h - 0.08, pale(rng, 0.92, 0.05), TURNED, rng.uniform(0, 8), 1, 0.008, 0.0)
+        made.beam((x_max, mid_y, v0), (x_max, mid_y, v1), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.04, half_h, pale(rng, 0.92, 0.05), TURNED, rng.uniform(0, 8), 1, 0.008, 0.0)
     for cy in (0.55, 1.45, 2.35):
         made.stick((x_min, cy, z_min), (x_max, cy, z_min), 0.03, 0.03, cord, OUTER, 0.6)
         made.stick((x_max, cy, z_min), (x_max, cy, z_max), 0.03, 0.03, cord, OUTER, 0.6)

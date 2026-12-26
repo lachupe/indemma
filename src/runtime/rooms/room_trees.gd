@@ -22,10 +22,15 @@ const TRUNK_TURNS: Array[float] = [-0.75, -0.25, 0.75, 0.25, -0.5, 1.0, 0.0, 0.5
 static func kept_area(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return (ALOFT.data["kept_areas"] as Array).has(catalogue.field(view.id, "area", ""))
 
+const OUTER_FLET_STANDS: Dictionary[String, String] = {"111169": "flet-tarp-shelter"}
+
 static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holes := TreeDeck.stair_holes(view)
 	if kept_area(view, catalogue):
-		MallornFlet.build(view, {"rail": ""}, holes)
+		var row: Dictionary = {"rail": ""}
+		if OUTER_FLET_STANDS.has(view.id):
+			row["stands"] = OUTER_FLET_STANDS[view.id]
+		MallornFlet.build(view, row, holes)
 	else:
 		WoodsmanDeck.build(view, holes)
 
