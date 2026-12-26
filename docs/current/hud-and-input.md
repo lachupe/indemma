@@ -643,7 +643,7 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   A figure offers Nod; a creature that is neither the player's follower nor mount offers Follow (Stop following for the
   one followed) by its target word. A friend or one not to be angered is said in words on its card, with what that does.
   When someone beckons the player (`MMapper.Room.Social`), the quick actions offer "Follow <name>" while they are in the
-  room and not followed (row `calm.beckon` of `data/ui/smart_panel.json`).
+  room and not followed (row `calm.beckon` of `data/ui/smart_panel.json`); the beckon is over once followed or once they leave.
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
   a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
 - **Details dialog** (`ExaminePopup`): a right click on a figure sends `examine` and opens it beside the room card:
