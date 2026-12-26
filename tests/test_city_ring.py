@@ -233,6 +233,47 @@ class Exceptions(unittest.TestCase):
         self.assertTrue(rows["t1:north|"]["ruined"])
         self.assertFalse(rows["t2:north|"]["ruined"])
 
+    def test_a_wall_falling_to_pieces_is_a_ruin(self):
+        for words in ("The city walls are quite old here and are promptly falling to pieces.", "The city wall is falling apart."):
+            world, edges = town({"t1": (0, 0)}, texts={"t1": words})
+            self.assertTrue(ring.plan(world, edges)["t1:north|"]["ruined"], words)
+        world, edges = town({"t1": (0, 0)}, texts={"t1": "The city wall is high. The houses are falling to pieces."})
+        self.assertFalse(ring.plan(world, edges)["t1:north|"]["ruined"])
+
+
+class BelowTheMainStorey(unittest.TestCase):
+    SAID = "The massive city wall just a few steps to the east, prevents further movement. A path leads west."
+
+    def towns(self, said=SAID, sky="open", kind="town_wall", level=-1):
+        streets = {"s%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""] for i in range(4)}
+        rows = dict(streets, low=[3.0, 1.0, 1.0, 1.0, level, 0.0, 1.0, "----", sky, "CITY", "", ""])
+        facts = {rid: {"terrain": "CITY", "name": "A Street", "text": "", "x": row[0], "y": row[1], "z": row[4]} for rid, row in rows.items()}
+        facts["low"]["text"] = said
+        return town_ring.towns({"frames": {"space:town": {"rooms": rows}}}, facts, ({rid: "Town" for rid in rows}, {"Town": kind})), facts
+
+    def planned(self, found, facts, kind="closed", rooms=("low",)):
+        edges = [{"a": "low", "dir_a": side, "kind": kind, "key": "low:%s|" % side} for side in STEP]
+        world = {"rooms": {rid: facts[rid] for rid in rooms}, "ring": found}
+        return {key for key, row in ring.plan(world, edges).items() if not row["why"]}
+
+    def test_only_the_side_the_words_name_carries_the_wall(self):
+        self.assertEqual(self.planned(*self.towns()), {"low:east|"})
+
+    def test_a_way_is_no_wall(self):
+        self.assertEqual(self.planned(*self.towns(), kind="open"), set())
+
+    def test_no_wall_without_the_words_the_sky_or_a_stone_town(self):
+        for case in ({"said": "A stone wall stands to the east."}, {"said": "The city wall rises to the north-east."}, {"sky": "roofed"}, {"kind": "hedge"}):
+            self.assertNotIn("low", self.towns(**case)[0]["kind"], case)
+
+    def test_a_room_above_the_streets_is_left_alone(self):
+        self.assertNotIn("low", self.towns(level=2)[0]["kind"])
+
+    def test_a_street_that_names_the_wall_keeps_every_outer_side(self):
+        found, _ = self.towns(level=0)
+        self.assertEqual(found["named"], {})
+        self.assertEqual(set(found["kind"]), {"s0", "s1", "s2", "s3", "low"})
+
 
 class Kinds(unittest.TestCase):
     def test_an_approach_that_sees_the_wall_in_the_distance_is_outside(self):

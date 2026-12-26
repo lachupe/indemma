@@ -156,18 +156,37 @@ class CityCrownsTest(unittest.TestCase):
             self.assertTrue({"roof_plane", "base_course", "blind_glass"} <= parts)
             self.assertFalse(any("door" in part for part in parts))
 
-    def test_the_plots_the_words_call_white_are_white(self) -> None:
-        with open(os.path.join(ROOT, "data", "house_kit", "street_plots.json"), encoding="utf-8") as handle:
-            plots = json.load(handle)
-        with open(os.path.join(ROOT, "data", "house_kit", "ring_houses.json"), encoding="utf-8") as handle:
-            designs = json.load(handle)
+    def test_the_plots_the_words_call_white_are_drawn_white(self) -> None:
+        def read(name: str) -> dict:
+            with open(os.path.join(ROOT, "data", "house_kit", name), encoding="utf-8") as handle:
+                return json.load(handle)
+
+        plots, designs, looks = read("street_plots.json"), read("ring_houses.json"), read("materials.json")
+        means = {layer["id"]: layer["mean"] for layer in looks["layers"]}
+
+        def linear(tone: str) -> list[float]:
+            shares = [int(tone[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            return [share / 12.92 if share <= 0.04045 else ((share + 0.055) / 1.055) ** 2.4 for share in shares]
+
+        def drawn(material: str, colour: str) -> list[float]:
+            look = looks["materials"][material]
+            mean = linear(means[look["layer"]])
+            grain = mean[0] * 0.299 + mean[1] * 0.587 + mean[2] * 0.114
+            grain += (0.78 - grain) * (0.5 + 0.5 * look.get("even", 0.0))
+            return [(each + (grain - each) * look["coat"]) * tint for each, tint in zip(mean, linear(colour), strict=True)]
+
+        def light(tone: list[float]) -> float:
+            return tone[0] * 0.2126 + tone[1] * 0.7152 + tone[2] * 0.0722
+
+        bare = light(drawn("stone", looks["materials"]["stone"]["tint"]))
         for key in ("mume:12905908", "mume:3061762"):
             house = designs[plots[key]["design"]]
-            tones = {p["colour"] for p in house["placements"] if p["part"] == "base_course" and p.get("colour")}
-            self.assertEqual(len(tones), 1)
-            channels = [int(next(iter(tones))[i:i + 2], 16) for i in (0, 2, 4)]
-            self.assertGreaterEqual(min(channels), 0xB8)
-            self.assertLessEqual(max(channels) - min(channels), 0x18)
+            walls = [p for p in house["placements"] if p["part"] in ("base_course", "gable") and p["role"] != "anchor"]
+            self.assertTrue(walls)
+            for wall in walls:
+                tone = drawn(wall["material"], wall["colour"])
+                self.assertGreater(light(tone), 1.3 * bare, key)
+                self.assertGreater(min(tone), 0.7 * max(tone), key)
 
     def test_fornost_crowns_valid(self) -> None:
         doc = self._check_city(FORNOST_PATH, 13, ("3914", "3888", "3858", "3929", "3863", "3870"))
