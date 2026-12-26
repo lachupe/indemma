@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1555"
-kind: "mapedit"
+id: "FIX.1972"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1555"]
 owner: "unassigned"
 request_id: "66f29501bb35287f47f46bab54163654"
 requested_at: "2026-12-26T22:08:51Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1555 — Thurn is actually a dwarf, not a man
+# FIX.1972 — Thurn is actually a dwarf, not a man
 
 ## Request and captured context
 
