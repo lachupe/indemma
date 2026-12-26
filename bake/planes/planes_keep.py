@@ -99,7 +99,7 @@ TILE_READS = {
     "in.sea_rooms": ROOM,
     "in.sea_water": ROOM,
     "in.water_held": ROOM,
-    "in.banks": ROOM,
+    "in.banks": not_read("tools/room_planes.py (the whole map's plane solve); reaches a tile as `plane`"),
     "in.miniatures": ROOM,
     "in.under_water": ROOM,
     "in.ridges": ROOMS_IN,
