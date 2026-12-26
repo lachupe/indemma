@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
-from bake.cave_shell import aprons, brows, field as fields, joins, outline, pits, rooms, untangle
+from bake.cave_shell import aprons, brows, chasms, field as fields, joins, outline, pits, rooms, untangle
 from bake.shared.noise import value_noise
 
 BAND_ROWS = 7
@@ -338,6 +338,7 @@ def massif(f, px, py):
     into a built room (and behind a ruined kit's gaps) it stands whole to the side, its top unrolled, since the room looks at it (jambs())."""
     grown = f.kept("massif", lambda: fields.rects([(*r.centre, r.half[0] + MASSIF_GROW, r.half[1] + MASSIF_GROW, 3.0) for r in f.members]))
     m = fields.in_blocks(lambda x, y: fields.melted(np.full(x.shape, 1e9), fields.rect_rows(grown, x, y), [3.0] * len(f.members)), *f.bent(px, py))
+    m = fields.melted_near(m, [fields.outline_rect(px, py, *box) - MASSIF_GROW for box in chasms.cells(f)], 3.0)
     for (dx, dy), (x0, y0, x1, y1), _built, _ways in fields.closing_rows(f.place, f.storey):
         far = EDGE_IN + EDGE_OUT
         sx0, sx1 = sorted((x0, x1 + dx * far))

@@ -19551,6 +19551,26 @@
    "state": "open"
   },
   {
+   "id": "cave.chasm",
+   "sees": "where the ground beside cave rooms falls away into the dark: which sides of which rooms, how far out and how deep, the broken lip and the sheer rock round it",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.pits, set by bake/cave_shell/chasms.py chasms_of; nobody can walk into it, it is no way",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py:massif",
+    "bake/cave_shell/mesh.py:floor_field"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_chasms.py"
+   ],
+   "drawn_check": "tests/test_cave_chasms.py (the built rock beside made-up rooms is measured: the drop, the black bed, the sheer walls, the lip and the walk before it)",
+   "ticket": "FEAT.776",
+   "state": "open"
+  },
+  {
    "id": "way.support",
    "sees": "the timber posts and beam pieces that hold a cave shell's framed opening, the pieces its people's row chooses, and when hidden rock hides them",
    "stage": "cave shell",

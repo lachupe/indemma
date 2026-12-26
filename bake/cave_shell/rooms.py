@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from bake.shared import vocab
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import pits, space, tone, ways
+from bake.cave_shell import chasms, pits, space, tone, ways
 from bake.side_pieces import shell_rock
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
@@ -916,7 +916,9 @@ def load_from(inputs) -> Place:
                 place.stubs.append((k, STEP[d], way, other))
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
-    place.pits = pits.pits_of(rooms, lines_by_room(place), {k for k, *_ in place.vertical}, pilot.get("pits", {}))
+    lines = lines_by_room(place)
+    place.pits = pits.pits_of(rooms, lines, {k for k, *_ in place.vertical}, pilot.get("pits", {})) \
+        + chasms.chasms_of(rooms, lines, pilot.get("chasms", []))
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
     shell = [r for r in rooms.values() if r.shell]

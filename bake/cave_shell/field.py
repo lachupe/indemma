@@ -24,7 +24,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import outline, pits
+from bake.cave_shell import chasms, outline, pits
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell.space import PLAN_MOST, WALK_CLEAR
@@ -812,6 +812,7 @@ class Shapes:
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
         self.over = rects([outline_row(*box) for box in [*f.place.open_over(f.storey), *f.void_ledges]])
         self.pits = columns(pits.rings(f), 3)
+        self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])
         self.built = rects([(*r.centre, *r.half, 0.01) for r in f.built])
         self.open = rects([(*o.centre, *o.half, OPEN_CORNER) for o in f.open])
         self.neck_sides = segments([side for side, _windows, _half in f.necks])
@@ -1053,6 +1054,7 @@ class StoreyField:
         d = melted(d, rect_rows(shapes.seats, x, y), [MELT_WIDE] * len(self.kept_seats))
         d = melted(d, rect_rows(shapes.collars, x, y), [MELT_WIDE] * len(self.collars))
         d = melted_near(d, ring_rows(shapes.pits, x, y), MELT_WIDE)
+        d = melted_near(d, [*rect_rows(shapes.joins, qx, qy), *(hollow(qx, qy) for hollow in shapes.chasms)], MELT_WIDE)
         d = np.minimum(d, nearest(rect_rows, shapes.over, x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
         far = self.vast(x, y, fade)
@@ -1138,6 +1140,9 @@ class StoreyField:
             (cx, cy), (hx, hy) = r.centre, r.half
             xs_ += [cx - hx - r.reach.get("w", 0.0), cx + hx + r.reach.get("e", 0.0)]
             ys_ += [cy - hy - r.reach.get("s", 0.0), cy + hy + r.reach.get("n", 0.0)]
+        for x0, y0, x1, y1 in chasms.cells(self):
+            xs_ += [x0, x1]
+            ys_ += [y0, y1]
         xs = np.arange(min(xs_) - margin, max(xs_) + margin + STEP, STEP)
         ys = np.arange(min(ys_) - margin, max(ys_) + margin + STEP, STEP)
         if self.window is not None:     # the same grid points, round the window only; it starts on a point of the coarser grids too (mesh.build())

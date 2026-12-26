@@ -679,5 +679,6 @@ with no row has no owner: add the row in the same branch as the code that decide
 | how wide and high a cave tunnel read as one passage is, and how its floor bowls (`cave.tunnel_width`) | cave shell | `data/cave_shell_pilot.json` | none | open (FEAT.776) |
 | how high the one vault over a hall of several cave rooms rises and how wide the smoke hole at its top is (`cave.vault`) | cave shell | `data/cave_shell_pilot.json` | none | open (FEAT.776) |
 | where a pit is sunk in a cave room's floor, how wide and how deep: its steep sides, its broken rim, the floor below and the walk kept round it (`cave.pit`) | cave shell | `data/cave_shell_pilot.json` | none | open (FEAT.776) |
+| where the ground beside cave rooms falls away into the dark: which sides of which rooms, how far out and how deep, the broken lip and the sheer rock round it (`cave.chasm`) | cave shell | `data/cave_shell_pilot.json` | none | open (FEAT.776) |
 | the timber posts and beam pieces that hold a cave shell's framed opening, the pieces its people's row chooses, and when hidden rock hides them (`way.support`) | cave shell | `bake/cave_shell/rooms.py:supports_of` | none | open (FEAT.754) |
 <!-- end of the facts table -->
