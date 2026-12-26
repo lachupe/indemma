@@ -33743,7 +33743,7 @@
 		},
 		{
 			"id": "house-parts-fort",
-			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge",
+			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge, the Ettenmoors timber gatehouse, and the Loseithel pontoon guardroom",
 			"author": "modelled by the project with tools/blender/fort_outsides.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
@@ -33756,6 +33756,108 @@
 			"added": "2026-12-24",
 			"notes": [
 				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/parts.json, pieces fort_*). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort"
+			]
+		},
+		{
+			"id": "house-parts-fort-ettenmoors-gate",
+			"name": "Ettenmoors wooden stockade gatehouse and watchtower (7574)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/ettenmoors-gate.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_ettenmoors_gate). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only ettenmoors-gate"
+			]
+		},
+		{
+			"id": "house-parts-fort-loseithel-guardroom",
+			"name": "Loseithel covered bridge pontoon guardroom (119163)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/loseithel-guardroom.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_loseithel_guardroom). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only loseithel-guardroom"
+			]
+		},
+		{
+			"id": "house-parts-fort-trollshaws-fortress",
+			"name": "Trollshaws squat stone fortress (6561-6563, Look A)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/trollshaws-fortress.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_trollshaws_fortress). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only trollshaws-fortress"
+			]
+		},
+		{
+			"id": "house-parts-fort-crude-camp",
+			"name": "Misty Mountains crude camp lean-to shelter (8236)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/crude-camp.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_crude_camp). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only crude-camp"
+			]
+		},
+		{
+			"id": "house-parts-fort-broken-hilltop",
+			"name": "Broken Hilltop bandit camp (112940, 113199-113201)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/broken-hilltop.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_broken_hilltop). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only broken-hilltop"
+			]
+		},
+		{
+			"id": "house-parts-fort-middle-of-a-camp",
+			"name": "Middle of a Camp fenced tents and ruined stable (118484-118496)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/middle-of-a-camp.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_middle_of_a_camp). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only middle-of-a-camp"
 			]
 		},
 		{

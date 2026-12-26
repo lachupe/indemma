@@ -44,7 +44,10 @@ def plinth(shape: dict) -> list[dict]:
         else:
             (x, z), reach = spec["at"], spec["across"] / 2
             ring = [(x + reach * math.cos(math.tau * i / ROUND), z + reach * math.sin(math.tau * i / ROUND)) for i in range(ROUND)]
-        site.prism("plinth", "plinth", *([(round(x * share, 4), y, round(z * share, 4)) for x, z in ring] for y in (-DEEP, 0.0)), FOOT["material"], FOOT["colour"])
+        mat = spec.get("material", FOOT["material"])
+        col = spec.get("colour", FOOT["colour"])
+        top = spec.get("top", 0.0)
+        site.prism("plinth", "plinth", *([(round(x * share, 4), y, round(z * share, 4)) for x, z in ring] for y in (-DEEP, top)), mat, col)
     return site.rows
 
 
@@ -64,9 +67,10 @@ def panes(shape: dict) -> list[dict]:
 
 def leaf(shape: dict) -> dict:
     door = shape["door"]
-    wide, tall, front = door["wide"], door["tall"], round(-shape["across"] / 2 + LEAF_BACK, 4)
-    return {"key": f"door/{shape['file']}", "part": "door_leaf", "shape": "box", "role": "detail", "layer": "wall", "origin": [0.0, round(tall / 2, 4), front],
-            "size": [wide, tall, LEAF_DEEP], "yaw": 180.0, "pitch": 0.0, **OAK, "pivot": [round(-wide / 2, 4), round(tall / 2, 4), front], "axis": -1.0}
+    wide, tall, y0, front = door["wide"], door["tall"], door.get("y", 0.0), round(-shape["across"] / 2 + LEAF_BACK, 4)
+    mid_y = round(y0 + tall / 2, 4)
+    return {"key": f"door/{shape['file']}", "part": "door_leaf", "shape": "box", "role": "detail", "layer": "wall", "origin": [0.0, mid_y, front],
+            "size": [wide, tall, LEAF_DEEP], "yaw": 180.0, "pitch": 0.0, **OAK, "pivot": [round(-wide / 2, 4), mid_y, front], "axis": -1.0}
 
 
 def build(space: str, spec: dict) -> dict:
