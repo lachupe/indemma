@@ -44,11 +44,12 @@ Link the current ledger plan. Check the latest decision before reviving an old s
    Detail: [read-and-study.md](references/read-and-study.md).
 3. **A case study of the inside** — floors, walls, ceilings, light, marks, per room; write `inside.md`.
    Detail: [read-and-study.md](references/read-and-study.md).
-4. **Picture the rooms and the whole place** — one prompt per key room, read each picture for keep, drop, have, need;
-   write `pictures.md`. Also generate one **whole-place card**: a single painterly image representing the whole place in
-   the style of Freyja's zone paintings (`assets/zones/areas/`), plus a short MUME-style description (matching
-   `data/zones/zones.json`), stored linked to the **portal room number** and **place name** so the client can show it on
-   click. Detail: [pictures.md](references/pictures.md).
+4. **Picture the whole place and key rooms** — generate one **whole-place painting** in the style of Freyja's zone
+   paintings (`assets/zones/areas/`) plus a short MUME-style description (matching `data/zones/zones.json`). Use this
+   image (and any per-room pictures) to **enrich the place** with objects, architecture, and small details supported by
+   the words (keep, drop, have, need in `pictures.md`), AND store the whole-place image and description linked to the
+   **portal room number** and **place name** so the client can show it on click (inside next to the zone button, and on
+   entrance click). Detail: [pictures.md](references/pictures.md).
 5. **Apply** on the Indemma branch in a fixed order — ground, water and accepted layout fixes, the model, doors, prompts, new pieces, the
    area's tickets, place card (`assets/places/` + `data/places/`), store push, gate, PLEASE LAND. Detail: [apply.md](references/apply.md).
 6. **Show it in the game** — replay the route in the actual game. Compare matched exterior, skyline, street and reverse
