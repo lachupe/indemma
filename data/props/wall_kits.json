@@ -601,7 +601,7 @@
 			"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
 			"detail_share": 0.15,
 			"variants": {"wall_detail": ["mannish/wall-buttress"]},
-			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
+			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false, "finishes": {"iron": [0.34, 0.36, 0.4]}},
 			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
 		},
 		"elven": {
@@ -877,7 +877,7 @@
 			"leaf": "base",
 			"files": {"wall": "../props/meshy-desolation-models/Ruin_Wall_Mannish_Run", "wall_half": "mannish/wall-half", "wall_detail": "../props/meshy-desolation-models/Ruin_Wall_Mannish_Run", "corner": "mannish/corner", "gate": "../props/meshy-desolation-models/Ruin_Doorway_Mannish"},
 			"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
-			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
+			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false, "finishes": {"iron": [0.34, 0.36, 0.4]}},
 			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
 		},
 		"lorien_guard": {
