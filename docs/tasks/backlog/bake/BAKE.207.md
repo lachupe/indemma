@@ -19,8 +19,8 @@ Request: the user in chat to Performance, 2026-12-25: "Yes, align with bake sess
 Outcome: at Loading the game reads the walls' facts of the undiscovered world from one baked file. It works out only the rooms that differ for this character: found ways, changed openings, and the rooms beside them.
 Evidence (Performance): two laptop starts on 7f443584cd spent 88.2 and 89.2 s in the wall facts, inside 261.5 and 262.2 s for the tiles (docs/plan/performance-track.md). Row 7 of docs/plan/bake-track.md; PERF.108 is closed and stays closed.
 
-Design, proposed by the Bake session, open until Performance agrees:
-1. One set of rules. The bake runs the game's own `ShellFacts.of` in a headless Godot step over every drawn room, with nothing found and no listed opening. No twin in Python.
+Design, proposed by the Bake session, agreed in principle by Performance on 2026-12-26 (board a182088669f4):
+1. One set of rules. The bake runs the game's own `ShellFacts.of` in a headless Godot step over every eligible room, hidden exits still concealed and no listed opening (all rooms count as seen, no exit as found). No twin in Python.
 2. One form. `WallColumns` (src/runtime/rooms/wall_columns.gd) gets the pair that writes itself as packed columns and fills itself from them. The step calls the first, the game the second; no second schema. Sorted room ids are the rows;
    sides, floors and own wears are lists of distinct records held once (ADR 0464 rules 13 and 14). About 17 MB raw, 0.8 MB packed, read in about 0.11 s (Performance's trial).
 3. No cache. The step makes the whole file whenever an input changes, one pass over the map (28 s on one thread in Performance's measurement, shared between Godot shards).
@@ -46,6 +46,11 @@ Deeper: the next bake, then one laptop start measured by Performance.
 
 ## Decisions and evidence
 
+- 2026-12-26, Performance: what changes a row in play besides found ways and listed openings: `BuildingIndex.key_of` (through `neighbouring_building`; no index or another one goes past the kept rows), `catalogue.drawn` of neighbours
+  (envelope, open wide), `building_drawn` (visible spaces, footprints, holes), `KnownWays`, `layout.version`, `policy.configured_at`, the map's revision, overlay and material edits. What depends on them is remade, also in spaces beyond the
+  direct neighbours. Where a row cannot be proved equal to the baked one, the live row is used.
+- 2026-12-26, Performance: the 88 s overlap graphics loading. Cold start: tiles end at 741.2 s, the facts run about 88 s after graphics end at 547 s. Warm start: tiles end at 286.4 s, the facts run about 89 s beside graphics, which end at 295.3 s.
+  What is won needs a paired measurement; 89 s are not promised.
 - 2026-12-26, the Bake session: Godot step instead of Python, because a second set of wall rules would have to be kept equal for ever.
 
 ## Handoff / resume
@@ -54,5 +59,5 @@ Updated: 2026-12-26 (Europe/Berlin)
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: Performance agrees or corrects the design, then builds point 2
-Blockers / unverified: whether the 88 s overlap other loading work, so that less than 88 s are won
+Next action: the user's go-ahead for the build; then Performance builds point 2
+Blockers / unverified: the user has asked for the proposal only; on a warm start little may be won, because graphics loading ends later anyway
