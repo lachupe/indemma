@@ -6,13 +6,13 @@ import sys
 
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.land.water_rules import BANK_DROP_MOST, SAME_LEVEL  # noqa: E402
-from bake.shared import world_io  # noqa: E402
+from bake.shared import paths, world_io  # noqa: E402
 from bake.shared.grid import CELL_UNITS, FINE, side_touch  # noqa: E402
 from bake.side_plan import open_sides  # noqa: E402
 
+ROOT = paths.ROOT
 BEHIND_FROM, BEHIND_TO = 4.0, 16.0
 ALONG_LEAST = 4.0
 UNDER_LEAST = SAME_LEVEL
