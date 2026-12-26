@@ -332,20 +332,9 @@ class WhatARecordIsGiven(MadeUpWays):
             kit_face.annotate(world(OPEN_PAIR, PAIR), record)
         return record
 
-    def test_a_closed_side_has_no_doorway_and_still_the_one_a_climb_would_take(self):
+    def test_a_closed_side_has_no_doorway(self):
         got = self.annotated(side(kind="closed"), {"1": face(family="natural", cause="cave")})
         self.assertNotIn("doorway", got)
-        self.assertEqual((got["climb_doorway"]["piece"], got["climb_doorway"]["file"]), ("gate_rock", "rockpack/arch-rock"))
-
-    def test_a_climbs_doorway_ignores_the_door_and_the_prop_of_the_side(self):
-        got = self.annotated(side(kind="drawn", door={**DOOR, "family": "wall"}, doorway_prop={"name": "arch"}), {"1": face(kit="hall"), "2": face(kit="hall")})
-        self.assertEqual(got["doorway"]["piece"], "")
-        self.assertEqual((got["climb_doorway"]["piece"], got["climb_doorway"]["file"]), ("gate", "wallkits/hall/gate"))
-
-    def test_a_climbs_doorway_stands_where_a_client_arch_is_the_doorway_of_the_side(self):
-        got = self.annotated(side(kind="drawn", doorway_prop={"kind": "portcullis", "dropped": False}), {"1": face(kit="hall"), "2": face(kit="hall")})
-        self.assertEqual(got["doorway"]["piece"], "")
-        self.assertEqual(got["climb_doorway"]["piece"], "gate")
 
     def test_an_unmapped_exit_through_a_wall_is_given_a_doorway_as_an_opening(self):
         got = self.annotated(side(kind="void", b="", exit_a=True), {"1": face(kit="hall")})
@@ -354,10 +343,9 @@ class WhatARecordIsGiven(MadeUpWays):
     def test_a_void_side_with_no_exit_is_given_none(self):
         self.assertNotIn("doorway", self.annotated(side(kind="void", b=""), {"1": face(kit="hall")}))
 
-    def test_a_side_with_no_walled_face_is_given_neither(self):
+    def test_a_side_with_no_walled_face_is_given_none(self):
         got = self.annotated(side(kind="open"), {})
         self.assertNotIn("doorway", got)
-        self.assertNotIn("climb_doorway", got)
 
 
 if __name__ == "__main__":

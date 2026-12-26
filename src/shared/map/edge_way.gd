@@ -50,8 +50,7 @@ const DEFAULTS: String = "edge"
 const READ: Array[StringName] = [&"key", &"a", &"b", &"dir_a", &"dir_b", &"exit_a", &"exit_b", &"closure_a", &"closure_b", &"runs_a", &"runs_b",
 	&"passage", &"way_kind", &"door", &"doorway_prop", &"portal", &"arch", &"home", &"way", &"discovery", &"one_way", &"one_way_kind", &"high_face",
 	&"cue", &"class_pair", &"kind", &"kind_by", &"through", &"beside", &"far", &"bent"]
-const KIT_FIELDS: PackedStringArray = ["outdoors_a", "eased", "kit_a", "kit_b", "outside_kit", "outside_bare", "side_kit", "doorway",
-	"climb_doorway"]
+const KIT_FIELDS: PackedStringArray = ["outdoors_a", "eased", "kit_a", "kit_b", "outside_kit", "outside_bare", "side_kit", "doorway"]
 
 func to_dict() -> Dictionary:
 	return {"key": key, "a": a, "b": b, "dir_a": dir_a, "dir_b": dir_b, "exit_a": exit_a, "exit_b": exit_b,

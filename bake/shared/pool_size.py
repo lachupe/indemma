@@ -45,7 +45,7 @@ FLOOR_MB = {
     "rooms": 200,
     "far_levels": 200,
     "far_packed": 200,
-    "edges": 3100,
+    "edges": 1110,
     "cave_shell": 1024,
     "planes_tiles": 1000,
     "planes_windows": 1000,

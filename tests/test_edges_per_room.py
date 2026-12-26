@@ -171,6 +171,10 @@ def pocket():
     return linked(spec)
 
 
+def halls(walls):
+    return linked({str(1 + x): room((x, 0, 0), "INDOORS", name="A Hall", hand={"materials": {"walls": of}}) for x, of in enumerate(walls)})
+
+
 def across(base, rid):
     key = "mm:" + rid
     return {other[len("mm:"):] for kind, edge in base.pieces if kind == "edge" and key in per_room.rooms_of_edge(edge) for other in per_room.rooms_of_edge(edge)}
@@ -244,12 +248,59 @@ class ADerivedFact(AnEdit):
         self.assertIn((per_room.FACTS, "mm:3"), base.pieces)
         self.assertFalse([key for kind, key in only.pieces if kind == per_room.FACTS and key in ("mm:%d" % n for n in range(1, 7))])
 
+    def votes_on(self, walls, rid, wall):
+        spec = halls(walls)
+        in_cave = dict.fromkeys(spec, CAVE)
+        base, only, whole, _after = self.runs(spec, lambda s: s[rid]["hand"].update(materials={"walls": wall}), in_cave)
+        voted = reads.fact_token("mm:1", "wall_vote.worked.0")
+        self.assertIn("mm:" + rid, fact(base, "1", "wall_vote.worked.0")[1])
+        self.assertTrue(record_readers(base, voted) - on_room(base, rid), "no edge away from room %s reads the vote: the map tests nothing" % rid)
+        return base, only, whole, voted
+
+    def test_a_vote_that_tips_its_group_wakes_every_edge_that_wears_it(self):
+        base, only, whole, voted = self.votes_on(["rough_stone"] * 5 + ["earth"] * 4, "5", "earth")
+        self.assertEqual((fact(base, "1", "wall_vote.worked.0")[0], fact(whole, "1", "wall_vote.worked.0")[0]), ("1", "5"))
+        self.assertIn(voted, said_moved(only))
+        self.assertLessEqual(record_readers(base, voted), only.records)
+
+    def test_a_vote_that_tips_nothing_wakes_only_what_reads_its_room(self):
+        base, only, whole, voted = self.votes_on(["rough_stone"] * 6 + ["earth"] * 3, "6", "earth")
+        self.assertEqual((fact(base, "1", "wall_vote.worked.0")[0], fact(whole, "1", "wall_vote.worked.0")[0]), ("1", "1"))
+        self.assertNotIn(voted, only.tokens)
+        near = {edge for kind, edge in base.pieces if kind == "edge" and "mm:6" in read_by(base, edge)}
+        self.assertEqual(only.records, near | on_room(whole, "6"))
+        self.assertTrue(record_readers(base, voted) - only.records)
+
+    def test_the_hewn_rooms_of_a_group_vote_apart_from_its_worked_rooms(self):
+        spec = halls(["rough_stone"] * 3 + ["earth", "earth", "rough_stone"])
+        for rid in ("4", "5", "6"):
+            spec[rid]["hand"]["hewn"] = True
+        base, only, whole, _after = self.runs(spec, lambda s: s["5"]["hand"].update(materials={"walls": "rough_stone"}), dict.fromkeys(spec, CAVE))
+        worked, hewn = "wall_vote.worked.0", "wall_vote.worked.1"
+        self.assertEqual([(fact(run, "1", worked)[0], fact(run, "1", hewn)[0]) for run in (base, whole)], [("1", "4"), ("1", "5")])
+        self.assertEqual(said_moved(only), {reads.fact_token("mm:1", hewn)})
+
+    def test_a_vote_moved_by_the_people_of_one_room_of_a_house_wakes_every_edge_that_wears_it(self):
+        spec = linked({str(1 + x): room((x, 0, 0), "INDOORS", name="A Hall", people=people)
+                       for x, people in enumerate(("mannish", "mannish", "elven", "elven", "mannish"))})
+
+        def one_house(inputs):
+            for rid in spec:
+                inputs.layout[rid]["house"] = sorted(spec)
+            return inputs
+        base, only, whole, _after = self.runs(spec, lambda s: s["5"].update(people="elven"), shape=one_house)
+        name = "wall_vote.worked.0"
+        self.assertEqual((fact(base, "1", name)[0], fact(whole, "1", name)[0]), ("1", "3"))
+        wearers = record_readers(base, reads.fact_token("mm:1", name))
+        self.assertTrue(wearers - on_room(base, "5"), "no edge away from room 5 reads the vote: the map tests nothing")
+        self.assertLessEqual(wearers, only.records)
+
     def test_every_fact_decided_again_by_its_name_is_held(self):
         """nb1225 (12-25): under_model was decided again and not held, so the run that woke it found it read and kept by nobody."""
         step = tool.step_of(inputs_of(town()))
         rid = next(iter(step.catalogue.rooms))
         for name in per_room.ASKED:
-            name += ".0" if name == per_room.portals.ENTERED else ""
+            name += {per_room.portals.ENTERED: ".0", per_room.wear.WALL_VOTE: ".worked.0"}.get(name, "")
             per_room.asked(step, rid, name)
             self.assertIn(reads.fact_token(rid, name), step.facts.held)
 
