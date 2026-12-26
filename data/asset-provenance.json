@@ -37010,6 +37010,13 @@
 			]
 		},
 		{
+			"id": "fornost-round2-1226",
+			"source": "in-house (tools/house_lab/fornost_round2.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_round2",
+			"note": "Fornost round-2 street and civic landmark props (FEAT.633)"
+		},
+		{
 			"id": "havens-landmarks-1226",
 			"name": "Grey Havens (Harlond) landmark structures and interiors (H1-H3)",
 			"author": "modelled by the project with tools/house_lab/havens_landmarks.py",
