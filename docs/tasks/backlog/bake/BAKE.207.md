@@ -5,17 +5,12 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "the laptop's Loading spends at most 2 s in the wall facts, every room equal to ShellFacts.of"}
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "tests/fill_facts_wait_smoke.gd, tests/test_bake_recipe.py"
 deep_check: "parity over the whole map; next bake; one laptop start"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "feat/bake-207-1226"
-worktree: "mume3d-bake-207"
-stage_note: "Performance: WallColumns pair, reading side and paired laptop starts on perf/wall-trial-1226. Bake: step, recipe inputs, spoiler check, after the measurement."
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-207", "branch": "feat/bake-207-1226", "started": "2026-12-26T16:35:57Z"}
 ---
 
 # BAKE.207 — The bake writes every room's wall facts, the game reads them at Loading instead of working out 30,000 rooms
