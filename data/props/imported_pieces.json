@@ -15539,6 +15539,28 @@
 			"kit": "rivendell-landmarks-1226",
 			"item": 2,
 			"what": "soaring white stone elven archway with carved floral and leaf reliefs intermingled with climbing vines and blossoms for Graceful Archway (105212)"
+		},
+		"rivendell_overgrown_arch_bay": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-arch-bay.glb",
+			"width": 8.4,
+			"depth": 1.1694,
+			"height": 3.93,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 3,
+			"what": "carved white stone elven archway bay overgrown with climbing vines, blossoms, and two light-clay hanging flowerpots for An Overgrown Archway (105220)"
+		},
+		"rivendell_overgrown_banister": {
+			"stand_in": "fence",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-banister.glb",
+			"width": 5.44,
+			"depth": 0.75,
+			"height": 1.38,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 4,
+			"what": "carved white stone banister veiled with blooming vines and fronted by two light-clay flowerboxes for An Overgrown Archway (105220) and The High Garden (105221)"
 		}
 	}
 }
