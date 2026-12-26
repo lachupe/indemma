@@ -18275,6 +18275,234 @@
 			"kit": "small-places-batch3-1226",
 			"item": 21,
 			"what": "collapsed corner heap of broken rafters, fallen straw thatch, rubble and ivy for Ruined Farm (119165, 119168)"
+		},
+		"sp4_rohan_guard_bunks": {
+			"path": "res://assets/house_parts/small_places_b4/rohan-guard-bunks.glb",
+			"stand_in": "block",
+			"height": 0.78,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 1,
+			"what": "two sparse soldiers' beds with wool blankets and foot chest for Inside the Watchtower (96168)"
+		},
+		"sp4_rohan_watch_rack": {
+			"path": "res://assets/house_parts/small_places_b4/rohan-watch-rack.glb",
+			"stand_in": "block",
+			"height": 1.65,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 2,
+			"what": "crude iron-banded spear and shield rack for Inside the Watchtower (96168)"
+		},
+		"sp4_watchtower_arrow_slit": {
+			"path": "res://assets/house_parts/small_places_b4/watchtower-arrow-slit.glb",
+			"stand_in": "panel",
+			"height": 1.55,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 3,
+			"what": "splayed dark-brick arrow slit embrasure for Top Floor of the Watchtower (96169)"
+		},
+		"sp4_watchtower_lookout_post": {
+			"path": "res://assets/house_parts/small_places_b4/watchtower-lookout-post.glb",
+			"stand_in": "block",
+			"height": 1.1516,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 4,
+			"what": "lookout gear chest with quiver, rope and signal horn for Top Floor of the Watchtower (96169)"
+		},
+		"sp4_meeting_support_beam": {
+			"path": "res://assets/house_parts/small_places_b4/meeting-support-beam.glb",
+			"stand_in": "post",
+			"height": 4.35,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 5,
+			"what": "younger pale-timber vertical support beam with knee braces for Meeting Room (96170)"
+		},
+		"sp4_meeting_wall_lantern": {
+			"path": "res://assets/house_parts/small_places_b4/meeting-wall-lantern.glb",
+			"stand_in": "panel",
+			"height": 0.72,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 6,
+			"what": "iron wall-bracket lantern with warm amber flame for Meeting Room (96170)",
+			"keep_emission": true
+		},
+		"sp4_meeting_thrown_chairs": {
+			"path": "res://assets/house_parts/small_places_b4/meeting-thrown-chairs.glb",
+			"stand_in": "block",
+			"height": 0.98,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 7,
+			"what": "standing and overturned timber chairs left in haste for Meeting Room (96170)"
+		},
+		"sp4_closet_nailed_window": {
+			"path": "res://assets/house_parts/small_places_b4/closet-nailed-window.glb",
+			"stand_in": "panel",
+			"height": 1.05,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 8,
+			"what": "painted-over small casement window nailed shut with crossed boards for Storage Closet (96171)"
+		},
+		"sp4_closet_rohan_maps": {
+			"path": "res://assets/house_parts/small_places_b4/closet-rohan-maps.glb",
+			"stand_in": "block",
+			"height": 1.35,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 9,
+			"what": "narrow map table laid with maps of Rohan and scroll tubes for Storage Closet (96171)"
+		},
+		"sp4_closet_wooden_chest": {
+			"path": "res://assets/house_parts/small_places_b4/closet-wooden-chest.glb",
+			"stand_in": "block",
+			"height": 0.72,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 10,
+			"what": "simple neat wooden storage chest for Storage Closet (96171)"
+		},
+		"sp4_forsaken_huge_lantern": {
+			"path": "res://assets/house_parts/small_places_b4/forsaken-huge-lantern.glb",
+			"stand_in": "panel",
+			"height": 1.45,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 11,
+			"what": "huge wrought-iron ceiling tavern lantern for Forsaken Inn (117057)",
+			"keep_emission": true
+		},
+		"sp4_forsaken_long_table": {
+			"path": "res://assets/house_parts/small_places_b4/forsaken-long-table.glb",
+			"stand_in": "block",
+			"height": 0.98,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 12,
+			"what": "long weathered tavern table with six wooden chairs for Forsaken Inn (117057)"
+		},
+		"sp4_forsaken_hunting_trophy": {
+			"path": "res://assets/house_parts/small_places_b4/forsaken-hunting-trophy.glb",
+			"stand_in": "panel",
+			"height": 1.15,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 13,
+			"what": "mounted horned hunting trophy of a long-forgotten creature for Forsaken Inn (117057)"
+		},
+		"sp4_shire_stone_fireplace": {
+			"path": "res://assets/house_parts/small_places_b4/shire-stone-fireplace.glb",
+			"stand_in": "block",
+			"height": 2.35,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 14,
+			"what": "broad Shire stone fireplace with roaring fire for The Green Dragon (2482) and The Ivy Bush Inn (2480)",
+			"keep_emission": true
+		},
+		"sp4_green_dragon_bar": {
+			"path": "res://assets/house_parts/small_places_b4/green-dragon-bar.glb",
+			"stand_in": "block",
+			"height": 1.48,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 15,
+			"what": "old dark-oak tavern bar with tankards and upright bar sign for The Green Dragon (2482)"
+		},
+		"sp4_green_dragon_clock": {
+			"path": "res://assets/house_parts/small_places_b4/green-dragon-clock.glb",
+			"stand_in": "post",
+			"height": 2.45,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 16,
+			"what": "huge carved walnut standing clock for The Green Dragon (2482)"
+		},
+		"sp4_shire_tavern_table": {
+			"path": "res://assets/house_parts/small_places_b4/shire-tavern-table.glb",
+			"stand_in": "block",
+			"height": 0.88,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 17,
+			"what": "round hobbit tavern table with four low chairs and beer mugs for Shire inns (2482, 2480, 2664, 17708)"
+		},
+		"sp4_ivy_bush_bar": {
+			"path": "res://assets/house_parts/small_places_b4/ivy-bush-bar.glb",
+			"stand_in": "block",
+			"height": 1.38,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 18,
+			"what": "polished oak Shire bar with nailed front sign for The Ivy Bush Inn (2480)"
+		},
+		"sp4_free_peoples_board": {
+			"path": "res://assets/house_parts/small_places_b4/free-peoples-board.glb",
+			"stand_in": "panel",
+			"height": 1.42,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 19,
+			"what": "large framed bulletin board of the Free Peoples for The Ivy Bush Inn (2480)"
+		},
+		"sp4_floating_log_bed_pipe": {
+			"path": "res://assets/house_parts/small_places_b4/floating-log-bed-pipe.glb",
+			"stand_in": "block",
+			"height": 0.88,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 20,
+			"what": "small cozy bed beside a stool with a Shire pipe for The Floating Log (2664)"
+		},
+		"sp4_floating_log_bar": {
+			"path": "res://assets/house_parts/small_places_b4/floating-log-bar.glb",
+			"stand_in": "block",
+			"height": 1.32,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 21,
+			"what": "compact village inn bar with mixing vessels for The Floating Log (2664)"
+		},
+		"sp4_floating_log_sign": {
+			"path": "res://assets/house_parts/small_places_b4/floating-log-sign.glb",
+			"stand_in": "panel",
+			"height": 0.86,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 22,
+			"what": "carved wooden floating log wall signboard for The Floating Log (2664)"
+		},
+		"sp4_golden_perch_bar": {
+			"path": "res://assets/house_parts/small_places_b4/golden-perch-bar.glb",
+			"stand_in": "block",
+			"height": 1.42,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 23,
+			"what": "East Farthing inn bar with brass-hooped casks and tankards for The Golden Perch (17708)"
+		},
+		"sp4_golden_perch_sign": {
+			"path": "res://assets/house_parts/small_places_b4/golden-perch-sign.glb",
+			"stand_in": "panel",
+			"height": 0.92,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 24,
+			"what": "green-framed oak wall sign showing a golden perch for The Golden Perch (17708)"
+		},
+		"sp4_golden_perch_cask_stack": {
+			"path": "res://assets/house_parts/small_places_b4/golden-perch-cask-stack.glb",
+			"stand_in": "block",
+			"height": 1.24,
+			"centre": false,
+			"kit": "small-places-batch4-1226",
+			"item": 25,
+			"what": "pyramid stack of three brass-hooped East Farthing beer casks for The Golden Perch (17708)"
 		}
 	}
 }
