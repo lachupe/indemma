@@ -36,6 +36,7 @@ const STONE_PARAPET_THICK: float = 0.45
 const STONE_CORNICE: float = 0.22
 const ELVEN: Dictionary = {"tint": Color(0.95, 1.0, 1.12), "detail": 4, "rise": Vector2(4.6, 5.2)}
 const ELVEN_LOOKS: Dictionary = {
+	"slate": ELVEN,
 	"white_tile": {"tint": Color(1.6, 1.6, 1.6), "detail": 4, "rise": Vector2(4.6, 5.2)},
 	"weathered_shingle": {"tint": Color(0.88, 0.94, 0.8), "detail": 4, "rise": Vector2(4.6, 5.2)},
 	"dark_wood": {"tint": Color(0.6, 0.47, 0.37), "detail": 3, "rise": Vector2(4.6, 5.2)},
@@ -44,6 +45,12 @@ const PAVILION_LOOK: String = "dark_wood"
 
 const ELVEN_LOOKS_PATH: String = "res://data/house_kit/elven_looks.json"
 
+const COURSED_KIT: Dictionary = {
+	"own_colour": true, "coursed": true,
+	"span": {"piece": "rv1129_roof_span"},
+	"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},
+	"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
+}
 const LID_KITS: Dictionary = {
 	"town": {
 		"span": {"piece": "roof_gable"},
@@ -56,12 +63,8 @@ const LID_KITS: Dictionary = {
 		"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},
 		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
 	},
-	"weathered_shingle": {
-		"own_colour": true, "shingled": true,
-		"span": {"piece": "rv1129_roof_span"},
-		"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},
-		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
-	},
+	"slate": COURSED_KIT,
+	"weathered_shingle": COURSED_KIT,
 	"dark_wood": {
 		"own_colour": true, "saturation": 0.7,
 		"span": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
@@ -96,7 +99,7 @@ func holds(room: String) -> bool:
 	return room in rooms or room in capped_by or room in drawn_with
 var covering: String = "thatch"
 var elven_look: String = ""
-static var shingle_materials: Dictionary[String, Material] = {}
+static var course_materials: Dictionary[String, Material] = {}
 var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
@@ -867,8 +870,8 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		var built: ArrayMesh = GpuReadback.made(surfaces[piece])
 		if built == null or built.get_surface_count() == 0:
 			continue
-		if bool(slots.get("shingled", false)):
-			add_mesh(coursed(built), shingles(kit_name), "Roof")
+		if bool(slots.get("coursed", false)):
+			add_mesh(coursed(built), course_material(kit_name), "Roof")
 			continue
 		add_mesh(built, slated(meshes[piece], kit_name) if bool(slots.get("slates", false))
 			else kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
@@ -900,16 +903,16 @@ static func coursed(mesh: ArrayMesh) -> ArrayMesh:
 	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
 
-func shingles(look_name: String) -> Material:
+func course_material(look_name: String) -> Material:
 	var looks := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ELVEN_LOOKS_PATH)), "looks")
-	var covering_row := TypedRead.dict(TypedRead.dict(looks, look_name), "covering")
+	var covering_row := TypedRead.dict(TypedRead.dict(looks, "" if look_name == "slate" else look_name), "covering")
 	var tones := TypedRead.arr(covering_row, "tones")
 	var tone := TypedRead.text(covering_row, "colour") if tones.is_empty() else str(tones[absi(("shingle:" + anchor_id).hash()) % tones.size()])
 	var kind := TypedRead.text(covering_row, "material")
 	var key := "%s|%s" % [kind, tone]
-	if not shingle_materials.has(key):
-		shingle_materials[key] = HouseKitCrown.crown_material(kind, tone)
-	return shingle_materials[key]
+	if not course_materials.has(key):
+		course_materials[key] = HouseKitCrown.crown_material(kind, tone)
+	return course_materials[key]
 
 func slated(mesh: Mesh, look_name: String) -> ShaderMaterial:
 	return Palette.both(Palette.as_colour(mesh, 0, slate_tone(look_name) * weathering(), Palette.DETAIL_NONE))
@@ -1023,7 +1026,7 @@ static func elven_lid_look(cluster: Dictionary, catalogue: MapCatalogue, overlay
 		return ""
 	stated = look_of_place(place_of(cluster, catalogue), stated, catalogue)
 	if stated.is_empty():
-		return ""
+		return "slate"
 	var pavilion: RegEx = WordLists.rx("map_roof.PAVILION_NAMES")
 	for id: Variant in cluster.get("rooms", []):
 		if catalogue.room_table.has(str(id)) and pavilion.search(catalogue.room_table.name_of(str(id))) != null:

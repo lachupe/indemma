@@ -214,8 +214,9 @@ void fragment() {
 		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
 		bool whole_fall = UV.y != 0.0;
-		bool in_reach = ground_fine && distance(CAMERA_POSITION_WORLD, world_position) < ROOF_RELIEF_REACH;
+		bool in_reach = true;
 		if (scatter > 0.0) {
+			in_reach = ground_fine && distance(CAMERA_POSITION_WORLD, world_position) < ROOF_RELIEF_REACH;
 			uv.x += 0.43 * step(0.5, scatter * hs_noise(courses / vec2(2.3, 5.1) + 31.0));
 		}
 		vec2 at = in_reach ? hs_pom(uv, look, whole_fall ? min(pdepth, 0.04 / scale_m) : pdepth, slice_index) : uv;

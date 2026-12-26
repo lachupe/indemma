@@ -31,14 +31,30 @@ func the_place_wears_its_look(laid: BakedMapLoad.Loaded, plans: Dictionary) -> v
 			var expected := str(own.get(key, TypedRead.dict(place, "wears").get(stated, stated)))
 			check_eq(MapRoof.look_of_place(room, stated, laid.catalogue), expected, "A room's covering takes precedence over its town's")
 
-func wears_shingle(roof: MapRoof) -> bool:
-	for child: Node in roof.find_children("Roof*", "MeshInstance3D", true, false):
-		var worn := (child as MeshInstance3D).material_override as ShaderMaterial
-		if worn == null:
-			worn = (child as MeshInstance3D).get_active_material(0) as ShaderMaterial
-		if worn != null and worn.get_shader_parameter("roof_courses") == true:
-			return true
-	return false
+func wears_courses(roof: MapRoof, kind: String) -> bool:
+	var material := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
+	var layer := HouseScans.material_layer(kind)
+	var seen := false
+	for piece: MeshInstance3D in roof.pieces:
+		if roof.label_of(piece) != "Roof":
+			continue
+		var worn := piece.material_override as ShaderMaterial
+		if worn == null or worn.get_shader_parameter("roof_courses") != true:
+			return false
+		if TypedRead.num_of(worn.get_shader_parameter("layer")) != float(layer) or TypedRead.num_of(worn.get_shader_parameter("metres")) != TypedRead.num(material, "metres"):
+			return false
+		seen = true
+	return seen
+
+func own_lids() -> Dictionary[String, String]:
+	var found: Dictionary[String, String] = {}
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	for frame: String in places:
+		var own := TypedRead.dict(TypedRead.dict(places, frame), "own")
+		for room: String in own:
+			var kind := str(own[room])
+			found[room] = "slate" if kind.is_empty() else kind
+	return found
 
 func run() -> void:
 	var map_path: String = real_map_path()
@@ -61,6 +77,7 @@ func run() -> void:
 	var wrong: Array[String] = []
 	var parted: Array[String] = []
 	var old_lids := 0
+	var specific := own_lids()
 	var unlike: Array[String] = []
 	for id: String in laid.catalogue.room_table.ids():
 		var key: String = index.key_of(id)
@@ -85,9 +102,12 @@ func run() -> void:
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
-		if roof.elven_look == "weathered_shingle" and not roof.kit.is_empty():
+		var stable := RoomKey.of(laid.catalogue, MapRoof.place_of(building, laid.catalogue), RoomKey.Purpose.PORTABLE)
+		if specific.has(stable) and not roof.covered_cells.is_empty() and not plans.has(roof.anchor_id):
+			check_eq(roof.kit, specific[stable], "An unplanned roof keeps its room's own kit at " + stable)
+		if roof.elven_look in ["weathered_shingle", "slate"] and not roof.kit.is_empty():
 			old_lids += 1
-			if not wears_shingle(roof):
+			if not wears_courses(roof, roof.elven_look):
 				unlike.append(key)
 		var over := HouseKitRoofs.over(roof)
 		for at: int in over.size():
@@ -105,7 +125,7 @@ func run() -> void:
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
 	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))
 	check(not plans.is_empty() and missed.is_empty(), "every room with a planned roof draws it: %d of %d do not: %s" % [missed.size(), plans.size(), missed])
-	check(old_lids > 0 and unlike.is_empty(), "an older lid of Rivendell wears the shingle of the planned roofs: %d of %d do not: %s" % [unlike.size(), old_lids, unlike])
+	check(old_lids > 0 and unlike.is_empty(), "an older lid wears its own slate or shingle courses: %d of %d do not: %s" % [unlike.size(), old_lids, unlike])
 	check(parted.is_empty(), "with everything known, every room of a joined house draws its share of the one roof: %s" % [parted])
 	the_homes(laid)
 	the_place_wears_its_look(laid, plans)
