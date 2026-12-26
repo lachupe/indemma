@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the whole-map count is 0 or named"}
+topic_plan: "self"
+fast_check: "the named tests"
+deep_check: "landing gate"
 ---
 
 # FIX.1815 — Exit markers and labels stand inside a house that fills part of its cell
