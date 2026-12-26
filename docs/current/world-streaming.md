@@ -228,9 +228,11 @@ startup log as a `models_late` row (the settled row and the "Start-up" line carr
 The models are read on KitLoad's own reader thread (`KitLoad.Reader`), never on the engine's worker pool, whose
 low-priority lanes the shader compiles fill on a cold start (FIX.1196). A file whose resources connect `changed` while
 they load (an animation library: doors, chests, bodies) finishes only after the main loop's next turn, so the main thread
-never waits on the reader: `settle(false)` (a window replaced) drops the reads under way, `close()` stops the reader and
-joins it only once it is idle, and the quit lets frames run until it is (`MapExplorer`); every Exit (the window's, the menu's, the start screen's) is that one close request. Such a file arrives one frame
-late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
+never waits on the reader: a window replaced (another map loaded) leaves the reads under way, and whoever waits for
+them gets them from the later polls, since the waiting materials and meshes outlive the window (`ModelMeshes`, the land
+rings); `close()` stops the reader and joins it only once it is idle, and the quit lets frames run until it is
+(`MapExplorer`); every Exit (the window's, the menu's, the start screen's) is that one close request. Such a file arrives
+one frame late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
 once (half the pool, at least two threads left to the engine); a job over the bound waits for the next `poll()`.
 
 One more bound keeps the plan above the mark it reacts to: the bytes planned never exceed what the kept rooms hold plus
