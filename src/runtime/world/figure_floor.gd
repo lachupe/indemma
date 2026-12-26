@@ -58,11 +58,11 @@ static func on_floor(view: MapRoomView, local: Vector3, radius: float, room_radi
 	if not area.zone.is_empty():
 		return area.takes(local, room_radius * HALF_SHARE)
 	var deck: Node3D = deck_of(view)
-	return on_deck(deck, view.global_transform * local, radius * HALF_SHARE) if deck != null else area.takes(local)
+	return on_deck(deck, view.global_transform * local, radius * HALF_SHARE) if deck != null else PeopleFloor.takes(view, local)
 
 static func in_middle(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = RoomArea.of(view)
-	return area.holds(local) or (area.zone.is_empty() and deck_of(view) != null)
+	return on_floor(view, local, 0.0, 0.0) and (area.holds(local) or (area.zone.is_empty() and deck_of(view) != null))
 
 static func allows(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3], doors: Array[Vector3],
 		to_view: Transform3D = Transform3D.IDENTITY, on_area: bool = true, scale: float = 1.0) -> bool:

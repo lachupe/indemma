@@ -30,6 +30,7 @@ func run() -> void:
 	await small_floor()
 	await tight_floors()
 	await whole_deck()
+	await measured_floors()
 	await what_lies_there()
 	await faced_any_way()
 	await kind_areas()
@@ -700,6 +701,102 @@ func whole_deck() -> void:
 	check(not FigureFloor.allows(view, far, 0.6, none, none), "with no deck the outdoor circle holds")
 	view.queue_free()
 	await process_frame
+
+const LEDGE_HALF: float = 1.5
+const OPEN_HALF: float = ActiveArea.INDOOR_SHARE * Grid.SIZE * 0.5
+const MANY: int = 52
+
+func square(half_x: float, half_z: float, middle_x: float = 0.0) -> Array:
+	return [[middle_x - half_x, -half_z], [middle_x + half_x, -half_z], [middle_x + half_x, half_z], [middle_x - half_x, half_z]]
+
+func stood_on(view: MapRoomView, today: ActiveArea, record: Dictionary, place: Place, list: Array[Dictionary]) -> RoomOccupants:
+	RoomArea.keep(view, today)
+	PeopleFloor.keep(view, record)
+	var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
+	occupants.bodies_per_frame = 0
+	occupants.ground_view = view
+	occupants.chars.apply_set(list)
+	look_on(occupants, place, false)
+	return occupants
+
+func beyond(view: MapRoomView, occupants: RoomOccupants, half_x: float, half_z: float) -> Array[Vector3]:
+	var points: Array[Vector3] = points_of(occupants)
+	points.append_array(occupants.fight_points().values())
+	return points.filter(func(at: Vector3) -> bool:
+		var local: Vector3 = view.to_local(at)
+		return absf(local.x) > half_x + EPSILON or absf(local.z) > half_z + EPSILON)
+
+func outside_area(view: MapRoomView, occupants: RoomOccupants) -> Array[Vector3]:
+	return points_of(occupants).filter(func(at: Vector3) -> bool: return not RoomArea.of(view).takes(view.to_local(at)))
+
+func measured_floors() -> void:
+	var view := MapRoomView.new()
+	view.id = "made-up measured floor"
+	root.add_child(view)
+	var place := Place.new(Floor.new("a measured floor", 16.0, 16.0))
+	await measured_ledge(view, place)
+	await measured_flat(view, place)
+	await half_size_room(view)
+	view.queue_free()
+	await process_frame
+
+func measured_ledge(view: MapRoomView, place: Place) -> void:
+	var record: Dictionary = {"zone": square(LEDGE_HALF, OPEN_HALF)}
+	var today: ActiveArea = ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
+	for count: int in [8, 26]:
+		for act: String in ["standing", "pairs", "on the player"]:
+			var where: String = "a measured ledge, %d %s" % [count, act]
+			var occupants: RoomOccupants = await stood_on(view, today, record, place, people(count, act))
+			check(occupants.overflow_count() == 0, "%s: everyone has a place, %d have none" % [where, occupants.overflow_count()])
+			var off: Array[Vector3] = beyond(view, occupants, LEDGE_HALF, OPEN_HALF)
+			check(off.is_empty(), "%s: nobody is off the ledge: %s" % [where, off])
+			await close(occupants)
+	check(RoomArea.of(view) == today and RoomArea.dressing_of(view) == today and today.zone.is_empty(), "scenery keeps its own area")
+	var held: Vector3 = view.to_local(RoomArea.hold_in(view, view.to_global(Vector3(3.0, 0.0, 0.0))))
+	check(absf(held.x) <= LEDGE_HALF + EPSILON, "the player is held on the ledge: %s" % held)
+	var none: Array[Vector3] = []
+	check(FigureFloor.allows(view, Vector3(0.0, 0.0, 6.0), 0.6, none, none), "the measured floor reaches past the circle")
+	check(not FigureFloor.allows(view, Vector3(3.0, 0.0, 0.0), 0.6, none, none), "and the circle past the ledge is no floor")
+
+func measured_flat(view: MapRoomView, place: Place) -> void:
+	var record: Dictionary = {"zone": square(OPEN_HALF, OPEN_HALF)}
+	for count: int in [2, 4, 8]:
+		var bare_few: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side()), {}, place, people(count, "standing"))
+		var before: Dictionary[int, Vector3] = by_id(bare_few)
+		await close(bare_few)
+		var floored: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side()), record, place, people(count, "standing"))
+		var after: Dictionary[int, Vector3] = by_id(floored)
+		for id: int in before:
+			check(after.has(id) and after[id].is_equal_approx(before[id]), "%d of %d on a flat measured floor stands as without it: %s, was %s" % [
+				id, count, after.get(id), before[id]])
+		await close(floored)
+	var bare: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, []), {}, place, people(MANY, "standing"))
+	var bare_size: float = bare.crowd_pitch * bare.crowd_scale
+	await close(bare)
+	var wide: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, []), record, place, people(MANY, "standing"))
+	check(bare_size < 0.999, "many are squeezed into the circle (%.2f)" % bare_size)
+	check(is_equal_approx(wide.crowd_pitch, 1.0) and is_equal_approx(wide.crowd_scale, 1.0), "and use the measured floor before they are (%.2f, %.2f)" % [
+		wide.crowd_pitch, wide.crowd_scale])
+	check(not outside_area(view, wide).is_empty(), "some stand past the circle")
+	await close(wide)
+	var missed: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, []), {"zone": square(1.0, 1.0, 4.0)}, place, people(8, "standing"))
+	check(PeopleFloor.measured(view) == null, "a record that misses the stand point is not used")
+	check(outside_area(view, missed).is_empty(), "and today's area holds: %s" % [outside_area(view, missed)])
+	await close(missed)
+
+func half_size_room(view: MapRoomView) -> void:
+	view.scale = Vector3(0.5, 1.0, 0.5)
+	var place := Place.new(Floor.new("a half-size indoor room", 8.0, 8.0))
+	var half: float = Grid.SIZE * 0.5
+	var today: ActiveArea = ActiveArea.inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), ActiveArea.every_side())
+	var occupants: RoomOccupants = await stood_on(view, today, {}, place, people(MANY, "standing"))
+	var off: Array[Vector3] = beyond(view, occupants, OPEN_HALF, OPEN_HALF)
+	check(off.is_empty(), "%s: everyone is inside nine tenths of it: %s" % [place.ground.label, off])
+	var none: Array[Vector3] = []
+	check(today.takes(Vector3(0.0, 0.0, 7.5)) and not FigureFloor.allows(view, view.to_global(Vector3(0.0, 0.0, 7.5)), 0.3, none, none,
+		view.global_transform.affine_inverse()), "the way out is no floor for people past nine tenths")
+	await close(occupants)
+	view.scale = Vector3.ONE
 
 func what_lies_there() -> void:
 	var occupants: RoomOccupants = await stand(Floor.new("a room where something drops", 16.0, 16.0), Vector2(0.0, 1.0), false)

@@ -10,12 +10,13 @@ static func pitch_at(level: int) -> float:
 static func size_at(level: int) -> float:
 	return pow(RoomOccupants.SHRINK_SHARE, float(maxi(0, level - TIGHT_LEVEL)))
 
-static func take_level(occ: RoomOccupants, level: int) -> void:
+static func take_level(occ: RoomOccupants, level: int, wide: bool) -> void:
 	occ.crowd_level = level
 	occ.crowd_pitch = pitch_at(level)
 	occ.crowd_scale = size_at(level)
-	if occ.spots_level != level:
+	if occ.spots_level != level or occ.crowd_wide != wide:
 		occ.spots_level = level
+		occ.crowd_wide = wide
 		occ.take_spots()
 
 static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
@@ -25,6 +26,7 @@ static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
 	var few: bool = occ.line.ended or laid.size() * 4 <= occ.crowd_most * 3
 	occ.line.ended = false
 	before.eased = few and occ.field != null and occ.field.close > 0
+	before.wide = before.wide and not few
 	var start: int = 0 if few else occ.crowd_level
 	occ.crowd_strict = true
 	if lay_at(occ, laid, start, before):
@@ -55,7 +57,12 @@ static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
 		lay_at(occ, laid, fits, before)
 
 static func lay_at(occ: RoomOccupants, laid: Array[int], level: int, before: RoomOccupants.Places) -> bool:
-	take_level(occ, level)
+	if level == 0 and occ.crowd_strict and not before.wide and lay_on(occ, laid, level, false, before):
+		return true
+	return lay_on(occ, laid, level, true, before)
+
+static func lay_on(occ: RoomOccupants, laid: Array[int], level: int, wide: bool, before: RoomOccupants.Places) -> bool:
+	take_level(occ, level, wide)
 	occ.take_places(before)
 	occ.clear_fight()
 	occ.fight_rooms = RoomOccupantsFight.rooms_of(occ, laid)
@@ -178,13 +185,15 @@ static func lay_rings(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		while slot < RoomOccupants.SLOT_COUNT and is_nan(at.x):
 			var point: Vector3 = occ.place_point(slot)
 			if not occ.on_corpse(point, corpses) and RoomOccupants.flat_distance(point, occ.viewer) >= body \
-					and RoomOccupants.room_free(point, party, occ.person_room()) and RoomOccupantsFloor.clear_floor(occ, point):
+					and RoomOccupants.room_free(point, party, occ.person_room()) and RoomOccupantsFloor.clear_floor(occ, point) \
+					and RoomOccupantsFloor.in_stage(occ, point):
 				at = point
 				occ.slots[id] = slot
 			slot += 1
 		if is_nan(at.x):
 			at = RoomOccupantsFloor.nearest_fitting(occ.legal_places(), occ.anchor, func(place: Vector3) -> bool:
-				return RoomOccupants.flat_distance(place, occ.viewer) >= body and RoomOccupants.room_free(place, taken, occ.fight_rooms[id]))
+				return RoomOccupants.flat_distance(place, occ.viewer) >= body and RoomOccupants.room_free(place, taken, occ.fight_rooms[id]) \
+					and RoomOccupantsFloor.in_stage(occ, place))
 			if at.is_finite():
 				occ._spot_of[id] = at
 			else:

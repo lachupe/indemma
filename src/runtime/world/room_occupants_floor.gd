@@ -149,7 +149,7 @@ static func seen_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVec
 	var spill: Array[Vector3] = []
 	var view: MapRoomView = built_view(occ)
 	for point: Vector3 in lattice:
-		if seen(occ, point) and clear_floor(occ, point):
+		if seen(occ, point) and clear_floor(occ, point) and in_stage(occ, point):
 			if view == null or FigureFloor.in_middle(view, view.to_local(point)):
 				found.append(point)
 			else:
@@ -180,7 +180,7 @@ static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVe
 		if not occ.eyes:
 			hidden = hidden or (distance < RoomOccupants.CAMERA_SHADOW_REACH * s and towards.angle_to(-occ.look) < RoomOccupants.CAMERA_SHADOW) \
 				or (large_floor(occ) and not in_map_frame(occ, towards))
-		if (hidden and not whole_floor) or not clear_floor(occ, point):
+		if (hidden and not whole_floor) or not clear_floor(occ, point) or not in_stage(occ, point):
 			continue
 		if hidden:
 			out_of_sight[point] = true
@@ -274,6 +274,10 @@ static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
 	var view: MapRoomView = built_view(occ)
 	return FigureFloor.allows(view, point, body_radius(occ), occ.obstacles, doors,
 		view.global_transform.affine_inverse() if view != null else Transform3D.IDENTITY, true, s)
+
+static func in_stage(occ: RoomOccupants, point: Vector3) -> bool:
+	var view: MapRoomView = built_view(occ)
+	return occ.crowd_wide or view == null or PeopleFloor.measured(view) == null or RoomArea.of(view).takes(view.to_local(point))
 
 static func body_radius(occ: RoomOccupants) -> float:
 	return RoomOccupants.PROP_CLEARANCE * occ.unit()
