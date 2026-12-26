@@ -94,7 +94,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 					toward_nobody.append("%s %s" % [id, Grid.SIDES[side]])
 			for opening: Vector3 in MapRoomView.own_openings(catalogue, id, side, step):
 				ways += 1
-				(doorways.get_or_add(id, []) as Array).append(side)
+				(doorways.get_or_add(id, []) as Array).append([side, opening])
 				var normal: Vector3 = FaceInput.NORMALS[side]
 				var rise: float = RoomFaces.blind_rise(step)
 				if not (step.get("blind", [] as Array[Vector3]) as Array).has(opening):
@@ -150,16 +150,26 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 		window.build_all_pending()
 		window.update_boundaries()
 		var view: MapRoomView = window.views.get(id)
-		var behind: Array[Vector3] = []
-		if view != null:
-			for node: Node in view.find_children("*", "MeshInstance3D", true, false):
-				if node.has_meta(RoomFaces.BLIND):
-					behind.append(node.get_meta(RoomFaces.BLIND))
-		for side: int in doorways[id]:
-			if not behind.any(func(normal: Vector3) -> bool: return normal.is_equal_approx(view.normals[side])):
+		for doorway: Array in doorways[id]:
+			var side: int = doorway[0]
+			var opening: Vector3 = doorway[1]
+			if view == null or not dark_behind(window, view, side, opening):
 				empty.append("%s %s" % [id, Grid.SIDES[side]])
 		window.free()
 	check(empty.is_empty() and not doorways.is_empty(), "the built room draws the dark behind each such doorway: %s" % ", ".join(empty))
+
+func dark_behind(window: MapWindow, view: MapRoomView, side: int, opening: Vector3) -> bool:
+	var normal: Vector3 = view.normals[side]
+	var along: Vector3 = Vector3(-normal.z, 0.0, normal.x).abs()
+	for node: Node in window.find_children("*", "MeshInstance3D", true, false):
+		var dark := node as MeshInstance3D
+		if not dark.has_meta(RoomFaces.BLIND) or not dark.is_visible_in_tree() or not (dark.get_meta(RoomFaces.BLIND) as Vector3).is_equal_approx(normal):
+			continue
+		var at: Vector3 = view.to_local(dark.global_position)
+		var deep: float = at.dot(normal) - Grid.SIZE / 2
+		if deep > 0.0 and deep < 1.0 and absf(at.dot(along) - opening.x) < 0.5:
+			return true
+	return false
 
 func real_ways(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout

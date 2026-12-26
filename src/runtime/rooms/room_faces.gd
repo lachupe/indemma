@@ -23,9 +23,9 @@ static func blind_rise(step: Dictionary) -> float:
 
 static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: float) -> AABB:
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
-	var low: float = -FACE_TOE
-	var high: float = minf(opening.z + FACE_TOE + BLIND_MARGIN, rise - BLIND_UNDER)
-	var middle: Vector3 = plane + tangent * opening.x * (tangent.x + tangent.z) + normal * (BLIND_BACK + BLIND_THICK * 0.5)
+	var low: float = minf(rise, 0.0) - FACE_TOE
+	var high: float = minf(opening.z + FACE_TOE + BLIND_MARGIN, maxf(rise, 0.0) - BLIND_UNDER)
+	var middle: Vector3 = plane + tangent * opening.x * (tangent.x + tangent.z) + normal * signf(rise) * (BLIND_BACK + BLIND_THICK * 0.5)
 	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
 	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
 
@@ -35,10 +35,11 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 	mesh.size = box.size
 	var node := MeshInstance3D.new()
 	node.name = "Blind"
-	node.set_meta(BLIND, normal)
+	var into: Vector3 = normal * signf(rise)
+	node.set_meta(BLIND, into)
 	node.mesh = mesh
 	node.position = box.get_center()
-	node.material_override = OpeningDark.volume(mesh, normal, OpeningDark.ROCK * tint)
+	node.material_override = OpeningDark.volume(mesh, into, OpeningDark.ROCK * tint)
 	SightLand.mark(node)
 	DrawReach.none(node)
 	return node
