@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 track: "Shaders track"
 landed: "ba8245b462e0 2026-12-26"
+review: {"reviewer": "independent reviewer aa11abc9b993b8f6e (read only)", "day": "2026-12-25", "sha": "263fdf463c", "verdict": "land", "check": ["test_road_surfaces.py", "test_road_builders_stones.py"], "remaining": "Nothing of this ticket; looked at on the landed world in room 118037, on the East Road and north of Bree.", "source": "<storage>/topics/shaders-1221/land-painter/land-2-review.md", "landed": "ba8245b462e0 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: Nothing of this ticket; looked at on the landed world in room 118037, on the East Road and north of Bree.; a review of what landed (5 commit(s) with changes after the judged 263fdf463c); the builder's name, to know the review is independent (ticket_review.py attribute FIX.584 --session=NAME)"
 ---
 
 # FIX.584 — A dark smear along the Greenway just north of Bree 117098
@@ -61,3 +62,14 @@ FIX.586's specks (the same area) before deciding whether it is a cause of its ow
 ## Cause found 2026-12-25 (Bugfixing)
 
 road_surface.gdshaderinc:135-139 turns the stone colour of flagstone and setts roads through srgb_tone (power 2.2) although that code already works in screen colours, so it is darkened twice: (0.455, 0.442, 0.41) is drawn as (0.177, 0.166, 0.141), near black, while the same stone on a floor is (0.416, 0.395, 0.360). The smear north of 117098 is room 116848, 'paved with smooth stones'. The class: 120 road rooms with flagstones or setts; 28 rooms with dwarven tiles are a little too dark. None of the words read asks for a dark road, except 118037 ('dark squared stones'), which should then be a fact of that room. PERF.216 carries the same fault on (STREET_TONE_POWER = 2.2 at fbba4b5fc2) and the Shader session has asked the user about the near-black paving. Not cured here, so that there are not two cures. Acceptance: power 1.0, tiles and rows made again; the brightness of a flagstone road within 15 % of the same stone on a floor; dwarven tiles about 0.38, not 1.0; picture 117098 looking north at zoom 80. No render with the cure was made. Findings: <storage>/topics/bugfixing-1224b/584-findings.md
+
+## Independent review 2026-12-25 · 263fdf463c · independent reviewer aa11abc9b993b8f6e (read only)
+
+- reviewer: independent reviewer aa11abc9b993b8f6e (read only)
+- day: 2026-12-25
+- sha: 263fdf463c
+- verdict: land
+- check: test_road_surfaces.py, test_road_builders_stones.py
+- remaining: Nothing of this ticket; looked at on the landed world in room 118037, on the East Road and north of Bree.
+- source: <storage>/topics/shaders-1221/land-painter/land-2-review.md
+- recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
