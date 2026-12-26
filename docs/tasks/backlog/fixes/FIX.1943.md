@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "no flight of steps in a town's hillside, counted over all frames, and Fornost from the south by picture"}
 topic_plan: "self"
 fast_check: "test_frame_land.py"
 deep_check: "pictures of Fornost"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1910-earth-wedge-1226"
+worktree: "mume3d-bf-935"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1910-earth-wedge-1226", "started": "2026-12-26T20:21:53Z"}
 ---
 
 # FIX.1943 — Fornost seen from the south: a huge black rock of hundreds of steps stands behind the town, with flecks of light on every step
