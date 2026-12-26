@@ -91,3 +91,7 @@ Blockers / unverified: the open points above
 > Close all of this
 
 Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
+
+## The user's answer 2026-12-26
+
+The look in a crowded room: "we will see", no verdict yet.
