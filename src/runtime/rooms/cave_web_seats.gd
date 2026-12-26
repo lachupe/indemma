@@ -171,6 +171,8 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 		var height: float = seat["height"]
 		var raised: bool = seat["raised"]
 		var whole: bool = not raised and is_equal_approx(height, FULL)
+		if spans and seat.has("roofed"):
+			continue
 		if not spans:
 			var behind: float = seat["behind"]
 			if behind > MIDDLE_GAP:
@@ -360,10 +362,37 @@ func _measure() -> void:
 		wanted = wanted if wanted > 0 else maxi(seats.size(), 1)
 		if _enough(wanted):
 			break
+	if bundle > 0.0:
+		_hang_from_roof(wanted - seats.filter(_takes_bundle).size())
 	_points = PackedVector3Array()
 	_facing = PackedVector2Array()
 	_slices.clear()
 	_bins.clear()
+
+func _hang_from_roof(wanted: int) -> void:
+	for seat: Dictionary in seats.duplicate():
+		if wanted <= 0:
+			return
+		if _takes_bundle(seat):
+			continue
+		var out: Vector3 = seat["out"]
+		var at: Vector3 = (seat["position"] as Vector3) - out * float(seat["behind"])
+		at.y = _field.floor_at(at.x, at.z)
+		var clear: float = PropSlots.HEAD_HEIGHT + OVER_HEAD
+		var height: float = minf(FULL, _roof(at + Vector3.UP * clear) - at.y - clear - PropSlots.HANG_GAP)
+		if height < PropSlots.HUNG_LEAST:
+			continue
+		seats.append({"position": at, "out": out, "behind": 0.0, "crossed": 0, "raised": true, "roofed": true,
+			"height": height, "top": clear + height, "sill": at.y})
+		wanted -= 1
+
+func _roof(from: Vector3) -> float:
+	var lowest: float = INF
+	for first: int in range(0, _points.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.UP, _points[first], _points[first + 1], _points[first + 2])
+		if hit != null:
+			lowest = minf(lowest, (hit as Vector3).y)
+	return lowest if lowest < INF else -INF
 
 func _enough(wanted: int) -> bool:
 	var clear: int = 0
