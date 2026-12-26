@@ -126,6 +126,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	order = pinned
 	for next: Array[int] in [leaders, hosts_first, guests, flanks, spares]:
 		order.append_array(next)
+	each_hold_first(items, order)
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
@@ -420,6 +421,22 @@ static func on_top_spec(spec: Dictionary) -> Dictionary:
 	result.merge(form, true)
 	result["place"] = "on"
 	return result
+
+static func each_hold_first(items: Array[Dictionary], order: Array[int]) -> void:
+	var places: Array[int] = []
+	var firsts: Array[int] = []
+	var repeats: Array[int] = []
+	var seen: Dictionary = {}
+	for place: int in order.size():
+		var name: String = str(items[order[place]]["prop"])
+		if not bool(PropNames.kind_row(PropNames.kind_of(name)).get("holds", false)):
+			continue
+		places.append(place)
+		(repeats if seen.has(name) else firsts).append(order[place])
+		seen[name] = true
+	firsts.append_array(repeats)
+	for index: int in places.size():
+		order[places[index]] = firsts[index]
 
 static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary, fates: Dictionary = {}) -> Node3D:
 	var name: String = str(item["prop"])
