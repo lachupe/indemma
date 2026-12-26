@@ -57,6 +57,66 @@
     0.75
    ],
    "evidence": "FEAT.776 room scale: its words: \"crowd this small room\". today x 440.5 y -57.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:109553",
+   "frame": "space:mine-entrance",
+   "at": [
+    441.0,
+    -58.0,
+    0
+   ],
+   "evidence": "Sloping Tunnel (109553) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:109554",
+   "frame": "space:mine-entrance",
+   "at": [
+    442.0,
+    -58.0,
+    0
+   ],
+   "evidence": "Twisting and Turning Tunnel (109554) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:109555",
+   "frame": "space:mine-entrance",
+   "at": [
+    442.0,
+    -57.0,
+    0
+   ],
+   "evidence": "Nexus (109555) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:109556",
+   "frame": "space:mine-entrance",
+   "at": [
+    443.0,
+    -57.0,
+    0
+   ],
+   "evidence": "Excavation Site (109556) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:109557",
+   "frame": "space:mine-entrance",
+   "at": [
+    443.0,
+    -58.0,
+    0
+   ],
+   "evidence": "Collapsed Mine (109557) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:109560",
+   "frame": "space:mine-entrance",
+   "at": [
+    443.0,
+    -59.0,
+    0
+   ],
+   "evidence": "Collapsed Mineshaft (109560) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
   }
  ],
  "watch": []

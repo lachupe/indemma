@@ -99,6 +99,26 @@
     2.0
    ],
    "evidence": "FEAT.776 room scale: its words: \"The original cavern, naturally made\". today x 336.5 y -192.5 1x1 storey -2. Undo: drop this line"
+  },
+  {
+   "room": "map:13905",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    339.0,
+    -191.0,
+    -1
+   ],
+   "evidence": "Primitive Tunnel (13905) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:13906",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    338.0,
+    -191.0,
+    -1
+   ],
+   "evidence": "Badly-Cut Tunnel (13906) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
   }
  ]
 }
