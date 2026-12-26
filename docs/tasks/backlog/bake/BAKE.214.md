@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake worker"
 verification: {"test": "a rented gate names the sandbox tests as not run instead of red"}
 topic_plan: "self"
 fast_check: "tests/test_step_folders.py, tests/test_look_ahead.py"
 deep_check: "landing gate on the rented machine"
+implementers: ["Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "fix/bake-214-1226@f2c1a0c2fd"
+worktree: "mume3d-bake-214"
+stage_note: "reviewed, fixes checked, full landing gate passed on arch; no bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-214", "branch": "fix/bake-214-1226@f2c1a0c2fd", "started": "2026-12-26T11:10:20Z"}
 ---
 
 # BAKE.214 — Sandbox tests go red on a machine that forbids namespaces
