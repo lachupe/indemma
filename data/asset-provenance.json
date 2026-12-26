@@ -37004,7 +37004,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/fornost_landmarks.py for Fornost F1-F5 landmarks (3895, 3916, 3894, 3914, 17857, 17859, 104201-108503, 102579, 102588)."
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/fornost_landmarks.py for Fornost F1-F5 landmarks (3895, 3894, 3914, 17857, 17859, 104201-108503, 102579, 102588)."
 			]
 		}
 	],

@@ -16110,7 +16110,7 @@
 		"fornost_library_portico_steps": {
 			"stand_in": "rug",
 			"path": "res://assets/house_parts/fornost_landmarks/library-portico-steps.glb",
-			"width": 5.4,
+			"width": 4.2,
 			"depth": 1.4,
 			"height": 0.2,
 			"centre": false,
@@ -16128,17 +16128,6 @@
 			"kit": "fornost-landmarks-1226",
 			"item": 2,
 			"what": "massive Dunedain stone portico column flanking the Great Library entrance on Guild Street (3895)"
-		},
-		"fornost_writing_room_bookcase": {
-			"stand_in": "shelf",
-			"path": "res://assets/house_parts/fornost_landmarks/writing-room-bookcase.glb",
-			"width": 2.2,
-			"depth": 0.48,
-			"height": 2.55,
-			"centre": false,
-			"kit": "fornost-landmarks-1226",
-			"item": 3,
-			"what": "tall oak bookcase packed with leather volumes against the south wall of The Writing Room (3916)"
 		},
 		"fornost_arnor_square_pedestal": {
 			"stand_in": "statue",

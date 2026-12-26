@@ -105,6 +105,7 @@ class FornostLandmarksTest(unittest.TestCase):
         keys = _room_keys(rids)
         self.assertEqual(set(keys), rids)
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        self.assertNotIn(keys["3916"], readings)
         lh = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
@@ -138,11 +139,11 @@ class FornostLandmarksTest(unittest.TestCase):
         self.assertEqual(len(items_3895), 5)
         for item, x, _, row in items_3895:
             if item["pieces"][0] == "fornost_library_portico_column":
-                self.assertGreaterEqual(abs(x) - row["width"] * 0.5, 1.65)
+                self.assertGreaterEqual(abs(x - (-4.0)) - row["width"] * 0.5, 1.15, item)
             else:
+                self.assertAlmostEqual(x, -4.0, places=3)
                 self.assertLess(row["height"], 0.25)
 
-        self.assertEqual(len(check_hand("3916")), 1)
         self.assertEqual(len(check_hand("3894")), 1)
         self.assertIn("statue", readings[keys["3894"]].get("suppress", []))
 
@@ -168,8 +169,9 @@ class FornostLandmarksTest(unittest.TestCase):
 
         items_102579 = check_hand("102579")
         self.assertEqual(len(items_102579), 2)
-        for _, x, _, row in items_102579:
+        for _, x, y, row in items_102579:
             self.assertGreaterEqual(abs(x) - row["width"] * 0.5, 1.95)
+            self.assertLessEqual(y + row["depth"] * 0.5, -1.0)
 
         items_102588 = check_hand("102588")
         self.assertEqual(len(items_102588), 1)
