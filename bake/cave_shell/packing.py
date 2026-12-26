@@ -12,10 +12,10 @@ DEPTH_STEPS, FLOOR_STEPS = 8.0, 64.0
 SCALE_STEPS = 128.0
 LAYER_BYTES = 4 + len(tone.OVERLAYS)
 FLOOR_BATCHES = (0, 5)
-BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "lid": 4, "bed": 5}
-MATERIALS = ["cave|floor", "cave|walls", "cave|top", "cave|high", "cave|dark", "cave|bed"]
+BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "lid": 4, "bed": 5, "end": 6, "end_high": 7}
+MATERIALS = ["cave|floor", "cave|walls", "cave|top", "cave|high", "cave|dark", "cave|bed", "cave|end", "cave|end_high"]
 LINING_PARTS = {"down": "walls", "up": "walls_high"}
-INSIDE_ONLY = (3, 4)
+INSIDE_ONLY = (3, 4, 7)
 
 
 def tiles_of(parts):
