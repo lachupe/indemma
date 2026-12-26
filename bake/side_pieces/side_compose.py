@@ -161,7 +161,7 @@ WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in WORD_KINDS]
 _WORD_ANY = re.compile("|".join(r"\b(?:%s)\b" % rx for _, rx in WORD_KINDS))
 _NONBUILT_RES = [(i, k, rx) for i, (k, rx) in enumerate(WORD_RES) if k not in BUILT]
 _NONBUILT_ANY = re.compile("|".join(r"\b(?:%s)\b" % rx for k, rx in WORD_KINDS if k not in BUILT))
-_PUNCT_END = (".", "!", "?", ";", ":", ",")
+_PUNCT_END = (".", "!", "?", ";", ":")
 ORNAMENTS = [("keystone", r"keystones?"), ("sign", r"signs?|signboards?"), ("lantern", r"lanterns?|lamps?"), ("skulls", r"skulls?"),
              ("carving", r"carv\w+|carved")]
 ORNAMENT_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in ORNAMENTS]
@@ -371,7 +371,7 @@ def words_of(world, e):
         for i, (kind, rx) in enumerate(WORD_RES):
             if rx.search(side_text):
                 found[kind] = 8.0 - 0.1 * i
-    if len(whole_parts) == 1 or all(not p.strip() or p.rstrip().endswith(_PUNCT_END) for p in whole_parts[:-1]):
+    if all(not p.strip() or p.rstrip().endswith(_PUNCT_END) for p in whole_parts[:-1]):
         cache = world.setdefault("_whole_words", {})
         for part in whole_parts:
             for kind, weight in _whole_matches(cache, part).items():
