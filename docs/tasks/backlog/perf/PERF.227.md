@@ -15,7 +15,7 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/test_perf_tour_shaders.py and existing tests/test_perf_tour.py"
 deep_check: "Reconcile the archived cold and warm Forward+ logs, no new game run"
 implementers: ["9088baeb-accc-49f0-ae52-563ebb2b26de", "prclaude fixer PERF.227", "worker-fixer-PERF.227-0912c108"]
-review: {"reviewer": "Independent Claude shader evidence review", "model": "Claude Sonnet 5.6 high", "day": "2026-12-26", "sha": "c4997d3a20", "verdict": "land", "check": ["test_perf_tour_shaders.py"], "measured": "Warm 17 early SURFACE and zero later rows, 56 observed specializations and 629 unrowed. Cold 57 of 57. Missing markers and counters fail.", "remaining": "Evidence tool only. Runtime work remains in PERF.224\u2013226 and PERF.228\u2013231.", "source": "storage/perf/shader-lead-1226/review-fix-227.md", "topic": {}, "recorded_by": "01a2b226-f4da-7531-bc62-11d9005e6769"}
+review: {"reviewer": "Independent Claude shader evidence review", "model": "Claude Sonnet 5.6 high", "day": "2026-12-26", "sha": "c4997d3a20", "verdict": "land", "check": ["test_perf_tour_shaders.py"], "measured": "Warm 17 early SURFACE and zero later rows, 56 observed specializations and 629 unrowed. Cold 57 of 57. Missing markers and counters fail.", "source": "storage/perf/shader-lead-1226/review-fix-227.md", "topic": {}, "recorded_by": "01a2b226-f4da-7531-bc62-11d9005e6769"}
 ---
 
 # PERF.227 — Separate first-view, loading and playable pipeline requests in tour evidence
@@ -50,5 +50,17 @@ Godot 4.7.2 pipeline_hash_map_rd.h:109–152 increments on submission and :179�
 - check: test_perf_tour_shaders.py
 - measured: Warm 17 early SURFACE and zero later rows, 56 observed specializations and 629 unrowed. Cold 57 of 57. Missing markers and counters fail.
 - remaining: Evidence tool only. Runtime work remains in PERF.224–226 and PERF.228–231.
+- source: storage/perf/shader-lead-1226/review-fix-227.md
+- recorded_by: 01a2b226-f4da-7531-bc62-11d9005e6769
+
+## Independent review 2026-12-26 · c4997d3a20 · Independent Claude shader evidence review
+
+- reviewer: Independent Claude shader evidence review
+- model: Claude Sonnet 5.6 high
+- day: 2026-12-26
+- sha: c4997d3a20
+- verdict: land
+- check: test_perf_tour_shaders.py
+- measured: Warm 17 early SURFACE and zero later rows, 56 observed specializations and 629 unrowed. Cold 57 of 57. Missing markers and counters fail.
 - source: storage/perf/shader-lead-1226/review-fix-227.md
 - recorded_by: 01a2b226-f4da-7531-bc62-11d9005e6769
