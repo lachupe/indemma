@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "red before the cure, green after"}
+topic_plan: "self"
+fast_check: "rule test of the changed decision"
+deep_check: "whole-map count before and after, and landing gate"
 ---
 
 # FIX.1902 — Rooms whose words deny a thing get it drawn: "No torches light it" draws torches (105777)
