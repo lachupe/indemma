@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Step 8f on the whole map takes less wall time in a matched pair, with equal far_levels files"}
+topic_plan: "self"
+fast_check: "tests/test_far_levels.py and tests/test_land_drawn.py"
+deep_check: "Step 8f cold on the whole map, old and new code on one store copy with no package running, the four files compared by sha256"
 ---
 
 # BAKE.210 — Far view: Godot loads and draws a near tile in less time
