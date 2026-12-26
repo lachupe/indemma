@@ -119,6 +119,10 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
 	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
 	var doorways := doorway_lines(floors, start, Grid.SIZE / per)
+	var unmarked := kinds.duplicate()
+	for k: int in range(count):
+		if sockets[k] != 0 and kinds[k] == OPEN:
+			kinds[k] = ROOM
 	var beside := join_walled(corners, gradients, heights, kinds, waters, wide, deep, Grid.SIZE / per, start, doorways)
 	for j: int in range(deep):
 		var i: int = 0
@@ -197,7 +201,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var zb: float = window_z(e, per, origin, j + 1)
 			var lo: float = minf(heights[k], heights[k + 1])
 			var hi: float = maxf(heights[k], heights[k + 1])
-			var retaining := retaining_body(k, k + 1, step, kinds, waters, cover, levels, sockets)
+			var retaining := retaining_body(k, k + 1, step, unmarked, waters, cover, levels, sockets)
 			var begun := verts.size()
 			var colour := face_colour(faces[k if step > 0.0 else k + 1], families, k)
 			var normal := Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0)
@@ -224,14 +228,14 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				i += 1
 				continue
 			var run: int = i + 1
-			var retaining := retaining_body(k, k + wide, step, kinds, waters, cover, levels, sockets)
+			var retaining := retaining_body(k, k + wide, step, unmarked, waters, cover, levels, sockets)
 			var begun := verts.size()
 			while run < wide and not edge_tapered(beside, first, first + 1) and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
 					and not edge_tapered(beside, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
 					and (blocked.is_empty() or blocked[(j if step > 0.0 else j + 1) * wide + run] == 0) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
 					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide] \
-					and retaining_body(j * wide + run, j * wide + run + wide, step, kinds, waters, cover, levels, sockets) == retaining:
+					and retaining_body(j * wide + run, j * wide + run + wide, step, unmarked, waters, cover, levels, sockets) == retaining:
 				run += 1
 			var z: float = window_z(e, per, origin, j + 1)
 			var xa: float = window_x(e, per, origin, i)
@@ -252,7 +256,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 			i = run
-	add_far(e, per, origin, kinds, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift, voids)
+	add_far(e, per, origin, unmarked, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift, voids)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
@@ -560,6 +564,8 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	for k: int in grades:
 		if plots[k] == OPEN and not dug.has(k):
 			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
+			if grades[k].x <= 1.5 and not sockets.is_empty() and sockets[k] == 0:
+				sockets[k] = 2
 
 static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug: Dictionary[int, bool], plot: Dictionary, rect: Rect2, top: float,
 		corner: Vector2, step: float, wide: int, deep: int) -> void:
@@ -894,7 +900,7 @@ static func retaining_body(a: int, b: int, step: float, kinds: PackedByteArray, 
 	var low := b if step > 0 else a
 	if waters[high] != 0:
 		return 0
-	if waters[low] == 0 and (sockets[high] or sockets[low]) and absf(step) > 0.6:
+	if waters[low] == 0 and (sockets[high] == 1 or sockets[low] == 1) and absf(step) > 0.6:
 		return DRY_RETAINING
 	if cover.is_empty() or cover[high] != CoverCodecs.LAYER_GRAVEL:
 		return 0

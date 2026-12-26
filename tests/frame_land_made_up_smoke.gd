@@ -342,7 +342,7 @@ func socket_file(low: float) -> PackedByteArray:
 	return raw
 
 func check_ground_beside_socket() -> void:
-	for low: float in [-4.0, -1.0]:
+	for low: float in [-4.0, 0.0]:
 		var land := FrameLandFile.new()
 		check(land.from_raw(socket_file(low)), "the socket file decodes (%s)" % land.reason)
 		var entry: Dictionary = land.entry(&"f")
