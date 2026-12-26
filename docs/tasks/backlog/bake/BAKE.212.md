@@ -51,3 +51,7 @@ on Arch for reproduction and the 251 additional cases. These are isolated timing
 
 Study only. Confirm the direct path threshold and largest temporary array. Stable triangle
 grouping saved only 4–5 CPU s over all reconstructed storeys and can wait. No full bake yet.
+
+## Default dense batch and isolated memory measurement, 2026-12-26
+
+In study/drag-real.py and drag-real.log the original production chunk of 4096 took 30.264 CPU s for five storeys in a fresh process, peak RSS 1,233,616 KiB. A separate process using shared bins and chunk 256 took 0.094 s and peaked at 46,808 KiB. Concatenated coordinate SHA-256 matched. The earlier smaller dense batch took 6.73 s so sizing alone is worth considering. One pair on a loaded machine, not a whole-worker RSS prediction or step wall time.
