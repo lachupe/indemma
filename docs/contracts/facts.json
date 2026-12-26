@@ -2328,8 +2328,8 @@
     "tests/test_cave_shell.py",
     "tests/test_cave_shell_shipped.py"
    ],
-   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor)",
-   "ticket": "FIX.1769",
+   "drawn_check": "tests/test_cave_shell.py (every ray down a blind way hits the dark end first; a way that leads on and an unfound hidden way have none)",
+   "ticket": "FIX.1796",
    "state": "settled"
   },
   {
