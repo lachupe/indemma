@@ -1187,7 +1187,8 @@ class StoreyField:
         return xs, ys
 
 
-ALIGN = 4    # grid points a window's grid starts on a multiple of: mesh.GRID over STEP, times the bed's stride
+GRID = 1.0
+ALIGN = 2 * int(GRID / STEP)
 
 
 def within(values, lo, hi):

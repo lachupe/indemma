@@ -237,7 +237,7 @@ class Brows(unittest.TestCase):
 
     def test_a_brow_ends_at_the_high_rooms_roof_where_the_wall_there_leans_over_the_room_beside(self):
         beside = 0
-        for said, f in two_lower_rooms(("natural",), ((12, 13),)):
+        for said, f in two_lower_rooms(("natural",), ((14, 18), (17, 13))):
             with mock.patch.object(mesh, "walls", wraps=mesh.walls) as walls:
                 mesh.build(f)
             mouths = walls.call_args.args[4]
@@ -248,11 +248,23 @@ class Brows(unittest.TestCase):
         self.assertGreater(beside, 0)
 
     def test_every_mouth_has_its_brow_where_two_openings_run_round_a_pillar(self):
+        mouths = set()
         for said, f in round_a_pillar():
             cuts, laid, _pts = brows_of(f)
             self.assertEqual([brow.cut for brow in laid], list(range(len(cuts))), said)
-            self.assertGreater(len({(cut.x, cut.y) for cut in cuts}), 1, said)
             self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], said)
+            mouths.add(len({(cut.x, cut.y) for cut in cuts}))
+        self.assertEqual(mouths, {1, 2})
+
+    def test_every_mouth_has_its_brow_wherever_a_kept_way_leaves_the_rock_thin_beside_it(self):
+        for owner, down_from, window in itertools.product(("rough", "natural"), "12", (WINDOW, None)):
+            for off in itertools.product(np.arange(5.0, 7.1, 0.5), np.arange(5.0, 6.6, 0.5)):
+                p = place([room(1, 10, 10, owner=owner, ceiling=HIGH), room(2, 10, 11, owner=owner, ceiling=LOW)], [("1", "2")])
+                f = beside_a_kept_way(p, window, down_from, off, 2.0)
+                cuts, laid, _pts = brows_of(f)
+                said = "%s %s, kept way of %s at %s, %s" % ("framed" if window else "bare", owner, down_from, *off)
+                self.assertEqual([brow.cut for brow in laid], list(range(len(cuts))), said)
+                self.assertTrue(any(cut.room == 0 for cut in cuts), said)
 
     def test_a_bay_in_the_passages_wall_beside_a_mouth_is_no_second_mouth(self):
         high, low = room(1, 10, 10, ceiling=HIGH), room(2, 11, 10, ceiling=LOW)
@@ -265,7 +277,7 @@ class Brows(unittest.TestCase):
                 hollow = (np.abs(along) < 2.0) | (deep < 0.0) | (deep > 4.0) | ((along > 3.0) & (along < 5.0) & (deep < bay))
                 return np.where(hollow, -1.0, 1.0)
 
-            f = SimpleNamespace(members=[high, low], distance=distance)
+            f = SimpleNamespace(members=[high, low], distance=distance, grid=lambda: (np.array([side]), np.array([middle])))
             self.assertEqual(len(brows.beside(f, cut, high.half[1])), mouths, "a hollow %.1f deep" % bay)
 
     def test_a_roof_is_not_brought_down_over_a_mouth_without_its_brow(self):
@@ -282,6 +294,21 @@ class Brows(unittest.TestCase):
             along = np.arange(line - 2.0, line + 2.0, 0.1)
             self.assertLess(f.distance(np.full(len(along), p.rooms["1"].centre[0]), along, False).max(), 0.0, owner)
             self.assertEqual(mesh.brow_cuts(f), [], owner)
+
+    def test_the_rooms_own_roof_clears_a_built_rooms_doorway_as_the_roof_that_is_built_does(self):
+        for owner, low_ceiling, floor in (("natural", 3.0, 0.0), ("natural", 3.0, 1.5), ("natural", LOW, 1.5)):
+            built = room(3, 11, 11, name="Hewn Halls", owner="built")
+            built.floor = floor
+            caves = [room(1, 10, 10, owner=owner, ceiling=HIGH), room(2, 10, 11, owner=owner, ceiling=low_ceiling)]
+            p = place([*caves, built], [("1", "2")])
+            p.stubs.append(("2", rooms.STEP["east"], "open", "3"))
+            f = StoreyField(p, 0)
+            said = "%s, %.1f high, the built room's floor at %.1f" % (owner, low_ceiling, floor)
+            self.assertTrue(f.lofts, said)
+            for (x0, y0, x1, y1), _least in f.lofts:
+                along = np.linspace(y0 + 0.3, y1 - 0.3, 9)
+                across = np.full(len(along), (x0 + x1) / 2.0)
+                np.testing.assert_allclose(mesh.unparted(f, across, along)[1], mesh.heights(f, across, along)[1], atol=0.05, err_msg=said)
 
     def test_a_window_past_a_passage_is_built(self):
         for x, y in SPOTS:

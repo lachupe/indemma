@@ -152,6 +152,23 @@ def cells(xs, ys, f):
     return pts, np.concatenate(tris), np.concatenate(where), loops
 
 
+def drawn(field, corner, size, px, py):
+    """What cells() makes of a `field`(x, y) at plan points, of any shape, below 0 in its hollow: read at the points of its grid alone, `size`
+    apart from `corner`, and straight between them, a saddle's middle deciding. Rock too thin for the grid is not there."""
+    across, up = (np.asarray(px, float) - corner[0]) / size, (np.asarray(py, float) - corner[1]) / size
+    i, j = np.floor(across).astype(int), np.floor(up).astype(int)
+    first, low = i.min(), j.min()
+    X, Y = np.meshgrid(np.arange(first, i.max() + 2), np.arange(low, j.max() + 2))
+    held = np.asarray(field(corner[0] + size * X.ravel(), corner[1] + size * Y.ravel())).reshape(X.shape)
+    a, b = held[j - low, i - first], held[j - low, i - first + 1]
+    c, d = held[j - low + 1, i - first + 1], held[j - low + 1, i - first]
+    p, q, middle = across - i - 0.5, up - j - 0.5, (a + b + c + d) / 4.0
+    east, north = np.where(p < 0.0, a + d, b + c) / 2.0, np.where(q < 0.0, a + b, c + d) / 2.0
+    sideways = middle + 2.0 * np.abs(p) * (east - middle) + q * np.where(p < 0.0, d - a, c - b)
+    upright = middle + 2.0 * np.abs(q) * (north - middle) + p * np.where(q < 0.0, b - a, c - d)
+    return np.where(np.abs(p) >= np.abs(q), sideways, upright)
+
+
 def split(pts, tri, cell, loops, wanted):
     """cells()' mesh with every edge `wanted`(middle x, middle y, length) asks for cut in two: (points, triangles, cells, loops, parents
     [(a, b)] of each point added). An edge is cut for both its triangles at once, so the mesh stays whole; a cut edge of a loop puts its

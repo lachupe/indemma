@@ -17,7 +17,7 @@ from bake.shared.noise import value_noise
 BAND_ROWS = 7
 SINK = 0.7          # the wall's foot below the floor
 RIM = 2.2           # the rim's width out from the wall's top: what the map camera sees from above
-GRID = 1.0          # the ceiling's and cap's grid
+GRID = fields.GRID
 HEIGHT = {"passage": 3.5, "chamber": 4.3, "high": 5.6}
 UNDER_ROOM = 4.3    # the highest a ceiling stands under a room of the storey above
 HIGH = ("high ", "great ", "vast ", "huge ")
