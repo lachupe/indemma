@@ -87,6 +87,8 @@
     "old_stone": {"base": {"material": "ashlar", "colour": "d6cfc2"}},
     "fornost_ashlar": {"base": {"material": "ashlar", "colour": "dbd8ce"}, "outer": {"material": "wrought_iron"}},
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
+    "town_paint": {"base": {"material": "white_plaster", "colour": "ffffff"}, "outer": {"material": "plank"}, "frame": {"material": "timber"}},
+    "fornost_silver": {"base": {"material": "ashlar", "colour": "dbd8ce"}, "outer": {"material": "silver_inlay"}, "frame": {"material": "white_stone"}},
     "bree_stone": {"base": {"material": "ashlar", "colour": "c6bca8"}, "outer": {"material": "plaster"}, "frame": {"material": "timber"}},
     "bree_brick": {"base": {"material": "red_brick"}, "outer": {"material": "ashlar", "colour": "b8ae9c"}, "frame": {"material": "timber"}},
     "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}},

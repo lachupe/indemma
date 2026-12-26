@@ -87,6 +87,18 @@ class Build:
             for x in posts:
                 across(max(-half, x - POST / 2), min(half, x + POST / 2), FOOTING + SILL, HEAD, DEEP - 0.004)
 
+    def window_frame(self) -> None:
+        x0, x1, y0, y1 = WINDOW
+        edge, out = 0.008, -DEEP - 0.01
+        self.oak((x0 - 0.13, y0 - 0.13, out - 0.03), (x1 + 0.13, y0 + edge, -CORE + 0.05), 0.1)
+        self.oak((x0 - 0.13, y1 - edge, out), (x1 + 0.13, y1 + 0.13, -CORE + 0.05))
+        for way in (-1, 1):
+            a, b = sorted((way * (x1 - edge), way * (x1 + 0.13)))
+            self.oak((a, y0 + edge + 0.004, out + 0.005), (b, y1 - edge - 0.004, -CORE + 0.05))
+        self.made.box((x0 - 0.01, y0, -0.3), (x1 + 0.01, y1, -0.27), DARK, R.FRAME, 0.0, 0.004)
+        self.oak((-0.025, y0, -0.36), (0.025, y1, -0.3))
+        self.oak((x0, (y0 + y1) / 2 - 0.02, -0.355), (x1, (y0 + y1) / 2 + 0.02, -0.305))
+
     def rows(self):
         return self.made.arrays()
 
@@ -110,15 +122,7 @@ def window(name: str, kind: str) -> Build:
         build.core((*low, -CORE), (*high, 0.0), skip=("under", "west", "east") if low[0] == x0 and low[1] == 0.0 else ("west", "east") if low[0] == x0 else ("under",))
     build.stones(R.front(CORE, -1), -HALF, HALF, hole=(x0 - 0.12, x1 + 0.12, y0 - 0.12, y1 + 0.12))
     build.framing(HALF, (-HALF, -0.64, 0.64, HALF))
-    edge, out = 0.008, -DEEP - 0.01
-    build.oak((x0 - 0.13, y0 - 0.13, out - 0.03), (x1 + 0.13, y0 + edge, -CORE + 0.05), 0.1)
-    build.oak((x0 - 0.13, y1 - edge, out), (x1 + 0.13, y1 + 0.13, -CORE + 0.05))
-    for way in (-1, 1):
-        a, b = sorted((way * (x1 - edge), way * (x1 + 0.13)))
-        build.oak((a, y0 + edge + 0.004, out + 0.005), (b, y1 - edge - 0.004, -CORE + 0.05))
-    build.made.box((x0 - 0.01, y0, -0.3), (x1 + 0.01, y1, -0.27), DARK, R.FRAME, 0.0, 0.004)
-    build.oak((-0.025, y0, -0.36), (0.025, y1, -0.3))
-    build.oak((x0, (y0 + y1) / 2 - 0.02, -0.355), (x1, (y0 + y1) / 2 + 0.02, -0.305))
+    build.window_frame()
     return build
 
 

@@ -33566,6 +33566,23 @@
 			]
 		},
 		{
+			"id": "house-parts-town-finish",
+			"name": "Finishes of single houses in Bree and Fornost: painted plaster and boards, stalls, log posts, wool, hangings, mahogany, soot, silver and marble",
+			"author": "modelled by the project with tools/house_lab/town_finish_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0)",
+			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+			"license": "CC0 1.0",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/town_finish",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"72 pieces, 48,314 triangles, 74 to 1,700 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish."
+			]
+		},
+		{
 			"id": "house-parts-fornost-walls",
 			"name": "Inside walls of Fornost: pale coursed ashlar, half wall, mended wall, barred window, worn and broken walls, corner, square doorway",
 			"author": "modelled by the project with tools/house_lab/fornost_wall_parts.py",

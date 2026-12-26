@@ -91,6 +91,12 @@
    "shape": "arch",
    "width": 0.82
   },
+  "house_parts/rivendell_look/leaf-column": {
+   "depth": 0.64,
+   "height": 4.6,
+   "shape": "square",
+   "width": 0.64
+  },
   "house_parts/tharbad/south-gate-leaf-left": {
    "depth": 0.3,
    "height": 3.34,
@@ -324,6 +330,108 @@
   "house_parts/tharbad/street-gate": {
    "depth": 0.5,
    "height": 3.0,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/blue-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/blue-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/drape-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/gapped-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/green-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/green-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/grimy-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/hedge-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/log-post-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/mahogany-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/ochre-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/silver-stone-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/sooty-brick-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/stall-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/wool-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/yellow-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/yellow-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
    "shape": "square",
    "width": 2.0
   },

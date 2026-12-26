@@ -278,9 +278,9 @@
 			"room": "map:119654",
 			"frame": "space:fornost-erain",
 			"fields": {
-				"wall_kit": "fornost_blind"
+				"wall_kit": "finish_silver_stone"
 			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Arvedui's Memoir Chamber, \"made of solid stone\"; its curved white marble end and silver trim are not drawn. Undo: drop this line (spec fornost-house-walls)."
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Arvedui's Memoir Chamber, \"made of solid stone\", \"A fine silver has been placed along the top and bottom of the walls as trim\", \"beautiful white marble\", \"two argent pillars\": marble and silver stand at its corners, the curve is not drawn. Undo: drop this line (spec fornost-house-walls)."
 		},
 		{
 			"room": "map:3892",
@@ -318,9 +318,25 @@
 			"room": "map:3859",
 			"frame": "space:fornost-erain",
 			"fields": {
+				"wall_kit": "finish_gapped_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Gordun's Animal Market, \"several of the planks making up the walls are missing\": dark gaps, not open to the street. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3903",
+			"frame": "space:fornost-erain",
+			"fields": {
 				"wall_kit": "bree_board_blind"
 			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Gordun's Animal Market, \"this large, high barn\", \"several of the planks making up the walls are missing\": plank walls (the set modelled for Bree); the missing planks are not drawn. Undo: drop this line (spec fornost-house-walls)."
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Guardhouse, \"a small cabin which serves as shelter for the soldiers posted at the gate\": plank walls. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3855",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "old_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Under the Wall, between the Gates, \"a cobblestone passage under the outer wall\": the stone of the gate towers beside it (3863). Undo: drop this line (spec fornost-house-walls)."
 		}
 	]
 }

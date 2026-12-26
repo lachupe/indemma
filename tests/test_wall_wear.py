@@ -357,7 +357,7 @@ class TheTownKits(unittest.TestCase):
     def test_the_bree_kits_hang_their_own_pair_of_leaves_in_their_own_doorway(self):
         with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
             measured = json.load(handle)
-        for kit in [kit for kit in wall_kits.kits() if kit.startswith("bree_")]:
+        for kit in [kit for kit in wall_kits.kits() if kit.startswith(("bree_", "finish_"))]:
             row = wall_kits.kits()[kit]
             opening = measured["openings"][wall_kits.kit_file(row["files"]["gate"])]
             leaf = measured["leaves"][wall_kits.kit_file(row["own_leaf"]["file"])]
@@ -378,6 +378,13 @@ class TheTownKits(unittest.TestCase):
             self.assertNotIn(ruined["files"][piece], smooth["files"].values(), piece)
         self.assertGreater(ruined["detail_share"], 0)
         self.assertGreater(kits["fornost_mended"]["detail_share"], 0)
+
+    def test_a_finish_of_the_inside_stands_behind_an_outside_of_its_own(self):
+        kits = wall_kits.kits()
+        for kit in [kit for kit in kits if kit.startswith("finish_") and kit.endswith("_inside")]:
+            outer = kit.removesuffix("_inside")
+            self.assertEqual(wall_kits.inside_kit(outer), kit)
+            self.assertNotEqual(kits[outer]["files"]["wall"], kits[kit]["files"]["wall"])
 
     def test_only_the_bree_kit_with_windows_shows_a_window(self):
         self.assertEqual([kit for kit in wall_kits.kits() if kit.startswith("bree_") and wall_kits.windowed(kit)], ["bree_house", "bree_board", "bree_stone", "bree_brick"])
