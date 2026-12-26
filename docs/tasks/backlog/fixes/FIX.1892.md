@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"test": "red before the cure, green after"}
 topic_plan: "self"
 fast_check: "rule test of the changed decision"
 deep_check: "map test over the whole shell and landing gate"
+implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "claude/fix-1892-1891-built-caves-722747"
+worktree: "fix-1892-1891-built-caves-722747"
+assignment: {"session": "5a37ae5c-e9ce-455b-ba0c-782d3949316e", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1892-1891-built-caves-722747", "branch": "claude/fix-1892-1891-built-caves-722747", "started": "2026-12-26T13:01:29Z"}
 ---
 
 # FIX.1892 — Five cave ways end in lit rock flush at the side: a built room far above or below shuts them by its footprint
