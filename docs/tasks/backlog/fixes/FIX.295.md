@@ -131,3 +131,7 @@ Cause: planes_faces.carve_and_fill measured each channel from the straight line 
 - source: storage/topics/bugfixing-1224b/review-independent-295.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): natural shores with a pale rim at 6757, 16465, 16466, 7006, 104366. NOT reached at 110836 (the pool west of the room ends in a straight edge, the falls south drop from a straight lip), 110843, 15142, 14680, 11916 and 17243 (square pool corners), 104365 (straight island edges). Stays open.
