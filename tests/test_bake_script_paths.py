@@ -47,7 +47,7 @@ def joined_scripts(path):
                 pass
     found = []
     for node in ast.walk(tree):
-        chain = (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "join") or \
+        chain = (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "join" and not isinstance(node.func.value, ast.Constant)) or \
                 (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div))
         if not chain:
             continue
