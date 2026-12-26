@@ -151,6 +151,24 @@ class UnderRoom(unittest.TestCase):
         self.assertTrue(np.all(land.kind[mask(land, rows["3"])] == fl.ROCK))
 
 
+class WalkedRoof(unittest.TestCase):
+    """Rule: a room walked on a house's roof, or falling off it (data/house_kit/roof_walks.json), stands on the house, never on earth: the land
+    under it is the ground round the house (FIX.1774, Tharbad: earth stood 13.8 high under the tower roof's falls)."""
+
+    def test_no_earth_stands_under_a_walked_roof(self):
+        rows = {"1": row(0, 0, 0), "2": row(3, 0, 3)}
+        with mock.patch("bake.room_rules.side_records.split_way.walked_roofs", return_value=frozenset({"2"})):
+            land = fl.make_all({"frames": {"space:town": {"rooms": rows}}}, {}, ways={})["space:town"]
+        self.assertLess(float(land.height.max()), 0.5 * LH, "earth stands under the roof")
+        self.assertTrue(np.all(land.kind[mask(land, rows["2"])] == fl.OPEN), "the roof is laid as a room of the land")
+
+    def test_higher_ground_that_is_no_roof_stands_at_its_floor(self):
+        rows = {"1": row(0, 0, 0), "2": row(3, 0, 3)}
+        with mock.patch("bake.room_rules.side_records.split_way.walked_roofs", return_value=frozenset()):
+            land = fl.make_all({"frames": {"space:town": {"rooms": rows}}}, {}, ways={})["space:town"]
+        self.assertAlmostEqual(float(land.height[mask(land, rows["2"])].min()), 3 * LH, places=2)
+
+
 class ShellFrame(unittest.TestCase):
     """A frame the cave shell draws (FIX.640/641): its land is only round its rooms under the open sky and past its mouths."""
 
