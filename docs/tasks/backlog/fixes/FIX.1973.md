@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1556"]
-owner: "unassigned"
+owner: "people-menu"
 request_id: "916560af4ec1b298ccdd4e64bf9e8d66"
 requested_at: "2026-12-26T22:11:31Z"
 verification: {"test": "smoke test"}
 topic_plan: "self"
 fast_check: "rented smoke tests"
 deep_check: "review and landing gate"
+implementers: ["64208652-83f0-4452-8229-dd427c229837", "people-menu"]
+stage: "in-progress"
+branch: "claude/feat-people-menu-1545-1547-1555-1556-caf994"
+worktree: "feat-people-menu-1545-1547-1555-1556-caf994"
+assignment: {"session": "64208652-83f0-4452-8229-dd427c229837", "name": "people-menu", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-people-menu-1545-1547-1555-1556-caf994", "branch": "claude/feat-people-menu-1545-1547-1555-1556-caf994", "started": "2026-12-26T23:00:39Z"}
 ---
 
 # FIX.1973 — Do this "mark as friend" and "do not anger" even work?
