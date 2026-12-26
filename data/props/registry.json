@@ -2217,6 +2217,9 @@
    "decision": "reread",
    "why": "catch-all kind: a heap of what, the reread re-kinds it"
   },
+  "hall_hearth": {"decision": "draw", "kind": "hall_hearth", "builder": "props", "words_fill": false},
+  "torch_pillar": {"decision": "draw", "kind": "torch_pillar", "builder": "props", "words_fill": false},
+  "sleeping_platform": {"decision": "draw", "kind": "sleeping_platform", "builder": "props", "words_fill": false},
   "hearth": {
    "decision": "draw",
    "kind": "hearth",

@@ -33830,6 +33830,23 @@
 			]
 		},
 		{
+			"id": "house-parts-beorn-farm",
+			"name": "Beorn's farm scenery and furniture: barn, byre, shed, straw skep, hearth, torch pillar and sleeping platform, each with a near, a middle and a far model",
+			"author": "modelled by the project with tools/house_lab/beorn_farm.py, beorn_yard.py and beorn_interior.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/beorn_farm",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Geometry and original vertex colours baked into an embedded palette texture shared by all three levels of each model (tools/house_lab/beorn_paint.py). The outbuilding wall trunks are 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm; python3 -m tools.house_lab.beorn_yard; python3 -m tools.house_lab.beorn_interior. The stable and granary use the existing log-house kit as actual room crowns, generated with python3 -m tools.house_lab.beorn_outbuildings."
+			]
+		},
+		{
 			"id": "house-parts-tharbad",
 			"name": "The cut stone walls and towers of Tharbad",
 			"author": "modelled by the project with tools/house_lab/city_stone.py and tools/house_lab/city_towers.py",

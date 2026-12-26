@@ -45,6 +45,7 @@ func run() -> void:
 		return
 	check_schema(pieces)
 	check_resolver()
+	check_lit_exact()
 	check_on_the_rock()
 	var lines: Array[Dictionary] = lines_of(pieces)
 	for terrain: String in ["CAVERN", "INDOORS"]:
@@ -102,6 +103,46 @@ func check_resolver() -> void:
 	var floor: Dictionary = PropAnchor.resolve({"anchor": "floor", "at": [1.5, 4.5], "facing": 270})
 	check(near.call(floor["position"], PropSlots.pinned_slot([1.5, 4.5])["position"]) and is_equal_approx(float(floor["yaw"]), Compass.yaw_of(270.0))
 		and not bool(floor["hung"]), "a floor item's `at` is a pinned `at`, its facing a compass bearing")
+
+func check_lit_exact() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	var group := Node3D.new()
+	group.name = "Props"
+	view.add_child(group)
+	for names: Array in [["hall_hearth", "beorn_hearth"], ["torch_pillar", "beorn_pillar"]]:
+		var kind: String = names[0]
+		var piece: String = names[1]
+		var line: Dictionary = {"prop": kind, "pieces": [piece], "anchor": "floor", "at": [2.4, 4.48], "facing": 0.0,
+			"height": NatureKit.height_of(piece), "tint": "none", "evidence": "test", "id": kind, "origin": "hand", "authored": true}
+		var holder: Node3D = MapProps.lay_exact(group, null, null, null, line)
+		check(holder != null, "%s draws a hand model" % kind)
+		if holder == null:
+			continue
+		var box: AABB = MapProps.extent_of(holder)
+		var want := Vector3(NatureKit.width_of(piece), NatureKit.height_of(piece), NatureKit.depth_of(piece))
+		check((holder.scale * box.size).distance_to(want) < 0.02 and absf(box.position.y) < 0.001,
+			"%s fits to the model's dimensions, even with a flame" % kind)
+		var fires: Array[Node] = holder.find_children("*", "FireView", true, false)
+		var lights: Array[Node] = holder.find_children("*", "OmniLight3D", true, false)
+		check(fires.size() == 1 and lights.size() == 1, "%s has one flame and one lamp" % kind)
+		if fires.size() == 1 and lights.size() == 1:
+			var fire := fires[0] as FireView
+			var lamp := lights[0] as OmniLight3D
+			var anchor: Vector3 = NatureMeshes.relative_transform(fire, holder).origin
+			check(fire.has_meta(PropLights.SOURCE_POINT) and absf((lamp.position - anchor).length() - 0.12) < 0.001 and float(lamp.get_meta("energy", 0.0)) > 0.0,
+				"%s lamp follows the model's flame and carries energy" % kind)
+	view.scale = Vector3(1.0, 1.0, 0.625)
+	LocalSpaceRoot.unstretch_by(view, Vector2(1.0, 0.625))
+	for node: Node in group.get_children():
+		var holder := node as Node3D
+		var pieces: Array = holder.get_meta("pieces", [])
+		var name: String = str(pieces[0])
+		var box: AABB = view.transform * holder.transform * MapProps.extent_of(holder)
+		var want := Vector3(NatureKit.width_of(name), NatureKit.height_of(name), NatureKit.depth_of(name))
+		check(box.size.distance_to(want) < 0.02 and absf((view.transform * holder.position).z + 2.8) < 0.001,
+			"%s retains its size and its normalized hand position in a short room" % name)
+	view.free()
 
 func round_cave(radius: float) -> CaveRoomField:
 	var field := CaveRoomField.new()

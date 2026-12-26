@@ -1790,6 +1790,9 @@
 				}
 			}
 		},
+		"hall_hearth": {"place": "edge", "footprint": 1.5, "max": 1, "pieces": [{"piece": "beorn_hearth"}], "length": 3.0},
+		"torch_pillar": {"place": "edge", "footprint": 0.32, "max": 8, "pieces": [{"piece": "beorn_pillar"}]},
+		"sleeping_platform": {"place": "edge", "footprint": 1.5, "max": 2, "pieces": [{"piece": "beorn_sleeping_platform"}], "length": 9.3},
 		"hearth": {
 			"_comment": "Drawn by the Meshy kit singles-2026-10-07b (data/props/meshy_kits/singles-2026-10-07b.json): the stone hearth in place of the built surround, as tall (1.6) and as wide (1.9) as it and its back where the built one's is; the built fire (RoomObjectView.build_hearth_fire(): log, embers, flame) stands at half size on the floor of its firebox, which at this size is 0.61 wide and 0.48 high, 0.156 over the floor",
 			"place": "wall",

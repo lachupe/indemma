@@ -18701,6 +18701,30 @@
    "state": "open"
   },
   {
+   "id": "house.authored_room_crown",
+   "sees": "the fitted Beorn stable and granary stand on their actual room rectangles as one roof and one set of side owners, with the log exterior frames and the upper crown authored as a plan; the granary's west frame carries the short painted shut door and takes its real doorway only when the covered way is found",
+   "stage": "authored art and runtime",
+   "owner": "tools/house_lab/beorn_outbuildings.py:crown",
+   "record": "data/house_kit/beorn_crowns.json crowns; data/house_kit/plot_houses.json own_plans marks the farmstead's two roofed rooms as authored",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd:wall_plans",
+    "src/runtime/map/building_index.gd",
+    "src/runtime/houses/house_ways.gd",
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_beorn_farm.py",
+    "tests/test_beorn_yard.py",
+    "tests/plot_house_smoke.gd",
+    "tests/gem_stand_smoke.gd"
+   ],
+   "drawn_check": "tests/gem_stand_smoke.gd (_beorn_granary checks the covered and revealed exterior wall faces); tests/test_beorn_farm.py checks the fitted room rectangles, the real side line and the two crown bounds against the rest of the farm",
+   "ticket": "FEAT.633",
+   "state": "open"
+  },
+  {
    "id": "room.late_plan",
    "sees": "a room the window draws stands even when its plan does not come: once the plans' worker has run a batch PLAN_STALL_MSEC without an answer, the window's waking rooms are finished on the main thread, one a frame (FIX.62); the plans run high priority within the queues' share of the pool (Workers.queued_most(), FIX.1196), so only that share held busy stalls them",
    "stage": "runtime",

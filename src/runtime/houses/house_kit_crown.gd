@@ -2,6 +2,7 @@ class_name HouseKitCrown
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
+const ROOM_CROWNS_PATH: String = "res://data/house_kit/beorn_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
@@ -78,6 +79,7 @@ static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json")))
 		if not plan.is_empty():
 			plans[rooms[0]] = plan
+	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_CROWNS_PATH)), "crowns"), true)
 	return plans
 
 
@@ -155,9 +157,9 @@ static func outer_row(key: String) -> Dictionary:
 	return {}
 
 
-static func portal_plan(space_id: String, way: String = "") -> Dictionary:
+static func portal_plan(space_id: String, way: String = "", whole: bool = true) -> Dictionary:
 	var of_way := outer_row(space_id + "|" + way)
-	return of_way if not of_way.is_empty() else outer_row(space_id)
+	return outer_row(space_id) if whole and of_way.is_empty() else of_way
 
 
 static func gem_plan(space_id: String) -> Dictionary:
@@ -1289,6 +1291,13 @@ static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, si
 		var leaf := icon.add_piece(mesh, hung, material, "HouseKitDoor")
 		leaf.set_meta(HouseDoor.LEAF, part[3])
 		leaf.set_meta(HouseDoor.AXIS, part[4])
+		var way := TypedRead.arr(piece, "way")
+		if way.size() == 2:
+			leaf.set_meta(HouseDoor.OUT, part[5])
+			var adopted: Array[MeshInstance3D] = [leaf]
+			var catalogue := icon.catalogue_of()
+			if catalogue != null:
+				HouseDoor.adopt_leaves(catalogue, icon, str(way[0]), str(way[1]), icon.drop_piece, adopted)
 
 
 static func leaf_count(kind: String, piece: Dictionary, width: float) -> int:
@@ -1507,9 +1516,10 @@ static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
 
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
-	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")])
+	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")], icon.kind != PortalIcon.WAYMARK)
 	if src.is_empty():
 		return false
+	src = shut_bays(icon.catalogue_of(), src)
 	if src.has("way") and icon.catalogue_of() != null:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
 		if not portal_fits(src, row, space_id, icon.catalogue_of()):
