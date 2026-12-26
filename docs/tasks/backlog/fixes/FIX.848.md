@@ -5,13 +5,9 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/848-steep-ways-1225"
-worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/848-steep-ways-1225", "started": "2026-12-25T13:03:07Z"}
 ---
 
 # FIX.848 — A steep way whose notch could only cut through a room's floor stays steep: give it a ramp or move the way
