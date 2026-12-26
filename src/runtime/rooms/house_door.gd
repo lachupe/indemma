@@ -27,7 +27,7 @@ static func known_face(catalogue: MapCatalogue, room: String, direction: String)
 static func house_on(layout: MapLayout, id: String) -> bool:
 	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id) or SpaceRead.house_model(layout, layout.space_of(id))
 
-static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+static func in_whole_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
 	if catalogue == null or catalogue.layout == null:
 		return false
 	var layout := catalogue.layout
@@ -77,7 +77,7 @@ static func laid_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String
 	return pieces.wall_spans(pieces.wall_layout(edge)) if course.is_empty() else TypedRead.arr(course, "spans")
 
 static func walled_up(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
-	return catalogue != null and catalogue.side_concealed(row) and in_house_wall(catalogue, row, room)
+	return catalogue != null and catalogue.side_concealed(row) and in_whole_wall(catalogue, row, room)
 
 static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, side: String) -> Transform3D:
 	var opening := outside * WayObject.window_transform(face)

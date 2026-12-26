@@ -209,12 +209,17 @@ func tile_of(map: MapCatalogue) -> Node3D:
 func halved(map: MapCatalogue) -> bool:
 	return names_drawn(map).any(func(named: String) -> bool: return named.contains("wall_half"))
 
+func gated(map: MapCatalogue) -> bool:
+	return names_drawn(map).any(func(named: String) -> bool: return named.contains("gate"))
+
 func shows_way(map: MapCatalogue, open: bool, said: String) -> void:
+	check_eq(gated(map), open, said + ": the doorway piece %s" % ("is drawn" if open else "is not drawn"))
 	check_eq(halved(map), open, said + ": the wall %s" % ("has its doorway" if open else "is whole"))
 	for f: String in ["a", "b"]:
 		var way := hung(map, f)
 		check_eq(way.shown == WayObject.WALLED, not open, "%s, face %s: %s" % [said, f, way.shown])
 		check(open or bare(way), "%s, face %s: no frame, leaf, cover or label" % [said, f])
+		check(not open or way.shown != WayObject.COVER, "%s, face %s: the doorway is not filled with rock" % [said, f])
 		way.get_parent().free()
 
 func states_under_a_roof() -> void:
@@ -284,6 +289,23 @@ func other_walls_keep_their_cover() -> void:
 	check_eq(way.shown, WayObject.COVER, "and the cover in it")
 	way.get_parent().free()
 
+func own_cover_in_a_kit_doorway() -> void:
+	var map := elven_town("covered", "")
+	((BakedEdges.of(map).bake_pieces as SidePieces).entrances[DOOR_EDGE] as Array)[4] = {"frame": "kit_doorway"}
+	var said := "our own cover in the kit's doorway, the far face open"
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, false)
+	shows_way(map, true, said + ", Discovery off")
+	policy.configure(map, {}, true)
+	shows_way(map, false, said + ", nothing known")
+	policy.visit("home")
+	shows_way(map, false, said + ", only its own room visited")
+	policy.visit("lane")
+	shows_way(map, true, said + ", the open room visited")
+	policy.configure(map, {}, true)
+	policy.learn("home", "north")
+	shows_way(map, true, said + ", found")
+
 func told_from_another_tile() -> void:
 	var map := elven_town("covered", "")
 	roofed(map, "home")
@@ -316,6 +338,7 @@ func run() -> void:
 	named_by_one_room()
 	ground_room_under_its_upper_room()
 	other_walls_keep_their_cover()
+	own_cover_in_a_kit_doorway()
 	told_from_another_tile()
 	JsonFile.forget()
 	print("closed_bays_smoke: %s" % ("FAILED" if failed else "ok"))

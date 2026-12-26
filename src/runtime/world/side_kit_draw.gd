@@ -1326,7 +1326,7 @@ static func hidden_ways(catalogue: MapCatalogue, edge: String) -> Array[Dictiona
 		if side < 0:
 			continue
 		var row := own if not own.is_empty() else WayRecords.side_row(catalogue, id, Grid.SIDES[side])
-		if DiscoveryPolicy.row_conceals(row) and HouseDoor.in_house_wall(catalogue, row, id):
+		if DiscoveryPolicy.row_conceals(row) and HouseDoor.in_whole_wall(catalogue, row, id):
 			ways.append(row)
 	return ways
 

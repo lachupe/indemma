@@ -127,7 +127,7 @@ class Switch extends Node:
 		update()
 
 	func update() -> void:
-		var hidden: bool = policy.face_hidden(way_row, func() -> bool: return HouseDoor.in_house_wall(catalogue, way_row, room))
+		var hidden: bool = policy.face_hidden(way_row, func() -> bool: return HouseDoor.in_whole_wall(catalogue, way_row, room))
 		panel.visible = hidden
 		leaves.visible = not hidden
 
