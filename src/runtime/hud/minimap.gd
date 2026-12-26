@@ -1553,6 +1553,12 @@ func places() -> Array[Dictionary]:
 func space_shown(id: StringName) -> bool:
 	return source != null and source.space_shown(id, show_all)
 
+## The part of the map the minimap shows, in cells, and two more all round: a line is drawn until it is a cell outside.
+func cells_in_sight() -> Rect2:
+	var middle: Vector2 = focus()
+	var half: Vector2 = size * 0.5 / cell_size()
+	return Rect2(middle - half, half * 2.0).grow(2.0)
+
 func names_in_sight() -> Array[Dictionary]:
 	var written: Array[Dictionary] = []
 	if not in_sight():
@@ -1571,7 +1577,7 @@ func names_in_sight() -> Array[Dictionary]:
 	var measure: Callable = func(text: String, style: StringName) -> Vector2:
 		var letter: int = name_type(style)
 		return Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, letter).x, letter * 1.2)
-	for entry: Dictionary in PlaceLabels.choose(places(), source.cell(centre).z, PlaceLabels.visible_tiers(&"minimap", step),
+	for entry: Dictionary in PlaceLabels.choose(source.places_near(key[3], cells_in_sight()), key[3], PlaceLabels.visible_tiers(&"minimap", step),
 			shows, space_shown, project, frame, measure, taken):
 		written.append({"text": entry["text"], "box": entry["box"], "style": entry["style"]})
 	_written = written
@@ -1613,7 +1619,7 @@ func marks_in_sight(taken: Array[Rect2] = []) -> Array[Dictionary]:
 	var boxes: Array[Rect2] = taken.duplicate()
 	for entry: Dictionary in names_in_sight():
 		boxes.append(entry["box"])
-	for mark: Dictionary in source.marks(level):
+	for mark: Dictionary in source.marks_near(level, cells_in_sight()):
 		var at: Vector2 = mark["at"]
 		var to: Vector2 = mark["to"]
 		var here: Vector2 = size * 0.5 + Vector2(at.x - middle.x, middle.y - at.y) * step

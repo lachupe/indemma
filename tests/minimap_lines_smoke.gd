@@ -118,11 +118,36 @@ func run() -> void:
 	check(normal_view.line_colour == token, "the normal view's exit lines take the same token")
 	normal_view.free()
 	marks_checks(map, minimap)
+	near_checks()
 	minimap.queue_free()
 	await settle(2)
 	if not failed:
 		print("PASS: minimap lines: long jumps, one-way arrowheads, stubs, Discovery; the mapper's marks read and written")
 	end_test(1 if failed else 0)
+
+## A step asks only for the marks and names near it (PERF.249): what touches the window is there, in the list's own order, on
+## its own level, a long line by its middle too; what is far away is not looked at.
+func near_checks() -> void:
+	var map := MapCatalogue.new()
+	for index: int in 400:
+		var at := Vector3(float(index % 20) * 37.0 - 370.0, float(index / 20) * 29.0 - 290.0, float(index % 2))
+		map.markers.append({"type": "TEXT", "class": "RIVER", "text": str(index), "at": at})
+	map.markers.append({"type": "LINE", "class": "ROAD", "text": "long", "at": Vector3(-200.0, 3.0, 0.0), "to": Vector3(200.0, 3.0, 0.0)})
+	var source := MinimapSource.new(map)
+	for area: Rect2 in [Rect2(-12.0, -9.0, 24.0, 18.0), Rect2(-200.0, -100.0, 90.0, 160.0), Rect2(900.0, 900.0, 10.0, 10.0)]:
+		for level: int in [0, 1, 7]:
+			var near: Array[Dictionary] = source.marks_near(level, area)
+			var all: Array[Dictionary] = source.marks(level)
+			var due: Array = all.filter(func(mark: Dictionary) -> bool:
+				return area.intersects(Rect2(mark["at"], Vector2.ZERO).expand(mark["to"]).grow(0.001)))
+			var order: Array = near.map(func(mark: Dictionary) -> int: return all.find(mark))
+			var sorted: Array = order.duplicate()
+			sorted.sort()
+			check(due.all(func(mark: Dictionary) -> bool: return mark in near) and order == sorted,
+				"every mark that touches %s on level %d, in the list's order: %d due, %d near" % [area, level, due.size(), near.size()])
+	var here: Array[Dictionary] = source.marks_near(0, Rect2(-12.0, -9.0, 24.0, 18.0))
+	check(here.size() < 12 and here.any(func(mark: Dictionary) -> bool: return mark["text"] == "long"),
+		"a window holds a few of the 401 marks, the long line across it among them: %d" % here.size())
 
 func marker_reading() -> void:
 	var path: String = test_path("minimap_marks")
