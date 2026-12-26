@@ -500,6 +500,8 @@ func snapshot() -> Dictionary:
 		row["elapsed_ms"] = now - TypedRead.int_of(row, "t0_ms", 0) if row["state"] == "running" else TypedRead.int_of(row, "ms", 0)
 		row["live"] = str(_live.get(stage["id"], ""))
 		row["typical_ms"] = TypedRead.int_of(_typical, stage["id"], TypedRead.int_of(DEFAULT_MS, stage["id"], 1000))
+		if stage["id"] == "graphics" and row["state"] == "running":
+			row["cold_frames"] = _warm_cold
 		stages.append(row)
 	var shot: Dictionary = {"run": _run, "active": _active, "elapsed_ms": now if not _settled else _settled_ms,
 		"loaded": _loaded, "loaded_ms": _loaded_ms, "settled": _settled, "settled_ms": _settled_ms, "error": _error,
@@ -584,6 +586,8 @@ static func remaining_ms(shot: Dictionary) -> int:
 			var elapsed: int = TypedRead.int_of(row, "elapsed_ms", 0)
 			if id == "graphics" and done == 0 and (total > 0 or TypedRead.flag(row, "cold_frames", false) or elapsed >= SLOW_MS):
 				return -1
+			if total > 0 and done >= total:
+				continue
 			if done > 0 and total > done and elapsed >= 500:
 				total_left += int(round(float(elapsed) * float(total - done) / float(done)))
 			elif typical > 0:

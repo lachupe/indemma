@@ -122,6 +122,8 @@ func build_details() -> void:
 	column.add_child(HudStyle.window_head(HudStyle.text("Start-up"), toggle_details))
 	var wrap: float = DETAILS_WIDTH - 2.0 * HudStyle.WINDOW_MARGIN - 14.0
 	summary.name = "Summary"
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary.custom_minimum_size.x = wrap
 	column.add_child(summary)
 	why.name = "Why"
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -141,6 +143,7 @@ func build_details() -> void:
 			if stage["part"] == part and str(stage["id"]) != StartupMonitor.RENDERER:
 				add_row(steps, stage, wrap)
 	renderer_footer.name = "RendererFooter"
+	renderer_footer.mouse_filter = Control.MOUSE_FILTER_PASS
 	renderer_footer.visible = false
 	column.add_child(renderer_footer)
 	add_child(details)
@@ -370,6 +373,8 @@ static func row_state_text(step: Dictionary) -> String:
 			var left_ms: int = int(round(float(elapsed) * float(total - done) / float(done)))
 			text += " · ~%d s" % maxi(1, int(ceil(float(left_ms) / 1000.0)))
 		return text
+	if done > 0:
+		return "%s · %.1f s" % [StartupMonitor.grouped(done), float(elapsed) / 1000.0]
 	return "%.1f s" % (float(elapsed) / 1000.0)
 
 static func bar_words(shot: Dictionary, id: String) -> String:
