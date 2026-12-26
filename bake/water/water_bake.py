@@ -51,6 +51,7 @@ from bake.shared.surface_resume import value_bytes
 from bake.mountain.field import value_noise as mountain_noise
 from bake.water import water_verdict
 from bake.water import water_ends
+from bake.water import bank_backs
 from bake.water import fall_beds
 from bake.water import dock_water
 from bake.land import valleys
@@ -677,8 +678,10 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         final[j0:j1, i0:i1] = lab
         fine[j0:j1, i0:i1] = land
     out["banked"] = sorted(banked, key=lambda rs: (int(rs[0]), rs[1]))
-    say("  water: %d closed sides, %d banked, %d water points taken back, %d bank points raised, %d lip points" % (
-        out["sides"], len(banked), out["cut"], out["raised"], out["lip"]))
+    out["backs"] = bank_backs.raise_backs(fine, box, plates, dict(doc, closed_sides=out["closed"], open_corners=out["open_corners"]), levels,
+                                          stands, bank_backs.exit_sides(inputs["map"]), final > 0, held)
+    say("  water: %d closed sides, %d banked, %d water points taken back, %d bank points raised, %d lip points, %d behind the banks" % (
+        out["sides"], len(banked), out["cut"], out["raised"], out["lip"], out["backs"]["points"]))
     return out
 
 
