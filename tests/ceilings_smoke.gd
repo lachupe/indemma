@@ -750,6 +750,7 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var store: TileStore = TileStore.of(catalogue)
 	var sides: int = 0
 	var bare: Array[String] = []
+	var behind: Array[String] = []
 	for id: Variant in store.seams:
 		if not catalogue.room_table.has(str(id)):
 			continue
@@ -771,6 +772,7 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				var toward: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[side]).round()
 				var faces: int = 0
 				var rock: bool = true
+				var front: float = INF
 				for surface: int in range(closing.mesh.get_surface_count()):
 					var look := closing.get_active_material(surface) as ShaderMaterial
 					var points: PackedVector3Array = closing.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
@@ -779,13 +781,34 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 						if facing.dot(toward) >= 0.0 or points[i].dot(toward) < Grid.SIZE / 2.0 - 0.35:
 							continue
 						faces += 1
+						front = minf(front, points[i].dot(toward))
 						rock = rock and look != null and look.shader == RockMass.SHELL_SHADER
 				sides += 1
+				if faces > 0 and lip_of(built.mesh, toward, bottom) >= front:
+					behind.append("%s %d" % [id, side])
 				if faces == 0 or not rock:
 					bare.append("%s %d" % [id, side])
 		built.free()
 	print("Seams seen from a cave shell: %d" % sides)
 	check(sides > 0 and bare.is_empty(), "From a cave every seam over a room shows the shell's rock (%d of %d do not): %s" % [bare.size(), sides, bare.slice(0, 8)])
+	check(behind.is_empty(), "No ceiling stands in front of that rock towards the cave (%d of %d seams): %s" % [behind.size(), sides, behind.slice(0, 8)])
+
+func lip_of(mesh: Mesh, toward: Vector3, above: float) -> float:
+	var reach: float = -INF
+	for surface: int in range(mesh.get_surface_count() if mesh != null else 0):
+		var arrays: Array = mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		for i: int in range(0, order.size(), 3):
+			var a: Vector3 = points[order[i]]
+			var b: Vector3 = points[order[i + 1]]
+			var c: Vector3 = points[order[i + 2]]
+			if (b - a).cross(c - a).normalized().dot(toward) > -0.7 or maxf(a.y, maxf(b.y, c.y)) <= above + 0.05:
+				continue
+			var near: float = maxf(a.dot(toward), maxf(b.dot(toward), c.dot(toward)))
+			if near > Grid.SIZE / 2.0 - 0.1:
+				reach = maxf(reach, near)
+	return reach
 
 func buildings_and_neighbours() -> void:
 	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.VAULT, false) == RoomCeiling.VAULT,
