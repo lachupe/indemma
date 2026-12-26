@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-26 — Wet dirt roads show separate puddles instead of a net of thin blue-grey veins.
+
 ## 2026-12-26 — A failed embedded connection stops sending commands and reports the original error once.
 
 ## 2026-12-26 — Lines typed while the embedded connection opens now reach MUME once, in order.
@@ -295,5 +297,3 @@ A lost armour, shield or sanctuary rings, and the cure spells, silence, colour s
 ## 2026-12-25 — The elven archways of Crab Lane and Rivendell now sit in the cities' own walls.
 
 ## 2026-12-25 — Elven thrones are drawn as the elven chair; Purgatory and The Black Throne have black marble thrones.
-
-## 2026-12-25 — A throne in a room's words is now drawn as a throne fitting its people, no longer as a plain chair with a banner pole.
