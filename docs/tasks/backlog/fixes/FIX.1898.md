@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a roofed room with only an unfound hidden way out is lit as without it"}
+topic_plan: "self"
+fast_check: "map lighting smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1898 — A roofed room's light counts a hidden, unfound way to open sky as a view outside
