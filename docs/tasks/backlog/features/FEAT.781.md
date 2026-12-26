@@ -12,10 +12,10 @@ fast_check: "tests/top_strip_smoke.gd"
 deep_check: "tests/hud_corners_smoke.gd"
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "4bcefcf46264", "verdict": "land", "check": ["top_strip_smoke", "pk_switch_smoke", "hud_targets_smoke"], "source": "storage/small-fixes-1225/review-781.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/strip-icons-1225@4bcefcf462646e91d5bcb174d492360eefbdc029"
 worktree: "mume3d-strip-icons"
-stage_note: "re-merged with main after nl1515 conflict drop, reviewed LAND, gated"
+stage_note: "package nq0915"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-strip-icons", "branch": "feat/strip-icons-1225@4bcefcf462646e91d5bcb174d492360eefbdc029", "started": "2026-12-26T08:10:00Z"}
 ---
 
