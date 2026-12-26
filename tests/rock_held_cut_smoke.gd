@@ -6,6 +6,7 @@ const FOCUS := Vector3(0.0, 2.0, 0.0)
 const ASIDE := Vector3(-8.0, 2.0, 0.0)
 const PAPER := Color(1.0, 0.0, 1.0)
 const SEEN_AT_LEAST: int = 40
+const HELD_ON_THE_LINE: float = 0.75
 const HUNG: Dictionary = {"place": "wall", "pieces": [{"procedural": "torch"}]}
 const KINDS: Array[String] = ["torch", "lamp", "wall_lantern", "shackles", "vine", "cage", "hanging_roots", "cobweb", "cocoon"]
 const STANDING: Dictionary = {"place": "edge", "pieces": [{"procedural": "lamp"}]}
@@ -41,42 +42,43 @@ func run() -> void:
 	var cut: Node3D = prop(room, HUNG, Vector3(0.0, 0.0, 5.0))
 	var beside: Node3D = prop(room, HUNG, Vector3(6.0, 0.0, 5.0))
 	var standing: Node3D = prop(room, STANDING, Vector3(-1.6, 0.0, 5.0))
-	shell._regime = ViewRegime.THIRD
+	shell.regime = ViewRegime.THIRD
 	shell.clear_to(FOCUS)
 	await settle(40)
 	var drawn: Image = viewport.get_texture().get_image()
-	var radius: float = CaveShellDraw.third_cut(EYE.distance_to(FOCUS))
-	var iron := cut.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var twin := iron.material_override as ShaderMaterial
-	check(twin != null and twin.get_shader_parameter("cut_radius") is float and is_equal_approx(twin.get_shader_parameter("cut_radius"), radius),
-		"clear_to reaches the material of a prop held by the rock")
-	check(twin != null and twin.get_shader_parameter("cut_focus") is Vector3 and twin.get_shader_parameter("cut_focus") == FOCUS, "clear_to hands the held prop the look-at point")
 	check(seen(drawn, camera, cut) == 0, "a torch whose hold the rock is cut at is not drawn (%d pixels)" % seen(drawn, camera, cut))
 	check(seen(drawn, camera, beside) >= SEEN_AT_LEAST, "a torch beside the cut is drawn (%d pixels)" % seen(drawn, camera, beside))
 	check(seen(drawn, camera, standing) >= SEEN_AT_LEAST, "a lamp post standing on the floor stays (%d pixels)" % seen(drawn, camera, standing))
-	shell._regime = ViewRegime.MAP
-	var top: ShaderMaterial = shell.top_of("#808080")
+	shell.regime = ViewRegime.MAP
 	shell.clear_to(FOCUS)
 	await settle(10)
 	drawn = viewport.get_texture().get_image()
-	check(twin != null and is_equal_approx(twin.get_shader_parameter("cut_radius"), top.get_shader_parameter("cut_radius")),
-		"on the map a held prop is cut as wide as the cave top is")
 	check(seen(drawn, camera, cut) == 0, "on the map a torch whose hold the cave top is cut at is not drawn (%d pixels)" % seen(drawn, camera, cut))
 	shell.clear_to(ASIDE)
 	await settle(10)
 	drawn = viewport.get_texture().get_image()
 	check(seen(drawn, camera, cut) >= SEEN_AT_LEAST, "with the cut moved away the torch is drawn again (%d pixels)" % seen(drawn, camera, cut))
-	shell._regime = ViewRegime.THIRD
-	shell.clear_to(FOCUS)
+	for other: Node3D in [cut, beside, standing]:
+		other.visible = false
+	shell.regime = ViewRegime.THIRD
 	for kind: String in KINDS:
 		var holder := Node3D.new()
 		holder.set_meta("hung", true)
 		room.add_child(holder)
 		MapProps.dress(holder, PropNames.kind_row(kind), "", {"position": Vector3.ZERO, "yaw": 0.0}, room, false)
-		var deaf: PackedStringArray = deaf_to_the_cut(holder, radius)
-		check(deaf.is_empty(), "every material of a hung %s goes with the rock (%s)" % [kind, ", ".join(deaf)])
+		var extent: AABB = holder.get_meta("extent")
+		var top: Vector3 = extent.get_center()
+		top.y = extent.end.y
+		holder.position = EYE.lerp(FOCUS, HELD_ON_THE_LINE) - top
+		shell.clear_to(ASIDE)
+		await settle(10)
+		var there: int = painted(viewport.get_texture().get_image())
+		shell.clear_to(FOCUS)
+		await settle(10)
+		var left: int = painted(viewport.get_texture().get_image())
+		check(there > 0 and left == 0, "a hung %s goes whole with the rock (%d pixels beside the cut, %d in it)" % [kind, there, left])
+		holder.free()
 	var once: WeakRef = twin_of_a_freed_prop(room)
-	shell.clear_to(FOCUS)
 	check(once.get_ref() == null, "a freed prop's own material leaves no twin behind")
 	viewport.queue_free()
 	end_test(1 if failed else 0)
@@ -102,27 +104,6 @@ func twin_of_a_freed_prop(room: MapRoomView) -> WeakRef:
 	holder.free()
 	return made
 
-func deaf_to_the_cut(holder: Node3D, radius: float) -> PackedStringArray:
-	var deaf := PackedStringArray()
-	for node: Node in holder.find_children("*", "GeometryInstance3D", true, false):
-		var shape := node as GeometryInstance3D
-		var materials: Array[Material] = [shape.material_override]
-		var piece := shape as MeshInstance3D
-		if shape.material_override == null and piece != null and piece.mesh != null:
-			materials.clear()
-			for surface: int in range(piece.mesh.get_surface_count()):
-				materials.append(piece.get_active_material(surface))
-		for material: Material in materials:
-			var own := material as ShaderMaterial
-			if own != null and own.shader.resource_path.ends_with("stand_in.gdshader"):
-				continue
-			var reached: Variant = own.get_shader_parameter("cut_radius") if own != null else null
-			if not (reached is float and is_equal_approx(reached, radius)):
-				var standard := material as StandardMaterial3D
-				deaf.append("%s %s" % [shape.name, own.shader.resource_path.get_file() if own != null else (
-					"standard billboard=%d transparency=%d shading=%d" % [standard.billboard_mode, standard.transparency, standard.shading_mode] if standard != null else str(material))])
-	return deaf
-
 func seen(image: Image, camera: Camera3D, holder: Node3D) -> int:
 	var extent: AABB = holder.get_meta("extent")
 	var box := Rect2(camera.unproject_position(holder.to_global(extent.get_endpoint(0))), Vector2.ZERO)
@@ -131,7 +112,17 @@ func seen(image: Image, camera: Camera3D, holder: Node3D) -> int:
 	var found: int = 0
 	for x: int in range(maxi(0, int(box.position.x)), mini(image.get_width(), int(box.end.x) + 1)):
 		for y: int in range(maxi(0, int(box.position.y)), mini(image.get_height(), int(box.end.y) + 1)):
-			var pixel: Color = image.get_pixel(x, y)
-			if absf(pixel.r - PAPER.r) + absf(pixel.g - PAPER.g) + absf(pixel.b - PAPER.b) > 0.3:
+			if marked(image.get_pixel(x, y)):
 				found += 1
 	return found
+
+func painted(image: Image) -> int:
+	var found: int = 0
+	for x: int in range(image.get_width()):
+		for y: int in range(image.get_height()):
+			if marked(image.get_pixel(x, y)):
+				found += 1
+	return found
+
+func marked(pixel: Color) -> bool:
+	return absf(pixel.r - PAPER.r) + absf(pixel.g - PAPER.g) + absf(pixel.b - PAPER.b) > 0.3

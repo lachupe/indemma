@@ -10,7 +10,7 @@ var _holes_for: Array = []
 var _materials: Dictionary[String, Material] = {}
 var _tops: Dictionary[String, ShaderMaterial] = {}
 var _inside: bool = false
-var _regime: StringName = ViewRegime.MAP
+var regime: StringName = ViewRegime.MAP
 var _formations := CaveFormationDraw.new()
 var _secrets := CaveSecretDraw.new()
 var _cells := CaveShellCells.new()
@@ -35,8 +35,8 @@ func _init() -> void:
 
 func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
 	FrameBudget.begin(&"cave_shell")
-	_regime = window.view_regime() if window != null else ViewRegime.MAP
-	var inside: bool = _regime != ViewRegime.MAP
+	regime = window.view_regime() if window != null else ViewRegime.MAP
+	var inside: bool = regime != ViewRegime.MAP
 	_jobs.poll(TAKEN_A_FRAME)
 	var changed: bool = shells != file
 	if changed:
@@ -274,7 +274,7 @@ func clear_to(focus: Vector3) -> void:
 	for colour: String in _tops:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
-	var radius: float = third_cut(camera.global_position.distance_to(focus)) if camera != null and _regime == ViewRegime.THIRD else 0.0
+	var radius: float = third_cut(camera.global_position.distance_to(focus)) if camera != null and regime == ViewRegime.THIRD else 0.0
 	for key: String in _materials:
 		if key.begins_with("#"):
 			continue
@@ -282,7 +282,8 @@ func clear_to(focus: Vector3) -> void:
 		if wall != null:
 			wall.set_shader_parameter("cut_focus", focus)
 			wall.set_shader_parameter("cut_radius", radius)
-	RockHeld.cut_to(focus, radius if _regime == ViewRegime.THIRD else CUT_RADIUS)
+	RenderingServer.global_shader_parameter_set("held_cut_focus", focus)
+	RenderingServer.global_shader_parameter_set("held_cut_radius", radius if regime == ViewRegime.THIRD else CUT_RADIUS)
 
 static func third_cut(distance: float) -> float:
 	return clampf(distance * THIRD_CUT_SHARE, CUT_RADIUS, CUT_RADIUS_MOST)

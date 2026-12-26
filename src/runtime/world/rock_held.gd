@@ -13,20 +13,6 @@ const HELD_AT: StringName = &"held_at"
 const TWIN: StringName = &"held_twin"
 const IS_TWIN: StringName = &"held_twin_self"
 
-static var _cut: Array[WeakRef] = []
-static var _focus: Vector3 = Vector3.ZERO
-static var _radius: float = 0.0
-
-static func cut_to(focus: Vector3, radius: float) -> void:
-	_focus = focus
-	_radius = radius
-	for index: int in range(_cut.size() - 1, -1, -1):
-		var material := _cut[index].get_ref() as ShaderMaterial
-		if material == null:
-			_cut.remove_at(index)
-		else:
-			_clear(material)
-
 static func hold_room(room: MapRoomView) -> void:
 	_hold_holders(room, room)
 
@@ -108,46 +94,39 @@ static func _twin(material: Material) -> ShaderMaterial:
 	if made != material:
 		material.set_meta(TWIN, [material.get_instance_id(), made])
 	made.set_meta(IS_TWIN, made.get_instance_id())
-	_cut.append(weakref(made))
-	_clear(made)
 	return made
 
-static func _clear(material: ShaderMaterial) -> void:
-	material.set_shader_parameter("cut_focus", _focus)
-	material.set_shader_parameter("cut_radius", _radius)
-
 static func _copy(source: ShaderMaterial, shader: Shader) -> ShaderMaterial:
-	var made := ShaderMaterial.new()
-	made.shader = shader
+	var values: Dictionary = {}
 	for uniform: Dictionary in shader.get_shader_uniform_list():
 		var name: String = uniform["name"]
 		var value: Variant = source.get_shader_parameter(name)
 		if value != null:
-			made.set_shader_parameter(name, value)
-	return made
+			values[name] = value
+	return MaterialLibrary.of_shader(shader, values) as ShaderMaterial
 
 static func _from_standard(source: StandardMaterial3D) -> ShaderMaterial:
-	var made := ShaderMaterial.new()
+	var shader: Shader = null
+	var values: Dictionary = {"albedo": source.albedo_color}
 	var added: bool = source.blend_mode == BaseMaterial3D.BLEND_MODE_ADD
 	if source.billboard_mode == BaseMaterial3D.BILLBOARD_ENABLED and added:
-		made.shader = GLOW
+		shader = GLOW
 	elif source.billboard_mode == BaseMaterial3D.BILLBOARD_PARTICLES:
-		made.shader = SPARKS if added else SMOKE
+		shader = SPARKS if added else SMOKE
 	elif source.billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED and source.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED \
 			and source.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and source.cull_mode != BaseMaterial3D.CULL_FRONT:
-		made.shader = TWO_SIDED if source.cull_mode == BaseMaterial3D.CULL_DISABLED else PLAIN
-		made.set_shader_parameter("repeats", source.texture_repeat)
-		made.set_shader_parameter("uv_scale", source.uv1_scale)
-		made.set_shader_parameter("uv_offset", source.uv1_offset)
-		made.set_shader_parameter("vertex_colour", source.vertex_color_use_as_albedo)
-		made.set_shader_parameter("roughness", source.roughness)
-		made.set_shader_parameter("metallic", source.metallic)
+		shader = TWO_SIDED if source.cull_mode == BaseMaterial3D.CULL_DISABLED else PLAIN
+		values["repeats"] = source.texture_repeat
+		values["uv_scale"] = source.uv1_scale
+		values["uv_offset"] = source.uv1_offset
+		values["vertex_colour"] = source.vertex_color_use_as_albedo
+		values["roughness"] = source.roughness
+		values["metallic"] = source.metallic
 		if source.emission_enabled:
-			made.set_shader_parameter("emission", source.emission)
-			made.set_shader_parameter("emission_energy", source.emission_energy_multiplier)
+			values["emission"] = source.emission
+			values["emission_energy"] = source.emission_energy_multiplier
 	else:
 		return null
-	made.set_shader_parameter("albedo", source.albedo_color)
 	if source.albedo_texture != null:
-		made.set_shader_parameter("texture_albedo", source.albedo_texture)
-	return made
+		values["texture_albedo"] = source.albedo_texture
+	return MaterialLibrary.of_shader(shader, values) as ShaderMaterial

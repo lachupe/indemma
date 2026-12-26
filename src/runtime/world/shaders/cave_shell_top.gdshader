@@ -103,6 +103,8 @@ vec3 stone_tilt(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
 }
 
 #include "res://src/runtime/world/shaders/rock_cut.gdshaderinc"
+uniform vec3 cut_focus = vec3(0.0);
+uniform float cut_radius = 0.0;
 uniform vec4 floor_holes[16];
 uniform int floor_hole_count = 0;
 uniform vec4 secret_cuts[24];
@@ -110,7 +112,7 @@ uniform int secret_cut_count = 0;
 instance uniform float uncut = 0.0;
 
 bool cut_away(vec3 world, vec3 eye, vec2 lens, float pixel) {
-	return leaves_out(cut_amount(world, eye), lens, pixel);
+	return leaves_out(cut_amount(world, eye, cut_focus, cut_radius), lens, pixel);
 }
 
 void fragment() {
