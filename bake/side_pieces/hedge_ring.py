@@ -55,7 +55,8 @@ def between(pair, share):
 
 
 def spots(line, gaps, module):
-    """The hedge's models along `line`: [(x, y, ahead, length)] in lattice cells and metres, whole ones stretched a little to end where a gap begins."""
+    """The hedge's models along `line`: [(x, y, ahead, length, (turn behind, turn ahead))] in lattice cells, metres and radians, whole ones stretched a
+    little to end where a gap begins; each turn the one to its neighbour at that end (0 at a run's end)."""
     from bake.side_pieces import city_ring
     far = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))]) * CELL
     at = lambda d: np.array([np.interp(d, far, line[:, 0]), np.interp(d, far, line[:, 1])])
@@ -65,8 +66,8 @@ def spots(line, gaps, module):
         turns = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b in pairwise(ends)]
         run = []
         for i, (a, b) in enumerate(pairwise(ends)):
-            bend = max((abs(math.remainder(turns[i] - turns[k], math.tau)) for k in (i - 1, i + 1) if 0 <= k < count), default=0.0)
-            run.append(((a + b) / 2.0, turns[i], math.dist(a, b) * CELL, bend))
+            bends = tuple(abs(math.remainder(turns[i] - turns[k], math.tau)) if 0 <= k < count else 0.0 for k in (i - 1, i + 1))
+            run.append(((a + b) / 2.0, turns[i], math.dist(a, b) * CELL, bends))
         yield run
 
 
@@ -103,16 +104,18 @@ def lay(P, world, edges, ground):
                     counted[room] = counted.get(room, 0) + 1
                     width = float(hedge["width"])
                     g = P.Geo(key, p, q, (ahead[1], -ahead[0]), -width / 2.0, width / 2.0, P.sc.run_course(key, 1, width))
-                    for middle, way, long, bend in part:
+                    for middle, way, long, bends in part:
                         lot = lots("%s/%d/%d/%d" % (space, number, round(middle[0] * CELL), round(middle[1] * CELL)))
                         files = [file for file in hedge["pieces"] if file != last] or hedge["pieces"]
                         last = files[lot % len(files)]
                         tall, wide = between(TALL, (lot >> 8 & 255) / 255.0), between(WIDE, (lot >> 16 & 255) / 255.0)
                         hand = 1.0 if lot >> 24 & 1 else -1.0
+                        (dx, dy), length = stretch(way, long, bends, width)
                         X, Y = P.plan_to_world(tuple(middle))
+                        X, Y = X + dx, Y + dy
                         out_way = (math.sin(way) * hand, -math.cos(way) * hand)
                         foot = footing(getattr(ground, "land", ground), X, Y, way, long, width)
-                        size = (long * (1.0 + LAP) + width * math.tan(bend / 2.0), float(hedge["height"]) * tall, width * wide)
+                        size = (length, float(hedge["height"]) * tall, width * wide)
                         laid.append(city_ring.place(P, g, last, "kit_wall", X, Y, out_way, model_size(last, size), foot - SINK - roots(last, size[1])))
                     out["pieces"][key], out["geos"][key] = laid, g
     return out if out["pieces"] else {}
@@ -121,6 +124,18 @@ def lay(P, world, edges, ground):
 def module_of(hedge):
     lo, hi = sk.box(hedge["pieces"][0])
     return float(hi[0] - lo[0]) / (1.0 + LAP)
+
+
+def miter(width, bend):
+    """How far a model of `width` reaches past its end to close the outer side of a turn of `bend` there."""
+    return width / 2.0 * math.tan(bend / 2.0)
+
+
+def stretch(way, long, bends, width):
+    """((dx, dy) metres from its spot, its length) of one model of spots(): lapped, and reaching past each end only by that end's own miter()."""
+    behind, beyond = (miter(width, bend) for bend in bends)
+    shift = (beyond - behind) / 2.0
+    return (math.cos(way) * shift, math.sin(way) * shift), long * (1.0 + LAP) + behind + beyond
 
 
 def model_size(file, size):
