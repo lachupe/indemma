@@ -11,12 +11,12 @@ verification: {"visual": "96294 north: a built stone doorway stands there, not a
 topic_plan: "self"
 fast_check: "the made-up case and the whole-map check"
 deep_check: "picture after the bake"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "12fed6c24907", "verdict": "land", "check": ["found_family_smoke"], "remaining": "gate at the join; a stone doorway model is missing", "source": "storage/topics/bugfixing-1224b/review-independent-1734.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225f"
-worktree: "mume3d-bf-1734"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1734", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:36:02Z"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225f@cae9b2db95"
+worktree: "mume3d-bf-1776"
+stage_note: "code is in main (cae9b2db95); its pictures after the bake are not looked at yet"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225f@cae9b2db95", "started": "2026-12-26T08:30:04Z"}
 ---
 
 # FIX.1734 — A doorway in a granite building is drawn as a cave mouth of rock (96294 Top of a Small Hill, north)
