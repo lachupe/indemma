@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
 requests: ["FIX.1728"]
 verification: {"scenario": "crowd_smoke sides_change_with_the_fight: names learned and lost turn nobody"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke"
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "in-progress"
+branch: "fix/charmed-side-late-name-1226"
+worktree: "mume3d-combat1728"
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/charmed-side-late-name-1226", "started": "2026-12-26T01:04:42Z"}
 ---
 
 # FIX.1762 — A name learned late in a fight must not make a charmed creature change sides
