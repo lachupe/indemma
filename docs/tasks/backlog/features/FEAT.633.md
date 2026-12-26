@@ -813,3 +813,7 @@ Beorn's hall: look A, board roof (asked which look, the user: "A"). The Stoor vi
 ## Graphics, house detail slice only, 2026-12-26
 
 The user asked for Low, Medium and High on both kits and said 'Keep the house colours as they are.' On feat/house-detail-tiers-1225 the first review of a6716ac6ea held the getter guard, null-tolerant test and changed coat. Replaced with startup and live renderer writes, tests of delivered levels and the original paint mix. Eave moss localized. Two independent fresh reviews of e272c03585 by housecheck (GPT-6.3 Astra medium) and housefinal (GPT-6.3 Astra high) returned LAND, naming graphics_settings_smoke. These checks cover only this slice, not the wider House Kit assignment.
+
+## Graphics detail and thatch awaiting bake, 26 Dec
+
+Graphics slice fixed on feat/house-detail-tiers-1225 @ e87673580b, containing feat/thatch-roofs-767-1224. Reviewed against current small ashlar. Landing gate passed all 7 engine checks and 19 Python modules. Handed over by board request 6848af7932a9, package bake pending. This does not close the wider House Kit work.
