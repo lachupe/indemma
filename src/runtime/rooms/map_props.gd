@@ -513,17 +513,16 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	return holder
 
 static func string_up(holder: Node3D, slot: Dictionary, wanted: float) -> void:
-	var fitted: AABB = holder.get_meta("extent")
+	var fitted: AABB = extent_of(holder)
 	var top: float = float(slot["hang_top"])
 	var tallest: float = top - float(slot.get("hang_clear", 0.0)) if top > 0.0 else RoomObjectView.COBWEB_HEIGHT
 	top = top if top > 0.0 else RoomObjectView.COBWEB_TOP
 	var drawn: float = minf(wanted, tallest)
+	holder.scale = Vector3.ONE * (drawn / fitted.size.y)
 	for child: Node in holder.get_children():
 		if child is Node3D:
-			(child as Node3D).position -= Vector3(fitted.get_center().x, 0.0, fitted.position.z)
+			(child as Node3D).position += Vector3(-fitted.get_center().x, (top - drawn) / holder.scale.y, -fitted.position.z)
 	holder.set_meta("extent", extent_of(holder))
-	holder.scale = Vector3.ONE * (drawn / fitted.size.y)
-	holder.position.y += top - drawn
 	holder.set_meta(STRUNG, true)
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:
