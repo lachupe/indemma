@@ -72,6 +72,7 @@
     "white_stone": {"layer": "worn_mossy_plasterwall", "metres": 2.4, "tint": "f6f4ee", "gain": 1.08, "rough": 0.5, "bump": 0.3, "coat": 0.7},
     "iron": {"colour": "303030", "rough": 0.7, "metal": 0.3},
     "brass": {"colour": "f2b824", "rough": 0.32, "metal": 0.35},
+    "oak_bark": {"picture": "res://assets/house_parts/oak-bark.webp", "colour": "584636", "rough": 0.95},
     "prancing_pony": {"picture": "res://assets/house_parts/sign-prancing-pony.webp", "colour": "7c8272", "rough": 0.85}
   },
   "pieces": {

@@ -33826,7 +33826,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Geometry and original vertex colours baked into an embedded palette texture shared by all three levels of each model (tools/house_lab/beorn_paint.py). The outbuilding wall trunks are 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm; python3 -m tools.house_lab.beorn_yard; python3 -m tools.house_lab.beorn_interior. The stable and granary use the existing log-house kit as actual room crowns, generated with python3 -m tools.house_lab.beorn_outbuildings."
+				"The skeps use procedural woven straw with cylindrical texture coordinates, colour and normal maps from tools/house_lab/beorn_straw.py. The other models use original vertex colours baked into an embedded palette texture shared by all three levels (tools/house_lab/beorn_paint.py). The outbuilding wall trunks are 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm; python3 -m tools.house_lab.beorn_yard; python3 -m tools.house_lab.beorn_interior. The stable and granary use the existing log-house kit as actual room crowns, generated with python3 -m tools.house_lab.beorn_outbuildings."
 			]
 		},
 		{
@@ -34372,6 +34372,23 @@
 			],
 			"notes": [
 				"Packed and graded by tools/wall_surfaces.py from the 1K JPG sets (FEAT.743). The maps are made from the wall kits' own models and pictures."
+			]
+		},
+		{
+			"id": "house-parts-oak-bark",
+			"name": "Felled oak bark and cut ends",
+			"author": "Indemma",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/oak-bark.webp",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Procedural bark, end grain and splits. Rebuild with python3 -m tools.house_lab.oak_bark."
 			]
 		},
 		{

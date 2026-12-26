@@ -137,7 +137,18 @@ class BeornHallTest(unittest.TestCase):
         trunk = [row for row in hall.exterior() if row["part"] == "felled_oak"]
         self.assertEqual(len(trunk), 1)
         row = trunk[0]
-        self.assertEqual((row["shape"], row["material"]), ("hull", "home_timber"))
+        self.assertEqual((row["shape"], row["material"]), ("hull", "oak_bark"))
+        self.assertEqual(len(row["face_uv"]), len(row["faces"]))
+        for face, marks in zip(row["faces"], row["face_uv"], strict=True):
+            self.assertEqual(len(marks), len(face))
+            self.assertTrue(all(0 <= value <= 1 for pair in marks for value in pair))
+        left, right, *wrap = row["face_uv"]
+        self.assertLess(max(u for u, _ in left), min(u for u, _ in right))
+        self.assertLess(max(v for strip in wrap for _, v in strip), min(v for _, v in left + right))
+        for strip, after in itertools.pairwise(wrap):
+            self.assertEqual(strip[1:3], [after[0], after[3]])
+        self.assertGreater(wrap[-1][1][1] - wrap[0][0][1], 0.65)
+        self.assertGreater(wrap[0][3][0] - wrap[0][0][0], 0.95)
         self.assertGreaterEqual(row["size"][1], 1.2)
         self.assertLessEqual(row["size"][1], 1.3)
         self.assertGreaterEqual(row["size"][2], 1.2)
