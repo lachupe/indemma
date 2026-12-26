@@ -121,6 +121,10 @@ func source() -> Dictionary:
 	return {"role": role, "index": index, "tab": tab, "name": str(item.get("name", "")), "observed_item": observed_item.duplicate(true),
 		"count": maxi(1, int(item.get("count", 1)))}
 
+func pick() -> void:
+	if window != null and not item.is_empty():
+		window.select_item(self)
+
 ## What a drop onto this cell aims at.
 func target() -> Dictionary:
 	return {"role": role, "slot": slot, "place": place, "index": index, "tab": tab}
