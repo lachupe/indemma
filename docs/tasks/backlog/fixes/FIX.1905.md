@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the eight named ways stop at the house's front"}
+topic_plan: "self"
+fast_check: "house_door_point_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1905 — In rooms larger or smaller than one cell the house's inner footprint is read in the wrong unit: in eight of them figures walk into the house
