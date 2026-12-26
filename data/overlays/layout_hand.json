@@ -3,6 +3,14 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:115051": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
+		},
+		"mume:12571888": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The cavern widens out a bit here\". Undo: drop `masonry` and this note."
+		},
 		"mume:13511193": {"wall_kit": "havens_guard", "note": "FEAT.633: enclosed Observation Post 1709, \"Narrow slits in the wall allow the elven guards to see\"."},
 		"mm:100782": {
 			"position": {"at": [208.0, -85.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -114.0, 0.0]},
@@ -6757,6 +6765,10 @@
 		"mume:1993846": {
 			"local": {"at": [355.0, -24.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -12.0, -2.0]}
 		},
+		"mume:1999541": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"A large cavern opens up before you\". Undo: drop `masonry` and this note."
+		},
 		"mume:2004822": {
 			"local": {"at": [509.0, -64.0, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9703 in the farmstead instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-farmstead", "was": [509.0, -64.0, 0.0]}
 		},
@@ -8569,6 +8581,8 @@
 			"position": {"at": [516.0, -148.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the canyon's north end, the cell south of At a Twisted Tree (115303), between Ashen Slope (115358) west and Rugged Hills (115321) east, whose exits it now meets; lowered by its way up (no storey); replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -140.0, 0.0]}
 		},
 		"mume:4366705": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The walls are jagged, with shards of rock sticking out\". Undo: drop `masonry` and this note.",
 			"local": {"at": [229.0, -188.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07): An Ascending Passage in a full cell Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [224.0, -188.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "in": "local", "origin": "hand"}
 		},
@@ -8677,6 +8691,10 @@
 		},
 		"mume:4512075": {
 			"position": {"at": [405.0, -49.0, 0.0], "evidence": "Windswept Heights (17775) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -49.0, 0.0]}
+		},
+		"mume:451511": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The cavern sides rise up to your south and west\". Undo: drop `masonry` and this note."
 		},
 		"mume:4518192": {
 			"position": {"at": [233.0, -167.0, 0.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99265 moves (+4,+4) from its MMapper cell (229,-171) to (233,-167), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line (the user, 2026-11-30 (MAPEDIT.1298 follow-up: \"Why is the forest patch and the castle NOT moved east, close to the entrance\")) (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand", "was": [229.0, -171.0, 0.0]},
@@ -10115,6 +10133,10 @@
 			"position": {"at": [454.0, -44.75, 0.0], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"squeezed in the space freed previously\"): Mountain Stream 8554 (\"The river makes a sharp bend to the south here\") from (456,-38) into the north half of the cell On a Cliff 8550 left (454,-45) (MAPEDIT.1308), west of 8553. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand", "was": [456.0, -38.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
+		"mume:6326369": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The walls of the cavern loom up\". Undo: drop `masonry` and this note."
+		},
 		"mume:6327766": {
 			"position": {"at": [402.0, -56.0, 0.0], "evidence": "Path to Angmar (7550) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [403.0, -56.0, 0.0]}
 		},
@@ -10925,6 +10947,10 @@
 		"mume:7382831": {
 			"position": {"at": [396.0, -56.0, 0.0], "evidence": "Foggy Plain (7560) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [397.0, -56.0, 0.0]}
 		},
+		"mume:7386115": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"From here the cavern continues east, south, and west\". Undo: drop `masonry` and this note."
+		},
 		"mume:739654": {
 			"local": {"at": [351.0, -21.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -9.0, -4.0]}
 		},
@@ -11512,6 +11538,10 @@
 		"mume:8092807": {
 			"local": {"at": [354.0, -22.0, -5.0], "evidence": "MAPEDIT.1221 (the user, 2026-11-25, at Rancid Pond 109832: \"place where it belongs, below up exit\"): straight under End of a Tunnel 109828, its way up. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [366.0, -4.0, -5.0]}
 		},
+		"mume:8093963": {
+			"masonry": "hewn",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of cut rock, by its own words: \"they have been carved out of the rock\". Undo: drop `masonry` and this note."
+		},
 		"mume:8102616": {
 			"elevation": 0.0,
 			"local": {"at": [438.0, -67.0, 0.0], "evidence": "MAPEDIT.50 (the user, 2026-10-17): \"Whole area after going up from 8186 is completely broken. It is an instance or alike, but exits leads in strange ways. May be it should be a miniature in just a few rooms instead?\" The 22 rooms of A Steep Slope (8165-8180, 8188-8193) are a miniature in the free world cells beside 8181 and 8186, every room at MMapper's relative position on storey 0, none sharing a spot (the user, 2026-10-17 (the walk of the height-field re-bake after going up from 8186)) (tools/place_by_hand.py, mapedit50-steep-slope)", "origin": "hand", "space": "space:a-steep-slope", "was": [438.0, -67.0, 0.0]},
@@ -11527,6 +11557,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1308 (the user, 2026-11-28, at On a Cliff 8550; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
 		"mume:8113207": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"This cave is quite large\". Undo: drop `masonry` and this note.",
 			"local": {"at": [230.0, -192.0, 0.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07): A Storage Cave in its own cell south of A Deserted Cave (11669), over An Old Treasure Cave (11667, 230,-192, a storey down) Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -192.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "in": "local", "origin": "hand"}
 		},
