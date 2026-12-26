@@ -41,6 +41,7 @@ from bake.surface import constraint_pieces
 from bake.land import landform_field as lf
 from bake.shared import solver
 from bake.planes import word_cliffs
+from bake.land.water_course import water_course
 from bake.shared.grid import TUNING
 
 FACE_DROP = pf.FACE_DROP
@@ -94,11 +95,11 @@ RIVER_BANK_UNDER = 0.1
 RIVER_STEP_MOST = 6.0
 
 
-def step_rivers(level, land_beside, joined, keep=(), flows=()):
+def step_rivers(level, land_beside, joined, keep=(), course=()):
     """The rooms of water's levels stepped under their banks: `level` {water room: level}, `land_beside` {water room: [floors of the land
-    rooms sharing a side with it]}, `joined` [(a, b)] rooms of water side by side; `keep` rooms never moved; `flows` {(from, to)} the FLOW
-    exits. Returns {room: new level} for the rooms lowered: each no higher than its lowest bank less RIVER_BANK_UNDER, and every room it
-    feeds (joined and lower before, or at its level with a FLOW way to it or no FLOW way either way) no higher than it."""
+    rooms sharing a side with it]}, `joined` [(a, b)] rooms of water side by side; `keep` rooms never moved; `course` {(from, to)} the way
+    the water runs (bake.land.water_course). Returns {room: new level} for the rooms lowered: each no higher than its lowest bank less
+    RIVER_BANK_UNDER, and every room it feeds (on the course from it, or with no course either way and no higher before) no higher than it."""
     new = dict(level)
     for w, floors in land_beside.items():
         if w in keep or w not in new or not floors:
@@ -115,15 +116,55 @@ def step_rivers(level, land_beside, joined, keep=(), flows=()):
     while todo:
         a = todo.pop()
         for b in sorted(nbrs[a], key=int):
-            if b in keep or level[b] > level[a] + 1e-6:
-                continue                    # upstream of it: the water falls from there to here
-            if abs(level[b] - level[a]) <= 1e-6 and (b, a) in flows and (a, b) not in flows:
-                continue                    # at its level, but it flows from there: a cascade down to here
+            if b in keep or (b, a) in course or ((a, b) not in course and level[b] > level[a] + 1e-6):
+                continue
             if new[b] > new[a] + 1e-6:
                 new[b] = new[a]
                 todo.append(b)
     return {w: float(np.float16(v)) if float(np.float16(v)) <= v else float(np.nextafter(np.float16(v), np.float16(-np.inf)))
             for w, v in new.items() if v < level[w] - 1e-3}
+
+
+def cut_course(level, land_beside, course, keep=()):
+    """The water let down along its course so that it rises nowhere downstream (ADR 0033): `level` {water room: level}, `land_beside`
+    {water room: [floors of the land rooms sharing a side with it]}, `course` {(from, to)}, `keep` rooms never moved. A stretch of rooms
+    to be let down where the land climbs with the water (some room's water within BANK_STEP of its lowest bank would end further than
+    that under it) is left whole as it stands. Returns ({room: new level} for the rooms lowered, the stretches left [[room]])."""
+    down = collections.defaultdict(set)
+    for a, b in course:
+        if a in level and b in level:
+            down[a].add(b)
+    new = dict(level)
+    todo = sorted(down, key=int)
+    while todo:
+        a = todo.pop()
+        for b in sorted(down[a], key=int):
+            if b not in keep and new[b] > new[a] + 1e-6:
+                new[b] = new[a]
+                todo.append(b)
+    lowered = {w for w in new if new[w] < level[w] - 1e-3}
+    near = {w: set() for w in lowered}
+    for a in lowered:
+        for b in down.get(a, ()):
+            if b in lowered:
+                near[a].add(b)
+                near[b].add(a)
+    seen, left, out = set(), [], {}
+    for start in sorted(lowered, key=int):
+        if start in seen:
+            continue
+        stretch, todo = {start}, [start]
+        while todo:
+            for b in near[todo.pop()] - stretch:
+                stretch.add(b)
+                todo.append(b)
+        seen |= stretch
+        if any(land_beside.get(w) and min(land_beside[w]) - level[w] <= BANK_STEP < min(land_beside[w]) - new[w] for w in stretch):
+            left.append(sorted(stretch, key=int))
+        else:
+            out.update((w, new[w]) for w in stretch)
+    return {w: float(np.float16(v)) if float(np.float16(v)) <= v else float(np.nextafter(np.float16(v), np.float16(-np.inf)))
+            for w, v in out.items()}, left
 
 
 LOW_SPOT = 0.3
@@ -287,17 +328,14 @@ def pcg(parts, n, x0, tol=1e-10, most=20000, settled=None, changed=()):
     return x, most_it, worst
 
 
-def water_over_low_spots(levels, rooms):
+def water_over_low_spots(levels, rooms, course):
     near = {i: set() for i in levels}
-    flows = set()
     for i in levels:
-        for _d, ts, fl in rooms[i]["exits"]:
+        for _d, ts, _fl in rooms[i]["exits"]:
             for t in map(str, ts):
                 if t in near and t != i:
                     near[i].add(t)
                     near[t].add(i)
-                    if "FLOW" in fl:
-                        flows.add((i, t))
     seen, over = set(), set()
     for start in levels:
         if start in seen:
@@ -312,7 +350,7 @@ def water_over_low_spots(levels, rooms):
         seen |= stretch
         outside = {b for a in stretch for b in near[a]} - stretch
         if len(outside) >= 2 and min(levels[b] for b in outside) > max(levels[a] for a in stretch) + LOW_SPOT:
-            over |= {b for b in outside if not any((b, a) in flows for a in stretch)}
+            over |= {b for b in outside if not any((b, a) in course for a in stretch)}
     return over
 
 
@@ -385,6 +423,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     rep["rooms"] = len(ids)
     rep["pairs"] = len(pairs)
     rep["classes"] = dict(collections.Counter(klass.values()))
+    course, refused, _ = water_course([i for i in ids if klass[i] == "water"], rooms)
+    rep["course_refused"] = refused
     # the base's slope under each room (about three cells), for the tilt prior
     xs = np.array([rooms[i]["cx"] for i in ids])
     ys = np.array([rooms[i]["cy"] for i in ids])
@@ -895,8 +935,11 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     beside[w_].append(planes[l_][0])
             if klass[a] == "water" and klass[b] == "water":
                 joined.append((a, b))
-        flows = {(i, str(t)) for i in water_ids for d, ts, fl in rooms[i]["exits"] if "FLOW" in fl for t in ts}
-        stepped = step_rivers({i: planes[i][0] for i in water_ids}, beside, joined, keep=set(hold), flows=flows)
+        stepped = step_rivers({i: planes[i][0] for i in water_ids}, beside, joined, keep=set(hold), course=course)
+        levels = {i: stepped.get(i, planes[i][0]) for i in water_ids}
+        cut, climbing = cut_course(levels, beside, course, keep=set(hold))
+        stepped.update(cut)
+        rep["course_left_with_its_land"] = climbing
         for i, v in stepped.items():
             planes[i] = (v, 0.0, 0.0)
         return planes, stepped
@@ -924,7 +967,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         for lower, upper, need in orders or ():
             if upper in final and lower in final:
                 keep(upper, lower, need, "order kept")
-        uphill = water_over_low_spots({i: v for i, v in final.items() if klass[i] == "water"}, rooms)
+        uphill = water_over_low_spots({i: v for i, v in final.items() if klass[i] == "water"}, rooms, course)
         rep["banks_uphill"] = sorted((l_, w_) for l_, w_, *_ in banked if w_ in uphill)
         banked = [q for q in banked if q[1] not in uphill]
         ineq.extend(banked)
