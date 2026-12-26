@@ -192,5 +192,13 @@ func check_halls_and_ways() -> void:
 		MasonryRule.in_rock("TUNNEL", true, "Sloping Passage"))
 	check(not unread["hewn"], "A passage its readings do not say cut keeps its place's walls (%s)" % unread)
 	check(MasonryRule.chamber("Great Hall", "INDOORS") and MasonryRule.chamber("Dark Road", "CAVERN"), "A chamber by its name or a cavern")
-	check(not MasonryRule.chamber("A Traversing Passage", "CAVERN") and not MasonryRule.chamber("Kitchen", "INDOORS"),
+	check(not MasonryRule.chamber("A Traversing Passage", "CAVERN") and not MasonryRule.chamber("Muddy Ramp", "INDOORS"),
 		"A passage by its name is no chamber, even a cavern; an indoor room no name calls a chamber is none")
+	for place: String in ["Kitchen", "Sombre Infirmary", "The Old Crematory", "Bat Kennels", "Quarters of the Guard", "Damp Cell", "In the Cold Cellar", "Hidden Tomb",
+			"Still Lake", "Pool of Tar", "Cook's Chambers", "Crypt beneath the Hill"]:
+		for terrain: String in ["INDOORS", "TUNNEL", "WATER"]:
+			check(MasonryRule.chamber(place, terrain), "%s is a chamber in %s" % [place, terrain])
+	for way: String in ["Corridor to the Kennels", "Tunnel by the Lake", "Quarters Passageway", "Mine below the Cellars", "Above the Vault", "Threshold of the Crypt",
+			"Entrance to the Barracks", "Buried River", "Muddy Ramp"]:
+		for terrain: String in ["INDOORS", "TUNNEL", "WATER"]:
+			check(not MasonryRule.chamber(way, terrain), "%s is no chamber in %s" % [way, terrain])
