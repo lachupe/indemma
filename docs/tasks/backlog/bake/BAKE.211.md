@@ -10,13 +10,13 @@ verification: {"measurement": "Less time and fewer bytes per land window with id
 topic_plan: "self"
 fast_check: "tests/test_planes_tiles.py, tests/test_constraint_pieces.py and tests/test_planes_keep.py for direct, ahead and cold fallback paths"
 deep_check: "Compare all tiles, metadata, read dependencies and a local edit against the same input and store. Measure step 5 elapsed and peak memory."
-stage: "in-progress"
-branch: "perf/211-1226"
-worktree: "mume3d-perf211-1226"
-stage_note: "User 2026-12-26 \u201cOh boy, go on\u201d on implementing BAKE.211 and BAKE.212 concurrently then BAKE.213. Focused Arch tests then package verification."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf211-1226", "branch": "perf/211-1226", "started": "2026-12-26T09:43:38Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
 review: {"reviewer": "reviewland", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "3c1ff469adc0", "verdict": "land", "check": ["test_constraint_pieces.py", "test_planes_tiles.py", "test_planes_keep.py", "test_planes_tile_keys.py"], "measured": "193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.", "remaining": "Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review211.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "handed-over"
+branch: "perf/211-1226@3c1ff469ad"
+worktree: "mume3d-perf211-1226"
+stage_note: "Final import-only change reviewed. Pushed, gate passed 35 modules in 213 s. Package to check steps 5 and 7p."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf211-1226", "branch": "perf/211-1226@3c1ff469ad", "started": "2026-12-26T10:07:30Z"}
 ---
 
 # BAKE.211 — Prepare only the surface constraints the planes windows consume in step 5
