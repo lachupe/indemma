@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the whole-map count of open strips is 0 or named"}
+topic_plan: "self"
+fast_check: "the closed-side count of FIX.1778"
+deep_check: "landing gate"
 ---
 
 # FIX.1791 — Closed sides with an open strip that FIX.1778 leaves: under two one-way exit doors, on the higher side of four caves, and 15 sides above ground
