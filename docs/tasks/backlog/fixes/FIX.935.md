@@ -39,7 +39,9 @@ Fact and owner: <to find: the owner of a space's drawn placement at its way in (
 ## Acceptance
 
 - tools/model_door_check.gd reports the five "passage open" (and no way it passed before walled).
-- A rule test on made rooms: a way into a space has its window clear of the space's drawn rooms and shell at a body's height.
+- A way into a house ends at the house's own drawn front, for the player and for others: house_door_point_smoke (real rows) and
+  model_door_passage_smoke (made rooms). An unfound hidden way changes no stopping place.
+- (2026-12-26: the rule test over the layout and the way rows moved to FIX.1814, 106718 S is FIX.1796, 15689 S is FIX.1795.)
 
 ## Validation
 
