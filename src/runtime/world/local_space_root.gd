@@ -167,6 +167,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
 			icon.position.y = ship_seat(map, id)
+			BuildingFront.record_opening(self, origin)
 			return
 		stand_model(CaveMouth.front_shown(map, record), origin, true)
 		PalisadeRing.stand(self, map, id)
@@ -177,6 +178,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
+			BuildingFront.record_opening(self, origin)
 			BuildingFront.mark_structure(self)
 		return
 	if not BuildingFront.stand_front(self, shown, origin, ground_too):
@@ -189,6 +191,7 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
 			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
 	ModelFooting.submerge(self, origin)
+	BuildingFront.record_opening(self, origin)
 	BuildingFront.mark_structure(self)
 
 func add_icon(shown: Dictionary) -> void:

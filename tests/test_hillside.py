@@ -295,6 +295,17 @@ class Shipped(unittest.TestCase):
                 if said.get("look") == "door" and front.get("space") == "space:rivendell-2" and front["at"][2] <= -3.0 and way.rsplit(" ", 1)[1] not in ("up", "down"):
                     self.assertIn("facing", said, "%s is entered from a room below the town's ground and states no door-only spot" % key)
 
+    def test_a_legend_home_in_a_hillside_town_keeps_its_door_look(self):
+        hillside_spaces = {sid for sid, sp in self.layer["spaces"].items() if sp.get("hillside")}
+        for key, space in self.layer["spaces"].items():
+            if space.get("family") != "legend":
+                continue
+            for way, said in (space.get("portals") or {}).items():
+                front = self.layer["rooms"].get(way.rsplit(" ", 1)[0], {}).get("local", {})
+                if front.get("space") in hillside_spaces:
+                    self.assertEqual(said.get("look"), "door", "%s in %s dropped look=door" % (key, front.get("space")))
+                    self.assertNotIn("at", said, "%s in %s states an off-side portal spot" % (key, front.get("space")))
+
 
 if __name__ == "__main__":
     unittest.main()
