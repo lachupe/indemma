@@ -10,11 +10,12 @@ verification: {"scenario": "Way 106718 south reads as a way: a closed door when 
 topic_plan: "self"
 fast_check: "test_cave_shell"
 deep_check: "picture of 106718 south with the door open"
-implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1796-1769-cave-openings-7ee385"
 worktree: "me-1466-cottage-d16270"
 assignment: {"session": "97f8905a-8b74-4ed8-ab46-f626f9a9d957", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1466-cottage-d16270", "branch": "claude/fix-1796-1769-cave-openings-7ee385", "started": "2026-12-26T08:22:42Z"}
+implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-26", "sha": "fc127ae8e543", "verdict": "land", "check": ["test_cave_shell_shipped.py", "test_cave_shell.py"], "source": "<storage>/bugfix-1226/1796-review.md", "topic": {}, "recorded_by": "97f8905a-8b74-4ed8-ab46-f626f9a9d957"}
 ---
 
 # FIX.1796 — Way 106718 south: the framed doorway is filled by brown rock, the flat end of the cave shell's way-out stub 1.38 m past the window
@@ -69,3 +70,14 @@ The stored sweep (probe-935-ways) holds 37 shell faces, all hidden ways. Read wi
 ## 2026-12-26 FEAT.754 overlap: none
 
 FEAT.754 answered through the coordinating session: its openings do not change way ends without a door leaf and it plans nothing there. The blind ends are FIX.1796's alone.
+
+## Independent review 2026-12-26 · fc127ae8e543 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-26
+- sha: fc127ae8e543
+- verdict: land
+- check: test_cave_shell_shipped.py, test_cave_shell.py
+- source: <storage>/bugfix-1226/1796-review.md
+- recorded_by: 97f8905a-8b74-4ed8-ab46-f626f9a9d957
