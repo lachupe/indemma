@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "112226 west and 119310 north seen from outside show their own way in"}
+topic_plan: "self"
+fast_check: "tests/test_wayin_drawn.py, tests/test_city_ring.py"
+deep_check: "entrance_position_smoke and cave_mouths_smoke after the bake"
 ---
 
 # FIX.1687 — A palisade ring gate's own way in (3902 west, 3933 east) draws nothing but the bake does not record it as none
