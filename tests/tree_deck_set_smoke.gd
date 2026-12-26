@@ -52,7 +52,9 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	check(bark.mesh.get_surface_count() > 0, "the trunk is cut out of the tree's own model (%s)" % area)
 	var solid_bark := bark.transform * bark.mesh.get_aabb()
 	check(solid_bark.end.y >= RoomTrees.HEAD_ROOM * 0.75, "its bark goes up past the figure's head (%s)" % area)
-	check(maxf(solid_bark.size.x, solid_bark.size.z) < Grid.SIZE * 0.5, "and holds no leaves of the crown (%s)" % area)
+	check(corners_of(bark.mesh) < corners_of(whole.mesh), "and is the wood alone, without the leaves (%s)" % area)
+	var bough: float = whole.transform.origin.y + (whole.transform.basis * Vector3(0.0, whole.mesh.get_aabb().position.y + float(row["crown"]), 0.0)).y
+	check(solid_bark.end.y >= minf(bough + size, RoomTrees.TRUNK_TALL * 0.75), "the wood runs on into the crown with no gap over the trunk (%s)" % area)
 	check((core.material_override as ShaderMaterial).shader == Palette.SHADER and (bark.get_surface_override_material(0) as ShaderMaterial).shader == Palette.SHADER, "the trunk never opens to show the figure (%s)" % area)
 	check_eq(tree.get_child_count(), 3, "one tree and no boughs of their own round the deck (%s)" % area)
 	var said: Array = row["trunk"]
@@ -65,6 +67,9 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var solid := TreeStand.solid_of(whole, whole.global_transform * box)
 	check(not StandClear.is_free([solid], tree.global_position), "nobody stands inside the trunk (%s)" % area)
 	check_eq(RoomTrees.trunk_taken(view).size(), 1, "props keep clear of the trunk (%s)" % area)
+
+func corners_of(mesh: Mesh) -> int:
+	return GpuReadback.faces(mesh).size()
 
 func check_words() -> void:
 	var read := func(item: Dictionary) -> Dictionary: return {"state": item["state"], "place": item.get("place", "")}

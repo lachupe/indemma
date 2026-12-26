@@ -10,6 +10,7 @@ const CORE_TIP: float = 0.4
 const TRUNK_TALL: float = 6.4
 const TRUNK_WIDE: float = 1.9
 const TRUNK_OVER: float = 1.0
+const WELD: float = 0.002
 const BARK_OUT: float = 1.01
 const TRUNK_PIECE: StringName = &"standing_trunk"
 const BESIDE: float = 1.1
@@ -94,7 +95,8 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	tree.add_child(model)
 	var core: float = radius * CORE
 	var bark := Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE)
-	var top: float = minf(stands + (float(row["crown"]) + TRUNK_OVER) * size, TRUNK_TALL)
+	var leaves_from: float = stands + (float(row["crown"]) + TRUNK_OVER) * size
+	var top: float = minf(leaves_from, TRUNK_TALL)
 	var wood := SurfaceTool.new()
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if stands > foot:
@@ -104,7 +106,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	add_wood(tree, "Core", GpuReadback.made(wood), bark)
 	var trunk := MeshInstance3D.new()
 	trunk.name = "Trunk"
-	trunk.mesh = trunk_piece(mesh, base, float(said[2]) * TRUNK_WIDE, (top - stands) / size)
+	trunk.mesh = trunk_piece(mesh, base, float(said[2]) * TRUNK_WIDE, float(row["crown"]), INF if leaves_from <= TRUNK_TALL else (top - stands) / size)
 	trunk.transform = Transform3D(turn.scaled(Vector3(size * BARK_OUT, size, size * BARK_OUT)), Vector3.UP * stands) * Transform3D(Basis.IDENTITY, -base)
 	for surface: int in range(trunk.mesh.get_surface_count()):
 		var skin := trunk.mesh.surface_get_material(surface) as StandardMaterial3D
@@ -112,11 +114,10 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	trunk.set_meta("decorative", true)
 	tree.add_child(trunk)
 
-static func trunk_piece(model: Mesh, base: Vector3, reach: float, height: float) -> Mesh:
-	var asked := Vector2(reach, height)
+static func trunk_piece(model: Mesh, base: Vector3, reach: float, crown: float, height: float) -> Mesh:
 	var kept: Dictionary = model.get_meta(TRUNK_PIECE, {})
-	if kept.has(asked):
-		return kept[asked]
+	if kept.has(height):
+		return kept[height]
 	var piece := ArrayMesh.new()
 	for surface: int in range(model.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(model, surface).duplicate()
@@ -126,14 +127,7 @@ static func trunk_piece(model: Mesh, base: Vector3, reach: float, height: float)
 			corners = arrays[Mesh.ARRAY_INDEX]
 		else:
 			corners = PackedInt32Array(range(points.size()))
-		var held := PackedInt32Array()
-		for face: int in range(0, corners.size() - 2, 3):
-			var whole := true
-			for corner: int in range(3):
-				var out: Vector3 = points[corners[face + corner]] - base
-				whole = whole and out.y <= height and Vector2(out.x, out.z).length() <= reach
-			if whole:
-				held.append_array(corners.slice(face, face + 3))
+		var held: PackedInt32Array = joined_to_trunk(points, corners, base, reach, crown, height)
 		if held.is_empty():
 			continue
 		arrays[Mesh.ARRAY_INDEX] = held
@@ -143,9 +137,44 @@ static func trunk_piece(model: Mesh, base: Vector3, reach: float, height: float)
 		cut.index()
 		GpuReadback.made(cut, piece)
 		piece.surface_set_material(piece.get_surface_count() - 1, model.surface_get_material(surface))
-	kept[asked] = piece
+	kept[height] = piece
 	model.set_meta(TRUNK_PIECE, kept)
 	return piece
+
+static func joined_to_trunk(points: PackedVector3Array, corners: PackedInt32Array, base: Vector3, reach: float, crown: float, height: float) -> PackedInt32Array:
+	var first: Dictionary[Vector3, int] = {}
+	var root := PackedInt32Array()
+	root.resize(points.size())
+	for index: int in range(points.size()):
+		root[index] = first.get_or_add(points[index].snapped(Vector3.ONE * WELD), index)
+	for face: int in range(0, corners.size() - 2, 3):
+		var one: int = root_of(root, corners[face])
+		for corner: int in range(1, 3):
+			var other: int = root_of(root, corners[face + corner])
+			root[other] = one
+	var counted: Dictionary[int, int] = {}
+	for index: int in range(points.size()):
+		var out: Vector3 = points[index] - base
+		if out.y <= crown and Vector2(out.x, out.z).length() <= reach:
+			var part: int = root_of(root, index)
+			counted[part] = int(counted.get(part, 0)) + 1
+	var trunk: int = -1
+	for part: int in counted:
+		if trunk < 0 or counted[part] > counted[trunk]:
+			trunk = part
+	var held := PackedInt32Array()
+	for face: int in range(0, corners.size() - 2, 3):
+		if root_of(root, corners[face]) != trunk:
+			continue
+		if maxf(points[corners[face]].y, maxf(points[corners[face + 1]].y, points[corners[face + 2]].y)) - base.y <= height:
+			held.append_array(corners.slice(face, face + 3))
+	return held
+
+static func root_of(root: PackedInt32Array, index: int) -> int:
+	while root[index] != index:
+		root[index] = root[root[index]]
+		index = root[index]
+	return index
 
 static func add_wood(tree: Node3D, part: String, wood: Mesh, material: ShaderMaterial) -> void:
 	var inner := MeshInstance3D.new()
