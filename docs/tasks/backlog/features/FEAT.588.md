@@ -8,10 +8,10 @@ renamed_from: []
 owner: "Log Analysis"
 implementers: ["Log Analysis", "log-analysis"]
 stage: "handed-over"
-branch: "feat/588-commands-colours-1225@3c5d16470a"
+branch: "feat/588-commands-colours-1225@b5b1269649"
 worktree: "mume3d"
-stage_note: "Items 1-3 built, merged origin/main + added #pk manual/smoke rows, quick_gate --landing passed, handed over to Orga Small (entry 4 still open)."
-assignment: {"session": "log-analysis", "name": "Log Analysis", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/588-commands-colours-1225@3c5d16470a", "started": "2026-12-26T09:22:04Z"}
+stage_note: "Merged origin/main with Root: FEAT.588 trailer; quick_gate --landing + handover_check ok; re-handed over to Orga Small (items 1-3 done, entry 4 open)."
+assignment: {"session": "log-analysis", "name": "Log Analysis", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/588-commands-colours-1225@b5b1269649", "started": "2026-12-26T11:51:25Z"}
 ---
 
 # FEAT.588 — Built-in commands still unfinished: one list (colours, how long a notice stays, the form of #show, scripts)
