@@ -397,6 +397,18 @@ static func covered(row_in: Dictionary, f: String) -> bool:
 	return face_row.get("cover") is Dictionary and (DiscoveryPolicy.face_conceals(face_row) \
 			or (not ring_cover_of(row_in, f).is_empty() and DiscoveryPolicy.row_conceals(row_in)))
 
+static func reads_as_wall(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	var row_in := WayRecords.side_row(catalogue, id, direction)
+	if row_in.is_empty():
+		return catalogue.known_targets(id, direction).is_empty()
+	if HouseDoor.walled_up(catalogue, row_in, id):
+		return true
+	var shown_here: bool = DiscoveryPolicy.of(catalogue).row_shown(row_in, func() -> bool: return HouseDoor.in_whole_wall(catalogue, row_in, id))
+	var faces := TypedRead.dict(row_in, "faces")
+	return not shown_here and faces.keys().any(func(f: String) -> bool:
+		var face_row := TypedRead.dict(faces, f)
+		return TypedRead.text(face_row, "room") == id and TypedRead.text(face_row, "dir") == direction and covered(row_in, f))
+
 static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	return not str(leaf.get("kind", "none")) in ["none", ""] and WayRecords.shuts(row_in) and seats(row_in).has(f)

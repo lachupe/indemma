@@ -121,6 +121,8 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	if face:
 		var rise: float = float(step["rise"])
 		var tree: bool = str(step.get("kind", "")) == "tree"
+		var walled_off: bool = not tree and not bool(step.get("climb", false)) and not bool(step.get("ledge", false)) \
+			and RoomFaces.wall_holds_drop(RoomBuild.side(view, side), rise)
 		if kind == "stone" and tree:
 			for piece: Node in surface.get_children():
 				if piece is Node3D:
@@ -142,8 +144,9 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 							node.position.y = node.position.y * stretch + minf(0.0, rise)
 							node.scale.y *= stretch
 				in_wall = held_by_wall(step)
-			RoomFaces.build_face(view, surface, side, plane, in_wall)
-		elif kind != "none" or not opening or str(step.get("kind", "")) != "tree":
+			if not walled_off:
+				RoomFaces.build_face(view, surface, side, plane, in_wall)
+		elif not walled_off and (kind != "none" or not opening or str(step.get("kind", "")) != "tree"):
 			RoomFaces.build_face(view, surface, side, plane, step)
 	FrameBudget.end(&"side.face")
 	FrameBudget.begin(&"side.lips", view.id)
