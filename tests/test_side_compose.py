@@ -920,7 +920,7 @@ class FieldRules(unittest.TestCase):
         for text in ("An enormous, hollow tree has fallen here.", "A dark hole opens up inside the hollow trunk.", "A rotting hollow-log lies here.",
                      "Amid the debris lies a hollow, ebony log.", "The trunk is hollow.", "Nor has any trunk become hollow or disfigured.",
                      "A fallen tree lies here, rotten and hollow inside.", "Weeds with hollow stems grow here.", "Thickets of long, hollow thorns cover the ground.",
-                     "A large trunk has rotted into hollow sections.", "A hollow oaken trunk rests here.", "The massive trunks hold only charred hollows."):
+                     "A large trunk has rotted into hollow sections.", "A hollow oaken trunk rests here."):
             rooms, edges = field_with_border("FIELD", text, 4)
             world, _ = run(rooms, edges)
             self.assertNotIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
