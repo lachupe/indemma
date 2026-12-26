@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each of the 17 named closed sides underground has its wall down to the lower room's floor, or a proven reason why not.
+- `side_pieces.verify()` fails on a closed side whose wall misses the lower floor.
+- A drop larger than one module leaves no open strip.
 
 ## Validation
 

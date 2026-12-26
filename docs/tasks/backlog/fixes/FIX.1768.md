@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 34381 east has wall or rock up to its ceiling, with no empty black above it.
+- 34382 west has no black rectangle over its opening.
 
 ## Validation
 
