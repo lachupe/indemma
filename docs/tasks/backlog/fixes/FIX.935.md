@@ -9,11 +9,12 @@ owner: "Bugfixing"
 landed: "41cb230cd3 2026-12-19"
 requests: []
 dropped_requests: ["FIX.922"]
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
 stage: "in-progress"
 branch: "fix/935-space-across-way-1225"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/935-space-across-way-1225", "started": "2026-12-26T00:14:47Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "07d892bd874a", "verdict": "hold", "remaining": "Only the check was made quiet; the five ways are not cured.", "source": "storage/topics/bugfixing-1224b/review-independent-935.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
@@ -163,3 +164,15 @@ The sight ray towards the cottage 2227 from 2224 starts behind the miniature, si
 - check: model_door_passage_smoke
 - source: storage/topics/bugfixing-1225-b1/review-FIX.935.md
 - recorded_by: unregistered
+
+## Independent review 2026-12-26 · 07d892bd874a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 07d892bd874a
+- verdict: hold
+- remaining: Only the check was made quiet; the five ways are not cured.
+- source: storage/topics/bugfixing-1224b/review-independent-935.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
