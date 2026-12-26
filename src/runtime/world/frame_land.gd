@@ -16,17 +16,19 @@ const WATER: int = FrameLandFile.WATER
 const BED_SHADE: float = 0.55
 ## The frame's edge (FEAT.261, step 7 of the instance land study): the land no longer goes on past its border as a skirt (each border point
 ## carried 3000 units out at its own height: a slab at the horizon, and a wall striped along it wherever two border points stood apart).
-## The land's own points within EDGE_CELLS cells of its border fall to the far level (far_level()) along a wandering line (EDGE_WANDER of
-## the band, a noise of the world's position), drawn as slopes; past the border a far plane at that level reaches FAR into the haze, and
-## each stretch of border points that is a sea body's carries its sheet on over the far plane to the horizon, the rest stays land (MAPEDIT.1465). The taper only ever lowers a point and never
-## touches a room's (ROOM) point or a corner of one.
+## Each side of the frame has its own far level (far_levels()): its dry border's (FIX.1918). The land's own points within EDGE_CELLS cells
+## of the border that stand over it fall to it along a wandering line (EDGE_WANDER of the band, a noise of the world's position), drawn as
+## slopes. Past the border the far plane reaches FAR into the haze and carries the drawn border straight on (add_far()): the field at the
+## side's level, what lies lower (a river's cut and its banks, a slope down) at its own, and each stretch of a body's points on the border
+## with its sheet to the horizon (MAPEDIT.1465). The taper only ever lowers a point and never touches a room's (ROOM) point or a corner
+## of one.
 const EDGE_CELLS: float = 2.0
 const EDGE_WANDER: float = 0.45
 const EDGE_SEED: int = 261
 const EDGE_FREQUENCY: float = 0.004
 ## How far the far plane reaches past the land's border (the instance haze has taken everything long before).
 const FAR: float = 3000.0
-## The far level under the lowest point of the band (far_level()).
+## The far level under the lowest point of the band, for a frame with no dry border (far_levels()).
 const FAR_UNDER: float = 1.0
 ## The far plane's colour against the land's ground, a little darker for depth.
 const FAR_SHADE: float = 0.85
@@ -101,7 +103,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	bed.a = 0.5
 	var sheets: Dictionary = {}
 	var band: int = edge_band(per, wide, deep)
-	var far: float = far_level(heights, kinds, wide, deep, band)
+	var far := far_levels(heights, kinds, waters, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
 	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
 	for cut_floor: Dictionary in floors:
@@ -257,7 +259,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 			i = run
-	add_far(e, per, origin, unmarked, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift, voids)
+	add_far(e, per, origin, border_profile(heights, kinds, waters, corners, beside, far, per, wide, deep, blocked), ground, bed, [verts, norms, cols],
+		sheets, shown, cut + lift, lift, voids)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
@@ -606,30 +609,59 @@ static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug:
 static func edge_band(per: int, wide: int, deep: int) -> int:
 	return mini(int(round(EDGE_CELLS * float(per))), mini(wide, deep) / 4)
 
-## The far level (FEAT.261): FAR_UNDER under the lowest point of the land within `band` points of its border that is no rock and no room (a body's
-## bed among them), so that the taper only ever lowers a point. NAN where the border band holds no such point.
-static func far_level(heights: PackedFloat32Array, kinds: PackedByteArray, wide: int, deep: int, band: int) -> float:
-	var least: float = INF
-	for j: int in range(deep):
-		for i: int in range(wide):
-			if mini(mini(i, wide - 1 - i), mini(j, deep - 1 - j)) >= maxi(band, 1):
-				continue
-			var kind: int = kinds[j * wide + i]
-			if kind != ROCK and kind != ROOM:
-				least = minf(least, heights[j * wide + i])
-	return least - FAR_UNDER if least < INF else NAN
+## The far level of each side (north, south, west, east): the middle height of the dry land on that border (FIX.1918: no rock, no room, no
+## water). A side with no dry land takes the lowest of the others'; a frame with none takes FAR_UNDER under the lowest point within `band`
+## points of its border that is no rock and no room, and NAN where there is no such point either.
+static func far_levels(heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, wide: int, deep: int,
+		band: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array([NAN, NAN, NAN, NAN])
+	var lowest: float = INF
+	for side: int in range(4):
+		var dry := PackedFloat32Array()
+		for t: int in range(wide if side < 2 else deep):
+			var k: int = border_point(wide, deep, side, t)
+			if kinds[k] != ROCK and kinds[k] != ROOM and waters[k] == 0:
+				dry.append(heights[k])
+		if dry.is_empty():
+			continue
+		dry.sort()
+		out[side] = dry[dry.size() / 2]
+		lowest = minf(lowest, out[side])
+	if lowest == INF:
+		for j: int in range(deep):
+			for i: int in range(wide):
+				var kind: int = kinds[j * wide + i]
+				if mini(mini(i, wide - 1 - i), mini(j, deep - 1 - j)) < maxi(band, 1) and kind != ROCK and kind != ROOM:
+					lowest = minf(lowest, heights[j * wide + i])
+		lowest = lowest - FAR_UNDER if lowest < INF else NAN
+	for side: int in range(4):
+		if is_nan(out[side]):
+			out[side] = lowest
+	return out
+
+## The point `t` along side `side` (north, south, west, east) of the land.
+static func border_point(wide: int, deep: int, side: int, t: int) -> int:
+	return [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
+
+## The level the border of `side` eases to at its corner `t` of `along`: the side's own, meeting the lower of the two sides at each end
+## over `reach` points.
+static func side_level(far: PackedFloat32Array, side: int, t: int, along: int, reach: int) -> float:
+	var own: float = far[side]
+	var first: float = minf(own, far[2 if side < 2 else 0])
+	var last: float = minf(own, far[3 if side < 2 else 1])
+	return minf(lerpf(first, own, clampf(float(t) / maxi(reach, 1), 0.0, 1.0)), lerpf(last, own, clampf(float(along - t) / maxi(reach, 1), 0.0, 1.0)))
 
 ## The heights of the land's corners ((deep + 1) by (wide + 1), a point's corners j * (wide + 1) + i and the next ones) where the edge's taper
 ## lays the land (FEAT.261), NAN at a corner it leaves alone. A corner whose points (the up to four round it) are all open land or water
-## (no rock, no room) and which lies within the wandering band of the border: the mean of those points' heights, eased down to `far` by
-## its distance to the border (0 at the border: the far level; the band's wandering inner line, `band` points less up to EDGE_WANDER of it:
-## the land's own); a corner of a room's point or past the band is NAN, so is every corner when `far` is NAN.
-static func edge_corners(heights: PackedFloat32Array, kinds: PackedByteArray, wide: int, deep: int, far: float, band: int, e: Dictionary,
+## (no rock, no room) and which lies within the wandering band of the border: the mean of those points' heights, eased down to the
+## nearest side's level (`far`, side_level()) by its distance to the border (0 at the border: that level; the band's wandering inner line, `band` points less up to EDGE_WANDER of it:
+## the land's own); a corner of a room's point or past the band is NAN, so is every corner when `far` holds no level.
+static func edge_corners(heights: PackedFloat32Array, kinds: PackedByteArray, wide: int, deep: int, far: PackedFloat32Array, band: int, e: Dictionary,
 		per: int, origin: Vector3i) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize((deep + 1) * (wide + 1))
 	out.fill(NAN)
-	if is_nan(far) or band <= 0:
+	if is_nan(far[0]) or band <= 0:
 		return out
 	var noise := FastNoiseLite.new()
 	noise.seed = EDGE_SEED
@@ -661,7 +693,12 @@ static func edge_corners(heights: PackedFloat32Array, kinds: PackedByteArray, wi
 			if not kept or n == 0:
 				continue
 			var own: float = sum / float(n)
-			out[j * (wide + 1) + i] = minf(own, lerpf(far, own, smoothstep(0.0, 1.0, float(edge) / reach)))
+			var away: Array[int] = [j, deep - j, i, wide - i]
+			var level: float = INF
+			for side: int in range(4):
+				if away[side] == edge:
+					level = minf(level, side_level(far, side, i if side < 2 else j, wide if side < 2 else deep, band))
+			out[j * (wide + 1) + i] = minf(own, lerpf(level, own, smoothstep(0.0, 1.0, float(edge) / reach)))
 	return out
 
 ## Whether the point at row j, column i is drawn as the taper's slope: one of its corners is the taper's (edge_corners()); its other corners
@@ -704,9 +741,41 @@ static func sheet_patch(sheets: Dictionary, w: int, a: Vector3, b: Vector3, c: V
 	var sheet: Dictionary = sheets[w]
 	quad(sheet["verts"], sheet["norms"], sheet["cols"], a, b, c, d, Vector3.UP, Color.WHITE)
 
-static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByteArray, waters: PackedByteArray, far: float, ground: Color,
-		bed: Color, arrays: Array, sheets: Dictionary, shown: int, cut: float, lift: float, voids: Array[Rect2] = []) -> void:
-	if is_nan(far):
+## The drawn border as the far plane carries it on: by side, for each point along it, [its body (0: dry), its height at its first corner,
+## at its second]. A dry point stands no higher than its side's level; rock and an opening's point stand at that level.
+static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, corners: PackedFloat32Array,
+		beside: PackedFloat32Array, far: PackedFloat32Array, per: int, wide: int, deep: int, blocked: PackedByteArray) -> Array:
+	var out: Array = []
+	if is_nan(far[0]):
+		return out
+	var reach: int = edge_band(per, wide, deep)
+	for side: int in range(4):
+		var along: int = wide if side < 2 else deep
+		var line: Array = []
+		for t: int in range(along):
+			var k: int = border_point(wide, deep, side, t)
+			var levels: Array[float] = [side_level(far, side, t, along, reach), side_level(far, side, t + 1, along, reach)]
+			if kinds[k] == ROCK or (not blocked.is_empty() and blocked[k] != 0):
+				line.append([0, levels[0], levels[1]])
+				continue
+			var i: int = k % wide
+			var j: int = k / wide
+			var edges: PackedFloat32Array = beside if kinds[k] == OPEN else corners
+			var first: int = j * (wide + 1) + i + [0, wide + 1, 0, 1][side]
+			var second: int = first + (1 if side < 2 else wide + 1)
+			var shaped: bool = tapered(edges, wide, j, i)
+			var w: int = waters[k]
+			var ends: Array = [w]
+			for m: int in 2:
+				var y: float = joined(edges, [first, second][m], heights[k]) if shaped else heights[k]
+				ends.append(y if w != 0 else minf(y, levels[m]))
+			line.append(ends)
+		out.append(line)
+	return out
+
+static func add_far(e: Dictionary, per: int, origin: Vector3i, profile: Array, ground: Color, bed: Color, arrays: Array, sheets: Dictionary,
+		shown: int, cut: float, lift: float, voids: Array[Rect2] = []) -> void:
+	if profile.is_empty():
 		return
 	var wide: int = int(e["wide"]) * per
 	var deep: int = int(e["deep"]) * per
@@ -716,56 +785,89 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByte
 	var south: float = window_z(e, per, origin, deep)
 	var plain: Color = ground * FAR_SHADE
 	plain.a = 1.0
+	# A strip is [rect, body, whether it runs along x, its height at the low and the high end of that axis]; a face is one of no width.
 	var strips: Array = []
 	for side: int in range(4):
-		var along: int = wide if side < 2 else deep
+		var line: Array = profile[side]
 		var start: int = 0
-		var run: int = border_sea(e, kinds, waters, wide, deep, side, 0)
-		for t: int in range(1, along + 1):
-			var w: int = border_sea(e, kinds, waters, wide, deep, side, t) if t < along else -1
-			if w == run:
+		for t: int in range(1, line.size() + 1):
+			var run: Array = line[start]
+			if t < line.size() and line[t] == run and run[1] == run[2]:
 				continue
 			var a: float = window_x(e, per, origin, start) if side < 2 else window_z(e, per, origin, start)
 			var b: float = window_x(e, per, origin, t) if side < 2 else window_z(e, per, origin, t)
-			match side:
-				0: strips.append([Rect2(a, north - FAR, b - a, FAR), run])
-				1: strips.append([Rect2(a, south, b - a, FAR), run])
-				2: strips.append([Rect2(west - FAR, a, FAR, b - a), run])
-				_: strips.append([Rect2(east, a, FAR, b - a), run])
+			var rect: Rect2 = [Rect2(a, north - FAR, b - a, FAR), Rect2(a, south, b - a, FAR), Rect2(west - FAR, a, FAR, b - a),
+				Rect2(east, a, FAR, b - a)][side]
+			strips.append([rect, run[0], side < 2, run[1], run[2]])
+			if t < line.size() and (line[t] as Array)[1] != run[2]:
+				var step := Rect2(b, rect.position.y, 0.0, FAR) if side < 2 else Rect2(rect.position.x, b, FAR, 0.0)
+				strips.append([step, 0, side < 2, run[2], (line[t] as Array)[1]])
 			start = t
-			run = w
-	strips.append([Rect2(west - FAR, north - FAR, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 0, 0)])
-	strips.append([Rect2(east, north - FAR, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 0, wide - 1)])
-	strips.append([Rect2(west - FAR, south, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 1, 0)])
-	strips.append([Rect2(east, south, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 1, wide - 1)])
+	for corner: Array in [[0, 0, 1, Vector2(west - FAR, north - FAR)], [0, wide - 1, 2, Vector2(east, north - FAR)],
+			[1, 0, 1, Vector2(west - FAR, south)], [1, wide - 1, 2, Vector2(east, south)]]:
+		var point: Array = (profile[corner[0]] as Array)[corner[1]]
+		var y: float = point[corner[2]]
+		strips.append([Rect2(corner[3], Vector2(FAR, FAR)), point[0], true, y, y])
 	for hole: Rect2 in voids:
 		var remaining: Array = []
-		for band: Array in strips:
-			var area: Rect2 = band[0]
-			var overlap := area.intersection(hole)
-			if not overlap.has_area():
-				remaining.append(band)
-				continue
-			for part: Rect2 in [
-				Rect2(area.position, Vector2(area.size.x, overlap.position.y - area.position.y)),
-				Rect2(area.position.x, overlap.end.y, area.size.x, area.end.y - overlap.end.y),
-				Rect2(area.position.x, overlap.position.y, overlap.position.x - area.position.x, overlap.size.y),
-				Rect2(overlap.end.x, overlap.position.y, area.end.x - overlap.end.x, overlap.size.y)]:
-				if part.has_area():
-					remaining.append([part, band[1]])
+		for strip: Array in strips:
+			remaining.append_array(outside_hole(strip, hole))
 		strips = remaining
 	for strip: Array in strips:
 		var rect: Rect2 = strip[0]
 		var w: int = strip[1]
-		quad(arrays[0], arrays[1], arrays[2], Vector3(rect.position.x, far, rect.position.y), Vector3(rect.end.x, far, rect.position.y),
-			Vector3(rect.end.x, far, rect.end.y), Vector3(rect.position.x, far, rect.end.y), Vector3.UP, bed if w != 0 else plain)
+		var along_x: bool = strip[2]
+		var y0: float = strip[3]
+		var y1: float = strip[4]
+		if not rect.has_area():
+			var p := Vector3(rect.position.x, y0, rect.position.y)
+			var q := Vector3(rect.end.x, y0, rect.end.y)
+			quad(arrays[0], arrays[1], arrays[2], p, q, Vector3(q.x, y1, q.z), Vector3(p.x, y1, p.z),
+				Vector3(1.0, 0.0, 0.0) * signf(y0 - y1) if along_x else Vector3(0.0, 0.0, 1.0) * signf(y0 - y1), plain)
+			continue
+		var a := Vector3(rect.position.x, y0, rect.position.y)
+		var b := Vector3(rect.end.x, y1 if along_x else y0, rect.position.y)
+		var c := Vector3(rect.end.x, y1, rect.end.y)
+		var d := Vector3(rect.position.x, y0 if along_x else y1, rect.end.y)
+		var normal: Vector3 = (c - a).cross(b - d).normalized()
+		quad(arrays[0], arrays[1], arrays[2], a, b, c, d, normal if normal.y > 0.0 else -normal, bed if w != 0 else plain)
 		if w != 0 and sheet_shown(e, w, shown, cut):
 			sheet_quad(sheets, w, water_level(e, w) - lift, rect.position.x, rect.end.x, rect.position.y, rect.end.y)
 
-static func border_sea(e: Dictionary, kinds: PackedByteArray, waters: PackedByteArray, wide: int, deep: int, side: int, t: int) -> int:
-	var k: int = [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
-	var w: int = waters[k]
-	return w if w != 0 and kinds[k] != ROCK and water_kind(e, w) == "sea" else 0
+## What of a far strip (add_far()) lies outside `hole`: its parts, each with its own end heights.
+static func outside_hole(strip: Array, hole: Rect2) -> Array:
+	var area: Rect2 = strip[0]
+	var parts: Array[Rect2] = []
+	if not area.has_area():
+		var down: bool = area.size.x == 0.0
+		var line: float = area.position.x if down else area.position.y
+		if line <= (hole.position.x if down else hole.position.y) or line >= (hole.end.x if down else hole.end.y):
+			return [strip]
+		var from: float = area.position.y if down else area.position.x
+		var to: float = area.end.y if down else area.end.x
+		for span: Vector2 in [Vector2(from, minf(to, hole.position.y if down else hole.position.x)),
+				Vector2(maxf(from, hole.end.y if down else hole.end.x), to)]:
+			if span.y > span.x:
+				var part := Rect2(line, span.x, 0.0, span.y - span.x) if down else Rect2(span.x, line, span.y - span.x, 0.0)
+				parts.append(part)
+		return parts.map(func(part: Rect2) -> Array: return [part, strip[1], strip[2], strip[3], strip[4]])
+	var overlap := area.intersection(hole)
+	if not overlap.has_area():
+		return [strip]
+	for part: Rect2 in [
+		Rect2(area.position, Vector2(area.size.x, overlap.position.y - area.position.y)),
+		Rect2(area.position.x, overlap.end.y, area.size.x, area.end.y - overlap.end.y),
+		Rect2(area.position.x, overlap.position.y, overlap.position.x - area.position.x, overlap.size.y),
+		Rect2(overlap.end.x, overlap.position.y, area.end.x - overlap.end.x, overlap.size.y)]:
+		if part.has_area():
+			parts.append(part)
+	var along_x: bool = strip[2]
+	var low: float = area.position.x if along_x else area.position.y
+	var length: float = area.size.x if along_x else area.size.y
+	return parts.map(func(part: Rect2) -> Array:
+		var from: float = ((part.position.x if along_x else part.position.y) - low) / length
+		var to: float = ((part.end.x if along_x else part.end.y) - low) / length
+		return [part, strip[1], along_x, lerpf(strip[3], strip[4], from), lerpf(strip[3], strip[4], to)])
 
 ## Whether body `id`'s sheet is drawn with storey `shown` shown: a body of that storey or under it, or one whose level is under the cut
 ## (`cut`, the frame's units).
