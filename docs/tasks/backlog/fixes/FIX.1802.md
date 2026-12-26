@@ -10,11 +10,12 @@ verification: {"test": "ceiling_halls_smoke"}
 topic_plan: "self"
 fast_check: "ceiling_halls_smoke"
 deep_check: "ceilings_smoke"
-implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "claude/fix-1756-1802-under-doorways-50fdd9"
 worktree: "fix-1756-1802-under-doorways-50fdd9"
 assignment: {"session": "64b7a994-05e7-4325-9ca1-d27dbb25f694", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1756-1802-under-doorways-50fdd9", "branch": "claude/fix-1756-1802-under-doorways-50fdd9", "started": "2026-12-26T08:47:40Z"}
+implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-26", "sha": "b80818b535", "verdict": "land", "check": ["ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Picture of 34382 from the cave; the piece's tone there (acceptance 2), cause unproven.", "source": "<storage>/bugfix-1226/review-1802-b80818b535.md", "topic": {}, "recorded_by": "64b7a994-05e7-4325-9ca1-d27dbb25f694"}
 ---
 
 # FIX.1802 — A smooth pale panel stands above the doorway at 54 seams between a cave and a masonry room, seen from the cave
@@ -64,3 +65,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-26
 
 Laptop 26 Dec: not built. The cure needs seam_across and the per-surface seam face from fix/1778-walls-to-lower-floor-1226, which is not on main. Exact change: storage/bugfix-1226/1802-findings.md on the laptop. Ready to build once 1778 lands.
+
+## Independent review 2026-12-26 · b80818b535 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-26
+- sha: b80818b535
+- verdict: land
+- check: ceilings_smoke, ceiling_halls_smoke
+- remaining: Picture of 34382 from the cave; the piece's tone there (acceptance 2), cause unproven.
+- source: <storage>/bugfix-1226/review-1802-b80818b535.md
+- recorded_by: 64b7a994-05e7-4325-9ca1-d27dbb25f694
