@@ -53,7 +53,7 @@ func every_kit_has_its_plain_wall() -> void:
 				continue
 			for finish: String in ["", ":m", ":lining"]:
 				walls.bays.meshes = {ClosedBays.KIT + WallKits.kit_file(plain) + finish: {}}
-				check_eq(walls.plain_of(ClosedBays.KIT + WallKits.kit_file(own) + finish), ClosedBays.KIT + WallKits.kit_file(plain) + finish, "%s: %s%s gives way to its plain wall" % [kit, own, finish])
+				check_eq(walls.bays.plain_of(ClosedBays.KIT + WallKits.kit_file(own) + finish), ClosedBays.KIT + WallKits.kit_file(plain) + finish, "%s: %s%s gives way to its plain wall" % [kit, own, finish])
 
 func pier_goes_where_the_wall_runs_on() -> void:
 	for kit: String in WallKits.kits():

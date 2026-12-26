@@ -102,6 +102,11 @@ func laid_out(groups: Dictionary, bays: ClosedBays) -> Array[Array]:
 func walls_in(laid: Array[Array], lining: bool) -> Array[Array]:
 	return laid.filter(func(piece: Array) -> bool: return str(piece[0]).ends_with(":lining") == lining and piece[0] != POST)
 
+func stands_of(walls: Array[Array]) -> Array:
+	var stands: Array = walls.map(func(piece: Array) -> Array: return [piece[1], piece[2]])
+	stands.sort()
+	return stands
+
 func closed_like_a_side_without_a_way() -> void:
 	for tangent: Vector3 in [Vector3.RIGHT, Vector3.FORWARD]:
 		for length: float in [8.0, 12.0, 16.0, 24.0]:
@@ -113,11 +118,11 @@ func closed_like_a_side_without_a_way() -> void:
 			for lining: bool in [false, true]:
 				var walls := walls_in(closed, lining)
 				var whole := walls_in(laid_out(groups_of(side_as_baked(length, false), bays.middle, tangent), bays), lining)
-				check_eq(walls.map(func(piece: Array) -> Array: return [piece[1], piece[2]]), whole.map(func(piece: Array) -> Array: return [piece[1], piece[2]]),
+				check_eq(stands_of(walls), stands_of(whole),
 					said + ": its bays stand where those of a side without a way do%s" % (", the linings too" if lining else ""))
-				var bay := WHOLE if length > 8.0 else PLAIN_BAY
-				var named := "the bay beside it" if length > 8.0 else "the whole piece of its half panels"
-				check(walls.all(func(piece: Array) -> bool: return str(piece[0]).trim_suffix(":lining") == bay), said + ": each is %s" % named)
+				var stood := walls_in(laid_out(groups_of(side_as_baked(length, true), bays.middle, tangent), bays), lining).filter(func(piece: Array) -> bool: return str(piece[0]).trim_suffix(":lining") == WHOLE)
+				check(stood.all(func(piece: Array) -> bool: return walls.has(piece)), said + ": the bays beside it stay as they are")
+				check(walls.all(func(piece: Array) -> bool: return stood.has(piece) or str(piece[0]).trim_suffix(":lining") == PLAIN_BAY), said + ": what fills it is the plain wall")
 
 func closed_in_two_tiles() -> void:
 	for length: float in [8.0, 12.0, 16.0]:
@@ -152,6 +157,74 @@ func short_side_takes_the_front() -> void:
 		bays.meshes = {}
 		check_eq(bays.whole_of(half_panel), half_panel, "%s: with no whole piece at hand the half panel stays" % kit)
 
+func bay_beside_bay(kit: String, own: String, open: bool) -> Array:
+	var bays := ClosedBays.new()
+	bays.kits = [kit]
+	bays.door = GATE
+	bays.outer = open
+	var bay := ClosedBays.KIT + WallKits.kit_file(own)
+	var half_panel := ClosedBays.KIT + "made/half"
+	var plain := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), "wall"))
+	bays.meshes = {bay: {"width": 4.0}, plain: {"width": 4.0}, half_panel: {"width": 2.0}, GATE: {"width": 4.0}}
+	var groups: Dictionary = {}
+	for piece: Array in [[bay, [-6.0, 6.0], ClosedBays.LAPPED], [half_panel, [-3.0, 3.0], ClosedBays.LAPPED], [GATE, [0.0], 1.0]]:
+		var poses: Array = (piece[1] as Array).map(func(at: float) -> Transform3D: return Transform3D(Basis(Vector3.RIGHT * float(piece[2]), Vector3.UP, Vector3.BACK), Vector3(at, 0.0, 0.0)))
+		groups[piece[0]] = ClosedBays.laid([piece[0], [], 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], str(piece[0]), poses)
+	bays.half = 8.0
+	var found: Array = []
+	for row: Array in bays.over(groups).values():
+		for pose: Transform3D in SideKitDraw.poses_of(row[4]):
+			found.append([snappedf(pose.origin.x, 0.01), str(row[0]).trim_prefix(ClosedBays.KIT)])
+	found.sort()
+	return found.map(func(piece: Array) -> String: return piece[1])
+
+func filled_as_an_undisturbed_side() -> void:
+	for kit: String in WallKits.kits():
+		var files := TypedRead.dict(WallKits.row(kit), "files")
+		var plain := WallKits.kit_file(TypedRead.text(files, "wall"))
+		var front := TypedRead.arr(WallKits.row(kit), "front").map(func(piece: Variant) -> String: return WallKits.kit_file(TypedRead.text(files, str(piece))))
+		if TypedRead.text(files, "wall").is_empty() or WallKits.windows().has(TypedRead.text(files, "wall")):
+			continue
+		for own: Variant in [files.get("wall_detail", "")] + WallKits.variants_of(kit, "wall_detail"):
+			var file := WallKits.kit_file(str(own))
+			if str(own).is_empty() or file == plain:
+				continue
+			var leads: bool = not front.is_empty() and front[0] == file
+			var shown: String = file if leads else plain
+			for open: bool in [false, true]:
+				check_eq(bay_beside_bay(kit, str(own), open), [file, shown, shown, file],
+					"%s: %s (%s, %s)" % [kit, "the front the bake laid goes on" if leads else "a detail bay is not laid a second time beside itself", file.get_file(), "open" if open else "roofed"])
+
+func one_room_side_keeps_the_front_the_bake_laid() -> void:
+	var key := "home:north|"
+	for kit: String in WallKits.kits():
+		var front := TypedRead.arr(WallKits.row(kit), "front")
+		var files := TypedRead.dict(WallKits.row(kit), "files")
+		if front.is_empty() or TypedRead.text(files, str(front[0])) == TypedRead.text(files, "wall"):
+			continue
+		var plain := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, "wall"))
+		var leading := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, str(front[0])))
+		var half_panel := ClosedBays.KIT + "made/half"
+		var map := elven_town("covered", "covered")
+		under_skies(map, BakedRooms.OPEN)
+		var pieces := BakedEdges.of(map).bake_pieces as SidePieces
+		pieces.entrances[key] = [0.0, 4.0, "portal", GATE, {"frame": "kit_doorway"}]
+		pieces.kit_meshes[plain] = {"width": 4.0}
+		pieces.kit_meshes[leading] = {"width": 4.0}
+		pieces.kit_meshes[half_panel] = {"width": 2.0}
+		var bays := ClosedBays.of_side(pieces, map, key, HOME_TILE)
+		bays.half = 8.0
+		bays.kits = [kit]
+		var groups: Dictionary = {}
+		for piece: Array in [[leading, [-6.0, 6.0], ClosedBays.LAPPED], [half_panel, [-3.0, 3.0], ClosedBays.LAPPED], [GATE, [0.0], 1.0]]:
+			var poses: Array = (piece[1] as Array).map(func(at: float) -> Transform3D: return Transform3D(Basis(bays.tangent * float(piece[2]), Vector3.UP, Vector3.BACK), bays.middle + bays.tangent * at))
+			groups[piece[0]] = ClosedBays.laid([piece[0], [], 1, 0, PackedFloat32Array(), 1.0, Rect2(), false], str(piece[0]), poses)
+		var found: Array = []
+		for row: Array in bays.over(groups).values():
+			for pose: Transform3D in SideKitDraw.poses_of(row[4]):
+				found.append(str(row[0]))
+		check_eq(found, [leading, leading, leading, leading], "%s: a side named by its roofed room alone closes with the front bays beside the way" % kit)
+
 func under_skies(map: MapCatalogue, lane: String) -> void:
 	BakedFixture.room_rows(map, {"home": {"sky": BakedRooms.ROOFED}, "lane": {"sky": lane}, "yard": {"sky": BakedRooms.OPEN}})
 
@@ -168,10 +241,12 @@ func short_side_by_the_sky_beyond() -> void:
 	for kit: String in WallKits.kits():
 		var front := TypedRead.arr(WallKits.row(kit), "front")
 		var files := TypedRead.dict(WallKits.row(kit), "files")
-		if front.is_empty() or not files.has("wall_half"):
+		var odd := front.filter(func(piece: Variant) -> bool: return TypedRead.text(files, str(piece)) != TypedRead.text(files, "wall"))
+		if odd.is_empty() or not files.has("wall_half"):
 			continue
 		var plain := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, "wall"))
-		var shown := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, str(front[0])))
+		var shown := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, str(odd[0])))
+		var leading := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, str(front[0])))
 		var half_panel := ClosedBays.KIT + WallKits.kit_file(TypedRead.text(files, "wall_half"))
 		check(plain != shown, "%s: its front bay is not its plain wall" % kit)
 		for sky: String in [BakedRooms.OPEN, BakedRooms.ROOFED]:
@@ -187,7 +262,7 @@ func short_side_by_the_sky_beyond() -> void:
 			var closed := bays.over(half_panels(bays, half_panel, RectIndex.side_normal(Grid.SIDES.find("north"))))
 			var names := closed.values().map(func(row: Array) -> String: return str(row[0]))
 			names.sort()
-			var wanted := shown if sky == BakedRooms.OPEN else plain
+			var wanted := leading if sky == BakedRooms.OPEN else plain
 			check_eq(names, [wanted, wanted + ":lining"], "%s: an 8 m side, the room beyond %s" % [kit, sky])
 
 func names_drawn(map: MapCatalogue) -> Array:
@@ -209,12 +284,17 @@ func tile_of(map: MapCatalogue) -> Node3D:
 func halved(map: MapCatalogue) -> bool:
 	return names_drawn(map).any(func(named: String) -> bool: return named.contains("wall_half"))
 
+func gated(map: MapCatalogue) -> bool:
+	return names_drawn(map).any(func(named: String) -> bool: return named.contains("gate"))
+
 func shows_way(map: MapCatalogue, open: bool, said: String) -> void:
+	check_eq(gated(map), open, said + ": the doorway piece %s" % ("is drawn" if open else "is not drawn"))
 	check_eq(halved(map), open, said + ": the wall %s" % ("has its doorway" if open else "is whole"))
 	for f: String in ["a", "b"]:
 		var way := hung(map, f)
 		check_eq(way.shown == WayObject.WALLED, not open, "%s, face %s: %s" % [said, f, way.shown])
 		check(open or bare(way), "%s, face %s: no frame, leaf, cover or label" % [said, f])
+		check(not open or way.shown != WayObject.COVER, "%s, face %s: the doorway is not filled with rock" % [said, f])
 		way.get_parent().free()
 
 func states_under_a_roof() -> void:
@@ -284,6 +364,23 @@ func other_walls_keep_their_cover() -> void:
 	check_eq(way.shown, WayObject.COVER, "and the cover in it")
 	way.get_parent().free()
 
+func own_cover_in_a_kit_doorway() -> void:
+	var map := elven_town("covered", "")
+	((BakedEdges.of(map).bake_pieces as SidePieces).entrances[DOOR_EDGE] as Array)[4] = {"frame": "kit_doorway"}
+	var said := "our own cover in the kit's doorway, the far face open"
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, false)
+	shows_way(map, true, said + ", Discovery off")
+	policy.configure(map, {}, true)
+	shows_way(map, false, said + ", nothing known")
+	policy.visit("home")
+	shows_way(map, false, said + ", only its own room visited")
+	policy.visit("lane")
+	shows_way(map, true, said + ", the open room visited")
+	policy.configure(map, {}, true)
+	policy.learn("home", "north")
+	shows_way(map, true, said + ", found")
+
 func told_from_another_tile() -> void:
 	var map := elven_town("covered", "")
 	roofed(map, "home")
@@ -311,11 +408,14 @@ func run() -> void:
 	closed_like_a_side_without_a_way()
 	closed_in_two_tiles()
 	short_side_takes_the_front()
+	filled_as_an_undisturbed_side()
 	short_side_by_the_sky_beyond()
+	one_room_side_keeps_the_front_the_bake_laid()
 	states_under_a_roof()
 	named_by_one_room()
 	ground_room_under_its_upper_room()
 	other_walls_keep_their_cover()
+	own_cover_in_a_kit_doorway()
 	told_from_another_tile()
 	JsonFile.forget()
 	print("closed_bays_smoke: %s" % ("FAILED" if failed else "ok"))
