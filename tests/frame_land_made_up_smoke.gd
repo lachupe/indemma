@@ -203,6 +203,27 @@ func check_plot_datum() -> void:
 	check(dry and wet, "Only the dry surface takes the soil texture")
 	check(joined, "A centimetre step meets the actual drawn floor")
 
+func check_dry_shore() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up("river")), "the river file decodes (%s)" % land.reason)
+	var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 1)["ground"]
+	var verts: PackedVector3Array = ground[0]
+	var colours: PackedColorArray = ground[2]
+	var shore: float = FrameLand.window_x(land.entry(&"f"), 2, Vector3i.ZERO, 2)
+	var dry_at_shore: int = 0
+	var bed_on_dry: int = 0
+	for start: int in range(0, verts.size(), 3):
+		var normal: Vector3 = (ground[1] as PackedVector3Array)[start]
+		if absf(normal.y) < 0.5 or (verts[start].x + verts[start + 1].x + verts[start + 2].x) / 3.0 <= shore:
+			continue
+		for i: int in range(start, start + 3):
+			if is_equal_approx(verts[i].x, shore):
+				dry_at_shore += 1
+				if colours[i].a < 0.9:
+					bed_on_dry += 1
+	check(dry_at_shore > 0, "Dry land reaches the river's shore")
+	check_eq(bed_on_dry, 0, "Dry land up to the water line is soil, with no tooth of bed colour at a shore point")
+
 func check_open_corners() -> void:
 	var corners := PackedFloat32Array()
 	corners.resize(9)
@@ -338,6 +359,7 @@ func run() -> void:
 	check_socket()
 	check_open_corners()
 	check_plot_datum()
+	check_dry_shore()
 	check_step_seam()
 	check_dry_dike()
 	check_over_dike()
