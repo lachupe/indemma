@@ -60,3 +60,7 @@ Blockers / unverified: BAKE.201 has to be handed over first
 ## Note 2026-12-26
 
 Independent review of 17ecf9d8b7: HOLD. A partial props run drops a report row and the next change of that room stops the bake; a building key can depend on the worker split; no test added (14 of 27 planted faults stay green); 24.6 s outside the pools with 4 workers against 20 s. Review: storage/bake-review-1221/review-205.md
+
+## Note 2026-12-26
+
+perf/bake-205-1225 @ 28677d8eb6 delivered to af654083: rented landing gate PASSED in 28s (39/39); whole-map props+3l 1/4/12w parity vs b0a995781e 0 diffs (0 building keys moved); partial 3l (4/30057 woken) 0 diffs vs full; 4w outside-pool 95.30s -> 33.66s (parent_cpu 55.71s -> 29.67s).
