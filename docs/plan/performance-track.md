@@ -19,7 +19,11 @@ and check the latest main. Take one bounded change per worktree.
 Bake measured step 8f on matching inputs in two separate pairs. BAKE.209 (far inputs) went from
 658 to 290 s over 1,092 tiles with different starting loads. BAKE.210 (drawing) went from 285.5 to
 251.4 s. The four far files matched in both comparisons. The combined branch plus restart repair
-is `perf/209-recovery-1226` at 693bd7ccc1. The 112 focused tests passed. Repacking the shared
+is `perf/209-recovery-1226` at 859e050d67. Independent review passed for both tickets.
+The parent keeps drawn files until acceptance, with up to nine drawings on disk. A failure during
+active drawing before the harness returns a driver can still abort the run. The two scheduling tests
+now count pending worker replies and undrawn inputs separately. All 113 focused tests passed,
+including restart during compression. Each timing-sensitive test also passed 20 repeats. Repacking the shared
 sampler's 245 ground tiles exactly reproduced the shipped 35,052,555-byte file. See
 [BAKE.209](../tasks/backlog/bake/BAKE.209.md) for evidence and check the board for landing status.
 
