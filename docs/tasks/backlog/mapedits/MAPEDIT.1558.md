@@ -1,0 +1,82 @@
+---
+id: "MAPEDIT.1558"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "cc6e22ef062b6f5321a0c26030e39502"
+requested_at: "2026-12-26T22:33:37Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1558 — in keymap, do not show "ask" for prompting commands, put the actual meaning behind
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "25",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "25"
+  },
+  "created_at": "2026-12-26T22:33:37Z",
+  "description": "in keymap, do not show \"ask\" for prompting commands, put the actual meaning behind",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "request_id": "cc6e22ef062b6f5321a0c26030e39502",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          34,
+          -38.5
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1,
+          2
+        ],
+        "storey": -3
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          34,
+          -39,
+          -3
+        ]
+      },
+      "key": "mume:10701253",
+      "map_id": "25",
+      "mmapper_cell": [
+        32,
+        -36,
+        0
+      ],
+      "name": "Felak Mahal"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

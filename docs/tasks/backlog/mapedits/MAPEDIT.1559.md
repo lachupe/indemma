@@ -1,0 +1,98 @@
+---
+id: "MAPEDIT.1559"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "eb7cf3850554f4cd12c7c5cc8760f0f1"
+requested_at: "2026-12-26T22:23:29Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1559 — The stuff below exits, print it only if "room props info" is enabled in room info settings above, di
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "18880",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "18880"
+  },
+  "created_at": "2026-12-26T22:23:29Z",
+  "description": "The stuff below exits, print it only if \"room props info\" is enabled in room info settings above, disable per default",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 141838,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        141,
+        14.82,
+        115.11
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "eb7cf3850554f4cd12c7c5cc8760f0f1",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          35,
+          -40.5
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1,
+          2
+        ],
+        "storey": -3
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          35,
+          -41,
+          -3
+        ]
+      },
+      "key": "mume:1736322",
+      "map_id": "18880",
+      "mmapper_cell": [
+        33,
+        -37,
+        0
+      ],
+      "name": "Deeds and Digging Office"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

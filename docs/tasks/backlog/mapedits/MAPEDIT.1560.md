@@ -1,0 +1,98 @@
+---
+id: "MAPEDIT.1560"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "9e6e25b17fd037c3183826e141d61bfa"
+requested_at: "2026-12-26T22:36:23Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1560 — We have to move L look to a different button closer to wasd, so F is the only one we can take instea
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "25",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "25"
+  },
+  "created_at": "2026-12-26T22:36:23Z",
+  "description": "We have to move L look to a different button closer to wasd, so F is the only one we can take instead of L. So flee is on the spacebar.",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 117878,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        128,
+        14.82,
+        77.11
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "9e6e25b17fd037c3183826e141d61bfa",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          34,
+          -38.5
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1,
+          2
+        ],
+        "storey": -3
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          34,
+          -39,
+          -3
+        ]
+      },
+      "key": "mume:10701253",
+      "map_id": "25",
+      "mmapper_cell": [
+        32,
+        -36,
+        0
+      ],
+      "name": "Felak Mahal"
+    }
+  ],
+  "schema_version": 1
+}
+```
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
