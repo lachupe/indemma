@@ -4868,6 +4868,61 @@
 				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [4.8, -2.8], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": an old barrel among the supplies. Undo: drop this line"},
 				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [5.2, 0.0], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": rotted stores. Undo: drop this line"}
 			]
+		},
+		"mume:15742839": {
+			"suppress": ["bunk"],
+			"hand": [
+				{"prop": "bunk", "pieces": ["orc_bunks"], "anchor": "floor", "at": [-2.6, 4.2], "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orkish Sleeping Quarters (112179): \"Bunk beds three and four storeys high line this cramped barracks in long rows\": a tier of bunks in the row. Undo: drop this line"},
+				{"prop": "bunk", "pieces": ["orc_bunks"], "anchor": "floor", "at": [1.0, 4.2], "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orkish Sleeping Quarters (112179): \"Bunk beds three and four storeys high line this cramped barracks in long rows\": a tier of bunks in the row. Undo: drop this line"},
+				{"prop": "bunk", "pieces": ["orc_bunks"], "anchor": "floor", "at": [4.4, 4.2], "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orkish Sleeping Quarters (112179): \"Bunk beds three and four storeys high line this cramped barracks in long rows\": a tier of bunks in the row. Undo: drop this line"},
+				{"prop": "bunk", "pieces": ["orc_bunks"], "anchor": "floor", "at": [-2.6, -4.2], "facing": 180.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orkish Sleeping Quarters (112179): \"Bunk beds three and four storeys high line this cramped barracks in long rows\": a tier of bunks in the row. Undo: drop this line"},
+				{"prop": "bunk", "pieces": ["orc_bunks"], "anchor": "floor", "at": [1.0, -4.2], "facing": 180.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orkish Sleeping Quarters (112179): \"Bunk beds three and four storeys high line this cramped barracks in long rows\": a tier of bunks in the row. Undo: drop this line"},
+				{"prop": "bunk", "pieces": ["orc_bunks"], "anchor": "floor", "at": [4.4, -4.2], "facing": 180.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orkish Sleeping Quarters (112179): \"Bunk beds three and four storeys high line this cramped barracks in long rows\": a tier of bunks in the row. Undo: drop this line"}
+			]
+		},
+		"mume:10487866": {
+			"hand": [
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [1.8, 1.8], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Crate-filled Storeroom (112180): \"In the middle of the room there is a great pile of sturdy crates.\": a crate of the middle pile. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [0.0, 1.8], "facing": 20.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Crate-filled Storeroom (112180): \"In the middle of the room there is a great pile of sturdy crates.\": another crate of the pile. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [4.6, -4.6], "facing": 140.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Crate-filled Storeroom (112180): \"dust, broken pieces, and numerous scraps\": broken pieces left in a corner. Undo: drop this line"}
+			]
+		},
+		"mume:8502270": {
+			"hand": [
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": -0.45, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a wooden beam propping the roof. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a wooden beam propping the roof. Undo: drop this line"}
+			]
+		},
+		"mume:7166775": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-4.4, 4.0], "facing": 0.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112183): \"clods of fallen dirt rest on the floor\": fallen clods. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [3.8, 3.6], "facing": 120.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112183): \"clods of fallen dirt rest on the floor\": more clods. Undo: drop this line"}
+			]
+		},
+		"mume:15222828": {
+			"hand": [
+				{"prop": "barricade", "pieces": ["rustic_fence_rail_three_post"], "anchor": "floor", "at": [-2.8, 3.6], "facing": 90.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Warg Training Ground (112188): \"A number of short fences partition this massive cave.\": a short fence partitioning the training ground. Undo: drop this line"},
+				{"prop": "barricade", "pieces": ["rustic_fence_rail_three_post"], "anchor": "floor", "at": [2.8, -3.6], "facing": 90.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Warg Training Ground (112188): \"A number of short fences partition this massive cave.\": another short fence. Undo: drop this line"}
+			]
+		},
+		"mume:7286485": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [2.2, 2.6], "facing": 30.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Wolf Cage (112189): \"there are some cracked bones that still have some scraps of flesh on them\": cracked bones on the ground. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-3.0, -2.4], "facing": 200.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Wolf Cage (112189): \"there are some cracked bones that still have some scraps of flesh on them\": more gnawed bones. Undo: drop this line"}
+			]
+		},
+		"mume:15267594": {
+			"hand": [
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "west", "along": 0.0, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dark Tunnel (112196): \"The ceiling has been shored up with numerous wooden beams.\": a wooden beam propping the roof. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "east", "along": 0.0, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: Dark Tunnel (112196): \"The ceiling has been shored up with numerous wooden beams.\": a wooden beam propping the roof. Undo: drop this line"}
+			]
+		},
+		"mume:13508717": {
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-4.4, 3.8], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Hidden Guardpost (112365): \"This large hall is equipped with a table and two beds.\": one of the two beds. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [4.4, 3.8], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Hidden Guardpost (112365): \"This large hall is equipped with a table and two beds.\": the second bed. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
