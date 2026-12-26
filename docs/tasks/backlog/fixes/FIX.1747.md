@@ -5,13 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Full-map stand-place census against side pieces has 0 hits or obstacle list includes side rocks"}
 topic_plan: "self"
 fast_check: "room obstacle smoke"
 deep_check: "full map stand-place census"
-review: {"reviewer": "reviewer-1747-03547c3b", "model": "Gemini", "day": "2026-12-25", "sha": "6a9b00c3b3", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1747.md", "topic": {}, "recorded_by": "unregistered"}
-implementers: ["fixer-1747"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1747"]
+stage: "in-progress"
+branch: "fix/1747-side-obstacles-1225"
+worktree: "mume3d-bf-1747"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1747", "branch": "fix/1747-side-obstacles-1225", "started": "2026-12-26T00:14:24Z"}
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
