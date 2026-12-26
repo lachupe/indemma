@@ -360,8 +360,9 @@ func reads(rest: String) -> Dictionary:
 func lacks(rest: String) -> Dictionary:
 	var seconds: float = 0.0
 	var first: String = rest.get_slice(" ", 0)
-	if first.ends_with("s") and first.trim_suffix("s").is_valid_int():
-		seconds = clampf(first.trim_suffix("s").to_float(), 0.0, 120.0)
+	var wait_word: String = first.trim_suffix("s")
+	if first.ends_with("s") and wait_word.is_valid_int() and wait_word.to_int() >= 0:
+		seconds = clampf(wait_word.to_float(), 0.0, 120.0)
 		rest = after_space(rest)
 	var window: String = rest.get_slice(" ", 0)
 	var forbidden: String = after_space(rest)

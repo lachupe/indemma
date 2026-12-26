@@ -39,6 +39,19 @@ PRACTICE = "\r\n".join(("You have <status>-1</status> practice sessions left.",
                         "<header>Skill             Knowledge  Difficulty  Class</header>", "\u2500" * 48,
                         "Bandage           Bad        Easy        None", "Climb             Bad        Very easy   None",
                         "Parry             Fair       Normal      Warrior"))
+PRACTICE_ROVER = "\r\n".join(("You have <status>-1</status> practice sessions left.",
+                              "<header>Skill             Knowledge  Difficulty  Class</header>", "\u2500" * 48,
+                              "Bandage           Bad        Easy        None", "Climb             Bad        Very easy   None",
+                              "Swim              Fair       Normal      Scout"))
+TROPHY_ROWS = (
+    (2, 3, "a grey wolf"),
+    (1, 1, "an orc scout"),
+    (3, 4, "a wild boar"),
+    (1, 0, "#Ugluk"),
+)
+TROPHY_ROWS_ROVER = (
+    (1, 2, "a brown bear"),
+)
 INN_OFFER = (
     "An old innkeeper tells you 'It will cost you 1 gold coin, 2 silver pennies, and 27 copper pennies per day.'\r\n"
     "You have enough money for at least five years!"
@@ -51,12 +64,16 @@ CHARACTERS = {
         "carried": ["a torch"],
         "worn": [("<worn on body>", "a shining chain mail shirt (flawless)")],
         "copper": START_COPPER,
+        "trophies": TROPHY_ROWS,
+        "practice": PRACTICE,
     },
     CHARACTER2.lower(): {
         "name": CHARACTER2,
         "carried": ["a water skin"],
         "worn": [("<worn about body>", "a forest green cloak (flawless)")],
         "copper": 12345,
+        "trophies": TROPHY_ROWS_ROVER,
+        "practice": PRACTICE_ROVER,
     },
 }
 DEFAULT_SELL_COPPER = 215
@@ -85,12 +102,6 @@ GUILD_SPELLS = (
     {"name": "Block door", "used": 2, "most": 11, "pct": 35, "difficulty": "Normal", "advice": "Hard to improve"},
     {"name": "Detect magic", "used": 1, "most": 8, "pct": 51, "difficulty": "Easy", "advice": "Easy to improve"},
     {"name": "Identify", "used": 0, "most": 16, "pct": 0, "difficulty": "Hard", "advice": "Takes some time to learn"},
-)
-TROPHY_ROWS = (
-    (2, 3, "a grey wolf"),
-    (1, 1, "an orc scout"),
-    (3, 4, "a wild boar"),
-    (1, 0, "#Ugluk"),
 )
 NEWS_POSTS = (
     {"number": 21000, "flag": "-", "title": "Welcome to Arda", "author": "Varda",
@@ -222,6 +233,8 @@ class Session:
         self.held, self.held_lines = set(), []
         self.hp, self.mana, self.moves = 52, 64, 126
         self.copper = profile["copper"]
+        self.trophy_rows = profile["trophies"]
+        self.practice_text = profile["practice"]
         self.pager = None
         self.practice_sessions = 5
         self.guild_progress = {
@@ -644,7 +657,7 @@ class Session:
     def practice(self, rest):
         teacher, kind = self.guild_info()
         if not teacher:
-            self.answer(PRACTICE)
+            self.answer(self.practice_text)
             return
         rows = self.guild_progress[kind]
         unit = "spell" if kind == "spells" else "skill"
@@ -680,7 +693,7 @@ class Session:
             match["used"], match["most"], unit, match["pct"]))
 
     def trophies(self, rest):
-        rows = [row for row in TROPHY_ROWS if not rest or rest in row[2].lower()]
+        rows = [row for row in self.trophy_rows if not rest or rest in row[2].lower()]
         lines = ["*** TROPHY *** (Kills, Knowledge, Name)", ""]
         for idx in range(0, len(rows), 2):
             pair = rows[idx:idx + 2]
