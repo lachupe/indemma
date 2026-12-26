@@ -85,3 +85,7 @@ Found by the Bake session in nb1225, 2026-12-25. The hole of the passage 109512 
 ## Capture
 
 Capture rooms: 109512, 109516, 109517
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): 109512, 109516 and 109517 seen from above only: the stair stands in 109516, but whether the holes open cannot be judged from above. Needs eye-height views.
