@@ -52,6 +52,14 @@ class BankKept(unittest.TestCase):
             self.assertGreaterEqual(floor["3"] - floor["2"], 0.45, floor)
             self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
 
+    def test_a_step_kept_within_its_limit_stays_within_it(self):
+        rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0), room("3", 4, 5, 33.0)]
+        report = {}
+        floor = solve(rooms, {"1": 38.0}, hold={"3"}, report=report, bounds=[["kept_step", "3", "2", 4.6]])
+        self.assertLessEqual(floor["2"] - floor["3"], 4.65, floor)
+        self.assertGreaterEqual(floor["2"], 37.4, floor)
+        self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
+
     def test_the_neighbour_a_room_walks_to_comes_up_with_the_kept_room(self):
         rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], []), ("south", ["4"], [])]),
                  room("3", 4, 5, 33.0), room("4", 5, 4, 31.0)]

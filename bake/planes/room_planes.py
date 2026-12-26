@@ -856,7 +856,11 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     and abs(before[a] - before[b]) <= BANK_STEP:
                 ineq.append((a, b, -BANK_STEP, "walk kept", 1e6))
                 ineq.append((b, a, -BANK_STEP, "walk kept", 1e6))
-        for lower, upper, need in [*(orders or ()), *((l, u, need) for _kind, u, l, need in bounds)]:
+        within = [(u, l, limit) for kind, u, l, limit in bounds if kind == "kept_step"]
+        for a, b, limit in within + [(b, a, limit) for a, b, limit in within]:
+            if a in seat and b in seat and (a in col or b in col) and abs(before[a] - before[b]) <= limit + 0.05:
+                ineq.append((a, b, -max(limit, abs(before[a] - before[b])), "order kept", 1e6))
+        for lower, upper, need in [*(orders or ()), *((l, u, need) for kind, u, l, need in bounds if kind != "kept_step")]:
             if lower in seat and upper in seat and (lower in col or upper in col) and before[upper] - before[lower] >= need - 0.05:
                 ineq.append((upper, lower, min(need, before[upper] - before[lower]), "order kept", 1e6))
         ineq.extend(banked)
