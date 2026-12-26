@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, found while curing FIX.1473 by its lying-tree pattern over the whole map; the rooms' words were read by the worker, not by me. The list of 63 with 5 wrong hits (110793, 110794, 13876, 17125, 121308) is in storage/topics/bugfixing-1224b/1473-findings.md. The pattern has no handling of 'no fallen trees'; that must come first.
