@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "space_shell_smoke green three times on a loaded machine and red with a planted stall"}
+topic_plan: "self"
+fast_check: "tests/space_shell_smoke.gd"
+deep_check: "the runs on the rented machine"
 ---
 
 # BAKE.196 — space_shell_smoke goes red on a busy machine: "The window settled" waits by the clock or a frame count, not for the thing itself
