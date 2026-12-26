@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope
+
+The user, 2026-12-26: "Implement next sections, start work on further orcish locations accross the map. Build the list and start" and "Check places where orc mobs are known to be, just in case." Study: indemma-knowledge readings/orc-caves-2026-12-25/moria-orcs.md (districts, order of work, hidden ways). First package: the Durghash stronghold (43 rooms), hand rows only. Moria stays dwarven under the orcs. No layout, no wall kit, no rock change here. Child of FEAT.302, sister of FEAT.776.
