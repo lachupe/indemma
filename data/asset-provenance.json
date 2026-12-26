@@ -37252,6 +37252,23 @@
 					"sha256": "aefc2ddf9bf5f2e1649be246e9cea1764832bbb1c204efa6c4907412ed6abe50"
 				}
 			]
+		},
+		{
+			"id": "blue-oak-1226",
+			"name": "Blue Room circular polished oak lining",
+			"author": "modelled by the project with tools/house_lab/blue_oak.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_interiors",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original deterministic curved oak boards with procedural grain texture, based on the room’s own description."
+			]
 		}
 	],
 	"_staged": {

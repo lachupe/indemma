@@ -128,10 +128,13 @@ class RivendellResidualCTest(unittest.TestCase):
         room_key: str,
         dims: list[float] | None = None,
         room_scale: float | None = 1.0,
+        anchor: str | None = None,
     ) -> list[tuple[str, object, object]]:
         use_dims = [1.0, 1.0] if dims is None else dims
         boxes = []
         for item in self.readings[room_key]["hand"]:
+            if anchor is not None and item["anchor"] != anchor:
+                continue
             holder_y = (
                 4.15 - float(item["drop"]) - float(item["height"])
                 if item.get("anchor") == "ceiling"
@@ -364,16 +367,15 @@ class RivendellResidualCTest(unittest.TestCase):
         self.assertTrue(blue["curated"])
         self._check_indoor_room(104157, blue)
         self.assertEqual(blue["suppress"], ["table", "lamp"])
-        self.assertEqual(len(blue["hand"]), 5)
+        self.assertEqual(len([item for item in blue["hand"] if item["anchor"] == "floor"]), 5)
         for item in blue["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
-        boxes_blue = self._world_boxes("mm:104157")
+        boxes_blue = self._world_boxes("mm:104157", anchor="floor")
         self._assert_no_pair_overlap(boxes_blue, "104157")
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes_blue, (0.0, 0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes_blue, (-8.0, 0.0), (0.0, 0.0)))
         _stone_depth, trim_depth = _rivendell_wall_depths()
         clear = 8.0 - trim_depth
-        self.assertTrue(all(item["anchor"] == "floor" for item in blue["hand"]))
         for name, lo, hi in boxes_blue:
             self.assertGreater(float(lo[0]), -clear, name)
             self.assertLess(float(hi[0]), clear, name)

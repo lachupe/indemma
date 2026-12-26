@@ -16799,6 +16799,9 @@
 			"item": 3,
 			"what": "two-tier gilded-bronze and crystal candle chandelier hanging overhead in Hall of Mirrors (105082)"
 		},
+		"rivendell_blue_oak_arc": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/blue-oak-arc.glb", "width": 1.4604, "depth": 0.2683, "height": 4.15, "centre": false, "wall_fade": true, "kit": "blue-oak-1226", "item": 1, "what": "Windowless circular polished oak lining of the Blue Room (104157), either radial board bay or west door return"},
+		"rivendell_blue_oak_return_north": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/blue-oak-return-north.glb", "width": 0.4134, "depth": 0.7894, "height": 4.15, "centre": false, "wall_fade": true, "kit": "blue-oak-1226", "item": 2, "what": "Windowless circular polished oak lining of the Blue Room (104157), either radial board bay or west door return"},
+		"rivendell_blue_oak_return_south": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/blue-oak-return-south.glb", "width": 0.4134, "depth": 0.7894, "height": 4.15, "centre": false, "wall_fade": true, "kit": "blue-oak-1226", "item": 3, "what": "Windowless circular polished oak lining of the Blue Room (104157), either radial board bay or west door return"},
 		"rivendell_blue_room_table": {
 			"stand_in": "block",
 			"path": "res://assets/house_parts/rivendell_residual_c/blue-room-table.glb",
