@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No exit marker, label or far way stands inside or behind the house its way leads into, counted on the whole map.
+- One function names the place; the walk, the markers and the labels ask it.
+- An unfound hidden way gets no marker, label or place by this.
 
 ## Validation
 
@@ -45,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-26 (review of FIX.935)
+
+Exit markers and labels stand 6.5 from the room's middle (src/runtime/rooms/map_room_view.gd:260 and 271): inside the house at 2224. src/runtime/features/far_ways.gd:210 uses the cell's edge the same way. The house's front as FIX.935's way_opening() gives it is the right place. Five more readers to check are listed in storage/topics/bugfixing-1224b/review-independent-935.md (fourth look).

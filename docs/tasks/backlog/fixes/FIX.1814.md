@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every way into a house that stands inside its cell has the house's front in the layout, counted on the whole map: 0 without one, or each left with its reason.
+- 16946 E, 116167 S, 98918 N, 10341 W, 117421 E, 117664 E and 17760 N: a body walks to the door without going through the house.
+- A Python test over the layout and the way rows (tests/test_way_window_clear.py) holds the rule; it is red on the old layout.
 
 ## Validation
 
@@ -45,3 +46,10 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-26 (review of FIX.935)
+
+FIX.935 lets 101 of 118 ways into a house end at the house's own front. 17 have no front recorded, so figures still walk to the cell's edge, behind the house; 7 of them are walled by their own model (16946 E, 116167 S, 98918 N, 10341 W, 117421 E, 117664 E, 17760 N).
+Record `inside` is false for 12: 101771 E, 10341 W, 104711 E, 117336 W, 117421 E, 117664 E, 120878 W, 12216 S, 16946 E, 17760 N, 99313 N, 117943 S. Likely cause, read from code and not measured: bake/layout_py/layout_placement.py:1004 judges `inside` by the house's centre, not by its near edge. Print front_fit for the 12 first.
+The other 5 differ: 116167 S has front_side 1 where the face needs 3; 118122 S, 14431 E, 2482 E and 98918 N have no space fronting there.
+Read: storage/topics/bugfixing-1224b/review-independent-935.md (fourth look), 935-findings.md.
