@@ -6,6 +6,12 @@ const float FOLIAGE_CORE = 0.6;
 const float PROP_CORE = 0.75;
 const float PROP_SPARE = 0.35;
 const float HOUSE_KNEE = 0.1;
+const float HOUSE_WIDE = 1.32;
+const float HOUSE_TALL = 1.08;
+const float HOUSE_CLEAR = 0.90;
+const float HOUSE_SOLID = 1.20;
+const float HOUSE_CLEAR_SQUARED = 0.81;
+const float HOUSE_SOLID_SQUARED = 1.44;
 
 float cone_amount(vec3 eye, vec3 target, float radius, vec3 world, float core, float spare) {
 	vec3 line = target - eye;
@@ -32,4 +38,29 @@ float foliage_amount(vec3 world) {
 
 float house_amount(vec3 world) {
 	return world.y < sight_figure.y - HOUSE_KNEE * foliage_line.w ? 0.0 : foliage_amount(world);
+}
+
+bool house_shell_blocking(vec3 point, vec3 right, vec2 pixel) {
+	if (foliage_line.w <= 0.0) {
+		return false;
+	}
+	vec3 ray = sight_figure - foliage_line.xyz;
+	vec3 offset = point - foliage_line.xyz;
+	float t = dot(offset, ray) / max(dot(ray, ray), 0.0001);
+	if (t <= 0.0 || t >= 1.0) {
+		return false;
+	}
+	float radius = foliage_line.w * (SIGHT_AT_EYE + t);
+	vec3 across = offset - ray * t;
+	float horizontal = dot(across, right);
+	vec3 vertical = across - right * horizontal;
+	float d2 = (horizontal * horizontal / (HOUSE_WIDE * HOUSE_WIDE) + dot(vertical, vertical) / (HOUSE_TALL * HOUSE_TALL)) / (radius * radius);
+	if (d2 < HOUSE_CLEAR_SQUARED) {
+		return true;
+	}
+	if (d2 >= HOUSE_SOLID_SQUARED) {
+		return false;
+	}
+	float pattern = fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
+	return pattern >= smoothstep(HOUSE_CLEAR, HOUSE_SOLID, sqrt(d2));
 }

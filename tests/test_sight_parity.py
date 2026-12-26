@@ -11,6 +11,7 @@ CONE = "src/runtime/world/shaders/sight_cone.gdshaderinc"
 LAND = "src/runtime/world/shaders/land_vertex.gdshaderinc"
 PAINTER = "bake/land_painter/land_vertex.gdshaderinc"
 LEAVES = {"SIGHT_AT_EYE": "AT_EYE", "FOLIAGE_CORE": "CORE", "HOUSE_KNEE": "KNEE"}
+SHELL = {"HOUSE_%s" % name: "House.%s" % name for name in ("WIDE", "TALL", "CLEAR", "SOLID", "CLEAR_SQUARED", "SOLID_SQUARED")}
 OPAQUE = {"PROP_CORE": "Props.CORE", "PROP_SPARE": "Props.SPARE"}
 CUT = {"cut_width": ("Land.RADIUS", "Land.WIDENS", "Land.PARALLEL_TIMES"), "cut_under": ("Land.DEPTH_HIGH",),
        "cut_away": ("Land.FROM_HIGH", "Land.FULL_HIGH")}
@@ -58,8 +59,13 @@ class SightParity(unittest.TestCase):
     def test_opaque_things(self):
         self.same(OPAQUE, shader_consts(CONE))
 
+    def test_opened_house_shell(self):
+        self.same(SHELL, shader_consts(CONE))
+        for edge in ("CLEAR", "SOLID"):
+            self.assertAlmostEqual(self.script["House.%s_SQUARED" % edge], self.script["House.%s" % edge] ** 2, msg=edge)
+
     def test_every_number_of_the_shader_cone_has_an_owner(self):
-        self.assertEqual(set(shader_consts(CONE)), set(LEAVES) | set(OPAQUE))
+        self.assertEqual(set(shader_consts(CONE)), set(LEAVES) | set(OPAQUE) | set(SHELL))
 
     def test_land_cut(self):
         for uniform, owned in CUT.items():

@@ -75,6 +75,14 @@ class Wall:
 			return false
 		return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
 
+class House:
+	const WIDE: float = 1.32
+	const TALL: float = 1.08
+	const CLEAR: float = 0.9
+	const SOLID: float = 1.2
+	const CLEAR_SQUARED: float = 0.81
+	const SOLID_SQUARED: float = 1.44
+
 class Land:
 	const RADIUS: float = 4.0
 	const WIDENS: float = 0.06

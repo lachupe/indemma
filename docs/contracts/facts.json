@@ -5949,7 +5949,7 @@
   },
   {
    "id": "sight.in_the_way",
-   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); an opened house's own shell is cut on the same line in a shape of its own (house_blocking in house_cutaway.gdshaderinc: 1.32 wide, 1.08 tall, dithered from 0.90 to 1.20 of the radius)",
+   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); an opened house's own shell is cut on the same line in a shape of its own (House: 1.32 wide, 1.08 tall, dithered from 0.90 to 1.20 of the radius; house_shell_blocking in sight_cone.gdshaderinc)",
    "stage": "game runtime",
    "owner": "src/runtime/ground/sight_cone.gd",
    "record": "",
@@ -6021,7 +6021,7 @@
      "removed_by": "FIX.808 (deleted; SightCone owns Props and Model)"
     },
     {
-     "pattern": "const float (SIGHT_AT_EYE|FOLIAGE_AT_EYE|FOLIAGE_CORE|SIGHT_CORE|SIGHT_SPARE|PROP_CORE|PROP_SPARE|HOUSE_KNEE)\\s*=",
+     "pattern": "const float (SIGHT_AT_EYE|FOLIAGE_AT_EYE|FOLIAGE_CORE|SIGHT_CORE|SIGHT_SPARE|PROP_CORE|PROP_SPARE|HOUSE_KNEE|HOUSE_WIDE|HOUSE_TALL|HOUSE_CLEAR|HOUSE_SOLID|HOUSE_CLEAR_SQUARED|HOUSE_SOLID_SQUARED)\\s*=",
      "allow": [
       "src/runtime/world/shaders/sight_cone.gdshaderinc"
      ],
@@ -6047,8 +6047,7 @@
      "pattern": "\\b(sight_line|foliage_line)\\b",
      "allow": [
       "src/runtime/ground/sight_cone.gd",
-      "src/runtime/world/shaders/sight_cone.gdshaderinc",
-      "src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+      "src/runtime/world/shaders/sight_cone.gdshaderinc"
      ],
      "known": [],
      "sample": [
@@ -6061,8 +6060,7 @@
      "pattern": "\\b(SIGHT_)?AT_EYE\\s*\\+",
      "allow": [
       "src/runtime/ground/sight_cone.gd",
-      "src/runtime/world/shaders/sight_cone.gdshaderinc",
-      "src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+      "src/runtime/world/shaders/sight_cone.gdshaderinc"
      ],
      "known": [],
      "sample": [
