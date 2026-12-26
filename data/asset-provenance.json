@@ -33479,6 +33479,23 @@
 			]
 		},
 		{
+			"id": "havens-beacons-1226",
+			"name": "Grey Havens Harlond and Forlond lighthouse crystal beacon assemblies",
+			"author": "modelled by the project with tools/house_lab/havens_beacons.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/grey_havens",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original faceted vertex-coloured geometry, material and three authored detail levels; no sourced textures. Harlond's words name bronze arms, Forlond's a solid marble pedestal. The crystal has imported emission; the room's existing lamp mechanism gives light. Remake: python3 -m tools.house_lab.havens_beacons"
+			]
+		},
+		{
 			"id": "house-parts-grey-havens",
 			"name": "House kit bays, balustrade, doorway, post and pillar of the Grey Havens",
 			"author": "modelled by the project with tools/blender/rivendell_parts.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",

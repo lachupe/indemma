@@ -1686,10 +1686,20 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Galawon's Living Room (8022, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
 		},
+		"mm:1705": {
+			"curated": true,
+			"note": "FEAT.633 (2026-12-26): Top of Lighthouse (1705), the crystal orb shining for approaching ships. Offset within the central room area to keep the figure and the winding staircase clear.",
+			"suppress": ["lamp"],
+			"hand": [{"prop": "lamp", "pieces": ["havens_harlond_beacon"], "anchor": "floor", "at": [-1.4, 0.0], "facing": 0.0, "height": 2.7, "tint": "none", "evidence": "FEAT.633 (2026-12-26), words: \"Securely held by slender bronze arms, a crystal orb of rare beauty and luminance provides light that is seen from far out at sea.\". One beacon near the centre, clear of the stair opening and figure spot."}],
+			"lamp": {"kind": "lamp", "tint": "#d6eaff", "origin": "hand", "evidence": "FEAT.633: the contents say the crystal orb shines here providing a bright beacon for approaching ships."}
+		},
 		"mume:7577966": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Top of Lighthouse (1781, grey-havens), a building: the lantern room of the Forlond lighthouse (\"In the centre of the room\"); roofed and indoors."
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Top of Lighthouse (1781, grey-havens), a building: the lantern room of the Forlond lighthouse (\"In the centre of the room\"); roofed and indoors.",
+			"suppress": ["lamp"],
+			"hand": [{"prop": "lamp", "pieces": ["havens_forlond_beacon"], "anchor": "floor", "at": [0.0, -1.2], "facing": 0.0, "height": 2.58, "tint": "none", "evidence": "FEAT.633 (2026-12-26), words: \"In the centre of the room stands a solid marble pedestal, atop which rests the brilliant orb.\". One beacon near the centre, clear of the stair opening and figure spot."}],
+			"lamp": {"kind": "lamp", "tint": "#d6eaff", "origin": "hand", "evidence": "FEAT.633: the contents say the crystal orb shines here providing a bright beacon for approaching ships."}
 		},
 		"mume:11920629": {
 			"environment": "interior",
