@@ -34,22 +34,24 @@ Fact and owner: `room_shell.facts`, unchanged (ShellFacts); only when it is made
 - A batch of facts is out from the first slice of MAKING, while pieces, looks and props are still to make.
 - Every drawn room's facts are made at Loading and equal the ones made on demand, also after a new knowledge setting in the middle of the fill.
 - No step waits for the workers.
-- Measured on the laptop: `tiles` elapsed_ms and facts_ms from startup.jsonl, against 251.6 / 261.9 s and 88 / 89 s at 7f443584cd.
+- Measured on the laptop: `tiles` elapsed_ms from startup.jsonl, base against branch, two starts each (251.6 / 261.9 s at 7f443584cd). `facts_ms` now spans overlapped work and proves nothing.
 
 ## Validation
 
-Fast: `fill_facts_wait_smoke`. Deeper: the laptop's cold and warm start, then `facts_ms`, `elapsed_ms`, `slices`, `kit_waits`, `main_usec_by_stage`.
+Fast: `fill_facts_wait_smoke`, `room_tiles_smoke`. Deeper: the laptop's cold and warm start; `elapsed_ms` is the proof, with `main_usec_by_stage`, `slices`, `kit_waits`, frames over 100 ms and settled time read beside it.
 
 ## Decisions and evidence
 
 - Before: `close_some` was the last stage of `RoomFill.step`, reached only after looks, pieces and props. One step a frame; frames 140 to 200 ms on the laptop, the fill's own main-thread work 84 to 87 s of 252 to 262 s.
+- Expected gain (inferred): about 53-56 s of `tiles` if frames cost what they did before the facts tail; only about 11 s on a warm start if the facts workers are what slowed the main thread in that tail.
+- Review: `storage/topics/performance-check-1226/review-222.md`, nothing that must be fixed; older unlocked catalogue metadata and `renew_house_ground` noted there.
 - Notes: `storage/topics/performance-check-1226/tiles-worker.md`.
 
 ## Handoff / resume
 
 Updated: 2026-12-26
-Commit: see branch
-Implemented: in progress
-Validation: none
-Next action: Performance session reviews, then runs the smoke
-Blockers / unverified: no Godot run yet
+Commit: claude/perf-tiles-after-loading-1226-99274a @ b142aea813
+Implemented: facts batches start and are collected at the start of every MAKING slice; re-queue on a new setting
+Validation: on the test machine at b142aea813, fill_facts_wait_smoke (373 checks) and room_tiles_smoke (585 checks) ok; with room_fill.gd of b39b2e307a the two new cases fail (4 checks), the older cases pass. Logs: <storage>/perf/perf222/. No gate, no bake
+Next action: laptop measurement, arranged by the Performance session
+Blockers / unverified: the gain; thread safety beyond reading
