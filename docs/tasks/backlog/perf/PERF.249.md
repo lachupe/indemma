@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+Built on perf/step-work-1227: (1) fbbcc72d4c, FixedObjects shares one parsed items.json; inventory.gd made a new reader, and parsed 830 KB, at every room listing. (2) 619c12c832, minimap names and marks looked up by 32-cell squares near the player. HUD corners: asked Codex 01a2af9c (board 719d70b0d517), nothing changed before its answer. Not measured in the game yet.
