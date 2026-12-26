@@ -10,11 +10,12 @@ verification: {"scenario": "Underground hall closed sides show own wall or rock 
 topic_plan: "self"
 fast_check: "whole-map count test of unbacked underground hall sides"
 deep_check: "eye-level pictures of 116587, 96979, 38534, 5425, 37597"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"]
 stage: "in-progress"
 branch: "fix/1754-earth-through-walls-1226"
 worktree: "mume3d-bf-1754"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1754", "branch": "fix/1754-earth-through-walls-1226", "started": "2026-12-26T00:13:54Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "da8c881b77c5", "verdict": "land", "check": ["test_side_frames.py", "held_floor_land_smoke"], "remaining": "A and B land together; after the bake pictures of the five sides; what draws the orange panel at 116587 west is unknown", "source": "storage/topics/bugfixing-1224b/review-independent-1754.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1754 — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour
@@ -38,3 +39,15 @@ The surround's land (FrameLand) stands on the side's plane. 131 stretches of tha
 Two possible cures, neither tried: the bake lays the missing wall, or the land stays behind a closed side.
 Pictures: storage/rented/results/fix-1725-earth-in-doorways-1225-1225-224900-1215784/pics (a 96979, b 38534, c 37597, d 5425), ...-220843-761129/pics (w, wn: 116587).
 Source: storage/topics/bugfixing-1224b/1725-findings.md, "Second look".
+
+## Independent review 2026-12-26 · da8c881b77c5 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: da8c881b77c5
+- verdict: land
+- check: test_side_frames.py, held_floor_land_smoke
+- remaining: A and B land together; after the bake pictures of the five sides; what draws the orange panel at 116587 west is unknown
+- source: storage/topics/bugfixing-1224b/review-independent-1754.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
