@@ -2732,7 +2732,7 @@
 			],
 			"height": 41.0,
 			"request": "MAPEDIT.1149",
-			"reason": "MAPEDIT.1149 (the user, 2026-11-23, of the guard tower on its 23-unit orange plinth over the Nan Duin: \"bring down the hill. I think it appeared out of nowhere. There should be none\"): the trail end at the tower's foot and the stables on the river bank. FIX.1789: raised from 38.5 to 41.0, just over the Nan Duin (40.875) it lay under (the user, 2026-12-26, asked to raise the guard tower's ground 87 and stables 760 to 41.0, just above the river: \"Yes, raise it\").",
+			"reason": "MAPEDIT.1149 (the user, 2026-11-23, of the guard tower on its 23-unit orange plinth over the Nan Duin: \"bring down the hill. I think it appeared out of nowhere. There should be none\"): the trail end at the tower's foot and the stables on the river bank. FIX.1789: raised from 38.5 to 41.0, just over the Nan Duin (40.875) it lay under (the user, 2026-12-26, asked to raise the guard tower's ground 87 and stables 760 to 41.0, just above the river: \"Yes, raise it\"). At 41.0 the tower's ground stands about 3.5 over trail 89 (37.5) and about 5 over river room 264 (36); told of this rise, the user answered \"Keep 41.0\" (2026-12-26).",
 			"author": "Claude (coordinator)",
 			"made": "2026-11-23"
 		},
@@ -2804,7 +2804,7 @@
 			],
 			"height": 41.0,
 			"request": "MAPEDIT.1149",
-			"reason": "MAPEDIT.1149 (the user, 2026-11-23, of the guard tower on its 23-unit orange plinth over the Nan Duin: \"bring down the hill. I think it appeared out of nowhere. There should be none\"): the trail end at the tower's foot and the stables on the river bank. FIX.1789: raised from 38.5 to 41.0, just over the Nan Duin (40.875) it lay under (the user, 2026-12-26, asked to raise the guard tower's ground 87 and stables 760 to 41.0, just above the river: \"Yes, raise it\").",
+			"reason": "MAPEDIT.1149 (the user, 2026-11-23, of the guard tower on its 23-unit orange plinth over the Nan Duin: \"bring down the hill. I think it appeared out of nowhere. There should be none\"): the trail end at the tower's foot and the stables on the river bank. FIX.1789: raised from 38.5 to 41.0, just over the Nan Duin (40.875) it lay under (the user, 2026-12-26, asked to raise the guard tower's ground 87 and stables 760 to 41.0, just above the river: \"Yes, raise it\"). At 41.0 the tower's ground stands about 3.5 over trail 89 (37.5) and about 5 over river room 264 (36); told of this rise, the user answered \"Keep 41.0\" (2026-12-26).",
 			"author": "Claude (coordinator)",
 			"made": "2026-11-23"
 		},
