@@ -640,6 +640,8 @@ static func tree_words_in(item: TreeItem, columns: int, words: Array[String]) ->
 		var cell: String = item.get_text(col).strip_edges()
 		if not cell.is_empty():
 			words.append(cell)
+	if item.collapsed:
+		return
 	var child: TreeItem = item.get_first_child()
 	while child != null:
 		tree_words_in(child, columns, words)
