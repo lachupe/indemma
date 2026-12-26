@@ -639,8 +639,9 @@ class OnASlab(unittest.TestCase):
     def walls(self, slabs, ground):
         rooms, edges = house_map()
         world = pw.make_world(rooms)
-        world["plates"], world["slabs"] = {}, slabs
+        world["plates"] = {}
         composed = sc.compose(world, edges)
+        world["slabs"] = slabs     # sides.json is composed before the side stage reads the surface's slabs
         result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground)
         spans = {}
         for key, ps in result["pieces"].items():
