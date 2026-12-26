@@ -747,12 +747,6 @@ def void_way(record):
     return record.get("kind", "") == "void" and not str(record.get("b", "")) and bool(record.get("exit_a", False))
 
 
-def climb_doorway(record):
-    if not record.get("kit_a", {}) and not record.get("kit_b", {}):
-        return {}
-    return doorway({**record, "kind": "opening", "narrows": True, "door": {}, "doorway_prop": {}})
-
-
 def filled_with_art(step, rid, side):
     walls = keyed_table.load(os.path.join(step.project, keyed_table.WALL_ART))["walls"]
     solid = wall_kits.part("solid_for_art")
@@ -837,7 +831,6 @@ def stand(record, narrowing, holds="", stated="", apart=False):
     blind_arch = blind(record)
     if blind_arch:
         record["blind"] = blind_arch
-    record["climb_doorway"] = climb_doorway({**record, "laid_apart": apart})
 
 
 def annotate(step, record):

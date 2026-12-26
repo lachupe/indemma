@@ -261,12 +261,6 @@ func kit_doorways() -> void:
 	check_eq(CaveKit.way_source(KitFace.doorway({"kind": EdgeWay.OPENING, "door": door, "kit_a": bare, "kit_b": bare, "side_kit": ""})), {},
 		"w7a: a worked face with no kit, no look and no stated dungeon: the room builds a bare gap, no pack's arch")
 	check_eq(CaveKit.way_source(looked), {"piece": "gate", "family": "worked", "kit": ""}, "w7a: a look's doorway is the family's arch, dressed in the look")
-	var climb: Dictionary = KitFace.climb_doorway({"kind": EdgeWay.CLOSED, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish",
-		"doorway_prop": {"kind": "archway"}})
-	check_eq(CaveKit.way_source(climb), {"piece": "gate", "family": "natural", "kit": "orcish", "file": "wallkits/orcish/gate"}, "r8a: a way climbing an orcs' wall: their doorway")
-	check_eq(CaveKit.way_source(KitFace.climb_doorway({"kind": EdgeWay.CLOSED, "kit_a": cave, "kit_b": cave, "side_kit": "cut_rock"})),
-		{"piece": "gate_rock", "family": "natural", "kit": ""}, "r8a: a way climbing a rock kit's wall with no doorway: the cave kit's mouth")
-	check_eq(KitFace.climb_doorway({"kind": EdgeWay.CLOSED}), {}, "r8a: a side with no kit facts has no climbing doorway")
 	check(KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": true}), "w7a: a void face with an exit is a way")
 	check(not KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": false}), "w7a: a void face with no exit is no way")
 	for kit: String in WallKits.kits():
