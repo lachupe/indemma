@@ -64,6 +64,7 @@ from bake.surface import cover_field
 from bake.surface import desolation
 from bake.surface import paint_files
 from bake.surface import road_surfaces
+from bake.props import pieces as props_pieces
 from bake.shared.common import log
 from bake.room_rules.room_facts.death_kind import is_fall
 from bake.shared.grid import FINE
@@ -332,7 +333,16 @@ def _filled(ground, basis, own):
             "conf": 0.0, "basis": basis, **({"littered": own["littered"]} if own else {})}
 
 
-def apply_desolation(records, desol, census):
+def trunk_drawn(entry, words):
+    """Whether the room's props piece `entry` already draws a lying trunk: a log, on the ground or as a bridge, or a tree whose evidence lays it down."""
+    for prop in (entry or {}).get("baked_props") or ():
+        kind = prop["prop"].split("@")[0]
+        if kind in ("log", "bridge:log") or (kind == "tree" and desolation.lays_a_tree(prop.get("evidence", ""), words)):
+            return True
+    return False
+
+
+def apply_desolation(records, desol, census, drawn=()):
     """FEAT.318 step 1 (bake/surface/desolation.py): the room's desolation record sets the cover STATE. Where lc-3 gave none (unknown): razed or burned ->
     burnt (char speckle; never an ash base), blighted -> withered, overgrown or ruined -> fallow with the `weeds` accent. Where lc-3 says growing or
     harvested and the record is overgrown, ruined or razed from a STRONG basis (materials.state, the room's own name), the field yields (an
@@ -345,12 +355,15 @@ def apply_desolation(records, desol, census):
             continue
         rec["lc3_state"] = rec["state"]
         rec["desolation"] = [d["state"], list(d["marks"]), d["basis"], d["quote"]]
-        if d["state"] == "kept" and not d["marks"]:
-            continue
-        lay = [p for p in d.get("pieces") or () if p[0] not in (a[0] for a in rec["accents"])]
+        held = [a[0] for a in rec["accents"]]
+        if rid in drawn and "burned" not in d["marks"]:
+            held.append("fallen_trees")
+        lay = [p for p in d.get("pieces") or () if p[0] not in held]
         if lay:
             rec["accents"] = [tuple(p) for p in lay] + rec["accents"][:cc.ACCENT_SLOTS - len(lay)]
             applied["pieces"] += len(lay)
+        if d["state"] == "kept" and not d["marks"]:
+            continue
         gone = d["state"] in ("overgrown", "ruined", "razed")
         yields = gone and d.get("strong") and rec["state"] in ("growing", "harvested", "fallow")
         if rec["state"] != "unknown" and not yields:
@@ -692,7 +705,10 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     profiles = room_growth(mm, keys, readings, hands)
     records = fill(rooms, own)
     desol, desol_census = desolation.record(map_path, say=say)
-    apply_desolation(records, desol, desol_census)
+    stood = props_pieces.load()
+    words = desolation.load_words()
+    drawn = {rid for rid in records if trunk_drawn(stood.get(keys.get(int(rid))), words)}
+    apply_desolation(records, desol, desol_census, drawn)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}
     for rid, rec in records.items():

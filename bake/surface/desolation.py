@@ -60,8 +60,10 @@ def load_words(path=WORDS):
             "elsewhere": re.compile(t["elsewhere"], re.I) if t.get("elsewhere") else None,
             "lying_tree": re.compile(t["lying_tree"], re.I),
             "lying_not": re.compile(t["lying_not"], re.I),
+            "lying_denied": re.compile(t["lying_denied"], re.I),
             "standing": re.compile(t["standing"], re.I),
-            "pieces": [dict(row, words=re.compile(row["words"], re.I) if row.get("words") else None) for row in t.get("pieces") or ()]}
+            "pieces": [dict(row, words=re.compile(row["words"], re.I) if row.get("words") else None,
+                            unless=re.compile(row["unless"], re.I) if row.get("unless") else None) for row in t.get("pieces") or ()]}
 
 
 def sentences(text):
@@ -77,8 +79,10 @@ def own_text(text, words):
 
 
 def lays_a_tree(sentence, words):
-    """Whether `sentence` says a tree lies down (`lying_tree`); what `lying_not` names (stumps or boughs of trees) is cut out first."""
-    return bool(words["lying_tree"].search(words["lying_not"].sub(" ", " ".join(sentence.split()))))
+    """Whether `sentence` says a tree lies down here (`lying_tree`); what `lying_not` names (stumps or boughs of trees) is cut out first. A sentence
+    that denies it, or speaks of ground that is not the room's own, a memory or cut wood (`lying_denied`), lays none."""
+    said = " ".join(sentence.split())
+    return not words["lying_denied"].search(said) and bool(words["lying_tree"].search(words["lying_not"].sub(" ", said)))
 
 
 def room_text(name, desc):
@@ -89,15 +93,18 @@ def room_text(name, desc):
 def pieces_of(rec, text, terrain, words):
     """Step 3: the desolation pieces of a room, [(accent, size)] in order (desolation_words.json `pieces`): every row whose states, marks,
     terrains and words hold for the record `rec` (own_record()) and the room's text and terrain, each accent once, at most PIECES_MOST. A kept room
-    with no mark has none. A row with `lying` reads only the sentences that do (true) or do not (false) lay a tree down (lays_a_tree()). Where the
+    with no mark has only the rows marked `kept`; a row holds for no record with a mark of its `without`, and for no text its `unless` finds. A row with `lying` reads only the sentences that do (true) or do not (false) lay a tree down (lays_a_tree()). Where the
     room's own words lay one down and none says that anything stands (`standing`), a row with `lying` false holds nothing."""
-    if rec["state"] == "kept" and not rec["marks"]:
-        return []
+    plain = rec["state"] == "kept" and not rec["marks"]
     out = []
     own = own_text(text, words)
     down = any(lays_a_tree(s, words) for s in sentences(own)) and not words["standing"].search(own)
     for row in words["pieces"]:
-        if row["accent"] in (a for a, _s in out):
+        if row["accent"] in (a for a, _s in out) or (plain and not row.get("kept")):
+            continue
+        if any(m in rec["marks"] for m in row.get("without") or ()):
+            continue
+        if row["unless"] is not None and row["unless"].search(" ".join((text or "").split())):
             continue
         if row.get("states") and rec["state"] not in row["states"]:
             continue
