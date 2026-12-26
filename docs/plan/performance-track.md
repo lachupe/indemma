@@ -55,6 +55,40 @@ with full file identity, openings and the affected tiles after a local edit. The
 above isolate particular calculations. On Arch see `~/mume/storage/topics/performance-laptop-1226/build/`
 for the scripts, logs and reviews, and `study/README.md` alongside it for earlier prototypes.
 
+### Height, side and edge study, 2026-12-26
+
+The user asked “Go on, study 3, 4 and 5 in parallel”. The studies took priority while the
+previous land and cave branches await their package. These are proposals, with no production
+changes. Recheck the latest package before implementation. Evidence on Arch is in
+`~/mume/storage/topics/performance-laptop-1226/study345/`.
+
+1. [BAKE.215, reuse the initial room heights](../tasks/backlog/bake/BAKE.215.md) is the
+   first experiment. On a story miss all 11 blocks in three passes matched on every input
+   signature except shifts. The initial heights agreed in each block. Every final height
+   dictionary changed. Preserve all floor adjustments, file reads and the separate land passes.
+   On block 2,-2 the first solve took 23.77 CPU s. Capturing the initial state took 0.024 s
+   for 2.16 MB. The trial took 29.58 CPU s with capture and 6.54 s from the saved state.
+   Both matched the original stored result. With the actual final adjustments the same block
+   took 23.80 CPU s fresh and 6.47 s reusing the trial snapshot. Both reproduced the final
+   stored bytes. See `verify.log`. Measure end-to-end including worker transfer.
+   A story cache hit already skips the trials.
+2. [BAKE.216, narrow side rebuilds](../tasks/backlog/bake/BAKE.216.md) is worth testing
+   on a retry. The only bake source changed between ee46219bc7 and 13ce3a38a3 was the
+   terrain fit in `building_fronts.py`. Eleven side calculations and views recorded that file.
+   All 13,631 first-pass keys and 1,779 storeys ran again. Just 44 and 22 writes changed.
+   The log calls identical writes “read back”. Separate the shared front decisions from terrain
+   fitting while keeping real placement and terrain changes visible to every consumer.
+   Coordinate with [BAKE.113, local side assembly](../tasks/backlog/bake/BAKE.113.md) on
+   phase timings. About 95 seconds fell outside logged pools. The interval sweep idea is
+   low priority at about 0.5 CPU s for reconstructed frame jobs. A packing shortcut changed
+   one result in 1,779. See `side/report.md`, `readers.log` and `fronts.log`.
+3. [BAKE.217, repeated edge alternatives](../tasks/backlog/bake/BAKE.217.md) needs a
+   production profile after BAKE.150. On 15 small fixtures, reusing paths that consulted
+   identical land answers avoided 121 of 440 evaluations and cut median CPU from 0.253
+   to 0.216 s with matching output and read tokens. Existing code already avoids reindexing
+   unchanged records on compatible indexes. Filtering before sorting saved 0.66 CPU s in a
+   synthetic test. See `edge/report.md`. Neither result predicts whole-map savings.
+
 ### Original bake investigation order and baselines
 
 The long and resumed nb2256 runs did different work. Times below are wall seconds unless marked.

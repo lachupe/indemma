@@ -15,36 +15,38 @@ deep_check: "Measure production question paths after BAKE.150. Compare complete 
 # BAKE.217 — Measure and remove repeated land alternatives within one edge after BAKE.150
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user asked “Go on, study 3, 4 and 5 in parallel” on 2026-12-26. Study 5 found repeated calls
+within one edge's land alternatives. First measure their frequency after BAKE.150 on production
+inputs. Keep `edge.land_if` in `bake/edges/land_if.py:entry` and preserve ADR 0461.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Consider reusing a result only inside a single entry when all the land answers it actually
+consulted match. First prove that those observations determine the entire result and its reads.
+Do not share across edges. Keep each no-land comparison and all question-growth checks.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Count calls, distinct questions and paths, growing question sets, repeated calls, skipped
+  entries and time on actual inputs. Include entries without a stored alternative.
+- Preserve discovery and order of questions, answers, side rows, error limits, reachable facts,
+  read tokens and deletions. A newly asked question must still extend the search. Check mutable
+  results and any side effects. Keep every doorway, wall and raised edge unchanged.
+- Compare step 3 and downstream 6e elapsed time, CPU and peak memory on matching inputs.
+  Stop at the profile if there is no repeatable net benefit after BAKE.150.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use tests/test_edges_land_if.py, tests/test_edges_per_room.py, tests/test_transform_edges.py
+and tests/test_transform_edge_land.py. Compare all pieces, indexes and changed sets with a
+cold run and a resumed one, a local door edit, a changed vote and a disappearing pair.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+At BAKE.150 revision 52f70a8fd1, 15 small fixtures repeated 121 of 440 alternative evaluations.
+The scratch replay matched ordered output and read tokens. Median fixture CPU fell from 0.253
+to 0.216 s. Production frequency is unknown. A separate synthetic sort saved about 0.66 s.
+Unchanged records with a compatible index already skip reindexing. See the Performance plan
+and `storage/topics/performance-laptop-1226/study345/edge/report.md` on Arch.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Study only. Check the first package containing BAKE.150 before deciding on implementation.

@@ -15,36 +15,43 @@ deep_check: "Replay the shore fix and compare all side and frame bytes, dependen
 # BAKE.216 — Avoid rebuilding every side when only the terrain fit of a building front changes
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user asked “Go on, study 3, 4 and 5 in parallel” on 2026-12-26. Study 4 found a code dependency
+that invalidated the entire side calculation during a retry. This proposal is separate from BAKE.113,
+which covers local reassembly after a frame edit. Keep the existing code tracking rules (ADRs 0314,
+0324 and 0460) and the existing owner of `side.what_stands` in `bake/side_pieces/side_compose.py`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Test a small split inside the planes folder. Keep one owner for shared building front selection,
+dimensions and rock-door decisions, used by both the terrain fitter and the side stage. Isolate
+terrain fitting code from these shared rules. Check actual recorded callers and imported values,
+including `mouth_land`, before choosing the split. Update imports and contracts as required.
+Never ignore a file, weaken a code key or hide changed terrain or placement data.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A fit-only source change with identical side inputs leaves the side calculation reusable.
+  If a placed front or its terrain actually changes, recompute its dependent sides and frames.
+- Changes to shared rules, dimensions or tables continue to invalidate every relevant consumer.
+  Preserve openings, gated and rock doors, wall choices, ordering, empty groups and packed bytes.
+- Report actual tasks computed, reused and resumed separately from unchanged writes. Compare
+  timings, memory, full files and per-key reads with clean builds. Include the first cold rebuild.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run tests/test_building_fronts.py, tests/test_side_keys.py and tests/test_side_frames.py with both
+kinds of code edit. Replay the shore change and a genuine shared-rule change, then undo each.
+Compare the same inputs and worker limits. Coordinate phase timing and local edits with BAKE.113.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The nb2256 retry from ee46219bc7 to 13ce3a38a3 changed only `bake/planes/building_fronts.py`
+under bake. Its terrain-fit changes invalidated 11 recorded side calculations and views.
+The retry recomputed 13,631 first-pass keys and 1,779 storeys in pools of 20.2 and 22.4 s.
+Only 44 and 22 writes respectively differed. The saving depends on how many groups still need work.
+The log's “read back” count comes from identical puts in `bake/shared/dirty.py`.
+See `storage/topics/performance-laptop-1226/study345/` on Arch, especially readers.log,
+fronts.log, retry-files and side/report.md. The source comparison is a screening test only.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Study only. First reproduce which files each step actually records after a proposed split and
+how many inputs still change. Keep the fix only if total retry time improves.

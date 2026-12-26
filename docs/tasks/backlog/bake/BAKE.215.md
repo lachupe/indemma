@@ -15,36 +15,49 @@ deep_check: "Compare cold and resumed passes, dependencies, shifts and ground.bi
 # BAKE.215 — Reuse the initial room heights across matching windows of step 5h
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user asked “Go on, study 3, 4 and 5 in parallel” on 2026-12-26. Study 3 suggests reusing the
+first room solve within one invocation on a story cache miss. This is a proposal. BAKE.156 covers
+window keys and explicitly leaves this out. Check BAKE.153 for stage ownership and BAKE.162 for
+the removed area report. Follow ADRs 0291 and 0466.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Keep `bake/land/window_solve.py:solve` and `room_heights.py:room_heights` as the single calculation.
+Keep each pass's existing full-result lookup first. On a miss, consider a detached snapshot of all
+four initial results, before any story changes. Reuse it only for the same block with identical
+inputs except shifts, including the code, kernel, switches and file reads. Preserve recorded
+dependencies on reuse. Return clean mutable state for each adjustment. Avoid a new on-disk cache.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With all 11 blocks missing on three passes and only shifts varying, run 11 initial solves
+  instead of 33. A story hit still skips both trials. Do not retain snapshots for the last pass.
+- A change outside shifts, a new code or data dependency, or a stale snapshot forces fresh work.
+  Preserve all adjustment passes, their order, quantization and each separate land calculation.
+- Compare ordered window payloads, recorded reads, changed sets, shifts and final ground bytes
+  across one and multiple workers. Retain the change only for a repeatable net elapsed gain
+  including serialization and worker transfer. Report peak memory and warm-path cost.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Exercise mixed hits, a shift-only change and a changed non-shift input in tests/test_window_problem.py,
+tests/test_window_pieces.py, tests/test_heights_step.py and tests/test_story_cache.py. Compare cold
+and resumed package runs on the same inputs.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+All 11 windows had identical initial heights in three stored passes. Only shifts changed among
+68 input signatures, while every final height dictionary changed. The previous run spent 50.3 s
+in the two later worker pools combined, including other work. That is an upper bound for
+removing duplicated solve work in those pools. See the Performance plan and the Arch evidence
+in `storage/topics/performance-laptop-1226/study345/height/`, plus `profile.py` and `profile.log`
+one directory up. On block 2,-2 the first trial took 29.58 CPU s with capture and 6.54 s from
+the snapshot. Both reproduced the stored payload.
+
+On the same block with the final pass's actual shifts from story cache 670fa3633685,
+all input signatures matched the stored final window. Reusing the first trial's snapshot took
+6.47 CPU s versus 23.80 s fresh. Both matched each other and the stored final result byte for
+byte. See `verify.py` and `verify.log` on Arch. This isolates one block, excluding preparation
+and worker transfer. The whole harness peaked at 2,153,996 KiB. No full bake ran.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Study only. Next measure the parent transfer and dependency tracking on the package code.
