@@ -10,13 +10,12 @@ verification: {"measurement": "Less wall construction CPU with identical ordered
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py and tests/test_cave_shell_ways.py including sharp bends, jambs and alternating directions"
 deep_check: "Compare all wall and rim arrays, feet and heads on real inputs. Check cave_shell.bin identity, openings and elapsed time."
-review: {"reviewer": "reviewcaves", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "9ad118704c09", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_ways.py"], "measured": "Goblin-town wall CPU 22.912 to 18.756 s, identical arrays", "remaining": "Package comparison of complete shell bytes, openings, step 7k time and worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review-cave.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "handed-over"
-branch: "perf/213-1226@9ad118704c"
+stage: "in-progress"
+branch: "perf/213-1226"
 worktree: "mume3d-perf213-1226"
-stage_note: "Both cave changes on one reviewed and pushed tip. Landing gate passed 34 modules in 47 s. Package to check step 7k output and timing."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf213-1226", "branch": "perf/213-1226@9ad118704c", "started": "2026-12-26T09:56:01Z"}
+stage_note: "Coordinator acknowledged withdrawal 5a69a5385cbb. Reapply after the cave owner designates the FEAT.754 openings base and compare packed tiles on that base before handing over again."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf213-1226", "branch": "perf/213-1226", "started": "2026-12-26T11:19:38Z"}
 ---
 
 # BAKE.213 — Reuse the two cave rim measurements when choosing mixed wall normals in step 7k
