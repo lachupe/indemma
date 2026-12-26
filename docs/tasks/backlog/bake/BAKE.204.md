@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "af654083-97a6-5dbc-ba28-41be259894a9"
+owner: "Bake worker"
 verification: {"test": "the eight modules pass in at most 134 s together and catch the reviewers' planted faults"}
 topic_plan: "self"
 fast_check: "tests/test_map_rekey.py, tests/test_readings_shipped_plain_run.py, tests/test_floor_tiles.py, tests/test_family_parts.py, tests/test_task_index.py, tests/test_house_framing.py, tests/test_bree_crowns.py, tests/test_bake_manifest.py"
@@ -13,9 +13,8 @@ deep_check: "planted faults of the review"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
 stage: "handed-over"
 branch: "perf/bake-204-1225@a482260d64"
-worktree: "mume3d"
-stage_note: "landing gate passed, planted faults red; waits for the coordinator, no bake"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/bake-204-1225@a482260d64", "started": "2026-12-26T08:38:46Z"}
+worktree: "mume3d-bake-204"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-204", "branch": "perf/bake-204-1225@a482260d64", "started": "2026-12-26T08:38:46Z"}
 ---
 
 # BAKE.204 — Eight more slow Python test modules: 534 seconds of a gate
