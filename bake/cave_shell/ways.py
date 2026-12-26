@@ -8,6 +8,7 @@ seated spots go back into the records (seated()). Nothing here places a way.
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 
 import numpy as np
 
@@ -174,6 +175,32 @@ def seat(fields, place):
         anchor["at"] = (round(back[0], 2), round(back[1], 2))
         for _upper, under, own in linked:
             follow(anchor, frame, under, own)
+    for (k, direction), anchor in place.way_spots.items():
+        room = place.rooms[k]
+        if anchor.get("hidden") and anchor.get("seated") and "fits" not in anchor and room.storey in fields:
+            anchor["fits"] = not anchor.get("stays") and stands_open(fields[room.storey], room, direction, anchor)
+
+
+FITS_STEP = 0.25
+
+
+def stands_open(f, room, direction, anchor):
+    """Whether a seated way's whole footprint lies in the hollow of `f` and the walk to it from the room's middle over its arrow is SEAT_CLEAR deep:
+    a hidden one of which this is so needs no rock opened for it, which would show where it is before it is found (ADR 0504)."""
+    from bake.ways import way_records
+    box = piece_box(direction, anchor, room) or hole_box(anchor, room)
+    if box is None:
+        return False
+    x0, y0, x1, y1 = box
+    px, py = np.meshgrid(np.linspace(x0, x1, int((x1 - x0) / FITS_STEP) + 2), np.linspace(y0, y1, int((y1 - y0) / FITS_STEP) + 2))
+    if not (f(px, py) < 0.0).all():
+        return False
+    walk = [room.centre, way_records.arrow_spot(anchor, room.way_frame), tuple(map(float, room.way_frame.in_plan(anchor["at"])))]
+    for (ax, ay), (bx, by) in pairwise(walk):
+        t = np.linspace(0.0, 1.0, int(np.hypot(bx - ax, by - ay) / FITS_STEP) + 2)
+        if not (f(ax + (bx - ax) * t, ay + (by - ay) * t) <= -SEAT_CLEAR).all():
+            return False
+    return True
 
 
 def follow(anchor, frame, under, own):

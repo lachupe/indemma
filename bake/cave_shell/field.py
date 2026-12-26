@@ -420,12 +420,12 @@ def kept_seats(place, storey):
     """[(x, y, half width, half depth)] in plan units: the footprint of each way of the storey's shell rooms whose spot is kept
     (way_records.shell_spots() `stays`: a front stair, a way into a hand's space), SEAT_CLEAR round it: the hollow opens there, where
     the way stands, since ways.seat() never moves it into the hollow (it seats its arrow alone). So does the hollow of a passage round a hidden
-    way of it once seated, whose footprint no collar opens (collars())."""
+    way of it once seated, whose footprint no collar opens (collars()), unless it stands in the passage's own hollow (ways.stands_open())."""
     from bake.cave_shell import ways
     out = []
     for (k, direction), anchor in sorted(getattr(place, "way_spots", {}).items()):
         room = place.rooms.get(k)
-        if room is None or room.storey != storey or not (anchor.get("stays") or (anchor.get("seated") and anchor.get("hidden") and not room.chamber)):
+        if room is None or room.storey != storey or not (anchor.get("stays") or (anchor.get("seated") and anchor.get("hidden") and not anchor.get("fits") and not room.chamber)):
             continue
         box = ways.piece_box(direction, anchor, room) or ways.hole_box(anchor, room)
         if box is not None:
@@ -436,14 +436,14 @@ def kept_seats(place, storey):
 
 def approaches(place, storey):
     """[(room, [(x, y)])] in plan units: the walk from a passage's middle to the arrow and the spot of each of its ways up and down, once the
-    ways are seated (ways.seat()), hidden ones too. A passage keeps its own width, so its hollow runs out to a way that stands off it
+    ways are seated (ways.seat()), hidden ones that do not stand in its own hollow too (ways.stands_open()). A passage keeps its own width, so its hollow runs out to a way that stands off it
     (a hollow of the room's ways' own radius along the walk) and opens round its footprint; a chamber's holds the way already
     (StoreyField.make_shape())."""
     from bake.ways import way_records
     out = []
     for (k, _direction), anchor in sorted(getattr(place, "way_spots", {}).items()):
         room = place.rooms.get(k)
-        if room is None or room.storey != storey or room.chamber or not room.shell or not anchor.get("seated"):
+        if room is None or room.storey != storey or room.chamber or not room.shell or not anchor.get("seated") or anchor.get("fits"):
             continue
         frame = room.way_frame
         points = [room.centre, way_records.arrow_spot(anchor, frame), tuple(map(float, frame.in_plan(anchor["at"])))]

@@ -19912,6 +19912,95 @@
    "drawn_check": "tests/rock_held_cut_smoke.gd ceiling_stays() and arrived() (drawn pixels of held props in and beyond the cut)",
    "ticket": "FIX.1708",
    "state": "settled"
+  },
+  {
+   "id": "cave.rock_door_face",
+   "sees": "on which room's side a door in cave rock stands and shows its face, by the leaf and the two rooms it parts",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:rock_face",
+   "record": "data/world/edges.json.gz#edges",
+   "readers": [
+    "src/runtime/rooms/way_object.gd:seated_leaf"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_sides.py",
+    "tests/rock_door_size_smoke.gd"
+   ],
+   "drawn_check": "tests/rock_door_size_smoke.gd (the leaf the game seats turns to the land's face whichever room hangs it, and its built face stays within the doorway's own measure)",
+   "ticket": "FIX.1924",
+   "state": "settled"
+  },
+  {
+   "id": "cave.brow",
+   "sees": "the rock over a bare mouth between two cave rooms: where it hangs and how low it comes",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/brows.py:cuts",
+   "record": "the cave shell's meshes",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_brows.py"
+   ],
+   "drawn_check": "tests/test_cave_brows.py (the built parts: the high room's wall goes on over every bare mouth, joined to the rock round it, and a person passes under it)",
+   "ticket": "FEAT.754",
+   "state": "settled"
+  },
+  {
+   "id": "cave.outer_hill",
+   "sees": "the hill over a cave that has open rooms beside it, and the rock face round its mouth (mouth_face())",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:hill",
+   "record": "the cave shell's meshes",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_hill.py"
+   ],
+   "drawn_check": "tests/test_cave_hill.py (the built parts: seen from an open room the rock closes over the hollow's roof and the mouth stays open)",
+   "ticket": "FIX.1924",
+   "state": "settled"
+  },
+  {
+   "id": "cave.hidden_way_rock",
+   "sees": "whether the rock of a passage opens round a hidden way up or down: only where the way could not stand in the passage's own hollow or its spot is fixed (ADR 0504)",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/ways.py:stands_open",
+   "record": "the seated way's `fits`, inside the cave shell step",
+   "readers": [
+    "bake/cave_shell/field.py:kept_seats",
+    "bake/cave_shell/field.py:approaches"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_way_widths.py"
+   ],
+   "drawn_check": "tests/test_cave_way_widths.py test_a_hidden_way_that_stands_in_the_passage_opens_no_rock_and_one_that_does_not_fit_does (the built roof, rim and rock are the same as with no way there, the floor only levelled under the way by at most a quarter of a unit)",
+   "ticket": "FEAT.776",
+   "state": "settled"
+  },
+  {
+   "id": "space.resized_room_keeps_sizes",
+   "sees": "what stands in a room whose place is stretched (a way, a house front, a prop) keeps its own size",
+   "stage": "6 game",
+   "owner": "src/runtime/world/local_space_root.gd:unstretch_by",
+   "record": "",
+   "readers": [
+    "src/runtime/world/house_fronts.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/way_room_size_smoke.gd",
+    "tests/exact_hand_smoke.gd"
+   ],
+   "drawn_check": "tests/way_room_size_smoke.gd (a way in a stretched room view, as drawn, fills its opening and keeps its spot)",
+   "ticket": "FIX.1925",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -162,6 +162,25 @@ class WaysUpAndDown(unittest.TestCase):
                             t = np.linspace(0.0, 1.0, 30)
                             self.assertLess(float(f(ax + (bx - ax) * t, ay + (by - ay) * t).max()), -ways.SEAT_CLEAR, what)
 
+    def test_a_hidden_way_that_stands_in_the_passage_opens_no_rock_and_one_that_does_not_fit_does(self):
+        for direction in ("up", "down"):
+            p, plain = (self.cave(direction, (0.0, 0.0), hidden=True, way=way) for way in (True, False))
+            f, bare, r = StoreyField(p, 0), StoreyField(plain, 0), p.rooms["1"]
+            x, y = np.meshgrid(np.linspace(r.centre[0] - 8.0, r.centre[0] + 8.0, 33), np.linspace(r.centre[1] - 8.0, r.centre[1] + 8.0, 33))
+            self.assertTrue(p.way_spots[("1", direction)]["fits"], direction)
+            np.testing.assert_allclose(f(x.ravel(), y.ravel()), bare(x.ravel(), y.ravel()), err_msg=direction)
+            built, untouched = step.storey_parts(f, p, 0), step.storey_parts(bare, plain, 0)
+            self.assertEqual(sorted(built), sorted(untouched), direction)
+            for name, want in untouched.items():
+                levelled = 0.25 if name in ("floor", "walls") else 1e-6
+                np.testing.assert_allclose(built[name][0], want[0], rtol=0.0, atol=levelled, err_msg=f"{direction} {name}")
+                np.testing.assert_array_equal(built[name][2], want[2], err_msg=f"{direction} {name}")
+            p = self.cave(direction, (6.0, 6.0), hidden=True)
+            self.assertFalse(p.way_spots[("1", direction)]["fits"], direction)
+            self.assertTrue(fields.kept_seats(p, 0) and fields.approaches(p, 0), direction)
+            shown = self.cave(direction, (0.0, 0.0))
+            self.assertNotIn("fits", shown.way_spots[("1", direction)], direction)
+
     def test_a_chamber_still_holds_its_way_in_its_whole_room(self):
         r = sized(1, 10.0, 1.0, chamber=True)
         p = place([r])
