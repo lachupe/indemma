@@ -632,9 +632,7 @@ func check_edge() -> void:
 	var north: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 0)
 	var south: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 20)
 	var cell: float = (east - west) / 12.0
-	# FIX.1918: each dry side's far level is its own border's (the median point, FAR_UNDER under it); the west side is all sea.
-	var north_far: float = 3.5 - FrameLand.FAR_UNDER
-	var east_far: float = 4.0 - FrameLand.FAR_UNDER
+	# FIX.1918: each dry side runs on at its own border's level (its middle point); the west side is all sea.
 	var edge: Dictionary = {}
 	var highest: float = -INF
 	var room_floor: bool = false
@@ -653,30 +651,21 @@ func check_edge() -> void:
 				and v.x <= west + 14.0 * Grid.SIZE / 2.0 + 0.01:
 			room_floor = true
 	var loose: int = 0
-	var north_off: int = 0
-	var east_off: int = 0
-	var west_off: int = 0
-	var seen: Array[int] = [0, 0, 0]
 	for v: Vector3 in verts:
 		if v.x >= west - 0.01 and v.x <= east + 0.01 and v.z >= north - 0.01 and v.z <= south + 0.01:
 			continue
 		var at := Vector2i(roundi(clampf(v.x, west, east) * 100.0), roundi(clampf(v.z, north, south) * 100.0))
 		if not (edge.get(at, []) as Array).any(func(y: float) -> bool: return absf(y - v.y) < 0.01):
 			loose += 1
-		var middle_x: bool = v.x > west + 3.0 * cell and v.x < east - 3.0 * cell
-		var middle_z: bool = v.z > north + 3.0 * cell and v.z < south - 3.0 * cell
-		if v.z < north - 0.01 and middle_x:
-			seen[0] += 1
-			north_off += int(absf(v.y - north_far) > 0.05)
-		if v.x > east + 0.01 and middle_z:
-			seen[1] += 1
-			east_off += int(absf(v.y - east_far) > 0.05)
-		if v.x < west - 0.01 and middle_z:
-			seen[2] += 1
-			west_off += int(absf(v.y - -1.5) > 0.05)
 	check_eq(loose, 0, "past the border the land's own edge goes straight on: no step or gap there")
-	check(north_off == 0 and east_off == 0, "each dry side runs on at its own border's level (%d north, %d east off)" % [north_off, east_off])
-	check(west_off == 0, "past the sea's side only its bed, never a dry sheet over it (%d off)" % west_off)
+	var mid := Vector2(west + east, north + south) * 0.5
+	var far_out: float = FrameLand.FAR * 0.5
+	var north_y: float = height_under(verts, Vector2(mid.x + 0.1, north - far_out))
+	var east_y: float = height_under(verts, Vector2(east + far_out, mid.y + 0.1))
+	var west_y: float = height_under(verts, Vector2(west - far_out, mid.y + 0.1))
+	check(absf(north_y - 3.5) < 0.05 and absf(east_y - 4.0) < 0.05,
+		"each dry side runs on at its own border's level (north %.2f, east %.2f)" % [north_y, east_y])
+	check(absf(west_y - -1.5) < 0.05, "past the sea's side lies its bed, never a dry sheet over it (%.2f)" % west_y)
 	check(highest <= 4.0 + 0.001, "the taper never raises a point (highest %.3f)" % highest)
 	check(room_floor, "the room's floor stands as it was, the taper never reaches it")
 	check(farthest <= FrameLand.FAR + 0.01 and farthest >= FrameLand.FAR - 0.01, "the far plane reaches FAR, no further (%.1f)" % farthest)
@@ -699,6 +688,23 @@ func check_edge() -> void:
 			if bounds.intersection(hole).has_area():
 				overlaps += 1
 		check(points.size() > 0 and overlaps == 0, "Land and sea leave the opening clear across the frame boundary")
+
+## The height of the drawn ground over the window point `at`: the highest triangle of `verts` over it, -INF where none lies there.
+func height_under(verts: PackedVector3Array, at: Vector2) -> float:
+	var out: float = -INF
+	for k: int in range(0, verts.size(), 3):
+		var a := Vector2(verts[k].x, verts[k].z)
+		var b := Vector2(verts[k + 1].x, verts[k + 1].z)
+		var c := Vector2(verts[k + 2].x, verts[k + 2].z)
+		var area: float = (b - a).cross(c - a)
+		if is_zero_approx(area):
+			continue
+		var u: float = (c - b).cross(at - b) / area
+		var v: float = (a - c).cross(at - c) / area
+		var w: float = 1.0 - u - v
+		if u >= -0.0001 and v >= -0.0001 and w >= -0.0001:
+			out = maxf(out, u * verts[k].y + v * verts[k + 1].y + w * verts[k + 2].y)
+	return out
 
 func check_far_runs() -> void:
 	var land := FrameLandFile.new()
