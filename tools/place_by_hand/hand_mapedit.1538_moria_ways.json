@@ -1,0 +1,118 @@
+{
+ "name": "hand-mapedit.1538-moria-ways",
+ "who": "MAPEDIT.1538, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:37919",
+   "frame": "space:moria",
+   "fields": {
+    "elevation": 2.5
+   },
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
+  },
+  {
+   "room": "map:37920",
+   "frame": "space:moria",
+   "fields": {
+    "elevation": 2.5
+   },
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
+  },
+  {
+   "room": "map:37921",
+   "frame": "space:moria",
+   "fields": {
+    "elevation": 2.5
+   },
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
+  },
+  {
+   "room": "map:37922",
+   "frame": "space:moria",
+   "fields": {
+    "elevation": 2.5
+   },
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
+  },
+  {
+   "room": "map:37923",
+   "frame": "space:moria",
+   "fields": {
+    "elevation": 1.25
+   },
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): T Junction 37923 between the raised corridor (2.5) to the south and the damp passage (0) to the north; from 38219 west of it: \"To the east, after a short but steep ascent, you can see another intersection\" Undo: drop this line"
+  },
+  {
+   "room": "map:37905",
+   "frame": "space:moria",
+   "fields": {
+    "elevation": 0.5
+   },
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Stairway 37905 lowered from 2.0: its way north to 37906 passes under Hwain's Way 37889 (floor 4), the doorway is 3.4 high; the words: \"The tunnel to the north is larger than the other, and nearly horizontal, while the eastern tunnel slopes downwards\" Undo: drop this line"
+  },
+  {
+   "room": "map:37904",
+   "frame": "space:moria",
+   "fields": {
+    "elevation": 0.25
+   },
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Exhausted Mines 37904 lowered from 1.0 with 37905: \"descending to the north and ascending to the west\" (37902 at 0, 37905 at 0.5) Undo: drop this line"
+  },
+  {
+   "room": "map:37201",
+   "frame": "space:moria",
+   "at": [
+    127.0,
+    -202.0,
+    14
+   ],
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Chamber of Mazarbul 37201 stood a cell east and 2.5 north of the Avenue of Balin 37255, the end of the Avenue of Stars 37243 between them. The chamber, at its normal size (MAPEDIT.1468), and the Hidden Stairs 37200, 37199, 37198 moved together by 1 west and 2.5 south: \"a large door occupies the east wall\" of 37255 now opens into the chamber Undo: drop this line",
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "room": "map:37200",
+   "frame": "space:moria",
+   "at": [
+    128.0,
+    -202.0,
+    14
+   ],
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Chamber of Mazarbul 37201 stood a cell east and 2.5 north of the Avenue of Balin 37255, the end of the Avenue of Stars 37243 between them. The chamber, at its normal size (MAPEDIT.1468), and the Hidden Stairs 37200, 37199, 37198 moved together by 1 west and 2.5 south: \"a large door occupies the east wall\" of 37255 now opens into the chamber Undo: drop this line"
+  },
+  {
+   "room": "map:37199",
+   "frame": "space:moria",
+   "at": [
+    128.0,
+    -202.0,
+    10
+   ],
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Chamber of Mazarbul 37201 stood a cell east and 2.5 north of the Avenue of Balin 37255, the end of the Avenue of Stars 37243 between them. The chamber, at its normal size (MAPEDIT.1468), and the Hidden Stairs 37200, 37199, 37198 moved together by 1 west and 2.5 south: \"a large door occupies the east wall\" of 37255 now opens into the chamber Undo: drop this line"
+  },
+  {
+   "room": "map:37198",
+   "frame": "space:moria",
+   "at": [
+    128.0,
+    -202.0,
+    9
+   ],
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Chamber of Mazarbul 37201 stood a cell east and 2.5 north of the Avenue of Balin 37255, the end of the Avenue of Stars 37243 between them. The chamber, at its normal size (MAPEDIT.1468), and the Hidden Stairs 37200, 37199, 37198 moved together by 1 west and 2.5 south: \"a large door occupies the east wall\" of 37255 now opens into the chamber Undo: drop this line"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  37927,
+  37926,
+  37906,
+  37255,
+  37193,
+  37795,
+  37917,
+  38219,
+  37902
+ ]
+}
