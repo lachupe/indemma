@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from tools.house_lab.beorn_paint import painted_levels
 from tools.house_lab.log_parts import Shape, unit
 
 FOLDER = ROOT / "assets" / "house_parts" / "beorn_farm"
@@ -390,9 +391,8 @@ def build(name: str, level: int, doors: bool = True) -> Yard:
     return Yard(SPECS[name], level, doors).build()
 
 
-def glb_of(made: Yard) -> bytes:
-    look = {"name": made.spec.name, "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.95}}
-    return made.shape.glb(look)
+def glbs_of(levels: list[Yard]) -> list[bytes]:
+    return painted_levels([made.shape for made in levels])
 
 
 def triangles(made: Yard) -> int:
@@ -473,9 +473,9 @@ def main() -> None:
     out = Path(given.out)
     out.mkdir(parents=True, exist_ok=True)
     for name in NAMES:
-        for level in (NEAR, MIDDLE, FAR):
-            made = build(name, level)
-            (out / f"beorn-{name}{SUFFIX[level]}.glb").write_bytes(glb_of(made))
+        levels = [build(name, level) for level in (NEAR, MIDDLE, FAR)]
+        for level, (made, glb) in enumerate(zip(levels, glbs_of(levels), strict=True)):
+            (out / f"beorn-{name}{SUFFIX[level]}.glb").write_bytes(glb)
             low, high = made.bounds()
             print(f"beorn_farm: {name} level {level} {triangles(made)} triangles, {len(made.trunks)} trunks, size {np.round(high - low, 2).tolist()}")
 

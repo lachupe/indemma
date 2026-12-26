@@ -33806,7 +33806,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"Geometry and vertex colour only, no picture. Every trunk is 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm"
+				"Geometry and original vertex colours baked into an embedded palette texture shared by all three levels of each model (tools/house_lab/beorn_paint.py). Every trunk is 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm"
 			]
 		},
 		{

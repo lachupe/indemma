@@ -12,6 +12,8 @@ import numpy as np
 
 from tools.house_lab import beorn_farm as farm
 from tools.house_lab import beorn_hall as hall
+from tools.house_lab.beorn_paint import faces_of
+from tools.plant_levels import Model
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CELL = 16.0
@@ -154,9 +156,33 @@ class BeornFarmParts(unittest.TestCase):
                 self.assertLessEqual(t["thick"], hall.ROUND_MAX + 1e-6, (name, level, t["role"]))
 
     def test_the_files_are_the_models(self):
-        for (name, level), made in self.built.items():
-            with open(file_of(name, level), "rb") as handle:
-                self.assertEqual(handle.read(), farm.glb_of(made), (name, level))
+        for name in farm.NAMES:
+            levels = [self.built[name, level] for level in (farm.NEAR, farm.MIDDLE, farm.FAR)]
+            for level, data in enumerate(farm.glbs_of(levels)):
+                with open(file_of(name, level), "rb") as handle:
+                    self.assertEqual(handle.read(), data, (name, level))
+
+    def test_distance_levels_use_the_same_real_colour_texture(self):
+        for name in farm.NAMES:
+            pictures = []
+            for level in (farm.NEAR, farm.MIDDLE, farm.FAR):
+                with open(file_of(name, level), "rb") as handle:
+                    model = Model(handle.read())
+                primitive, = model.primitives()
+                self.assertNotIn("COLOR_0", primitive["attributes"])
+                picture = model.picture(model.sheet(primitive["material"], "color"))
+                self.assertGreater(len(picture.getcolors(picture.width * picture.height)), 20)
+                rows, order = faces_of(self.built[name, level].shape)
+                uv = model.read(primitive["attributes"]["TEXCOORD_0"])
+                indices = model.read(primitive["indices"]).reshape(-1)
+                sample = (uv[indices] * picture.width).astype(int)
+                actual = np.asarray(picture)[sample[:, 1], sample[:, 0], :3]
+                expected = rows[order.reshape(-1), 6:9]
+                expected = np.where(expected <= 0.0031308, expected * 12.92, 1.055 * expected ** (1 / 2.4) - 0.055) * 255
+                self.assertLessEqual(float(np.abs(actual - expected).max()), 4.0, name)
+                pictures.append(picture.tobytes())
+            self.assertEqual(pictures[0], pictures[1])
+            self.assertEqual(pictures[0], pictures[2])
 
     def test_levels_are_present_and_fall(self):
         for name in farm.NAMES:
