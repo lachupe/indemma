@@ -18,6 +18,7 @@ var riders: Array = []
 ## its fade in or out.
 var lock: SaddleLock
 var _saddling: Tween
+var _releasing: SaddleLock
 ## Where the saddle sits on this figure's back, in the saddle bone's own space: see saddle_point(); and its place
 ## in the figure's own space with the body at rest (saddle_offset()).
 var _bone: int = -2
@@ -32,10 +33,20 @@ var _aim_set: bool = false
 func _init(figure: EntityView) -> void:
 	view = figure
 
-## The old body is gone (EntityView.rebody(), BodyModel.surrender()): its hold on the legs and its saddle bone with it.
-func forget_body() -> void:
+func _release_hold() -> void:
+	if is_instance_valid(_releasing):
+		_releasing.influence = 0.0
+		_releasing.queue_free()
+	_releasing = null
+
+func _stop_fade() -> void:
 	if _saddling != null and _saddling.is_valid():
 		_saddling.kill()
+	_release_hold()
+
+## The old body is gone (EntityView.rebody(), BodyModel.surrender()): its hold on the legs and its saddle bone with it.
+func forget_body() -> void:
+	_stop_fade()
 	lock = null
 	_bone = -2
 
@@ -176,17 +187,14 @@ func trunk_bones() -> Array[int]:
 ## pose's own crossfade: SaddleLock, on the library's skeleton ahead of the retarget. A body not
 ## animated through the library (a creature pack's own clips) or without the ride pose gets none.
 func hold_saddle(on: bool) -> void:
-	if _saddling != null and _saddling.is_valid():
-		_saddling.kill()
+	_stop_fade()
 	var have: bool = lock != null and is_instance_valid(lock)
 	if not on:
 		if have and view.is_inside_tree():
 			_saddling = view.create_tween()
 			_saddling.tween_property(lock, "influence", 0.0, EntityView.SADDLE_RELEASE_SECONDS)
-			var letting_go: SkeletonModifier3D = lock
-			_saddling.tween_callback(func() -> void:
-				if is_instance_valid(letting_go):
-					letting_go.queue_free())
+			_releasing = lock
+			_saddling.tween_callback(_release_hold)
 		elif have:
 			lock.queue_free()
 		lock = null
