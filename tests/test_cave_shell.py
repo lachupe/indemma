@@ -575,6 +575,20 @@ class Rules(unittest.TestCase):
             self.assertTrue(under.any(), wear)
             self.assertLessEqual(float(v[under, 1].max()), mesh.UNDER_ROOM + 1e-6, wear)
 
+    def test_a_cave_under_a_built_room_reaches_up_to_that_rooms_floor_however_low_or_high_its_own_floor_lies(self):
+        for floor in (-4.6, -2.0, 0.0, 2.0):
+            for lift in (0.0, 2.3):
+                cave = room(1, 10, 10)
+                cave.ceiling, cave.floor = 30.0, floor
+                over = R.Room("2", "Hall", "INDOORS", 9.5, 9.5, 1.0, 1.0, 1, lift, "", "built", False)
+                p = place([cave, over])
+                (cx, cy), (hx, hy) = over.centre, over.half
+                xs, ys = np.meshgrid(np.linspace(cx - hx * 0.8, cx + hx * 0.8, 5), np.linspace(cy - hy * 0.8, cy + hy * 0.8, 5))
+                _floor, ceiling = mesh.heights(StoreyField(p, 0), xs.ravel(), ys.ravel())
+                under = mesh.LEVEL + lift - (mesh.LEVEL - mesh.UNDER_ROOM)
+                self.assertTrue(np.allclose(ceiling, under), "cave at %.1f under a room lifted %.1f: its ceiling stands at %s, not %.2f"
+                                % (floor, lift, np.round(np.unique(ceiling), 2), under))
+
     def test_a_water_worn_wall_is_smooth_and_notched_where_the_water_stood(self):
         """FEAT.453 step 4: a water-worn wall carries little of a plain cave's bump and is cut back in grooves at the water's lines."""
         from bake.cave_shell import field as Fd

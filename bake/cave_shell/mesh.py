@@ -70,11 +70,16 @@ BANK_WANDER = 2.2      # how far its bank wanders in and out
 from bake.shared.grid import LEVEL_HEIGHT as LEVEL  # noqa: E402  (FIX.800: the one home; a storey's step (Grid.LEVEL_HEIGHT))
 
 
+def under(o, storey):
+    """The height over storey `storey`'s base a ceiling may reach under room `o` of a storey above: under its floor."""
+    return (o.storey - storey) * LEVEL + o.floor - (LEVEL - UNDER_ROOM)
+
+
 def under_built(place, r):
     """The highest a ceiling of room `r` may stand under a built room of a storey above it (its kit's floor and walls stay there): under it,
     whatever was told or lost in darkness; None where none stands over it (the Last Bridge Fortress: a tunnel's ceiling two storeys down rose
     through the Granite Chamber 5595, the user, 2026-11-25)."""
-    lows = [UNDER_ROOM if o.storey == r.storey + 1 else (o.storey - r.storey) * LEVEL - 0.3 for o in place.rooms.values()
+    lows = [under(o, r.storey) - r.floor for o in place.rooms.values()
             if o.storey > r.storey and not o.shell and o not in place.voids
             and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) and min(o.south + o.height, r.south + r.height) > max(o.south, r.south)]
     return min(lows) if lows else None
@@ -98,7 +103,7 @@ def own_height(place, r):
     for o in place.rooms.values():
         if o.storey == r.storey + 1 and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) \
                 and min(o.south + o.height, r.south + r.height) > max(o.south, r.south):
-            return min(tall, UNDER_ROOM)
+            return min(tall, under(o, r.storey) - r.floor)
     return tall
 
 
@@ -157,7 +162,7 @@ def blended(f, px, py):
         return np.stack([fields.running(w * floors) / total, fields.running(w * ceilings) / total])
 
     fl, ce = fields.in_blocks(read, px, py)
-    return fl, np.minimum(ce, fl + headroom(f, px, py))
+    return fl, np.minimum(ce, headroom(f, px, py))
 
 
 PARTED = 1.0
@@ -185,8 +190,8 @@ def headroom(f, px, py):
     for o in f.place.rooms.values():
         if o.storey > f.storey and not o.shell and o not in f.place.voids:
             (cx, cy), (hx, hy) = o.centre, o.half
-            under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
-            top = np.where(under, np.minimum(top, UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3), top)
+            covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
+            top = np.where(covered, np.minimum(top, under(o, f.storey)), top)
     return top
 
 
@@ -502,7 +507,7 @@ def roof_field(f, X, Y, F, base, seed):
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
-    return lofted(f, X, Y, np.minimum(roof, blended(f, X, Y)[0] + headroom(f, X, Y)))
+    return lofted(f, X, Y, np.minimum(roof, headroom(f, X, Y)))
 
 
 def tunnel_section(f, X, Y, F):

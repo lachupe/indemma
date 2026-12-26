@@ -2293,6 +2293,26 @@
    "state": "settled"
   },
   {
+   "id": "cave.under_built",
+   "sees": "a cave's roof stands under the floor of the built room above it, measured from the storeys' base and that room's lift, not from the cave's own floor: a sunk cave under a hall rises to the hall's floor, a raised one stops below it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:under",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
+   "readers": [
+    "bake/cave_shell/mesh.py:under_built",
+    "bake/cave_shell/mesh.py:headroom",
+    "bake/cave_shell/mesh.py:own_height"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor)",
+   "ticket": "FIX.1769",
+   "state": "settled"
+  },
+  {
    "id": "cave.opening_crown",
    "sees": "the shape of the rock at a cave's opening: where a side between two rooms the shell draws is open, framed or shut by a leaf, the hollow ends at the opening's own height (its way record's) under a rounded, ragged crown of rock and narrows there to its width, so no square slot runs up to the roof; and the ground of a room lies level up to the rock toward a neighbour with no way between them",
    "stage": "cave shell",
