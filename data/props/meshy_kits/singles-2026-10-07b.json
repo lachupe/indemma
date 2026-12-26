@@ -19,9 +19,9 @@
 	"items": {
 		"1": {"name": "Single_Chest_Dark_Iron_Bound", "piece": "chest_dark_iron_bound", "what": "dark wooden chest bound in iron, domed lid, hasp", "metallic": 0,
 			"source_file": {"path": "single-dark-chest/download.glb", "name": "download.glb"}},
-		"2": {"name": "Single_Hearth_Stone", "piece": "hearth_stone", "what": "dark stone fireplace: an arched firebox, a low arched niche at each side, knotwork on the chimney breast; the firebox faces +Z", "tris": 6000, "metallic": 0,
+		"2": {"name": "Single_Hearth_Stone", "piece": "hearth_stone", "painted_light": false, "what": "dark stone fireplace: an arched firebox, a low arched niche at each side, knotwork on the chimney breast; the firebox faces +Z", "tris": 6000, "metallic": 0,
 			"source_file": {"path": "single-stone-hearth/model.glb", "name": "model.glb"}},
-		"3": {"name": "Single_Lantern_Post", "piece": "lantern_post", "what": "timber post on a stone foot with a carved collar, an arm and a hanging lantern with yellow panes", "tris": 5200, "metallic": 0,
+		"3": {"name": "Single_Lantern_Post", "piece": "lantern_post", "painted_light": true, "what": "timber post on a stone foot with a carved collar, an arm and a hanging lantern with yellow panes", "tris": 5200, "metallic": 0,
 			"source_file": {"path": "single-lantern-post/model.glb", "name": "model.glb"}},
 		"4": {"name": "Single_Pickaxe_Dwarven", "piece": "pickaxe_dwarven", "what": "dwarven pickaxe standing head up: a steel head with engraved knotwork, a wrapped haft, a steel pommel", "tris": 2500, "metallic": 0, "texture": 512,
 			"source_file": {"path": "single-dwarven-pickaxe/model.glb", "name": "model.glb"}},

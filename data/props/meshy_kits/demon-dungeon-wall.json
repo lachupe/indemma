@@ -45,6 +45,7 @@
 		"2": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Dungeon_Hanging_Lantern_Chain_A",
 			"piece": "hanging_lantern_chain_a",
+			"painted_light": true,
 			"what": "lantern with glowing amber glass hanging on a long rough chain",
 			"culture": "orcish",
 			"hangs": true,
@@ -71,6 +72,7 @@
 		"5": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Dungeon_Hanging_Lantern_Chain_B",
 			"piece": "hanging_lantern_chain_b",
+			"painted_light": true,
 			"what": "longer hanging lantern on chain with glowing amber panes",
 			"culture": "orcish",
 			"hangs": true,
@@ -84,6 +86,7 @@
 		"6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Dungeon_Hook_Chain_A",
 			"piece": "hook_chain_a",
+			"painted_light": false,
 			"what": "long hanging chain with a hook at the top and a claw or forked grip at the bottom",
 			"culture": "orcish",
 			"hangs": true
@@ -224,12 +227,14 @@
 		"34": {
 			"name": "Dungeon_Candlestick_Tall_A",
 			"piece": "candlestick_tall_a",
+			"painted_light": true,
 			"what": "tall iron candlestick on three curved feet, white candle flame",
 			"culture": "general"
 		},
 		"35": {
 			"name": "Dungeon_Candelabrum_Three",
 			"piece": "candelabrum_three",
+			"painted_light": true,
 			"what": "three-armed iron candelabrum on curved feet with flames",
 			"culture": "general"
 		},
@@ -249,6 +254,7 @@
 		"38": {
 			"name": "Dungeon_Candlestick_Tall_B",
 			"piece": "candlestick_tall_b",
+			"painted_light": true,
 			"what": "tall iron candlestick on three curved feet, white candle flame (twin of 34)",
 			"culture": "general"
 		},

@@ -20073,6 +20073,25 @@
    "drawn_check": "tests/hung_rock_smoke.gd check_room() (every hung piece of the shell rooms against the drawn rock triangles: none covered, none floating, unless a way holds it)",
    "ticket": "FIX.1790",
    "state": "settled"
+  },
+  {
+   "id": "prop.painted_light",
+   "sees": "whether a model carries a flame or glow painted into it, so that it never stands for an unlit thing: declared on the model's record (painted_light), asked of every model of a lit kind",
+   "stage": "game runtime",
+   "owner": "data/props/imported_pieces.json",
+   "record": "data/props/imported_pieces.json pieces.painted_light",
+   "readers": [
+    "tests/props_unlit_drawn_smoke.gd",
+    "tools/meshy_kit/install.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_unlit_drawn_smoke.gd"
+   ],
+   "drawn_check": "tests/props_unlit_drawn_smoke.gd check_models() (the models an unlit state of every kind can draw hold no painted light)",
+   "ticket": "FIX.1897",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
