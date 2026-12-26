@@ -196,6 +196,48 @@ class CallCacheTest(unittest.TestCase):
         self.assertEqual(call_cache.kept("listed", [1], [], call, roots), ["000.txt", "001.txt"])
         self.assertEqual(self.calls, 2)
 
+    def test_a_file_added_to_a_scandir_folder_misses(self):
+        import pathlib
+
+        folder = os.path.join(self.dir, "scanned")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "a.txt"), "w") as handle:
+            handle.write("a")
+
+        def call():
+            self.calls += 1
+            return sorted(p.name for p in pathlib.Path(folder).iterdir())
+
+        self.assertEqual(call_cache.kept("scandir", [1], [], call), ["a.txt"])
+        self.assertEqual(call_cache.kept("scandir", [1], [], call), ["a.txt"])
+        self.assertEqual(self.calls, 1)
+        with open(os.path.join(folder, "b.txt"), "w") as handle:
+            handle.write("b")
+        self.assertEqual(call_cache.kept("scandir", [1], [], call), ["a.txt", "b.txt"])
+        self.assertEqual(self.calls, 2)
+
+    def test_a_listed_folder_outside_the_map_keeps_a_step_fresh_until_a_file_is_added(self):
+        folder = os.path.join(self.dir, "extra_dir")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "a.txt"), "w") as handle:
+            handle.write("a")
+
+        def call():
+            self.calls += 1
+            return sorted(os.listdir(folder))
+
+        roots = (code_ran.PROJECT, self.dir)
+        with code_ran.step("listed-step", roots):
+            self.assertEqual(call_cache.kept("step-list", [1], [], call), ["a.txt"])
+        with code_ran.step("listed-hit", roots) as hit:
+            self.assertEqual(call_cache.kept("step-list", [1], [], call), ["a.txt"])
+        held = hit.tables()
+        self.assertTrue(any(sha.startswith("list:") for sha in held.values()), held)
+        self.assertEqual(code_ran.tables_now(held, roots), held)
+        with open(os.path.join(folder, "b.txt"), "w") as handle:
+            handle.write("b")
+        self.assertNotEqual(code_ran.tables_now(held, roots), held)
+
     def test_a_worker_read_file_misses_when_changed(self):
         from bake.shared import piece_runner
         worker_file = os.path.join(self.dir, "worker.txt")

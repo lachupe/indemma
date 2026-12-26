@@ -59,7 +59,7 @@ class _Record:
     """The files opened for reading and folders listed while recording."""
 
     def __enter__(self):
-        self.files, self._open, self._listdir = {}, builtins.open, os.listdir
+        self.files, self._open, self._listdir, self._scandir = {}, builtins.open, os.listdir, os.scandir
 
         def opened(file, mode="r", *rest, **kwargs):
             caller = sys._getframe(1)
@@ -71,23 +71,31 @@ class _Record:
                     code_ran._merge_data(self.files, code_ran._read_data(path))
             return self._open(file, mode, *rest, **kwargs)
 
-        def listed(path="."):
-            caller = sys._getframe(1)
+        def record_dir(path, caller):
             if (not code_ran._MAKING and isinstance(path, (str, bytes, os.PathLike))
                     and code_ran.whose(caller) != code_ran.MACHINERY
                     and not (code_ran._import_running() and code_ran._importing(caller) is not None)):
                 target = os.path.abspath(os.fsdecode(path))
                 if not target.startswith(SYSTEM):
                     code_ran._merge_data(self.files, {target: list_sha(target)})
+
+        def listed(path="."):
+            record_dir(path, sys._getframe(1))
             return self._listdir(path)
+
+        def scanned(path="."):
+            record_dir(path, sys._getframe(1))
+            return self._scandir(path)
 
         builtins.open = opened
         os.listdir = listed
+        os.scandir = scanned
         return self
 
     def __exit__(self, *exc):
         builtins.open = self._open
         os.listdir = self._listdir
+        os.scandir = self._scandir
 
 
 def _names(roots):

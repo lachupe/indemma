@@ -531,9 +531,13 @@ def tables_now(held, root=ROOTS):
     for name, sha in held.items():
         path = path_of(name, root)
         if not manifest.per_room_data(path):
-            viewed = sha.startswith("read:")
-            reads.touch(path, "v" if viewed or parted(path) else "f")
-            out[name] = call_cache.file_sha(path, viewed=viewed)
+            if sha.startswith("list:"):
+                reads.touch(path, "f")
+                out[name] = call_cache.list_sha(path)
+            else:
+                viewed = sha.startswith("read:")
+                reads.touch(path, "v" if viewed or parted(path) else "f")
+                out[name] = call_cache.file_sha(path, viewed=viewed)
     return out
 
 
