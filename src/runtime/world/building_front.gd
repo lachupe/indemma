@@ -66,7 +66,7 @@ static func with_entrance(catalogue: MapCatalogue, shown: Dictionary, way: Dicti
 static func door_of(icon: Node3D, box: AABB) -> Array[Vector3]:
 	if icon.has_meta(HouseKitCrown.DOOR_FOOT_META) and icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
 		return [icon.get_meta(HouseKitCrown.DOOR_FOOT_META), RectIndex.side_normal(Grid.SIDES.find(str(icon.get_meta(HouseKitCrown.DOOR_SIDE_META))))]
-	return [Vector3(box.get_center().x, box.position.y, box.position.z), Vector3.FORWARD]
+	return [Vector3(float(icon.get_meta(PortalIcon.DOOR_LEAF_MIDDLE, box.get_center().x)), box.position.y, box.position.z), Vector3.FORWARD]
 
 static func rise_of(front: Dictionary) -> float:
 	return float(front.get("rise", 0.0))
@@ -133,8 +133,6 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 static func record_opening(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	if root.icon == null or root.catalogue == null or root.has_meta(ModelFooting.DRAWN_OPENING) or root.has_meta("side_door"):
 		return
-	if root.icon.has_meta(ModelFooting.AT_SIDE):
-		return
 	var room: String = root.outside_room()
 	var direction: String = TypedRead.text(root.entry, "dir")
 	var layout: MapLayout = root.catalogue.layout
@@ -150,9 +148,16 @@ static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, 
 	if box.size == Vector3.ZERO:
 		return
 	var door: Vector3 = door_of(icon, box)[0]
+	var middle := Vector3(box.get_center().x, door.y, door.z) if icon.has_meta(PortalIcon.DOOR_LEAF_MIDDLE) else door
+	var beside: bool = icon.has_meta(ModelFooting.AT_SIDE)
+	if beside and icon.has_meta("inset"):
+		door.x = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
+		middle = door
 	if icon.has_meta("mouth_front"):
 		door = Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
+		middle = door
 	door = in_room * door
+	middle = in_room * middle
 	var normal: Vector3 = RectIndex.side_normal(side)
 	var face: float = door.dot(normal)
 	var along: Vector3 = door - normal * face
@@ -160,10 +165,14 @@ static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, 
 	var half: float = Grid.SIZE * 0.5
 	if along.length() >= half - OPENING_IN_PLACE or face <= -half:
 		return
+	var leafed: bool = icon.has_meta(PortalIcon.DOOR_LEAF_MIDDLE)
+	if beside and not leafed and (not icon.kind in ModelFooting.INSET_ICONS or along.length() <= OPENING_IN_PLACE):
+		return
 	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
 	var window: Vector3 = SidePieces.window_spot(root.catalogue, room, side)
-	var windowed: bool = window.is_finite() and (window - normal * window.dot(normal)).distance_to(along) <= OPENING_IN_PLACE
-	if face >= RoomOccupants.ENTRY_RADIUS and (along.length() <= OPENING_IN_PLACE or not (real or windowed or icon.has_meta(META))):
+	var modelled := Vector3(middle.x, 0.0, middle.z) - normal * middle.dot(normal)
+	var windowed: bool = window.is_finite() and (window - normal * window.dot(normal)).distance_to(modelled) <= OPENING_IN_PLACE
+	if face >= RoomOccupants.ENTRY_RADIUS and (along.length() <= OPENING_IN_PLACE or not (real or windowed or beside or icon.has_meta(META))):
 		return
 	root.set_meta(ModelFooting.DRAWN_OPENING, {"room": room, "side": side, "at": along + normal * minf(face, RoomOccupants.ENTRY_RADIUS)})
 

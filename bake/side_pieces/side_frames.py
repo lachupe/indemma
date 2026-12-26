@@ -57,6 +57,7 @@ from bake.side_pieces import hold_proofs
 from bake.side_pieces import side_bodies as sb
 from bake.side_pieces import crown_cells
 from bake.side_pieces import side_canopy
+from bake.side_pieces import foot_course
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.side_pieces import battlements, closer_band, side_rim
@@ -633,6 +634,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops | walled] for t, fs in result["failures"].items()}
     for key, (ps, span, _look) in planks.items():
         result["pieces"][key], result["line_spans"][key] = ps, span
+    result["foot"] = foot_course.lay(result["pieces"], world, [*chosen, *own])
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing, beside)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
     for key, (_ps, _span, look) in planks.items():

@@ -839,7 +839,8 @@
     "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
     "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
     "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it",
-    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout"
+    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout",
+    "bake.props.pieces": "the required props pieces reader: the cover lays no second fallen trunk where a room's props already draw one"
    },
    "rows": {
     "cover_field": {
@@ -1261,6 +1262,7 @@
     "bake.side_pieces.closer_band",
     "bake.side_pieces.crown_cells",
     "bake.side_pieces.entrance_stretch",
+    "bake.side_pieces.foot_course",
     "bake.side_pieces.frame_coast",
     "bake.side_pieces.frame_earthworks",
     "bake.side_pieces.frame_hill",
