@@ -81,3 +81,7 @@ Laptop 26 Dec: not built. The cure needs seam_across and the per-surface seam fa
 ## Note 2026-12-26
 
 26 Dec, pushed, partial: fix/1802-seam-panel-1226 @ b80818b535 (on 0a2fc6f742), review LAND, 169 seams; lands with or after 1225k. Open: tone at 34382 (cause unproven) and a picture from the cave. Replaces the earlier 'not built' note.
+
+## Note 2026-12-26
+
+26 Dec, tone at 34382 measured: the grey was the room's smooth stone; on b80818b535 the panel is rock, mean RGB 78,51,27 against shell 72,46,24 right and 50,32,16 left (shell vertex tone 1.0 right, 0.78 left; panel white). No separate tone fault. Two smooth strips there are unchanged by the cure and not identified. Pictures: <storage>/bugfix-1226/1802-pics.
