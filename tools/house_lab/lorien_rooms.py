@@ -440,28 +440,34 @@ def reading_table() -> WatertightMesh:
     return mesh
 
 
-def rope_span() -> WatertightMesh:
+SPAN = 3.0
+
+
+def rope_planks() -> WatertightMesh:
     mesh, rng = WatertightMesh(), random.Random("rope-span")
-    wide, long = 1.5, 3.0
-    count = 13
+    wide, count = 1.42, 13
     for k in range(count):
-        z = -long / 2 + long * (k + 0.5) / count
+        z = -SPAN / 2 + SPAN * (k + 0.5) / count
         tone = WOOD[k % 3] * rng.uniform(0.93, 1.05)
         slip = rng.uniform(-0.05, 0.05)
-        mesh.add_box(-wide + 0.08 + slip, 0.02, z - 0.1, wide - 0.08 + slip, 0.06, z + 0.095, tone * 0.8, tone)
-    for side in (-1.0, 1.0):
-        x = side * wide
-        mesh.add_tube([at(x * 0.93, 0.03, -long / 2), at(x * 0.93, 0.03, long / 2)], [0.03, 0.03], 6, one(CORD))
-        for z in (-long / 2 + 0.08, long / 2 - 0.08):
-            mesh.add_tube([at(x, 0.0, z), at(x, 1.18, z)], [0.065, 0.055], 8, one(BARK[1]))
-            mesh.add_octa_cluster(at(x, 1.22, z), 0.06, 0.08, 0.06, SILVER)
-            for y in (0.58, 1.06):
-                turned(mesh, x, z, [(0.078, y - 0.03), (0.078, y + 0.05)], 8, one(CORD))
-        ropes = [[at(x, high - drop * math.sin(math.pi * t), (t - 0.5) * (long - 0.16)) for t in np.linspace(0.0, 1.0, 9)] for high, drop in ((1.08, 0.2), (0.6, 0.14))]
-        for rope in ropes:
-            mesh.add_tube(rope, [0.022] * 9, 6, one(CORD))
-        for k in range(1, 8):
-            mesh.add_tube([at(x * 0.93, 0.04, ropes[0][k][2]), ropes[0][k]], [0.011, 0.011], 4, one(CORD))
+        mesh.add_box(-wide + slip, 0.0, z - 0.1, wide + slip, 0.06, z + 0.095, tone * 0.8, tone)
+    for x in (-1.395, 1.395):
+        mesh.add_tube([at(x, 0.03, -SPAN / 2), at(x, 0.03, SPAN / 2)], [0.03, 0.03], 6, one(CORD))
+    return mesh
+
+
+def rope_rail() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for z in (-SPAN / 2 + 0.08, SPAN / 2 - 0.08):
+        mesh.add_tube([at(0.0, 0.0, z), at(0.0, 1.18, z)], [0.065, 0.055], 8, one(BARK[1]))
+        mesh.add_octa_cluster(at(0.0, 1.22, z), 0.06, 0.08, 0.06, SILVER)
+        for y in (0.58, 1.06):
+            turned(mesh, 0.0, z, [(0.078, y - 0.03), (0.078, y + 0.05)], 8, one(CORD))
+    ropes = [[at(0.0, high - drop * math.sin(math.pi * t), (t - 0.5) * (SPAN - 0.16)) for t in np.linspace(0.0, 1.0, 9)] for high, drop in ((1.08, 0.2), (0.6, 0.14))]
+    for rope in ropes:
+        mesh.add_tube(rope, [0.022] * 9, 6, one(CORD))
+    for k in range(1, 8):
+        mesh.add_tube([at(0.0, 0.0, ropes[0][k][2]), ropes[0][k]], [0.011, 0.011], 4, one(CORD))
     return mesh
 
 
@@ -493,7 +499,7 @@ PARTS = {"marble-harp": (marble_harp, 0.45), "harp-statue": (harp_statue, 0.4), 
          "twin-thrones": (twin_thrones, 0.6), "instrument-screen": (instrument_screen, 0.6), "armour-shelf": (armour_shelf, 0.5), "dye-buckets": (dye_buckets, 0.6),
          "garden-knot": (garden_knot, 0.95), "garden-fields": (garden_fields, 0.95), "hill-stair": (hill_stair, 0.6), "hill-steps": (hill_steps, 0.6),
          "round-table": (round_table, 0.55), "flet-table": (flet_table, 0.55), "flet-bench": (flet_bench, 0.6), "council-chair": (council_chair, 0.6),
-         "book-case": (book_case, 0.7), "reading-table": (reading_table, 0.6), "rope-span": (rope_span, 0.8), "silver-inlay": (silver_inlay, 0.35)}
+         "book-case": (book_case, 0.7), "reading-table": (reading_table, 0.6), "rope-planks": (rope_planks, 0.8), "rope-rail": (rope_rail, 0.8), "silver-inlay": (silver_inlay, 0.35)}
 
 
 def main() -> None:

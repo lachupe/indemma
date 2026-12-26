@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d2bwns43k0c4l"
-path="res://.godot/imported/rope-span.glb-5bfafb5b61d9a26edeedf7d17d5b25dc.scn"
+uid="uid://6vy2wle8qrw0"
+path="res://.godot/imported/rope-rail.glb-2a556931f75c5c2b602cf900cce4a7e4.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/lorien_rooms/rope-span.glb"
-dest_files=["res://.godot/imported/rope-span.glb-5bfafb5b61d9a26edeedf7d17d5b25dc.scn"]
+source_file="res://assets/house_parts/lorien_rooms/rope-rail.glb"
+dest_files=["res://.godot/imported/rope-rail.glb-2a556931f75c5c2b602cf900cce4a7e4.scn"]
 
 [params]
 

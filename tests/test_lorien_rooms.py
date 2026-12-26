@@ -13,10 +13,11 @@ sys.path[:0] = [str(ROOT)]
 import numpy as np  # noqa: E402
 
 from tools.house_lab import lorien_rooms, part_mesh  # noqa: E402
-from tools.house_lab.rivendell_landmarks import write_glb  # noqa: E402
+from tools.house_lab.rivendell_landmarks import stand_clear_is_free, write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
 LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
+DECK, WALL_FACE, WALL_TOP, TREE = 0.13, 0.6, 4.15, "trees_1119_mallorn"
 LADDER, HALL = (6.2, 6.1), (7.0, 6.2)
 OUT = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 
@@ -38,13 +39,17 @@ class LorienRooms(unittest.TestCase):
         self.pieces = {key: row for key, row in read("data/props/imported_pieces.json")["pieces"].items() if row.get("kit") == KIT}
         self.rooms = {room: [line for line in row.get("hand", []) if (line.get("pieces") or [""])[0] in self.pieces] for room, row in read("data/overlays/readings.json")["rooms"].items()}
         self.rooms = {room: lines for room, lines in self.rooms.items() if lines}
+        self.trees = {room: line for room, row in read("data/overlays/readings.json")["rooms"].items() for line in row.get("hand", []) if line.get("pieces") == [TREE]}
 
     def vertices(self, key: str) -> np.ndarray:
-        path = ROOT / self.pieces[key]["path"].removeprefix("res://")
+        path = ROOT / read("data/props/imported_pieces.json")["pieces"][key]["path"].removeprefix("res://")
         return np.concatenate([part["vertices"] for part in part_mesh.read(path)])
 
     def placed(self, line: dict) -> np.ndarray:
-        spots = self.vertices(line["pieces"][0])
+        spots = self.vertices(line["pieces"][0]).astype(float)
+        if line["pieces"] == [TREE]:
+            spots[:, [0, 2]] -= (spots[:, [0, 2]].min(axis=0) + spots[:, [0, 2]].max(axis=0)) / 2
+            spots *= line["height"] / np.ptp(spots[:, 1])
         turn = np.radians(180.0 - line["facing"])
         x = spots[:, 0] * np.cos(turn) + spots[:, 2] * np.sin(turn)
         south = -spots[:, 0] * np.sin(turn) + spots[:, 2] * np.cos(turn)
@@ -78,6 +83,36 @@ class LorienRooms(unittest.TestCase):
                     along, across = body[:, :2] @ np.array(OUT[side]), body[:, :2] @ np.array(OUT[side][::-1])
                     self.assertFalse(np.any((along > MIDDLE) & (np.abs(across) < PATH)), (room, side, line["pieces"]))
 
+    def test_a_body_can_stand_all_along_every_way(self):
+        blocks, flets = texts(), read("data/house_kit/mallorn_frames.json")["flets"]
+        for room in {*self.rooms, *self.trees}:
+            floor = DECK if re.search(r"^id (\d+)$", blocks[room], re.M)[1] in flets else 0.0
+            boxes = []
+            for line in self.rooms.get(room, []):
+                spots = self.placed(line)[:, [0, 2, 1]] + np.array((0.0, floor, 0.0))
+                boxes.append((line["pieces"][0], spots.min(axis=0), spots.max(axis=0)))
+            if room in self.trees:
+                spots = self.placed(self.trees[room])[:, [0, 2, 1]]
+                roots = spots[spots[:, 1] < WALL_TOP]
+                boxes.append((TREE, roots.min(axis=0), roots.max(axis=0)))
+            for side in (side for side in OUT if re.search(rf"^exit {side}$", blocks[room], re.M)):
+                for along in np.arange(MIDDLE + 0.4, HALF + 0.6, 0.2):
+                    east, north = np.array(OUT[side]) * along
+                    self.assertTrue(stand_clear_is_free(boxes, (east, floor, north)), (room, side, round(float(along), 2)))
+
+    def test_a_tree_keeps_inside_the_walls_and_off_what_stands_by_it(self):
+        self.assertTrue(self.trees)
+        rows, pieces = read("data/overlays/readings.json")["rooms"], read("data/props/imported_pieces.json")["pieces"]
+        for room, line in self.trees.items():
+            spots = self.placed(line)
+            low = spots[spots[:, 2] < WALL_TOP]
+            self.assertLess(np.abs(low[:, :2]).max(), HALF - WALL_FACE, room)
+            for other in rows[room]["hand"]:
+                if other is not line and other["pieces"][0] in pieces and "at" in other and other["pieces"] != [TREE]:
+                    near = self.placed(other)
+                    apart = np.linalg.norm(near[:, None, :2] - low[None, :, :2], axis=2).min()
+                    self.assertGreater(apart, 0.1, (room, other["pieces"]))
+
     def test_what_stands_on_a_flet_keeps_clear_of_rail_ladder_and_trunk(self):
         blocks, flets = texts(), read("data/house_kit/mallorn_frames.json")["flets"]
         for room, lines in self.rooms.items():
@@ -89,8 +124,8 @@ class LorienRooms(unittest.TestCase):
                 if "stands" in flet:
                     self.assertLess(((spots / np.array(HALL)) ** 2).sum(axis=1).max(), 1.0, room)
                     continue
-                if line["pieces"][0] == "lorien_rope_span":
-                    way = next(side for side, ahead in OUT.items() if np.dot(line["at"], ahead) > 1.0)
+                if line["pieces"][0].startswith("lorien_rope_"):
+                    way = next(side for side, ahead in OUT.items() if np.dot(line["at"], ahead) > 2.0)
                     self.assertRegex(blocks[room], rf"(?m)^exit {way}$")
                     self.assertLess(np.abs(spots @ np.array(OUT[way][::-1])).max(), OPENING, room)
                     continue
