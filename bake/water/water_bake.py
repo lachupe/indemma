@@ -667,7 +667,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         free = ~wet & ~taken & ~hold
         free_lip = ~wet & ~kept & ~hold
         target = f16_up(level + water_verdict.CLOSED_BANK * (1.0 + CLOSED_CREST * mountain_noise(I / 6.1 + 44.3, J / 6.1 + 2.7).astype(np.float32)) * run)
-        raised = np.where(weight > 0, land + (target - land) * weight, land)
+        raised = np.where(weight > 0, land + (target - land) * weight * bank_ways.share(I, J, out["open_ways"], box), land)
         shallow = (land > level - water_verdict.DROP_MOST) | (out_u < 0.0) | cut
         m = free & shallow & (out_u >= -8.0) & (weight > 0) & (raised > land + 0.05)
         land = np.where(m, f16_up(raised), land)
