@@ -16568,6 +16568,94 @@
 			"kit": "havens-landmarks-1226",
 			"item": 12,
 			"what": "four wooden roof-support columns with criss-crossing angled ceiling beams and round skylights for Hunter's Guild (1689)"
+		},
+		"forlond_osse_uinen_sculpture": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/osse-uinen-sculpture.glb",
+			"width": 1.44,
+			"depth": 1.24,
+			"height": 2.65,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 8,
+			"what": "marble and sea-tinted twin sculpture of Osse with bronze trident and Uinen with calm ripple veil for Osse's Temple (1773)"
+		},
+		"forlond_sea_wave_fresco": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/forlond_details/sea-wave-fresco.glb",
+			"width": 3.6,
+			"depth": 0.504,
+			"height": 2.2,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 9,
+			"what": "framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples for Osse's Temple (1773)"
+		},
+		"forlond_glass_map_case": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_details/glass-map-case.glb",
+			"width": 2.1,
+			"depth": 1.18,
+			"height": 1.08,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 10,
+			"what": "pale-timber and bronze-framed glass display table protecting Beleriand and Grey Havens maps for Map Room (1749)"
+		},
+		"forlond_fishnet_ceiling_swag": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/forlond_details/fishnet-ceiling-swag.glb",
+			"width": 3.2,
+			"depth": 1.72,
+			"height": 1.35,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 11,
+			"what": "overhead catenary hemp fishing net with cork floats, stuffed fish, and iron torch slings for The Fishnet Inn (119497)"
+		},
+		"forlond_meeting_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_details/meeting-bench.glb",
+			"width": 2.24,
+			"depth": 0.66,
+			"height": 0.54,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 12,
+			"what": "symmetric stone-pedestal and pale-timber outdoor council bench for Outdoor Meeting Grounds (1757)"
+		},
+		"forlond_ship_repair_hull": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/forlond_details/ship-repair-hull.glb",
+			"width": 2.67,
+			"depth": 4.6177,
+			"height": 3.6049,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 13,
+			"what": "cradled white-timber ship hull with patched flank breach, snapped mast stub, and repair scaffold for Shipyard (1728)"
+		},
+		"forlond_ship_ribcage_hull": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/forlond_details/ship-ribcage-hull.glb",
+			"width": 5.2193,
+			"depth": 2.5381,
+			"height": 3.1131,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 14,
+			"what": "half-built elven ship keel, swan stem, seven pairs of ribs, partial planking, and painter's bench for Shipyard (1729)"
+		},
+		"forlond_hanging_sails_rack": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/hanging-sails-rack.glb",
+			"width": 3.4,
+			"depth": 1.44,
+			"height": 3.15,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 15,
+			"what": "braced A-frame display rack with three hanging canvas sails, coiled hemp rope, and leaning fishing poles for Fishermen's Supply Shop (1730)"
 		}
 	}
 }

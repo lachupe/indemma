@@ -37,6 +37,21 @@ MARBLE_WHITE = srgb_hex("#e8eae6")
 MARBLE_VEIN = srgb_hex("#c9d0d2")
 CUSHION_BLUE = srgb_hex("#7f9db5")
 CUSHION_LIGHT = srgb_hex("#9bb6cb")
+SEA_DEEP = srgb_hex("#1d466d")
+SEA_STORM = srgb_hex("#2b638f")
+SEA_AQUA = srgb_hex("#68a7b8")
+FOAM_WHITE = srgb_hex("#e6f0f2")
+PARCHMENT = srgb_hex("#dccba5")
+MAP_COAST = srgb_hex("#4c6b78")
+CRYSTAL_GLASS = srgb_hex("#c8e4ef")
+HEMP_ROPE = srgb_hex("#a9946e")
+HEMP_DARK = srgb_hex("#826f4e")
+CORK = srgb_hex("#b58c5a")
+FISH_SILVER = srgb_hex("#8fa4b2")
+TORCH_IRON = srgb_hex("#2c2f36")
+FLAME_AMBER = srgb_hex("#d98c36")
+HULL_PATCH = srgb_hex("#6b5036")
+FRESH_PLANK = srgb_hex("#d7c19e")
 
 
 def _ring_xy(cx: float, cy: float, rx: float, ry: float, sides: int = 8) -> list[tuple[float, float]]:
@@ -356,6 +371,347 @@ def build_crystal_bench() -> WatertightMesh:
     return mesh
 
 
+def build_osse_uinen_sculpture() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.72, 0.0, -0.62, 0.72, 0.22, 0.62, MARBLE_VEIN, MARBLE_WHITE, MARBLE_VEIN)
+    mesh.add_box(-0.56, 0.20, -0.46, 0.56, 0.42, 0.46, MARBLE_WHITE, MARBLE_WHITE, MARBLE_VEIN)
+    surge_pts = [
+        np.array([-0.46, 0.36, 0.28], dtype=np.float64),
+        np.array([-0.50, 0.88, 0.02], dtype=np.float64),
+        np.array([-0.34, 1.48, -0.18], dtype=np.float64),
+        np.array([-0.46, 1.88, -0.02], dtype=np.float64),
+    ]
+    mesh.add_tube(surge_pts, [0.22, 0.20, 0.17, 0.11], 8, lambda s, _i: SEA_STORM if s < 2 else FOAM_WHITE)
+    osse_pts = [
+        np.array([-0.24, 0.38, 0.02], dtype=np.float64),
+        np.array([-0.26, 1.02, 0.06], dtype=np.float64),
+        np.array([-0.22, 1.66, 0.02], dtype=np.float64),
+        np.array([-0.20, 2.08, 0.04], dtype=np.float64),
+    ]
+    mesh.add_tube(osse_pts, [0.23, 0.20, 0.22, 0.14], 9, lambda s, _i: SEA_DEEP if s % 2 == 0 else MARBLE_WHITE)
+    mesh.add_octa_cluster(np.array([-0.20, 2.24, 0.04], dtype=np.float64), 0.16, 0.19, 0.16, MARBLE_WHITE, yaw=0.2)
+    mesh.add_octa_cluster(np.array([-0.20, 2.40, 0.04], dtype=np.float64), 0.18, 0.10, 0.18, SEA_STORM, yaw=0.5)
+    osse_arm = [
+        np.array([-0.36, 1.64, 0.04], dtype=np.float64),
+        np.array([-0.50, 1.56, 0.16], dtype=np.float64),
+        np.array([-0.54, 1.64, 0.22], dtype=np.float64),
+    ]
+    mesh.add_tube(osse_arm, [0.075, 0.065, 0.055], 6, lambda _s, _i: MARBLE_VEIN)
+    _add_collar(mesh, -0.54, 0.22, 0.40, 2.36, 0.036, BRONZE, 8)
+    mesh.add_box(-0.69, 2.24, 0.175, -0.39, 2.32, 0.265, BRONZE)
+    for dx, top_y in ((-0.125, 2.56), (0.0, 2.65), (0.125, 2.56)):
+        mesh.add_tube(
+            [np.array([-0.54 + dx, 2.30, 0.22], dtype=np.float64), np.array([-0.54 + dx, top_y, 0.22], dtype=np.float64)],
+            [0.028, 0.008],
+            6,
+            lambda _s, _i: GOLD_TRIM,
+        )
+    uinen_pts = [
+        np.array([0.28, 0.36, -0.04], dtype=np.float64),
+        np.array([0.26, 0.98, -0.02], dtype=np.float64),
+        np.array([0.22, 1.56, 0.02], dtype=np.float64),
+        np.array([0.19, 1.98, 0.03], dtype=np.float64),
+    ]
+    mesh.add_tube(uinen_pts, [0.22, 0.17, 0.15, 0.115], 9, lambda s, _i: MARBLE_WHITE if s % 2 == 0 else SEA_AQUA)
+    mesh.add_octa_cluster(np.array([0.19, 2.13, 0.03], dtype=np.float64), 0.13, 0.16, 0.13, MARBLE_WHITE, yaw=0.6)
+    veil_pts = [
+        np.array([0.42, 0.44, -0.24], dtype=np.float64),
+        np.array([0.44, 1.08, 0.14], dtype=np.float64),
+        np.array([0.30, 1.56, 0.24], dtype=np.float64),
+        np.array([0.14, 1.84, 0.18], dtype=np.float64),
+    ]
+    mesh.add_tube(veil_pts, [0.11, 0.10, 0.085, 0.06], 7, lambda s, _i: SEA_AQUA if s % 2 == 0 else FOAM_WHITE)
+    return mesh
+
+
+def build_sea_wave_fresco() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-1.76, 0.02, -0.30, 1.76, 2.18, 0.05, MARBLE_VEIN)
+    mesh.add_box(-1.80, 0.0, -0.04, 1.80, 0.14, 0.11, MARBLE_WHITE)
+    mesh.add_box(-1.80, 2.06, -0.04, 1.80, 2.20, 0.11, MARBLE_WHITE)
+    mesh.add_box(-1.78, 0.145, -0.03, -1.64, 2.055, 0.10, MARBLE_WHITE)
+    mesh.add_box(1.64, 0.145, -0.03, 1.78, 2.055, 0.10, MARBLE_WHITE)
+    mesh.add_box(-1.62, 0.15, 0.04, 1.62, 2.05, 0.072, SEA_DEEP)
+    for row_idx, (y_base, amp, z_off, rad, col) in enumerate((
+        (1.54, 0.24, 0.086, 0.075, SEA_STORM),
+        (1.22, 0.28, 0.098, 0.082, SEA_DEEP),
+        (1.74, 0.14, 0.112, 0.052, FOAM_WHITE),
+    )):
+        pts = [
+            np.array([
+                -1.56 + 3.12 * i / 10.0,
+                y_base + amp * math.sin(i * 0.95 + row_idx * 1.1),
+                z_off,
+            ], dtype=np.float64)
+            for i in range(11)
+        ]
+        mesh.add_tube(pts, [rad] * len(pts), 6, lambda _s, _i, c=col: c)
+    for row_idx, (y_base, amp, z_off, rad, col) in enumerate((
+        (0.84, 0.10, 0.132, 0.050, SEA_AQUA),
+        (0.56, 0.08, 0.146, 0.046, FOAM_WHITE),
+        (0.32, 0.06, 0.160, 0.044, SEA_AQUA),
+    )):
+        pts = [
+            np.array([
+                -1.54 + 3.08 * i / 10.0,
+                y_base + amp * math.cos(i * 0.8 + row_idx * 0.9),
+                z_off,
+            ], dtype=np.float64)
+            for i in range(11)
+        ]
+        mesh.add_tube(pts, [rad] * len(pts), 6, lambda _s, _i, c=col: c)
+    return mesh
+
+
+def build_glass_map_case() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            lx, lz = sx * 0.92, sz * 0.46
+            mesh.add_box(lx - 0.08, 0.0, lz - 0.08, lx + 0.08, 0.08, lz + 0.08, DARK_OAK)
+            mesh.add_box(lx - 0.06, 0.07, lz - 0.06, lx + 0.06, 0.76, lz + 0.06, PALE_OAK)
+    for sz in (-1.0, 1.0):
+        mesh.add_box(-0.87, 0.22, sz * 0.46 - 0.032, 0.87, 0.285, sz * 0.46 + 0.032, PALE_TIMBER)
+    for sx in (-1.0, 1.0):
+        mesh.add_box(sx * 0.92 - 0.032, 0.295, -0.41, sx * 0.92 + 0.032, 0.355, 0.41, PALE_TIMBER)
+    mesh.add_box(-1.02, 0.70, -0.56, 1.02, 0.79, 0.56, PALE_TIMBER, PALE_OAK, DARK_OAK)
+    mesh.add_box(-1.05, 0.785, -0.59, 1.05, 0.835, 0.59, PALE_OAK, PALE_TIMBER, PALE_OAK)
+    mesh.add_box(-0.96, 0.83, -0.50, 0.96, 0.855, 0.50, PARCHMENT)
+    mesh.add_box(-0.84, 0.852, -0.40, -0.24, 0.872, 0.34, MAP_COAST)
+    mesh.add_box(0.08, 0.852, -0.14, 0.82, 0.870, 0.14, SEA_AQUA)
+    mesh.add_box(0.12, 0.854, -0.38, 0.56, 0.880, -0.22, DARK_OAK)
+    mesh.add_box(0.16, 0.854, 0.20, 0.78, 0.873, 0.38, MAP_COAST)
+    mesh.add_box(-0.955, 0.836, -0.495, 0.955, 1.045, 0.495, CRYSTAL_GLASS)
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            mesh.add_box(
+                sx * 0.975 - 0.025,
+                0.832,
+                sz * 0.515 - 0.025,
+                sx * 0.975 + 0.025,
+                1.072,
+                sz * 0.515 + 0.025,
+                BRONZE,
+            )
+    for sz in (-1.0, 1.0):
+        mesh.add_box(-0.945, 0.836, sz * 0.518 - 0.022, 0.945, 0.868, sz * 0.518 + 0.022, BRONZE)
+        mesh.add_box(-0.945, 1.032, sz * 0.518 - 0.022, 0.945, 1.064, sz * 0.518 + 0.022, BRONZE)
+    for sx in (-1.0, 1.0):
+        mesh.add_box(sx * 0.978 - 0.022, 0.836, -0.488, sx * 0.978 + 0.022, 0.868, 0.488, BRONZE)
+        mesh.add_box(sx * 0.978 - 0.022, 1.032, -0.488, sx * 0.978 + 0.022, 1.064, 0.488, BRONZE)
+    mesh.add_box(-0.99, 1.046, -0.026, 0.99, 1.08, 0.026, GOLD_TRIM)
+    return mesh
+
+
+def build_fishnet_ceiling_swag() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            ax, az = sx * 1.52, sz * 0.78
+            mesh.add_box(ax - 0.08, 1.24, az - 0.08, ax + 0.08, 1.35, az + 0.08, DARK_OAK)
+    for z in (-0.74, -0.37, 0.0, 0.37, 0.74):
+        lift = 0.14 * abs(z / 0.74)
+        pts = [
+            np.array([
+                -1.52 + 3.04 * i / 8.0,
+                1.24 - (0.78 - lift) * math.sin(math.pi * i / 8.0),
+                z,
+            ], dtype=np.float64)
+            for i in range(9)
+        ]
+        mesh.add_tube(pts, [0.024] * len(pts), 6, lambda _s, _i: HEMP_ROPE)
+    for x in (-1.20, -0.80, -0.40, 0.0, 0.40, 0.80, 1.20):
+        sag_x = math.sin(math.pi * (x + 1.52) / 3.04)
+        pts = [
+            np.array([
+                x,
+                1.26 - 0.64 * sag_x - 0.14 * math.sin(math.pi * j / 6.0),
+                -0.74 + 1.48 * j / 6.0,
+            ], dtype=np.float64)
+            for j in range(7)
+        ]
+        mesh.add_tube(pts, [0.020] * len(pts), 6, lambda _s, _i: HEMP_DARK)
+    for sz in (-1.0, 1.0):
+        for fx in (-1.0, -0.5, 0.0, 0.5, 1.0):
+            t = (fx + 1.52) / 3.04
+            fy = 1.24 - 0.64 * math.sin(math.pi * t)
+            _add_collar(mesh, fx, sz * 0.74, fy - 0.055, fy + 0.055, 0.055, CORK, 8)
+    for fx, fy, fz, dir_x in ((-0.55, 0.48, -0.10, 1.0), (0.58, 0.52, 0.14, -1.0)):
+        fish_pts = [
+            np.array([fx - 0.34 * dir_x, fy + 0.04, fz], dtype=np.float64),
+            np.array([fx - 0.22 * dir_x, fy + 0.01, fz], dtype=np.float64),
+            np.array([fx, fy, fz], dtype=np.float64),
+            np.array([fx + 0.22 * dir_x, fy + 0.02, fz], dtype=np.float64),
+            np.array([fx + 0.34 * dir_x, fy + 0.04, fz], dtype=np.float64),
+        ]
+        mesh.add_tube(fish_pts, [0.075, 0.04, 0.115, 0.088, 0.022], 8, lambda s, _i: FISH_SILVER if s % 2 == 0 else SEA_AQUA)
+    for sx in (-1.0, 1.0):
+        tx = sx * 0.86
+        _add_stay(mesh, (tx, 0.22, 0.0), (tx, 0.78, 0.0), 0.018, TORCH_IRON)
+        _add_collar(mesh, tx, 0.0, 0.0, 0.07, 0.048, TORCH_IRON, 8)
+        _add_collar(mesh, tx, 0.0, 0.065, 0.24, 0.105, TORCH_IRON, 8)
+        mesh.add_octa_cluster(np.array([tx, 0.31, 0.0], dtype=np.float64), 0.085, 0.13, 0.085, FLAME_AMBER, yaw=0.4 * sx)
+    return mesh
+
+
+def build_meeting_bench() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for px in (-0.84, 0.0, 0.84):
+        mesh.add_box(px - 0.11, 0.0, -0.32, px + 0.11, 0.10, 0.32, MARBLE_VEIN, MARBLE_WHITE, MARBLE_VEIN)
+        mesh.add_box(px - 0.085, 0.09, -0.27, px + 0.085, 0.435, 0.27, MARBLE_WHITE, MARBLE_WHITE, MARBLE_VEIN)
+    for z0, z1, col in ((-0.33, -0.13, PALE_TIMBER), (-0.09, 0.09, PALE_OAK), (0.13, 0.33, PALE_TIMBER)):
+        mesh.add_box(-1.12, 0.43, z0, 1.12, 0.495, z1, col)
+    for sx in (-1.0, 1.0):
+        x0 = 1.00 if sx > 0 else -1.115
+        x1 = 1.115 if sx > 0 else -1.00
+        mesh.add_box(x0, 0.49, -0.305, x1, 0.54, 0.305, MARBLE_WHITE, MARBLE_WHITE, MARBLE_VEIN)
+    return mesh
+
+
+def build_ship_repair_hull() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for cz in (-1.65, -0.55, 0.55, 1.65):
+        mesh.add_box(-1.18, 0.0, cz - 0.11, 1.02, 0.24, cz + 0.11, DARK_OAK)
+        for sx in (-1.0, 1.0):
+            mesh.add_box(sx * 0.82 - 0.09, 0.22, cz - 0.09, sx * 0.82 + 0.09, 0.62, cz + 0.09, PALE_OAK)
+    mesh.add_box(-0.14, 0.20, -2.14, 0.14, 0.48, 2.14, PALE_OAK)
+    hull_pts = [
+        np.array([0.0, 1.14, -2.18], dtype=np.float64),
+        np.array([0.0, 1.02, -1.60], dtype=np.float64),
+        np.array([0.0, 0.96, -0.75], dtype=np.float64),
+        np.array([0.0, 0.96, 0.75], dtype=np.float64),
+        np.array([0.0, 1.04, 1.60], dtype=np.float64),
+        np.array([0.0, 1.18, 2.16], dtype=np.float64),
+    ]
+    mesh.add_tube(hull_pts, [0.22, 0.68, 0.96, 0.96, 0.66, 0.24], 10, lambda s, _i: WHITE_WOOD if s % 2 == 0 else WHITE_SHADE)
+    stem_pts = [
+        np.array([0.0, 0.42, -1.90], dtype=np.float64),
+        np.array([0.0, 1.24, -2.16], dtype=np.float64),
+        np.array([0.0, 2.02, -2.10], dtype=np.float64),
+    ]
+    mesh.add_tube(stem_pts, [0.18, 0.15, 0.11], 8, lambda _s, _i: WHITE_WOOD)
+    stern_pts = [
+        np.array([0.0, 0.42, 1.92], dtype=np.float64),
+        np.array([0.0, 1.22, 2.16], dtype=np.float64),
+        np.array([0.0, 1.88, 2.10], dtype=np.float64),
+    ]
+    mesh.add_tube(stern_pts, [0.18, 0.15, 0.12], 8, lambda _s, _i: WHITE_WOOD)
+    for idx, (x_outer, y0, y1, z0, z1, col) in enumerate((
+        (1.01, 0.76, 0.96, -0.66, 0.42, HULL_PATCH),
+        (1.035, 0.98, 1.18, -0.58, 0.34, DARK_OAK),
+        (1.02, 1.20, 1.40, -0.50, 0.26, HULL_PATCH),
+    )):
+        mesh.add_box(0.84, y0, z0 + idx * 0.01, x_outer, y1, z1 - idx * 0.01, col)
+    mast_pts = [
+        np.array([0.0, 1.42, -0.25], dtype=np.float64),
+        np.array([0.03, 2.52, -0.22], dtype=np.float64),
+        np.array([0.08, 3.60, -0.18], dtype=np.float64),
+    ]
+    mesh.add_tube(mast_pts, [0.19, 0.15, 0.085], 10, lambda s, _i: WHITE_WOOD if s == 0 else PALE_TIMBER)
+    _add_collar(mesh, 0.02, -0.23, 2.02, 2.16, 0.185, BRONZE, 10)
+    for px in (1.16, 1.44):
+        for pz in (-1.28, 1.08):
+            mesh.add_box(px - 0.045, 0.0, pz - 0.045, px + 0.045, 2.08, pz + 0.045, PALE_OAK)
+    mesh.add_box(1.11, 1.12, -1.34, 1.49, 1.20, 1.14, FRESH_PLANK)
+    mesh.add_box(1.41, 1.88, -1.23, 1.47, 1.96, 1.03, PALE_TIMBER)
+    return mesh
+
+
+def build_ship_ribcage_hull() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for kx in (-2.0, -1.0, 0.0, 1.0, 2.0):
+        mesh.add_box(kx - 0.16, 0.0, -0.36, kx + 0.16, 0.38, 0.36, DARK_OAK)
+    mesh.add_box(-2.35, 0.34, -0.14, 2.35, 0.58, 0.14, PALE_OAK)
+    bow_pts = [
+        np.array([2.22, 0.44, 0.0], dtype=np.float64),
+        np.array([2.48, 1.32, 0.0], dtype=np.float64),
+        np.array([2.54, 2.24, 0.0], dtype=np.float64),
+        np.array([2.42, 3.10, 0.0], dtype=np.float64),
+    ]
+    mesh.add_tube(bow_pts, [0.15, 0.14, 0.125, 0.095], 8, lambda _s, _i: WHITE_WOOD)
+    stern_pts = [
+        np.array([-2.22, 0.44, 0.0], dtype=np.float64),
+        np.array([-2.42, 1.28, 0.0], dtype=np.float64),
+        np.array([-2.38, 2.15, 0.0], dtype=np.float64),
+    ]
+    mesh.add_tube(stern_pts, [0.15, 0.135, 0.105], 8, lambda _s, _i: WHITE_WOOD)
+    for rx in (-1.80, -1.20, -0.60, 0.0, 0.60, 1.20, 1.80):
+        w = 1.14 * (1.0 - 0.32 * (rx / 2.1) ** 2)
+        for sz in (-1.0, 1.0):
+            rib_pts = [
+                np.array([rx, 0.44, 0.0], dtype=np.float64),
+                np.array([rx, 0.72, sz * w * 0.62], dtype=np.float64),
+                np.array([rx, 1.18, sz * w], dtype=np.float64),
+                np.array([rx, 1.78, sz * w * 0.90], dtype=np.float64),
+            ]
+            mesh.add_tube(rib_pts, [0.068, 0.062, 0.058, 0.052], 6, lambda _s, _i: PALE_TIMBER)
+    for sz in (-1.0, 1.0):
+        mesh.add_box(-1.92, 0.64, sz * 0.88 - 0.04, 0.14, 0.96, sz * 0.88 + 0.04, FRESH_PLANK)
+        mesh.add_box(0.20, 0.66, sz * 0.82 - 0.042, 1.92, 1.02, sz * 0.82 + 0.042, WHITE_WOOD)
+    for bx in (1.18, 1.82):
+        mesh.add_box(bx - 0.06, 0.0, -1.30, bx + 0.06, 0.38, -1.02, DARK_OAK)
+    mesh.add_box(1.08, 0.37, -1.35, 1.92, 0.43, -0.97, FRESH_PLANK)
+    _add_collar(mesh, 1.48, -1.16, 0.42, 0.63, 0.11, BRONZE, 10)
+    _add_collar(mesh, 1.48, -1.16, 0.62, 0.66, 0.095, WHITE_WOOD, 10)
+    return mesh
+
+
+def build_hanging_sails_rack() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        ux = sx * 1.56
+        mesh.add_box(ux - 0.12, 0.0, -0.72, ux + 0.12, 0.16, 0.72, DARK_OAK)
+        for sz in (-1.0, 1.0):
+            leg_pts = [
+                np.array([ux, 0.12, sz * 0.58], dtype=np.float64),
+                np.array([ux, 1.55, sz * 0.29], dtype=np.float64),
+                np.array([ux, 2.98, 0.0], dtype=np.float64),
+            ]
+            mesh.add_tube(leg_pts, [0.092, 0.082, 0.072], 8, lambda _s, _i: PALE_OAK)
+        mesh.add_box(ux - 0.07, 1.18, -0.36, ux + 0.07, 1.30, 0.36, PALE_TIMBER)
+    mesh.add_box(-1.70, 2.92, -0.09, 1.70, 3.15, 0.09, PALE_OAK, PALE_TIMBER, DARK_OAK)
+    for sail_idx, (x0, x1, billow, drop_y) in enumerate((
+        (-1.22, -0.54, 0.28, 0.72),
+        (-0.36, 0.36, 0.34, 0.58),
+        (0.54, 1.22, 0.26, 0.78),
+    )):
+        for p_idx in range(4):
+            px = x0 + (x1 - x0) * (p_idx + 0.5) / 4.0
+            pb = billow + 0.018 * ((p_idx % 2) - 0.5) + 0.009 * (p_idx // 2)
+            top_p = 2.92 - 0.010 * p_idx
+            bot_p = drop_y + 0.022 * ((p_idx + sail_idx) % 3)
+            sail_pts = [
+                np.array([px, top_p, 0.006 * (p_idx % 2)], dtype=np.float64),
+                np.array([px, 2.18 - 0.01 * p_idx, pb * 0.65], dtype=np.float64),
+                np.array([px, 1.44 + 0.015 * p_idx, pb], dtype=np.float64),
+                np.array([px, bot_p, pb * 0.42], dtype=np.float64),
+            ]
+            col = CANVAS if (sail_idx + p_idx) % 2 == 0 else CANVAS_SHADE
+            mesh.add_tube(sail_pts, [0.095, 0.105, 0.105, 0.090], 8, lambda _s, _i, c=col: c)
+            _add_collar(mesh, px, 0.0, 2.86, 2.98, 0.055, BRONZE, 8)
+    for idx in range(4):
+        yy = 0.065 + idx * 0.105
+        rad = 0.30 - idx * 0.03
+        coil = [
+            np.array([
+                -1.08 + rad * math.cos(math.tau * i / 12.0 + idx * 0.35),
+                yy + 0.004 * (i % 3),
+                -0.36 + rad * math.sin(math.tau * i / 12.0 + idx * 0.35),
+            ], dtype=np.float64)
+            for i in range(12)
+        ]
+        mesh.add_tube(coil, [0.044] * len(coil), 6, lambda _s, _i, c=HEMP_ROPE if idx % 2 == 0 else HEMP_DARK: c)
+    for k in range(4):
+        bx = 1.24 + k * 0.065
+        pole_pts = [
+            np.array([bx, 0.015, -0.42], dtype=np.float64),
+            np.array([bx - 0.03, 1.25, -0.26], dtype=np.float64),
+            np.array([bx - 0.06, 2.46 - k * 0.08, -0.10], dtype=np.float64),
+        ]
+        mesh.add_tube(pole_pts, [0.028, 0.020, 0.012], 6, lambda _s, _i, c=DARK_OAK if k == 0 else PALE_TIMBER: c)
+    return mesh
+
+
 SPECS: dict[str, list[tuple[str, str, str, object]]] = {
     "N1": [
         ("forlond_white_ship_mainmast", "white-ship-mainmast.glb", "post", build_white_ship_mainmast),
@@ -367,6 +723,16 @@ SPECS: dict[str, list[tuple[str, str, str, object]]] = {
     "N2": [
         ("forlond_crystal_tree_column", "crystal-tree-column.glb", "post", build_crystal_tree_column),
         ("forlond_crystal_bench", "crystal-bench.glb", "block", build_crystal_bench),
+    ],
+    "N3": [
+        ("forlond_osse_uinen_sculpture", "osse-uinen-sculpture.glb", "post", build_osse_uinen_sculpture),
+        ("forlond_sea_wave_fresco", "sea-wave-fresco.glb", "panel", build_sea_wave_fresco),
+        ("forlond_glass_map_case", "glass-map-case.glb", "block", build_glass_map_case),
+        ("forlond_fishnet_ceiling_swag", "fishnet-ceiling-swag.glb", "item", build_fishnet_ceiling_swag),
+        ("forlond_meeting_bench", "meeting-bench.glb", "block", build_meeting_bench),
+        ("forlond_ship_repair_hull", "ship-repair-hull.glb", "ship", build_ship_repair_hull),
+        ("forlond_ship_ribcage_hull", "ship-ribcage-hull.glb", "ship", build_ship_ribcage_hull),
+        ("forlond_hanging_sails_rack", "hanging-sails-rack.glb", "post", build_hanging_sails_rack),
     ],
 }
 
