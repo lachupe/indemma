@@ -216,6 +216,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
               "canyon_members": solved.get("canyon_members") or [], "canyon_gorges": solved.get("canyon_gorges") or [], "mountain": solved.get("mountain"),
               "sea_rooms": sorted(solved.get("sea_rooms") or (), key=int), "sea_water": sorted(solved.get("sea_water") or (), key=int),
               "water_held": sorted(solved.get("water_held") or (), key=int),
+              "banks": solved.get("banks") or {},
               "sea_cliffs": [list(c) for c in solved.get("sea_cliffs") or ()]}
     if solved.get("sea_level") is not None:
         extras["sea_level"] = float(solved["sea_level"])

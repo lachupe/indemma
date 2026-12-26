@@ -2,13 +2,14 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 from bake.land import water_rules  # noqa: E402
 from bake.planes import room_planes  # noqa: E402
-from bake.surface import surface_bake  # noqa: E402
+from bake.surface import surface_bake, surface_io  # noqa: E402
 
 BOX = {"west": 0, "east": 12, "south": 0, "north": 12}
 
@@ -40,6 +41,11 @@ class BankKept(unittest.TestCase):
     def test_a_room_that_came_in_under_the_water_is_not_lifted(self):
         floor = solve([room("1", 6, 6, 36.0, "WATER"), room("2", 5, 5, 33.0)], {"1": 36.0})
         self.assertLess(floor["2"], 33.5, floor)
+
+    def test_the_bake_hands_the_banks_to_the_surface_inputs(self):
+        with mock.patch.object(surface_bake, "build", return_value={}) as build:
+            surface_io.surface_stage({"mode": "release", "room_cells": [], "banks": {"1": ["2"]}}, {}, [], {}, {}, {}, {}, set(), [[0]], None, {}, 1, None, 1)
+        self.assertEqual(build.call_args.args[0]["banks"], {"1": ["2"]})
 
 
 if __name__ == "__main__":
