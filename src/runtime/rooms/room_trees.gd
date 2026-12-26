@@ -126,7 +126,7 @@ static func is_climbed(item: Dictionary, read: Callable) -> bool:
 	return is_the_tree(item, read) and NamedTrees.leads(item, read)
 
 static func under_a_deck(view: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return aloft_at(catalogue, catalogue.layout.frame_of(view.id), view.cell() + Vector3i(0, 0, 1))
+	return RectIndex.above(catalogue.layout, view.id).any(func(room: String) -> bool: return BakedRooms.flag(catalogue, room, "aloft"))
 
 static func side_grounds(view: MapRoomView) -> Array[float]:
 	var grounds: Array[float] = [NAN, NAN, NAN, NAN]
@@ -207,7 +207,7 @@ static func views_below(view: MapRoomView, catalogue: MapCatalogue, views: Dicti
 	var found: Array[MapRoomView] = []
 	if not view.has_node(TREE_NODE):
 		return found
-	for id: String in catalogue.layout.rooms_at(catalogue.layout.frame_of(view.id), view.cell() + Vector3i(0, 0, -1)):
+	for id: String in RectIndex.below(catalogue.layout, view.id):
 		if views.has(id):
 			found.append(views[id])
 	return found
