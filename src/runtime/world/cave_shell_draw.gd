@@ -290,6 +290,7 @@ func top_of(colour: String) -> ShaderMaterial:
 		top.shader = RockMass.SHELL_SHADER
 		top.set_shader_parameter("lift", 0.06)
 		top.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS)
+		top.set_shader_parameter("cut_near_only", false)
 		_tops[colour] = top
 	return _tops[colour]
 

@@ -129,6 +129,14 @@ func near_wall_goes(shell: CaveShellDraw, viewport: SubViewport, camera: Camera3
 		var drawn: bool = absf(colour.r - PAPER.r) + absf(colour.g - PAPER.g) + absf(colour.b - PAPER.b) > 0.1
 		check(drawn == bool(wall[2]), "on the map %s (%s at %s)" % [wall[3], colour, at])
 		face.free()
+	var late: MeshInstance3D = wall_face(near, LEANS_TO, shell.top_of("808080"))
+	viewport.add_child(late)
+	shell.clear_to(FOCUS)
+	await settle(10)
+	var spot := Vector2i(camera.unproject_position(near))
+	var through: Color = viewport.get_texture().get_image().get_pixelv(spot)
+	check(not marked(through), "on the map a cave top first made after the cut moved is cut like any other (%s at %s)" % [through, spot])
+	late.free()
 	camera.look_at_from_position(EYE, FOCUS)
 
 func wall_face(centre: Vector3, normal: Vector3, material: Material) -> MeshInstance3D:
