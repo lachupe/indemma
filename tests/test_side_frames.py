@@ -813,13 +813,13 @@ class KitWalls(unittest.TestCase):
                  "high": {"rect": [-1, 0, 0, 1], "floor": 9.0, "sky": "underground"}}
         x, y = sp.plan_to_world((0, 0.5))
 
-        def read(foot):
-            walls = [SimpleNamespace(x=x, y=y, z=z, h=4.2, ar=CELL / 2, yaw=math.atan2(-1, 0), role="kit_wall") for z in (foot, 9.0)]
+        def read(foot, tall=4.2):
+            walls = [SimpleNamespace(x=x, y=y, z=z, h=h, ar=CELL / 2, yaw=math.atan2(-1, 0), role="kit_wall") for z, h in ((foot, tall), (9.0, 4.2))]
             return foot_course.standing({"low:west|": walls}, {"rooms": rooms}, [])
 
         found, known = read(-2.0)
         self.assertEqual((found, [row[5] for row in known]), ([], [foot_course.SUNK]))
-        found, known = read(0.0)
+        found, known = read(0.0, 2.0)
         self.assertEqual(([row[:2] for row in found], known), ([("low", "west")], []))
 
     def test_a_room_stacked_over_another_has_its_walls_on_its_own_floor(self):
