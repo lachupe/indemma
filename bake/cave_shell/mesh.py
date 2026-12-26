@@ -1799,14 +1799,22 @@ def unparted_roof(f):
 
 
 def unparted_over(f, x, y):
-    """How high the unparted_roof() stands over a plan point: its lowest cell there."""
+    """How high the unparted_roof() stands over a plan point: its lowest cell there, or, where a wall leans in past the point and closes the
+    way under the roof, that wall's head, the roof's outline nearest to it."""
     v, tri = unparted_roof(f)
     corner = np.stack([v[tri, 0] - x, -v[tri, 2] - y], axis=2)
     ahead = np.roll(corner, -1, axis=1)
     twice = np.roll(corner[..., 0] * ahead[..., 1] - corner[..., 1] * ahead[..., 0], -1, axis=1)
     size = twice.sum(axis=1)
     on = (twice >= 0.0).all(axis=1) & (size > 0.0)
-    return float(((twice[on] * v[tri[on], 1]).sum(axis=1) / size[on]).min())
+    over = (twice[on] * v[tri[on], 1]).sum(axis=1) / size[on]
+    rings = plan_of(f)[6]
+    a, b = v[np.concatenate(rings)], v[np.concatenate([np.roll(ring, -1) for ring in rings])]
+    run = (b - a)[:, [0, 2]]
+    start = a[:, [0, 2]] - np.column_stack([x, -y])
+    t = np.clip(-(start * run).sum(axis=1) / np.maximum((run ** 2).sum(axis=1), 1e-12), 0.0, 1.0)
+    away = np.concatenate([np.zeros(len(over)), np.hypot(*(start + t[:, None] * run).T)])
+    return float(np.concatenate([over, a[:, 1] + t * (b - a)[:, 1]])[away == away.min()].min())
 
 
 def beyond_brows(f, mouths):
