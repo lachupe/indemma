@@ -41,3 +41,7 @@ Filed 2026-12-26 CET for later work. No implementation or verification yet. Star
 ## Measured, 2026-12-26
 
 Measured before building, as asked. Trial perf/near-perimeter-1226 @ 1f53e689bf (perimeter loop in near_point plus tools/near_probe.gd), rented 9950X, 1,037 rooms of which 306 in local frames, median of 3 passes. Microseconds per near_point query, square walk then perimeter: radius 0.14 (ExitLines) 15.3 / 15.4; 5: 157.7 / 157.8; 8 (window radius) 299.5 / 279.7; 12 (far cells, normal) 546.3 / 460.9; 15 (far cells, far) 778.9 / 687.5; 30 (a large local space) 2,670 / 1,545. Loop visits 10, 455, 1,330, 3,654, 6,545, 43,680; probes 9, 169, 361, 729, 1,089, 3,969. Ordered lists identical in every case over three storeys. The cost is probes and rectangle tests, not the skipped cells: at the radii the game uses the gain is at most about 0.1 ms per query per level. Not built into a landing: no smoke test, no gate, walking frame tails not measured. The branch stays as the trial.
+
+## Trial code, 2026-12-26
+
+The trial branch perf/near-perimeter-1226 @ 1f53e689bf was removed on the user's clean-up request. Its commits are in <storage>/topics/performance-check-1226/trials/perf-near-perimeter-1226.bundle on the edit machine (git fetch FILE).
