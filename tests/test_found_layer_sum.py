@@ -272,7 +272,7 @@ class Records(Folder):
             return {"spaces": sorted(found_layer.load(self.path)["spaces"]), "copy": sorted(found_layer.load(copy_path)["spaces"])}
 
         def kept():
-            return call_cache.kept("found-test", ["a"], [copy_path] + call_cache.files_under(os.path.dirname(self.path)), [], call,
+            return call_cache.kept("found-test", ["a"], [], call,
                                    {"overlays": os.path.dirname(self.path), "in": os.path.dirname(copy_path)})
         self.write(FOUND)
         with open(copy_path, "w", encoding="utf-8") as handle:

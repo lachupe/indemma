@@ -177,7 +177,7 @@ class Readers(Project):
                     mock.patch.object(room_reading, "load", return_value={1: {**ROOM, "terrain": "FIELD"}}), \
                     mock.patch.object(room_reading, "by_key", return_value=({1: KEY}, {KEY: 1})), \
                     mock.patch.object(cover_stage, "load_readings", return_value={}), \
-                    mock.patch.object(call_cache, "kept", side_effect=lambda _name, _a, _files, _b, make, _roots: make()):
+                    mock.patch.object(call_cache, "kept", side_effect=lambda _name, _a, _b, make, _roots: make()):
                 records, _census = desolation.record("a map")
                 self.assertEqual((records["1"]["state"], records["1"]["basis"]), ("ruined", "materials"))
 

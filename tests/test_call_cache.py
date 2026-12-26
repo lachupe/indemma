@@ -39,7 +39,7 @@ class CallCacheTest(unittest.TestCase):
         return {"n": len(text)}
 
     def kept(self, args=(1,)):
-        return call_cache.kept("test", list(args), [], [self.out], self.call)
+        return call_cache.kept("test", list(args), [self.out], self.call)
 
     def test_hit_writes_the_same_bytes(self):
         self.assertEqual(self.kept(), {"n": 3})
@@ -61,8 +61,8 @@ class CallCacheTest(unittest.TestCase):
         self.kept((2,))
         self.assertEqual(self.calls, 2)
 
-    def test_another_named_file_misses(self):
-        """The same code and arguments with a different named input (another edges file, at another path) must run again."""
+    def test_another_file_at_the_same_root_misses(self):
+        """The same code and arguments with a different file under the same root role must run again."""
         other = os.path.join(self.dir, "other.txt")
         with open(other, "w") as handle:
             handle.write("four")
@@ -75,8 +75,8 @@ class CallCacheTest(unittest.TestCase):
             with open(self.out, "w") as handle:
                 handle.write(text.upper())
             return {"n": len(text)}
-        self.assertEqual(call_cache.kept("test", [1], [self.src], [self.out], lambda: call(self.src)), {"n": 3})
-        self.assertEqual(call_cache.kept("test", [1], [other], [self.out], lambda: call(other)), {"n": 4})
+        self.assertEqual(call_cache.kept("test", [1], [self.out], lambda: call(self.src), {"src": self.src}), {"n": 3})
+        self.assertEqual(call_cache.kept("test", [1], [self.out], lambda: call(other), {"src": other}), {"n": 4})
         self.assertEqual(self.calls, 2)
         with open(self.out) as handle:
             self.assertEqual(handle.read(), "FOUR")
@@ -105,7 +105,7 @@ class CallCacheTest(unittest.TestCase):
             return {"n": len(text)}
 
         def kept(edges, out):
-            return call_cache.kept("test", [1], [edges], [os.path.join(out, "plan.txt")], lambda: plan(edges, out),
+            return call_cache.kept("test", [1], [os.path.join(out, "plan.txt")], lambda: plan(edges, out),
                                    {"edges": edges, "out": out})
 
         first = release("release-bake.A")
@@ -128,37 +128,81 @@ class CallCacheTest(unittest.TestCase):
         name_of, _ = call_cache._names({"out": out, "other": out})
         self.assertEqual(name_of(os.path.join(out, "x")), "out/x")
 
-    def test_a_named_file_that_appears_runs_again(self):
-        named = os.path.join(self.dir, "a", "named.json")
-        kept = lambda: call_cache.kept("test", [1], [named], [self.out], self.call)  # noqa: E731
-        kept()
-        kept()
-        self.assertEqual(self.calls, 1)
-        os.makedirs(os.path.dirname(named))
-        with open(named, "w") as handle:
-            handle.write("{}")
-        kept()
-        self.assertEqual(self.calls, 2)
-
-    def test_a_named_folder_is_keyed_by_its_files_though_the_call_opens_none(self):
-        """A call handed the map seed (a folder) may read it from a memo of its process and open no file of it: the folder's files key it."""
-        seed = os.path.join(self.dir, "map")
-        os.makedirs(os.path.join(seed, "rooms"))
-        room = os.path.join(seed, "rooms", "000.txt")
-        with open(room, "w") as handle:
-            handle.write("room one")
+    def test_an_unopened_file_keeps_the_entry(self):
+        overlays = os.path.join(self.dir, "overlays")
+        os.makedirs(overlays)
+        used = os.path.join(overlays, "used.json")
+        unused = os.path.join(overlays, "unused.json")
+        with open(used, "w") as handle:
+            handle.write("used")
+        with open(unused, "w") as handle:
+            handle.write("v1")
 
         def call():
             self.calls += 1
-            return {"n": self.calls}
-        kept = lambda: call_cache.kept("test", [1], [seed], [], call, call_cache.roots(map_path=seed))  # noqa: E731
-        kept()
-        kept()
+            with open(used) as handle:
+                return handle.read()
+
+        roots = call_cache.roots(overlays_dir=overlays)
+        self.assertEqual(call_cache.kept("unopened", [1], [], call, roots), "used")
+        with open(unused, "w") as handle:
+            handle.write("v2")
+        with open(os.path.join(overlays, "draft.json"), "w") as handle:
+            handle.write("draft")
+        self.assertEqual(call_cache.kept("unopened", [1], [], call, roots), "used")
         self.assertEqual(self.calls, 1)
-        with open(room, "w") as handle:
-            handle.write("room moved")
-        kept()
+        with open(used, "w") as handle:
+            handle.write("changed")
+        self.assertEqual(call_cache.kept("unopened", [1], [], call, roots), "changed")
         self.assertEqual(self.calls, 2)
+
+    def test_a_worker_read_file_misses_when_changed(self):
+        from bake.shared import piece_runner
+        worker_file = os.path.join(self.dir, "worker.txt")
+        with open(worker_file, "w") as handle:
+            handle.write("alpha")
+
+        def work(item):
+            with open(worker_file) as handle:
+                return "%s:%d" % (handle.read(), item)
+
+        def compute():
+            self.calls += 1
+            return list(piece_runner.imap(work, [1, 2], workers=2, step="test", chunk=1, min_items=1))
+
+        self.assertEqual(call_cache.kept("worker", [1], [], compute), ["alpha:1", "alpha:2"])
+        self.assertEqual(call_cache.kept("worker", [1], [], compute), ["alpha:1", "alpha:2"])
+        self.assertEqual(self.calls, 1)
+        with open(worker_file, "w") as handle:
+            handle.write("beta")
+        self.assertEqual(call_cache.kept("worker", [1], [], compute), ["beta:1", "beta:2"])
+        self.assertEqual(self.calls, 2)
+
+    def test_an_import_read_file_misses_when_changed(self):
+        import importlib
+        import shutil
+
+        from tests import scratch_tree
+        folder = scratch_tree.folder("cache_import_hit_")
+        self.addCleanup(shutil.rmtree, folder)
+        name = os.path.basename(folder)
+        with open(os.path.join(folder, "__init__.py"), "w") as handle:
+            handle.write("with open(%r) as handle:\n    VALUE = handle.read()\ndef get():\n    return VALUE\n" % self.src)
+        module = importlib.import_module(name)
+        self.addCleanup(sys.modules.pop, name)
+
+        def compute():
+            self.calls += 1
+            return module.get()
+
+        with code_ran.step("import-hit", (code_ran.PROJECT, self.dir)):
+            self.assertEqual(call_cache.kept("import-hit", [], [], compute), "one")
+            self.assertEqual(call_cache.kept("import-hit", [], [], compute), "one")
+            self.assertEqual(self.calls, 1)
+            with open(self.src, "w") as handle:
+                handle.write("two")
+            self.assertEqual(call_cache.kept("import-hit", [], [], compute), "one")
+            self.assertEqual(self.calls, 2)
 
     def test_a_task_store_reads_back_only_what_reads_the_same(self):
         """TaskStore: an entry is a task's name, its arguments and the store's named files; it hits only while the files the task read still read
@@ -222,7 +266,7 @@ class CallCacheTest(unittest.TestCase):
                 return loaded()
 
             def kept():
-                return call_cache.kept("memo", [], [], [], compute)
+                return call_cache.kept("memo", [], [], compute)
 
             self.assertEqual(kept(), "one")
             with code_ran.step("call hit") as hit:
@@ -257,10 +301,10 @@ class CallCacheTest(unittest.TestCase):
                 handle.write("changed")
             return value
 
-        self.assertEqual(call_cache.kept("changed-memo", [], [], [], compute), "one")
+        self.assertEqual(call_cache.kept("changed-memo", [], [], compute), "one")
         folder = call_cache.cache_dir("changed-memo")
         self.assertEqual(os.listdir(folder), [])
-        self.assertEqual(call_cache.kept("changed-memo", [], [], [], compute), "one")
+        self.assertEqual(call_cache.kept("changed-memo", [], [], compute), "one")
         self.assertEqual(calls, [1, 1])
         tasks = call_cache.TaskStore(os.path.join(self.dir, "changed-tasks"))
         value, files, code = call_cache.recorded(loaded)
@@ -283,7 +327,7 @@ class CallCacheTest(unittest.TestCase):
                 handle.read()
             return loaded()
 
-        self.assertEqual(call_cache.kept("mixed", [], [], [], compute), "one")
+        self.assertEqual(call_cache.kept("mixed", [], [], compute), "one")
         self.assertEqual(os.listdir(call_cache.cache_dir("mixed")), [])
         tasks = call_cache.TaskStore(os.path.join(self.dir, "mixed-tasks"))
         value, files, code = call_cache.recorded(compute)
@@ -318,7 +362,7 @@ class CallCacheTest(unittest.TestCase):
         with open(self.src, "w") as handle:
             handle.write("changed")
         with code_ran.step("import", (code_ran.PROJECT, self.dir)):
-            self.assertEqual(call_cache.kept("changed-import", [], [], [], module.get), "one")
+            self.assertEqual(call_cache.kept("changed-import", [], [], module.get), "one")
             self.assertEqual(os.listdir(call_cache.cache_dir("changed-import")), [])
             tasks = call_cache.TaskStore(os.path.join(self.dir, "import-tasks"))
             value, files, code = call_cache.recorded(module.get)
@@ -410,7 +454,7 @@ class CacheEligibility(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"MUME_CACHE": folder, "MUME_BAKE_CALL_CACHE": "on"}):
             calls = []
             for _ in range(2):
-                self.assertEqual(call_cache.kept("unrecorded", [], [], [], lambda: calls.append(1) or 7), 7)
+                self.assertEqual(call_cache.kept("unrecorded", [], [], lambda: calls.append(1) or 7), 7)
             self.assertEqual(calls, [1, 1])
             self.assertIsNone(call_cache.TaskStore.open("unrecorded"))
             store = call_cache.TaskStore(os.path.join(folder, "tasks"))

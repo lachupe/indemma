@@ -1788,7 +1788,7 @@ class GodotReads(unittest.TestCase):
                 "    with open(sys.argv[2], 'w') as out:\n"
                 "        out.write(open(sys.argv[3]).read())\n"
                 "    return 42\n"
-                "assert call_cache.kept('b6_demo', ['k'], [sys.argv[3]], [sys.argv[2]], compute) == 42\n"
+                "assert call_cache.kept('b6_demo', ['k'], [sys.argv[2]], compute) == 42\n"
                 "tasks = call_cache.TaskStore.open('b6_tasks', [sys.argv[3]])\n"
                 "assert tasks is not None\n"
                 "tasks.save(tasks.key('t', [b'a']), {'v': 1}, [])\n"
@@ -1870,7 +1870,7 @@ class GodotReads(unittest.TestCase):
                 "    with open(sys.argv[1], 'w') as out:\n"
                 "        out.write(open(sys.argv[2]).read())\n"
                 "    return 1\n"
-                "assert call_cache.kept('sym_demo', ['k'], [sys.argv[2]], [sys.argv[1]], compute) == 1\n"
+                "assert call_cache.kept('sym_demo', ['k'], [sys.argv[1]], compute) == 1\n"
             )
         self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",),
                                       files=(recipe.GODOT_RUN,), entry="foldtest.link_cache")

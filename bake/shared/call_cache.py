@@ -3,8 +3,8 @@ kept() returns the kept result when nothing the call reads changed, else calls i
 
 The key: the call's arguments (`args`, canonical JSON) and the checkout. An entry holds the code its making ran (bake/shared/code_ran.py: {file
 name: sum}, checked on a hit, which hands it to the records running; an entry without one is made again), and
-the bytes of every file the call opened for reading (recorded through builtins.open: gzip, json and ElementTree go through it), plus the files
-`named` outright (a reader in C would escape the record). An entry holds the bytes of each file the call writes (`outputs`) and its return
+the bytes of every file the call read (opened through builtins.open, or read in a worker, at an import or from a memo via code_ran.span()).
+An entry holds the bytes of each file the call writes (`outputs`) and its return
 value; a hit writes the same bytes, so the bake's output is byte for byte the call's. A file goes by its role where the caller hands one
 (kept()'s `roots`, _names()), else by its path: an entry made in one release's scratch folder hits in the next (PERF.79). Kept under store_paths.cache("bake-calls/<label>")
 (MUME_CACHE moves it; MUME_BAKE_CALL_CACHE=off calls every time), the newest KEEP entries of each label."""
@@ -19,7 +19,7 @@ import pickle
 import sys
 
 from bake.shared import code_ran
-from bake.shared.data_sums import SYSTEM, file_sha, files_under, holds, read_sha
+from bake.shared.data_sums import SYSTEM, file_sha, holds, read_sha  # noqa: F401
 from bake.shared.common import env, log
 
 VERSION = b"call-cache 4"
@@ -91,7 +91,7 @@ def _names(roots):
     return name_of, lambda name: reads._path_of(name, by_role)
 
 
-def kept(label, args, named, outputs, call, roots=None):
+def kept(label, args, outputs, call, roots=None):
     """call()'s return value, its files `outputs` written, from the cache when an entry of `label` for these `args` has every file it
     read still reading the same and every file of the code its making ran with its sum; else call() runs and is kept. `roots` ({role: path}): the call's handed files and folders, which name
     every file it reads (_names()), so an entry made in one release's scratch folder hits in the next."""
@@ -100,16 +100,13 @@ def kept(label, args, named, outputs, call, roots=None):
         return call()
     base = _base_key(args)
     name_of, path_of = _names(roots)
-    named_at = {name_of(os.path.abspath(p)): p for p in named}
     for path in sorted(glob.glob(os.path.join(folder, base + "-*.pkl")), key=os.path.getmtime, reverse=True):
         try:
             with open(path, "rb") as handle:
                 entry = pickle.load(handle)
         except (OSError, pickle.UnpicklingError, EOFError):
             continue
-        recorded = dict(entry["files"])
-        if all(n in recorded and holds(p, recorded[n]) for n, p in named_at.items()) and all(
-                (p := path_of(n)) is not None and holds(p, sha) for n, sha in entry["files"]) and code_ran.hit(entry.get("code")):
+        if all((p := path_of(n)) is not None and holds(p, sha) for n, sha in entry["files"]) and code_ran.hit(entry.get("code")):
             code_ran._handed({path_of(n): sha for n, sha in entry["files"]})
             for out, data in zip(outputs, entry["outputs"]):
                 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
@@ -118,18 +115,12 @@ def kept(label, args, named, outputs, call, roots=None):
             os.utime(path)
             log("  %s: read back from the call cache (%s)" % (label, base[:12]))
             return entry["value"]
-    named_sums = {os.path.abspath(p): read_sha(p) for p in named}
     with _Record() as record, code_ran.span("call " + label) as ran:
         value = call()
     written = {os.path.abspath(p) for p in outputs}
-    handed = {os.path.abspath(p) for p in named}
     inputs = dict(record.files)
-    named_sums = {p: read_sha(p) if not sha.startswith("read:") and holds(p, sha) else sha
-                  for p, sha in named_sums.items()}
-    code_ran._merge_data(inputs, named_sums)
     code_ran._merge_data(inputs, ran.data_sums())
-    read = set(inputs) - handed
-    if (read | handed) & written:
+    if set(inputs) & written:
         log("  %s: not kept (the call rewrites a file it reads)" % label)
         return value
     if not all(holds(p, sha) for p, sha in inputs.items()):

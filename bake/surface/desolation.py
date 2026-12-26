@@ -238,7 +238,7 @@ def record(map_path=None, say=None):
     it ran are the same: a function of the map alone, which a hand edit does not touch, made once and not again in every process that asks."""
     from bake.shared import call_cache
     files = input_files(map_path)
-    records, census = call_cache.kept("desolation", [], files, [], lambda: _record(files),
+    records, census = call_cache.kept("desolation", [], [], lambda: _record(files),
                                       call_cache.roots(map_path=files[0]))
     if say:
         say(census_line(census))
