@@ -11,6 +11,7 @@ const HEIGHTS: Array[float] = [1.0, 1.8]
 const ACROSS: Array[float] = [-0.2, 0.0, 0.2]
 const PLAIN_WIDTH: float = 3.0
 const STEP: float = 1.0
+const QUIET_FRAMES: int = 12
 const BELOW: float = 4.0
 const SHOWN: Array[String] = ["11719", "105440", "13340", "13342", "13347", "13345", "13382", "5820", "797", "116587", "38534"]
 const LEVEL: float = 2.0
@@ -20,6 +21,7 @@ const EXCEPTIONS: Dictionary[String, String] = {}
 var _triangles: Dictionary = {}
 var _why: String = ""
 var _named: String = ""
+var _tiles: int = 0
 
 func run() -> void:
 	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
@@ -53,9 +55,8 @@ func run() -> void:
 			window.sides.fill_now(Vector2(here.x + window.origin.x * Grid.SIZE, -here.z + window.origin.y * Grid.SIZE), pieces.frames.find(str(window.active_frame)))
 		for frame: int in FRAMES_LEAST:
 			await process_frame
-		await await_frames_until(func() -> bool: return window.sides._shell._asked.is_empty(), 20.0)
-		for frame: int in 2:
-			await process_frame
+		await shell_settled(window.sides._shell)
+		_tiles = window.sides._shell._built.size()
 		var view: MapRoomView = window.views.get(id)
 		var drawn: Array = geometry(window, view.global_position) if view != null else []
 		for way: Dictionary in asked[id]:
@@ -101,6 +102,15 @@ func openings(catalogue: MapCatalogue, tally: Dictionary[String, int]) -> Dictio
 			var far: String = str(face.get("far", ""))
 			(found.get_or_add(id, []) as Array).append({"side": side, "far": far, "window": TypedRead.dict(face, "window")})
 	return found
+
+func shell_settled(shell: CaveShellDraw) -> void:
+	var quiet: int = 0
+	var held: int = -1
+	var began: int = Time.get_ticks_msec()
+	while quiet < QUIET_FRAMES and Time.get_ticks_msec() - began < 20000:
+		await process_frame
+		quiet = quiet + 1 if shell._asked.is_empty() and shell._built.size() == held else 0
+		held = shell._built.size()
 
 func along_the_map(catalogue: MapCatalogue, id: String) -> String:
 	var at: Vector2 = catalogue.layout.rect_of(id).get_center()
@@ -166,7 +176,7 @@ func stands_beyond(catalogue: MapCatalogue, view: MapRoomView, way: Dictionary, 
 				if is_inf(distance(drawn, at, at + Vector3.DOWN * (height + BELOW))):
 					gap = past
 					if _why.is_empty():
-						_why = "nofloor at %.1f, hit %.1f" % [past, reach]
+						_why = "nofloor at %.1f, hit %.1f, shell tiles %d" % [past, reach, _tiles]
 				past += STEP
 			if view.id in SHOWN:
 				print("SEEN %s %s height %.1f across %.1f: first hit %.2f past the wall, floor missing at %.2f, hit %s" % [view.id, Grid.SIDES[side], height, share, reach, gap, named])
