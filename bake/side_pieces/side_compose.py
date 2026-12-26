@@ -354,9 +354,16 @@ def words_of(world, e):
     """({kind: weight} of the words, the sentences). Side sentences of either face count strong, the descriptions weak; built kinds only from
     the side sentences (D4)."""
     side_text, whole_parts = [], []
+    sent_cache = world.setdefault("_side_sents", {})
     for _, room, side in faces_of(world, e):
-        side_text.append(sentences_for(room, side))
-        whole_parts.append((room.get("text") or "").lower())
+        text = room.get("text") or ""
+        skey = (text, side)
+        sent = sent_cache.get(skey)
+        if sent is None:
+            sent = sentences_for(room, side)
+            sent_cache[skey] = sent
+        side_text.append(sent)
+        whole_parts.append(text.lower())
     side_text.append((e.get("portal") or {}).get("told") or "")
     side_text = " ".join(side_text).strip()
     found = {}
