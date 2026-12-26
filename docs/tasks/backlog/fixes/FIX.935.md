@@ -8,11 +8,11 @@ renamed_from: []
 owner: "unassigned"
 requests: []
 dropped_requests: ["FIX.922"]
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
 landed: "bea34b191fd3 2026-12-26"
 stage: "shots"
 stage_note: "test-only: python3 tools/verify_tickets.py prove FIX.935 \u00b7 Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 prove_by: "test_way_window_clear.py"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
