@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake worker"
 verification: {"measurement": "props and 3l spend at most 20 s outside their pools with equal output"}
 topic_plan: "self"
 fast_check: "tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_piece_runner.py"
 deep_check: "whole map compared on a store copy; next bake"
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "in-progress"
+branch: "perf/bake-205-1225"
+worktree: "mume3d-bake-205"
+stage_note: "after the fixes of 196, 204 and 202"
+assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-205", "branch": "perf/bake-205-1225", "started": "2026-12-26T00:18:20Z"}
 ---
 
 # BAKE.205 — Steps 3l and props keep 46 seconds on one core, whatever the number of workers
