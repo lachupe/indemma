@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "119035 shows broken furniture"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_footprint_smoke"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1784-flames-on-torches-1226"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1784-flames-on-torches-1226", "started": "2026-12-26T04:48:13Z"}
 ---
 
 # FIX.1785 — Broken wooden furniture is drawn as black rock heaps: cellar 119035 has 23 of them
