@@ -10,12 +10,13 @@ verification: {"scenario": "the whole-map count of walls starting above both flo
 topic_plan: "self"
 fast_check: "test_side_frames.py"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1791-open-strips-1226"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1791-open-strips-1226", "started": "2026-12-26T13:31:03Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "5d3516c66050", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "bake (7s and what follows); then only the 14 named keys changed, floating starts 0; pictures of 102807 102808, 18808 west, 22040 west and north, 105225 south", "source": "storage/topics/bugfixing-1224b/review-independent-1906.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
+worktree: "mume3d-bf-1784"
+stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:31:21Z"}
 ---
 
 # FIX.1906 — A wall between two ground rooms hangs in the air where another room stands above one of them (102808 south, 8 walls, most in Angmar)
