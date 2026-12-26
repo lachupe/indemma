@@ -20,11 +20,10 @@ const DIVIDERS: Array[Array] = [[Vector2(-3.8, -1.8), 0.0], [Vector2(2.6, 2.8), 
 const DIVIDER_SOLIDS: StringName = &"flet_solids"
 
 static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3Array]) -> void:
-	var deck := TreeDeck.piece(DECK, TreeDeck.deck_mesh(FOLDER + DECK, holes), Vector3.UP * TreeDeck.TOP)
+	var deck := TreeDeck.piece(DECK, TreeDeck.deck_mesh(FOLDER + DECK, holes), Vector3.ZERO)
 	if deck == null:
 		return
-	deck.name = "Deck"
-	view.add_child(deck)
+	TreeDeck.mount(view, deck)
 	var corner := TypedRead.arr(row, "trunk")
 	if not corner.is_empty():
 		var toward := MallornFrames.pair(corner)

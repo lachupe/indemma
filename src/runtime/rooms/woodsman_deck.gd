@@ -14,12 +14,11 @@ static func build(view: MapRoomView, holes: Array[PackedVector3Array]) -> void:
 	var turned: Array[PackedVector3Array] = []
 	for hole: PackedVector3Array in holes:
 		turned.append(TreeDeck.swung(hole, -angle))
-	var deck := TreeDeck.piece(outline, TreeDeck.deck_mesh(FOLDER + outline, turned), Vector3.UP * TreeDeck.TOP)
+	var deck := TreeDeck.piece(outline, TreeDeck.deck_mesh(FOLDER + outline, turned), Vector3.ZERO)
 	if deck == null:
 		return
-	deck.name = "Deck"
 	deck.rotation.y = angle
-	view.add_child(deck)
+	TreeDeck.mount(view, deck)
 	var far := TreeDeck.piece(outline + FAR, TreeDeck.deck_mesh(FOLDER + outline + FAR, turned), Vector3.ZERO)
 	if far != null:
 		far.name = "Far"
