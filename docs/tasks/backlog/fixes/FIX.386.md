@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-386"]
 stage: "in-progress"
 branch: "fix/386-never-failing-tests-1226"
 worktree: "mume3d-bf-386"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-386", "branch": "fix/386-never-failing-tests-1226", "started": "2026-12-26T00:12:38Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-386"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "9ca4ac6b3dd4", "verdict": "land", "check": ["test_side_land.py"], "remaining": "A saved run of test_side_land.py.", "source": "storage/topics/bugfixing-1224b/review-independent-386.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.386 — Tests: fix or delete the cases that are always skipped or cannot fail (quick_gate strace cases, surface_native, water_flume/water_sheet SKIP passes, side_land, separator_audit)
@@ -56,3 +57,15 @@ Blockers / unverified: the user's choice above
 ## Sweep 2026-12-24
 
 The six strace tests run on arch today without a skip (28 and 11 OK); strace on the rented machine is not checked. <storage>/topics/bugfixing-1223/sweep-oldest-50.md
+
+## Independent review 2026-12-26 · 9ca4ac6b3dd4 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 9ca4ac6b3dd4
+- verdict: land
+- check: test_side_land.py
+- remaining: A saved run of test_side_land.py.
+- source: storage/topics/bugfixing-1224b/review-independent-386.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
