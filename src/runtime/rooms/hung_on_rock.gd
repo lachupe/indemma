@@ -52,6 +52,7 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 				break
 			_move(holder, part, -by)
 	_mounts(job, holder, out)
+	holder.set_meta("extent", MapProps.extent_of(holder))
 
 static func _parts(holder: Node3D, hung: Array[Node]) -> Array[Array]:
 	var parts: Array[Array] = []
@@ -92,7 +93,6 @@ static func _move(holder: Node3D, part: Array[Node], by: Vector3) -> void:
 	for child: Node in part:
 		if child is Node3D:
 			(child as Node3D).position += local
-	holder.set_meta("extent", MapProps.extent_of(holder))
 
 static func _mounts(job: CaveWebSeats, holder: Node3D, out: Vector3) -> void:
 	var plates: Array[Node] = holder.get_children().filter(
