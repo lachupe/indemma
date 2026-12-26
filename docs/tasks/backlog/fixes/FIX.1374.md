@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit orphans"
+owner: "unassigned"
 verification: {"scenario": "Made-up land beyond the last row of rooms has no flat plate wider than half a cell beside a riser over 1.0"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
-stage: "in-progress"
-branch: "claude/mapedit-orphans-1227-abd506"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:31:07Z"}
 ---
 
 # FIX.1374 — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms
