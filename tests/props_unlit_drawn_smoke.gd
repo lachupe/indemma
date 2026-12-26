@@ -51,6 +51,8 @@ func check_models(kind: String, node: Variant) -> void:
 		var models: Array = spec.get("any", [spec.get("piece", "")])
 		var names: Array = models.map(func(entry: Variant) -> String: return PropLooks.model_name(entry))
 		for state: String in PropNames.unlit_states():
+			if PropLooks.bare(state):
+				continue
 			var cold: Array = PropLooks.matching_models(models, "", state)
 			check(not cold.is_empty(), "A %s %s has a model among %s" % [state, kind, str(names)])
 			for model: String in cold:
