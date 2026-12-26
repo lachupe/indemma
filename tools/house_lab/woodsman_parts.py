@@ -4,6 +4,7 @@ import argparse
 import math
 import os
 import random
+from itertools import pairwise
 
 import numpy as np
 
@@ -26,7 +27,7 @@ def sector(rng, turn):
     step = 2 * WIDE / BOARDS
     cuts = [-WIDE] + [-WIDE + step * i + rng.uniform(-0.22, 0.22) * step for i in range(1, BOARDS)] + [WIDE]
     slot = TURNED if abs(along[0]) >= abs(along[1]) - 1e-9 else BASE
-    for low, high in zip(cuts, cuts[1:], strict=False):
+    for low, high in pairwise(cuts):
         v0, v1 = low + GAP / 2, high - GAP / 2
         if turn % 2:
             reach = rng.uniform(*CORNER_REACH)
