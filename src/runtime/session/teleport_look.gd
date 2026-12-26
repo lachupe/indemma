@@ -6,7 +6,6 @@ const SETTLE_SECONDS: float = 1.0
 
 var reader: QuietRead
 var wait: float = -1.0
-var sent: int = 0
 
 func _init() -> void:
 	name = "TeleportLook"
@@ -20,6 +19,8 @@ func listen(link: MumeLink) -> void:
 			wait = -1.0)
 
 func receive(package: String, payload: Variant) -> void:
+	if reader != null:
+		reader.withdraw(AutoCommands.SOURCE_TELEPORT)
 	var walked: bool = payload is Dictionary and (payload as Dictionary).has("dir")
 	wait = SETTLE_SECONDS if package == Protocol.EVENT_MOVED and not walked else -1.0
 
@@ -46,4 +47,3 @@ func tick(delta: float) -> void:
 		wait = SETTLE_SECONDS
 		return
 	wait = -1.0
-	sent += 1

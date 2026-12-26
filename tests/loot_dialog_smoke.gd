@@ -125,6 +125,24 @@ func get_all_takes() -> void:
 		"the list names all `get all` takes: the carried bag, the loose thing and what lies on the bed: %s" % [names_of(rows)])
 	check(str(rows[0]["target"]) == "backpack" and str(rows[2]["target"]) == "book bed",
 		"each taken as MUME names it, the book from the bed: %s, %s" % [rows[0]["target"], rows[2]["target"]])
+	var dialog := LootDialog.new()
+	root.add_child(dialog)
+	dialog.show_rows("On the ground", rows)
+	check(dialog.grab_all.text == "Grab all 3", "Grab all counts what it takes: %s" % dialog.grab_all.text)
+	dialog.queue_free()
+	var view := GroundItemsView.new()
+	view.loot = loot
+	root.add_child(view)
+	var source := GroundItems.new()
+	view.bind(source)
+	source.take_contents(listed)
+	check(view.pile.visible and shapes(view) == 1,
+		"the bag and the book stand where they are, only the lantern is heaped: %d shapes" % shapes(view))
+	check(view.heap_icons.get_child_count() == 3, "and all three are pictured: %d" % view.heap_icons.get_child_count())
+	source.take_contents([listed[0]])
+	check(view.pile.visible and shapes(view) == 0 and view.tooltip_target() != null, "a bag alone keeps the marker to click")
+	view.queue_free()
+	source.free()
 	var contents := RoomContentsScript.new()
 	contents.classifier = SessionReaders.new().classifier()
 	contents.on_contents({"objects": listed, "entered": true})
@@ -133,6 +151,9 @@ func get_all_takes() -> void:
 	contents.apply_item_event({"action": "get", "item": "a well-thumbed book", "container": "a sturdy bed"})
 	check(loot.from_objects(contents.objects).is_empty(), "after the gets nothing is listed: %s" % [names_of(loot.from_objects(contents.objects))])
 	contents.free()
+
+func shapes(view: GroundItemsView) -> int:
+	return view.pile.get_children().filter(func(child: Node) -> bool: return not child.is_queued_for_deletion()).size()
 
 ## The dialog alone: rows, takes, Grab all, the card, Close.
 func dialog_alone() -> void:

@@ -88,6 +88,7 @@ func add_lying(rows: Array[Dictionary], by_name: Dictionary, objects: Array[Dict
 	var given: Variant = object.get("name")
 	var has_name: bool = given is String and not (given as String).strip_edges().is_empty()
 	var row: Dictionary = make_row(named, count, has_name)
+	row["own_model"] = object.get("container") == true
 	row["index"] = index
 	row["indices"] = [index]
 	row["line"] = str(object.get("line", ""))
@@ -114,6 +115,7 @@ func add_held(rows: Array[Dictionary], by_name: Dictionary, objects: Array[Dicti
 			rows[int(by_name[key])]["count"] = int(rows[int(by_name[key])]["count"]) + count
 			continue
 		var row: Dictionary = make_row(named, count, true)
+		row["own_model"] = true
 		row["index"] = -1
 		row["indices"] = []
 		row["line"] = str((held as Dictionary).get("text", ""))
