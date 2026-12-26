@@ -11,6 +11,7 @@ const COVER_WHOLE: float = 0.75
 const COVER_NODE: String = "WayCover"
 const LEAF_NODE: String = "WayLeaf"
 const LEAF_KIND: StringName = &"leaf"
+const LEAF_FOUND: StringName = &"found"
 const FRAME_NODE: String = "WayFrame"
 const HOLDER: String = "Ways"
 const LEAF_DEPTH: float = 0.12
@@ -445,7 +446,7 @@ func draw_state(open: bool, found: bool) -> void:
 	if now == shown:
 		if now != LEAF:
 			return
-		if open or hung_kind() == leaf_kind():
+		if open or (hung_kind() == leaf_kind() and (not secret_way() or hung_found() == found)):
 			keep_to_own_room(keeps_to_own_room(row, face, open, found))
 			swing(open, true)
 			return
@@ -470,7 +471,7 @@ func draw_state(open: bool, found: bool) -> void:
 		COVER:
 			fade_with_side(cover_node())
 		LEAF:
-			fade_with_side(leaf_node())
+			fade_with_side(leaf_node(found))
 			keep_to_own_room(keeps_to_own_room(row, face, open, found))
 			if ajar:
 				swing(true, false)
@@ -481,6 +482,10 @@ func draw_state(open: bool, found: bool) -> void:
 func hung_kind() -> String:
 	var node: Node = get_node_or_null(LEAF_NODE)
 	return str(node.get_meta(LEAF_KIND)) if node != null else ""
+
+func hung_found() -> bool:
+	var node: Node = get_node_or_null(LEAF_NODE)
+	return bool(node.get_meta(LEAF_FOUND, false)) if node != null else false
 
 func stands_open() -> bool:
 	var leaves: Array[MeshInstance3D] = hung_leaves(self)
@@ -1293,7 +1298,7 @@ static func seat_near(leaf: Dictionary, window: Dictionary, mouth: Dictionary, p
 	elif window.has("near") and not planned:
 		leaf["near"] = window["near"]
 
-func leaf_node() -> Node3D:
+func leaf_node(found: bool = false) -> Node3D:
 	var size: Vector3 = window_size()
 	var leaf: Dictionary = seated_leaf(row, face)
 	var kind: String = leaf_kind()
@@ -1307,6 +1312,7 @@ func leaf_node() -> Node3D:
 	var node := Node3D.new()
 	node.name = LEAF_NODE
 	node.set_meta(LEAF_KIND, kind)
+	node.set_meta(LEAF_FOUND, found)
 	add_child(node)
 	if WayRecords.hangs_own_gate(row, face):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"))
@@ -1333,7 +1339,7 @@ func leaf_node() -> Node3D:
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()
 	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), leaf, kind, leaf_material(),
-			Vector2(board.x, board.y), wall_family(view), secret_way(), _catalogue):
+			Vector2(board.x, board.y), wall_family(view), secret_way(), _catalogue, found):
 		pass
 	elif mesh != null:
 		var box: AABB = mesh.get_aabb()

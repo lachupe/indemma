@@ -148,6 +148,7 @@ func run() -> void:
 	check_course_halves()
 	check_no_board(rows)
 	check_portal_model_inside()
+	check_found_secret_plank()
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
 	sides.free()
@@ -981,3 +982,63 @@ func check_one_owner(holder: Node3D) -> void:
 	var carried := house_way("kit", "kit", "")
 	carried["drawer"] = "model:kit:mannish"
 	check(WayObject.seats(carried).is_empty(), "a kit doorway that carries its own doors keeps them")
+
+func has_plank_detail(way: Node3D) -> bool:
+	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(way)
+	if leaves.is_empty():
+		return false
+	for leaf: MeshInstance3D in leaves:
+		for piece: String in ["Planks", "Straps", "Rivets"]:
+			if leaf.get_node_or_null(piece) == null:
+				return false
+	return true
+
+func check_found_secret_plank() -> void:
+	var holder: Node3D = course_holder()
+	var view := holder.get_parent() as MapRoomView
+	view.id = "71"
+	view.door_entries.assign([{}, {}, {}, {}])
+	var row: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.95, 3.5, 0.6, true)
+	row["faces"]["a"]["cover"] = {"of": "leaf"}
+	var way: WayObject = WayObject.make(row, "a")
+	holder.add_child(way)
+	way.draw_state(false, false)
+	check(way.shown == WayObject.COVER and WayObject.hung_leaves(way).size() == 2 and not has_plank_detail(way),
+			"unfound secret plank cover stays plain")
+	way.draw_state(false, true)
+	check(way.shown == WayObject.LEAF and WayObject.hung_leaves(way).size() == 2 and has_plank_detail(way),
+			"found secret paired plank leaf draws boards, straps and latch on both leaves")
+	row["faces"]["a"].merge({"covered": false, "cover": null}, true)
+	var open_way: WayObject = WayObject.make(row, "a")
+	holder.add_child(open_way)
+	open_way.draw_state(false, false)
+	check(open_way.shown == WayObject.LEAF and not has_plank_detail(open_way), "unfound uncovered secret plank leaf stays plain")
+	open_way.draw_state(false, true)
+	check(open_way.shown == WayObject.LEAF and has_plank_detail(open_way), "same leaf rebuilt with plank detail once found")
+	open_way.draw_state(false, false)
+	check(open_way.shown == WayObject.LEAF and not has_plank_detail(open_way), "reset to unfound drops plank detail again")
+	for mat: String in ["iron", "stone"]:
+		var hard: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": mat, "hinge": "a"}, true, 1.4, 2.4, 0.6, true)
+		var hard_way: WayObject = WayObject.make(hard, "a")
+		holder.add_child(hard_way)
+		hard_way.draw_state(false, true)
+		check(hard_way.shown == WayObject.LEAF and not has_plank_detail(hard_way), "found secret %s plank stays without timber detail" % mat)
+		hard_way.free()
+	var catalogue := MapCatalogue.new()
+	catalogue.room_table.add({"room_id": "71", "server_id": "S71", "map_position_enu": [0, 0, 0]})
+	catalogue.room_table.add({"room_id": "72", "server_id": "S72", "map_position_enu": [1, 0, 0]})
+	var doors := FakeDoors.new()
+	holder.add_child(doors)
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	policy.configure(catalogue, {}, true)
+	var tracked_row: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.95, 3.5, 0.6, true)
+	tracked_row["faces"]["a"]["cover"] = {"of": "leaf"}
+	var tracked: WayObject = WayObject.make(tracked_row, "a")
+	holder.add_child(tracked)
+	tracked.follow(catalogue, doors, policy)
+	check(tracked.shown == WayObject.COVER and not has_plank_detail(tracked), "Discovery on, unfound: secret plank has no detail")
+	policy.learn("71", "east")
+	check(tracked.shown == WayObject.LEAF and has_plank_detail(tracked), "Discovery on, found: secret plank shows detail")
+	policy.configure(catalogue, {}, false)
+	check(tracked.shown == WayObject.LEAF and has_plank_detail(tracked), "Discovery off: secret plank shows detail")
+	view.free()
