@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "props and 3l give equal output with 1 and 4 workers and take less wall time in the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_piece_runner.py"
 deep_check: "whole map compared (done 2026-12-26); next bake"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/bake-201-1225@9b38cc4e24"
+worktree: "mume3d-bake-201"
+stage_note: "waits for the coordinator, needs a bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-201", "branch": "perf/bake-201-1225@9b38cc4e24", "started": "2026-12-26T00:17:58Z"}
 ---
 
 # BAKE.201 — Steps 3l and props compute 30,000 rooms on one core: 62 and 27 seconds in a full run
