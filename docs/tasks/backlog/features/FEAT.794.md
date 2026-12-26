@@ -13,10 +13,10 @@ deep_check: "tree_kit_switch_smoke"
 track: "Improving visuals track"
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
 stage: "in-progress"
-branch: "trial/trees-794"
-worktree: "mume3d-trees794"
-stage_note: "Trial only. User: Yes, let's try it with the apple tree and the broad oak. Show me the before and after, and check what it costs us performance wise, particularly on the laptop. Keep working!"
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-trees794", "branch": "trial/trees-794", "started": "2026-12-26T02:16:08Z"}
+branch: "feat/794-foliage-1226"
+worktree: "mume3d-foliage794"
+stage_note: "Prepare replacements for improved variants, match foliage through zoom, keep Laptop on existing defaults during trials. ADR 0560."
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-foliage794", "branch": "feat/794-foliage-1226", "started": "2026-12-26T09:29:05Z"}
 ---
 
 # FEAT.794 — Shire orchard crowns at Full quality and through zoom, starting with the left apple tree
