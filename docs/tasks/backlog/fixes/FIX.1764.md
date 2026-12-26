@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "props_smoke passes for 9420 with the limit unchanged"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "a whole-map count of wall props in ways"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1764-torch-9420-in-way-1226"
+worktree: "mume3d-bf-1764"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1764", "branch": "fix/1764-torch-9420-in-way-1226", "started": "2026-12-26T04:16:36Z"}
 ---
 
 # FIX.1764 — Torch of room 9420 (At a Checkpoint) hangs into the way through its side since nb2256
