@@ -651,6 +651,18 @@ def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
             builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
 
 
+def add_ground_skirt(builder: MeshBuilder, data: dict, steps: int) -> None:
+    xs = np.linspace(-BED_HALF, BED_HALF, steps + 1)
+    zs = np.linspace(-NORTH_JOIN, BED_HALF, steps + 1)
+    rim = ([(x, zs[0]) for x in xs] + [(xs[-1], z) for z in zs[1:]]
+           + [(x, zs[-1]) for x in xs[::-1][1:]] + [(xs[0], z) for z in zs[::-1][1:]])
+    edge = [(np.array([x, ground_height(data, float(x), float(z)), z]), ground_colour(data, float(x), float(z))) for x, z in rim]
+    floor = np.array([1.0, 0.0, 1.0])
+    for (a, colour_a), (b, colour_b) in pairwise(edge):
+        builder.add_tri(a, b, b * floor, colour_a, colour_b, colour_b)
+        builder.add_tri(a, b * floor, a * floor, colour_a, colour_b, colour_a)
+
+
 def hill_place(bx: float, bz: float) -> tuple[float, float]:
     if bz < -2.3:
         return bx, -0.5 + (-2.3 + 0.5) * 1.45 + (bz + 2.3) * 3.2
@@ -983,6 +995,7 @@ def build_lod0(data: dict) -> MeshBuilder:
 def build_lod1(data: dict) -> MeshBuilder:
     b = MeshBuilder()
     add_ground_grid(b, data, GROUND_GRID_STEPS[1])
+    add_ground_skirt(b, data, GROUND_GRID_STEPS[1])
     add_ring_wall(b, data, coarse=True)
     add_houses_lod1(b, data)
     add_landmarks(b, data, 1)
@@ -992,6 +1005,7 @@ def build_lod1(data: dict) -> MeshBuilder:
 def build_lod2(data: dict) -> MeshBuilder:
     b = MeshBuilder()
     add_ground_grid(b, data, GROUND_GRID_STEPS[2])
+    add_ground_skirt(b, data, GROUND_GRID_STEPS[2])
     add_houses_lod2(b, data)
     return b
 
