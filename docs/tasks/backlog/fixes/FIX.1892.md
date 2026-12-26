@@ -32,7 +32,7 @@ Fact and owner: cave shell field (`tools/facts.py who bake/cave_shell/field.py`)
 
 - A built room whose floor and walls do not reach the cave's height puts no rock into the cave's hollow, over the whole map; counted before and after.
 - The ways at 60218, 37391 and 116613 have their recess and end in the dark; 123176 and 123174 are established and end as their neighbour asks.
-- No shell face stands inside a built room that does stand at the cave's height.
+- (Moved to FIX.1912, 2026-12-26: shell faces that lean into built rooms at the cave's height; the same before this change.)
 - The map test no longer passes a blind way because a footprint lies across it unless that room stands at the way's height.
 
 ## Validation
@@ -81,3 +81,7 @@ Left over from FIX.1796 (review 2026-12-26 assumes this ticket). At 60218, 37391
 - source: reviewer hand-back 2026-12-26 on 9ed1ac80c1
 - held_by: fresh indemma-reviewer subagent
 - recorded_by: 5a37ae5c-e9ce-455b-ba0c-782d3949316e
+
+## Note 2026-12-26
+
+Merged into fix/bugfixing-laptop-1226b @ f69b1d5c6e (tree identical to 9ed1ac80c1, gate passed, review land). Acceptance line 3 is now FIX.1912, so the Fixes trailer on a34254ee7d holds. After the 7k bake look at 60218, 37391, 116613; and at 123176 and 123174, whose exits still end at rock because the built room 123186 stands level beside them.
