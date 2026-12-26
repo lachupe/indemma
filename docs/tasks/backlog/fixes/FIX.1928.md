@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause (study of 2026-12-26)
+
+bake/layout_py/overlay_check.py ROOM_HALF allows floor rows only up to 8 units from the middle; the limit should come from the room's own size. FEAT.776 halls: 112066, 13907, 13908, 13911, 111725, 111726, 111730, 8122, 107801, 20790, 119144, 119278, 119283, 105775, 109581. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
