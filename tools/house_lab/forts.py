@@ -35,12 +35,23 @@ def anchor(file: str) -> dict:
             "origin": [0.0, 0.0, 0.0], "size": [0.0, 0.0, 0.0], "yaw": 0.0, "pitch": 0.0, **FOOT}
 
 
+def isle_ring(middle: list[float], half: list[float]) -> list[tuple[float, float]]:
+    ring = []
+    for i in range(ROUND):
+        c, s = math.cos(math.tau * i / ROUND), math.sin(math.tau * i / ROUND)
+        reach = (c ** 4 + s ** 4) ** -0.25
+        ring.append((middle[0] + half[0] * c * reach, middle[1] + half[1] * s * reach))
+    return ring
+
+
 def plinth(shape: dict) -> list[dict]:
     site, share = Site(shape["file"], []), shape.get("drawn", 1.0)
     for spec in shape.get("plinth", []):
         if "box" in spec:
             x0, x1, z0, z1 = spec["box"]
             ring = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+        elif "half" in spec:
+            ring = isle_ring(spec["at"], spec["half"])
         else:
             (x, z), reach = spec["at"], spec["across"] / 2
             ring = [(x + reach * math.cos(math.tau * i / ROUND), z + reach * math.sin(math.tau * i / ROUND)) for i in range(ROUND)]

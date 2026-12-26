@@ -1624,7 +1624,7 @@ def annex_of(part, annex, wall):
 
 SOIL, TURF, DIRT = (0.74, 0.62, 0.48), (0.5, 0.52, 0.34), (0.8, 0.56, 0.4)
 BARK, SAWN = (0.62, 0.5, 0.38), (0.84, 0.7, 0.54)
-PEBBLE, STRAW, CANVAS, HIDE = (0.95, 0.93, 0.88), (0.8, 0.68, 0.42), (0.88, 0.82, 0.68), (0.5, 0.38, 0.27)
+PEBBLE, TRODDEN, STRAW, CANVAS, HIDE = (0.95, 0.93, 0.88), (0.74, 0.69, 0.62), (0.8, 0.68, 0.42), (0.88, 0.82, 0.68), (0.5, 0.38, 0.27)
 FLAG_GREEN = (0.13, 0.46, 0.2)
 STALLION = ((-0.78, -0.42), (-0.62, -0.42), (-0.46, -0.05), (0.12, -0.06), (0.3, -0.45), (0.46, -0.45), (0.36, 0.0), (0.44, 0.22), (0.72, 0.18), (0.76, 0.32), (0.42, 0.52), (0.2, 0.26), (-0.42, 0.24), (-0.8, 0.1))
 
@@ -1789,10 +1789,10 @@ def earth_forts(part, spec):
         for z, y in ((-reach, 0.06), (-half[1] - 0.35, ground), (half[1] + 0.35, ground), (reach, 0.06)):
             points += [(-side, y + up, z), (side, y + up, z)]
     faces = [(0, 1, 9, 8), (6, 7, 15, 14)] + [tuple(k + i for k in ring) for i in (0, 2, 4) for ring in ((0, 1, 3, 2), (8, 9, 11, 10), (0, 2, 10, 8), (1, 3, 11, 9))]
-    part.solid(points, faces, "trim", CORE, times(PEBBLE, 0.78))
+    part.solid(points, faces, "body", CORE, TRODDEN)
     for _ in range(spec["cobbles"]):
         x, z, size = rng.uniform(-side + 0.3, side - 0.3), rng.uniform(-half[1] + 0.8, half[1] - 0.8), rng.uniform(0.22, 0.42)
-        part.box((x - size, ground, z - size * 0.8), (x + size, ground + 0.1, z + size * 0.8), "trim", FINE, times(PEBBLE, rng.uniform(0.74, 1.0)), rough=0.03, turn=(0.0, rng.uniform(0.0, 1.5), 0.0))
+        part.box((x - size, ground, z - size * 0.8), (x + size, ground + 0.1, z + size * 0.8), "trim", FINE, times(PEBBLE, rng.uniform(0.34, 0.5)), rough=0.03, turn=(0.0, rng.uniform(0.0, 1.5), 0.0))
     for hand in (-1, 1):
         for i in range(spec["pebbles"]):
             part.boulder((rng.uniform(-side - 1.4, side + 1.4), 0.12, hand * (half[1] + rng.uniform(-0.2, 1.3))), rng.uniform(0.45, 0.8), MIDDLE if i % 3 == 0 else FINE, PEBBLE, "trim", 0.6)
