@@ -71,3 +71,7 @@ Actual ThinkPad test, user authorized via laptop session eaaf76e15ae0. AC balanc
 ## Replacement scope, user decision 26 Dec
 
 User: “I want your trees for sure. Not so sure about he laptop, but we should try?” Then “Not 7, everything your improve, we very likely want to replace the old”. Supersedes trial-only constraint. Prepare improved variants throughout, not limited to seven or the Shire. Preserve source GLBs. Full and Balanced adoption after verification, Laptop separate trial while keeping defaults. Include undergrowth candidates where verified better.
+
+## Review routing
+
+User 26 Dec: use available Claude sessions, for example laptop Claude, for independent reviews. Arch local login limit does not apply to all. Request static reviews before Godot, no laptop game runs.
