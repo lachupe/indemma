@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.935 (storage/topics/bugfixing-1224b/935-findings.md): the door check stops at the portal's own dark panel (MouthFrame.dark(), src/runtime/rooms/mouth_frame.gd 213-241); neither face has a moving leaf. Whether it should open is not established: read the room's words and exit flags first. Picture /home/aza/mume/storage/rented/results/main-1226-044913-2045558/pics/e15689.png.
