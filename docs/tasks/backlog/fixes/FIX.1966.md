@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1543"]
 owner: "unassigned"
 request_id: "ffd8dfdea0ce1dde1eac91bcb884b663"
 requested_at: "2026-12-26T21:40:19Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"scenario": "The On the ground list names all a get all takes"}
+topic_plan: "self"
+fast_check: "loot_dialog_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1966 — clicked get all, while seeing just lantern, looted map too
