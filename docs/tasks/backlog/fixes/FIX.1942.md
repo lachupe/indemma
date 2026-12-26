@@ -11,11 +11,12 @@ verification: {"live": "Walking the Blue Mountains halls online with people abou
 topic_plan: "self"
 fast_check: "crowd_smoke"
 deep_check: "long_frames_probe --live --crowd=4 through the halls"
-implementers: ["870c8649-0c73-5a63-b5e2-79e2cf91247b", "Online game performance"]
 stage: "in-progress"
 branch: "fix/step-crowd-layout-1226"
 worktree: "mume3d-step-crowd-1226"
 assignment: {"session": "870c8649-0c73-5a63-b5e2-79e2cf91247b", "name": "Online game performance", "machine": "archalpha", "worktree": "mume3d-step-crowd-1226", "branch": "fix/step-crowd-layout-1226", "started": "2026-12-26T19:47:16Z"}
+implementers: ["870c8649-0c73-5a63-b5e2-79e2cf91247b", "Online game performance", "Online game performance session"]
+review: {"reviewer": "indemma-fixer review aafd8a31", "model": "sonnet-5.5", "day": "2026-12-26", "sha": "3871dfdc1d65", "verdict": "land", "check": ["crowd_smoke"], "remaining": "Live walk in the Blue Mountains halls online; the full 50-size search still runs where a floor truly cannot hold its people", "source": "<storage>/perf/online-bm-1226/review-fix-1942.md", "topic": {}, "recorded_by": "870c8649-0c73-5a63-b5e2-79e2cf91247b"}
 ---
 
 # FIX.1942 — Every step into a room with people in it freezes the game 1-3 s in the Blue Mountains halls: the crowd is laid out on the last room's floor first
@@ -59,3 +60,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-26
 
 A player's report through the user, 2026-12-26: 200 fps but 2-3 s lag from room to room in the Blue Mountains, online. In 0.4.0, 0.4.1 and 0.4.2 (8183a298c5 brought the 50 crowd sizes). Cause: Navigator.place_people() called set_spots() and set_room_scale() before set_viewer() gave the new floor. Fix on fix/step-crowd-layout-1226: RoomOccupants.await_floor(). Measured on the test machine, headless, one person: 1692-2861 ms a step before, 15-165 ms after. Green: crowd, notables, group_figures, occupant_spots, crowd_wells smokes. Still due: independent review, landing gate, a live look. Evidence: <storage>/perf/online-bm-1226/.
+
+## Independent review 2026-12-26 · 3871dfdc1d65 · indemma-fixer review aafd8a31
+
+- reviewer: indemma-fixer review aafd8a31
+- model: sonnet-5.5
+- day: 2026-12-26
+- sha: 3871dfdc1d65
+- verdict: land
+- check: crowd_smoke
+- remaining: Live walk in the Blue Mountains halls online; the full 50-size search still runs where a floor truly cannot hold its people
+- source: <storage>/perf/online-bm-1226/review-fix-1942.md
+- recorded_by: 870c8649-0c73-5a63-b5e2-79e2cf91247b
