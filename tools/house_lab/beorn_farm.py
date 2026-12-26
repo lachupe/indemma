@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from bake.shared.grid import CELL_UNITS as CELL
 from tools.house_lab import beorn_outbuildings
 from tools.house_lab.beorn_paint import painted_levels
 from tools.house_lab.log_parts import Shape, unit
@@ -359,7 +360,6 @@ def triangles(made: Yard) -> int:
 
 
 EXTENT, SPACING = 130.0, 2.0
-CELL = 16.0
 FARM_SPACE = "space:beorns-farmstead"
 
 

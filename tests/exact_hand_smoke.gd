@@ -46,6 +46,7 @@ func run() -> void:
 	check_schema(pieces)
 	check_resolver()
 	check_lit_exact()
+	check_on_the_rock()
 	var lines: Array[Dictionary] = lines_of(pieces)
 	for terrain: String in ["CAVERN", "INDOORS"]:
 		for bridge: bool in [false, true]:
@@ -141,6 +142,43 @@ func check_lit_exact() -> void:
 		var want := Vector3(NatureKit.width_of(name), NatureKit.height_of(name), NatureKit.depth_of(name))
 		check(box.size.distance_to(want) < 0.02 and absf((view.transform * holder.position).z + 2.8) < 0.001,
 			"%s retains its size and its normalized hand position in a short room" % name)
+	view.free()
+
+func round_cave(radius: float) -> CaveRoomField:
+	var field := CaveRoomField.new()
+	field.columns = 25
+	field.rows = 25
+	field.west = -12.0
+	field.north = -12.0
+	field.depths.resize(25 * 25)
+	field.floors.resize(25 * 25 * 2)
+	for row: int in range(25):
+		for column: int in range(25):
+			var deep: float = radius - Vector2(column - 12.0, row - 12.0).length()
+			field.depths.encode_s8(row * 25 + column, int(clampf(deep, -15.0, 15.0) * CaveRoomField.DEPTH_STEPS))
+	return field
+
+func check_on_the_rock() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	var line: Dictionary = {"anchor": "wall", "side": "north", "along": 0.3, "off": 0.3, "up": 2.8, "facing": 0}
+	var flat: Dictionary = PropAnchor.resolve(line, view)
+	check_eq(flat, PropAnchor.resolve(line), "a wall item of a room without a cave field stays on the flat wall")
+	CaveRoomField.attach(view, round_cave(5.0))
+	for turned: float in [0.0, 25.0]:
+		line["facing"] = turned
+		var seated: Dictionary = PropAnchor.resolve(line, view)
+		var at: Vector3 = seated["position"]
+		var from_middle := Vector2(at.x, at.z).length()
+		check(from_middle <= 4.75 and from_middle >= 4.2 and is_equal_approx(at.y, 2.8), "a wall item behind the rock stands on its face, `off` before it: %s" % [at])
+		check(at.x < 0.0 and at.z < 0.0, "it keeps to its own end of its own wall: %s" % [at])
+		var into := Vector3(-at.x, 0.0, -at.z).normalized()
+		check(absf(angle_difference(float(seated["yaw"]), atan2(into.x, into.z) - deg_to_rad(turned))) < 0.2, "it is turned with the rock, and by its own facing: %s" % [seated["yaw"]])
+	line["facing"] = 0
+	line["off"] = 6.0
+	check_eq(PropAnchor.resolve(line, view), PropAnchor.resolve(line), "a wall item that hangs in the open hollow stays where its line says")
+	var floor_line: Dictionary = {"anchor": "floor", "at": [7.0, 7.0], "facing": 0}
+	check_eq(PropAnchor.resolve(floor_line, view), PropAnchor.resolve(floor_line), "a floor item is not moved by the rock")
 	view.free()
 
 ## The room of `terrain` with the exact lines in its hand, everything hostile at once, built alone: each line drawn once,

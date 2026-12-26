@@ -918,7 +918,9 @@
     "bake.planes.blade_census",
     "bake.planes.building_fronts",
     "bake.planes.building_size",
+    "bake.planes.small_seats",
     "bake.planes.canyon_planes",
+    "bake.planes.channel_meander",
     "bake.planes.crest_planes",
     "bake.planes.deck_ends",
     "bake.planes.entrance_fronts",
@@ -1191,6 +1193,7 @@
     "cave_shell_ways": {
      "code": "cave_shell_ways",
      "data": [
+      "data/props/wall_kits.json",
       "data/props/way_shapes.json"
      ]
     }
@@ -1205,6 +1208,8 @@
     "bake.cave_shell.formations",
     "bake.cave_shell.frame_rule",
     "bake.cave_shell.frame_slice",
+    "bake.cave_shell.hall_owner",
+    "bake.cave_shell.joins",
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
     "bake.cave_shell.outline",
@@ -1217,6 +1222,7 @@
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
     "bake.cave_shell.tone",
+    "bake.cave_shell.untangle",
     "bake.cave_shell.ways",
     "bake.cave_shell.zones",
     "bake.play_zones"
@@ -1658,7 +1664,10 @@
      ]
     },
     "land_place": {
-     "code": "land_place"
+     "code": "land_place",
+     "data": [
+      "data/render/land_tiles.json"
+     ]
     }
    }
   },
@@ -1983,6 +1992,7 @@
   "bake.tools.vertical_ways_census",
   "bake.tools.walk_depth",
   "bake.tools.wall_owners_census",
+  "bake.tools.water_moves",
   "bake.tools.water_spikes",
   "bake.tools.ways_census",
   "bake.world_bake"

@@ -10557,6 +10557,26 @@
 					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked_Image_0.jpg",
 					"bytes": 141648,
 					"sha256": "cb5508458e2a3f6103e4a3bd53a1ee7580e37b8e2badcc3f3446d55361f1d037"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Beam.glb",
+					"bytes": 285672,
+					"sha256": "c7b611a654df998900bb60e7d10da45d47b14b607e89c76feda09bdac6282811"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Beam_Image_0.jpg",
+					"bytes": 164678,
+					"sha256": "14cec3d0a6cfe43bbbf262a59a1b576769169625a539361f551f1d3b3225dce0"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Post.glb",
+					"bytes": 211436,
+					"sha256": "aebdd968f6b5c01208f89b9712388c78ef2df2e16a28b72a3d6b6430eb23c357"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Post_Image_0.jpg",
+					"bytes": 105220,
+					"sha256": "6a8db37716cf21c8875e3f072b5bc68eae5da804e061232ed8707bd53268a1c1"
 				}
 			]
 		},
@@ -24251,9 +24271,9 @@
 		},
 		{
 			"id": "ambientcg-cave-wood-2026-12-01",
-			"name": "ambientCG Wood062 and Bark001 (the cave shell's wood inside a trunk and the bark of webbed boughs, FEAT.453 step 7), with a spun web drawn by tools/pack_cave_stone.py; the cave_stones arrays hold every cave surface",
+			"name": "ambientCG Wood062 (the cave shell's wood inside a trunk, FEAT.453 step 7), with a spun web drawn by tools/pack_cave_stone.py and our own woven boughs rendered by tools/blender/make_woven_boughs.py in the bark of our Meshy trunk Fallen_Oak_Trunk_Bridge (FEAT.761); the cave_stones arrays hold every cave surface",
 			"author": "ambientCG (Lennart Demes)",
-			"url": "https://ambientcg.com/view?id=Wood062 ; https://ambientcg.com/view?id=Bark001",
+			"url": "https://ambientcg.com/view?id=Wood062",
 			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
 			"attribution_required": false,
 			"imported": "assets/mountain",
@@ -24264,13 +24284,13 @@
 			"files": [
 				{
 					"path": "assets/mountain/cave_stones_albedo_height.png",
-					"bytes": 40579026,
-					"sha256": "6e014b77aab9219dd6bbc619a1a89a519575dc82d9387f5e4efc33b6d37faf95"
+					"bytes": 38554558,
+					"sha256": "8009a636bec59ba91147ed9ec677060765e7f7044d9ee80c295d58d2cb2ed1c4"
 				},
 				{
 					"path": "assets/mountain/cave_stones_normals.png",
-					"bytes": 31489169,
-					"sha256": "db9ea70ddd902a57be86ddbd09764fe3e8adb7cf5c8a30e9d3c3622bb1f61ba1"
+					"bytes": 30397385,
+					"sha256": "4fc13c97d9d8bf59f0a955683d9257c6afc447bcc1579f7c717ca4b1d1a36530"
 				}
 			]
 		},

@@ -6,11 +6,11 @@ from pathlib import Path
 
 from bake.edges.plots import NARROW_PAINTED_DOOR, painted_wall
 from bake.edges.plots_beside import open_walls
+from bake.shared.grid import CELL_UNITS as CELL
 from tools.house_lab import beorn_hall as hall, shut_door
 
 ROOT = Path(__file__).resolve().parents[2]
 PATH = ROOT / "data/house_kit/beorn_crowns.json"
-CELL = 16.0
 DOOR_WIDTH, DOOR_HEIGHT = 2.95, 3.5
 WALL_PROUD = 0.46
 THICK = 0.60

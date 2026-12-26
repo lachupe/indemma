@@ -150,6 +150,10 @@ class CanopyOfATreeRoom(unittest.TestCase):
             self.assertEqual(side_canopy.tree_of(world, [(flet, {"floor": 4.6}, "north")], ""), aloft_tree.FLET)
         self.assertEqual(side_canopy.lay(None, None, None, {"tree": aloft_tree.FLET}, None), [])
 
+    def test_the_screened_flets_are_the_ones_the_client_closes_with_screens(self):
+        self.assertIn("22020", aloft_tree.screened_flets())
+        self.assertLess(aloft_tree.screened_flets(), aloft_tree.kit_flets())
+
     def test_a_room_the_city_draws_itself_gets_no_piece_on_any_side(self):
         laid = sorted(aloft_tree.laid_rooms())[0]
         edges = [{"key": "a", "a": laid, "b": "far"}, {"key": "b", "a": "far", "b": laid}, {"key": "c", "a": "far", "b": None}]

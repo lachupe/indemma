@@ -128,6 +128,7 @@ var _answered_percent: int = -1
 var _answered_rows: int = -1
 var _waiting_line: String = ""
 var _waiting_through: Callable = Callable()
+var _waiting_play: String = ""
 var _held_play: String = ""
 var tell: Callable
 
@@ -428,7 +429,7 @@ func on_package(package: String, payload: Variant) -> void:
 				hide_create()
 				notice.visible = false
 				hide_info()
-				_waiting_line = ""
+				clear_waiting()
 				drop_held_play()
 				notice.visible = false
 				update_visible()
@@ -441,6 +442,7 @@ func on_session_state(payload: Dictionary) -> void:
 	var was: String = game
 	game = state.game
 	if game != was:
+		clear_waiting()
 		drop_held_play()
 	if game in MENU_WORDS:
 		viewing = false
@@ -451,7 +453,7 @@ func on_session_state(payload: Dictionary) -> void:
 		hide_create()
 		notice.visible = false
 		hide_info()
-		_waiting_line = ""
+		clear_waiting()
 	update_visible()
 
 func forget() -> void:
@@ -466,7 +468,7 @@ func forget() -> void:
 	_played = ""
 	_answered_percent = -1
 	_answered_rows = -1
-	_waiting_line = ""
+	clear_waiting()
 	drop_held_play()
 	notice.visible = false
 	hide_info()
@@ -550,6 +552,7 @@ func set_held(holding: bool) -> void:
 func dismiss() -> void:
 	dismissed = true
 	viewing = false
+	clear_waiting()
 	drop_held_play()
 	hide_create()
 	update_visible()
@@ -906,29 +909,48 @@ static func level_word(entry: Dictionary) -> String:
 	return str(int(level)) if level is float or level is int else str(entry.get("lvl", ""))
 
 
+func waiting_for_page() -> bool:
+	return paging() and more_button.disabled
+
+func clear_waiting() -> void:
+	_waiting_line = ""
+	_waiting_through = Callable()
+	_waiting_play = ""
+
+func send_failed(text: String) -> void:
+	show_notice("Could not send '%s' to MUME." % text, &"warning")
+
 func send_line(text: String, through: Callable = Callable()) -> bool:
 	var sender: Callable = through if through.is_valid() else send
 	if not sender.is_valid():
+		send_failed(text)
 		return false
 	if paging():
 		if more_button.disabled:
+			_waiting_play = ""
 			_waiting_line = text
 			_waiting_through = sender
 			return true
 		if not answer_pager("q", true):
+			send_failed(text)
 			return false
-	return bool(sender.call(text))
+	if not bool(sender.call(text)):
+		send_failed(text)
+		return false
+	return true
 
 func send_waiting() -> void:
+	if not _waiting_play.is_empty():
+		var character: String = _waiting_play
+		clear_waiting()
+		play_now(character)
+		return
 	if _waiting_line.is_empty():
 		return
 	var line: String = _waiting_line
 	var sender: Callable = _waiting_through if _waiting_through.is_valid() else send
-	_waiting_line = ""
-	_waiting_through = Callable()
-	if paging() and not answer_pager("q", true):
-		return
-	sender.call(line)
+	clear_waiting()
+	send_line(line, sender)
 
 func play_character(character: String) -> void:
 	if character == _held_play:
@@ -951,6 +973,10 @@ func play_now(character: String) -> void:
 	if not _held_play.is_empty():
 		_held_play = ""
 		notice.visible = false
+	if waiting_for_page():
+		clear_waiting()
+		_waiting_play = character
+		return
 	if send_line("play " + character, enter):
 		play_requested.emit(character)
 
@@ -1025,6 +1051,7 @@ func show_info_text(text: String) -> void:
 	info_panel.visible = true
 
 func show_create() -> void:
+	clear_waiting()
 	drop_held_play()
 	creating = true
 	create_title.visible = true

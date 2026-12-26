@@ -72,11 +72,19 @@ static func remember_fighters(occ: RoomOccupants) -> void:
 			fighting = true
 	if not fighting:
 		occ.fought.clear()
+	elif occ.targets != null:
+		for id: int in [occ.targets.target_id(), occ.targets.opponent_id()]:
+			if occ.chars.occupants.has(id):
+				occ.fought[id] = true
 
 static func settle(occ: RoomOccupants, newcomer: int = -1) -> void:
 	remember_fighters(occ)
-	if undrawn(occ) == 0:
-		return
+	if undrawn(occ) > 0:
+		draw_chosen(occ, newcomer)
+	if occ.line.refresh(occ):
+		occ.relayout(true)
+
+static func draw_chosen(occ: RoomOccupants, newcomer: int) -> void:
 	var wanted: Dictionary[int, bool] = chosen(occ)
 	var making_room: bool = false
 	for id: int in occ.views.keys():
@@ -93,6 +101,8 @@ static func settle(occ: RoomOccupants, newcomer: int = -1) -> void:
 		occ.relayout(true)
 	if wanted.has(newcomer) and not occ.views.has(newcomer):
 		occ.add_occupant(newcomer, occ.chars.occupants[newcomer])
+	if making_room or not late.is_empty():
+		occ.drawn_changed.emit()
 
 static func draw_late(occ: RoomOccupants, ids: Array[int]) -> void:
 	for id: int in ids:

@@ -31,7 +31,7 @@ Checks: expect [15s] [from=WHO] PATTERN | is [5s] PATH VALUE | isnt [5s] PATH VA
 React: react NAME [from=WHO] /PATTERN/ do COMMAND | unreact NAME | reactions | note WORDS
 The stand-in: world text WORDS | world split N WORDS (one line in two reads, cut after N bytes) | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
               world before|ahead|behind COMMAND LINE (spam around the next answer to it: with a prompt of its own, or in the answer's block)
-              world drop-link | world replay FILE
+              world drop-link | world replay FILE [speed=N] [cap=S] | world replay-stop
 MUME: attended (is the player here?) | refused LINE (would the relay hold it back? nothing is sent) | line TEXT (with the client gone)        The end: stop"""
 
 
@@ -111,7 +111,7 @@ def check(plan="whole-session", session="", pictures=False):
     if wrong:
         return [("the plan fits the session", False, wrong)]
     try:
-        results = plans.run(plan, lambda command: request(name, command))
+        results = plans.run(plan, lambda command: request(name, command), pictures=pictures)
     finally:
         end = {"ok": True} if session else request(name, "stop")
     if not session:

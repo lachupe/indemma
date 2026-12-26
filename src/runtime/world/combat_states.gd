@@ -153,6 +153,7 @@ static func on_bash(dir: CombatDirector, event: Dictionary) -> void:
 	if attacker != null and attacker == dir.actor and (target == null or target == dir.actor) and dir.occupants != null:
 		target_id = dir.targets.opponent_id()
 		target = dir.occupants.view_of(target_id)
+	dir.engage_hint(attacker, target, dir.figure_id_of(attacker_name, target_name))
 	CombatBlows.face_off(dir, attacker, target)
 	lunge(dir, attacker, "lunge", dir.figure_id_of(attacker_name, target_name))
 	# A bash landing on the player jolts the view, as a hard blow does (FIX.16.4); the player's own bash
@@ -195,6 +196,7 @@ static func on_bash_dodged(dir: CombatDirector, attacker: String, target: String
 	var fallen: EntityView = dir.figure(attacker, target)
 	var dodger: EntityView = dir.figure(target, attacker)
 	var fallen_id: int = dir.figure_id_of(attacker, target)
+	dir.engage_hint(fallen, dodger, fallen_id)
 	CombatBlows.face_off(dir, fallen, dodger)
 	if fallen != null and fallen.actions.act("lunge") and dir.is_inside_tree():
 		Later.after(fallen, CombatDirector.LUNGE_FALL_SECONDS, func() -> void:
@@ -231,8 +233,10 @@ static func on_backstab(dir: CombatDirector, event: Dictionary) -> void:
 	if target_name.is_empty():
 		target_name = "you"
 	var attacker: EntityView = dir.figure(attacker_name, target_name)
-	dir.acts.on_stab(attacker, dir.acts.stabbed_by(attacker, target_name, dir.figure(target_name, attacker_name)),
-		dir.figure_id_of(attacker_name, target_name))
+	var victim: EntityView = dir.acts.stabbed_by(attacker, target_name, dir.figure(target_name, attacker_name))
+	var attacker_id: int = dir.figure_id_of(attacker_name, target_name)
+	dir.engage_hint(attacker, victim, attacker_id)
+	dir.acts.on_stab(attacker, victim, attacker_id)
 
 static func on_backstab_setup(dir: CombatDirector, phase: String, attacker: String, target: String, event: Dictionary) -> void:
 	match phase:
@@ -279,9 +283,6 @@ static func on_ranged_ready(dir: CombatDirector, how: String, shooter: String, t
 	else:
 		CombatBlows.say(dir, view, "Nocks", CombatDirector.BYSTANDER)
 
-## A rescue: the rescuer turns on the rescued one's opponent where it can tell who that is, the
-## rescued steps back (a dodge), and "Rescue" floats over the rescuer. The player's failed rescue says
-## so; a refused one shows nothing.
 static func on_rescue(dir: CombatDirector, phase: String, rescuer: String, rescued: String, _event: Dictionary) -> void:
 	match phase:
 		"":
@@ -290,8 +291,13 @@ static func on_rescue(dir: CombatDirector, phase: String, rescuer: String, rescu
 			if saved != null and saved != saver:
 				saved.actions.act("dodge")
 			CombatBlows.say(dir, saver, "Rescue", CombatDirector.DEFENCE)
+			if dir.occupants != null:
+				dir.occupants.line.rescued(dir.occupants, unit_id(dir, rescuer, rescued), unit_id(dir, rescued, rescuer))
 		"failed":
 			CombatBlows.say(dir, dir.actor, "Rescue failed", CombatDirector.BYSTANDER)
+
+static func unit_id(dir: CombatDirector, name: String, other: String) -> int:
+	return RoomChars.PLAYER if CombatFeed.is_you(name) else dir.figure_id_of(name, other)
 
 ## Somebody joined a fight on somebody's side. Room.Chars' tether shows whom they fight; only one who
 ## joins the player's own fight is named, "Assists", since `order 'assist'` makes these frequent. The
@@ -391,12 +397,15 @@ static func on_afflicted(dir: CombatDirector, who: String, state: String, _event
 	view.marks.set_affect(state, true)
 	CombatBlows.say(dir, view, str(HARM_WORDS.get(state, state.capitalize())), CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER)
 
-static func on_affect(dir: CombatDirector, who: String, effect: String, phase: String, _event: Dictionary) -> void:
+static func on_affect(dir: CombatDirector, who: String, effect: String, phase: String, event: Dictionary) -> void:
 	var view: EntityView = dir.figure(who)
 	if effect.is_empty():
 		return
+	if not effect in CombatFeed.HARMS and phase in ["up", "refresh", "resisted"]:
+		dir.landings.tell(effect)
 	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
-		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "target_name": who})
+		var strength: String = Spells.named(str(event.get("effect", ""))) if effect == "heal" else ""
+		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "target_name": who, "spell": strength})
 	if view == null:
 		return
 	if phase != "down" and dir._casts.has(view.get_instance_id()) and Spells.aim_of(effect) == Spells.SELF:

@@ -32,6 +32,7 @@ const SHAFT_RISE: float = 1.3
 
 const CEILINGS: String = "res://data/house_kit/ceilings.json"
 const STRONGHOLDS: StringName = &"stone_strongholds"
+const CeilingRubble = preload("res://src/runtime/rooms/ceiling_rubble.gd")
 const PLANK_SHADER := preload("res://src/runtime/world/shaders/ceiling_boards.gdshader")
 const BOARD := Color(0.37, 0.28, 0.19)
 const BEAM := Color(0.25, 0.19, 0.14)
@@ -55,6 +56,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	node.mesh = lifted(mesh_for(plan), view.ground_facts.relief, int(plan["turn"]), scale)
 	node.material_override = material_for(view, plan)
 	var art: Material = ceiling_art(view, catalogue, plan)
+	var skirt_look: Material = node.material_override if art == null or bool(plan.get("painted", false)) else art
 	if art != null and bool(plan.get("painted", false)) and node.mesh != null and node.mesh.get_surface_count() > 1:
 		node.set_surface_override_material(0, art)
 		node.set_surface_override_material(1, node.material_override)
@@ -71,6 +73,14 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		node.mesh = null
 		node.set_meta("envelope_dark", true)
 		return node
+	var face: ArrayMesh = seam_face(plan)
+	if face != null:
+		var closing := MeshInstance3D.new()
+		closing.name = SEAM_FACE
+		closing.mesh = lifted(face, view.ground_facts.relief, int(plan["turn"]), scale)
+		closing.material_override = skirt_look
+		DrawReach.none(closing)
+		node.add_child(closing)
 	var veil: ArrayMesh = dark_veil(plan)
 	if veil != null:
 		var hung := MeshInstance3D.new()
@@ -119,17 +129,26 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond)
 			var their_top: float = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) \
 				+ floor_of(catalogue, beyond) - floor_of(catalogue, view.id)
-			if not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
+			var kit: bool = kit_roofed(catalogue, beyond)
+			if not kit:
+				their_top = minf(their_top, standard_edge() * scale + floor_of(catalogue, beyond) - floor_of(catalogue, view.id))
+			if kit and not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
 					and (str(theirs["kind"]) in [ROCK, CUT]) == (kind in [ROCK, CUT]) and drawn_alike(catalogue, view.id, beyond, side):
 				room_through[side] = true
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
 				lower[side] = their_top / scale
+	var roofs: Array[float] = [-1.0, -1.0, -1.0, -1.0]
+	for side: int in range(4):
+		var seam: Vector2 = TileStore.of(catalogue).seam_of(view.id, side) if mapped and room_sides[side] == OPEN else Vector2.ZERO
+		if seam != Vector2.ZERO:
+			lower[side] = minf(seam.x / scale, lower[side] if lower[side] >= 0.0 else float(outline["tops"][side]))
+			roofs[side] = seam.y / scale
 	if (vaulted or beams >= 0) and mapped:
 		for side: int in range(4):
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
 				continue
 			var beyond: String = str(outline["across"][side])
-			if beyond.is_empty():
+			if beyond.is_empty() or not kit_roofed(catalogue, beyond):
 				continue
 			var built: MapRoomView = view.drawn_view_of.call(beyond) if view.drawn_view_of.is_valid() else null
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond,
@@ -149,13 +168,19 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
 		room_hole = opening_for(WayShape.stairwell_rect("up", up))
 	var skirts: Array[float] = []
+	var seam_skirts: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	var relief: PackedFloat32Array = view.ground_facts.relief
 	for side: int in range(4):
 		var top: float = RoomSides.side_top(view, side, false)
 		if top > 0.0:
 			top -= GroundHeight.room_lift_at(relief, Vector2(NORMALS[side].x, NORMALS[side].z) * Grid.SIZE * 0.5)
 			top /= scale
-		skirts.append(skirt_start(top, float(outline["tops"][side]), float(outline.get("lift", 0.0)), family == "worked" and room_sides[side] == WALL, lower[side]))
+		var skirt: float = skirt_start(top, float(outline["tops"][side]), float(outline.get("lift", 0.0)), family == "worked" and room_sides[side] == WALL, lower[side])
+		if roofs[side] >= 0.0:
+			seam_skirts[side] = skirt
+			skirts.append(-1.0)
+		else:
+			skirts.append(skirt)
 	var dark_aprons: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	if bool(outline.get("unseen", false)):
 		for side: int in range(4):
@@ -183,7 +208,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	for m: int in range(4):
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
 		through.append(room_through[posmod(m - turn, 4)])
-	return {"skirts": skirts, "scale": scale,
+	return {"skirts": skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "scale": scale,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
@@ -426,6 +451,7 @@ const VEIL_TAKES := Vector2(0.07, 0.3)
 const APRON_REACH: float = 3.2
 const APRON_TAKES: float = 0.9
 const VEIL: String = "DarkVeil"
+const SEAM_FACE: String = "SeamFace"
 const VEIL_AFTER: float = 4000.0
 
 static func toned_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, low: Color, high: Color, uv: Vector2) -> void:
@@ -478,6 +504,9 @@ static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 	if layout.rects.realised.has(id):
 		return not RectIndex.stacked_on(layout, id, up).is_empty()
 	return not layout.rooms_at(layout.frame_of(id), layout.cell_of(id) + Vector3i(0, 0, up)).is_empty()
+
+static func kit_roofed(catalogue: MapCatalogue, id: String) -> bool:
+	return not TileStore.of(catalogue).owns(id)
 
 static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if catalogue == null or overlay == null or catalogue.layout == null:
@@ -566,6 +595,8 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			var own: Variant = rooms.get(other, {})
 			if own is Dictionary and ((own as Dictionary).has("ceiling_rise") or (own as Dictionary).has("ceiling_unseen")):
+				continue
+			if kit_roofed(catalogue, other) != kit_roofed(catalogue, id):
 				continue
 			if str(catalogue.layout.frame_of(other)) != frame or catalogue.layout.storey_of(other) != storey:
 				continue
@@ -727,7 +758,6 @@ static func bears(title: String, words: Array) -> bool:
 			return true
 	return false
 
-const PLACE_RUBBLE: StringName = &"ceiling_place_rubble"
 const HALL_LOOK: StringName = &"ceiling_hall_look"
 
 static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
@@ -913,7 +943,8 @@ static func stone_picture(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if not own.is_empty():
 		return own
 	var space: StringName = catalogue.layout.space_of(view.id)
-	var rough: bool = rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD else place_rubble(catalogue, overlay, space)
+	var rough: bool = (CeilingRubble.rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD
+			else CeilingRubble.place_rubble(catalogue, overlay, space))
 	return TypedRead.text(held, "rubble") if rough else TypedRead.text(held, "default")
 
 static func picture_tint(view: MapRoomView, family: String, picture: String) -> Color:
@@ -925,30 +956,6 @@ static func picture_tint(view: MapRoomView, family: String, picture: String) -> 
 static func picture_coat(picture: String) -> float:
 	var coated: bool = TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "coated").has(picture)
 	return TypedRead.num(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), picture), "coat") if coated else 0.0
-
-static func rubble_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
-	return rubble_kit(BakedRooms.word(catalogue, id, "kit")) or walls_of(overlay.resolve(catalogue, id)) in TypedRead.arr(held, "rubble_walls")
-
-static func rubble_kit(kit: String) -> bool:
-	for word: String in TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "rubble_kits"):
-		if kit.contains(word):
-			return true
-	return false
-
-static func place_rubble(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> bool:
-	var kept: Variant = catalogue.derived_get(PLACE_RUBBLE, space)
-	if kept is bool:
-		return kept
-	var rubble := 0
-	var read := 0
-	for room: String in SpaceRead.members_of(catalogue.layout, space):
-		if not walls_of(overlay.resolve(catalogue, room)).is_empty() or not BakedRooms.word(catalogue, room, "kit").is_empty():
-			read += 1
-			rubble += int(rubble_room(catalogue, overlay, room))
-	var most: bool = rubble * 2 > read
-	catalogue.derived_set(PLACE_RUBBLE, space, most)
-	return most
 
 static func look_row(look: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(JsonFile.fixed(CEILINGS), "looks"), look)
@@ -1299,9 +1306,24 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			continue
 		quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * top,
 			a + Vector3.UP * top, -normal, colour, tex)
+		var high: float = float(plan["seam_roofs"][side]) if plan.has("seam_roofs") else -1.0
+		if high > bottom:
+			quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * high, a + Vector3.UP * high, normal, colour, tex)
 		if bool(plan.get("painted", false)) and top - bottom > CORNICE_FROM:
 			add_ledge(surface, a, b, normal, bottom, 0.22, 0.3, colour.darkened(0.28), tex)
 			add_ledge(surface, a, b, normal, top - 0.32, 0.32, 0.26, colour.darkened(0.28), tex)
+
+static func seam_face(plan: Dictionary) -> ArrayMesh:
+	var bottoms: Array = plan.get("seam_skirts", [])
+	if bottoms.all(func(bottom: float) -> bool: return bottom < 0.0):
+		return null
+	var closed: Dictionary = plan.duplicate()
+	closed["skirts"] = bottoms
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	add_skirts(surface, closed, swatch(str(plan["family"])))
+	var face: ArrayMesh = GpuReadback.made(surface)
+	return face if face.get_surface_count() > 0 else null
 
 const CORNICE_FROM: float = 1.2
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Each model file the game can read (world models under assets/ plus room props from otherwise skipped folders) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json.",
+  "_comment": "Each model file the game can read (world models under assets/, the house scenes under src/runtime/houses/ and room props from otherwise skipped folders) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json.",
   "models": {
     "res://assets/cavekit/gate-overhang.glb": ["block",[-2.0,3.25,-1.0272],[4.0,0.8,2.0545],"dc4c1d1c847afb80"],
     "res://assets/cavekit/gate-rock.glb": ["rock",[-2.0,0.0,-1.2272],[4.0,4.05,2.4545],"02a81649c50d6683"],
@@ -324,11 +324,11 @@
     "res://assets/house_parts/vale_village/gate-leaf_LOD1.glb": ["block",[-1.045,0.0,-1.783],[2.09,5.3836,3.691],"16277011d43c3f6c"],
     "res://assets/house_parts/vale_village/gate-leaf_LOD2.glb": ["block",[-1.045,0.0,-2.175],[2.09,5.8,4.2735],"e78f8c4451fe7c67"],
     "res://assets/house_parts/vale_village/gate-shoulder-left.glb": ["block",[-0.3333,0.0,-1.9266],[0.6667,5.4644,4.1016],"41b75f59f2e6922c"],
-    "res://assets/house_parts/vale_village/gate-shoulder-left_LOD1.glb": ["block",[-0.3333,0.0,-2.175],[0.6667,5.6382,4.342],"cd52a580303c8c0b"],
-    "res://assets/house_parts/vale_village/gate-shoulder-left_LOD2.glb": ["block",[-0.3333,0.0,-1.9582],[0.6667,5.8,4.1332],"9373497b5efa9bf0"],
+    "res://assets/house_parts/vale_village/gate-shoulder-left_LOD1.glb": ["block",[-0.3333,0.0,-2.175],[0.6667,5.4644,4.342],"1ef60129dca02a53"],
+    "res://assets/house_parts/vale_village/gate-shoulder-left_LOD2.glb": ["block",[-0.3333,0.0,-1.9582],[0.6667,5.4644,4.1332],"c6ea537e584afbd9"],
     "res://assets/house_parts/vale_village/gate-shoulder-right.glb": ["block",[-0.3333,0.0,-2.0118],[0.6667,5.4478,4.1868],"1ba334adfb58aec9"],
-    "res://assets/house_parts/vale_village/gate-shoulder-right_LOD1.glb": ["block",[-0.3333,0.0,-2.175],[0.6667,5.6365,4.35],"2974410d7a1647b1"],
-    "res://assets/house_parts/vale_village/gate-shoulder-right_LOD2.glb": ["block",[-0.3333,0.0,-2.175],[0.6667,5.8,4.35],"3d977ff5a16ba8cf"],
+    "res://assets/house_parts/vale_village/gate-shoulder-right_LOD1.glb": ["block",[-0.3333,0.0,-2.175],[0.6667,5.4478,4.35],"8d9c351a35b2ee5f"],
+    "res://assets/house_parts/vale_village/gate-shoulder-right_LOD2.glb": ["block",[-0.3333,0.0,-2.175],[0.6667,5.4478,4.35],"57f718435eb9e91b"],
     "res://assets/house_parts/vale_village/lane-a.glb": ["block",[-8.0,-0.05,-2.5],[16.0,0.05,5.0],"571b284e3bda1117"],
     "res://assets/house_parts/vale_village/lane-b.glb": ["block",[-8.0,-0.05,-2.5],[16.0,0.05,5.0],"e089e0e084549e30"],
     "res://assets/house_parts/vale_village/lane-bear.glb": ["block",[-8.0,-0.05,-3.0],[16.0,0.05,6.0],"106545fecd4f6de3"],
@@ -1473,6 +1473,8 @@
     "res://assets/props/meshy-orcish/Bunks_Hide.glb": ["block",[-0.5,0.0,-0.319],[1.0,0.9838,0.6381],"6d2ac39ef58ed302"],
     "res://assets/props/meshy-orcish/Cage_Iron_Bars.glb": ["block",[-0.4147,0.0,-0.4214],[0.8293,1.0,0.8428],"3384310cef83c2e3"],
     "res://assets/props/meshy-orcish/Cauldron_Black.glb": ["block",[-0.5,0.0,-0.5],[1.0,0.9704,1.0],"1053238303c8ab3d"],
+    "res://assets/props/meshy-orcish/Cave_Support_Beam.glb": ["block",[-0.4788,0.0,-0.1135],[0.9575,0.3267,0.2271],"c7b611a654df9989"],
+    "res://assets/props/meshy-orcish/Cave_Support_Post.glb": ["post",[-0.1096,0.0,-0.0762],[0.2192,0.9521,0.1523],"aebdd968f6b5c012"],
     "res://assets/props/meshy-orcish/Firepit_Skulls.glb": ["block",[-0.5,0.0,-0.5],[1.0,0.4584,1.0],"439064d6b5b5359b"],
     "res://assets/props/meshy-orcish/Fur_Heap.glb": ["block",[-0.4759,0.0,-0.5],[0.9518,0.4813,1.0],"fe517ce1638c7e82"],
     "res://assets/props/meshy-orcish/Junk_Heap_Loot.glb": ["block",[-0.5,0.0,-0.4227],[1.0,0.5066,0.8454],"eb5e93a50b77adf0"],
@@ -2036,6 +2038,7 @@
     "res://assets/weapons/quaternius/Dagger.glb": ["item",[-0.1069,-0.3125,-0.0399],[0.2139,1.0,0.0798],"051d20ab49d7f875"],
     "res://assets/weapons/quaternius/Hammer_Double.glb": ["item",[-0.2332,-0.2501,-0.0848],[0.4672,1.0001,0.1698],"b787141c6dd5a79c"],
     "res://assets/weapons/quaternius/Sword.glb": ["item",[-0.1161,-0.2812,-0.0265],[0.2321,1.0,0.0531],"39da91aee2b25bfd"],
-    "res://assets/weapons/quaternius/Sword_big.glb": ["item",[-0.0792,-0.25,-0.0185],[0.1584,1.0,0.037],"ee4604173919af38"]
+    "res://assets/weapons/quaternius/Sword_big.glb": ["item",[-0.0792,-0.25,-0.0185],[0.1584,1.0,0.037],"ee4604173919af38"],
+    "res://src/runtime/houses/sentry_box.tscn": ["house",[-4.0,0.0,-5.0],[8.0,6.7,10.0],"4b96aad6d604e19d"]
   }
 }

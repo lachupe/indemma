@@ -16,7 +16,7 @@ var dry: bool = false
 
 
 func _initialize() -> void:
-	call_deferred("run")
+	run.call_deferred()
 
 
 func run() -> void:
@@ -71,6 +71,10 @@ func run() -> void:
 	await loading_gone()
 	await take("hud-calm")
 
+	app.commands.run("#select Gandalf")
+	await take("target-card")
+	app.commands.run("#select")
+
 	app.commands.run("#mode transcript")
 	await take("transcript")
 	app.commands.run("#mode log")
@@ -82,7 +86,8 @@ func run() -> void:
 		"text": "OB: 60%, DB: 42%, PB: 55%, Armour: 66%. Wimpy: 30. Mood: prudent.\nNeeded: 250 xp, 0 tp. Gold: 12.\nAffected by:\n- armour\n- bless\n- thirsty"})])
 	await take_corner("stat-text")
 	for peek: Node in root.find_children("*", "StatPeek", true, false):
-		peek.call("close")
+		if peek is StatPeek:
+			(peek as StatPeek).close()
 
 	app.commands.run("#prompt gtell: tell group $0")
 	type_in_prompt("regroup at the east gate")
@@ -106,6 +111,42 @@ func run() -> void:
 	await stand_in(door_room)
 	await people_and_things(door_room)
 	await take("bar-door")
+
+	app.main_menu.open_settings(SettingsWindow.INTERFACE)
+	await take("settings-interface")
+	app.main_menu.open_settings(SettingsWindow.CONNECTION)
+	await take("settings-connection")
+	app.main_menu.open_settings(SettingsWindow.CLIENT)
+	await take("settings-client")
+	app.main_menu.close_settings()
+
+	link.feed([[Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": [
+		{"slot": "head", "label": "worn on head", "name": "a reinforced leather helm", "count": 1, "condition": "flawless", "flags": []},
+		{"slot": "body", "label": "worn on body", "name": "a weathered travelling cloak", "count": 1, "condition": "good", "flags": []},
+		{"slot": "wielded", "label": "wielded", "name": "a steel longsword", "count": 1, "condition": "flawless", "flags": []},
+		{"slot": "back", "label": "worn on back", "name": "a leather backpack", "count": 1, "condition": "good", "flags": ["container"]},
+	]}]])
+	link.feed([[Protocol.MMAPPER_CHAR_INVENTORY, {"items": [
+		{"name": "a loaf of waybread", "count": 3, "condition": null, "flags": []},
+		{"name": "a waterskin", "count": 1, "condition": "full", "flags": []},
+		{"name": "a brass lantern", "count": 1, "condition": "lit", "flags": []},
+		{"name": "a healing herb", "count": 2, "condition": null, "flags": []},
+	]}]])
+	app.commands.run("#window inventory")
+	await take("inventory")
+	app.commands.run("#window inventory")
+
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "trade": 1}]])
+	app.trade_windows.open_shop("Angdil")
+	link.feed([[Protocol.MMAPPER_SHOP_LIST, {"keeper": "Angdil", "query": "", "paged": false, "complete": true, "rows": [
+		{"number": 470, "count": 41, "name": "blood-encrusted helms", "singular": "blood-encrusted helm",
+			"condition": "flawless", "age": "new", "priceCopper": 9700, "priceText": "4 gold 17 silver", "group": 0},
+		{"number": 513, "count": 14, "name": "great helms", "singular": "great helm",
+			"condition": "flawless", "age": "new", "priceCopper": 17500, "priceText": "8 gold 15 silver", "group": 0},
+		{"number": 636, "count": 32, "name": "reinforced leather helms", "singular": "reinforced leather helm",
+			"condition": "flawless", "age": "new", "priceCopper": 441, "priceText": "4 silver 41 copper", "group": 1},
+	]}]])
+	await take("shop-keeper")
 	quit(0)
 
 
@@ -155,7 +196,7 @@ func leave_prompt() -> void:
 
 func facts() -> String:
 	var seen: PackedStringArray = []
-	for kind: String in ["DoorRow", "TargetBar", "PromptField", "StatPeek", "StatsBar"]:
+	for kind: String in ["DoorRow", "TargetBar", "PromptField", "StatPeek", "StatsBar", "SettingsWindow"]:
 		for node: Node in root.find_children("*", kind, true, false):
 			var control := node as Control
 			seen.append("%s %s %s" % [kind, "shown" if control.is_visible_in_tree() else "hidden", control.get_global_rect()])

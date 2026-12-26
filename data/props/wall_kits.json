@@ -32,6 +32,12 @@
 		"iron_gate": {"file": "mannish/gate-leaf-iron", "size": [1.32, 2.8, 0.12], "pair": true},
 		"timber_gate": {"file": "timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
 	},
+	"plain_leaves": [
+		{"cave": true, "people": ["orc"], "materials": ["timber", ""], "file": "orcish/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
+		{"cave": true, "materials": ["rock", "stone"], "file": "../props/meshy-openings/Door_Leaf_Stone_Slab", "size": [1.35, 2.4, 0.29], "pair": false},
+		{"materials": ["timber"], "file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
+		{"materials": ["timber"], "file": "../props/meshy-openings/Door_Leaf_Planks", "size": [1.1, 2.2, 0.31], "pair": false}
+	],
 	"look_leaves": {"timber": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}, "logs": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}},
 	"look_gates": {"clear_half": 1.35, "clear_top": 3.41, "depth": 1.12, "models": {"timber": "wallkits/timber/gate", "rough": "wallkits/rough/gate"}},
 	"ring_gates": {"plain": "town", "cultures": {"dunlending": "dunland", "orcish": "dunland"}, "named": {"bronze": "bronze"}, "models": {
@@ -46,6 +52,7 @@
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,
 	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock", "gate_small": "gate-small", "gate_carved": "gate-carved"},
+	"supports": {"default": {"post": "rustic_post_banded", "beam": "rustic_post_banded"}, "orc": {"post": "orc_support_post", "beam": "orc_support_beam"}, "dwarven": null},
 	"kits": {
 		"dwarven": {
 			"dir": "dwarven",

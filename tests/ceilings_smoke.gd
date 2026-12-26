@@ -180,7 +180,7 @@ func run() -> void:
 		seen.wall_kit = each[2]
 		check_eq(RoomCeiling.stone_picture(seen, houses, looks, RoomCeiling.VAULT, "", false), each[3], "A vault over walls '%s' (kit '%s') has the small-stone picture '%s'" % [each[1], each[2], each[3]])
 		seen.free()
-	check(RoomCeiling.rubble_kit("mannish_ruined") and not RoomCeiling.rubble_kit("dwarven_cut") and not RoomCeiling.rubble_kit(""), "A ruined kit has the rubble picture over it, a dwarven or no kit does not")
+	check(["mannish_ruined", "dwarven_cut", ""].map(preload("res://src/runtime/rooms/ceiling_rubble.gd").rubble_kit) == [true, false, false], "A ruined kit has the rubble picture over it, a dwarven or no kit does not")
 	check(RoomCeiling.dwarven_made("", "dwarven_cut") and not RoomCeiling.dwarven_made("elven", "dwarven_cut"), "and a dwarven-made room has no stone picture: its blocks stay")
 	var seen_room := MapRoomView.new()
 	seen_room.id = "22"
@@ -897,7 +897,14 @@ func crosses(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	var into: Transform3D = into_mesh(view)
 	var a: Vector3 = into * from
 	var b: Vector3 = into * to
-	var probe: Dictionary = probe_of(view.ceiling.mesh)
+	var closing := view.ceiling.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+	for mesh: Mesh in [view.ceiling.mesh, closing.mesh if closing != null else null]:
+		if segment_meets(mesh, a, b):
+			return true
+	return false
+
+func segment_meets(mesh: Mesh, a: Vector3, b: Vector3) -> bool:
+	var probe: Dictionary = probe_of(mesh)
 	var faces: PackedVector3Array = probe["faces"]
 	var seen: Dictionary = {}
 	for x: int in range(floori(minf(a.x, b.x)), floori(maxf(a.x, b.x)) + 1):

@@ -68,6 +68,9 @@ const ARRIVALS_FIRST: bool = false
 ## targets, the looks the mob database files and the looks the collector sends agree on it.
 const KEYWORD_PREFIXES: bool = false
 
+static func goes_by_own_name(mob: Dictionary) -> bool:
+	return is_player(mob) and unstarred(mob) == bare_name(mob) and not bare_name(mob).contains(" ")
+
 ## The keyword a creature answers to in a command: the last word of its name, which is the noun
 ## MUME files it under -- "a renegade uruk" is an uruk. Players go by their own name.
 static func keyword(mob: Dictionary) -> String:
@@ -253,11 +256,13 @@ func receive(package: String, payload: Variant) -> void:
 			_room_shown = false
 			_looked = false
 		Protocol.ROOM_CHARS_ADD:
+			_looked = false
 			apply_add(payload if payload is Dictionary else {})
 		Protocol.ROOM_CHARS_UPDATE:
+			_looked = false
 			apply_update(payload if payload is Dictionary else {})
 		Protocol.ROOM_CHARS_REMOVE:
-			# Deliberately not a dictionary: the payload is the bare id.
+			_looked = false
 			if payload is float or payload is int:
 				apply_remove(int(payload))
 
@@ -684,11 +689,15 @@ static func weapon(mob: Dictionary) -> String:
 static func identity(mob: Dictionary) -> String:
 	return bare_name(mob)
 
-## The name with MUME's decoration removed: no player asterisks, no leading article.
-static func bare_name(mob: Dictionary) -> String:
+static func unstarred(mob: Dictionary) -> String:
 	var given: String = str(mob.get("name", "")).strip_edges()
 	while given.begins_with("*") and given.ends_with("*") and given.length() > 2:
 		given = given.substr(1, given.length() - 2).strip_edges()
+	return given
+
+## The name with MUME's decoration removed: no player asterisks, no leading article.
+static func bare_name(mob: Dictionary) -> String:
+	var given: String = unstarred(mob)
 	for article: String in ["the ", "a ", "an "]:
 		if given.to_lower().begins_with(article):
 			given = given.substr(article.length())

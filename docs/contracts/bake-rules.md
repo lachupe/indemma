@@ -319,7 +319,8 @@ A room whose name says gate, bridge, tower, platform, hall, talan or flet stays 
 
 **5.21 A flet of the city's kit gets no canopy.** The side step lays no leaves and no limb at the sides of a room listed under `flets` in `data/house_kit/mallorn_frames.json`: the game draws its deck, arms and rail.
 The side files name such a side as held, reason `flet`; a room up a tree that is not listed and has no canopy still stops the bake.
-*Held by* `tests/test_aloft_tree.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
+Where the flet's `rail` is `screen`, the city's screen is the wall of its sides, and a way's door hangs in it (`aloft_tree.screened_flets()`).
+*Held by* `tests/test_aloft_tree.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`, `tests/test_leaf_seat.py`.
 *From* 0505, FEAT.751.
 
 **5.22 A room that a dressed city draws itself gets no side pieces.** The side step lays nothing on the sides of a room listed under `laid` in `data/house_kit/mallorn_frames.json` (a gate's lane through the city's wall, the bridge before it): floor, walls, gate and rails are parts of the city.
@@ -330,6 +331,10 @@ The ground listed under `clear` there (the strip of the room behind the gate tha
 **5.23 A side that faces an outer crown's cell is the crown's.** A closed side of a room with nobody across, whose line lies along the cell a crown fills (`bake/side_pieces/crown_cells.py`), gets no pieces, on the open land and in a town's or city's frame alike: the crown walls its cell itself. The side files name it as held, reason `crown`.
 *Held by* `tests/test_side_pieces.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
 *From* FEAT.692, the Tharbad streets of 2026-12-24.
+
+**5.24 A way's window stands where its two rooms meet, or in the middle of its own side.** The rooms meet where the neighbour reaches past the side's line by more than `TOUCHING` (`way_sides.py`): a room that lies inside its neighbour with the far edges level shares no stretch. A portal's `hand_front.along` moves the window of its face, except where a gate stands before the house (`gated`): there it places the house alone.
+*Held by* `tests/test_edges_sides.py`, `tests/test_way_window_gates.py`.
+*From* FEAT.633, the bake of 2026-12-25.
 
 ## 6. Edits made by hand
 
@@ -401,7 +406,7 @@ takes the whole map.
 | `3r` | decides the facts of a room that the game reads: sky, ground, ways | room |
 | `3y` | judges the edges and the doors and stops the bake on a fault | check |
 | `5h` | solves the height of every room and lays the coarse land | room |
-| `5` | lays the land on those heights: water, cliffs, and the floors in the ground (the deck of a room up a tree is a fixed floor and lays no ground: the land under it is the land round it, and the deck stands 2.0 over the highest land under its whole rect and 1.2 over its ladder's lower room, raised once on the finished surface by `bake/land/aloft_deck.py`, joined decks together and from the bottom up, so a ladder that starts on another deck counts that deck's raised floor; the planes stage keeps the land of its cells as the raise measured it, a neighbour's wall in words is not laid in there, and keeps the floors at its ladder's foot; `aloft_decks` checks both heights on the finished files; a building entered off that deck stands on that land, its way in at the deck: `bake/planes/aloft_fronts.py`; a bridge drawn as a model stands `settle.model_floor()` over the rooms below it, the model's hang `walk.under` of `data/props/imported_pieces.json` and the game's seat `MODEL_SEAT` counted, raised by `deck_floor.deck_floor()`, read back by the rule check `deck_headroom`, which counts and names the bridges of `settle.MODEL_KEPT`, each a room with its reason (7.4), left out of both) | tile |
+| `5` | lays the land on those heights: water, cliffs, and the floors in the ground (the deck of a room up a tree is a fixed floor and lays no ground: the land under it is the land round it, and the deck stands 2.0 over the highest land under its whole rect and 1.2 over its ladder's lower room, raised once on the finished surface by `bake/land/aloft_deck.py`, joined decks together and from the bottom up, so a ladder that starts on another deck counts that deck's raised floor; the planes stage keeps the land of its cells as the raise measured it, a neighbour's wall in words is not laid in there (a stated non-walked rise beside a deck cell stands in the neighbour's own cell, capped at `blade_census.BLADE_DROP`, and a side only partly along a platform gets the capped form as a whole), and keeps the floors at its ladder's foot; `aloft_decks` checks both heights on the finished files; a building entered off that deck stands on that land, its way in at the deck: `bake/planes/aloft_fronts.py`; a bridge drawn as a model stands `settle.model_floor()` over the rooms below it, the model's hang `walk.under` of `data/props/imported_pieces.json` and the game's seat `MODEL_SEAT` counted, raised by `deck_floor.deck_floor()`, read back by the rule check `deck_headroom`, which counts and names the bridges of `settle.MODEL_KEPT`, each a room with its reason (7.4), left out of both) | tile |
 | `6e` | answers the sides that step 3 left open because they depend on the land | side |
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |

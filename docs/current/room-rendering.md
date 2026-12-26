@@ -95,7 +95,7 @@ binds the pack's palette texture itself.
 `MapPresentation.local_boundary()`), room-high as a building's (`KitFace.of()`, `built`); round an open place of the town
 (`Settlements.open_place()`: a balcony, a terrace, a garden, a rampart, by the room's name) it is a waist-high one (`low`).
 That wall is a default: a row on the side, or what the room across states, wins (`Settlements.merge_side()`). The side stays
-open only for a reason the edge table records on the closure (`open_by`: waterfront, bridge, hand, sea, bank, palisade);
+open only for a reason the edge table records on the closure (`open_by`: waterfront, bridge, hand, sea, bank, palisade, lawn: a wood city's grass and wall tops, whose wall its own kit draws);
 `EdgeTable.problems()` stops the edge bake on a town side with neither, and the side pass holds a side open (`unstated`) only
 where the table says why. "Nothing closes a side under the sky unless something states it" (Fable E1) is the open country's
 rule, where the land's course closes the side. An archway or portcullis the props layer stands on a way makes the way an

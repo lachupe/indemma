@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""The cave shell's stone pictures (B9; the user, 2026-11-30: the CC0 picks, "use, implement"; FEAT.453 B, earth and mud): ambientCG Ice001
-("ice"), Rock050 ("hewn": rock cut by hand), Ground103 ("earth"), Ground051 ("mud"), Wood062 ("wood": inside a trunk), Bark001 ("bark":
-boughs and trunks), a spun web drawn here (web_maps(), "web"; FEAT.453 step 7), granite (Granite005A's colour over Rock028's relief,
-RELIEF_FROM), marble (Marble012) and basalt (Rock035; FEAT.453 step 3), and limestone, chalk, sandstone, slate and obsidian (FEAT.453 step 4)
-taken from the store's ground pack (FROM_GROUND: its layered rock, Rock051, and its dark rock, Rock035, each turned to its rock's colour),
-packed as the land's mountain rock is (assets/mountain/README.md), into the store's mountain pack:
+"""Pack the cave shell's stone pictures into the mountain pack.
 
     <stone>_albedo_height.png   rgb the colour as authored (sRGB), a the displacement (its height); ice and hewn alone (RockMass.STONE_MAPS)
     <stone>_normals.png         rg the NormalGL's x and y (z rebuilt in the shader), b 128, a 255
@@ -15,6 +10,7 @@ packed as the land's mountain rock is (assets/mountain/README.md), into the stor
 The sources are the 1K-JPG downloads kept in keep/ (PROVENANCE.md beside them) and the store's ground pack; nothing is changed but the
 channels and, for the ground pack's slices, their colour and repeat (FROM_GROUND). A new slice also needs its count in the arrays' .import
 (slices/vertical) and its share in the shader's STONE_RELIEF and STONE_GRAIN (--measure).
+Granite is laid on a dark neutral grey and repeated twice; the ground stones take colour, repeats and contrast from their rows.
 
     python3 tools/pack_cave_stone.py [--src KEEP_FOLDER] [--out assets/mountain]
 """
@@ -32,7 +28,7 @@ STONES = {"ice": ("downloads/cc0-ice-hewn-2026-11-30", "ambientcg-Ice001", "Ice0
           "earth": ("downloads/cc0-cave-earth-2026-12-01", "ambientcg-Ground103", "Ground103"),
           "mud": ("downloads/cc0-cave-earth-2026-12-01", "ambientcg-Ground051", "Ground051"),
           "wood": ("downloads/cc0-cave-wood-2026-12-01", "ambientcg-Wood062", "Wood062"),
-          "bark": ("downloads/cc0-cave-wood-2026-12-01", "ambientcg-Bark001", "Bark001"),
+          "bark": ("downloads/made-woven-boughs-2026-12-24", "indemma-WovenBoughs", "WovenBoughs"),
           "granite": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Granite005A", "Granite005A"),
           "marble": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Marble012", "Marble012"),
           "basalt": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Rock035", "Rock035")}
@@ -42,6 +38,7 @@ FROM_GROUND = {"limestone": ("layered_rock", "b3ab98", 1, 0.8),
                "sandstone": ("layered_rock", "a57c55", 1, 0.9),
                "slate": ("layered_rock", "454a52", 2, 1.0),
                "obsidian": ("dark_rock", "151418", 1, 1.3)}
+STONE_TONE = {"granite": ("5a5b5e", 2, 1.0)}
 GROUND = ("ground_albedo_height.webp", "ground_normals.webp")
 
 
@@ -68,8 +65,9 @@ def maps(src, stone):
     r, g, b = colour.split()
     normal = Image.open(relief + "NormalGL.jpg").convert("RGB").resize(colour.size, Image.LANCZOS)
     nx, ny, _ = normal.split()
-    return (Image.merge("RGBA", (r, g, b, height)),
+    pair = (Image.merge("RGBA", (r, g, b, height)),
             Image.merge("RGBA", (nx, ny, Image.new("L", colour.size, 128), Image.new("L", colour.size, 255))))
+    return tone_maps(pair[0], pair[1], *STONE_TONE[stone]) if stone in STONE_TONE else pair
 
 
 def ground_folder():
@@ -77,8 +75,7 @@ def ground_folder():
 
 
 def ground_slice(name, layer):
-    """The ground pack's picture `name` cut to its layer `layer` (bake/shared/cover_codecs.py LAYERS), as an RGBA image: the layers stand in
-    the columns its .import says (slices/horizontal), row by row."""
+    """The ground pack's picture `name` cut to its layer `layer`, as an RGBA image."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from bake.shared import cover_codecs
     path = os.path.join(ground_folder(), name)
@@ -92,11 +89,15 @@ def ground_slice(name, layer):
 
 
 def ground_maps(stone):
-    """(albedo_height, normals) of a rock FROM_GROUND: the ground pack's layer, repeated `repeat` times across the slice (finer beds), its
-    light and dark about its mean kept at `contrast` and laid over the rock's colour, as RGBA images."""
-    import numpy as np
+    """(albedo_height, normals) of a rock FROM_GROUND."""
     layer, colour, repeat, contrast = FROM_GROUND[stone]
     albedo, normals = (ground_slice(name, layer) for name in GROUND)
+    return tone_maps(albedo, normals, colour, repeat, contrast)
+
+
+def tone_maps(albedo, normals, colour, repeat, contrast):
+    """Keep a picture's light and dark at `contrast`, laid over `colour`, repeated `repeat` times."""
+    import numpy as np
     if repeat > 1:
         albedo, normals = (tiled(image, repeat) for image in (albedo, normals))
     rgba = np.asarray(albedo, np.float64) / 255.0
@@ -123,8 +124,6 @@ def tiled(image, repeat):
     return out.resize((w, h), Image.LANCZOS)
 
 
-# Spider silk (FEAT.453 step 7, "web"): no CC0 set holds woven web, so it is drawn here, the same on every run: sheets of fine strands laid
-# over each other at many slants, grey to white, the gaps between them dark (the hollow behind), its height the strands' thickness.
 WEB_STRANDS = 700
 WEB_SEED = 453
 
@@ -146,16 +145,15 @@ def web_maps(size=SLICE):
     y, x = np.mgrid[0:size, 0:size].astype(np.float32)
     height = np.zeros((size, size), np.float32)
     for _ in range(WEB_STRANDS):
-        # a strand along any slant, its wave a whole number of times across the tile so that it wraps
         kx, ky = int(rng.integers(-9, 10)), int(rng.integers(-9, 10))
         if kx == 0 and ky == 0:
             continue
         phase = (kx * x + ky * y) / size + rng.uniform(0.0, 1.0)
         width = rng.uniform(0.0005, 0.002) * np.hypot(kx, ky)
         d = np.abs(phase - np.round(phase))
-        lit = rng.uniform(0.2, 1.0) * patches(rng, x, y, size, 4)     # a strand shows in stretches, not across the whole tile
+        lit = rng.uniform(0.2, 1.0) * patches(rng, x, y, size, 4)
         height = np.maximum(height, lit * np.clip(1.0 - d / width, 0.0, 1.0))
-    sheet = patches(rng, x, y, size, 3)    # where the silk lies thicker: a haze under the strands, in broad patches
+    sheet = patches(rng, x, y, size, 3)
     h = np.clip(height * (0.55 + 0.45 * sheet) + sheet * 0.16, 0.0, 1.0)
     grey = 0.04 + 0.72 * h ** 0.9
     colour = np.stack([grey * 0.96, grey * 0.97, grey], -1)
@@ -207,8 +205,7 @@ def pack(src, out):
 
 
 def measure(out):
-    """{stone: (relief, grain)} of the stacked albedo_height array: the land's rock's mean height step and light-and-dark spread over each
-    slice's own, at most 1 (cave_shell_top.gdshader STONE_RELIEF, STONE_GRAIN; FIX.777)."""
+    """{stone: (relief, grain)} of the stacked albedo_height array."""
     import numpy as np
     image = np.asarray(Image.open(os.path.join(out, "cave_stones_albedo_height.png")).convert("RGBA"), float) / 255.0
     rows = {}

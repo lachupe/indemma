@@ -6,6 +6,11 @@ const ROW: float = HudStyle.HIT
 const ROW_GAP: float = HudStyle.GAP_ROW
 const GROUP_GAP: float = HudStyle.GAP_GROUP
 const LEAST_WIDTH: float = 240.0
+const PROGRESS_HEIGHT: float = 4.0
+const PROGRESS_GAP: float = 4.0
+const XP_SHARE: float = 0.68
+const PURSE_COIN_PX: int = 10
+const PURSE_DOT_PAD: float = 4.0
 
 var system: SystemButtons
 var modes: ModeBadges
@@ -16,7 +21,13 @@ var letters: Control
 var notices: EffectNotices
 var rows := Control.new()
 var stat := StatPeek.new()
-var rule: Control = HudStyle.rule()
+var progress_row := Control.new()
+var xp_bar := XpBar.new()
+var tp_bar := XpBar.new()
+var purse_dot: Label = HudStyle.status_dot()
+var purse_money := MoneyView.new()
+var vitals: CharVitals
+var sheet: CharSheet
 var _top: float = 0.0
 var _rest_top: float = INF
 var _window_top: float = INF
@@ -27,8 +38,27 @@ func _init() -> void:
 	HeldNodes.own(self)
 	name = "StatusCorner"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rule.name = "FiguresRule"
-	rule.size_flags_horizontal = Control.SIZE_FILL
+	progress_row.name = "ProgressRow"
+	progress_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_bar.name = "XpBar"
+	xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	tp_bar.name = "TpBar"
+	tp_bar.ticks = 5
+	tp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	progress_row.add_child(xp_bar)
+	progress_row.add_child(tp_bar)
+	purse_dot.name = "PurseDot"
+	purse_dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	purse_dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	purse_money.name = "PurseMoney"
+	purse_money.font_px = HudStyle.TINY_SIZE
+	purse_money.coin_px = PURSE_COIN_PX
+	purse_money.alignment = BoxContainer.ALIGNMENT_END
+	purse_money.add_theme_constant_override("separation", 2)
+	HudStyle.on_theme(self, repaint)
+	repaint()
+	refresh_progress()
+	refresh_purse()
 	rows.name = "Rows"
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rows)
@@ -47,7 +77,7 @@ func hold(system_row: SystemButtons, mode_words: ModeBadges, figure_row: StatsBa
 	troubles = trouble_column
 	letters = mode_letters
 	notices = change_notices
-	for row: Control in [troubles, letters, selection, figures, rule, modes, notices, system]:
+	for row: Control in [troubles, letters, selection, figures, progress_row, modes, purse_dot, purse_money, notices, system]:
 		if row == letters and row.get_parent() != null:
 			continue
 		if row.get_parent() != null:
@@ -55,6 +85,54 @@ func hold(system_row: SystemButtons, mode_words: ModeBadges, figure_row: StatsBa
 		rows.add_child(row)
 	if selection != null and not selection.refreshed.is_connected(place_selection):
 		selection.refreshed.connect(place_selection)
+
+func bind(character_vitals: CharVitals, character_sheet: CharSheet) -> void:
+	if vitals != null:
+		if vitals.vitals_changed.is_connected(refresh_progress):
+			vitals.vitals_changed.disconnect(refresh_progress)
+		if vitals.status_changed.is_connected(refresh_progress):
+			vitals.status_changed.disconnect(refresh_progress)
+	if sheet != null and sheet.changed.is_connected(_on_sheet_changed):
+		sheet.changed.disconnect(_on_sheet_changed)
+	vitals = character_vitals
+	sheet = character_sheet
+	if vitals != null:
+		vitals.vitals_changed.connect(refresh_progress)
+		vitals.status_changed.connect(refresh_progress)
+	if sheet != null:
+		sheet.changed.connect(_on_sheet_changed)
+	refresh_progress()
+	refresh_purse()
+
+func repaint() -> void:
+	tp_bar.set_base_fill(HudStyle.ink(self, &"mana").lerp(HudStyle.ink(self, &"good"), 0.35))
+	purse_money.tone = HudStyle.ink(self, &"text")
+	refresh_purse()
+
+func _on_sheet_changed(_section: String) -> void:
+	refresh_purse()
+
+func refresh_progress() -> void:
+	if vitals == null:
+		xp_bar.set_progress(-1.0)
+		xp_bar.set_lacking_tp(false)
+		HudStyle.game_info(xp_bar, "Experience not reported yet")
+		tp_bar.set_progress(-1.0)
+		HudStyle.game_info(tp_bar, "Travel points not reported yet")
+		return
+	xp_bar.set_progress(vitals.xp_progress())
+	xp_bar.set_lacking_tp(vitals.lacks_tp())
+	HudStyle.game_info(xp_bar, vitals.describe_xp())
+	tp_bar.set_progress(vitals.tp_progress())
+	HudStyle.game_info(tp_bar, vitals.describe_tp())
+
+func refresh_purse() -> void:
+	if sheet != null:
+		purse_money.set_coins(sheet.value("gold"), sheet.value("silver"), sheet.value("copper"))
+	else:
+		purse_money.set_coins(null, null, null)
+	if _area.has_area() and modes != null and figures != null and system != null and selection != null:
+		place_rows(_area)
 
 func place_selection() -> void:
 	if selection == null or not selection.visible or not _area.has_area():
@@ -76,17 +154,31 @@ func place_rows(area: Rect2) -> void:
 		foot = system.position.y - GROUP_GAP
 		widest = maxf(widest, system_size.x)
 	var modes_width: float = modes.get_combined_minimum_size().x
-	set_row(modes, right, foot - ROW, modes_width, ROW)
+	var purse_width: float = purse_money.get_combined_minimum_size().x
+	var dot_width: float = purse_dot.get_combined_minimum_size().x + PURSE_DOT_PAD * 2.0
+	purse_money.visible = modes.visible
+	purse_dot.visible = modes.visible
+	var bottom_width: float = modes_width + dot_width + purse_width if modes.visible else 0.0
+	set_row(purse_money, right, foot - ROW, purse_width, ROW)
+	set_row(purse_dot, right - purse_width, foot - ROW, dot_width, ROW)
+	set_row(modes, right - purse_width - dot_width, foot - ROW, modes_width, ROW)
 	if modes.visible:
 		foot = modes.position.y
-		widest = maxf(widest, modes_width)
+		widest = maxf(widest, bottom_width)
 	figures.fit(width)
 	var figures_width: float = figures.get_combined_minimum_size().x
-	rule.visible = modes.visible and figures.visible
-	if rule.visible:
-		var rule_width: float = maxf(modes_width, figures_width)
-		set_row(rule, right, foot - ROW_GAP - 1.0, rule_width, 1.0)
-		foot = rule.position.y - ROW_GAP
+	progress_row.visible = modes.visible and figures.visible
+	if progress_row.visible:
+		var progress_width: float = maxf(bottom_width, figures_width)
+		set_row(progress_row, right, foot - ROW_GAP - PROGRESS_HEIGHT, progress_width, PROGRESS_HEIGHT)
+		var usable: float = maxf(progress_width - PROGRESS_GAP, 0.0)
+		var xp_width: float = roundf(usable * XP_SHARE)
+		var tp_width: float = maxf(usable - xp_width, 0.0)
+		xp_bar.position = Vector2.ZERO
+		xp_bar.size = Vector2(xp_width, PROGRESS_HEIGHT)
+		tp_bar.position = Vector2(xp_width + PROGRESS_GAP, 0.0)
+		tp_bar.size = Vector2(tp_width, PROGRESS_HEIGHT)
+		foot = progress_row.position.y - ROW_GAP
 	elif modes.visible:
 		foot -= ROW_GAP
 	set_row(figures, right, foot - ROW, figures_width, ROW)
@@ -98,8 +190,8 @@ func place_rows(area: Rect2) -> void:
 		var selection_width: float = selection.wanted_width(width)
 		set_row(selection, right, foot - selection_height, selection_width, selection_height)
 	_rest_top = INF
-	for row: Control in [system, modes, rule, figures, selection]:
-		if row.visible:
+	for row: Control in [system, modes, purse_dot, purse_money, progress_row, figures, selection]:
+		if row != null and row.visible:
 			_rest_top = minf(_rest_top, row.position.y)
 	_window_top = _rest_top if selection.held_back or is_inf(_rest_top) else roundf(foot - selection_height)
 	_left = right - widest
@@ -173,7 +265,7 @@ func figures_rect() -> Rect2:
 	if stat.is_visible_in_tree():
 		return stat.get_global_rect()
 	var words := Rect2()
-	var drawn: Array[Control] = [modes, figures]
+	var drawn: Array[Control] = [modes, purse_dot, purse_money, progress_row, figures]
 	if letters != null and letters.get_parent() == rows:
 		drawn.append(letters)
 	for row: Control in drawn:

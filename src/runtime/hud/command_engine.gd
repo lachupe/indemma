@@ -80,7 +80,7 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unbind": "#unbind [-char] [context:]input",
 	"list": "#list [-char] name=option, option ...: the options a key's #cycle NAME steps through (view, mood, cast,"
 		+ " alert belong to their settings) · #list lists them",
-	"button": "#button [-char] [-icon NAME] label=command: a button, moved onto the action bar's free cells once (-icon none: no icon) · #button |name: a section · #button lists them",
+	"button": "#button [-char] [-slot N] [-icon NAME] label=command: a button, moved onto the action bar once (-slot N: into slot N; -icon none: no icon) · #button |name: a section · #button lists them",
 	"unbutton": "#unbutton [-char] label",
 	"print": "#print TEXT: a line for the player alone, its variables filled in (#print --[ Cloak: $cloak); never sent",
 	"action": "#action [-char] [>label] PATTERN={COMMANDS}: run COMMANDS when a line of MUME's matches"
@@ -347,7 +347,7 @@ func effective_buttons() -> Array[Array]:
 		var owner: String = layer.under if not layer.under.is_empty() else layer.name
 		var group: Dictionary = groups[0] if owner == character.name and not character.character.is_empty() else groups[1] if owner == core.name else groups[2]
 		for label: String in layer.buttons:
-			group[label] = [label, layer.buttons[label], layer.name, layer.button_icons.get(label, "")]
+			group[label] = [label, layer.buttons[label], layer.name, layer.button_icons.get(label, ""), layer.button_slots.get(label, 0)]
 	var out: Array[Array] = []
 	for group: Dictionary in groups:
 		for label: String in group:
@@ -1183,10 +1183,13 @@ func _button(args: String) -> void:
 	if _stopped:
 		return
 	var layer: InputProfile = picked[0]
-	# An icon before the label (`-icon flee`); none given keeps the button's, "none" takes it away.
-	var split: Array[String] = InputProfile.split_icon(picked[1])
-	var icon: String = split[0]
-	var parts: Array[String] = split_assignment(split[1])
+	var split: Array = InputProfile.split_button_options(picked[1])
+	if not str(split[3]).is_empty():
+		_fail(str(split[3]))
+		return
+	var icon: String = str(split[0])
+	var slot: int = int(split[1])
+	var parts: Array[String] = split_assignment(str(split[2]))
 	if parts[0].is_empty():
 		var lines: PackedStringArray = []
 		for button: Array in effective_buttons():
@@ -1205,6 +1208,10 @@ func _button(args: String) -> void:
 		layer.button_icons.erase(parts[0])
 	elif not icon.is_empty():
 		layer.button_icons[parts[0]] = icon
+	if InputProfile.is_section(parts[0]):
+		layer.button_slots.erase(parts[0])
+	elif slot > 0:
+		layer.button_slots[parts[0]] = slot
 	hold(layer, "button|" + parts[0], parts[1])
 	said.emit("Button %s=%s (%s%s)." % [parts[0], parts[1], layer.name,
 		", icon " + layer.button_icons[parts[0]] if layer.button_icons.has(parts[0]) else ""], false)

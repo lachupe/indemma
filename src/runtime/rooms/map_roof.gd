@@ -232,6 +232,7 @@ const SIDE_ENDS: Array[Vector2i] = [Vector2i(3, 1), Vector2i(0, 2), Vector2i(3, 
 func settle_eaves(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if catalogue == null or covering == "turf":
 		return
+	var settled: Dictionary[Vector3i, Array] = {}
 	for i: int in range(mini(cells.size(), rooms.size())):
 		var room: String = rooms[i]
 		if not catalogue.room_table.has(room):
@@ -240,7 +241,14 @@ func settle_eaves(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var reach: Array = (_eaves[cell] as Array).duplicate()
 		if framed and overlay != null and catalogue.layout.realised(room):
 			reach = drawn_eaves(catalogue, room, cell, _present)
-		_eaves[cell] = shut_over(catalogue, room, cell, reach)
+		reach = shut_over(catalogue, room, cell, reach)
+		if settled.has(cell):
+			var held := settled[cell]
+			for side: int in range(4):
+				reach[side] = bool(reach[side]) and bool(held[side])
+		settled[cell] = reach
+	for cell: Vector3i in settled:
+		_eaves[cell] = settled[cell]
 
 func shut_over(catalogue: MapCatalogue, room: String, cell: Vector3i, reach: Array) -> Array:
 	var depth: float = EAVE * catalogue.layout.scale_of(room) / Grid.SIZE
@@ -319,7 +327,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 			var box := AABB(Vector3(rect.position.x, level, rect.position.y), Vector3(rect.size.x, Smial.TOP_HEIGHT, rect.size.y))
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		return
-	var normal: Vector3 = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][int(door_side[1])]
+	var normal: Vector3 = front_normal(int(door_side[1]))
 	var door_at: Vector3 = offset((door_side[0] as Vector3i) - anchor) + normal * (Grid.SIZE / 2.0 + Smial.FACE_OUT)
 	door_at.y = 0.0
 	_front_at = door_at
@@ -341,6 +349,8 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 	if model_over and (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
 		adopt_door(catalogue, door_side)
 		adopt_ways(catalogue, covered, anchor)
+		return
+	if not named_model.is_empty():
 		return
 	for part: Array in Smial.build(specs, door_at, normal, shown, anchor_id, level):
 		var material: Material = part[1]
@@ -459,10 +469,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			low = HouseKitCrown.plan_box(plan).position
 			high = HouseKitCrown.plan_box(plan).end
 		else:
-			var bounds := AABB()
-			for part: Array in parts:
-				var box: AABB = (part[1] as Transform3D) * (part[0] as Mesh).get_aabb()
-				bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
+			var bounds: AABB = bounds_of(parts)
 			low = bounds.position
 			high = bounds.end
 		var size: Vector3 = high - low
@@ -477,15 +484,14 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y) if named_model.is_empty() else SmialModel.named_fit(drawn_across, drawn_deep, size)
 		if named_model.is_empty() and scale < maxf(wide, long) * SmialModel.HOUSE_COVER:
 			continue
-		var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
-		var middle := Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)
-		var seat := Transform3D(turn.scaled(Vector3.ONE * scale), Vector3(area.get_center().x, level, area.get_center().y)
-			- turn * (middle * scale))
+		var foot: float = level - (SmialModel.floor_sink(named_model, scale) if keeps_inside else 0.0)
+		var seat: Transform3D = model_seat(normal, Vector3(area.get_center().x, foot, area.get_center().y), low, high, scale)
 		turf_extent = AABB()
 		for part: Array in parts:
 			add_mesh(part[0], both_faces(part[2] as Material), TURF_MODEL)
 			var view: MeshInstance3D = pieces.back()
 			view.transform = seat * (part[1] as Transform3D)
+			view.set_meta(MODEL_FOOT, foot)
 			if part.size() > 3 and not str(part[3]).is_empty():
 				view.set_meta(HouseDoor.LEAF, str(part[3]))
 			if part.size() > 5:
@@ -581,6 +587,7 @@ func drop_piece(piece: MeshInstance3D) -> void:
 		labels.remove_at(at)
 
 const TURF_MODEL: String = "TurfModel"
+const MODEL_FOOT: String = "model_foot"
 
 var named_model: String = ""
 var house: Dictionary = {}
@@ -618,11 +625,29 @@ func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 				for target: String in catalogue.room_table.leads(room, way):
 					if not target in rooms:
 						return []
+	return guessed_front(covered, present)
+
+static func guessed_front(covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array:
 	for cell: Vector3i in covered:
 		for side: int in [3, 2, 0, 1]:
 			if not present.has(cell + Grid.OFFSETS[side]):
 				return [cell, side]
 	return [covered[0], 3]
+
+static func front_normal(side: int) -> Vector3:
+	return [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][side]
+
+static func bounds_of(parts: Array[Array]) -> AABB:
+	var bounds := AABB()
+	for part: Array in parts:
+		var box: AABB = (part[1] as Transform3D) * (part[0] as Mesh).get_aabb()
+		bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
+	return bounds
+
+static func model_seat(normal: Vector3, centre: Vector3, low: Vector3, high: Vector3, scale: float) -> Transform3D:
+	var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
+	var middle := Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)
+	return Transform3D(turn.scaled(Vector3.ONE * scale), centre - turn * (middle * scale))
 
 func refresh_extent() -> void:
 	if covering == "turf" and not turf_extent.size.is_zero_approx():
@@ -1465,26 +1490,38 @@ func both_faces(material: Material) -> Material:
 	var shaded := material as ShaderMaterial
 	return Palette.both(shaded) if keeps_inside and Palette.opens(shaded) else material
 
-func seen_through(material: Material) -> Material:
+func seen_through(material: Material, plate_top: float) -> Material:
 	var shaded := material as ShaderMaterial
-	return Palette.opened(shaded) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
+	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
+
+var _worn_top: float = SightCone.NO_PLATE
+
+func plate_top() -> float:
+	if is_inside_tree():
+		for piece: MeshInstance3D in pieces:
+			if piece.has_meta(MODEL_FOOT):
+				var foot: float = piece.get_meta(MODEL_FOOT)
+				return SightCone.plate_step((global_transform * Vector3(0.0, foot + SightCone.PLATE, 0.0)).y)
+	return SightCone.NO_PLATE
 
 func set_faded(value: bool) -> void:
-	if value == faded:
+	var top: float = plate_top() if value else SightCone.NO_PLATE
+	if value == faded and top == _worn_top:
 		return
 	faded = value
+	_worn_top = top
 	show_windows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
 			piece.set_instance_shader_parameter("house_cutaway", value)
 			continue
-		piece.material_override = seen_through(material) if value else material
+		piece.material_override = seen_through(material, top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE) if value else material
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
 				var own: Material = stack.get_meta("opaque_material") as Material
-				stack.material_override = seen_through(own) if value else own
+				stack.material_override = seen_through(own, SightCone.NO_PLATE) if value else own
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

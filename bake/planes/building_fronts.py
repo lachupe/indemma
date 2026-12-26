@@ -681,12 +681,11 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         row.update(width=round(w, 2), depth=round(d, 2), moved="%s: %s" % (NO_SPOT, outside), outside=outside, unlaid=outside)
         if at0:
             row["along"] = round(at0, 2)
-        if wet is not None and wet.any():
+        back = before_face(hd, out, along, floor, w, d, at0, core, over)
+        if back is not None:
+            row.update(inside=True, back=back, moved="%s: %s; inside before the face beyond the line" % (NO_SPOT, outside))
+        if ground_of(hd, wet, out, along, floor, row):
             row["on_water"] = True
-        else:
-            back = before_face(hd, out, along, floor, w, d, at0, core, over)
-            if back is not None:
-                row.update(inside=True, back=back, moved="%s: %s; inside before the face beyond the line" % (NO_SPOT, outside))
         return None, row, None
     row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     return None, row, None
@@ -714,9 +713,12 @@ def from_water(m, row, hd, out, along, floor, held, width, depth, at):
     return new.astype(np.float32), row, high
 
 
-def face_rise(hd, box, floor):
-    """How far the land under the mask `box` rises over `floor` at the most (0 where it does not, or the box is empty). Pure."""
-    return max(float(hd[box].max()) - floor, 0.0) if box.any() else 0.0
+def face_rise(hd, out, along, floor, width, depth):
+    box = (out >= 0.0) & (out <= depth) & (np.abs(along) <= width / 2.0)
+    _, high = box_heights(hd, out, along, depth, width, np.linspace(0.1, 0.9, 5))
+    if box.any():
+        high = max(high, float(hd[box].max()))
+    return max(high - floor, 0.0)
 
 
 def before_face(hd, out, along, floor, width, depth, at, core, over=None):
@@ -725,7 +727,7 @@ def before_face(hd, out, along, floor, width, depth, at, core, over=None):
     row `inside`) of the nearest spot inside its room, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
     at FACE_KEEP or under -- its box clear of the room's walkable core and of another house (`over`); None where no such spot is. Pure."""
     across = np.abs(along - at) <= width / 2.0
-    if face_rise(hd, (out >= 0.0) & (out <= depth) & across, floor) <= FACE_KEEP:
+    if face_rise(hd, out, along - at, floor, width, depth) <= FACE_KEEP:
         return None
     reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
     best, least = None, np.inf
@@ -733,7 +735,7 @@ def before_face(hd, out, along, floor, width, depth, at, core, over=None):
     while back + depth + CORE_CLEAR <= reach + 1e-9:
         box = (out >= -depth - back) & (out <= -back) & across
         if not (core is not None and (box & core).any()) and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})):
-            rise = face_rise(hd, box, floor)
+            rise = face_rise(hd, -out - back, along - at, floor, width, depth)
             if rise < least:
                 best, least = round(back, 2), rise
             if rise <= FACE_KEEP:
@@ -851,22 +853,28 @@ def box_air(land, out, along, floor, depth, width):
     `depth` out (the one seat there is, ADR 0163), `width` across its middle, `land` read
     at each sample on the triangles of the fine points round it, the worse of the two ways a quad may be cut (the checkerboard's parity is the
     window's, not known here). The window's axes lie on the grid: `out` and `along` are linear in the points' rows and columns. Pure."""
+    low, _ = box_heights(land, out, along, depth, width, np.linspace(0.0, 1.0, 5))
+    return max(floor - low, 0.0)
+
+
+def box_heights(land, out, along, depth, width, shares):
     a = np.array([[out[0, 0], out[0, 1] - out[0, 0], out[1, 0] - out[0, 0]], [along[0, 0], along[0, 1] - along[0, 0], along[1, 0] - along[0, 0]]], np.float64)
     ux = np.array([[a[0, 1], a[0, 2]], [a[1, 1], a[1, 2]]])
     inv = np.linalg.inv(ux)
-    low = np.inf
-    for o in np.linspace(0.0, depth, 5):
-        for al in np.linspace(-width / 2.0, width / 2.0, 5):
+    low, high = np.inf, -np.inf
+    for o in shares * depth:
+        for al in (shares - 0.5) * width:
             col, row = inv @ np.array([o - a[0, 0], al - a[1, 0]])
             i0, j0 = int(np.floor(col + 1e-9)), int(np.floor(row + 1e-9))
             if i0 < 0 or j0 < 0 or i0 + 1 >= land.shape[1] or j0 + 1 >= land.shape[0]:
-                return np.inf
+                return -np.inf, np.inf
             x, y = col - i0, row - j0
             h00, h10, h01, h11 = land[j0, i0], land[j0, i0 + 1], land[j0 + 1, i0], land[j0 + 1, i0 + 1]
             even = h00 + x * (h10 - h00) + y * (h11 - h10) if x >= y else h00 + y * (h01 - h00) + x * (h11 - h01)
             odd = h00 + x * (h10 - h00) + y * (h01 - h00) if x + y <= 1.0 else h11 + (1.0 - x) * (h01 - h11) + (1.0 - y) * (h10 - h11)
             low = min(low, float(even), float(odd))
-    return max(floor - low, 0.0)
+            high = max(high, float(even), float(odd))
+    return low, high
 
 
 def box_wet(water, out, along, depth, width, origin):
@@ -1203,7 +1211,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     if people is None:
         raise ValueError("building fronts: no people (the people step's file, the bake's --people)")
     from bake.planes import mouth_land as ml
-    from bake.planes import entrance_fronts
+    from bake.planes import entrance_fronts, small_seats
     culture = functools.partial(people_of_front, people)
     frames = world.parsed("edges.json.gz").get("frames") if world.exists("edges.json.gz") else {}
     storeys = entrance_fronts.levels(frames)
@@ -1260,8 +1268,14 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     houses = house_faults.house_rects((surface.get("house_pads") or {}).get("list") or (), built)
     rows = lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites, front_doors, desolation.states(desolation.record()[0]),
                    class_wet(classes, fine.shape), water.get("decks") or {}, houses, people, aloft_fronts.frames(heights.get("fixed")))
+    for r in rows:
+        for j, a, b in r.get("footprint") or ():
+            held[j, a:b] = True
+    markers = small_seats.lay(edges, plates, fine, box, wet, cores, corridors, held)
     rows, unseated = entrance_fronts.split_unseated(rows)
     doc = write(world.load(ml.SEATS), rows)
+    doc["markers"] = markers
+    doc["laid"] = dict(sorted({**doc["laid"], **{k: r.pop("laid") for k, r in markers.items() if r.get("laid")}}.items()))
     doc["entrances"] = entrance_fronts.table(edges)
     doc["entrance_unseated"] = unseated
     world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
