@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause (study of 2026-12-26)
+
+src/runtime local_space_root.gd unstretch_by() undoes the room's stretch for props, mobs and posts, not for way leaves: 66 leaves are narrowed and 34 widened in 85 rooms. More rooms get their real size in FEAT.776. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
