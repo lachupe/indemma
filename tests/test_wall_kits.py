@@ -33,6 +33,15 @@ class TheKitTable(unittest.TestCase):
         for look in wall_kits.table()["look_leaves"]:
             self.assertIsNotNone(wall_kits.leaf_from(wall_kits.look_row(look)), look)
 
+    def test_every_plain_leaf_entry_has_a_file_size_and_measured_outline(self):
+        from bake.edges import doorway_openings, way_opening
+        leaves = doorway_openings.leaves()
+        self.assertTrue(wall_kits.plain_leaves())
+        for entry in wall_kits.plain_leaves():
+            own = wall_kits.leaf_from(entry)
+            self.assertIsNotNone(own, entry)
+            self.assertIn(way_opening.model_name(own), leaves, entry)
+
     def test_a_finish_is_a_colour_no_brighter_than_the_model_and_only_a_leaf_made_for_a_gate_lists_one(self):
         for kit, row in wall_kits.kits().items():
             for leaf in [row.get("own_leaf") or {}, *row.get("named_leaves", [])]:

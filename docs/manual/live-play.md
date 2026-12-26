@@ -37,7 +37,7 @@ tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
 - `do` runs its commands in order and stops at the first that fails (exit 1). `tools/play_server.py --help` lists them.
 - A session waits for a Godot slot like any other run; `status` shows the wait and `ready` waits it out. While the machine
   is held for a package until it lands (`tools/machine_lease.py show`) its client ends at once with 75. A session ends by itself
-  after 30 minutes without a command, and its client after 15 minutes of running.
+  after 30 minutes without a command, and its client after 15 minutes from `ready` (slot wait and world load do not count against it).
 - `expect PATTERN` hears what MUME sent since the last command that did something; `expect from=core PATTERN` hears the core.
 - `is`, `isnt`, `has` and `above` check a value of the state (`is 5s room.id 3926`) and wait for it as long as told.
 - `connect` opens the link again where it was closed: MUME hangs up on a login that waits, after half a minute to five minutes.
@@ -51,7 +51,8 @@ tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
   `read [WINDOW]` gives an open window's words, `reads [5s] WINDOW WORDS` waits for them.
 - The stand-in knows moving, doors, looking, a few items, positions, rent and quit. It is no proof of what MUME itself says:
   copy a new line from a recording before teaching it one.
-- `--pictures` draws on the GPU and counts as a capture (CAPTURES).
+- `--pictures` draws on the GPU and counts as a capture (CAPTURES). With `check NAME --pictures`, a shot (`<NN>-<step>.png` in
+  `shots/`) is saved after each passing step that does not already run `shot`.
 
 ## A small test: define, plan, run
 

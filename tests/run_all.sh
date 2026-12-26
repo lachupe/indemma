@@ -121,7 +121,7 @@ if [[ "${TEST_RECORD:-0}" == 1 ]] && (( cache == 1 )); then
   if command -v strace > /dev/null; then
     record=2 deps_dir="$out/deps"
   else
-    echo "run_all.sh: no strace here, so nothing says what a test reads: a pass is held only on the identical tree"
+    echo "run_all.sh: no strace here, so nothing says what a test reads: a Godot pass is held only on the identical tree, and Python modules run again"
   fi
 fi
 (( record )) && mkdir -p "$deps_dir"
@@ -139,7 +139,6 @@ if (( cache >= 0 )) && python3 tools/test_cache.py lookup "--map=$map" "${within
       [[ -n "${hits[$name]:-}" ]] || left+=("$name")
     done
     names=("${left[@]}")
-    grep -q '^python_unittests ' "$out/cache-hits.txt" && python=0
   fi
 else
   (( cache < 0 )) || echo "run_all.sh: the result cache could not be read ($out/cache.log); running everything" >&2
@@ -177,7 +176,7 @@ one() {
       *) extra+=("$word") ;;
     esac
   done
-  local trace=() budget=() retried=""
+  local trace=() budget=() retried="" skipped=0
   [[ "$(tier_of "$1")" == map ]] && budget=("INDEMMA_ROOM_BUDGET_GB=${INDEMMA_ROOM_BUDGET_GB:-$TEST_ROOM_BUDGET_GB}")
   if (( record == 1 )) || grep -qxF -- "$1" "$out/traced.txt"; then
     trace=("INDEMMA_ENGINE_WRAP=strace -f --seccomp-bpf -q -y --kill-on-exit -e trace=%file,fchdir,connect,sendto -e signal=none -o $out/$1.strace")
@@ -203,6 +202,7 @@ one() {
       retried=$code
       trace=()
     done
+    grep -q "^test_support: SKIPPED " "$log" && skipped=1
     if [[ -f "$out/$1.started" ]]; then
       at=$(cat "$out/$1.started")
       rm -f "$out/$1.started"
@@ -237,7 +237,9 @@ one() {
   local mark="" counts objects limit unpaired
   (( code == 124 || code == 137 )) && mark=" TIMEOUT"
   (( code == 141 )) && mark=" RUNAWAY"
-  if [[ -n "$retried" ]] && (( code == 0 )); then
+  if (( skipped && code == 0 )); then
+    mark=" SKIPPED"
+  elif [[ -n "$retried" ]] && (( code == 0 )); then
     mark+=" TRACED-RED=$retried"
     echo "run_all.sh: NOTE: $1 failed under strace (exit $retried) and passed without it; the pass is not held ($out/$1.traced.log)" >> "$out/notes.txt"
   fi
@@ -416,7 +418,12 @@ if (( python )); then
     tools/py_tests.sh "$out/python" "${selected[@]}" > "$out/python/runner.log" 2>&1; code=$?
     cp "$out/python/python.log" "$out/python_unittests.log" 2>/dev/null
     cat "$out/python/runner.log" >> "$out/python_unittests.log" 2>/dev/null
-    echo "python_unittests $code $(( $(date +%s) - started ))s$( (( code != 75 )) || echo ' NOSLOT')" >> "$out/results.txt" ) &
+    mark=""
+    (( code != 75 )) || mark=" NOSLOT"
+    if (( code == 0 )) && [[ -s "$out/python/skipped.txt" ]] && ! grep -vxF -f "$out/python/skipped.txt" <(printf '%s\n' "${selected[@]}") > /dev/null; then
+      mark=" SKIPPED"
+    fi
+    echo "python_unittests $code $(( $(date +%s) - started ))s$mark" >> "$out/results.txt" ) &
   python_pid=$!
 fi
 schedule_bad=0
@@ -457,7 +464,8 @@ if (( ! incomplete && ! cold && record != 1 )) && [[ -n "$(git rev-parse --git-c
 fi
 failed=$(awk '$2 != 0 && $4 != "NOSLOT"' "$out/results.txt")
 noslot=$(awk '$4 == "NOSLOT"' "$out/results.txt")
-passed=$(awk '$2 == 0' "$out/results.txt" | wc -l)
+skipped=$(awk '$4 == "SKIPPED"' "$out/results.txt" | wc -l)
+passed=$(awk '$2 == 0 && $4 != "SKIPPED"' "$out/results.txt" | wc -l)
 if (( ! incomplete )) && [[ -f "$out/cache-keys.txt" ]]; then
   seal=()
   (( record )) && seal=("--seal-from=$deps_dir")
@@ -465,13 +473,13 @@ if (( ! incomplete )) && [[ -f "$out/cache-keys.txt" ]]; then
     || echo "run_all.sh: the results could not be stored in the cache ($out/cache.log)" >&2
 fi
 if [[ -s "$out/cache-hits.txt" ]] && (( cache == 1 )); then awk '{ print $1, "held from " substr($3, 12, 5) }' "$out/cache-hits.txt"; fi > "$out/parts.txt"
-awk '$4 != "CACHED" && $1 != "python_unittests" { print $1, "asked" ($4 == "NOSLOT" ? " (no slot)" : "") }' "$out/results.txt" >> "$out/parts.txt"
+awk '$4 != "CACHED" && $1 != "python_unittests" { print $1, "asked" ($4 == "NOSLOT" ? " (no slot)" : $4 == "SKIPPED" ? " (skipped)" : "") }' "$out/results.txt" >> "$out/parts.txt"
 [[ ! -f "$out/not-compiled.txt" ]] || awk '{ print $1, "not run (the scripts do not compile)" }' "$out/not-compiled.txt" >> "$out/parts.txt"
 sort "$out/parts.txt" | sed 's/^/part: /'
 [[ ! -f "$out/notes.txt" ]] || cat "$out/notes.txt"
 waited=$(awk '{ s += $2 } END { print s + 0 }' "$out/waits.txt")
 wall=$(( $(date +%s) - run_began ))
-summary_line="$passed of $total passed in $wall s ($cached of them CACHED, not run; waited for slots: $waited s, summed over the tests); logs in $out"
+summary_line="$passed of $total passed in $wall s ($cached of them CACHED, not run; $skipped skipped; waited for slots: $waited s, summed over the tests); logs in $out"
 echo "$summary_line"
 python3 tools/gate_json.py summary "$out" --total="$total" --cached="$cached" --wall="$wall" --waited="$waited" \
   --incomplete="$incomplete" "--line=$summary_line" 2>> "$out/cache.log" || true
@@ -479,9 +487,9 @@ common="$(git rev-parse --git-common-dir 2>/dev/null)"
 if [[ -n "$common" ]]; then
   tree=clean
   [[ -z "$(git status --porcelain --untracked-files=no 2>/dev/null | head -n 1)" ]] || tree=dirty
-  printf '%(%Y-%m-%dT%H:%M:%S)T wt=%s sha=%s tree=%s tier=%s jobs=%s wall=%s waited=%s passed=%s cached=%s failed=%s noslot=%s incomplete=%s tests=%s\n' \
+  printf '%(%Y-%m-%dT%H:%M:%S)T wt=%s sha=%s tree=%s tier=%s jobs=%s wall=%s waited=%s passed=%s cached=%s skipped=%s failed=%s noslot=%s incomplete=%s tests=%s\n' \
     "$run_began" "$PWD" "$(git rev-parse --short HEAD 2>/dev/null || echo -)" "$tree" "${tier:--}" "$jobs" "$wall" "$waited" \
-    "$passed" "$cached" "$(grep -c . <<< "$failed")" "$(grep -c . <<< "$noslot")" "$incomplete" "$(IFS=,; echo "${wanted[*]}")" >> "$common/test-runs.log"
+    "$passed" "$cached" "$skipped" "$(grep -c . <<< "$failed")" "$(grep -c . <<< "$noslot")" "$incomplete" "$(IFS=,; echo "${wanted[*]}")" >> "$common/test-runs.log"
 fi
 not_cold=0
 if (( cold )); then

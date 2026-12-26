@@ -160,7 +160,9 @@
    "source_file": {"path": "props-orc/stool/model.glb", "name": "model.glb", "md5": "d2ac54024f81d810a273092a89a5dbb0", "time": "2026-10-09T00:36:44Z", "bytes": 2426444},
    "tris": 1400,
    "metallic": 0
-  }
+  },
+  "16": {"target": [{"kit": "the supports table of data/props/wall_kits.json: the framed openings of orcish caves (FEAT.754)"}], "name": "Cave_Support_Post", "piece": "support_post", "what": "a charred bark log post with iron bands, a rope and a jawbone: a side of the support in an orc cave opening", "source_file": {"path": "orc-support-post-1225/model.glb", "name": "model.glb", "md5": "91c98fe9cd81159ff850f54ed68fedff", "time": "2026-12-25T16:28:46Z", "bytes": 5405752}, "tris": 3000, "metallic": 0},
+  "17": {"target": [{"kit": "the supports table of data/props/wall_kits.json: the framed openings of orcish caves (FEAT.754)"}], "name": "Cave_Support_Beam", "piece": "support_beam", "what": "a charred log beam with a horned skull, ropes, iron wedges and short chains: the top of the support in an orc cave opening", "source_file": {"path": "orc-support-beam-1225/model.glb", "name": "model.glb", "md5": "0718eaa98aa2ba4f7f2f5b0d5e8f8136", "time": "2026-12-25T16:29:37Z", "bytes": 6439716}, "tris": 3000, "metallic": 0}
  },
  "assign": {}
 }

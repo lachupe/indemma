@@ -10,7 +10,7 @@ from bake.tiles.pack import TILE
 
 DEPTH_STEPS, FLOOR_STEPS = 8.0, 64.0
 SCALE_STEPS = 128.0
-LAYER_BYTES = 3 + len(tone.OVERLAYS)
+LAYER_BYTES = 4 + len(tone.OVERLAYS)
 FLOOR_BATCHES = (0, 5)
 BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "lid": 4, "bed": 5}
 MATERIALS = ["cave|floor", "cave|walls", "cave|top", "cave|high", "cave|dark", "cave|bed"]

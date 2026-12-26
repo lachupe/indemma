@@ -107,7 +107,7 @@ var status: Dictionary = {}
 var problems: PackedStringArray = []
 ## The windows open now: {item, trigger, command, before, lines, left}.
 var windows: Array[Dictionary] = []
-var mark := Button.new()
+var mark := MarkButton.new(&"record")
 var mark_layer := CanvasLayer.new()
 
 var _backlog: Array[String] = []
@@ -160,10 +160,6 @@ func _ready() -> void:
 	mark_layer.name = "CaptureMark"
 	mark_layer.layer = 2
 	add_child(mark_layer)
-	# HUD v1 round 4 (the user, 2026-10-11: "I just need a way to quickly disable capture (clicking on capture
-	# above)"): the mark is a button, a click toggles capture as Settings › Data and logs › Capture does (toggle(), kept in the profile),
-	# and it shows the state: "● capture" red while on, "○ capture off" dim while off.
-	HudStyle.bare_button(mark, ON_WORDS, HudStyle.TINY_SIZE)
 	mark.name = "CaptureMark"
 	mark.pressed.connect(toggle)
 	mark.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 2)
@@ -311,22 +307,14 @@ func follow_profile(profile: Dictionary) -> void:
 func mark_wanted() -> bool:
 	return ctx != null and ctx.ui.hud != null and ctx.ui.hud.menu.registry.developer
 
-const ON_WORDS: String = "● capture"
-const OFF_WORDS: String = "○ capture off"
-## The mark's tooltip, which says what it is and what a click does (FEAT.463; the user, 2026-12-02: "recording sounds
-## alarming. capture (with a tooltip!) seems ok").
 const ON_TIP: String = ("Developer capture: MUME's text is saved to a file on this computer for debugging; " +
 	"nothing is sent anywhere. Click to stop.")
 const OFF_TIP: String = ("Developer capture is off. Click to start: MUME's text is then saved to a file on this computer " +
 	"for debugging; nothing is sent anywhere.")
 
-## The mark's words, tooltip and colour for the state.
 func look_mark() -> void:
-	mark.text = ON_WORDS if enabled else OFF_WORDS
 	mark.tooltip_text = ON_TIP if enabled else OFF_TIP
-	var colour: Color = Color(0.86, 0.42, 0.36, 0.85) if enabled else Color(HudStyle.ink(null, &"text_dim"), 0.7)
-	for which: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		mark.add_theme_color_override(which, colour)
+	mark.look(&"danger" if enabled else &"text_dim", enabled)
 
 func say(text: String) -> void:
 	if ctx != null and ctx.ui.hud != null and ctx.ui.hud.console != null:

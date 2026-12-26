@@ -116,16 +116,16 @@ func run() -> void:
 	check(legend_lines(overlay) == before and not other.dim, "clearing the filter brings everything back")
 
 	var f9: KeymapOverlay.Cap = cap_of(overlay, "F9")
-	check(not f9.bound and f9.held and f9.short.is_empty(), "F9 alone is free as shipped; with a modifier it is not, and says no command: '%s'" % f9.short)
+	check(f9.bound and f9.short == "#9", "F9 ships bound to slot 9: '%s'" % f9.short)
 	var one: KeymapOverlay.Cap = cap_of(overlay, "1")
 	check(not one.bound and one.held and one.short.is_empty(), "Alt+1 does not make 1 look bound: '%s'" % one.short)
 	var later := InputProfile.new()
 	later.name = "core"
-	later.bindings["play|F9"] = "#slot 9"
+	later.bindings["play|1"] = "#slot 9"
 	later.bindings["play|F1"] = ""
 	bindings.lay_one(later)
 	await settle(2)
-	check(f9.bound and f9.short == "#9", "a key bound while the window is open shows at once: '%s'" % f9.short)
+	check(one.bound and one.short == "#9", "a key bound while the window is open shows at once: '%s'" % one.short)
 	check(not cap_of(overlay, "F1").bound, "and one unbound goes dark")
 
 	var asked: Array = [0]
