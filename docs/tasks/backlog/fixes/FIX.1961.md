@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1540"]
-owner: "unassigned"
+owner: "hud-keymap"
 request_id: "4317e8109c829cfd7e25f912280c0309"
 requested_at: "2026-12-26T11:37:20Z"
 verification: {"scenario": "The list opened by the Night, Weather and Ground buttons stands at its button"}
 topic_plan: "self"
 fast_check: "tests/offline_world_smoke.gd"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
+stage: "in-progress"
+branch: "claude/feat-hud-keymap-1540-8b0e1c"
+worktree: "feat-hud-keymap-1540-8b0e1c"
+assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
 ---
 
 # FIX.1961 — the drop down for night button appears on the left side of the screen

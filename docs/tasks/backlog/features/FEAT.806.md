@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1560"]
-owner: "unassigned"
+owner: "hud-keymap"
 request_id: "9e6e25b17fd037c3183826e141d61bfa"
 requested_at: "2026-12-26T22:36:23Z"
 verification: {"scenario": "F sends look, Space flees, L is free; guide and keymap agree; a player's binding wins"}
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd and tests/test_guide_keys.py"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
+stage: "in-progress"
+branch: "claude/feat-hud-keymap-1540-8b0e1c"
+worktree: "feat-hud-keymap-1540-8b0e1c"
+assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
 ---
 
 # FEAT.806 — We have to move L look to a different button closer to wasd, so F is the only one we can take instea

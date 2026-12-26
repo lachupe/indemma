@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1558"]
-owner: "unassigned"
+owner: "hud-keymap"
 request_id: "cc6e22ef062b6f5321a0c26030e39502"
 requested_at: "2026-12-26T22:33:37Z"
 verification: {"scenario": "A keymap key that opens a prompt shows what is asked, never ask"}
 topic_plan: "self"
 fast_check: "tests/keymap smoke"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
+stage: "in-progress"
+branch: "claude/feat-hud-keymap-1540-8b0e1c"
+worktree: "feat-hud-keymap-1540-8b0e1c"
+assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
 ---
 
 # FIX.1962 — in keymap, do not show "ask" for prompting commands, put the actual meaning behind
