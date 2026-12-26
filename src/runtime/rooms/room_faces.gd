@@ -45,7 +45,7 @@ static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: f
 	var low: float = minf(rise, 0.0) - FACE_TOE
 	var high: float = opening.z + FACE_TOE + BLIND_MARGIN
 	if not is_zero_approx(rise):
-		high = minf(high, maxf(rise, 0.0) + SurfaceRank.offset("foundation"))
+		high = minf(high, maxf(rise, 0.0) + SurfaceRank.offset(SurfaceRank.Layer.FOUNDATION))
 	var middle: Vector3 = plane + tangent * opening.x * (tangent.x + tangent.z) + blind_into(normal, rise) * (BLIND_BACK + BLIND_THICK * 0.5)
 	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
 	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
