@@ -9,6 +9,16 @@ const RUN_MOST_MS: int = 30000
 const SLICE_USEC: int = 6000
 const READ_MS: int = 500
 
+class HeldRead:
+	extends TileStore
+	var gate := Semaphore.new()
+	var read_done := Semaphore.new()
+
+	func section(_row: Array) -> PackedByteArray:
+		gate.wait()
+		read_done.post()
+		return PackedByteArray()
+
 var overlay: MapOverlay
 var store: TileStore
 var land_by_cell: Dictionary = {Vector2i(21, 0): 30.0, Vector2i(21, -1): 30.0}
@@ -23,6 +33,8 @@ func run() -> void:
 	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
 	switch_env(PerformanceSwitches.PREPARE_PROPS, "0")
 	store = store_of(corridor())
+	closing_joins_tile_and_shell_reads()
+	halting_then_resuming_makes_each_shell_once()
 	a_held_up_batch_does_not_hold_the_step()
 	a_find_while_a_batch_is_out_leaves_nothing_stale()
 	a_find_after_a_batch_is_made_leaves_nothing_stale()
@@ -121,6 +133,55 @@ func prepared_as_on_demand(fill: RoomFill, map: MapCatalogue, when: String, coun
 			"%s: the walls' facts %s equal the ones made on demand" % [id, when])
 	if counted:
 		check_eq(fill.closures_produced, produced, "every room %s is answered by what the fill prepared" % when)
+
+func closing_joins_tile_and_shell_reads() -> void:
+	stopping_during_reads(true)
+
+func halting_then_resuming_makes_each_shell_once() -> void:
+	stopping_during_reads(false)
+
+func stopping_during_reads(closing: bool) -> void:
+	if not FanOut.may_fan_out():
+		return
+	var map: MapCatalogue = corridor()
+	var tiles := HeldRead.new()
+	tiles.tile_rows.resize(TileStore.TILE_ROW)
+	var caves := HeldRead.new()
+	caves.frames = {"test": {"storeys": {"0": {"0,0": [0, 0, 0]}}}}
+	map.set_meta(RoomTiles.META, tiles)
+	var fill := RoomFill.of(map)
+	var stop := Semaphore.new()
+	var releaser: Thread = Workers.thread(func() -> void:
+		var deadline: int = Time.get_ticks_msec() + HELD_MOST_MS
+		while not stop.try_wait() and Time.get_ticks_msec() < deadline:
+			OS.delay_msec(5)
+		OS.delay_msec(100)
+		var first: HeldRead = tiles if closing else caves
+		var last: HeldRead = caves if closing else tiles
+		first.gate.post()
+		OS.delay_msec(100)
+		last.gate.post())
+	fill.start(map, overlay, "1")
+	fill.start_shells(caves)
+	DiscoveryPolicy.of(map).learn("2", "east")
+	check(not tiles.read_done.try_wait() and not caves.read_done.try_wait(), "starting and discovering leave independent reads in flight")
+	stop.post()
+	if closing:
+		RoomFill.end_on(map)
+	else:
+		RoomFill.halt_on(map)
+	check(tiles.read_done.try_wait(), "the tile read ends before the fill stops")
+	check(caves.read_done.try_wait(), "the shell read ends before the fill stops")
+	releaser.wait_to_finish()
+	if closing:
+		map.set_meta(RoomTiles.META, store)
+		check(RoomFill.of(map) != fill, "the old fill can be ended again when its store is replaced")
+	else:
+		RoomFill.halt_on(map)
+		fill.start(map, overlay, "1")
+		fill.fill_now()
+		check(fill.ready() and fill.shells_made == 1 and not fill.shell_meshes("test|0|0,0").is_empty(), "a resumed fill makes the joined shell once")
+		prepared_as_on_demand(fill, map, "after resuming")
 
 func a_held_up_batch_does_not_hold_the_step() -> void:
 	var map: MapCatalogue = corridor()

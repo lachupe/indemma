@@ -148,6 +148,11 @@ static func halt_on(catalogue: Object) -> void:
 	if fill != null:
 		fill.halt_batches()
 
+static func halt_knowledge_on(catalogue: Object) -> void:
+	var fill: RoomFill = kept_on(catalogue)
+	if fill != null:
+		fill.halt_knowledge()
+
 static func end_on(catalogue: Object) -> void:
 	var fill: RoomFill = kept_on(catalogue)
 	if fill != null:
@@ -232,9 +237,9 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		_to_close.reverse()
 
 func start_shells(store_of_shells: TileStore) -> void:
-	shells = store_of_shells
-	if shells == null:
+	if shells != null or store_of_shells == null or stage not in [IDLE, READING]:
 		return
+	shells = store_of_shells
 	if stage == IDLE:
 		stage = READING
 		started_ms = Time.get_ticks_msec()
@@ -255,18 +260,18 @@ func _read_shell(index: int) -> void:
 func shell_meshes(key: String) -> Array:
 	return _shell_meshes.get(key, [])
 
+func _join_reads() -> void:
+	FanOut.wait(_task)
+	_task = -1
+	FanOut.wait(_shell_task)
+	_shell_task = -1
+
 func step(until: int, block: bool = false) -> void:
 	if stage == READING:
-		if not block and not FanOut.finished(_task):
+		if not block and not (FanOut.finished(_task) and FanOut.finished(_shell_task)):
 			return
-		if not block and _shell_task >= 0 and not FanOut.finished(_shell_task):
-			return
-		FanOut.wait(_task)
-		_task = -1
-		if _shell_task >= 0:
-			FanOut.wait(_shell_task)
-			_shell_task = -1
-			_to_shell.assign(range(_shell_keys.size() - 1, -1, -1))
+		_join_reads()
+		_to_shell.assign(range(_shell_keys.size() - 1, -1, -1))
 		for at: int in _order:
 			for row: int in _rooms_of[at]:
 				_to_make.append(row)
@@ -490,6 +495,10 @@ func _facts_left() -> int:
 	return left + (_closing.ids.size() - _closing.kept if _closing != null else 0)
 
 func halt_batches() -> void:
+	_join_reads()
+	halt_knowledge()
+
+func halt_knowledge() -> void:
 	if _facts != null:
 		_drop(_facts)
 		if _facts.group >= 0:
@@ -539,7 +548,7 @@ func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, build
 func settle_knowledge(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if _closed_configured != policy.configured_at or _closed_version != catalogue.layout.version:
-		halt_batches()
+		halt_knowledge()
 		_walls.lay_out(catalogue.room_table.ids())
 		_closed_configured = policy.configured_at
 		_closed_version = catalogue.layout.version
@@ -561,8 +570,8 @@ func watch_knowledge(catalogue: MapCatalogue) -> void:
 	_catalogue = weakref(catalogue)
 	if not policy.secrets_changed.is_connected(_secret_found):
 		policy.secrets_changed.connect(_secret_found)
-	if not policy.changing.is_connected(halt_batches):
-		policy.changing.connect(halt_batches)
+	if not policy.changing.is_connected(halt_knowledge):
+		policy.changing.connect(halt_knowledge)
 
 func _secret_found(id: String, _direction: String) -> void:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null

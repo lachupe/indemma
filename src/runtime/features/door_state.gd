@@ -600,7 +600,7 @@ func update_openings() -> void:
 		var owner: String = key.get_slice(":", 0)
 		if not owner in rooms:
 			rooms.append(owner)
-	RoomFill.halt_on(catalogue)
+	RoomFill.halt_knowledge_on(catalogue)
 	for key: String in openings:
 		MapRoomView.listed_openings.erase(key)
 	for key: String in wanted:
