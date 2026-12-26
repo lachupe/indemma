@@ -144,19 +144,24 @@ def gem_palisade(step, rid):
     return any(str(row.get("space", "")) == space and gem_layout.enclosure_of(row).get("kind") == "palisade" for row in hand_layers.gems())
 
 
-def town_gate(step, edge):
+def town_face(edge):
     shown = str((edge.get("portal") or {}).get("face", ""))
     if not into_city(edge) or shown not in ("a", "b"):
         return ""
     town = "b" if shown == "a" else "a"
-    return town if edge.get(town) and course_gate(step, edge[town], edge["dir_" + town]) else ""
+    return town if edge.get(town) else ""
+
+
+def town_gate(step, edge):
+    town = town_face(edge)
+    return town if town and course_gate(step, edge[town], edge["dir_" + town]) else ""
 
 
 def leafless(step, edge, face):
     rid, direction = edge.get(face), edge.get("dir_" + face)
     if not rid or direction not in SIDES:
         return False
-    return hand_open(step, rid, SIDES.index(direction)) or town_gate(step, edge) not in ("", face) or fenced_inside(edge) not in ("", face)
+    return hand_open(step, rid, SIDES.index(direction)) or town_face(edge) not in ("", face) or fenced_inside(edge) not in ("", face)
 
 
 def hand_open_through(step, faces):
@@ -618,7 +623,7 @@ class Doors:
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
                 "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
                 "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
-                "city_gate": edge is not None and into_city(edge) and not own_gate and not inside_fence, "own_gate": own_gate,
+                "city_gate": edge is not None and into_city(edge) and rid != edge.get(town_face(edge)) and not inside_fence, "own_gate": own_gate,
                 "inside_fence": inside_fence, "gem_palisade": inside_fence and gem_palisade(step, rid),
                 "hand_open": hand_open(step, rid, side),
                 "walked": walked_way(step, rid, side),

@@ -70,6 +70,10 @@ func check_hollow() -> void:
 		var hollow: bool = bool(case["hollow"])
 		check(CaveRule.hollow(terrain, sky, up_a_tree) == hollow, "Hollow or built, as the bake answers it: %s" % [case])
 		check((CaveRule.default_family(terrain, sky, up_a_tree) == "natural") == hollow, "A hollow is natural unless said: %s" % [case])
+	var built: RegEx = WordLists.rx("cave_rule.BUILT_WATER")
+	for said: String in ["An old cistern of the city.", "A flight of stairs under water.", "The hull of a sunken ship."]:
+		check(built.search(said) != null, "Water its words call built keeps its masonry: %s" % said)
+	check(built.search("A Dark Pool. Black water fills the darkness.") == null, "Water no words call built is a hollow")
 
 func check_drawer() -> void:
 	check(drawn("", "INDOORS", "Prancing Pony Inn") == "built", "A kitless indoor room is not rock by itself (the Prancing Pony)")
