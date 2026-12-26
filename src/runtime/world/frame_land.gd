@@ -259,7 +259,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 			i = run
-	add_far(e, per, origin, border_profile(heights, kinds, waters, corners, beside, far, per, wide, deep, blocked), ground, bed, [verts, norms, cols],
+	add_far(e, per, origin, border_profile(heights, kinds, waters, corners, beside, far, e, per, origin, blocked, floors), ground, bed, [verts, norms, cols],
 		sheets, shown, cut + lift, lift, voids)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
@@ -742,12 +742,16 @@ static func sheet_patch(sheets: Dictionary, w: int, a: Vector3, b: Vector3, c: V
 	quad(sheet["verts"], sheet["norms"], sheet["cols"], a, b, c, d, Vector3.UP, Color.WHITE)
 
 ## The drawn border as the far plane carries it on: by side, for each point along it, [its body (0: dry), its height at its first corner,
-## at its second]. A dry point stands no higher than its side's level; rock and an opening's point stand at that level.
+## at its second]. A dry point stands no higher than its side's level; rock, a room's point, a point over a floor of `floors` and an
+## opening's point stand at that level, so that nothing cut for a room goes on past the border.
 static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, corners: PackedFloat32Array,
-		beside: PackedFloat32Array, far: PackedFloat32Array, per: int, wide: int, deep: int, blocked: PackedByteArray) -> Array:
+		beside: PackedFloat32Array, far: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, blocked: PackedByteArray,
+		floors: Array) -> Array:
 	var out: Array = []
 	if is_nan(far[0]):
 		return out
+	var wide: int = int(e["wide"]) * per
+	var deep: int = int(e["deep"]) * per
 	var reach: int = edge_band(per, wide, deep)
 	for side: int in range(4):
 		var along: int = wide if side < 2 else deep
@@ -755,11 +759,13 @@ static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, 
 		for t: int in range(along):
 			var k: int = border_point(wide, deep, side, t)
 			var levels: Array[float] = [side_level(far, side, t, along, reach), side_level(far, side, t + 1, along, reach)]
-			if kinds[k] == ROCK or (not blocked.is_empty() and blocked[k] != 0):
-				line.append([0, levels[0], levels[1]])
-				continue
 			var i: int = k % wide
 			var j: int = k / wide
+			var column := Rect2(window_x(e, per, origin, i), window_z(e, per, origin, j), Grid.SIZE / per, Grid.SIZE / per)
+			if kinds[k] == ROCK or kinds[k] == ROOM or (not blocked.is_empty() and blocked[k] != 0) or floors.any(
+					func(record: Dictionary) -> bool: return column.intersects((record["rect"] as Rect2).grow(-SLIVER))):
+				line.append([0, levels[0], levels[1]])
+				continue
 			var edges: PackedFloat32Array = beside if kinds[k] == OPEN else corners
 			var first: int = j * (wide + 1) + i + [0, wide + 1, 0, 1][side]
 			var second: int = first + (1 if side < 2 else wide + 1)
