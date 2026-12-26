@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "bake track"
+verification: {"visual": "107061 stands up in the trees at the height of the room that climbs to it"}
+topic_plan: "self"
+fast_check: "tests/test_stands_aloft_reading.py, tests/test_cave_shell_ways.py, tests/test_ground_ways.py"
+deep_check: "next bake and a picture"
 ---
 
 # FIX.1693 — Cobwebbed Tube 107061, up in the trees, stands on the ground below the room that climbs to it
