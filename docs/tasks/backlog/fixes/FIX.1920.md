@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "house, leaf and ground of a front meet, counted over all fronts"}
+topic_plan: "self"
+fast_check: "test that goes red on a front above its leaf"
+deep_check: "picture of 105226 north after the bake"
 ---
 
 # FIX.1920 — 105226 north (Rivendell): the house hangs in the air above its own door leaf, with sky and far land under its walls
