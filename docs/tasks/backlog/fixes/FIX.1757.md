@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"scenario": "way_models_walk_smoke: the way in at 14094 east lies at its baked opening and road and the walk goes in; 117802 east cured or its reason named"}
 topic_plan: "self"
 fast_check: "a rule test over every footprint front against its way's opening"
 deep_check: "pictures of 14094 and 117802 from above after the bake"
+implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "claude/fix-1757-1792-fronts-0f35dd"
+worktree: "fix-1757-1792-fronts-0f35dd"
+assignment: {"session": "02145e90-a40a-4b1b-9bf0-f117c511578b", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1757-1792-fronts-0f35dd", "branch": "claude/fix-1757-1792-fronts-0f35dd", "started": "2026-12-26T08:29:00Z"}
 ---
 
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road
