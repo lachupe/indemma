@@ -10,12 +10,12 @@ verification: {"visual": "116587 north and 38534 south: the doorway shows the da
 topic_plan: "self"
 fast_check: "a rule test of the land at an underground doorway"
 deep_check: "landing gate; pictures where a room is named"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "da5808877dec 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "9b69215f8cb7", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "the landing; a secret way on the room's own side stays shut once found", "source": "storage/topics/bugfixing-1224b/review-independent-1725.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "da5808877dec 2026-12-26"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: the landing; a secret way on the room's own side stays shut once found; a review of what landed (37 commit(s) with changes after the judged 9b69215f8cb7)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1725 — Underground doorways filled with orange earth: the surrounding land of the place stands on the doorway's plane (10 of 34 checked, e.g. 116587 north, 38534 south)
