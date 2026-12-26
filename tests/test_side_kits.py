@@ -320,6 +320,36 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                     self.assertIn("kit_wall", {at[0] for at in feet})
                     self.assertEqual({at: round(z, 2) for at, z in feet.items() if z > 10.02}, {})
 
+    def test_a_wall_over_lower_land_stands_on_the_rooms_floor_and_reaches_down_to_the_land(self):
+        for drop in (1.0, 3.0, 8.0):
+            with self.subTest(drop=drop):
+                spans = {}
+                for p in self.lay(-drop):
+                    if p.role == "kit_wall":
+                        spans.setdefault(round(p.u, 1), []).append((round(p.z, 2), round(p.z + p.h, 2)))
+                self.assertTrue(spans)
+                for u, at in spans.items():
+                    self.assertLessEqual(min(at)[0], 10.02 - drop, (u, at))
+                    self.assertGreaterEqual(max(top for _, top in at), 14.0, (u, at))
+
+    def test_beside_a_higher_room_with_no_wall_of_its_own_it_stands_on_both_floors(self):
+        rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1)}
+        face = stone("building", "dwarven", built=True)
+        for rise in (1.0, 3.2, 8.0):
+            with self.subTest(rise=rise):
+                rooms["n"]["floor"] = 10.0 + rise
+                edges = [closed("h", "north", "n", "south", kit_a=face, side_kit="dwarven", outside_kit="dwarven")]
+                edges += [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven") for s in ("east", "south", "west")]
+                _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
+                spans = {}
+                for p in result["pieces"]["h:north|n:south"]:
+                    if p.role == "kit_wall":
+                        spans.setdefault(round(p.u, 1), []).append((round(p.z, 2), round(p.z + p.h, 2)))
+                self.assertTrue(spans)
+                for u, at in spans.items():
+                    self.assertLessEqual(min(at)[0], 10.02, (u, at))
+                    self.assertGreaterEqual(max(top for _, top in at), 10.0 + rise + 0.9, (u, at))
+
 
 class UnderRock(unittest.TestCase):
     def test_no_window_panel_under_the_rock_but_the_kits_solid_wall(self):
