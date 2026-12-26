@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, found under FIX.1748: MAPEDIT.1526 centres the city on the fosse (x 440.5), the road room stands at x 440. Either the city model moves or the gap and the road follow the hand's front (bake). A hand's placement: ask the user before moving it. Pictures: storage/rented/results/fix-1748-house-front-walk-1225-1226-041552-1860983/pics. Seen by the worker, not by me.
+
+## Decisions and evidence
+
+2026-12-26, review of FIX.1748: the hedge gap of 21821 leads to open water, the gate lane lies 8 m east. MAPEDIT.1526 records that the white bridge itself is not drawn.
