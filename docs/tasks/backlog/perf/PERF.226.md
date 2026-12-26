@@ -6,42 +6,42 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "the first start after the next update holds only for changed and new kinds; its log line gives the count and the seconds"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke"
+deep_check: "the next update's first start on the laptop"
 ---
 
 # PERF.226 — An update recompiles only the shaders it changed: the start holds for those kinds alone
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-26: "Again, shaders are not compiled. I just left blue mountains and went outside." They then chose
+to have all three causes fixed; this is the second: the full recompile after an update.
+Outcome: after an update only the kinds whose shader text (with includes) or code settings changed, and kinds never compiled
+here, are compiled before the view. The rest come after it, the way a cut-short start's noted kinds do. Another engine, device
+or view setting, a missing or shrunk pipeline cache, or a shrunk shader cache still hold everything.
+Depends on: PERF.225.
+Constraints: ADR 0242, carried in ADR 0478 items 7-11. Its item 8 ("every field matches") has to change; the change is a
+proposal for the user.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A start after an update that changed one shader holds the view for that shader's kinds and new kinds only.
+- A start after another engine, device or view setting holds for every kind.
+- A kind whose shader text differs from the stamp's is never let into play uncompiled.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Smoke `shader_warmup_smoke`. Live: the first start after the next update says how many kinds it holds for.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+From the laptop log of 2026-12-26 12:18 (7f443584cd to 9183736409): 405 kinds, 380.7 s, of it quiet waits 293.2 s, marker
+32.7 s, binding 17.3 s, paused 22.2 s. 119 kinds used a changed shader, 286 did not (169 standard materials, 4 nodes, 113
+project shaders). Estimate, not measured: about 200 s of the 381 saved.
+The first stamp with per-kind proofs is written by the first pass after this lands, so that start still compiles everything.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Next action: implementation.
