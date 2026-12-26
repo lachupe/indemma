@@ -9,6 +9,8 @@ import tempfile
 import time
 import zlib
 from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, wait
+from concurrent.futures.process import BrokenProcessPool
 from contextlib import closing, nullcontext
 from dataclasses import dataclass
 
@@ -47,7 +49,8 @@ HARNESS_DONE = "^bake step: done, its output and table parts written$"
 HARNESS_BOOT_S = 300
 HARNESS_TILE_S = 60
 MACHINE_KEY = "FAR_TILES"
-AHEAD = 8
+AHEAD = 4
+SPARE = 2
 POLL_S = 0.05
 STOP_S = 20.0
 NEAR_LAND = 3
@@ -257,20 +260,27 @@ def publish(path, data):
     os.replace(path + ".part", path)
 
 
-def consumed(path):
+def scratch_bytes(path):
     with open(path, "r+b") as handle:
-        data = handle.read()
-        handle.seek(0)
-        handle.truncate()
-    return data
+        return handle.read()
+
+
+def timed(call):
+    started = time.monotonic()
+    out = call()
+    return out, time.monotonic() - started
 
 
 class Feed:
     def __init__(self, folder, rows, driver, files=None):
         self.folder, self.rows, self.driver, self.files = folder, rows, driver, dict(files or {})
         self.left = list(rows)
-        self.spent = {"given": 0.0, "made": 0.0}
+        self.at = {row.name: n for n, row in enumerate(rows)}
+        self.spent = {"given": 0.0, "made": 0.0, "recovery": 0.0}
+        self.recovered = self.prepared = 0
         self.spoiled = []
+        self.tasks = None
+        self.giving, self.making, self.given = {}, {}, set()
 
     def cover(self, row):
         return os.path.join(self.folder, "cover_%s.bin" % row.name)
@@ -278,35 +288,88 @@ class Feed:
     def drawn(self, row):
         return os.path.join(self.folder, "drawn_%s.bin" % row.name)
 
-    def pooled(self, what, call, rows, take):
-        started = time.monotonic()
-        workers = pool_size.workers_for(STEP, len(self.rows))
-        piece_runner.as_done(call, rows, workers, take, step=STEP, isolate=workers > 1)
-        self.spent[what] += time.monotonic() - started
+    def work(self, what, at):
+        row = self.rows[at]
+        if what == "given":
+            return timed(lambda: publish(self.cover(row), row.given()))
+        return timed(lambda: self.reduced(row))
+
+    def ask(self, what, row):
+        if self.tasks is None:
+            self.tasks = piece_runner.Tasks(STEP, self.work, len(self.rows))
+        return self.tasks.give(what, self.at[row.name])
+
+    def answered(self, what, asked, name):
+        value, seconds = self.tasks.value(asked.pop(name))
+        self.spent[what] += seconds
+        if what == "given":
+            self.prepared += 1
+        return value
 
     def give(self):
-        wanting = [row for row in self.left[:AHEAD] if not os.path.exists(self.cover(row))]
-        if wanting:
-            self.pooled("given", lambda row: row.given(), wanting, lambda row, data: publish(self.cover(row), data))
+        for name in [name for name, future in self.giving.items() if future.done()]:
+            self.answered("given", self.giving, name)
+        waiting = [row for row in self.left if row.name not in self.making and not os.path.exists(self.drawn(row))]
+        workers = self.tasks.workers if self.tasks is not None else pool_size.workers_for(STEP, len(self.rows))
+        lacking = [row for row in waiting if row.name not in self.given and not os.path.exists(self.cover(row))]
+        ready = sum(row.name in self.given for row in waiting) - len(self.giving)
+        room = min(workers + SPARE - len(self.giving), AHEAD * workers - ready - len(self.giving))
+        for row in lacking[:max(0, room)]:
+            self.giving[row.name] = self.ask("given", row)
+            self.given.add(row.name)
 
     def reduced(self, row):
-        raw = consumed(self.drawn(row))
+        raw = scratch_bytes(self.drawn(row))
         return row.made(raw) if len(raw) == row.size else None
 
     def take(self):
-        done = [row for row in self.left if row not in self.spoiled and os.path.exists(self.drawn(row))]
-        if not done:
-            return
+        for row in self.left:
+            if row.name not in self.making and row not in self.spoiled and os.path.exists(self.drawn(row)):
+                self.making[row.name] = self.ask("made", row)
+        for name in [name for name, future in self.making.items() if future.done()]:
+            self.kept(self.rows[self.at[name]], self.answered("made", self.making, name))
 
-        def held(row, data):
-            if data is None:
-                self.spoiled.append(row)
-                return
-            row.keep(data)
-            self.left.remove(row)
-            os.remove(self.drawn(row))
-            os.remove(self.cover(row))
-        self.pooled("made", self.reduced, done, held)
+    def kept(self, row, data):
+        if data is None:
+            self.spoiled.append(row)
+            return
+        row.keep(data)
+        self.left.remove(row)
+        os.remove(self.drawn(row))
+        os.remove(self.cover(row))
+
+    def finish(self):
+        try:
+            self.take()
+            while self.making:
+                wait(self.making.values(), return_when=FIRST_COMPLETED)
+                self.take()
+            for name in [name for name, future in self.giving.items() if future.done()]:
+                self.answered("given", self.giving, name)
+        except BrokenProcessPool:
+            self.finish_alone()
+            return "a worker died"
+        return ""
+
+    def finish_alone(self):
+        made = [name for name, future in self.making.items() if future.done() and future.exception() is None]
+        for name in made:
+            self.kept(self.rows[self.at[name]], self.answered("made", self.making, name))
+        self.close()
+        self.making.clear()
+        self.giving.clear()
+        before = len(self.left)
+        started = time.monotonic()
+        for row in list(self.left):
+            if os.path.exists(self.drawn(row)) and os.path.getsize(self.drawn(row)) == row.size:
+                self.kept(row, self.reduced(row))
+        self.recovered = before - len(self.left)
+        self.spent["recovery"] = time.monotonic() - started
+
+    def close(self):
+        if self.tasks is not None:
+            self.tasks.close()
+            self.tasks = None
 
     def turn(self, driver):
         if driver != self.driver:
@@ -636,15 +699,20 @@ def draw_step(reads, keys, draw, folder, store=None, say=print, plan_only=False,
 
 
 def draw_rows(draw, feed, say):
-    started = time.monotonic()
-    drew, failure = draw(feed)
-    if drew == feed.driver:
-        feed.take()
+    try:
+        (drew, failure), elapsed = timed(lambda: draw(feed))
+        if drew == feed.driver:
+            died = feed.finish()
+            failure = failure or died
+    finally:
+        feed.close()
     count = len(feed.rows)
-    spent = time.monotonic() - started - sum(feed.spent.values())
-    say("  far levels: Godot and the card drew %d of %d tiles in %.1f s on %s" % (count - len(feed.left), count, spent, drew or "no driver"))
-    say("  far levels: %d near inputs worked out in %.1f s" % (sum(row.given is not None for row in feed.rows), feed.spent["given"]))
-    say("  far levels: %d drawn tiles compressed in %.1f s" % (count - len(feed.left), feed.spent["made"]))
+    done = count - len(feed.left)
+    say("  far levels: Godot and the card drew %d of %d tiles in %.1f s on %s" % (done, count, elapsed, drew or "no driver"))
+    say("  far levels: %d near inputs worked out by the workers in %.1f s of theirs" % (feed.prepared, feed.spent["given"]))
+    say("  far levels: %d tiles compressed by the workers in %.1f s of theirs" % (done - feed.recovered, feed.spent["made"]))
+    if feed.recovered:
+        say("  far levels: drawn tiles recovered and kept by the parent: %d in %.1f s" % (feed.recovered, feed.spent["recovery"]))
     if drew != feed.driver:
         failure = "it drew on %s, the run was planned on %s, so none of its tiles is kept" % (drew or "no driver", feed.driver)
     if failure or feed.left:

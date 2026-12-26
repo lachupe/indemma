@@ -56,6 +56,41 @@ def pool(workers):
     return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=as_worker, initargs=(os.getpid(),))
 
 
+def _run_task(at):
+    fn, _ = _JOB
+    out = fn(*at)
+    code_ran.settle()
+    return out, worker_peak_mb()
+
+
+class Tasks:
+    """One fork pool for fn(*args) calls given one at a time while the parent goes on: fn sees the state as it is at the first give().
+    `count`: how many keys the calls are about, which sizes the pool."""
+
+    def __init__(self, step, fn, count):
+        self.step, self.count, self.workers, self.t0, self.peak = step, count, workers_for(step, count), time.time(), 0
+        self.promise = promised(step, self.workers)
+        self.pool = _executor(self.workers, (fn, None))
+
+    def give(self, *args):
+        return self.pool.submit(_run_task, args)
+
+    def value(self, future):
+        out, mb = future.result()
+        self.peak = max(self.peak, mb)
+        return out
+
+    def close(self):
+        """Ends the workers; a call that is not done is given up."""
+        manager = self.pool._executor_manager_thread
+        self.pool.kill_workers()
+        if manager is not None:
+            manager.join()
+        self.promise.end()
+        note_peak(self.step, self.peak)
+        RUNS.append((self.step, self.count, self.workers, time.time() - self.t0, self.peak))
+
+
 def chunks_of(items, n):
     """Contiguous parts of `items`, about four a worker (a slow part does not hold the others), in order; one item a part when there are few."""
     size = 1 if len(items) <= n * 4 else len(items) // (n * 4) + 1
