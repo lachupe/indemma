@@ -23,16 +23,19 @@ SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
 LANE, SMUGGLERS, YARD = "mume:7308041", "mume:8085904", "mume:16383457"
 OFFICE, WORKSHOP, CHANNEL = "mume:7515738", "mume:12282911", "mume:12054246"
 PIT, CORRIDOR, RECEPTION, LANDING = "mume:10680866", "mume:7291808", "mume:16134547", "mume:1391659"
+WAITING, ALLEY, BEND, CHAPMAN, HEAP, ARMOURY = "mume:1535923", "mume:16542074", "mume:12634163", "mume:9636846", "mume:13191146", "mume:2476211"
 SIDES = ("north", "south", "east", "west")
 WALLS = {MEMOIR: ("finish_silver_stone", ("north", "south", "east")), MARQUEE: ("finish_wool", SIDES), MAYOR: ("finish_ochre_board", ("south", "east", "west")),
          RECEPTION: ("tharbad_town", ("south",)), CORRIDOR: ("tharbad_town", ("west",)), WORKSHOP: ("tharbad_town", ()), LANE: ("tharbad_town", ("north", "east", "west")),
-         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("numenorean", ("north",)), PIT: ("numenorean", ()), LANDING: ("mannish", ())}
+         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("numenorean", ("north",)), PIT: ("numenorean", ()), LANDING: ("mannish", ()),
+         WAITING: ("finish_oak_panel", ("west",)), ALLEY: ("tharbad_town", ()), BEND: ("tharbad_town", ()), ARMOURY: ("tharbad_house", ())}
 WINDOWED = {(OFFICE, "north")}
 LEAVES = {name for name in parts.PARTS if name.startswith("tharbad-leaf-")}
 DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west"),
          LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east"),
          OFFICE: ("west",), WORKSHOP: ("east",), CHANNEL: ("east", "west"),
-         PIT: ("east", "south"), CORRIDOR: ("west",), RECEPTION: ("south",), LANDING: ("north", "south")}
+         PIT: ("east", "south"), CORRIDOR: ("west",), RECEPTION: ("south",), LANDING: ("north", "south"),
+         WAITING: ("north", "south", "west"), ALLEY: ("east", "west"), BEND: SIDES, CHAPMAN: ("north", "east"), HEAP: ("south", "east", "west"), ARMOURY: ("west",)}
 SEWERS = {"mume:16372448": (-1, 0), "mume:13081657": (0, -1), "mume:16528630": (0, 1),
           "mume:7921682": (0, 1), "mume:5132041": (0, 0), "mume:8732902": (0, 0),
           "mume:9322897": (0, 0), "mume:895637": (1, 0), "mume:9380602": (0, 0), "mume:1198024": (-1, 0)}
@@ -213,13 +216,34 @@ class TownRoomParts(unittest.TestCase):
         rooms = read("data/overlays/layout_hand.json")["rooms"]
         said = {phrase for room in rooms.values() for phrase in room.get("door_leaves", {}).values()}
         named = kits["numenorean"]["named_leaves"]
-        rows = [*named, kits["finish_red_plaster"]["own_leaf"]]
+        rows = [*named, kits["finish_red_plaster"]["own_leaf"], kits["finish_old_brick"]["own_leaf"]]
         self.assertEqual({Path(row["file"]).name for row in rows}, LEAVES)
         for row in rows:
             np.testing.assert_allclose(np.ptp(vertices(parts.FOLDER / f"{Path(row['file']).name}.glb"), axis=0), row["size"], atol=0.001)
         for row in named:
             self.assertEqual(len(row["has"]), 1)
             self.assertIn(row["has"][0], said)
+
+    def test_a_painted_leaf_hangs_alone_in_its_kits_doorway(self):
+        openings = read("data/doorway_openings.json")["openings"]
+        for name, kit in read("data/props/wall_kits.json")["kits"].items():
+            for leaf in kit.get("named_leaves", []):
+                if leaf.get("pair", True) or not name.startswith("finish_"):
+                    continue
+                gate = openings[kit["files"]["gate"].removeprefix("../")]
+                wider = (gate["width"] / leaf["size"][0]) / (gate["height"] / leaf["size"][1])
+                self.assertLess(wider, 2 ** 0.5, (name, leaf["has"]))
+
+    def test_a_curved_walls_ends_face_outwards(self):
+        for finish in ("rust-tube", "mould"):
+            for part, half in (("wall", 2.0), ("wall-half", 1.0)):
+                model = Model((parts.FOLDER / f"{finish}-{part}.glb").read_bytes())
+                spots = np.concatenate([model.read(each["attributes"]["POSITION"])[model.read(each["indices"]).reshape(-1)] for each in model.primitives()]).reshape(-1, 3, 3)
+                turned = np.cross(spots[:, 1] - spots[:, 0], spots[:, 2] - spots[:, 0])
+                for way in (-1, 1):
+                    end = np.all(np.abs(spots[:, :, 0] - way * half) < 1e-3, axis=1)
+                    self.assertGreater(end.sum(), 20)
+                    self.assertTrue(np.all(turned[end, 0] * way > 0), (finish, part, way))
 
     def test_sewage_lies_in_the_rooms_middle_too_low_to_stand_in_the_way_and_over_the_puddles(self):
         for room, line in self.sewers().items():

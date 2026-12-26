@@ -446,6 +446,67 @@
 			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
+		"finish_oak_panel": {
+			"outside": "tharbad_town",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/oak-panel-wall", "wall_half": "../house_parts/town_finish/oak-panel-wall-half", "wall_detail": "../house_parts/town_finish/oak-panel-wall", "corner": "../house_parts/town_finish/oak-panel-corner", "gate": "../house_parts/town_finish/oak-panel-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_rust_tube": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/rust-tube-wall", "wall_half": "../house_parts/town_finish/rust-tube-wall-half", "wall_detail": "../house_parts/town_finish/rust-tube-wall", "corner": "../house_parts/town_finish/rust-tube-corner", "gate": "../house_parts/town_finish/rust-tube-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
+		},
+		"finish_mould": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/mould-wall", "wall_half": "../house_parts/town_finish/mould-wall-half", "wall_detail": "../house_parts/town_finish/mould-wall", "corner": "../house_parts/town_finish/mould-corner", "gate": "../house_parts/town_finish/mould-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
+		},
+		"finish_old_brick": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/old-brick-wall", "wall_half": "../house_parts/town_finish/old-brick-wall-half", "wall_detail": "../house_parts/town_finish/old-brick-wall", "corner": "../house_parts/town_finish/old-brick-corner", "gate": "../house_parts/town_finish/old-brick-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true},
+			"named_leaves": [{"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
+		},
+		"finish_mossy_brick": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/mossy-brick-wall", "wall_half": "../house_parts/town_finish/mossy-brick-wall-half", "wall_detail": "../house_parts/town_finish/mossy-brick-wall", "corner": "../house_parts/town_finish/mossy-brick-corner", "gate": "../house_parts/town_finish/mossy-brick-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
+		},
 		"tharbad_house": {
 			"dir": "numenorean",
 			"base": "worked",

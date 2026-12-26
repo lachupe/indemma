@@ -38,6 +38,7 @@ PIPE_OUT, PIPE_HIGH, PIPE_BORE, PIPE_WALL = 0.42, 1.25, 0.1, 0.035
 LEAD, SEWAGE, STAIN = (0.13, 0.13, 0.125), (0.15, 0.12, 0.055), (0.2, 0.19, 0.14)
 LEAF_WIDE, LEAF_HIGH, LEAF_DEEP = 1.1, 2.6, 0.12
 BURNISHED, SHEEN, GREEN_PAINT, BLACK_PAINT = (0.05, 0.05, 0.058), (0.13, 0.13, 0.15), (0.07, 0.14, 0.075), (0.04, 0.038, 0.036)
+STONE_LEAF_WIDE, STONE_LEAF_HIGH = 0.53, 2.55
 RED_LEAF_WIDE, RED_LEAF_HIGH, RED_PLASTER = 0.98, 2.66, (0.27, 0.042, 0.034)
 PANE_WIDE, PANE_HIGH = 1.6, 1.5
 DAYLIGHT = ((0.62, 0.7, 0.74), (0.55, 0.63, 0.66), (0.68, 0.73, 0.72))
@@ -46,6 +47,10 @@ CANOE_LONG, CANOE_WIDE, CANOE_HIGH, TEAK = 1.83, 0.6, 0.35, (0.27, 0.15, 0.065)
 CLOTH_WIDE, CLOTH_HIGH, FOLDS = 2.4, 2.8, 16
 NIGHT, BORDER, BONE, BLOOD, STEEL, EARTH = (0.075, 0.07, 0.085), (0.2, 0.13, 0.05), (0.46, 0.41, 0.31), (0.24, 0.03, 0.025), (0.27, 0.28, 0.29), (0.13, 0.095, 0.06)
 FADED = (0.23, 0.2, 0.15)
+DEEP_BLUE, PALE_BLUE = (0.035, 0.06, 0.17), (0.2, 0.26, 0.38)
+STREAKS_WIDE, STREAKS_HIGH, DRIED = 2.6, 2.2, ((0.06, 0.018, 0.014), (0.045, 0.014, 0.012), (0.085, 0.022, 0.017))
+RUSTY = ((0.2, 0.1, 0.05), (0.15, 0.085, 0.05), (0.24, 0.13, 0.06), (0.17, 0.15, 0.13))
+ARMOUR_WIDE, ARMOUR_HIGH, MAIL, FIELDS = 4.4, 2.2, (0.2, 0.21, 0.22), ((0.23, 0.045, 0.035), (0.05, 0.09, 0.18), (0.08, 0.15, 0.08))
 BACK_WIDE, BACK_HIGH = 1.5, 2.35
 SHALLOW, DEEPER, SHORE, FLOOD, GLOSS = 0.07, 0.15, 0.7, 8.0, 0.2
 MURK = ((0.075, 0.056, 0.026), (0.06, 0.045, 0.023), (0.092, 0.07, 0.032))
@@ -421,6 +426,17 @@ def plain_leaf(name: str) -> Maker:
     return made
 
 
+def stone_leaf(name: str) -> Maker:
+    made = Maker(name)
+    half, deep = STONE_LEAF_WIDE / 2, LEAF_DEEP / 2
+    made.block((-half, 0.0, -deep + 0.015), (half, STONE_LEAF_HIGH, deep - 0.015), STONE, 0.05)
+    for way in (-1, 1):
+        near, far = sorted((way * (deep - 0.017), way * deep))
+        for foot, head in ((0.12, 1.2), (1.32, STONE_LEAF_HIGH - 0.12)):
+            made.block((-half + 0.06, foot, near), (half - 0.06, head, far), STONE, 0.1)
+    return made
+
+
 def metal_leaf(name: str) -> Maker:
     made = Maker(name)
     half, deep = LEAF_WIDE / 4, LEAF_DEEP / 2
@@ -629,6 +645,117 @@ def withered_cloth(name: str) -> Maker:
     return made
 
 
+def blue_cloth(name: str) -> Maker:
+    made = Maker(name)
+    woven = cloth(made, DEEP_BLUE, 0.0)
+    half, top = CLOTH_WIDE / 2, CLOTH_HIGH - 0.09
+    for low, high in ((0.08, 0.16), (top - 0.16, top - 0.08)):
+        woven(box(-half, half, low, high), PALE_BLUE)
+    for x0, x1 in ((-half + 0.08, -half + 0.14), (half - 0.14, half - 0.08)):
+        woven(box(x0, x1, 0.16, top - 0.16), PALE_BLUE)
+    for y in (0.75, 1.4, 2.05):
+        woven([(-0.2, y), (0.0, y - 0.24), (0.2, y), (0.0, y + 0.24)], PALE_BLUE)
+        woven([(-0.09, y), (0.0, y - 0.11), (0.09, y), (0.0, y + 0.11)], DEEP_BLUE, 2)
+    return made
+
+
+def blood_streaks(name: str) -> Maker:
+    made = Maker(name)
+    half = STREAKS_WIDE / 2
+    for k in range(9):
+        x, wide, layer = -half + 0.16 + k * (STREAKS_WIDE - 0.32) / 8, made.rng.uniform(0.05, 0.13), 0.004 + 0.002 * (k % 3)
+        top = STREAKS_HIGH if k == 4 else made.rng.uniform(1.3, STREAKS_HIGH)
+        foot = 0.0 if k == 6 else made.rng.uniform(0.1, 0.7)
+        lean, tone, steps = made.rng.uniform(-0.12, 0.12), DRIED[k % 3], np.linspace(top, foot, 8)
+        sides = [(x + lean * (top - y) - wide * share, x + lean * (top - y) + wide * share, y) for y, share in zip(steps, (0.35, 1.0, 0.8, 0.5, 0.42, 0.36, 0.3, 0.06), strict=True)]
+        for (a, b, y0), (c, d, y1) in pairwise(sides):
+            made.patch([(a, y0, layer), (b, y0, layer), (d, y1, layer), (c, y1, layer)], (0.0, 0.0, 1.0), made.shaded(tone, 0.12))
+    for k in range(16):
+        x, y, size = made.rng.uniform(-half + 0.1, half - 0.1), made.rng.uniform(0.6, STREAKS_HIGH - 0.1), made.rng.uniform(0.02, 0.07)
+        made.patch([(x + size * math.cos(math.tau * i / 7) * made.rng.uniform(0.7, 1.0), y + size * math.sin(math.tau * i / 7) * made.rng.uniform(0.7, 1.0), 0.003 + 0.0005 * k) for i in range(7)], (0.0, 0.0, 1.0), DRIED[k % 3])
+    return made
+
+
+def weapon_heap(name: str) -> Maker:
+    made = Maker(name)
+    rng = made.rng
+    for k in range(26):
+        turn, out = math.tau * k * 0.382, 0.9 * math.sqrt((k + 0.5) / 26)
+        rise = 0.5 * (1.0 - out) + 0.05
+        long, tilt = rng.uniform(0.45, 0.95), rng.uniform(0.1, 0.3)
+        heart = np.array((out * 0.55 * math.cos(turn), rise, out * 0.55 * math.sin(turn)))
+        aim = rng.uniform(0.0, math.tau)
+        way = unit(np.array((math.cos(aim), tilt, math.sin(aim))))
+        a, b = heart - way * long / 2, heart + way * long / 2
+        a[1], b[1] = max(a[1], 0.03), max(b[1], 0.03)
+        tone = RUSTY[k % 4]
+        if k % 3 == 0:
+            made.beam(a, b, 0.018, WEATHERED)
+            made.beam(b, b + way * 0.2, 0.03, tone, 4)
+        elif k % 3 == 1:
+            made.beam(a, b, 0.024, tone, 4)
+            made.beam(a, a - way * 0.14, 0.016, GRIPS[k % 2])
+            across = unit(np.cross(way, (0.0, 1.0, 0.0)))
+            made.beam(a - across * 0.09, a + across * 0.09, 0.014, tone, 4)
+        else:
+            made.beam(a, b, 0.02, WEATHERED)
+            across = unit(np.cross(way, (0.0, 1.0, 0.0)))
+            made.beam(b - across * 0.02, b + across * 0.16, 0.045, tone, 4)
+    for ring, (wide, high) in enumerate(((0.62, 0.14), (0.4, 0.3), (0.2, 0.44))):
+        for k in range(7):
+            a, b = math.tau * (k + ring / 2) / 7, math.tau * (k + 1 + ring / 2) / 7
+            made.patch([(0.0, high + 0.12, 0.0), (wide * math.cos(a), high - 0.14, wide * math.sin(a)), (wide * math.cos(b), high - 0.14, wide * math.sin(b))], (math.cos((a + b) / 2), 1.0, math.sin((a + b) / 2)), made.shaded(RUSTY[1], 0.2))
+    return made
+
+
+def round_shield(made: Maker, x: float, y: float, wide: float, tone) -> None:
+    rings = ((0.0, 0.14), (0.24, 0.135), (0.3, 0.1), (0.9, 0.06), (1.0, 0.065), (1.0, 0.03))
+    for (r0, z0), (r1, z1) in pairwise(rings):
+        shade = STEEL if r0 < 0.24 or r0 >= 0.9 else tone
+        for k in range(16):
+            a, b = math.tau * k / 16, math.tau * (k + 1) / 16
+            spots = [(x + wide * r * math.cos(t), y + wide * r * math.sin(t), z) for r, z, t in ((r0, z0, a), (r1, z1, a), (r1, z1, b), (r0, z0, b))]
+            made.patch(spots[1:] if r0 == 0.0 else spots, (math.cos((a + b) / 2) * (0.4 if z0 != z1 else 1.0), math.sin((a + b) / 2) * (0.4 if z0 != z1 else 1.0), 1.0 if r0 != r1 else 0.0), shade)
+
+
+def helmet(made: Maker, x: float, y: float) -> None:
+    levels = ((0.0, 0.15), (0.12, 0.155), (0.22, 0.12), (0.3, 0.05), (0.34, 0.0))
+    for (h0, r0), (h1, r1) in pairwise(levels):
+        for k in range(10):
+            a, b = math.tau * k / 10, math.tau * (k + 1) / 10
+            spots = [(x + r * math.cos(t), y + h, 0.2 + r * math.sin(t)) for h, r, t in ((h0, r0, a), (h0, r0, b), (h1, r1, b), (h1, r1, a))]
+            made.patch(spots[:3] if r1 == 0.0 else spots, (math.cos((a + b) / 2), 0.5, math.sin((a + b) / 2)), STEEL)
+    made.block((x - 0.016, y - 0.07, 0.34), (x + 0.016, y + 0.13, 0.362), STEEL)
+    made.beam((x, y + 0.2, 0.03), (x, y + 0.2, 0.3), 0.018, OAK)
+
+
+def mail_shirt(made: Maker, x: float, y: float) -> None:
+    made.beam((x - 0.5, y + 1.0, 0.1), (x + 0.5, y + 1.0, 0.1), 0.022, OAK)
+    for low, high, foot, top in ((-0.27, 0.27, 0.0, 1.0), (-0.52, -0.27, 0.62, 1.0), (0.27, 0.52, 0.62, 1.0)):
+        for row in range(round((top - foot) / 0.1)):
+            y0 = y + foot + row * 0.1
+            made.block((x + low, y0, 0.03), (x + high, y0 + 0.1, 0.15 + 0.012 * (row % 2)), MAIL, 0.16)
+
+
+def armour_wall(name: str) -> Maker:
+    made = Maker(name)
+    half = ARMOUR_WIDE / 2
+    for low, high in pairwise(np.linspace(0.0, ARMOUR_HIGH, 10)):
+        made.block((-half, low + 0.004, 0.0), (half, high - 0.004, 0.035), WEATHERED, 0.16)
+    for x in (-half + 0.08, -0.73, 0.73, half - 0.08):
+        made.block((x - 0.05, 0.0, 0.03), (x + 0.05, ARMOUR_HIGH, 0.055), OAK)
+    for k, x in enumerate((-1.45, 0.0, 1.45)):
+        if k == 1:
+            round_shield(made, x, 1.62, 0.44, FIELDS[0])
+            round_shield(made, x - 0.33, 0.62, 0.32, FIELDS[1])
+            round_shield(made, x + 0.33, 0.62, 0.32, FIELDS[2])
+        else:
+            mail_shirt(made, x, 0.2)
+            for off in (-0.36, 0.0, 0.36):
+                helmet(made, x + off, 1.62)
+    return made
+
+
 def back_door(name: str) -> Maker:
     made = Maker(name)
     half, post = BACK_WIDE / 2, 0.15
@@ -656,9 +783,10 @@ def back_door(name: str) -> Maker:
 PARTS = {"memoir-marble-curve": marble_curve, "marquee-canvas-corner": canvas_corner, "mayor-red-pattern": red_pattern, "marquee-hammock-stand": hammock_stand,
          "tharbad-coach-shed": coach_shed, "tharbad-pigeon-holes": pigeon_holes, "tharbad-knife-wall": knife_wall, "tharbad-drain-pipe": drain_pipe, "tharbad-window": casement,
          "tharbad-dock": dock, "tharbad-canoe": canoe, "tharbad-gobelin-murder": murder_gobelin, "tharbad-gobelin-death": death_gobelin,
-         "tharbad-tapestry-withered": withered_cloth, "tharbad-back-door": back_door,
+         "tharbad-tapestry-withered": withered_cloth, "tharbad-back-door": back_door, "tharbad-tapestry-blue": blue_cloth,
+         "tharbad-blood-streaks": blood_streaks, "tharbad-weapon-heap": weapon_heap, "tharbad-armour-wall": armour_wall,
          "tharbad-leaf-black-metal": metal_leaf, "tharbad-leaf-green": lambda name: leaf(name, GREEN_PAINT),
-         "tharbad-leaf-black": lambda name: leaf(name, BLACK_PAINT), "tharbad-leaf-red-plaster": plain_leaf}
+         "tharbad-leaf-black": lambda name: leaf(name, BLACK_PAINT), "tharbad-leaf-red-plaster": plain_leaf, "tharbad-leaf-stone": stone_leaf}
 
 
 def level(_along: float) -> float:

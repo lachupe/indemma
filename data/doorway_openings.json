@@ -133,6 +133,12 @@
    "shape": "square",
    "width": 0.98
   },
+  "house_parts/town_finish/tharbad-leaf-stone": {
+   "depth": 0.12,
+   "height": 2.55,
+   "shape": "square",
+   "width": 0.53
+  },
   "house_parts/vale_village/gate-leaf": {
    "depth": 3.12,
    "height": 5.31,
@@ -423,17 +429,47 @@
    "shape": "square",
    "width": 2.0
   },
+  "house_parts/town_finish/mossy-brick-gate": {
+   "depth": 1.18,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/town_finish/mould-gate": {
+   "depth": 1.19,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "house_parts/town_finish/oak-panel-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
   "house_parts/town_finish/ochre-board-gate": {
    "depth": 1.28,
    "height": 2.7,
    "shape": "square",
    "width": 2.0
   },
+  "house_parts/town_finish/old-brick-gate": {
+   "depth": 1.18,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
   "house_parts/town_finish/red-plaster-gate": {
    "depth": 1.18,
    "height": 2.7,
    "shape": "square",
    "width": 2.0
+  },
+  "house_parts/town_finish/rust-tube-gate": {
+   "depth": 1.14,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
   },
   "house_parts/town_finish/silver-stone-gate": {
    "depth": 1.28,

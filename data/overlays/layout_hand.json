@@ -7,9 +7,33 @@
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
 		},
+		"mume:11541253": {
+			"note": "FEAT.633 (Tharbad 11620, 2026-12-26): 'The walls are made of old bricks, crumbling in places, and slick with a blanket of green-brown moss'. Undo: drop wall_kit.",
+			"wall_kit": "finish_mossy_brick"
+		},
+		"mume:1198024": {
+			"note": "FEAT.633 (Tharbad 11698, 2026-12-26): 'The dark side of this cylinder loom up', the same rusted tube. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube"
+		},
+		"mume:12088402": {
+			"note": "FEAT.633 (Tharbad 11677, 2026-12-26): 'The walls of the tube are all rusted'. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube"
+		},
 		"mume:12571888": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The cavern widens out a bit here\". Undo: drop `masonry` and this note."
+		},
+		"mume:12946876": {
+			"note": "FEAT.633 (Tharbad 11617, 2026-12-26): 'curved walls', 'slimy mould grows everywhere'. Undo: drop wall_kit.",
+			"wall_kit": "finish_mould"
+		},
+		"mume:12949829": {
+			"note": "FEAT.633 (Tharbad 11678, 2026-12-26): 'bits of the sewer walls and ceiling flake off', in the rusted tube of 11677 and 11679. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube"
+		},
+		"mume:13357194": {
+			"note": "FEAT.633 (Tharbad 11618, 2026-12-26): 'Its smooth, curved walls are almost covered by a thick coating of green-grey mould'. By side, for a room's kit is its whole group's (11606 is cut rock). Undo: drop wall_kits_by_side.",
+			"wall_kits_by_side": {"north": "finish_mould", "east": "finish_mould", "south": "finish_mould", "west": "finish_mould"}
 		},
 		"mume:13511193": {"wall_kit": "havens_guard", "note": "FEAT.633: enclosed Observation Post 1709, \"Narrow slits in the wall allow the elven guards to see\"."},
 		"mm:100782": {
@@ -4767,6 +4791,10 @@
 			"local": {"at": [109.875, -206.5, -6.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-STAIRS (worker \"ledger\", 2026-10-09, from U021, U026 and C028; not the reader's own move, undo with --skip-derived=D-STAIRS): the fix says \"its west way, which slopes down gently, follows\"; laid as: in its cell, the floor a quarter storey under the passage east of it, down to the mine's level at the fourth room west (3196564, which stays) [from (109.875, -206.5) at -27.6 to (109.875, -206.5) at -24.1, units over the main floor; Pandora's line: pandora:mume2015:4364]", "origin": "reading", "space": "space:moria", "was": [109.875, -206.5, -6.0]},
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:14617411": {
+			"note": "FEAT.633 (Tharbad 11619, 2026-12-26): 'the brickwork seems to bulge'. Undo: drop wall_kit.",
+			"wall_kit": "finish_old_brick"
+		},
 		"mume:14619252": {
 			"wall_kit": "fornost_house",
 			"local": {"at": [222.0, -6.0, 0.0], "evidence": "MAPEDIT.599 (the user, 2026-11-13, at the Post Office 3883: \"this room may be full size, as well as room 1e\"): the Post Office full size in its cell 222,-6 north of Market Square (108514); the north half it gave up held Ticar's Home, now a legend home that takes no cell (fornost-legend-homes, MAPEDIT.109). Was: TODO 2.1b redo, the south half of the cell. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, -6.0, 0.0]},
@@ -5373,7 +5401,9 @@
 			"position": {"at": [319.0, -200.0, 0.0], "evidence": "MAPEDIT.26 (the user, 2026-10-11: \"Room 17898 must be above room 13812. Its a bridge above a \\\"tunnel\\\", just move it, place the bridge, even without the water\"): A Natural Bridge over a Fissure (17898) stood in the cell of Dark Depths of the Fissure (13812), over it (`over`: the room stays under the deck, as a river under its bridge, LayoutLand.rivers_under()), between Worn Trail (13823) north and Three Way Crossing (13783) south, which it now meets; MMapper drew it a storey down and two cells west (317,-200,-1), joined to both by arrows. Undo: drop this line (tools/place_by_hand/dunland_fissure_bridge.json) (the user, 2026-10-11) (tools/place_by_hand.py, dunland-fissure-bridge)", "origin": "hand", "over": true, "was": [317.0, -200.0, -1.0]}
 		},
 		"mume:1535923": {
-			"wall_kit": "tharbad_town"
+			"note": "FEAT.633 (Tharbad 11568, 2026-12-26): 'polished oak panelling travels the length of the walls to the floor'. By side, for a room's kit is its whole house's. Undo: drop wall_kits_by_side.",
+			"wall_kit": "tharbad_town",
+			"wall_kits_by_side": {"north": "finish_oak_panel", "east": "finish_oak_panel", "south": "finish_oak_panel", "west": "finish_oak_panel"}
 		},
 		"mume:15365862": {
 			"local": {"at": [35.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad Kheled-Baruk 34 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [33.0, -38.0, -2.0]},
@@ -8296,6 +8326,10 @@
 		"mume:4016555": {
 			"local": {"at": [348.0, -193.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Cavern (MMapper 60203): south of the opening's inner end", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:4018282": {
+			"note": "FEAT.633 (Tharbad 11680, 2026-12-26): 'This part of the tube has been destroyed', the same rusted tube. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube"
+		},
 		"mume:4022231": {
 			"local": {"at": [0.0, 1.0, 0.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16): the Hut's rooms in its own frame, entered through a door west of End of the Path 8344, so that they claim no cells of the slope (drawn there as two flying houses) (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:inside-the-hut", "was": [460.0, -58.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 3 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
@@ -8590,8 +8624,8 @@
 			"position": {"at": [516.0, -148.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the canyon's north end, the cell south of At a Twisted Tree (115303), between Ashen Slope (115358) west and Rugged Hills (115321) east, whose exits it now meets; lowered by its way up (no storey); replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -140.0, 0.0]}
 		},
 		"mume:4366705": {
-			"masonry": "natural",
-			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The walls are jagged, with shards of rock sticking out\". Undo: drop `masonry` and this note.",
+			"masonry": "natural", "wall_kits_by_side": {"south": "finish_mould"},
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The walls are jagged, with shards of rock sticking out\"; 'The southern wall is different from the rest in that it is covered in slime'. Undo: drop `masonry`, `wall_kits_by_side` and this note.",
 			"local": {"at": [229.0, -188.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07): An Ascending Passage in a full cell Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [224.0, -188.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "in": "local", "origin": "hand"}
 		},
@@ -9929,6 +9963,8 @@
 			"local": {"at": [216.0, -191.0, -1.0], "evidence": "MAPEDIT.432: Chapman's Lane below the small bridge (11526), on the ledge Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [221.0, -199.0, 0.0]}
 		},
 		"mume:6049569": {
+			"note": "FEAT.633 (Tharbad 11684, 2026-12-26): 'Set deeply in the brick walls there are three doors'. Undo: drop wall_kit.",
+			"wall_kit": "finish_old_brick",
 			"door_leaves": {"west": "green wood", "south": "black wood"}
 		},
 		"mume:6058349": {
@@ -9970,6 +10006,10 @@
 		},
 		"mume:6094239": {
 			"position": {"at": [246.0, -78.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Path 4634 one north (246,-79) to (246,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [246.0, -79.0, 0.0]}
+		},
+		"mume:6097906": {
+			"note": "FEAT.633 (Tharbad 11699, 2026-12-26): 'You are at the end of the tube'; the south side: 'finished by a wall of bricks'. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube", "wall_kits_by_side": {"south": "finish_old_brick"}
 		},
 		"mume:6100945": {
 			"local": {"at": [366.0, -138.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -138.0, -1.0]}
@@ -10627,6 +10667,10 @@
 		},
 		"mume:6917806": {
 			"position": {"at": [593.0, -66.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Forested Valley 111486 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [611.0, -70.0, 0.0]}
+		},
+		"mume:6917912": {
+			"note": "FEAT.633 (Tharbad 11679, 2026-12-26): 'made of some metal that has rusted away long ago'. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube"
 		},
 		"mume:6928159": {
 			"local": {"at": [20.5, -40.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 60 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [22.0, -41.0, -1.0]},
@@ -11390,6 +11434,10 @@
 			"ceiling_rise": 3.0,
 			"local": {"at": [329.0, -67.0, -1.0], "evidence": "The Narrow Winding Stair 5619 stands straight over the Underground Crypt 5613, a storey up, so that the cast-iron stair round its iron pole is the one way between them (MAPEDIT.1433, the user in 5613: \"there is a winding stair up and also this pathway saying winding stair\"; decision 2026-12-11: \"5619 over 5613\"; this reverses the \"two cells off\" of MAPEDIT.1179, 2026-12-08). Undo: drop this line (the user, 2026-12-11) (tools/place_by_hand.py, east-temple-iron-stair)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [331.0, -67.0, -1.0]},
 			"materials": {"evidence": "5619 Narrow Winding Stair: a shaft with a cast-iron stair round an iron pole (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
+		},
+		"mume:7921682": {
+			"note": "FEAT.633 (Tharbad 11673, 2026-12-26): 'The entire north wall is also covered in the slime'. Undo: drop this row.",
+			"wall_kits_by_side": {"north": "finish_mould"}
 		},
 		"mume:7924189": {
 			"position": {"at": [363.0, -160.0, 0.0], "evidence": "MAPEDIT.77 (e) (the user, 2026-10-25, at 14967 Under a Grey Stone Cliff: \"rooms 14968, 14963 need to move west and become the actual wall the moria gate is drawn on. it may be our rock wall, would be great. the rest of the space east must become the higher mountain the moria is hidden in\"): The Top of Moria Walls 14963 two west, from (365,-160) to (363,-160), straight east of the gate 14967, on the cell the Moria portal piece stood on (its look none since MAPEDIT.77 c): the cliff over Durin's Gate (\"The wide area atop the cliffs over Durin's Gate\"), the Doors' inlay on its face toward 14967. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json) (the user, 2026-10-20) (tools/place_by_hand.py, mapedit77-festering-lake)", "origin": "hand", "was": [365.0, -160.0, 0.0]}
