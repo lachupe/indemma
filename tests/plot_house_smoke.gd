@@ -19,11 +19,15 @@ func run() -> void:
 	check(not crowns.is_empty(), "Bree's houses are shipped")
 	for anchor: String in crowns:
 		await drawn_in_steps(anchor, TypedRead.dict(crowns, anchor))
-	for path: String in [HouseKitCrown.ROOM_CROWNS_PATH, HouseKitCrown.STONE_PATH]:
+	for path: String in [HouseKitCrown.ROOM_CROWNS_PATH, HouseKitCrown.SHACK_CROWNS_PATH, HouseKitCrown.STONE_PATH]:
 		var authored := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "crowns")
 		check(not authored.is_empty(), path + " has room crowns")
 		for anchor: String in authored:
 			await drawn_in_steps(anchor, TypedRead.dict(authored, anchor))
+	var standalone := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.STANDALONE_PATH)), "roofs")
+	check(not standalone.is_empty(), "Standalone roofs are shipped")
+	for anchor: String in standalone:
+		await drawn_in_steps(anchor, TypedRead.dict(standalone, anchor))
 	var elven := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "roofs")
 	check(elven.size() > 1, "the elven roofs are shipped")
 	var row: Array[Dictionary] = []

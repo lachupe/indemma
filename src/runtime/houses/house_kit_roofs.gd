@@ -2,6 +2,7 @@ class_name HouseKitRoofs
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/elven_roofs.json"
+const STANDALONE_PATH: String = "res://data/house_kit/shack_roofs.json"
 const NEAR: float = 0.002
 
 
@@ -11,10 +12,16 @@ static func table(section: String) -> Dictionary:
 
 static func read_ahead() -> void:
 	JsonFile.fixed(PATH)
+	JsonFile.fixed(STANDALONE_PATH)
+
+
+static func standalone_plan(room: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(STANDALONE_PATH)), "roofs"), room)
 
 
 static func plan_of(room: String) -> Dictionary:
-	return TypedRead.dict(table("roofs"), room)
+	var elven := TypedRead.dict(table("roofs"), room)
+	return standalone_plan(room) if elven.is_empty() else elven
 
 
 static func home_plan(room: String) -> Dictionary:
@@ -202,7 +209,10 @@ static func shift_of(roof: MapRoof, room: String, step: Vector3i, tall: float) -
 
 static func over(roof: MapRoof) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
-	if roof.covering != MapRoof.ELVEN_CULTURE or roof.map_catalogue == null or roof.map_catalogue.layout == null:
+	if roof.map_catalogue == null or roof.map_catalogue.layout == null:
+		return targets
+	var standalone := roof.covering != MapRoof.ELVEN_CULTURE
+	if standalone and standalone_plan(roof.anchor_id).is_empty():
 		return targets
 	if roof.cells.size() != roof.rooms.size() or not roof.rooms.has(roof.anchor_id):
 		return targets
@@ -210,7 +220,7 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	for cell: Vector3i in roof.covered_cells:
 		var room := roof.rooms[roof.cells.find(cell)]
-		var plan := known_plan(roof.map_catalogue, room)
+		var plan := standalone_plan(room) if standalone else known_plan(roof.map_catalogue, room)
 		if not fits(layout, room, plan) or (span_of(plan) != Vector2.ONE and roof.cells.size() > 1 and not (plan.has("tall") and one_column(roof, room))):
 			return []
 		var step := cell - anchor

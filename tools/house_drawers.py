@@ -95,6 +95,13 @@ class Baked:
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
         self.room_crowns = self.read(os.path.join(kit, "beorn_crowns.json"))["crowns"]
+        self.room_crowns.update(self.read(os.path.join(kit, "shack_crowns.json"))["crowns"])
+        for key, plan in self.read(os.path.join(kit, "shack_roofs.json"))["roofs"].items():
+            row = edges["world"].get(key)
+            if row and row[2:4] == plan["size"] and abs(row[5] - plan["tall"]) < 1e-6 and plan["placements"] and any(
+                    cluster["rooms"] == [key] and cluster["anchor"] == key and not cluster["roof"].get("model_over")
+                    and lidded(cluster, {key: plan}) for cluster in self.clusters.values()):
+                self.room_crowns[key] = dict(plan, rooms=[key])
         for key, plan in self.read(os.path.join(kit, "stone_crowns.json"))["crowns"].items():
             row = edges["frames"].get(plan["frame"], {}).get("rooms", {}).get(key)
             if row and row[2:4] == plan["size"] and row[6] == plan["tall"] and plan["placements"] and any(
