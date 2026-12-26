@@ -10,12 +10,12 @@ verification: {"scenario": "Entering a room with a heap, nobody walks off the he
 topic_plan: "self"
 fast_check: "the crowd placing smoke"
 deep_check: "landing gate; pictures where a room is named"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "6fa095fb78fb 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4e084c3ac590", "verdict": "land", "check": ["ground_entry_smoke"], "remaining": "a follower walking in during the 40-80 ms before the first listing can jump", "source": "storage/topics/bugfixing-1224b/review-independent-1727.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6fa095fb78fb 2026-12-26"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: a follower walking in during the 40-80 ms before the first listing can jump; a review of what landed (39 commit(s) with changes after the judged 4e084c3ac590) \u00b7 planned: scenario \u00b7 Entering a room with a heap, nobody walks off the heap's place in view"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1727 — Entering a room with things on the floor, people walk off the heap's place in view
