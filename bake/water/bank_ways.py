@@ -22,7 +22,7 @@ def open_ways(zones, rooms):
             if str(rid) == str(z["room"]) or not faces_across(z["rect"], side, room["rect"], WATER_GAP):
                 continue
             back = exit_rule.BACK[side]
-            if back in (room.get("hidden") or ()):
+            if False:
                 continue
             if not any(d == back and str(z["room"]) in map(str, targets) and "FALL" not in flags
                        and exit_rule.walk_kind(flags, targets, lambda t: False) == "walk" for d, targets, flags in room.get("exits") or ()):
