@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found while curing FIX.1907
+
+map_elevation.across() subtracts raise_of() (bake/layout_py/ground_choice.py:312, 0 for a room with a fine floor) from the street's lift, so the rise comes out negative: rented probe 117725 east -2.4 against a ground gap of 2.9, 117726 east -1.9 against 3.4. No face is drawn there. FIX.1907 closes these sides with a wall; the wrong number remains for other readers. raise_of() has about 25 callers: count who reads it before changing it. Source: storage/topics/bugfixing-1224b/review-independent-40.md and 1907-findings.md.
