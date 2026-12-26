@@ -161,6 +161,22 @@ class Run(unittest.TestCase):
         _, after = self.run_step()
         self.assertIn("well", self.names(after, KEYS[1]))
 
+    def test_a_room_the_cave_shell_draws_gets_no_archway_and_a_built_one_underground_keeps_it(self):
+        text = "A stone archway has been hewn here."
+        rooms = [(i, str(9000 + i), "A Hewn Way", (i, 0, 0), [("area", "Testland"), ("terrain", terrain), ("description", text + "\n")], [])
+                 for i, terrain in ((1, "CAVERN"), (2, "TUNNEL"), (3, "INDOORS"))]
+        path = os.path.join(self.tmp.name, "caves.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        self.seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        self.write_readings([{"key": KEYS[i], "props": [{"kind": "archway", "what": "a stone archway", "where": "north", "e": text.rstrip(".")}]}
+                             for i in KEYS])
+        for shell in ((1,), (2, 3), ()):
+            self.write_layer("found.json", {"spaces": {}, "facts": {"masonry": {KEYS[i]: {"drawer": "shell"} for i in shell}}})
+            _, after = self.run_step()
+            drawn = {i for i in KEYS if any(name.startswith("archway") for name in self.names(after, KEYS[i]))}
+            self.assertEqual(drawn, set(KEYS) - set(shell))
+
     def test_a_hand_entry_reaches_its_room_and_no_other(self):
         _, before = self.run_step()
         self.write_layer("readings.json", {"schema": 3, "world": "mume", "rooms": {KEYS[1]: {"suppress": ["well"]}}})
@@ -220,11 +236,14 @@ class Run(unittest.TestCase):
         for kind, expected in original.items():
             self.assertEqual(self.store.reader().all(kind), expected, kind)
 
-    def test_a_found_fact_that_is_no_sky_computes_nothing_and_a_sky_fact_runs_again(self):
+    def test_a_found_fact_no_prop_rule_reads_computes_nothing_and_a_sky_or_a_drawer_runs_again(self):
         self.run_step()
+        self.write_layer("found.json", {"spaces": {}, "facts": {"chamber": [KEYS[1]]}})
+        counts, _ = self.run_step()
+        self.assertEqual((counts["woken"], counts["computed"], counts["changed"]), (0, 0, 0), "a chamber fact woke the props")
         self.write_layer("found.json", {"spaces": {}, "facts": {"chamber": [KEYS[1]], "masonry": {KEYS[1]: {"drawer": "shell"}}}})
         counts, _ = self.run_step()
-        self.assertEqual((counts["woken"], counts["computed"], counts["changed"]), (0, 0, 0), "a chamber and a masonry fact woke the props")
+        self.assertGreater(counts["computed"], 0, "who draws a room did not reach the props")
         self.write_layer("found.json", {"spaces": {}, "facts": {"chamber": [KEYS[1]], "sky": {KEYS[1]: "roofed"}}})
         counts, _ = self.run_step()
         self.assertGreater(counts["computed"], 0, "a sky fact is read by the props")

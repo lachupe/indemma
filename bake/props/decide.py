@@ -457,7 +457,9 @@ def kind_of(name):
 UNDER_A_ROOF_NOT = {'tree', 'boat_afloat'}
 CAVE_TERRAIN = {'CAVERN', 'TUNNEL'}
 CAVE_ONLY = {'crystals'}
+SHELL_CARVES = {'archway'}
 SKY_REFUSED = 'placement', 'not under its sky'
+CAVE_REFUSED = 'placement', 'the cave shell draws this room'
 SKY_REPORT = 'left out under a sky they do not stand under, by kind'
 
 
@@ -1010,7 +1012,9 @@ class Baker:
     def placement_allowed(self, ctx, kind, record=None):
         roofed = ctx['roofed']
         terrain = ctx['room'].get('terrain')
-        if (roofed and kind in UNDER_A_ROOF_NOT) or (kind in CAVE_ONLY and (not roofed or terrain not in CAVE_TERRAIN)):
+        if ctx['room'].get('shell') and kind in SHELL_CARVES:
+            why = CAVE_REFUSED
+        elif (roofed and kind in UNDER_A_ROOF_NOT) or (kind in CAVE_ONLY and (not roofed or terrain not in CAVE_TERRAIN)):
             self.sky_dropped[kind] += 1
             why = SKY_REFUSED
         elif terrain in UNDER_WATER_TERRAIN and (kind in self.on_land or kind == 'boat_afloat'):

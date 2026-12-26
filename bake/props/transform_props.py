@@ -4,7 +4,7 @@
     python3 -m bake.props.transform_props --map=M [--readings=DIR] [--store=P] [--no-ingest]
 
 Reads: the room readings (`reading`), the rooms' records (`room.rr`), the people of every room (`people`, step 2p), the hand layers'
-room entries and the regions and the found layer's skies (`entry`), the map (the word rules' catalogue), and the data files the rules read
+room entries, the regions, the found layer's skies and who draws each room (`entry`), the map (the word rules' catalogue), and the data files the rules read
 (bake/folders.json, row `props`: the registry, the rules, the word lists, the reread, the fixture lines).
 
 Writes, per room (overlay key): `props_room` (the entry the overlay holds: `baked_props` and `variant`), `props_room_why` (what became of
@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from bake.cave_shell import masonry
 from bake.inputs import sky as room_sky
 from bake.inputs.transform import Step, PER_CALL
 from bake.props import amounts, contents, decide, registry, word_rules, prop_queue
@@ -28,10 +29,11 @@ NAME = "props"
 INPUTS = ("room.rr", "reading", "entry", "people")
 REACH = PER_CALL
 RUN = {"map": None}
-FOUND_SKY = found_layer.REL + "#facts#sky"
+FOUND_SKY = found_layer.REL + "#facts#sky#"
+FOUND_MASONRY = found_layer.REL + "#facts#masonry#"
 REGIONS = "data/overlays/regions.json#areas#"
 HAND_ROOMS = tuple("data/overlays/%s#rooms#" % name for name in decide.HAND_LAYERS)
-READ_ENTRIES = HAND_ROOMS + (REGIONS, FOUND_SKY + "#")
+READ_ENTRIES = HAND_ROOMS + (REGIONS, FOUND_SKY, FOUND_MASONRY)
 
 
 def reads_piece(kind, key):
@@ -55,8 +57,8 @@ def wakes(changed, tx, got):
             rooms.add(piece)
         elif piece.startswith(REGIONS):
             rooms.update(tx.readers(prop_queue.CONTEXT, ("area:" + piece[len(REGIONS):],)))
-        elif piece.startswith(FOUND_SKY + "#"):
-            rooms.add(piece[len(FOUND_SKY) + 1:])
+        elif piece.startswith((FOUND_SKY, FOUND_MASONRY)):
+            rooms.add(piece.split("#", 3)[3])
         else:
             key = piece.split("#", 2)[2]
             entries = {prefix + key: tx.get("entry", prefix + key) for prefix in HAND_ROOMS}
@@ -79,19 +81,26 @@ def entries_of(tx, prefixes):
     return out
 
 
-def stamped(mm, keys, skies):
+def found_facts(tx, prefix):
+    return {piece[len(prefix):]: fact for piece, fact in entries_of(tx, (prefix,)).items()}
+
+
+def shell_draws(key, answers):
+    return masonry.answer_of(key, answers).get("drawer") == masonry.SHELL
+
+
+def stamped(mm, keys, skies, answers):
     skies = room_sky.Skies(keys, {i: room.get("terrain", "") for i, room in mm.items()}, skies)
     out = {}
     for i, room in mm.items():
-        out[i] = dict(room, sky=skies.of(i))
+        out[i] = dict(room, sky=skies.of(i), shell=shell_draws(keys.get(i), answers))
     return out
 
 
 def whole(tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.inputs import room_reading as rr
-    skies = {piece[len(FOUND_SKY) + 1:]: sky for piece, sky in entries_of(tx, (FOUND_SKY + "#",)).items()}
-    mm = stamped(got.mm_rr, got.keys, skies)
+    mm = stamped(got.mm_rr, got.keys, found_facts(tx, FOUND_SKY), found_facts(tx, FOUND_MASONRY))
     answers = word_rules.Answers(Catalogue.read(RUN["map"]))
     cities = decide._cities(mm)
     areas = {}
@@ -109,7 +118,8 @@ def local(tx, calls):
         rid = context["id"]
         keys[rid] = key
         room = mm.get(rid)
-        room["sky"] = room_sky.sky_of(key, room.get("terrain", ""), {key: tx.get("entry", FOUND_SKY + "#" + key)})
+        room["sky"] = room_sky.sky_of(key, room.get("terrain", ""), {key: tx.get("entry", FOUND_SKY + key)})
+        room["shell"] = shell_draws(key, {key: tx.get("entry", FOUND_MASONRY + key)})
         exits = room.get("exs") or {}
         room["exs"] = {d: exits[d] for d in context["directions"]}
         for targets in exits.values():
