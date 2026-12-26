@@ -15,36 +15,35 @@ deep_check: "picture at 34382 south"
 # FIX.1911 — A cave-kit half wall beside a gate stays flat-coloured towards the cave
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: split from FIX.1802 by the lead session, 26 Dec 2026, after the user's FIX.1802 report was cured above the door.
+Outcome: the half wall flanking a gate, seen from a cave, wears the cave's rock instead of a flat palette colour.
+Linked: FIX.1802 (the seam face above the wall), FIX.1676 (House kit, 4a52289dcb: cave_look), FEAT.399 (the cavekit files are due to go).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 34382 south the strip right of the door reads as rock, and every seam with a baked wall does the same (at most 37 of 169).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test over the seams with a baked wall; a picture at 34382 south.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Node: SideDraw/Tile_785_0_26_-53/Kit_34382_south__34405_north/Side_kit_cavekit_template-wall-half, mesh template-wall-half, palette.gdshader (flat colour), drawn by SideKitDraw from the baked side pieces; x 1.9..4.1, z 7.06..8.04 from 34382, in front of the dwarven lining. FIX.1802's seam face only covers above the wall.
+Count: at most 37 of the 169 shell seams (those with a baked wall); the piece is chosen at run time, so not counted exactly.
+Picture: <storage>/bugfix-1226/1802-pics/34382-south-b80818b535.png (strip right of the door).
+
+To check first (by reading 6080e95650, not measured):
+1. SideKitDraw.cave_look() already gives a wall piece the cave's rock, but returns the old look when WallKits.stone_of_file(path) is empty. Is it empty for this cavekit file?
+2. Does cave_rock() give a rock on this edge?
+
+Two ways: let the piece wear the rock, or have our own piece or the cave shell draw that half wall (FEAT.399 removes the cavekit files anyway).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Commit: none
+Implemented: none
+Validation: none
+Next action: the two checks.
+Blockers / unverified: the count.
