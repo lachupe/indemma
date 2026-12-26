@@ -756,6 +756,7 @@ func _exit_tree() -> void:
 	if not QuitExit.planned():
 		RoomFill.end_on(catalogue)
 		plans.queue.drain(false)
+		ladder.drain_faces()
 		QuitClock.mark("the window's plans drained")
 	budget.unshare()
 	budget.unwatch()
