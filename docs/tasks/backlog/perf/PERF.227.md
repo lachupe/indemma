@@ -1,22 +1,21 @@
 ---
 id: "PERF.227"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "prclaude fixer PERF.227"
+owner: "unassigned"
 verification: {"measurement": "All five source totals reconcile with raw rows or label unrowed work, zero misclassified early surface requests and incomplete traces never pass"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/test_perf_tour_shaders.py and existing tests/test_perf_tour.py"
 deep_check: "Reconcile the archived cold and warm Forward+ logs, no new game run"
 implementers: ["9088baeb-accc-49f0-ae52-563ebb2b26de", "prclaude fixer PERF.227", "worker-fixer-PERF.227-0912c108"]
-review: {"reviewer": "Independent Claude shader evidence review", "model": "Claude Sonnet 5.6 high", "day": "2026-12-26", "sha": "c4997d3a20", "verdict": "land", "check": ["test_perf_tour_shaders.py"], "measured": "Warm 17 early SURFACE and zero later rows, 56 observed specializations and 629 unrowed. Cold 57 of 57. Missing markers and counters fail.", "source": "storage/perf/shader-lead-1226/review-fix-227.md", "topic": {}, "recorded_by": "01a2b226-f4da-7531-bc62-11d9005e6769"}
-stage: "baking"
-branch: "perf/shader-227-1226"
-worktree: "mume3d-shader-227-1226"
-stage_note: "package nr1945"
-assignment: {"session": "worker-fixer-PERF.227-0912c108", "name": "prclaude fixer PERF.227", "machine": "archalpha", "worktree": "mume3d-shader-227-1226", "branch": "perf/shader-227-1226", "started": "2026-12-26T12:38:24Z"}
+landed: "95fe18150f49 2026-12-26"
+landed_work: "6bbf58d8b8b2"
+review: {"reviewer": "Independent Claude shader evidence review", "model": "Claude Sonnet 5.6 high", "day": "2026-12-26", "sha": "c4997d3a20", "verdict": "land", "check": ["test_perf_tour_shaders.py"], "measured": "Warm 17 early SURFACE and zero later rows, 56 observed specializations and 629 unrowed. Cold 57 of 57. Missing markers and counters fail.", "source": "storage/perf/shader-lead-1226/review-fix-227.md", "topic": {}, "recorded_by": "01a2b226-f4da-7531-bc62-11d9005e6769", "landed": "95fe18150f49 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged c4997d3a20) \u00b7 planned: measurement \u00b7 All five source totals reconcile with raw rows or label unrowed work, zero misclassified early surface requests and incomplete traces never pass"
 ---
 
 # PERF.227 — Separate first-view, loading and playable pipeline requests in tour evidence

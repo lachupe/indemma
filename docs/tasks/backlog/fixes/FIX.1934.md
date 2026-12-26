@@ -1,23 +1,21 @@
 ---
 id: "FIX.1934"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Guide update"
+owner: "unassigned"
 verification: {"test": "tests/guide_smoke.gd verifies palette setting row below stays in sync with PaletteCard previews"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/guide_smoke.gd and tests/test_guide_keys.py"
 deep_check: "rented.sh gate --landing --add-test=guide_smoke.gd"
-review: {"reviewer": "indemma-reviewer (be45c172)", "day": "2026-12-26", "sha": "a7db695e6294", "verdict": "land", "check": ["guide_smoke"], "source": "subagent be45c172-d4e4-479a-89be-6dd2ab140ab9", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "baking"
-branch: "fix/guide-palette-selector-1226@a7db695e62948af9705f51cdef9759f5311c763f"
-worktree: "mume3d-guide-palette"
-stage_note: "package nr1945"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-palette", "branch": "fix/guide-palette-selector-1226@a7db695e62948af9705f51cdef9759f5311c763f", "started": "2026-12-26T16:59:21Z"}
+landed: "a7db695e6294 2026-12-26"
+landed_work: "a7db695e6294"
+review: {"reviewer": "indemma-reviewer (be45c172)", "day": "2026-12-26", "sha": "a7db695e6294", "verdict": "land", "check": ["guide_smoke"], "source": "subagent be45c172-d4e4-479a-89be-6dd2ab140ab9", "topic": {}, "recorded_by": "unregistered", "landed": "a7db695e6294 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FIX.1934 — Guide: make palette selector choice obvious with prompt text and selected option row below
