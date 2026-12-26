@@ -30,5 +30,13 @@ class GreyHavensDetailsTest(unittest.TestCase):
         self.assertIn("ale_barrels", readings["mume:6457160"]["suppress"])
 
 
+class LorienDetailsTest(unittest.TestCase):
+    def test_lorien_distant_and_stray_prop_suppressions(self):
+        readings = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
+        self.assertIn("ale_barrels", readings["mume:1133092"]["suppress"])
+        self.assertIn("trough", readings["mume:13325595"]["suppress"])
+        self.assertIn("fountain", readings["mume:4637073"]["suppress"])
+
+
 if __name__ == "__main__":
     unittest.main()
