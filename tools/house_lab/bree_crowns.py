@@ -18,7 +18,7 @@ from bake.edges import plots, plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
 from bake.inputs import hand_gatehouse, open_air
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
-from tools.house_lab import bree, broken_roof, framing, gate_tower, laid_town
+from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import Higher, higher_rooms
@@ -952,7 +952,10 @@ def build_crowns() -> dict:
         linings = {room: LININGS[room] for room in crown["rooms"] if room in LININGS}
         if linings:
             crown["linings"] = linings
-        sign = LOOKS["own"].get(crown["rooms"][0], {}).get("sign")
+        own = LOOKS["own"].get(crown["rooms"][0], {})
+        if "dome" in own:
+            bree_dome.replace_roof(crown, own["dome"])
+        sign = own.get("sign")
         if sign:
             crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])

@@ -15828,6 +15828,39 @@
 			"kit": "rivendell-landmarks-1226",
 			"item": 27,
 			"what": "slender pale carved Rivendell stone colonnade pillar supporting the overhanging courtyard gallery for The Courtyard (114373)"
+		},
+		"tharbad_gloomy_window_lower": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/gloomy-window-lower.glb",
+			"width": 1.6258,
+			"depth": 1.4731,
+			"height": 2.15,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 1,
+			"what": "weathered stone lower gloomy window with recessed dark glass and canted dark-oak shutters for The Old Tower Street (11542)"
+		},
+		"tharbad_gloomy_window_upper": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/gloomy-window-upper.glb",
+			"width": 1.5658,
+			"depth": 0.6731,
+			"height": 2.25,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 2,
+			"what": "weathered stone upper gloomy window seated on the FEAT.692 walked-roof body wall above The Old Tower Street (11542)"
+		},
+		"tharbad_alley_west_gate": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/alley-west-gate.glb",
+			"width": 4.44,
+			"depth": 1.83,
+			"height": 3.75,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 3,
+			"what": "shut square-headed stone-framed double oak and forged-iron gate tied into Block A house wall for The Sharp Knife Alley (11502)"
 		}
 	}
 }

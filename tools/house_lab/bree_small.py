@@ -19,6 +19,7 @@ if not __package__:
 
 from bake.inputs import ring_course
 from bake.shared import grid
+from tools.house_lab.bree_dome import dome_grid
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -110,6 +111,7 @@ def input_fingerprint(grow: float) -> str:
     h.update(f"bree-small-v2|grow={grow:.3f}\n".encode())
     h.update(Path(__file__).read_bytes())
     for rel in (
+        "tools/house_lab/bree_dome.py",
         "data/house_kit/bree_crowns.json",
         "data/house_kit/materials.json",
         "data/vocab/ground_colours.json",
@@ -757,7 +759,9 @@ def add_houses_lod0(builder: MeshBuilder, data: dict, min_area: float) -> None:
             area = 0.0
             for i in range(1, len(corners) - 1):
                 area += 0.5 * float(np.linalg.norm(np.cross(corners[i] - corners[0], corners[i + 1] - corners[0])))
-            if area < min_area:
+            dome = crown.get("dome")
+            cap = dome and small["paints"][int(face[0])] == [dome["material"], dome["colour"]]
+            if area < min_area and not cap:
                 continue
             builder.add_fan(corners, tone)
 
@@ -803,7 +807,7 @@ def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
     y0 = max(0.0, min_g - pad_sink)
     ymax = max(ys) if ys else by + 0.5
     yeave = by + max(ymax - by, 0.2) * 0.55
-    return {
+    summary = {
         "x0": x0,
         "x1": x1,
         "z0": z0,
@@ -814,18 +818,43 @@ def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
         "wall": wall_col,
         "roof": roof_col,
     }
+    if dome := crown.get("dome"):
+        dx0, dz0, dx1, dz1 = dome["bounds"]
+        summary["dome"] = {"bounds": [bx + dx0 * scale, bz + dz0 * scale, bx + dx1 * scale, bz + dz1 * scale],
+                           "spring": by + dome["spring"] * scale * STEEP - 0.02,
+                           "rise": dome["rise"] * scale * STEEP}
+        tone = unblued(mat_doc, mean_tone(mat_doc, dome["material"], dome["colour"]))
+        summary["roof"] = from_linear(to_linear(tone) * shade)
+    return summary
+
+
+def add_dome_house(builder: MeshBuilder, summary: dict, steps: int) -> None:
+    dome = summary["dome"]
+    x0, z0, x1, z1 = dome["bounds"]
+    spring = dome["spring"]
+    builder.add_box(x0, summary["y0"], z0, x1, spring, z1, summary["wall"], summary["roof"])
+    points, faces = dome_grid(dome["bounds"], spring, dome["rise"], steps)
+    for face in faces:
+        builder.add_fan([np.array(points[i]) for i in face], summary["roof"])
+
 
 
 def add_houses_lod1(builder: MeshBuilder, data: dict) -> None:
     for anchor, crown in data["crowns"].items():
         s = crown_summary(data, anchor, crown)
-        builder.add_gable_house(s["x0"], s["y0"], s["z0"], s["x1"], s["yeave"], s["yridge"], s["z1"], s["wall"], s["roof"])
+        if "dome" in s:
+            add_dome_house(builder, s, 4)
+        else:
+            builder.add_gable_house(s["x0"], s["y0"], s["z0"], s["x1"], s["yeave"], s["yridge"], s["z1"], s["wall"], s["roof"])
 
 
 def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
     bins: dict[tuple[int, int], list[dict]] = {}
     for anchor, crown in data["crowns"].items():
         s = crown_summary(data, anchor, crown)
+        if "dome" in s:
+            add_dome_house(builder, s, 2)
+            continue
         cx = 0.5 * (s["x0"] + s["x1"])
         cz = 0.5 * (s["z0"] + s["z1"])
         key = (int(math.floor((cx + 5.0) / 2.6)), int(math.floor((cz + 5.0) / 2.6)))
