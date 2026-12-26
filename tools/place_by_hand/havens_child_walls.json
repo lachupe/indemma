@@ -1,6 +1,6 @@
 {
 	"name": "havens-child-walls",
-	"who": "the user, 2026-12-26, FEAT.633",
+	"who": "House kit reading, 2026-12-26, FEAT.633",
 	"rooms": [
 		{
 			"room": "map:1705",
@@ -8,7 +8,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Havens child wall-kit pass): Top of Lighthouse open parapet wears havens_wall instead of legacy wallkits/elven. Undo: drop this line (spec havens-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Havens child wall-kit pass): Top of Lighthouse open parapet wears havens_wall instead of legacy wallkits/elven. Undo: drop this line (spec havens-child-walls)."
 		},
 		{
 			"room": "map:1750",
@@ -16,7 +16,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Havens child wall-kit pass): On Top of the City Wall open platform wears havens_wall instead of legacy wallkits/elven. Undo: drop this line (spec havens-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Havens child wall-kit pass): On Top of the City Wall open platform wears havens_wall instead of legacy wallkits/elven. Undo: drop this line (spec havens-child-walls)."
 		},
 		{
 			"room": "map:1698",
@@ -24,7 +24,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Havens child wall-kit pass): Vegetable Garden open elven side wears havens_wall instead of legacy wallkits/elven. Undo: drop this line (spec havens-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Havens child wall-kit pass): Vegetable Garden open elven side wears havens_wall instead of legacy wallkits/elven. Undo: drop this line (spec havens-child-walls)."
 		},
 		{
 			"room": "map:101442",
@@ -32,7 +32,7 @@
 			"fields": {
 				"wall_kit": "havens_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Havens child wall-kit pass): An Ivy Covered Portico wears havens_house (also clearing look/timber on portal 1636:east|). Undo: drop this line (spec havens-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Havens child wall-kit pass): An Ivy Covered Portico wears havens_house (also clearing look/timber on portal 1636:east|). Undo: drop this line (spec havens-child-walls)."
 		}
 	]
 }

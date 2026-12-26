@@ -1,6 +1,6 @@
 {
 	"name": "rivendell-child-walls",
-	"who": "the user, 2026-12-26, FEAT.633",
+	"who": "House kit reading, 2026-12-26, FEAT.633",
 	"rooms": [
 		{
 			"room": "map:105219",
@@ -8,7 +8,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105220",
@@ -16,7 +16,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105221",
@@ -24,7 +24,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105222",
@@ -32,7 +32,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105223",
@@ -40,7 +40,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105224",
@@ -48,7 +48,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105225",
@@ -56,7 +56,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105227",
@@ -64,7 +64,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105228",
@@ -72,7 +72,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105229",
@@ -80,7 +80,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:105252",
@@ -88,7 +88,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:110119",
@@ -96,7 +96,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:110148",
@@ -104,7 +104,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:111191",
@@ -112,7 +112,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:111195",
@@ -120,7 +120,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:111196",
@@ -128,7 +128,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:111198",
@@ -136,7 +136,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:113478",
@@ -144,7 +144,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:113503",
@@ -152,7 +152,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:114376",
@@ -160,7 +160,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:110068",
@@ -168,7 +168,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:109999",
@@ -176,7 +176,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:103306",
@@ -184,7 +184,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:115387",
@@ -192,7 +192,7 @@
 			"fields": {
 				"wall_kit": "rivendell_house"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:119443",
@@ -200,7 +200,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:99000",
@@ -208,7 +208,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:8066",
@@ -216,7 +216,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
 			"room": "map:114374",
@@ -224,7 +224,7 @@
 			"fields": {
 				"wall_kit": "rivendell_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		}
 	]
 }

@@ -33,7 +33,7 @@ class LorienGuardWallsTest(unittest.TestCase):
             rel = wall_kits.kit_path(row["files"][piece]).replace("res://", "")
             self.assertTrue((ROOT / rel).is_file(), rel)
         openings = json.loads((ROOT / "data/doorway_openings.json").read_text(encoding="utf-8"))["openings"]
-        self.assertEqual(openings["house_parts/lorien/guard-gate"], {"depth": 0.7, "height": 3.41, "shape": "square", "width": 2.8})
+        self.assertEqual(openings["house_parts/lorien/guard-gate"], {"depth": 0.76, "height": 3.4, "shape": "square", "width": 2.8})
 
     def test_peleryn_spec_and_hand_wear_override_legacy_timber(self):
         spec = json.loads((ROOT / "tools/place_by_hand/lorien_guard_walls.json").read_text(encoding="utf-8"))

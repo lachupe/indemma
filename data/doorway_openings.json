@@ -237,18 +237,6 @@
    "shape": "arch",
    "width": 2.8
   },
-  "house_parts/lorien/guard-gate": {
-   "depth": 0.7,
-   "height": 3.41,
-   "shape": "square",
-   "width": 2.8
-  },
-  "house_parts/old_stone/gate": {
-   "depth": 1.27,
-   "height": 3.4,
-   "shape": "arch",
-   "width": 2.8
-  },
   "house_parts/grey_havens/gate": {
    "depth": 1.2,
    "height": 3.6,
@@ -260,6 +248,18 @@
    "height": 2.4,
    "shape": "arch",
    "width": 1.8
+  },
+  "house_parts/lorien/guard-gate": {
+   "depth": 0.76,
+   "height": 3.4,
+   "shape": "square",
+   "width": 2.8
+  },
+  "house_parts/old_stone/gate": {
+   "depth": 1.27,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
   },
   "house_parts/rivendell/gate": {
    "depth": 1.2,

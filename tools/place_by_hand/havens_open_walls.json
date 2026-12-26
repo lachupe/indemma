@@ -1,6 +1,6 @@
 {
 	"name": "havens-open-walls",
-	"who": "the user, 2026-12-26, FEAT.633",
+	"who": "House kit reading, 2026-12-26, FEAT.633",
 	"rooms": [
 		{
 			"room": "map:104481",
@@ -8,7 +8,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:104482",
@@ -16,7 +16,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:119419",
@@ -24,7 +24,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1611",
@@ -32,7 +32,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1612",
@@ -40,7 +40,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1624",
@@ -48,7 +48,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1625",
@@ -56,7 +56,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1635",
@@ -64,7 +64,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1636",
@@ -72,7 +72,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1640",
@@ -80,7 +80,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1641",
@@ -88,7 +88,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1642",
@@ -96,7 +96,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1654",
@@ -104,7 +104,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1657",
@@ -112,7 +112,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1666",
@@ -120,7 +120,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1668",
@@ -128,7 +128,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1670",
@@ -136,7 +136,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1677",
@@ -144,7 +144,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1679",
@@ -152,7 +152,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1683",
@@ -160,7 +160,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1684",
@@ -168,7 +168,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1685",
@@ -176,7 +176,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1686",
@@ -184,7 +184,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1688",
@@ -192,7 +192,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1690",
@@ -200,7 +200,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1694",
@@ -208,7 +208,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1695",
@@ -216,7 +216,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1703",
@@ -224,7 +224,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1710",
@@ -232,7 +232,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:17219",
@@ -240,7 +240,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1726",
@@ -248,7 +248,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1730",
@@ -256,7 +256,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1739",
@@ -264,7 +264,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1757",
@@ -272,7 +272,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1760",
@@ -280,7 +280,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1761",
@@ -288,7 +288,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1766",
@@ -296,7 +296,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1767",
@@ -304,7 +304,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1770",
@@ -312,7 +312,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		},
 		{
 			"room": "map:1775",
@@ -320,7 +320,7 @@
 			"fields": {
 				"wall_kit": "havens_wall"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, wall-kit census): open elven street, garden, and city-wall rooms in Grey Havens (both halves) wear the established havens_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec havens-open-walls)."
 		}
 	]
 }
