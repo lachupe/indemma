@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import sys
@@ -10,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.layout_py import map_catalogue  # noqa: E402
 from bake.rooms import map_table  # noqa: E402
-from bake.shared import exit_rule, game_file, godot_bytes  # noqa: E402
+from bake.shared import exit_rule, game_file, godot_bytes, manifest  # noqa: E402
 
 FIXTURES = [os.path.join(ROOT, "tests", "fixtures", "parity", name) for name in ("map_seed", "exit_rule", "shared_cell")]
 REFUSED = os.path.join(ROOT, "tests", "fixtures", "parity", "map_table_refused")
@@ -45,16 +46,24 @@ def plain(room):
 
 def refused_files():
     head, table = map_table.table_of(FIXTURES[0], ROOT)
-    bare = {key: head[key] for key in ("format", "version", "seed")}
+    bare = {key: head[key] for key in ("format", "version")}
     return {"version": map_table.bytes_of([dict(head, version=map_table.VERSION + 1), table]),
             "no_table": map_table.bytes_of([head]),
             "no_markers": map_table.bytes_of([dict(bare, map_version=""), table]),
             "wrong_kind": map_table.bytes_of([head, dict(table, targets="no numbers")])}
 
 
+def manifest_of(folder):
+    record = {"code": {}, "inputs": {"arg:map": manifest.key(manifest.tree_sums(folder))},
+              "outputs": {map_table.OUT: {"bytes": os.path.getsize(folder + ".var"), "sha256": manifest.file_sha(folder + ".var")}}}
+    return json.dumps(record, indent=1, sort_keys=True)
+
+
 def write_fixtures():
     for folder in FIXTURES:
         godot_bytes.write_file(folder + ".var", map_table.file_of(folder, ROOT))
+        with open(folder + ".manifest.json", "w", encoding="utf-8") as handle:
+            handle.write(manifest_of(folder))
     os.makedirs(REFUSED, exist_ok=True)
     for name, data in refused_files().items():
         godot_bytes.write_file(os.path.join(REFUSED, name + ".var"), data)
@@ -77,6 +86,9 @@ class MapTable(unittest.TestCase):
             self.assertEqual(len(held["markers"]), len(catalogue.markers))
             self.assertEqual(game_file.read_file(folder + ".var"), [held, table],
                              "tests/room_table_parts_smoke.gd reads this file: python3 tests/test_map_table.py --write")
+            with open(folder + ".manifest.json", encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), manifest_of(folder),
+                                 "tests/room_table_parts_smoke.gd reads this file: python3 tests/test_map_table.py --write")
 
     def test_the_files_the_game_must_refuse_are_the_packers(self):
         for name, data in refused_files().items():
@@ -85,15 +97,11 @@ class MapTable(unittest.TestCase):
             self.assertEqual(game_file.read_file(kept), game_file.read_file(made),
                              "tests/room_table_parts_smoke.gd reads %s: python3 tests/test_map_table.py --write" % kept)
 
-    def test_an_edit_of_the_seed_moves_the_hash_and_an_unchanged_seed_writes_nothing(self):
-        seed = os.path.join(self.out, "seed")
-        shutil.copytree(FIXTURES[0], seed)
-        self.assertTrue(map_table.export(seed, self.out, ROOT, say=lambda _line: None))
-        self.assertFalse(map_table.export(seed, self.out, ROOT, say=lambda _line: None))
-        before = map_table.seed_hash(seed)
-        with open(os.path.join(seed, map_catalogue.MAP_FILE), "a", encoding="utf-8") as handle:
-            handle.write("note x\n")
-        self.assertNotEqual(map_table.seed_hash(seed), before)
+    def test_the_head_holds_no_sum_of_the_seed_and_an_unchanged_seed_writes_nothing(self):
+        self.assertTrue(map_table.export(FIXTURES[0], self.out, ROOT, say=lambda _line: None))
+        self.assertFalse(map_table.export(FIXTURES[0], self.out, ROOT, say=lambda _line: None))
+        head = game_file.read_file(os.path.join(self.out, map_table.OUT))[0]
+        self.assertEqual(sorted(head), ["format", "map_version", "markers", "version"])
 
 
 if __name__ == "__main__":

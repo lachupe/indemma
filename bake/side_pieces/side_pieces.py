@@ -1128,6 +1128,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     by_kind, by_role, bodies = Counter(), Counter(), {}
     to_outside, handed, joined = {}, {}, {}
     towered, tower_gate, gate_yield = {}, frozenset(), frozenset()
+    sk.stand_on_slabs(world, sides, by_key, lone)
     rims = rim.rims(sys.modules[__name__], world, edges, by_key, sides, geos, ground)
     for key, edge in rims.items():
         geos[key].seen(rise.on_rim(geos[key].look, edge["kind"]))
@@ -2324,7 +2325,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         keys = [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()]
         if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or (gates and any(k in gate_cuts for k in keys)):
             through_wall = max(a["through"] for a in stands.values())
-            cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts)
+            screened_seat = hinge is not None and walls[hinge] == "course:city" and str(faces[hinge].get("room", "")) in screened
+            cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts, screened_seat)
             if cut:
                 answers[key]["opening"] = cut
     result["concealed_frames"], result["frame_ways"], result["shell_take"] = concealed_frames, frame_ways, take
@@ -2341,7 +2343,7 @@ def house_doorway(row, depth):
     return {"width": round(float(window["width"]), 2), "height": round(float(window["height"]), 2), "shape": SQUARE, "depth": round(depth, 3)}
 
 
-def cut_of(row, entrances, pieces, depth, gate_cuts=None):
+def cut_of(row, entrances, pieces, depth, gate_cuts=None, screened=False):
     """FIX.922 slice 2: the opening the side stage cut for way row `row` where no doorway piece stands (the edge's doorway names no `opening`):
     {width, height, shape, depth}, or None where no cut was made (no entrance row: the folk's door stays the window). Read off the entrance row
     the stage wrote (`entrances` {key: [along, width, type, mesh, look]}, side_bodies.entrances_of(), side_frames' plank doors): the gap's
@@ -2367,7 +2369,7 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
         stood = [p.h for p in pieces.get(k, ()) if p.role not in CLOSING_OFF and p.h > 0.0]
         if stood and float(ent[1]) > 0.0:
             return {"width": round(float(ent[1]), 2), "height": round(max(stood), 2), "shape": OPEN_TOP, "depth": round(depth, 3)}
-    return None
+    return dict(aloft_tree.screen_opening(), depth=round(depth, 3)) if screened else None
 
 
 def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, given=None, people=None, facts=None):
@@ -2392,7 +2394,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
     world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
-    world["plates"] = sc.load_plates(map_path, world)
+    world["plates"], world["slabs"] = sc.load_plates(map_path, world), sk.slab_floors(world_io.surface_of(folder))
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, folder)

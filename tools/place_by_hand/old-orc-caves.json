@@ -1,0 +1,151 @@
+{
+ "name": "old-orc-caves",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:15306",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    377.0,
+    -144.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Descending Tunnel (15306), its words: \"The tunnel floor is steeply descending to the north here\". today x 376.5 y -144.5 1x1 storey 0 floor 0; after x 376.5 y -144.5 1x1 storey 0 floor -2.3 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -2.3
+   }
+  },
+  {
+   "room": "map:15307",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    377.0,
+    -143.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Tunnel Fork (15307), its words: \"Towards south it can be seen rising steeply.\". today x 376.5 y -143.5 1x1 storey 0 floor 0; after x 376.5 y -143.5 1x1 storey 0 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:15308",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    376.0,
+    -143.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Storeroom (15308), its words: A Tunnel Fork (15307): \"The western one seems to lead into the small dry cave\". today x 375.5 y -143.5 1x1 storey 0 floor 0; after x 375.5 y -143.5 1x1 storey 0 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:15309",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    378.0,
+    -143.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Stone Tunnel (15309), its words: \"the floor has a slight downward slope towards the east\". today x 377.5 y -143.5 1x1 storey 0 floor 0; after x 377.5 y -143.5 1x1 storey 0 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:15310",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    379.5,
+    -142.5,
+    0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): An Underground Lake (15310), its words: \"A great underground lake stretches out in the cavern\", \"The rising tunnel leaves to the west\". today x 378.5 y -143.5 1x1 storey 0 floor 0; after x 378.5 y -143.5 2x2 storey 0 floor -5.3 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -5.3
+   }
+  },
+  {
+   "room": "map:15292",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    380.0,
+    -148.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): Tunnel Bend (15292), its words: High Cavehall (15317): \"East of you, a tunnel leaves upwards into the mountain.\". today x 379.5 y -148.5 1x1 storey 0 floor 0; after x 379.5 y -148.5 1x1 storey 0 floor 1.15 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 1.15
+   }
+  },
+  {
+   "room": "map:15286",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    381.125,
+    -147.5,
+    0
+   ],
+   "size": [
+    0.75,
+    2
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Low Tunnel (15286), its words: \"The tunnel ceiling beams are so low\", \"in the opposite direction it seems to become even lower and narrower\". today x 380.5 y -148.5 1x2 storey 0 floor 0; after x 380.75 y -148.5 0.75x2 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:15289",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    381.25,
+    -145.5,
+    0
+   ],
+   "size": [
+    0.5,
+    2
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Low Tunnel (15289), its words: \"The low, greystone tunnel you are standing in continues to the south where it seems to widen slightly\". today x 380.5 y -146.5 1x2 storey 0 floor 0; after x 381 y -146.5 0.5x2 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:15303",
+   "frame": "space:the-old-orc-caves",
+   "at": [
+    376.0,
+    -147.1875,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 Old Orc Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): Small Chamber (15303), its words: \"A small, totally isolated room has been carved into the solid mountain\". today x 375.5 y -147.5 1x1 storey 0 floor 0; after x 375.6875 y -147.5 0.625x0.625 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ],
+ "watch": []
+}

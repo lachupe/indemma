@@ -83,7 +83,7 @@ static func footprints(room: MapRoomView) -> Array[Vector3]:
 			continue   # a kind the header does not name
 		var kind: String = str(kinds[field.pieces[at]])
 		if not kind in LOOSE and not kind.begins_with("stalactite"):
-			out.append(Vector3(field.pieces.decode_s16(at + 2) / CaveRoomField.FLOOR_STEPS, field.pieces.decode_s16(at + 4) / CaveRoomField.FLOOR_STEPS,
+			out.append(Vector3(field.pieces.decode_s16(at + 2) / CaveRoomField.FLOOR_STEPS / field.stretch.x, field.pieces.decode_s16(at + 4) / CaveRoomField.FLOOR_STEPS / field.stretch.y,
 				radius_of(kind) * field.pieces[at + 8] / SCALE_STEPS))
 	return out
 

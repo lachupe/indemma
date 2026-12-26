@@ -84,7 +84,7 @@ DATA_EXTS = (".json", ".json.gz", ".jsonl", ".txt")
 REGISTRY_PREFIXES = ("data/things/", "data/props/meshy_kits/", "data/props/prompts/", "data/model_writeups/", "data/imports/",
                      "data/overlays/drafts/", "data/world/readings/", "data/world/discovery/", "data/world/cloud/",
                      "data/captures/", "data/schemas/")
-REGISTRY_FILES = ("data/store.json", "data/asset-provenance.json")
+REGISTRY_FILES = ("data/store.json", "data/asset-provenance.json", "data/model_doors.json")
 PIECES = "data/props/imported_pieces.json"
 LOW_VARIANTS = "data/meshy_texture_variants.json"
 CHARACTER_TIERS = "data/character_texture_tiers.json"

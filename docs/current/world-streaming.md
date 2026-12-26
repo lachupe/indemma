@@ -23,7 +23,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/world/memory_budget.gd` | `MemoryBudget`: how many rooms may stay built beyond need, from RAM, settings and environment |
 | `src/runtime/map/reach.gd` | `Reach`: the rooms the body can be in within X seconds of spammed moves, searched in slices |
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
-| `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its band bodies and floor arrays made on a worker |
+| `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its floor arrays made on a worker |
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
 | `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
@@ -228,9 +228,11 @@ startup log as a `models_late` row (the settled row and the "Start-up" line carr
 The models are read on KitLoad's own reader thread (`KitLoad.Reader`), never on the engine's worker pool, whose
 low-priority lanes the shader compiles fill on a cold start (FIX.1196). A file whose resources connect `changed` while
 they load (an animation library: doors, chests, bodies) finishes only after the main loop's next turn, so the main thread
-never waits on the reader: `settle(false)` (a window replaced) drops the reads under way, `close()` stops the reader and
-joins it only once it is idle, and the quit lets frames run until it is (`MapExplorer`); every Exit (the window's, the menu's, the start screen's) is that one close request. Such a file arrives one frame
-late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
+never waits on the reader: a window replaced (another map loaded) leaves the reads under way, and whoever waits for
+them gets them from the later polls, since the waiting materials and meshes outlive the window (`ModelMeshes`, the land
+rings); `close()` stops the reader and joins it only once it is idle, and the quit lets frames run until it is
+(`MapExplorer`); every Exit (the window's, the menu's, the start screen's) is that one close request. Such a file arrives
+one frame late. The game's own pool work (JobQueue, the tile rings) runs at high priority, at most `Workers.queued_most()` jobs at
 once (half the pool, at least two threads left to the engine); a job over the bound waits for the next `poll()`.
 
 One more bound keeps the plan above the mark it reacts to: the bytes planned never exceed what the kept rooms hold plus
@@ -271,17 +273,17 @@ cancelled before it is finished. `rung_of(id)` owns fact `room.readiness`. A pie
 (`ladder.over room:rung` in the frame log); nothing is forced. `build_now()` is the same pieces at once (an edit's
 rebuild, `create_room()`), `settle()` the ladder with no slice (tests, `settle_now()`).
 
-1. the shell's pieces on the main thread build the room but defer its band bodies and floor arrays;
+1. the shell's pieces on the main thread build the room but defer its floor arrays;
 2. `RoomPlans.work()` makes them on a worker (the body's room's urgent);
 3. `finish()` lays them on the main thread, then `MapWindow.finish_shell()` raises the walls and queues the props.
 
 The room stays hidden until it is laid. With the plans' worker stalled (`RestingPool.PLAN_STALL_MSEC`), one waiting room a piece is finished on the main thread. At most
-`PLANS_WAITING_MOST` = 24 rooms wait for a plan. GDScript band bodies run with `RoomPlans.lane` held (godot#124010).
-A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no band body; `DeckJob.warm()` runs its
+`PLANS_WAITING_MOST` = 24 rooms wait for a plan. A plan's GDScript jobs run with `RoomPlans.lane` held (godot#124010).
+A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no plan's jobs; `DeckJob.warm()` runs its
 code once on the main thread first. The warm-up has no UV2, bone or custom arrays, because no model that reaches `DeckJob` has
 them: their files hold position, normal and one UV, and their imports make no UV2 (`meshes/light_baking=1`). A bridge model
 with such arrays needs them in `DeckJob.warm()` too.
-The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the lane. Up to 2 plan workers run
+With "fast rooms" (on by default) up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
 
 **Data ahead of the build:**
@@ -614,7 +616,7 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | Switch | Effect |
 |---|---|
 | `INDEMMA_REACH=off` | no reach preload |
-| `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | GDScript band bodies, one plan worker |
+| `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | tile arrays unpacked in GDScript, one plan worker |
 | `INDEMMA_PLAN_WORKERS`, `--plan-workers=N` | plan workers, 1 to 3 |
 | `INDEMMA_KIT_WARM=0\|1` | kit file warming |
 | `INDEMMA_ROOM_BUDGET_GB`, `--room-budget-gb`, `--cache-ram=`, `--cache-max=` | the memory budget |

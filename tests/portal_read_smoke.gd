@@ -12,6 +12,7 @@ extends "res://tests/local_spaces_base.gd"
 #   ./run.sh --headless --script tests/portal_read_smoke.gd
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const HandProbe = preload("res://tools/place_by_hand_probe.gd")
 func run() -> void:
 	var map := MapCatalogue.new()
 	# A lane of fields, west to east, at y 0; a hall at its east end.
@@ -145,8 +146,42 @@ func run() -> void:
 		var wanted: Array = ways.keys()
 		wanted.sort()
 		check(keys == wanted, "%s: one Portal for each way in: %s, ways %s" % [space, keys, wanted])
+	check_hand_meets(map)
 	print("Portal read smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+
+func check_hand_meets(map: MapCatalogue) -> void:
+	var layout: MapLayout = map.layout
+	check(HandProbe.way_meets(map, layout, "2", "east", "3"), "The hand probe still accepts adjoining rooms")
+	check(not HandProbe.way_meets(map, layout, "2", "east", "4"), "The hand probe still rejects a gap within a frame")
+	check(layout.frame_of("2") != layout.frame_of("10"), "The cave's front crosses frames")
+	BakedFixture.edge_rows(map, {"edges": []})
+	check(not HandProbe.way_meets(map, layout, "2", "north", "10"), "A live Portal alone is insufficient without its baked edge")
+	var front: Dictionary = {"face": "a", "space": "cave:test", "look": "model", "piece": "cut"}
+	var edge: Dictionary = {"key": "2:north|10:south", "a": "2", "b": "10", "dir_a": "north", "dir_b": "south",
+		"exit_a": true, "exit_b": true, "kind": EdgeWay.DRAWN, "passage": "into-space", "portal": front}
+	var ways: BakedEdges = BakedFixture.edge_rows(map, {"edges": [edge]})
+	check(ways.record("2", "north") == ways.record("10", "south"), "Both faces read the one edge")
+	check(HandProbe.way_meets(map, layout, "2", "north", "10") and HandProbe.way_meets(map, layout, "10", "south", "2"),
+		"The one drawn cave Portal joins the rooms in both directions")
+	check(not HandProbe.way_meets(map, layout, "2", "north", "11"), "A Portal cannot join a different room in the same space")
+	check(not HandProbe.way_meets(map, layout, "2", "east", "10"), "A Portal cannot join rooms across a different direction")
+	var split: Dictionary = {"key": "10:south|", "a": "10", "dir_a": "south", "exit_a": true, "kind": EdgeWay.DRAWN}
+	BakedFixture.edge_rows(map, {"edges": [edge, split]})
+	check(not HandProbe.way_meets(map, layout, "2", "north", "10"), "Two independent edges cannot make a cross-frame pair")
+	for change: Dictionary in [{"kind": EdgeWay.OPEN}, {"passage": "level"}, {"exit_b": false}, {"dir_b": "west"},
+			{"portal": front.merged({"face": "b"}, true)}, {"portal": front.merged({"space": "plain:test"}, true)},
+			{"portal": front.merged({"look": "none", "piece": "none"}, true)}, {"portal": front.merged({"piece": "none"}, true)},
+			{"portal": front.merged({"look": "door", "piece": "door"}, true)}]:
+		BakedFixture.edge_rows(map, {"edges": [edge.merged(change, true)]})
+		check(not HandProbe.way_meets(map, layout, "2", "north", "10"), "An inconsistent baked edge cannot meet: %s" % [change])
+	var one_way: Dictionary = {"key": "7:south|30:north", "a": "7", "b": "30", "dir_a": "south", "dir_b": "north",
+		"exit_a": true, "exit_b": true, "kind": EdgeWay.DRAWN, "passage": "into-space",
+		"portal": {"face": "a", "space": "legend:test", "look": "door", "piece": "door"}}
+	BakedFixture.edge_rows(map, {"edges": [one_way]})
+	check(not HandProbe.way_meets(map, layout, "7", "south", "30"), "The baked faces cannot invent a reciprocal map exit")
+
 
 func room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
 	var built: Dictionary = {}

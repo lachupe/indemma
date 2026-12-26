@@ -129,7 +129,7 @@ func indoor_branch(rule: SkyRule.OnLayout, id: String) -> String:
 	return "none"
 
 func aloft_branch(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout) -> String:
-	if MapPresentation.is_indoor(catalogue, overlay, id, layout):
+	if MapPresentation.is_indoor(catalogue, overlay, id, layout) and SkyRule.on(catalogue, overlay, layout).look_sky(id) != SkyRule.OPEN:
 		return "veto:indoor"
 	for prop: String in overlay.room_props(catalogue, id):
 		if MapOverlay.is_span(PropNames.kind_of(prop)):
