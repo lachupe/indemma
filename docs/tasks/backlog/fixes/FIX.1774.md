@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, seen by a worker on FIX.1683's pictures; details and pictures at the end of storage/topics/bugfixing-1224b/1683-findings.md. I have not looked at it myself.
