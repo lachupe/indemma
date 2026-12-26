@@ -31,7 +31,7 @@ func check_settlement_on_its_way() -> void:
 	for id: String in cells:
 		map.index_room({"room_id": id, "server_id": str(7000 + int(id)), "name": "Room " + id,
 			"map_position_enu": [cells[id].x, cells[id].y, cells[id].z], "fields": {"terrain": ["ROAD"]}, "exits": {}})
-	for way: Array in [["1", "east", "2"], ["2", "east", "3"], ["3", "north", "4"], ["4", "north", "5"], ["5", "north", "9"], ["2", "up", "6"]]:
+	for way: Array in [["1", "east", "2"], ["2", "east", "3"], ["3", "north", "4"], ["4", "north", "5"], ["5", "north", "9"], ["2", "up", "6"], ["1", "north", "8"]]:
 		for turn: Array in [[way[0], way[1], way[2]], [way[2], MapPresentation.opposite(way[1]), way[0]]]:
 			map.room_table.set_exit(turn[0], turn[1], {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [turn[2]]})
 	var spaces: Dictionary = {"space:test:village": {"rooms": ["2", "3", "4", "5", "6", "9"], "front": "1 east", "icon": "village",
