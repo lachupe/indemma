@@ -126,6 +126,7 @@ def step_rivers(level, land_beside, joined, keep=(), flows=()):
             for w, v in new.items() if v < level[w] - 1e-3}
 
 
+LOW_SPOT = 0.3
 BANK_STEP = 2.4
 BANK_WEIGHT_KEPT = 1e4
 KEPT_ORDERS = ("bank kept", "walk kept", "order kept")
@@ -284,6 +285,35 @@ def pcg(parts, n, x0, tol=1e-10, most=20000, settled=None, changed=()):
                 settled[part] = res
         most_it, worst = max(most_it, it), max(worst, res)
     return x, most_it, worst
+
+
+def water_over_low_spots(levels, rooms):
+    near = {i: set() for i in levels}
+    flows = set()
+    for i in levels:
+        for _d, ts, fl in rooms[i]["exits"]:
+            for t in map(str, ts):
+                if t in near and t != i:
+                    near[i].add(t)
+                    near[t].add(i)
+                    if "FLOW" in fl:
+                        flows.add((i, t))
+    seen, over = set(), set()
+    for start in levels:
+        if start in seen:
+            continue
+        stretch, todo = {start}, [start]
+        while todo:
+            a = todo.pop()
+            for b in near[a]:
+                if b not in stretch and abs(levels[a] - levels[b]) <= LOW_SPOT:
+                    stretch.add(b)
+                    todo.append(b)
+        seen |= stretch
+        outside = {b for a in stretch for b in near[a]} - stretch
+        if len(outside) >= 2 and min(levels[b] for b in outside) > max(levels[a] for a in stretch) + LOW_SPOT:
+            over |= {b for b in outside if not any((b, a) in flows for a in stretch)}
+    return over
 
 
 def story_orders(map_path, readings=None):
@@ -526,6 +556,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         for l_ in lands:
             if l_ in col and klass[l_] not in ("water", "bridge") and rooms[l_].get("space") not in entered:
                 banked.append((l_, w_, min(rooms[l_]["f"], level) - level, "bank kept", BANK_WEIGHT_KEPT))
+    rep["banks_uphill"] = []
     rep["banks_over_water"] = banks
     rep["banks_over_the_sea"] = sea_banks
     # the orders the story solve held (story_orders(): the readings' and the hand's, "the road rises from ... to ...", the crest's), where
@@ -874,8 +905,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         final = {i: plane[0] for i, plane in finish(x)[0].items()}
 
         def keep(upper, lower, need, why):
-            """The order `upper` over `lower` by `need`, where the finished planes hold it, as a row of the solve: the rivers are stepped
-            after the solve, so the row carries what each room drops by then."""
             if upper not in seat or lower not in seat or (upper not in col and lower not in col):
                 return
             gap = final[upper] - final[lower]
@@ -895,6 +924,9 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         for lower, upper, need in orders or ():
             if upper in final and lower in final:
                 keep(upper, lower, need, "order kept")
+        uphill = water_over_low_spots({i: v for i, v in final.items() if klass[i] == "water"}, rooms)
+        rep["banks_uphill"] = sorted((l_, w_) for l_, w_, *_ in banked if w_ in uphill)
+        banked = [q for q in banked if q[1] not in uphill]
         ineq.extend(banked)
         over, under, least = order_arrays()
         x, more = refine(x)
