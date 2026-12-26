@@ -11,11 +11,12 @@ verification: {"scenario": "Every wall bay foot of sentry house 93651 reaches th
 topic_plan: "self"
 fast_check: "foot height check on 93651 bays"
 deep_check: "rented picture of 93651 from user camera"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
 stage: "in-progress"
 branch: "fix/1697-sentry-house-gaps-1226"
 worktree: "mume3d-bf-1697"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1697", "branch": "fix/1697-sentry-house-gaps-1226", "started": "2026-12-26T00:13:23Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "3c50e5ac8308", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "Needs its bake (5, 7, 7s and followers), then pictures of 93651.", "source": "storage/topics/bugfixing-1224b/review-independent-1697.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1697 — Sentry house 93651: the south wall's west bay has a short foot and water shows under it
@@ -49,3 +50,15 @@ Implemented: nothing yet
 Validation: none
 Next action: Find the foot height of that bay with the owner above, then fix it.
 Blockers / unverified: cause unproved
+
+## Independent review 2026-12-26 · 3c50e5ac8308 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 3c50e5ac8308
+- verdict: land
+- check: test_side_kits.py
+- remaining: Needs its bake (5, 7, 7s and followers), then pictures of 93651.
+- source: storage/topics/bugfixing-1224b/review-independent-1697.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
