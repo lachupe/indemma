@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "shader cache worker"
 verification: {"measurement": "the first start after the next update holds only for changed and new kinds; its log line gives the count and the seconds"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "the next update's first start on the laptop"
+implementers: ["fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
+stage: "in-progress"
+branch: "fix/perf-226-recompile-only-changed"
+worktree: "perf-shader-cache-writes-1226-d45e63"
+assignment: {"session": "fe32b205-4b57-4341-aefa-1056c65ffa0d", "name": "shader cache worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-shader-cache-writes-1226-d45e63", "branch": "fix/perf-226-recompile-only-changed", "started": "2026-12-26T11:57:50Z"}
 ---
 
 # PERF.226 — An update recompiles only the shaders it changed: the start holds for those kinds alone
