@@ -108,6 +108,15 @@ var dressings_used: int = 0
 var dressings_produced: int = 0
 var _walls := WallColumns.new()
 var _to_close: Array[String] = []
+var trial_path: String = ""
+var trial_loaded: bool = false
+var trial_kept: int = 0
+var _trial_overlay: MapOverlay
+var _trial_forgotten: int = -1
+var _trial_revision: int = -1
+var _trial_sight: int = -1
+var _trial_plans: Variant = null
+var _trial_seen: Dictionary[String, bool] = {}
 var _closed_at: int = -1
 var _closed_configured: int = -1
 var _closed_version: int = -1
@@ -226,6 +235,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	if prepare_faces and not prepare_walls:
 		watch_knowledge(catalogue)
 	if prepare_walls:
+		trial_path = OS.get_environment(WallColumns.TRIAL_ENV)
 		settle_knowledge(catalogue)
 		for id: String in catalogue.room_table.ids():
 			_to_close.append(id)
@@ -442,7 +452,64 @@ func _spend(part: StringName, at: int) -> int:
 func held_buildings() -> BuildingIndex:
 	return _buildings.get_ref() as BuildingIndex if _buildings != null else null
 
+func read_trial(catalogue: MapCatalogue, overlay: MapOverlay, buildings: BuildingIndex, path: String) -> bool:
+	facts_from_ms = Time.get_ticks_msec()
+	if buildings == null or buildings.catalogue != catalogue or overlay == null:
+		return false
+	settle_knowledge(catalogue)
+	if not _walls.read_file(path, WallColumns.source(catalogue)):
+		return false
+	var read: int = Time.get_ticks_msec() - facts_from_ms
+	trial_loaded = true
+	_trial_overlay = overlay
+	_trial_forgotten = overlay.forgotten
+	_trial_revision = catalogue.room_table.revision
+	_trial_plans = BuildingIndex.in_use(catalogue)
+	var policy := DiscoveryPolicy.of(catalogue)
+	_trial_sight = policy.sight_revision
+	_trial_seen = policy.seen.duplicate()
+	if policy.enabled:
+		for pair: int in _walls.views:
+			if not policy.drawn(str(pair >> 32)):
+				_walls.forget(str(pair & 0xffffffff))
+		var found: Array[String] = []
+		found.assign(policy.secrets.keys())
+		forget_closures(catalogue, found)
+	else:
+		var secrets := BakedEdges.of(catalogue).secret_sides()
+		for key: String in secrets:
+			var id := key.get_slice(":", 0)
+			if not catalogue.room_table.has(id):
+				continue
+			_walls.forget(id)
+			for other: String in catalogue.layout.beside(id, secrets[key]):
+				_walls.forget(other)
+			for other: String in catalogue.room_table.leads(id, key.get_slice(":", 1)):
+				_walls.forget(other)
+	_refresh_footprints(catalogue, policy)
+	var needed: int = 0
+	for id: String in catalogue.room_table.ids():
+		if catalogue.drawn(id):
+			if _walls.has(id):
+				trial_kept += 1
+			else:
+				needed += 1
+	print("WALL_TRIAL read_ms=%d prepare_ms=%d discovery=%s kept=%d needed=%d" % [read, Time.get_ticks_msec() - facts_from_ms, policy.enabled, trial_kept, needed])
+	return true
+
+func _refresh_footprints(catalogue: MapCatalogue, policy: DiscoveryPolicy) -> void:
+	for probe: Array in _walls.footprints:
+		var frame: StringName = probe[1]
+		var cell: Vector3i = probe[2]
+		var shown: bool = policy.building_drawn(catalogue, frame, cell)
+		if shown != probe[3]:
+			_walls.forget(str(probe[0]))
+			probe[3] = shown
+
 func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
+	if not trial_path.is_empty() and facts_from_ms < 0 and catalogue != null:
+		if not read_trial(catalogue, _overlay, held_buildings(), trial_path):
+			push_error("WALL_TRIAL refused " + trial_path)
 	_reap(block)
 	while catalogue != null and not (_to_close.is_empty() and _facts == null and _closing == null):
 		settle_knowledge(catalogue)
@@ -523,7 +590,7 @@ func end_batches() -> void:
 
 func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex) -> RoomWalls:
 	var listed: Array[bool] = ShellFacts.listed_of(id)
-	if listed.has(true) or not prepare_walls or buildings != held_buildings():
+	if listed.has(true) or not prepare_walls or buildings != held_buildings() or (trial_loaded and (buildings == null or overlay != _trial_overlay)):
 		closures_produced += 1
 		return ShellFacts.of(catalogue, overlay, id, buildings, listed)
 	settle_knowledge(catalogue)
@@ -538,7 +605,10 @@ func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, build
 
 func settle_knowledge(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	if trial_loaded and (_trial_revision != catalogue.room_table.revision or _trial_forgotten != _trial_overlay.forgotten or not is_same(_trial_plans, BuildingIndex.in_use(catalogue))):
+		_closed_version = -1
 	if _closed_configured != policy.configured_at or _closed_version != catalogue.layout.version:
+		trial_loaded = false
 		halt_batches()
 		_walls.lay_out(catalogue.room_table.ids())
 		_closed_configured = policy.configured_at
@@ -546,9 +616,20 @@ func settle_knowledge(catalogue: MapCatalogue) -> void:
 		_closed_at = policy.map_revision
 		watch_knowledge(catalogue)
 		return
-	if _closed_at == policy.map_revision:
+	if _closed_at == policy.map_revision and (not trial_loaded or _trial_sight == policy.sight_revision):
 		return
 	var found: Array[String] = []
+	if trial_loaded:
+		if _trial_sight != policy.sight_revision:
+			for id: String in _trial_seen:
+				if not policy.seen.has(id):
+					found.append(id)
+			for id: String in policy.seen:
+				if not _trial_seen.has(id):
+					found.append(id)
+			_trial_sight = policy.sight_revision
+			_trial_seen = policy.seen.duplicate()
+		_refresh_footprints(catalogue, policy)
 	for change: Array in policy.changes_since(_closed_at):
 		var room: String = str(change[2])
 		if not room in found:
@@ -574,6 +655,8 @@ func _secret_found(id: String, _direction: String) -> void:
 func forget_closures(catalogue: MapCatalogue, found: Array[String]) -> void:
 	for room: String in found:
 		_walls.forget(room)
+		if trial_loaded:
+			_walls.forget_views_of(room)
 	for room: String in DiscoveryNeighbours.beside(catalogue, found):
 		_walls.forget(room)
 
