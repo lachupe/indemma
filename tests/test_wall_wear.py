@@ -367,6 +367,15 @@ class TheTownKits(unittest.TestCase):
             self.assertLess(0.0, opening["height"] - leaf["height"], kit)
             self.assertLess(opening["height"] - leaf["height"], 0.1, kit)
 
+    def test_only_the_fornost_kit_of_houses_with_windows_shows_a_window(self):
+        self.assertEqual([kit for kit in wall_kits.kits() if kit.startswith("fornost_") and wall_kits.windowed(kit)], ["fornost_house"])
+
+    def test_a_smooth_fornost_wall_is_never_patched_and_a_ruin_is_never_whole(self):
+        kits = wall_kits.kits()
+        smooth, ruined = kits["fornost_blind"], kits["fornost_ruined"]
+        self.assertEqual((smooth["files"]["wall"], smooth["detail_share"], smooth.get("variants")), (smooth["files"]["wall_detail"], 0, None))
+        self.assertNotEqual(ruined["files"]["wall"], smooth["files"]["wall"])
+
     def test_only_the_bree_kit_with_windows_shows_a_window(self):
         self.assertTrue(wall_kits.windowed("bree_house"))
         self.assertFalse(wall_kits.windowed("bree_blind"))

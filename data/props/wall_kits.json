@@ -54,7 +54,8 @@
 		"../house_parts/rivendell/bay-window": 1.02, "../house_parts/rivendell/panel-window": 1.02, "../house_parts/grey_havens/bay-window": 1.02,
 		"../house_parts/old_stone/wall-slit": 1.0,
 		"../house_parts/tharbad/street-wall-window": 1.0,
-		"../house_parts/bree/wall-window": 1.0},
+		"../house_parts/bree/wall-window": 1.0,
+		"../house_parts/fornost/wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,
@@ -306,6 +307,49 @@
 			"gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true,
 				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
 			"pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}
+		},
+		"fornost_house": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/fornost/wall", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall-patched", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
+			"detail_share": 0.2,
+			"variants": {"wall_detail": ["../house_parts/fornost/wall-patched", "../house_parts/fornost/wall-window"]},
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"fornost_blind": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/fornost/wall", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"fornost_mended": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/fornost/wall", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall-patched", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
+			"detail_share": 0.2,
+			"variants": {"wall_detail": ["../house_parts/fornost/wall-patched"]},
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"fornost_ruined": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/fornost/wall-worn", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall-broken", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
+			"detail_share": 0.2,
+			"variants": {"wall_detail": ["../house_parts/fornost/wall-broken"]},
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
 		},
 		"old_stone": {
 			"dir": "numenorean",

@@ -33514,6 +33514,23 @@
 			]
 		},
 		{
+			"id": "house-parts-fornost-walls",
+			"name": "Inside walls of Fornost: pale coursed ashlar, half wall, mended wall, barred window, worn and broken walls, corner, square doorway",
+			"author": "modelled by the project with tools/house_lab/fornost_wall_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fornost",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/materials.json pieces fornost_ashlar). Remake: python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost"
+			]
+		},
+		{
 			"id": "house-parts-tharbad-street",
 			"name": "Stone street walls of Tharbad: wall, half wall, wall with a shuttered window, corner post, square gate",
 			"author": "modelled by the project with tools/blender/tharbad_wall_parts.py (Blender), in the stone picture of the house kit's medieval_blocks_03 layer (Poly Haven, CC0 1.0)",

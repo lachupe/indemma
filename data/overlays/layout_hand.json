@@ -687,6 +687,7 @@
 			"local": {"at": [221.0, -13.0, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): room 3866 (MMapper 221,-14), south of The Corridor 3871 its way north, moved with the south row one cell north to 221,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [221.0, -14.0, 0.0]}
 		},
 		"mm:3932": {
+			"wall_kit": "fornost_blind",
 			"materials": {"walls": "dressed_stone", "family": "worked", "floor": "carpet", "roof": "stone", "tone": "grey", "rug": "A large cavebear-fur covers", "how": {"floor": "implied", "roof": "desc", "walls": "stated"}, "evidence": "Fornost stone house (hand row, FEAT.633 round 4): The Entrance Hall (3932) is of stone as its walls read granite; dressed_stone so the kit house is built of stone without a town-wide reading table. Undo: drop this field"},
 			"local": {"at": [217.75, -6, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Entrance Hall (3932) west of the Guild in the west half of its cell: the cell west (217,-6) holds the Savoury Tavern and the House of Merchants. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -3.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
@@ -3241,6 +3242,7 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.1351 (the user, 2026-12-02, at 112685; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-lhun-b)", "origin": "hand"}
 		},
 		"mume:12896399": {
+			"wall_kit": "fornost_ruined",
 			"local": {"at": [214.0, -5.25, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Abandoned Building (18841), the southern section stays; the room hanging south of the northern section's row now shares the cell: the south half of its cell, north of the Gate in the Palisade (3902), Staub's Home (102617) in the north half (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [214.0, -5.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "TODO 2.1b redo (the user, 2026-10-04; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
 		},
@@ -6615,6 +6617,7 @@
 			"note": "from ways reading S27 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:2111468": {
+			"wall_kit": "fornost_mended",
 			"materials": {"walls": "dressed_stone", "family": "worked", "roof": "stone", "tone": "grey", "how": {"roof": "region", "walls": "building"}, "evidence": "Fornost stone house (hand row, FEAT.633 round 4): The Guild of Warriors (3898) is of stone as its walls read granite; dressed_stone so the kit house is built of stone without a town-wide reading table. Undo: drop this field"},
 			"local": {"at": [218.25, -6, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Guild of Warriors (3898) south of Guild Street (3897) in the east half of the cell. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -2.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}

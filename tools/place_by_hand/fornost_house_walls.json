@@ -1,0 +1,30 @@
+{
+	"name": "fornost-house-walls",
+	"who": "House kit, 2026-12-26, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:3898",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_mended"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Guild of Warriors and the rest room over it (one house): a stone house of the inhabited town (hand row dressed_stone), mended where stones went. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3932",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Entrance Hall, \"smooth granite walls\", and the chambers under it, \"smooth, stone walls\" (one house): the same ashlar with no patch. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:18841",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_ruined"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Abandoned Building, \"one of the most ruined and desolate places you have seen in Fornost\", \"the roof has fallen in at many places\": the worn and broken kind. Undo: drop this line (spec fornost-house-walls)."
+		}
+	]
+}
