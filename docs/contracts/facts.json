@@ -1795,7 +1795,7 @@
   },
   {
    "id": "kit.course_height",
-   "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); under the rock the built lower room has it with or without a way through, FIX.1754) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
+   "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); across a drop of FACE_STEP or more only a built lower room under the rock has one, and not where the record carries a doorway, FIX.1754) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_kits.py:seat",
    "record": "data/world/side_pieces.bin",
@@ -10319,7 +10319,7 @@
   },
   {
    "id": "frame.land_height",
-   "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the frame's base, a body's bed under its water and its banks over it",
+   "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the frame's base, a body's bed under its water and its banks over it; the game lays it on the room's floor one point behind an underground side without a doorway (FrameLand.behind_sides(), guard held_floor_land_smoke, FIX.1754)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/frame_land.py:make",
    "record": "data/world/frame_land.bin#frames (height plane)",
