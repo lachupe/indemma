@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The same view of rooms 110 and 16749 is drawn alike on a cold and on a proven warm start"}
+topic_plan: "self"
+fast_check: "a smoke that compares the land materials' inputs after a warm and a cold start"
+deep_check: "rented pictures of 110 and 16749, cold then warm"
 ---
 
 # FIX.1763 — Land drawn pale and without its ground pattern when the game starts with a warm shader cache
@@ -21,8 +24,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause is named and shown by a test that is red before the cure.
+- The same view of rooms 110 and 16749 is drawn alike on a cold and on a proven warm start.
+- It is said whether a player's own warm start showed the fault, or only the capture runs.
 
 ## Validation
 
