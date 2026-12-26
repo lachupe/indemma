@@ -27,6 +27,7 @@ func run() -> void:
 	var asked: Dictionary = openings(catalogue, tally)
 	var bare: Array[String] = []
 	var looked: int = 0
+	var walked: int = 0
 	var rooms: Array = asked.keys()
 	rooms.sort_custom(func(one: String, two: String) -> bool: return along_the_map(catalogue, one) < along_the_map(catalogue, two))
 	var window := MapWindow.new()
@@ -40,7 +41,11 @@ func run() -> void:
 		window.update_boundaries()
 		for frame: int in FRAMES_LEAST:
 			await process_frame
-		await await_frames_until(func() -> bool: return window.sides.fill().stage == SideFill.IDLE, 60.0)
+		var here: Vector3 = window.center(id)
+		var pieces: SidePieces = window.sides.pieces
+		if pieces != null:
+			window.sides.fill_now(Vector2(here.x + window.origin.x * Grid.SIZE, -here.z + window.origin.y * Grid.SIZE), pieces.frames.find(str(window.active_frame)))
+		await await_frames_until(func() -> bool: return window.sides._shell._asked.is_empty(), 20.0)
 		var view: MapRoomView = window.views.get(id)
 		var drawn: Array = geometry(window, view.global_position) if view != null else []
 		for way: Dictionary in asked[id]:
@@ -50,8 +55,9 @@ func run() -> void:
 				var entry: String = "%s %s>%s %s" % [id, Grid.SIDES[side], way["far"], SidePieces.drawer_of(catalogue, id, side)]
 				bare.append(entry)
 				print("BARE %s" % entry)
-		if looked % 25 == 0:
-			print("LOOKED %d in %d s" % [looked, (Time.get_ticks_msec() - began) / 1000])
+		walked += 1
+		if walked % 10 == 0:
+			print("LOOKED %d ways, %d of %d rooms, in %d s, pieces %d" % [looked, walked, rooms.size(), (Time.get_ticks_msec() - began) / 1000, window.sides.built.size()])
 	window.free()
 	print("underground ways: %s, looked beyond with rays: %d, with nothing beyond: %d" % [tally, looked, bare.size()])
 	var unnamed: Array[String] = []
