@@ -53,3 +53,7 @@ See <storage>/topics/performance-laptop-1226/cover-blocks.py and cover-blocks.tx
 ## Handoff / resume
 
 Next action: measure representative whole inputs and establish the safe split with byte parity tests.
+
+## Built 2026-12-26
+
+Branch perf/209-far-inputs-1226 @ 69ca5ce9e8, in review. Sampler: crop and wild points each through their own rule, smaller tables, about half the CPU per tile. Inputs are now prepared in rounds beside the drawing; the old look-ahead of 8 left most rounds at 4 tiles on 4 workers. All 1,092 real inputs and the far_levels files are byte equal. Step 8f on the whole map, all tiles redone: 332 s on a loaded machine, 564 s in the night bake.
