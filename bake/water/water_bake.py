@@ -70,6 +70,7 @@ from bake.water import water_model  # noqa: E402
 from bake.water.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
 from bake.land.bank_levels import bank_floors, land_beside
 from bake.land.room_reaches import room_reaches
+from bake.land.water_course import water_course
 from bake.land.water_links import water_links
 from bake.water.rect_faces import faces_across
 from bake.land.water_rules import WATER_GAP, BANK_DROP_MOST, BANK_UNDER, HELD_SHORT, LAKE_NAMES, LAKE_SPREAD, SAME_LEVEL
@@ -350,7 +351,7 @@ def plan(C, h, say):
     sea = (set(getattr(C, "sea_rooms", None) or ()), float(getattr(C, "sea_level", OS.SEA_LEVEL)))
     banks = bank_floors(rooms, land_beside(C.rooms, rooms))
     held = set(getattr(C, "water_held", None) or ())
-    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, banks, sea if sea[0] else None, drops, held)
+    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, banks, sea if sea[0] else None, drops, held, water_course(ids, rooms)[0])
     reach_slacks(reaches, reach_of, rooms, floor, links, hand, falls, banks, sea if sea[0] else None, held)
     bodies = []
     for k, r in enumerate(reaches):
