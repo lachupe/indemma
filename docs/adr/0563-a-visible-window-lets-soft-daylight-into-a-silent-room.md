@@ -22,10 +22,14 @@ The recommendation the user accepted. No further reason was recorded.
 
 ## Consequences
 `MapLighting.own_daylight` decides the order. `RoomGlazing.seen` owns whether a room has a window (registry row
-`room.visible_window`). The strength is the lighting's existing share for daylight through a cave mouth (`MOUTH_SHARE`
-in `src/runtime/render/map_lighting.gd`), times the hour's daylight.
-Open: the windows drawn by `RoomWindows` sit in the outer face of the wall, so they are counted although a player inside
-the room may not see them. Whether they should count was not put to the user.
+`room.visible_window`): a building plan's glazing or a kit wall's window piece. The strength is the lighting's existing
+share for daylight through a cave mouth (`MOUTH_SHARE` in `src/runtime/render/map_lighting.gd`), times the hour's
+daylight. The coordinator ruled two points the user was not asked:
+
+- The soft light is never stronger than what a room whose words call it sunlit gets. In the shared world such a room
+  gets only the roofed ambient, so the window share is added in instanced frames alone.
+- A window is one the player really sees. The windows `RoomWindows` draws sit in the outer face of the wall and do not
+  show inside, so they give no light. Giving those rooms an inner side is a separate matter.
 
 ## Sources
 FIX.1949; `src/runtime/rooms/room_glazing.gd`; `src/runtime/render/map_lighting.gd`; the coordinator's notes, 2026-12-26.
