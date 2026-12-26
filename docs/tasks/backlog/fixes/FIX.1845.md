@@ -73,3 +73,7 @@ Single-window 5h solves from the kept inputs; four windows reproduce the kept 5h
 ## Target for the stream of 118771, 2026-12-26 (build with the 5h passes, once 1225k has landed)
 
 Decision (ADR 0033, the user): "If we only raise the banks, we will get aqueduct style rooms surrounding rivers. Rivers must be dropped, where they overflow." So plain 118814 stays and the stream comes down. Target, falling all the way in the order the words give: 118771 no higher than 118814's floor (17.16 final, 16.38 after 5h), the drop taken on the reach above and in 118771's rocky rapids ('the waters run much more rapidly'), no fall that no words name. Expected levels, a check for the build and not hand heights: 118770 about 20.5 (now 27.59), 118771 17.1 (25.19), 118772 17.05 (22.80), 118797 17.05, 118795 17.0, 118794 17.0 (22.98), 118798 16.9 (18.19), 118819 16.8 (17.88), 118820 16.75 (17.88), 118787 16.64 and below unchanged. To judge at build time: 118770 has 118762 (31.41) as its bank to the south, so the drop leaves a deep side there. If 118814 stands at 16.38, then 118771 to 118787 come down to that too. Needs a flow direction for this stream: no FLOW fact touches it (FIX.1895).
+
+## Review of the part, 2026-12-26
+
+Branch claude/fix-1845-1842-river-banks-fed486 @ 30a827fde6 holds only this ticket's counter (tools/low_banks.py); the reviewer found it does no harm and gave no verdict for this ticket: there is no fix here yet. The 5h passes wait for 1225k and FIX.1895.
