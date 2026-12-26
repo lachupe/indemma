@@ -282,6 +282,7 @@ func acceptance_gag_and_zone() -> void:
 	check(notes.size() == 1 and notes[0].contains("before ="), "empty name before = after a colour word is rejected: %s" % [notes])
 	notes.clear()
 	typed(made, "#action >badgauge ^test gauge={#gauge red}")
+	notes.clear()
 	made.hear("test gauge")
 	check(notes.size() == 1 and notes[0].contains("NAME=VALUE"), "malformed #gauge in an action never borrows $0: %s" % [notes])
 	typed(made, "#gauge -clear")

@@ -134,7 +134,8 @@ func pill_width(pill: Button) -> float:
 	return ceilf(font.get_string_size(pill.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + pad
 
 func fit_size(most: float) -> Vector2:
-	if entries.is_empty() or most <= 0.0:
+	var limit: float = floorf(most)
+	if entries.is_empty() or limit <= 0.0:
 		return Vector2.ZERO
 	var row_w: float = 0.0
 	var row_h: float = 0.0
@@ -144,14 +145,14 @@ func fit_size(most: float) -> Vector2:
 		var pill: Button = pills.get(str(entry["name"])) as Button
 		if pill == null:
 			continue
-		var item_w: float = minf(most, pill_width(pill))
+		var item_w: float = minf(limit, pill_width(pill))
 		pill.custom_minimum_size.x = item_w
 		var item_h: float = maxf(HudStyle.HIT, ceilf(pill.get_combined_minimum_size().y))
 		if rows == 0:
 			rows = 1
 			row_w = item_w
 			row_h = item_h
-		elif row_w + float(HudStyle.GAP) + item_w <= most:
+		elif row_w + float(HudStyle.GAP) + item_w <= limit:
 			row_w += float(HudStyle.GAP) + item_w
 			row_h = maxf(row_h, item_h)
 		else:
@@ -160,7 +161,7 @@ func fit_size(most: float) -> Vector2:
 			row_w = item_w
 			row_h = item_h
 	total_h += row_h
-	return Vector2(most, maxf(HudStyle.HIT, total_h))
+	return Vector2(limit, maxf(HudStyle.HIT, total_h))
 
 func repaint() -> void:
 	for entry: Dictionary in entries:
