@@ -133,6 +133,32 @@ func check_drawer() -> void:
 		"An underground kitless indoor room of natural rock with an underground stream goes to the shell")
 	check(drawn("", "INDOORS", "A Small Ledge", "underground", false, "natural", "It widens out ahead.") == "natural",
 		"An underground kitless indoor ledge of natural rock goes to the shell")
+	check_said_built()
+	check_passage()
+
+func check_said_built() -> void:
+	check(CaveRule.hollow("TUNNEL", "roofed", true), "A tunnel up a tree is a hollow")
+	check(not CaveRule.hollow("TUNNEL", "roofed", true, true), "A room a person calls a building is no hollow, up a tree too")
+	check(CaveRule.default_family("TUNNEL", "roofed", true, true) == "worked", "A building's walls are worked unless said")
+	check(CaveRule.family_of({"building": true, "sky": "roofed"}, "TUNNEL", true) == "worked", "A building's patch reads as worked")
+	for terrain: String in ["TUNNEL", "CAVERN", "INDOORS"]:
+		var got: Dictionary = MasonryRule.drawer({"hewn": false}, terrain, "A Ranger's Den", "", true, true, "", "natural",
+			MaterialRule.TIMBER, true)
+		check(str(got["drawer"]) == MasonryRule.BUILDER, "A person's building is its builder's, whatever its terrain and name: " + terrain)
+
+func check_passage() -> void:
+	var hall: String = "This long, dusty hall built of rough-cut stone runs north and south."
+	check(drawn("", "INDOORS", "Dusty Passage", "roofed", false, "worked", hall) == "built",
+		"A passage of worked stone is its builder's, not a rock cave")
+	check(drawn("", "INDOORS", "Passage", "underground", false, "worked", "A wide low crevasse in the dark stone.") == "natural",
+		"A passage whose words say crevasse stays rock")
+	check(drawn("", "INDOORS", "Dark Passage", "underground", false, "natural", "The rock face is jagged and twisted.") == "natural",
+		"A passage of natural rock stays rock")
+	check(drawn("", "INDOORS", "Narrow Passage", "underground", false, "worked", "Sharp jagged rocks jut out from the walls.") == "natural",
+		"A passage whose words say jagged rocks stays rock")
+	check(drawn("", "INDOORS", "Cave Passage", "underground", false, "worked", hall) == "natural", "A name that says cave besides stays rock")
+	check(MasonryRule.drawer({"hewn": true}, "INDOORS", "Escape Passage", "", true, false, "cut_rock", "natural")["drawer"] == MasonryRule.SHELL,
+		"A passage cut in the rock stays the shell's")
 	check(drawn("", "INDOORS", "Dusty Cellar", "underground", false, "natural", "Old shelves line the cellar walls.") == "built",
 		"An underground cellar with no cave words stays built")
 	check(drawn("", "INDOORS", "Temple Hall", "underground", false, "natural", "Smooth pillars line the sanctuary.") == "built",
