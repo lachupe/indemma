@@ -49,3 +49,7 @@ Measured before building, as asked. Trial perf/near-perimeter-1226 @ 1f53e689bf 
 ## Trial code, 2026-12-26
 
 The trial branch perf/near-perimeter-1226 @ 1f53e689bf was removed on the user's clean-up request. Its commits are in <storage>/topics/performance-check-1226/trials/perf-near-perimeter-1226.bundle on the edit machine (git fetch FILE).
+
+## Note 2026-12-27
+
+User on 2026-12-27: “Also check how often the perimeter search is called while walking.” Measure per caller, step and idle on a real offline walk before deciding whether to pursue the loop change.
