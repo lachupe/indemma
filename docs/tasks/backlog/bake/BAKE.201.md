@@ -12,10 +12,10 @@ fast_check: "tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_p
 deep_check: "whole map compared (done 2026-12-26); next bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 stage: "handed-over"
-branch: "perf/bake-201-1225@9b38cc4e24"
+branch: "perf/bake-201-1225@03778041a6"
 worktree: "mume3d-bake-201"
-stage_note: "waits for the coordinator, needs a bake"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-201", "branch": "perf/bake-201-1225@9b38cc4e24", "started": "2026-12-26T00:17:58Z"}
+stage_note: "da20c549c8 merged in; own tests pass, gate running; in the 10:30 bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-201", "branch": "perf/bake-201-1225@03778041a6", "started": "2026-12-26T09:08:44Z"}
 ---
 
 # BAKE.201 — Steps 3l and props compute 30,000 rooms on one core: 62 and 27 seconds in a full run
