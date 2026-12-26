@@ -117,3 +117,7 @@ feat/orc-shape-776-1226 @ 56cd43beade8, pushed: sizes and places of 15 outposts,
 ## Orc camps: walls and scale
 
 feat/orc-shape-776-1226 @ 781fa1802e: palisade round the big camp and its barracks with one south gate (bree-west timber stands in), barracks 2x1 and 2x2, Small Ledge 0.5x0.5, burnt outpost cliffs and a path climbing 2 to 8. Checked: no two rooms overlap, no way but the south gate crosses the line on the ground floor, no cliff on an exit. Not baked or seen. Open: 111713's two levels, step 111718-111544.
+
+## Handed over 2026-12-26
+
+feat/orc-land-776-1226 @ 746e279b72, NEEDS BAKE. Gate red on props_smoke only (2 models awaiting the store push, 7 tree checks of main, FEAT.794). After the bake: pictures (emyn-nu-fuin-2 first), then Moria's walls, layout and scale. Follow-up: FIX.1938.
