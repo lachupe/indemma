@@ -1140,13 +1140,17 @@ static func laid_name(piece: Dictionary, node: Node3D, smial: bool) -> String:
 static func extent_of(holder: Node3D, apply_detail: bool = false) -> AABB:
 	var extent := AABB()
 	var meshes: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)
+	var measured: bool = false
 	var sizes := PackedFloat64Array()
 	if apply_detail:
 		sizes.resize(meshes.size())
 	for i: int in meshes.size():
 		var drawn := meshes[i] as MeshInstance3D
+		if PropLights.source_effect(drawn):
+			continue
 		var local: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
-		extent = local if i == 0 else extent.merge(local)
+		extent = extent.merge(local) if measured else local
+		measured = true
 		if apply_detail:
 			sizes[i] = local.size[local.size.max_axis_index()]
 	if apply_detail:
@@ -1213,8 +1217,16 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()
 		var spec: Dictionary = burns
-		var fire: FireView = FireView.make(str(spec["kind"]), box.size.x * float(spec["width"]), box.size.x * float(spec["height"]))
-		fire.position = Vector3(box.get_center().x, box.position.y + box.size.y * float(spec["at"]), box.get_center().z)
+		var fire: FireView
+		if spec.has("point"):
+			var point: Array = spec["point"]
+			var size: Array = spec["size"]
+			fire = FireView.make(str(spec["kind"]), float(size[0]), float(size[1]))
+			fire.position = Vector3(float(point[0]), float(point[1]), float(point[2]))
+			fire.set_meta(PropLights.SOURCE_POINT, true)
+		else:
+			fire = FireView.make(str(spec["kind"]), box.size.x * float(spec["width"]), box.size.x * float(spec["height"]))
+			fire.position = Vector3(box.get_center().x, box.position.y + box.size.y * float(spec["at"]), box.get_center().z)
 		node.add_child(fire)
 	return node
 

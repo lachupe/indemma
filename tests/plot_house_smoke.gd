@@ -19,6 +19,9 @@ func run() -> void:
 	check(not crowns.is_empty(), "Bree's houses are shipped")
 	for anchor: String in crowns:
 		await drawn_in_steps(anchor, TypedRead.dict(crowns, anchor))
+	var authored := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.ROOM_CROWNS_PATH)), "crowns")
+	for anchor: String in authored:
+		await drawn_in_steps(anchor, TypedRead.dict(authored, anchor))
 	var elven := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "roofs")
 	check(elven.size() > 1, "the elven roofs are shipped")
 	var row: Array[Dictionary] = []
@@ -27,9 +30,10 @@ func run() -> void:
 		if row.size() < 2:
 			row.append({"crown": elven[room], "shift": Vector3(Grid.SIZE * row.size(), 0.0, 0.0)})
 	await laid_in_steps(HouseDraft.new("two elven roofs in a row", row, true))
-	for file: String in DirAccess.get_files_at(HouseKitCrown.PLAIN_FOLDER):
-		if file.get_extension() == "json":
-			await laid_in_steps(HouseDraft.new(file, HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLAIN_FOLDER + file))), false))
+	for plans: String in HouseKitCrown.PLAN_FOLDERS:
+		for file: String in DirAccess.get_files_at(plans):
+			if file.get_extension() == "json":
+				await laid_in_steps(HouseDraft.new(file, HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(plans + file))), false))
 	print("the longest main-thread step of one house: %.1f ms, %s; the longest house built at once: %.1f ms" % [longest / 1000.0, slowest, at_once / 1000.0])
 	if longest > FrameBudget.SLICE_CAP_USEC:
 		push_warning("one step of the house %s held the main thread %.1f ms, longer than a frame's slice" % [slowest, longest / 1000.0])

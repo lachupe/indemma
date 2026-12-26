@@ -26,6 +26,7 @@ func run() -> void:
 	check(target["shift"] == shift + Vector3.UP * Grid.LEVEL_HEIGHT, "Eave-relative trim starts one storey above the floor")
 	check(target["crown"]["placements"] == [upper], "Leave the upper storey above an open passage")
 	check(HouseKitCrown.storey_plan(plan, shift, [])["crown"]["placements"] == [trim, upper], "A second use retains the closed facade")
+	painted_faces()
 	boards_meet()
 	end_test()
 
@@ -117,3 +118,18 @@ func field() -> void:
 		var mat := HouseKitCrown._crown_material(material, "") as ShaderMaterial
 		check(mat != null and (mat.get_shader_parameter("roof_courses") == true) == (material not in ["plaster", "timber"]), "Weather follows only roof materials")
 		check(mat != null and (TypedRead.num_of(mat.get_shader_parameter("course_height")) > 0.0) == (material in ["thatch", "thatch_comb"]), "Only thatch shows laid courses")
+
+func painted_faces() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var vertices: Array[Vector3] = [Vector3.ZERO, Vector3.RIGHT, Vector3.RIGHT + Vector3.UP, Vector3.UP, Vector3.BACK]
+	var uv := [[0, 0], [1, 0], [1, 1], [0, 1]]
+	HouseKitCrown._hull_faces(tool, vertices, [[0, 1, 2, 3], [3, 2, 1, 0]], Transform3D.IDENTITY, 0.0, {}, [uv, [[0, 1], [1, 1], [1, 0], [0, 0]]])
+	var arrays := tool.commit_to_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var marks: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	check_eq(points.size(), 12, "Both windings of a painted quad yield two triangles")
+	for i: int in points.size():
+		check_eq(marks[i], Vector2(points[i].x, points[i].y), "A painted face retains its grain when turned outward")
+	var finish := HouseKitCrown._crown_material("oak_bark", "") as StandardMaterial3D
+	check(finish != null and finish.albedo_texture != null and finish.albedo_texture.get_width() == 1024, "The felled oak uses its bark picture")

@@ -33567,7 +33567,7 @@
 		},
 		{
 			"id": "house-parts-fort",
-			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge",
+			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge, the Ettenmoors timber gatehouse, and the Loseithel pontoon guardroom",
 			"author": "modelled by the project with tools/blender/fort_outsides.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
@@ -33580,6 +33580,108 @@
 			"added": "2026-12-24",
 			"notes": [
 				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/parts.json, pieces fort_*). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort"
+			]
+		},
+		{
+			"id": "house-parts-fort-ettenmoors-gate",
+			"name": "Ettenmoors wooden stockade gatehouse and watchtower (7574)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/ettenmoors-gate.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_ettenmoors_gate). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only ettenmoors-gate"
+			]
+		},
+		{
+			"id": "house-parts-fort-loseithel-guardroom",
+			"name": "Loseithel covered bridge pontoon guardroom (119163)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/loseithel-guardroom.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_loseithel_guardroom). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only loseithel-guardroom"
+			]
+		},
+		{
+			"id": "house-parts-fort-trollshaws-fortress",
+			"name": "Trollshaws squat stone fortress (6561-6563, Look A)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/trollshaws-fortress.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_trollshaws_fortress). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only trollshaws-fortress"
+			]
+		},
+		{
+			"id": "house-parts-fort-crude-camp",
+			"name": "Misty Mountains crude camp lean-to shelter (8236)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/crude-camp.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_crude_camp). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only crude-camp"
+			]
+		},
+		{
+			"id": "house-parts-fort-broken-hilltop",
+			"name": "Broken Hilltop bandit camp (112940, 113199-113201)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/broken-hilltop.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_broken_hilltop). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only broken-hilltop"
+			]
+		},
+		{
+			"id": "house-parts-fort-middle-of-a-camp",
+			"name": "Middle of a Camp fenced tents and ruined stable (118484-118496)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/middle-of-a-camp.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_middle_of_a_camp). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only middle-of-a-camp"
 			]
 		},
 		{
@@ -33618,6 +33720,23 @@
 			]
 		},
 		{
+		 "id": "house-parts-hobbit",
+		 "name": "House kit parts of the hobbit family: walls, thatch and turf roofs, round windows and doors, chimneys, steps, the front of a hole",
+		 "author": "modelled by the project with tools/house_lab/hobbit_parts.py",
+		 "url": "",
+		 "license": "Indemma: the user's own work",
+		 "attribution_required": false,
+		 "redistribution_allowed": true,
+		 "imported": "assets/house_parts/hobbit",
+		 "imported_formats": [
+		  "glb"
+		 ],
+		 "added": "2026-12-24",
+		 "notes": [
+		  "Geometry, coordinates and vertex shade only, no picture. Remake: python3 tools/house_lab/hobbit_parts.py"
+		 ]
+		},
+		{
 			"id": "house-parts-vale-village",
 			"name": "Ingrove, the Beorning village: living wall, gate, logs and thatches of its houses, street stones, fountain basin, cage and yard",
 			"author": "modelled by the project with tools/house_lab/vale_parts.py, log_parts.py and ingrove_props.py; the leaf, blossom, moss and bark picture modelled and rendered by tools/blender/vale_green.py (Blender 5.2.2)",
@@ -33634,6 +33753,23 @@
 			"added": "2026-12-24",
 			"notes": [
 				"Every leaf, blossom and bark is modelled and rendered by the script, no picture of another pack. The wall, gate leaf and shoulders carry the picture vale_green.png and its normal; the logs and thatches carry none and wear the scans of the houses (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/vale_green.py -- --out FOLDER; python3 -m tools.house_lab.ingrove_props --green FOLDER; python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village; python3 -m tools.house_lab.log_parts; python3 -m tools.house_lab.ingrove_props. The street, bear and prop pictures are drawn by ingrove_props.py from random numbers."
+			]
+		},
+		{
+			"id": "house-parts-beorn-farm",
+			"name": "Beorn's farm scenery and furniture: barn, byre, shed, straw skep, hearth, torch pillar and sleeping platform, each with a near, a middle and a far model",
+			"author": "modelled by the project with tools/house_lab/beorn_farm.py, beorn_yard.py and beorn_interior.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/beorn_farm",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"The skeps use procedural woven straw with cylindrical texture coordinates, colour and normal maps from tools/house_lab/beorn_straw.py. The other models use original vertex colours baked into an embedded palette texture shared by all three levels (tools/house_lab/beorn_paint.py). The outbuilding wall trunks are 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm; python3 -m tools.house_lab.beorn_yard; python3 -m tools.house_lab.beorn_interior. The stable and granary use the existing log-house kit as actual room crowns, generated with python3 -m tools.house_lab.beorn_outbuildings."
 			]
 		},
 		{
@@ -34247,6 +34383,23 @@
 			],
 			"notes": [
 				"Packed and graded by tools/wall_surfaces.py from the 1K JPG sets (FEAT.743). The maps are made from the wall kits' own models and pictures."
+			]
+		},
+		{
+			"id": "house-parts-oak-bark",
+			"name": "Felled oak bark and cut ends",
+			"author": "Indemma",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/oak-bark.webp",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Procedural bark, end grain and splits. Rebuild with python3 -m tools.house_lab.oak_bark."
 			]
 		},
 		{

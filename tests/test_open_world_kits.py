@@ -16,6 +16,7 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.edges import door_look, kit_face
+from bake.room_rules import wall_kits
 from bake.shared import kit_ways
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
@@ -228,7 +229,7 @@ class CityKitRows(unittest.TestCase):
             data = json.load(handle)
         formed = {name for name, kit in data["kits"].items() if {"gate_small", "gate_carved"} & set(kit.get("files", {}))}
         self.assertEqual(formed, {"rivendell_wall", "havens_wall"})
-        given = {kit for row in data["places"].values() for kit in row.values()}
+        given = {kit for row in data["places"].values() for kit in wall_kits.stands_for(row).values()}
         self.assertEqual(given & formed, set())
         self.assertEqual(formed, {kit_ways.kits()[key] for key in kit_ways.kits()})
 

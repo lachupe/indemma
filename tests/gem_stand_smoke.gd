@@ -50,6 +50,8 @@ func run() -> void:
 		icon.free()
 	for file: String in DirAccess.get_files_at("res://data/house_kit/outer"):
 		check(HouseKitCrown.OUTER_FILES.has("res://data/house_kit/outer/" + file), "the game reads every file of outside plans: %s" % file)
+	_beorn_portals()
+	_beorn_granary()
 	_plan_foot()
 	await _gem_warm()
 	_floor_model(surface)
@@ -64,6 +66,128 @@ func run() -> void:
 	_hedge_ring()
 	_lift()
 	end_test(1 if failed else 0)
+
+func _beorn_portals() -> void:
+	var map := MapCatalogue.new()
+	for id: String in ["9705", "9706", "103153"]:
+		map.index_room({"room_id": id, "server_id": id, "name": "Room " + id, "map_position_enu": [0, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	for way: Array in [["9705", "south", "9706"], ["9706", "north", "9705"], ["9706", "south", "103153"], ["103153", "north", "9706"]]:
+		map.room_table.set_exit(str(way[0]), str(way[1]), {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [way[2]]})
+	var records := WayRecords.new()
+	records.side_rows = {
+		"court|hall": {"states": ["closed"], "faces": {"a": {"room": "9705", "dir": "south", "exit": true, "secret": true, "covered": true},
+			"b": {"room": "9706", "dir": "north", "exit": true, "secret": true, "covered": true}}},
+		"hall|porch": {"states": ["closed"], "faces": {"a": {"room": "9706", "dir": "south", "exit": true, "secret": true, "covered": true},
+			"b": {"room": "103153", "dir": "north", "exit": true, "secret": true, "covered": true}}},
+	}
+	map.set_meta(WayRecords.HELD, records)
+	var knowledge := DiscoveryPolicy.of(map)
+	knowledge.enabled = true
+	var front := LocalSpaceRoot.new()
+	front.catalogue = map
+	front.entry = {"room": "9703", "dir": "south"}
+	root.add_child(front)
+	var rear := LocalSpaceRoot.new()
+	rear.catalogue = map
+	rear.entry = {"room": "9709", "dir": "north"}
+	root.add_child(rear)
+	for covered: bool in [true, false]:
+		for row: Dictionary in records.side_rows.values():
+			for face: Dictionary in TypedRead.dict(row, "faces").values():
+				face["covered"] = covered
+		for state: Array in [[false, false], [true, false], [true, true]]:
+			knowledge.secrets.clear()
+			if state[0]:
+				knowledge.secrets["9705"] = {"south": true}
+			if state[1]:
+				knowledge.secrets["9706"] = {"south": true}
+			var icon := PortalIcon.new()
+			front.add_child(icon)
+			icon.kind = "house"
+			check(HouseKitCrown.build_portal(icon, "space:beorns-hall"), "the farm front builds its hall")
+			for at: int in 2:
+				var bay: String = ["north", "south"][at]
+				var z: float = [-2.0, 8.0][at]
+				var concealed: bool = covered and not bool(state[at])
+				check(WayRecords.side_concealed(map, ["9705", "9706"][at], "south") == concealed, bay + " bay follows discovery")
+				check(_bay_filled(icon, 0.0, z), bay + " bay is closed when drawn")
+				var leaves: Array[MeshInstance3D] = []
+				leaves.assign(icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta(HouseDoor.LEAF, "")).begins_with("doorbay/" + bay)))
+				check(leaves.is_empty() == concealed, bay + " bay has logs when covered, a leaf when visible")
+				if not leaves.is_empty():
+					check(leaves.all(func(leaf: MeshInstance3D) -> bool: return leaf.has_meta(HouseDoor.WAY)), bay + " leaf is bound to its own way")
+					if state[at]:
+						WayLid.swing_leaves(null, leaves, true, false)
+						check(not _bay_filled(icon, 0.0, z), bay + " bay has a usable opening when its own door swings open")
+						check(_bay_filled(icon, 0.0, 8.0 if at == 0 else -2.0), "the other bay stays closed")
+						WayLid.swing_leaves(null, leaves, false, false)
+				check(_bay_filled(icon, 4.0, z), bay + " log wall beside the bay remains drawn")
+			var marker := PortalIcon.new()
+			rear.add_child(marker)
+			marker.kind = PortalIcon.WAYMARK
+			check(not HouseKitCrown.build_portal(marker, "space:beorns-hall") and marker.pieces.is_empty(),
+				"the rear waymark owns no duplicate hall while the front is drawn")
+			marker.free()
+			icon.free()
+	rear.free()
+	front.free()
+
+func _bay_filled(icon: PortalIcon, x: float, z: float) -> bool:
+	var from := Vector3(x, 1.54, z - 0.5)
+	var to := Vector3(x, 1.54, z + 0.5)
+	for piece: MeshInstance3D in icon.pieces:
+		var faces := piece.mesh.get_faces()
+		for at: int in range(0, faces.size(), 3):
+			if Geometry3D.segment_intersects_triangle(from, to, piece.transform * faces[at], piece.transform * faces[at + 1], piece.transform * faces[at + 2]) != null:
+				return true
+	return false
+
+
+func _beorn_granary() -> void:
+	var map := MapCatalogue.new()
+	var records := WayRecords.new()
+	var plans := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.ROOM_CROWNS_PATH)), "crowns")
+	var plan := TypedRead.dict(plans, "9704")
+	var frames := TypedRead.dict(TypedRead.dict(plan, "frames"), "9704")
+	var west := TypedRead.dict(frames, "west")
+	var variant := TypedRead.dict_of(TypedRead.arr(plan, HouseWays.DOORS)[0])
+	var found := TypedRead.dict(TypedRead.dict(variant, "frames"), "9704")
+	var opening := TypedRead.arr(TypedRead.dict(found, "west"), "way")
+	var window := {"at": opening.slice(0, 2), "width": opening[2], "height": opening[3]}
+	records.side_rows = {"track|granary": {"faces": {"a": {"room": "9703", "dir": "east", "exit": true, "secret": true, "covered": true},
+		"b": {"room": "9704", "dir": "west", "exit": true, "secret": true, "covered": true, "window": window}}}}
+	map.set_meta(WayRecords.HELD, records)
+	var knowledge := DiscoveryPolicy.of(map)
+	knowledge.enabled = true
+	var finish := TypedRead.dict(plan, "finish").merged({"plan": plan, "offset": [0.0, 0.0], "windows": {}})
+	for known: bool in [false, true]:
+		if known:
+			knowledge.secrets["9703"] = {"east": true}
+		var selected := HouseWays.finish_on(map, finish, "9704", Grid.SIDES.find("west"))
+		var face := HouseDoor.known_face(map, "9704", "west")
+		var frame := HouseKitCrown.ground_frame(selected, "9704", "west", TypedRead.dict(face, "window"))
+		check(not frame.is_empty(), "the granary's west frame fits its actual opening or covered side")
+		var holder := Node3D.new()
+		root.add_child(holder)
+		HouseKitCrown.stand_frame(holder, selected, frame, Vector3.ZERO)
+		HouseWays.hang_front(holder, selected, "9704", Vector3.ZERO)
+		var painted := holder.get_children().any(func(node: Node) -> bool: return str(node.name).begins_with("PaintedDoor"))
+		check(painted != known, "the short painted leaf disappears when the actual granary door is found")
+		check(is_equal_approx(HouseWays.painted_leaf(plan, "9704", Grid.SIDES.find("west")), 1.1), "the short wall carries the short painted door")
+		var centre := TypedRead.num_of(opening[0]) - TypedRead.num(west, "out")
+		var from := Vector3(centre - 0.5, 1.3, 0.0)
+		var to := Vector3(centre + 0.5, 1.3, 0.0)
+		var blocked := false
+		for piece: Node in holder.get_children():
+			if piece is MeshInstance3D:
+				var mesh := piece as MeshInstance3D
+				var faces := mesh.mesh.get_faces()
+				for at: int in range(0, faces.size(), 3):
+					if Geometry3D.segment_intersects_triangle(from, to, mesh.transform * faces[at], mesh.transform * faces[at + 1], mesh.transform * faces[at + 2]) != null:
+						blocked = true
+		check(blocked != known, "the granary façade is closed with a painted leaf until the covered way is found")
+		holder.free()
+
 
 func _gem_warm() -> void:
 	var id: String = "space:the-old-castle-of-the-lone-lands"
@@ -83,7 +207,8 @@ func _gem_warm() -> void:
 		fort.free()
 	var early: Dictionary = {}
 	var empty: Node3D = HouseKitCrown.stand_gem(early, id)
-	check(empty != null and empty.get_child_count() == 0 and early.has(id), "an entry before the draft is ready waits for it without blocking: %d nodes" % (empty.get_child_count() if empty != null else -1))
+	check(empty != null and empty.get_child_count() == 0 and early.has(id),
+		"an entry before the draft is ready waits for it without blocking: %d nodes" % (empty.get_child_count() if empty != null else -1))
 	if empty != null:
 		empty.free()
 	var held: HouseDraft = early.get(id)

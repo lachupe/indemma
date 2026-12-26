@@ -2,18 +2,24 @@ class_name HouseKitCrown
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
+const ROOM_CROWNS_PATH: String = "res://data/house_kit/beorn_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
-const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json"]
+const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json", "res://data/house_kit/outer/homes.json",
+	"res://data/house_kit/outer/hobbit.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
+const HOBBIT_FOLDER: String = "res://data/house_kit/hobbit/"
+const PLAN_FOLDERS: Array[String] = [PLAIN_FOLDER, HOBBIT_FOLDER]
 const DETAIL_PATH: String = "res://data/house_kit/detail_levels.json"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
 const PLAN_FOOT_META: StringName = &"house_kit_plan_foot"
+const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf.gdshader")
+const TURF_FALLBACK: Color = Color("6f8a4a")
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const PROUD: float = 0.46
 const OLD: float = 0.55
@@ -73,6 +79,7 @@ static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json")))
 		if not plan.is_empty():
 			plans[rooms[0]] = plan
+	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_CROWNS_PATH)), "crowns"), true)
 	return plans
 
 
@@ -150,9 +157,9 @@ static func outer_row(key: String) -> Dictionary:
 	return {}
 
 
-static func portal_plan(space_id: String, way: String = "") -> Dictionary:
+static func portal_plan(space_id: String, way: String = "", whole: bool = true) -> Dictionary:
 	var of_way := outer_row(space_id + "|" + way)
-	return of_way if not of_way.is_empty() else outer_row(space_id)
+	return outer_row(space_id) if whole and of_way.is_empty() else of_way
 
 
 static func gem_plan(space_id: String) -> Dictionary:
@@ -205,7 +212,7 @@ static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw
 	_hull_faces(tool, verts, faces, pose, size.x)
 
 
-static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D, fall: Dictionary = {}) -> void:
+static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D, fall: Dictionary, face_uv: Array) -> void:
 	if not points_v is Array or not faces_v is Array:
 		return
 	var points_arr: Array = points_v
@@ -213,10 +220,10 @@ static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant,
 	for pv: Variant in points_arr:
 		at.append(_as_vec3(pv))
 	var faces: Array = faces_v
-	_hull_faces(tool, at, faces, xform, 0.0, fall)
+	_hull_faces(tool, at, faces, xform, 0.0, fall, face_uv)
 
 
-static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float, fall: Dictionary = {}) -> void:
+static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float, fall: Dictionary = {}, face_uv: Array = []) -> void:
 	if at.is_empty():
 		return
 	var centre := Vector3.ZERO
@@ -225,12 +232,16 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 	centre /= float(at.size())
 	var ties := maxf(1.0, roundf(cap_length / 0.92))
 	var basis: Basis = xform.basis
-	for fv: Variant in faces_arr:
+	for index: int in faces_arr.size():
+		var fv: Variant = faces_arr[index]
 		if not fv is Array:
 			continue
 		var face: Array = fv
 		if face.size() < 3:
 			continue
+		var marks: Array = []
+		if not face_uv.is_empty():
+			marks = face_uv[index]
 		var mid := Vector3.ZERO
 		var low := INF
 		var high := -INF
@@ -256,7 +267,8 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 			if not outward:
 				normal = -normal
 			var wn: Vector3 = (basis * normal).normalized()
-			for pt: Vector3 in [first, c if outward else b, b if outward else c]:
+			for corner: int in [0, k + 1 if outward else k, k if outward else k + 1]:
+				var pt: Vector3 = at[_as_int(face[corner])]
 				tool.set_normal(wn)
 				if cap_length > 0.0:
 					tool.set_uv2(Vector2(-1, (pt.x / cap_length + 0.5) * ties))
@@ -264,9 +276,12 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 					tool.set_uv2(Vector2(pt.y - low, high - pt.y))
 				if not fall.is_empty():
 					tool.set_uv(_course_mark(fall, pt, xform * pt, top, wn))
+				elif not marks.is_empty():
+					var mark: Array = marks[corner]
+					tool.set_uv(Vector2(_as_float(mark[0]), _as_float(mark[1])))
 				tool.add_vertex(xform * pt)
 	tool.set_uv2(Vector2.ZERO)
-	if not fall.is_empty():
+	if not fall.is_empty() or not face_uv.is_empty():
 		tool.set_uv(Vector2.ZERO)
 
 
@@ -514,7 +529,19 @@ static func shade_of(house: String) -> float:
 	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
+static func turf_material() -> Material:
+	var maps: Dictionary[String, Texture] = {}
+	for parameter: String in LandTable.GROUND_MAPS:
+		var layers := MaterialLibrary.texture_layers(LandTable.GROUND_MAPS[parameter])
+		if layers == null:
+			return Smial.turf_material(TURF_FALLBACK)
+		maps[parameter] = layers
+	return MaterialLibrary.shaded_with(TURF_SHADER, maps)
+
+
 static func _crown_material(kind: String, colour: String) -> Material:
+	if kind == "turf":
+		return turf_material()
 	var mat := HouseScans.material_for(kind, colour)
 	var entry := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
 	if TypedRead.flag(entry, "courses") and mat is ShaderMaterial:
@@ -536,7 +563,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 		else:
 			_append_box(tool, sz, xform)
 	elif kind in ["hull", "profile"]:
-		_append_hull(tool, p.get("points"), p.get("faces"), xform, TypedRead.dict(p, "fall"))
+		_append_hull(tool, p.get("points"), p.get("faces"), xform, TypedRead.dict(p, "fall"), TypedRead.arr(p, "face_uv"))
 	else:
 		_append_primitive(tool, stock.solid(p, sz), xform)
 
@@ -689,6 +716,19 @@ class Sheet:
 			normals.append_array(laid.normals)
 			coords.append_array(laid.coords)
 			tones.append_array(laid.tones)
+			match laid.only:
+				"near":
+					for at: int in laid.index:
+						near.append(from + at)
+					continue
+				"middle":
+					for at: int in laid.index:
+						middle.append(from + at)
+					continue
+				"far":
+					for at: int in laid.index:
+						far.append(from + at)
+					continue
 			for at: int in laid.index:
 				near.append(from + at)
 			for at: int in laid.bold:
@@ -1134,29 +1174,31 @@ static func warm_drawn() -> Array[Dictionary]:
 				(node as MapRoof).set_faded(faded)
 		drawn.append({"piece": holder, "bare": true})
 	var leaves := Node3D.new()
-	for file: String in DirAccess.get_files_at(PLAIN_FOLDER):
-		if file.get_extension() != "json":
-			continue
-		var plan: Dictionary = JsonFile.fixed(PLAIN_FOLDER + file)
-		for part: Array in plan_parts(plan, Pour.new()):
-			if str(part[3]).is_empty():
+	for folder: String in PLAN_FOLDERS:
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() != "json":
 				continue
-			var mesh: Mesh = part[0]
-			var material: Material = part[2]
-			var leaf := MeshInstance3D.new()
-			leaf.mesh = mesh
-			leaf.material_override = material
-			leaves.add_child(leaf)
+			var plan: Dictionary = JsonFile.fixed(folder + file)
+			for part: Array in plan_parts(plan, Pour.new()):
+				if str(part[3]).is_empty():
+					continue
+				var mesh: Mesh = part[0]
+				var material: Material = part[2]
+				var leaf := MeshInstance3D.new()
+				leaf.mesh = mesh
+				leaf.material_override = material
+				leaves.add_child(leaf)
 	drawn.append({"piece": leaves})
-	var portal := PortalIcon.new()
-	for path: String in OUTER_FILES:
-		for space_id: String in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces"):
-			build_portal(portal, space_id)
-	for file: String in DirAccess.get_files_at(SHELL_FOLDER):
-		if file.get_extension() == "json":
-			portal.place_shell(SHELL_FOLDER + file, null, "Shell")
-	portal.set_faded(true)
-	drawn.append({"piece": portal})
+	for faded: bool in [false, true]:
+		var portal := PortalIcon.new()
+		for path: String in OUTER_FILES:
+			for space_id: String in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces"):
+				build_portal(portal, space_id)
+		for file: String in DirAccess.get_files_at(SHELL_FOLDER):
+			if file.get_extension() == "json":
+				portal.place_shell(SHELL_FOLDER + file, null, "Shell")
+		portal.set_faded(faded)
+		drawn.append({"piece": portal})
 	return drawn
 
 
@@ -1259,6 +1301,19 @@ static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, si
 		var leaf := icon.add_piece(mesh, hung, material, "HouseKitDoor")
 		leaf.set_meta(HouseDoor.LEAF, part[3])
 		leaf.set_meta(HouseDoor.AXIS, part[4])
+		var way := TypedRead.arr(piece, "way")
+		if way.size() == 2:
+			leaf.set_meta(HouseDoor.OUT, part[5])
+			var adopted: Array[MeshInstance3D] = [leaf]
+			var catalogue := icon.catalogue_of()
+			if catalogue != null:
+				HouseDoor.adopt_leaves(catalogue, icon, str(way[0]), str(way[1]), icon.drop_piece, adopted)
+
+
+static func leaf_count(kind: String, piece: Dictionary, width: float) -> int:
+	if not TypedRead.text(piece, "file").is_empty():
+		return 1
+	return DoorwayOpenings.leaves(kind, width)
 
 
 static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: Transform3D) -> Array[Array]:
@@ -1266,7 +1321,7 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 	var kind := TypedRead.text(src, "leaf_kind")
 	if kind in ["", "none"]:
 		return made
-	var count := DoorwayOpenings.leaves(kind, size.x)
+	var count := leaf_count(kind, piece, size.x)
 	var hinge := _as_vec3(piece.get("pivot"))
 	var axis := _as_float(piece["axis"])
 	var across := pose.basis.x * axis
@@ -1281,7 +1336,10 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 
 
 static func is_plan(path: String) -> bool:
-	return path.begins_with(PLAIN_FOLDER)
+	for folder: String in PLAN_FOLDERS:
+		if path.begins_with(folder):
+			return true
+	return false
 
 
 static func is_shell(path: String) -> bool:
@@ -1346,7 +1404,7 @@ static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hing
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
-	if row.get("key") != src["way"] or WayObject.model_space(row) != space_id or not WayRecords.shuts(row):
+	if not src.has("way") or row.get("key") != src["way"] or WayObject.model_space(row) != space_id or not WayRecords.shuts(row):
 		return false
 	if TypedRead.text(TypedRead.dict(row, "leaf"), "kind") != src["leaf_kind"]:
 		return false
@@ -1468,9 +1526,10 @@ static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
 
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
-	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")])
+	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")], icon.kind != PortalIcon.WAYMARK)
 	if src.is_empty():
 		return false
+	src = shut_bays(icon.catalogue_of(), src)
 	if src.has("way") and icon.catalogue_of() != null:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
 		if not portal_fits(src, row, space_id, icon.catalogue_of()):

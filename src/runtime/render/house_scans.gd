@@ -3,7 +3,10 @@ extends RefCounted
 
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
-const BOARDS: Dictionary[String, Texture2D] = {"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp")}
+const BOARDS: Dictionary[String, Texture2D] = {
+	"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp"),
+	"oak_bark": preload("res://assets/house_parts/oak-bark.webp"),
+}
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
 const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]

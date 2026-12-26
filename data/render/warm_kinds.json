@@ -30,6 +30,7 @@
 		{"m":"res://src/runtime/houses/shaders/house_relief.gdshader","f":536870943,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_relief.gdshader","f":63,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_relief.gdshader","f":7,"p":3,"i":false,"s":"catalogue"},
+		{"m":"res://src/runtime/houses/shaders/house_turf.gdshader","f":63,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_wall.gdshader","f":15,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_wall.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/houses/shaders/house_wall.gdshader","f":31,"p":3,"i":false,"s":"catalogue"},

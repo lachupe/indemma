@@ -12,7 +12,12 @@
 		"space:old-watchtower": "old_stone_blind",
 		"space:ranger-outpost": "old_stone",
 		"space:the-old-castle-of-the-lone-lands": "old_stone",
-		"space:the-last-bridge-fortress": "old_stone_ruins"
+		"space:the-last-bridge-fortress": "old_stone_ruins",
+		"space:the-guardroom-by-the-covered-bridge": {},
+		"space:fortress": "old_stone_ruins",
+		"space:a-crude-camp": {},
+		"space:broken-hilltop": {},
+		"space:middle-of-a-camp": {}
 	},
 	"stand_ins": {
 		"old_stone": {"open": true, "kits": {"numenorean": "old_stone", "numenorean_ruined": "old_stone_ruined", "mannish": "old_stone", "mannish_ruined": "old_stone_ruined"}},

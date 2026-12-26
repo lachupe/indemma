@@ -5,6 +5,7 @@
    "mume:11668488": {"room": "117687", "gable": "north", "why": "Its plan leaves the lodging out. 'Both northern and southern walls are triangular'; from Mason Road 'a triangular wall dominates the view'."}
   }},
   "space:bree-taphouse": {"why": "bree_crowns.json draws its houses"},
+  "space:beorns-farmstead": {"why": "beorn_crowns.json draws both its roofed rooms, the stable and granary, on their actual room sides (FEAT.633)."},
   "space:fornost-erain": {"why": "fornost_crowns.json draws the houses of whole cells", "leaves": {
    "mume:11020068": {"room": "3892", "rooms": ["mume:11020068"], "why": "Its plan leaves the temple out. The layout makes one building of it, a glade and the foot of a tower's stair; only the temple is the house (House kit, 2026-12-22)."},
    "mume:14703791": {"room": "102539", "why": "Half a cell: its plan takes whole cells only."},
@@ -118,7 +119,7 @@
   "shop": {"panes": 2, "windows": "plain", "chimney": true, "gable_front": true, "front": "stall", "sign": "sack"},
   "smithy": {"panes": 2, "windows": "plain", "chimney": true, "wall": "stone", "coverings": ["shingle", "slate"], "gable_front": true, "front": "hatch", "sign": "anvil"},
   "store": {"panes": 1, "windows": "plain", "chimney": false},
-  "barracks": {"panes": 2, "windows": "plain", "chimney": true},
+  "barracks": {"panes": 3, "windows": "plain", "window_size": [0.75, 1.85, 2.75], "chimney": true},
   "temple": {"panes": 1, "windows": "plain", "chimney": false},
   "mill": {"panes": 1, "windows": "plain", "chimney": false},
   "barn": {"panes": 0, "windows": "", "chimney": false},
