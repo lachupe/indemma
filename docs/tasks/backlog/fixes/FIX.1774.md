@@ -10,12 +10,12 @@ verification: {"scenario": "the whole-map count of buildings on a gate or wall i
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1774-bree-fronts-gate-hut-1226"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1774-bree-fronts-gate-hut-1226", "started": "2026-12-26T12:29:01Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6c205219eaa4", "verdict": "land", "check": ["test_frame_land.py"], "remaining": "needs the bake (7s on); look at the foot of 11582; left furrow is FIX.1918", "source": "storage/topics/bugfixing-1224b/review-independent-1774.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k"
+worktree: "mume3d-bf-1776"
+stage_note: "Reviewed LAND for its part; merged into the next joint branch"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T15:21:12Z"}
 ---
 
 # FIX.1774 — Tharbad: a hut stands on top of the north gate, and a dark zigzag trench runs beside it
