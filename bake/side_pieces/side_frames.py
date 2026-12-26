@@ -156,22 +156,24 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     ground.closed = closed if closed.any() else None
     ground.beneath = beneath
     ground.covered = (grid == spread) & ~np.isnan(beneath) & (spread > beneath)
-    ground.per_room = {rid: np.ix_((py >= r["rect"][1]) & (py <= r["rect"][3]), (px >= r["rect"][0]) & (px <= r["rect"][2])) for rid, r in rooms.items()}
+    ground.per_room = {rid: (np.ix_((py >= r["rect"][1]) & (py <= r["rect"][3]), (px >= r["rect"][0]) & (px <= r["rect"][2])), r["floor"]) for rid, r in rooms.items()}
     ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
     ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
 
 
 def floors_beside(ground, rids):
-    """`ground` with `floors` (what side_kits.ground_sides() reads a side's floors on): inside the rectangles of the side's own rooms `rids` without the
-    higher floor its deck's walls stand on past their own rooms (flat_ground(), DECK_PAST), so a room of a deck below reads its own floor there
-    (FIX.1754: Moria 96979 east saw no drop and got no course under the higher room's wall). `ground` itself, the pieces' footing, is as it was."""
+    """`ground` with `floors` (what side_kits.ground_sides() reads a side's floors on): inside the rectangle of each of the side's own rooms `rids`,
+    the higher floor its deck's walls stand on past their own rooms (flat_ground(), DECK_PAST) lowered to that room's own floor, so a room of a
+    deck below reads its own floor there (FIX.1754: Moria 96979 east saw no drop and got no course under the higher room's wall), and never the
+    floor of a hall under it. `ground` itself, the pieces' footing, is as it was."""
     fine = None
     for rid in rids:
-        at = ground.per_room.get(rid)
+        at, floor = ground.per_room.get(rid, (None, None))
         if at is not None and ground.covered[at].any():
             fine = ground.fine.copy() if fine is None else fine
-            fine[at] = np.where(ground.covered[at], ground.beneath[at], fine[at])
+            own = np.maximum(ground.beneath[at], floor)
+            fine[at] = np.where(ground.covered[at], np.minimum(fine[at], own), fine[at])
     if fine is None:
         return ground
     out = copy.copy(ground)
