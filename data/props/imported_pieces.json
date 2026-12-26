@@ -15268,6 +15268,36 @@
 				"sink": 0.0
 			}
 		},
+		"fornost_small": {
+			"path": "res://assets/house_parts/small_towns/fornost.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/fornost_LOD1.glb",
+				"res://assets/house_parts/small_towns/fornost_LOD2.glb"
+			],
+			"width": 10.31,
+			"depth": 11.381,
+			"height": 2.4,
+			"centre": false,
+			"kit": "small-towns-fornost-1226",
+			"item": 1,
+			"what": "Fornost Erain miniature from its real house plans, plot houses and the hand ring course, with stone walls, the west palisade, three towers, streets, the well and the town glade tower",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"doors": [
+					{
+						"bearing": 270.0,
+						"at": 0.0,
+						"width": 0.97521,
+						"leaf": "double"
+					}
+				]
+			}
+		},
 		"rivendell_small": {
 			"path": "res://assets/house_parts/small_towns/rivendell.glb",
 			"lod": [

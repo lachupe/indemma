@@ -33807,6 +33807,23 @@
 			]
 		},
 		{
+			"id": "small-towns-fornost-1226",
+			"name": "Pre-built Fornost Erain miniature icon",
+			"author": "modelled by the project with tools/house_lab/fornost_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels. Built from the town frame and plots in edges.json.gz, rooms.json.gz, the house kit crowns and plot designs, and the hand ring course. Remake: python3 -m tools.house_lab.fornost_small --world data/world"
+			]
+		},
+		{
 			"id": "small-towns-rivendell-1225",
 			"name": "Pre-built Rivendell (Last Homely House) miniature icon",
 			"author": "modelled by the project with tools/house_lab/rivendell_small.py",
