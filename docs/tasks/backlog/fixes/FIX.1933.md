@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## What is seen
 
 Split from FIX.1894 (two-frame model ways without a listed leaf, data/model_doors.json). Static door, same shut and open: 10 buildings. Painted or half-open door that looks open when shut: 7642 1358 112849 11446 1191 17903. Pictures shut/open: storage/topics/bugfixing-1224b/t1894/. The final room and model list comes from FIX.1894's worker in storage/topics/bugfixing-1224b/1782-findings.md; 118836 is being rechecked. Model work, not a client fix; look for an existing model with a real leaf first.
+
+## Count
+
+26 Dec, from FIX.1894: 52 outer faces of shutting ways whose model has no leaf: towers 15, houses and huts 18, rock mouths 4, hollow trees 3, temple 2, other 5, no model named 5. List with models in storage/topics/bugfixing-1224b/1782-findings.md. Until then these look the same shut and open. tools/model_doors.py measure() is where 'this face has no leaf' would be measured.
