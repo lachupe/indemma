@@ -135,9 +135,9 @@ HOLLOW_GROUND = (
     r"|that|while|and|or|but|a|is|are|was|has|have|itself|far|completely|make|contains|gives|seems?|lie|lies|lying|sits|offers|provides|suggests"
     r"|continues|stretches|covered|surrounded|hidden|close|affording|tangling|trickling|northwards|stands|opens|the|north|south|east|west)\b)")
 ICE_THERE = (
-    r"(?<!\blike )(?<!\bas )(?<!\bby )(?<!\bfrom )(?<!\bancient )"
-    r"(?:glaciers?(?![- ]capped)|ice(?![- ](?:cold|blue|melts?|water|cycle|floes?)\b)(?![- ](?:covered|capped) (?:peaks?|mountains?|summits?)\b)"
-    r"|(?:icy|frozen)(?= (?:[a-z]+ )?(?:walls?|rocks?|cliffs?|face|slopes?|ledges?|boulders?|crags?|ridge|waterfall|falls|curtains?"
+    r"(?<!\blike\s)(?<!\bas\s)(?<!\bby\s)(?<!\bfrom\s)(?<!\bancient\s)"
+    r"(?:glaciers?(?![-\s]capped)|ice(?![-\s](?:cold|blue|melts?|water|cycle|floes?)\b)(?![-\s](?:covered|capped)\s+(?:peaks?|mountains?|summits?)\b)"
+    r"|(?:icy|frozen)(?=\s+(?:[a-z]+\s+)?(?:walls?|rocks?|cliffs?|face|slopes?|ledges?|boulders?|crags?|ridge|waterfall|falls|curtains?"
     r"|stalactites|stalagmites)\b))")
 ALL_ROUND = re.compile(r"\b(?:walls|edges|sides|surround\w*|enclos\w*|encircl\w*)\b")
 WORD_KINDS = [

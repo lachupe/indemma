@@ -16,6 +16,8 @@ NO_ICE = (
     "To the east a pool of water lies, ice cold and clear.",
     "To the east can be seen a mountain whose icy peak feeds this brook.",
     "Ice covered peaks dominate to the east.",
+    "Ice covered\npeaks dominate to the east.",
+    "To the east a pool lies, ice\ncold and clear.",
     "The eastern wall has many crevices, the strong stone shattered by ice and wind.",
     "Two frozen mummies stand by the eastern wall.",
     "The men to the east look as if frozen in torment.",
