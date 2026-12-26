@@ -45,3 +45,7 @@ Blockers / unverified: the host and publishing wait for the user.
 ## State 2026-12-26
 
 Draft page with main, details and candidate views is up, private to the user (https://claude.ai/artifact/E9EwSKgQuZmzbBcgHws8tP); the user edits and comments inside it, so the artifact is the source (source folder keep/showcase/alpha, its build.py disabled). The user picked several candidates there. Open: Discovery shot (Idwar's explored Fornost, shooting now), new Details views and barley-room picture, whole-world view, duplicate Bree street, host (GitHub Pages recommended, not confirmed). Faults the user or the shots showed, not ticketed yet, asked: straight water edges at the Great Causeway, something hanging behind the cave wall in the Redhorn chamber, two Prancing Pony signs, smeared Weathertop, ugly Hobbiton icon, Durin's Tower cut open seen from the south. Nothing closed or verified.
+
+## Test version up 2026-12-26
+
+The user: 'Ok, deploy this as a test version'. Host: GitHub Pages, https://lachupe.github.io/indemma/, branch gh-pages of lachupe/indemma (site files only, noindex, fonts shipped). Public copy built in keep/showcase/alpha/site from the artifact page without the picks view and hidden pictures. Screenshots on hold until the foliage and tree updates are in.
