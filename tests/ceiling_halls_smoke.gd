@@ -72,7 +72,8 @@ func no_open_strip(built: MeshInstance3D, side: int, seam: Vector2) -> void:
 	var spans: Array[Vector2] = [Vector2(INF, -INF), Vector2(INF, -INF)]
 	for i: int in range(0, vertices.size(), 3):
 		var corners: Array[Vector3] = [vertices[i], vertices[i + 1], vertices[i + 2]]
-		if corners.any(func(v: Vector3) -> bool: return absf(v.dot(normal) - (Grid.SIZE / 2.0 - 0.02)) > 0.005):
+		var depth: float = corners[0].dot(normal)
+		if depth < Grid.SIZE / 2.0 - 0.35 or corners.any(func(v: Vector3) -> bool: return absf(v.dot(normal) - depth) > 0.005):
 			continue
 		var facing: int = int((corners[1] - corners[0]).cross(corners[2] - corners[0]).dot(normal) > 0.0)
 		for v: Vector3 in corners:
