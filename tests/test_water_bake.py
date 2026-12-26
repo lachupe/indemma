@@ -11,6 +11,7 @@
     python3 -m unittest tests.test_water_bake
 """
 # reads: world
+import copy
 import json
 import os
 import sys
@@ -291,6 +292,31 @@ class ClosedSideBanks(unittest.TestCase):
             j = int(round((self.box["north"] + 0.5 - 5.0) * sb.FINE - 0.5))
             i = int(round((cx - self.box["west"] + 0.5) * sb.FINE - 0.5))
             self.assertGreater(int(self.label[j, i]), 0, "the water on the river's line at x %.1f" % cx)
+
+    def across(self, exits=()):
+        """The pass again with room 5 (across room 2's south side) standing: (the land, room 5's middle in points)."""
+        i0, j0 = [int(round(v * sb.FINE - 0.5)) + 1 for v in (4.5 - self.box["west"] + 0.5, self.box["north"] + 0.5 - 4.5)]
+        core = [i0 + 2, i0 + sb.FINE - 3, j0 + 2, j0 + sb.FINE - 3]
+        inputs = copy.deepcopy(self.inputs)
+        inputs["map"]["5"]["exits"] = [(side, ["4"], []) for side in exits]
+        fine, label = self.before_fine.copy(), self.before_label.copy()
+        wb.closed_side_banks(fine, label, self.doc, inputs, self.box, self.result["document"]["plates"], [core], say=lambda m: None)
+        return fine, ((core[0] + core[1]) / 2.0, (core[2] + core[3]) / 2.0)
+
+    def test_a_bank_has_a_back_where_a_dry_room_stands_behind_it(self):
+        """FIX.1773: the stand box of the room across began one point behind the crest, which stood as a row of straight-edged shards."""
+        fine, (ci, cj) = self.across()
+        crest = int(round((self.box["north"] + 0.5 - 4.5) * sb.FINE - 0.5)) + 1
+        fall = wb.water_verdict.CLOSED_BANK * wb.UNIT / wb.CLOSED_FALL
+        columns = range(int(ci) - 1, int(ci) + 3)
+        drops = [float(fine[crest, i] - fine[crest + 1, i]) for i in columns]
+        self.assertGreater(min(float(fine[crest, i]) for i in columns), self.LEVEL + 0.9 * wb.water_verdict.CLOSED_BANK)
+        self.assertLessEqual(max(drops), fall + 0.125, "no crest point over the point behind it by more than the bank's own fall")
+
+    def test_a_bank_s_back_leaves_the_middle_and_an_exit_s_line(self):
+        fine, (ci, cj) = self.across(exits=("north",))
+        for j, i in ((int(cj), int(ci)), (int(cj) + 1, int(ci) + 1), (int(cj) - 2, int(ci)), (int(cj) - 3, int(ci) + 1)):
+            self.assertEqual(float(fine[j, i]), float(self.before_fine[j, i]))
 
     def test_no_bank_on_a_side_with_an_exit(self):
         """Room 2's north side has an exit: nothing raised over its land there."""

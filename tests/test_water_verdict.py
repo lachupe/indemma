@@ -386,7 +386,18 @@ class Documents(unittest.TestCase):
         land[:] = 5.0 + V.CLOSED_BANK + 0.5
         heights = {"rooms": {"1": {"floor": 5.0, "sides": "FCFF", "closed": "e"}}}
         good = V.closed_faults(land, BOX, plates, heights, self.DOC, LEVELS)
-        self.assertEqual(good, {"bank": [], "letter": [], "listed": []})
+        self.assertEqual(good, {"bank": [], "letter": [], "listed": [], "back": []})
+
+    def test_a_bank_without_a_back_is_reported(self):
+        plates = {"1": {"c": [0.0, 1.0], "part": [16.0, 16.0]}}
+        land, _labels = grid(land=5.0)
+        j0, j1, i0, i1 = V._points_of(V._rect(plates["1"]), BOX, land.shape)
+        land[j0:j1, i1] = 5.0 + V.CLOSED_BANK
+        heights = {"rooms": {"1": {"floor": 5.0, "sides": "FCFF", "closed": "e"}, "2": {"floor": 5.0, "core": [i1 + 2, i1 + 5, j0 + 2, j0 + 5]}}}
+        found = V.closed_faults(land, BOX, plates, heights, self.DOC, LEVELS)
+        self.assertEqual([x[:2] for x in found.get("back") or []], [("1", "east")], "a crest with a dry room's low ground a point behind it")
+        land[j0:j1, i1 + 1] = 5.0 + V.CLOSED_BANK
+        self.assertEqual(V.closed_faults(land, BOX, plates, heights, self.DOC, LEVELS).get("back"), [])
 
     def test_the_bank_beside_an_open_river_end_is_measured_without_the_corner_it_joins(self):
         plates = {"1": {"c": [0.0, 1.0], "part": [16.0, 16.0]}}
