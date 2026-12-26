@@ -36,6 +36,10 @@ const WATER_SSR_STEPS: Dictionary[String, int] = {"plain": 0, "low": 16, "high":
 const ATLAS_KEY: String = "atlas"
 const GROUND_FINE_KEY: String = "ground_fine"
 const GROUND_FINE_DEFAULT: bool = true
+const HOUSE_DETAIL_KEY: String = "house_detail"
+const HOUSE_DETAIL_CHOICES: Array[String] = ["low", "medium", "high"]
+const HOUSE_DETAIL_DEFAULT: String = "medium"
+const HOUSE_DETAIL_LEVELS: Dictionary[String, int] = {"low": 0, "medium": 1, "high": 2}
 const DYNAMIC_SCALE_KEY: String = "dynamic_scale"
 const DYNAMIC_SCALE_DEFAULT: bool = false
 const BARRIER_DETAIL_KEY: String = "barrier_detail"
@@ -113,17 +117,17 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "off", "fine": false, "water": "plain", "atmosphere": "classic", "cascades": 2,
+		"land": "off", "fine": false, "water": "plain", "house_detail": "low", "atmosphere": "classic", "cascades": 2,
 		"anti_aliasing": "off", "model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "on", "land_mesh": "2", "fine": false, "water": "plain", "atmosphere": "classic",
+		"land": "on", "land_mesh": "2", "fine": false, "water": "plain", "house_detail": "low", "atmosphere": "classic",
 		"cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "on", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2,
+		"land": "on", "fine": true, "water": "low", "house_detail": "medium", "atmosphere": "enhanced", "cascades": 2,
 		"anti_aliasing": "auto", "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "on",
-		"fine": true, "water": "high", "atmosphere": "enhanced", "cascades": 4,
+		"fine": true, "water": "high", "house_detail": "high", "atmosphere": "enhanced", "cascades": 4,
 		"anti_aliasing": "auto", "cache_max": 0},
 }
 const PRESET_START_ROWS: Array[String] = ["warm_up", "model_textures", "character_textures", "full_textures", "land_light",
@@ -144,8 +148,8 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 	return stored(key, null, path) == value
 
 const START_KEYS: Array[String] = [SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
-	ANTI_ALIASING_KEY, LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
-	BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
+	ANTI_ALIASING_KEY, LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, HOUSE_DETAIL_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY,
+	CHARACTER_TEXTURES_KEY, BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
 
 static func forget(key: String, path: String = CFG) -> void:
 	RendererChoice._forget_keys(path, [[SECTION, key]])
@@ -371,6 +375,15 @@ static func live_ground_fine() -> bool:
 
 static func write_ground_fine(on: bool, path: String = CFG) -> bool:
 	return store(GROUND_FINE_KEY, on, path)
+
+static func house_detail_in(path: String = CFG) -> String:
+	return _word(stored(HOUSE_DETAIL_KEY, HOUSE_DETAIL_DEFAULT, path), HOUSE_DETAIL_CHOICES, HOUSE_DETAIL_DEFAULT)
+
+static func live_house_detail() -> String:
+	return _word(live(HOUSE_DETAIL_KEY, HOUSE_DETAIL_DEFAULT), HOUSE_DETAIL_CHOICES, HOUSE_DETAIL_DEFAULT)
+
+static func write_house_detail(word: String, path: String = CFG) -> bool:
+	return word in HOUSE_DETAIL_CHOICES and store(HOUSE_DETAIL_KEY, word, path)
 
 static func dynamic_scale_in(path: String = CFG) -> bool:
 	var value: Variant = stored(DYNAMIC_SCALE_KEY, DYNAMIC_SCALE_DEFAULT, path)
@@ -724,6 +737,7 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"shadows": shadows_in(path), "props": prop_detail_in(path), "trees": trees if not trees.is_empty() else TREES_DEFAULT,
 		"tree_shadows": tree_shadows_in(path), "land": _stored_land(path),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
+		"house_detail": str(stored(HOUSE_DETAIL_KEY, "", path)),
 		"atmosphere": str(stored(ATMOSPHERE_KEY, "", path)),
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",
 		"anti_aliasing": str(stored(ANTI_ALIASING_KEY, "", path)),
@@ -767,6 +781,7 @@ static func preset_of(rows: Dictionary) -> String:
 				and str(rows.get("land", "")) in ["", preset["land"]] \
 				and (rows.get("fine", "") is String or rows.get("fine") == preset["fine"]) \
 				and str(rows.get("water", "")) in ["", preset["water"]] \
+				and str(rows.get("house_detail", "")) in ["", preset["house_detail"]] \
 				and str(rows.get("atmosphere", "")) in ["", preset["atmosphere"]] \
 				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]) \
 				and str(rows.get("anti_aliasing", "")) in ["", preset["anti_aliasing"]] \
@@ -803,6 +818,7 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_atmosphere(str(preset["atmosphere"]), path) and held
 	held = _reset_lighting(path) and held
 	held = write_water(str(preset["water"]), path) and held
+	held = write_house_detail(str(preset["house_detail"]), path) and held
 	held = write_cascades(int(preset["cascades"]), path) and held
 	held = write_anti_aliasing(str(preset["anti_aliasing"]), path) and held
 	held = write_cache_max(int(preset["cache_max"]), path) and held

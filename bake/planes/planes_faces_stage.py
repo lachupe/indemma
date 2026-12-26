@@ -661,7 +661,6 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     kept = PieceKeep(keep["store"], places, ground.box, say, pc, inputs, descs, world, whole, ground.surface()) if (keep or {}).get("store") else NoKeep(places)
     lap("tiles, their land and keys read")
     held_faces = []
-    jobs, windows = bake_jobs() if len(tiles) > 1 else (1, 0)
     ahead = None
 
     def solve(k):
@@ -676,15 +675,17 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         return rep, res, timing
 
     made = TilesRun(tiles, ground, kept, solve, say)
+    from bake.shared import pool_size
+    with pool_size.sizing():
+        jobs, windows = bake_jobs() if len(tiles) > 1 else (1, 0)
+        promise = pool_size.promised(TILES_STEP, jobs, beside={WINDOWS_STEP: windows})
     if jobs > 1:
         import gc
-
-        from bake.shared import pool_size
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, windows))
         parse_ahead()
         gc.freeze()
         window_peak = 0
-        with pool_size.promised(TILES_STEP, jobs, beside={WINDOWS_STEP: windows}):
+        with promise:
             ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse) if windows else None
             ended = False
             try:

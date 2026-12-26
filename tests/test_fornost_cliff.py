@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 from bake.inputs import ring_course  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.side_pieces import frame_land  # noqa: E402
+from bake.side_pieces.shell_rock import DRAWN_REACH  # noqa: E402
 
 TOWN = "space:fornost-erain"
 EDGES = ROOT / "data/world/edges.json.gz"
@@ -69,15 +70,21 @@ class FornostCliff(unittest.TestCase):
         self.assertGreater(np.median(self.heights(self.rows[MOUTH])), 3 * LEVEL_HEIGHT)
         px, py = frame_land.point_axes(self.shell.west, self.shell.north, self.shell.wide, self.shell.deep)
         plane = self.shell.planes[1]
+        hill = frame_land.on_lattice(self.land.hill, self.land, self.shell.west, self.shell.north, plane.shape)
         within = {cell(self.rows[room]) for room in SEWER}
         for room in SEWER:
-            x0, y0, _x1, _y1 = frame_land.lattice_rect(self.rows[room])
+            x0, y0, x1, y1 = frame_land.lattice_rect(self.rows[room])
+            mid = (x0 + x1) / 2, (y0 + y1) / 2
+            past = DRAWN_REACH / 2
+            drawn = {"north": (mid[0], y1 + past), "east": (x1 + past, mid[1]), "south": (mid[0], y0 - past), "west": (x0 - past, mid[1])}
             for side, (east, north) in STEP.items():
                 beside = (cell(self.rows[room])[0] + east, cell(self.rows[room])[1] + north)
                 if beside in within or (room, side) == (MOUTH, "east"):
                     continue
-                rock = plane[int(np.argmin(abs(py - (y0 + 0.5 + north)))), int(np.argmin(abs(px - (x0 + 0.5 + east))))]
-                self.assertTrue(rock, "%s has no rock to the %s" % (room, side))
+                for x, y, cliff in ((*drawn[side], False), (x0 + 0.5 + east, y0 + 0.5 + north, True)):
+                    at = int(np.argmin(abs(py - y))), int(np.argmin(abs(px - x)))
+                    if not cliff or hill[at]:
+                        self.assertTrue(plane[at], "%s has no rock to the %s" % (room, side))
 
     def test_the_cliff_stands_straight_over_the_pond_and_the_park(self):
         for room in (POND, PARK):

@@ -41,11 +41,6 @@ static func box_of(node: GeometryInstance3D) -> AABB:
 		return single.mesh.get_aabb() if single.mesh != null else AABB()
 	return node.get_meta("box", AABB())
 
-## How far along the line from `from` to `to` (0 at `from`, 1 at `to`) marked rock first stands in it, or -1.0 where
-## none does, for a camera that looks at `body`. Rock that stands over the body's own head is no land in the way (the
-## rock over a cave the body is in: a lid, which comes off) and is left out. Not `pieces`: a batch of rock pieces (a
-## side's border rocks, BarrierBatch) is left out too, for the low camera, which clears them from sight (SightClear)
-## rather than moving for them (ThirdPersonCamera).
 func first(tree: SceneTree, body: Vector3, from: Vector3, to: Vector3, pieces: bool = true) -> float:
 	var frame: int = Engine.get_process_frames()
 	if frame != _near_frame or body != _near_body or not _near_box.has_point(from) or not _near_box.has_point(to):

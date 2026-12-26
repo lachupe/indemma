@@ -143,15 +143,9 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 		record["doorway"] = doorway(record.merged({"narrows": narrowing}, true))
 	elif void_way(record):
 		record["doorway"] = doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": narrowing}, true))
-	record["climb_doorway"] = climb_doorway(record)
 
 static func void_way(record: Dictionary) -> bool:
 	return str(record.get("kind", "")) == EdgeWay.VOID and str(record.get("b", "")).is_empty() and bool(record.get("exit_a", false))
-
-static func climb_doorway(record: Dictionary) -> Dictionary:
-	if record.get("kit_a", {}).is_empty() and record.get("kit_b", {}).is_empty():
-		return {}
-	return doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": true, "door": {}, "doorway_prop": {}}, true))
 
 static func mouth_piece(family: String) -> String:
 	return "gate_rock" if ResourceLoader.exists(WallKits.CAVE_ROOT % [str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY])), WallKits.way_files()["gate_rock"]]) else "gate"

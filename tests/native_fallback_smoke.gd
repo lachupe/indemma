@@ -50,8 +50,8 @@ func hidden() -> void:
 	OS.add_logger(_noise)
 	var plans := RoomPlans.new()
 	OS.remove_logger(_noise)
-	check(BandBodies.native_wanted(), "the C++ body is asked for by default")
-	check(plans.native == null, "the hidden library gives GDScript's body")
+	check(BandBodies.native_wanted(), "the library is asked for by default")
+	check(BandBodies.native_if_wanted() == null, "the hidden library leaves the unpacking to GDScript")
 	check(BandBodies.native_missing().contains("not_built_here.gdextension is missing"),
 		"and keeps why for the start line: %s" % BandBodies.native_missing())
 	check(plans.workers == BandBodies.FAST_WORKERS, "the workers stay on")

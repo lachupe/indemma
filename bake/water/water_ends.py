@@ -72,16 +72,17 @@ def open_end_facts(rooms, traps, bridges, inputs):
             "hand": [rv["points"] for rv in inputs.get("rivers") or [] if rv.get("points")]}
 
 
-def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None):
-    """R6: {"bank": [(room, side, share)], "letter": [(room, side)], "listed": [(room, side)]}: closed sides whose land (the strip of points
+def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None, exits=None, wet=None, keep=None, cuts=None):
+    """R6: {"bank": [(room, side, share)], "letter": [(room, side)], "listed": [(room, side)], "back": [(room, side, points)]}: closed sides
+    whose bank has no back behind it (bank_backs.owed()), and closed sides whose land (the strip of points
     just across the room's rect, the neighbour's edge) stands `bank` over the water along `share` of the side, whose letter in heights.json
     `sides` is not C, and which the room's `closed` does not list."""
     from bake.water import water_verdict as V
-    SIDES, _points_of, _rect, step_of, listed_sides = V.SIDES, V._points_of, V._rect, V.step_of, V.listed_sides
-    np = V.np
+    SIDES, step_of, listed_sides = V.SIDES, V.step_of, V.listed_sides
     bank = V.CLOSED_BANK if bank is None else bank
     share = V.CLOSED_SHARE if share is None else share
-    out = {"bank": [], "letter": [], "listed": []}
+    out = {"bank": [], "letter": [], "listed": [], "back": []}
+    from bake.water import bank_ways
     rooms = heights.get("rooms") or {}
     open_at = {}
     for rid, side, perp in doc.get("open_corners") or []:
@@ -91,21 +92,12 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
         if plate is None or reach is None or not (0 < int(reach) < len(levels)):
             continue
         level = float(levels[int(reach)])
-        j0, j1, i0, i1 = _points_of(_rect(plate), box, land.shape)
-        if j0 >= j1 or i0 >= i1:
+        points = strip_across(land.shape, box, plate, side, open_at.get((rid, side), ()))
+        if points is None:
             continue
-        if side == "north" and j0 > 0:
-            strip = land[j0 - 1, i0:i1]
-        elif side == "south" and j1 < land.shape[0]:
-            strip = land[j1, i0:i1]
-        elif side == "west" and i0 > 0:
-            strip = land[j0:j1, i0 - 1]
-        elif side == "east" and i1 < land.shape[1]:
-            strip = land[j0:j1, i1]
-        else:
-            continue
-        strip = clear_of_open_ends(strip, side, open_at.get((rid, side), ()), V.FINE)
-        held = float((strip.astype(np.float32) >= level + bank - step_of(level + bank)).mean()) if strip.size else 1.0
+        on_way = bank_ways.share(points[1], points[0], doc.get("open_ways"), box) < 1.0
+        strip = land[points]
+        held = float(((strip.astype(np.float32) >= level + bank - step_of(level + bank)) | on_way).mean()) if strip.size else 1.0
         if held < share:
             out["bank"].append((rid, side, held))
         if hroom is not None:
@@ -115,7 +107,32 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
                 out["letter"].append((rid, side))
             if side[0] not in (hroom.get("closed") or ""):
                 out["listed"].append((rid, side))
+    from bake.water import bank_backs
+    cores = [r["core"] for rid, r in rooms.items() if r.get("core") and rid not in (doc.get("rooms") or {})]
+    out["back"] = bank_backs.owed(land, box, plates, doc, levels, cores, exits, wet, keep, cuts)[1]
     return out
+
+
+def strip_across(shape, box, plate, side, perps=()):
+    """(rows, columns) of the points just across `side` of `plate`, north to south or west to east, without open river ends; None off the grid."""
+    from bake.water import water_verdict as V
+    np = V.np
+    j0, j1, i0, i1 = V._points_of(V._rect(plate), box, shape)
+    if j0 >= j1 or i0 >= i1:
+        return None
+    along_x, along_y = np.arange(i0, i1), np.arange(j0, j1)
+    if side == "north" and j0 > 0:
+        J, I = np.full(along_x.size, j0 - 1), along_x
+    elif side == "south" and j1 < shape[0]:
+        J, I = np.full(along_x.size, j1), along_x
+    elif side == "west" and i0 > 0:
+        J, I = along_y, np.full(along_y.size, i0 - 1)
+    elif side == "east" and i1 < shape[1]:
+        J, I = along_y, np.full(along_y.size, i1)
+    else:
+        return None
+    kept = clear_of_open_ends(np.arange(J.size), side, perps, V.FINE)
+    return J[kept], I[kept]
 
 
 def marsh_labels(reaches, rooms_all):

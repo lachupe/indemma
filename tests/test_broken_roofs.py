@@ -16,7 +16,7 @@ from tools.house_lab import broken_roof, city_crowns, plot_houses  # noqa: E402
 from tools.house_lab import hull as H  # noqa: E402
 
 COVERS = {"thatch": "house-limewash-old-mannish-0.0.0.0.0-s1-100x100-%s0.0.w275x340", "shingle": "house-stone-old-mannish-1.0.0.0.0-s1-100x100-%s0.0.w275x340"}
-HIP = "house-stone-ramshackle-mannish-2.0.2.1.0-s1-100x100-%s0.0.e130x355"
+HIP = "house-stone-old-mannish-2.0.2.1.0-s1-100x100-%s0.0.e130x355"
 TWO_STOREYS = "house-stone-old-mannish-3.0.0.3.0-s2-100x50-%s0.0.s130x355"
 MARKS = [f"{state}{layout}-" for state in plots.BROKEN_ROOFS for layout in range(plots.ROOF_LAYOUTS)]
 CUT = {"roof_plane", "ridge", "gable", "thatch_eave", "thatch_ridge", "ridge_spar"}
