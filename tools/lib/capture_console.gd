@@ -645,7 +645,7 @@ func _probe(tag: String) -> void:
 			var depth: float = offset.dot(ahead)
 			if depth < 2.0 or depth > 12.0 or absf(offset.dot(cam.global_transform.basis.x)) > 3.0 or box.size.y < 1.0 or box.size.length() > 30.0:
 				continue
-			print("PROBE ", tag, " d=", snappedf(depth, 0.1), " size=", box.size.snappedf(0.1), " ", str(seen.get_path()).right(150), " mesh=", mesh.right(90))
+			print("PROBE ", tag, " d=", snappedf(depth, 0.1), " size=", box.size.snappedf(0.1), " x=", snappedf(offset.dot(cam.global_transform.basis.x), 0.01), " ", str(seen.get_path()).right(150), " mesh=", mesh.right(90))
 
 ## A feature of the explorer by its node name (Inventory, TradeWindows), or null.
 func feature(name: String) -> Node:
@@ -813,7 +813,7 @@ func _secrets_known(found: bool) -> String:
 		return "no capture profile: %s" % app.profiles.error
 	app.profiles_controller.apply_profile(chosen)
 	for id: String in app.catalogue.room_table.ids():
-		if found or id != "11008":
+		if found or not id in ["11008", "2545", "1647", "9686", "12874", "9742", "11398", "11229", "101110", "116181", "11312", "11316"]:
 			app.knowledge.record_visit(app.catalogue, id, "live")
 		if found:
 			for direction: String in app.catalogue.room_table.exits(id):
