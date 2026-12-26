@@ -33516,6 +33516,23 @@
 			]
 		},
 		{
+			"id": "tharbad-merchant-vessel-1226",
+			"name": "Greyflood wooden merchant river vessel",
+			"author": "modelled by the project with tools/house_lab/tharbad_vessel.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad/merchant-vessel.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry, created without paid assets. Regenerate with python3 -m tools.house_lab.tharbad_vessel."
+			]
+		},
+		{
 			"id": "tharbad-greyflood-bank-frontages-1226",
 			"name": "Greyflood bank house fronts, metal sewage pipes and small bridge abutment",
 			"author": "modelled by the project with tools/house_lab/tharbad_river_bank.py",

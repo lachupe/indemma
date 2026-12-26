@@ -15861,6 +15861,17 @@
 			"kit": "tharbad-details-1226",
 			"item": 3,
 			"what": "shut square-headed stone-framed double oak and forged-iron gate tied into Block A house wall for The Sharp Knife Alley (11502)"
+		},
+		"tharbad_merchant_vessel": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/tharbad/merchant-vessel.glb",
+			"width": 2.4695,
+			"depth": 6.4163,
+			"height": 4.6871,
+			"centre": false,
+			"kit": "tharbad-merchant-vessel-1226",
+			"item": 1,
+			"what": "A shallow-draft clinker-built cargo vessel with furled square sail, cargo, cleats and ropes for the Greyflood quays"
 		}
 	}
 }

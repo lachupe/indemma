@@ -456,6 +456,7 @@
     "res://assets/house_parts/tharbad/inner-face-b.glb": ["rock",[-2.0,-0.35,-1.6],[4.0,4.45,1.6],"853625e0c1854a10"],
     "res://assets/house_parts/tharbad/low-wall-short.glb": ["wall",[-0.75,0.0,-0.3],[1.5,1.2,0.6],"a7ca15a323d23202"],
     "res://assets/house_parts/tharbad/low-wall.glb": ["wall",[-2.0,0.0,-0.3],[4.0,1.2,0.6],"6180a1df1c97b8c5"],
+    "res://assets/house_parts/tharbad/merchant-vessel.glb": ["ship",[-1.2378,0.0341,-3.18],[2.4695,4.6872,6.4163],"cd09d496cc331788"],
     "res://assets/house_parts/tharbad/south-gate-leaf-left.glb": ["block",[-1.99,0.0,-0.135],[1.99,3.34,0.3],"6b2bdb6568966f47"],
     "res://assets/house_parts/tharbad/south-gate-leaf-right.glb": ["block",[-0.1,0.0,-0.14],[2.09,3.34,0.305],"c8e422ffed99fba0"],
     "res://assets/house_parts/tharbad/south-gatehouse.glb": ["tower",[-7.45,-0.4,-2.0],[14.9,11.6978,7.55],"49c249df3a8efec6"],
