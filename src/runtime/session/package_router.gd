@@ -143,7 +143,9 @@ func route(package: String, payload: Variant) -> void:
 
 static func timer_name(kind: StringName, handler: Callable) -> StringName:
 	var reader: Object = handler.get_object()
-	var script: Script = reader.get_script() if reader != null else null
+	var script: Script = reader as Script
+	if script == null and reader != null:
+		script = reader.get_script()
 	var name: String = script.resource_path.get_file().get_basename() if script != null else ""
 	return StringName("link.%s.%s" % [kind, name if not name.is_empty() else "unnamed"])
 
