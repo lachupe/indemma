@@ -16748,6 +16748,39 @@
 			"kit": "fornost-round2-1226",
 			"item": 6,
 			"what": "low octagonal timber-rail and packed-sand fighting pit for Cockfighting Grounds (3930)"
+		},
+		"rivendell_mirror_arcade": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/rivendell_residual_c/mirror-arcade.glb",
+			"width": 1.76,
+			"depth": 0.3,
+			"height": 3.505,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 1,
+			"what": "marble and gilded-bronze arched mirror arcade panel sized to fit solid Rivendell wall piers between windows in Hall of Mirrors (105082)"
+		},
+		"rivendell_victory_painting": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/rivendell_residual_c/victory-painting.glb",
+			"width": 2.1,
+			"depth": 0.232,
+			"height": 2.25,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 2,
+			"what": "gilded-bronze framed elven victory painting with layered peaks, sun rays, and silver standards for Hall of Mirrors (105082)"
+		},
+		"rivendell_grand_chandelier": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/rivendell_residual_c/grand-chandelier.glb",
+			"width": 2.244,
+			"depth": 2.244,
+			"height": 1.4,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 3,
+			"what": "two-tier gilded-bronze and crystal candle chandelier hanging overhead in Hall of Mirrors (105082)"
 		}
 	}
 }
