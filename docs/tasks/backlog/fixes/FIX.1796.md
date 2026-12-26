@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.935 (storage/topics/bugfixing-1224b/935-findings.md): bake/cave_shell/field.py, STUB_PAST = 1.2, stub(), way_end(). In an older sweep cave shells stopped 65 faces: at least 46 at 0.6 to 1.5 past the window, 17 before it in real rock; those 17 need their own look. Whether a player reads it as a wall is not established. Picture /home/aza/mume/storage/rented/results/main-1226-044913-2045558/pics/e106718.png.
