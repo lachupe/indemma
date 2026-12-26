@@ -150,8 +150,6 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
             wpts = _world_points(pts, float(lo[1]), float(hi[1]), item, dims)
             self.assertGreaterEqual(float(wpts[:, 0].min()), -8.0)
             self.assertLessEqual(float(wpts[:, 0].max()), -6.5)
-            self.assertGreaterEqual(float(wpts[:, 2].min()), -45.0)
-            self.assertLessEqual(float(wpts[:, 2].max()), 39.0)
             spans.append((float(wpts[:, 2].min()), float(wpts[:, 2].max())))
             for z0 in (0.0, 1.54, 3.08, 4.62, 6.16):
                 post_pts = pts[(pts[:, 2] >= z0 - 0.001) & (pts[:, 2] <= z0 + 0.241)]
@@ -165,6 +163,9 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
             all_boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, dims, pbounds, rules_kinds, imported, holder_y=holder_y))
 
         spans.sort()
+        # The rendered floor grid starts flattening at 36 m, before the hillside knot.
+        self.assertAlmostEqual(spans[0][0], -47.2, delta=0.001)
+        self.assertAlmostEqual(spans[-1][1], 36.0, delta=0.001)
         for idx in range(len(spans) - 1):
             self.assertLessEqual(abs(spans[idx + 1][0] - spans[idx][1]), 0.01, (idx, spans[idx], spans[idx + 1]))
         self.assertGreaterEqual(spans[-1][1] - spans[0][0], 83.0)
