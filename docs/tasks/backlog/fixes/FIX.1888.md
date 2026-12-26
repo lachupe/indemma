@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Validation
 
 tests/scripts_compile_smoke.gd, tests/startup_monitor_smoke.gd, tests/startup_in_game_smoke.gd, tests/loading_panel_let_in_hidden_smoke.gd, rented.sh gate
+
+## User words 2026-12-26
+
+Mmm, I do not really like the "time left" in details and small bar, when loading. It does not work well, so better remove it. In details dialog, the parts "you can move" and "you cannot move", do they work? Better put them all together, because, see the screenshot - opening view takes the last step?
