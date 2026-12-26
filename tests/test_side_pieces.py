@@ -158,7 +158,7 @@ class MouthOpening(unittest.TestCase):
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
         ground = flat_ground()
-        world["mouth_laid"] = {("b", "w"): MouthTrim.part_footprint(world, back, ground, 6.0 / 16.0, 1.0)}
+        world["mouth_laid"] = {("b", "w"): MouthTrim.part_footprint(world, back, ground, 9.0 / 16.0, 1.0)}
         if openings:
             world["mouth_openings"] = {("b", "w"): {"at": 0.0, "half": self.HALF, "floor": 10.0, "top": 3.0}}
         result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
