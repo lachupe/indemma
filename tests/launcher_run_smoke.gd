@@ -154,7 +154,7 @@ func offline(install: String, releases: String) -> void:
 	var took: int = Time.get_ticks_msec() - since
 	check(shown.run.step == LauncherRun.Step.READY and shown.run.offline,
 		"no update server and a whole install: READY (%s)" % shown.run.problem)
-	check(took < 3000, "within a few seconds (%d ms)" % took)
+	timing_check(took < 3000, "within a few seconds (%d ms)" % took)
 	check_eq(steps.count(LauncherRun.Step.RETRYING), 0, "no automatic retry")
 	check_eq(steps.count(LauncherRun.Step.FAILED), 0, "no failure screen")
 	check_eq(shown.step_text(), "Update server not reachable - playing r1", "a quiet line naming the installed release")

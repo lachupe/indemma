@@ -58,6 +58,14 @@ func write_cache(path: String, size: int, written: int) -> void:
 func text_of(file: String) -> String:
 	return FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else ""
 
+static func hold_job(release_job: Semaphore, result: int) -> int:
+	var deadline: int = Time.get_ticks_msec() + 5000
+	while not release_job.try_wait():
+		if Time.get_ticks_msec() >= deadline:
+			return -1
+		OS.delay_msec(1)
+	return result
+
 func run() -> void:
 	check(IoQueue.shared() == null, "no writer before one is installed")
 	var direct: String = scratch("direct")
@@ -89,36 +97,40 @@ func run() -> void:
 	check(queue.writes_made - writes == 3, "two appends before the call made one write, two replaces one (%d writes)" % (queue.writes_made - writes))
 
 	# (b) The writer is not the main thread.
+	var release_slow := Semaphore.new()
 	var slow_thread: Array[int] = []
 	var started_usec: int = Time.get_ticks_usec()
 	var slow: IoJob = IoQueue.run(func() -> int:
 		slow_thread.append(OS.get_thread_caller_id())
-		OS.delay_msec(400)
-		return 7)
+		return hold_job(release_slow, 7))
 	var submit_ms: float = (Time.get_ticks_usec() - started_usec) / 1000.0
 	var frames: int = 0
 	while slow.is_alive() and frames < 3:
 		await process_frame
 		frames += 1
 	var frames_ms: float = (Time.get_ticks_usec() - started_usec) / 1000.0
-	check(submit_ms < 50.0, "handing over a slow job takes %.1f ms" % submit_ms)
-	check(frames == 3 and frames_ms < 350.0, "three frames passed while the 400 ms job ran (%d frames, %.0f ms)" % [frames, frames_ms])
+	timing_check(submit_ms < 50.0, "handing over a slow job takes %.1f ms" % submit_ms)
+	check(frames == 3 and slow.is_alive(), "three frames passed while the job was held")
+	release_slow.post()
+	timing_check(frames_ms < 350.0, "three frames took %.0f ms" % frames_ms)
 	check(slow.wait_to_finish() == 7, "the job's answer comes back")
 	check(slow_thread.size() == 1 and slow_thread[0] != OS.get_main_thread_id(), "the job ran on the writer's thread, not the main thread")
 
 	var busy_path: String = scratch("busy-db")
 	var fast_path: String = scratch("fast-read")
 	var idle_path: String = scratch("idle-read")
+	var release_busy := Semaphore.new()
 	var busy_job: IoJob = IoQueue.run(func() -> int:
-		OS.delay_msec(350)
-		return 1, busy_path)
+		return hold_job(release_busy, 1), busy_path)
 	IoQueue.replace(fast_path, "from-memory")
 	var read_began: int = Time.get_ticks_usec()
 	var fast_exists: bool = IoQueue.has_file(fast_path)
 	var fast_text: String = IoQueue.read_text(fast_path)
 	IoQueue.settle(idle_path)
 	var read_ms: float = (Time.get_ticks_usec() - read_began) / 1000.0
-	check(fast_exists and fast_text == "from-memory" and read_ms < 100.0,
+	check(fast_exists and fast_text == "from-memory" and busy_job.is_alive(), "read and settle finish before the busy path")
+	release_busy.post()
+	timing_check(read_ms < 100.0,
 		"path-scoped read_text and settle do not wait on unrelated slow jobs (%.1f ms)" % read_ms)
 	check(busy_job.wait_to_finish() == 1, "the slow job finishes on its own")
 	queue.flush_and_wait()

@@ -12,11 +12,13 @@ func run() -> void:
 	stops_at_once()
 	var blocked: Dictionary = child("block")
 	check(blocked["code"] != 0, "a blocked main thread is ended, not quit (exit %d)" % blocked["code"])
-	check(blocked["seconds"] >= DEADLINE_S and blocked["seconds"] < DEADLINE_S + SLACK_S,
+	check(blocked["seconds"] >= DEADLINE_S, "the watchdog respects the configured minimum")
+	timing_check(blocked["seconds"] < DEADLINE_S + SLACK_S,
 		"a blocked main thread is ended about the deadline later (%.1f s)" % blocked["seconds"])
 	var text: String = blocked["log"]
 	var silent: float = silence(text)
-	check(silent >= DEADLINE_S and silent < DEADLINE_S + 2.0, "the frame was given the deadline, no more (%.1f s)" % silent)
+	check(silent >= DEADLINE_S, "the watchdog respects the configured minimum")
+	timing_check(silent < DEADLINE_S + 2.0, "the frame was given the deadline, no more (%.1f s)" % silent)
 	check(text.contains("Watchdog: no frame for"), "the game's log says the watchdog stopped the game")
 	check(text.contains("test.block"), "the report names the scope open (test.block)")
 	check(text.contains("the main thread:"), "the report says what the main thread did")
@@ -35,7 +37,8 @@ func run() -> void:
 
 	var held: Dictionary = child("hold")
 	var held_silent: float = silence(str(held["log"]))
-	check(held_silent >= HOLD_S and held_silent < HOLD_S + 2.0, "a busy hold lets the frame last its own limit (%.1f s, hold %.0f s)" % [held_silent, HOLD_S])
+	check(held_silent >= HOLD_S, "the watchdog respects the configured minimum")
+	timing_check(held_silent < HOLD_S + 2.0, "a busy hold lets the frame last its own limit (%.1f s, hold %.0f s)" % [held_silent, HOLD_S])
 	check(str(held["log"]).contains("a test's hold"), "the report names the hold standing")
 	check_eq(str(TypedRead.dict_of(held["marker"]).get("state", "")), UncleanExit.STALLED, "the held freeze is marked too")
 
@@ -73,7 +76,7 @@ func stops_at_once() -> void:
 		dog.stop()
 		longest_ms = maxf(longest_ms, (Time.get_ticks_usec() - began) / 1000.0)
 		dog.start()
-	check(longest_ms < 20.0, "stop() returns at once, not after the watcher's period (longest %.1f ms of 5)" % longest_ms)
+	timing_check(longest_ms < 20.0, "stop() returns at once, not after the watcher's period (longest %.1f ms of 5)" % longest_ms)
 	dog.finish()
 	check(not FileAccess.file_exists(marker_path), "finish() removes the marker")
 	dog.free()

@@ -90,7 +90,8 @@ func dodge_checks() -> void:
 	check(lowest < standing - 0.08 and lowest > standing * 0.3,
 		"it ducks and stays on its feet (hips %.3f against %.3f standing)" % [lowest, standing])
 	check(widest > EntityView.DODGE_SWAY * 0.5, "it steps aside (%.2f m)" % widest)
-	check(took < 1.1, "and is over in under a second (%.2f s)" % took)
+	check(view.actions.acting != "dodge", "dodge finishes")
+	timing_check(took < 1.1, "and is over in under a second (%.2f s)" % took)
 	await create_timer(0.3).timeout
 	check(is_zero_approx(view.model.position.x) and view.global_position.is_equal_approx(start),
 		"then stands where it stood")
@@ -111,7 +112,8 @@ func dodge_checks() -> void:
 	took = (Time.get_ticks_msec() - began) / 1000.0
 	check(widest > 0.02 and widest <= EntityView.TOTTER_SWAY + 0.01 and widest < EntityView.DODGE_SWAY,
 		"it sways a little, less than a dodge (%.2f m)" % widest)
-	check(took < 0.8, "and is over quickly (%.2f s)" % took)
+	check(view.actions.acting != "totter", "totter finishes")
+	timing_check(took < 0.8, "and is over quickly (%.2f s)" % took)
 	check(lowest > standing * 0.6, "on its feet (hips %.3f against %.3f)" % [lowest, standing])
 	await create_timer(0.3).timeout
 	check(is_zero_approx(view.model.position.x) and view.global_position.is_equal_approx(start),

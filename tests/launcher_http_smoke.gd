@@ -212,14 +212,17 @@ func run() -> void:
 	var unanswered: LauncherSource.Reply = await quiet.read("manifest.json")
 	var took: int = Time.get_ticks_msec() - since
 	check_eq(unanswered.found, LauncherSource.Found.FAILED, "a host that never answers could not be read")
-	check(took >= 300 and took < quiet.idle_ms, "given up after the answer limit, not the idle one (%d ms)" % took)
+	check(quiet.last_why.begins_with("no answer from ") and took >= 300, "no reply before the answer deadline")
+	timing_check(took < quiet.idle_ms, "given up after the answer limit, not the idle one (%d ms)" % took)
 	silent.stop()
 	var trickle: LauncherHttpSource = source(address + "/stall/5")
 	trickle.answer_ms = 600
 	var began: int = Time.get_ticks_msec()
 	var stalled: LauncherSource.Reply = await trickle.read("manifest.json")
 	var waited_ms: int = Time.get_ticks_msec() - began
-	check(stalled.found == LauncherSource.Found.FAILED and waited_ms < 1800,
+	check(stalled.found == LauncherSource.Found.FAILED and trickle.last_why == "no whole answer in time",
+		"a stalled body hits the read deadline")
+	timing_check(waited_ms < 1800,
 		"a manifest whose body stalls is given up within the read's one deadline, not the idle limit (F11, %d ms)"
 		% waited_ms)
 

@@ -269,7 +269,8 @@ func bow_checks() -> void:
 	var took: float = (Time.get_ticks_msec() - began) / 1000.0
 	check(ahead > 0.2 and raised > -0.05, "the draw holds the bow out ahead at shoulder height (%.2f ahead, %.2f above the chest)" % [ahead, raised])
 	check(lowest > standing * 0.85, "standing through the shot (hips %.3f against %.3f)" % [lowest, standing])
-	check(took > 1.0 and took < 2.0, "the shot takes %.2f s" % took)
+	check(view.actions.acting != "shoot_bow", "shoot_bow finishes")
+	timing_check(took > 1.0 and took < 2.0, "the shot takes %.2f s" % took)
 	check(view.global_position.is_equal_approx(start), "and the archer stays where it stood")
 	await idle_out(view)
 	check(current(view) == "Ranged_Bow_Idle", "then stands at the ready again: %s" % current(view))
