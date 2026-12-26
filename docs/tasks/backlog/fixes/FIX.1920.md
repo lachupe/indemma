@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen
+
+2026-12-26, world of nb1226 (main b067bc51a2), eye level, picture storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/d105226n.png (discovery off). The double leaf stands at the room's floor; the timber house round it starts about a leaf's height higher, and the ground ends in an edge right behind the leaf. way_models_walk_smoke is green here: it asks where the way arrives, not whether house, leaf and ground meet. FIX.1748 and FIX.1749 moved this front; whether they caused it is not checked. Cause not looked into.
