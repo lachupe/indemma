@@ -17115,6 +17115,106 @@
 			"kit": "rivendell-residual-c-1226",
 			"item": 11,
 			"what": "tall arched leaded-glass daylight window panel with gilded mullions alternating 17/17 with mirror arcades in Hall of Mirrors (105082)"
+		},
+		"rivendell_silk_pavilion_drape": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/silk-pavilion-drape.glb",
+			"width": 5.6,
+			"depth": 0.28,
+			"height": 3.0,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 1,
+			"what": "ash-poled pavilion frame with pleated pale ivory-silver silk drapery and clay-daubed withe fascia for A Temporary Shelter (18155)"
+		},
+		"rivendell_refugee_pallet": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/refugee-pallet.glb",
+			"width": 1.1,
+			"depth": 2.1,
+			"height": 0.42,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 2,
+			"what": "low lashed withe pallet with rush mattress, linen bolster and strapped wool blanket for A Temporary Shelter (18155)"
+		},
+		"rivendell_refugee_bundles": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/refugee-bundles.glb",
+			"width": 1.9,
+			"depth": 1.34,
+			"height": 1.18,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 3,
+			"what": "stacked slatted travel crates with corded linen refugee bundles and rolled woven mat for A Temporary Shelter (18155)"
+		},
+		"rivendell_yavanna_tapestry": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-tapestry.glb",
+			"width": 3.9,
+			"depth": 0.68,
+			"height": 3.25,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 4,
+			"what": "gnarled beech-knot arch frame with colourful woven tapestry of Yavanna, golden Sun crown, great tree and falling golden dew for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_yavanna_offering_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-offering-table.glb",
+			"width": 1.04,
+			"depth": 0.76,
+			"height": 0.828,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 5,
+			"what": "small carved oaken votive table holding woven bowl with golden offering tokens and green sprigs for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_yavanna_crystal_lamp": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-crystal-lamp.glb",
+			"width": 0.6,
+			"depth": 0.6,
+			"height": 1.95,
+			"centre": false,
+			"keep_emission": true,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 6,
+			"what": "carved beechwood and bronze pedestal lamp cradling a glowing golden-white crystal spire for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_pet_stand_booth": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-booth.glb",
+			"width": 2.5,
+			"depth": 0.9,
+			"height": 2.5,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 7,
+			"what": "open-fronted elven timber pet stand counter with shelf, side bridle hooks and sage-and-cream scalloped awning for Pet Stand (8043)"
+		},
+		"rivendell_pet_hitching_trough": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-hitching-trough.glb",
+			"width": 2.097,
+			"depth": 0.775,
+			"height": 1.15,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 8,
+			"what": "timber hitching rail with brass rings beside stone water trough and slatted oak hay manger for Pet Stand (8043)"
+		},
+		"rivendell_pet_stand_sign": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-sign.glb",
+			"width": 1.16,
+			"depth": 0.13,
+			"height": 0.6,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 9,
+			"what": "wall-mounted carved oak and cream painted notice board for the west low wall of Pet Stand (8043)"
 		}
 	}
 }
