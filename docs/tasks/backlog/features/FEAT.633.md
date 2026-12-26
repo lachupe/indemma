@@ -817,3 +817,7 @@ The user asked for Low, Medium and High on both kits and said 'Keep the house co
 ## Graphics detail and thatch awaiting bake, 26 Dec
 
 Graphics slice fixed on feat/house-detail-tiers-1225 @ e87673580b, containing feat/thatch-roofs-767-1224. Reviewed against current small ashlar. Landing gate passed all 7 engine checks and 19 Python modules. Handed over by board request 6848af7932a9, package bake pending. This does not close the wider House Kit work.
+
+## House kit integration, 26 Dec
+
+Open. Portal validation on fix/housekit-portals-1226 @ 391a1bf42a passed the landing gate and was accepted for the next package. Farmhouse windows @ a43ddff3ec, Beorn yard and interior @ fd51129679, villages @ 82d28c4b59 and six fort exteriors @ 30eec6afa2 are together on integration/housekit-1226 @ 5a38c63016. Joint fixes and detail tiers merged locally and reviewed through b5ca5d5159. Fort imports, combined gate and bake pending. Last Bridge exterior already on main, scale still needs a useful street view. Rohan earth forts outside this batch.
