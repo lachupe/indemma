@@ -11,13 +11,12 @@ worker_size: "large"
 topic_plan: "self"
 fast_check: "indemma-libs test of the command list"
 deep_check: "play server plans with the real client"
-stage: "in-progress"
-branch: "feat/715-step4-rules-1226"
-worktree: "mume3d-libs-715-step4"
-stage_note: "Step 3 handed over at indemma-libs:f61cd4f926f0 (held pending public indemma-libs push); starting Step 4 core half (fight, quiet, priority, 500 ms read queue, decision 3)"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-715-step4", "branch": "feat/715-step4-rules-1226", "started": "2026-12-26T09:22:15Z"}
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync", "Small fixes"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:17c247a57f1c", "verdict": "land", "check": ["indemma-libs:TestCommandFlow", "indemma-libs:TestCommandList", "indemma-libs:TestCommandRunner"], "source": "storage/small-fixes-1225/review-715-step4.md", "topic": {}, "recorded_by": "unregistered"}
+stage: "in-progress"
+branch: "feat/715-step5-checks-1226"
+worktree: "mume3d-libs-715-step5"
+stage_note: "Steps 3 (f61cd4f926f0) and 4 core (17c247a57f1c) handed over (held pending public indemma-libs push); starting Step 5 core half (unclear costly checks + deal ITEMS replay clear)"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-715-step5", "branch": "feat/715-step5-checks-1226", "started": "2026-12-26T09:55:55Z"}
 ---
 
 # FEAT.715 — One owner for the channel to MUME: who may send, in what order, and which reply answers which command
