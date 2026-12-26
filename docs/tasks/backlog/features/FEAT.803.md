@@ -116,7 +116,9 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The state word under the player's portrait is a button. Clicked (either mouse button) while not riding it opens a menu: Stand, Rest, Sleep; while asleep: Wake.
+- Each entry runs the plain command (`stand`, `rest`, `sleep`, `wake`) through the client's command runner, the one a key can be bound to. No key is shipped bound.
+- Design choice (2026-12-26, session): the control is the state word, not the action bar (the player's slots) and not three new buttons (the hero frame's row is full of effects).
 
 ## Processing and acceptance
 

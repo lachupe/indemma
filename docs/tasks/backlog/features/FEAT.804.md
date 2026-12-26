@@ -113,7 +113,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- While the state word reads riding, a left or a right click on it runs `dismount`; no menu opens.
+- A small mark and a tooltip say the word can be clicked.
 
 ## Processing and acceptance
 

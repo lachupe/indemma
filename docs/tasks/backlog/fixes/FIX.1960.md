@@ -113,7 +113,9 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- MUME's line "A horse of the Rohirrim is standing here, ridden by Gandalf and you." seats both: the driver in the saddle and the player behind, on the same mount.
+- The player is carried with the mount into the next room, the driver still in front.
+- Getting off leaves the driver on the mount.
 
 ## Processing and acceptance
 
