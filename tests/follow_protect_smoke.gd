@@ -394,6 +394,12 @@ func fighting() -> void:
 	say("Room.Chars.Update", {"id": SAM, "fighting": "an orc"})
 	check(not frames.figure_offers(BOROMIR).is_empty() and not frames.member_offers(M_SAM).is_empty(), "one fighting somebody else is offered as ever")
 	say("Room.Chars.Update", {"id": SAM, "fighting": null})
+	say("Room.Chars.Update", {"id": ORC, "fighting": "you"})
+	check(frames.figure_offers(ORC).is_empty(), "nor on a creature that is fighting the player")
+	say("Room.Chars.Update", {"id": ORC, "fighting": null})
+	package({"following": "an orc"})
+	check(of(frames.figure_offers(ORC), "label") == ["Stop following"], "a followed creature: Stop following: %s" % [frames.figure_offers(ORC)])
+	package({"following": null})
 
 # -- Nothing by itself ----------------------------------------------------------------------------
 

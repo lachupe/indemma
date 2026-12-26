@@ -856,6 +856,8 @@ func in_the_game() -> void:
 	link.sent.clear()
 	link.feed([[Protocol.ROOM_CHARS_UPDATE, {"id": ORC, "fighting": null, "position": "standing"}]])
 	link.feed([ProtocolFrames.char_vitals({"opponent": "", "position": "standing"})])
+	link.feed([[Protocol.MMAPPER_ROOM_SOCIAL, {"actor": "a big orc", "social": "beckon", "form": "you", "target": "you"}]])
+	check(app.hud.group.followers.beckoned_by == "a big orc", "MMapper's beckon at the player reaches the follow state: \"%s\"" % app.hud.group.followers.beckoned_by)
 	await settle(120)
 
 	# -- Observing: everything that sends or types is off --

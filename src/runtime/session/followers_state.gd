@@ -484,6 +484,8 @@ func take_bonds(payload: Dictionary) -> bool:
 	if payload.get("protect") is Dictionary:
 		protect_known = true
 		protecting = _names((payload["protect"] as Dictionary).get("protecting"))
+	if follows(beckoned_by):
+		beckoned_by = ""
 	var differ: bool = was != [bonds_known, followed, leader, group_leader, players, protecting, protect_known]
 	for key: String in _asked.keys():
 		if _asked[key]["was"] != _stands(key):
@@ -564,6 +566,12 @@ func beckon(name: String) -> void:
 		return
 	beckoned_by = name
 	changed.emit()
+
+func forget_beckon(chars: RoomChars) -> void:
+	for id: int in chars.occupants:
+		if plain(str(chars.occupants[id].get("name", ""))) == plain(beckoned_by):
+			return
+	beckoned_by = ""
 
 ## A command of an offer went to MUME: it waits for the field to change, a refusal or BOND_SECONDS.
 func asked(kind: String, name: String) -> void:

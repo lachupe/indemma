@@ -440,19 +440,28 @@ func watch_room() -> void:
 	var chars: RoomChars = targets.chars if targets != null else null
 	if chars == _chars:
 		return
-	if _chars != null and is_instance_valid(_chars) and _chars.occupants_reset.is_connected(refresh):
-		_chars.occupants_reset.disconnect(refresh)
+	if _chars != null and is_instance_valid(_chars) and _chars.occupants_reset.is_connected(on_room_reset):
+		_chars.occupants_reset.disconnect(on_room_reset)
 		_chars.occupant_added.disconnect(on_room_changed)
 		_chars.occupant_removed.disconnect(on_room_changed)
 		_chars.occupant_updated.disconnect(on_room_updated)
 	_chars = chars
 	if _chars != null:
-		_chars.occupants_reset.connect(refresh)
+		_chars.occupants_reset.connect(on_room_reset)
 		_chars.occupant_added.connect(on_room_changed)
 		_chars.occupant_removed.connect(on_room_changed)
 		_chars.occupant_updated.connect(on_room_updated)
 
+func on_room_reset() -> void:
+	forget_beckon()
+	refresh()
+
+func forget_beckon() -> void:
+	if followers != null and _chars != null:
+		followers.forget_beckon(_chars)
+
 func on_room_changed(_id: int, _mob: Dictionary) -> void:
+	forget_beckon()
 	if followers_block.visible or has_followers():
 		refresh()
 

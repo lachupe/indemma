@@ -262,6 +262,16 @@ func the_beckon() -> void:
 	clock_now += 8.0
 	look()
 	check(panel.offers.all(func(offer: Dictionary) -> bool: return str(offer["do"]) != "follow"), "once followed, no Follow: %s" % [panel.offers])
+	say("MMapper.Char.Followers", {"followers": [], "following": null})
+	clock_now += 2.0
+	look()
+	check(panel.offers.all(func(offer: Dictionary) -> bool: return str(offer["do"]) != "follow"), "and stopping does not bring the old beckon back: %s" % [panel.offers])
+	group.following.beckon("Gandalf")
+	say("Room.Chars.Set", [])
+	say("Room.Chars.Set", [{"id": 31, "name": "Gandalf", "type": "npc", "position": "standing"}])
+	clock_now += 2.0
+	look()
+	check(panel.offers.all(func(offer: Dictionary) -> bool: return str(offer["do"]) != "follow"), "an ignored beckon is over once the beckoner has left: %s" % [panel.offers])
 	say("Room.Chars.Set", [])
 
 func the_switch() -> void:
