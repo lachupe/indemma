@@ -11696,7 +11696,7 @@
    "id": "way.marks_before_house",
    "sees": "no exit marker, floor mark, warning or road sign, way label or far way stands inside or behind the house its way leads into: it stands just before the house's front; an unfound hidden way stands where it would without a house",
    "stage": "game runtime",
-   "owner": "src/shared/map/space_claims_read.gd:way_reach",
+   "owner": "src/runtime/rooms/room_exits.gd:way_reach",
    "record": "how far from the room's middle a thing on a side may stand: the house before the window (space_claims_read.gd:front_reach, over house_front) less HOUSE_CLEAR, never farther than asked; as asked without a house, for an unfound hidden way, and where no floor is left before the house",
    "readers": [
     "src/runtime/rooms/map_room_view.gd:build_side_piece",

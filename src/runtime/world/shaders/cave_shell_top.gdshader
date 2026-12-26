@@ -234,6 +234,5 @@ void fragment() {
 		ROUGHNESS = 1.0;
 		SPECULAR = 0.0;
 		EMISSION = to_output(srgb_in(lost_colour));
-		FOG = vec4(0.0);
 	}
 }

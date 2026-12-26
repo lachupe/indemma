@@ -8,7 +8,7 @@ hand's `spot:player`, else the room's middle (the game's road point is not compu
 point of the ground grid more than 1.5 off the floor inside today's circle.
 """
 import collections
-import gzip
+import io
 import json
 import sys
 import time
@@ -17,6 +17,7 @@ import numpy as np
 
 from bake import people_floor, play_zones
 from bake.shared import grid, land_samples, land_surface_pieces
+from bake.shared.gzip_io import gzip_writer
 from bake.shared.store import Store
 from bake.shared.world_io import WorldFolder
 
@@ -57,6 +58,13 @@ def off_level(fine, box, room, unit):
     step = grid.CELL_UNITS / land_samples.PER
     inside = np.hypot((ii - fx) * step / unit[0], (jj - fy) * step / unit[1]) <= RADIUS
     return bool(np.abs(near - room.floor)[inside].max(initial=0.0) > 1.5)
+
+
+def packed_size(data):
+    out = io.BytesIO()
+    with gzip_writer(out) as packed:
+        packed.write(data)
+    return len(out.getvalue())
 
 
 def census(reader, limits, every):
@@ -152,7 +160,7 @@ def census(reader, limits, every):
         "rooms losing flat today floor, units2": dict(lost_rooms), "open flat rooms": dict(open_rooms),
         "exits": dict(exits), "climb at a climbing exit": shares(climbs, (50, 90, 100)),
         "share of new floor off level or steep": shares(off_shares, (50, 90, 99, 100)),
-        "points": shares(points, (50, 90, 99, 100)), "bytes": len(text), "bytes gzip": len(gzip.compress(text)),
+        "points": shares(points, (50, 90, 99, 100)), "bytes": len(text), "bytes gzip": packed_size(text),
         "seconds in floor_of": round(spent, 1), "seconds all": round(time.time() - began, 1),
         "off level rooms": {
             "rooms with a floor": len(deep),

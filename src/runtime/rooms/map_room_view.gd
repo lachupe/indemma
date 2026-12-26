@@ -262,7 +262,7 @@ func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 		RoomSides.build_segments(self, catalogue, side, closed)
 		FrameBudget.end(&"room.sides")
 		if phases != null: phases.lap(RoomPhases.SIDES)
-		var along_marker: Vector3 = normals[side] * SpaceRead.way_reach(catalogue, id, side, MARKER_REACH) + shell_facts.toward[side]
+		var along_marker: Vector3 = normals[side] * RoomExits.way_reach(catalogue, id, side, MARKER_REACH) + shell_facts.toward[side]
 		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
 		if phases != null: phases.lap(RoomPhases.MARKERS)
 		return
@@ -273,7 +273,7 @@ func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 		bool(closed[ShellFacts.NOBODY]))
 	FrameBudget.end(&"room.sides")
 	if phases != null: phases.lap(RoomPhases.SIDES)
-	var marker: Vector3 = normals[side] * SpaceRead.way_reach(catalogue, id, side, MARKER_REACH) + shell_facts.toward[side]
+	var marker: Vector3 = normals[side] * RoomExits.way_reach(catalogue, id, side, MARKER_REACH) + shell_facts.toward[side]
 	RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * DrawnGround.in_room(self, marker))
 	if phases != null: phases.lap(RoomPhases.MARKERS)
 

@@ -290,11 +290,30 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 static func has_signs(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return not sign_kinds(catalogue, id, direction).is_empty()
 
+const HOUSE_CLEAR: float = 0.3
+
+static func front_reach(layout: MapLayout, id: String, side: int) -> float:
+	var house: Dictionary = SpaceRead.house_front(layout, id, side)
+	if house.is_empty():
+		return INF
+	var towards: Vector3i = Grid.OFFSETS[side]
+	var at: Vector2 = house["at"]
+	var size: Vector2 = house["size"]
+	return at.x * towards.x + at.y * towards.y - (size.x if towards.x != 0 else size.y) * 0.5
+
+static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: float) -> float:
+	if catalogue.layout == null:
+		return free
+	var near: float = front_reach(catalogue.layout, id, side) - HOUSE_CLEAR
+	if near >= free or near < -Grid.SIZE * 0.5 or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+		return free
+	return near
+
 static func before_house(view: MapRoomView, side: int, free: float) -> float:
 	var build: RoomBuild = view.room_build
 	if side < 0 or build == null or build.catalogue == null or not build.catalogue.room_table.has(view.id):
 		return free
-	return SpaceRead.way_reach(build.catalogue, view.id, side, free)
+	return way_reach(build.catalogue, view.id, side, free)
 
 static func held_back(view: MapRoomView, side: int, at: Vector3, half_length: float) -> Vector3:
 	var normal: Vector3 = view.normals[side]

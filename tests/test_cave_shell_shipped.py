@@ -22,7 +22,7 @@ EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 PILOT = os.path.join(ROOT, "data", "cave_shell_pilot.json")
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def place_of(frame):
     return R.load(frame, EDGES, None, PILOT)
 
