@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause (study of 2026-12-26)
 
 src/runtime local_space_root.gd unstretch_by() undoes the room's stretch for props, mobs and posts, not for way leaves: 66 leaves are narrowed and 34 widened in 85 rooms. More rooms get their real size in FEAT.776. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
+
+## Built, not baked
+
+Same branch @ edadf211ba: LocalSpaceRoot.unstretch_by() turns the ways back too, in rooms and house fronts; 130 leaves in 113 rooms change. way_room_size_smoke (new), exact_hand, deck_length and unknown_house smokes still to run.
