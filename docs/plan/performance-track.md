@@ -10,7 +10,7 @@ Active plan for Goal 4 (Performance track), building on [loading-track.md](loadi
 ## Performance handover for the next session
 
 On 2026-12-26 the user asked to proceed with BAKE.209 in agreement with Bake and investigate the
-other slow steps in parallel. **Start with step 5 land windows.** Performance owns the cancellation
+other slow steps in parallel. **Check package status for the land and cave work below.** Performance owns the cancellation
 follow-up on Bake's combined far branch. Leave it to that session. Bake confirmed on the board
 (843dd2c98adf) that it has no work in progress on 5, 7k or 7s. Recheck the board and ticket owners
 before coding. Read the repo instructions, run `tools/status.py brief --topic="Performance track"`
@@ -29,34 +29,31 @@ sampler's 245 ground tiles exactly reproduced the shipped 35,052,555-byte file. 
 
 ### Land and cave study, 2026-12-26
 
-The user said “Go on, study 1 and 2”. The first two investigations below are complete. No
-production patch or full bake was made. Three proposals are open. Start with the land window
-consumer and run the two cave experiments in sequence because they share `mesh.py`. Check first
-with the owners of BAKE.164 (joins) and FEAT.754 (cave openings).
+The user asked to proceed after the study. Performance implemented all three changes, with
+two cave commits on one branch because they share `mesh.py`. Check the board and main before
+starting more work. Both branches passed independent review and landing gates. Coordinator requests
+1aa9f6e7ccc8 (land) and 6c9d4393c446 (caves) await package verification on matching inputs.
 
-1. [BAKE.211, build only the land data planes use](../tasks/backlog/bake/BAKE.211.md).
-   Across 193 windows the original builder used 87.92 CPU s. Skipping the full-map tension grid
-   and final surface cuts after collecting portal areas took 50.33 s. Reusing the owner's fresh
-   constraints took that to 29.77 s plus 0.81 s to preload. All three produced the same retained
-   fields directly and after transfer. Mean payload fell from 5.35 to 2.07 MB. The earlier room
-   selection and river idea saved about 2.5% in a separate sample. Prioritize the smaller builder.
-   Measure full tile output, dirty sets and peak memory before accepting the additional cache.
-2. [BAKE.212, share the nearest outline search](../tasks/backlog/bake/BAKE.212.md).
-   Distance evaluations in Goblin-town fell from 659 million to 3.86 million. Share the search
-   between floor and ceiling. Keep the original point order for ties and a direct path for small
-   caves. With production-size dense batches, five storeys took 30.26 CPU s and peaked at
-   1,205 MiB in an isolated process. The indexed version took 0.094 s and peaked at 46 MiB.
-   Smaller dense batches alone took 6.73 s on a separate run. These figures vary with load.
-   Coordinate bytes matched on five unquantized inputs and 251 additional cases.
-3. [BAKE.213, reuse wall rim measurements](../tasks/backlog/bake/BAKE.213.md).
-   On Goblin-town the wall calculation saved 6.45 and 6.52 CPU s in opposite test orders.
-   Moria, Old-mine and a small bear cave also matched. Keep the final neighbour check on mixed
-   directions. Reordering triangles has lower priority, saving 4–5 CPU s across 799 storeys.
+1. [BAKE.211, land windows](../tasks/backlog/bake/BAKE.211.md) on `perf/211-1226` at 3c1ff469ad.
+   All 193 reports and results from `planes_region.run` matched by hash, comparing the original
+   direct build with the new one after transfer. This used shipped terrain, water and saved inputs
+   with default optional side facts. Across 193 windows the builder used 80.95 CPU s originally,
+   45.63 s with unused work removed and 27.39 s with fresh constraints already in memory.
+   The owner code stamp was stale, so the probe generated fresh pieces separately in scratch.
+   Serialized windows averaged 5.35 MB before and 2.07 MB after. The tests cover direct and
+   ready-ahead builds, missing and stale pieces, a local edit and replay.
+2. [BAKE.212, cave outline search](../tasks/backlog/bake/BAKE.212.md) at 889e155e22.
+   Five real storeys matched coordinate bytes. Isolated search CPU fell from 30.264 to 0.105 s
+   and peak process memory from 1,205 to 46 MiB.
+3. [BAKE.213, cave wall measurements](../tasks/backlog/bake/BAKE.213.md) on `perf/213-1226`
+   at 9ad118704c, including BAKE.212. Goblin-town walls took 18.76 CPU s against 22.91 s with
+   identical arrays. All 49 packed tiles across the five real storeys matched the world file.
+   The coordinator passed the pair to Bake maintenance for the next bake (9b7d8120298e).
 
-These measurements cover individual calculations. The old land worker assignments suggest roughly
-6–8 s of elapsed savings for the local builds under ideal six-way division. Neither that estimate
-nor the cave timings establish whole-step savings. Prove packed file parity on the same inputs.
-See `~/mume/storage/topics/performance-laptop-1226/study/README.md` on Arch for scripts and logs.
+Check whole-step elapsed time and worker memory for steps 5 and 7k, cold and resumed, along
+with full file identity, openings and the affected tiles after a local edit. The measurements
+above isolate particular calculations. On Arch see `~/mume/storage/topics/performance-laptop-1226/build/`
+for the scripts, logs and reviews, and `study/README.md` alongside it for earlier prototypes.
 
 ### Original bake investigation order and baselines
 
@@ -104,7 +101,15 @@ The laptop logs are in. No new user run is pending. Start with the two local dia
 on Arch. PERF.115 (tour timing) is at eed699b896 and PERF.169 (loaded-world memory) at 6b804db7c6.
 Read `changes-review.md`, `fix115.md`, `fix169.md`, `run-tour-check.sh` and `run-memory-check.sh`
 in `~/mume/storage/topics/performance-laptop-1226/`. Recheck bases, reviews and machine slots before
-running. Measurements and gates are pending. Correlate movement stalls with page waits and separate
+running. Measurements and gates are pending.
+
+The laptop review (board 4a01bbaaa9eb) flagged injected output before the latency timer,
+warmup mixed with rest statistics, room selection after walking, automatic exit and the
+missing final STAMP on a failed leg. Check those on PERF.115 and send Laptop Performance
+the main commit when landed for movement timing. On PERF.169 sample land info separately
+and account for layout space data currently falling into the remainder.
+
+Correlate movement stalls with page waits and separate
 graphics from tile preparation. BAKE.207 (static wall facts) remains a proposal only. The six other
 AGY investigations and their acceptance checks are under [AGY review opportunities](#agy-review-opportunities).
 
