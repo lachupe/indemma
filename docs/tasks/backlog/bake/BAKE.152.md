@@ -6,10 +6,10 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {"measurement": "seconds of a full run of 3r, before and after"}
+verification: {"measurement": "a full run of 3r is shorter with equal bytes"}
 topic_plan: "self"
 fast_check: "tests/test_room_facts.py"
-deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
+deep_check: "old and new rows and rooms.var, equal at 1 and 4 workers"
 ---
 
 # BAKE.152 — The room step (3r) packs every row a second time on one core
