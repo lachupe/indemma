@@ -34,6 +34,7 @@ func run() -> void:
 					if (mesh as Node3D).is_visible_in_tree():
 						shown.append(str(mesh.name))
 				print("PROBE   way face %s state %s shown %s" % [node.face, str(node.shown), str(shown)])
+		map.discovery.visit(id)
 		draw.follow_inside(id)
 		for tile: Vector4i in pieces.tiles_of_room(id):
 			draw.upload(tile)
@@ -44,6 +45,12 @@ func run() -> void:
 			if holder == null:
 				continue
 			print("PROBE   holder tile %s visible %s meta %s" % [str(tile), str((holder as Node3D).visible), str(holder.get_meta_list())])
+			var local: int = int(holder.get_meta(SideKitDraw.EDGE_META, -1))
+			draw.remask([tile])
+			print("PROBE   mask %d hidden %d closes %s" % [draw.masks[tile][local], SideKitDraw.hidden_ways(map, key).size(), str(SideKitDraw.closes_edge(map, key))])
+			for layer: Node in node.find_children("*", "MultiMeshInstance3D", true, false):
+				if layer.has_meta(SideDraw.META_ROW) and local in Array(layer.get_meta(SideDraw.META_ROW)[4]):
+					print("PROBE   batch %s x%d visible %s" % [layer.name, Array(layer.get_meta(SideDraw.META_ROW)[4]).count(local), str(layer.is_visible_in_tree())])
 			for child: Node in holder.find_children("*", "GeometryInstance3D", true, false):
 				var mesh: Mesh = child.multimesh.mesh if child is MultiMeshInstance3D else (child.mesh if child is MeshInstance3D else null)
 				var count: int = child.multimesh.instance_count if child is MultiMeshInstance3D else 1
