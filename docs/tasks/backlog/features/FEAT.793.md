@@ -64,3 +64,7 @@ B and C refer to the saturation comparison, separate from the house detail tiers
 - check: plant_colour_smoke, graphics_settings_smoke, earth_bank_smoke, architecture_smoke
 - source: Graphics chat, independent batchfinal agent 2026-12-26
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Reviewed and gated 2026-12-26
+
+ca07681e75 replaces 0e05dad312. The old side fixture used a removed block. The test now compares a real post across regions, matching the pending release's fixture. Static state removed and generated ownership page updated. Clean landing gate 7/7 Godot including earth_bank_smoke and plant_colour_smoke and 29/29 Python. Handed over by board request 618aa18c1188. No new captures. Mixed terrain textures with rock and roads keep their local colours.
