@@ -173,7 +173,7 @@ static func style_for(terrain: String, words: String = "") -> String:
 static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Array[Dictionary], seed: int,
 		style: String, look: Dictionary, massif: Array[Vector2i] = [], ground: Dictionary[Vector2i, float] = {},
 		floors: Array[Vector2i] = [], land: Callable = Callable()) -> MeshInstance3D:
-	var rock_colour: Color = look.get("rock_colour", Palette.COUNTRY * LandRock.TONE)
+	var rock_colour: Color = look.get("rock_colour", Palette.COUNTRY * RockSkin.TONE)
 	var turf_colour: Color = look.get("turf_colour", Color(Vocab.ground_colour("FIELD")))
 	var heights: PackedStringArray = []
 	var keys: Array[Vector2i] = ground.keys()
@@ -184,7 +184,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 		rock_colour.to_html(), turf_colour.to_html(), land.is_valid()]
 	if not _made.has(key):
 		_made[key] = make(cells, mouths, crowded, seed, style, massif, ground, floors, rock_colour, turf_colour, land)
-		_made[key]["material"] = LandRock.material(_made[key]["base"])
+		_made[key]["material"] = RockSkin.material(_made[key]["base"])
 	var made: Dictionary = _made[key]
 	var node := MeshInstance3D.new()
 	node.name = "RockCap"
@@ -201,7 +201,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 		var veil := MeshInstance3D.new()
 		veil.name = "Mouth"
 		veil.mesh = made["veil"]
-		var dark: ShaderMaterial = OpeningDark.arch(OPENING_HALF, OPENING_TOP - OPENING_HALF, LandRock.TONE)
+		var dark: ShaderMaterial = OpeningDark.arch(OPENING_HALF, OPENING_TOP - OPENING_HALF, RockSkin.TONE)
 		veil.material_override = dark
 		veil.set_meta("opaque_material", dark)
 		DrawReach.none(veil)
@@ -252,7 +252,7 @@ static func shell_face(catalogue: MapCatalogue, id: String) -> ShaderMaterial:
 	return kept
 
 static func shell_rock(base: Color, layers: Array) -> ShaderMaterial:
-	var made: ShaderMaterial = LandRock.material(base).duplicate() as ShaderMaterial
+	var made: ShaderMaterial = RockSkin.material(base).duplicate() as ShaderMaterial
 	made.shader = SHELL_SHADER
 	var arrays: Dictionary = stone_arrays(layers)
 	made.set_shader_parameter("rock_textured", not arrays.is_empty())

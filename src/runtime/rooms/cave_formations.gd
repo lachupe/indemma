@@ -197,7 +197,7 @@ static func tallest(points: PackedVector3Array) -> float:
 ## The one material of every formation: the shared sheet, by each piece's vertex colours, its root in the cave's own grain.
 static func material() -> Material:
 	return MaterialLibrary.shaded_with(load(SHADER) as Shader, {"sheet": load(SHEET) as Texture2D if ResourceLoader.exists(SHEET) else null,
-		"rock_map": LandRock.material(Color.GRAY).get_shader_parameter("rock_map")})
+		"rock_map": RockSkin.material(Color.GRAY).get_shader_parameter("rock_map")})
 
 ## A small rounded stone at `at`, `wide` across its middle and `high` over it.
 static func lump(points: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array, at: Vector3, wide: float, high: float) -> void:

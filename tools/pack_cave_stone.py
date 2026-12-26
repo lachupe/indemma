@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack the cave shell's stone pictures into the mountain pack.
 
-    <stone>_albedo_height.png   rgb the colour as authored (sRGB), a the displacement (its height); ice and hewn alone (LandRock.STONE_MAPS)
+    <stone>_albedo_height.png   rgb the colour as authored (sRGB), a the displacement (its height); ice and hewn alone (RockSkin.STONE_MAPS)
     <stone>_normals.png         rg the NormalGL's x and y (z rebuilt in the shader), b 128, a 255
     cave_stones_albedo_height.png, cave_stones_normals.png: every cave surface stacked top to bottom, a 1024 slice each in
                                 tone.LAYERS' order ("" the land's rock: rock_albedo_height.png, mountain_normals.png, then the rest),

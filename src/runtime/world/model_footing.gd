@@ -861,7 +861,7 @@ static func add_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary
 	var crag: Mesh = NatureMeshes.mesh(FOOT_PIECE)
 	var tint: Color = look.get("tint", Palette.COUNTRY)
 	var rock: Material = Palette.shade(crag.surface_get_material(0) as StandardMaterial3D, tint, float(look.get("saturation", Palette.SATURATION))) \
-		if crag != null else PortalIcon.plain_material(tint * LandRock.TONE)
+		if crag != null else PortalIcon.plain_material(tint * RockSkin.TONE)
 	if crag != null:
 		var shape: AABB = crag.get_aabb()
 		var across: float = (high.x - low.x) / (FOOT_SHELF.size.x * shape.size.x)

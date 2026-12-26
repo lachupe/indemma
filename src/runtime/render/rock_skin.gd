@@ -1,4 +1,4 @@
-class_name LandRock
+class_name RockSkin
 
 const TONE := Color(0.62, 0.6, 0.6)
 const MAPS: Dictionary[String, String] = {
@@ -9,7 +9,7 @@ const STONE_MAPS: Dictionary[String, Dictionary] = {
 	"ice": {"rock_map": "res://assets/mountain/ice_albedo_height.png", "rock_normals": "res://assets/mountain/ice_normals.png"},
 	"hewn": {"rock_map": "res://assets/mountain/hewn_albedo_height.png", "rock_normals": "res://assets/mountain/hewn_normals.png"},
 }
-const SHARED: String = "land rock "
+const SHARED: String = "rock skin "
 
 static func country() -> ShaderMaterial:
 	return shared(Palette.COUNTRY * TONE)

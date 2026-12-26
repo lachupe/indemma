@@ -61,7 +61,7 @@ static func aspect(variant: int) -> float:
 	return maxf(box.size.x, box.size.z) / maxf(box.size.y, 0.001)
 
 static func material() -> ShaderMaterial:
-	return LandRock.shared(BASE)
+	return RockSkin.shared(BASE)
 
 ## The rocks of a side, from one end to the other: [{"along", "in" (from the cell line, into the room), "tall", "width", "yaw",
 ## "variant", "role" ("main", "side", "back", "foot", "slope")}]. `seed` the edge's; `opening` keeps the middle `gap` clear (EXIT_HALF; HIDDEN_HALF at a hidden door);
