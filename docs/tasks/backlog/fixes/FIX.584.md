@@ -1,12 +1,15 @@
 ---
 id: "FIX.584"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "Shaders track"
+landed: "ba8245b462e0 2026-12-26"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.584 — A dark smear along the Greenway just north of Bree 117098

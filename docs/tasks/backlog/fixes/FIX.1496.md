@@ -1,21 +1,20 @@
 ---
 id: "FIX.1496"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "No Rivendell roof stands through the room above in 8048, 1709 and the rooms listed"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Pictures inside 8048 looking east and 1709 looking west"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:32Z"}
+landed: "842882473c54 2026-12-26"
+landed_work: "ca7a9dacebb3"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1496 — Roofs in Rivendell stand up through the rooms above them (8015 and 8056 to 8057, 103176, 105212; 114395, 114396; 1638)

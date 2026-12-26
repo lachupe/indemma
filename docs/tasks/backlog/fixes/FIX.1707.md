@@ -1,20 +1,20 @@
 ---
 id: "FIX.1707"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "109512 up, 109516 and 109517 west: the holes of the Warrens open and do not end in rock"}
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225f"
-worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:35Z"}
+landed: "e87bfed486f7 2026-12-26"
+landed_work: "cae9b2db9549"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1707 — Troll Warrens: the hole from 109512 up to 109516 is about 6 off its climb

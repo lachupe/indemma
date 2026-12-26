@@ -1,21 +1,21 @@
 ---
 id: "FIX.1719"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "Row 37391:south and 37392:north has both faces' window middle on the drawn gate"}
 topic_plan: "self"
 fast_check: "unit test of a way window across a gap"
 deep_check: "bake of the side records, then the count over all rows"
 track: "Bugfixing"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225f"
-worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:53Z"}
+landed: "f6876fb22aa8 2026-12-26"
+landed_work: "cae9b2db9549"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Row 37391:south and 37392:north has both faces' window middle on the drawn gate"
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch

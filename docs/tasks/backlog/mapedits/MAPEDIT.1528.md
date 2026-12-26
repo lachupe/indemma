@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1528"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "fb016a5b669192d6a1a4e2e5db81e90e"
 requested_at: "2026-12-23T23:14:18Z"
 track: "House kit"
@@ -14,11 +14,9 @@ topic_plan: "self"
 fast_check: "place_by_hand check and layout tests"
 deep_check: "rented run with the instance smokes"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "handed-over"
-branch: "mapedit/tom-bombadil-1528-1225"
-worktree: "mume3d-tom-1528"
-stage_note: "Applied on the rented machine; spec, hedge line, receipts at 05bc973ada; bake needed; not seen"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tom-1528", "branch": "mapedit/tom-bombadil-1528-1225", "started": "2026-12-25T02:29:12Z"}
+landed: "2dd27ccbb032 2026-12-26"
+stage: "shots"
+stage_note: "landed 2026-12-26; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The 12 rooms show as one house with gate and hedge and all five ways work"
 ---
 
 # MAPEDIT.1528 — I think this whole place could be an instance and allow the surrounding zone to be more simplier con

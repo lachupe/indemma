@@ -1,21 +1,20 @@
 ---
 id: "FIX.1694"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"visual": "the west side of 111064 shows its cliff after the bake"}
 topic_plan: "self"
 fast_check: "tests/test_planes_tiles.py"
 deep_check: "next bake and a picture"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "fix/1694-1225@12e9eaec03"
-worktree: "mume3d-fix-1694"
-stage_note: "in the bake of the night of 12-25"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-fix-1694", "branch": "fix/1694-1225@12e9eaec03", "started": "2026-12-26T00:19:12Z"}
+landed: "12e9eaec03d9 2026-12-26"
+landed_work: "12e9eaec03d9"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1694 — Two stated cliffs beside tree platforms are left out: 107548 north and 111064 west

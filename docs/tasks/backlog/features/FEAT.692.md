@@ -1,20 +1,20 @@
 ---
 id: "FEAT.692"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "Each migrated house uses a single complete renderer. Retire old house dispatch only at zero uncovered house spans, retaining unrelated cave, fortification and bespoke uses."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare the old house inventory with plan ownership, detecting missing, duplicated and unsupported plots."
 deep_check: "After approval verify each family across distance, entry, reload and cutaway. Check non-house consumers and prevent legacy house calls recurring."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit"]
-stage: "in-progress"
-branch: "feat/tharbad-roof-walk-1224"
-worktree: "mume3d-tharbad-roofs"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tharbad-roofs", "branch": "feat/tharbad-roof-walk-1224", "started": "2026-12-24T23:48:12Z"}
+landed: "78530520b28f 2026-12-26"
+landed_work: "3c92bd6f557f"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FEAT.692 names FEAT.690, FEAT.691, MAPEDIT.1453, FIX.793; say whose request it is with task_index.py set FEAT.692 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.692 — Retire legacy house walls by verified building coverage

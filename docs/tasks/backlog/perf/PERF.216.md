@@ -1,20 +1,19 @@
 ---
 id: "PERF.216"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "perf"
 renamed_from: []
-owner: "fbdd83b1-4529-51e6-b165-46e239402316"
+owner: "unassigned"
 topic_plan: "docs/plan/shader-track.md"
 verification: {"measurement": "proof216/size_drawn.py newnear unlit Mobile at most 6000", "judgement": "border and water sheets judged against today by the fixer"}
 fast_check: "proof216/size_drawn.py"
 deep_check: "one drawing run on the rented machine"
 implementers: ["fbdd83b1-4529-51e6-b165-46e239402316"]
-stage: "in-progress"
-branch: "perf/216-first-tiles"
-worktree: "mume3d-216-p2"
-assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "fbdd83b1-4529-51e6-b165-46e239402316", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "perf/216-first-tiles", "started": "2026-12-25T06:00:43Z"}
+landed: "ba8245b462e0 2026-12-26"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 proof216/size_drawn.py newnear unlit Mobile at most 6000"
 ---
 
 # PERF.216 — The land painter is the biggest shader left: prepare its patterns offline

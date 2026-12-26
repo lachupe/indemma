@@ -1,20 +1,20 @@
 ---
 id: "FEAT.752"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Ingrove"
+owner: "unassigned"
 verification: {"scenario": "the baked village in the game: ring, gate by the door's state, log houses, street, fountain"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_vale_parts tests.test_log_houses tests.test_gate_assembly"
 deep_check: "the landing package's bake and the town pictures of Ingrove"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Ingrove"]
-stage: "in-progress"
-branch: "feat/vale-village-1224"
-worktree: "mume3d-vale"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "Ingrove", "machine": "archalpha", "worktree": "mume3d-vale", "branch": "feat/vale-village-1224", "started": "2026-12-24T12:33:02Z"}
+landed: "d990cef4e063 2026-12-26"
+landed_work: "80659811b51f"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the baked village in the game: ring, gate by the door's state, log houses, street, fountain"
 ---
 
 # FEAT.752 — The Beorning walled village in the Vale of Anduin on the house kit: green wall, gate, houses

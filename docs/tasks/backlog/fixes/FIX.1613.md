@@ -1,11 +1,11 @@
 ---
 id: "FIX.1613"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 worker_size: "small"
 requests: ["MAPEDIT.1444"]
 verification: {"visual": "Walls of 103306 and 103307 are the elven kit; 103306 stone stays blue-gray"}
@@ -13,11 +13,10 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_folk_people.py"
 deep_check: "Look at 103306 and 103307 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:56:33Z"}
+landed: "81054d7e6ae7 2026-12-26"
+landed_work: "ca7a9dacebb3"
+stage: "shots"
+stage_note: "landed 2026-12-26; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # FIX.1613 — Two homes among Rivendell's elven houses stand in dark walls of Men (103306, 103307)
