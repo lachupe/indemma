@@ -969,6 +969,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			hand_model(view, str(piece["procedural"]), str(piece.get("model", "")))
 			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
 			PropPrefabs.build(view, str(piece["procedural"]), appearance)
+			if room != null and str(piece["procedural"]) == "bridge":
+				LandRock.clothe(view, LandRock.skin_of(LandRock.under(room)))
 			if str(piece["procedural"]) == "trade_sign" and appearance in SignKit.PAINTED:
 				board = HouseKitParts.hang_sign(view, appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))

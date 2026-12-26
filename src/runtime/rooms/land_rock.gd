@@ -21,6 +21,15 @@ static func material(view: MapRoomView, tone: Color, country: bool, family: Stri
 	var dirt: Color = Palette.toned(Color(str(Palette.TONES["dirt"])), muted)
 	return Palette.shade(null, (Palette.COUNTRY if country else view.kit_tint) * said * dirt, muted, 0.0, Palette.DETAIL_ROCK)
 
+static func skin_of(rock: Color) -> ShaderMaterial:
+	return RockSkin.shared(lit(rock, NatureKit.ROCK_TONES["cliff"])) if rock.a > 0.0 else RockSkin.country()
+
+static func clothe(built: Node3D, skin: ShaderMaterial) -> void:
+	for found: Node in built.find_children("*", "MeshInstance3D", true, false):
+		var piece := found as MeshInstance3D
+		if piece.material_override == RockSkin.country():
+			piece.material_override = skin
+
 static func family_tone(family: String) -> Color:
 	match family:
 		"chalk":

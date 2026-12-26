@@ -26,6 +26,7 @@ func run() -> void:
 	side_ways()
 	mud_crossing()
 	natural_checks()
+	land_colour_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -141,6 +142,25 @@ func turfed_checks() -> void:
 	deck.free()
 
 ## The arched deck (BridgeArch): the profile, the bent prop and the walked record.
+func land_colour_checks() -> void:
+	var grey: Color = Color8(93, 96, 100)
+	var brown: Color = Color8(106, 86, 81)
+	var tints: Array[Color] = []
+	for rock: Color in [grey, brown, Color.TRANSPARENT]:
+		var deck := RoomObjectView.new()
+		PropPrefabs.build(deck, "bridge", "natural")
+		LandRock.clothe(deck, LandRock.skin_of(rock))
+		for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+			var material := (found as MeshInstance3D).material_override as ShaderMaterial
+			if material != null and material.shader == Palette.ROCK_SHADER:
+				var tint: Color = material.get_shader_parameter("tint")
+				tints.append(tint)
+		deck.free()
+	var plain: Color = Palette.COUNTRY * RockSkin.TONE
+	check(tints.size() == 3 and tints[0].is_equal_approx(LandRock.lit(grey, NatureKit.ROCK_TONES["cliff"]))
+		and tints[1].is_equal_approx(LandRock.lit(brown, NatureKit.ROCK_TONES["cliff"])) and tints[2].is_equal_approx(plain),
+		"A natural bridge takes the rock colour of the land it stands on, and each its own: %s" % [tints])
+
 func arch_checks() -> void:
 	check(is_zero_approx(DrawnGround.deck_profile(0.0)) and is_zero_approx(DrawnGround.deck_profile(1.0)) and is_equal_approx(DrawnGround.deck_profile(0.5), 1.0)
 		and is_zero_approx(DrawnGround.deck_profile(-0.2)) and is_zero_approx(DrawnGround.deck_profile(1.3)),
