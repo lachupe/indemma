@@ -7,11 +7,13 @@ import json
 import math
 import os
 import random
-import re
+import struct
 import unittest
+import zlib
 from unittest import mock
 
 from bake.edges import plots_beside
+from bake.shared import game_file
 from tools.house_lab import bree, bree_crowns, checks, laid_town, part_mesh, plan, plan_audit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,37 +42,32 @@ def shared(a, b):
 
 
 def _load_bree_world(crown_rooms):
-    dec = json.JSONDecoder()
     with gzip.open(laid_town.WORLD / "edges.json.gz", "rb") as handle:
-        raw = handle.read().decode("utf-8")
-    frames_pos = raw.index('"frames":{')
-    towns = {}
-    for frame in bree_crowns.TOWN_FRAMES:
-        needle = f'"{frame}":{{'
-        pos = raw.find(needle, frames_pos)
-        if pos != -1:
-            towns[frame], _ = dec.raw_decode(raw, pos + len(needle) - 1)
-    with gzip.open(laid_town.WORLD / "rooms.json.gz", "rb") as handle:
-        raw = handle.read().decode("utf-8")
-    rooms_pos = raw.index('"rooms":{')
-    room_pat = re.compile(r'"(' + "|".join(sorted(crown_rooms)) + r')":\{')
+        edges_doc = json.load(handle)
+    frames = edges_doc.get("frames", {})
+    towns = {frame: frames[frame] for frame in bree_crowns.TOWN_FRAMES if frame in frames}
+    rooms_doc = game_file.read_file(str(laid_town.WORLD / "rooms.var"))
+    rt = rooms_doc["tables"]["rooms"]
+    starts = rt["starts"]
+    raw_bytes = rt["bytes"]
+    base = rooms_doc["defaults"][rt["defaults"]] if rt.get("defaults") else {}
     rooms = {}
-    for match in room_pat.finditer(raw, rooms_pos):
-        rid = match.group(1)
-        if rid not in rooms:
-            rooms[rid], _ = dec.raw_decode(raw, match.end() - 1)
+    for rid in crown_rooms:
+        idx = rt["index"].get(rid)
+        if idx is not None:
+            chunk = raw_bytes[starts[idx]:starts[idx + 1]]
+            if rt.get("packed") == game_file.DEFLATE:
+                size = struct.unpack_from("<I", chunk, 0)[0]
+                chunk = zlib.decompress(chunk[4:])[:size]
+            row = dict(base)
+            row.update(game_file.decode(chunk))
+            rooms[rid] = row
     town_rooms = {r for town in towns.values() for r in town["rooms"]}
-    with gzip.open(laid_town.WORLD / "ways.json.gz", "rb") as handle:
-        raw = handle.read().decode("utf-8")
-    sides_pos = raw.index('"sides":{"rows":{')
-    way_pat = re.compile(r'"([^"]*(?:(?<=[\"|]))(?:' + "|".join(sorted(town_rooms)) + r'):[^"]*)":\{')
+    ways_doc = game_file.read_file(str(laid_town.WORLD / "ways.var"))
     sides = {}
-    for match in way_pat.finditer(raw, sides_pos):
-        key = match.group(1)
-        if key not in sides and "faces" in raw[match.end():match.end() + 200]:
-            row, _ = dec.raw_decode(raw, match.end() - 1)
-            if isinstance(row, dict) and "faces" in row and (town_rooms & {face["room"] for face in row["faces"].values()}):
-                sides[key] = row
+    for key, row in ways_doc.get("sides", {}).get("rows", {}).items():
+        if isinstance(row, dict) and "faces" in row and (town_rooms & {face["room"] for face in row["faces"].values()}):
+            sides[key] = row
     return towns, sides, rooms
 
 

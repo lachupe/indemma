@@ -837,6 +837,16 @@ class ClosedTicketsTest(unittest.TestCase):
         self.assertIn(self.OLD, self.scratch.tool(self.root, "find", "long closed").stdout)
         self.assertIn("long closed", self.scratch.tool(self.root, "show", "FIX.2").stdout)
 
+    def test_cli_subprocess_handles_argv_and_exit_code(self):
+        script = str(self.root / "tools" / "task_index.py")
+        ok = subprocess.run([sys.executable, script, "show", "FIX.1"],
+                            cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertIn("FIX.1", ok.stdout)
+        bad = subprocess.run([sys.executable, script, "show", "FIX.999999"],
+                             cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(bad.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
