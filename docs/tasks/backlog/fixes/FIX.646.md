@@ -57,3 +57,7 @@ is the one the outside mouth now faces.
 Wanted: today's main, hour 12.0, eyes inside 13237 looking toward its mouth over 12721 (east, the cliff side) and toward the river:
 is there a closed wall, a stair or shaft landing, or does it look out over the valley? If closed, the opening is a cave-shell job
 (a vertical way whose outside is a side mouth cut as a side opening): its own design step, not a one-room fix.
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing: still so on main 608a33c999. bank_of() in bake/planes/instance_rules.py gives the bank side, but only the outside reads it; the shell takes the map's exit direction (down) and cuts a floor shaft. A design piece, not a small fix. Notes: storage/topics/bugfixing-1224b/646-findings.md.
