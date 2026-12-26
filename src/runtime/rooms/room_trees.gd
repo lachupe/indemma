@@ -7,7 +7,11 @@ const HEAD_ROOM: float = 3.2
 const CLIMBED: StringName = &"climbed_tree"
 const CORE: float = 0.85
 const CORE_TIP: float = 0.4
-const STANDS_FIRM: float = 1.3
+const TRUNK_TALL: float = 6.4
+const TRUNK_WIDE: float = 1.9
+const TRUNK_OVER: float = 1.0
+const BARK_OUT: float = 1.01
+const TRUNK_PIECE: StringName = &"standing_trunk"
 const BESIDE: float = 1.1
 const WALK_GAP: float = StandClear.BODY + 0.15
 const STAIR_GAP: float = 0.3
@@ -90,23 +94,59 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	tree.add_child(model)
 	var core: float = radius * CORE
 	var bark := Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE)
-	var firm := SurfaceTool.new()
-	firm.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var top: float = minf(stands + (float(row["crown"]) + TRUNK_OVER) * size, TRUNK_TALL)
+	var wood := SurfaceTool.new()
+	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if stands > foot:
-		TerrainDressing.limb(firm, Vector3.UP * foot, Vector3.UP * stands, radius * 1.2, core)
-	TerrainDressing.limb(firm, Vector3.UP * stands, Vector3.UP * STANDS_FIRM, core, core)
-	TerrainDressing.limb(firm, Vector3.UP * STANDS_FIRM, Vector3.UP * (STANDS_FIRM + 0.05), core, 0.01)
-	add_wood(tree, "Core", firm, bark)
-	var upper := SurfaceTool.new()
-	upper.begin(Mesh.PRIMITIVE_TRIANGLES)
-	TerrainDressing.limb(upper, Vector3.UP * STANDS_FIRM, Vector3.UP * HEAD_ROOM, core, core)
-	TerrainDressing.limb(upper, Vector3.UP * HEAD_ROOM, Vector3.UP * (HEAD_ROOM + CORE_TIP), core, 0.05)
-	add_wood(tree, "Upper", upper, Palette.foliage(bark))
+		TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * stands, radius * 1.2, core)
+	TerrainDressing.limb(wood, Vector3.UP * stands, Vector3.UP * (top - CORE_TIP), core, core)
+	TerrainDressing.limb(wood, Vector3.UP * (top - CORE_TIP), Vector3.UP * top, core, 0.05)
+	add_wood(tree, "Core", GpuReadback.made(wood), bark)
+	var trunk := MeshInstance3D.new()
+	trunk.name = "Trunk"
+	trunk.mesh = trunk_piece(mesh, base, float(said[2]) * TRUNK_WIDE, (top - stands) / size)
+	trunk.transform = Transform3D(turn.scaled(Vector3(size * BARK_OUT, size, size * BARK_OUT)), Vector3.UP * stands) * Transform3D(Basis.IDENTITY, -base)
+	for surface: int in range(trunk.mesh.get_surface_count()):
+		var skin := trunk.mesh.surface_get_material(surface) as StandardMaterial3D
+		trunk.set_surface_override_material(surface, model_shade(trunk.mesh, surface, PlantColours.lean(skin, view.kit_tint, RegionTint.of(view.region)), view.kit_saturation))
+	trunk.set_meta("decorative", true)
+	tree.add_child(trunk)
 
-static func add_wood(tree: Node3D, part: String, wood: SurfaceTool, material: ShaderMaterial) -> void:
+static func trunk_piece(model: Mesh, base: Vector3, reach: float, height: float) -> Mesh:
+	var asked := Vector2(reach, height)
+	var kept: Dictionary = model.get_meta(TRUNK_PIECE, {})
+	if kept.has(asked):
+		return kept[asked]
+	var piece := ArrayMesh.new()
+	for surface: int in range(model.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(model, surface).duplicate()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var corners := PackedInt32Array()
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			corners = arrays[Mesh.ARRAY_INDEX]
+		else:
+			corners = PackedInt32Array(range(points.size()))
+		var held := PackedInt32Array()
+		for face: int in range(0, corners.size() - 2, 3):
+			var whole := true
+			for corner: int in range(3):
+				var out: Vector3 = points[corners[face + corner]] - base
+				whole = whole and out.y <= height and Vector2(out.x, out.z).length() <= reach
+			if whole:
+				held.append_array(corners.slice(face, face + 3))
+		if held.is_empty():
+			continue
+		arrays[Mesh.ARRAY_INDEX] = held
+		GpuReadback.add_surface(piece, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		piece.surface_set_material(piece.get_surface_count() - 1, model.surface_get_material(surface))
+	kept[asked] = piece
+	model.set_meta(TRUNK_PIECE, kept)
+	return piece
+
+static func add_wood(tree: Node3D, part: String, wood: Mesh, material: ShaderMaterial) -> void:
 	var inner := MeshInstance3D.new()
 	inner.name = part
-	inner.mesh = GpuReadback.made(wood)
+	inner.mesh = wood
 	inner.material_override = material
 	inner.set_meta("decorative", true)
 	tree.add_child(inner)
