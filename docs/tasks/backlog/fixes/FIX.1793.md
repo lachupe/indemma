@@ -10,12 +10,13 @@ verification: {"test": "on a made-up way no lying trunk reaches across it"}
 topic_plan: "self"
 fast_check: "cover_trunk_way_smoke"
 deep_check: "whole-map count of trunks across a way, before and after"
-stage: "in-progress"
-branch: "claude/fix-1793-1794-fallen-trees-bf3e13"
-worktree: "fix-1793-1794-fallen-trees-bf3e13"
-assignment: {"session": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1793-1794-fallen-trees-bf3e13", "branch": "claude/fix-1793-1794-fallen-trees-bf3e13", "started": "2026-12-26T08:31:34Z"}
-implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "Bugfixing laptop"]
 review: {"reviewer": "independent subagent", "model": "opus", "day": "2026-12-26", "sha": "bc7e19d8d59f", "verdict": "land", "check": ["cover_trunk_way_smoke"], "source": "storage/bugfix-1226/1793-1794-review.md", "topic": {}, "recorded_by": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06"}
+implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "handed-over"
+branch: "fix/bugfixing-laptop-1226d@14946d5e74810aee0706fcd5e777e9e8ba2e6358"
+worktree: "mume3d"
+stage_note: "Handed to Bake maintenance for the next bake in fix/bugfixing-laptop-1226d; landing gate red only on props_smoke and test_look_ahead, both red without this branch."
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226d@14946d5e74810aee0706fcd5e777e9e8ba2e6358", "started": "2026-12-26T18:31:09Z"}
 ---
 
 # FIX.1793 — A lying trunk is kept off paths by its middle only, so its ends can lie across the way
