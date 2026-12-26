@@ -3,6 +3,61 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:403804": {
+			"suppress": ["rug"],
+			"hand": [
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-4.8, 4.6], "facing": 20.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Wolves' Sleeping Chamber (37087): \"with mats upon which you presume the wolves sleep\": a wolf's mat of straw and fur. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [4.4, 4.9], "facing": 130.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Wolves' Sleeping Chamber (37087): \"with mats upon which you presume the wolves sleep\": a wolf's mat of straw and fur. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [4.9, -2.2], "facing": 260.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Wolves' Sleeping Chamber (37087): \"with mats upon which you presume the wolves sleep\": a wolf's mat of straw and fur. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.6, -2.8], "facing": 35.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Wolves' Sleeping Chamber (37087): \"Old bones and shredded leather rags lie about the room\": old bones on the floor. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [1.0, 3.0], "facing": 110.0, "height": 0.3, "tint": "none", "evidence": "FEAT.799: Wolves' Sleeping Chamber (37087): \"Old bones and shredded leather rags lie about the room\": old bones on the floor. Undo: drop this line"}
+			]
+		},
+		"mume:4967592": {
+			"suppress": ["archway"],
+			"hand": [
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.3, 3.6], "facing": 30.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Giant Cave (37095): \"cluttered with skeletons and piles of old, cracked bones\": a pile of old bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.3, -3.8], "facing": 200.0, "height": 0.9, "tint": "none", "evidence": "FEAT.799: Giant Cave (37095): \"cluttered with skeletons and piles of old, cracked bones\": a pile of old bones. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["skeleton_lying_humanoid"], "anchor": "floor", "at": [4.9, 3.4], "facing": 70.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Giant Cave (37095): \"cluttered with skeletons and piles of old, cracked bones\": a skeleton lying among the bones. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["skeleton_lying_humanoid"], "anchor": "floor", "at": [-4.6, -3.9], "facing": 145.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Giant Cave (37095): \"cluttered with skeletons and piles of old, cracked bones\": a skeleton lying among the bones. Undo: drop this line"}
+			]
+		},
+		"mume:6023001": {
+			"suppress": ["chair", "bedroll"],
+			"hand": [
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [-2.7, 0.6], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.799: Prison Cave (37096): \"It is furnished with a large table, several crude seats and a few filthy sleeping mats.\": a crude seat at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [2.7, -0.6], "facing": 270.0, "height": 0.6, "tint": "none", "evidence": "FEAT.799: Prison Cave (37096): \"It is furnished with a large table, several crude seats and a few filthy sleeping mats.\": a crude seat at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [-0.8, 2.4], "facing": 180.0, "height": 0.6, "tint": "none", "evidence": "FEAT.799: Prison Cave (37096): \"It is furnished with a large table, several crude seats and a few filthy sleeping mats.\": a crude seat at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["orc_stool"], "anchor": "floor", "at": [0.8, -2.4], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.799: Prison Cave (37096): \"It is furnished with a large table, several crude seats and a few filthy sleeping mats.\": a crude seat at the table. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-5.6, 5.4], "facing": 15.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Prison Cave (37096): \"It is furnished with a large table, several crude seats and a few filthy sleeping mats.\": one of the sleeping mats. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [5.6, 5.5], "facing": 110.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Prison Cave (37096): \"It is furnished with a large table, several crude seats and a few filthy sleeping mats.\": one of the sleeping mats. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-5.5, -5.3], "facing": 250.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Prison Cave (37096): \"It is furnished with a large table, several crude seats and a few filthy sleeping mats.\": one of the sleeping mats. Undo: drop this line"}
+			]
+		},
+		"mume:5387177": {
+			"hand": [
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-4.6, 3.8], "facing": 25.0, "height": 0.7, "tint": "none", "evidence": "FEAT.799: The Treasury (37099): \"Various sorts of equipment lie scattered on the floor\": looted equipment lying on the floor. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.5, 1.4], "facing": 240.0, "height": 0.6, "tint": "none", "evidence": "FEAT.799: The Treasury (37099): \"Various sorts of equipment lie scattered on the floor\": looted equipment lying on the floor. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-2.2, -3.6], "facing": 130.0, "height": 0.55, "tint": "none", "evidence": "FEAT.799: The Treasury (37099): \"Various sorts of equipment lie scattered on the floor\": looted equipment lying on the floor. Undo: drop this line"}
+			]
+		},
+		"mume:484102": {
+			"suppress": ["wall_painting"],
+			"hand": [
+				{"prop": "mural", "pieces": ["mural_red-eye-daub"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.25, "up": 1.6, "facing": 0.0, "height": 1.9, "tint": "none", "evidence": "FEAT.799: Guard-post (37100): \"From high on the northern wall the mark of the Red Eye stares down on you\": the Eye high on the north wall. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.4, -3.8], "facing": 20.0, "height": 0.3, "tint": "none", "evidence": "FEAT.799: Guard-post (37100): \"littered with filth and the decayed remains from countless orc meals\": gnawed bones left on the floor. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [5.2, 3.4], "facing": 150.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Guard-post (37100): \"littered with filth and the decayed remains from countless orc meals\": gnawed bones left on the floor. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [3.6, -4.8], "facing": 80.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Guard-post (37100): \"littered with filth and the decayed remains from countless orc meals\": gnawed bones left on the floor. Undo: drop this line"}
+			]
+		},
+		"mume:7256844": {
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-3.4, -6.0], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Durin's Way (34313): \"several pallets have been placed along the southern wall\": a pallet along the south wall. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [0.0, -6.0], "facing": 4.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Durin's Way (34313): \"several pallets have been placed along the southern wall\": a pallet along the south wall. Undo: drop this line"},
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [3.4, -6.0], "facing": 356.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Durin's Way (34313): \"several pallets have been placed along the southern wall\": a pallet along the south wall. Undo: drop this line"}
+			]
+		},
 		"mume:14886924": {
 			"suppress": ["banner"],
 			"hand": [
