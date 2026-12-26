@@ -244,9 +244,11 @@ func check_hollows() -> void:
 			"%s: the room inside a massive tree does not cut its crown: %s" % [id, heights])
 		if not stood.is_empty():
 			stood[0].get_parent().get_parent().queue_free()
+	var flet_that_holds := func(id: String) -> bool:
+		return TreeStand.held_by_tree(catalogue, id) and not BakedRooms.flag(catalogue, id, "aloft")
 	var over_flet := func(id: String, item: Dictionary) -> bool:
 		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
-			and NamedTrees.on_open_ground(catalogue, id) and rooms_over(id).any(is_flet)
+			and NamedTrees.on_open_ground(catalogue, id) and rooms_over(id).any(flet_that_holds)
 	for id: String in matched("a massive tree with a flet over it", over_flet, 100):
 		for planned_now: bool in [false, true]:
 			var stood: Array[Node3D] = trees_of(id, planned_now)
