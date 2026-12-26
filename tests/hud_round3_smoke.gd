@@ -53,8 +53,7 @@ func run() -> void:
 	hud.layout()
 	check(link.get_global_rect().end.y <= hud.map_corner.position.y,
 		"the link mark stands in the top strip, over the minimap")
-	var capture_mark := Button.new()
-	HudStyle.bare_button(capture_mark, LiveCapture.ON_WORDS, HudStyle.TINY_SIZE)
+	var capture_mark := MarkButton.new(&"record")
 	hud.attach_capture_mark(capture_mark, TopStrip.Mark.CAPTURE)
 	for frame: int in range(3):
 		await process_frame
@@ -62,13 +61,13 @@ func run() -> void:
 	check(capture_mark.get_parent() == hud.top_strip.status and capture_mark.get_global_rect().end.x < link.get_global_rect().position.x
 		and absf(capture_mark.get_global_rect().position.y - link.get_global_rect().position.y) < 0.5,
 		"the capture mark and the link mark sit side by side at the top")
-	capture_mark.text = LiveCapture.OFF_WORDS
+	capture_mark.look(&"text_dim", false)
 	link.show_state("disconnected")
 	for frame: int in range(3):
 		await process_frame
 	var edge: float = hud.top_strip.get_rect().end.x
 	var link_end: float = link.get_global_rect().end.x
-	check(absf(edge - (hud.screen.x - Hud.EDGE_PAD)) < 0.5, "the strip stays on the window's right edge when capture and connection text change")
+	check(absf(edge - (hud.screen.x - Hud.EDGE_PAD)) < 0.5, "the strip stays on the window's right edge when the capture state and the connection change")
 	capture_mark.hide()
 	for frame: int in range(3):
 		await process_frame

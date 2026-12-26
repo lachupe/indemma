@@ -15,8 +15,9 @@ signal corner_size_kept
 var take_presses: Callable
 
 const RADIUS: int = 8
-const CORNER_SHARE: float = 0.24
+const CORNER_SHARE: float = 0.26
 const CORNER_MIN: float = 140.0
+const DEFAULT_MIN: float = 236.0
 const CORNER_SIZE_KEY: String = "minimap_size"
 const CORNER_WIDTH_KEY: String = "minimap_width"
 const CORNER_HEIGHT_KEY: String = "minimap_height"
@@ -249,7 +250,7 @@ func wanted_width(screen_height: float) -> float:
 	return _preferred_size.x if _preferred_size.x > 0.0 else default_side(screen_height)
 
 static func default_side(height: float) -> float:
-	return maxf(CORNER_MIN, height * CORNER_SHARE)
+	return maxf(DEFAULT_MIN, height * CORNER_SHARE)
 
 func start_corner_resize(point: Vector2) -> void:
 	_resize_from = point
@@ -616,53 +617,34 @@ class CompassIndicator extends Control:
 		if map != null:
 			map.draw_compass_dial(self, get_theme_font("font", "Label"), hovered)
 
-func draw_compass_dial(canvas: CanvasItem, font: Font, hovered: bool = false) -> void:
+var _compass_box: StyleBoxFlat = null
+
+func draw_compass_dial(canvas: CanvasItem, _font: Font, hovered: bool = false) -> void:
 	var radius: float = minf(canvas.size.x, canvas.size.y) * 0.5
-	if radius < 10.0:
+	if radius < 8.0:
 		return
 	var middle: Vector2 = canvas.size * 0.5
-	var bg: Color = HudStyle.ink(canvas, &"surface_dense")
-	var edge: Color = HudStyle.ink(canvas, &"outline")
+	if _compass_box == null:
+		_compass_box = HudStyle.panel(&"surface_corner", 0.0, false, 0.62)
+	canvas.draw_style_box(_compass_box, Rect2(Vector2.ZERO, canvas.size))
 	var accent: Color = HudStyle.ink(canvas, &"accent")
 	var dim: Color = HudStyle.ink(canvas, &"text_dim")
 	var north_ink: Color = HudStyle.ink(canvas, &"danger")
-	var body_ink: Color = ink(&"map_body")
-	canvas.draw_circle(middle, radius - 0.5, Color(bg.r, bg.g, bg.b, 0.96))
-	var bezel: Color = accent if hovered else edge
-	canvas.draw_arc(middle, radius - 1.0, 0.0, TAU, 36, bezel, 1.5, true)
-	canvas.draw_arc(middle, radius - 3.2, 0.0, TAU, 32, Color(accent.r, accent.g, accent.b, 0.55 if hovered else 0.35), 0.8, true)
+	var ring_ink: Color = accent if hovered else Color(dim, 0.55)
+	var ring_r: float = radius - 3.5
+	canvas.draw_arc(middle, ring_r, 0.0, TAU, 28, ring_ink, 1.4, true)
 	var north := Vector2(-sin(compass_bearing), -cos(compass_bearing))
 	var east := Vector2(-north.y, north.x)
-	for step_index: int in range(8):
-		var a: float = float(step_index) * (TAU / 8.0)
-		var dir: Vector2 = north * cos(a) + east * sin(a)
-		if step_index == 0:
-			continue
-		var major: bool = step_index % 2 == 0
-		var inner_r: float = radius - (5.6 if major else 4.6)
-		var tick_ink: Color = Color(accent.r, accent.g, accent.b, 0.65) if major else Color(dim.r, dim.g, dim.b, 0.4)
-		canvas.draw_line(middle + dir * inner_r, middle + dir * (radius - 3.2), tick_ink, 1.0, true)
-	var needle_n: float = radius - 7.8
-	var needle_s: float = radius - 8.4
-	var wing: float = 3.0
-	var spur: float = radius - 11.4
-	var spur_w: float = 1.6
+	var tip_n: float = ring_r - 1.2
+	var tip_s: float = ring_r - 1.8
+	var wing: float = 2.4
 	canvas.draw_colored_polygon(PackedVector2Array([
-		middle + east * spur, middle + north * spur_w, middle - east * spur, middle - north * spur_w,
-	]), Color(edge.r, edge.g, edge.b, 0.85))
-	canvas.draw_colored_polygon(PackedVector2Array([
-		middle + north * needle_n, middle + east * wing, middle - east * wing,
+		middle + north * tip_n, middle + east * wing, middle - east * wing,
 	]), north_ink)
 	canvas.draw_colored_polygon(PackedVector2Array([
-		middle - north * needle_s, middle - east * wing, middle + east * wing,
-	]), Color(body_ink.r, body_ink.g, body_ink.b, 0.78))
-	canvas.draw_circle(middle, 2.0, accent)
-	canvas.draw_circle(middle, 0.9, bg)
-	var letter_size: int = 8
-	var n_at: Vector2 = middle + north * (radius - 4.4)
-	canvas.draw_circle(n_at, 4.2, Color(bg.r, bg.g, bg.b, 0.92))
-	var lift: float = (font.get_ascent(letter_size) - font.get_descent(letter_size)) * 0.5
-	canvas.draw_string(font, n_at + Vector2(-float(letter_size), lift), "N", HORIZONTAL_ALIGNMENT_CENTER, float(letter_size) * 2.0, letter_size, north_ink)
+		middle - north * tip_s, middle - east * wing, middle + east * wing,
+	]), Color(dim, 0.75))
+	canvas.draw_circle(middle, 1.3, ring_ink)
 
 var compass_indicator: Control
 var compass_bearing: float = 0.0

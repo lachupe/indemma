@@ -206,6 +206,7 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 	if furniture != null:
 		result.append_array(furniture.footprints)
 	result.append_array(RoomCliffs.cliff_taken(room))
+	result.append_array(RoomTrees.trunk_taken(room))
 	return result
 
 static func on_named_side(slot: Dictionary, toward: String) -> bool:
@@ -260,9 +261,12 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 		return true
 	var lane_ok: bool = bool(candidate.get("lane_ok", false)) or (CaveRoomField.of(room) != null and str(spec.get("place", "edge")) != "wall")
 	var area: ActiveArea = RoomArea.dressing_of(room)
+	var off_stand: bool = bool(spec.get("off_stand", false))
 	for circle: Vector3 in circles:
 		var point := Vector3(circle.x, 0.0, circle.y)
 		if not fits_floor(point, circle.z) or CaveRoomField.in_rock(room, point, circle.z):
+			return false
+		if off_stand and Vector2(point.x - area.stand.x, point.z - area.stand.z).length() < circle.z + NamedTrees.STAND_CLEAR:
 			return false
 		if not clear_lane(area, point, circle.z, lane_ok):
 			return false
@@ -398,6 +402,7 @@ static func way_through(room: MapRoomView, side: int) -> bool:
 
 const HANG_HIGHEST: float = 3.6
 const HEAD_HEIGHT: float = 1.9
+const BODY_CLEARANCE: float = 0.6
 const WIDE_OPENING_HALF: float = 4.2
 const HANG_GAP: float = 0.05
 const WAY_SLACK: float = 0.3
@@ -482,6 +487,21 @@ static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 		if at.dot(room.normals[other]) > at.dot(room.normals[side]):
 			side = other
 	return side
+
+static func across_way(room: MapRoomView, at: Vector3, out: Vector3, half: float, depth: Vector2, named: int) -> bool:
+	for side: int in range(mini(room.open_sides.size(), room.normals.size())):
+		if room.open_sides[side] and side != named and crosses(room.normals[side], at, out, half, depth):
+			return true
+	return false
+
+static func crosses(normal: Vector3, at: Vector3, out: Vector3, half: float, depth: Vector2) -> bool:
+	var lane: float = OPENING_HALF - WAY_SLACK
+	var way := PackedVector2Array([Vector2(0.0, -lane), Vector2(Grid.SIZE, -lane), Vector2(Grid.SIZE, lane), Vector2(0.0, lane)])
+	var along := Vector3(out.z, 0.0, -out.x) * half
+	var held := PackedVector2Array()
+	for corner: Vector3 in [at + out * depth.x - along, at + out * depth.x + along, at + out * depth.y + along, at + out * depth.y - along]:
+		held.append(Vector2(corner.dot(normal), corner.dot(Vector3(-normal.z, 0.0, normal.x))))
+	return not Geometry2D.intersect_polygons(held, way).is_empty()
 
 static func into_way(catalogue: MapCatalogue, room: MapRoomView, seat: Vector3, centre: Vector3, reach: float) -> bool:
 	var side: int = nearest_side(room, seat)
@@ -588,6 +608,13 @@ static func add_mount(parent: Node3D, mount: String, top: Vector3) -> void:
 		arm.material_override = iron
 		arm.position = Vector3(top.x, top.y + 0.04, reach * 0.5 - 0.02)
 		parent.add_child(arm)
+
+static func add_bare_holder(parent: Node3D, top: Vector3, off_wall: float) -> void:
+	var before: int = parent.get_child_count()
+	add_mount(parent, "arm", top)
+	for i: int in range(before, parent.get_child_count()):
+		(parent.get_child(i) as Node3D).position.z -= off_wall
+	parent.get_child(parent.get_child_count() - 1).set_meta("hung", 0.0)
 
 const TOWARDS: Array[String] = ["north", "east", "south", "west", "northeast", "northwest", "southeast", "southwest"]
 

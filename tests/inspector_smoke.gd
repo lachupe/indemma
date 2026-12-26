@@ -94,6 +94,7 @@ func run() -> void:
 	number = free_port()
 	check(not app.inspector.recording and app.inspector.record.entries.is_empty(), "nobody connected: nothing is recorded")
 	slow_frames_are_thinned()
+	tree_words_are_read()
 	app.client_port.use(true, number)
 	check(await let_in(), "a client asks beside the text: %s" % [heard])
 	if not app.client_port.connected():
@@ -626,6 +627,32 @@ func slow_frames_are_thinned() -> void:
 	check(noted.size() == 1 and said.contains("\"ms\":900") and said.contains("\"left_out\":2"),
 		"then the longest frame of the second, and how many were left out: %s" % said)
 	inspector.record.clear()
+
+func tree_words_are_read() -> void:
+	var tree := Tree.new()
+	tree.columns = 2
+	var empty_words: Array[String] = []
+	Inspector.words_in(tree, empty_words)
+	check(empty_words.is_empty(), "a Tree with no root produces no words: %s" % [empty_words])
+
+	var root_item: TreeItem = tree.create_item()
+	var shown: TreeItem = tree.create_item(root_item)
+	shown.set_text(0, "great helms")
+	shown.set_text(1, "4 gold")
+	var hidden: TreeItem = tree.create_item(root_item)
+	hidden.set_text(0, "hidden helm")
+	hidden.visible = false
+	var folded: TreeItem = tree.create_item(root_item)
+	folded.set_text(0, "Weapons")
+	folded.collapsed = true
+	var folded_child: TreeItem = tree.create_item(folded)
+	folded_child.set_text(0, "iron broadsword")
+
+	var found: Array[String] = []
+	Inspector.words_in(tree, found)
+	check(found == ["great helms", "4 gold", "Weapons"],
+		"words_in reads multi-column visible TreeItems and skips hidden items and children of collapsed items: %s" % [found])
+	tree.free()
 
 func finish() -> void:
 	end_test(0)

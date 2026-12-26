@@ -84,6 +84,10 @@ ground_fine={
 "type": "bool",
 "value": true
 }
+house_detail={
+"type": "int",
+"value": 1
+}
 cover_map={
 "type": "sampler2D",
 "value": ""

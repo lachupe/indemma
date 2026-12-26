@@ -180,6 +180,32 @@ func top_at(flight: Node3D, spot: Vector3) -> float:
 			top = maxf(top, (piece.position + (hit["position"] as Vector3)).y)
 	return top
 
+func node_ids(feature: FarWays, room: String) -> Array:
+	return feature.ways.filter(func(way: Dictionary) -> bool: return way["room"] == room).map(
+		func(way: Dictionary) -> int: return (way["node"] as Node3D).get_instance_id())
+
+func check_kept_ways(window: MapWindow) -> void:
+	app.navigator.confirm_room("11", true)
+	await settle_scene()
+	var feature: FarWays = far_ways()
+	var kept: Array = node_ids(feature, "10")
+	var flight: Dictionary = way_of(feature, "10", "north")
+	check(not flight.is_empty() and (flight["node"] as Node3D).has_node("Passage"), "A sideways flight stands among the built rooms")
+	var revision_before: int = window.revision
+	app.navigator.confirm_room("50", true)
+	await settle_scene()
+	check(window.revision > revision_before and app.body_view.body_room == "50", "A real step was taken")
+	check_eq(node_ids(feature, "10"), kept, "A step that changes no way of a room keeps its ways' nodes, the flight's too")
+	check(not way_of(feature, "50", "north").is_empty() and (way_of(feature, "50", "north")["node"] as Node3D).has_node("Words"),
+		"and the room stepped into has its words")
+	app.navigator.confirm_room("10", true)
+	await settle_scene()
+	check(not feature.ways.is_empty(), "Ways are drawn before the model arrives")
+	feature.draw_again()
+	app.navigator.confirm_room("1", true)
+	await frames(2)
+	check(window.active_frame == MapLayout.WORLD and feature.ways.is_empty(), "A redraw asked on the way out leaves no old way: %d" % feature.ways.size())
+
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var layout: MapLayout = map.layout
@@ -317,6 +343,13 @@ func run() -> void:
 			var first: MeshInstance3D = flight.get_child(0)
 			check(last.global_position.distance_to(side) < first.global_position.distance_to(side) and last.get_aabb().size.y > first.get_aabb().size.y,
 				"its highest step at the doorway")
+	var kept_nodes: Array = feature.ways.map(func(way: Dictionary) -> int: return (way["node"] as Node3D).get_instance_id())
+	var read_before: int = feature.rooms_read
+	window.desired = window.desired.duplicate()
+	await frames(2)
+	check(not kept_nodes.is_empty() and feature.ways.map(func(way: Dictionary) -> int: return (way["node"] as Node3D).get_instance_id()) == kept_nodes,
+		"A step that changes no way keeps the ways' nodes")
+	check_eq(feature.rooms_read, read_before, "and reads no room's exits again")
 	flight_checks(feature, window)
 	walk_foot_checks(window)
 	var empty: Array[Node3D] = []
@@ -382,6 +415,7 @@ func run() -> void:
 	check(FarWays.words(map, "10", "north", "30") == "north: A High Gallery, 2 storeys up", "and one entered is")
 	DiscoveryPolicy.of(map).enabled = false
 	await check_opening_off_the_middle()
+	await check_kept_ways(window)
 
 	print("Far ways smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
