@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import tempfile
+import types
 import unittest
 import zlib
 from unittest import mock
@@ -119,8 +120,8 @@ class RoomUnitsTest(unittest.TestCase):
     def test_a_room_of_any_size_gets_its_zone_in_sixteen_units_across(self):
         for size in (self.HALF_SIZE, self.ONE_AND_A_HALF, self.OBLONG):
             with self.subTest(size=size):
-                found = people_floor.floor_of(lambda xs, zs: np.where(xs > size[0] / 4, -6.0, 0.0), size, 0.0, (-4.0, 0.0), [])
-                xs, zs = zip(*found["zone"])
+                found = people_floor.floor_of(lambda xs, zs, edge=size[0] / 4: np.where(xs > edge, -6.0, 0.0), size, 0.0, (-4.0, 0.0), [])
+                xs, zs = zip(*found["zone"], strict=True)
                 self.assertEqual(found["stand"], (-4.0, 0.0))
                 self.assertTrue(inside(found["zone"], (-4.0, 0.0)))
                 self.assertAlmostEqual(max(xs), 4.0, delta=1.0)
@@ -136,7 +137,7 @@ class RoomUnitsTest(unittest.TestCase):
 
 
 class WriterTest(unittest.TestCase):
-    BOX = {"west": 0, "north": 3}
+    BOX = types.MappingProxyType({"west": 0, "north": 3})
     FIELD, INDOOR, BRIDGE, ZONED, WATER, FLOODED = range(1, 7)
 
     def test_only_outdoor_dry_land_rooms_without_an_owner_get_a_record(self):
@@ -176,7 +177,7 @@ class WriterTest(unittest.TestCase):
         water = np.full(32 * 16, 2.0, np.float32)
         dry = {"floor": 0.0, "sides": "OOOO", "core": [8, 16, 8, 16], "inset": [0, 0, 0, 0]}
         flooded = dict(dry, core=[36, 44, 8, 16])
-        meta = {"box": self.BOX, "height_fine": {"file": "height_fine.bin", "codec": "zstd", "width": 48, "height": 32},
+        meta = {"box": dict(self.BOX), "height_fine": {"file": "height_fine.bin", "codec": "zstd", "width": 48, "height": 32},
                 "surface": {"water_sheet": {"file": "water_sheet.bin", "runs_count": len(runs), "points": len(water)}}}
         ids = (self.FIELD, self.INDOOR, self.BRIDGE, self.ZONED, self.WATER, self.FLOODED)
         heights = {str(rid): flooded if rid == self.FLOODED else dry for rid in ids}

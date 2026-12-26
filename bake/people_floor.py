@@ -33,18 +33,19 @@ import numpy as np
 
 from bake.inputs import hand_layers, input_view
 from bake.layout import baked_layout
+from bake.layout.drawn_rooms import LAYOUT_FIELDS, Laid
 from bake.play_zones import FIGURE_ROOM, HALF, area2, edge_distance, hand_records, inside, mask_outline, simple
 from bake.shared import game_rows, grid, land_codecs, land_samples, land_surface_pieces, vocab, wading
 from bake.shared.store import Store, store_path
 from bake.shared.world_io import WorldFolder
 from bake.side_plan import closed_sides
-from bake.layout.drawn_rooms import LAYOUT_FIELDS, Laid
 
 FILE = "people_floors.json"
 ROOM_ACROSS = 2 * HALF
 
 Limits = collections.namedtuple("Limits", "off slope step margin way_half tolerance")
 LIMITS = Limits(off=1.5, slope=0.75, step=0.5, margin=1.0, way_half=1.0, tolerance=0.4)
+LandRoom = collections.namedtuple("LandRoom", "id seen centre height size floor stand ways deep by_hand")
 
 STEEP_STAND = "the stand point is on a slope"
 OFF_STAND = "the stand point is off the floor's height"
@@ -134,7 +135,7 @@ def _search(shape, sources, open_, done):
 def _path(piece, open_, goal):
     if not goal.any():
         return []
-    return _search(piece.shape, [(int(j), int(i)) for j, i in zip(*np.nonzero(piece))], open_, lambda at: goal[at])
+    return _search(piece.shape, [(int(j), int(i)) for j, i in zip(*np.nonzero(piece), strict=True)], open_, lambda at: goal[at])
 
 
 def piece_of(mask, start):
@@ -157,7 +158,7 @@ def _unpinched(mask, start):
         if not (falling.any() or rising.any()):
             return mask
         for found, pair in ((falling, ((0, 0), (1, 1))), (rising, ((0, 1), (1, 0)))):
-            for j, i in zip(*np.nonzero(found)):
+            for j, i in zip(*np.nonzero(found), strict=True):
                 first, second = ((int(j) + dj, int(i) + di) for dj, di in pair)
                 mask[second if first == start else first] = False
         mask = piece_of(mask, start)
@@ -181,8 +182,8 @@ def _one_outline(mask, start, keep):
         hole = piece_of(holes, first)
         near = np.pad(hole, 1)
         rim = mask & (near[:-2, 1:-1] | near[2:, 1:-1] | near[1:-1, :-2] | near[1:-1, 2:])
-        cut = _search(mask.shape, [(int(j), int(i)) for j, i in zip(*np.nonzero(rim & ~keep))], mask & ~keep,
-                      lambda at: edge[at])
+        cut = _search(mask.shape, [(int(j), int(i)) for j, i in zip(*np.nonzero(rim & ~keep), strict=True)], mask & ~keep,
+                      lambda at, edge=edge: edge[at])
         if not cut:
             return None
         for at in cut:
@@ -252,8 +253,8 @@ def drawn_room(laid, reader, rid, seen):
     return (west + wide / 2, south + long / 2), (wide * scale * grid.CELL_UNITS, long * scale * grid.CELL_UNITS)
 
 
-def records(reader, limits=LIMITS):
-    """({room id: {"zone"}}, {why: how many land rooms got none}) of the laid land and the rooms `reader`'s store holds."""
+def land_rooms(reader):
+    """The outdoor land rooms of `reader`'s store that get a floor of their own, each as floor_of() takes it (LandRoom)."""
     world = WorldFolder(".", surface=land_surface_pieces.of_reader(reader, "land"))
     meta = world.load("world.json")
     box, fine, cuts = meta["box"], land_samples.load_fine(world), land_samples.load_cuts(world)
@@ -267,7 +268,6 @@ def records(reader, limits=LIMITS):
     laid = Laid(baked_layout.read(reader, LAYOUT_FIELDS))
     zoned = hand_records(hand_layers.read("play_zones").get("play_zones") or ())
     water = vocab.terrain("water_and_under")
-    out, none = {}, collections.Counter()
     for key, facts in reader.all("room_fact").items():
         rid = str(facts["id"])
         if (facts["indoor"] or facts["bridge"] or key in zoned or survey[key]["terrain"] in water or rid not in blocks
@@ -275,23 +275,30 @@ def records(reader, limits=LIMITS):
             continue
         (east, north), size = drawn_room(laid, reader, rid, survey[key])
 
-        def place(xs, zs):
+        def place(xs, zs, east=east, north=north):
             return east + xs / grid.CELL_UNITS, north - zs / grid.CELL_UNITS
 
-        def height(xs, zs):
+        def height(xs, zs, place=place):
             return land_samples.sample_drawn_many(fine, cuts, box, *place(xs, zs))
 
-        def deep(xs, zs):
+        def deep(xs, zs, place=place):
             return wading.depths(fine, sheet, box, *place(xs, zs)) > wading.WADE_MOST
 
         hand = reader.get("entry", input_view.LAYOUT_ROOM + key) or {}
         placed = hand.get("place", {}).get("spot:player")
-        found = floor_of(height, size, float(heights[rid]["floor"]), tuple(placed["at"][:2]) if placed else (0.0, 0.0),
-                         ways_of(facts["sides"], (east, north), size), limits, deep)
+        yield LandRoom(rid, survey[key], (east, north), height, size, float(heights[rid]["floor"]),
+                       tuple(placed["at"][:2]) if placed else (0.0, 0.0), ways_of(facts["sides"], (east, north), size), deep, bool(placed))
+
+
+def records(reader, limits=LIMITS):
+    """({room id: {"zone"}}, {why: how many land rooms got none}) of the laid land and the rooms `reader`'s store holds."""
+    out, none = {}, collections.Counter()
+    for room in land_rooms(reader):
+        found = floor_of(room.height, room.size, room.floor, room.stand, room.ways, limits, room.deep)
         if "none" in found:
             none[found["none"]] += 1
         else:
-            out[rid] = {"zone": found["zone"]}
+            out[room.id] = {"zone": found["zone"]}
     return out, dict(none)
 
 

@@ -44,7 +44,7 @@ def deep_rooms(world=None, map_path=None):
             continue
         spots = [(east, north)] + [(east + dx * PLAYER_INSET * sx / CELL, north + dy * PLAYER_INSET * sz / CELL)
                                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-        easts, norths = zip(*spots)
+        easts, norths = zip(*spots, strict=True)
         wet = depths(land, sheet, box, easts, norths)
         wet = wet[np.isfinite(wet)]
         if wet.size and wet.max() > WADE_MOST:
