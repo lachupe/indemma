@@ -13,10 +13,9 @@ deep_check: "capture of 13343 and 13355"
 landed: "ce7d1845e04f 2026-12-26"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1751"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@9d3116e874"
+branch: "fix/bugfixing-joint-1225i@8fb36aef92"
 worktree: "mume3d-bf-546"
-stage_note: "In the joint branch; with Bake maintenance for landing and bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:01Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:06:33Z"}
 ---
 
 # FIX.1751 — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy
