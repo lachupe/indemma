@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the west side of 111064 shows its cliff after the bake"}
+topic_plan: "self"
+fast_check: "tests/test_planes_tiles.py"
+deep_check: "next bake and a picture"
 ---
 
 # FIX.1694 — Two stated cliffs beside tree platforms are left out: 107548 north and 111064 west
