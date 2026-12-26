@@ -12,11 +12,12 @@ topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "tools/play_server.py check trading and tools/play_server.py check news on the stand-in"
 track: "Testing track"
-implementers: ["Testing track"]
 stage: "in-progress"
 branch: "feat/795-play-test-plans"
 worktree: "mume3d-feat-795"
 assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-795", "branch": "feat/795-play-test-plans", "started": "2026-12-26T07:54:51Z"}
+implementers: ["Testing track", "indemma-fixer subagent aa03aa67"]
+review: {"reviewer": "indemma-reviewer subagent 453e6518", "day": "2026-12-26", "sha": "8f74191672c0", "verdict": "land", "check": ["test_play_server.py", "inspector_smoke"], "source": "subagent 453e6518-7895-4ce9-a71b-5bafe4aee085", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.795 — Add repeatable stand-in play test plans for Trading (Inn, Trophies, Shop, Guild) and News
@@ -57,3 +58,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-26 · 8f74191672c0 · indemma-reviewer subagent 453e6518
+
+- reviewer: indemma-reviewer subagent 453e6518
+- day: 2026-12-26
+- sha: 8f74191672c0
+- verdict: land
+- check: test_play_server.py, inspector_smoke
+- source: subagent 453e6518-7895-4ce9-a71b-5bafe4aee085
+- recorded_by: unregistered
