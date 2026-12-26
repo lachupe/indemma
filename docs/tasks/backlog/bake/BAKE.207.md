@@ -79,3 +79,7 @@ The user's go, 2026-12-26 about 17:22, verbatim: "Lets land all non bake stuff, 
 ## Performance measurement branch, 2026-12-26
 
 The user said “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”. Measured trial only on perf/wall-trial-1226 at a2132dfd83, base b067bc51a2. All 47 Arch checks passed, including listed opening and secret cases. The file took 35,724 ms to generate, 381 ms to write and holds 2,324,616 bytes including visibility and footprint dependencies. Zero differing rows in unfound (29,987), partial (304) and unrestricted (29,987). Preparation took 731, 674 and 3,984 ms respectively. Unrestricted repairs 3,631 rows. Opposite arms must run on the same SHA. Archive on Arch in storage/topics/performance-laptop-1226/spatial/build/ with wall.md, wall-run.log, reviewwall.md and wall-kit.tgz. Laptop session request dea620e67a2b and trial instructions 738b70c53176. No time-to-Play or peak-memory verdict yet, no production handover.
+
+## Laptop comparison stopped, 2026-12-26
+
+The laptop session reported the user's decision to drop the trial (board 3ab184edbe01, following b88c1e00e0cb). No rerun. Control 1-cold on a2132dfd83 timed out at 1,500 s without settled and logged 79 errors involving Beorn farm assets. No trial-file arm ran. No laptop speed or memory result and no production handover. Arch evidence in storage/topics/performance-laptop-1226/spatial/build/laptop/1-cold-control.
