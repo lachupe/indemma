@@ -9,6 +9,9 @@ const SEEN_AT_LEAST: int = 40
 const HELD_ON_THE_LINE: float = 0.75
 const FAR_EYE := Vector3(0.0, 2.6, 40.0)
 const BETWEEN: float = 4.8
+const HIGH_EYE := Vector3(0.0, 14.0, 16.0)
+const LEANS_AWAY := Vector3(0.0, 0.84, -0.54)
+const LEANS_TO := Vector3(0.0, 0.54, 0.84)
 const HUNG: Dictionary = {"place": "wall", "pieces": [{"procedural": "torch"}]}
 const KINDS: Array[String] = ["torch", "lamp", "wall_lantern", "shackles", "vine", "cage", "hanging_roots", "cobweb", "cocoon"]
 const STANDING: Dictionary = {"place": "edge", "pieces": [{"procedural": "lamp"}]}
@@ -63,6 +66,7 @@ func run() -> void:
 	await ceiling_stays(room, shell, viewport, camera)
 	for other: Node3D in [cut, beside, standing]:
 		other.visible = false
+	await near_wall_goes(shell, viewport, camera)
 	shell.regime = ViewRegime.THIRD
 	for kind: String in KINDS:
 		await goes_whole(room, shell, viewport, camera, kind, "as first drawn")
@@ -108,6 +112,43 @@ func ceiling_stays(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewpor
 	walled.free()
 	overhead.free()
 	camera.look_at_from_position(EYE, FOCUS)
+
+func near_wall_goes(shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D) -> void:
+	camera.look_at_from_position(HIGH_EYE, FOCUS)
+	shell.regime = ViewRegime.MAP
+	var near: Vector3 = HIGH_EYE.lerp(FOCUS, HELD_ON_THE_LINE)
+	var beyond: Vector3 = FOCUS + (FOCUS - HIGH_EYE).normalized() * 3.0
+	for wall: Array in [[near, LEANS_AWAY, false, "a near wall's face leaning into view between the eye and the figure is not drawn"],
+			[near, LEANS_TO, true, "a face turned to the eye there is drawn"], [beyond, LEANS_TO, true, "a wall beyond the figure is drawn"]]:
+		var face: MeshInstance3D = wall_face(wall[0], wall[1], shell.material_of("#808080"))
+		viewport.add_child(face)
+		shell.clear_to(FOCUS)
+		await settle(10)
+		var at := Vector2i(camera.unproject_position(wall[0]))
+		var colour: Color = viewport.get_texture().get_image().get_pixelv(at)
+		var drawn: bool = absf(colour.r - PAPER.r) + absf(colour.g - PAPER.g) + absf(colour.b - PAPER.b) > 0.1
+		check(drawn == bool(wall[2]), "on the map %s (%s at %s)" % [wall[3], colour, at])
+		face.free()
+	camera.look_at_from_position(EYE, FOCUS)
+
+func wall_face(centre: Vector3, normal: Vector3, material: Material) -> MeshInstance3D:
+	var up: Vector3 = normal.cross(Vector3.RIGHT)
+	var corners: Array[Vector3] = [centre - Vector3.RIGHT - up, centre - Vector3.RIGHT + up, centre + Vector3.RIGHT + up, centre + Vector3.RIGHT - up]
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for index: int in [0, 1, 2, 0, 2, 3]:
+		points.append(corners[index])
+		normals.append(normal.normalized())
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var face := MeshInstance3D.new()
+	face.mesh = mesh
+	face.material_override = material
+	return face
 
 func arrived(kind: String) -> void:
 	for piece: Dictionary in TypedRead.arr_of(PropNames.kind_row(kind).get("pieces", [])):
