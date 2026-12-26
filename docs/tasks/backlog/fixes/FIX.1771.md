@@ -1,22 +1,20 @@
 ---
 id: "FIX.1771"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Shader"
+owner: "unassigned"
 verification: {"visual": "At 1911 the dirt road shows single puddles with closed outlines and no veins"}
 topic_plan: "self"
 fast_check: "test_land_shader.py"
 deep_check: "shader_compile_smoke"
 implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
-review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "0790c25582bc", "verdict": "land", "check": ["shader_compile_smoke"], "source": "storage/topics/shaders-1221/puddles/review.md", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
-stage: "baking"
-branch: "fix/road-puddles-1226"
-worktree: "mume3d-216-p2"
-stage_note: "package nq0426"
-assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "fix/road-puddles-1226", "started": "2026-12-26T02:31:44Z"}
+landed: "0790c25582bc 2026-12-26"
+landed_work: "0790c25582bc"
+review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "0790c25582bc", "verdict": "land", "check": ["shader_compile_smoke"], "source": "storage/topics/shaders-1221/puddles/review.md", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316", "landed": "0790c25582bc 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FIX.1771 — Puddles on dirt roads are drawn as a net of thin veins (Hobbiton 1911)
