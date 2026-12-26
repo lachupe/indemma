@@ -105,7 +105,11 @@ class Baked:
 
     @functools.cached_property
     def lids(self):
-        return self.read(os.path.join(self.kit, "elven_roofs.json"))["roofs"]
+        held = dict(self.read(os.path.join(self.kit, "elven_roofs.json"))["roofs"])
+        path = os.path.join(self.kit, "shack_roofs.json")
+        if os.path.isfile(path):
+            held |= self.read(path)["roofs"]
+        return held
 
     @functools.cached_property
     def homes(self):
