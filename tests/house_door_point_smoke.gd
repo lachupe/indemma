@@ -182,8 +182,8 @@ func front_of(id: String, side: int) -> Dictionary:
 		if not fit.has("at") or str(record.get("display", "")) == "hidden":
 			continue
 		var sized: Vector3 = RectIndex.size_basis(layout, id).get_scale()
-		var own := Vector2(sized.x, sized.z)
-		var found: Dictionary = {"space": space, "at": ((fit["at"] as Vector2) - layout.centre_of(id)) * Grid.SIZE / own, "size": (fit["size"] as Vector2) * Grid.SIZE / own}
+		var stretched := Vector2(sized.x, sized.z)
+		var found: Dictionary = {"space": space, "at": ((fit["at"] as Vector2) - layout.centre_of(id)) * Grid.SIZE / stretched, "size": (fit["size"] as Vector2) * Grid.SIZE / stretched}
 		var front: Dictionary = record.get("front", {})
 		if str(front.get("room", "")) == id and str(front.get("dir", "")) == Grid.SIDES[side]:
 			return found
