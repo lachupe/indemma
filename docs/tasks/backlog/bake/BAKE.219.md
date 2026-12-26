@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "land_extras, coarse_bodies in step 5's clock falls with equal output"}
+topic_plan: "self"
+fast_check: "tests/test_gem_fronts.py"
+deep_check: "old and new pass on the shipped edge table, equal bytes"
 ---
 
 # BAKE.219 — Step 5: the coarse bodies copy the whole edge table to the last value, 8 of its 25 to 48 seconds
