@@ -10,12 +10,12 @@ verification: {"visual": "11597 without spikes after the bake"}
 topic_plan: "self"
 fast_check: "test_water_bake.py"
 deep_check: "test_edges_sides.py"
-stage: "in-progress"
-branch: "fix/1770-ground-needles-1226"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1770-ground-needles-1226", "started": "2026-12-26T06:58:30Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "770f8925f49f", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "after landing look at one cave shell corner in Moria", "source": "storage/topics/bugfixing-1224b/review-independent-1775.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "H1 H2 H3 of the earlier HOLD cured at the cause", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k"
+worktree: "mume3d-bf-1776"
+stage_note: "Reviewed LAND; merged into the next joint branch"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T14:04:44Z"}
 ---
 
 # FIX.1775 — Tharbad's docks (11597): spikes of ground stand up at the water
