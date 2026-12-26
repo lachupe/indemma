@@ -71,3 +71,7 @@ Trial branch claude/perf-near-terrain-1226-c3a5f5 (tools/perf142, MUST NOT LAND)
 ## Trial code, 2026-12-26
 
 The trial branch claude/perf-near-terrain-1226-c3a5f5 @ 585a372f0a was removed on the user's clean-up request. Its commits are in <storage>/topics/performance-check-1226/trials/claude-perf-near-terrain-1226-c3a5f5.bundle on the edit machine (git fetch FILE).
+
+## Note 2026-12-27
+
+User on 2026-12-27: “Go on with the runtime approach for sparse terrain.” Supersedes baking meshes. Keep the existing cuts and matching geometry. Check empty tiles, threaded results, changed windows and cancellation, and compare Adaptive main-thread costs. No new bake or preset changes.
