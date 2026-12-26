@@ -92,6 +92,8 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 			var node: Node3D = draw.built.get(tile)
 			if node == null:
 				continue
+			if room == "1590":
+				print("PROBE tile %s node %s kids %s" % [str(tile), str(node), str(node.get_children().map(func(k: Node) -> String: return "%s/%s/%d" % [k.name, str(k.get("visible")), k.get_child_count()]).filter(func(t: String) -> bool: return "1590" in t))])
 			for holder: Node in node.get_children():
 				if not str(holder.name).begins_with(named) or not (holder as Node3D).visible:
 					continue
