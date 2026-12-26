@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a silent roofed room with a visible window has soft daylight by day, none by night, the same with and without its hidden ways found"}
+topic_plan: "self"
+fast_check: "lighting_smoke"
+deep_check: "pictures of 10360 and 12035 by day and night"
 ---
 
 # FIX.1949 — A roofed room with a visible window and silent words gets no daylight through it
