@@ -5643,7 +5643,7 @@
 			"hand": [
 				{"prop": "column", "pieces": ["fornost_old_gateway_pier"], "anchor": "floor", "at": [-5.2, 3.6], "facing": 0.0, "height": 3.6, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 3877 At an Old Gateway): north crumbling stone gateway pier flanking the west street."},
 				{"prop": "column", "pieces": ["fornost_old_gateway_pier"], "anchor": "floor", "at": [-5.2, -3.6], "facing": 180.0, "height": 3.6, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 3877 At an Old Gateway): south crumbling stone gateway pier flanking the west street."},
-				{"prop": "column", "pieces": ["fornost_old_gateway_lintel"], "anchor": "wall", "side": "west", "along": 0.5, "off": 2.8, "up": 3.58, "facing": 0.0, "height": 1.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 3877 At an Old Gateway): \"this old and crumbling gateway, yet another monument of the city's past. It bridges the northern side of the street with the southern\"."}
+				{"prop": "column", "pieces": ["fornost_old_gateway_lintel"], "anchor": "wall", "side": "west", "along": 0.5, "off": 2.8, "up": 3.58, "facing": 270.0, "height": 1.22, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 3877 At an Old Gateway): \"this old and crumbling gateway, yet another monument of the city's past. It bridges the northern side of the street with the southern\"."}
 			],
 			"note": "Fornost F6: At an Old Gateway (3877) split crumbling stone gateway piers and overhead arch lintel clearing roadway."
 		},
@@ -5658,7 +5658,7 @@
 		"mume:10751405": {
 			"curated": true,
 			"hand": [
-				{"prop": "barricade", "pieces": ["fornost_fighting_pit"], "anchor": "floor", "at": [-2.2, 2.2], "facing": 0.0, "height": 0.84, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 3930 Cockfighting Grounds): \"The people come here to watch and perhaps put some money on fighting animals.\""}
+				{"prop": "barricade", "pieces": ["fornost_fighting_pit"], "anchor": "floor", "at": [-3.4, 3.4], "facing": 0.0, "height": 0.84, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F6, 3930 Cockfighting Grounds): \"The people come here to watch and perhaps put some money on fighting animals.\""}
 			],
 			"note": "Fornost F6: Cockfighting Grounds (3930) low octagonal timber-and-sand fighting pit clearing east/south exits."
 		},

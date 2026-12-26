@@ -211,6 +211,14 @@ class FornostRound2Test(unittest.TestCase):
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
                 if item["anchor"] == "wall":
                     self.assertGreaterEqual(float(item["up"]), 3.0, item)
+                    if rid == "3877":
+                        self.assertEqual(item["side"], "west")
+                        yaw = math.radians(90.0 - item["facing"])
+                        reach = (abs(row["depth"] * math.cos(yaw)) + abs(row["width"] * math.sin(yaw))) / 2
+                        for pier in hand[:2]:
+                            self.assertAlmostEqual(pier["at"][0], item["off"] - CELL_UNITS / 2)
+                            self.assertLess(abs(pier["at"][1]), reach)
+                            self.assertLessEqual(item["up"], pier["height"])
                     continue
                 yaw = math.radians(float(item.get("facing", 0.0)))
                 w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
@@ -220,6 +228,9 @@ class FornostRound2Test(unittest.TestCase):
                 self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
                 if rid == "3877":
                     self.assertGreater(abs(y) - d_rot * 0.5, 2.5, item)
+                if rid == "3930":
+                    self.assertGreater(-x - w_rot * 0.5, 1.0, item)
+                    self.assertGreater(y - d_rot * 0.5, 1.0, item)
 
 
 if __name__ == "__main__":
