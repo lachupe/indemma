@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"visual": "112226 west and 119310 north seen from outside show their own way in"}
 topic_plan: "self"
 fast_check: "tests/test_wayin_drawn.py, tests/test_city_ring.py"
 deep_check: "entrance_position_smoke and cave_mouths_smoke after the bake"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "fix/1687-1225@9fa97ec759"
+worktree: "mume3d-fix-1687"
+stage_note: "in the bake of the night of 12-25"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-fix-1687", "branch": "fix/1687-1225@9fa97ec759", "started": "2026-12-26T00:18:46Z"}
 ---
 
 # FIX.1687 — A palisade ring gate's own way in (3902 west, 3933 east) draws nothing but the bake does not record it as none
