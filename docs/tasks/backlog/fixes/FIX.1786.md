@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.1708: a sliver of the cave shell (proven by tinting its shader), left when the camera cuts the rock away; it crosses the figure. Same before and after FIX.1708. Picture /home/aza/mume/storage/rented/results/fix-1708c-cut-with-the-rock-1226-1226-053429-2407030/pics/low_109697_225.png. 111849 at 228 has a small pale upright sliver on the far wall, not identified.
