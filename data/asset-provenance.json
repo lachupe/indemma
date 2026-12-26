@@ -36849,6 +36849,23 @@
 			"notes": [
 				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, tools/house_lab/rivendell_archway.py, and tools/house_lab/rivendell_overgrown_arch.py."
 			]
+		},
+		{
+			"id": "rivendell-colonnade-pillar-1226",
+			"name": "Rivendell courtyard colonnade pillar",
+			"author": "modelled by the project with tools/house_lab/rivendell_r9.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell/colonnade-pillar.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLB built deterministically with tools/house_lab/rivendell_r9.py for The Courtyard (114373) covered gallery colonnade."
+			]
 		}
 	],
 	"_staged": {
