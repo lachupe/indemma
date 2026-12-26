@@ -5,12 +5,8 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "fixer-646"
+owner: "unassigned"
 implementers: ["fixer-646"]
-stage: "in-progress"
-branch: "fix/646-cliff-cave-opening-1226"
-worktree: "mume3d-bf-646"
-assignment: {"session": "fixer-646", "name": "fixer-646", "machine": "archalpha", "worktree": "mume3d-bf-646", "branch": "fix/646-cliff-cave-opening-1226", "started": "2026-12-25T23:09:44Z"}
 ---
 
 # FIX.646 — Cave in the Cliff 13237: an opening in its shell wall towards the river (FIX.636 inside)
