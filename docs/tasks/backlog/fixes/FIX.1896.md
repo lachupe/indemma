@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the whole-map count of house ways without a front is 0 or named"}
+topic_plan: "self"
+fast_check: "house_door_point_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1896 — Ten house fronts in Bree are missing: the house's frame and its space disagree
