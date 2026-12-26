@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1551"]
 owner: "unassigned"
 request_id: "4a1b4b625013c9805a0d76da505a45ec"
 requested_at: "2026-12-26T21:54:36Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"test": "posture controls run stand, rest, sleep and wake"}
+topic_plan: "self"
+fast_check: "tests/posture_controls_smoke.gd"
+deep_check: "none: HUD only"
 ---
 
 # FEAT.803 — Mmm, we need controlls for stand, rest, sleep
