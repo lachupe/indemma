@@ -709,7 +709,7 @@ class TheNewReads(AnEdit):
         self.assertIn("mm:9", read_by(base, reader))
         self.assertEqual(only.records, on_room(whole, "9") | {"mm:3:east|", reader})
 
-    def test_a_rooms_own_size_flipped_decides_that_rooms_sides(self):
+    def test_a_rooms_own_size_flipped_wakes_that_rooms_sides_and_moves_no_window(self):
         spec = street(8)
         spec["5"]["doors"]["east"] = "door"
         spec["7"]["doors"]["west"] = "door"
@@ -725,7 +725,8 @@ class TheNewReads(AnEdit):
         self.woken_for_a_reason(base, only, whole)
         door = "mm:5:east|mm:7:west"
         window = lambda run: run.pieces[("side_row", door)]["faces"]["a"]["window"]["at"]
-        self.assertNotEqual(window(base), window(whole), "the door does not move with the room's own size: the map tests nothing")
+        self.assertEqual(window(base), window(whole), "a room's own size moved the window off the middle of its side")
+        self.assertEqual(tool.differing(base, whole), [])
         self.assertEqual(only.records, on_room(whole, "5"))
         self.assertIn("5", only.rooms)
 

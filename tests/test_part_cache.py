@@ -23,7 +23,7 @@ import part_cache  # noqa: E402
 
 from tests import part_cache_support as support  # noqa: E402
 
-COPIED = ("tools/part_cache.py", "tools/test_cache.py", "tools/py_tests.sh", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
+COPIED = ("tools/part_cache.py", "tools/test_cache.py", "tools/py_tests.sh", "tests/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
           "tools/status_store.py", "tools/status_harnesses.py")
 MODULE = """# reads: {reads}
 import os, unittest
@@ -168,16 +168,16 @@ class Modules(Scratch):
         self.assertEqual(self.asked("trees", TEST_RECORD="0"), ["trees"])
         self.assertEqual(self.traced(), 0)
 
-    def test_without_strace_a_pass_on_the_identical_tree_is_not_run_again(self):
+    def test_without_strace_even_an_identical_tree_cannot_prove_a_module(self):
         (self.tmp / "bin/strace").unlink()
         if shutil.which("strace", path=self.env["PATH"]):
             self.skipTest("a strace of the machine stands behind the removed one")
         self.write("tools/preflight.py", "print('test_rooms.py')\nprint('test_trees.py')\nprint('test_both.py')\n")
         self.commit("the tier rule")
         self.assertEqual(self.asked("rooms", "trees"), ["rooms", "trees"])
-        self.assertEqual(self.asked("rooms", "trees"), [])
-        self.assertEqual((self.tmp / "out2/reused.txt").read_text().split(), ["test_rooms.py", "test_trees.py"])
-        self.assertEqual(self.asked("rooms", "trees", "both"), ["both"])
+        self.assertEqual(self.asked("rooms", "trees"), ["rooms", "trees"])
+        self.assertFalse((self.tmp / "out2/reused.txt").exists())
+        self.assertEqual(self.asked("rooms", "trees", "both"), ["both", "rooms", "trees"])
         self.assertEqual(self.asked("rooms", PY_TEST_REUSE="0"), ["rooms"])
         self.write("data/rooms.txt", "changed\n")
         self.assertEqual(self.asked("rooms"), ["rooms"])

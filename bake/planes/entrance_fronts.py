@@ -223,10 +223,8 @@ def outside_none(found=None, hand=None):
     return out
 
 
-def drawn_none(portal, outside):
-    """The reason (mouth_choice.WHY_NONE) nothing of the place stands at the way `portal`, "" where something does: a hand's outside none
-    (`outside`, outside_none()), a drawn gem that is its front (the gem fit kept: `gem` with no piece; GemStand.way_piece())."""
-    if portal.get("piece") == "side":
+def drawn_none(portal, outside, own_gate=False):
+    if portal.get("piece") == "side" or own_gate:
         from bake.planes.mouth_choice import SIDE_WHY
         return SIDE_WHY
     if str(portal.get("space") or "") in outside:
@@ -236,11 +234,8 @@ def drawn_none(portal, outside):
     return ""
 
 
-def drawn_word(key, _edge, portal, doc, outside):
-    """(word, why) of a way into a place that is no cave's mouth (fact wayin.drawn, mouth_choice.drawn_table()): none with drawn_none()'s
-    reason (a sunken ship's model stands under the water all the same); front where the place's own front draws it (its
-    building row in `doc`'s `buildings`, FRONT_PIECES, a legend's home); else model (the entrance piece, a hand's model, the place's icon)."""
-    why = drawn_none(portal, outside)
+def drawn_word(key, _edge, portal, doc, outside, own_gate=False):
+    why = drawn_none(portal, outside, own_gate)
     if why:
         return "none", why
     if key in (doc.get("buildings") or {}) or portal.get("piece") in FRONT_PIECES or portal.get("icon") == "legend_home":

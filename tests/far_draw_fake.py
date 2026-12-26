@@ -27,7 +27,7 @@ class Drawer:
         for step in row.spec["reduces"]:
             one = rng.integers(0, 256, tuple(step["shape"]) + (4,), np.uint8)
             if step["name"].startswith("words"):
-                one[..., :] = np.where(np.array(step["ids"]) >= land_drawn.MATERIAL_ROWS, 0, one)
+                one[..., :] = np.where(np.isin(step["ids"], sorted(land_drawn.MATERIALS)), one, 0)
             pictures.append(one.tobytes())
         return b"".join(pictures)
 

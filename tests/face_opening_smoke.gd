@@ -38,6 +38,7 @@ func run() -> void:
 	if result.error.is_empty():
 		real_ways(result.catalogue)
 		own_ways(result.catalogue, result.overlay)
+		undrawn_way(result.catalogue.layout)
 	end_test(0)
 
 func real_ways(catalogue: MapCatalogue) -> void:
@@ -55,6 +56,16 @@ func real_ways(catalogue: MapCatalogue) -> void:
 	check(east.size() == 1 and is_equal_approx(east[0].x, 0.0), "a way on the east side opens at the common middle: %s" % [east])
 	var raised: Array[Vector3] = MapRoomView.openings_of(catalogue, "60809", 1, "60841")
 	check(raised.is_empty(), "a way of a room that stands higher leaves the wall below it whole: %s" % [raised])
+
+func undrawn_way(layout: MapLayout) -> void:
+	for case: Array in [["37325", "37392", 3, 0, 1.0], ["37325", "101335", 0, 1, -1.0]]:
+		var axis: int = case[3]
+		var rect: Rect2 = layout.rect_of(case[1])
+		var apart: Vector2 = rect.get_center() - layout.rect_of(case[0]).get_center()
+		var expected: float = (apart[axis] * Grid.SIZE + rect.size[axis] * 4.0) * float(case[4])
+		var window: Dictionary = {"at": [4.0, 4.0]}
+		var centre: float = MapRoomView.opening_centre(layout, null, null, case[0], case[1], case[2], window)
+		check(is_equal_approx(centre, expected), "an undrawn window is in its room's units, %s: %s" % [case[1], centre])
 
 func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var step: Dictionary = step_at(catalogue, overlay, "37927", 1)
