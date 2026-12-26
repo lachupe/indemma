@@ -39,6 +39,16 @@ func run() -> void:
 			and (lamp_settings(SkyRule.OPEN, green)["color"] as Color).is_equal_approx(Color.html("#7fd873"))
 			and bool(night_light.get_meta("night_only", false)), "A lamp may have its own colour and burn at night only")
 	night_light.free()
+	var fire: Dictionary = {"prop": "campfire:brazier"}
+	var torch: Dictionary = {"prop": "torch"}
+	check(RoomLamps.from_props([fire]).get("kind") == "campfire", "A room lit by its own hand-placed fire hangs a fire's lamp")
+	check(RoomLamps.from_props([fire, torch]).get("kind") == "wall_torches"
+			and RoomLamps.from_props([torch, fire]).get("kind") == "wall_torches", "Torches along the walls light the room over its fire")
+	check(RoomLamps.from_props([{"prop": "war_drum"}]).is_empty(), "A prop that does not burn gives no lamp")
+	var great: Dictionary = {"kind": "great_fire"}
+	var great_lit: Dictionary = lamp_settings(SkyRule.OPEN, great)
+	check(OverlaySchema.valid_value("lamp", great) and bool(great_lit["whole_place"])
+			and float(great_lit["range"]) > RoomLamps.reach(great_lit["position"]), "A hall's great fire lights past its room, wherever the character is")
 	check(kinds == schema_kinds, "RoomLamps draws every kind the schema allows: %s vs %s" % [kinds, schema_kinds])
 	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not laid.error.is_empty():
@@ -142,7 +152,7 @@ func run() -> void:
 					or now["position"] != was["position"]):
 				problems.append("%s: a roofed room's lamp moved or shortened" % id)
 			var at: Vector3 = now["position"]
-			if float(now["range"]) > RoomLamps.reach(at) + 0.0001 and was.is_empty():
+			if float(now["range"]) > RoomLamps.reach(at) + 0.0001 and was.is_empty() and not bool(RoomLamps.KINDS[kind].get("past_neighbours", false)):
 				problems.append("%s: the lamp reaches a diagonal neighbour's floor" % id)
 	var unhung: Array = said.keys().filter(func(id: String) -> bool: return not id in lamp_rooms)
 	check(unhung.is_empty(), "Every lamp of the layer is a room's: %d of %d unhung %s" % [unhung.size(), said.size(), unhung.slice(0, 5)])
