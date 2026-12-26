@@ -6465,7 +6465,8 @@
     "tests/readings_places_smoke.gd",
     "tools/found_gd/steps/found_tool.gd",
     "bake/cave_shell/masonry.py",
-    "bake/cave_shell/rooms.py"
+    "bake/cave_shell/rooms.py",
+    "bake/props/transform_props.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -8596,7 +8597,7 @@
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
     "bake/ways/way_records.py:hole_box",
     "src/runtime/rooms/room_plinths.gd:open_over",
-    "src/runtime/rooms/room_trees.gd:build_deck"
+    "src/runtime/rooms/tree_deck.gd:stair_holes"
    ],
    "mirrors": [],
    "forbid": [
@@ -19200,7 +19201,7 @@
   },
   {
    "id": "tree.aloft_model",
-   "sees": "a lone room up a tree (none beside it up a tree on its storey nor stacked over or under it, in the world or in its own space such as a perch reached by a way up, outside the areas data/props/aloft_tree.json keeps: Lorien keeps the mallorn) seen from outside and from the room below as one tree model with a platform in its branches, its deck and the side canopy's leaves not drawn; with the figure in the room the model hides and the deck shows. Every room up a tree has one crown writer: its tree model, or else the bake's side canopy (the game draws no crown of its own); the rim of a way up into such a room stands the same model, its platform at the landing, in place of the bare trunk",
+   "sees": "a lone room up a tree (none beside it up a tree on its storey nor stacked over or under it, in the world or in its own space such as a perch reached by a way up, outside the areas data/props/aloft_tree.json keeps: Lorien keeps the mallorn) seen from outside and from the room below as one tree model with a platform in its branches, its deck and the side canopy's leaves not drawn; with the figure in the room the model hides and the deck shows. The deck is the set of the room's area: the Lorien flet deck in the areas data/props/aloft_tree.json keeps, the woodsman deck everywhere else (RoomTrees.build_deck). Every room up a tree has one crown writer: its tree model, or else the bake's side canopy at its sides; the roof over its deck is the crown of the one whole tree it stands in (RoomTrees.build_tree, data/props/deck_tree.json; MAPEDIT.1536); the rim of a way up into such a room stands the same model, its platform at the landing, in place of the bare trunk",
    "stage": "room facts",
    "owner": "bake/room_rules/aloft_tree.py:tree_model",
    "record": "the room facts' `tree_model` and `tree_platform` (rooms.json.gz): the piece data/props/aloft_tree.json `model` names while it has a row in data/props/imported_pieces.json, and its `platform` height from the same file; the rim of a way up reads the far room's two (WayMouth.tree_of)",

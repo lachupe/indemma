@@ -201,6 +201,7 @@ overlay_source_smoke fast
 wave5_ux_smoke fast
 hover_card_smoke fast
 item_stats_smoke fast
+item_notes_smoke fast
 action_rules_smoke fast
 script_run_guard_smoke fast
 action_model_smoke fast
@@ -907,10 +908,12 @@ way_models_walk_smoke map
 plan_foot_smoke fast
 roof_walk_smoke fast
 mallorn_city_smoke fast
+tree_deck_set_smoke fast
 window_place_popup_smoke fast
 pk_switch_smoke fast
 core_fault_recovery_smoke fast own
 embedded_connecting_smoke fast own
 websocket_reconnect_smoke fast
+cave_faces_wait_smoke fast
 rock_held_cut_smoke capture
 hung_ways_smoke map

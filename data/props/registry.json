@@ -5392,6 +5392,36 @@
    "builder": "props",
    "words_fill": false
   },
+  "war_drum": {
+   "decision": "draw",
+   "kind": "war_drum",
+   "builder": "props",
+   "words_fill": false
+  },
+  "war_gong": {
+   "decision": "draw",
+   "kind": "war_gong",
+   "builder": "props",
+   "words_fill": false
+  },
+  "horn_rack": {
+   "decision": "draw",
+   "kind": "horn_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "trophy_rack": {
+   "decision": "draw",
+   "kind": "trophy_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "hide_screen": {
+   "decision": "draw",
+   "kind": "hide_screen",
+   "builder": "props",
+   "words_fill": false
+  },
   "skull_niche": {
    "decision": "draw",
    "kind": "skull_niche",

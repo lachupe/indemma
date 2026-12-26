@@ -236,14 +236,15 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if phases != null: phases.lap(RoomPhases.GROUND)
 	var flet := MallornFrames.flet_of(id) if aloft else {}
 	if not flet.is_empty():
-		MallornFlet.build(self, flet)
-	elif aloft:
-		RoomTrees.build_deck(self)
+		MallornFlet.build(self, flet, TreeDeck.stair_holes(self))
 	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
 	side_steps.assign(across[0])
 	side_facts.face_spans = across[1]
-	if aloft and flet.is_empty() and (tree_model.is_empty() or not RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))):
+	if aloft and flet.is_empty():
+		RoomTrees.build_deck(self, catalogue)
 		RoomTrees.build_tree(self, catalogue)
+		if not tree_model.is_empty():
+			RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))
 	TrunkOutside.build(self, catalogue)
 	for side: int in range(4):
 		climb_sides.append(BakedRooms.on_side(catalogue, id, "climb", side))

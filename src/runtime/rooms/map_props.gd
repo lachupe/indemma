@@ -41,6 +41,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var moved: Dictionary = {}
 	room.set_meta(PropFates.MOVED, moved)
 	items = PropFates.lose(items, fates, "its words name no tree", NamedTrees.names_none.bind(stand.read))
+	if not RoomTrees.trunk_taken(room).is_empty():
+		items = PropFates.lose(items, fates, "the tree the room is up in is drawn whole", RoomTrees.is_the_tree.bind(stand.read))
 	items = PropAmounts.expand(NamedTrees.told(items, stand.read, stand.wooded), key, PropAmounts.cells_of(room, catalogue))
 	room.set_meta(PropFates.ASKED, PropFates.asked_of(exact, items, art_dropped))
 	items = ZoneDressing.kept(catalogue, room.id, items, fates)
@@ -362,6 +364,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			reach_ceiling(holder, room, catalogue, overlay)
 		if tree:
 			stand.stood(holder, spec, slot)
+			if RoomTrees.is_climbed(item, stand.read) and RoomTrees.under_a_deck(room, catalogue):
+				holder.set_meta(RoomTrees.CLIMBED, true)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
 		if stable and kind == "hay":
@@ -456,8 +460,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	holder.set_meta(ANCHOR_META, str(item["anchor"]))
 	if bool(resolved["hung"]):
 		holder.set_meta("hung", true)
-	if str(item["anchor"]) == "wall" and CaveRoomField.of(room) != null:
-		CaveWallArt.onto_rock(holder)
+	PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group, float(item.get("facing", 0.0)))
 	return holder
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:

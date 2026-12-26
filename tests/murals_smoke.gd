@@ -459,6 +459,8 @@ func check_every_room(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictio
 				check(not str(NatureKit.entry_of("mural_" + picture).get("on_rock", "")).is_empty(),
 					"%s (%s): %s on rock has its prepared picture (tools/murals_on_rock.py %s)" % [id, name_of(catalogue, id), picture, picture])
 				var on_rock := decal as Decal
+				check(on_rock.cull_mask == RenderLayers.PAINTED_ROCK_LAYER or CaveRoomField.of(view) == null,
+					"%s (%s): %s on rock colours the rock alone, not what stands before it" % [id, name_of(catalogue, id), picture])
 				var frame: Basis = on_rock.global_basis
 				picture_kept(id, catalogue, Vector2((frame.x * on_rock.size.x).length(), (frame.z * on_rock.size.z).length()), on_rock.texture_albedo, least)
 				check(is_equal_approx(on_rock.albedo_mix, CaveWallArt.MIX * want_strength),
