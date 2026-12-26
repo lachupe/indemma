@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- props_smoke is green: the torch of 9420 hangs at least the way's own gap from its middle.
+- The cause is named (what nb2256 changed: the side, the gap or the torch's place), and the rule holds for every hung lamp of the map.
 
 ## Validation
 
@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence, 26 Dec 2026
+
+props_smoke is red on main 4b0e4589f3 (rented run probe-bugfixing-main-1226-1226-030119-1015497) and on fix/bugfixing-joint-1225g @ 10614854b5 with the same line: 'torch of room 9420 (At a Checkpoint) hangs clear of the way through its side: -2.17 along it, the gap 2.2 either way'. Not yet known whether it was green before nb2256; the gates before that package did not list it.
