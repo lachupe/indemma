@@ -67,3 +67,7 @@ way_beyond_smoke also misses every kit layer (SideKitDraw sets MultiMesh.buffer 
 ## Note 2026-12-26
 
 Look here too: the exits of 123176 and 123174 end flush at lit rock (the built room 123186 stands level beside them, FIX.1892), so an exit is drawn as a wall.
+
+## The user's decision, 2026-12-26
+
+Cave exits that lead outdoors show the real outdoors, at the current time of day and in the current weather. The user: "Cave exits that leave outdoor should show outdoor. Current, day time and current weather". Holds for all 168 underground ways that lead outdoors, also those that carry the dark of the FIX.1756 part or are closed; replaces the lead session's interim "leave the dark". Ways to underground rooms stay dark; deathtraps, undiscovered hidden ways and closed doors stay as they are. Next: analysis per way and a proposal to the lead session, extending the present cave mouth light (MapLighting.open_mouths, sees_outside) and look-out (looks_out, instance_surround) by one rule read from the far room.
