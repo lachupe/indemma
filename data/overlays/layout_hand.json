@@ -2529,6 +2529,10 @@
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"note": "MAPEDIT.878 (the user, 2026-11-16, at the Village Square of Dwaling 17234: \"again, house 1n sealed with walls, though its a model\"): the Bakery 17239 north of the square is drawn as a Shire hobbit house model (the grey thatched round house, the Smial's own pick) but had no house_model of its own, so the side bake laid a ring of kit walls round the model; given the model as its hand house_model (Hobbit_Small_Hole_A, the look now drawn) it counts as a building model (Settlements.building_model(), EdgeTable.building_models(), bake/side_small.py model_rooms()): no wall or course of its own, its ways the model's doors. Undo: drop this line (tools/place_by_hand.py, hand_20261116_dwaling)"
 		},
+		"mume:11947247": {
+			"local": {"at": [413.0, -47.25, 0.0], "evidence": "FEAT.776 escape-passage-2 layout (Musty Room, 7879): its words: \"This is merely an alcove carved out of the main hall, and the light from the fire does not reach you.\". today x 412.5 y -47.5 1x1 storey 0; after x 412.75 y -47.5 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, escape-passage-2-scale)", "origin": "hand", "space": "space:escape-passage-2", "was": [413.0, -47.0, 0.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "FEAT.776 escape-passage-2 layout (Musty Room, 7879); the size its position's evidence gives (tools/place_by_hand.py, escape-passage-2-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:11975354": {
 			"position": {"at": [467.0, -60.0, -1.0], "evidence": "MAPEDIT.75 round 2 (the user, 2026-10-20: \"8349 really bad place, at least one west one south would be great. 8429 - not a miniature, just a room with storey room below. Or instance room, if needed. 8290 may pretty well be placed like north of 8298. 8346 should probably be an instance ... a small hovel with rock in the mountain leading to some shallow path etc. Just 8346 and one room to the south of it.\"): A Pit (95121), the storey straight under Rocky Plains (8429), its way up", "origin": "hand", "was": [467.0, -59.0, -1.0]}
 		},

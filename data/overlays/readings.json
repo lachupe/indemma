@@ -1168,8 +1168,8 @@
 		"mume:11947247": {
 			"suppress": ["chest"],
 			"hand": [
-				{"prop": "chest", "at": [6.0, 6.0], "facing": 225.0, "evidence": "FEAT.776: Musty Room (7879): \"in one corner a large chest lies, aged and open\": the one chest in its corner. Undo: drop this line"},
-				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-6.0, 4.6], "facing": 70.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Musty Room (7879): \"Various worthless items are scattered about\": the worthless items. Undo: drop this line"}
+				{"prop": "chest", "at": [2.0, 2.0], "facing": 225.0, "evidence": "FEAT.776: Musty Room (7879): \"in one corner a large chest lies, aged and open\": the one chest in its corner. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-2.0, 2.3], "facing": 70.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Musty Room (7879): \"Various worthless items are scattered about\": the worthless items. Undo: drop this line"}
 			]
 		},
 		"mume:5169277": {
