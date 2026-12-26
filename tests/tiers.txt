@@ -200,6 +200,7 @@ overlay_source_smoke fast
 wave5_ux_smoke fast
 hover_card_smoke fast
 item_stats_smoke fast
+item_notes_smoke fast
 action_rules_smoke fast
 script_run_guard_smoke fast
 action_model_smoke fast

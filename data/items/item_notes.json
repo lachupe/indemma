@@ -1,0 +1,844 @@
+{
+	"_about": [
+		"Key uses and herb names from the player's reading aids (FEAT.587; facts row items.notes, ADR 0212).",
+		"Keyed as ItemDatabase.item_key() keys items (lower case, no leading article, no trailing punctuation). Each entry holds note and source."
+	],
+	"notes": {
+		"ancient dwarven key": {
+			"note": "opens: circlet/crown",
+			"source": "powwow"
+		},
+		"ancient key": {
+			"note": "opens: LWW Smugglers",
+			"source": "powwow"
+		},
+		"ancient key, wrought from iron": {
+			"note": "opens: GC Rockdoor",
+			"source": "powwow"
+		},
+		"ancient silver key": {
+			"note": "opens: Ost-in-Edhil book",
+			"source": "powwow"
+		},
+		"beautiful key, encrusted with jewels": {
+			"note": "opens: Balrog - grey spider",
+			"source": "powwow"
+		},
+		"bent bone key": {
+			"note": "opens: Crack moria",
+			"source": "powwow"
+		},
+		"big metal key": {
+			"note": "opens: Rohir Tower in Dunland",
+			"source": "powwow"
+		},
+		"big stone key": {
+			"note": "opens: BBT out",
+			"source": "powwow"
+		},
+		"big, heavy stone key": {
+			"note": "opens: BBT out",
+			"source": "powwow"
+		},
+		"black and silver key": {
+			"note": "opens: Old Wight Room",
+			"source": "powwow"
+		},
+		"black bone key": {
+			"note": "opens: Nagrorh chest room",
+			"source": "powwow"
+		},
+		"black key": {
+			"note": "opens: Necro chest or Dunadan Fort",
+			"source": "powwow"
+		},
+		"black stone key": {
+			"note": "opens: panel at Vestibule",
+			"source": "powwow"
+		},
+		"black stone key, apparently to a dwarven lock": {
+			"note": "opens: panel at Vestibule",
+			"source": "powwow"
+		},
+		"blackberries": {
+			"note": "herb: blackberries",
+			"source": "powwow"
+		},
+		"blackberries grow on a bush nearby": {
+			"note": "herb: blackberries",
+			"source": "powwow"
+		},
+		"blood-stained key": {
+			"note": "opens: OOC prison",
+			"source": "powwow"
+		},
+		"bloody key": {
+			"note": "opens: Balrog - mezagor",
+			"source": "powwow"
+		},
+		"blooming water-lily floats on the surface of the water": {
+			"note": "herb: water lily",
+			"source": "powwow"
+		},
+		"blue steel-key": {
+			"note": "opens: Liche in Dunland",
+			"source": "powwow"
+		},
+		"blue steel-key of dwarven make": {
+			"note": "opens: Liche in Dunland",
+			"source": "powwow"
+		},
+		"brass key": {
+			"note": "opens: Bandit Leader Metaldoor",
+			"source": "powwow"
+		},
+		"brass key tinted with green spots": {
+			"note": "opens: Basket Door",
+			"source": "powwow"
+		},
+		"bree town key": {
+			"note": "opens: Bree",
+			"source": "powwow"
+		},
+		"bright steel key": {
+			"note": "opens: grille at Vestibule",
+			"source": "powwow"
+		},
+		"brilliant mithril key": {
+			"note": "opens: Balrog - cabinet",
+			"source": "powwow"
+		},
+		"bronze key, covered with a green patina": {
+			"note": "opens: Wolfgate",
+			"source": "powwow"
+		},
+		"carved wood key": {
+			"note": "opens: Grey Spider Eregion",
+			"source": "powwow"
+		},
+		"castle key": {
+			"note": "opens: Malardil",
+			"source": "powwow"
+		},
+		"chained silver key": {
+			"note": "opens: MA 1st key",
+			"source": "powwow"
+		},
+		"clover": {
+			"note": "herb: clover leaves",
+			"source": "powwow"
+		},
+		"copper key": {
+			"note": "opens: Hobbit Smugglers",
+			"source": "powwow"
+		},
+		"crude key made out of metal": {
+			"note": "opens: ABR Tower",
+			"source": "powwow"
+		},
+		"crude metal key": {
+			"note": "opens: Filthy or ABR Tower",
+			"source": "powwow"
+		},
+		"crudely wrought metal key": {
+			"note": "opens: Filthy",
+			"source": "powwow"
+		},
+		"dark green shrub": {
+			"note": "herb: baneberry shrub",
+			"source": "powwow"
+		},
+		"dark green, foul-smelling shrub grows to about a foot in height": {
+			"note": "herb: baneberry shrub",
+			"source": "powwow"
+		},
+		"darkly stained metal key": {
+			"note": "opens: Guardian NOC",
+			"source": "powwow"
+		},
+		"decayed iron key": {
+			"note": "opens: Bloodwight chest",
+			"source": "powwow"
+		},
+		"dirty key": {
+			"note": "opens: Bandit Leader Trapdoor",
+			"source": "powwow"
+		},
+		"dirty key of stone": {
+			"note": "opens: 2h-axe eregion key",
+			"source": "powwow"
+		},
+		"dirty root, with stringy limbs like a man, lies here": {
+			"note": "herb: ginseng root",
+			"source": "powwow"
+		},
+		"dirty stone key": {
+			"note": "opens: 2h-axe eregion key",
+			"source": "powwow"
+		},
+		"dried mauve petals can be found here": {
+			"note": "herb: mauve petals",
+			"source": "powwow"
+		},
+		"ebony key": {
+			"note": "opens: Unknown1",
+			"source": "powwow"
+		},
+		"eerie black key made of bone": {
+			"note": "opens: Nagrorh chest room",
+			"source": "powwow"
+		},
+		"engraved stone key": {
+			"note": "opens: Overseer",
+			"source": "powwow"
+		},
+		"evergreen shrub": {
+			"note": "herb: sage",
+			"source": "powwow"
+		},
+		"few long dark green leaves lie on the ground": {
+			"note": "herb: athelas leaves",
+			"source": "powwow"
+		},
+		"flowering plant": {
+			"note": "herb: ginseng",
+			"source": "powwow"
+		},
+		"flowering plant grows here, its fern-like foliage dancing in the breeze": {
+			"note": "herb: valerian",
+			"source": "powwow"
+		},
+		"flowering plant with fern-like foliage": {
+			"note": "herb: valerian",
+			"source": "powwow"
+		},
+		"flowering plants with fern-like foliage": {
+			"note": "herb: valerian",
+			"source": "powwow"
+		},
+		"foot long silver rod": {
+			"note": "opens: Weathertop",
+			"source": "powwow"
+		},
+		"fornost gate key": {
+			"note": "opens: Fornost",
+			"source": "powwow"
+		},
+		"foul-smelling root": {
+			"note": "herb: valerian root",
+			"source": "powwow"
+		},
+		"fragile flowers": {
+			"note": "herb: honeysuckle flowers",
+			"source": "powwow"
+		},
+		"fragile stone key": {
+			"note": "opens: Unqalome rat key",
+			"source": "powwow"
+		},
+		"fragile-looking stone key": {
+			"note": "opens: Unqalome rat key",
+			"source": "powwow"
+		},
+		"glass key": {
+			"note": "opens: Death Knight",
+			"source": "powwow"
+		},
+		"glassy key with an ebony handle": {
+			"note": "opens: Death Knight",
+			"source": "powwow"
+		},
+		"granite key inlaid with wood": {
+			"note": "opens: Woodhall chest",
+			"source": "powwow"
+		},
+		"great bone key": {
+			"note": "opens: Balrog - underwater",
+			"source": "powwow"
+		},
+		"great key, carved from bone": {
+			"note": "opens: Balrog - underwater",
+			"source": "powwow"
+		},
+		"green iron key": {
+			"note": "opens: Troll Prison near NOC",
+			"source": "powwow"
+		},
+		"green key": {
+			"note": "opens: Woodhall - Halldoor",
+			"source": "powwow"
+		},
+		"grey petals": {
+			"note": "herb: figwort petals",
+			"source": "powwow"
+		},
+		"grey-green leaves": {
+			"note": "herb: sage leaves",
+			"source": "powwow"
+		},
+		"half broken rusted key": {
+			"note": "opens: Old Wight Out",
+			"source": "powwow"
+		},
+		"handful of grey-green leaves have been left here": {
+			"note": "herb: sage leaves",
+			"source": "powwow"
+		},
+		"handful of tiny flowers lies here": {
+			"note": "herb: honeysuckle flowers",
+			"source": "powwow"
+		},
+		"hard, round, black berries": {
+			"note": "herb: juniper berries",
+			"source": "powwow"
+		},
+		"hard, round, blue-black berries": {
+			"note": "herb: juniper berries",
+			"source": "powwow"
+		},
+		"heavy iron key": {
+			"note": "opens: Heavy metal moria",
+			"source": "powwow"
+		},
+		"heavy iron key with a large handle": {
+			"note": "opens: Malardil",
+			"source": "powwow"
+		},
+		"heavy steel key": {
+			"note": "opens: OOC entrance",
+			"source": "powwow"
+		},
+		"hemlock": {
+			"note": "herb: hemlock",
+			"source": "powwow"
+		},
+		"hemlock plant": {
+			"note": "herb: hemlock",
+			"source": "powwow"
+		},
+		"huge iron key": {
+			"note": "opens: Shaghosh's key - Steeldoor",
+			"source": "powwow"
+		},
+		"icy key": {
+			"note": "opens: Balrog's loot",
+			"source": "powwow"
+		},
+		"intricate steel key": {
+			"note": "opens: Umuk chest",
+			"source": "powwow"
+		},
+		"iron key": {
+			"note": "opens: Tower west of warrens or grid key Unqalome",
+			"source": "powwow"
+		},
+		"iron key has": {
+			"note": "opens: Overseer chest",
+			"source": "powwow"
+		},
+		"iron key lies on the ground, flaked with orange rust": {
+			"note": "opens: Orc caves southern Eregion - metaldoor",
+			"source": "powwow"
+		},
+		"iron key with a green surface": {
+			"note": "opens: Troll Prison near NOC",
+			"source": "powwow"
+		},
+		"iron key, strangely wrought": {
+			"note": "opens: Bloodwight",
+			"source": "powwow"
+		},
+		"jewel-encrusted key": {
+			"note": "opens: Balrog - grey spider",
+			"source": "powwow"
+		},
+		"key attached to a vine-rope": {
+			"note": "opens: Ingrove",
+			"source": "powwow"
+		},
+		"key made of a light metal": {
+			"note": "opens: Theddin Mines oakendoor",
+			"source": "powwow"
+		},
+		"key made of iron": {
+			"note": "opens: Icedoor zone - Vaultdoor",
+			"source": "powwow"
+		},
+		"key shaped as a skull": {
+			"note": "opens: Strange Black Helmet",
+			"source": "powwow"
+		},
+		"key tied to a piece of rope lies here": {
+			"note": "opens: Ingrove",
+			"source": "powwow"
+		},
+		"key to tharbad's gates": {
+			"note": "opens: Tharbad",
+			"source": "powwow"
+		},
+		"key, made of perhaps tarnished silver": {
+			"note": "opens: Ghostly Captain",
+			"source": "powwow"
+		},
+		"key, shining like a star": {
+			"note": "opens: Muranog's key",
+			"source": "powwow"
+		},
+		"large flint key": {
+			"note": "opens: Irondoor under Aisle in Moria",
+			"source": "powwow"
+		},
+		"large iron key": {
+			"note": "opens: Shaghosh's key - Steeldoor",
+			"source": "powwow"
+		},
+		"large key": {
+			"note": "opens: Old Wight or Bree",
+			"source": "powwow"
+		},
+		"large key of black iron": {
+			"note": "opens: Heavy metal moria",
+			"source": "powwow"
+		},
+		"large shrub grows here, filling the air with a heavy scent": {
+			"note": "herb: honeysuckle",
+			"source": "powwow"
+		},
+		"large steel key": {
+			"note": "opens: Old Wight",
+			"source": "powwow"
+		},
+		"large thorny branched shrub": {
+			"note": "herb: blackberry shrub",
+			"source": "powwow"
+		},
+		"large, precious-looking key": {
+			"note": "opens: Fornost",
+			"source": "powwow"
+		},
+		"long, slender green leaves": {
+			"note": "herb: athelas leaves",
+			"source": "powwow"
+		},
+		"low, many-branched shrub covers the ground here": {
+			"note": "herb: thyme",
+			"source": "powwow"
+		},
+		"man-like root": {
+			"note": "herb: ginseng root",
+			"source": "powwow"
+		},
+		"many-branched shrub": {
+			"note": "herb: thyme",
+			"source": "powwow"
+		},
+		"metal and stone key": {
+			"note": "opens: Woodhall",
+			"source": "powwow"
+		},
+		"metal key": {
+			"note": "opens: Necromancer or Chief of Tharbad",
+			"source": "powwow"
+		},
+		"metal key covered with some green slime": {
+			"note": "opens: Shaghosh irondoor",
+			"source": "powwow"
+		},
+		"metal key, stained brown by drained blood": {
+			"note": "opens: OOC prison",
+			"source": "powwow"
+		},
+		"mithril key": {
+			"note": "opens: Balrog - cabinet",
+			"source": "powwow"
+		},
+		"narrow leaves": {
+			"note": "herb: tarragon leaves",
+			"source": "powwow"
+		},
+		"needlelike leaves": {
+			"note": "herb: rosemary leaves",
+			"source": "powwow"
+		},
+		"old bronze key": {
+			"note": "opens: Wolfgate",
+			"source": "powwow"
+		},
+		"old dwarven key made of stone": {
+			"note": "opens: Armoury",
+			"source": "powwow"
+		},
+		"old iron key": {
+			"note": "opens: GC Rockdoor",
+			"source": "powwow"
+		},
+		"old key": {
+			"note": "opens: Wightlord chest",
+			"source": "powwow"
+		},
+		"old looking key": {
+			"note": "opens: LWW Smugglers",
+			"source": "powwow"
+		},
+		"old looking key made of metal and stone": {
+			"note": "opens: Woodhall",
+			"source": "powwow"
+		},
+		"old metallic key": {
+			"note": "opens: Theddin Mines chest",
+			"source": "powwow"
+		},
+		"old ornate key": {
+			"note": "opens: Eregion - vellum scroll place",
+			"source": "powwow"
+		},
+		"old, rust covered metallic key": {
+			"note": "opens: Theddin Mines chest",
+			"source": "powwow"
+		},
+		"orange-red blossoms grow amid grey-green foliage": {
+			"note": "herb: poppy flowers",
+			"source": "powwow"
+		},
+		"orange-red flowers": {
+			"note": "herb: poppy flowers",
+			"source": "powwow"
+		},
+		"pale-green, crushed leaves": {
+			"note": "herb: marjoram leaves",
+			"source": "powwow"
+		},
+		"pinch of aromatic, pale-green crushed leaves lies here": {
+			"note": "herb: marjoram leaves",
+			"source": "powwow"
+		},
+		"plain metal key, covered with dark stains": {
+			"note": "opens: Guardian NOC",
+			"source": "powwow"
+		},
+		"polished copper key": {
+			"note": "opens: Dark Tower",
+			"source": "powwow"
+		},
+		"rather heavy-looking steel key": {
+			"note": "opens: OOC entrance",
+			"source": "powwow"
+		},
+		"rigid metal key": {
+			"note": "opens: Ruin near GH - trapdoor",
+			"source": "powwow"
+		},
+		"rusted iron key": {
+			"note": "opens: Orc caves southern Eregion - metaldoor",
+			"source": "powwow"
+		},
+		"rusted key": {
+			"note": "opens: Old Wight Out or Ruin west of Warrens",
+			"source": "powwow"
+		},
+		"scented crushed leaves": {
+			"note": "herb: thyme leaves",
+			"source": "powwow"
+		},
+		"several grey-green, fragrant leaves are on the ground": {
+			"note": "herb: rosemary leaves",
+			"source": "powwow"
+		},
+		"shining key": {
+			"note": "opens: Muranog's key",
+			"source": "powwow"
+		},
+		"shiny ebony key": {
+			"note": "opens: Unknown1",
+			"source": "powwow"
+		},
+		"short evergreen plant, with slightly bluish needles, grows here": {
+			"note": "herb: juniper",
+			"source": "powwow"
+		},
+		"silver key, tarnished with age": {
+			"note": "opens: silver crown chest",
+			"source": "powwow"
+		},
+		"silver rod, marked with glyphs": {
+			"note": "opens: Weathertop",
+			"source": "powwow"
+		},
+		"silvery key": {
+			"note": "opens: Ghostly Captain",
+			"source": "powwow"
+		},
+		"simple metal key": {
+			"note": "opens: Theddin Mines oakendoor",
+			"source": "powwow"
+		},
+		"skull key": {
+			"note": "opens: Strange Black Helmet",
+			"source": "powwow"
+		},
+		"slender flowering plant": {
+			"note": "herb: milkweed",
+			"source": "powwow"
+		},
+		"slender key almost escapes your notice": {
+			"note": "opens: Balrog's loot",
+			"source": "powwow"
+		},
+		"slender plant grows here, a single cluster of flowers atop its narrow stem": {
+			"note": "herb: ginseng",
+			"source": "powwow"
+		},
+		"slender plant grows here, with clusters of tiny pink flowers atop its stem": {
+			"note": "herb: milkweed",
+			"source": "powwow"
+		},
+		"slightly bent bone key": {
+			"note": "opens: Crack moria",
+			"source": "powwow"
+		},
+		"slightly bent iron key": {
+			"note": "opens: Jade Bracelet in Moria",
+			"source": "powwow"
+		},
+		"slimy iron key": {
+			"note": "opens: Icedoor zone - Vaultdoor",
+			"source": "powwow"
+		},
+		"slimy metal key": {
+			"note": "opens: Shaghosh irondoor",
+			"source": "powwow"
+		},
+		"small brass key": {
+			"note": "opens: ABR tower e of thorns/hedge",
+			"source": "powwow"
+		},
+		"small copper key": {
+			"note": "opens: Unqalome entrance",
+			"source": "powwow"
+		},
+		"small copper key, covered with blood": {
+			"note": "opens: Balrog - mezagor",
+			"source": "powwow"
+		},
+		"small evergreen plant grows here, its woody stems reaching two feet": {
+			"note": "herb: tarragon",
+			"source": "powwow"
+		},
+		"small iron key": {
+			"note": "opens: Overseer chest or Illusionist",
+			"source": "powwow"
+		},
+		"small key carved from ebony": {
+			"note": "opens: Necromancer chest",
+			"source": "powwow"
+		},
+		"small key covered with dirt": {
+			"note": "opens: Eregion - vellum scroll place",
+			"source": "powwow"
+		},
+		"small key made of bronze": {
+			"note": "opens: Outcast",
+			"source": "powwow"
+		},
+		"small key made of silver": {
+			"note": "opens: MA 2nd key",
+			"source": "powwow"
+		},
+		"small patch of clover grows here": {
+			"note": "herb: clover",
+			"source": "powwow"
+		},
+		"small pile of crushed leaves gives off a pleasant scent": {
+			"note": "herb: thyme leaves",
+			"source": "powwow"
+		},
+		"small pile of narrow, fragrant leaves has been left here": {
+			"note": "herb: tarragon leaves",
+			"source": "powwow"
+		},
+		"small plant grows here, with long, pointed leaves and flowers at its top": {
+			"note": "herb: athelas",
+			"source": "powwow"
+		},
+		"small plant, with long leaves": {
+			"note": "herb: athelas",
+			"source": "powwow"
+		},
+		"small plants, with long leaves": {
+			"note": "herb: athelas",
+			"source": "powwow"
+		},
+		"small rusted ironkey": {
+			"note": "opens: Ruin near tower west of Warrens",
+			"source": "powwow"
+		},
+		"small silver key": {
+			"note": "opens: MA 2nd key or Sage's chest",
+			"source": "powwow"
+		},
+		"small silver key is glittering in the dirt": {
+			"note": "opens: Sage's chest",
+			"source": "powwow"
+		},
+		"small silver key with a fine silver chain": {
+			"note": "opens: MA 1st key",
+			"source": "powwow"
+		},
+		"small steel key": {
+			"note": "opens: Unqalome zone fungus",
+			"source": "powwow"
+		},
+		"small stone key": {
+			"note": "opens: Bulag's key",
+			"source": "powwow"
+		},
+		"small twisted root": {
+			"note": "opens: Bill Ferny's key",
+			"source": "powwow"
+		},
+		"square stone key": {
+			"note": "opens: Amon Othar in BM",
+			"source": "powwow"
+		},
+		"steel key with a complex set of notches": {
+			"note": "opens: Umuk chest",
+			"source": "powwow"
+		},
+		"sticky mass of plant matter": {
+			"note": "herb: milkweed stem",
+			"source": "powwow"
+		},
+		"sticky mass of stems, leaves and sap": {
+			"note": "herb: milkweed stem",
+			"source": "powwow"
+		},
+		"sticky masses of stems, leaves and sap": {
+			"note": "herb: milkweed stem",
+			"source": "powwow"
+		},
+		"stone key": {
+			"note": "opens: Armoury",
+			"source": "powwow"
+		},
+		"stone key with some strange runes": {
+			"note": "opens: Overseer",
+			"source": "powwow"
+		},
+		"stone key with square ends": {
+			"note": "opens: Amon Othar in BM",
+			"source": "powwow"
+		},
+		"stone key, inlaid with wood": {
+			"note": "opens: Woodhall chest",
+			"source": "powwow"
+		},
+		"sweet-smelling dried mauve petals": {
+			"note": "herb: mauve petals",
+			"source": "powwow"
+		},
+		"sweetly-smelling shrub": {
+			"note": "herb: honeysuckle",
+			"source": "powwow"
+		},
+		"tall plant grows here, with grey-green leaves and grey flowers": {
+			"note": "herb: figwort",
+			"source": "powwow"
+		},
+		"tall plant with a perfectly smooth stem gracefully marks the landscape": {
+			"note": "herb: hemlock",
+			"source": "powwow"
+		},
+		"tall, grey-green plant": {
+			"note": "herb: figwort",
+			"source": "powwow"
+		},
+		"tarnished metal key": {
+			"note": "opens: Vale Tower",
+			"source": "powwow"
+		},
+		"tarnished silver key": {
+			"note": "opens: silver crown chest",
+			"source": "powwow"
+		},
+		"tharbad gate key": {
+			"note": "opens: Tharbad",
+			"source": "powwow"
+		},
+		"thin, hairy plant": {
+			"note": "herb: marjoram",
+			"source": "powwow"
+		},
+		"thin, hairy plant, with small, oval leaves, grows here": {
+			"note": "herb: marjoram",
+			"source": "powwow"
+		},
+		"tinted brass key": {
+			"note": "opens: Basket Door",
+			"source": "powwow"
+		},
+		"tiny bronze key": {
+			"note": "opens: Outcast",
+			"source": "powwow"
+		},
+		"tiny stone key": {
+			"note": "opens: Prison at Necro",
+			"source": "powwow"
+		},
+		"twisted iron key": {
+			"note": "opens: Bloodwight",
+			"source": "powwow"
+		},
+		"untarnished steel key": {
+			"note": "opens: grille at Vestibule",
+			"source": "powwow"
+		},
+		"very battered iron key": {
+			"note": "opens: Bloodwight chest",
+			"source": "powwow"
+		},
+		"very rusty key": {
+			"note": "opens: Nobleman east of Tharbad",
+			"source": "powwow"
+		},
+		"waist-high evergreen shrub grows here, with thick, reaching branches": {
+			"note": "herb: sage",
+			"source": "powwow"
+		},
+		"water lilies": {
+			"note": "herb: water lily",
+			"source": "powwow"
+		},
+		"water lily": {
+			"note": "herb: water lily",
+			"source": "powwow"
+		},
+		"white petals": {
+			"note": "herb: water lily petals or Foxglove petals",
+			"source": "powwow"
+		},
+		"white, egg-shaped berries": {
+			"note": "herb: baneberries",
+			"source": "powwow"
+		},
+		"white, egg-shaped berries lie here": {
+			"note": "herb: baneberries",
+			"source": "powwow"
+		},
+		"wooden key": {
+			"note": "opens: Tree village on RTT",
+			"source": "powwow"
+		},
+		"woody evergreen plant grows here, with many stems reaching upward": {
+			"note": "herb: rosemary",
+			"source": "powwow"
+		},
+		"woody, many-stemmed plant": {
+			"note": "herb: rosemary",
+			"source": "powwow"
+		},
+		"woody, stemmed plant": {
+			"note": "herb: tarragon",
+			"source": "powwow"
+		}
+	}
+}
