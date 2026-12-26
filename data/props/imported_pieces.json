@@ -16387,6 +16387,61 @@
 			"kit": "havens-landmarks-1226",
 			"item": 3,
 			"what": "draped alchemical laboratory bench with glass flasks and stacked timber wine rack for A Cluttered Observatory (1704)"
+		},
+		"forlond_white_ship_mainmast": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/white-ship-mainmast.glb",
+			"width": 2.68,
+			"depth": 8.36,
+			"height": 9.8,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 1,
+			"what": "white-timber mainmast, silvery shrouds, braced main yard, furled white mainsail, and masthead crystal lamp on the White Ship midships (1708)"
+		},
+		"forlond_white_ship_mizzen": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/white-ship-mizzen.glb",
+			"width": 2.2,
+			"depth": 4.6728,
+			"height": 7.6,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 2,
+			"what": "white-timber mizzenmast with raked lateen yard, furled loose-footed sail, and silvery stays on the White Ship aftdeck (1840)"
+		},
+		"forlond_white_ship_helm": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/forlond_details/white-ship-helm.glb",
+			"width": 4.13,
+			"depth": 1.345,
+			"height": 1.65,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 3,
+			"what": "carved elven helm wheel, rudder housing, stern taffrail, and aft lantern posts on the White Ship aftdeck (1840)"
+		},
+		"forlond_white_ship_foremast": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/white-ship-foremast.glb",
+			"width": 2.52,
+			"depth": 6.24,
+			"height": 8.4,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 4,
+			"what": "white-timber foremast with twin furled foresails, silvery stays, anchor bitt, and coiled adamantine chain on the White Ship foredeck (1841)"
+		},
+		"forlond_white_ship_prow": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/white-ship-prow.glb",
+			"width": 4.6092,
+			"depth": 4.4152,
+			"height": 4.6036,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 5,
+			"what": "snow-white curving swan-neck prow with burnished gold beak, golden-sapphire eyes, and breast-rope bollards on the White Ship foredeck (1841)"
 		}
 	}
 }

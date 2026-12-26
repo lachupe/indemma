@@ -1377,17 +1377,30 @@
 		},
 		"mume:6007578": {
 			"curated": true,
-			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Upon the White Ship (the Grey Havens) (1708), \"the great mainmast of white timber\"; midships, the Aftdeck north and the Foredeck south of it in one line across the pier's end (the user, 2026-10-08: \"the ship is docked in different direction\")",
+			"suppress": ["banner"],
+			"hand": [
+				{"prop": "boat", "pieces": ["forlond_white_ship_mainmast"], "anchor": "floor", "at": [-3.4, 0.0], "facing": 0.0, "height": 9.8, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N1, 1708 Upon the White Ship, 2026-12-26): \"The great mainmast of white timber dominates the centre of the vessel, secured to the sides of the ship by shrouds of silvery rope... square rigged mainsail of white canvas... lamp which casts a pale brilliance\""}
+			],
+			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Upon the White Ship (the Grey Havens) (1708), \"the great mainmast of white timber\"; midships, the Aftdeck north and the Foredeck south of it in one line across the pier's end (the user, 2026-10-08: \"the ship is docked in different direction\"). FEAT.633 (Forlond N1, 2026-12-26): rig mainmast, yards, furled white mainsail, silvery shrouds, and masthead lamp clear of N-S deck run and east gangway; suppress stray banner.",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["west"]}
 		},
 		"mume:1331448": {
 			"curated": true,
-			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): The Aftdeck (the Grey Havens) (1840), a deck of the White Ship by its name",
+			"hand": [
+				{"prop": "boat", "pieces": ["forlond_white_ship_mizzen"], "anchor": "floor", "at": [-3.0, 1.4], "facing": 180.0, "height": 7.6, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N1, 1840 The Aftdeck, 2026-12-26): \"the aftdeck provides sail by means of a lateen rig attached to the mizzenmast. Lanyards of silvery twine attach to the bottom of the loose-footed mizzen\""},
+				{"prop": "wall_relief", "pieces": ["forlond_white_ship_helm"], "anchor": "floor", "at": [0.0, 5.4], "facing": 180.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N1, 1840 The Aftdeck, 2026-12-26): \"At the stern stands the elf at the helm, holding the elegantly carved wheel which turns the black rudder below. To port and starboard are lamps\""}
+			],
+			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): The Aftdeck (the Grey Havens) (1840), a deck of the White Ship by its name. FEAT.633 (Forlond N1, 2026-12-26): rig lateen mizzenmast and stern helm wheel clear of south exit and NE down stairwell.",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["west", "north", "east"]}
 		},
 		"mume:12373955": {
 			"curated": true,
-			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): The Foredeck (the Grey Havens) (1841), a deck of the White Ship by its name",
+			"suppress": ["statue"],
+			"hand": [
+				{"prop": "boat", "pieces": ["forlond_white_ship_foremast"], "anchor": "floor", "at": [-3.4, 0.2], "facing": 0.0, "height": 8.4, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N1, 1841 The Foredeck, 2026-12-26): \"Centred upon the forward deck is the large foremast, overshadowed only by the mainmast. Square rigged, the yards hold the two curved foresails... large adamantine chain\""},
+				{"prop": "wall_relief", "pieces": ["forlond_white_ship_prow"], "anchor": "floor", "at": [0.0, -5.2], "facing": 0.0, "height": 4.6036, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N1, 1841 The Foredeck, 2026-12-26): \"the prow, carved in the curving shape of a swan's neck of snowiest white. Its beak shines in the light like burnished gold, and its eyes are golden sapphires with pupils of jet\""}
+			],
+			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): The Foredeck (the Grey Havens) (1841), a deck of the White Ship by its name. FEAT.633 (Forlond N1, 2026-12-26): rig foremast with twin furled foresails and adamantine chain plus snow-white swan-neck prow clear of north entry; suppress generic statue.",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["east", "south", "west"]}
 		},
 		"mm:1814": {

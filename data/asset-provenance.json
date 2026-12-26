@@ -37023,6 +37023,23 @@
 			"notes": [
 				"Watertight single-material vertex-coloured GLBs with TEXCOORD_0 UVs built deterministically with tools/house_lab/havens_landmarks.py for Harlond landmarks."
 			]
+		},
+		{
+			"id": "forlond-details-1226",
+			"name": "Forlond White Ship rigging, Crystal Chamber fixtures, and town landmarks",
+			"author": "modelled by the project with tools/house_lab/forlond_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/forlond_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/forlond_details.py for Forlond batches N1-N3."
+			]
 		}
 	],
 	"_staged": {
