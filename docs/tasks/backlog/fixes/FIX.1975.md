@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-27
+
+Seen in FIX.1949's pictures (seen-1949/sheet.png, out1627). RoomWindows does not know the kit's window pieces; WallKits.window_share now owns that lookup. About 22 rooms, not counted.
