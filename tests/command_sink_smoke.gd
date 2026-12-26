@@ -23,7 +23,29 @@ func fresh(remote_echo: bool = true) -> void:
 		func(text: String) -> void: events.append("navigator:" + text)]
 	sink.on_unechoed = func(said: String) -> void: events.append("unechoed:" + said)
 
+func boundaries() -> void:
+	fresh()
+	var reads := QuietRead.new()
+	reads.playing = true
+	reads.quiet = 1
+	reads.may_send = func() -> bool: return true
+	reads.send_package = link.send_package
+	for text: String in ["a\rb", "a\nb", "a\r\nb"]:
+		check(not sink.send_login(text, false) and not sink.send_typed_login(text), "reject multiline credentials")
+		check(reads.ask(text) == QuietRead.Way.NONE, "reject multiline quiet reads")
+	check(events.is_empty() and link.sent.is_empty() and link.packages.is_empty(), "invalid commands never reach observers or transport")
+	check(reads.ask("look") == QuietRead.Way.QUIET, "a valid read still goes")
+	reads.free()
+	var manual: Array[String] = []
+	sink.player_sent = func(text: String) -> void: manual.append(text)
+	sink.send_auto_by("outer", "test", func() -> bool:
+		sink.send_auto("inner", "test")
+		return sink.send("outer"))
+	sink.send("manual")
+	check(manual == ["manual"] and link.sent == ["inner", "outer", "manual"], "nested automatic commands preserve their caller")
+
 func run() -> void:
+	boundaries()
 	fresh()
 	link.attached = false
 	check(not sink.send("x") and link.sent.is_empty(), "not open: nothing sent")
