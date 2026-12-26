@@ -411,6 +411,7 @@ func check_ground_beside_socket() -> void:
 					continue
 				if absf(norms[start].z) > 0.5 and middle.x > side - 2.0 * step and middle.x < side:
 					wedges += 1
+					print("WEDGE ", verts[start], verts[start + 1], verts[start + 2], norms[start])
 				elif absf(norms[start].x) > 0.5 and is_equal_approx(middle.x, side - step):
 					faces += 1
 			var said: String = "land %s, turned %s" % [low, turned]
