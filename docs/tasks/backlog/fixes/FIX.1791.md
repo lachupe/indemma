@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from FIX.1778 (storage/topics/bugfixing-1224b/1778-findings.md, review-independent-1778.md): 116602 S and 116613 N stay open 4.4 wide from -4.6 to 0 under the one-way exit doors of the room above; the mirror fault on the higher side at 37887 W, 120176 E and W, 120177 N; 15 sides above ground of the same look, listed in the findings. None seen in the game yet. Look also at the two squashed pieces 96002 S (0.77) and rest:east/37325#0 (0.83) after the bake.
+
+## Decisions and evidence
+
+2026-12-26, also printed as known open by FIX.1778's T12: 37206 S, 37372 N, 60838 N, 9300 E (sunk sides), 38541 S. Above ground: 60230 W, 60233 E, 60832 N, 102808 S, 102817 E, 102819 N, 117080 N, 117092 N, 117611 N, 117617 W, 117618 W, 117690 N and E, 117716 S, 117725 E, 117726 E. None checked in the game.
