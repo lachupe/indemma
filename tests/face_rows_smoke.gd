@@ -59,9 +59,9 @@ func run() -> void:
 	end_test(0)
 
 func walled_drop_has_one_face(map: MapCatalogue, window: MapWindow) -> void:
-	var view: MapRoomView = window.ladder.build_now("38534", map.layout.frame_of("38534"))
-	var faces: Array = RoomGroundFrame.ground_pieces(view, 3).filter(func(node: Node) -> bool: return str(node.name).begins_with("Face"))
-	check(view.side_steps.size() > 3 and bool(view.side_steps[3].get("face", false)), "the sunk room's south side steps up to the land")
+	var view: MapRoomView = window.ladder.build_now("34372", map.layout.frame_of("34372"))
+	var faces: Array = RoomGroundFrame.ground_pieces(view, 2).filter(func(node: Node) -> bool: return str(node.name).begins_with("Face"))
+	check(view.side_steps.size() > 2 and bool(view.side_steps[2].get("face", false)), "the room's east side steps down to the sunk room")
 	check(faces.is_empty(), "the bake's wall holds that drop alone, no second face stands before it: %s" % [faces])
 	window.retire(view)
 
