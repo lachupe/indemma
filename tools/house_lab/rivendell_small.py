@@ -36,17 +36,8 @@ def srgb_hex(code: str) -> np.ndarray:
 
 
 def input_fingerprint() -> str:
-    h = hashlib.sha256()
-    h.update(b"rivendell-small-v1\n")
-    for rel in (
-        "data/house_kit/elven_looks.json",
-        "data/house_kit/elven_roofs.json",
-        "data/house_kit/materials.json",
-        "data/vocab/ground_colours.json",
-    ):
-        h.update(rel.encode("utf-8"))
-        h.update((ROOT / rel).read_bytes())
-    return h.hexdigest()
+    source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(b"rivendell-small-v2\n" + source).hexdigest()
 
 
 class MeshBuilder:

@@ -252,19 +252,22 @@ class MeshBuilder:
             self.add_fan([np.array([x0, y_eave, z0]), np.array([xm, y_ridge, z0]), np.array([x1, y_eave, z0])], wall_col)
             self.add_fan([np.array([x1, y_eave, z1]), np.array([xm, y_ridge, z1]), np.array([x0, y_eave, z1])], wall_col)
         if spire:
-            xm = 0.5 * (x0 + x1)
-            zm = 0.5 * (z0 + z1)
-            sr = min(w, d) * 0.14
-            sh = (y_ridge - y_eave) * 0.85
-            tip = np.array([xm, y_ridge + sh, zm])
-            c0 = np.array([xm - sr, y_ridge - 0.02, zm - sr])
-            c1 = np.array([xm + sr, y_ridge - 0.02, zm - sr])
-            c2 = np.array([xm + sr, y_ridge - 0.02, zm + sr])
-            c3 = np.array([xm - sr, y_ridge - 0.02, zm + sr])
-            self.add_fan([c1, c0, tip], roof_col * 1.08)
-            self.add_fan([c2, c1, tip], roof_col * 1.08)
-            self.add_fan([c3, c2, tip], roof_col * 1.08)
-            self.add_fan([c0, c3, tip], roof_col * 1.08)
+            self.add_spire(x0, y_eave, y_ridge, z0, x1, z1, roof_col)
+
+    def add_spire(self, x0: float, y_eave: float, y_ridge: float, z0: float, x1: float, z1: float, roof_col: np.ndarray) -> None:
+        xm = 0.5 * (x0 + x1)
+        zm = 0.5 * (z0 + z1)
+        sr = min(x1 - x0, z1 - z0) * 0.14
+        sh = (y_ridge - y_eave) * 0.85
+        tip = np.array([xm, y_ridge + sh, zm])
+        c0 = np.array([xm - sr, y_ridge - 0.02, zm - sr])
+        c1 = np.array([xm + sr, y_ridge - 0.02, zm - sr])
+        c2 = np.array([xm + sr, y_ridge - 0.02, zm + sr])
+        c3 = np.array([xm - sr, y_ridge - 0.02, zm + sr])
+        self.add_fan([c1, c0, tip], roof_col * 1.08)
+        self.add_fan([c2, c1, tip], roof_col * 1.08)
+        self.add_fan([c3, c2, tip], roof_col * 1.08)
+        self.add_fan([c0, c3, tip], roof_col * 1.08)
 
     def tri_count(self) -> int:
         return len(self.indices) // 3
@@ -498,19 +501,29 @@ def add_harbour_wall(builder: MeshBuilder, data: dict) -> None:
         builder.add_box(gate, 0.0, -edge - 0.08, gate + 0.25, h2 + 0.22, -edge + t * 1.6, WALL_WHITE, ROOF_SLATES[0])
 
 
+def hall_parts(b: dict, data: dict) -> tuple:
+    x0, z0 = town_to_bed(data, b["x0"], b["z0"])
+    x1, z1 = town_to_bed(data, b["x1"], b["z1"])
+    by = ground_height(data, 0.5 * (x0 + x1), 0.5 * (z0 + z1))
+    v = anchor_val(b["id"])
+    shade = 0.93 + 0.12 * v
+    wcol = np.clip(b["wall_col"] * shade, 0.0, 1.0)
+    rcol = np.clip(ROOF_SLATES[int(v * len(ROOF_SLATES)) % len(ROOF_SLATES)] * shade, 0.0, 1.0)
+    h_eave = max(0.32, b["wall_top"] * data["scale"] * STEEP * 1.65)
+    h_ridge = h_eave + max(0.28, min(x1 - x0, z1 - z0) * 0.72)
+    return x0, z0, x1, z1, by, by + h_eave, by + h_ridge, wcol, rcol, v > 0.62
+
+
 def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
-    scale = data["scale"]
     if lod == 2:
         bins: dict[tuple[int, int], list[dict]] = {}
         for b in data["buildings"]:
-            x0, z0 = town_to_bed(data, b["x0"], b["z0"])
-            x1, z1 = town_to_bed(data, b["x1"], b["z1"])
+            x0, z0, x1, z1, by, y_eave, y_ridge, _, rcol, spire = hall_parts(b, data)
             cx, cz = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
             key = (int(math.floor((cx + 5.0) / 2.8)), int(math.floor((cz + 5.0) / 2.8)))
-            by = ground_height(data, cx, cz)
-            h_eave = b["wall_top"] * scale * STEEP * 1.5
-            h_ridge = h_eave + max(0.28, min(x1 - x0, z1 - z0) * 0.65)
-            bins.setdefault(key, []).append({"x0": x0, "x1": x1, "z0": z0, "z1": z1, "y0": max(0.0, by - 0.02), "y1": by + h_ridge})
+            bins.setdefault(key, []).append({"x0": x0, "x1": x1, "z0": z0, "z1": z1, "y0": max(0.0, by - 0.02), "y1": y_ridge})
+            if spire:
+                builder.add_spire(x0, y_eave, y_ridge, z0, x1, z1, rcol)
         for items in bins.values():
             builder.add_box(
                 min(i["x0"] for i in items),
@@ -525,19 +538,8 @@ def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
         return
 
     for b in data["buildings"]:
-        x0, z0 = town_to_bed(data, b["x0"], b["z0"])
-        x1, z1 = town_to_bed(data, b["x1"], b["z1"])
-        cx, cz = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
-        by = ground_height(data, cx, cz)
-        v = anchor_val(b["id"])
-        shade = 0.93 + 0.12 * v
-        wcol = np.clip(b["wall_col"] * shade, 0.0, 1.0)
-        rcol = np.clip(ROOF_SLATES[int(v * len(ROOF_SLATES)) % len(ROOF_SLATES)] * shade, 0.0, 1.0)
-        h_eave = max(0.32, b["wall_top"] * scale * STEEP * 1.65)
-        span = min(x1 - x0, z1 - z0)
-        h_ridge = h_eave + max(0.28, span * 0.72)
-        spire = lod == 0 and v > 0.62
-        builder.add_elven_hall(x0, max(0.0, by - 0.04), z0, x1, by + h_eave, by + h_ridge, z1, wcol, rcol, spire=spire)
+        x0, z0, x1, z1, by, y_eave, y_ridge, wcol, rcol, spire = hall_parts(b, data)
+        builder.add_elven_hall(x0, max(0.0, by - 0.04), z0, x1, y_eave, y_ridge, z1, wcol, rcol, spire=spire)
 
 
 def build_lod(data: dict, lod: int) -> MeshBuilder:
@@ -546,7 +548,7 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
     add_ground_grid(b, data, steps)
     if lod < 2:
         add_quays(b, data)
-        add_harbour_wall(b, data)
+    add_harbour_wall(b, data)
     add_buildings(b, data, lod)
     return b
 

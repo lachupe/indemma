@@ -450,7 +450,7 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
     steps = 26 if lod == 0 else (16 if lod == 1 else 6)
     add_ground_grid(b, data, steps)
     add_ring_and_bridge(b, data, lod)
-    trees = data["trees"] if lod < 2 else data["trees"][:10]
+    trees = data["trees"] if lod < 2 else data["trees"][:12]
     for t in trees:
         v = anchor_val(t["id"])
         by = ground_height(data, t["bx"], t["bz"])
