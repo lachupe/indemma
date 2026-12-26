@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "Performance"
 verification: {"measurement": "All four ordered lists per laid-out room match geometry including multiple neighbours and edits. Measure time, retained memory and packed size against existing beside."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare direct seed identity, hill override, multi-neighbour sides, empty and asymmetric sides and changed layouts."
 deep_check: "Full-world ordered parity against MapLayout._beside_body and replay layout.beside during walking and startup."
-stage: "in-progress"
-branch: "perf/adjacent-1226"
-worktree: "perf-neighbours-1226-ee03f7"
-stage_note: "Laptop worker continues Codex's branch"
-assignment: {"session": "433b1448-0a78-46f6-8f12-cf87da295a9b", "name": "Performance neighbours", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-neighbours-1226-ee03f7", "branch": "perf/adjacent-1226", "started": "2026-12-26T19:27:52Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "433b1448-0a78-46f6-8f12-cf87da295a9b", "Codex 01a2af9c, Performance neighbours", "Performance neighbours"]
 review: {"reviewer": "Independent review session PERF.232", "model": "Claude Opus 5.6", "day": "2026-12-26", "sha": "d399e7769847", "verdict": "land", "check": ["baked_layout_smoke", "test_baked_layout_pieces.py"], "measured": "All-sides lookup over 30,057 rooms, median of 3 on arch: 882 ms geometry, 136 ms packed; 0 of 120,228 ordered sides different (beside_probe, projected layout)", "remaining": "After the package bake: beside_probe without --layout must give 0 different, plus baked_layout_smoke and the packed-world map smokes. Startup and walking effect not measured.", "source": "storage/topics/performance-check-1226/review-232.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "433b1448-0a78-46f6-8f12-cf87da295a9b", "Codex 01a2af9c, Performance neighbours", "Performance", "Performance neighbours", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
+stage: "handed-over"
+branch: "perf/adjacent-1226@d399e77698"
+worktree: "mume3d"
+stage_note: "Landing gate and independent review passed; needs the next bake."
+assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "perf/adjacent-1226@d399e77698", "started": "2026-12-26T20:25:47Z"}
 ---
 
 # PERF.232 — Keep ordered direct room neighbours by side in the baked layout
