@@ -145,3 +145,7 @@ Looked into today; it waits on FEAT.657 (rooms inside a tree trunk).
 ## Picture 2026-12-26
 
 On main 7f443584cd 121459 is still a yard with field walls, hedges and a gate: no trunk inside. The inside slice of FEAT.657 (a round wooden hollow) was never built, and the user closed FEAT.657 on 12-25. <storage>/ticket-shots/mapedits-1226/trunk-in.png. Waits on the user: build the inside or close.
+
+## Decision 2026-12-26
+
+The user, asked what should happen with the hollow trunk one can enter: "Build the inside" (a hollow-wood interior for the room; the ticket stays open until then).
