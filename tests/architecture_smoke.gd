@@ -283,56 +283,17 @@ func check_typing() -> void:
 		var level: int = int(ProjectSettings.get_setting("debug/gdscript/warnings/" + warning, 1))
 		check(level == 2, "project.godot holds %s at Error (2), not %d" % [warning, level])
 	var rules: Dictionary = ProjectSettings.get_setting("debug/gdscript/warnings/directory_rules", {})
-	var excluded: PackedStringArray = []
-	for folder: String in rules:
-		if int(rules[folder]) == 0:
-			excluded.append(folder)
-	var most_excluded: int = int(ceilings.get("directory_rules_excluded", 0))
-	check(excluded.size() <= most_excluded, "directory_rules exclude %d folders, at most %d (typing.directory_rules_excluded only falls)%s" % [
-		excluded.size(), most_excluded, "" if excluded.size() <= most_excluded else ":\n    " + "\n    ".join(excluded)])
-	if excluded.size() < most_excluded:
-		print("  below: typing.directory_rules_excluded: %d, allowed %d (lower it)" % [excluded.size(), most_excluded])
-	var ignore := RegEx.create_from_string("@warning_ignore(?:_start)?\\s*\\(([^)]*)\\)")
-	var ignores: PackedStringArray = []
-	var reasonless: PackedStringArray = []
-	for path: String in typing_scripts():
-		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
-		for index: int in range(lines.size()):
-			var found: RegExMatch = ignore.search(lines[index])
-			if found == null or lines[index].strip_edges().begins_with("#"):
-				continue
-			if not TYPING_WARNINGS.any(func(warning: String) -> bool: return found.get_string(1).contains(warning)):
-				continue
-			var at: String = "%s:%d" % [path.trim_prefix("res://"), index + 1]
-			ignores.append(at)
-			var same_line: bool = lines[index].substr(found.get_end()).contains("#")
-			var above: bool = index > 0 and lines[index - 1].strip_edges().begins_with("#") and lines[index - 1].strip_edges().length() > 2
-			if not same_line and not above:
-				reasonless.append(at)
-	var most_ignores: int = int(ceilings.get("unsafe_warning_ignores", 0))
-	check(ignores.size() <= most_ignores, "%d @warning_ignore of a strict warning, at most %d (typing.unsafe_warning_ignores only falls)%s" % [
-		ignores.size(), most_ignores, "" if ignores.size() <= most_ignores else ":\n    " + "\n    ".join(ignores)])
-	if ignores.size() < most_ignores:
-		print("  below: typing.unsafe_warning_ignores: %d, allowed %d (lower it)" % [ignores.size(), most_ignores])
-	check(reasonless.is_empty(), "every @warning_ignore of a strict warning carries a one-line reason (a # comment on it or above)%s" % (
-		"" if reasonless.is_empty() else ":\n    " + "\n    ".join(reasonless)))
-	print("  typing: %d folders excluded, %d unsafe @warning_ignore" % [excluded.size(), ignores.size()])
-
-func typing_scripts() -> PackedStringArray:
-	var found: PackedStringArray = []
-	var pending: Array[String] = TYPING_ROOTS.duplicate()
-	while not pending.is_empty():
-		var directory: String = pending.pop_back()
-		if not DirAccess.dir_exists_absolute(directory):
-			continue
-		for name: String in DirAccess.get_directories_at(directory):
-			if not name.begins_with("."):
-				pending.append(directory.path_join(name))
-		for name: String in DirAccess.get_files_at(directory):
-			if name.ends_with(".gd"):
-				found.append(directory.path_join(name))
-	found.sort()
-	return found
+	var settings := {"rules": rules, "ceilings": ceilings, "roots": TYPING_ROOTS, "warnings": TYPING_WARNINGS}
+	var output: Array = []
+	var tool: String = ProjectSettings.globalize_path("res://tools/architecture_scan.py")
+	var status: int = OS.execute("python3", ["-B", tool, ProjectSettings.globalize_path("res://"), JSON.stringify(settings)], output, true)
+	var report: Variant = JSON.parse_string(str(output[0])) if status == 0 and not output.is_empty() else null
+	if not report is Dictionary or not report.has("problems"):
+		check(false, "typing scanner failed: %s" % str(output))
+		return
+	var problems: PackedStringArray = PackedStringArray(report["problems"])
+	check(problems.is_empty(), "typing ceilings and suppression reasons: " + "\n".join(problems))
+	print("  typing: %d folders excluded, %d unsafe @warning_ignore" % [int(report["excluded"]), int(report["ignores"])])
 
 func note_where(kind: String, path: String, number: int, line: String) -> void:
 	if not where.has(kind):

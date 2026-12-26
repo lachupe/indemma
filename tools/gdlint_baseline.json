@@ -91,12 +91,6 @@
   "src/runtime/rooms/cave_kit.gd": {
    "max-line-length": 1
   },
-  "src/runtime/rooms/cave_rubble.gd": {
-   "unused-argument": 1
-  },
-  "src/runtime/rooms/door_leaf_dispatch.gd": {
-   "max-line-length": 2
-  },
   "src/runtime/rooms/face_dressing.gd": {
    "unused-argument": 1
   },
@@ -271,9 +265,6 @@
   },
   "tools/found_gd/layout/found_layer.gd": {
    "unused-argument": 1
-  },
-  "bake/ground/ground_height.gd": {
-   "max-line-length": 1
   },
   "tools/found_gd/ground/ground_ways.gd": {
    "unused-argument": 1

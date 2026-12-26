@@ -330,7 +330,6 @@
 			"res://tests/ground_model_smoke.gd": 20,
 			"res://tests/group_asks_smoke.gd": 2,
 			"res://tests/group_figures_smoke.gd": 8,
-			"res://tests/highlight_smoke.gd": 1,
 			"res://tests/hooks_smoke.gd": 3,
 			"res://tests/hud_lower_right_smoke.gd": 2,
 			"res://tests/indoor_facts_smoke.gd": 4,
@@ -348,7 +347,6 @@
 			"res://tests/live_capture_smoke.gd": 3,
 			"res://tests/lockpick_examine_smoke.gd": 2,
 			"res://tests/log_hookup_smoke.gd": 1,
-			"res://tests/log_rule_editor_smoke.gd": 1,
 			"res://tests/log_settings_smoke.gd": 2,
 			"res://tests/long_frames_smoke.gd": 2,
 			"res://tests/map_smoke.gd": 2,
@@ -442,8 +440,7 @@
 			"res://tools/edit/map_measures.gd": 1
 		},
 		"regex_new": {
-			"res://src/runtime/hud/live_capture.gd": 3,
-			"res://src/runtime/hud/log_rule_editor.gd": 1
+			"res://src/runtime/hud/live_capture.gd": 3
 		},
 		"explorer_reach": {},
 		"overlay_raw": {},
@@ -512,7 +509,6 @@
 			"res://src/runtime/hud/account_screen.gd": 1,
 			"res://src/runtime/hud/examine_popup.gd": 1,
 			"res://src/runtime/hud/live_capture.gd": 1,
-			"res://src/runtime/hud/log_rule_editor.gd": 1,
 			"res://src/runtime/session/char_affects.gd": 1,
 			"res://src/runtime/session/char_items.gd": 2,
 			"res://src/runtime/session/followers_state.gd": 2,
@@ -801,8 +797,7 @@
 			"res://tools/edit/map_measures.gd": "Moved from tools/map_report_measures.gd (ARCH.18, gdtools-8): its one RegEx is counted now that the file is in src/; cut it with the map report's own tidy."
 		},
 		"regex_new": {
-			"res://src/runtime/hud/live_capture.gd": "_pass_prompt and _all_name are members compiled from the user's own patterns on a profile load, and a rule's pattern is compiled to learn whether it is valid.",
-			"res://src/runtime/hud/log_rule_editor.gd": "A user's own log-rule pattern, compiled to try it on a sample line while it is edited."
+			"res://src/runtime/hud/live_capture.gd": "_pass_prompt and _all_name are members compiled from the user's own patterns on a profile load, and a rule's pattern is compiled to learn whether it is valid."
 		},
 		"engine_meta": {
 			"res://src/runtime/core/fast_rooms.gd": "The flag that the one start line was printed, so it is said once a process; set by the main thread at start, never read elsewhere.",
@@ -909,7 +904,7 @@
 	},
 	"typing": {
 		"about": "FEAT.379 strict typing: ceilings that only fall (check_typing). directory_rules_excluded: folders project.godot still excludes from the five strict warnings; each conversion package removes its entry and lowers this. unsafe_warning_ignores: @warning_ignore of a strict warning, each with a one-line reason.",
-		"directory_rules_excluded": 13,
+		"directory_rules_excluded": 12,
 		"unsafe_warning_ignores": 0
 	}
 }

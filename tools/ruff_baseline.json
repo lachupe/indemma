@@ -2447,9 +2447,6 @@
   "tests/test_land_pieces.py": {
    "I001": 1
   },
-  "tests/test_land_placer_reach.py": {
-   "I001": 1
-  },
   "tests/test_land_reading_first.py": {
    "I001": 4
   },
