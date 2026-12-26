@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "tests/test_guide_keys.py and guide_smoke pass; all 3 slides use wizard mascot"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py"
 deep_check: "rented.sh gate --landing"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "fix/guide-old-mascot-1226"
+worktree: "mume3d-guide-mascot"
+stage_note: "Replace old hobbit mascot on 3 legacy guide slides"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-guide-mascot", "branch": "fix/guide-old-mascot-1226", "started": "2026-12-26T21:37:24Z"}
 ---
 
 # FIX.1954 — Guide: replace old hobbit mascot on leave_it_behind, how_the_world_is_drawn, and help_the_map_grow
