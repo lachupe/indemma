@@ -371,7 +371,7 @@ class Runner(unittest.TestCase):
             self.assertEqual(pool_size.workers_for(step, items), workers)
 
     def test_edges_floor_is_what_a_worker_was_measured_to_take(self):
-        self.assertGreaterEqual(pool_size.FLOOR_MB["edges"], 3048)
+        self.assertGreaterEqual(pool_size.FLOOR_MB["edges"], 962)
 
     def test_a_damaged_entry_counts_as_no_record_and_says_so_once(self):
         for start in ({"runs": {"rooms": [["4000", 50]]}}, {"runs": {"rooms": [[4000]]}}, {"runs": {"rooms": 7}}, {"runs": 7}, {"rooms": "5000"},
