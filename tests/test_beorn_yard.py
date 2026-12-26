@@ -5,6 +5,7 @@ import unittest
 
 import numpy as np
 from itertools import combinations
+from pathlib import Path
 
 from bake.inputs import ring_course, town_hedge
 from bake.layout_py.overlay_check import patch_error, space_error
@@ -102,6 +103,62 @@ class HedgeRing(unittest.TestCase):
         self.assertEqual(row["boundaries"]["west"], "hedge")
         self.assertTrue(row["side_kinds"]["west"]["seen"])
         self.assertTrue(row["side_kinds"]["west"]["gate"])
+
+
+class OldOaks(unittest.TestCase):
+    def test_oaks_leave_the_farm_ways_roofs_and_hedge_clear(self):
+        readings = read("data/overlays/readings.json")["rooms"]
+        pieces = read("data/props/imported_pieces.json")["pieces"]
+        layout = read("data/overlays/layout_hand.json")
+        hedge = layout["spaces"][FARM_SPACE]["earthworks"]["hedge"]
+        band, = town_hedge.curves(hedge)
+        world = (band - 0.5) * np.array((CELL, -CELL))
+        places, ways = farm_ways()
+        origin = np.array(places["mume:2004822"])
+        farm_ways_relative = [(np.array(a) - origin, np.array(b) - origin) for a, b in ways]
+        outside_ways = [((0, 0), (16, 0)), ((0, 0), (-16, 0)), ((0, 0), (0, 16)), ((0, 0), (0, -16))]
+        houses = []
+        for key, _name, row in placements():
+            at = (places[key][0] + row["at"][0], places[key][1] - row["at"][1])
+            box = rect_of(row, at, row["facing"])
+            houses.append((tuple(v - origin[0 if i < 2 else 1] for i, v in enumerate(box)), row["height"]))
+        houses.extend([((-12, -8, 8, 28), 5.6), ((8, 12, 8, 28), 5.6), ((-8, 8, 18, 28), 9.5), ((-12, 12, 28, 32), 5.5)])
+        inside, outside = 0, 0
+        for key in (*layout["spaces"][FARM_SPACE]["rooms"], "mume:12408278"):
+            for row in readings.get(key, {}).get("hand", []):
+                if row["prop"] != "tree":
+                    continue
+                spec = pieces[row["pieces"][0]]
+                self.assertTrue(spec["tree"])
+                self.assertGreaterEqual(row["height"], 13)
+                self.assertLessEqual(max(map(abs, row["at"])), 8)
+                path = Path(farm.ROOT) / spec["path"][len("res://"):]
+                model = Model(path.read_bytes(), path.parent)
+                primitive, = model.primitives()
+                vertices = model.read(primitive["attributes"]["POSITION"]) * (row["height"] / spec["height"])
+                angle = math.radians(180 - row["facing"])
+                c, s = math.cos(angle), math.sin(angle)
+                spot = np.array((row["at"][0], -row["at"][1]))
+                if key in places:
+                    spot += np.array(places[key]) - origin
+                x = vertices[:, 0] * c + vertices[:, 2] * s + spot[0]
+                y = vertices[:, 1]
+                z = -vertices[:, 0] * s + vertices[:, 2] * c + spot[1]
+                trunk = y < 2.5
+                box = (x[trunk].min(), x[trunk].max(), z[trunk].min(), z[trunk].max())
+                if key in places:
+                    inside += 1
+                    for a, b in farm_ways_relative:
+                        self.assertGreaterEqual(far_from_line(box, a, b), 3.0)
+                    self.assertGreater(min(far_from_point(box, p - origin) for p in world), hedge["width"] / 2 + 0.5)
+                    for (x0, x1, z0, z1), height in houses:
+                        self.assertFalse(np.any((x >= x0) & (x <= x1) & (z >= z0) & (z <= z1) & (y <= height)), key)
+                else:
+                    outside += 1
+                    for a, b in outside_ways:
+                        self.assertGreaterEqual(far_from_line(box, a, b), 3.0)
+        self.assertGreaterEqual(inside, 3)
+        self.assertGreaterEqual(outside, 2)
 
 
 if __name__ == "__main__":
