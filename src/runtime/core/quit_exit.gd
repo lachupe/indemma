@@ -37,6 +37,7 @@ extends RefCounted
 # Main thread only. The plan is an Engine meta (no static state).
 
 const META: StringName = &"quit_exit"
+const LEAVERS: StringName = &"leaves_at_quit"
 const START_GRACE_MS: int = 15000
 const PIPELINE_CACHE_DIR: String = "user://vulkan"
 ## The engine's header before the cache's data (RenderingDevice's PipelineCacheHeader): magic, the data's size (u32 at
@@ -71,6 +72,12 @@ static func planned() -> bool:
 ## Returns how many were asked.
 static func save_all(root: Node) -> int:
 	return SavedStore.save_all_at_exit(root)
+
+static func leave_all(tree: SceneTree) -> int:
+	var leavers: Array[Node] = tree.get_nodes_in_group(LEAVERS)
+	for node: Node in leavers:
+		node.call(&"leave_at_quit")
+	return leavers.size()
 
 ## Saves what is left and ends the process. The writer is closed by now (the root's last child, it left first); one
 ## still open writes what waits first.

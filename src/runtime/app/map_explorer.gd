@@ -58,6 +58,7 @@ var worker: Thread
 var loading: bool = false
 var startup := StartupMonitor.new(RendererChoice.summary)
 var loading_panel := LoadingPanel.new()
+var closing_panel := ClosingPanel.new()
 var readers := SessionReaders.build(ReactionRules.shipped())
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
 var render_scale := RenderScale.new()
@@ -947,6 +948,7 @@ func setup_ui() -> void:
 	hud.attach(console, [])
 	hud.bind_console(func() -> bool: return link.is_open())
 	hud.add_overlay(loading_panel)
+	hud.add_overlay(closing_panel)
 	loading_panel.bind(startup)
 	hud.windows_resized.connect(remember_settings)
 	hud.view_kept.connect(remember_settings)
@@ -1005,6 +1007,20 @@ func setup_ui() -> void:
 	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	map_picker.dir_selected.connect(func(path: String) -> void: startup_watch.begin_load(path, overlay_path))
 
+func _end_without_the_free() -> void:
+	if watchdog != null:
+		watchdog.hold(&"quit", "the quit", Watchdog.QUIT_MOST_S)
+	await closing_panel.drawn(ClosingPanel.SHADERS)
+	QuitClock.mark("the closing line is on screen")
+	while startup_watch.warmup.keeps_compiled():
+		await get_tree().process_frame
+	QuitClock.mark("the shader warm-up's pipelines are kept")
+	await closing_panel.drawn(ClosingPanel.SAVING)
+	var left: int = QuitExit.leave_all(get_tree())
+	QuitClock.mark("%d parts of the game wrote what they held" % left)
+	await closing_panel.drawn(ClosingPanel.ENDING)
+	QuitExit.now(get_tree().root, watchdog.finish if watchdog != null else Callable())
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not _quitting:
 		QuitClock.start()
@@ -1013,19 +1029,19 @@ func _notification(what: int) -> void:
 		QuitClock.mark_freed(get_tree().root, "the tree is freed")
 		QuitClock.mark("quit asked (the close handlers have run)")
 		_quitting = true
+		if DisplayServer.get_name() != "headless":
+			get_viewport().disable_3d = true
 		if QuitExit.plan():
 			QuitClock.mark("the quit ends without the free (--verbose or INDEMMA_FREE_AT_EXIT=1 frees everything)")
-		if DisplayServer.get_name() != "headless":
-			get_window().mode = Window.MODE_MINIMIZED
-			DisplayServer.force_process_and_drop_events()
-			QuitClock.mark("the window is minimized (the rest goes on out of sight)")
+			_end_without_the_free()
+			return
+		await closing_panel.drawn(ClosingPanel.MODELS)
+		QuitClock.mark("the closing line is on screen")
 		KitLoad.close()
 		while KitLoad.reading():
 			await get_tree().process_frame
 		QuitClock.mark("the model reader stopped")
-		while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
-			await get_tree().process_frame
-		QuitClock.mark("the shader warm-up's pipelines are kept")
+		await closing_panel.drawn(ClosingPanel.ENDING)
 		get_tree().quit()
 	elif what == NOTIFICATION_PREDELETE:
 		QuitClock.mark("the playground is freed (its nodes go next)")
