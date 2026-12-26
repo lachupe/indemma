@@ -93,3 +93,7 @@ feat/orc-places-776-1226 @ 1c25643812 (on dress-3 358960903c): outposts, holds a
 ## Burnt outpost 111721: no arch (user, 12-26)
 
 Asked whether to leave out the natural arch or build it as rock, the user answered "Leave natural", then "Stand stand the trophies": no arch, the trophies stand along the cliffs. Five rows on feat/orc-places-776-1226 @ d027fc4fef.
+
+## Order changed by the user (12-26)
+
+The user: "Well, dressing is fine, we need the walls, layout, room scales etc done right first. This need to be outside of moria first". Furnishing stops where it is; next are walls, layout and room scale of the orc places outside Moria, Moria's after them.
