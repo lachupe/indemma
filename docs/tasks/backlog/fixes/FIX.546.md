@@ -6,12 +6,13 @@ priority: "P2"
 area: "bake/sides"
 renamed_from: []
 owner: "Bugfixing"
-stage: "in-progress"
-branch: "fix/546-green-banks-separator-1226"
-worktree: "mume3d-bf-546"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/546-green-banks-separator-1226", "started": "2026-12-26T00:14:00Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-546"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "399e9cb7b0be", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "bake 5 7 7c 7s, then pictures; look at 116842 east", "source": "storage/topics/bugfixing-1224b/review-independent-546b.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-546"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-546"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:27Z"}
 ---
 
 # FIX.546 — Green banks as default room separators between open rooms
