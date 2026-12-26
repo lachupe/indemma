@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "no drawn pair leaf is narrower than its opening, counted over the map"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 111187 and 111188 north"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1754-rest-1226"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-26T18:23:38Z"}
 ---
 
 # FIX.1921 — 111187 north: the elven door leaf is half as wide as its pointed arch, bare stone blocks show on both sides of it
