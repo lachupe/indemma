@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import struct
 import tempfile
 import unittest
@@ -130,13 +131,26 @@ class HavensQuaysH5Test(unittest.TestCase):
             else:
                 self.assertTrue(presentation.waterfront_deck(world, rid))
 
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+
+        def _inherited_centre(item):
+            first = rules[item["prop"]]["pieces"][0]
+            dx = float(first.get("dx", 0.0))
+            dz = float(first.get("dz", 0.0))
+            yaw = math.radians(float(item.get("facing", 0.0)))
+            x, y = item["at"]
+            return x + dx * math.cos(yaw) + dz * math.sin(yaw), y - dx * math.sin(yaw) + dz * math.cos(yaw)
+
         b_hand = readings[keys["1653"]].get("hand", [])
         self.assertEqual(len(b_hand), 2)
         for item in b_hand:
             self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+            self.assertEqual(len(rules[item["prop"]]["pieces"]), 1, item)
             row = catalogue[item["pieces"][0]]
             self.assertAlmostEqual(item["height"], row["height"])
-            x, y = item["at"]
+            x, y = _inherited_centre(item)
+            self.assertAlmostEqual(x, -6.8, places=4)
+            self.assertAlmostEqual(abs(y), 3.0, places=4)
             self.assertLess(abs(x) + row["depth"] / 2, CELL_UNITS / 2)
             self.assertGreater(abs(y) - row["width"] / 2, 1.5)
 
@@ -144,9 +158,10 @@ class HavensQuaysH5Test(unittest.TestCase):
         self.assertEqual(len(l_hand), 4)
         for item in l_hand:
             self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+            self.assertEqual(len(rules[item["prop"]]["pieces"]), 1, item)
             row = catalogue[item["pieces"][0]]
             self.assertAlmostEqual(item["height"], row["height"])
-            x, y = item["at"]
+            x, y = _inherited_centre(item)
             self.assertLess(abs(x) + row["width"] / 2, CELL_UNITS / 2)
             self.assertGreater(abs(y), 5.0)
             self.assertLessEqual(abs(y) + row["depth"] / 2, 6.0)
