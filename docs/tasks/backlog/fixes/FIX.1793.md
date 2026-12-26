@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from the review of FIX.1779 (storage/topics/bugfixing-1224b/review-independent-1779.md): cover_settle.gd tests a trunk against paths at its centre (0.32 m) while the trunk reaches about 1.8 m. Use the piece's reach, as the same file does for roofs. Count after the bake that brings FIX.1779.
