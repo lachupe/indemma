@@ -65,7 +65,7 @@ static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: in
 	var key := way if pieces.edge_index.has(way) else pieces.key_of(edges, id, side)
 	if key.is_empty():
 		return false
-	var indoors := SideKitDraw.inside_rooms(pieces, catalogue, key)
+	var indoors := pieces.inside_rooms(catalogue, key)
 	if not indoors.is_empty() and viewer not in indoors:
 		return false
 	if not catalogue.layout.ground.building_sockets.has(id) and not pieces.entrances.has(key):

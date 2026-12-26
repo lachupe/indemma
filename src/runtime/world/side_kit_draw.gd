@@ -723,18 +723,11 @@ static func any_stands(pieces: SidePieces, catalogue: MapCatalogue, keys: Packed
 	return false
 
 static func lays_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
-	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not inside_rooms(pieces, catalogue, edge).is_empty():
+	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not pieces.inside_rooms(catalogue, edge).is_empty():
 		return false
 	if TypedRead.dict_of(JsonFile.fixed(StreetDressing.FENCES)).has(edge) and StreetDressing.fence_side(catalogue, edge, edge.get_slice(":", 0)) >= 0:
 		return false
 	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or edge_spans(catalogue, pieces, edge).is_empty()
-
-static func inside_rooms(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> PackedStringArray:
-	var covered := pieces.covered_rooms(catalogue, edge)
-	if not covered.is_empty():
-		return covered
-	var rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
-	return SidePieces.shared_viewers(catalogue, rooms, HouseKitCrown.owned_in(rooms))
 
 static func corner_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int, next: int) -> String:
 	var line := RectIndex.side_line(catalogue.layout.rect_of(id), side)
@@ -1165,7 +1158,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
 		holder.set_meta("rooms", edge_rooms)
-		var kit_rooms := inside_rooms(pieces, catalogue, edge)
+		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
 			holder.visible = inside_shows(holder, here)
