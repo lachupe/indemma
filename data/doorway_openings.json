@@ -249,6 +249,12 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/fornost/gate": {
+   "depth": 1.36,
+   "height": 2.55,
+   "shape": "square",
+   "width": 2.4
+  },
   "house_parts/grey_havens/gate": {
    "depth": 1.2,
    "height": 3.6,
