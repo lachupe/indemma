@@ -27,6 +27,80 @@ including restart during compression. Each timing-sensitive test also passed 20 
 sampler's 245 ground tiles exactly reproduced the shipped 35,052,555-byte file. See
 [BAKE.209](../tasks/backlog/bake/BAKE.209.md) for evidence and check the board for landing status.
 
+### Spatial indexing audit, 2026-12-26
+
+The user asked for a parallel investigation of the whole codebase, including what can be baked ahead.
+This took priority over the cave revision and tour work below. No new implementation decision.
+Audited client main b067bc51a2, including Python producers, shared map readers, runtime, native
+bindings and a search of tools, shaders and services. This was a targeted source and data audit.
+The laptop logs are from 7f443584cd. Arch probes use the local world files. No package or
+engine run. The detailed findings and reproducible probes live under
+`~/mume/storage/topics/performance-laptop-1226/spatial/` on Arch in `bake.md`, `stream.md`
+and `game.md`. Timings below cover only the work named.
+
+**Reuse the existing indexes.** RoomTable has seed cells, MapLayout has laid-out cells per frame
+and storey and RectIndex applies the exact shape tests. Ground, room and side chunks already have
+directories. There are 30,057 seed rooms, 29,864 room rows in 3,095 room tiles and 6,494 side tiles.
+The room exporter uses eight 16-unit layout cells per axis (room_tiles/kinds.py). Side chunks
+use 64 units and near terrain uses 32. ADR 0428 describes a common 64-unit grid. Current producers
+differ. Match by frame name, storey and transformed bounds, never raw tile or frame numbers.
+
+**What to try first**
+
+1. [BAKE.207, static wall facts](../tasks/backlog/bake/BAKE.207.md) remains the strongest measured
+   loading lead and a proposal only. Bake with the game's ShellFacts and read packed WallColumns.
+   Preserve concealed exits, then update changed rooms and affected neighbours for discoveries,
+   openings, footprints and edits. The earlier trial read about 0.8 MB compressed in 112 ms.
+   Cold and warm wall phases took 88.235 and 89.158 s. Tiles finished 194.207 s after graphics
+   cold and 8.874 s before graphics warm. Measure time to Play, memory and swap as well as facts,
+   including the effect of [PERF.222, overlapping wall work](../tasks/backlog/perf/PERF.222.md).
+   Check all rooms and changing profile states. Keep the existing 2 s wall target.
+2. **Ordered side neighbours** are the first new shared lookup to prototype. The layout producer
+   already computes all four lists in bake/layout_rooms/layout_emit.py, room_of. Compare these with
+   MapLayout._beside_body on the final layout before exporting ranges of room numbers. Four sides
+   per seed row would cost 480,916 bytes of int32 offsets plus 4 bytes per reference. Preserve empty,
+   multiple and asymmetric results, array order, hills, overlaps, lifts, storeys and frame boundaries.
+   Keep the direct seed shortcut and recompute changed geometry including neighbours. Measure
+   layout.beside calls, allocations and CPU during walking and startup after removing any overlap
+   with wall preparation. Adjacency alone never decides whether a way is known.
+3. [PERF.142, nearby terrain](../tasks/backlog/perf/PERF.142.md) can start with sparse cliff masks.
+   At origin zero only 1,528 tiles need custom topology. Across four origin alignments there are
+   6,068 references to 5,506 distinct 18 by 18 masks. At 41 bytes each this is about 249 KB before
+   keys without deduplication. Compare a sparse mask lookup against ready topology and current
+   cuts.bin. Test negative origins, seams, settings and local edits. Share the plain lattice on
+   a miss. Keep live house, room and discovery masks separate. Measure movement frame tails and
+   pack cost before choosing the format.
+4. **Ground and side loading.** RoomRowsFile.open decodes 30,432 rows, then GroundTable and
+   GroundInput revisit them. Export packed common fields and rank-ordered level ranges, with
+   sparse road offsets (3,436 rooms) and sensitive records (530). Keep secrets and terrain-dependent changes live. Measure
+   layout and ground time separately, decoded bytes and retained memory with [PERF.84, layout reads](../tasks/backlog/perf/PERF.84.md).
+   For sides, first map frame names to numbers once instead of searching per tile. Only ship
+   the 30,308 reverse room-to-tile links if their rebuild time merits it. Verify no stale links after edits.
+5. **Minimap and props.** The minimap took 28.4 and 28.9 s concurrently with other work. Try
+   seed-side masks, irregular link candidates, reverse dependencies and sorted label candidates.
+   Filter by known ways, profile and current view before drawing. PropsAhead scans every room.
+   The local overlay contains 29,985 baked prop entries with 659 distinct names in 18,217 rooms
+   (`props.py`). A raw unique list misses replacements, removals, house and bridge rules.
+   Measure collecting demand separately from building prefabs. If justified, export resolved
+   requirement IDs and per-room changes using the same rules. Keep kit choice, GPU resources
+   and edits live. The 20.9–21.7 s of main-thread prop work includes prefab creation.
+
+**Work that stays local**
+
+- RectIndex.near_point visits a whole square for every ring. A perimeter loop preserves the
+  coordinate sequence for rings 0 through 64 in `rings.py`. Radius 15 takes 1,089 loop iterations
+  instead of 6,545 per storey, with the same 1,089 dictionary probes. Test actual ordered room
+  lists, limited windows and exit lines. This is the lowest-risk walking experiment.
+- Step 8c side chunks can reuse ordered bank and opening rows per tile. Seven replay medians
+  for bank lookup including index construction fell from 342 to 37 CPU ms across 50,954 calls.
+  Batching the 223,610 nonempty distances per tile took 39 vs 898 CPU ms over three trials
+  with byte-identical float32 distances (`side_counts.py`, `nearest.py`). These exclude packing
+  and other work. Keep empty results, original order, bounded batches and neighbour invalidation.
+  Verify cold, resumed and edited bytes before adopting. No extra runtime file.
+- Profile centre and ruined-wall queries in large cave frames and repeated town corridor tests
+  before adding indexes. Keep moving entities, camera culling, text collision and picking live.
+  Existing local indexes and small candidate sets make a general world tree a low priority.
+
 ### Land and cave study, 2026-12-26
 
 The user asked to proceed after the study. Performance implemented all three changes, with
@@ -51,7 +125,8 @@ because FEAT.754 changes the wall and outline logic (5a69a5385cbb).
    identical arrays. All 49 packed tiles across the five real storeys matched the world file.
    These numbers predate the opening changes. The cave owner supplied the new base
    `feat/cave-openings-754-1226` at 7709c07302 including FIX.1769 (4ea1cd67fed2).
-   Reapply against that revision. Keep column heads and the new separate roof mesh.
+   The owner later named 04e232eb0e as a candidate (29a71cf9f325). The branch moved again.
+   Verify the reviewed base with the owner before reapplying. Keep column heads and the new separate roof mesh.
    Share nearest points only when the floor and roof have the same plan and passage group.
    Compare packed bytes against that base and repeat review and gate before resubmission.
 
@@ -65,7 +140,7 @@ for the scripts, logs and reviews, and `study/README.md` alongside it for earlie
 The user said “GO with all 3, parallel workers”. All three branches from b39b2e307a
 passed independent review and landing gates. The coordinator queued height reuse and edge
 alternatives for the bake after nb1226 (0cd15940d703 and 2dbfde0e8e99). The side rebuild
-request is 5817a538cec1. Verify the actual package before
+request 5817a538cec1 was also queued (5c325234f010). Verify the actual package before
 closing any ticket. See `~/mume/storage/topics/performance-laptop-1226/build345/` on Arch for
 implementation tests and reviews. The earlier prototypes are in `study345/` beside it.
 
