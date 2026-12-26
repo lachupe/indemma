@@ -13109,6 +13109,12 @@
 		"mume:14639368": {
 			"wall_kits_by_side": {"west": "fornost_house"}
 		},
+		"mm:11605": {
+			"wall_kit": "tharbad_town"
+		},
+		"mume:13315265": {
+			"wall_kit": "tharbad_town"
+		},
 		"mume:1621419": {
 			"wall_kits_by_side": {"east": "fornost_house"}
 		},
