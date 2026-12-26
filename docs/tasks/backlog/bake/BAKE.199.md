@@ -54,3 +54,7 @@ Review: independent, 2026-12-25, land after fixes. Its main finding: windows mad
 Wakes: step 5 and all 193 kept tiles, once (its code changed)
 Next action: the coordinator lands it; then read the two pools' lines of the next two bakes
 Blockers / unverified: no bake measured; the windows' memory is not known yet
+
+## After nb2256
+
+Landed with nb2256; the package log kept no pool lines. Read them from the coming bake (nb1226). Step 5 took 559 s in that full bake.
