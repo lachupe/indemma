@@ -61,3 +61,7 @@ Cured with FIX.1707 on fix/1707-warrens-hole-1225; close it with that ticket aft
 ## Capture
 
 Capture rooms: 109512, 109516
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-164928-549136/pics/h109512.png h109516.png: hole, rope and stair stand inside their rooms. That the way meets its opening in the ceiling cannot be seen from above; not judged.
