@@ -212,10 +212,13 @@ static func dark(icon: PortalIcon, half: float, spring: float, z: float, tone: C
 	icon.add_piece(dark_panel(half, spring, z, margin, crown), Transform3D.IDENTITY, material, "Mouth")
 
 static func warm_drawn() -> Array[Dictionary]:
-	var panel := MeshInstance3D.new()
-	panel.mesh = dark_panel(1.0, 1.0, 0.0, 1.0)
-	panel.material_override = OpeningDark.arch(1.0, 1.0)
-	return [{"piece": panel}]
+	var entries: Array[Dictionary] = []
+	for faded: bool in [false, true]:
+		var icon := PortalIcon.new()
+		dark(icon, 1.0, 1.0, 0.0, OpeningDark.ROCK, 1.0)
+		icon.set_faded(faded)
+		entries.append({"piece": icon})
+	return entries
 
 static func dark_panel(half: float, spring: float, z: float, margin: float, crown: float = -1.0) -> ArrayMesh:
 	var outline := PackedVector2Array()

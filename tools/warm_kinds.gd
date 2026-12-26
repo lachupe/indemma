@@ -44,12 +44,16 @@ func run() -> void:
 	print("warm_kinds: %d material-only walk observations, no layout proven by them" % observed.size())
 	var alone: PackedStringArray = census.walk_only()
 	for id: String in alone:
-		print("warm_kinds: unmapped, held by the walk alone, no owner declares it: ", id)
+		print("warm_kinds: unmapped, seen by a walk alone, no owner declares it: ", id)
 	print("warm_kinds: %d unmapped walk kinds" % alone.size())
 	if checking:
 		var stale: bool = FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) != text
 		print("warm_kinds: ", "stale, run tools/warm_kinds.sh" if stale else "current", " (%s)" % census.counts())
 		quit(1 if stale or not alone.is_empty() or not census.unread.is_empty() or not unheld.is_empty() or not unwarmed.is_empty() else 0)
+		return
+	if not census.aged_unowned.is_empty():
+		printerr("warm_kinds: not written, age would drop an unmapped layout from the walk history: %s" % ", ".join(census.aged_unowned))
+		quit(1)
 		return
 	var out := FileAccess.open(ShaderWarmup.SHIPPED, FileAccess.WRITE)
 	out.store_string(text)

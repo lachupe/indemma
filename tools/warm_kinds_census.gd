@@ -17,6 +17,7 @@ var found: Dictionary[String, Dictionary] = {}
 var dropped: PackedStringArray = []
 var needs_dropped: PackedStringArray = []
 var expired: PackedStringArray = []
+var aged_unowned: PackedStringArray = []
 var walks: int = 0
 var owners: PackedStringArray = []
 var _overs: Array[Dictionary] = []
@@ -104,11 +105,13 @@ func held_set(under: Node, walked: Array[Dictionary], walk: int) -> String:
 func take_walked(walked: Array[Dictionary], walk: int) -> void:
 	walks = walk
 	for kind: Dictionary in walked:
-		if unseen_too_long(kind, walk):
-			if not found.has(ShaderWarmup.kind_id(kind)):
-				expired.append(ShaderWarmup.kind_id(kind))
-		else:
+		var id: String = ShaderWarmup.kind_id(kind)
+		if not unseen_too_long(kind, walk):
 			take(kind, WALK)
+		elif not found.has(id):
+			expired.append(id)
+			if not material_only_kind(kind) and unmakeable(kind).is_empty():
+				aged_unowned.append(id)
 
 
 func timing_summary() -> String:
@@ -450,7 +453,7 @@ func walk_only() -> PackedStringArray:
 	for id: String in found:
 		if found[id]["s"] != WALK:
 			declared[str(found[id]["m"])] = true
-	var alone: PackedStringArray = []
+	var alone: PackedStringArray = aged_unowned.duplicate()
 	for id: String in found:
 		var kind: Dictionary = found[id]
 		if kind["s"] == WALK and not (material_only_kind(kind) and declared.has(str(kind["m"]))):

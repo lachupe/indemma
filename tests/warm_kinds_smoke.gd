@@ -48,6 +48,7 @@ func run() -> void:
 	walk_alone_named()
 	second_layout_needs_its_owner()
 	mouth_panel_declared()
+	missing_layout_rejected()
 	expiry_keeps_owned()
 	bare_carries_nothing()
 	looks_and_worn()
@@ -158,17 +159,52 @@ func mouth_panel_declared() -> void:
 	census.warm = ShaderWarmup.new()
 	for entry: Dictionary in MouthFrame.warm_drawn():
 		census.read_entry(get_script(), entry)
+	var icon: PortalIcon = mouth_icon()
+	for faded: bool in [false, true, false]:
+		icon.set_faded(faded)
+		var missing: PackedStringArray = undeclared(census, icon)
+		check(not icon.pieces.is_empty() and missing.is_empty(),
+			"the mouth's dark panel is drawn in a kind MouthFrame declares (faded: %s): %s" % [faded, ", ".join(missing)])
+	icon.free()
+	census.warm.free()
+
+
+func missing_layout_rejected() -> void:
+	var census := Census.new()
+	census.root = root
+	census.warm = ShaderWarmup.new()
+	var other := MeshInstance3D.new()
+	other.mesh = ShaderWarmup.make_mesh(Mesh.ARRAY_FORMAT_VERTEX, Mesh.PRIMITIVE_TRIANGLES)
+	other.material_override = OpeningDark.arch(1.0, 1.0)
+	census.read_entry(get_script(), {"piece": other})
+	var icon: PortalIcon = mouth_icon()
+	check(undeclared(census, icon).size() == 1, "an owner of the same material on another layout does not declare the mouth's panel")
+	var declared: Array[Dictionary] = MouthFrame.warm_drawn()
+	census.read_entry(get_script(), declared[0])
+	(declared[1]["piece"] as Node).free()
+	check(undeclared(census, icon).is_empty(), "the solid panel's declaration covers the solid panel")
+	icon.set_faded(true)
+	check(undeclared(census, icon).size() == 1, "the solid panel's declaration does not cover the faded panel")
+	check(census.walk_only().is_empty(), "no walk took part in the rejection")
+	icon.free()
+	census.warm.free()
+
+
+func mouth_icon() -> PortalIcon:
 	var icon := PortalIcon.new()
 	root.add_child(icon)
 	MouthFrame.dark(icon, 0.6, 1.2, 0.1, OpeningDark.ROCK, 1.0)
+	return icon
+
+
+func undeclared(census: Census, icon: PortalIcon) -> PackedStringArray:
 	var missing: PackedStringArray = []
 	for piece: MeshInstance3D in icon.pieces:
 		for kind: Dictionary in census.warm.kinds_of(piece):
-			if not census.found.has(ShaderWarmup.kind_id(kind)):
-				missing.append(ShaderWarmup.kind_id(kind))
-	check(not icon.pieces.is_empty() and missing.is_empty(), "the mouth's dark panel is drawn in a kind MouthFrame declares: %s" % ", ".join(missing))
-	icon.free()
-	census.warm.free()
+			var id: String = ShaderWarmup.kind_id(kind)
+			if not census.found.has(id):
+				missing.append(id)
+	return missing
 
 
 func expiry_keeps_owned() -> void:
@@ -178,9 +214,14 @@ func expiry_keeps_owned() -> void:
 	census.take(kind, Census.CATALOGUE)
 	var old: Dictionary = kind.duplicate()
 	old["w"] = 1
-	census.take_walked([old], 1 + Census.UNSEEN_MOST)
-	check(census.found.has(id) and str(census.found[id]["s"]) == Census.CATALOGUE and census.expired.is_empty(),
+	var unowned: Dictionary = old.duplicate()
+	unowned["f"] = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_TEX_UV
+	var unowned_id: String = ShaderWarmup.kind_id(unowned)
+	census.take_walked([old, unowned], 1 + Census.UNSEEN_MOST)
+	check(census.found.has(id) and str(census.found[id]["s"]) == Census.CATALOGUE and not census.expired.has(id),
 		"a walk row's expiry leaves the owner's row and does not report it left out")
+	check(census.expired.has(unowned_id) and not census.found.has(unowned_id) and census.walk_only() == PackedStringArray([unowned_id]),
+		"age does not excuse a layout no owner declares: %s" % census.walk_only())
 
 
 func bare_carries_nothing() -> void:
