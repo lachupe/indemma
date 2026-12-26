@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from the review of FIX.1777 (storage/topics/bugfixing-1224b/review-independent-1776.md): bake/planes/building_fronts.py uses the box middle, BuildingFront.door_of the measured leaf (85 fronts differ by more than 0.3). No side piece stands at any of the 85 leaves today. Moving the bake's window needs keep_opening changed too: it refuses 105226 and 8020, whose model's middle is at 14 m on a side of half 8 m. attach_inhabited_porch hangs the lamp at the box middle. way_models_walk_smoke's walls line has a second, uncounted excuse (side-stood, no leaf, drawn at the middle): print it.
