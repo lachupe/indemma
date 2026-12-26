@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Pictures 2026-12-26
+
+Main @ b39b2e307a, 18 pictures, <storage>/topics/six-lids-1226/ (sheet-a.png to sheet-e.png). Real and visible in two rooms: from 7594 a wooden pitched house roof floats over the Troll Hole 7593; from 120747 a pale flat house roof lies over the rock hollow of 120746. The other four (112597, 98628, 17282, 110128) are alone in their space: no neighbour sees them, and no second roof shows from inside or from the land; their record was double all the same. 112597 is called a building by a person (MAPEDIT.262, the user: 'this is rangers home IN A TREE, not a cave'), so it keeps its building.
