@@ -51,12 +51,11 @@ func run() -> void:
 		print("warm_kinds: ", "stale, run tools/warm_kinds.sh" if stale else "current", " (%s)" % census.counts())
 		quit(1 if stale or not alone.is_empty() or not census.unread.is_empty() or not unheld.is_empty() or not unwarmed.is_empty() else 0)
 		return
-	if not census.aged_unowned.is_empty():
-		printerr("warm_kinds: not written, age would drop an unmapped layout from the walk history: %s" % ", ".join(census.aged_unowned))
+	var written: Error = census.write(ShaderWarmup.SHIPPED, text)
+	if written != OK:
+		printerr("warm_kinds: not written (%s), unmapped kinds that age would drop from the walk history: %s" % [error_string(written),
+			", ".join(census.aged_unowned)])
 		quit(1)
 		return
-	var out := FileAccess.open(ShaderWarmup.SHIPPED, FileAccess.WRITE)
-	out.store_string(text)
-	out.close()
 	print("warm_kinds: %d kinds written (%s)" % [census.found.size(), census.counts()])
 	quit(0)

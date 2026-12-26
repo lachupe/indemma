@@ -110,8 +110,26 @@ func take_walked(walked: Array[Dictionary], walk: int) -> void:
 			take(kind, WALK)
 		elif not found.has(id):
 			expired.append(id)
-			if not material_only_kind(kind) and unmakeable(kind).is_empty():
+			if unmakeable(kind).is_empty() and not (material_only_kind(kind) and declares(str(kind["m"]))):
 				aged_unowned.append(id)
+
+
+func declares(material: String) -> bool:
+	for id: String in found:
+		if found[id]["s"] != WALK and str(found[id]["m"]) == material:
+			return true
+	return false
+
+
+func write(path: String, text: String) -> Error:
+	if not aged_unowned.is_empty():
+		return ERR_UNAUTHORIZED
+	var out := FileAccess.open(path, FileAccess.WRITE)
+	if out == null:
+		return FileAccess.get_open_error()
+	out.store_string(text)
+	out.close()
+	return OK
 
 
 func timing_summary() -> String:

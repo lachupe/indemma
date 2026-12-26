@@ -50,6 +50,8 @@ func run() -> void:
 	mouth_panel_declared()
 	missing_layout_rejected()
 	expiry_keeps_owned()
+	aged_material_needs_its_owner()
+	unmapped_write_refused()
 	bare_carries_nothing()
 	looks_and_worn()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
@@ -222,6 +224,31 @@ func expiry_keeps_owned() -> void:
 		"a walk row's expiry leaves the owner's row and does not report it left out")
 	check(census.expired.has(unowned_id) and not census.found.has(unowned_id) and census.walk_only() == PackedStringArray([unowned_id]),
 		"age does not excuse a layout no owner declares: %s" % census.walk_only())
+
+
+func aged_material_needs_its_owner() -> void:
+	var shader: String = ShaderCatalogue.spatial()[0]
+	var seen: Dictionary = {"m": shader, "f": ShaderWarmup.ANY_FORMAT, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "w": 1}
+	var id: String = ShaderWarmup.kind_id(seen)
+	for owned: bool in [false, true]:
+		var census := Census.new()
+		if owned:
+			census.take({"m": shader, "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}, Census.CATALOGUE)
+		census.take_walked([seen], 1 + Census.UNSEEN_MOST)
+		check(census.expired.has(id), "a material not seen for too long leaves the walk (owned: %s)" % owned)
+		check(census.walk_only() == (PackedStringArray() if owned else PackedStringArray([id])),
+			"age excuses a material seen on no layout only when an owner declares it (owned: %s): %s" % [owned, census.walk_only()])
+
+
+func unmapped_write_refused() -> void:
+	var path: String = "user://warm_kinds_smoke_write.json"
+	var census := Census.new()
+	check(census.write(path, "kept") == OK, "a census with nothing unmapped is written")
+	var aged: Dictionary = {"m": ShaderCatalogue.spatial()[0], "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "w": 1}
+	census.take_walked([aged], 1 + Census.UNSEEN_MOST)
+	check(census.write(path, "lost") != OK, "a census that would drop an unmapped kind refuses to write")
+	check(FileAccess.get_file_as_string(path) == "kept", "the refused write leaves the file as it was")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func bare_carries_nothing() -> void:
