@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
-import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,22 +28,6 @@ def _room_keys(wanted: set[str]) -> dict[str, str]:
         if len(found) == len(wanted):
             break
     return found
-
-
-def _read_single_mesh(path: Path) -> list[dict]:
-    raw = path.read_bytes()
-    jlen = struct.unpack_from("<I", raw, 12)[0]
-    doc = json.loads(raw[20:20 + jlen])
-    blob = raw[28 + jlen:]
-    prim = doc["meshes"][0]["primitives"][0]
-
-    def triples(acc_i: int, dt: str) -> np.ndarray:
-        view = doc["bufferViews"][doc["accessors"][acc_i]["bufferView"]]
-        return np.frombuffer(blob, dt, count=view["byteLength"] // 4, offset=view["byteOffset"]).reshape(-1, 3)
-
-    return [{"vertices": triples(prim["attributes"]["POSITION"], "<f4"),
-             "normals": triples(prim["attributes"]["NORMAL"], "<f4"),
-             "triangles": triples(prim["indices"], "<u4")}]
 
 
 def _component_signed_volumes(mesh: list[dict]) -> list[float]:
@@ -79,15 +63,19 @@ class FornostLandmarksTest(unittest.TestCase):
     def test_all_fornost_landmark_glbs_are_closed_outward_grounded_and_catalogued(self):
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         prov = json.loads((ROOT / "data/asset-provenance.json").read_text(encoding="utf-8"))
+        stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]
         self.assertIn("assets/house_parts/fornost_landmarks", {e.get("imported") for e in prov.get("packs", [])})
 
+        crest_shapes = set()
         with tempfile.TemporaryDirectory() as folder:
             fornost_landmarks.write_all(Path(folder))
             for name in fornost_landmarks.PARTS:
+                self.assertFalse(name.startswith("gate"), name)
                 path = fornost_landmarks.FOLDER / f"{name}.glb"
                 self.assertTrue(path.is_file(), path)
-                self.assertEqual(path.read_bytes(), (Path(folder) / f"{name}.glb").read_bytes(), name)
-                mesh = _read_single_mesh(path)
+                raw = path.read_bytes()
+                self.assertEqual(raw, (Path(folder) / f"{name}.glb").read_bytes(), name)
+                mesh = part_mesh.read(path)
                 self.assertEqual(part_mesh.turned_away(mesh), 0, name)
                 self.assertEqual(part_mesh.open_edges(mesh), 0, name)
                 vols = _component_signed_volumes(mesh)
@@ -98,6 +86,20 @@ class FornostLandmarksTest(unittest.TestCase):
                 piece_id = "fornost_" + name.replace("-", "_")
                 row = catalogue[piece_id]
                 np.testing.assert_allclose(high - low, [row["width"], row["height"], row["depth"]], atol=0.005, err_msg=name)
+                res_key = f"res://assets/house_parts/fornost_landmarks/{name}.glb"
+                self.assertIn(res_key, stand_ins, res_key)
+                si = stand_ins[res_key]
+                self.assertEqual(si[0], row["stand_in"], name)
+                np.testing.assert_allclose(si[1], low, atol=0.001, err_msg=name)
+                np.testing.assert_allclose(si[2], high - low, atol=0.001, err_msg=name)
+                self.assertEqual(si[3], hashlib.sha256(raw).hexdigest()[:16], name)
+                if name.startswith("arnor-crest-") or name in ("ulmo-floor-mosaic", "murder-grate"):
+                    ys = sorted({round(float(y), 4) for y in mesh[0]["vertices"][:, 1] if y > 0.001})
+                    self.assertGreaterEqual(ys[0], 0.022, (name, ys))
+                if name.startswith("arnor-crest-"):
+                    verts = np.round(mesh[0]["vertices"], 3)
+                    crest_shapes.add(tuple(sorted({(float(v[0]), float(v[1]), float(v[2])) for v in verts})))
+        self.assertEqual(len(crest_shapes), 7)
 
     def test_f1_to_f5_readings_transforms_clearances_and_parapets(self):
         rids = {"3895", "3916", "3894", "3914", "17857", "17856", "17860", "17859",
@@ -140,8 +142,10 @@ class FornostLandmarksTest(unittest.TestCase):
         for item, x, _, row in items_3895:
             if item["pieces"][0] == "fornost_library_portico_column":
                 self.assertGreaterEqual(abs(x - (-4.0)) - row["width"] * 0.5, 1.15, item)
+                self.assertGreaterEqual(x - row["width"] * 0.5, -7.58, item)
             else:
                 self.assertAlmostEqual(x, -4.0, places=3)
+                self.assertEqual(item["facing"], 180.0)
                 self.assertLess(row["height"], 0.25)
 
         self.assertEqual(len(check_hand("3894")), 1)
@@ -156,6 +160,7 @@ class FornostLandmarksTest(unittest.TestCase):
         items_17859 = check_hand("17859")
         self.assertEqual(len(items_17859), 1)
         self.assertEqual(items_17859[0][0]["anchor"], "ceiling")
+        self.assertEqual(items_17859[0][0]["drop"], 0.0)
 
         for tower_rid in ("17856", "17860"):
             entry = readings[keys[tower_rid]]
