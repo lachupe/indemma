@@ -112,6 +112,18 @@ if (( resume || continuing )); then
   held="$(git -C "$here" worktree list --porcelain | awk -v b="branch refs/heads/land/$name" '/^worktree /{w=substr($0,10)} $0==b{print w}')"
   [[ -z "$held" ]] || wt="$held"
 fi
+wt="$(realpath -m -- "$wt")" || exit 5
+require_landing_tree() {
+  local target="$1" common shared private top
+  common="$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)" &&
+    shared="$(git -C "$target" rev-parse --path-format=absolute --git-common-dir)" &&
+    private="$(git -C "$target" rev-parse --absolute-git-dir)" &&
+    top="$(git -C "$target" rev-parse --show-toplevel)" &&
+    [[ "$target" -ef "$top" && "$common" -ef "$shared" && ! "$private" -ef "$shared" ]] && return 0
+  echo "land_package.sh: refusing $wt: use a linked landing worktree of this repository, never the primary checkout" >&2
+  exit 5
+}
+[[ ! -d "$wt" ]] || require_landing_tree "$wt"
 storage="$(cd "$here" && python3 tools/store_paths.py storage)"
 log_dir="$storage/packages/$name"
 phases_file="$log_dir/phases" attempt_file="$log_dir/attempt"
@@ -512,6 +524,7 @@ room_prints_before() {
 }
 
 if (( ! continuing )); then
+  [[ ! -d "$wt" ]] || require_landing_tree "$wt"
   while IFS= read -r line; do [[ "$line" != "stays queued: "* ]] || step "the queue: $line"; done \
     < <(cd "$here" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" began -- "${orig[@]}" 2>/dev/null)
   if (( ! alone )); then
@@ -553,6 +566,7 @@ if (( ! continuing )); then
     git worktree add -q -B "land/$name" "$wt" origin/main && (cd "$wt" && tools/worktree_setup.sh > "$log_dir/setup.log" 2>&1) || fail "landing worktree"
   fi
   cd "$wt" || fail "landing worktree"
+  require_landing_tree .
   git merge --abort 2>/dev/null
   git config rerere.enabled true; git config rerere.autoupdate true
   if (( resume )); then
@@ -634,6 +648,7 @@ fi
 
 [[ -s "$attempt_file" ]] || { echo "land_package.sh: --continue $name: no attempt record $attempt_file (start it plain or --resume it)" >&2; exit 5; }
 cd "$wt" || fail "landing worktree"
+require_landing_tree .
 kind="$(attempt kind)" premerge="$(attempt premerge)" branchbase="$(attempt branchbase)" base="$(attempt base)" last="$(attempt last)" changed="$(attempt changed)" drops="$(attempt drops)"
 [[ "$last" != - ]] || last=""
 resume=0; [[ "$kind" != resume ]] || resume=1
