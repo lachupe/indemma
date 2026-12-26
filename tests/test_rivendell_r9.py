@@ -86,6 +86,23 @@ def _hull_signed_volume(row: dict) -> float:
     return vol
 
 
+def _point_in_poly_xz(x: float, z: float, poly: list[tuple[float, float]]) -> bool:
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, z1 = poly[i]
+        x2, z2 = poly[(i + 1) % n]
+        if (z1 > z) != (z2 > z) and x < (x2 - x1) * (z - z1) / (z2 - z1) + x1:
+            inside = not inside
+    return inside
+
+
+def _hull_top_poly_xz(row: dict) -> list[tuple[float, float]]:
+    pts = np.asarray(row["points"], dtype=float) + np.asarray(row["origin"], dtype=float)
+    n = len(pts) // 2
+    return [(float(pts[i, 0]), float(pts[i, 2])) for i in range(n)]
+
+
 class RivendellR9Test(unittest.TestCase):
     def test_8058_observatory_glass_dome_and_clear_ceiling(self):
         roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
@@ -107,6 +124,24 @@ class RivendellR9Test(unittest.TestCase):
             if p["shape"] == "hull":
                 self.assertGreater(_hull_signed_volume(p), 0.0, p["key"])
 
+        infill_polys = [_hull_top_poly_xz(p) for p in plan["placements"] if p["key"].startswith("infill/")]
+        self.assertEqual(len(infill_polys), 12)
+        drum_polys = []
+        for p in plan["placements"]:
+            if p["key"].startswith("drum/"):
+                pts = np.asarray(p["points"], dtype=float) + np.asarray(p["origin"], dtype=float)
+                drum_polys.append([(float(pts[0, 0]), float(pts[0, 2])), (float(pts[1, 0]), float(pts[1, 2])),
+                                   (float(pts[5, 0]), float(pts[5, 2])), (float(pts[4, 0]), float(pts[4, 2]))])
+        solid_polys = infill_polys + drum_polys
+        step = 0.5
+        for ix in range(-31, 32):
+            for iz in range(-31, 32):
+                x, z = ix * step, iz * step
+                if math.hypot(x, z) < 14.35:
+                    continue
+                covered = any(_point_in_poly_xz(x, z, poly) for poly in solid_polys)
+                self.assertTrue(covered, f"8058 square-to-drum gap at ({x}, {z})")
+
     def test_8015_modest_temple_open_starlight_oculus(self):
         roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
         self.assertTrue(roofs["1704"]["clear_ceiling"])
@@ -126,9 +161,11 @@ class RivendellR9Test(unittest.TestCase):
                 self.assertGreater(_hull_signed_volume(p), 0.0, p["key"])
                 pts = np.asarray(p["points"], dtype=float) + np.asarray(p["origin"], dtype=float)
                 self.assertFalse(np.any((np.abs(pts[:, 0]) < 3.3) & (np.abs(pts[:, 2]) < 3.3)), p["key"])
+                self.assertLessEqual(float(np.max(pts[:, 2])), 8.0 + 1e-4, p["key"])
             else:
                 ox, _, oz = p["origin"]
                 sx, _, sz = p["size"]
+                self.assertLessEqual(oz + sz * 0.5, 8.0 + 1e-4, p["key"])
                 overlaps_oculus = (ox - sx * 0.5 < 3.3 and ox + sx * 0.5 > -3.3 and
                                    oz - sz * 0.5 < 3.3 and oz + sz * 0.5 > -3.3)
                 self.assertFalse(overlaps_oculus, p["key"])

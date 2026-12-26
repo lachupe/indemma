@@ -278,7 +278,7 @@ class BlockRoofs(unittest.TestCase):
                     self.assertLessEqual(max(abs(row["origin"][0]) + row["size"][0] * 0.5, abs(row["origin"][2]) + row["size"][2] * 0.5), max(width, depth) * 0.5 + 0.1, row["key"])
             elif any(key.startswith("oculus/") for key in keys):
                 box_spans = {
-                    "eave_run": {(round(width + 2.8, 4), 0.32, 1.5), (1.5, 0.32, round(depth - 0.4, 4))},
+                    "eave_run": {(round(width + 2.8, 4), 0.32, 1.5), (round(width + 2.8, 4), 0.32, 0.8), (1.5, 0.32, round(depth - 1.0, 4))},
                     "glass_frame": {(7.64, 0.36, 0.42), (0.42, 0.36, 6.8)},
                     "ridge_run": {(7.64, 0.1, 0.42), (0.42, 0.1, 6.8)},
                 }
@@ -292,6 +292,7 @@ class BlockRoofs(unittest.TestCase):
                 for row in hulls:
                     self.assertGreaterEqual(row["origin"][1], roof["wall_top"], row["key"])
                     self.assertTrue(all(v > 0.0 for v in row["size"]), row["key"])
+                    self.assertLessEqual(row["origin"][2] + row["size"][2] * 0.5, depth * 0.5 + 1e-4, row["key"])
             else:
                 self.fail(f"unrecognized clear_ceiling roof: {roof.get('block')}")
         plain = {shape["verge"] for shape in LOOKS["shapes"].values() if "verge" in shape} | {part for look in LOOKS["looks"].values() for part in look.get("dress", {}).get("plain", [])}
