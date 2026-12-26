@@ -2085,7 +2085,7 @@
 		},
 		"mume:11459050": {
 			"local": {"at": [584.0, -60.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111728 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"A crude, marble-lined tunnel\". today x 583.5 y -60.5 1x1 storey -1. Undo of the size: back to 1x1 there (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -60.0, -1.0]},
-			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
 		},
 		"mume:11467185": {
 			"local": {"at": [356.0, -31.0, -6.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [364.0, -20.0, -6.0]}
@@ -4701,7 +4701,7 @@
 		},
 		"mume:14533718": {
 			"local": {"at": [583.1875, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Cramped Storage Cave 112338 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"Large, open barrels\". today x 582.5 y -59.5 1x1 storey -1. Undo of the size: back to 1x1 there (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -59.0, -1.0]},
-			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 0.625], "evidence": "MAPEDIT.1136 (the user, 2026-12-11); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
 		},
 		"mume:14535130": {
 			"local": {"at": [219.75, -6, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Among the Bookshelves (17890) one storey over the library's entrance. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -2.0, 1.0]},
@@ -9232,7 +9232,7 @@
 		},
 		"mume:5065170": {
 			"local": {"at": [584.0, -58.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Rough-hewn Tunnel 112333 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"The walls of the tunnel are coarse and rough\". today x 583.5 y -58.5 1x1 storey -1. Undo of the size: back to 1x1 there (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -58.0, -1.0]},
-			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
 		},
 		"mume:5070791": {
 			"local": {"at": [165.5, -65, 0.0], "space": "space:the-green-dragon", "was": [164.0, -65.0, 0.0]},
@@ -10798,7 +10798,7 @@
 		},
 		"mume:696171": {
 			"local": {"at": [585.25, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Scorched Chamber 111732 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"the surfaces of a large, circular chamber\". today x 584.5 y -59.5 1x1 storey -1. Undo of the size: back to 1x1 there (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [587.0, -59.0, -1.0]},
-			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.5, 1.5], "evidence": "MAPEDIT.1136 (the user, 2026-12-11); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
 		},
 		"mume:696801": {
 			"position": {"at": [54.0, -92.0, 1.0], "evidence": "FIX.111: the Treetop Enclave (110653), up from the Dense Grove of Trees (110643, 54,-92) through its door, straight over the grove a storey up; MMapper drew it flat one cell south (54,-93), a plank platform beside the grove with a flat patch of ground under it (the user's rule, 2026-10-11: \"If direction says up, it is up\"). Undo: drop this line (tools/place_by_hand/treetop_enclave.json) from data/overlays/spaces.json (TODO FIX.111 (seen off screen 2026-10-08), the night run's places worker, 2026-10-15) (tools/place_by_hand.py, treetop-enclave)", "origin": "hand", "was": [54.0, -93.0, 0.0]}
