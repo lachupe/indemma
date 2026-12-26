@@ -7,10 +7,6 @@ signal changed
 const LOADING: String = "loading"
 const SETTLING: String = "settling"
 const GRAPHICS: String = "graphics"
-const HEADINGS: Dictionary[String, String] = {
-	LOADING: "Loading (you cannot move yet)",
-	SETTLING: "Settling (you can move; frames may hitch until done)",
-}
 const STAGES: Array[Dictionary] = [
 	{"id": "boot", "name": "Starting the program", "part": LOADING,
 		"short": "Engine and screens · before first frame",
@@ -37,6 +33,22 @@ const STAGES: Array[Dictionary] = [
 		"short": "Baked wall and door table",
 		"explain": "The bake's table of every room's sides (walls, doors, openings), read here so that the first room"
 			+ " built does not stop the screen to read it."},
+	{"id": "models", "name": "Loading models", "part": SETTLING, "unit": "models",
+		"short": "Props, walls and bodies · kept for session",
+		"explain": "Every model the world can use (walls, kits, props, bodies, animation libraries, room pictures), read"
+			+ " beside the shaders and kept for the whole session. Play waits for it; shaders may finish later (ADR 0404).",
+		"why": "Reading every model once before play; they are kept, so nothing is read from disk once you play."},
+	{"id": "graphics", "name": "Compiling shaders", "part": SETTLING, "unit": "shaders",
+		"short": "GPU shaders · slow on first start only",
+		"explain": "Every kind of surface the game draws is made once off screen, so that the graphics card's programs for"
+			+ " it are compiled now, a few a frame, rather than in the frame that first shows it (the Mobile and"
+			+ " Compatibility renderers; with --warm-up=on, Forward+ too); the view opens when they are ready. Without"
+			+ " it Forward+ compiles as the view first shows things, and these are counted until no more come. Slow on"
+			+ " the first run and after a driver or shader change; later it comes from the cache.",
+		"why": "Compiling shaders for your graphics card: the first start after an update or a shader change, which can"
+			+ " take several minutes on an integrated one; later starts reuse them. Where they are compiled ahead, the"
+			+ " view opens when they are ready, however long that takes. If you quit meanwhile, the finished ones are"
+			+ " kept and the next start goes on from there."},
 	{"id": "view", "name": "Opening the view", "part": LOADING, "unit": "rooms",
 		"short": "Open 3D view · pauses one frame",
 		"explain": "One frame on the main thread: the window of rooms, the minimap, the land. The screen stands still.",
@@ -53,28 +65,12 @@ const STAGES: Array[Dictionary] = [
 		"short": "Room floor meshes · background threads",
 		"explain": "Every room tile of the bake read into memory on worker threads, nearest you first, and every room's"
 			+ " floor made from it once and kept, so that no step or relocation reads or builds them while you play."},
-	{"id": "models", "name": "Loading models", "part": SETTLING, "unit": "models",
-		"short": "Props, walls and bodies · kept for session",
-		"explain": "Every model the world can use (walls, kits, props, bodies, animation libraries, room pictures), read"
-			+ " beside the shaders and kept for the whole session. Play waits for it; shaders may finish later (ADR 0404).",
-		"why": "Reading every model once before play; they are kept, so nothing is read from disk once you play."},
 	{"id": "distant", "name": "Drawing the distant map", "part": SETTLING, "unit": "rooms",
 		"short": "Flat level overview · built in slices",
 		"explain": "The flat map of the whole level, out to the edge: thousands of rooms, made a slice a frame."},
 	{"id": "mask", "name": "Land cutouts", "part": SETTLING, "unit": "roads",
 		"short": "Land-to-room cutouts · background",
 		"explain": "Where the land gives way to the rooms, worked out ahead so the first step out finds it ready."},
-	{"id": "graphics", "name": "Compiling shaders", "part": SETTLING, "unit": "shaders",
-		"short": "GPU shaders · slow on first start only",
-		"explain": "Every kind of surface the game draws is made once off screen, so that the graphics card's programs for"
-			+ " it are compiled now, a few a frame, rather than in the frame that first shows it (the Mobile and"
-			+ " Compatibility renderers; with --warm-up=on, Forward+ too); the view opens when they are ready. Without"
-			+ " it Forward+ compiles as the view first shows things, and these are counted until no more come. Slow on"
-			+ " the first run and after a driver or shader change; later it comes from the cache.",
-		"why": "Compiling shaders for your graphics card: the first start after an update or a shader change, which can"
-			+ " take several minutes on an integrated one; later starts reuse them. Where they are compiled ahead, the"
-			+ " view opens when they are ready, however long that takes. If you quit meanwhile, the finished ones are"
-			+ " kept and the next start goes on from there."},
 	{"id": "horizon", "name": "Drawing the horizon", "part": SETTLING,
 		"short": "Far mountains and landmarks · background",
 		"explain": "The mountains and landmarks the eyes see far off, built once per map on a worker thread."},
@@ -567,44 +563,6 @@ static func grouped(value: int) -> String:
 		out = "," + digits.right(3) + out
 		digits = digits.left(digits.length() - 3)
 	return ("-" if value < 0 else "") + digits + out
-
-static func remaining_ms(shot: Dictionary) -> int:
-	if TypedRead.flag(shot, "settled", false):
-		return 0
-	var total_left: int = 0
-	for row: Dictionary in shot.get("stages", []):
-		var id: String = str(row.get("id", ""))
-		if id == RENDERER:
-			continue
-		var state: String = str(row.get("state", "waiting"))
-		if state in ["done", "skipped", "failed"]:
-			continue
-		var typical: int = maxi(0, TypedRead.int_of(row, "typical_ms", TypedRead.int_of(DEFAULT_MS, id, 0)))
-		if state == "running":
-			var done: int = TypedRead.int_of(row, "done", 0)
-			var total: int = TypedRead.int_of(row, "total", 0)
-			var elapsed: int = TypedRead.int_of(row, "elapsed_ms", 0)
-			if id == "graphics" and done == 0 and (total > 0 or TypedRead.flag(row, "cold_frames", false) or elapsed >= SLOW_MS):
-				return -1
-			if total > 0 and done >= total:
-				continue
-			if done > 0 and total > done and elapsed >= 500:
-				total_left += roundi(float(elapsed) * float(total - done) / float(done))
-			elif typical > 0:
-				total_left += maxi(0, typical - elapsed)
-		else:
-			total_left += typical
-	return total_left
-
-static func format_remaining(ms: int) -> String:
-	if ms < 0:
-		return "estimating…"
-	if ms < 1000:
-		return "< 1 s left"
-	var seconds: int = ceili(float(ms) / 1000.0)
-	if seconds < 60:
-		return "~%d s left" % seconds
-	return "~%dm %ds left" % [seconds / 60, seconds % 60]
 
 static func progress_of(shot: Dictionary) -> float:
 	if TypedRead.flag(shot, "settled", false):
