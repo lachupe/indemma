@@ -606,7 +606,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.global_planes.update(join_pieces.solved_planes(room_planes.solve, solved, keep, inputs, descs, pc.hold,
                                                       pc.side_facts, say, water_levels=water_today,
                                                       orders=room_planes.story_orders(map_path, readings),
-                                                      hill_faces=hill_faces, canyon_walls=canyon_walls))
+                                                      hill_faces=hill_faces, canyon_walls=canyon_walls,
+                                                      bounds=(hdoc.get("story") or {}).get("guarantees") or ()))
     planes_rep = solved["report"]
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],

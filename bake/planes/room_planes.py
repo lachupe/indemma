@@ -128,7 +128,7 @@ def step_rivers(level, land_beside, joined, keep=(), flows=()):
 
 BANK_STEP = 2.4
 BANK_WEIGHT_KEPT = 1e4
-KEPT_ORDERS = ("bank kept", "walk kept")
+KEPT_ORDERS = ("bank kept", "walk kept", "order kept")
 WALK_CAP = 4.6                  # a walked step's rise at most (relief_read's rough_step_max, Grid.LEVEL_HEIGHT), unless the story solve's
                                 # floors already step more there: the plane solve never makes a walked step steeper than both (redhorn_pass_smoke)
 WAY_IN_CAP = "way-in walk cap"  # a compass way into a miniature's land room steps WALK_CAP at most (FIX.798 step 4), an agreed wall's upper
@@ -314,7 +314,7 @@ def wall_freed(ineq, uppers):
     return [q for q in ineq if not (q[3] == "walk cap" and (q[0] in uppers or q[1] in uppers))]
 
 
-def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None):
+def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None, bounds=()):
     """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260)."""
     t0 = time.time()
     from bake.shared.common import Clock
@@ -856,6 +856,9 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     and abs(before[a] - before[b]) <= BANK_STEP:
                 ineq.append((a, b, -BANK_STEP, "walk kept", 1e6))
                 ineq.append((b, a, -BANK_STEP, "walk kept", 1e6))
+        for lower, upper, need in [*(orders or ()), *((l, u, need) for _kind, u, l, need in bounds)]:
+            if lower in seat and upper in seat and (lower in col or upper in col) and before[upper] - before[lower] >= need - 0.05:
+                ineq.append((upper, lower, min(need, before[upper] - before[lower]), "order kept", 1e6))
         ineq.extend(banked)
         over, under, least = orders()
         x, more = refine(x)

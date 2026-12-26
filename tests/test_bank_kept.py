@@ -18,12 +18,12 @@ def room(i, x, y, f, terrain="FIELD", exits=()):
     return {"id": i, "x": x, "y": y, "terrain": terrain, "f": f, "name": "Room " + i, "exits": list(exits)}
 
 
-def solve(rooms, levels, hold=(), banked=True, report=None):
+def solve(rooms, levels, hold=(), banked=True, report=None, **kw):
     inputs = surface_bake.synthetic(BOX, rooms, land=30.0)
     if banked:
         inputs["banks"] = water_rules.bank_rooms([r["id"] for r in rooms], inputs["map"])
     got = {}
-    planes = room_planes.solve(inputs, {}, set(hold), {}, say=lambda m: None, water_levels=levels, result=got)
+    planes = room_planes.solve(inputs, {}, set(hold), {}, say=lambda m: None, water_levels=levels, result=got, **kw)
     if report is not None:
         report.update(got["report"])
     return {i: plane[0] for i, plane in planes.items()}
@@ -43,6 +43,14 @@ class BankKept(unittest.TestCase):
         self.assertLessEqual(plain["2"] - plain["3"], 2.4, plain)
         self.assertLessEqual(floor["2"] - floor["3"], 2.45, floor)
         self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
+
+    def test_an_order_that_holds_is_not_broken_for_a_bank_and_the_room_is_listed(self):
+        rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0), room("3", 4, 5, 37.6)]
+        for told in ({"orders": [("2", "3", 0.5)]}, {"bounds": [["clue", "3", "2", 0.5]]}):
+            report = {}
+            floor = solve(rooms, {"1": 38.0}, hold={"3"}, report=report, **told)
+            self.assertGreaterEqual(floor["3"] - floor["2"], 0.45, floor)
+            self.assertEqual([y[0] for y in report["bank_yields"]], ["2"], report)
 
     def test_the_neighbour_a_room_walks_to_comes_up_with_the_kept_room(self):
         rooms = [room("1", 6, 6, 38.0, "WATER"), room("2", 5, 5, 37.0, exits=[("west", ["3"], []), ("south", ["4"], [])]),
