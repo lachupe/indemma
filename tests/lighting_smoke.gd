@@ -1050,12 +1050,31 @@ func land_hold_checks() -> void:
 	set_lit("classic", null)
 	await process_frame
 
+func blue_bowl_check() -> void:
+	var holder := Node3D.new()
+	var table: Array[String] = ["rivendell_blue_room_table"]
+	var bounds := AABB(Vector3(-1.02, 0.0, -1.02), Vector3(2.04, 1.16, 2.04))
+	PropLights.attach(holder, table, bounds, null, "")
+	var lamp := holder.get_node_or_null("PropLamp") as OmniLight3D
+	check(lamp != null, "the Blue Room bowl casts light")
+	if lamp != null:
+		check(lamp.light_color.b > lamp.light_color.g and lamp.light_color.g > lamp.light_color.r,
+			"the bowl lights the room blue")
+		check(absf(lamp.position.y - 1.07) < 0.05, "light comes from the shimmering stone")
+		check(lamp.omni_range >= 8.0 and not bool(lamp.get_meta("night_only", false)),
+			"the light reaches the oak walls in daylight")
+	holder.free()
+
+
 func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
+	blue_bowl_check()
 	for sample: Array in [
 		[["rustic_lamp_post"], "street"],
 		[["bmh_wall_lantern"], "wall_lantern"],
 		[["bmh_stone_bowl_lamp"], "stone_bowl"],
 		[["bmh_gem_chandelier"], "chandelier"],
+		[["rivendell_grand_chandelier"], "chandelier"],
+		[["rivendell_blue_room_table"], "blue_bowl"],
 		[["bmh_dwarven_torch_bracket"], "torch"],
 		[["made_torch_sconce"], "torch"],
 		[["night_brazier"], "brazier"],
