@@ -1333,9 +1333,6 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			continue
 		quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * top,
 			a + Vector3.UP * top, -normal, colour, tex)
-		var high: float = float(plan["seam_roofs"][side]) if plan.has("seam_roofs") else -1.0
-		if high > bottom:
-			quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * high, a + Vector3.UP * high, normal, colour, tex)
 		if bool(plan.get("painted", false)) and top - bottom > CORNICE_FROM:
 			add_ledge(surface, a, b, normal, bottom, 0.22, 0.3, colour.darkened(0.28), tex)
 			add_ledge(surface, a, b, normal, top - 0.32, 0.32, 0.26, colour.darkened(0.28), tex)
@@ -1353,7 +1350,6 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 		return null
 	var unseen: bool = bool(plan.get("unseen", false))
 	var closed: Dictionary = plan.duplicate()
-	closed.erase("seam_roofs")
 	closed["skirts"] = bottoms.map(func(bottom: float) -> float: return minf(bottom, standard_edge()) if unseen else bottom)
 	if unseen:
 		closed["inset"] = SEAM_DARK_INSET

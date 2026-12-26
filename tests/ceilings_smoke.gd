@@ -765,7 +765,8 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var plan: Dictionary = built.get_meta("ceiling_plan")
 			for side: int in range(4):
 				var cave: String = str((plan["seam_across"] as Array)[side])
-				if float((plan["seam_skirts"] as Array)[side]) < 0.0 or not store.owns(cave):
+				var bottom: float = float((plan["seam_skirts"] as Array)[side])
+				if bottom < 0.0 or float((plan["seam_roofs"] as Array)[side]) <= bottom or not store.owns(cave):
 					continue
 				var toward: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[side]).round()
 				var faces: int = 0
@@ -779,10 +780,8 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 							continue
 						faces += 1
 						rock = rock and look != null and look.shader == RockMass.SHELL_SHADER
-				if faces == 0:
-					continue
 				sides += 1
-				if not rock:
+				if faces == 0 or not rock:
 					bare.append("%s %d" % [id, side])
 		built.free()
 	print("Seams seen from a cave shell: %d" % sides)
