@@ -17,7 +17,7 @@ worktree: "mume3d-libs-715-step5"
 stage_note: "Steps 3 (f61cd4f926f0) and 4 core (17c247a57f1c) handed over (held pending public indemma-libs push); starting Step 5 core half (unclear costly checks + deal ITEMS replay clear)"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-715-step5", "branch": "feat/715-step5-checks-1226", "started": "2026-12-26T09:55:55Z"}
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync", "Small fixes"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:833e8a6a56c3", "verdict": "land", "check": ["indemma-libs:TestCommandFlow", "indemma-libs:TestCommandList", "indemma-libs:TestCommandRunner", "indemma-libs:TestPager"], "source": "storage/small-fixes-1225/review-715-step5.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:52ec2eb8b448", "verdict": "land", "check": ["indemma-libs:TestCommandFlow", "indemma-libs:TestCommandList", "indemma-libs:TestCommandRunner"], "source": "storage/small-fixes-1225/review-715-step7.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.715 — One owner for the channel to MUME: who may send, in what order, and which reply answers which command
@@ -200,4 +200,15 @@ By reading: FrontendPublishers clears the held item listings (ReplayScopeEnum::I
 - verdict: land
 - check: indemma-libs:TestCommandFlow, indemma-libs:TestCommandList, indemma-libs:TestCommandRunner, indemma-libs:TestPager
 - source: storage/small-fixes-1225/review-715-step5.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-26 · indemma-libs:52ec2eb8b448 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: inherit
+- day: 2026-12-26
+- sha: indemma-libs:52ec2eb8b448
+- verdict: land
+- check: indemma-libs:TestCommandFlow, indemma-libs:TestCommandList, indemma-libs:TestCommandRunner
+- source: storage/small-fixes-1225/review-715-step7.md
 - recorded_by: unregistered
