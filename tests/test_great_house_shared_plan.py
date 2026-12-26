@@ -6,11 +6,11 @@ from bake.layout_py import map_buildings, overlay_check
 from bake.layout_py.godot_values import Rect2
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import overlay as room_overlay
-from bake.shared.grid import CELL_UNITS
 from bake.verification import place_checks
 
 GREAT_HOUSE = "res://data/house_kit/hobbit/great-house.json"
 STONE_HALL = "res://data/house_kit/hobbit/stone-hall.json"
+PLAIN_MULTI = "res://data/house_kit/plain/farmhouse-limewash-kept-0.0.front-1.0.json"
 
 
 class _StubLayout:
@@ -117,131 +117,230 @@ class GreatHouseGroupingTest(unittest.TestCase):
             ],
         }
         faces = model_doors.Faces(edge_table)
-        front = faces.of("10:north|99:south", {"room": "10", "dir": "north"})
-        self.assertEqual(front, {"file": GREAT_HOUSE, "face": "front", "leaf": True})
-        east = faces.of("10:east|11:west", {"room": "10", "dir": "east"})
-        self.assertEqual(east, {"file": GREAT_HOUSE, "face": "inside", "leaf": False})
-        cupboard = faces.of("10:south|12:north", {"room": "10", "dir": "south"})
-        self.assertEqual(cupboard, {"file": GREAT_HOUSE, "face": "inside", "leaf": False})
+        self.assertEqual(faces.of("10:north|99:south", {"room": "10", "dir": "north"}),
+                         {"file": GREAT_HOUSE, "face": "front", "leaf": True})
+        self.assertEqual(faces.of("10:east|11:west", {"room": "10", "dir": "east"}),
+                         {"file": GREAT_HOUSE, "face": "inside", "leaf": False})
+        self.assertEqual(faces.of("10:south|12:north", {"room": "10", "dir": "south"}),
+                         {"file": GREAT_HOUSE, "face": "inside", "leaf": False})
 
 
 class MultiRoomStandingHouseVerificationTest(unittest.TestCase):
-    def _base_fixture(self, front_dir="north", frames_rooms=None, ways=None, house_rooms=None):
-        members = house_rooms or ["10", "11", "12"]
-        frames = {"": {"rooms": frames_rooms or {
-            "10": [133.5, -88.5, 0.5, 1.0, 0, 0.0, 0.7071],
-            "11": [134.0, -88.5, 0.5, 1.0, 0, 0.0, 0.7071],
-            "12": [133.5, -89.5, 1.0, 1.0, 0, 0.0, 1.0],
-        }}}
-        house_records = [{"rooms": members, "model": GREAT_HOUSE,
-                          "front": {"room": members[0], "dir": front_dir, "to": "99", "door": True}}]
-        houses = {r: GREAT_HOUSE for r in members}
-        plates = {r: {"part": [frames[""]["rooms"][r][2] * CELL_UNITS, frames[""]["rooms"][r][3] * CELL_UNITS]} for r in members}
+    def _world_fixture(self, front_dir="north", plates=None, ways=None, house_records=None, frames=None, rooms=None):
+        default_plates = {
+            "2217": {"f": 4.6602, "c": [133.8125, -88.0], "middle": [133.75, -88.0], "part": [8.0, 16.0]},
+            "110143": {"f": 4.6602, "c": [134.1875, -88.0], "middle": [134.25, -88.0], "part": [8.0, 16.0]},
+            "2219": {"f": 4.6602, "c": [134.0, -88.875], "middle": [134.0, -89.0], "part": [16.0, 16.0]},
+        }
+        plates = default_plates if plates is None else plates
+        if rooms is None:
+            rooms = {
+                rid: {"id": rid, "house_model": GREAT_HOUSE, "look": {"house_group": "michel-delving-great-house"}}
+                for rid in ("2217", "110143", "2219")
+            }
+        houses = {rid: r["house_model"] for rid, r in rooms.items() if model_doors.standing_house(r.get("house_model"))}
+        if house_records is None:
+            house_records = [{"rooms": ["2217", "110143", "2219"], "model": GREAT_HOUSE,
+                              "front": {"room": "2217", "dir": front_dir, "to": "1880", "door": True}}]
         if ways is None:
             ways = {
-                "10:north|99:south": {
+                "1880:south|2217:north": {
+                    "drawer": "model:world",
                     "opening": {"width": 2.0, "height": 2.25},
+                    "leaf": {"kind": "plank", "opening": {"width": 2.0, "height": 2.25}},
                     "faces": {
-                        "a": {"room": "10", "far": "99", "dir": front_dir,
+                        "a": {"room": "1880", "far": "2217", "dir": "south", "frame": "world", "wall": "model:world",
                               "model": {"file": GREAT_HOUSE, "face": "front"},
                               "window": {"width": 2.0, "height": 2.25}},
-                        "b": {"room": "99", "far": "10", "dir": "south"},
+                        "b": {"room": "2217", "far": "1880", "dir": "north", "frame": "world", "wall": "kit",
+                              "secret": True, "covered": True, "window": {"width": 2.0, "height": 2.25}},
                     },
                 },
-                "10:south|12:north": {
+                "2217:east|110143:west": {
+                    "drawer": "way_object",
+                    "kind": "open",
+                    "leaf": {"kind": "none"},
                     "faces": {
-                        "a": {"room": "10", "far": "12", "dir": "south", "model": {"file": GREAT_HOUSE, "face": "inside"}},
-                        "b": {"room": "12", "far": "10", "dir": "north", "model": {"file": GREAT_HOUSE, "face": "inside"}},
+                        "a": {"room": "2217", "far": "110143", "dir": "east", "frame": "world", "wall": "kit"},
+                        "b": {"room": "110143", "far": "2217", "dir": "west", "frame": "world", "wall": "kit"},
+                    },
+                },
+                "2217:south|2219:north": {
+                    "drawer": "way_object",
+                    "kind": "door",
+                    "leaf": {"kind": "plank", "opening": {"width": 2.95, "height": 3.5}},
+                    "faces": {
+                        "a": {"room": "2217", "far": "2219", "dir": "south", "frame": "world", "wall": "kit",
+                              "secret": True, "covered": True},
+                        "b": {"room": "2219", "far": "2217", "dir": "north", "frame": "world", "wall": "kit",
+                              "secret": True, "covered": True},
                     },
                 },
             }
-        return houses, plates, [], ways, {}, [], house_records, frames
+        return houses, plates, [], ways, {}, [], house_records, frames or {}, rooms
 
-    def test_valid_unrotated_union_passes(self):
-        faults = place_checks.standing_house_faults(*self._base_fixture())
+    def test_valid_world_plate_shipping_schema_passes_with_empty_frames(self):
+        faults = place_checks.standing_house_faults(*self._world_fixture())
         self.assertEqual(faults, [])
 
-    def test_valid_rotated_union_passes(self):
-        rotated_rooms = {
-            "10": [0.0, 0.0, 1.0, 0.5, 0, 0.0, 0.7071],
-            "11": [0.0, 0.5, 1.0, 0.5, 0, 0.0, 0.7071],
-            "12": [1.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0],
-        }
+    def test_valid_rotated_local_frame_union_passes(self):
+        frames = {"space:demo": {"rooms": {
+            "2217": [0.0, 0.0, 1.0, 0.5, 0, 0.0, 0.7071],
+            "110143": [0.0, 0.5, 1.0, 0.5, 0, 0.0, 0.7071],
+            "2219": [1.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0],
+        }}}
         ways = {
-            "10:east|99:west": {
+            "1880:west|2217:east": {
+                "drawer": "model:space:demo",
                 "opening": {"width": 2.0, "height": 2.25},
                 "faces": {
-                    "a": {"room": "10", "far": "99", "dir": "east",
+                    "a": {"room": "1880", "far": "2217", "dir": "west",
                           "model": {"file": GREAT_HOUSE, "face": "front"},
                           "window": {"width": 2.0, "height": 2.25}},
-                    "b": {"room": "99", "far": "10", "dir": "west"},
+                    "b": {"room": "2217", "far": "1880", "dir": "east", "wall": "kit"},
+                },
+            },
+            "2217:north|110143:south": {
+                "drawer": "way_object",
+                "faces": {
+                    "a": {"room": "2217", "far": "110143", "dir": "north", "wall": "kit"},
+                    "b": {"room": "110143", "far": "2217", "dir": "south", "wall": "kit"},
+                },
+            },
+            "2217:west|2219:east": {
+                "drawer": "way_object",
+                "faces": {
+                    "a": {"room": "2217", "far": "2219", "dir": "west", "wall": "kit"},
+                    "b": {"room": "2219", "far": "2217", "dir": "east", "wall": "kit"},
                 },
             },
         }
-        faults = place_checks.standing_house_faults(*self._base_fixture(front_dir="east", frames_rooms=rotated_rooms, ways=ways))
+        faults = place_checks.standing_house_faults(*self._world_fixture(front_dir="east", frames=frames, ways=ways))
         self.assertEqual(faults, [])
 
-    def test_gap_in_union_fails(self):
+    def test_missing_ways_fails_closed(self):
+        faults = place_checks.standing_house_faults(*self._world_fixture(ways={}))
+        self.assertTrue(any("not connected" in why for _, why in faults), faults)
+        self.assertTrue(any("not present among outward ways" in why for _, why in faults), faults)
+
+    def test_wrong_front_target_fails_closed(self):
+        house_records = [{"rooms": ["2217", "110143", "2219"], "model": GREAT_HOUSE,
+                          "front": {"room": "2217", "dir": "north", "to": "9999", "door": True}}]
+        faults = place_checks.standing_house_faults(*self._world_fixture(house_records=house_records))
+        self.assertTrue(any("2217:north->9999" in why for _, why in faults), faults)
+
+    def test_missing_exterior_front_model_fails_closed(self):
+        _, _, _, ways, *_ = self._world_fixture()
+        del ways["1880:south|2217:north"]["faces"]["a"]["model"]
+        faults = place_checks.standing_house_faults(*self._world_fixture(ways=ways))
+        self.assertTrue(any("front way missing" in why for _, why in faults), faults)
+
+    def test_internal_leaf_true_or_front_model_fails_closed(self):
+        _, _, _, ways, *_ = self._world_fixture()
+        ways["2217:south|2219:north"]["faces"]["a"]["model"] = {"file": GREAT_HOUSE, "face": "inside", "leaf": True}
+        faults = place_checks.standing_house_faults(*self._world_fixture(ways=ways))
+        self.assertTrue(any("invalid model face" in why for _, why in faults), faults)
+
+    def test_gap_overlap_and_floor_mismatch_fail(self):
         gapped = {
-            "10": [133.5, -88.5, 0.5, 1.0, 0, 0.0, 0.7071],
-            "11": [134.0, -88.5, 0.5, 0.5, 0, 0.0, 0.5],
-            "12": [133.5, -89.5, 1.0, 1.0, 0, 0.0, 1.0],
+            "2217": {"f": 4.6602, "middle": [133.75, -88.0], "part": [8.0, 16.0]},
+            "110143": {"f": 4.6602, "middle": [134.25, -88.25], "part": [8.0, 8.0]},
+            "2219": {"f": 4.6602, "middle": [134.0, -89.0], "part": [16.0, 16.0]},
         }
-        faults = place_checks.standing_house_faults(*self._base_fixture(frames_rooms=gapped))
-        self.assertTrue(any("gaps" in why for _, why in faults), faults)
-
-    def test_overlap_in_union_fails(self):
+        self.assertTrue(any("gaps" in why for _, why in place_checks.standing_house_faults(*self._world_fixture(plates=gapped))))
         overlapped = {
-            "10": [133.5, -88.5, 0.6, 1.0, 0, 0.0, 0.77],
-            "11": [134.0, -88.5, 0.5, 1.0, 0, 0.0, 0.7071],
-            "12": [133.5, -89.5, 1.0, 1.0, 0, 0.0, 1.0],
+            "2217": {"f": 4.6602, "middle": [133.8, -88.0], "part": [9.6, 16.0]},
+            "110143": {"f": 4.6602, "middle": [134.25, -88.0], "part": [8.0, 16.0]},
+            "2219": {"f": 4.6602, "middle": [134.0, -89.0], "part": [16.0, 16.0]},
         }
-        faults = place_checks.standing_house_faults(*self._base_fixture(frames_rooms=overlapped))
-        self.assertTrue(any("overlap" in why for _, why in faults), faults)
+        self.assertTrue(any("overlap" in why for _, why in place_checks.standing_house_faults(*self._world_fixture(plates=overlapped))))
+        mixed_floor = {
+            "2217": {"f": 4.6602, "middle": [133.75, -88.0], "part": [8.0, 16.0]},
+            "110143": {"f": 4.6602, "middle": [134.25, -88.0], "part": [8.0, 16.0]},
+            "2219": {"f": 8.6602, "middle": [134.0, -89.0], "part": [16.0, 16.0]},
+        }
+        self.assertTrue(any("multiple floors" in why for _, why in place_checks.standing_house_faults(*self._world_fixture(plates=mixed_floor))))
 
-    def test_split_half_footprint_fails_full_scale(self):
-        split_rooms = {
-            "10": [133.5, -88.5, 0.5, 1.0, 0, 0.0, 0.7071],
-            "11": [134.0, -88.5, 0.5, 1.0, 0, 0.0, 0.7071],
-        }
-        faults = place_checks.standing_house_faults(*self._base_fixture(frames_rooms=split_rooms, house_rooms=["10", "11"]))
-        self.assertTrue(any("full scale" in why for _, why in faults), faults)
+    def test_split_group_and_model_disagreement_fail(self):
+        split_records = [
+            {"rooms": ["2217", "110143"], "model": GREAT_HOUSE, "front": {"room": "2217", "dir": "north", "to": "1880", "door": True}},
+            {"rooms": ["2219"], "model": GREAT_HOUSE, "front": {"room": "2219", "dir": "north", "to": "2217", "door": True}},
+        ]
+        faults = place_checks.standing_house_faults(*self._world_fixture(house_records=split_records))
+        self.assertTrue(any("matched 2 house records" in why for _, why in faults), faults)
 
-    def test_internal_cupboard_door_classified_as_front_fails(self):
-        bad_ways = {
-            "10:north|99:south": {
-                "opening": {"width": 2.0, "height": 2.25},
-                "faces": {"a": {"room": "10", "far": "99", "dir": "north", "model": {"file": GREAT_HOUSE, "face": "front"}}},
-            },
-            "10:south|12:north": {
-                "faces": {
-                    "a": {"room": "10", "far": "12", "dir": "south", "model": {"file": GREAT_HOUSE, "face": "front"}},
-                    "b": {"room": "12", "far": "10", "dir": "north", "model": {"file": GREAT_HOUSE, "face": "front"}},
-                },
-            },
+        bad_rooms = {
+            "2217": {"id": "2217", "house_model": GREAT_HOUSE, "look": {"house_group": "michel-delving-great-house"}},
+            "110143": {"id": "110143", "house_model": GREAT_HOUSE, "look": {"house_group": "michel-delving-great-house"}},
+            "2219": {"id": "2219", "house_model": STONE_HALL, "look": {"house_group": "michel-delving-great-house"}},
         }
-        faults = place_checks.standing_house_faults(*self._base_fixture(ways=bad_ways))
-        self.assertTrue(any("instead of inside" in why for _, why in faults), faults)
+        faults_model = place_checks.standing_house_faults(*self._world_fixture(rooms=bad_rooms))
+        self.assertTrue(any("disagrees" in why for _, why in faults_model), faults_model)
+
+    def test_unrelated_plain_multi_room_kit_is_not_flagged(self):
+        rooms = {
+            "2017": {"id": "2017", "house_model": PLAIN_MULTI, "look": {}},
+            "2018": {"id": "2018", "house_model": PLAIN_MULTI, "look": {}},
+        }
+        plates = {
+            "2017": {"f": 1.0, "middle": [10.0, 10.0], "part": [16.0, 16.0]},
+            "2018": {"f": 1.0, "middle": [11.0, 10.0], "part": [16.0, 16.0]},
+        }
+        house_records = [{"rooms": ["2017", "2018"], "model": PLAIN_MULTI,
+                          "front": {"room": "2018", "dir": "east", "to": "2025", "door": True}}]
+        faults = place_checks.standing_house_faults(
+            {"2017": PLAIN_MULTI, "2018": PLAIN_MULTI}, plates, [], {}, {}, [],
+            house_records=house_records, frames={}, rooms=rooms,
+        )
+        self.assertEqual(faults, [])
 
     def test_standalone_single_hobbit_house_keeps_plot_share_check(self):
+        rooms = {"50": {"id": "50", "house_model": STONE_HALL, "look": {}}}
         faults = place_checks.standing_house_faults(
             {"50": STONE_HALL},
-            {"50": {"part": [16.0, 16.0]}},
+            {"50": {"f": 1.0, "middle": [0.0, 0.0], "part": [16.0, 16.0]}},
             [],
             {},
             {},
             [],
             house_records=[{"rooms": ["50"], "model": STONE_HALL, "front": {"room": "50", "dir": "south", "to": "51", "door": True}}],
-            frames={"": {"rooms": {"50": [0.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0]}}},
+            frames={},
+            rooms=rooms,
         )
         self.assertTrue(any("covers" in why for _, why in faults), faults)
 
-    def test_house_group_schema_and_receipt(self):
+    def test_house_group_schema_and_receipt_membership(self):
         self.assertEqual(overlay_check.FIELDS.get("house_group"), "text")
-        verdict, _ = house_receipts.house_group("g1", {"house_model": GREAT_HOUSE}, {"rooms": ["10", "11", "12"]}, {})
-        self.assertEqual(verdict, "taken")
-        verdict_split, _ = house_receipts.house_group("g1", {"house_model": GREAT_HOUSE}, {"rooms": ["12"]}, {})
-        self.assertEqual(verdict_split, "moved")
+        self.assertEqual(house_receipts.house_group("g1", {"house_model": GREAT_HOUSE}, None, {}, expected={"10", "11", "12"})[0], "moved")
+        self.assertEqual(house_receipts.house_group("g1", {"house_model": GREAT_HOUSE}, {"rooms": ["10", "11"]}, {}, expected={"10", "11", "12"})[0], "moved")
+        self.assertEqual(house_receipts.house_group("g1", {"house_model": GREAT_HOUSE}, {"rooms": ["10", "11", "12"]}, {}, expected={"10", "11", "12"})[0], "taken")
+
+        layers = {"layout_hand": {"rooms": {
+            "map:2217": {"house_group": "g1"},
+            "map:110143": {"house_group": "g1"},
+            "map:2219": {"house_group": "g1"},
+        }}}
+        rooms = {
+            "map:2217": ("2217", {"id": "2217", "house_model": GREAT_HOUSE}),
+            "map:110143": ("110143", {"id": "110143", "house_model": GREAT_HOUSE}),
+            "map:2219": ("2219", {"id": "2219", "house_model": GREAT_HOUSE}),
+        }
+        split_surface = {"plates": {}, "house_pads": {"list": [
+            {"rooms": ["2217", "110143"], "laid": True},
+            {"rooms": ["2219"], "laid": True},
+        ]}}
+        book_split = {}
+        house_receipts.note_lines(book_split, layers, rooms, split_surface)
+        for key in ("map:2217", "map:110143", "map:2219"):
+            self.assertEqual(book_split["layout_hand\t%s\thouse_group" % key]["verdict"], "moved")
+
+        joined_surface = {"plates": {}, "house_pads": {"list": [
+            {"rooms": ["2217", "110143", "2219"], "laid": True},
+        ]}}
+        book_joined = {}
+        house_receipts.note_lines(book_joined, layers, rooms, joined_surface)
+        for key in ("map:2217", "map:110143", "map:2219"):
+            self.assertEqual(book_joined["layout_hand\t%s\thouse_group" % key]["verdict"], "taken")
 
 
 if __name__ == "__main__":

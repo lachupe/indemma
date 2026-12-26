@@ -21,10 +21,17 @@ def house_model(value, room, pad, plate):
     return _seated(pad)
 
 
-def house_group(value, room, pad, plate):
+def house_group(value, room, pad, plate, expected=None):
     if not room.get("house_model"):
         return "moved", "no model stands for house_group %s" % value
-    if pad and len(pad.get("rooms") or ()) < 2:
+    if pad is None:
+        return "moved", "no seated house pad for house_group %s" % value
+    pad_rooms = {str(r) for r in (pad.get("rooms") or ())}
+    if expected is not None:
+        want = {str(r) for r in expected}
+        if len(want) < 2 or pad_rooms != want:
+            return "moved", "house_group %s pad has %s, expected %s" % (value, sorted(pad_rooms), sorted(want))
+    elif len(pad_rooms) < 2:
         return "moved", "house_group %s did not join multiple rooms" % value
     return _seated(pad)
 
@@ -80,8 +87,13 @@ FIELDS = {"house_model": house_model, "house_group": house_group, "house_in_plac
 
 def note_lines(book, layers, rooms, surface):
     """`rooms`: hand_receipts.rooms_of(); `surface`: surface.json's document (`plates`, `house_pads`)."""
-    pads = {rid: row for row in (surface.get("house_pads") or {}).get("list") or () for rid in row["rooms"]}
+    pads = {str(rid): row for row in (surface.get("house_pads") or {}).get("list") or () for rid in row["rooms"]}
     plates = surface.get("plates") or {}
+    group_members = {}
+    for name, key in hand_receipts.room_field_rows(layers, "house_group"):
+        group_name = str(layers[name]["rooms"][key]["house_group"])
+        member = str(rooms[key][1]["id"]) if key in rooms else str(key)
+        group_members.setdefault(group_name, set()).add(member)
     for field, read in FIELDS.items():
         for name, key in sorted(hand_receipts.room_field_rows(layers, field)):
             if key not in rooms:
@@ -89,7 +101,11 @@ def note_lines(book, layers, rooms, surface):
             else:
                 room = rooms[key][1]
                 rid = str(room["id"])
-                verdict, why = read(layers[name]["rooms"][key][field], room, pads.get(rid), plates.get(rid))
+                value = layers[name]["rooms"][key][field]
+                if field == "house_group":
+                    verdict, why = read(value, room, pads.get(rid), plates.get(rid), expected=group_members.get(str(value)))
+                else:
+                    verdict, why = read(value, room, pads.get(rid), plates.get(rid))
             hand_receipts.note(book, name, key, field, verdict, why)
     return book
 

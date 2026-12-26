@@ -8,27 +8,53 @@ var failed: bool = false
 func _initialize() -> void:
 	run.call_deferred()
 
-func make_room(id: String, cell: Array, exits: Dictionary) -> Dictionary:
-	return {"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": cell,
-		"fields": {"terrain": ["INDOORS"]}, "exits": exits}
-
 func build_catalogue(storey_c: int = 0) -> MapCatalogue:
-	var map := MapCatalogue.new()
-	map.index_room(make_room("10", [134, -88, 0], {
-		"north": {"flags": ["EXIT", "DOOR"], "outgoing": ["99"], "door_name": "", "door_flags": ["HIDDEN"]},
-		"east": {"flags": ["EXIT"], "outgoing": ["11"], "door_name": "", "door_flags": []},
-		"south": {"flags": ["EXIT", "DOOR"], "outgoing": ["12"], "door_name": "", "door_flags": ["HIDDEN"]},
-	}))
-	map.index_room(make_room("11", [134, -88, 0], {
-		"west": {"flags": ["EXIT"], "outgoing": ["10"], "door_name": "", "door_flags": []},
-	}))
-	map.index_room(make_room("12", [134, -89, storey_c], {
-		"north": {"flags": ["EXIT", "DOOR"], "outgoing": ["10"], "door_name": "", "door_flags": ["HIDDEN"]},
-	}))
-	map.layout.set_room_rect("10", Rect2(133.5, -88.5, 0.5, 1.0))
-	map.layout.set_room_rect("11", Rect2(134.0, -88.5, 0.5, 1.0))
-	map.layout.set_room_rect("12", Rect2(133.5, -89.5, 1.0, 1.0))
-	return map
+	var catalogue := MapCatalogue.new()
+	var specs: Dictionary = {
+		"10": {
+			"cell": Vector3i(134, -88, 0),
+			"size": Vector2(0.5, 1.0),
+			"centre": Vector2(133.75, -88.0),
+			"exits": {
+				"north": {"flags": ["EXIT", "DOOR"], "outgoing": ["99"], "door_name": "", "door_flags": ["HIDDEN"]},
+				"east": {"flags": ["EXIT"], "outgoing": ["11"], "door_name": "", "door_flags": []},
+				"south": {"flags": ["EXIT", "DOOR"], "outgoing": ["12"], "door_name": "", "door_flags": ["HIDDEN"]},
+			},
+		},
+		"11": {
+			"cell": Vector3i(134, -88, 0),
+			"size": Vector2(0.5, 1.0),
+			"centre": Vector2(134.25, -88.0),
+			"exits": {
+				"west": {"flags": ["EXIT"], "outgoing": ["10"], "door_name": "", "door_flags": []},
+			},
+		},
+		"12": {
+			"cell": Vector3i(134, -89, storey_c),
+			"size": Vector2(1.0, 1.0),
+			"centre": Vector2(134.0, -89.0),
+			"exits": {
+				"north": {"flags": ["EXIT", "DOOR"], "outgoing": ["10"], "door_name": "", "door_flags": ["HIDDEN"]},
+			},
+		},
+	}
+	for id: String in specs:
+		var spec: Dictionary = specs[id]
+		var cell: Vector3i = spec["cell"]
+		catalogue.room_table.add(room_record(id, {
+			"name": id,
+			"fields": {"terrain": ["INDOORS"]},
+			"map_position_enu": [cell.x, cell.y, cell.z],
+			"exits": spec["exits"],
+		}))
+	var layout := MapLayout.new(catalogue)
+	catalogue.layout = layout
+	for id: String in specs:
+		var spec: Dictionary = specs[id]
+		layout.places.local[id] = spec["cell"]
+		layout.rects.sizes[id] = spec["size"]
+		layout.rects.centres[id] = spec["centre"]
+	return catalogue
 
 func run() -> void:
 	var map_grouped := build_catalogue(0)
