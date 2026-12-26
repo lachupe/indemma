@@ -1799,6 +1799,9 @@
 				}
 			}
 		},
+		"hall_hearth": {"place": "edge", "footprint": 1.5, "max": 1, "pieces": [{"piece": "beorn_hearth"}], "length": 3.0},
+		"torch_pillar": {"place": "edge", "footprint": 0.32, "max": 8, "pieces": [{"piece": "beorn_pillar"}]},
+		"sleeping_platform": {"place": "edge", "footprint": 1.5, "max": 2, "pieces": [{"piece": "beorn_sleeping_platform"}], "length": 9.3},
 		"hearth": {
 			"_comment": "Drawn by the Meshy kit singles-2026-10-07b (data/props/meshy_kits/singles-2026-10-07b.json): the stone hearth in place of the built surround, as tall (1.6) and as wide (1.9) as it and its back where the built one's is; the built fire (RoomObjectView.build_hearth_fire(): log, embers, flame) stands at half size on the floor of its firebox, which at this size is 0.61 wide and 0.48 high, 0.156 over the floor",
 			"place": "wall",
@@ -4047,6 +4050,10 @@
 		"cobweb": {
 			"scatter_max": 8,
 			"place": "corner",
+			"holds": true,
+			"hold_words": "webs?|cobwebs?",
+			"spans": true,
+			"between_trees": true,
 			"footprint": 1.0,
 			"max": 2,
 			"pieces": [
@@ -4060,6 +4067,8 @@
 			"scatter_max": 6,
 			"_comment": "Webbed cocoons (TODO 3.10), the cobweb's larder, built: three man-sized silk-wrapped bundles hanging on threads from a tangle of web 3.2 up; `ground` three lying on the floor, one burst; `eggs` a clump of egg-sacs in a web sheet and one hanging. In a corner, as the cobweb; where a dark wood's trunks take all four corners, in a gap between them (between_trees).",
 			"place": "corner",
+			"holds": true,
+			"hold_words": "cocoons?|egg sacs?|webs?",
 			"footprint": 0.6,
 			"between_trees": true,
 			"max": 2,

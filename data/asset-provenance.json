@@ -33531,6 +33531,23 @@
 			]
 		},
 		{
+			"id": "house-parts-woodsman-deck",
+			"name": "The rough deck of a room up a tree: three cuts of boards with their far forms, a branch rail and its roped post",
+			"author": "modelled by the project with tools/house_lab/woodsman_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/woodsman",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"The wood and rope wear the scans of assets/house_materials (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.woodsman_parts --out assets/house_parts/woodsman"
+			]
+		},
+		{
 			"id": "house-parts-rivendell-green",
 			"name": "The living green of Rivendell's great house: ivy, climbing roses, hanging vines, bed and box",
 			"author": "modelled and drawn by the project with tools/blender/rivendell_green.py and drawn_leaves.py (Blender)",
@@ -33550,7 +33567,7 @@
 		},
 		{
 			"id": "house-parts-fort",
-			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge",
+			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge, the Ettenmoors timber gatehouse, and the Loseithel pontoon guardroom",
 			"author": "modelled by the project with tools/blender/fort_outsides.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
@@ -33563,6 +33580,108 @@
 			"added": "2026-12-24",
 			"notes": [
 				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/parts.json, pieces fort_*). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort"
+			]
+		},
+		{
+			"id": "house-parts-fort-ettenmoors-gate",
+			"name": "Ettenmoors wooden stockade gatehouse and watchtower (7574)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/ettenmoors-gate.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_ettenmoors_gate). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only ettenmoors-gate"
+			]
+		},
+		{
+			"id": "house-parts-fort-loseithel-guardroom",
+			"name": "Loseithel covered bridge pontoon guardroom (119163)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/loseithel-guardroom.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_loseithel_guardroom). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only loseithel-guardroom"
+			]
+		},
+		{
+			"id": "house-parts-fort-trollshaws-fortress",
+			"name": "Trollshaws squat stone fortress (6561-6563, Look A)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/trollshaws-fortress.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_trollshaws_fortress). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only trollshaws-fortress"
+			]
+		},
+		{
+			"id": "house-parts-fort-crude-camp",
+			"name": "Misty Mountains crude camp lean-to shelter (8236)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/crude-camp.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_crude_camp). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only crude-camp"
+			]
+		},
+		{
+			"id": "house-parts-fort-broken-hilltop",
+			"name": "Broken Hilltop bandit camp (112940, 113199-113201)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/broken-hilltop.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_broken_hilltop). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only broken-hilltop"
+			]
+		},
+		{
+			"id": "house-parts-fort-middle-of-a-camp",
+			"name": "Middle of a Camp fenced tents and ruined stable (118484-118496)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/middle-of-a-camp.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_middle_of_a_camp). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only middle-of-a-camp"
 			]
 		},
 		{
@@ -33601,6 +33720,23 @@
 			]
 		},
 		{
+		 "id": "house-parts-hobbit",
+		 "name": "House kit parts of the hobbit family: walls, thatch and turf roofs, round windows and doors, chimneys, steps, the front of a hole",
+		 "author": "modelled by the project with tools/house_lab/hobbit_parts.py",
+		 "url": "",
+		 "license": "Indemma: the user's own work",
+		 "attribution_required": false,
+		 "redistribution_allowed": true,
+		 "imported": "assets/house_parts/hobbit",
+		 "imported_formats": [
+		  "glb"
+		 ],
+		 "added": "2026-12-24",
+		 "notes": [
+		  "Geometry, coordinates and vertex shade only, no picture. Remake: python3 tools/house_lab/hobbit_parts.py"
+		 ]
+		},
+		{
 			"id": "house-parts-vale-village",
 			"name": "Ingrove, the Beorning village: living wall, gate, logs and thatches of its houses, street stones, fountain basin, cage and yard",
 			"author": "modelled by the project with tools/house_lab/vale_parts.py, log_parts.py and ingrove_props.py; the leaf, blossom, moss and bark picture modelled and rendered by tools/blender/vale_green.py (Blender 5.2.2)",
@@ -33620,6 +33756,23 @@
 			]
 		},
 		{
+			"id": "house-parts-beorn-farm",
+			"name": "Beorn's farm scenery and furniture: barn, byre, shed, straw skep, hearth, torch pillar and sleeping platform, each with a near, a middle and a far model",
+			"author": "modelled by the project with tools/house_lab/beorn_farm.py, beorn_yard.py and beorn_interior.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/beorn_farm",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"The skeps use procedural woven straw with cylindrical texture coordinates, colour and normal maps from tools/house_lab/beorn_straw.py. The other models use original vertex colours baked into an embedded palette texture shared by all three levels (tools/house_lab/beorn_paint.py). The outbuilding wall trunks are 0.5 to 0.7 m thick at every level, as the logs of Beorn's hall are; the levels are separate files (_LOD1 middle, _LOD2 far). Remake: python3 -m tools.house_lab.beorn_farm; python3 -m tools.house_lab.beorn_yard; python3 -m tools.house_lab.beorn_interior. The stable and granary use the existing log-house kit as actual room crowns, generated with python3 -m tools.house_lab.beorn_outbuildings."
+			]
+		},
+		{
 			"id": "house-parts-tharbad",
 			"name": "The cut stone walls and towers of Tharbad",
 			"author": "modelled by the project with tools/house_lab/city_stone.py and tools/house_lab/city_towers.py",
@@ -33634,6 +33787,74 @@
 			"added": "2026-12-24",
 			"notes": [
 				"Geometry, vertex tone and damp only, no picture: the parts wear the scans of assets/house_materials (data/house_kit/materials.json, pieces, city_masonry). Remake: python3 -m tools.house_lab.city_stone --out assets/house_parts/tharbad; python3 -m tools.house_lab.city_towers --out assets/house_parts/tharbad"
+			]
+		},
+		{
+			"id": "small-towns-rivendell-1225",
+			"name": "Pre-built Rivendell (Last Homely House) miniature icon",
+			"author": "modelled by the project with tools/house_lab/rivendell_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-vale-1225",
+			"name": "Pre-built Ingrove (Vale of Anduin) miniature icon",
+			"author": "modelled by the project with tools/house_lab/vale_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.vale_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-lorien-1225",
+			"name": "Pre-built Caras Galadhon (Lorien) miniature icon",
+			"author": "modelled by the project with tools/house_lab/lorien_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-havens-1225",
+			"name": "Pre-built Grey Havens miniature icons (Harlond and Forlond)",
+			"author": "modelled by the project with tools/house_lab/havens_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin, edges.json.gz and elven_roofs.json. Remake: python3 -m tools.house_lab.havens_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
@@ -34162,6 +34383,23 @@
 			],
 			"notes": [
 				"Packed and graded by tools/wall_surfaces.py from the 1K JPG sets (FEAT.743). The maps are made from the wall kits' own models and pictures."
+			]
+		},
+		{
+			"id": "house-parts-oak-bark",
+			"name": "Felled oak bark and cut ends",
+			"author": "Indemma",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/oak-bark.webp",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Procedural bark, end grain and splits. Rebuild with python3 -m tools.house_lab.oak_bark."
 			]
 		},
 		{

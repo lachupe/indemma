@@ -130,7 +130,7 @@ in world units, `sigma`, `source`, `evidence`, `rev` and `area`.
 - The bake applies an area's facts per its `kind`: a `local_space` area's rooms leave the land; a `surface` area is
   solved again from the hand's lines and the word facts, starting from the first solve with the readings in it
   (`bake/land/knowledge.py`, `area_solve.py`). The readings pass holds only the river channel: no area is held from
-  the readings. `world.json` `heights.layer.areas` reports it.
+  the readings.
 
 ## The Pandora map
 

@@ -39,7 +39,7 @@
    "leaves": {"piece": "bree_gate_leaf", "offset": [1.342, 0.0, 0.0], "left": {"hinge": [-2.698, 0.0, 0.3], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.698, 0.0, 0.3], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
   },
   "ingrove": {
-   "opening": {"width": 4.0, "height": 4.4},
+   "opening": {"width": 4.0, "height": 5.31},
    "wall": {"piece": "vale_wall_a", "others": ["vale_wall_b", "vale_wall_c"], "length": 5.3333, "handed": "plain"},
    "tower": {"piece": "vale_corner"},
    "parts": {"shoulder_left": {"piece": "vale_gate_shoulder_left", "position": [-2.3433, 0.0, 0.1242]}, "shoulder_right": {"piece": "vale_gate_shoulder_right", "position": [2.3433, 0.0, 0.0816]}},

@@ -93,7 +93,8 @@
     "bake.shared.walk_opening",
     "bake.shared.way_shape",
     "bake.shared.words",
-    "bake.shared.world_io"
+    "bake.shared.world_io",
+    "bake.shared.write_claims"
    ]
   },
   {
@@ -119,6 +120,7 @@
     "bake.inputs.gate_assembly",
     "bake.inputs.hand_gatehouse",
     "bake.inputs.hand_layers",
+    "bake.inputs.masonry",
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
     "bake.inputs.hillside_spec",
@@ -304,7 +306,8 @@
    "bake.shared.step_record",
    "bake.shared.step_rows",
    "bake.shared.slot_charge",
-   "bake.shared.store"
+   "bake.shared.store",
+   "bake.shared.write_claims"
   ]
  },
  "steps": {
@@ -403,7 +406,6 @@
     "bake.props.word_rules"
    ],
    "imports": {
-    "bake.cave_shell.masonry": "who draws a room, the cave shell or its builder: no archway object stands in rock the shell carves; the one accessor of that answer, kept by its owner (ADR 0083)",
     "bake.side_pieces.town_houses": "the frontage a room's words see beside it stands its people's town house in a city: the one rule of which house, kept by its owner (ADR 0128)"
    },
    "code": {
@@ -621,6 +623,8 @@
       "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
       "assets/town/meshy-elven/Rivendell_House.glb",
       "assets/town/meshy-mannish/Stonewatch_Tower.glb",
+      "data/house_kit/hobbit/great-house.json",
+      "data/house_kit/hobbit/stone-hall.json",
       "data/house_kit/plain/ruin-stone-cottage-0.0.front.json",
       "data/house_kit/house_types.json",
       "data/house_kit/plain_houses.json",
@@ -865,6 +869,8 @@
   },
   "water": {
    "modules": [
+    "bake.water.bank_backs",
+    "bake.water.bank_ways",
     "bake.water.banks",
     "bake.water.bridges_under",
     "bake.water.cell_classes",
@@ -1334,6 +1340,7 @@
     "bake.water.deck_plates": "the deck plates' fine points (the plate's rectangle on the grid): the side land owns the points a plate holds as the water does",
     "bake.water.fall_cliff": "the fall cliff's rule (fall_room, in_air, drop_sides, between_drops): a side by a fall is the water's one rule",
     "bake.water.shape_over": "how far a bank stands over the water's level (SHAPE_OVER): a frame's bank rises as the world's",
+    "bake.water.bank_ways": "the open ways into the water over a closed side (water.json open_ways): the side land holds no bank floor on one, as the banks do not",
     "bake.water.water_verdict": "the water's verdict files and rules (is_deck_room, closed sides, reach levels, the bank constants): the side land and the frames read the water's result as the water bake writes it",
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
     "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
@@ -1949,6 +1956,8 @@
   "bake.recipe",
   "bake.shape_checks",
   "bake.step_folders",
+  "bake.step_schedule",
+  "bake.steps_beside",
   "bake.straight_faces",
   "bake.tools",
   "bake.tools.band_dry_run",
@@ -1988,6 +1997,7 @@
   "bake.tools.wall_furniture_census",
   "bake.verification.checks",
   "bake.verification.place_checks",
+  "bake.verification.space_lists",
   "bake.verification.way_rules",
   "bake.verification.world_rules",
   "bake.tools.vertical_ways_census",

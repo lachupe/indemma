@@ -182,6 +182,7 @@ func settle() -> Array[String]:
 		while _build_piece(true):
 			pass
 		window.plans.finish_all()
+		CaveWebSeats.finish_all(window.catalogue)
 		woken.append_array(resting_pool.wake_some(-1, true))
 		_faces.drain()
 		while _faces.pending() > 0:
@@ -201,7 +202,7 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 		pass
 	job.view.soil_near = null
 	window.finish_shell(job.view)
-	if window.plans.waits_for_deck(job.view) or props_await_faces(job.view):
+	if window.plans.waits_for_deck(job.view) or props_await_faces(job.view) or not CaveWebSeats.ready(job.view):
 		return job.view
 	for stage: StringName in PROP_STAGES:
 		window.props_piece(job.view, stage)
@@ -423,7 +424,7 @@ func _props_view(window_only: bool) -> MapRoomView:
 			if _waiting.erase(key):
 				_faces.cancel(_faces_owner(key))
 			continue
-		if _waiting.has(key) or window.plans.waits_for_deck(view):
+		if _waiting.has(key) or window.plans.waits_for_deck(view) or not CaveWebSeats.ready(view):
 			continue
 		var ring: float = _ring(view)
 		if ring < best_ring:

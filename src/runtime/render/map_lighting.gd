@@ -79,6 +79,7 @@ const SHADOW_FARTHEST: float = 180.0
 
 var environment := Environment.new()
 var feature_warm := FeatureWarm.new()
+var house_detail_hand: Callable
 var _shown_words: Dictionary = {}
 var _told_later: Dictionary[String, bool] = {}
 var sun := DirectionalLight3D.new()
@@ -161,6 +162,7 @@ func _fit_glow() -> void:
 
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
+	set_house_detail(GraphicsSettings.live_house_detail())
 	var world := WorldEnvironment.new()
 	world.name = "WorldEnvironment"
 	dome.attach(environment)
@@ -218,8 +220,19 @@ func _ready() -> void:
 
 const _WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
+var shadows_compile_in_frame: bool = RenderPath.method() == "gl_compatibility"
+var _sun_shadows_wanted: bool = false
+var sun_shadows_drawn: Dictionary[bool, bool] = {}
+
 func set_sun_shadows(on: bool) -> void:
-	sun.shadow_enabled = on
+	_sun_shadows_wanted = on
+	sun_shadows_drawn[sun.shadow_enabled] = true
+	if shadows_compile_in_frame and is_inside_tree() and not sun_shadows_drawn.has(on):
+		await get_tree().process_frame
+		said.emit("Compiling shaders for the sun's shadows; the picture stands still until they are ready.")
+		await get_tree().process_frame
+		await get_tree().process_frame
+	sun.shadow_enabled = _sun_shadows_wanted
 
 func set_sun_cascades(count: int) -> void:
 	lay_cascades(sun, count)
@@ -227,6 +240,12 @@ func set_sun_cascades(count: int) -> void:
 static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS \
 		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+
+func set_house_detail(word: String) -> void:
+	var level: int = GraphicsSettings.HOUSE_DETAIL_LEVELS[word]
+	RenderingServer.global_shader_parameter_set(&"house_detail", level)
+	if house_detail_hand.is_valid():
+		house_detail_hand.call(&"house_detail", level)
 
 func refresh_lighting() -> void:
 	var waiting: PackedStringArray = hold_choices()

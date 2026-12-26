@@ -14,7 +14,7 @@ static func choice(arch: Dictionary, opening: bool, door: bool) -> Dictionary:
 		"timber":
 			return {"piece": "gate", "kit": "timber", "ruin": false, "wood": true, "bars": bars}
 		"elven_open":
-			return {"piece": "gate_open", "kit": "elven", "ruin": false, "bars": bars}
+			return {"piece": "gate_open", "kit": TypedRead.text(arch, "kit"), "ruin": false, "bars": bars}
 		"growth":
 			return {"piece": "growth", "kit": "", "ruin": false, "bars": false}
 		"kit":
@@ -52,22 +52,35 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 		return grown
 	var mesh: Mesh = null
 	var file: String = ""
-	if bool(picked["ruin"]):
+	var kit: String = TypedRead.text(picked, "kit")
+	var piece: String = TypedRead.text(picked, "piece")
+	var doorway: Dictionary = TypedRead.dict(edge.kit_facts, "doorway") if edge != null else {}
+	var model: String = TypedRead.text(doorway, "drawn")
+	if not model.is_empty():
+		kit = TypedRead.text(doorway, "kit")
+		piece = TypedRead.text(doorway, "of", piece)
+		file = "res://assets/%s.glb" % model
+		mesh = CaveKit.loaded("%s/%s/%s" % [kit, piece, model], file)
+		picked["kit"] = kit
+		picked["piece"] = piece
+	elif bool(picked["ruin"]):
 		mesh = CaveKit.loaded("ruin/doorway", RUIN_FILE)
 		file = RUIN_FILE
 	elif bool(picked.get("wood", false)):
 		mesh = CaveKit.loaded("timber/gate", TIMBER_FILE)
 		file = TIMBER_FILE
-	if mesh == null:
-		mesh = CaveKit.mesh(str(picked["piece"]), "worked", str(picked["kit"]))
-		var kit: String = str(picked["kit"])
-		file = WallKits.path_of(kit, str(picked["piece"])) if not kit.is_empty() and WallKits.base(kit) == "worked" \
-				and WallKits.has_piece(kit, str(picked["piece"])) else CaveKit.path_of(str(picked["piece"]), "worked")
+	if mesh == null and model.is_empty():
+		mesh = CaveKit.mesh(piece, "worked", kit)
+		file = WallKits.path_of(kit, piece) if not kit.is_empty() and WallKits.base(kit) == "worked" \
+				and WallKits.has_piece(kit, piece) else CaveKit.path_of(piece, "worked")
 	if mesh == null:
 		return null
+	file = file.trim_prefix("res://assets/").trim_suffix(".glb").simplify_path()
 	var arch := MeshInstance3D.new()
 	arch.name = "Arch"
 	arch.mesh = mesh
+	var frame: DoorArch = DoorArch.attach(arch, kit, file)
+	frame.hangs_leaf = false
 	var material: ShaderMaterial = view.kit_material(mesh)
 	arch.material_override = material
 	arch.set_meta("opaque_material", material)
@@ -76,19 +89,19 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 	var tangent := Vector3(-view.normals[side].z, 0.0, view.normals[side].x)
 	var at: Vector3 = plane
 	at.y += RoomGroundFrame.lowest_ground(view, at, CaveKit.SEGMENT * 0.5, tangent, view.normals[side]) - lift
+	at.y -= mesh.get_aabb().position.y
 	arch.position = at
 	surface.add_child(arch)
-	RoomGroundFrame.reach_to_ground(view, arch)
 	if bool(picked["bars"]):
-		hang_bars(view, surface, arch, side, file.trim_prefix("res://assets/").trim_suffix(".glb"))
+		hang_bars(view, surface, arch, side, frame.clear)
 	return arch
 
-static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, side: int, file: String) -> void:
+static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, side: int, opening: Vector3) -> void:
 	var bars: WallKits.Leaf = WayLid.bars_leaf()
 	if bars == null:
 		return
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[side])), arch.position)
-	var clear: Vector3 = WayLid.shut_clear(arch, turn, DoorwayOpenings.clear(file))
+	var clear: Vector3 = WayLid.shut_clear(arch, turn, opening)
 	var before: Array[Node] = surface.get_children()
 	WayLid.hang_own_leaf(view, surface, turn, false, clear, bars, CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path))
 	for child: Node in surface.get_children():

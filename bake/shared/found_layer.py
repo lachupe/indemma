@@ -5,7 +5,7 @@ it (the layout of the text, key order, a whole number written as 1.0, the header
 
 The view holds, of the parsed file: `world` and `schema`; of the header `found` its `format` and `steps` (the layout's found_holds); `spaces`
 and `rooms` (the rule's moves, unders and banks) whole; of `bake` all but its stamp, map name and counts; of `facts` the sky, the masonry
-and the chambers (bake/inputs/sky.py, bake/cave_shell/masonry.py, the props step's sky and masonry pieces).
+and the chambers (bake/inputs/sky.py, bake/inputs/masonry.py, the props step's sky and masonry pieces).
 
 The stamps (stamps(): the header's `rules` and `layers`, the fingerprints of the code and the shipped layers the file was made from, and
 `bake.layers`) say whether the data is still valid, not what it is. They are no part of the view or the sum: the release refuses to start

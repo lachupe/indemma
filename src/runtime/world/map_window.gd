@@ -752,7 +752,6 @@ func _exit_tree() -> void:
 	QuitClock.mark("the window leaves the tree (its children, the cached frames' among them, have)")
 	barrier_preload.drain()
 	KitLoad.history().save()
-	KitLoad.settle(false)
 	if not QuitExit.planned():
 		RoomFill.end_on(catalogue)
 		plans.queue.drain(false)
@@ -1694,6 +1693,7 @@ func props_piece(view: MapRoomView, stage: StringName) -> void:
 			BridgeArch.settle(view, catalogue)
 			LavaPool.build(view, catalogue, overlay)
 			view.mark_rock()
+			RockHeld.hold_room(view)
 			IceCoat.coat(view, catalogue)
 			if timer != null:
 				timer.lap(RoomPhases.FINISH)

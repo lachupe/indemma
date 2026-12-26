@@ -42,13 +42,17 @@ def wall_sides(cells: list) -> list[tuple[int, str]]:
     return [(at, side) for at, (x, y) in enumerate(cells) for side, (dx, dy) in STEP.items() if (x + dx, y + dy) not in cells]
 
 
-def panes(plot: plots.Plot, fixture: plan.Fixture, at: int, side: str, count: int) -> list[plan.Opening]:
+def panes(plot: plots.Plot, fixture: plan.Fixture, at: int, side: str, count: int, window_size: list[float] | None = None) -> list[plan.Opening]:
     if not plot.parted and side in plot.closed.get(list(plot.cells)[at], ()):
         return []
     found = []
+    sized = P.Opening(*map(P.q, window_size)) if window_size else None
     for room in (room for room in fixture.rooms if room.key.endswith(f"-r{at}")):
         low = room.x0 if side in ("north", "south") else room.z0
-        found += [bree._w(room.key, side, low + P.CELL * (2 * i + 1) / (2 * count), source=f"win:{room.key}-{side}-{i}") for i in range(count)]
+        spots = (low + P.q("3.4"), low + P.q("8.0"), low + P.q("12.6")) if count == 3 else tuple(low + P.CELL * (2 * i + 1) / (2 * count) for i in range(count))
+        for i, spot in enumerate(spots):
+            op = bree._w(room.key, side, spot, source=f"win:{room.key}-{side}-{i}")
+            found.append(replace(op, opening=sized) if sized else op)
     return found
 
 
@@ -87,9 +91,13 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
     covering, pitch, ends = plots.roofs_of(plot.people, plot.kind, bool(plot.front))[roof]
     cells = [(0, 0)] if plot.parted else list(plot.cells)
     wide, deep = plot.outline if plot.parted else plot.tiles
-    if plots.read_roof(plot.roof)[0] == HALF:
-        ends = P.ROOF_ENDS[0]
     walk = WALK_ROOFS.get(plot.roof)
+    burned_ruin = plot.state == "ramshackle" and plot.wall == "stone" and plot.kind == "smithy"
+    broken = plot.roof
+    if not broken and not walk and plot.state == "ramshackle":
+        broken = f"half{plot.look[0] % 2}" if burned_ruin else f"holed{plot.look[0] % 4}"
+    if plots.read_roof(broken)[0] == HALF:
+        ends = P.ROOF_ENDS[0]
     if walk:
         covering, pitch, ends = walk.covering, walk.pitch, walk.ends
     axis = plots.RIDGES[ridge] if wide == deep else "x" if wide > deep else "z"
@@ -97,10 +105,11 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
         axis = "z" if plot.gable_side in ("north", "south") else "x"
     face = plan.Face(pattern="" if wall["infill"] in ("stone", "red_brick") else dress["patterns"][pattern], infill=wall["infill"], paint=wall["paints"][paint],
                      windows=kind["windows"] or "plain", accent=dress["accents"][accent])
-    fixture, anchor = bree_crowns._multi_room_fixture(plot.name, cells, plot.storeys, axis, covering, pitch, face, ends, kind["chimney"] and not walk)
-    fixture = replace(fixture, openings=tuple(o for side in wall_sides(cells) for o in panes(plot, fixture, *side, kind["panes"])))
-    dormers = kind.get("dormers", 0) if ends == "gable" and not walk and not windowless(plot) else 0
-    fixture = replace(fixture, roof_form=walk.form) if walk else replace(fixture, broken=plot.roof)
+    fixture, anchor = bree_crowns._multi_room_fixture(plot.name, cells, plot.storeys, axis, covering, pitch, face, ends, kind["chimney"] and not walk and not burned_ruin)
+    pane_count = 0 if burned_ruin else (2 if plot.kind == "barracks" and plot.wall == "stone" else kind["panes"])
+    fixture = replace(fixture, openings=tuple(o for side in wall_sides(cells) for o in panes(plot, fixture, *side, pane_count, kind.get("window_size"))))
+    dormers = kind.get("dormers", 0) if ends == "gable" and not walk and not windowless(plot) and not broken else 0
+    fixture = replace(fixture, roof_form=walk.form) if walk else replace(fixture, broken=broken)
     return replace(fixture, old=plot.state != "kept", dormers=dormers), anchor
 
 
@@ -148,12 +157,31 @@ def roof_over(plot: plots.Plot) -> log_houses.Roof:
     return log_houses.roof_of(framed_crown(plot), log_houses.house_of(plot))
 
 
+def _char_ruin(crown: dict) -> None:
+    char_parts = {"roof_plane", "thatch_eave", "thatch_ridge", "ridge", "ridge_spar", "bare_rafter", "bare_ridge", "batten"}
+    for key in ("placements", "miniature_ground"):
+        kept = []
+        for piece in crown.get(key, []):
+            if piece["part"] in ("blind_glass", "window_pane"):
+                continue
+            if piece["part"] in char_parts:
+                piece["colour"] = "221d1a"
+            elif piece.get("material") == "stone" or piece["part"] in ("wall", "gable", "plinth"):
+                piece["colour"] = "3a3530"
+            elif piece["part"] not in ("dark_board",):
+                piece["colour"] = "2a2420"
+            kept.append(piece)
+        crown[key] = kept
+
+
 def crown_of(plot: plots.Plot) -> dict:
     crown = framed_crown(plot)
     if plot.people == log_houses.table()["people"] and plot.wall == "plank":
         log_houses.dress(crown, plot)
     if plot.front:
         trade_front.dress(crown, "%d.%d" % plot.front[0], plot.front[1], plot_house.table()["types"][plot.kind], plot.front[2], accent_of(plot))
+    if plot.state == "ramshackle" and plot.wall == "stone" and plot.kind == "smithy":
+        _char_ruin(crown)
     return crown
 
 
