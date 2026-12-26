@@ -124,6 +124,13 @@ class UnlitTest(unittest.TestCase):
             self.assertEqual(self.state_of('campfire', what, ['Newts sit around the fire.']), 'out', what)
         self.assertEqual(self.state_of('campfire', 'a campfire', ['The fire by the plinth has died out.']), 'out')
 
+    def test_a_fire_assembled_or_gathered_at_in_the_past_is_cold(self):
+        for text in ('A campfire has been assembled in the corner, among newt shells.',
+                     'Newts used to gather around fires by the plinth.'):
+            self.assertEqual(self.state_of('campfire', 'a campfire', [text]), 'out', text)
+        for text in ('Newts have assembled by the plinth to sit at the fire.', 'A stick is used to poke the fire.'):
+            self.assertNotIn(self.state_of('campfire', 'a campfire', [text]), self.rules['unlit_states'], text)
+
     def test_smoke_lights_a_place_only_when_it_rises_now(self):
         for text in ('A newt keeps this ring as a place to build a cooking fire.', 'A hole draws the smoke of any fire up.',
                      'The stones by the plinth channel the smoke of a fire.'):
