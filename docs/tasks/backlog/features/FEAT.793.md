@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"scenario": "Neutral world, vegetation at 92 percent of neutral across distances and unchanged house paints"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "plant_colour_smoke"
 deep_check: "graphics_settings_smoke"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
+stage: "in-progress"
+branch: "feat/graphics-colour-793"
+worktree: "mume3d-graphics793"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-graphics793", "branch": "feat/graphics-colour-793", "started": "2026-12-26T00:09:43Z"}
 ---
 
 # FEAT.793 — Neutral world saturation and quieter vegetation with house paint preserved
