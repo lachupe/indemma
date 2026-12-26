@@ -833,3 +833,7 @@ Open. Pushed integration/housekit-1226 @ 1c1fb2d1d81f2f40c9e3a6345de74e65f7ebbb3
 ## 26 Dec, House kit fixes merged into the pending package
 
 Package nb1226 f9201d2c38 includes integration/housekit-1226, warm catalogue 468469288e (+2), and fix/housekit-town-sides-1226 bb5e8c0a8d (lawn rule, Tharbad one-way wall, elven roofs and arch seating, measured door leaves and screen and gate openings, hewn stone roof preserving the walls and the FIX.1664 sky decision). 9/9 tests.test_house_drawers_ratchet and 50/50 test_leaf_seat plus test_door_fit.Table pass. Full door ratchet needs step 3 and downstream side output. Await package smoke and landing, no own bake. Details and 576-place coverage in storage/topics/feat-633/housekit-places-1226. Evil Priest interior iron revision 971e21aafb separate. Farmyard 104626 and Grey Havens road shacks under review. Preserve MAPEDIT.633 diagonal stair at 117966 and MAPEDIT.634 farm icon.
+
+## House kit package and next eleven buildings
+
+nb1226 resumed at 7560ef69b3 after both Havens miniature fingerprints were regenerated. Pending fresh package smokes for walls, entrances, ways and materials. Separate feat/housekit-next-places-1226 @ 7c7ed77230 includes two shacks, Basketmaker bedroom with recessed gable and trimmed northwest eave, and eight proposals in three hand specs to apply in a later package. Inventory in storage/topics/feat-633/housekit-places-1226/places.html, 24/218 small buildings on main and 64/218 planned in package. Rohan watchtower and east bank island tracked separately.
