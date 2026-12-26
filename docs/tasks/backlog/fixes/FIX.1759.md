@@ -1,23 +1,21 @@
 ---
 id: "FIX.1759"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "AGY Stage A"
+owner: "unassigned"
 verification: {"test": "tools/test_cache.py and tools/py_tests.sh must preserve distinct skip outcomes, invalidate old unsafe passes and account for relevant binary, native, services and Python inputs."}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "Exercise skip versus pass in shared and isolated results and native artifact changes in coarse and traced keys"
 deep_check: "Prove real passes can be reused while untracked inputs, map, bake or interpreter changes cannot give stale Python passes"
-review: {"reviewer": "Codex second_a_repair", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "55fdefd318e6", "verdict": "land", "check": ["test_cache_safety.py"], "source": "storage/agy-stage-b/second-a.md following review-a.md, incremental preflight repair after Stage A review. All 50 previously blocked module tests passed with recording.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
 implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage A"]
-stage: "baking"
-branch: "fix/agy-stage-a@55fdefd318e623a23572766c091e9806b3f9aed3"
-worktree: "mume3d-agy-stage-a"
-stage_note: "package nq0325"
-assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage A", "machine": "archalpha", "worktree": "mume3d-agy-stage-a", "branch": "fix/agy-stage-a@55fdefd318e623a23572766c091e9806b3f9aed3", "started": "2026-12-26T02:19:31Z"}
+landed: "55fdefd318e6 2026-12-26"
+landed_work: "55fdefd318e6"
+review: {"reviewer": "Codex second_a_repair", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "55fdefd318e6", "verdict": "land", "check": ["test_cache_safety.py"], "source": "storage/agy-stage-b/second-a.md following review-a.md, incremental preflight repair after Stage A review. All 50 previously blocked module tests passed with recording.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "landed": "55fdefd318e6 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FIX.1759 — Keep skips and stale native or Python results out of test passes
