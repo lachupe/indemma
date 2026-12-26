@@ -119,6 +119,12 @@ func command_sent(command: String) -> void:
 		return
 	_pending.append({"target": target, "command": line, "wait": _outstanding - 1, "text": "", "started": now})
 
+func external_command(command: String) -> void:
+	var line: String = command.strip_edges()
+	if line.is_empty():
+		return
+	command_sent(line)
+
 ## Terminal output as it arrives. The reply to the first waiting look is everything MUME sends once
 ## the prompts before it have gone by, up to its own prompt.
 func output_received(text: String, source: String, go_ahead: bool) -> void:

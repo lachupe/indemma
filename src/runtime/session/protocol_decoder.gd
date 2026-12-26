@@ -123,6 +123,7 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_COMM_GROUP: {"line": TEXT | COLOURLESS, "speaker": TEXT | COLOURLESS, "text": TEXT | COLOURLESS},
 	Protocol.MMAPPER_GUILD_PRACTISED: {"rows": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_GUILD_TEACHER: {"rows": [LIST, {}, OBJECT, 0]},
+	Protocol.MMAPPER_INPUT_ECHO: {"source": TEXT, "text": TEXT},
 	Protocol.MMAPPER_INPUT_REPLY: {"lines": LIST, "ids": [LIST, {}, WHOLE, 0]},
 	Protocol.MMAPPER_LOG_RULE_SAVED: {"ok": FLAG},
 	Protocol.MMAPPER_LOG_RULES: {"user": LIST, "disabled": LIST},

@@ -320,6 +320,9 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.hud.palette.set_ornament_mode(mode)
 				ports.ui.remember_settings(),
 			func() -> bool: return ports.ui.hud.palette.ornament_mode == mode, mode_index)
+	entries.add_check(&"view.console", interface, "Log & command line", func() -> void:
+		ports.ui.hud.set_console_shown(not ports.ui.hud.console_shown()),
+		func() -> bool: return ports.ui.hud.console_shown(), 19)
 	entries.add_check(&"view.hud_panels", interface, "HUD panels", func() -> void:
 		ports.ui.hud.set_panels_shown(not ports.ui.hud.panels_shown)
 		ports.ui.remember_settings(),
@@ -540,6 +543,7 @@ func ensure_settings() -> SettingsWindow:
 	connection_page = ConnectionPage.new()
 	connection_page.bind(ports.session)
 	connection_page.bind_clients(client_port, commands.engine.mmapper, ports.ui.remember_settings)
+	connection_page.bind_shared_layout(ports.ui.hud, ports.ui.remember_settings)
 	settings.add_page(SettingsWindow.CONNECTION, connection_page)
 	settings.copy_reset_asked.connect(menu.windows.open.bind("copyreset"))
 	settings.tab_shown.connect(func(tab: String) -> void:

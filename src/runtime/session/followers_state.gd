@@ -583,6 +583,27 @@ func refused(event: Dictionary) -> void:
 	if ended:
 		changed.emit()
 
+func external_command(line: String) -> void:
+	if _asked.is_empty():
+		return
+	var words: PackedStringArray = line.strip_edges().to_lower().split(" ", false)
+	if words.is_empty():
+		return
+	var head: String = words[0]
+	var ended: bool = false
+	if head == "flee":
+		_asked.clear()
+		ended = true
+	elif head in ["follow", "fol", "foll", "follo"]:
+		ended = _asked.erase("follow")
+	elif head in ["protect", "pro", "prot", "prote", "protec"]:
+		for key: String in _asked.keys():
+			if key.begins_with("protect:"):
+				_asked.erase(key)
+				ended = true
+	if ended:
+		changed.emit()
+
 func _find_before(before: Array[Dictionary], from: int, bare: String, label: String) -> int:
 	for index: int in range(from, before.size()):
 		if before[index]["bare"] == bare and before[index]["label"] == label:

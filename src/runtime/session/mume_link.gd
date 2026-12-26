@@ -166,7 +166,10 @@ func is_open() -> bool:
 
 ## True when MMapper will accept input from this client.
 func is_driving() -> bool:
-	return is_open() and role == "driving"
+	return is_open() and (role == "driving" or role == "shared")
+
+func is_shared() -> bool:
+	return is_open() and role == "shared"
 
 ## What open() connects to, for the transcript ("MMapper at ws://...", "MUME at mume.org:4242 ...").
 func target() -> String:

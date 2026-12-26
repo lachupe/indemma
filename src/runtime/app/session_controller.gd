@@ -371,6 +371,7 @@ func setup_link() -> void:
 	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, on_session_state)
 	PackageRouter.of(ports.session.link_now()).on_each([Protocol.MMAPPER_CHAR_REFUSED, Protocol.MMAPPER_COMBAT_EVENT, Protocol.MMAPPER_ACCOUNT_MENU,
 		Protocol.MMAPPER_ACCOUNT_CHARS, Protocol.CHAR_NAME, Protocol.ROOM_INFO], on_game_package)
+	PackageRouter.of(ports.session.link_now()).on(Protocol.MMAPPER_INPUT_ECHO, on_input_echo)
 	PackageRouter.of(ports.session.link_now()).on_position(on_remote_position)
 	PackageRouter.of(ports.session.link_now()).on_terminal(func(text: String, source: String, go_ahead: bool) -> void:
 		console.write(text, go_ahead)
@@ -1120,6 +1121,7 @@ func on_link_state(state: String) -> void:
 		_login_ended = false
 		update_account_hold()
 		console.set_read_only(true, "Not connected to MMapper")
+		hud.set_shared_mode(false)
 		if commands != null and commands.input_controller != null:
 			commands.input_controller.cancel_holds()
 		if commands != null:
@@ -1147,15 +1149,32 @@ func forget_features() -> void:
 		if feature.has_method("forget") and not readers.owns(feature):
 			feature.call("forget")
 
+func on_input_echo(_package: String, payload: Variant) -> void:
+	var fields: Dictionary = payload if payload is Dictionary else {}
+	if str(fields.get("source", "")) != "telnet":
+		return
+	var text: String = str(fields.get("text", ""))
+	if collector != null:
+		collector.capture.external_command(text)
+	if actions != null:
+		actions.external_command(text)
+	if group != null and group.following != null:
+		group.following.external_command(text)
+	if hud != null and hud.orders != null:
+		hud.orders.external_command(text)
+	if hud != null and not text.is_empty():
+		hud.line_sent(text)
+
 func on_session_state(payload: Dictionary) -> void:
-	var role: String = str(payload.get("role", "observing"))
 	var state: SessionState = SessionState.of(payload)
+	var role: String = state.role
 	var upstream: String = state.upstream if state.has_upstream else "unknown"
 	var game: String = state.game
 	var pill: String = AwayWords.pill(game) if upstream == "connected" else ""
 	console.set_link_state("%s · MUME %s%s · %s" % [ports.session.link_now().state, upstream, "" if pill.is_empty() else " · " + pill, role])
 	hud.link.show_state(ports.session.link_now().state, upstream, role, pill, ports.session.link_now().last_error)
-	console.set_read_only(role != "driving")
+	console.set_read_only(not state.driving())
+	hud.set_shared_mode(state.shared())
 	set_remote_echo(TypedRead.flag(payload, "echo", true))
 	var short: PackedStringArray = state.missing()
 	if not short.is_empty() and not _minimum_said:

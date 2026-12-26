@@ -21,6 +21,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Interface & HUD › Window ornaments › Free Peoples",
 	"Settings › Interface & HUD › Window ornaments › Dark Side",
 	"Settings › Interface & HUD › Window ornaments › Off",
+	"Settings › Interface & HUD › Log & command line",
 	"Settings › Interface & HUD › HUD panels",
 	"Settings › Interface & HUD › Quick actions",
 	"Settings › Interface & HUD › Group frames",

@@ -87,14 +87,19 @@ static func playing_when(source: Callable) -> SessionGate:
 ## told, and the character coming into or leaving the game.
 func listen(link: MumeLink) -> void:
 	var router: PackageRouter = PackageRouter.of(link)
-	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET], receive)
+	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET, Protocol.MMAPPER_INPUT_ECHO], receive)
 	router.on_session_state(on_session_state)
 	router.on_link_state(func(state: String) -> void:
 		if state == "disconnected":
 			in_game = false
 			chars_known = false)
 
-func receive(package: String, _payload: Variant) -> void:
+func receive(package: String, payload: Variant) -> void:
+	if package == Protocol.MMAPPER_INPUT_ECHO:
+		var fields: Dictionary = payload if payload is Dictionary else {}
+		if str(fields.get("source", "")) == "telnet":
+			player_sent(str(fields.get("text", "")))
+		return
 	if package == Protocol.ROOM_CHARS_SET and in_game:
 		chars_known = true
 	stir()
