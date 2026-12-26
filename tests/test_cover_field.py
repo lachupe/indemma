@@ -95,6 +95,20 @@ class WhatAPointHolds(unittest.TestCase):
         self.assertTrue(np.all(w[..., :-1] + 1 >= w[..., 1:]))
 
 
+class ACellWithNoGround(unittest.TestCase):
+    def test_a_cell_with_no_ground_keeps_the_accents_written_in_it(self):
+        base = np.zeros((8, 8, 4), np.uint8)
+        accent = np.zeros((8, 8, 4), np.uint8)
+        accent[3, 4, 0] = cc.accent_byte(cc.A["fallen_trees"], cc.S["few"], True)
+        window = cf.Window(base, accent, base.copy(), 0, 0)
+        tiles = cf.tiles_of(window)
+        self.assertIn((4 // cf.TILE_CELLS, 3 // cf.TILE_CELLS), tiles)
+        points = cf.split(cf.at_points(window, [4 * cf.CELL], [3 * cf.CELL], NEAR))
+        held = points["accents"][0] == cc.A["fallen_trees"]
+        self.assertTrue(held.any())
+        self.assertGreater(float(points["accent_shares"][0][held].max()), 0.0)
+
+
 class TheGrass(unittest.TestCase):
     def setUp(self):
         self.window = made_up(11, 24, 24)
