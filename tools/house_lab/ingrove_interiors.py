@@ -129,6 +129,79 @@ def hook_rack() -> WatertightMesh:
     return mesh
 
 
+def saddles() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-2.10, .78, -.10, 2.10, .94, .04, WOOD)
+    mesh.add_box(-2.10, .36, -.10, 2.10, .48, .035, WOOD)
+    for x in (-1.38, 0.0, 1.38):
+        bar(mesh, (x, .72, .03), (x, .72, .42), .085, WOOD)
+        ellipsoid(mesh, (x, .84, .32), (.36, .12, .32), LEATHER)
+        ellipsoid(mesh, (x, .91, .50), (.30, .11, .13), LEATHER * .82)
+        ellipsoid(mesh, (x, .96, .12), (.32, .16, .09), LEATHER * .88)
+        bar(mesh, (x, .96, .51), (x, 1.08, .55), .052, LEATHER * .75)
+        ellipsoid(mesh, (x, 1.08, .55), (.10, .048, .075), LEATHER * .92)
+        for sign in (-1, 1):
+            at = x + sign * .24
+            points = [(at - .11, .40), (at - .18, .67), (at - .13, .85),
+                      (at + .15, .81), (at + .17, .58), (at + .10, .37)]
+            mesh.add_extruded_xy(points, .20, .43, LEATHER * .90, LEATHER * .67)
+            strap_x = x + sign * .25
+            mesh.add_box(strap_x - .033, .16, .40, strap_x + .033, .61, .44, LEATHER * .66)
+            stirrup = [np.array([strap_x - .055, .20, .42]), np.array([strap_x - .10, .11, .42]),
+                       np.array([strap_x - .075, .035, .42]), np.array([strap_x + .075, .035, .42]),
+                       np.array([strap_x + .10, .11, .42]), np.array([strap_x + .055, .20, .42])]
+            mesh.add_tube(stirrup, [.023] * len(stirrup), 6, lambda _s, _i: IRON)
+        coil = [np.array([x + .105 * math.cos(angle), 1.015 + .045 * angle / (math.tau * 2.4),
+                          .55 + .085 * math.sin(angle)]) for angle in np.linspace(0.0, math.tau * 2.4, 30)]
+        mesh.add_tube(coil, [.014] * len(coil), 6, lambda _s, _i: WOOD)
+        bar(mesh, coil[-1], (x + .23, .79, .55), .018, LEATHER)
+    return mesh
+
+
+def bucket_shell(mesh, x: float, z: float):
+    sides = 14
+    rings = []
+    for y, r in ((.035, .22), (.50, .30), (.59, .31), (.59, .275), (.11, .185)):
+        rings.append([np.array([x + r * math.cos(math.tau * i / sides), y, z + r * math.sin(math.tau * i / sides)]) for i in range(sides)])
+    mesh.add_loft(rings, lambda level, span: (WOOD if level >= 2 else LEATHER) * (.88 + .14 * (span % 3) / 2))
+    for y, r in ((.16, .245), (.54, .31)):
+        profile = [(y - .023, r - .01), (y - .023, r + .02), (y + .023, r + .02), (y + .023, r - .01), (y - .023, r - .01)]
+        rims = [[np.array([x + radius * math.cos(math.tau * i / sides), h, z + radius * math.sin(math.tau * i / sides)]) for i in range(sides)] for h, radius in profile]
+        mesh.add_loft(rims, lambda _level, _span: STEEL, closed_caps=False)
+    handle = [np.array([x + .30 * math.cos(angle), .56 + .37 * math.sin(angle), z]) for angle in np.linspace(0, math.pi, 13)]
+    mesh.add_tube(handle, [.018] * len(handle), 8, lambda _s, _i: IRON)
+    for sign in (-1, 1):
+        ellipsoid(mesh, (x + sign * .31, .56, z), (.035, .041, .035), STEEL, 8, 4)
+    bar(mesh, (x - .10, .16, z - .02), (x - .19, .81, z + .08), .023, WOOD)
+    ellipsoid(mesh, (x - .19, .82, z + .09), (.065, .085, .045), srgb_hex("a68a54"), 8, 4)
+    bar(mesh, (x + .06, .16, z + .02), (x + .15, .77, z - .07), .025, LEATHER)
+    ellipsoid(mesh, (x + .16, .78, z - .07), (.045, .075, .054), srgb_hex("b19d70"), 8, 4)
+    hook = [np.array([x, 1.31, z]), np.array([x, 1.13, z]), np.array([x, 1.00, z - .055]),
+            np.array([x, .93, z - .025]), np.array([x, .93, z + .03]), np.array([x, .98, z + .055])]
+    mesh.add_tube(hook, [.021] * len(hook), 8, lambda _s, _i: IRON)
+
+
+def stable_buckets() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for x in (-1.30, 0.0, 1.30):
+        bucket_shell(mesh, x, 0.0)
+    return mesh
+
+
+def stable_sign() -> WatertightMesh:
+    mesh = WatertightMesh()
+    outline = [(-.72, .04), (-.62, 0.0), (.62, 0.0), (.72, .04), (.72, .34), (.62, .39), (-.62, .39), (-.72, .34)]
+    mesh.add_extruded_xy(outline, -.07, .05, LEATHER, WOOD)
+    inset = [(-.58, .08), (.58, .08), (.58, .31), (-.58, .31)]
+    mesh.add_extruded_xy(inset, .051, .067, srgb_hex("d2ad71"), LEATHER)
+    shoe = [np.array([.115 * math.cos(angle), .21 + .095 * math.sin(angle), .081])
+            for angle in np.linspace(math.radians(35), math.radians(325), 12)]
+    mesh.add_tube(shoe, [.018] * len(shoe), 6, lambda _s, _i: IRON)
+    for x in (-.48, .48):
+        ellipsoid(mesh, (x, .195, .072), (.022, .022, .018), BRONZE_DARK, 8, 4)
+    return mesh
+
+
 def write(path: Path, mesh: WatertightMesh, name: str, metal: float, roughness: float) -> None:
     write_glb(path, mesh, name, "indemma-ingrove-interiors", roughness)
     doc, binary = glb_share_picture.read(path.read_bytes())
@@ -139,6 +212,9 @@ def write(path: Path, mesh: WatertightMesh, name: str, metal: float, roughness: 
 def generate(out: Path = OUT) -> None:
     write(out / "bronze-sword-bear.glb", sculpture(), "Bronze sword bear", .78, .30)
     write(out / "smith-wall-hooks.glb", hook_rack(), "Smithy wall hooks", .35, .50)
+    write(out / "stable-saddle-row.glb", saddles(), "Ingrove saddle and whip row", .06, .78)
+    write(out / "stable-bucket-row.glb", stable_buckets(), "Ingrove hanging buckets with brushes", .16, .62)
+    write(out / "stable-door-sign.glb", stable_sign(), "Fine Stables horse shoe sign", .05, .75)
 
 
 def main() -> None:
