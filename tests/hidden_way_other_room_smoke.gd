@@ -107,5 +107,12 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 				if (mesh as Node3D).is_visible_in_tree():
 					seen.append(["way", str(mesh.name)])
 	view.free()
+	if room == "1590":
+		for tile: Vector4i in pieces.tiles_of_room(room):
+			var node: Node3D = draw.built.get(tile)
+			if node != null:
+				for holder: Node in node.get_children():
+					if "1590_south" in str(holder.name):
+						print("PROBE holder %s named %s vis %s edge '%s' kids %s seen %d" % [holder.name, SideKitDraw.EDGE_PREFIX + edge.replace(":", "_").replace("|", "__"), str((holder as Node3D).visible), edge, str(holder.get_children().map(func(k: Node) -> String: return "%s %s %s" % [k.name, k.get_class(), str(k.get("visible"))])), seen.size()])
 	seen.sort()
 	return seen
