@@ -640,7 +640,7 @@ def add_bridge(builder, spec: dict, steps: int, lod: int) -> None:
         for k, (a, b) in enumerate(pairwise(lanes)):
             tone = 1.0 if lod else (1.03 if k in (0, 3) else rng.uniform(0.90, 0.99))
             face(builder, [np.array(p) for p in ((a, t0, z0), (b, t0, z0), (b, t1, z1), (a, t1, z1))], UP, PALE_STONE * tone)
-        if b0 > 0.0 or b1 > 0.0:
+        if lod == 0 or b0 > 0.0 or b1 > 0.0:
             face(builder, [np.array(p) for p in ((x0, b0, z0), (x1, b0, z0), (x1, b1, z1), (x0, b1, z1))], DOWN, STONE * 0.98)
         for x, side in ((x0, "west"), (x1, "east")):
             sign = SIDES[side][0]
@@ -660,4 +660,4 @@ def add_bridge(builder, spec: dict, steps: int, lod: int) -> None:
     if lod == 0:
         for z0, z1 in ((spec["z0"] + 0.17, spec["z0"] + 0.55), (spec["z1"] - 0.38, spec["z1"])):
             for a, b, side in ((x0 - 0.10, x0, "west"), (x1, x1 + 0.10, "east")):
-                add_block(builder, (a, 0.0, z0, b, 0.30, z1), STONE, PALE_STONE, sides=("north", "south", side))
+                add_block(builder, (a, 0.0, z0, b, 0.30, z1), STONE, PALE_STONE, sides=("north", "south", side), bottom=True)

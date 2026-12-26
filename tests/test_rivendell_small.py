@@ -207,6 +207,17 @@ class RivendellSmallTests(unittest.TestCase):
             start = 28 + struct.unpack_from("<I", raw, 12)[0]
             np.testing.assert_allclose(np.frombuffer(raw, "<f4", count=len(one.verts) * 3, offset=start).reshape(-1, 3), one.verts, atol=1e-5)
 
+    def test_the_near_bridge_is_closed_from_below(self) -> None:
+        mesh = rivendell_small.MeshBuilder()
+        rivendell_halls.add_bridge(mesh, rivendell_small.BRIDGE, 28, 0)
+        corners = triangles_of(mesh)
+        turned = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+        for turn, down in ((0.0, -20.0), (90.0, -35.0), (180.0, -20.0), (270.0, -35.0), (0.0, -80.0)):
+            seen, way = sight(corners, turn, down)
+            shown = turned[seen[seen >= 0]] @ way
+            self.assertGreater(len(shown), 1000)
+            self.assertLess(np.mean(shown > 1e-9), 0.002, (turn, down))
+
     def test_the_bridge_is_one_span_without_rail_or_kerb(self) -> None:
         spec = rivendell_small.BRIDGE
         for detail, steps in ((0, 28), (1, 16), (2, 5)):
