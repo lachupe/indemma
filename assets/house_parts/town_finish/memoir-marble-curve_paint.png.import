@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4e3ukt2etolk"
-path="res://.godot/imported/memoir-marble-curve_paint.png-1172b755cd5dd0baddc70af528aaa44f.ctex"
+path.s3tc="res://.godot/imported/memoir-marble-curve_paint.png-1172b755cd5dd0baddc70af528aaa44f.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "9d527b0fc4c6e095eb5eedab63ca784f"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/town_finish/memoir-marble-curve_paint.png"
-dest_files=["res://.godot/imported/memoir-marble-curve_paint.png-1172b755cd5dd0baddc70af528aaa44f.ctex"]
+dest_files=["res://.godot/imported/memoir-marble-curve_paint.png-1172b755cd5dd0baddc70af528aaa44f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

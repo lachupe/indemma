@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://buewewsf61kab"
-path="res://.godot/imported/marquee-canvas-corner_paint.png-94e6f4bb14f6451e1f3cb2999e1e3ca0.ctex"
+path.s3tc="res://.godot/imported/marquee-canvas-corner_paint.png-94e6f4bb14f6451e1f3cb2999e1e3ca0.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "88f650577aaffb6a0c3d41ee52945977"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/town_finish/marquee-canvas-corner_paint.png"
-dest_files=["res://.godot/imported/marquee-canvas-corner_paint.png-94e6f4bb14f6451e1f3cb2999e1e3ca0.ctex"]
+dest_files=["res://.godot/imported/marquee-canvas-corner_paint.png-94e6f4bb14f6451e1f3cb2999e1e3ca0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

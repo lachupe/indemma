@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2kl3bdwy1cyk"
-path="res://.godot/imported/mayor-red-pattern_paint.png-3b3779df057a20c6dd0973bac96ac8af.ctex"
+path.s3tc="res://.godot/imported/mayor-red-pattern_paint.png-3b3779df057a20c6dd0973bac96ac8af.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "8025fe30ddcd5ad545d7b62abf102253"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/town_finish/mayor-red-pattern_paint.png"
-dest_files=["res://.godot/imported/mayor-red-pattern_paint.png-3b3779df057a20c6dd0973bac96ac8af.ctex"]
+dest_files=["res://.godot/imported/mayor-red-pattern_paint.png-3b3779df057a20c6dd0973bac96ac8af.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

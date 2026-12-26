@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://j50uud5ftaqo"
-path="res://.godot/imported/marquee-hammock-stand_paint.png-7849fb94f47e41eb7010ab10df819cb5.ctex"
+path.s3tc="res://.godot/imported/marquee-hammock-stand_paint.png-7849fb94f47e41eb7010ab10df819cb5.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "b9d97e69199ff1646701202b0bd0d88c"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/town_finish/marquee-hammock-stand_paint.png"
-dest_files=["res://.godot/imported/marquee-hammock-stand_paint.png-7849fb94f47e41eb7010ab10df819cb5.ctex"]
+dest_files=["res://.godot/imported/marquee-hammock-stand_paint.png-7849fb94f47e41eb7010ab10df819cb5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
