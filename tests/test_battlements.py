@@ -91,6 +91,37 @@ class Rule(unittest.TestCase):
         self.assertTrue(frames)
         self.assertEqual(bl.placed_kits(frames), {})
 
+    def test_an_elevated_earth_walk_over_mustering_grounds_gets_timber_stakes_and_inner_kerb(self):
+        world, edges = fort(name="Northern Battlements", storey=0, sky="open", yard="Mustering Grounds", facts=False)
+        world["frame_rows"]["w"][bl.FLOOR] = 4.6
+        world["rooms"]["w"]["wall_look"] = "earth"
+        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.KERB, bl.RUN])
+        outer = bl.with_facts(world, edges[1])["kit_a"]
+        self.assertEqual(outer["face_kit"], "earth")
+        self.assertIn("Breastwork_Timber_Stakes", bl.piece_of(outer["face_kit"], False)[0])
+
+    def test_watch_platform_accepts_open_timber_lookout_above_battlements(self):
+        from types import SimpleNamespace
+        from bake.room_rules.room_facts import presentation, sky as sky_mod
+        class FakeCat:
+            def name(self, rid):
+                return self.field(rid, "name")
+            def field(self, rid, name, default=""):
+                if name == "terrain":
+                    return "INDOORS"
+                if name == "name":
+                    return "North Tower" if rid == "1" else "Closed Tower"
+                if name == "description":
+                    if rid == "1":
+                        return "More than ten feet above the battlements, this watchtower has leather strips tied about the posts."
+                    return "Stone battlements surround this watchtower with timber beams."
+                return default
+            def deathtrap(self, rid):
+                return False
+        w = SimpleNamespace(catalogue=FakeCat(), sky=SimpleNamespace(look_sky=lambda rid: sky_mod.OPEN))
+        self.assertTrue(presentation.watch_platform(w, "1"))
+        self.assertFalse(presentation.watch_platform(w, "2"))
+
 
 class Laid(unittest.TestCase):
     def check(self, world, edges):
