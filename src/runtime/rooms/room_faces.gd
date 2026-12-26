@@ -14,6 +14,9 @@ static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vec
 	attach(view, surface, side, plane, rows)
 	if rows.nothing:
 		return
+	stand_blind(view, surface, side, plane, step)
+
+static func stand_blind(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
 	for opening: Vector3 in step.get("blind", [] as Array[Vector3]):
 		if view.piece_span == Vector2.ZERO or absf(opening.x) <= Grid.SIZE * 0.5:
 			RoomGroundFrame.ground_side(view, surface, side).add_child(blind_rock(view.normals[side], plane, opening, blind_rise(step), view.kit_tint))
@@ -21,11 +24,16 @@ static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vec
 static func blind_rise(step: Dictionary) -> float:
 	return float(step.get("ground", step["rise"]))
 
+static func blind_into(normal: Vector3, rise: float) -> Vector3:
+	return -normal if rise < 0.0 else normal
+
 static func blind_box(normal: Vector3, plane: Vector3, opening: Vector3, rise: float) -> AABB:
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var low: float = minf(rise, 0.0) - FACE_TOE
-	var high: float = minf(opening.z + FACE_TOE + BLIND_MARGIN, maxf(rise, 0.0) - BLIND_UNDER)
-	var middle: Vector3 = plane + tangent * opening.x * (tangent.x + tangent.z) + normal * signf(rise) * (BLIND_BACK + BLIND_THICK * 0.5)
+	var high: float = opening.z + FACE_TOE + BLIND_MARGIN
+	if not is_zero_approx(rise):
+		high = minf(high, maxf(rise, 0.0) - BLIND_UNDER)
+	var middle: Vector3 = plane + tangent * opening.x * (tangent.x + tangent.z) + blind_into(normal, rise) * (BLIND_BACK + BLIND_THICK * 0.5)
 	var size: Vector3 = tangent.abs() * (opening.y + BLIND_MARGIN) * 2.0 + normal.abs() * BLIND_THICK + Vector3.UP * (high - low)
 	return AABB(middle + Vector3.UP * (low + high) * 0.5 - size * 0.5, size)
 
@@ -35,7 +43,7 @@ static func blind_rock(normal: Vector3, plane: Vector3, opening: Vector3, rise: 
 	mesh.size = box.size
 	var node := MeshInstance3D.new()
 	node.name = "Blind"
-	var into: Vector3 = normal * signf(rise)
+	var into: Vector3 = blind_into(normal, rise)
 	node.set_meta(BLIND, into)
 	node.mesh = mesh
 	node.position = box.get_center()

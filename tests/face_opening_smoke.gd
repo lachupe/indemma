@@ -79,6 +79,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var doorways: Dictionary = {}
 	var level: Array[String] = []
 	var toward_nobody: int = 0
+	var gated: int = 0
 	for id: String in layout.room_table.ids():
 		if not catalogue.drawn(id) or layout.ground.surfaced(id) or BakedRooms.sky(catalogue, id) != BakedRooms.UNDERGROUND:
 			continue
@@ -88,6 +89,10 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if not bool(step.get("face", false)):
 				if leads_away(catalogue, id, side):
 					level.append("%s %s" % [id, Grid.SIDES[side]])
+				if SidePieces.drawer_of(catalogue, id, side) == "bake":
+					for opening: Vector3 in MapRoomView.own_openings(catalogue, id, side, {"rise": 0.0}):
+						gated += 1
+						(doorways.get_or_add(id, []) as Array).append([side, opening])
 				continue
 			for neighbour: Variant in MapRoomView.step_neighbours(catalogue, id, side, step):
 				if catalogue.drawn(str(neighbour)):
@@ -116,6 +121,7 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(bare.is_empty(), "no underground doorway opens onto nothing (%d of %d): %s" % [bare.size(), ways, ", ".join(bare)])
 	check(narrow.is_empty(), "the dark behind a doorway fills its opening (%d of %d): %s" % [narrow.size(), ways, ", ".join(narrow)])
 	print("underground ways elsewhere on a side with no raised face: %d: %s" % [level.size(), ", ".join(level)])
+	print("baked sides level with a way elsewhere: %d" % gated)
 	print("holes cut toward a room across that is not drawn: %d" % toward_nobody)
 	drawn_dark(catalogue, overlay, doorways)
 	for case: Array in [["116587", 1], ["38534", 3]]:
@@ -170,7 +176,8 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 
 func dark_behind(window: MapWindow, view: MapRoomView, side: int, opening: Vector3) -> bool:
 	var normal: Vector3 = view.normals[side]
-	var into: Vector3 = normal * signf(RoomFaces.blind_rise(view.side_steps[side]))
+	var step: Dictionary = view.side_steps[side]
+	var into: Vector3 = RoomFaces.blind_into(normal, RoomFaces.blind_rise(step) if bool(step.get("face", false)) else 0.0)
 	var along: Vector3 = Vector3(-normal.z, 0.0, normal.x).abs()
 	for node: Node in window.find_children("*", "MeshInstance3D", true, false):
 		var dark := node as MeshInstance3D
