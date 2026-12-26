@@ -5,17 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance worker A"
+owner: "Tile preparation after Loading (PERF.131)"
 worker_size: "small"
 verification: {"measurement": "laptop tiles elapsed_ms lower than 252 s at the same settings, with fill_facts_wait_smoke green"}
 topic_plan: "self"
 fast_check: "fill_facts_wait_smoke"
 deep_check: "laptop cold and warm start, startup.jsonl tiles row"
-implementers: ["713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "Performance worker A"]
-stage: "in-progress"
-branch: "claude/perf-tiles-after-loading-1226-99274a"
+implementers: ["713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "Performance worker A", "Tile preparation after Loading (PERF.131)"]
+stage: "handed-over"
+branch: "claude/perf-tiles-after-loading-1226-99274a@b142aea813"
 worktree: "perf-tiles-after-loading-1226-99274a"
-assignment: {"session": "713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "name": "Performance worker A", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tiles-after-loading-1226-99274a", "branch": "claude/perf-tiles-after-loading-1226-99274a", "started": "2026-12-26T11:17:35Z"}
+stage_note: "for Performance review; no Godot run, gain unmeasured"
+assignment: {"session": "713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "name": "Tile preparation after Loading (PERF.131)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tiles-after-loading-1226-99274a", "branch": "claude/perf-tiles-after-loading-1226-99274a@b142aea813", "started": "2026-12-26T11:18:51Z"}
 ---
 
 # PERF.222 — Loading: the walls' facts are made beside the fill's other stages, not after them
