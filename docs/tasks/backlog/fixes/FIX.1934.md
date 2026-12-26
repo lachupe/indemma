@@ -56,14 +56,12 @@ Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26 17:59 +01:00
+Commit: fix/guide-palette-selector-1226 @ a7db695e62948af9705f51cdef9759f5311c763f
+Implemented: Made the guide's `choose_your_look` palette selector obvious by keeping `preview_setting` in `GuidePageView._fill_setting()` (so the `Palette` label and synced toggle buttons appear below the preview cards in walk/menu mode, while remaining hidden in `SLIDES` mode), updating `choose_your_look` headline/footer copy, strengthening `PaletteCard`'s active outline/checkmark, and asserting card-to-row sync in `tests/guide_smoke.gd`.
+Validation: PASS — independent review `be45c172` (PASS/land); `tools/quick_gate.sh --landing --add-test=guide_smoke.gd` PASSED on arch (4/4 Godot smokes incl. `guide_smoke`, 18/18 Python modules, `gdlint` 0 findings).
+Next action: Coordinator lands `fix/guide-palette-selector-1226 @ a7db695e62948af9705f51cdef9759f5311c763f`.
+Blockers / unverified: none
 
 ## Independent review 2026-12-26 · a7db695e6294 · indemma-reviewer (be45c172)
 
