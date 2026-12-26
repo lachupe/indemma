@@ -269,10 +269,10 @@ class BelowTheMainStorey(unittest.TestCase):
     def test_a_room_above_the_streets_is_left_alone(self):
         self.assertNotIn("low", self.towns(level=2)[0]["kind"])
 
-    def test_a_street_keeps_every_outer_side(self):
-        found, _ = self.towns()
-        self.assertEqual(set(found["named"]), {"low"})
-        self.assertTrue({"s0", "s1", "s2", "s3"} <= set(found["kind"]))
+    def test_a_street_that_names_the_wall_keeps_every_outer_side(self):
+        found, _ = self.towns(level=0)
+        self.assertEqual(found["named"], {})
+        self.assertEqual(set(found["kind"]), {"s0", "s1", "s2", "s3", "low"})
 
 
 class Kinds(unittest.TestCase):
