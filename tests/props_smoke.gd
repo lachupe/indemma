@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
+const PropsFlames: GDScript = preload("res://tests/props_flames.gd")
 const PropsOnChecks = preload("res://tests/props_on_checks.gd")
 
 var failed: bool = false
@@ -2119,6 +2120,7 @@ func check_real_map(map_path: String) -> void:
 	check_world_prop_items(catalogue, overlay)
 	check_hung_on_map(catalogue, overlay)
 	PropsOnChecks.on_map(self, catalogue, overlay)
+	PropsFlames.on_map(self, catalogue, overlay)
 	check_mounted_on_map(catalogue, overlay)
 	check_kit_trees_on_map(catalogue, overlay)
 
