@@ -135,6 +135,26 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                     qbox[0] < box[0] < box[2] < qbox[2] and qbox[1] < box[1] < box[3] < qbox[3],
                     (half, v["name"], box, qbox),
                 )
+            if half == "forlond":
+                qy29 = small._quay_top(data, "1729")
+                r29 = specs["quay"][1]
+                for lod, offsets in ((0, (-0.22, -0.11, 0.0, 0.11, 0.22)), (1, (-0.20, 0.0, 0.20))):
+                    mesh = small.build_lod(data, lod)
+                    verts = np.asarray(mesh.verts, dtype=np.float64)
+                    bed_x = -verts[:, 0]
+                    bed_y = verts[:, 1]
+                    bed_z = -verts[:, 2]
+                    for dx in offsets:
+                        rx = r29["cx"] + dx
+                        for sz in (-1.0, 1.0):
+                            hit = np.any(
+                                (np.abs(bed_x - rx) <= 0.02)
+                                & (bed_y >= qy29 + 0.039)
+                                & (bed_y <= qy29 + 0.076)
+                                & (sz * (bed_z - r29["cz"]) >= 0.035)
+                                & (sz * (bed_z - r29["cz"]) <= 0.105)
+                            )
+                            self.assertTrue(hit, f"1729 LOD{lod} missing crosspiece dx={dx} sz={sz}")
 
 
 if __name__ == "__main__":
