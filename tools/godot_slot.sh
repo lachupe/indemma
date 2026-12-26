@@ -211,6 +211,7 @@ if (( package_status )); then
   exit 1
 fi
 if [[ -n "$package_wait" ]]; then
+  trap 'run_record ended' EXIT
   pw_us="$(to_us "$package_wait")"
   pw_began="${EPOCHREALTIME/[.,]/}"
   said=0
