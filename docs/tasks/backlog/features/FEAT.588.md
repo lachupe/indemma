@@ -8,10 +8,10 @@ renamed_from: []
 owner: "Log Analysis"
 implementers: ["Log Analysis", "log-analysis"]
 stage: "handed-over"
-branch: "feat/588-commands-colours-1225@b5b1269649"
+branch: "feat/588-entry4-tells-fight-gauge-1226@61ef05864f"
 worktree: "mume3d"
-stage_note: "Merged origin/main with Root: FEAT.588 trailer; quick_gate --landing + handover_check ok; re-handed over to Orga Small (items 1-3 done, entry 4 open)."
-assignment: {"session": "log-analysis", "name": "Log Analysis", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/588-commands-colours-1225@b5b1269649", "started": "2026-12-26T11:51:25Z"}
+stage_note: "Items 1-4 complete (#tells/#fight/#gauge); merged origin/main 26a9f90f36; quick_gate --landing 10/10 + 19/19 Python + handover_check ok; Fixes: FEAT.588; supersedes b5b1269649."
+assignment: {"session": "log-analysis", "name": "Log Analysis", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/588-entry4-tells-fight-gauge-1226@61ef05864f", "started": "2026-12-26T18:51:23Z"}
 ---
 
 # FEAT.588 — Built-in commands still unfinished: one list (colours, how long a notice stays, the form of #show, scripts)
