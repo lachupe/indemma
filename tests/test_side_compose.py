@@ -554,6 +554,35 @@ class Stacked(unittest.TestCase):
         self.assertEqual(spaces.drawn_floors({"e": {"floor": 5.0}, "f": {"floor": 5.0}}, dug), {"e": 3.1, "f": 5.0})   # e: a cellar, dug under its land (FIX.716)
 
 
+class RoofRooms(unittest.TestCase):
+    """A built room on a deck over another room (a terrace, a balcony, a tower's top) is not open country: a side of it with no way out and
+    nothing named gets no course of the land's."""
+
+    def upper(self, built=True, text="", terrain="INDOORS", under=True):
+        rooms = {"low": room(0, 0, "INDOORS", floor=10.0), "top": room(0, 0, terrain, floor=10.0 + pw.DECK_APART + 0.5, text=text)}
+        if not under:
+            rooms["low"]["x"] = 5
+        rooms["top"]["built"] = built
+        edges = [closed("top", s) for s in ("north", "south", "west", "east")]
+        _, result = run(rooms, edges)
+        return [result["sides"][e["key"]] for e in edges]
+
+    def test_a_built_room_over_another_gets_no_course(self):
+        for rec in self.upper():
+            self.assertEqual(rec, {"reason": sc.UNSTATED, "open_by": "deck"})
+
+    def test_a_natural_room_over_another_keeps_its_banks(self):
+        self.assertTrue(all("blocker" in rec for rec in self.upper(built=False, terrain="UNDERWATER")))
+
+    def test_a_built_room_on_the_ground_is_closed_as_before(self):
+        self.assertTrue(all("blocker" in rec for rec in self.upper(under=False)))
+
+    def test_what_the_words_name_still_stands_on_a_roof(self):
+        recs = self.upper(text="A neat hedge grows to the north.")
+        self.assertEqual(recs[0].get("blocker"), "hedgerow")
+        self.assertTrue(all("blocker" not in rec for rec in recs[1:]))
+
+
 class BuiltPlaces(unittest.TestCase):
     """A built place (a yard, court, garden its words put you in, or one they say something encloses) is closed by ONE built course on every side."""
 
