@@ -12,11 +12,12 @@ verification: {"scenario": "census before and after over the baked world: nobody
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke, fight_wells_smoke"
-implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
 stage: "in-progress"
 branch: "feat/768-measured-areas-1226"
 worktree: "mume3d-combat768"
 assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat768", "branch": "feat/768-measured-areas-1226", "started": "2026-12-26T08:19:05Z"}
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+review: {"reviewer": "a305e60c748d99d83", "day": "2026-12-26", "sha": "4cb83ec156ad", "verdict": "land", "check": ["test_people_floor.py", "crowd_smoke"], "remaining": "bake with the new step 8p; after it the count against 18,468/28, the census and pictures of the worst rooms", "source": "storage/topics/crowd-review-1224/review-768.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 ---
 
 # FEAT.768 — Every outdoor land room gets a measured floor for people
@@ -60,3 +61,14 @@ Blockers / unverified: <explicit, or none>
 ## Part 1, 2026-12-26
 
 Measuring built at e8e1ce5f5f (bake/people_floor.py, tests/test_people_floor.py, census): 18,468 of 18,496 outdoor land rooms get a floor, 28 keep the circle. Limits: height 1.5, slope 0.75, step 0.5, strips 1.0 to each side. Decided by session Combat: bystanders fill today's middle first and use the rest only when they do not fit; a fight may use the whole floor; deep water is no floor; margin on closed sides 1.0, at most an eighth of the room; small indoor rooms by their laid size, for people only.
+
+## Independent review 2026-12-26 · 4cb83ec156ad · a305e60c748d99d83
+
+- reviewer: a305e60c748d99d83
+- day: 2026-12-26
+- sha: 4cb83ec156ad
+- verdict: land
+- check: test_people_floor.py, crowd_smoke
+- remaining: bake with the new step 8p; after it the count against 18,468/28, the census and pictures of the worst rooms
+- source: storage/topics/crowd-review-1224/review-768.md
+- recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
