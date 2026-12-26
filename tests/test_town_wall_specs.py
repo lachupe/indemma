@@ -14,8 +14,12 @@ from bake.room_rules import wall_kits  # noqa: E402
 class TownWallSpecs(unittest.TestCase):
     def test_every_applied_town_wall_reaches_its_stable_room(self):
         folder = ROOT / "tools" / "place_by_hand"
-        specs = [json.loads((folder / f"{name}_walls.json").read_text(encoding="utf-8"))
-                 for name in ("havens_open", "havens_child", "rivendell_open", "rivendell_child", "lorien_guard")]
+        names = (
+            "havens_open_walls", "havens_child_walls", "rivendell_open_walls", "rivendell_child_walls",
+            "lorien_guard_walls", "bree_house_walls", "fornost_gate_towers", "fornost_house_walls",
+            "tharbad_tower_kit",
+        )
+        specs = [json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in names]
         layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
         keys = hand.stable_keys({row["room"].removeprefix("map:") for spec in specs for row in spec["rooms"]})
         for spec in specs:
