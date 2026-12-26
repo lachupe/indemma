@@ -75,7 +75,7 @@ def brows_of(f):
 
 def meet(a, b):
     """Whether two lines of points share a point or cross."""
-    return any(brows.crossed(p, q, b[:-1], b[1:]).any() for p, q in zip(a[:-1], a[1:], strict=True))
+    return any(brows.crossed(p, q, b[:-1], b[1:]).any() for p, q in itertools.pairwise(a))
 
 
 def wall_from(parts, x, line, height, reach=6.0):
@@ -160,7 +160,7 @@ class Brows(unittest.TestCase):
     def test_a_passage_is_as_high_as_the_lower_of_the_lower_room_and_no_brow(self):
         for low in (LOW, MIDDLE):
             for said, f, parts, x, line in openings(low):
-                with mock.patch.object(brows, "cuts", lambda *_: []):
+                with mock.patch.object(brows, "cuts", return_value=[]):
                     plain = mesh.build(StoreyField(f.place, 0))
                 for d in np.arange(-3.0, 3.1, 0.5):
                     for off in (-0.8, -0.4, 0.0, 0.4, 0.8):
@@ -208,17 +208,17 @@ class Brows(unittest.TestCase):
 
     def test_the_floor_under_a_brow_lies_where_it_lies_without_one(self):
         for said, f, parts, _x, _line in openings():
-            with mock.patch.object(brows, "cuts", lambda *_: []):
+            with mock.patch.object(brows, "cuts", return_value=[]):
                 plain = mesh.build(StoreyField(f.place, 0))
             self.assertTrue(np.array_equal(np.unique(parts["floor"][0], axis=0), np.unique(plain["floor"][0], axis=0)), said)
 
     def test_a_line_cut_through_the_plan_is_edges_of_its_mesh_from_end_to_end(self):
         necks = ((5.15, 0.0, 3.0, 9.0), (5.1, 0.0, 2.2, 3.1), (5.85, 0.02, 2.85, 4.1))
-        for (wall, lean, wide, half), turns in itertools.product(necks, range(4)):
-            pts, tri, _cells, loops = bare_neck(wall, lean, wide, half, (5200.0, 5200.0), turns)
+        for (wall, lean, reach, half), turns in itertools.product(necks, range(4)):
+            pts, tri, _cells, loops = bare_neck(wall, lean, reach, half, (5200.0, 5200.0), turns)
             fixed = np.isin(np.arange(len(pts)), np.concatenate(loops))
             for ends in seen_pairs(pts, loops, 8.0):
-                said = "wall at %s leaning %s, neck %s, room %s, turned %s, from %s to %s" % (wall, lean, wide, half, turns, *pts[list(ends)].tolist())
+                said = "wall at %s leaning %s, neck %s, room %s, turned %s, from %s to %s" % (wall, lean, reach, half, turns, *pts[list(ends)].tolist())
                 cut_pts, cut_tri, _parents, chain = outline.slit(pts, tri, *ends, fixed)
                 edges = brows.edges_of(cut_tri)[0]
                 shared = [int((edges == piece).all(axis=1).sum()) for piece in np.sort(np.stack([chain[:-1], chain[1:]], axis=1), axis=1)]
@@ -282,7 +282,7 @@ class Brows(unittest.TestCase):
 
     def test_a_roof_is_not_brought_down_over_a_mouth_without_its_brow(self):
         f = StoreyField(place([room(1, 10, 10, ceiling=HIGH), room(2, 10, 11, ceiling=LOW)], [("1", "2")]), 0)
-        with mock.patch.object(brows, "ends_of", lambda *_: None), self.assertRaisesRegex(ValueError, "mouth of 1 to 2"):
+        with mock.patch.object(brows, "ends_of", return_value=None), self.assertRaisesRegex(ValueError, "mouth of 1 to 2"):
             mesh.build(f)
 
     def test_a_hidden_way_has_no_brow_though_its_rock_stands_open(self):

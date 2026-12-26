@@ -4,11 +4,13 @@ low one, read off the field's heights: which mouths have a brow (cuts()), which 
 line of the roof's mesh the brow stands on (laid()) and the seam between two columns of the wall that count their rows apart (seam())."""
 from __future__ import annotations
 
+from itertools import pairwise
 from typing import NamedTuple
 
 import numpy as np
 
-from bake.cave_shell import field as fields, outline, rooms
+from bake.cave_shell import field as fields
+from bake.cave_shell import outline, rooms
 
 SCAN = 0.05
 WELL_BELOW = fields.LINTEL_IN
@@ -96,10 +98,8 @@ def mouth(f, r, step, x, y, window, j):
     d = np.arange(0.0, r.half[0] if step[0] else r.half[1], SCAN)
     px, py = x - step[0] * d, y - step[1] * d
     ring, *shape = f.shape(r)
-    if ring:
-        inside = fields.nearest(fields.ring_rows, fields.columns([shape[:3]], 3), px, py) < 0.0
-    else:
-        inside = fields.nearest(fields.rect_rows, fields.rects([shape]), px, py) < 0.0
+    rows, blocks = (fields.ring_rows, fields.columns([shape[:3]], 3)) if ring else (fields.rect_rows, fields.rects([shape]))
+    inside = fields.nearest(rows, blocks, px, py) < 0.0
     return float(d[np.argmax(inside)]) if inside.any() else 0.0
 
 
@@ -114,7 +114,7 @@ def hollows(f, cut, reach):
     """[(from, to)] along the side at a cut's mouth, `reach` to either side of it: the stretches of hollow rock closes on both sides."""
     along = np.arange(-reach, reach + SCAN, SCAN)
     solid = np.flatnonzero(solid_at(f, *cut.at(max(cut.deep - SCAN, 0.0), along)) >= 0.0)
-    return [(float(along[a]), float(along[b])) for a, b in zip(solid[:-1], solid[1:], strict=True) if b > a + 1]
+    return [(float(along[a]), float(along[b])) for a, b in pairwise(solid) if b > a + 1]
 
 
 def entry(f, framed, r, step, other, at):

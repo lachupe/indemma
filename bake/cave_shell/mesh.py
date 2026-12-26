@@ -168,7 +168,7 @@ def crowned(f, px, py, fl, ce, way=None):
         wide = max(x1 - x0, y1 - y0) / 2.0
         off = np.abs(px - (x0 + x1) / 2.0) if x1 - x0 > y1 - y0 else np.abs(py - (y0 + y1) / 2.0)
         round_ = min(wide * CROWN_ROUND, height - fields.CROWN_LEAST * 0.85) * round_arch(np.minimum(off / wide, 1.0))
-        for k, cut in enumerate(found):
+        for cut in found:
             if cut.crown == ((x0, y0, x1, y1), height):
                 past = np.where((way < 0) & (room == cut.room), np.inf, past)
         ce = np.minimum(ce, fl + height - round_ + past * fields.CROWN_SLOPE)
