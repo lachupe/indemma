@@ -5302,6 +5302,80 @@
 				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-5.0, 4.5], "facing": 250.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Exit from the Mines (20786): \"pebbled with broken bones and tools\": the broken tools. Undo: drop this line"}
 			]
 		},
+		"mume:2067508": {
+			"hand": [
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-4.4, 3.0], "facing": 60.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Stone Tunnel (9276): \"Rusted tools lie scattered across the ground\": the tools at the side of the way through. Undo: drop this line"}
+			]
+		},
+		"mume:2532245": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, 2.0], "facing": 90.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Narrow Tunnel (9287): \"The floor is heavily littered with bits and pieces of recognizable and unknown items\": a low heap of litter at the west side. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.8, -2.5], "facing": 270.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Narrow Tunnel (9287): \"The floor is heavily littered with bits and pieces of recognizable and unknown items\": broken things at the east side. Undo: drop this line"}
+			]
+		},
+		"mume:11392311": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [5.0, 1.5], "facing": 270.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: A Tunnel Junction (9300): \"silt and other refuse has piled up to form a sort of bank to one side\": the bank of refuse on the side with no way out. Undo: drop this line"}
+			]
+		},
+		"mume:6151342": {
+			"hand": [
+				{"prop": "lumber", "pieces": ["decor_planks_pile"], "anchor": "floor", "at": [-5.0, 4.5], "facing": 20.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Treasure Chamber (116282): \"Shelves have been carved into the rock itself, several of which lie in splinters on the floor\": the splinters. Undo: drop this line"}
+			]
+		},
+		"mm:20787": {
+			"hand": [
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-4.8, -3.0], "facing": 30.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Dim Mines (20787): \"along the iron rails and broken tools\": the broken tools beside the way. Undo: drop this line"}
+			]
+		},
+		"mm:20789": {
+			"hand": [
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [4.8, 3.0], "facing": 210.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Mines (20789): \"Among the debris of broken tools and bones\": the broken tools beside the way. Undo: drop this line"}
+			]
+		},
+		"mm:20791": {
+			"hand": [
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-4.8, 2.5], "facing": 110.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Mines (20791): \"among the many broken tools and rocks that litter the ground\": the broken tools beside the way. Undo: drop this line"}
+			]
+		},
+		"mm:60823": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.5, 3.0], "facing": 40.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Bloody Corner (60823): \"Decapitated corpses and partially eaten bones litter the granite floor\": the eaten bones. Undo: drop this line"}
+			]
+		},
+		"mm:60826": {
+			"hand": [
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [6.0, 1.0], "facing": 270.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Dark Cavern (60826): \"Against the far wall, the skulls of orcs are piled in a very regular order\": the piled skulls against the east wall. Undo: drop this line"}
+			]
+		},
+		"mm:60829": {
+			"hand": [
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.6, -5.6], "facing": 45.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Sewage (60829): \"Decaying bones and moist earth are piled in every corner\": bones in a south corner. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [5.6, -5.6], "facing": 315.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Sewage (60829): \"Decaying bones and moist earth are piled in every corner\": bones in a south corner. Undo: drop this line"}
+			]
+		},
+		"mume:10200763": {
+			"hand": [
+				{"prop": "torture_rack", "pieces": ["orc_torment_rack"], "anchor": "floor", "at": [5.4, -2.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Torture Chamber (15290): \"filled with different devices of the precise purpose of which you are unsure\": one of the devices, along the east wall. Undo: drop this line"}
+			]
+		},
+		"mume:1021816": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-3.0, 4.8], "facing": 160.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: A Twisting Tunnel (15300): \"Litter and smaller rocks cover the ground everywhere\": litter at the north wall. Undo: drop this line"}
+			]
+		},
+		"mume:1972235": {
+			"hand": [
+				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "west", "along": 0.2, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Branching Tunnels (14160): \"the crude orkish graffiti that surrounds and emphasises it\": graffiti on one side of the west door. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_orc-tall-tally-handprints"], "anchor": "wall", "side": "west", "along": 0.8, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Branching Tunnels (14160): \"the crude orkish graffiti that surrounds and emphasises it\": graffiti on the other side of the west door. Undo: drop this line"}
+			]
+		},
+		"mume:4064678": {
+			"hand": [
+				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Entrance to the Tunnels (99108): \"Scalps and other mutilated trophies of reckless intruders decorate the walls of the intersection\": trophies on the north wall. Undo: drop this line"},
+				{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "wall", "side": "north", "along": 0.7, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Entrance to the Tunnels (99108): \"Scalps and other mutilated trophies of reckless intruders decorate the walls of the intersection\": trophies on the north wall. Undo: drop this line"}
+			]
+		},
 		"mume:15071435": {
 			"hand": [
 				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-5.0, -5.0], "facing": 30.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Supply Room (20785): \"Broken tools litter the floor\": the broken tools. Undo: drop this line"},
