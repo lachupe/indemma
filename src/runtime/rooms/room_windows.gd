@@ -36,7 +36,7 @@ static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool
 	if catalogue == null or catalogue.layout == null:
 		return false
 	if not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty() and not WayObject.reads_as_wall(catalogue, id, Grid.SIDES[side]) \
-			and not blind_to_way(catalogue, id, side):
+			and blind_to_way(catalogue, id, side).is_empty():
 		return false
 	var neighbours: Array = catalogue.layout.beside(id, side)
 	if neighbours.is_empty():
@@ -47,8 +47,12 @@ static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool
 			return true
 	return false
 
-static func blind_to_way(catalogue: MapCatalogue, id: String, side: int) -> bool:
-	return id in HouseDoor.walled_for(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]))
+static func blind_to_way(catalogue: MapCatalogue, id: String, side: int) -> PackedStringArray:
+	"""The rooms that see whole wall, windows and all, where the others see the way on this side."""
+	var rooms := HouseDoor.walled_for(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]))
+	if id not in rooms and not rooms.is_empty() and WayObject.reads_as_wall(catalogue, id, Grid.SIDES[side]):
+		return PackedStringArray()
+	return rooms
 
 static func reach_along() -> float:
 	return WINDOW_WIDTH * 0.9 + SHUTTER_GAP
@@ -100,10 +104,15 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 	return found
 
 static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
-	var placements: Array[Dictionary] = slots(room, catalogue)
-	var blind := func(p: Dictionary) -> bool: return TypedRead.flag(p, "blind")
-	_stand(room, placements.filter(func(p: Dictionary) -> bool: return not blind.call(p)), PackedStringArray())
-	_stand(room, placements.filter(blind), PackedStringArray([room.id]) if room != null else PackedStringArray())
+	var runs: Dictionary[PackedStringArray, Array] = {}
+	for placement: Dictionary in slots(room, catalogue):
+		var rooms: PackedStringArray = placement["blind"]
+		if not runs.has(rooms):
+			var run: Array[Dictionary] = []
+			runs[rooms] = run
+		runs[rooms].append(placement)
+	for rooms: PackedStringArray in runs:
+		_stand(room, runs[rooms], rooms)
 
 static func _stand(room: MapRoomView, placements: Array[Dictionary], blind_rooms: PackedStringArray) -> void:
 	"""One run of windows; `blind_rooms` see it only while standing inside."""

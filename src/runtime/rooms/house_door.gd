@@ -81,11 +81,14 @@ static func walled_up(catalogue: MapCatalogue, row: Dictionary, room: String) ->
 
 static func walled_for(catalogue: MapCatalogue, row: Dictionary) -> PackedStringArray:
 	"""The rooms from which a way seen only from its other side is still whole wall."""
+	if catalogue == null or not catalogue.discovering() or not DiscoveryPolicy.of(catalogue).row_sighted(row):
+		return PackedStringArray()
+	return unseen_from(catalogue, row)
+
+static func unseen_from(catalogue: MapCatalogue, row: Dictionary) -> PackedStringArray:
+	"""The rooms from which nothing of an unfound way shows, its other side's work included."""
 	var rooms := PackedStringArray()
-	if catalogue == null or not catalogue.discovering():
-		return rooms
-	var policy := DiscoveryPolicy.of(catalogue)
-	if not policy.row_sighted(row) or policy.row_found(row):
+	if catalogue == null or not catalogue.discovering() or DiscoveryPolicy.of(catalogue).row_found(row):
 		return rooms
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var room := TypedRead.text(face, "room")
