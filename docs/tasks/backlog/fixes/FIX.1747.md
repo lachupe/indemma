@@ -10,13 +10,13 @@ verification: {"scenario": "Full-map stand-place census against side pieces has 
 topic_plan: "self"
 fast_check: "room obstacle smoke"
 deep_check: "full map stand-place census"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1747"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6a9b00c3b3ae", "verdict": "land", "check": ["crowd_smoke", "room_mobs_smoke"], "remaining": "The landing gate with room_mobs_smoke.", "source": "storage/topics/bugfixing-1224b/review-independent-1747.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "baking"
-branch: "fix/1747-side-obstacles-1225"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1747"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
 worktree: "mume3d-bf-1747"
-stage_note: "package nq0245"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1747", "branch": "fix/1747-side-obstacles-1225", "started": "2026-12-26T00:14:24Z"}
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1747", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:32:55Z"}
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
