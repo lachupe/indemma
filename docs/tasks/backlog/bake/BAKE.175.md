@@ -71,3 +71,7 @@ Cause: bake/ways/shell_ways.py:94-103 (_spot) looks only at the doorways of the 
 - remaining: 17 ground stairs (ground_ends.py never asks for doorways) and about 8 more; pictures of 13253 up and 13254 up after the bake
 - source: storage/topics/bugfixing-1224b/review-independent-979.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-164928-549136/pics/h*.png. 112172: the way down stands on the closed west side now, away from its only doorway (north). 37847: the way down still stands about 2 units beside the middle of the hidden panel in the north wall, so it may overlap the edge of that doorway: to be measured on the new world's ways data, with 4020, 38112 and 112320. 13253 and 13254: no stair on the path. Not a proof of 'none on the whole map'; the review's 17 ground stairs and about 8 more are still open.
