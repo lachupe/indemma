@@ -185,6 +185,9 @@ What a kit cannot say, because it dresses all walls alike and shares its corner 
 | `town_canvas_corner`, `town_hammock_stand` | the marquee 117693: a canvas over each corner makes eight sides. Hearth, hammocks, bed and chair stand by hand too, since the corner places of the words lie behind the canvas |
 | `town_red_pattern` | the north wall of the Mayor's Office 117702 |
 | `town_coach_shed` | the coach shed at the city wall west of West Alley 119658 in Tharbad, its painted timetable above the door |
+| `town_pigeon_holes` | seventeen, side by side, line the four walls of Tharbad's Mail Office 11566 from floor to ceiling. The desk stands by hand too, since the room is 8 m wide |
+| `town_knife_wall` | the north wall of the Humble Workshop 11580 |
+| `town_drain_pipe` | the south wall of the channel under Tharbad's East Gate 11590, sewage falling from it to the water |
 
 A floor place of a hand line is stretched with a room of more or less than one cell, the piece is not: metres are divided by the room's cells. Figures keep clear of a placed piece by its kind's footprint, not its shape, so a building takes a kind of its size (`barn`, `hut`); such a kind stands its piece some way ahead of `at`, which the line counts in.
 
