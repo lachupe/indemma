@@ -300,7 +300,7 @@
         "#action ^You are thirsty=drink water",
         "#bind F9=kill $target",
         "#gag ^You hear",
-        "#action ^&1 tells you=#show notice",
+        "#action ^&1 tells you=#notice",
         "#var -char cloak=grey cloak"
       ],
       "picture": "res://assets/guide/the_built_in_client.webp",
@@ -320,8 +320,8 @@
     {
       "id": "choose_your_look",
       "chapter": "setup",
-      "headline": "Inks for the windows",
-      "footer": "A palette for every window and the HUD. Pick one; you can change it any time in Settings › Interface & HUD.",
+      "headline": "Choose your window palette",
+      "footer": "Click a palette card above — or pick one below — to apply it right away. You can change it any time in Settings › Interface & HUD.",
       "settings": [
         {
           "choices": "Settings/Interface & HUD/Palette"
