@@ -68,13 +68,14 @@ const WAY_MEETS: float = 0.3
 const WAY_CLEAR_LEAST: float = 0.1
 const DECK_DOOR_NAME: String = "DeckDoorway"
 const DECK_DOOR_DARK_NAME: String = "DeckDoorwayDark"
-const DECK_DOOR_KEY: String = "wallkits/timber/gate"
-const DECK_DOOR_DARK_GAP: float = 0.05
-const DECK_DOOR_RECESS: float = 0.45
-const DECK_DOOR_BACK_PAD: float = 0.1
-const DECK_DOOR_DARK_PAD := Vector2(0.1, 0.05)
-const DECK_DOOR_WIDTH_SHARE: float = 0.9
-const DECK_DOOR_HEIGHT_SHARE: float = 0.95
+const DECK_DOOR_WIDTH: float = 1.2
+const DECK_DOOR_HEIGHT: float = 2.2
+const DECK_DOOR_POST: float = 0.18
+const DECK_DOOR_HEADROOM: float = 0.3
+const DECK_DOOR_CELL: float = 0.08
+const DECK_DOOR_DARK_LIFT: float = 0.07
+const DECK_DOOR_POST_LIFT: float = 0.11
+const DECK_DOOR_HOLLOW_STEP: float = 0.5
 
 static func way_lift(icon: Node3D) -> float:
 	var front: Variant = icon.get_meta(META, {})
@@ -114,8 +115,7 @@ static func front_hit_z(shapes: Array[Array], from: Vector3) -> float:
 			best = minf(best, (xform * (hit["position"] as Vector3)).z)
 	return best
 
-static func bark_span(icon: PortalIcon, box: AABB, cx: float, deck_y: float, clear_half: float, clear_top: float,
-		gate_half: float, gate_h: float) -> Vector2:
+static func bark_shapes(icon: PortalIcon) -> Array[Array]:
 	var shapes: Array[Array] = []
 	for piece: MeshInstance3D in icon.pieces:
 		if Placement.is_foot(piece) or piece.mesh == null:
@@ -123,26 +123,33 @@ static func bark_span(icon: PortalIcon, box: AABB, cx: float, deck_y: float, cle
 		var shape: TriangleMesh = GpuReadback.triangles(piece.mesh)
 		if shape != null:
 			shapes.append([shape, piece.transform, piece.transform.affine_inverse()])
-	var start_z: float = box.position.z - 1.0
-	var front_z: float = INF
-	for ix: int in range(5):
-		var rx: float = cx + lerpf(-clear_half * 0.9, clear_half * 0.9, ix / 4.0)
-		for iy: int in range(3):
-			var ry: float = deck_y + lerpf(0.1, clear_top * 0.85, iy / 2.0)
-			var z: float = front_hit_z(shapes, Vector3(rx, ry, start_z))
-			if is_finite(z):
-				front_z = minf(front_z, z)
-	if not is_finite(front_z):
-		return Vector2(box.position.z, box.position.z)
-	var edge_z: float = front_z
-	for frac: float in [-0.95, -0.82, 0.82, 0.95]:
-		var rx: float = cx + gate_half * frac
-		for iy: int in range(3):
-			var ry: float = deck_y + lerpf(0.1, gate_h * 0.85, iy / 2.0)
-			var z: float = front_hit_z(shapes, Vector3(rx, ry, start_z))
-			if is_finite(z) and z - front_z <= box.size.z * 0.45:
-				edge_z = maxf(edge_z, z)
-	return Vector2(front_z, edge_z)
+	return shapes
+
+static func spans(marks: PackedFloat32Array, cell: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array([marks[0]])
+	for i: int in range(1, marks.size()):
+		var steps: int = maxi(1, ceili((marks[i] - marks[i - 1]) / cell))
+		for step: int in range(1, steps + 1):
+			out.append(lerpf(marks[i - 1], marks[i], step / float(steps)))
+	return out
+
+static func bark_depths(shapes: Array[Array], xs: PackedFloat32Array, ys: PackedFloat32Array, start_z: float,
+		hollow_step: float) -> Array[PackedFloat32Array]:
+	var columns: Array[PackedFloat32Array] = []
+	for x: float in xs:
+		var column := PackedFloat32Array()
+		column.resize(ys.size())
+		var above: float = INF
+		for i: int in range(ys.size() - 1, -1, -1):
+			var z: float = front_hit_z(shapes, Vector3(x, ys[i], start_z))
+			if is_finite(above) and z > above + hollow_step:
+				z = above
+			if not is_finite(z):
+				return []
+			column[i] = z
+			above = z
+		columns.append(column)
+	return columns
 
 static func stand_deck_doorway(icon: PortalIcon, front: Dictionary, look: Dictionary) -> bool:
 	if icon == null or icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
@@ -150,41 +157,41 @@ static func stand_deck_doorway(icon: PortalIcon, front: Dictionary, look: Dictio
 	var rise: float = rise_of(front)
 	var scale_y: float = maxf(icon.transform.basis.y.length(), 0.001)
 	var box: AABB = ModelFooting.bounds(icon)
-	if box.size == Vector3.ZERO:
-		return false
 	var tall: float = box.size.y * scale_y
-	if not needs_deck_doorway(str(icon.get_meta("model", "")), tall, rise):
+	if box.size == Vector3.ZERO or not needs_deck_doorway(str(icon.get_meta("model", "")), tall, rise):
 		return false
-	var mesh: Mesh = CaveKit.loaded("timber/gate", RoomArches.TIMBER_FILE)
-	if mesh == null:
+	var unit: float = 1.0 / scale_y
+	var half: float = DECK_DOOR_WIDTH * 0.5 * unit
+	var post: float = DECK_DOOR_POST * unit
+	var deck_y: float = box.position.y - rise * unit
+	var lintel_y: float = deck_y + minf(DECK_DOOR_HEIGHT, tall + rise - DECK_DOOR_HEADROOM - DECK_DOOR_POST) * unit
+	if lintel_y <= deck_y:
 		return false
-	var gate_box: AABB = mesh.get_aabb()
-	var clear: Vector3 = DoorwayOpenings.clear(DECK_DOOR_KEY)
-	if gate_box.size == Vector3.ZERO or clear.x <= 0.0 or clear.y <= 0.0:
-		return false
-	var inv_scale: float = 1.0 / scale_y
-	var fit_world: float = minf(1.0, minf((box.size.x * scale_y * DECK_DOOR_WIDTH_SHARE) / maxf(gate_box.size.x, 0.001),
-		((tall + rise) * DECK_DOOR_HEIGHT_SHARE) / maxf(gate_box.size.y, 0.001)))
-	var door_scale: float = fit_world * inv_scale
-	var deck_y: float = box.position.y + (-rise) * inv_scale
 	var cx: float = box.get_center().x
-	var span: Vector2 = bark_span(icon, box, cx, deck_y, clear.x * door_scale, clear.y * door_scale,
-		gate_box.size.x * 0.5 * door_scale, gate_box.size.y * door_scale)
-	var z_dark: float = span.x - DECK_DOOR_DARK_GAP * inv_scale
-	var z_front: float = z_dark - DECK_DOOR_RECESS * inv_scale
-	var z_back: float = maxf(span.y + DECK_DOOR_BACK_PAD * inv_scale, z_front + gate_box.size.z * door_scale)
-	var depth_scale: float = (z_back - z_front) / maxf(gate_box.size.z, 0.001)
+	var xs: PackedFloat32Array = spans(PackedFloat32Array([cx - half - post, cx - half, cx + half, cx + half + post]), DECK_DOOR_CELL * unit)
+	var ys: PackedFloat32Array = spans(PackedFloat32Array([deck_y, lintel_y, lintel_y + post]), DECK_DOOR_CELL * unit)
+	var depths: Array[PackedFloat32Array] = bark_depths(bark_shapes(icon), xs, ys, box.position.z - 1.0, DECK_DOOR_HOLLOW_STEP * unit)
+	if depths.is_empty():
+		return false
+	var timber := SurfaceTool.new()
+	var dark := SurfaceTool.new()
+	timber.begin(Mesh.PRIMITIVE_TRIANGLES)
+	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(xs.size() - 1):
+		for j: int in range(ys.size() - 1):
+			var middle := Vector2((xs[i] + xs[i + 1]) * 0.5, (ys[j] + ys[j + 1]) * 0.5)
+			var open: bool = absf(middle.x - cx) < half and middle.y < lintel_y
+			var tool: SurfaceTool = dark if open else timber
+			var lift: float = (DECK_DOOR_DARK_LIFT if open else DECK_DOOR_POST_LIFT) * unit
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1)]:
+				var at := Vector3(xs[i + corner.x], ys[j + corner.y], depths[i + corner.x][j + corner.y] - lift)
+				tool.set_uv(Vector2((cx + half - at.x) / (half * 2.0), (lintel_y - at.y) / (lintel_y - deck_y)))
+				tool.add_vertex(at)
+	timber.generate_normals()
+	dark.generate_normals()
 	var bark: Color = (look.get("tint", Palette.COUNTRY) as Color) * PortalIcon.BARK
-	var material: Material = icon.kit_material(mesh, look) \
-		if mesh.get_surface_count() > 0 and mesh.surface_get_material(0) is StandardMaterial3D \
-		else PortalIcon.plain_material(bark)
-	var placement := Transform3D(Basis.from_scale(Vector3(door_scale, door_scale, depth_scale)),
-		Vector3(cx - gate_box.get_center().x * door_scale, deck_y - gate_box.position.y * door_scale, z_front - gate_box.position.z * depth_scale))
-	icon.add_piece(mesh, placement, material, DECK_DOOR_NAME)
-	var dark_mesh := QuadMesh.new()
-	dark_mesh.size = Vector2((clear.x * 2.0 + DECK_DOOR_DARK_PAD.x) * door_scale, (clear.y + DECK_DOOR_DARK_PAD.y) * door_scale)
-	icon.add_piece(dark_mesh, Transform3D(Basis(Vector3.UP, PI), Vector3(cx, deck_y + dark_mesh.size.y * 0.5, z_dark)),
-		OpeningDark.flat(bark), DECK_DOOR_DARK_NAME)
+	icon.add_piece(timber.commit(), Transform3D.IDENTITY, PortalIcon.plain_material(WayPalette.WOOD), DECK_DOOR_NAME)
+	icon.add_piece(dark.commit(), Transform3D.IDENTITY, OpeningDark.flat(bark), DECK_DOOR_DARK_NAME)
 	icon.refresh_extent()
 	return true
 
@@ -320,7 +327,8 @@ static func stand_built(root: LocalSpaceRoot, shown: Dictionary, front: Dictiona
 	root.add_icon(shown)
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
-		stand_deck_doorway(root.icon, front, root.look())
+		if not WayRecords.side_concealed(root.catalogue, root.outside_room(), TypedRead.text(root.entry, "dir")):
+			stand_deck_doorway(root.icon, front, root.look())
 		hang_leaves(root, root.icon)
 		return true
 	root.remove_child(root.icon)
