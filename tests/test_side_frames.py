@@ -814,7 +814,7 @@ class KitWalls(unittest.TestCase):
         x, y = sp.plan_to_world((0, 0.5))
 
         def read(foot):
-            walls = [SimpleNamespace(x=x, y=y, z=z, h=4.2, wr=CELL / 2, yaw=math.atan2(-1, 0), role="kit_wall") for z in (foot, 9.0)]
+            walls = [SimpleNamespace(x=x, y=y, z=z, h=4.2, ar=CELL / 2, yaw=math.atan2(-1, 0), role="kit_wall") for z in (foot, 9.0)]
             return foot_course.standing({"low:west|": walls}, {"rooms": rooms}, [])
 
         found, known = read(-2.0)
