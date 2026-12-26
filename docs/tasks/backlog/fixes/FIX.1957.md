@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "every found way is drawn in its room, counted over all concealing faces"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1910-earth-wedge-1226"
+worktree: "mume3d-bf-935"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1910-earth-wedge-1226", "started": "2026-12-26T22:51:31Z"}
 ---
 
 # FIX.1957 — Three found ways are drawn by neither room: 11312 east, 11319 north, 2237 south
