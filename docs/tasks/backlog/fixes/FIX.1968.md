@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1544"
-kind: "mapedit"
+id: "FIX.1968"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1544"]
 owner: "unassigned"
 request_id: "d9130612349efa30fb473a16515a59cf"
 requested_at: "2026-12-26T21:42:51Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1544 — output of gandalfs says is broken in several lines in log
+# FIX.1968 — output of gandalfs says is broken in several lines in log
 
 ## Request and captured context
 
