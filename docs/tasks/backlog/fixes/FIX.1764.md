@@ -10,12 +10,12 @@ verification: {"scenario": "props_smoke passes for 9420 with the limit unchanged
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "a whole-map count of wall props in ways"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "4e36e18bcb68 2026-12-26"
 landed_work: "c3415e17a2b6"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "2f27e4f23e89", "verdict": "land", "check": ["hung_ways_smoke", "props_smoke"], "remaining": "test measures for itself again; merge on the joint branch; landing", "source": "storage/topics/bugfixing-1224b/review-independent-1764.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "4e36e18bcb68 2026-12-26"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: test measures for itself again; merge on the joint branch; landing; a review of what landed (3 commit(s) with changes after the judged 2f27e4f23e89) \u00b7 planned: scenario \u00b7 props_smoke passes for 9420 with the limit unchanged"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1764 — Torch of room 9420 (At a Checkpoint) hangs into the way through its side since nb2256
