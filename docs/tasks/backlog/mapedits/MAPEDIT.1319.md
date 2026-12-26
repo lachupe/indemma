@@ -69,3 +69,7 @@ Looked into today; it waits on FIX.793 (one course per closed stretch). REFUTED 
 ## Aligned with House kit 2026-12-24
 
 Mapedits does it on top of House kit's landed branch.
+
+## 2026-12-27
+
+Released: waits on FIX.793, which House kit owns. No work of its own here.
