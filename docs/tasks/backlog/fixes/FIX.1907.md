@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "117725 east and 117726 east closed from the lower floor up, no side walled twice, counted over the map"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures after the bake"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1907-walls-and-doors-1226"
+worktree: "mume3d-bf-1770"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1907-walls-and-doors-1226", "started": "2026-12-26T22:41:06Z"}
 ---
 
 # FIX.1907 — Above ground a higher room's wall ends over the lower floor and leaves a see-through strip (117725 east, 117726 east)
