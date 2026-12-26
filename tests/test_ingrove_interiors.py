@@ -1,4 +1,5 @@
 import gzip
+import itertools
 import json
 import tempfile
 import unittest
@@ -110,7 +111,7 @@ class IngroveInteriors(unittest.TestCase):
             self.assertLess(abs(x) + half_width, width / 2 - .3)
             self.assertLess(item["up"] + item["height"], ceiling)
         spans.sort()
-        self.assertTrue(all(a[1] < b[0] for a, b in zip(spans, spans[1:])))
+        self.assertTrue(all(a[1] < b[0] for a, b in itertools.pairwise(spans)))
         for item in buckets:
             row, _ = installed(item["pieces"][0])
             half_width = row["width"] * item["height"] / row["height"] / 2
