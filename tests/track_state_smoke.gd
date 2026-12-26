@@ -316,6 +316,12 @@ func test_pill_dialogs_and_pk() -> void:
 	check(dialogs.track_pill.visible and dialogs.track_pill.status_label.text.contains("U: Pursue")
 		and dialogs.track_pill.status_label.text.contains("bloody") and not dialogs.track_pill.pursue_button.disabled,
 		"TrackPill shows active bloody trail with U: Pursue: %s" % dialogs.track_pill.status_label.text)
+	dialogs.track_pill.fit_width(390.0)
+	check(dialogs.track_pill.get_combined_minimum_size().x <= 390.5 and dialogs.track_pill.status_label.clip_text,
+		"TrackPill clamps and clips cleanly at narrow 390 px cap: %.1f" % dialogs.track_pill.get_combined_minimum_size().x)
+	dialogs.track_pill.fit_width(620.0)
+	check(dialogs.track_pill.get_combined_minimum_size().x <= 620.5 and not dialogs.track_pill.status_label.clip_text,
+		"TrackPill shows full status label unclipped at 620 px cap: %.1f" % dialogs.track_pill.get_combined_minimum_size().x)
 	check(sent.is_empty(), "receiving trail sends zero automatic commands")
 
 	dialogs.track_pill.pursue_button.pressed.emit()

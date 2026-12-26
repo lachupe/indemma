@@ -90,10 +90,26 @@ func show_hunting(active: bool, info: Dictionary) -> void:
 		status_label.text = "Tracking %s%s" % [target, bloody_tag]
 		pursue_button.disabled = false
 		pursue_button.tooltip_text = "Follow trail toward quarry"
-	var font: Font = status_label.get_theme_font("font")
-	var label_w: float = font.get_string_size(status_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE).x if font != null else 140.0
-	status_label.custom_minimum_size.x = clampf(ceilf(label_w) + 6.0, 140.0, 420.0)
+	status_label.clip_text = true
+	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status_label.custom_minimum_size.x = 140.0
 	reset_size()
+
+func fit_width(max_width: float) -> void:
+	var font: Font = status_label.get_theme_font("font")
+	var label_w: float = ceilf(font.get_string_size(status_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE).x) + 6.0 if font != null else 140.0
+	status_label.clip_text = true
+	status_label.custom_minimum_size.x = 0.0
+	var chrome: float = get_combined_minimum_size().x
+	var avail: float = minf(maxf(max_width - chrome, 0.0), 420.0)
+	if label_w > avail:
+		status_label.clip_text = true
+		status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		status_label.custom_minimum_size.x = avail
+	else:
+		status_label.clip_text = false
+		status_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		status_label.custom_minimum_size.x = maxf(label_w, minf(140.0, avail))
 
 func repaint() -> void:
 	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
