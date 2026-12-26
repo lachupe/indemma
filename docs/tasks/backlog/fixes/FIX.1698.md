@@ -11,11 +11,12 @@ verification: {"scenario": "No sky shows through the north wall of sentry house 
 topic_plan: "self"
 fast_check: "wall piece gap check on 93651 north wall"
 deep_check: "rented picture of 93651 looking north and user camera"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
 stage: "in-progress"
 branch: "fix/1697-sentry-house-gaps-1226"
 worktree: "mume3d-bf-1697"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1697", "branch": "fix/1697-sentry-house-gaps-1226", "started": "2026-12-26T00:13:28Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "3c50e5ac8308", "verdict": "hold", "check": ["test_side_kits.py"], "remaining": "The blue band is cured with FIX.1697. The two slots in wall.glb and wall-half.glb stay: the look is the user's decision.", "source": "storage/topics/bugfixing-1224b/review-independent-1697.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1698 — Sentry house 93651: sky shows through gaps in the north wall
@@ -48,3 +49,16 @@ Implemented: nothing yet
 Validation: none
 Next action: Take a picture of the base and the branch looking north, then trace the gap to its piece.
 Blockers / unverified: cause unproved
+
+## Independent review 2026-12-26 · 3c50e5ac8308 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 3c50e5ac8308
+- verdict: hold
+- check: test_side_kits.py
+- remaining: The blue band is cured with FIX.1697. The two slots in wall.glb and wall-half.glb stay: the look is the user's decision.
+- source: storage/topics/bugfixing-1224b/review-independent-1697.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
