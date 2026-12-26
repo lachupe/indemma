@@ -13,6 +13,7 @@ const SECOND_HOLD: float = 1.5
 const TOLERANCE: float = 0.05
 const WATER_EDGE: float = -2.0
 const WATER_LEVEL: float = 1.5
+const GAP_X: float = -12.0
 
 var meshes: Dictionary[String, PackedVector3Array] = {}
 
@@ -43,6 +44,7 @@ func run() -> void:
 	check_water_edge(settle_on_path(true))
 	check_water_edge(settle_on_path(true, false, true))
 	check_every_piece(settle_on_path(false, true))
+	check_narrow_gap(settle_on_path())
 	check_second_route(settle_on_path(false, true))
 	print("Cover trunk way smoke: %d checks" % checks_run)
 	end_test(0)
@@ -98,6 +100,24 @@ func check_second_route(settle: CoverSettle) -> void:
 					break
 	check(across == 0, "no lying trunk reaches a second route its centre cannot see: %d of %d do" % [across, stood])
 	check(stood > 0, "a trunk between two routes lies between them")
+
+func check_narrow_gap(settle: CoverSettle) -> void:
+	var largest: Array = trunk_at(Vector2(GAP_X, 0.0), 0.0, 1.0)
+	var look: Array = CoverSettle.look_row(settle.looks, "fallen_tree", largest[4], 0.0)
+	var wide: float = settle.reach_of("fallen_tree", look, float(largest[3]))
+	var narrow: float = settle.reach_of("fallen_tree", look, CoverPlan.height_of("fallen_tree", 0.0))
+	var room: float = (wide + narrow) * 0.5 + ActiveArea.WAY_HALF
+	for side: float in [-room, room]:
+		settle.way_lines.append(CoverSettle.WayLine.new(Vector2(GAP_X + side, -8.0), Vector2(GAP_X + side, 8.0), ActiveArea.WAY_HALF))
+	var stood: int = 0
+	for j: int in range(5):
+		var made: Array = settle.settle_row(trunk_at(Vector2(GAP_X, j - 2.0), 0.0, 1.0))
+		if made.is_empty():
+			continue
+		stood += 1
+		for at: Vector2 in ground_points(made):
+			check(absf(at.x - GAP_X) <= room - ActiveArea.WAY_HALF + TOLERANCE, "a trunk in a narrow gap keeps off both ways")
+	check(stood == 5, "a trunk too long for the gap lies in it at a smaller size: %d of 5 stand" % stood)
 
 func check_every_piece(settle: CoverSettle) -> void:
 	var kinds: int = 0
