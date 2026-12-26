@@ -5902,6 +5902,23 @@
 			],
 			"note": "Bree B7: White Timber House (117705) east/west double-cross wall frames and high overhead triangular ceiling truss."
 		},
+		"mume:3000869": {
+			"curated": true,
+			"suppress": ["flowers"],
+			"hand": [
+				{"prop": "pot", "pieces": ["bree_balcony_hanging_pot"], "anchor": "ceiling", "at": [-7.1, 3.2], "drop": 0.0, "facing": 0.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B8, 117695 Shielded Balcony): \"A few hanging potted plants frame the view west, where the intersection between the Old East Road and the Greenway can be seen.\""},
+				{"prop": "pot", "pieces": ["bree_balcony_hanging_pot"], "anchor": "ceiling", "at": [-7.1, -3.2], "drop": 0.0, "facing": 180.0, "height": 1.18, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B8, 117695 Shielded Balcony): south-west hanging potted plant framing the west view."}
+			],
+			"note": "Bree B8: Shielded Balcony (117695) ceiling-hung potted plants framing the west railing view, suppressing ground flower prop."
+		},
+		"mume:16085161": {
+			"curated": true,
+			"suppress": ["signpost"],
+			"hand": [
+				{"prop": "notice", "pieces": ["bree_market_fence_sign"], "anchor": "floor", "at": [7.35, 0.0], "facing": 90.0, "height": 2.35, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B8, 117614 Animal Market): \"The fence on the eastern side shows a large sign and an advisory on pets.\""}
+			],
+			"note": "Bree B8: Animal Market (117614) double-sided market signboard and pet advisory plaque beside the eastern fence, visible from both market and Mill Road."
+		},
 		"mume:10342579": {
 			"curated": true,
 			"hand": [

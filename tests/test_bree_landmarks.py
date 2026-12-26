@@ -299,6 +299,47 @@ class BreeLandmarksTest(unittest.TestCase):
                 if rid == "117705":
                     self.assertGreater(abs(x), 7.0, item)
 
+    def test_b8_balcony_plants_and_market_sign(self):
+        keys = _room_keys({"117695", "117614"})
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+
+        expected = {
+            "117695": ({"flowers"}, ["bree_balcony_hanging_pot", "bree_balcony_hanging_pot"]),
+            "117614": ({"signpost"}, ["bree_market_fence_sign"]),
+        }
+        for rid, (sups, pieces) in expected.items():
+            entry = readings[keys[rid]]
+            self.assertEqual(overlay_check.patch_error(entry), "", rid)
+            for s in sups:
+                self.assertIn(s, entry.get("suppress", []), rid)
+            hand = entry.get("hand", [])
+            self.assertEqual([item["pieces"][0] for item in hand], pieces, rid)
+            for item in hand:
+                self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
+                kind_pieces = rules[item["prop"]]["pieces"]
+                self.assertEqual(len(kind_pieces), 1, item)
+                first = kind_pieces[0]
+                self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
+                row = catalogue[item["pieces"][0]]
+                self.assertAlmostEqual(item["height"], row["height"], places=3)
+                yaw = math.radians(float(item.get("facing", 0.0)))
+                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
+                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
+                x, y = item["at"]
+                self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                if rid == "117695":
+                    self.assertEqual(item["anchor"], "ceiling")
+                    self.assertEqual(float(item["drop"]), 0.0)
+                    self.assertLess(x, -6.5)
+                    self.assertGreater(abs(y), 2.5)
+                if rid == "117614":
+                    self.assertEqual(item["anchor"], "floor")
+                    self.assertGreater(x, 7.0)
+
 
 if __name__ == "__main__":
     unittest.main()

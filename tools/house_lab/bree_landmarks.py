@@ -36,6 +36,12 @@ PARCHMENT = "d8c9a3"
 MAP_GREEN = "5e7a52"
 GRIME_WOOD = "3b332b"
 WATER_GREY = "58899c"
+TERRACOTTA = "a6583a"
+TERRACOTTA_DARK = "85432a"
+LEAF_GREEN = "4c7338"
+LEAF_BRIGHT = "668f48"
+BLOOM_GOLD = "d9a844"
+BLOOM_RED = "b8463e"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -288,6 +294,64 @@ def white_timber_ceiling() -> MeshBuilder:
     return mesh
 
 
+def balcony_hanging_pot() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.34, 0.0), 0.135, 0.225, TERRACOTTA, 8)
+    _cylinder(mesh, (0.0, 0.30, 0.0), (0.0, 0.38, 0.0), 0.248, 0.255, TERRACOTTA_DARK, 8)
+    _cylinder(mesh, (0.0, 0.33, 0.0), (0.0, 0.395, 0.0), 0.21, 0.195, EARTH_DARK, 8)
+    _cylinder(mesh, (0.0, 0.315, 0.0), (0.0, 0.365, 0.0), 0.262, 0.262, IRON, 8)
+    _cylinder(mesh, (0.0, 0.85, 0.0), (0.0, 0.91, 0.0), 0.042, 0.042, IRON, 8)
+    for k in range(3):
+        ang = k * (2.0 * pi / 3.0) + 0.3
+        p0 = (0.245 * cos(ang), 0.345, 0.245 * sin(ang))
+        p1 = (0.025 * cos(ang), 0.88, 0.025 * sin(ang))
+        _cylinder(mesh, p0, p1, 0.014, 0.014, IRON, 6)
+    _cylinder(mesh, (0.0, 0.872, 0.0), (0.0, 1.15, 0.0), 0.018, 0.018, IRON, 6)
+    _box(mesh, -0.075, 1.12, -0.075, 0.075, 1.18, 0.075, IRON)
+    _cylinder(mesh, (0.0, 0.358, 0.0), (0.0, 0.54, 0.0), 0.18, 0.09, LEAF_GREEN, 8)
+    for k in range(6):
+        ang = k * (pi / 3.0) + 0.15
+        cx, cz = 0.14 * cos(ang), 0.14 * sin(ang)
+        _cylinder(mesh, (cx * 0.6, 0.375 + 0.005 * k, cz * 0.6), (cx * 1.45, 0.49 + 0.03 * (k % 2), cz * 1.45), 0.065, 0.032, LEAF_BRIGHT if k % 2 else LEAF_GREEN, 6)
+        _cylinder(mesh, (cx * 1.25, 0.362 + 0.004 * k, cz * 1.25), (cx * 1.95, 0.19 + 0.04 * (k % 2), cz * 1.95), 0.048, 0.022, LEAF_GREEN, 6)
+    for k, (fx, fy, fz, col) in enumerate((
+        (0.11, 0.485, 0.08, BLOOM_GOLD), (-0.12, 0.505, 0.06, BLOOM_RED),
+        (0.03, 0.525, -0.11, BLOOM_GOLD), (-0.07, 0.475, -0.09, BLOOM_RED),
+    )):
+        _box(mesh, fx - 0.028, fy - 0.028, fz - 0.028, fx + 0.028, fy + 0.028, fz + 0.028, col)
+    return mesh
+
+
+def market_fence_sign() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for sx in (-0.88, 0.88):
+        _box(mesh, sx - 0.11, 0.0, -0.11, sx + 0.11, 0.18, 0.11, STONE_B)
+        _box(mesh, sx - 0.075, 0.14, -0.075, sx + 0.075, 2.30, 0.075, OAK_DARK)
+    _box(mesh, -1.04, 2.24, -0.13, 1.04, 2.35, 0.13, WOOD_DARK)
+    _box(mesh, -0.94, 2.08, -0.065, 0.94, 2.18, 0.065, WOOD)
+    _box(mesh, -0.94, 1.18, -0.06, 0.94, 1.26, 0.06, WOOD)
+    _box(mesh, -0.82, 1.32, -0.042, 0.82, 2.06, 0.042, OAK_WARM)
+    for sx in (-0.64, 0.64):
+        _box(mesh, sx - 0.03, 2.02, -0.055, sx + 0.03, 2.19, 0.055, IRON)
+        _box(mesh, sx - 0.025, 1.24, -0.05, sx + 0.025, 1.36, 0.05, IRON)
+    for sgn in (-1.0, 1.0):
+        z0, z1 = (0.044, 0.058) if sgn > 0 else (-0.058, -0.044)
+        _box(mesh, -0.74, 1.40, z0, 0.74, 1.98, z1, PARCHMENT)
+        za, zb = (0.060, 0.072) if sgn > 0 else (-0.072, -0.060)
+        _box(mesh, -0.58, 1.76, za, 0.58, 1.86, zb, WOOD_DARK)
+        _box(mesh, -0.44, 1.56, za, 0.44, 1.66, zb, RUST)
+    _box(mesh, -0.62, 0.68, -0.036, 0.62, 1.12, 0.036, WOOD)
+    for sx in (-0.42, 0.42):
+        _box(mesh, sx - 0.024, 1.08, -0.048, sx + 0.024, 1.22, 0.048, IRON)
+    for sgn in (-1.0, 1.0):
+        z0, z1 = (0.038, 0.050) if sgn > 0 else (-0.050, -0.038)
+        _box(mesh, -0.54, 0.75, z0, 0.54, 1.05, z1, PARCHMENT)
+        za, zb = (0.052, 0.062) if sgn > 0 else (-0.062, -0.052)
+        _box(mesh, -0.40, 0.92, za, 0.40, 0.98, zb, WOOD_DARK)
+        _box(mesh, -0.34, 0.81, za, 0.34, 0.87, zb, WOOD_DARK)
+    return mesh
+
+
 PARTS = {
     "archery-targets-row": archery_targets_row,
     "archery-distance-logs": archery_distance_logs,
@@ -303,6 +367,8 @@ PARTS = {
     "ferny-grimy-table": ferny_grimy_table,
     "white-timber-wall-cross": white_timber_wall_cross,
     "white-timber-ceiling": white_timber_ceiling,
+    "balcony-hanging-pot": balcony_hanging_pot,
+    "market-fence-sign": market_fence_sign,
 }
 
 
