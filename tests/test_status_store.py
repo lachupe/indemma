@@ -1,10 +1,14 @@
 """The state store (tools/status_store.py, FEAT.583): events per machine and day, written only for the project's own
 repository, and two machines that push without a conflict."""
+import fcntl
+import io
 import json
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -57,6 +61,104 @@ class Store(unittest.TestCase):
         self.assertNotIn("empty", event)
         self.assertEqual(git(self.one, "status", "--porcelain"), "")
         self.assertEqual(git(self.one, "log", "-1", "--format=%s"), "one: gate")
+
+    def test_a_failed_add_or_commit_publishes_nothing_and_the_store_remains_usable(self):
+        real = status_store.git
+        with self.env(self.one, "one"), mock.patch.object(status_store, "push_later") as push:
+            status_store.append("kept", push=False)
+            status_store.put_machine({"number": 1}, push=False)
+            tip = git(self.one, "rev-parse", "HEAD")
+            status_store.put_machine({"number": 1}, push=False)
+            self.assertEqual(git(self.one, "rev-parse", "HEAD"), tip)
+            for operation in ("add", "commit"):
+                def refuse(store, *args, failing=operation, **kwargs):
+                    if args[0] == failing:
+                        return subprocess.CompletedProcess(args, 1, "", "refused")
+                    return real(store, *args, **kwargs)
+
+                with self.subTest(operation=operation), mock.patch.object(status_store, "git", refuse):
+                    with self.assertRaisesRegex(OSError, f"{operation} failed"):
+                        status_store.append("lost")
+                    with self.assertRaisesRegex(OSError, f"{operation} failed"):
+                        status_store.put_machine({"number": 2})
+                    with mock.patch("sys.stderr", io.StringIO()) as err:
+                        self.assertIsNone(status_store.emit("report"))
+                        self.assertIn("refused", err.getvalue())
+                    self.assertEqual(git(self.one, "status", "--porcelain"), "")
+                    self.assertEqual(status_store.read_machines(), [{"number": 1}])
+                    self.assertEqual([e["kind"] for e in status_store.read_events()], ["kept"])
+                    push.assert_not_called()
+            status_store.append("recovered", push=False)
+            self.assertTrue(status_store.sync()[0])
+            self.assertEqual([e["kind"] for e in status_store.read_events()], ["kept", "recovered"])
+
+    def test_a_failed_fetch_or_rebase_never_pushes_a_stale_head(self):
+        real = status_store.git
+        with self.env(self.one, "one"):
+            status_store.append("pending", push=False)
+            remote = git(self.origin, "rev-parse", "main")
+            for operation in ("fetch", "rebase"):
+                def refuse(store, *args, failing=operation, **kwargs):
+                    if args[0] == failing:
+                        return subprocess.CompletedProcess(args, 1, "", "offline")
+                    return real(store, *args, **kwargs)
+
+                with self.subTest(operation=operation), mock.patch.object(status_store, "git", refuse):
+                    ok, said = status_store.sync()
+                    self.assertFalse(ok)
+                    self.assertIn("offline", said)
+                    self.assertEqual(git(self.origin, "rev-parse", "main"), remote)
+                    self.assertEqual(status_store.read_events()[0]["kind"], "pending")
+            self.assertTrue(status_store.sync()[0])
+            self.assertEqual(git(self.one, "rev-parse", "HEAD"), git(self.origin, "rev-parse", "main"))
+
+    def test_network_operations_allow_appends_and_push_the_revision_already_checked(self):
+        real = status_store.git
+        pushed = []
+
+        def overlap(store, *args, **kwargs):
+            if args[0] in ("fetch", "push"):
+                if args[0] == "push":
+                    pushed.append(git(store, "rev-parse", "HEAD"))
+                pool.submit(status_store.append, args[0], push=False).result(timeout=10)
+            return real(store, *args, **kwargs)
+
+        with self.env(self.one, "one"), ThreadPoolExecutor(max_workers=1) as pool:
+            with mock.patch.object(status_store, "git", overlap):
+                self.assertTrue(status_store.sync()[0])
+            self.assertEqual(pushed, [git(self.origin, "rev-parse", "main")])
+            self.assertNotEqual(git(self.one, "rev-parse", "HEAD"), pushed[0])
+            self.assertTrue(status_store.sync()[0])
+            self.assertEqual(git(self.one, "rev-parse", "HEAD"), git(self.origin, "rev-parse", "main"))
+            self.assertEqual([e["kind"] for e in status_store.read_events()], ["fetch", "push"])
+
+    def test_readers_wait_for_reconciliation_and_a_writer_can_read_its_snapshot(self):
+        waiting = threading.Barrier(3)
+        real = fcntl.flock
+
+        def observe(handle, flags):
+            waiting.wait(timeout=10)
+            return real(handle, flags)
+
+        with self.env(self.one, "one"), ThreadPoolExecutor(max_workers=2) as pool:
+            status_store.put_machine({"machine": "one"}, push=False)
+            status_store.append("good", lambda events: {"snapshots": len(status_store.read_machines()), "earlier": len(events)}, push=False)
+            expected = status_store.read_events()
+            self.assertEqual((expected[0]["snapshots"], expected[0]["earlier"]), (1, 0))
+            with status_store.locked(self.one):
+                event = next((self.one / "events").glob("*/*.jsonl"))
+                snapshot = self.one / "machines/one.json"
+                originals = {path: path.read_bytes() for path in (event, snapshot)}
+                for path in originals:
+                    path.write_text("unsettled\n")
+                with mock.patch.object(fcntl, "flock", observe):
+                    events = pool.submit(status_store.read_events, self.one)
+                    machines = pool.submit(status_store.read_machines, self.one)
+                    waiting.wait(timeout=10)
+                for path, data in originals.items():
+                    path.write_bytes(data)
+            self.assertEqual(events.result(timeout=10), expected)
+            self.assertEqual(machines.result(timeout=10), [{"machine": "one"}])
 
     def test_a_store_without_an_origin_commits_without_starting_background_sync(self):
         git(self.one, "remote", "remove", "origin")
@@ -147,6 +249,22 @@ class Store(unittest.TestCase):
         self.assertEqual(git(two, "rev-parse", "--abbrev-ref", "HEAD"), "main")
         self.assertEqual(git(two, "rev-parse", "HEAD"), before)
         self.assertEqual(json.loads((two / "machines/arch.json").read_text())["from"], "two")
+
+    def test_an_interrupted_rebase_is_undone_even_when_the_network_is_down(self):
+        two = self.clone("two")
+        with self.env(self.one, "arch"):
+            status_store.put_machine({"owner": "first"}, push=False)
+            self.assertTrue(status_store.sync()[0])
+        with self.env(two, "arch"):
+            status_store.put_machine({"owner": "second"}, push=False)
+            subprocess.run(["git", "-C", str(two), "pull", "-q", "--rebase", "origin", "main"], capture_output=True)
+            self.assertIn("rebase", status_store.unsettled(two))
+            git(two, "remote", "set-url", "origin", str(self.base / "offline"))
+            self.assertFalse(status_store.sync()[0])
+            self.assertEqual(status_store.unsettled(two), "")
+            self.assertEqual(status_store.read_machines(), [{"owner": "second"}])
+            status_store.append("still writable", push=False)
+            self.assertEqual(status_store.read_events()[0]["kind"], "still writable")
 
     def test_nothing_is_committed_while_a_rebase_is_in_progress(self):
         two = self.clone("two")

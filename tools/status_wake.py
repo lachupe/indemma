@@ -89,11 +89,14 @@ def waiting(store: Path, session: str) -> bool:
 
 def pull_if_stale(store: Path, seconds: float = PULL_SECONDS) -> None:
     stamp = store / ".git" / "pulled-at"
-    with status_store.locked(store):
+    with status_store.locked(store, "status-wake.lock"):
         if stamp.is_file() and time.time() - stamp.stat().st_mtime < seconds:
             return
-        stamp.touch()
-        status_store.pull(store)
+        _, error = status_store.pull(store)
+        if error:
+            print(f"status: waiting on local events only ({error})", file=sys.stderr)
+        else:
+            stamp.touch()
 
 
 def unread_now(store: Path) -> list[dict]:
