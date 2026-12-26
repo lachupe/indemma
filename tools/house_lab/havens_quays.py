@@ -40,7 +40,7 @@ def tube_ring(mesh, centre, radius, tube_r, colour, major=16, minor=8):
         rings.append(ring)
     for left, right in pairwise([*rings, rings[0]]):
         for k in range(minor):
-            mesh.add_fan([left[k - 1], left[k], right[k], right[k - 1]], paint)
+            mesh.add_fan([left[k - 1], right[k - 1], right[k], left[k]], paint)
 
 
 def pier_barrier():
@@ -84,8 +84,8 @@ def octa_cluster(mesh, centre, rx, ry, rz, colour):
     bot = np.array([cx, cy - ry, cz])
     eq = [np.array([cx + rx * cos(i * pi / 3), cy, cz + rz * sin(i * pi / 3)]) for i in range(6)]
     for p, q in pairwise([*eq, eq[0]]):
-        mesh.add_fan([p, q, top], paint)
-        mesh.add_fan([q, p, bot], paint)
+        mesh.add_fan([q, p, top], paint)
+        mesh.add_fan([p, q, bot], paint)
 
 
 def light_court_tree():

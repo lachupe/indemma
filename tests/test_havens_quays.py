@@ -49,6 +49,35 @@ def _read_single_mesh(path: Path):
              "triangles": triples(prim["indices"], "<u4")}]
 
 
+def _component_signed_volumes(mesh):
+    verts = mesh[0]["vertices"]
+    tris = mesh[0]["triangles"]
+    keys = [tuple(np.round(v, 5)) for v in verts]
+    by_key = {}
+    for ti, tri in enumerate(tris):
+        for vi in tri:
+            by_key.setdefault(keys[vi], []).append(ti)
+    seen = [False] * len(tris)
+    vols = []
+    for start in range(len(tris)):
+        if seen[start]:
+            continue
+        stack = [start]
+        seen[start] = True
+        vol = 0.0
+        while stack:
+            ti = stack.pop()
+            a, b, c = verts[tris[ti]]
+            vol += float(np.dot(a, np.cross(b, c))) / 6.0
+            for vi in tris[ti]:
+                for nxt in by_key[keys[vi]]:
+                    if not seen[nxt]:
+                        seen[nxt] = True
+                        stack.append(nxt)
+        vols.append(vol)
+    return vols
+
+
 class HavensQuaysH5Test(unittest.TestCase):
     def test_barrier_and_mooring_loop_glbs_are_closed_reproducible_and_catalogued(self):
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
@@ -62,6 +91,9 @@ class HavensQuaysH5Test(unittest.TestCase):
                 mesh = _read_single_mesh(path)
                 self.assertEqual(part_mesh.turned_away(mesh), 0, piece_id)
                 self.assertEqual(part_mesh.open_edges(mesh), 0, piece_id)
+                vols = _component_signed_volumes(mesh)
+                self.assertGreater(len(vols), 0, piece_id)
+                self.assertTrue(all(v > 0.0 for v in vols), (piece_id, vols))
                 low, high = part_mesh.bounds(mesh)
                 self.assertAlmostEqual(low[1], 0.0, places=3, msg=piece_id)
                 row = catalogue[piece_id]
@@ -116,7 +148,8 @@ class HavensQuaysH5Test(unittest.TestCase):
             self.assertAlmostEqual(item["height"], row["height"])
             x, y = item["at"]
             self.assertLess(abs(x) + row["width"] / 2, CELL_UNITS / 2)
-            self.assertGreater(abs(y), 5.5)
+            self.assertGreater(abs(y), 5.0)
+            self.assertLessEqual(abs(y) + row["depth"] / 2, 6.0)
 
 
 class HavensQuaysH6Test(unittest.TestCase):
@@ -129,6 +162,9 @@ class HavensQuaysH6Test(unittest.TestCase):
         mesh = _read_single_mesh(havens_quays.TREE_MODEL)
         self.assertEqual(part_mesh.turned_away(mesh), 0)
         self.assertEqual(part_mesh.open_edges(mesh), 0)
+        vols = _component_signed_volumes(mesh)
+        self.assertGreater(len(vols), 0)
+        self.assertTrue(all(v > 0.0 for v in vols), vols)
         low, high = part_mesh.bounds(mesh)
         self.assertAlmostEqual(low[1], 0.0, places=3)
         row = catalogue["havens_light_court_tree"]
