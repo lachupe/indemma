@@ -188,6 +188,7 @@ func rebuild(window: MapWindow) -> void:
 		place_ways(window)
 		return
 	_made = wanted
+	FrameBudget.begin(&"far_ways.nodes")
 	for way: Dictionary in ways:
 		(way["node"] as Node3D).queue_free()
 	ways.clear()
@@ -201,6 +202,7 @@ func rebuild(window: MapWindow) -> void:
 		if node == null:
 			continue
 		ways.append({"room": id, "direction": direction, "to": to, "text": text, "node": node, "level": bool(way["level"])})
+	FrameBudget.end(&"far_ways.nodes")
 
 func wanted_ways(window: MapWindow) -> Array:
 	var wanted: Array = []

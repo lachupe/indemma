@@ -90,6 +90,8 @@ var _unclosed: int = 0
 var _nodes_began: int = 0
 var _nodes_ended: int = 0
 var _attributed_before: int = 0
+var _flush_began: int = 0
+var _attributed_flush: int = 0
 var tallies: Dictionary[StringName, int] = {}
 var _attributed_nodes: int = 0
 var _nodes_at_start: int = 0
@@ -141,6 +143,7 @@ func unwatch() -> void:
 
 func _on_process_frame() -> void:
 	roll()
+	mark_flush_begin.call_deferred()
 	if not RenderingServer.render_loop_enabled:
 		delays.unseen()
 
@@ -322,6 +325,13 @@ func note(owner: StringName, usec: int) -> void:
 		_scope_inside[_scopes.size() - 1] += usec
 	_now_lock.unlock()
 
+func mark_flush_begin() -> void:
+	roll()
+	_now_lock.lock()
+	_flush_began = Time.get_ticks_usec()
+	_attributed_flush = attributed
+	_now_lock.unlock()
+
 func mark_nodes_begin() -> void:
 	roll()
 	_now_lock.lock()
@@ -498,6 +508,8 @@ func roll() -> void:
 	_mismatched = 0
 	_nodes_began = 0
 	_nodes_ended = 0
+	_flush_began = 0
+	_attributed_flush = 0
 	_attributed_before = 0
 	_attributed_nodes = 0
 	_now_lock.unlock()
@@ -731,6 +743,8 @@ func phases(frame_usec: int, work_usec: int) -> Dictionary:
 		result["nodes"] = nodes
 		result["after"] = after
 		result["before.other"] = maxi(0, before - _attributed_before)
+		if _flush_began >= _frame_started and _flush_began <= _nodes_began:
+			result["before.flush"] = maxi(0, _nodes_began - _flush_began - (_attributed_before - _attributed_flush))
 		result["nodes.other"] = maxi(0, nodes - (_attributed_nodes - _attributed_before))
 		result["after.other"] = maxi(0, after - (attributed - _attributed_nodes))
 	else:

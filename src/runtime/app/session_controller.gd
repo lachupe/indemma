@@ -373,6 +373,7 @@ func setup_link() -> void:
 		Protocol.MMAPPER_ACCOUNT_CHARS, Protocol.CHAR_NAME, Protocol.ROOM_INFO], on_game_package)
 	PackageRouter.of(ports.session.link_now()).on_position(on_remote_position)
 	PackageRouter.of(ports.session.link_now()).on_terminal(func(text: String, source: String, go_ahead: bool) -> void:
+		FrameBudget.begin(&"session.terminal")
 		console.write(text, go_ahead)
 		if source in ["mmapper", "simulated-output"]:
 			console.write_to("info", text)
@@ -384,6 +385,7 @@ func setup_link() -> void:
 				readers.feed_terminal(readable, go_ahead)
 			if commands != null:
 				commands.engine.hear_output(readable, go_ahead)
+		FrameBudget.end(&"session.terminal")
 	)
 	if commands != null:
 		commands.engine.listening = func() -> bool: return gate.playing() and gate.driving()
