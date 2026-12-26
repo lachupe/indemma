@@ -10,12 +10,13 @@ verification: {"visual": "The seven rooms show pale dressed stone overhead"}
 topic_plan: "self"
 fast_check: "ceilings_smoke"
 deep_check: "landing gate; pictures where a room is named"
-stage: "in-progress"
-branch: "fix/1702-elven-stone-ceilings-1225"
-worktree: "mume3d-bf-1702"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1702", "branch": "fix/1702-elven-stone-ceilings-1225", "started": "2026-12-25T18:10:04Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "bc9ee2dd69b9", "verdict": "land", "check": ["test_readings_materials.py", "ceilings_smoke"], "remaining": "the bake; pictures of 8071 111187 111188 119779 119800 and outside 17480; lay_roof_record removed after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1702.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-1702"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1702", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:32:48Z"}
 ---
 
 # FIX.1702 — Seven elven rooms whose words name stone overhead get the plaster ceiling; they should have pale dressed stone
