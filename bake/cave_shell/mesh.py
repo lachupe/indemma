@@ -1336,18 +1336,20 @@ def open_voids(parts, rects):
 def bed_mesh(CX, CY, CF, M, top, floor, built):
     """(points, triangles) of the bed under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat
     and dark, under `floor` (under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow) and under
-    the rock's top `top` wherever that rolls down. It reaches as far as the cap (the massif `M` under EDGE_OUT) and BED_INTO into the hollow: a
-    coarse cell is kept where any point in it is that rock (FIX.1932: kept only with all four corners deep in the rock, it stopped short of the
-    cap, and a cut there looked into nothing)."""
+    the rock's top `top` wherever that rolls down. It lies under the massif (`M` under -GRID) as far as BED_INTO into the hollow, and under every
+    coarse cell with any point of rock out to where the cap ends (`M` under EDGE_OUT; FIX.1932: without these it stopped short of the cap, and
+    a cut there looked into nothing)."""
     jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
-    rock = (CF > -BED_INTO) & (M < EDGE_OUT)
+    at = np.ix_(jx, ix)
+    rock = (CF > 0.0) & (M < EDGE_OUT)
     rock = rock[:-1, :-1] | rock[1:, :-1] | rock[:-1, 1:] | rock[1:, 1:]
+    under = ((CF > -BED_INTO) & (M < -GRID))[at]
     need = np.logical_or.reduceat(np.logical_or.reduceat(rock, jx[:-1], axis=0), ix[:-1], axis=1)
+    need |= under[:-1, :-1] & under[1:, :-1] & under[:-1, 1:] & under[1:, 1:]
     low = top
     for _ in range(2):        # a coarse corner lies under every point of the top within its cells
         p = np.pad(low, 1, mode="edge")
         low = np.minimum.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
-    at = np.ix_(jx, ix)
     return grid_mesh(CX[at], CY[at], np.minimum(floor, low)[at] - BED_UNDER, ~built[at], True, need)
 
 
