@@ -93,3 +93,7 @@ Laptop 26 Dec: not built. The cure needs seam_across and the per-surface seam fa
 ## Note 2026-12-26
 
 Lip over the seam face and the corner slit it opened are cured on fix/1802-lip-over-seam-1226 @ 0af8f874b117da3cf7a43eabfbb6de8f610fcbb5 (on b80818b535), no bake. ceilings_smoke red then green; gate red only in three base-red checks; two fresh reviews: land as a part. Still open: the strip (FIX.1911), no picture of a corner. Details: <storage>/bugfix-1226/1802-findings.md.
+
+## Note 2026-12-26
+
+26 Dec: this ticket's finished part is merged in fix/bugfixing-laptop-1226d @ 14946d5e74810aee0706fcd5e777e9e8ba2e6358, handed to Bake maintenance for the next bake. The ticket stays open for the rest. Its first working branches were deleted after the merge.
