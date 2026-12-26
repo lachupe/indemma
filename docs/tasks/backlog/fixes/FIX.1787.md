@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "webs keep off the walked line and the gem stalactite stays"}
 topic_plan: "self"
 fast_check: "cobweb_holds_smoke"
 deep_check: "rock_held_cut_smoke"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1787-rock-cut-leftovers-1226"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1787-rock-cut-leftovers-1226", "started": "2026-12-26T06:16:34Z"}
 ---
 
 # FIX.1787 — A gem stalactite can vanish while the cave ceiling it hangs from stays; and the cost of holding props to the rock is unmeasured
