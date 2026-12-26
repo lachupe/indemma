@@ -7,7 +7,7 @@ MATERIALS = ('dressed_stone', 'rough_stone', 'living_rock', 'marble', 'brick', '
              'bronze', 'bone', 'earth', 'crystal', 'ice', 'cloth', 'unknown')
 MAKES = ('built', 'carved', 'natural', 'grown', 'unknown')
 SIZES = ('small', 'normal', 'large', 'massive')
-STATES = ('whole', 'worn', 'ruined', 'broken', 'out')
+STATES = ('whole', 'worn', 'ruined', 'broken', 'out', 'empty')
 DEFAULT_FIELDS = ('unknown', 'normal', 'whole')
 
 
@@ -65,7 +65,7 @@ def closed_fields(p):
 
 
 def bare_holder(kind, p):
-    """The words name what would hold a light and say nothing is in it: no light is there to draw."""
+    """The words name what would hold a light and say nothing is in it: the holder is drawn with nothing in it."""
     return kind in LIGHT_KINDS and bool(re.search(r'\b(?:%s)\b' % BARE_HOLDER, str(p.get('what', '')).lower()))
 
 
@@ -85,12 +85,14 @@ def put_out(kind, p):
 def item_fields(p, kind=''):
     """The fields a drawn item carries: the first pass, then the reread's (`_fields`) over it; a field at its default is
     left out, also where the reread's default clears the first pass's word. A light the words call out keeps no state that
-    burns (data/props/rules.json unlit_states), whatever the reread answered."""
+    burns (data/props/rules.json unlit_states), whatever the reread answered, and an empty holder is `empty`."""
     fields = closed_fields(p)
     for field, value in p.get('_fields', {}).items():
         fields.pop(field, None)
         if value not in DEFAULT_FIELDS:
             fields[field] = value
-    if fields.get('state') not in ('ruined', 'broken') and put_out(kind, p):
+    if bare_holder(kind, p):
+        fields['state'] = 'empty'
+    elif fields.get('state') not in ('ruined', 'broken') and put_out(kind, p):
         fields['state'] = 'out'
     return fields

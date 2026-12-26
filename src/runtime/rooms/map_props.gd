@@ -159,6 +159,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if spec.is_empty():
 			fates[str(item["id"])] = "no kind spec for %s" % name
 			continue
+		if not seeded and PropLooks.bare(str(item.get("state", ""))):
+			spec = PropLooks.bare_spec()
 		if not seeded:
 			spec = PropSlots.under_roof(spec, room.sky, PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture))
 			spec = stand.spec_of(NatureKit.trial_spec(kind, spec, room.id), item)
@@ -1014,6 +1016,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		if bool(piece.get("fire", false)) and piece.has("procedural") and PropLooks.unlit(item_state):
 			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
+		if PropLooks.bare(item_state):
+			if piece.has("hang"):
+				PropSlots.add_bare_holder(parent, offset + Vector3(0.0, PropSlots.hang_top(float(piece["hang"])), 0.0), float(slot.get("off_wall", 0.0)))
+				holder.set_meta("hung", true)
+			continue
 		var node: Node3D = null
 		var board: MeshInstance3D = null
 		var turn: float = 0.0

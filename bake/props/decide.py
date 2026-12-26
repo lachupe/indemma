@@ -45,7 +45,7 @@ from bake.inputs import sky as room_sky
 from bake.props import flag_sets as pfs
 from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
 from bake.props.amounts import REREAD_TALLIES, plant_of, reread_decision, with_reread
-from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, bare_holder, closed_fields, item_fields  # noqa: F401
+from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: F401
 from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
@@ -799,7 +799,7 @@ class Baker:
         if not kind:
             decide('skip')
             return
-        if bare_holder(kind, p) or (category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip())):
+        if (category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip())):
             decide('none')
             return
         builder = end['builder']
@@ -876,6 +876,8 @@ class Baker:
             same = r.find(kind)
         if hut:
             look, suffix, how = hut['look'], hut['side'], hut['how']
+        if same is not None and (same.get('state') == 'empty') != (fields.get('state') == 'empty'):
+            same = None
         if same is not None and not (hut and hut.get('several') and not same.get('_second')):
             decide('merged')
             same.setdefault('also', []).append('%s %s "%s"' % (category, regkey, quote))
