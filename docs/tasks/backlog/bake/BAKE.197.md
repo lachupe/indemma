@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "warm_kinds_smoke passes in about a third of its former time and the gate still starts it for all it did"}
+topic_plan: "self"
+fast_check: "tests/warm_kinds_smoke.gd, tests/test_gate_lists.py, tests/test_warm_declared.py"
+deep_check: "quick gate at landing"
 ---
 
 # BAKE.197 — warm_kinds_smoke takes 80 seconds and ran 868 times in two weeks, more machine time than any other test
