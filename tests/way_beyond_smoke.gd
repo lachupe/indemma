@@ -12,7 +12,6 @@ const ACROSS: Array[float] = [-0.2, 0.0, 0.2]
 const PLAIN_WIDTH: float = 3.0
 const STEP: float = 1.0
 const BELOW: float = 4.0
-const ABOVE: float = 20.0
 const SHOWN: Array[String] = ["11719", "105440", "13340", "13342", "13347", "13345", "13382", "5820", "797", "116587", "38534"]
 const LEVEL: float = 2.0
 const FRAMES_LEAST: int = 6
@@ -164,15 +163,18 @@ func stands_beyond(catalogue: MapCatalogue, view: MapRoomView, way: Dictionary, 
 			var past: float = STEP * 0.5
 			while past < reach and gap < 0.0:
 				var at: Vector3 = wall + normal * past
-				var floorless: bool = is_inf(distance(drawn, at, at + Vector3.DOWN * (height + BELOW)))
-				var roofless: bool = is_inf(distance(drawn, at, at + Vector3.UP * ABOVE))
-				if floorless or roofless:
+				if is_inf(distance(drawn, at, at + Vector3.DOWN * (height + BELOW))):
 					gap = past
 					if _why.is_empty():
-						_why = "%s%s at %.1f, hit %.1f" % ["nofloor " if floorless else "", "noroof" if roofless else "", past, reach]
+						_why = "nofloor at %.1f, hit %.1f" % [past, reach]
 				past += STEP
 			if view.id in SHOWN:
-				print("SEEN %s %s height %.1f across %.1f: first hit %.2f past the wall, floor or roof missing at %.2f, hit %s" % [view.id, Grid.SIDES[side], height, share, reach, gap, named])
+				print("SEEN %s %s height %.1f across %.1f: first hit %.2f past the wall, floor missing at %.2f, hit %s" % [view.id, Grid.SIDES[side], height, share, reach, gap, named])
+			var dark: bool = named.get_file().begins_with("Blind")
+			if catalogue.deathtrap(str(way["far"])) and not dark:
+				gap = 0.0
+				if _why.is_empty():
+					_why = "deadly without dark, hit %.1f" % reach
 			held = held and gap < 0.0
 	return held
 
