@@ -10,12 +10,13 @@ verification: {"scenario": "A natural rock bridge is drawn in the land's rock an
 topic_plan: "self"
 fast_check: "tests/bridge_arch_smoke.gd"
 deep_check: "whole-map count of natural rock decks; one off-screen picture"
-stage: "in-progress"
-branch: "claude/fix-1772-1789-bridge-bank-d041b1"
-worktree: "fix-1772-1789-bridge-bank-d041b1"
-assignment: {"session": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1772-1789-bridge-bank-d041b1", "branch": "claude/fix-1772-1789-bridge-bank-d041b1", "started": "2026-12-26T08:27:58Z"}
-implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "Bugfixing laptop"]
 review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "c55476e578cc", "verdict": "land", "check": ["bridge_placeholders_smoke", "bridge_arch_smoke"], "source": "review of claude/fix-1772-bridge-1226 with pictures of this SHA; its earlier HOLD on 36e5f9024c (rock colour) is lifted; gate --landing green", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d"}
+implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "handed-over"
+branch: "fix/bugfixing-laptop-1226"
+worktree: "mume3d"
+stage_note: "Handed to Bake maintenance for the next bake: fix/bugfixing-laptop-1226 @ a807a710be9a8b9149f504a6cdc4ad3d9f3f6072, landing gate passed."
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:01:01Z"}
 ---
 
 # FIX.1772 — Stone bridge 8088 (A Sloping Bridge) is a bare pale slab with no stones, rail or edge, its west end torn over the bank
