@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found
+
+26 Dec in the pictures of FIX.1918, the same before and after it. View: orbit from 102539, bearing 180, pitch 0.45, size 140. Picture: storage/topics/bugfixing-1224b/seen-1918/fornost-black-rock.png. Cause not looked into. First: what draws it (land of the frame, a hillside statement, the shell plane; Fornost is the one frame whose shell planes FIX.1918 changes), and whether a player ever sees it from the usual camera.
