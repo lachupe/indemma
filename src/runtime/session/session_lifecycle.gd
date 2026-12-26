@@ -98,7 +98,7 @@ func note_session(payload: Dictionary) -> void:
 		# MMapper never having been attached to MUME is not a departure.
 		_mume_up = false
 		_enter(Phase.LEFT_GAME)
-	elif state.role == "driving" and phase == Phase.CONNECTED:
+	elif state.driving() and phase == Phase.CONNECTED:
 		_enter(Phase.DRIVING)
 
 func _enter(next: Phase) -> void:
