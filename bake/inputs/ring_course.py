@@ -41,10 +41,11 @@ class End(NamedTuple):
 def read(overlays_dir=hand_layer_files.OVERLAYS):
     """{space: [its courses]} of the hand's layout, {} without the file or without a stated course."""
     path = os.path.join(overlays_dir, hand_layer_files.LAYERS["layout"][0])
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+    except FileNotFoundError:
         return {}
-    with open(path, encoding="utf-8") as handle:
-        spaces = json.load(handle).get("spaces") or {}
     return {str(space): entry["ring_course"] for space, entry in spaces.items()
             if isinstance(entry, dict) and isinstance(entry.get("ring_course"), list)}
 

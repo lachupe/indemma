@@ -34,10 +34,11 @@ def read(overlays_dir=hand_layer_files.OVERLAYS):
     """{space: its coast}, {} without the file. A coast without a gulf, a shape of one point or a statement without its reason is
     refused (ValueError)."""
     path = os.path.join(overlays_dir, FILE)
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+    except FileNotFoundError:
         return {}
-    with open(path, encoding="utf-8") as handle:
-        spaces = json.load(handle).get("spaces") or {}
     out = {}
     for space, entry in sorted(spaces.items()):
         coast = entry.get("coast")

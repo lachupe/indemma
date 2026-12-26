@@ -19,10 +19,10 @@ import pickle
 import sys
 
 from bake.shared import code_ran
-from bake.shared.data_sums import SYSTEM, file_sha, holds, read_sha  # noqa: F401
+from bake.shared.data_sums import SYSTEM, file_sha, holds, list_sha, read_sha  # noqa: F401
 from bake.shared.common import env, log
 
-VERSION = b"call-cache 4"
+VERSION = b"call-cache 5"
 KEEP = 4
 
 
@@ -56,10 +56,10 @@ def _base_key(args):
 
 
 class _Record:
-    """The files opened for reading while recording."""
+    """The files opened for reading and folders listed while recording."""
 
     def __enter__(self):
-        self.files, self._open = {}, builtins.open
+        self.files, self._open, self._listdir = {}, builtins.open, os.listdir
 
         def opened(file, mode="r", *rest, **kwargs):
             caller = sys._getframe(1)
@@ -70,11 +70,24 @@ class _Record:
                 if not path.startswith(SYSTEM):
                     code_ran._merge_data(self.files, code_ran._read_data(path))
             return self._open(file, mode, *rest, **kwargs)
+
+        def listed(path="."):
+            caller = sys._getframe(1)
+            if (not code_ran._MAKING and isinstance(path, (str, bytes, os.PathLike))
+                    and code_ran.whose(caller) != code_ran.MACHINERY
+                    and not (code_ran._import_running() and code_ran._importing(caller) is not None)):
+                target = os.path.abspath(os.fsdecode(path))
+                if not target.startswith(SYSTEM):
+                    code_ran._merge_data(self.files, {target: list_sha(target)})
+            return self._listdir(path)
+
         builtins.open = opened
+        os.listdir = listed
         return self
 
     def __exit__(self, *exc):
         builtins.open = self._open
+        os.listdir = self._listdir
 
 
 def _names(roots):

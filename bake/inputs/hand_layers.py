@@ -16,6 +16,7 @@ sea_sides_hand.json, data/world/terrain_facts_hand.json (and the `elevation` the
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 
@@ -368,6 +369,8 @@ def read(path):
     try:
         stat = os.stat(path)
     except OSError:
+        with contextlib.suppress(OSError):
+            open(path).close()
         return {}
     return _read_at(os.path.realpath(path), stat.st_size, stat.st_mtime_ns, path)
 

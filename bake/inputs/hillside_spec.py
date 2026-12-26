@@ -124,10 +124,11 @@ class Hillside:
 def read(overlays_dir=hand_layer_files.OVERLAYS):
     """{space: its stated hillside} of the hand's layout, {} without the file."""
     path = os.path.join(overlays_dir, hand_layer_files.LAYERS["layout"][0])
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+    except FileNotFoundError:
         return {}
-    with open(path, encoding="utf-8") as handle:
-        spaces = json.load(handle).get("spaces") or {}
     return {str(space): entry["hillside"] for space, entry in spaces.items() if isinstance(entry, dict) and entry.get("hillside")}
 
 

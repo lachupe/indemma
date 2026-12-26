@@ -64,10 +64,11 @@ STAND_IN = {"dwarven": "mannish"}
 def held_rooms(map_path, overlays_dir):
     """The map ids (str) of the rooms of HELD_SPACES (layout_hand.json `members`, overlay keys), whose sides stay as side_kits gives them."""
     path = os.path.join(overlays_dir, "layout_hand.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+    except FileNotFoundError:
         return set()
-    with open(path, encoding="utf-8") as handle:
-        spaces = json.load(handle).get("spaces") or {}
     members = {k for s in HELD_SPACES for k in (spaces.get(s) or {}).get("members") or ()}
     if not members:
         return set()

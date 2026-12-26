@@ -156,6 +156,46 @@ class CallCacheTest(unittest.TestCase):
         self.assertEqual(call_cache.kept("unopened", [1], [], call, roots), "changed")
         self.assertEqual(self.calls, 2)
 
+    def test_an_absent_file_looked_for_by_open_misses_when_added(self):
+        absent = os.path.join(self.dir, "overlays", "massifs.json")
+        os.makedirs(os.path.dirname(absent), exist_ok=True)
+
+        def call():
+            self.calls += 1
+            try:
+                with open(absent) as handle:
+                    return handle.read()
+            except FileNotFoundError:
+                return "none"
+
+        roots = call_cache.roots(overlays_dir=os.path.dirname(absent))
+        self.assertEqual(call_cache.kept("absent", [1], [], call, roots), "none")
+        self.assertEqual(call_cache.kept("absent", [1], [], call, roots), "none")
+        self.assertEqual(self.calls, 1)
+        with open(absent, "w") as handle:
+            handle.write("added")
+        self.assertEqual(call_cache.kept("absent", [1], [], call, roots), "added")
+        self.assertEqual(self.calls, 2)
+
+    def test_a_file_added_to_a_listed_folder_misses(self):
+        rooms = os.path.join(self.dir, "map", "rooms")
+        os.makedirs(rooms)
+        with open(os.path.join(rooms, "000.txt"), "w") as handle:
+            handle.write("a")
+
+        def call():
+            self.calls += 1
+            return sorted(os.listdir(rooms))
+
+        roots = call_cache.roots(map_path=os.path.dirname(rooms))
+        self.assertEqual(call_cache.kept("listed", [1], [], call, roots), ["000.txt"])
+        self.assertEqual(call_cache.kept("listed", [1], [], call, roots), ["000.txt"])
+        self.assertEqual(self.calls, 1)
+        with open(os.path.join(rooms, "001.txt"), "w") as handle:
+            handle.write("b")
+        self.assertEqual(call_cache.kept("listed", [1], [], call, roots), ["000.txt", "001.txt"])
+        self.assertEqual(self.calls, 2)
+
     def test_a_worker_read_file_misses_when_changed(self):
         from bake.shared import piece_runner
         worker_file = os.path.join(self.dir, "worker.txt")

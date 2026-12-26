@@ -327,7 +327,10 @@ def _read(path):
 
 def files(folder):
     rooms = os.path.join(folder, "rooms")
-    names = sorted(n for n in os.listdir(rooms) if n.endswith(".txt")) if os.path.isdir(rooms) else []
+    try:
+        names = sorted(n for n in os.listdir(rooms) if n.endswith(".txt"))
+    except FileNotFoundError:
+        names = []
     return [n for n in ("map.txt", "markers.txt") if os.path.isfile(os.path.join(folder, n))] + ["rooms/" + n for n in names]
 
 
@@ -343,7 +346,10 @@ def read(folder):
         if tag not in MAP_TAGS:
             raise SeedError("map.txt: %r" % tag)
     markers_path = os.path.join(folder, "markers.txt")
-    markers = parse_markers(_read(markers_path)) if os.path.isfile(markers_path) else []
+    try:
+        markers = parse_markers(_read(markers_path))
+    except FileNotFoundError:
+        markers = []
     rooms, keys, ids = [], set(), set()
     for rel in files(folder):
         if not rel.startswith("rooms/"):

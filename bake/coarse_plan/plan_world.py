@@ -284,10 +284,11 @@ def drawn_at(room, row):
 def massif_rooms(overlays_dir):
     """The rooms of data/overlays/massifs.json (the massifs tool's overlay, not a hand layer of hand_layers)."""
     path = os.path.join(overlays_dir, "massifs.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return [str(r) for m in json.load(handle).get("massifs") or [] for r in m.get("rooms", ())]
+    except FileNotFoundError:
         return []
-    with open(path, encoding="utf-8") as handle:
-        return [str(r) for m in json.load(handle).get("massifs") or [] for r in m.get("rooms", ())]
 def read_edges(path):
     with gzip.open(path, "rt", encoding="utf-8") as handle:
         return json.load(handle)
