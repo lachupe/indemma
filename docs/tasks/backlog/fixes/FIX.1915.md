@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+From the review of FIX.1893 (review-independent-1893.md, point 4). ADR 0504: only a house with ONLY hidden doors shows a painted shut door. 2477:west|2482:east and 2479:west|2480:east have the open door 2479:south|17722:north; 3175:west|3177:east has 3176:west|17823:east. The bake chooses the leaf cover without asking for another door of the house. 29 of 32 such faces are right. Needs a bake.
