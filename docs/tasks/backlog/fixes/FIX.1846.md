@@ -36,7 +36,7 @@ Propagate failed room and far tile writes. Preserve normal operation. No perform
 
 ## Validation
 
-tests/test_room_tile_shards.py and Exercise failure and recovery in local fixtures and run the combined landing gate.
+Run tests/bake_folder_smoke.gd and the combined landing gate.
 
 ## Decisions and evidence
 

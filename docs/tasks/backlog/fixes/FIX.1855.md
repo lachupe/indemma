@@ -36,7 +36,7 @@ Publish complete push lock ownership and read process identity safely. Preserve 
 
 ## Validation
 
-tests/test_package_locks.py and Exercise failure and recovery in local fixtures and run the combined landing gate.
+Run tests/test_landing.py and the combined landing gate.
 
 ## Decisions and evidence
 
