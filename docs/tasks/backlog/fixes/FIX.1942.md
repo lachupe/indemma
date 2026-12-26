@@ -24,8 +24,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A step into a room with people in it lays the crowd out once, on that room's floor: no layout between set_anchor/set_spots/set_room_scale and set_viewer (tests/crowd_smoke.gd next_room_laid_once, red without RoomOccupants.await_floor()).
+- Measured headless, one person, Blue Mountains halls: 1692-2861 ms a step before, 15-66 ms after the first step (<storage>/perf/online-bm-1226/).
+- Released 0.4.0-0.4.2 players are affected; live check in the halls online is still due.
 
 ## Validation
 
