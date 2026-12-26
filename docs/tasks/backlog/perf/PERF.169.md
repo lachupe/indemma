@@ -10,12 +10,13 @@ verification: {"measurement": "A table naming the loaded world's heap within 10 
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Equality tests of each packed part"
 deep_check: "Start memory before and after"
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance memory", "Performance tour and memory"]
 stage: "in-progress"
 branch: "perf/169-world-accounting-1226"
 worktree: "perf169-accounting-1226"
 stage_note: "taken over from Codex by the laptop Performance session"
 assignment: {"session": "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "name": "Performance tour and memory", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf169-accounting-1226", "branch": "perf/169-world-accounting-1226", "started": "2026-12-26T19:34:37Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance memory", "Performance tour and memory"]
+review: {"reviewer": "Independent review 115-169", "model": "claude-opus-5-6", "day": "2026-12-26", "sha": "7aeb5cc14fa8", "verdict": "land", "measured": "loaded world 1294.4 MiB, 2.9 % unnamed, 0.06 % not recovered; no before, this is the first table", "remaining": "acceptance 2 and 3: pack the chosen parts with equality tests and delete the old forms, name the parts left alone with reasons, start memory before and after", "source": "<storage>/topics/performance-check-1226/review-115-169.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.169 — Name what the loaded world holds beyond its dictionaries, then pack overlay, plates and heights by size (ADR world store, step 3)
@@ -55,3 +56,15 @@ Map stages grew by 1154 and 1169 MiB in Godot static counters on 7f443584cd. The
 ## Loaded world table 2026-12-26
 
 perf/169-world-accounting-1226 @ 7aeb5cc14f, tools/world_memory_probe.gd on the complete world (30,057 rooms), headless on arch. Live loaded world 1,294.4 MiB (1,357,242,247 bytes, the same in every run), repeat drift 0, unrecovered 0.8 MB (0.06 %), unnamed 2.9 %, no unnamed release over 20 MiB, exit 0. MiB released at last reference (order dependent, shared storage counted where it dies): overlay data 188.3, land images 188.2, features 97.1, overlay base 85.9, land pictures 69.5, plates and sockets 61.3, layout frames 60.4, edge rows and doors 59.4, ground rows 57.8, height story 53.8, side pieces 52.0, room table 49.6, baked room facts 43.1, room rows 35.9, overlay found and provenance 31.2, layout room places 27.1. Candidates, estimates only, nothing packed: share overlay base with data (up to about 85); overlay data as packed rows like rooms.var (perhaps 100 to 150; its file is 32 MiB unpacked); features as packed rows (perhaps 80; 7.2 MiB of JSON text for 20,376 entries); drop the duplicate parsed manifest kept by WorldPack (about 16). Images are pixel data and row blobs are already packed. Changed since the review of 6b804db7c6 (needs a new look): one row per layout field, cache and surface field, and the probe no longer reaches private members, which architecture_smoke refuses (14 over an allowance of 0). Landing gate and handover_check pass. Ticket points 2 and 3 (packing, kept-part reasons, start memory before and after) are not done.
+
+## Independent review 2026-12-26 · 7aeb5cc14fa8 · Independent review 115-169
+
+- reviewer: Independent review 115-169
+- model: claude-opus-5-6
+- day: 2026-12-26
+- sha: 7aeb5cc14fa8
+- verdict: land
+- measured: loaded world 1294.4 MiB, 2.9 % unnamed, 0.06 % not recovered; no before, this is the first table
+- remaining: acceptance 2 and 3: pack the chosen parts with equality tests and delete the old forms, name the parts left alone with reasons, start memory before and after
+- source: <storage>/topics/performance-check-1226/review-115-169.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
