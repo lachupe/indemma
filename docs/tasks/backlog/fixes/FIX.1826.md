@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 
 FIX.1770's rule (bake/side_pieces/mouth_opening.py) leaves hidden mouths out on purpose. Rock then still stands in the opening after the way is found: 5706 W (seen from 5705 E, 6 of 24 pieces), 6326 N at 110050 S (3 of 38), 110553 E at 110597 W (1 of 8), 6777 W at 6773 S, 8565 S at 8498 W and at 8544 W / 8565 E. Counted over the 33 sides the first cure touched, not over all sides: count the whole map first (also 116879 S and 116934 E).
 Findings: storage/topics/bugfixing-1224b/1770-findings.md.
+
+## Decisions and evidence
+
+Parked by Bugfixing, 26 Dec: 9 of 115 secret mouths, 36 pieces (106433 W, 110553 E, 115385 S, 20712 E, 5706 W, 6326 N, 6777 W, 8565 S, 880 S). The cure needs a new format of the side pieces (schema 4 to 5) and a side bake; do it with the next change of that format. Design: storage/topics/bugfixing-1224b/1826-findings.md, the full variant with moved copies, unfound drawing row for row as today.
