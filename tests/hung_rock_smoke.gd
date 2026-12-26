@@ -91,7 +91,7 @@ func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func empty_the_holders(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
 	var entry: Dictionary = overlay.resolve(catalogue, id).duplicate(true)
-	for list: String in ["props", "add", "hand"]:
+	for list: String in ["baked_props", "props", "add", "hand"]:
 		if not entry.has(list):
 			continue
 		var values: Array = []
