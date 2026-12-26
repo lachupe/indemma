@@ -33858,6 +33858,23 @@
 			]
 		},
 		{
+			"id": "small-towns-tharbad-1226",
+			"name": "Pre-built Tharbad miniature",
+			"author": "modelled by the project with tools/house_lab/tharbad_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Single-draw vertex-coloured GLBs built from the Tharbad frame of edges.json.gz and existing hand gem's MAPEDIT.1505 footprint and river. Three authored LODs. Both water arches and live waterway remain the game's. Remake: python3 -m tools.house_lab.tharbad_small"
+			]
+		},
+		{
 			"id": "small-towns-havens-1225",
 			"name": "Pre-built Grey Havens miniature icons (Harlond and Forlond)",
 			"author": "modelled by the project with tools/house_lab/havens_small.py",

@@ -15334,6 +15334,29 @@
 				"sink": 0.0
 			}
 		},
+		"tharbad_small": {
+			"path": "res://assets/house_parts/small_towns/tharbad.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/tharbad_LOD1.glb",
+				"res://assets/house_parts/small_towns/tharbad_LOD2.glb"
+			],
+			"width": 31.8,
+			"depth": 31.46,
+			"height": 9.5,
+			"base": 0.0,
+			"centre": false,
+			"kit": "small-towns-tharbad-1226",
+			"item": 1,
+			"what": "Tharbad miniature from its real room footprints, with the old grey-stone buildings, two land gatehouses, two bridges, weathered stone ring and a free channel below the bridge; terrain and both water arches stand separately on their live levels",
+			"gem": {
+				"size": [
+					30.0,
+					31.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
+		},
 		"havens_harlond_small": {
 			"path": "res://assets/house_parts/small_towns/havens_harlond.glb",
 			"lod": [
