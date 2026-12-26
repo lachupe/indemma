@@ -278,6 +278,9 @@ def people_kit(kit):
 
 
 def placed_rail(placed, kit):
+    """A selected local kit keeps its rail even when no further place substitution is needed."""
+    if rail := row(kit).get("rail"):
+        return str(rail)
     instead = placed.get(under_roof(kit), "")
     return str(row(instead).get("rail", "")) if instead else ""
 

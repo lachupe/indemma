@@ -115,6 +115,26 @@
 			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
 		{
+			"room": "map:111194",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "FEAT.633 Summer Terrace. A rock wall runs along the northern edge. The carved wooden balustrade faces the valley on the closed south and west sides. Keep the east path and north door clear."
+					},
+					"west": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "FEAT.633 Summer Terrace. A rock wall runs along the northern edge. The carved wooden balustrade faces the valley on the closed south and west sides. Keep the east path and north door clear."
+					}
+				}
+			},
+			"evidence": "FEAT.633 Summer Terrace. A rock wall runs along the northern edge. The carved wooden balustrade faces the valley on the closed south and west sides. Keep the east path and north door clear."
+		},
+		{
 			"room": "map:111195",
 			"frame": "space:the-path-over-the-bruinen",
 			"fields": {

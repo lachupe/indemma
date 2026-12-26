@@ -25,9 +25,10 @@ class TownWallSpecs(unittest.TestCase):
         for spec in specs:
             with self.subTest(spec=spec["name"]):
                 applied = json.loads((folder / "applied" / (spec["name"] + ".json")).read_text(encoding="utf-8"))
-                self.assertCountEqual(applied, [f"rooms {row['room']} wall_kit" for row in spec["rooms"]])
+                self.assertCountEqual(applied, hand.stated(spec))
                 for row in spec["rooms"]:
                     kit = row["fields"]["wall_kit"]
                     self.assertIn(kit, wall_kits.kits())
                     room = hand.keyed(row["room"], keys)
-                    self.assertEqual(layout[room]["wall_kit"], kit, row["room"])
+                    for field, value in row["fields"].items():
+                        self.assertEqual(layout[room][field], value, row["room"])

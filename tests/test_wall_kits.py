@@ -16,6 +16,17 @@ RULE_DATA = re.compile(r'"(data/(?:props|vocab)/[A-Za-z0-9_./]+\.json)"')
 
 
 class TheKitTable(unittest.TestCase):
+    def test_a_local_wall_and_house_keep_the_same_rail_as_a_place_conversion(self):
+        for town in ("rivendell", "havens"):
+            with self.subTest(town=town):
+                placed = {"elven_house": town + "_house"}
+                rail = town + "_rail"
+                self.assertEqual(wall_kits.placed_rail(placed, "elven"), rail)
+                for local in (town + "_wall", town + "_house"):
+                    self.assertEqual(wall_kits.placed_rail(placed, local), rail)
+                    self.assertEqual(wall_kits.placed_rail({}, local), rail)
+        self.assertEqual(wall_kits.placed_rail({}, "elven"), "")
+
     def test_every_kit_says_what_its_walls_are_made_of_and_has_a_wall(self):
         for kit in wall_kits.kits():
             self.assertIn(wall_kits.base(kit), ("natural", "worked"), kit)

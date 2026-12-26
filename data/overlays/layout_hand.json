@@ -280,6 +280,9 @@
 			"elevation": 4.6,
 			"instance_grade": 0.9
 		},
+		"mm:119721": {
+			"wall_kit": "bree_house"
+		},
 		"mm:119725": {
 			"elevation": 0.0
 		},
@@ -904,9 +907,6 @@
 		"mm:98948": {
 			"note": "A Quaint Living Room 98948: \"large plates of glass mix in with the wooden ceiling allowing rays of sun to warm the room\"",
 			"roof_state": "unknown"
-		},
-		"mm:119721": {
-			"wall_kit": "bree_house"
 		},
 		"mume:10005063": {
 			"elevation": 2.3,
@@ -11391,6 +11391,10 @@
 		},
 		"mume:8047140": {
 			"position": {"at": [516.0, -149.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Natural Bridge stands over the canyon room of its cell (over) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "over": true, "was": [516.0, -149.0, 0.0]}
+		},
+		"mume:8055482": {
+			"side_kinds": {"south": {"evidence": "FEAT.633 Summer Terrace. A rock wall runs along the northern edge. The carved wooden balustrade faces the valley on the closed south and west sides. Keep the east path and north door clear.", "kind": "railing", "make": "rivendell_rail"}, "west": {"evidence": "FEAT.633 Summer Terrace. A rock wall runs along the northern edge. The carved wooden balustrade faces the valley on the closed south and west sides. Keep the east path and north door clear.", "kind": "railing", "make": "rivendell_rail"}},
+			"wall_kit": "rivendell_house"
 		},
 		"mume:8056247": {
 			"local": {"at": [384.0, -117.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -120.0, -1.0]}
