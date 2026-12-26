@@ -8,7 +8,6 @@ import glob
 import os
 import re
 
-from bake.inputs import town_ring
 from bake.inputs.space_records import load_spaces
 from bake.shared import hand_layer_files, paths
 from bake.shared.common import PROJECT
@@ -44,7 +43,7 @@ def lists(root):
     for pattern in FILES:
         for path in sorted(glob.glob(os.path.join(root, pattern))):
             yield os.path.relpath(path, root), set(named(paths.read_json(path)))
-    for where, held in (("bake/inputs/town_ring.py HAND", town_ring.HAND), ("bake/side_pieces/city_ring.py RING_HOUSES", city_ring.RING_HOUSES),
+    for where, held in (("bake/side_pieces/city_ring.py RING_HOUSES", city_ring.RING_HOUSES),
                         ("bake/side_pieces/frame_land.py HAND_FRONTS", frame_land.HAND_FRONTS)):
         yield where, set(named(list(held)))
 
