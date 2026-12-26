@@ -5,13 +5,18 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
 worker_size: "medium"
 requests: ["FEAT.757"]
 verification: {"scenario": "census before and after over the baked world: nobody off the floor in the 461 rooms, scenery unchanged"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke, fight_wells_smoke"
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "in-progress"
+branch: "feat/768-measured-areas-1226"
+worktree: "mume3d-combat768"
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat768", "branch": "feat/768-measured-areas-1226", "started": "2026-12-26T08:19:05Z"}
 ---
 
 # FEAT.768 — Every outdoor land room gets a measured floor for people
