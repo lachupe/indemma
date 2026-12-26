@@ -89,15 +89,15 @@ func covered_sides(policy: DiscoveryPolicy) -> void:
 	var drawn := 0
 	var other_frame := 0
 	var own_work := 0
-	for batch: Array in apart(closing):
+	for batch: Array in tiles_apart(closing):
 		policy.configure(map, {}, true)
 		for one: Array in batch:
 			policy.visit(one[0])
 		var kerb := kerbs(batch)
-		var before := pictures(batch, false)
+		var before := pictures(batch, false, true)
 		for one: Array in batch:
 			policy.visit(one[3])
-		var after := pictures(batch, false)
+		var after := pictures(batch, false, true)
 		var kerb_after := kerbs(batch)
 		var across := behind(batch)
 		var third := behind(batch, THIRD)
@@ -208,7 +208,23 @@ func apart(cases: Array) -> Array:
 			fitting[0].append(one)
 	return batches
 
-func pictures(cases: Array, from_other: bool) -> Array:
+func tiles_apart(cases: Array) -> Array:
+	var batches: Array = []
+	var taken: Array[Dictionary] = []
+	for one: Array in cases:
+		var tiles: Array = pieces.tiles_of_room(one[0]) + pieces.tiles_of_room(one[3])
+		var i := 0
+		while i < batches.size() and tiles.any(func(tile: Vector4i) -> bool: return taken[i].has(tile)):
+			i += 1
+		if i == batches.size():
+			batches.append([])
+			taken.append({})
+		batches[i].append(one)
+		for tile: Vector4i in tiles:
+			taken[i][tile] = true
+	return batches
+
+func pictures(cases: Array, from_other: bool, whole_tiles: bool = false) -> Array:
 	if draw != null:
 		draw.free()
 	draw = Fill.filled(map, pieces)
@@ -217,10 +233,10 @@ func pictures(cases: Array, from_other: bool) -> Array:
 	draw.follow_origin(Vector3i.ZERO)
 	var out: Array = []
 	for one: Array in cases:
-		out.append(picture(one[0], one[1], one[2], one[3] if from_other else one[0]))
+		out.append(picture(one[0], one[1], one[2], one[3] if from_other else one[0], whole_tiles))
 	return out
 
-func picture(room: String, direction: String, edge: String, standing: String) -> Array:
+func picture(room: String, direction: String, edge: String, standing: String, whole_tiles: bool) -> Array:
 	var seen: Array = []
 	var view := MapRoomView.new()
 	root.add_child(view)
@@ -241,6 +257,16 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 					var batch := child as MultiMeshInstance3D
 					if batch != null and batch.visible:
 						seen.append([str(batch.name) if not str(batch.name).begins_with("@") else "", batch.multimesh.instance_count, hash(batch.multimesh.buffer)])
+	if whole_tiles:
+		for tile: Vector4i in pieces.tiles_of_room(room):
+			draw.upload(tile)
+			if draw.built.get(tile) == null:
+				continue
+			draw.remask([tile])
+			for node: Node in (draw.built[tile] as Node).find_children("*", "MultiMeshInstance3D", true, false):
+				var batch := node as MultiMeshInstance3D
+				if batch.is_visible_in_tree():
+					seen.append(["tile", str(batch.name) if not str(batch.name).begins_with("@") else "", batch.multimesh.instance_count, hash(batch.multimesh.buffer)])
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction and way.visible:
 			for mesh: Node in way.find_children("*", "GeometryInstance3D", true, false):
