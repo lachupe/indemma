@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "a rule test on empty banks"}
+verification: {"scenario": "each closed water side over an empty cell has its ground at or over the water, or a reason from the words"}
+topic_plan: "self"
+fast_check: "python3 tests/test_empty_banks.py"
+deep_check: "python3 tools/low_banks.py on the next kept bake"
 ---
 
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)
