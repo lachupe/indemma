@@ -81,3 +81,7 @@ Validation: none
 Next action: MMapper session for the spec and server side
 Blockers / unverified: none
 Proposed TODO / changelog text: none yet
+
+## Part 1 (MMapper) 2026-12-26
+
+Implemented MMapper shared-input mode on https://github.com/lachupe/MMapper.git feat/121-shared-input @ 30c165e5c833d50a3df376724a2505038c6f85e4: shared role alongside driving/observing, bidirectional live downstream handover (telnet-first, frontend-first, last-quitter), MMapper.Input.Echo with source and non-password guard, > <cmd> echo to classic client (connection.echoFrontendToClient, default on). 6/6 QtTest suites (TestConfigReset, TestProxy, TestFrontend, ProtocolVocab, TestSharedInput, TestSession) passed under ASan/UBSan/LSan; fresh independent review verdict: LAND (subagent ce050cc8). Next: Part 2 in Indemma (protocol spec, shared role + Input.Echo consumer, shared-mode layout).
