@@ -871,62 +871,88 @@ def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
         builder.add_box(x0, y0, z0, x1, yridge, z1, wall, roof)
 
 
+def lod_ground_height(data: dict, x: float, z: float, steps: int) -> float:
+    x0, x1 = -BED_HALF, BED_HALF
+    z0, z1 = -NORTH_JOIN, BED_HALF
+    fx = max(0.0, min(steps - 1e-9, (x - x0) / (x1 - x0) * steps))
+    fz = max(0.0, min(steps - 1e-9, (z - z0) / (z1 - z0) * steps))
+    i, j = int(fx), int(fz)
+    u, v = fx - i, fz - j
+    dx, dz = (x1 - x0) / steps, (z1 - z0) / steps
+    gx0, gx1 = x0 + i * dx, x0 + (i + 1) * dx
+    gz0, gz1 = z0 + j * dz, z0 + (j + 1) * dz
+    h00 = ground_height(data, gx0, gz0)
+    h10 = ground_height(data, gx1, gz0)
+    h01 = ground_height(data, gx0, gz1)
+    h11 = ground_height(data, gx1, gz1)
+    if u + v >= 1.0:
+        return h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11)
+    return h00 + u * (h10 - h00) + v * (h01 - h00)
+
+
 def add_landmarks(builder: MeshBuilder, data: dict, lod: int) -> None:
     if lod == 2:
         return
-    by_id = {p["id"]: p for p in data["plots"]}
+    steps = GROUND_GRID_STEPS[lod]
+    by_id = data["by_id"]
     scale = data["scale"]
     vscale = scale * STEEP
     oak = srgb_hex("6b4b30")
     shingle = srgb_hex("4e463e")
     stone = srgb_hex("88837a")
     stone_hi = srgb_hex("9d978d")
-    water = srgb_hex("58899c")
     straw = srgb_hex("c9a85c")
     red_t = srgb_hex("b82b24")
 
-    def room_centre(rid: str) -> tuple[float, float, float] | None:
+    def room_bed(rid: str) -> tuple[float, float] | None:
         p = by_id.get(rid)
         if not p:
             return None
         bx, bz = town_to_bed(data, 0.5 * (p["x0"] + p["x1"]), 0.5 * (p["z0"] + p["z1"]))
-        return bx, ground_height(data, bx, bz), bz
+        return hill_place(bx, bz)
 
-    if pos := room_centre("117667"):
-        bx, by, bz = pos
-        span = 3.35 * scale
+    def foot_span(x0: float, z0: float, x1: float, z1: float) -> tuple[float, float]:
+        xm, zm = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
+        pts = ((x0, z0), (x1, z0), (x0, z1), (x1, z1), (xm, zm), (xm, z0), (xm, z1), (x0, zm), (x1, zm))
+        hs = [lod_ground_height(data, px, pz, steps) for px, pz in pts]
+        return max(0.0, min(hs) - 0.05), max(hs)
+
+    if pos := room_bed("117667"):
+        bx, bz = pos
+        az = bz + 7.0 * scale
+        span = 2.85 * scale
         pw = 0.42 * scale
         pd = 0.55 * scale
-        pier_h = 3.2 * vscale
-        cap_h = 4.9 * vscale
+        pier_h = 3.6 * vscale
+        cap_h = 1.8 * vscale
+        _, top_base = foot_span(bx - span - pw, az - pd, bx + span + pw, az + pd)
+        header_y0 = top_base + 3.2 * vscale
         for sx in (-span, span):
-            builder.add_box(bx + sx - pw, max(0.0, by - 0.04), bz - pd, bx + sx + pw, by + pier_h, bz + pd, oak, shingle)
-        builder.add_box(bx - span - pw, by + pier_h, bz - pd * 1.1, bx + span + pw, by + cap_h, bz + pd * 1.1, oak, shingle)
+            px0, px1 = bx + sx - pw, bx + sx + pw
+            y0, _ = foot_span(px0, az - pd, px1, az + pd)
+            builder.add_box(px0, y0, az - pd, px1, top_base + pier_h, az + pd, oak, shingle)
+        builder.add_box(bx - 3.38 * scale, header_y0, az - pd * 1.1, bx + 3.38 * scale, header_y0 + cap_h, az + pd * 1.1, oak, shingle)
 
-    if pos := room_centre("117618"):
-        bx, by, bz = pos
-        ew_h = 3.1 * vscale
-        ww_h = 1.05 * vscale
+    if pos := room_bed("117618"):
+        bx, bz = pos
+        wz = bz + 2.2 * scale
         t = 0.55 * scale
-        builder.add_box(bx + 1.8 * scale, max(0.0, by - 0.04), bz - t, bx + 6.2 * scale, by + ew_h, bz + t, stone, stone_hi)
-        builder.add_box(bx - 6.2 * scale, max(0.0, by - 0.04), bz - t, bx - 1.8 * scale, by + ww_h, bz + t, stone, stone_hi)
+        ex0, ex1 = bx + 3.3 * scale, bx + 7.1 * scale
+        ey0, ey_hi = foot_span(ex0, wz - t, ex1, wz + t)
+        builder.add_box(ex0, ey0, wz - t, ex1, ey_hi + 3.45 * vscale, wz + t, stone, stone_hi)
+        wx0, wx1 = bx - 7.1 * scale, bx - 3.3 * scale
+        wy0, wy_hi = foot_span(wx0, wz - t, wx1, wz + t)
+        builder.add_box(wx0, wy0, wz - t, wx1, wy_hi + 2.25 * vscale, wz + t, stone, stone_hi)
 
     if lod != 0:
         return
 
-    if pos := room_centre("117639"):
-        bx, by, bz = pos
-        d = 2.4 * scale
-        f = 1.25 * scale
-        builder.add_box(bx - d, max(0.0, by - 0.02), bz - d, bx + d, by + 0.34 * vscale, bz + d, stone, stone_hi)
-        builder.add_box(bx - f, by + 0.34 * vscale, bz - f, bx + f, by + 1.04 * vscale, bz + f, stone_hi, water)
-        sp = 0.32 * scale
-        builder.add_box(bx - sp, by + 1.04 * vscale, bz - sp, bx + sp, by + 2.05 * vscale, bz + sp, stone, stone_hi)
-
-    if pos := room_centre("117616"):
-        bx, by, bz = pos
-        ex = bx + 7.1 * scale
-        builder.add_box(ex - 0.25 * scale, max(0.0, by - 0.02), bz - 5.2 * scale, ex + 0.25 * scale, by + 1.75 * vscale, bz + 5.2 * scale, straw, red_t)
+    if pos := room_bed("117616"):
+        bx, bz = pos
+        tx0, tx1 = bx + 6.95 * scale, bx + 7.45 * scale
+        tz0, tz1 = bz - 5.25 * scale, bz + 5.25 * scale
+        ty0, ty_hi = foot_span(tx0, tz0, tx1, tz1)
+        builder.add_box(tx0, ty0, tz0, tx1, ty_hi + 1.76 * vscale, tz1, straw, red_t)
 
 
 def build_lod0(data: dict) -> MeshBuilder:
