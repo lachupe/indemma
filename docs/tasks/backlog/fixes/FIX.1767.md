@@ -10,11 +10,12 @@ verification: {"scenario": "instance_cache_smoke passes with the objects left at
 topic_plan: "self"
 fast_check: "a smoke that frees a session's readers and sees them gone"
 deep_check: "instance_cache_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1767-pk-switch-cycle-1226"
 worktree: "mume3d-bf-808"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/1767-pk-switch-cycle-1226", "started": "2026-12-26T02:25:07Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "f7f3b51ea64d", "verdict": "land", "check": ["pk_switch_smoke", "instance_cache_smoke"], "remaining": "the joint branch's landing gate", "source": "storage/topics/bugfixing-1224b/review-independent-1767.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1767 — The PK switch and its callbacks hold each other alive, so the session's readers leak at exit
@@ -62,3 +63,15 @@ instance_cache_smoke leaves 19 ObjectDB instances on the joint branch with main 
 ## Validation
 
 pk_switch_smoke (red at de4853aa87, green at f7f3b51ea6) and instance_cache_smoke (52 objects left before, 19 after; limit 50 unchanged), rented machine, 2026-12-26.
+
+## Independent review 2026-12-26 · f7f3b51ea64d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: f7f3b51ea64d
+- verdict: land
+- check: pk_switch_smoke, instance_cache_smoke
+- remaining: the joint branch's landing gate
+- source: storage/topics/bugfixing-1224b/review-independent-1767.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
