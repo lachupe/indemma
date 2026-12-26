@@ -669,12 +669,6 @@ def legend_placed(record):
     record["inside"] = True
 
 
-def settlement(record):
-    said = space_kind.of(record.get("hand", record["entry"]), record.get("found", {}), str(record["name"]),
-                         str(record.get("icon_guess", "house")))
-    return str(said["icon"]) in ml.SETTLED_ICONS
-
-
 def take_kind(record, display, site_type=""):
     entry = record["entry"]
     found = record.get("found", {})
@@ -1050,8 +1044,11 @@ def place(layout, record):
                 and tried_in_world(record):
             record["display"] = "portal"
             record["display_by"] = "a cave" if cave(record) else "not on its own cells"
+        if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building"):
+            record["display"] = "portal"
+            record["display_by"] = OVER_STOREYS
         cut = str(record["display_by"]) in ("a delving", "behind a door", "a cave", "not on its own cells")
-        centred = record["display"] == "portal" and settlement(record)
+        centred = record["display"] == "portal" and record["icon"] in ml.SETTLED_ICONS
         if by == "fit" and (cut or centred) and len(best) == 3:
             left, right, deep_cells = best
             if cut:
@@ -1066,9 +1063,6 @@ def place(layout, record):
             deep_units = deep_cells * grid.CELL_UNITS
             size = gm.v2(across_units, deep_units) if normal[0] == 0 else gm.v2(deep_units, across_units)
             record["footprint_by"] = "fit, cut to a model's" if cut else by
-        if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building"):
-            record["display"] = "portal"
-            record["display_by"] = OVER_STOREYS
     stated_turn = "facing" in fit
     if record["display"] == "miniature" and gm.posmod(gm.roundi(rotation / 90.0), 4) != 0 and not stated_turn and "scale" not in entry:
         flat = min(min(size[0] / grid.CELL_UNITS / span[0], size[1] / grid.CELL_UNITS / span[1]), 1.0)
