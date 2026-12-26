@@ -10,11 +10,12 @@ verification: {"scenario": "the whole-map count of house ways without a front is
 topic_plan: "self"
 fast_check: "house_door_point_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1774-bree-fronts-gate-hut-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1774-bree-fronts-gate-hut-1226", "started": "2026-12-26T12:29:05Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "3549f9cbf450", "verdict": "land", "check": ["test_way_window_clear.py", "house_door_point_smoke"], "remaining": "needs the bake (3l 8 8x 8t 8tp 8te); then test_way_window_clear.py must run, not skip; 2428 W is a map edit", "source": "storage/topics/bugfixing-1224b/review-independent-1896.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1896 — Ten house fronts in Bree are missing: the house's frame and its space disagree
@@ -54,3 +55,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 The ten are not in Bree but in hand-made miniature spaces of the Shire, Hobbiton and Bywater. Built at 559e872c80 (needs the layout bake, step 8): nine of ten cured, 23 fronts added over the map, none lost. 2428 W stays: its room lies inside hobbitonsquare's hand-set front_fit, which is a map edit, not this rule.
+
+## Independent review 2026-12-26 · 3549f9cbf450 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 3549f9cbf450
+- verdict: land
+- check: test_way_window_clear.py, house_door_point_smoke
+- remaining: needs the bake (3l 8 8x 8t 8tp 8te); then test_way_window_clear.py must run, not skip; 2428 W is a map edit
+- source: storage/topics/bugfixing-1224b/review-independent-1896.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
