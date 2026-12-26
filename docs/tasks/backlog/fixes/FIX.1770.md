@@ -30,8 +30,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- No single raised point of ground (needle, tooth) stands beside the cave mouth of 5706 west nor at 111064 west; counted over the whole map, wanted cliff faces unchanged.
-- The opening of 5706 west is not half covered by boulders.
+- No single raised point of ground (needle, tooth) stands beside the cave mouth of 5706 west; counted over all cave mouths of the map, wanted cliff faces unchanged. (111064 west moved to FIX.1797: another cause.)
+- No boulder stands in the opening of a cave mouth that is not hidden; the barrier beside it stays. (Hidden mouths once found, 5706 west among them: FIX.1826.)
 
 Capture rooms: 5706, 111064
 
