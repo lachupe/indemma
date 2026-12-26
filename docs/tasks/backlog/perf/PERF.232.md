@@ -44,3 +44,7 @@ The spatial audit found four lists calculated in layout_emit.room_of. Validate t
 ## Handoff / resume
 
 Updated 2026-12-26. Prototype assigned to perf/adjacent-1226 from b067bc51a2. Review and measurements pending.
+
+## Ordered lookup trial on Arch, 2026-12-26
+
+At 33beb6c3a4 on b067bc51a2, 23 checks passed. All 120,228 ordered sides of 30,057 rooms matched final geometry, including 26,183 empty sides, 844 multi-room sides, 87 hill rooms and 665 lifts. Median full sweep 1,200.850 to 193.983 ms. Across check 1,272.969 to 313.970 ms. Two-policy side facts on 1,024 rooms 163.074 to 87.801 ms (one pair). Read with validation 94.797 ms, 862,140 bytes retained. 94,956 references, 860,740 raw or 290,729 compressed column bytes. The map and ground row ranks agree throughout. See spatial/build/adj-godot.log, rank.log and reviewadj.md in the Dec 26 laptop topic. Production integration next, then review and verification. No startup or walk gain claimed.
