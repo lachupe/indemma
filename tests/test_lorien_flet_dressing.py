@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -42,7 +43,9 @@ class LorienFletDressingTest(unittest.TestCase):
         flets = table["flets"]
         self.assertEqual(lorien_city.CHIMES, {"22015": "west"})
         self.assertEqual(lorien_city.DRAPES, {"22017": True})
-        self.assertEqual(lorien_city.DIVIDERS, {"22035": True})
+        blocks = re.split(r"\n(?=room )", (ROOT / "data/map/rooms/022.txt").read_text(encoding="utf-8"))
+        said = {re.search(r"^id (\d+)$", block, re.M)[1] for block in blocks if re.search(r"^\|.*\bdivided? ?(into|the)?\b", block, re.M) and re.search(r"^\|.*(screens|families)", block, re.M)}
+        self.assertEqual(set(lorien_city.DIVIDERS), said & set(flets))
 
         self.assertEqual(flets["22015"]["chimes"], "west")
         self.assertEqual(flets["22015"]["rail"], "low")
@@ -56,8 +59,7 @@ class LorienFletDressingTest(unittest.TestCase):
                 self.assertNotIn("chimes", row, rid)
             if rid != "22017":
                 self.assertNotIn("drapes", row, rid)
-            if rid != "22035":
-                self.assertNotIn("dividers", row, rid)
+            self.assertEqual("dividers" in row, rid in lorien_city.DIVIDERS, rid)
 
     def test_22035_divider_positions_clear_centre_and_ne_ladder(self):
         half_w = 2.65 * 0.75
