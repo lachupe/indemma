@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "8197 south reads as rock going up"}
+topic_plan: "self"
+fast_check: "the reading store test for 8197's side fact"
+deep_check: "heights.json side_facts of 8197 after the next bake"
 ---
 
 # FIX.1940 — 8197's reading turns a wall going up (cutting off passage south) into a cliff down
