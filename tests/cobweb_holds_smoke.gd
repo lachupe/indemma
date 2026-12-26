@@ -11,7 +11,7 @@ const RECESS: float = 2.0
 const SLOT_FROM: float = 1.7
 const SLOT_TO: float = 2.3
 const DENT: float = 0.8
-const DENT_HALF: float = 0.75
+const DENT_HALF: float = 0.5
 
 var failed: bool = false
 
