@@ -26,8 +26,7 @@ Outcome: after an update only the kinds whose shader text (with includes) or cod
 here, are compiled before the view; a switched lighting group or a raised recipe number holds everything. The rest come after it, the way a cut-short start's noted kinds do. Another engine, device
 or view setting, a missing or shrunk pipeline cache, or a shrunk shader cache still hold everything.
 Depends on: PERF.225.
-Constraints: ADR 0242, carried in ADR 0478 items 7-11. Its item 8 ("every field matches") has to change; the change is a
-proposal for the user.
+Constraints: ADR 0242, carried in ADR 0478 items 7-11. Its items 7-9 are revised by ADR 0561.
 
 ## Acceptance
 
@@ -61,16 +60,10 @@ everything; a kind trusted and then compiled after the view is logged and leaves
 not: that needs a recorded golden or a comparison of source text, both forbidden by the project's test rules. The growth
 check counts shader cache files, so it sees source compiles, not pipeline-only ones.
 
-Proposed wording for ADR 0478 (a draft, not decided; the user's):
-- Item 7, add: "The stamp also names, for each kind that was drawn, a hash of its shader's text with includes and of the
-  code settings, and the warm-up's recipe number."
-- Item 8, add: "A start whose stamp differs only in the game version, the warm list or shader text holds the world for the
-  kinds whose hash is new or changed; the others are drawn after the view, without a hold. Another engine, device, view
-  setting, lighting group or recipe number, or a missing or shrunk cache, holds for every kind."
-- Item 9, add: "Such a start is checked like a warm one: a shader compiled after the view for a kind it did not hold for
-  takes the stamp away, and the next start holds."
+The change to ADR 0478 items 7-9 is ADR 0561. The user's words, on three offered lines: "All three"; the line for this ticket
+was offered text: "I also make an update recompile only the shaders it changed".
 
 ## Handoff / resume
 
 Updated: 2026-12-26
-Next action: green smokes, re-review, then the user's word on the ADR 0478 change.
+Next action: green smokes, re-review, ADR 0561 lands with it.

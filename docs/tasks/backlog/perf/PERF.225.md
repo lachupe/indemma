@@ -63,15 +63,19 @@ for the save at once and adds at most 10 s for it in all; only a write under way
 confirmed by then: the log says so and no stamp is written. The file stays whole unless the engine opens it between the
 10 s giving up and the process ending; no fact rules that out, and the next start would then discard it.
 
-Expected time from quit asked to process end (estimates from the 12:18 run, not measured):
-- no map loaded: unchanged, no wait;
-- a normal session with nothing new: about 10 s (1.2-10.6 s before), minimised;
-- new shaders: about 5-10 s (about 4 s copy, then the write), at most 30 s of waiting.
+Second review of d9d4147878 (2026-12-26, hold): G1-G4 fixed. A queued save is now read from `WorkerThreadPool`'s task
+numbers. This rests on Godot 4.7.2 internals (`update_pipeline_cache` adds exactly one task when the cache grew; ids come from
+one counter; the engine never collects its finished save task); shader_warmup_smoke fails if tasks stop being numbered one
+after the other. Ambiguous numbers or a save that may already run fall back to the 10 s wait. Not checked on a real device:
+one ask with growth and one without (the two-start run shows it).
 
-A second start while the first still saves: the game has no single-instance guard and the engine writes the file in place.
-The second start finds a short file, discards it and compiles anew; if both then write at once the file can fail the
-engine's size and hash check and be discarded at a later start. Nothing damaged is loaded, but the cache can be lost.
-Not covered by this ticket; it was already so with the engine's chunk saves.
+Expected time from quit asked to process end (estimates, not measured):
+- no map loaded, or nothing new since the last save: unchanged, no wait;
+- new shaders: the copy and write, about 5-10 s on the laptop, overlapping the other closing work; at most 30 s.
+
+A second start while the first still saves can begin with an empty cache and be called warm: FIX.1904.
+Left from the review: a file longer than its header counts as written but the stamp records it as missing (safe, one extra
+held start, a misleading log line).
 
 ## Handoff / resume
 

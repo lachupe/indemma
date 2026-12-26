@@ -12,36 +12,32 @@ verification: {}
 # FIX.1904 — A second start while the old game still writes the pipeline cache can begin with an empty cache
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the Performance session, 2026-12-26, from the second review of PERF.225 (review finding, not a request of the user's).
+Outcome: starting the game again while the old one still writes the pipeline cache does not begin with an empty cache. Not
+built here. Remedy to weigh: run.sh and the launcher wait, before the engine starts, while a `pipelines.*.cache` changed in the
+last 60 s is shorter than its header says, at most 30 s (`QuitExit.caches_being_written` is that test). No script runs before
+the engine reads the file, so a start by hand, or during the engine's copy, is not covered.
+Depends on: PERF.225.
+Constraints: FIX.190 (a whole cache file at the quit).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: render.pipeline_cache_saved (PipelineCacheSeal).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A start through the launcher or run.sh during the old game's write reads the whole file.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+To be named when routed.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+From code (review of d9d4147878): the engine reads the file at device start, finds it short and begins empty. By the time the
+stamp is judged the old game has finished the file, so the stamp matches and the start is called warm with an empty cache; its
+quit writes the smaller cache over the good one. The write takes about 3-4 s, from about 4 s after the close (timing inferred).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Next action: triage.
+Blockers / unverified: the timing is inferred, not run.
