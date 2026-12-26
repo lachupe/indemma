@@ -176,3 +176,7 @@ Fixed on mapedit/1536-deck-1226 @ 2b746d9736, waits for the second review, landi
 - remaining: bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look
 - source: <storage>/topics/mapedits-1226/review-1536-second.md
 - recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
+
+## Follow-up 2026-12-26
+
+The deck branch f76642c911 (replaces 2b746d9736, one lint line) is in bake nb1226. The follow-up mapedit/1536-mallorn-1226 @ 48eea8ff58 is handed over to land after it, no bake of its own: the mallorn trunks of Lorien no longer open 6.4 over the boards and no inner wood shows through the bark. Reviewed (land), gated, pictures of 22494, 22498 and 118067 looked at.
