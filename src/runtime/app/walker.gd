@@ -134,7 +134,7 @@ func knob_mouth(id: String, side: int) -> Vector3:
 	return Vector3.INF
 
 static func footprint_front(layout: MapLayout, id: String, side: int, short: float) -> Vector3:
-	var inner: Dictionary = inner_footprint(layout, id, side)
+	var inner: Dictionary = SpaceRead.inner_footprint(layout, id, side)
 	if inner.is_empty():
 		return Vector3.INF
 	var towards: Vector3i = Grid.OFFSETS[side]
