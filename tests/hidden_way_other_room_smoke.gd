@@ -20,32 +20,36 @@ func run() -> void:
 	policy.configure(map, {}, true)
 	var cases: Array = faces_walled_until_the_way_is_seen()
 	check(cases.size() > 0, "the map has ways told openly on one side only")
-	var before := pictures(cases, false)
-	for id: String in map.room_table.ids():
-		policy.visit(id)
-	var after := pictures(cases, false)
-	var elsewhere := pictures(cases, true)
-	for i: int in cases.size():
-		if cases[i][0] == "1590":
-			print("PROBE %s %s\nPROBE before %s\nPROBE after %s\nPROBE else %s" % [cases[i][0], cases[i][2], str(before[i]), str(after[i]), str(elsewhere[i])])
 	var changed: Array[String] = []
 	var still_closed := 0
-	for i: int in cases.size():
-		if after[i] != before[i]:
-			changed.append("%s %s" % [cases[i][0], cases[i][1]])
-		if elsewhere[i] == before[i]:
-			still_closed += 1
+	var unseen := 0
+	var opened := 0
+	for batch: Array in apart(cases):
+		policy.configure(map, {}, true)
+		for one: Array in batch:
+			policy.visit(one[0])
+		var before := pictures(batch, false)
+		for one: Array in batch:
+			policy.visit(one[3])
+		var after := pictures(batch, false)
+		var elsewhere := pictures(batch, true)
+		for one: Array in batch:
+			policy.learn(one[0], one[1])
+		var found := pictures(batch, false)
+		for i: int in batch.size():
+			if before[i].is_empty():
+				unseen += 1
+			if after[i] != before[i]:
+				changed.append("%s %s" % [batch[i][0], batch[i][1]])
+			if elsewhere[i] == before[i]:
+				still_closed += 1
+			if found[i] != before[i]:
+				opened += 1
+	check_eq(unseen, 0, "every walled side is pictured before the visit next door")
 	check_eq(changed.size(), 0, "a visit next door changes nothing the walled side's own room sees, first: %s" % str(changed.slice(0, 8)))
 	check(still_closed < cases.size(), "seen from the other room the way is drawn as before")
-	for one: Array in cases:
-		policy.learn(one[0], one[1])
-	var found := pictures(cases, false)
-	var opened := 0
-	for i: int in cases.size():
-		if found[i] != before[i]:
-			opened += 1
 	check(opened > 0, "the found way is drawn from its own room")
-	print("hidden_way_other_room_smoke: %d walled sides, %d changed by a visit next door, %d unchanged from the other room, %d opened once found" % [cases.size(), changed.size(), still_closed, opened])
+	print("hidden_way_other_room_smoke: %d walled sides, %d without a picture, %d changed by a visit next door, %d unchanged from the other room, %d opened once found" % [cases.size(), unseen, changed.size(), still_closed, opened])
 	draw.free()
 	policy.configure(map, {}, false)
 	end_test(0)
@@ -66,6 +70,16 @@ func faces_walled_until_the_way_is_seen() -> Array:
 			if DiscoveryPolicy.face_conceals(face) and map.room_table.has(room) and HouseDoor.walled_up(map, row, room):
 				cases.append([room, direction, pieces.key_of(edges, room, Grid.SIDES.find(direction)), TypedRead.text(openly[0], "room")])
 	return cases
+
+func apart(cases: Array) -> Array:
+	var batches: Array = []
+	for one: Array in cases:
+		var fitting: Array = batches.filter(func(batch: Array) -> bool: return batch.all(func(other: Array) -> bool: return other[0] != one[3] and one[0] != other[3]))
+		if fitting.is_empty():
+			batches.append([one])
+		else:
+			fitting[0].append(one)
+	return batches
 
 func pictures(cases: Array, from_other: bool) -> Array:
 	if draw != null:
@@ -90,13 +104,6 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			draw.upload(tile)
 			draw.remask([tile])
-			if room == "1590" and draw.built.has(tile):
-				for holder: Node in (draw.built[tile] as Node3D).get_children():
-					if "1590_south" in str(holder.name):
-						print("PROBE mask %d %s %s" % [int((draw.masks[tile] as PackedByteArray)[int(holder.get_meta(SideKitDraw.EDGE_META))]), str(holder.get_meta(SideKitDraw.MASKED_META, "none")), str(holder.get_children().map(func(k: Node) -> String: return "%s %s" % [k.name, str(k.get("visible"))]))])
-			var node: Node3D = draw.built.get(tile)
-			if node == null:
-				continue
 			for holder: Node in node.get_children():
 				if not str(holder.name).begins_with(named) or not (holder as Node3D).visible:
 					continue
