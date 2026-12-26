@@ -79,3 +79,7 @@ User 26 Dec: use available Claude sessions, for example laptop Claude, for indep
 ## Landing priority
 
 User: Oh, land this asap. Ask coordinator for review, the orga session. Requested on coordinator thread and called in volunteered laptop Claude pre-Godot checks.
+
+## Production zoom and counts
+
+9e181d9325. Arch 2560×1440 Forward+, Full kit. storage/trees794/production/shots/shire.png. After first-person paging, orbit-only with reduced texture settings. orbit/shots/zoom73.png to zoom74.png oak retains gaps and tone. zoom62.png to zoom63.png at 66 px oak stays green, visibly loses fine gaps. Whole scene 60-frame means 3,502,286 / 3,339,704 / 3,092,983 primitives at 55/63/95. counts/index.html and count-analysis/notes.md separate the seven-species trial estimates. Follow-up: measure effective middle reach for small instances, refine distant density. Keep Light stock. Targeted Godot 11/12 passed, pre-merge named tree fixture fails, c7a4902474 in nb1226 addresses it. Census issue fixed there by 5e8e6e2c02.
