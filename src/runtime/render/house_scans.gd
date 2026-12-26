@@ -53,7 +53,6 @@ static func scan_values(kind: String, painted: String = "") -> Dictionary:
 	var base_tint := Color(str(entry.get("tint", "ffffff")))
 	var tint: Color = Color(painted) if not painted.is_empty() else base_tint
 	tint *= TypedRead.num(entry, "gain", 1.0)
-	GraphicsSettings.apply_house_detail()
 	return {"albedo_height": albedo, "normal_rough": normals, "layer": float(layer_idx),
 		"metres": TypedRead.num_of(entry.get("metres", 2.0), 2.0), "tint": tint,
 		"rough": TypedRead.num_of(entry.get("rough", 0.9), 0.9), "bump": TypedRead.num_of(entry.get("bump", 1.0), 1.0),

@@ -382,21 +382,8 @@ static func house_detail_in(path: String = CFG) -> String:
 static func live_house_detail() -> String:
 	return _word(live(HOUSE_DETAIL_KEY, HOUSE_DETAIL_DEFAULT), HOUSE_DETAIL_CHOICES, HOUSE_DETAIL_DEFAULT)
 
-static func house_detail_level(word: String = "") -> int:
-	var chosen: String = word if HOUSE_DETAIL_LEVELS.has(word) else live_house_detail()
-	return int(HOUSE_DETAIL_LEVELS.get(chosen, 1))
-
-static func apply_house_detail(word: String = "") -> void:
-	if RenderingServer.global_shader_parameter_get("house_detail") != null:
-		RenderingServer.global_shader_parameter_set("house_detail", house_detail_level(word))
-
 static func write_house_detail(word: String, path: String = CFG) -> bool:
-	if not word in HOUSE_DETAIL_CHOICES:
-		return false
-	var written: bool = store(HOUSE_DETAIL_KEY, word, path)
-	if written and path == CFG:
-		apply_house_detail(word)
-	return written
+	return word in HOUSE_DETAIL_CHOICES and store(HOUSE_DETAIL_KEY, word, path)
 
 static func dynamic_scale_in(path: String = CFG) -> bool:
 	var value: Variant = stored(DYNAMIC_SCALE_KEY, DYNAMIC_SCALE_DEFAULT, path)

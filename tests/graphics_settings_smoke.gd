@@ -597,8 +597,13 @@ func check_menu() -> void:
 	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
+	var handed: Array[Array] = []
+	app.lighting.house_detail_hand = func(parameter: StringName, level: int) -> void: handed.append([parameter, level])
+	GraphicsSettings.hold(GraphicsSettings.HOUSE_DETAIL_KEY, "high")
 	root.add_child(app)
 	await settle(4)
+	GraphicsSettings.release_hold(GraphicsSettings.HOUSE_DETAIL_KEY)
+	check(not handed.is_empty() and handed.back() == [&"house_detail", 2], "startup hands the High house detail level to the renderer: %s" % str(handed))
 	var registry: MenuRegistry = app.hud.menu.registry
 	var tree: PackedStringArray = registry.tree()
 	check("Settings › Graphics" in tree and registry.id_at("Settings › Graphics") == &"game.graphics", "Settings › Graphics opens the tab (FEAT.59)")
@@ -842,16 +847,14 @@ func check_menu() -> void:
 	dialog.picked("preset", (dialog.values["preset"] as Array).find("balanced"))
 	check(dialog.selected("house_detail") == "medium" and GraphicsSettings.house_detail_in(PATH) == "medium",
 		"Balanced preset selects Medium house detail")
+	check(handed.back() == [&"house_detail", 1], "Balanced preset hands level 1 to the renderer: %s" % str(handed))
 	dialog.picked("house_detail", (dialog.values["house_detail"] as Array).find("high"))
 	check(dialog.selected("house_detail") == "high" and GraphicsSettings.house_detail_in(PATH) == "high"
 		and dialog.selected("preset") == "custom", "House detail High stored and marks preset Custom")
-	check(GraphicsSettings.house_detail_level("high") == 2 and (RenderingServer.global_shader_parameter_get("house_detail") == null
-		or RenderingServer.global_shader_parameter_get("house_detail") == 2), "House detail High maps to level 2")
+	check(handed.back() == [&"house_detail", 2], "the House detail row hands level 2 to the renderer: %s" % str(handed))
 	dialog.picked("preset", (dialog.values["preset"] as Array).find("laptop"))
-	check(dialog.selected("house_detail") == "low" and GraphicsSettings.house_detail_level("low") == 0
-		and (RenderingServer.global_shader_parameter_get("house_detail") == null
-		or RenderingServer.global_shader_parameter_get("house_detail") == 0),
-		"Laptop preset switches House detail to Low (0)")
+	check(dialog.selected("house_detail") == "low" and handed.back() == [&"house_detail", 0],
+		"Laptop preset selects Low house detail and hands level 0 to the renderer: %s" % str(handed))
 	dialog.picked("preset", (dialog.values["preset"] as Array).find("balanced"))
 	dialog.picked("tree_shadows", (dialog.values["tree_shadows"] as Array).find("all"))
 	check(GraphicsSettings.tree_shadows_in(PATH) == "all" and dialog.selected("preset") == "custom"

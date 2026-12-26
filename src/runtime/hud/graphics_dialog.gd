@@ -6,6 +6,7 @@ signal renderer_chosen(choice: String)
 signal shadows_chosen(on: bool)
 signal cascades_chosen(count: int)
 signal lighting_chosen()
+signal house_detail_chosen(word: String)
 
 const NOTE_RENDERER: String = "Applies on restart"
 const NOTE_AT_ONCE: String = ""
@@ -498,14 +499,14 @@ func picked(key: String, index: int) -> void:
 			show_feature_notes()
 		"house_detail":
 			GraphicsSettings.write_house_detail(str(value), path)
-			GraphicsSettings.apply_house_detail(str(value))
+			house_detail_chosen.emit(str(value))
 			said.emit("House detail: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 	refresh()
 
 func choose_preset(name: String) -> void:
 	var preset: Dictionary = GraphicsSettings.PRESETS[name]
 	GraphicsSettings.store_preset(name, path)
-	GraphicsSettings.apply_house_detail(str(preset["house_detail"]))
+	house_detail_chosen.emit(str(preset["house_detail"]))
 	Engine.max_fps = int(preset["fps"])
 	RenderScale.choose(get_viewport(), float(preset["scale"]))
 	var owner: RenderScale = RenderScale.owner_of(get_viewport())

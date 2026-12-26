@@ -523,6 +523,7 @@ func ensure_settings() -> SettingsWindow:
 		graphics.shadows_chosen.connect(ports.ui.lighting.set_sun_shadows)
 		graphics.cascades_chosen.connect(ports.ui.lighting.set_sun_cascades)
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
+		graphics.house_detail_chosen.connect(ports.ui.lighting.set_house_detail)
 		graphics.feature_notes = ports.ui.lighting.feature_notes
 	graphics.set_developer(menu.registry.developer)
 	graphics.embed(settings.close)

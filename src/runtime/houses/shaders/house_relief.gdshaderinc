@@ -256,15 +256,8 @@ void fragment() {
 	float patch_tone = 0.94 + 0.12 * hs_noise(roof_courses ? course_position.xz / 4.5 : vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
 #endif
 	float age = clamp(house_age, 0.0, 1.0);
-	float luma = dot(a.rgb, vec3(0.299, 0.587, 0.114));
-	float grain = mix(luma, 0.78, 0.5 + 0.5 * even);
-	float shown_paint = (house_detail >= 1 && paint < 0.85 && even <= 0.0) ? paint * 0.30 : paint;
-	vec3 base = mix(a.rgb, vec3(grain), shown_paint);
-	if (house_detail >= 1 && paint > shown_paint) {
-		float target_luma = mix(luma, grain, paint);
-		float shown_luma = max(dot(base, vec3(0.299, 0.587, 0.114)), 0.04);
-		base *= clamp(target_luma / shown_luma, 0.9, 1.35);
-	}
+	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5 + 0.5 * even);
+	vec3 base = mix(a.rgb, vec3(grain), paint);
 	vec3 colour = base * pigment * mix(patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6), 1.0, even);
 #ifdef HOUSE_WALL
 	float along = world_position.x + world_position.z;
@@ -309,8 +302,6 @@ void fragment() {
 	}
 	if (exterior && facing > 0.5) {
 		float rain = hs_noise(world_position.xz * 2.4 + vec2(0.0, 7.0));
-		// Follow the sampled plank relief so worn paint and shadow stay
-		// registered with the timber, including at oblique viewing angles.
 		if (plank_siding && UV2.x >= -0.5 && !boards) {
 			float seam = 1.0 - smoothstep(0.12, 0.54, a.a);
 			float wear = smoothstep(0.53, 0.83, rain * 0.45 + micro * 0.55);
@@ -351,7 +342,7 @@ void fragment() {
 		if (wear_moss > 0.0 && n.y > 0.15) {
 			float slope_band = pitch ? (1.0 - smoothstep(0.05, 1.4 + 0.8 * macro, UV2.x)) : (1.0 - smoothstep(2.2, 4.9 + 0.9 * macro, course_position.y));
 			float shade_side = clamp(0.84 - 0.22 * n.z, 0.58, 1.0);
-			float moss = smoothstep(0.30, 0.66, macro * 0.65 + micro * 0.35) * (0.45 + 0.55 * slope_band) * shade_side * wear_moss;
+			float moss = smoothstep(0.30, 0.66, macro * 0.65 + micro * 0.35) * slope_band * shade_side * wear_moss;
 			colour = mix(colour, vec3(0.16, 0.23, 0.08) * (0.6 + 0.8 * micro), moss * 0.78);
 			colour *= mix(vec3(1.0), vec3(0.76, 0.74, 0.66), slope_band * (0.3 + 0.4 * micro) * wear_moss);
 			roughness += 0.08 * moss;
@@ -374,8 +365,6 @@ void fragment() {
 	if (UV2.x < -1.5) {
 		float outside = step(0.5, dot(n, outer_normal));
 		float reflection = pow(1.0 - ndv, 3.0);
-		// Six panes share the wall material. Their channel stores the row
-		// and column, so the sky brightens higher panes across bay seams.
 		float pane = round(max(0.0, -UV2.x - 2.0) * 8.0);
 		float sky = 0.62 + 0.32 * floor(pane * 0.5) + 0.09 * mod(pane, 2.0);
 		vec3 daylight = vec3(0.34, 0.46, 0.56) * (1.0 - night_glow) * sky;

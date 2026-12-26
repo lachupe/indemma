@@ -79,6 +79,7 @@ const SHADOW_FARTHEST: float = 180.0
 
 var environment := Environment.new()
 var feature_warm := FeatureWarm.new()
+var house_detail_hand: Callable = RenderingServer.global_shader_parameter_set
 var _shown_words: Dictionary = {}
 var _told_later: Dictionary[String, bool] = {}
 var sun := DirectionalLight3D.new()
@@ -160,6 +161,7 @@ func _fit_glow() -> void:
 
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
+	set_house_detail(GraphicsSettings.live_house_detail())
 	var world := WorldEnvironment.new()
 	world.name = "WorldEnvironment"
 	dome.attach(environment)
@@ -226,6 +228,9 @@ func set_sun_cascades(count: int) -> void:
 static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS \
 		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+
+func set_house_detail(word: String) -> void:
+	house_detail_hand.call(&"house_detail", GraphicsSettings.HOUSE_DETAIL_LEVELS[word])
 
 func refresh_lighting() -> void:
 	var waiting: PackedStringArray = hold_choices()
