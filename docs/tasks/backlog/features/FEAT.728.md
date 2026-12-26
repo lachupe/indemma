@@ -133,3 +133,7 @@ Static audit of land/nb2256 at 99cc8794db. 19 of 20 woodland trees have authored
 ## Laptop evidence, 2026-12-26
 
 Board 1c78ad6d2290 and storage/topics/performance-laptop-1226/2026-12-26-0128-laptop-bree2-1226-dmitrijs-barbarins-thinkpad-t14-laptop-gpu/godot.log line 20. Warm scripted Bree on 7f443584cd used light trees, shadows off and low model textures. Noon median 42.3 ms, GPU 14.7 ms at 0.5 scale, heavy paging. The east walk's null index-array errors carry no caller identifying the mesh. No per-tree level or instance count and no matched before run. Do not infer a tree slowdown or change the distance thresholds from this run.
+
+## Use a wooded baseline, 2026-12-26
+
+The user in Graphics: 'Bree has no vegetation, nearly none'. Exclude the Bree tour from tree cost decisions. Use Old Forest Road 8778 for dense woods and 1882 for the orchard view. PERF.178 recorded Full desktop GPU time 15.64 to 12.15 ms at zoom 300 with dial levels, unchanged at 40. In storage/topics/vegetation-1221/laptop-1222/laptop-fps-1224/data/godot/app_userdata/Indemma/logs/frames.history.jsonl, the 24 Dec Intel Mobile samples for 117274 Tangled Bushes at zoom 21 suggest 23.2 FPS before and 18.2/17.8 after. This is a risk, not tree timing. 3e76eb79be to 22e9c627ca includes shrubs and tree switches together. One before run, swap in use. Isolate tree and shrub changes before adjusting the Laptop preset.
