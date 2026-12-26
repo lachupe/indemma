@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each room whose words lay a fallen tree or log on the ground draws one; a denial ('no fallen trees') draws none.
+- No lying tree across a way or under the figure.
 
 ## Validation
 

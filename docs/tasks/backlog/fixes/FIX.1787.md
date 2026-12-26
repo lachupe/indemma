@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A hanging gem stalactite stays while its ceiling stays.
+- No web or cocoon hangs in the walked line of an open way unless the words put it there (107038, 106136).
+- The main-thread cost per room of holding props to the rock is measured against 15 ms.
 
 ## Validation
 

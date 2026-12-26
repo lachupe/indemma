@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No strip of cave rock hangs across the opened room at 109697 in the map view; counted over the shell rooms.
+
+Capture rooms: 109697, 111849
 
 ## Validation
 

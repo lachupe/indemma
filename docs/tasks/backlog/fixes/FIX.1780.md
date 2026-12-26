@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 5862, 105938, 106527 and 114296 draw no standing trunks; 106063 and 106284 keep theirs.
 
 ## Validation
 
