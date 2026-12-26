@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_far_levels.py and tests/test_land_drawn.py"
 deep_check: "Step 8f cold on the whole map, old and new code on one store copy with no package running, the four files compared by sha256"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "perf/210-far-draw-1226"
+stage: "handed-over"
+branch: "perf/210-far-draw-1226@c7aa4855df"
 worktree: "mume3d-bake210"
-stage_note: "measuring first"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake210", "branch": "perf/210-far-draw-1226", "started": "2026-12-26T05:04:49Z"}
+stage_note: "handed to the coordinator, holds BAKE.209 too; needs a bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake210", "branch": "perf/210-far-draw-1226@c7aa4855df", "started": "2026-12-26T06:36:54Z"}
 ---
 
 # BAKE.210 — Far view: Godot loads and draws a near tile in less time
