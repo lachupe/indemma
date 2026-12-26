@@ -58,7 +58,7 @@ const MAP_FRAME_NEAR: float = 8.0
 ## How wide a person of the crowd stands on the floor's rule (FigureFloor.allows(): off a prop's footprint past its own
 ## radius, out of the wells; the ways in are FigureFloor.DOOR_CLEARANCE off), and how far a place keeps from a
 ## keeper's or the group's spot.
-const PROP_CLEARANCE: float = 0.6
+const PROP_CLEARANCE: float = PropSlots.BODY_CLEARANCE
 const ROLE_CLEARANCE: float = 1.2
 ## How much floor round one standing keeps others' places off it: a person, a mount (a horse is
 ## over two units long), a corpse lying full length.
@@ -258,6 +258,8 @@ var _spare_of: Dictionary[int, Vector3] = {}
 var obstacles: Array[Vector3] = []
 var things: Array[Vector3] = []
 var lying: Array[Vector3] = []
+var _unlisted: bool = false
+var _at_once: bool = false
 ## The view of the room the crowd stands in (Navigator.place_people()), whose stairwells it keeps out of
 ## (RoomOccupantsFloor.clear_floor()); null where none is drawn, as in the tests' rooms without a map.
 var ground_view: MapRoomView = null
@@ -454,6 +456,7 @@ var crowd_shown: float = 1.0
 var crowd_level: int = 0
 var crowd_most: int = 0
 var spots_level: int = -1
+var crowd_wide: bool = false
 var crowd_strict: bool = true
 
 class Places extends RefCounted:
@@ -467,6 +470,7 @@ class Places extends RefCounted:
 	var level: int
 	var size: float
 	var eased: bool = false
+	var wide: bool = false
 
 func kept_places() -> Places:
 	var kept := Places.new()
@@ -478,6 +482,7 @@ func kept_places() -> Places:
 	kept.party = _party_at.duplicate()
 	kept.party_roles = _party_as.duplicate()
 	kept.level = crowd_level
+	kept.wide = crowd_wide
 	kept.size = crowd_scale
 	return kept
 
@@ -621,6 +626,12 @@ func set_lying(circles: Array[Vector3]) -> void:
 	spots_level = -1
 	relayout(true)
 
+func take_listing(listed: bool, lay: Callable) -> void:
+	_at_once = listed and _unlisted
+	_unlisted = false
+	lay.call()
+	_at_once = false
+
 func relay_view(facing: Vector3, camera_look: Vector3, from_eyes: bool) -> void:
 	var before: Dictionary = {}
 	for id: int in views:
@@ -649,7 +660,7 @@ func fight_points() -> Dictionary[int, Vector3]:
 	return _fight_point
 
 func forget_places() -> void:
-	RoomOccupantsCrowd.take_level(self, 0)
+	RoomOccupantsCrowd.take_level(self, 0, false)
 	crowd_most = 0
 	_spot_of.clear()
 	clear_fight()
@@ -881,8 +892,6 @@ func relayout(animate: bool, except: int = -1) -> void:
 	if animate:
 		walk_changed(laid, before, except)
 
-## Walks each of `ids` whose place is no longer where it stood (`before`, by id) to its new place,
-## except `except` and anyone down on the floor, at WALK_PACE.
 func walk_changed(ids: Array, before: Dictionary, except: int = -1) -> void:
 	for value: Variant in ids:
 		var id: int = int(value)
@@ -894,8 +903,11 @@ func walk_changed(ids: Array, before: Dictionary, except: int = -1) -> void:
 		var spot: Vector3 = stand_point(id, mob_of(id))
 		if (spot - Vector3(before[id])).length() < 0.05:
 			continue
-		walk_to(view, spot, clampf(flat_distance(mover(view).position, spot) / (WALK_PACE * room_scale),
-			WALK_SECONDS, WALK_MOST))
+		if _at_once:
+			place(id)
+		else:
+			walk_to(view, spot, clampf(flat_distance(mover(view).position, spot) / (WALK_PACE * room_scale),
+				WALK_SECONDS, WALK_MOST))
 
 static func room_free(at: Vector3, taken: Array[Vector3], room: float) -> bool:
 	for other: Vector3 in taken:
@@ -1016,11 +1028,6 @@ func note_own_corpse() -> void:
 		return
 	note_corpse(player, {"name": chars.own_name})
 
-## The crowd is being placed in `room`: where the figures that died in the last one lie is forgotten
-## with it (note_corpse(), TODO FIX.138).
-##
-## Kept for a few rooms left behind (CORPSE_ROOMS_KEPT, FIX.187): stepping out of the room a badger died in and back,
-## its corpse is listed again and lies where it fell, not at a loot place.
 func forget_corpses(room: String = "") -> void:
 	if room.is_empty() or room == corpses_room:
 		return
@@ -1032,6 +1039,7 @@ func forget_corpses(room: String = "") -> void:
 	_corpses.assign(_corpses_left.get(room, []))
 	_corpses_left.erase(room)
 	corpses_room = room
+	_unlisted = true
 
 ## How many rooms left behind keep where their dead lie (forget_corpses()).
 const CORPSE_ROOMS_KEPT: int = 8

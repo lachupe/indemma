@@ -191,7 +191,7 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			saturation = 1.0
 		var stone: String = WallKits.stone_of_file(TypedRead.text(facts, "path"))
 		if not stone.is_empty():
-			return RockMass.shared_material(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
+			return RockSkin.shared(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		for surface: int in range(mesh.get_surface_count()):
 			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
@@ -723,18 +723,11 @@ static func any_stands(pieces: SidePieces, catalogue: MapCatalogue, keys: Packed
 	return false
 
 static func lays_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
-	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not inside_rooms(pieces, catalogue, edge).is_empty():
+	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not pieces.inside_rooms(catalogue, edge).is_empty():
 		return false
 	if TypedRead.dict_of(JsonFile.fixed(StreetDressing.FENCES)).has(edge) and StreetDressing.fence_side(catalogue, edge, edge.get_slice(":", 0)) >= 0:
 		return false
 	return wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), 0).is_empty() or edge_spans(catalogue, pieces, edge).is_empty()
-
-static func inside_rooms(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> PackedStringArray:
-	var covered := pieces.covered_rooms(catalogue, edge)
-	if not covered.is_empty():
-		return covered
-	var rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
-	return SidePieces.shared_viewers(catalogue, rooms, HouseKitCrown.owned_in(rooms))
 
 static func corner_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int, next: int) -> String:
 	var line := RectIndex.side_line(catalogue.layout.rect_of(id), side)
@@ -1165,7 +1158,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
 		holder.set_meta("rooms", edge_rooms)
-		var kit_rooms := inside_rooms(pieces, catalogue, edge)
+		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
 			holder.visible = inside_shows(holder, here)
@@ -1326,7 +1319,7 @@ static func hidden_ways(catalogue: MapCatalogue, edge: String) -> Array[Dictiona
 		if side < 0:
 			continue
 		var row := own if not own.is_empty() else WayRecords.side_row(catalogue, id, Grid.SIDES[side])
-		if DiscoveryPolicy.row_conceals(row) and HouseDoor.in_house_wall(catalogue, row, id):
+		if DiscoveryPolicy.row_conceals(row) and HouseDoor.in_whole_wall(catalogue, row, id):
 			ways.append(row)
 	return ways
 
@@ -1482,7 +1475,7 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
 				if Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
 					var span: Array = holder.get_meta("plane_span")
-					faded = Chamber.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
+					faded = SightCone.Wall.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
 						transparent, drawn_scale(holder, layout))
 			if faded == was and over == was_over and not cut_changed:
 				continue

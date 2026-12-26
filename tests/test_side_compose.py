@@ -554,6 +554,38 @@ class Stacked(unittest.TestCase):
         self.assertEqual(spaces.drawn_floors({"e": {"floor": 5.0}, "f": {"floor": 5.0}}, dug), {"e": 3.1, "f": 5.0})   # e: a cellar, dug under its land (FIX.716)
 
 
+class RoofRooms(unittest.TestCase):
+    """A built room on a deck over another room (a terrace, a balcony, a tower's top) is not open country: a side of it with no way out and
+    nothing named gets no course of the land's."""
+
+    def upper(self, built=True, text="", terrain="INDOORS", under=True):
+        rooms = {"low": room(0, 0, "INDOORS", floor=10.0), "top": room(0, 0, terrain, floor=10.0 + pw.DECK_APART + 0.5, text=text)}
+        if not under:
+            rooms["low"]["x"] = 5
+        rooms["top"]["built"] = built
+        edges = [closed("top", s) for s in ("north", "south", "west", "east")]
+        _, result = run(rooms, edges)
+        return [result["sides"][e["key"]] for e in edges]
+
+    def test_a_built_room_over_another_gets_no_course(self):
+        for rec in self.upper():
+            self.assertEqual(rec, {"reason": sc.UNSTATED, "open_by": "deck"})
+
+    def test_a_natural_room_over_another_keeps_its_banks(self):
+        self.assertTrue(all("blocker" in rec for rec in self.upper(built=False, terrain="UNDERWATER")))
+
+    def test_a_built_room_on_the_ground_is_closed_as_before(self):
+        self.assertTrue(all("blocker" in rec for rec in self.upper(under=False)))
+
+    def test_what_the_words_name_still_stands_on_a_roof(self):
+        recs = self.upper(text="A neat hedge grows to the north.")
+        self.assertEqual(recs[0].get("blocker"), "hedgerow")
+        self.assertTrue(all("blocker" not in rec for rec in recs[1:]))
+
+    def test_a_built_place_keeps_its_course_on_a_roof(self):
+        self.assertTrue(all(rec.get("blocker") in sc.BUILT for rec in self.upper(text="You are standing in a walled garden.")))
+
+
 class BuiltPlaces(unittest.TestCase):
     """A built place (a yard, court, garden its words put you in, or one they say something encloses) is closed by ONE built course on every side."""
 
@@ -914,6 +946,23 @@ class FieldRules(unittest.TestCase):
             weights, why = sc.candidates(world, edges[0], drop=0.0)
             mounds = {k for k in weights if sc.CATALOGUE[k][0] == "bank" and why.get(k) == "terrain"} if not sc.hill_edge(world, edges[0]) else set()
             self.assertEqual(mounds, set(), terrain)
+
+    def test_a_hollow_tree_asks_for_no_gully(self):
+        """FIX.546 (the user: "green shit as room separator"): "an enormous, hollow tree" is no hollow in the ground, so it lays no mound."""
+        for text in ("An enormous, hollow tree has fallen here.", "A dark hole opens up inside the hollow trunk.", "A rotting hollow-log lies here.",
+                     "Amid the debris lies a hollow, ebony log.", "The trunk is hollow.", "Nor has any trunk become hollow or disfigured.",
+                     "A fallen tree lies here, rotten and hollow inside.", "Weeds with hollow stems grow here.", "Thickets of long, hollow thorns cover the ground.",
+                     "A large trunk has rotted into hollow sections.", "A hollow oaken trunk rests here."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertNotIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
+        for text in ("The trail has found its way into a small grassy hollow.", "Little hollows pockmark the moor to the north.", "A gully runs beside the tree.",
+                     "The old hollow road runs through the grass.", "A deep, hollow way has been carved here.", "The ground descends into a hollow, where some trees grow.",
+                     "The bottom of the hollow are brown forest soil.", "A strange hollow covered with bushes lies west.", "The trees surround a natural hollow.",
+                     "In the centre of the low green hollow stands a single white basin.", "At the bottom of the hollow the air is moist."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
 
     def test_no_mound_without_words_hand_or_step(self):
         """FIX.546 (the user, 2026-11-17, MAPEDIT.902: "The green crap on the ground ... REAL RED FLAG"; decided by Fable, 2026-11-17): no bank,

@@ -7,6 +7,7 @@ const READ_VARIETY: int = 1
 const READ_TURN: int = 2
 const READ_OPENINGS: int = 4
 const READ_MODEL: int = 8
+const READ_TOP: int = 16
 const HANDED_MODEL: StringName = &"handed_model"
 const KIND_MODELS: Dictionary[String, String] = {"trade_sign": SignKit.TRADE_MODEL, "warning": SignKit.WARNING_MODEL}
 
@@ -20,6 +21,14 @@ var openings: Array[Vector3] = []:
 	get:
 		read |= READ_OPENINGS
 		return openings
+var hang_top: float = 0.0:
+	get:
+		read |= READ_TOP
+		return hang_top
+var hang_clear: float = 0.0:
+	get:
+		read |= READ_TOP
+		return hang_clear
 var turn: int = 0:
 	get:
 		read |= READ_TURN
@@ -34,7 +43,11 @@ var model: Mesh:
 		read |= READ_MODEL
 		return model
 const COBWEB_HEIGHT: float = 1.6
-const COBWEB_TOP: float = 2.6
+const COBWEB_TOP: float = 2.1
+const COBWEB_SHARE: float = 0.6
+const COBWEB_ASPECT: float = 1.15
+const VINE_TOP: float = 1.6
+const VINE_LEAST: float = 0.3
 
 func material(color: Color, roughness: float = 0.85, flags: int = 0, metallic: float = 0.0,
 		emission: Color = Color.BLACK, emission_energy: float = 1.0) -> StandardMaterial3D:
@@ -656,14 +669,23 @@ func build_ladder() -> void:
 	for i: int in range(6):
 		box(Vector3(0, 0.18 + i * 0.36, 0), Vector3(0.42, 0.05, 0.05), wood)
 
+static func cobweb_height(top: float, clear: float) -> float:
+	if top <= 0.0:
+		return COBWEB_HEIGHT
+	if clear > 0.0:
+		return clampf(top - clear, 0.0, COBWEB_HEIGHT)
+	return minf(COBWEB_HEIGHT, top * COBWEB_SHARE)
+
 func build_cobweb() -> void:
 	if model == null:
 		return
 	var box: AABB = model.get_aabb()
 	var drawn := MeshInstance3D.new()
 	drawn.mesh = model
-	drawn.scale = Vector3.ONE * COBWEB_HEIGHT / box.size.y
-	drawn.position = Vector3(-box.get_center().x, COBWEB_TOP - box.end.y, -box.position.z) * drawn.scale.x
+	var top: float = hang_top if hang_top > 0.0 else COBWEB_TOP
+	var height: float = cobweb_height(hang_top, hang_clear)
+	drawn.scale = Vector3.ONE * height / box.size.y
+	drawn.position = Vector3(-box.get_center().x * drawn.scale.x, top - box.end.y * drawn.scale.y, -box.position.z * drawn.scale.z)
 	add_child(drawn)
 
 func stand_model(height: float, at: Vector3 = Vector3.ZERO, tint: Color = Color.WHITE, turn: Vector3 = Vector3.ZERO,
@@ -694,10 +716,12 @@ func build_sarcophagus() -> void:
 
 func build_vine() -> void:
 	var leaf: StandardMaterial3D = material(Color(0.22, 0.34, 0.16))
+	var top: float = hang_top if hang_top > 0.0 else VINE_TOP
+	var fit: float = clampf((top - maxf(hang_clear, VINE_LEAST)) / (VINE_TOP - VINE_LEAST), 0.2, 1.0) if hang_top > 0.0 else 1.0
 	for i: int in range(4):
 		var x: float = -0.24 + i * 0.16
-		var length: float = 0.7 + (i % 3) * 0.25
-		var strand: MeshInstance3D = cylinder(Vector3(x, 1.6 - length / 2, 0.02), 0.015, length, leaf)
+		var length: float = (0.7 + (i % 3) * 0.25) * fit
+		var strand: MeshInstance3D = cylinder(Vector3(x, top - length / 2, 0.02), 0.015, length, leaf)
 		strand.rotation.x = 0.06 * (i - 1.5)
 
 func build_fountain_jet() -> void:

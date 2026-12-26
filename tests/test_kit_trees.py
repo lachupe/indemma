@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r'"(tree_(broadleaf|conifer|young|pale|ancient|mirk|dead|slender|simple)[a-z_]*|fir_[a-z_]+)"')
 EXEMPT = {"src/shared/rooms/nature_kit.gd"}
 ALLOWED = {
-    "src/runtime/rooms/band_growth.gd": 3,
     "src/runtime/rooms/face_dressing.gd": 1,
     "src/runtime/rooms/portal_icon.gd": 6,
     "src/runtime/rooms/terrain_dressing.gd": 1,

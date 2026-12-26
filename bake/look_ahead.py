@@ -91,14 +91,6 @@ def steps():
     return [tag for tag in step_folders.order() if tag not in step_folders.OUTSIDE]
 
 
-def sources(tag):
-    """The steps before `tag` whose files, done.json or piece kinds it reads."""
-    order = step_folders.order()
-    kinds = set(step_folders.kind_reads(tag))
-    found = {producer for producer in step_folders.links(tag).values() if producer != step_folders.DATA}
-    return found | {before for before in order[:order.index(tag)] if kinds & set(step_folders.kind_writes(before))}
-
-
 def pointless(tag, stopped=False):
     """Why a bake that ended at step `tag` has nothing to look ahead at, "" when it has."""
     known = steps()
@@ -599,6 +591,11 @@ def _begin_trial(plan, work, found, begin, asked):
     return True
 
 
+def to_look_at(work, first, known):
+    """The red step, every later one, and an earlier one the bake had not finished: with two steps at once the red one may overtake it."""
+    return [tag for at, tag in enumerate(known) if at >= known.index(first) or step_folders._done_record(work, tag) is None]
+
+
 def inside(run, begin=step_folders._begin, asked=None):
     """The steps from the red one on, in the copy (module doc)."""
     from bake.shared import code_ran
@@ -625,8 +622,8 @@ def inside(run, begin=step_folders._begin, asked=None):
         found.add(tag, CRASHED, lines, follows, note)
 
     with code_ran.source_cache(work):
-        for tag in known[known.index(first):]:
-            code, command, needs = step_folders._code(tag), commands[tag], sources(tag)
+        for tag in to_look_at(work, first, known):
+            code, command, needs = step_folders._code(tag), commands[tag], step_folders.sources(tag)
             missing = [step for step in known if step in needs & lost]
             follows = (alone or tag != first) and bool(needs & tainted)
             judge = code.entry == step_folders.VERIFY

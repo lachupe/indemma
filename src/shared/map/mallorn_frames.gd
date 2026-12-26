@@ -17,6 +17,10 @@ static func flet_of(id: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(table(), "flets"), id)
 
 
+static func screen_opening() -> Dictionary:
+	return TypedRead.dict(table(), "screen_opening")
+
+
 static func laid(id: String) -> bool:
 	return TypedRead.dict(table(), "laid").has(id)
 

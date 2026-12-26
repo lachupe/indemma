@@ -545,7 +545,8 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     if bad:
         raise ValueError("the edge step reads MMapper's integer room ids, not %s" % bad[:5])
     views, spaces = made1.emit.rooms()
-    layout1 = Layout(layout_emit.godot_json(views), bool(made1.state.layout.paths_drawn),
+    views = {rid: json.loads(view.data) for rid, view in views.items()}
+    layout1 = Layout(views, bool(made1.state.layout.paths_drawn),
                      ml.has_elevation(made1.state.layout), layout_emit.godot_json(spaces))
     step = edges.Step(rooms, overlay_mod.Overlay(made1.state.overlay.props["data"], made1.state.overlay.props["found"]),
                       People.of_doc(rooms, people), layout1)

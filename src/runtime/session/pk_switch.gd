@@ -33,7 +33,13 @@ func watch(character_vitals: CharVitals, room_chars: RoomChars) -> void:
 		chars.people_changed.connect(refresh)
 	refresh()
 
+static func holds_nothing(on_change: Callable) -> bool:
+	return on_change.is_null() or on_change.is_standard()
+
 func register(feature: StringName, on_change: Callable = Callable()) -> void:
+	if not holds_nothing(on_change):
+		push_error("PkSwitch: %s must register a plain method: a lambda or a bound Callable holds what it names, and the switch never lets go" % feature)
+		return
 	features[feature] = on_change
 
 func registered_features() -> Array[StringName]:

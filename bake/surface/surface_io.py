@@ -121,6 +121,8 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
             entry.update(terrain=house_pads.land_terrain(i, rooms), house_floor=True)
         if room.get("built_floor"):
             entry["built_floor"] = True
+        if room.get("hidden"):
+            entry["hidden"] = list(room["hidden"])
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
         if room.get("dry_ground"):
@@ -216,6 +218,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
               "canyon_members": solved.get("canyon_members") or [], "canyon_gorges": solved.get("canyon_gorges") or [], "mountain": solved.get("mountain"),
               "sea_rooms": sorted(solved.get("sea_rooms") or (), key=int), "sea_water": sorted(solved.get("sea_water") or (), key=int),
               "water_held": sorted(solved.get("water_held") or (), key=int),
+              "banks": solved.get("banks") or {},
               "sea_cliffs": [list(c) for c in solved.get("sea_cliffs") or ()]}
     if solved.get("sea_level") is not None:
         extras["sea_level"] = float(solved["sea_level"])

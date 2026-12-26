@@ -1,0 +1,152 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const TREES = NatureMeshes.TreeFoliage
+const SOURCE: String = "res://example/Canopy.glb"
+const FILE: String = "example.res"
+
+var failed: bool = false
+
+func run() -> void:
+	check_levels()
+	check_kits()
+	end_test(1 if failed else 0)
+
+func check_levels() -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3(3.0, 7.0, 4.0)
+	var arrays := box.get_mesh_arrays()
+	var source := ArrayMesh.new()
+	GpuReadback.add_surface(source, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var bark := StandardMaterial3D.new()
+	bark.resource_name = "original"
+	source.surface_set_material(0, bark)
+	var holder := Node3D.new()
+	var piece := MeshInstance3D.new()
+	piece.mesh = source
+	holder.add_child(piece)
+	piece.owner = holder
+	var scene := PackedScene.new()
+	scene.pack(holder)
+	holder.free()
+	var leaves := StandardMaterial3D.new()
+	leaves.albedo_texture = GradientTexture1D.new()
+	leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	leaves.set_meta(Palette.CANOPY_CUTOUT, true)
+	leaves.set_meta(PlantColours.MODEL, PlantColours.key_of(SOURCE))
+	var crown := ArrayMesh.new()
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var levels: Array[Array] = []
+	for surface: int in TREES.SURFACES:
+		GpuReadback.add_surface(crown, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		levels.append([indices.slice(0, 9), indices.slice(0, 3)])
+	crown.surface_set_material(TREES.LEAVES, leaves)
+	crown.set_meta(&"source_path", SOURCE)
+	crown.set_meta(&"source_box", source.get_aabb())
+	crown.set_meta(&"level_pixels", PackedFloat32Array(NatureMeshes.LEVEL_PIXELS.slice(0, TREES.LEVELS)))
+	crown.set_meta(&"level_indices", levels)
+	var entry: Dictionary[StringName, Variant] = {&"path": SOURCE, &"centre": true, NatureMeshes.GROWN: 2.0, TREES.PATH: FILE}
+	var resources: Dictionary[String, Resource] = {FILE: crown}
+	var before := GpuReadback.count()
+	var made: Mesh = NatureMeshes.from_scene(scene, entry, resources)
+	check(GpuReadback.count() == before, "the crown and its levels need no GPU readback")
+	check(made.has_meta(Palette.CANOPY_CUTOUT) and made.get_surface_count() == TREES.SURFACES, "wood and leaves are separate")
+	check(bark.resource_name == "original", "the original tree's material is untouched")
+	if made.get_surface_count() == TREES.SURFACES:
+		check(made.surface_get_material(TREES.LEAVES) == leaves and not Palette.is_leaves(made, TREES.WOOD), "the atlas stays on the leaves and the trunk is wood")
+		var want: Array[float] = NatureMeshes.lod_keys(box.size.y * 2.0, TREES.LEVELS)
+		for surface: int in TREES.SURFACES:
+			var shown := GpuReadback.arrays(made, surface)
+			var vertices: PackedVector3Array = shown[Mesh.ARRAY_VERTEX]
+			var original: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			check(vertices[0].is_equal_approx((original[0] + NatureMeshes.centring_shift(source)) * 2.0), "both surfaces use the original centring and growth")
+			var drawn := FarLevels.own_levels(made, surface)
+			for level: int in want.size():
+				check(drawn.get(want[level]) == levels[surface][level], "the same distance key selects each surface of level %d" % level)
+	for key: StringName in [&"light", &"reduced"]:
+		entry[key] = true
+		check(not NatureMeshes.from_scene(scene, entry, resources).has_meta(Palette.CANOPY_CUTOUT), "%s keeps the original tree" % key)
+		entry.erase(key)
+	resources[FILE] = null
+	check(NatureMeshes.from_scene(scene, entry, resources).get_surface_count() == 1, "an unavailable crown keeps the original")
+	resources[FILE] = crown
+	crown.set_meta(&"source_box", AABB())
+	check(NatureMeshes.from_scene(scene, entry, resources).get_surface_count() == 1, "a changed source keeps its own geometry")
+	crown.set_meta(&"source_box", source.get_aabb())
+	crown.set_meta(&"level_indices", [levels[0], []])
+	check(NatureMeshes.from_scene(scene, entry, resources).get_surface_count() == 1, "an incomplete level keeps the original")
+
+func check_kits() -> void:
+	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING, null)
+	var seen: Dictionary[String, bool] = {}
+	var paths := ImportedPieces.column("path")
+	for piece: String in paths:
+		var source: String = paths[piece]
+		var stem := source.get_file().get_basename()
+		if not stem in TREES.MODELS:
+			continue
+		seen[stem] = true
+		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "full")
+		check_full(piece, source, TREES.FILE % stem)
+		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "light")
+		check_light(piece)
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, before)
+	for stem: String in TREES.MODELS:
+		check(seen.has(stem), "%s has an imported source" % stem)
+	check_eq(seen.size(), 18, "all 18 distinct Full trees were checked")
+
+func inputs_for(entry: Dictionary) -> Dictionary[String, Resource]:
+	var inputs: Dictionary[String, Resource] = {}
+	var files := NatureMeshes.level_files_of(entry)
+	files.append(TypedRead.text(entry, "path"))
+	for path: String in files:
+		if ResourceLoader.exists(path):
+			var mode := ResourceLoader.CACHE_MODE_IGNORE if path.ends_with(".res") else ResourceLoader.CACHE_MODE_REUSE
+			inputs[path] = ResourceLoader.load(path, "", mode)
+		check(inputs.get(path) != null, "installed and loaded %s" % path)
+	return inputs
+
+func check_full(piece: String, source: String, file: String) -> void:
+	var entry := NatureMeshes.making_entry(piece)
+	check_eq(entry.get("path"), source, "%s selects the original GLB" % piece)
+	check_eq(entry.get(TREES.PATH), file, "%s selects its Full crown" % piece)
+	check(not NatureMeshes.making_entry(piece, true).has(TREES.PATH), "%s omits crowns when reduced" % piece)
+	var inputs := inputs_for(entry)
+	var scene := inputs.get(source) as PackedScene
+	var crown := inputs.get(file) as ArrayMesh
+	var original := NatureMeshes.geometry_of_scene(scene)
+	check(original != null, "%s loads the original mesh" % source)
+	check(crown != null, "%s loads the saved ArrayMesh" % file)
+	if original == null or crown == null:
+		return
+	var sizes: Array[float] = NatureMeshes.LEVEL_PIXELS.slice(0, TREES.LEVELS)
+	var fits := TREES.fits(crown, original, source, sizes)
+	check(fits, "%s fits its source after loading from disk" % file)
+	if not fits:
+		return
+	var tree := NatureMeshes.from_scene(scene, entry, inputs)
+	check(tree != null and tree.has_meta(Palette.CANOPY_CUTOUT) and tree.get_surface_count() == 2,
+		"%s builds separate wood and cutout surfaces" % piece)
+	if tree == null or tree.get_surface_count() != TREES.SURFACES:
+		return
+	for surface: int in TREES.SURFACES:
+		check(Palette.is_leaves(tree, surface) == (surface == TREES.LEAVES), "%s surface %d has the right role" % [piece, surface])
+		check_eq(FarLevels.own_levels(tree, surface).size(), TREES.LEVELS, "%s surface %d draws both levels" % [piece, surface])
+		var material := tree.surface_get_material(surface) as StandardMaterial3D
+		check(material != null and material.albedo_texture != null, "%s surface %d is textured" % [piece, surface])
+		if surface == TREES.LEAVES and material != null:
+			var mean: Variant = TypedRead.meta(material, WoodCrowns.LEAF_TEXEL)
+			check(mean is PackedColorArray and (mean as PackedColorArray).size() == 2, "%s keeps its leaf colours" % piece)
+
+func check_light(piece: String) -> void:
+	var entry := NatureMeshes.making_entry(piece)
+	check(not entry.has(TREES.PATH), "%s never requests the Full crown on Laptop" % piece)
+	var levels := NatureMeshes.lod_paths_of(NatureKit.entry_of(piece, false))
+	var source := NatureKit.path_of(piece, levels.is_empty())
+	check_eq(NatureMeshes.model_path(piece), source, "%s keeps its original Laptop model" % piece)
+	var inputs := inputs_for(entry)
+	var scene := inputs.get(source) as PackedScene
+	var tree := NatureMeshes.from_scene(scene, entry, inputs)
+	check(tree != null and not tree.has_meta(Palette.CANOPY_CUTOUT), "%s draws the stock Laptop tree" % piece)
+	if not levels.is_empty():
+		check(NatureMeshes.starts_reduced(entry), "%s starts at the authored middle level on Laptop" % piece)

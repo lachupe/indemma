@@ -10,6 +10,8 @@ const CROWNS: String = "res://data/house_kit/bree_crowns.json"
 const LOOK: Array = ["", -1.0, "", [1.0, 1.0, 1.0]]
 const SHADE: int = 2
 const EYE: float = 1.7
+const MIDDLE_FROM: float = 30.0
+const FAR_FROM: float = 75.0
 const NIGHT_HOUR: float = 23.0
 const NIGHT_MOON: float = 0.8
 
@@ -17,6 +19,8 @@ var stage := Node3D.new()
 var land: Dictionary = {}
 var draw := SideKitDraw.new()
 var triangles: int = 0
+var stood: Array[Dictionary] = []
+var looks: Dictionary[String, Material] = {}
 var hung: Array[Dictionary] = []
 
 
@@ -44,6 +48,7 @@ func run() -> void:
 	stand_pieces(TypedRead.arr(doc, "pieces"))
 	hang_leaves(TypedRead.arr(doc, "leaves"))
 	stand_houses(TypedRead.arr(doc, "houses"))
+	stand_parts(TypedRead.arr(doc, "parts"))
 	stand_trees(TypedRead.arr(doc, "trees"))
 	stand_props(TypedRead.arr(doc, "props"))
 	for said: Variant in TypedRead.arr(doc, "lamps"):
@@ -73,11 +78,12 @@ func run() -> void:
 			lighting.carry(eye)
 			lighting.apply_lamps(1.0)
 		camera.look_at(to, Vector3.UP)
+		show_levels(view, eye)
 		lighting.sun.directional_shadow_max_distance = 130.0
 		for _frame: int in 24:
 			await process_frame
 		await RenderingServer.frame_post_draw
-		var file: String = "%s/%s.png" % [out, view.get_slice(":", 0)]
+		var file: String = "%s/%s.png" % [out, view.get_slice(":", 0).get_slice("@", 0)]
 		root.get_texture().get_image().save_png(file)
 		print("wrote " + file)
 	print("CHECK ring_view done, texture memory %d MB" % (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) >> 20))
@@ -267,7 +273,11 @@ func stand_houses(rows: Array) -> void:
 		var row := TypedRead.dict_of(said)
 		var file := TypedRead.text(row, "plan")
 		var key: String = file.get_file().get_basename() if not file.is_empty() else TypedRead.text(row, "crown")
-		var plan: Dictionary = TypedRead.dict_of(JsonFile.fixed(file)).duplicate() if not file.is_empty() else TypedRead.dict(crowns, key).duplicate()
+		var plan := TypedRead.dict(row, "plan_data").duplicate()
+		if not plan.is_empty():
+			key = TypedRead.text(plan, "key")
+		else:
+			plan = TypedRead.dict_of(JsonFile.fixed(file)).duplicate() if not file.is_empty() else TypedRead.dict(crowns, key).duplicate()
 		if plan.is_empty():
 			push_error("ring_view: no house %s" % key)
 			continue
@@ -283,6 +293,65 @@ func stand_houses(rows: Array) -> void:
 			each += floori(node.mesh.get_faces().size() / 3.0)
 		triangles += each
 		print("CHECK house %s, %d draws, %d triangles" % [key.left(60), house.pieces.size(), each])
+
+
+func stand_parts(rows: Array) -> void:
+	var known: Dictionary[String, Array] = {}
+	for said: Variant in rows:
+		var row := TypedRead.dict_of(said)
+		var file := TypedRead.text(row, "file")
+		if not known.has(file):
+			var scene := load("res://assets/%s.glb" % file) as PackedScene
+			var held: Node = scene.instantiate() if scene != null else null
+			var parts: Array[Node] = held.find_children("*", "MeshInstance3D", true, false) if held != null else []
+			if held is MeshInstance3D:
+				parts.append(held)
+			if parts.is_empty():
+				push_error("ring_view: no part %s" % file)
+				continue
+			var near := (parts[0] as MeshInstance3D).mesh as ArrayMesh
+			known[file] = [near]
+			held.free()
+			print("CHECK part %s, %d triangles" % [file, count_of(near)])
+		var node := MeshInstance3D.new()
+		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")), triple(row, "at"))
+		stage.add_child(node)
+		stood.append({"node": node, "meshes": known[file], "levels": TypedRead.arr(row, "levels").map(TypedRead.int_val), "about": triple(row, "about"), "look": TypedRead.dict(row, "look")})
+
+
+func count_of(mesh: Mesh) -> int:
+	return floori(mesh.get_faces().size() / 3.0) if mesh.get_surface_count() > 0 else 0
+
+
+func show_levels(view: String, eye: Vector3) -> void:
+	var stated: int = view.get_slice(":", 0).get_slice("@", 1).to_int() if view.get_slice(":", 0).contains("@") else 0
+	var drawn: int = 0
+	for part: Dictionary in stood:
+		var about: Vector3 = part["about"]
+		var away: float = about.distance_to(eye)
+		var level: int = stated if stated > 0 else (1 if away < MIDDLE_FROM else (2 if away < FAR_FROM else 3))
+		var levels: Array = part["levels"]
+		var node: MeshInstance3D = part["node"]
+		node.visible = level in levels
+		if not node.visible:
+			continue
+		var meshes: Array = part["meshes"]
+		node.mesh = meshes[0]
+		var look: Dictionary = part["look"]
+		for surface: int in node.mesh.get_surface_count():
+			node.set_surface_override_material(surface, look_for(TypedRead.arr(look, node.mesh.surface_get_material(surface).resource_name)))
+		drawn += count_of(node.mesh)
+	if not stood.is_empty():
+		print("CHECK view %s, parts %d triangles" % [view.get_slice(":", 0), drawn])
+
+
+func look_for(said: Array) -> Material:
+	var kind := TypedRead.text_of(said[0])
+	var paint := TypedRead.text_of(said[1])
+	var key: String = kind + ":" + paint
+	if not looks.has(key):
+		looks[key] = HouseKitCrown._crown_material(kind, paint)
+	return looks[key]
 
 
 func stand_props(rows: Array) -> void:
@@ -309,7 +378,8 @@ func stand_props(rows: Array) -> void:
 		var share: float = high / bounds.size.y if high > 0.0 else 1.0
 		var middle := bounds.get_center() if high > 0.0 else Vector3.ZERO
 		var foot: float = bounds.position.y if high > 0.0 else 0.0
-		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at")) * Transform3D(Basis.IDENTITY, -Vector3(middle.x, foot, middle.z))
+		var seat := Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at"))
+		node.transform = seat * Transform3D(Basis.IDENTITY, -Vector3(middle.x, foot, middle.z))
 		stage.add_child(node)
 
 

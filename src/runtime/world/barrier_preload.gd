@@ -56,7 +56,7 @@ func start() -> void:
 			continue
 		var entry: Dictionary = NatureMeshes.making_entry(piece).duplicate(true)
 		jobs.append([piece, path, entry])
-		for extra: String in NatureMeshes.lod_paths_of(entry):
+		for extra: String in NatureMeshes.level_files_of(entry):
 			if ResourceLoader.exists(extra) and not extra in lod_paths:
 				lod_paths.append(extra)
 	for piece: String in NatureKit.HEDGE_CROWNS:
@@ -90,9 +90,9 @@ func start() -> void:
 	if not threaded:
 		for job: Array in jobs:
 			job[1] = KitLoad.scene(job[1], &"kit.load.barrier")
-		var lod_scenes: Dictionary = {}
+		var lod_scenes: Dictionary[String, Resource] = {}
 		for extra: String in lod_paths:
-			lod_scenes[extra] = KitLoad.scene(extra, &"kit.load.barrier")
+			lod_scenes[extra] = NatureMeshes.level_resource(extra, &"kit.load.barrier")
 		for job: Array in town_jobs:
 			job[1] = KitLoad.scene(job[1], &"kit.load")
 		for job: Array in cave_jobs:
@@ -129,9 +129,9 @@ func read() -> void:
 	var at: int = Time.get_ticks_usec()
 	for job: Array in _work[0]:
 		job[1] = _read.get(job[1]) as PackedScene
-	var lod_scenes: Dictionary = {}
+	var lod_scenes: Dictionary[String, Resource] = {}
 	for extra: String in _work[1]:
-		lod_scenes[extra] = _read.get(extra) as PackedScene
+		lod_scenes[extra] = _read[extra]
 	_work[1] = lod_scenes
 	for job: Array in _work[7]:
 		job[1] = _read.get(job[1]) as PackedScene

@@ -143,7 +143,7 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 		KitLoad.into(drawn, &"shader_parameter/facings", "res://assets/%s-normal.png" % batch.file)
 		material = hazed(drawn)
 	else:
-		mesh = MallornFlet.mesh_of(batch.file.get_file())
+		mesh = TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file())
 		if mesh == null:
 			push_warning("MallornCity: no model %s" % batch.file)
 			return
@@ -260,7 +260,7 @@ func hang_decks(catalogue: MapCatalogue) -> void:
 		var near := CityBatches.Batch.new()
 		near.file = "house_parts/lorien/flet-deck"
 		near.until = DECK_NEAR
-		near.middle = at + Vector3.UP * MallornFlet.TOP
+		near.middle = at + Vector3.UP * TreeDeck.TOP
 		near.add(Transform3D.IDENTITY)
 		var far := CityBatches.Batch.new()
 		far.file = "house_parts/lorien/deck-far"
@@ -271,7 +271,7 @@ func hang_decks(catalogue: MapCatalogue) -> void:
 		stand(far, hung)
 		var arms := arms_of(row)
 		if arms != null:
-			arms.middle += at + Vector3.UP * MallornFlet.TOP
+			arms.middle += at + Vector3.UP * TreeDeck.TOP
 			stand(arms, hung)
 		if row.has("stands"):
 			var hall := CityBatches.Batch.new()

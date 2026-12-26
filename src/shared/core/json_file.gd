@@ -97,9 +97,12 @@ static func read_bytes_quiet(path: String) -> Dictionary:
 static func read_if_exists(path: String) -> Variant:
 	return read(path) if FileAccess.file_exists(path) else null
 
-static func read_quiet(path: String) -> Variant:
+static func parse_quiet(raw: String) -> Variant:
 	var json := JSON.new()
-	return json.data if json.parse(text_of(path)) == OK else null
+	return json.data if json.parse(raw) == OK else null
+
+static func read_quiet(path: String) -> Variant:
+	return parse_quiet(text_of(path))
 
 static func cached(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
