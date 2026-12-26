@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1550"
-kind: "mapedit"
+id: "FIX.1971"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1550"]
 owner: "unassigned"
 request_id: "82102ab75229491f3fd95cd6ace5d1a5"
 requested_at: "2026-12-26T21:53:11Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1550 — no need to show (spell: bless) and (bless), i.e. twice, show just the latter
+# FIX.1971 — no need to show (spell: bless) and (bless), i.e. twice, show just the latter
 
 ## Request and captured context
 
