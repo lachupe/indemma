@@ -66,6 +66,12 @@ def shut_by_a_footprint(f, room, step):
     return any(abs(x - r.centre[0]) <= r.half[0] and abs(y - r.centre[1]) <= r.half[1] for r in f.built)
 
 
+def rock_over_floor(f, side, step, floor):
+    x, y = np.array([side[0] + step[0] * field.STUB_PAST]), np.array([side[1] + step[1] * field.STUB_PAST])
+    ground, ceiling = mesh.heights(f, x, y)
+    return float(mesh.rock_top(f, x, y, f(x, y), mesh.SEED, ground, ceiling)[0][0]) - floor
+
+
 def first_hit(parts, start, end):
     a, d = np.asarray(start, float), np.subtract(end, start)
     best = (np.inf, None)
@@ -79,7 +85,7 @@ def first_hit(parts, start, end):
 class Shipped(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(SHIPPED) and os.path.exists(EDGES), "no shipped cave shell")
     def test_no_blind_way_of_the_map_ends_in_lit_rock(self):
-        ways, shut, on, lit, stray = 0, 0, 0, [], []
+        ways, shut, on, low, lit, stray = 0, 0, 0, 0, [], []
         for frame in sorted(census.ShellFile(SHIPPED).frames):
             place = place_of(frame)
             for room, step, other in blind_ways(place):
@@ -93,20 +99,24 @@ class Shipped(unittest.TestCase):
                     shut += 1
                 else:
                     far = field.STUB_PAST + mesh.CAP_WANDER
-                    hits = [first_hit(parts, (sx - dx * 1.5, room.floor + h, -(sy - dy * 1.5)), (sx + dx * far, room.floor + h, -(sy + dy * far)))
-                            for h in (1.1, 1.8)]
+                    hits = {h: first_hit(parts, (sx - dx * 1.5, room.floor + h, -(sy - dy * 1.5)), (sx + dx * far, room.floor + h, -(sy + dy * far)))
+                            for h in (1.1, 1.8)}
                     hollow_past = mesh.hollow_beyond(f, (sx, sy), step)
-                    if any(hit not in ("end", "end_high", None) or (hit is None and not hollow_past) for hit in hits):
+                    stands = rock_over_floor(f, (sx, sy), step, room.floor)
+                    if any(hit not in ("end", "end_high", None) or (hit is None and not hollow_past and h < stands) for h, hit in hits.items()):
                         lit.append((room.id, step, other))
-                    elif None in hits:
+                    elif hollow_past:
                         on += 1
+                    elif None in hits.values():
+                        low += 1
                 for name in ("end", "end_high"):
                     if name in parts:
                         v, tri = parts[name]
                         mid = v[tri].mean(axis=1)
                         if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > mesh.CAP_WANDER + mesh.CAP_ASIDE).any():
                             stray.append((room.id, step, other))
-        print("blind ways: %d, shut at the side by a room's footprint: %d, hollow carries on: %d, lit or holed: %d" % (ways, shut, on, len(lit)))
+        print("blind ways: %d, shut at the side by a room's footprint: %d, hollow carries on: %d, rock rolled down below eyes: %d, lit or holed: %d"
+              % (ways, shut, on, low, len(lit)))
         self.assertEqual(stray, [], "dark away from any blind end")
         self.assertEqual(lit, [], "cave room, direction, the room the way leads to")
 
