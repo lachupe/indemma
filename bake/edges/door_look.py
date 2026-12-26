@@ -415,11 +415,6 @@ def material_of(facts, leaf, by):
     if leaf in ("iron_gate", "portcullis") or (name and words.rx(IRON_KEY).search(name)):
         by["material"] = "bars or a metal by the name (%s)" % IRON_KEY
         return "iron"
-    if not door.get("secret", False) and any(
-            str(row.get("said", "")) == "stated" and str(row.get("material", "")) == "iron"
-            for row in (facts.get("words") or ()) if isinstance(row, dict)):
-        by["material"] = "the reading's stated iron door (door_reads)"
-        return "iron"
     made = LEAF_MATERIAL.get(leaf, "")
     if made:
         by["material"] = "the leaf %s" % leaf

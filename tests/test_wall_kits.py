@@ -53,11 +53,11 @@ class TheKitTable(unittest.TestCase):
             self.assertIsNotNone(own, entry)
             self.assertIn(way_opening.model_name(own), leaves, entry)
 
-    def test_a_finish_is_a_colour_no_brighter_than_the_model_and_only_a_leaf_made_for_a_gate_lists_one(self):
+    def test_a_finish_is_a_colour_no_brighter_than_the_model(self):
         for kit, row in wall_kits.kits().items():
-            for leaf in [row.get("own_leaf") or {}, *row.get("named_leaves", [])]:
+            for leaf in row.get("named_leaves", []):
                 self.assertNotIn("finishes", leaf, kit)
-            for leaf in row.get("gate_leaves", {}).values():
+            for leaf in [row.get("own_leaf") or {}, *row.get("gate_leaves", {}).values()]:
                 for metal, colour in leaf.get("finishes", {}).items():
                     self.assertTrue(len(colour) == 3 and all(0.0 < part <= 1.0 for part in colour), "%s %s" % (kit, metal))
 

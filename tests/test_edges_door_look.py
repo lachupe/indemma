@@ -362,13 +362,6 @@ class TheDoorWordNamesItsLeaf(unittest.TestCase):
         self.assertEqual(self.named("stickywebs", True, side_kind="rock", kit=CAVE)["found_leaf"], "")
         self.assertEqual(self.named("bookcase", True, side_kind="stone", kit=KIT)["found_leaf"], "")
 
-    def test_stated_iron_door_reading_gives_iron_material_for_open_door_not_secret(self):
-        words_iron = [{"kind": "door", "look": "iron door", "material": "iron", "said": "stated"}]
-        open_door = door_look.of(facts({"named": "door", "secret": False}, side_kind="stone", kit=KIT, words=words_iron))
-        self.assertEqual(open_door["material"], "iron")
-        secret_door = door_look.of(facts({"named": "door", "secret": True}, side_kind="stone", kit=KIT, words=words_iron))
-        self.assertNotEqual(secret_door["material"], "iron")
-
 
 if __name__ == "__main__":
     unittest.main()

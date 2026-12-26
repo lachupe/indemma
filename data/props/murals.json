@@ -7661,6 +7661,17 @@
 						"all"
 					],
 					"quote": "two bands of some unfamiliar bluish alloy which are fixed to the walls where the walls join the floor and the ceiling"
+				},
+				{
+					"medium": "carved_band",
+					"cover": "band",
+					"height": "lower",
+					"culture": "other",
+					"picture": "east-temple-alloy-band",
+					"sides": [
+						"all"
+					],
+					"quote": "two bands of some unfamiliar bluish alloy which are fixed to the walls where the walls join the floor and the ceiling"
 				}
 			]
 		},
