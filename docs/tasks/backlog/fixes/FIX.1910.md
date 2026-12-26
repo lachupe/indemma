@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+From FIX.1886 (storage/topics/bugfixing-1224b/1886-findings.md): 120175 has a plot record and no socket record; the land round it stands 2.2 to 7.9 above its floor, cut by under_plot. Not looked at in a picture by Bugfixing.
