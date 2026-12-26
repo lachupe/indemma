@@ -115,6 +115,22 @@ def world_name(frame):
     return "" if str(frame or "") == "world" else str(frame or "")
 
 
+def drawn_house(spaces, front_ways, record):
+    fit = record["front_fit"]
+    at = (fit["at"][0] * grid.CELL_UNITS, 0.0, -fit["at"][1] * grid.CELL_UNITS)
+    east, north = (fit["size"][0], 0.0, 0.0), (0.0, 0.0, -fit["size"][1])
+    up = world_name(record.get("parent"))
+    while up in spaces and str(spaces[up].get("display", "")) == "miniature" \
+            and str(front_ways.get(up, {}).get("dir", "")) in SIDES:
+        into = gm.Transform3D(*spaces[up]["transform"])
+        at = gm.transform_xform(into, gm.v3(*at))
+        east = gm.basis_xform(gm.transform_basis(into), gm.v3(*east))
+        north = gm.basis_xform(gm.transform_basis(into), gm.v3(*north))
+        up = world_name(spaces[up].get("parent"))
+    return up, (at[0] / grid.CELL_UNITS, -at[2] / grid.CELL_UNITS), \
+        (abs(east[0]) + abs(north[0]), abs(east[2]) + abs(north[2]))
+
+
 def side_keyed(table):
     return {(str(room), int(side)) for room, sides in table.items() for side in sides}
 
@@ -130,7 +146,10 @@ class EveryWayIntoAHouseOnTheMap(unittest.TestCase):
         local = {str(k): v for k, v in layout["places"]["local"].items()}
         rooms = {str(room.id): room for room in mapxml.rooms_of(mapxml.default_map())}
         frame_of = {str(k): world_name(v) for k, v in frames["frame_of"].items()}
+        frame_of.update({str(k): world_name(v) for k, v in rects["realised"].items()})
         centres = {str(k): v for k, v in rects["centres"].items()}
+        sizes = {str(k): v for k, v in rects["sizes"].items()}
+        front_ways = {str(k): v for k, v in doors["front_ways"].items()}
         spaces = {str(k): v for k, v in frames["spaces"].items()}
         into = {}
         for room in rooms.values():
@@ -148,6 +167,7 @@ class EveryWayIntoAHouseOnTheMap(unittest.TestCase):
                 have.add((str(front["room"]), SIDES.index(front["dir"])))
             if str(record.get("footprint_by", "")) == "own cells":
                 continue
+            frame, house_at, house_size = drawn_house(spaces, front_ways, record)
             own = set(map(str, record["claimed"]))
             members = set(map(str, record["members"]))
             faces = {(str(front.get("room", "")), str(front.get("dir", "")))}
@@ -155,18 +175,19 @@ class EveryWayIntoAHouseOnTheMap(unittest.TestCase):
             faces |= {(str(hand.get("room", "")), str(hand.get("side", ""))) for hand in record.get("hand_ways", [])
                       if isinstance(hand, dict) and str(hand.get("display", "")) == "portal"}
             for room, direction in faces:
-                if direction not in SIDES or room not in rooms or frame_of.get(room, "") != world_name(record.get("parent")):
+                if direction not in SIDES or room not in rooms or frame_of.get(room, "") != frame:
                     continue
                 centre = centres.get(room)
                 cell = local.get(room) or (rooms[room].x, rooms[room].y)
                 x, y = (centre[0], centre[1]) if centre is not None else (cell[0], cell[1])
                 normal = NORMALS[direction]
                 across = normal[0] != 0.0
-                rel = (fit["at"][0] - x, fit["at"][1] - y)
+                rel = (house_at[0] - x, house_at[1] - y)
                 out = rel[0] * normal[0] + rel[1] * normal[1]
                 along = rel[1] if across else rel[0]
-                depth, width = (fit["size"][0], fit["size"][1]) if across else (fit["size"][1], fit["size"][0])
-                if out > EPSILON and out - depth * 0.5 < HALF_CELL - EPSILON and abs(along) < width * 0.5 - EPSILON:
+                depth, width = (house_size[0], house_size[1]) if across else (house_size[1], house_size[0])
+                reach = sizes.get(room, (1.0, 1.0))[0 if across else 1] * 0.5
+                if out > EPSILON and -reach - EPSILON < out - depth * 0.5 < HALF_CELL - EPSILON and abs(along) < width * 0.5 - EPSILON:
                     wanted[(room, SIDES.index(direction))] = space
         without = sorted("%s:%s %s" % (room, SIDES[side], space) for (room, side), space in wanted.items() if (room, side) not in have)
         self.assertEqual(without, [], "%d of %d ways into a house standing before them have no front" % (len(without), len(wanted)))
