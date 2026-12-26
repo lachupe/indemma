@@ -63,9 +63,7 @@ class UnlitTest(unittest.TestCase):
     def test_what_was_thrown_away_or_left_to_moss_burns_nothing(self):
         said = (('lamp', 'discarded lanterns', 'and discarded lanterns, which'),
                 ('lamp', 'completely rusted lantern', 'a completely rusted lantern'),
-                ('torch', 'ancient torches, oils evaporated', 'ancient torches hang useless'),
-                ('campfire', 'a small circle of mossy rocks', 'collection of rocks covered by moss'),
-                ('campfire', 'blackened fire circles', 'a dozen blackened fire'))
+                ('torch', 'ancient torches, oils evaporated', 'ancient torches hang useless'))
         for kind, what, quote in said:
             state = item_fields({'what': what, 'e': quote}, kind).get('state')
             self.assertIn(state, self.rules['unlit_states'], what)
@@ -75,11 +73,41 @@ class UnlitTest(unittest.TestCase):
                 ('torch', 'guttering torches'), ('campfire', 'smouldering pile of charred wood and ashes'),
                 ('campfire', 'huge smoking campfire'), ('hearth', 'a makeshift stone hearth with glowing embers'),
                 ('torch', 'iron-shod torch brackets, unlit or neglected'), ('hearth', 'old fireplace with iron bars'),
-                ('barrel', 'cold empty barrels'), ('hearth', 'blackened fire pit'),
-                ('torch', 'rusted iron torch holders'), ('campfire', 'scorched stones'))
+                ('barrel', 'cold empty barrels'), ('torch', 'rusted iron torch holders'))
         for kind, what in said:
             state = item_fields({'what': what}, kind).get('state')
             self.assertNotIn(state, self.rules['unlit_states'], what)
+
+    def state_of(self, kind, what, room=()):
+        return item_fields({'what': what}, kind, room).get('state')
+
+    def test_a_camp_fire_no_words_call_burning_is_cold(self):
+        for kind, what in (('campfire', 'a ring of flat pebbles'), ('campfire', 'a heap of grey twigs'),
+                           ('campfire', 'the usual place for a fire'), ('campfire', 'a pit where one could cook a meal'),
+                           ('hearth', 'a fire pit beside the plinth'), ('hearth', 'a circle of pale bricks')):
+            self.assertEqual(self.state_of(kind, what), 'out', what)
+
+    def test_hearths_and_lights_no_words_speak_of_stay_lit(self):
+        for kind, what in (('hearth', 'a wide brick fireplace'), ('brazier', 'a three-legged brazier'),
+                           ('lamp', 'a green glass lamp'), ('torch', 'a torch beside the plinth')):
+            self.assertNotIn(self.state_of(kind, what), self.rules['unlit_states'], what)
+
+    def test_a_camp_fire_its_own_words_call_burning_is_lit(self):
+        for what in ('a crackling pile of twigs', 'a mound of glowing turf', 'a fire with a kettle hanging over it',
+                     'a warm little fire', 'a fire that newts are cooking on', 'smoke curling from a pit'):
+            self.assertNotIn(self.state_of('campfire', what), self.rules['unlit_states'], what)
+
+    def test_the_room_text_lights_a_camp_fire_named_only_as_a_place(self):
+        for text in ('Flames leap from the pit by the plinth.', 'Three newts sit around the fire.',
+                     'The firelight paints the plinth orange.'):
+            for kind, what in (('campfire', 'a ring of flat pebbles'), ('hearth', 'a fire pit')):
+                self.assertNotIn(self.state_of(kind, what, ['A plinth stands here. ' + text]), self.rules['unlit_states'], text)
+
+    def test_room_text_that_says_no_fire_now_leaves_the_place_cold(self):
+        for text in ('A torch burns beside the fire pit.', 'Travellers could build a fire here to keep warm.',
+                     'This is a good place to cook over a fire.', 'Only the remains of a blazing fire are left.',
+                     'The fire has died out, though the newts remember how it crackled.', 'The plinth is warm and glows.'):
+            self.assertEqual(self.state_of('campfire', 'a ring of flat pebbles', [text]), 'out', text)
 
     def test_an_empty_holder_stays_and_burns_nothing(self):
         self.assertIn('empty', self.rules['unlit_states'])
