@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1548"]
 owner: "unassigned"
 request_id: "ed60b6cccd3e0d87d4e01934f976c6f1"
 requested_at: "2026-12-26T21:48:37Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"scenario": "A room's container stands at the same place on every visit"}
+topic_plan: "self"
+fast_check: "containers_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1967 — crate or checst in a room does not remember its place
