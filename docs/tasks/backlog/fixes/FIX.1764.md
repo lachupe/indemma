@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The torch of 9420 hangs beside the way, not in it"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "rented picture of 9420"
 ---
 
 # FIX.1764 — Torch of room 9420 (At a Checkpoint) hangs into the way through its side since nb2256
