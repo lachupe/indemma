@@ -1004,6 +1004,13 @@ class Playing(unittest.IsolatedAsyncioTestCase):
             eq_text = await client.until("</prompt>")
             self.assertIn("You are using:\r\n&lt;worn on body&gt;       a shining chain mail shirt (flawless)", eq_text)
             self.assertIn("You are using:\r\n<worn on body>       a shining chain mail shirt (flawless)", wire.plain(eq_text))
+        for cmd in ("examine", "exa"):
+            client.send(cmd)
+            ex_text = await client.until("</prompt>")
+            self.assertIn("<room><name>The Inn", ex_text)
+            self.assertIn("Exits:", ex_text)
+        client.send("examine torch")
+        self.assertIn("You see nothing special.", await client.until("</prompt>"))
 
         client.send("info")
         info_text = await client.until("</prompt>")

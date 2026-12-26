@@ -795,10 +795,18 @@ class Session:
         body = "\r\n".join(escape("%-20s %s" % (slot, item)) for slot, item in self.worn) if self.worn else "Nothing."
         self.answer("You are using:\r\n" + body)
 
+    def examine(self, rest):
+        if not rest:
+            self.look()
+            return
+        self.answer("You see nothing special.")
+
 
 COMMANDS = {
     "look": lambda s, rest: s.look(),
     "l": lambda s, rest: s.look(),
+    "examine": lambda s, rest: s.examine(rest),
+    "exa": lambda s, rest: s.examine(rest),
     "inventory": lambda s, rest: s.inventory(),
     "i": lambda s, rest: s.inventory(),
     "equipment": lambda s, rest: s.equipment(),

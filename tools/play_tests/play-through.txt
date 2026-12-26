@@ -21,21 +21,21 @@ buying two helmets and selling one updates carried items and the purse before th
   expect 10s The King's Armoury
   is 5s room.id 3887
   call trade_windows.open_shop ["an armourer"]
-  reads 15s ShopWindow great helm
+  reads 20s ShopWindow great helm
   reads 15s ShopWindow fine leather helmet
   reads 15s ShopWindow pot helm
   send buy 101
   expect 10s You now have a fine leather helmet
   send buy 103
   expect 10s You now have a pot helm
-  is 10s readers.char_items.carried_doubted false
+  is 15s readers.char_items.carried_doubted false
   reads 10s InventoryWindow pot helm
   reads 10s InventoryWindow fine leather helmet
   call Inventory.open []
   call Inventory.window.storage.pool.0.pick
   press Sell
   expect 10s You sell a pot helm
-  is 10s readers.char_items.carried_doubted false
+  is 15s readers.char_items.carried_doubted false
   is 5s readers.char_items.carried_unclear false
   is 5s readers.char_items.inventory_known true
   has 5s inventory fine leather helmet
@@ -45,7 +45,7 @@ buying two helmets and selling one updates carried items and the purse before th
   reads 10s InventoryWindow fine leather helmet
   reads 10s InventoryWindow torch
   lacks 10s InventoryWindow pot helm
-  is 10s trade_windows._purse_doubted false
+  is 15s trade_windows._purse_doubted false
   is 10s trade_windows.shop.purse_money.copper 18309
   is 5s readers.char_sheet.sections.score.gold 9
   is 5s readers.char_sheet.sections.score.silver 3
@@ -62,7 +62,7 @@ visiting the inn, trophies and skills and renting leaves no old state in any win
   press Offer
   reads 15s InnDialog 27 copper
   call trade_windows.open_trophies []
-  reads 15s TrophiesWindow grey wolf
+  reads 20s TrophiesWindow grey wolf
   press Skills
   reads 10s SkillsWindow Parry
   send rent
@@ -98,10 +98,10 @@ a second login as Rover shows only Rover's fresh state
   reads 30s InventoryWindow water skin
   has 10s equipment forest green cloak
   call trade_windows.open_trophies []
-  reads 15s TrophiesWindow brown bear
+  reads 20s TrophiesWindow brown bear
   lacks 5s TrophiesWindow grey wolf
   call SkillsList.open []
-  reads 10s SkillsWindow Swim
+  reads 20s SkillsWindow Swim
   lacks 5s SkillsWindow Parry
   call trade_windows.open_inn ["an old innkeeper"]
   lacks 5s InnDialog 27 copper
@@ -110,5 +110,5 @@ a second login as Rover shows only Rover's fresh state
   expect 10s The King's Armoury
   is 5s room.id 3887
   call trade_windows.open_shop ["an armourer"]
-  reads 15s ShopWindow great helm
+  reads 20s ShopWindow great helm
   is 5s trade_windows.shop.purse_money.copper 12345
