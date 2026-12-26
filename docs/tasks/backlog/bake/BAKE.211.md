@@ -16,7 +16,7 @@ worktree: "mume3d-perf211-1226"
 stage_note: "User 2026-12-26 \u201cOh boy, go on\u201d on implementing BAKE.211 and BAKE.212 concurrently then BAKE.213. Focused Arch tests then package verification."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf211-1226", "branch": "perf/211-1226", "started": "2026-12-26T09:43:38Z"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-review: {"reviewer": "reviewland", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "de424ffb129e", "verdict": "land", "check": ["test_constraint_pieces.py", "test_planes_tiles.py", "test_planes_keep.py", "test_planes_tile_keys.py"], "measured": "193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.", "remaining": "Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review211.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+review: {"reviewer": "reviewland", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "3c1ff469adc0", "verdict": "land", "check": ["test_constraint_pieces.py", "test_planes_tiles.py", "test_planes_keep.py", "test_planes_tile_keys.py"], "measured": "193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.", "remaining": "Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.", "source": "<storage>/topics/performance-laptop-1226/build/review211.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # BAKE.211 — Prepare only the surface constraints the planes windows consume in step 5
@@ -86,6 +86,19 @@ At de424ffb12, Arch input af0d8d0028b4e3a7 and 20,956 planes (91fc995374e654e1).
 - model: gpt-6.3-astra
 - day: 2026-12-26
 - sha: de424ffb129e
+- verdict: land
+- check: test_constraint_pieces.py, test_planes_tiles.py, test_planes_keep.py, test_planes_tile_keys.py
+- measured: 193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.
+- remaining: Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.
+- source: <storage>/topics/performance-laptop-1226/build/review211.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Independent review 2026-12-26 · 3c1ff469adc0 · reviewland
+
+- reviewer: reviewland
+- model: gpt-6.3-astra
+- day: 2026-12-26
+- sha: 3c1ff469adc0
 - verdict: land
 - check: test_constraint_pieces.py, test_planes_tiles.py, test_planes_keep.py, test_planes_tile_keys.py
 - measured: 193 window builds CPU 80.951 to 45.627 s cold and 27.391 s preloaded. Mean serialized 5.35 to 2.07 MB. All 193 replay outcomes equal.
