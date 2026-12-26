@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no bank stands before a kit wall and no bridge end goes through one, counted over the map"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "picture of 116587 west"
 ---
 
 # FIX.1937 — Moria 116587 west: the lava room's own bank stands as a dark panel before the wall, and the end of the bridge sticks through it
