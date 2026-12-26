@@ -78,7 +78,7 @@ func off_a_deck(row: Dictionary) -> void:
 		check(float(row["top_over_floor"]) >= WAY_TALL - 0.1, "%s: it rises %s over the deck, too low for a way in" % [what, row["top_over_floor"]])
 
 const FLUSH: float = 0.25
-const BARK_ABOVE: float = 0.6
+const BARK_ABOVE: float = 1.0
 
 func deck_doorway_rule(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var trunk: String = "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
@@ -145,8 +145,8 @@ func furthest_before_bark(icon: PortalIcon, door: Array) -> float:
 		for vertex: Vector3 in part.mesh.get_faces():
 			var at: Vector3 = part.transform * vertex
 			var nearest: float = INF
-			for step: int in range(4):
-				var from := Vector3(at.x, at.y + step * BARK_ABOVE / 3.0 / scale, start)
+			for step: int in range(11):
+				var from := Vector3(at.x, at.y + step * BARK_ABOVE / 10.0 / scale, start)
 				var z: float = INF
 				for entry: Array in shapes:
 					var xform: Transform3D = entry[1]
