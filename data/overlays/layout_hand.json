@@ -1317,6 +1317,7 @@
 			"local": {"at": [492.0, -86.0, 0.0], "evidence": "MAPEDIT.1039: Underground Cave 104828 (the garden's D) in the caves' instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:underground-cave", "was": [492.0, -86.0, 0.0]}
 		},
 		"mume:10478732": {
+			"wall_kit": "finish_red_plaster",
 			"sky": "underground"
 		},
 		"mume:10487866": {
@@ -1707,6 +1708,7 @@
 			"position": {"at": [427.0, -52.0, 0.0], "evidence": "TRIAL 2026-10-08 (MAPEDIT.19; the user: \"Move the climb one north\"): 7647 Climbing one row north of MMapper's cell, so that a free row lies between the climb and the river and the land carries the slope", "origin": "hand"}
 		},
 		"mume:11014008": {
+			"wall_kit": "finish_red_plaster",
 			"sky": "underground"
 		},
 		"mume:11017398": {
@@ -6081,6 +6083,9 @@
 		"mume:16211967": {
 			"position": {"at": [376.0, -146.0, 0.0], "evidence": "MAPEDIT.139/140 (the user, 2026-10-26): A Trail at the Slope directly north of 15236 (its south exit); \"The trail is winding up along the steep side of Caradhras ... West of you, the rock wall goes down\". The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [375.0, -143.0, 0.0]}
 		},
+		"mume:16218803": {
+			"wall_kit": "finish_red_plaster"
+		},
 		"mume:16221789": {
 			"position": {"at": [55.0, -43.0, 0.0], "evidence": "MAPEDIT.899 (the user, 2026-11-16, at Bend in the Worn Trail 195: \"it probably makes sense to include the western and 1 more west rooms into the world. They fit and the door west will then look a bit better. May be\"): the Hidden Path 777, behind the hidden door west of Bend in the Worn Trail 195, stands in the world in the free cell west of it (55,-43), where the hidden-path instance's door stood. Undo: drop this line (the user, 2026-11-16 (MAPEDIT.899 at Bend in the Worn Trail)) (tools/place_by_hand.py, hand-20261116-hidden-path-door)", "origin": "hand", "was": [58.0, -33.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.899 (the user, 2026-11-16, at Bend in the Worn Trail 195; the size its position's evidence gives (tools/place_by_hand.py, hand-20261116-hidden-path-door)", "origin": "hand"}
@@ -7854,6 +7859,9 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
+		"mume:3525512": {
+			"door_leaves": {"south": "burnished black metal"}
+		},
 		"mume:3527910": {
 			"boundaries": {"north": "none"},
 			"position": {"at": [386.0, -77.166667, 0.0], "evidence": "High Moors 7487 south of Rivendell's miniature cell (386,-76): 386, -77, 1x1 -> 386, -77.167, 1x0.667, the north edge a third of a cell south, the south edge kept, so the valley takes a third of a room on this side; it keeps touching 7492 (south) and 7488 (east). The user, 2026-12-25: \"I'd prefer to extend north and south at the same time and at best 1/3 of the room size\". Undo: drop this line. (the user, 2026-12-25, asked: \"One square is one full room size? I'd prefer to extend north and south at the same time and at best 1/3 of the room size\") (tools/place_by_hand.py, rivendell-soft-valley)", "origin": "hand", "was": [386.0, -77.0, 0.0]},
@@ -8012,6 +8020,9 @@
 		"mume:3689001": {
 			"position": {"at": [400.0, -58.0, 0.0], "evidence": "Edge of the Cliff (7611) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -58.0, 0.0]}
 		},
+		"mume:3691442": {
+			"door_leaves": {"east": "reddoor"}
+		},
 		"mume:3695638": {
 			"wall_kit": "fornost_house",
 			"local": {"at": [219.25, -6.25, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Alchemist's Workroom (95679) south of the Writing Room in the south-east quarter: the cell south (219,-7) is the Traveller's Shop's. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -3.0, 0.0]},
@@ -8127,6 +8138,9 @@
 		},
 		"mume:3810785": {
 			"sky": "open"
+		},
+		"mume:3814097": {
+			"wall_kit": "numenorean"
 		},
 		"mume:3819258": {
 			"local": {"at": [606.0, -55.0, -3.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Dark Tunnel at a Gate (112195), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor, and two cells south so that the stair stands north of the Nether Route. today x 614.5 y -55.5 1x1 storey -2 floor 0; after x 605.5 y -55.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [615.0, -55.0, -2.0]},
@@ -8566,6 +8580,9 @@
 			"elevation": 1.15,
 			"local": {"at": [107.625, -206.375, -6.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-STAIRS (worker \"ledger\", 2026-10-09, from U021, U026 and C028; not the reader's own move, undo with --skip-derived=D-STAIRS): the fix says \"its west way, which slopes down gently, follows\"; laid as: in its cell, the floor a quarter storey under the passage east of it, down to the mine's level at the fourth room west (3196564, which stays) [from (107.625, -206.375) at -27.6 to (107.625, -206.375) at -26.4, units over the main floor; Pandora's line: pandora:mume2015:4366]", "origin": "reading", "space": "space:moria", "was": [107.625, -206.375, -6.0]},
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:4390595": {
+			"wall_kit": "finish_red_plaster"
 		},
 		"mume:4398192": {
 			"wall_kit": "havens_wall"
@@ -9877,6 +9894,9 @@
 		"mume:6048774": {
 			"local": {"at": [216.0, -191.0, -1.0], "evidence": "MAPEDIT.432: Chapman's Lane below the small bridge (11526), on the ledge Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [221.0, -199.0, 0.0]}
 		},
+		"mume:6049569": {
+			"door_leaves": {"west": "green wood", "south": "black wood"}
+		},
 		"mume:6058349": {
 			"elevation": -1.6,
 			"local": {"at": [450.0, -36.0, 0.0], "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Dark Moist Cave (8613), level with the dried-up stream it opens off through its door. today x 449.5 y -36.5 1x1 storey 0 floor 0; after x 449.5 y -36.5 1x1 storey 0 floor -1.6 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, zaugurz-outpost)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [449.0, -37.0, -1.0]},
@@ -10851,6 +10871,7 @@
 			"sky": "open"
 		},
 		"mume:730180": {
+			"wall_kit": "finish_red_plaster",
 			"sky": "underground"
 		},
 		"mume:730462": {

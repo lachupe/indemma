@@ -54,6 +54,7 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"finish_yellow_plaster": Vector3(4.2, 4.15, 1.28),
 	"finish_green_plaster": Vector3(4.2, 4.15, 1.28),
 	"finish_green_plaster_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_red_plaster": Vector3(4.2, 4.15, 1.28),
 	"finish_blue_board": Vector3(4.2, 4.15, 1.28),
 	"finish_yellow_board": Vector3(4.2, 4.15, 1.28),
 	"finish_green_board": Vector3(4.2, 4.15, 1.28),

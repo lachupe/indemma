@@ -203,11 +203,13 @@ def painted(tone: Tone, window=False, skin=boards) -> Kind:
 
 BLUE, PALE_YELLOW, PALE_BLUE = (0.16, 0.29, 0.46), (0.78, 0.7, 0.46), (0.46, 0.57, 0.62)
 BRIGHT_YELLOW, BRIGHT_GREEN, OCHRE, DARK_OCHRE = (0.74, 0.56, 0.18), (0.24, 0.4, 0.18), (0.62, 0.4, 0.16), (0.42, 0.26, 0.11)
+DAUBED = (0.33, 0.05, 0.04)
 NATURAL = even(SHADOW, PLANK)
 KINDS = {
     "blue-plaster": Kind("town_paint", even(BLUE), bare, posts=True),
     "yellow-plaster": Kind("town_paint", even(PALE_YELLOW), bare, posts=True),
     "green-plaster": Kind("town_paint", ((MAN, GREEN, PAINT), (B.HIGH, WHITE, PAINT)), bare, posts=True, rail=MAN - 0.08),
+    "red-plaster": Kind("town_paint", even(DAUBED), bare),
     "blue-board": painted(PALE_BLUE, window=True),
     "yellow-board": painted(BRIGHT_YELLOW, window=True),
     "green-board": painted(BRIGHT_GREEN),
@@ -286,7 +288,7 @@ PARTS = {"wall": wall, "wall-half": half_wall, "wall-window": window, "corner": 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Models the painted, hung and working walls of single houses in Bree and Fornost (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the painted, hung and working walls of single houses in Bree, Fornost and Tharbad (docs/current/house-parts.md)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
