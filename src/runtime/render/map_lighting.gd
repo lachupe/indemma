@@ -418,11 +418,8 @@ func keep_outside_light() -> void:
 
 static func ways_on(catalogue: MapCatalogue, id: String) -> Array[String]:
 	var out: Array[String] = []
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	for direction: String in _WAYS:
-		if policy != null and policy.way_unknown(catalogue, id, direction):
-			continue
-		for other: String in catalogue.room_table.leads(id, direction):
+		for other: String in catalogue.known_targets(id, direction):
 			if other != id and catalogue.room_table.has(other):
 				out.append(other)
 	return out

@@ -14548,7 +14548,8 @@
     "src/runtime/world/local_spaces.gd",
     "src/runtime/world/exit_lines.gd",
     "bake/paint/secret_walks.py",
-    "src/runtime/world/land_place.gd"
+    "src/runtime/world/land_place.gd",
+    "src/runtime/render/map_lighting.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -14585,7 +14586,8 @@
    ],
    "guards": [
     "tests/secret_owner_smoke.gd",
-    "tests/discovery_smoke.gd"
+    "tests/discovery_smoke.gd",
+    "tests/lighting_smoke.gd"
    ],
    "drawn_check": "tests/way_object_smoke.gd (a secret way's cover stands while it is unknown and is gone once found, the leaf in its place)",
    "ticket": "hunt/leaves, hunt/ways 2026-12-09 (the user's class \"secrets system misbehaving?\"; ADR 0297 on hunt/frames)",
@@ -14818,24 +14820,6 @@
    "drawn_check": "tests/joined_walls_smoke.gd (sides of four lengths with and without a way; every kit's pier and plain wall)",
    "ticket": "FEAT.692",
    "state": "settled"
-  },
-  {
-   "id": "light.ways_known",
-   "sees": "which neighbours may light a room: the open sky and the cave mouth beyond a way are read only through a way the player knows; a hidden way not yet found lights the room as if it were not there, and finding it lights the room at once",
-   "stage": "6 game",
-   "owner": "src/runtime/render/map_lighting.gd:ways_on",
-   "record": "the room table's exits, less those DiscoveryPolicy.way_unknown() names",
-   "readers": [
-    "src/runtime/render/map_lighting.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/lighting_smoke.gd"
-   ],
-   "drawn_check": "tests/lighting_smoke.gd (a room beyond a way not found, before and after finding it)",
-   "ticket": "FIX.1898",
-   "state": "open"
   },
   {
    "id": "side.inside_rooms",
