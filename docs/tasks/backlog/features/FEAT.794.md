@@ -67,3 +67,7 @@ User: “I am not sure at all anymore. I need a comparison, like you did. Have y
 ## Laptop measurement and middle studies
 
 Actual ThinkPad test, user authorized via laptop session eaaf76e15ae0. AC balanced Intel ARL Forward+ no shadows 1120x700. Static 36-tree stand ABBA, 60 frames/block. <storage>/trees794/t14/timings.json GPU medians apple 6.606→7.271 ms, first oak_mid 3.333→4.064 ms. Full oak adjacent deltas +1.009/+0.950 ms, clocks drifted, ignore pooled. One extra batched draw. No full-game FPS inference. Revised apple_mid 1682 triangles and oak_mid2 1981 triangles reuse near sprays, six offline silhouette checks 95–98% apple, mean 91.46% oak. Those new mids have no in-engine test. Laptop unchanged in production.
+
+## Replacement scope, user decision 26 Dec
+
+User: “I want your trees for sure. Not so sure about he laptop, but we should try?” Then “Not 7, everything your improve, we very likely want to replace the old”. Supersedes trial-only constraint. Prepare improved variants throughout, not limited to seven or the Shire. Preserve source GLBs. Full and Balanced adoption after verification, Laptop separate trial while keeping defaults. Include undergrowth candidates where verified better.
