@@ -18,8 +18,8 @@ from tools.plant_levels import Model
 
 ROOT = Path(__file__).resolve().parents[1]
 MEMOIR, MARQUEE, MAYOR = "mume:13708690", "mume:8414000", "mume:2290925"
-SHED, POST = "mume:12865757", "mume:12427992"
-DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east")}
+SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
+DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west")}
 CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
 
 
@@ -87,11 +87,12 @@ class TownRoomParts(unittest.TestCase):
             for line in self.rooms[room]["hand"]:
                 spots = self.placed(room, line)
                 west = CITY_WALL + 0.1 if room in (SHED, POST) else half[0] + 0.05
-                self.assertTrue(np.all((spots[:, 0] >= -west) & (spots[:, 0] <= half[0] + 0.05) & (np.abs(spots[:, 1]) <= half[1] + 0.05)), line["pieces"])
+                north = CITY_WALL + 0.1 if room == RUBBISH else half[1] + 0.05
+                self.assertTrue(np.all((spots[:, 0] >= -west) & (spots[:, 0] <= half[0] + 0.05) & (spots[:, 1] >= -half[1] - 0.05) & (spots[:, 1] <= north)), line["pieces"])
                 low, high = spots[:, :2].min(axis=0), spots[:, :2].max(axis=0)
                 self.assertTrue(np.any(low > 0.6) or np.any(high < -0.6), (line["pieces"], "the player's spot"))
                 for door in doors:
-                    across, out = {"north": (0, 1), "south": (0, -1), "east": (1, 1)}[door]
+                    across, out = {"north": (0, 1), "south": (0, -1), "east": (1, 1), "west": (1, -1)}[door]
                     lane = (np.abs(spots[:, across]) < 1.5) & (spots[:, 1 - across] * out > 1.0)
                     self.assertFalse(lane.any(), (line["pieces"], door))
 
@@ -102,6 +103,18 @@ class TownRoomParts(unittest.TestCase):
                 depth = half - np.abs(spots[:, :2])
                 self.assertLess(depth.min(axis=0).max(), 0.02, piece)
                 np.testing.assert_allclose(depth.max(axis=0), [reach, reach], atol=0.06, err_msg=piece)
+
+    def test_the_curve_leaves_the_murals_whole(self):
+        layout = read("data/props/mural_layout.json")["numbers"]
+        panels = read("data/render/model_stand_ins.json")
+        panels = panels.get("models", panels)
+        pictures = [each["picture"] for each in read("data/props/murals.json")["walls"][MEMOIR]["pieces"] if each["cover"] == "large"]
+        self.assertTrue(pictures)
+        for picture in pictures:
+            wide, high = panels[f"res://assets/murals/{picture}.tscn"][2][:2]
+            for spots in self.lines(MEMOIR, "town_marble_curve"):
+                tall = np.ptp(spots[:, 2]) * (layout["centre_head_share"] - layout["foot_share"])
+                self.assertGreater(spots[:, 1].min(), tall * wide / high / 2, picture)
 
     def test_furniture_stands_before_the_canvas_and_apart(self):
         half = self.inside(MARQUEE)
@@ -137,6 +150,13 @@ class TownRoomParts(unittest.TestCase):
             self.assertAlmostEqual(line["height"], self.pieces[line["pieces"][0]]["height"], places=3)
         self.assertEqual(self.rooms[SHED]["hand"][0]["facing"], 90.0)
         self.assertEqual(self.rooms[POST]["hand"][0]["facing"], 180.0)
+
+    def test_the_rubbish_lies_against_the_city_wall(self):
+        lines = self.rooms[RUBBISH]["hand"]
+        self.assertGreater(len(lines), 1)
+        for line in lines:
+            back = self.placed(RUBBISH, line)[:, 1].max() - CITY_WALL
+            self.assertTrue(-0.12 <= back <= 0.1, back)
 
 
 if __name__ == "__main__":
