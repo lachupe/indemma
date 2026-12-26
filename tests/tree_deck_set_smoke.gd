@@ -44,9 +44,11 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var foot := whole.transform * whole.mesh.get_aabb()
 	check(Vector2(tree.position.x, tree.position.z).length() >= trunk + StandClear.BODY * 2.0, "its trunk leaves the middle of the deck to the figure (%s)" % area)
 	check(foot.position.y + float(row["crown"]) * size >= RoomTrees.HEAD_ROOM - 0.01, "its lowest leaves hang over the figure's head (%s)" % area)
-	check(whole.mesh.get_aabb().size.x * size >= Grid.SIZE - 0.01, "its crown is as wide as the room (%s)" % area)
-	check(foot.position.y <= -Grid.LEVEL_HEIGHT or tree.has_node(^"Below"), "it stands on the ground under the deck (%s)" % area)
-	check_eq(tree.get_child_count() - (1 if tree.has_node(^"Below") else 0), 1, "one tree and no boughs of their own round the deck (%s)" % area)
+	var wide := whole.mesh.get_aabb().size * size
+	check(minf(wide.x, wide.z) >= Grid.SIZE - 0.01, "its crown is as wide as the room both ways (%s)" % area)
+	var core := (tree.get_node(^"Core") as MeshInstance3D).mesh.get_aabb()
+	check(core.position.y <= -Grid.LEVEL_HEIGHT and core.end.y >= RoomTrees.HEAD_ROOM, "its wood goes from the ground under the deck up to the leaves, so the trunk is never hollow (%s)" % area)
+	check_eq(tree.get_child_count(), 2, "one tree and no boughs of their own round the deck (%s)" % area)
 	var said: Array = row["trunk"]
 	var box := whole.mesh.get_aabb()
 	var middle := whole.transform * Vector3(box.get_center().x + float(said[0]), box.position.y, box.get_center().z + float(said[1]))
@@ -59,7 +61,11 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	check_eq(RoomTrees.trunk_taken(view).size(), 1, "props keep clear of the trunk (%s)" % area)
 
 func check_words() -> void:
-	var read := func(item: Dictionary) -> Dictionary: return {"state": item["state"]}
+	var read := func(item: Dictionary) -> Dictionary: return {"state": item["state"], "place": item.get("place", "")}
 	check(RoomTrees.is_the_tree({"prop": "tree", "origin": "text", "state": ""}, read), "a tree the room's words name is the one it is up in")
+	check(RoomTrees.is_the_tree({"prop": "tree", "origin": "seeded"}, read), "a tree sown on the boards is dropped too")
+	check(not RoomTrees.is_the_tree({"prop": "tree", "origin": "text", "state": TreeWords.LYING}, read), "a fallen one is not it")
 	check(not RoomTrees.is_the_tree({"prop": "tree", "origin": "hand", "state": ""}, read), "a tree a hand stood stays")
 	check(not RoomTrees.is_the_tree({"prop": "bench", "origin": "text", "state": ""}, read), "and so does all else")
+	check(RoomTrees.is_climbed({"prop": "tree", "origin": "text", "state": "", "place": TreeWords.MIDDLE}, read), "the tree in the middle of the room below is the one climbed, drawn once with the deck")
+	check(not RoomTrees.is_climbed({"prop": "tree", "origin": "text", "state": "", "place": TreeWords.ROWS}, read), "the trees along its sides stay")

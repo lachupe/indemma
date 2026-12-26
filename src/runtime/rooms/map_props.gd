@@ -43,6 +43,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	items = PropFates.lose(items, fates, "its words name no tree", NamedTrees.names_none.bind(stand.read))
 	if not RoomTrees.trunk_taken(room).is_empty():
 		items = PropFates.lose(items, fates, "the tree the room is up in is drawn whole", RoomTrees.is_the_tree.bind(stand.read))
+	elif RoomTrees.under_a_deck(room, catalogue):
+		items = PropFates.lose(items, fates, "the tree the room above is up in is drawn with it", RoomTrees.is_climbed.bind(stand.read))
 	items = PropAmounts.expand(NamedTrees.told(items, stand.read, stand.wooded), key, PropAmounts.cells_of(room, catalogue))
 	room.set_meta(PropFates.ASKED, PropFates.asked_of(exact, items, art_dropped))
 	items = ZoneDressing.kept(catalogue, room.id, items, fates)

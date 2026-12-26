@@ -251,6 +251,6 @@ static func solid_of(shape: GeometryInstance3D, box: AABB) -> AABB:
 	var holder := shape.get_parent() as Node3D
 	if holder == null or not holder.has_meta(TRUNK):
 		return box
-	var reach: float = box.size.y * TRUNK_SHARE
+	var reach: float = minf(box.size.y * TRUNK_SHARE, float(holder.get_meta(TRUNK)))
 	var foot: float = maxf(box.position.y, holder.global_position.y)
 	return AABB(Vector3(holder.global_position.x - reach, foot, holder.global_position.z - reach), Vector3(reach * 2.0, box.end.y - foot, reach * 2.0))

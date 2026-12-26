@@ -4,7 +4,8 @@ extends RefCounted
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
 const DECK_TREE: JSON = preload("res://data/props/deck_tree.json")
 const HEAD_ROOM: float = 3.2
-const TALLEST: float = 1.9
+const CORE: float = 0.85
+const CORE_TIP: float = 0.4
 const BESIDE: float = 1.1
 const WALK_GAP: float = StandClear.BODY + 0.15
 const STAIR_GAP: float = 0.3
@@ -29,9 +30,9 @@ static func tree_foot(view: MapRoomView, catalogue: MapCatalogue, grounds: Array
 static func raised_by(grounds: Array[float]) -> bool:
 	return grounds.any(func(ground: float) -> bool: return not is_nan(ground))
 
-static func tree_size(row: Dictionary, mesh: Mesh, foot: float) -> float:
-	var roofs: float = Grid.SIZE / mesh.get_aabb().size.x
-	return clampf((HEAD_ROOM - foot) / float(row["crown"]), roofs, maxf(roofs, TALLEST))
+static func tree_size(mesh: Mesh) -> float:
+	var box := mesh.get_aabb().size
+	return Grid.SIZE / minf(box.x, box.z)
 
 static func trunk_spot(view: MapRoomView, radius: float) -> Vector3:
 	for turn: float in TRUNK_TURNS:
@@ -43,8 +44,6 @@ static func trunk_spot(view: MapRoomView, radius: float) -> Vector3:
 
 static func aloft_at(catalogue: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
 	return catalogue.layout.rooms_at(frame, cell).any(func(room: String) -> bool: return BakedRooms.flag(catalogue, room, "aloft"))
-
-const TREE_BARK := Color(0.42, 0.33, 0.24)
 
 static func mark_tree_steps(steps: Array[Dictionary], catalogue: MapCatalogue, aloft: bool) -> void:
 	for step: Dictionary in steps:
@@ -61,7 +60,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		push_warning("RoomTrees: the tree %s of room %s is not loaded" % [row["model"], view.id])
 		return
 	var foot := tree_foot(view, catalogue, side_grounds(view))
-	var size := tree_size(row, mesh, foot)
+	var size := tree_size(mesh)
 	var said: Array = row["trunk"]
 	var radius: float = float(said[2]) * size
 	var at := trunk_spot(view, radius)
@@ -87,16 +86,19 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		model.set_surface_override_material(surface, TreeStand.crown_material(model_shade(mesh, surface, tint, view.kit_saturation), "above", mesh, surface))
 	model.set_meta("decorative", true)
 	tree.add_child(model)
+	var core: float = radius * CORE
+	var wood := SurfaceTool.new()
+	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if stands > foot:
-		var wood := SurfaceTool.new()
-		wood.begin(Mesh.PRIMITIVE_TRIANGLES)
-		TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * (stands + 1.0), radius * 1.2, radius)
-		var below := MeshInstance3D.new()
-		below.name = "Below"
-		below.mesh = GpuReadback.made(wood)
-		below.material_override = Palette.shade(null, view.kit_tint * TREE_BARK, view.kit_saturation, 0.0, Palette.DETAIL_NONE)
-		below.set_meta("decorative", true)
-		tree.add_child(below)
+		TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * stands, radius * 1.2, core)
+	TerrainDressing.limb(wood, Vector3.UP * stands, Vector3.UP * HEAD_ROOM, core, core)
+	TerrainDressing.limb(wood, Vector3.UP * HEAD_ROOM, Vector3.UP * (HEAD_ROOM + CORE_TIP), core, 0.05)
+	var inner := MeshInstance3D.new()
+	inner.name = "Core"
+	inner.mesh = GpuReadback.made(wood)
+	inner.material_override = Palette.foliage(Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE))
+	inner.set_meta("decorative", true)
+	tree.add_child(inner)
 
 static func trunk_taken(view: MapRoomView) -> Array[Vector3]:
 	var tree := view.get_node_or_null(TREE_NODE) as Node3D
@@ -105,7 +107,15 @@ static func trunk_taken(view: MapRoomView) -> Array[Vector3]:
 	return [Vector3(tree.position.x, tree.position.z, float(tree.get_meta(TreeStand.TRUNK)))]
 
 static func is_the_tree(item: Dictionary, read: Callable) -> bool:
-	return TreeWords.is_one(item) and item["origin"] != "hand" and str((read.call(item) as Dictionary)["state"]) != TreeWords.LYING
+	if PropNames.kind_of(str(item["prop"])) != TreeWords.KIND or item["origin"] == "hand":
+		return false
+	return not TreeWords.is_one(item) or str((read.call(item) as Dictionary)["state"]) != TreeWords.LYING
+
+static func is_climbed(item: Dictionary, read: Callable) -> bool:
+	return is_the_tree(item, read) and NamedTrees.leads(item, read)
+
+static func under_a_deck(view: MapRoomView, catalogue: MapCatalogue) -> bool:
+	return aloft_at(catalogue, catalogue.layout.frame_of(view.id), view.cell() + Vector3i(0, 0, 1))
 
 static func side_grounds(view: MapRoomView) -> Array[float]:
 	var grounds: Array[float] = [NAN, NAN, NAN, NAN]

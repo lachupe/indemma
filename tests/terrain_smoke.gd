@@ -1108,9 +1108,7 @@ func check_tree_drawn(view: MapRoomView, drop: float, label: String) -> void:
 		return
 	var whole := tree.get_node(^"Whole") as MeshInstance3D
 	var box: AABB = tree.transform * (whole.transform * whole.mesh.get_aabb())
-	var foot: float = box.position.y
-	if tree.has_node(^"Below"):
-		foot = minf(foot, (tree.get_node(^"Below") as MeshInstance3D).mesh.get_aabb().position.y)
+	var foot: float = minf(box.position.y, (tree.get_node(^"Core") as MeshInstance3D).mesh.get_aabb().position.y)
 	check(foot <= -drop - 0.2 and box.end.y >= MapRoomView.TREE_CROWN,
 		"%s: it reaches from the ground %.1f under the deck into its crown: %.1f to %.1f" % [label, drop, foot, box.end.y])
 	check(not view.vertical_exits.is_empty() and not RoomExits.in_stairwell(view, tree.position, float(tree.get_meta(TreeStand.TRUNK))),

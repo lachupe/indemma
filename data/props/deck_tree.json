@@ -2,9 +2,9 @@
 	"_comment": [
 		"The one tree a room up a tree stands in, seen from the room (MAPEDIT.1536; the user, 2026-12-26: \"I mean the main branch or main piece of the tree in the middle of the room, that one stays and may be bigger fuller and be the ceiling fir the room, if needed - tree goes futher up and covers the sky etc\").",
 		"RoomTrees.build_tree() stands it on the ground under the deck, its trunk through the boards beside the room's middle and its crown over the room.",
-		"`model`: a piece of data/props/imported_pieces.json. `trunk`: the middle of its trunk (east, south) and its radius where a deck meets it; `crown`: how high its lowest leaves hang over its foot. All in units at the installed size, measured on the model from the middle of its box.",
+		"`model`: a piece of data/props/imported_pieces.json. `trunk`: the middle of its trunk (east, south) and its radius under the crown; `crown`: how high its lowest leaves hang over its foot. All in units at the installed size, measured on the model from the middle of its box. `bark`: the colour of its trunk, for the wood under the deck and inside the trunk.",
 		"`kept`: the tree of the areas aloft_tree.json keeps (`kept_areas`)."
 	],
-	"tree": {"model": "m1121_mirkwood_oak", "trunk": [-1.4, 0.8, 1.6], "crown": 6.8},
-	"kept": {"model": "trees_1119_mallorn", "trunk": [0.6, -0.65, 1.4], "crown": 15.0}
+	"tree": {"model": "trees_1119_broad_oak", "trunk": [-0.15, 0.05, 0.8], "crown": 3.4, "bark": "615c3f"},
+	"kept": {"model": "trees_1119_mallorn", "trunk": [0.6, -0.65, 1.4], "crown": 15.0, "bark": "afb1ae"}
 }
