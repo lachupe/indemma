@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a painted shut door at a hidden way only on a house without any other door, counted over the map"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures after the bake"
 ---
 
 # FIX.1915 — Three houses with an open door also show a painted shut door at their hidden way (2477 west, 2479 west, 3175 west)
