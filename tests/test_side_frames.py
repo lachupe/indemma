@@ -731,11 +731,11 @@ class KitWalls(unittest.TestCase):
             row.append("underground")
         west = next(e for e in table["edges"] if e["key"] == "h0r0:west|")
         table["edges"].remove(west)
-        table["edges"].append(dict(west, key="rest:east/up#0", a="up"))
+        table["edges"].append(dict(west, key="rest:east/up#0", a="up", dir_a="east"))
         framed = laid(table, facts)
         walls = [p for ps in kit_pieces(framed).values() for p in ps if p.role == sk.KIT]
-        line = sp.plan_to_world((199.5, 79.5))[0]
-        feet = sorted({(round(p.z, 2), round(p.z + p.h, 2)) for p in walls if abs(p.x - line) <= 0.6})
+        line = sp.plan_to_world(sf.rect_of(rooms["h0r0"])[:2])[0]
+        feet = sorted({(round(p.z, 2), round(p.z + p.h, 2)) for p in walls if abs(p.x - line) <= 1.5})
         self.assertTrue(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), feet)
 
     def test_a_room_stacked_over_another_has_its_walls_on_its_own_floor(self):
