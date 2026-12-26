@@ -25,9 +25,13 @@ COUNTED = "draw=0 draw_long=0 draw_ms=0 surface=0 surface_long=0 surface_ms=0 ca
 
 def run_text(label: str, stay: list[float], warm: str = COUNTED) -> str:
     lines = ["STAMP %s start temp_c=50 cpu_mhz=2000 ac=on load=1.0" % label]
+    legs = [{"name": "leg%d" % index, "start": "1"} for index in range(len(stay))]
+    lines.append("TOUR_PLAN " + json.dumps({"legs": legs, "stay_s": 12}))
     for index, value in enumerate(stay):
-        lines.append("TOUR %s leg=leg%d start=1 rooms=20 walk_fps=30 stay_median=%.1f gpu_ms=10 owners=draw:100" % (label, index, value))
-    lines.append("TOUR %s leg=total start=- rooms=100 walk_fps=30 stay_median=%.1f gpu_ms=10 owners=draw:500" % (label, sum(stay) / len(stay)))
+        lines.append("TOUR %s leg=leg%d requested=1 start=1 local=local:1 server=mume:2 rooms=20 walk_fps=30 walk_frames=60 walk_s=2 "
+                     "settle_frames=30 stay_s=12.1 stay_frames=250 stay_filling=120 stay_median=%.1f gpu_ms=10 owners=draw:100" % (label, index, value))
+    lines.append("TOUR %s leg=total start=- rooms=100 walk_fps=30 walk_frames=%d walk_s=%d stay_median=%.1f gpu_ms=10 owners=draw:500"
+                 % (label, 60 * len(stay), 2 * len(stay), sum(stay) / len(stay)))
     lines.append("STAMP %s end temp_c=60 cpu_mhz=2000 ac=on load=1.0" % label)
     if warm:
         lines.append("TOUR_WARM %s %s" % (label, warm))
@@ -125,6 +129,11 @@ class PerfTourProof(unittest.TestCase):
         code, _, err = self.prove("", asked=("p_kizdin", "p_lava", "p_bridge", "p_mine"))
         self.assertEqual(code, 1)
         self.assertIn("2 of 4 proof legs finished; missing: p_bridge, p_mine", err)
+
+    def test_a_duplicate_proof_leg_cannot_replace_a_missing_leg(self) -> None:
+        code, _, err = self.prove("", legs=PROOF_LEGS.replace("p_lava", "p_kizdin"))
+        self.assertEqual(code, 1)
+        self.assertIn("missing: p_lava", err)
 
     def test_a_leg_the_tour_does_not_ask_for_is_red(self) -> None:
         code, _, err = self.prove("", asked=("p_kizdin",))
@@ -399,6 +408,69 @@ class PerfTourTable(unittest.TestCase):
             found[words[0]] = words[-1] if words[-1] != "matter" else "no matter"
         return found
 
+    def record(self, text: str) -> int:
+        path = perf_tour.Path(self.dir.name) / "tour.txt"
+        path.write_text(text)
+        args = SimpleNamespace(run=path, commit="c", machine="m", mode="gpu", preset="laptop", caches="warm",
+                               method="mobile", display="cage", table=self.table)
+        with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return perf_tour.add(args)
+
+    def test_room_numbers_are_local_even_when_another_room_has_that_server_id(self) -> None:
+        text = run_text("rooms", [20, 20, 20])
+        text = text.replace('"leg1", "start": "1"', '"leg1", "start": "mume:1"')
+        text = text.replace("leg1 requested=1 start=1 local=local:1 server=mume:2", "leg1 requested=mume:1 start=2 local=local:2 server=mume:1")
+        text = text.replace('"leg2", "start": "1"', '"leg2", "start": "local:1"')
+        text = text.replace("leg2 requested=1", "leg2 requested=local:1")
+        for bad in [text.replace("start=1 local=local:1 server=mume:2", "start=2 local=local:2 server=mume:1", 1),
+                    text.replace("server=mume:1", "server=mume:2"),
+                    text.replace("leg2 requested=local:1 start=1", "leg2 requested=local:1 start=2"),
+                    text.replace('"start": "1"', '"start": "999"').replace("requested=1 ", "requested=999 ")]:
+            self.assertEqual(self.record(bad), 1)
+            self.assertFalse(os.path.exists(self.table))
+        self.assertEqual(self.record(text), 0)
+        rows = perf_tour.rows(perf_tour.Path(self.table))
+        self.assertEqual([(r["requested"], r["start"]) for r in rows[:-1]], [("1", "1"), ("mume:1", "2"), ("local:1", "1")])
+
+    def test_missing_failed_duplicate_or_unverified_legs_never_add_a_partial_run(self) -> None:
+        text = run_text("missing", [20, 20])
+        for bad in [text.replace("TOUR missing leg=leg0", "ignored"), text.replace("leg=leg1", "leg=leg0"),
+                    text.replace("TOUR_PLAN ", "ignored "), text.replace("leg=total", "leg=other"),
+                    text + "TOUR_FAIL missing leg=leg1 no room 999\n"]:
+            self.assertEqual(self.record(bad), 1)
+            self.assertFalse(os.path.exists(self.table))
+
+    def test_leg_duration_overrides_global_and_proof_defaults_and_keeps_filling_evidence(self) -> None:
+        text = run_text("stay", [20, 20, 20])
+        text = text.replace('"leg0",', '"leg0", "stay_s": 60,').replace('"leg1",', '"leg1", "proof": true,')
+        text = text.replace('"stay_s": 12', '"stay_s": 12, "proof": {"stay_s": 3}')
+        self.assertEqual(self.record(text), 1)
+        text = text.replace("stay_s=12.1", "stay_s=60.023", 1).replace("stay_s=12.1", "stay_s=3", 1)
+        self.assertEqual(self.record(text.replace("stay_s=12.1", "stay_s=10")), 1)
+        self.assertEqual(self.record(text.replace("stay_s=3", "stay_s=2")), 1)
+        self.assertEqual(self.record(text), 0)
+        rows = perf_tour.rows(perf_tour.Path(self.table))
+        self.assertEqual([r["stay_s"] for r in rows[:-1]], ["60.023", "3", "12.1"])
+        self.assertEqual(rows[0]["stay_filling"], "120")
+
+    def test_walk_fps_excludes_settling_even_when_there_was_no_walk(self) -> None:
+        text = run_text("windows", [20])
+        self.assertEqual(self.record(text.replace("walk_fps=30", "walk_fps=45", 1)), 1)
+        self.assertEqual(self.record(text.replace("walk_frames=60", "walk_frames=90")), 1)
+        still = text.replace("walk_fps=30 walk_frames=60 walk_s=2", "walk_fps=0 walk_frames=0 walk_s=0")
+        self.assertEqual(self.record(still), 0)
+        self.assertEqual(perf_tour.rows(perf_tour.Path(self.table))[0]["settle_frames"], "30")
+
+    def test_step_spans_survive_extraction_with_frame_and_exclusive_times(self) -> None:
+        folder = perf_tour.Path(self.dir.name)
+        step = ("TOUR_STEP run leg=road step=1 frame=453 route_usec=3 move_usec=915 output_usec=77 "
+                "route_own_usec=3 move_own_usec=12 output_own_usec=54\n")
+        log, out = folder / "log", folder / "tour"
+        log.write_text("noise\n" + step + run_text("run", [20]))
+        perf_tour.extract(SimpleNamespace(log=log, out=out))
+        self.assertTrue(out.read_text().startswith(step))
+        self.assertEqual(self.record(out.read_text()), 0)
+
     def test_a_tour_that_read_models_after_play_fails(self) -> None:
         path = os.path.join(self.dir.name, "late.txt")
         with open(path, "w") as file:
@@ -550,20 +622,18 @@ class PerfTourHeld(unittest.TestCase):
                            + "| " + " | ".join(row) + " |\n")
             run = os.path.join(folder, "after.txt")
             with open(run, "w") as file:
-                file.write("TOUR after leg=total start=- rooms=10 stay_median=9 held_median=4.0 held_p99=20.0 "
-                           "held_worst=120.0 held_over15=3 held_over33=2 held_over100=1 owners=-\n"
-                           "TOUR_WARM after %s\n" % COUNTED)
+                file.write(run_text("after", [9]).replace("owners=draw:500", "held_median=4.0 held_p99=20.0 held_worst=120.0 held_over15=3 held_over33=2 held_over100=1 owners=-"))
             args = SimpleNamespace(run=run, table=table, commit="bbb", machine="m", mode="gpu", preset="full",
                                    caches="warm", method="forward_plus", display="cage")
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(perf_tour.add(args), 0)
             read = perf_tour.rows(perf_tour.Path(table))
-            self.assertEqual(len(read), 2)
+            self.assertEqual(len(read), 3)
             self.assertEqual(read[0]["held_over100"], "")
-            self.assertEqual(read[1]["held_over100"], "1")
+            self.assertEqual(read[-1]["held_over100"], "1")
             with open(table) as file:
                 self.assertEqual(file.read().count("| date |"), 1)
-            self.assertIn("held_over100 |", open(table).read().splitlines()[len(perf_tour.HEADER.splitlines())])
+            self.assertIn("held_over100 |", perf_tour.Path(table).read_text().splitlines()[len(perf_tour.HEADER.splitlines())])
 
 
 class PerfTourDelay(unittest.TestCase):
@@ -572,12 +642,10 @@ class PerfTourDelay(unittest.TestCase):
             table = os.path.join(folder, "results.md")
             run = os.path.join(folder, "after.txt")
             with open(run, "w") as file:
-                file.write("TOUR after leg=total start=- rooms=10 stay_median=9 send_n=4 send_median=0.2 send_p95=0.9 "
-                           "send_worst=1.5 send_late=0 show_n=30 show_median=6.0 show_p95=14.0 show_worst=41.0 owners=-\n"
-                           "TOUR_WARM after %s\n" % COUNTED)
+                file.write(run_text("after", [9]).replace("owners=draw:500", "send_n=4 send_median=0.2 send_p95=0.9 send_worst=1.5 send_late=0 show_n=30 show_median=6.0 show_p95=14.0 show_worst=41.0 owners=-"))
             args = SimpleNamespace(run=run, table=table, commit="bbb", machine="m", mode="gpu", preset="full",
                                    caches="warm", method="forward_plus", display="cage")
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(perf_tour.add(args), 0)
             read = perf_tour.rows(perf_tour.Path(table))
-            self.assertEqual((read[0]["send_p95"], read[0]["show_p95"], read[0]["send_late"]), ("0.9", "14.0", "0"))
+            self.assertEqual((read[-1]["send_p95"], read[-1]["show_p95"], read[-1]["send_late"]), ("0.9", "14.0", "0"))

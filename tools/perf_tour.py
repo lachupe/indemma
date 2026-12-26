@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -34,7 +36,8 @@ COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "le
            "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100",
            "method", "scale_median", "scale_changes", "stay_changes", "display",
            "send_n", "send_median", "send_p95", "send_worst", "send_late", "show_n", "show_median", "show_p95",
-           "show_worst", "heartbeat_gap_worst"]
+           "show_worst", "heartbeat_gap_worst", "requested", "start", "server", "walk_s", "walk_frames", "settle_frames",
+           "stay_s", "stay_frames", "stay_filling"]
 # The renderer of the rows from before the method column: perf_tour.sh's default then.
 OLD_METHOD = "mobile"
 # The deciding numbers and which way is better: (column, lower is better).
@@ -49,7 +52,7 @@ the hottest CPU zone at the start and end in degrees, and AC power.
 
 """
 TABLE = "docs/perf/tour-results.md"
-KINDS = ("TOUR_NOTE", "ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE", "RISES_START", "SURFACE_RISE", "DRAW_RISE",
+KINDS = ("TOUR_PLAN", "TOUR_STEP", "TOUR_FAIL", "TOUR_NOTE", "ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE", "RISES_START", "SURFACE_RISE", "DRAW_RISE",
          "PROOF_LEG", "PROOF_UNREACHED", "TOUR_STATE", "PROOF_FAIL", "OTHER_RISE", "SCRIPT")
 PLAY_COMPILE = "SHADER phase=play_compile "
 SOURCES = ("canvas", "mesh", "surface", "draw", "specialization")
@@ -157,7 +160,6 @@ def catalogue_of(lines: list[str]) -> list[str]:
 
 
 def proof_legs(path: Path) -> list[str]:
-    import json
     tour = json.loads(path.read_text())
     return [str(leg["name"]) for leg in tour["legs"] if leg.get("proof")]
 
@@ -173,7 +175,7 @@ def proof(args: argparse.Namespace) -> int:
         asked = []
         red.append("the tour's proof legs cannot be read (%s): the count of finished legs is unchecked" % problem)
     finished = [parse_line(line).get("leg", "?") for line in legs]
-    if asked and len(finished) != len(asked):
+    if asked and sorted(finished) != sorted(asked):
         red.append("%d of %d proof legs finished; missing: %s" % (len(finished), len(asked),
                    ", ".join(name for name in asked if name not in finished) or "none (duplicates in the log)"))
     for line in legs:
@@ -276,11 +278,47 @@ def extract(args: argparse.Namespace) -> int:
     return 0
 
 
+def check_measurements(lines: list[str], tours: list[dict[str, str]]) -> None:
+    for line in lines:
+        if line.startswith(("TOUR_FAIL ", "PROOF_FAIL ", "SCRIPT ERROR")):
+            raise ValueError(line)
+    plans = [line.partition(" ")[2] for line in lines if line.startswith("TOUR_PLAN ")]
+    if len(plans) != 1:
+        raise ValueError("need one TOUR_PLAN to verify the measured legs")
+    plan = json.loads(plans[0])
+    legs = plan["legs"]
+    names = [leg["name"] for leg in legs]
+    if not names or len(set(names)) != len(names) or "total" in names or [row["leg"] for row in tours] != names + ["total"]:
+        raise ValueError("expected legs %s and total, got %s" % (names, [row["leg"] for row in tours]))
+    for leg, row in zip(legs, tours):
+        requested = str(leg["start"])
+        actual = row["start"]
+        matches = requested in (actual, row["local"], row["server"]) and requested != "-" and row["local"].endswith(":" + actual)
+        if not actual.isdecimal() or requested != row["requested"] or not matches:
+            raise ValueError("leg %s requested %s but started in %s" % (row["leg"], requested, actual))
+        defaults = plan.get("proof", {}) if leg.get("proof") else {}
+        seconds = float(leg.get("stay_s", defaults.get("stay_s", plan.get("stay_s", 10))))
+        stayed = float(row["stay_s"])
+        if not (math.isfinite(stayed) and 0 <= seconds <= stayed) or (seconds > 0 and int(row["stay_frames"]) <= 0):
+            raise ValueError("leg %s requested %s s but stayed %s s" % (row["leg"], seconds, stayed))
+    for row in tours:
+        frames, seconds = int(row["walk_frames"]), float(row["walk_s"])
+        fps = frames / seconds if seconds > 0 else 0
+        if not math.isfinite(seconds) or seconds < 0 or frames < 0 or (frames and not seconds) or not math.isclose(
+                float(row["walk_fps"]), fps, rel_tol=0, abs_tol=0.050001):
+            raise ValueError("leg %s walk FPS disagrees with %d walking frames in %s s" % (row["leg"], frames, seconds))
+
+
 def add(args: argparse.Namespace) -> int:
     lines = Path(args.run).read_text().splitlines()
     tours = [parse_line(line) for line in lines if line.startswith("TOUR ") and "leg=" in line and "rooms=" in line]
     if not tours:
         print("perf_tour.py: no TOUR lines in %s" % args.run, file=sys.stderr)
+        return 1
+    try:
+        check_measurements(lines, tours)
+    except (ValueError, KeyError, TypeError, AttributeError) as problem:
+        print("perf_tour.py: invalid tour measurements: %s" % problem, file=sys.stderr)
         return 1
     label = next(line.split()[1] for line in lines if line.startswith("TOUR "))
     late = sum(int(parse_line(line).get("read_after_play", "0")) for line in lines if line.startswith("MODELS_LATE "))

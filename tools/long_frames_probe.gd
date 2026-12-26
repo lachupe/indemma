@@ -209,13 +209,17 @@ func load_world(start: String) -> bool:
 		warmup.worst_frame_ms, warmup.worst_script_usec / 1000.0])
 	return true
 
+static func local_reference(id: String) -> String:
+	return RoomKey.LOCAL_PREFIX + id
+
+
 func run() -> void:
 	var limit: float = float(HeadlessWorld.argument("limit", "840"))
 	create_timer(limit).timeout.connect(func() -> void:
 		push_error("long_frames_probe: out of time after %.0f s" % limit)
 		summary()
 		quit(2))
-	if not await load_world(HeadlessWorld.argument("start", "local:117089")):
+	if not await load_world(HeadlessWorld.argument("start", local_reference("117089"))):
 		return
 	for name: String in app.mob_db.mobs:
 		mob_names.append(name)

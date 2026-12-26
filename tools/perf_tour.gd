@@ -1,25 +1,5 @@
 extends "res://tools/long_frames_probe.gd"
 
-# PERF.1, the load test tour: the yardstick every PERF ticket runs before and after. Places of Arda (the route in
-# tools/perf_tour.json; a leg with "to" walks the shortest way from its start there), each a leg of three parts: arrive (relocated there, until the window is quiet), walk (one step a
-# second by the clock, whatever the frames), settle (until quiet again) and stay (still, the steady picture). One TOUR
-# line a leg and one TOUR leg=total for the run; tools/perf_tour.py makes rows of docs/perf/tour-results.md of them.
-# Run it through tools/perf_tour.sh (its own user://, the preset, the slot, off screen), not by hand:
-#
-#   tools/perf_tour.sh --mode=headless|gpu [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before]
-#
-# Arguments (after --): --map=PATH --tour=res://tools/perf_tour.json [--preset=NAME] [--label=L] [--legs=a,b] [--limit=S]
-# --preset writes the preset's rows into user://renderer.cfg first, and only where user:// is the tour's own
-# (INDEMMA_TOUR_DATA, set by perf_tour.sh): never the user's settings. The frame cap stays off.
-#
-# TOUR <label> leg=<name> start=<room> rooms=<walked> arrive_s settle_s steps late_steps step_median step_worst
-#   walk_fps stay_fps median p90 worst over50 over250 stay_median gpu_ms draws prims kit_ms kit_worst pipelines
-#   rss_mb swap_mb majflt io_wait_s main_cpu_s worker_cpu_s land_settled held_median held_p99 held_worst held_over15
-#   held_over33 held_over100 owners=<frames over 50 ms summed by top owner>. held_*: how long each frame held the main
-#   thread (PERF.50, FrameBudget.held_usec()), in the walk and the stay.
-# A step's latency: from the step until the window is quiet again (HeadlessWorld.busy() false for 3 frames), or the
-# next step; a late step is one the next step came before. Headless: gpu_ms, draws and prims are 0 (nothing is drawn).
-# STAMP lines at the start and end: CPU temperature and clock, AC power, load average (a throttled run is thrown away).
 
 const SurfaceRises = preload("res://tools/lib/surface_rises.gd")
 const QUIET_RUN: int = 3
@@ -64,12 +44,28 @@ func run() -> void:
 		if every_place:
 			return bool(leg.get("proof", false))
 		return str(leg["name"]) in only if not only.is_empty() else not bool(leg.get("extra", false)))
+	var names: PackedStringArray = []
+	for leg: Dictionary in legs:
+		var leg_name: String = str(leg["name"])
+		if leg_name in names or leg_name in ["", "total"]:
+			fail_tour("invalid or duplicate leg " + leg_name)
+			return
+		names.append(leg_name)
+	for requested: String in only:
+		if requested not in names:
+			fail_tour("unknown leg " + requested)
+			return
+	if legs.is_empty():
+		fail_tour("no legs selected")
+		return
+	tour["legs"] = legs
+	print("TOUR_PLAN ", JSON.stringify(tour))
 	if not HeadlessWorld.apply_preset(get_root(), HeadlessWorld.argument("preset", ""), TOUR_CASCADES):
 		quit(1)
 		return
 	RenderingServer.viewport_set_measure_render_time(get_root().get_viewport_rid(), true)
 	stamp("start")
-	if not await load_world(str(legs[0]["start"])):
+	if not await load_world(route_reference(str(legs[0]["start"]))):
 		return
 	Engine.max_fps = 0
 	if OS.get_environment("INDEMMA_TOUR_FULLSCREEN") == "1":
@@ -92,8 +88,12 @@ func run() -> void:
 	_total = new_stats()
 	for index: int in range(legs.size()):
 		var failed: String = await run_bounded(legs[index], index == 0)
-		if not failed.is_empty() and bool(legs[index].get("proof", false)):
-			print("PROOF_FAIL %s leg=%s reason=%s" % [label, legs[index]["name"], failed.replace(" ", "_")])
+		if failed.is_empty():
+			continue
+		if not every_place:
+			fail_tour("leg %s: %s" % [legs[index]["name"], failed])
+			return
+		print("PROOF_FAIL %s leg=%s reason=%s" % [label, legs[index]["name"], failed.replace(" ", "_")])
 	print_leg("total", "-", _total)
 	var by_cause: String = ""
 	if rises != null:
@@ -112,9 +112,18 @@ func run() -> void:
 		return
 	quit(0)
 
+func fail_tour(reason: String) -> void:
+	print("TOUR_FAIL %s %s" % [label, reason])
+	quit(1)
+
+
+static func route_reference(value: String) -> String:
+	return local_reference(value) if RoomKey.kind_of(value) == RoomKey.Kind.MAP_ID else value
+
+
 func leg_cap(leg: Dictionary) -> float:
 	var states: int = (leg.get("states", []) as Array).size() + (tour.get("reset", []) as Array).size() + 1
-	var steps: float = float(leg.get("rooms", 20)) * float(tour.get("step_s", 1.0))
+	var steps: float = float(leg.get("rooms", 20)) * leg_seconds(leg, "step_s", 1.0)
 	return leg_seconds(leg, "arrive_s", 30.0) * 2.0 + states * (leg_seconds(leg, "settle_s", 15.0) + 10.0) + steps \
 		+ leg_seconds(leg, "settle_s", 15.0) + leg_seconds(leg, "stay_s", 10.0) + LEG_SLACK_S
 
@@ -155,8 +164,10 @@ func say_unreached(rises: SurfaceRises) -> void:
 
 
 func leg_seconds(leg: Dictionary, key: String, fallback: float) -> float:
-	var row: Dictionary = tour.get("proof", {}) if bool(leg.get("proof", false)) else tour
-	return float(row.get(key, fallback))
+	var seconds: float = TypedRead.num(tour, key, fallback)
+	if TypedRead.flag(leg, "proof"):
+		seconds = TypedRead.num(TypedRead.dict(tour, "proof"), key, seconds)
+	return TypedRead.num(leg, key, seconds)
 
 
 func apply_states(leg: Dictionary, lines: Array, credit: bool = true) -> String:
@@ -228,12 +239,12 @@ func start_ended(warmup: ShaderWarmup, rises: SurfaceRises) -> bool:
 		quit(1)
 	return reason.is_empty()
 
-## Writes the preset into the tour's own user:// (never the user's) and sets what the start already read (the scale).
-## The sun's shadow cascades every tour runs with (GraphicsSettings.CASCADES_KEY), whatever the preset says.
 const TOUR_CASCADES: int = 2
 
 func new_stats() -> Dictionary:
-	return {"walk": [], "stay": [], "held": [], "send": [], "show": [], "send_late": 0, "heartbeat_gap_worst": 0.0, "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
+	return {"walk": [], "settle": [], "stay": [], "stay_filling": 0, "held": [], "send": [], "show": [], "send_late": 0, "heartbeat_gap_worst": 0.0,
+		"gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0,
+		"steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
 		"pipelines0": ProbeRoute.pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "land0": land_numbers()}
 
@@ -253,29 +264,34 @@ func land_words(before: Dictionary) -> String:
 	return " ".join(words)
 
 func run_leg(leg: Dictionary, first: bool) -> String:
-	var start: String = str(leg["start"])
-	var proof: bool = bool(leg.get("proof", false))
-	if not app.catalogue.room_table.has(start):
-		start = app.navigator.resolve_reference(start)
-	if not app.catalogue.room_table.has(start):
-		print("TOUR %s leg=%s: no room %s" % [label, leg["name"], leg["start"]])
-		return "no room %s" % leg["start"]
+	var requested: String = str(leg["start"])
+	var start: String = app.navigator.resolve_reference(route_reference(requested))
+	var proof: bool = TypedRead.flag(leg, "proof")
+	if start.is_empty() or not app.catalogue.room_table.has(start):
+		return "no room %s (body in %s)" % [requested, app.body_view.body_room]
 	_leg = new_stats()
 	_leg_name = str(leg["name"])
 	var reached_before: int = _rises.reached.size() if _rises != null else 0
 	app.window.budget.delays.clear()
 	var arrive_most: float = leg_seconds(leg, "arrive_s", 30.0)
+	if first and app.body_view.body_room != start:
+		return "spawn mismatch: requested %s resolved %s actual %s" % [requested, start, app.body_view.body_room]
 	if not first:
 		go(start, true)
-	var there: bool = await until_there(start, arrive_most)
+		if not await until_there(start, arrive_most):
+			return "never arrived: requested %s resolved %s actual %s" % [requested, start, app.body_view.body_room]
 	_leg["arrive_s"] = await until_quiet(arrive_most, "")
-	if not there and app.body_view.body_room != start:
-		return "never arrived: the body is in %s, not %s" % [app.body_view.body_room, start]
+	var actual: String = app.body_view.body_room
+	if actual != start:
+		return "start mismatch: requested %s resolved %s actual %s" % [requested, start, actual]
+	_leg["requested"] = requested
+	var server: String = app.catalogue.room_table.server_of(actual)
+	_leg["server"] = RoomKey.server(server) if not server.is_empty() else "-"
 	if proof and not _quiet_reached:
 		return "not built in time: the window was not quiet in %.0f s" % arrive_most
 	var failure: String = await apply_states(leg, leg.get("states", []) as Array)
 	var visits: Dictionary[String, int] = {start: 1}
-	var step_s: float = float(tour.get("step_s", 1.0))
+	var step_s: float = leg_seconds(leg, "step_s", 1.0)
 	var way: PackedStringArray = []
 	if leg.has("to"):
 		way = shortest_way(start, str(leg["to"]))
@@ -284,31 +300,47 @@ func run_leg(leg: Dictionary, first: bool) -> String:
 			await restore(leg)
 			return "no way from %s to %s" % [start, leg["to"]]
 	var steps: int = way.size() if leg.has("to") else int(leg.get("rooms", 20))
+	var spans: Array[PackedInt64Array] = []
+	var budget: FrameBudget = app.window.budget
 	var began: int = Time.get_ticks_usec()
 	for index: int in range(steps):
+		budget.open(&"tour.route")
+		var selecting: int = Time.get_ticks_usec()
 		var next: String = way[index] if leg.has("to") else next_room(app.body_view.body_room, visits)
+		var selected: int = Time.get_ticks_usec() - selecting
+		var route_own: int = budget.close(&"tour.route")
 		if next.is_empty():
 			break
 		visits[next] = int(visits.get(next, 0)) + 1
 		close_step(true)
+		budget.open(&"tour.move")
+		var moving: int = Time.get_ticks_usec()
 		go(next)
+		var moved: int = Time.get_ticks_usec() - moving
+		var move_own: int = budget.close(&"tour.move")
+		budget.open(&"tour.output")
+		var sending: int = Time.get_ticks_usec()
 		var line: Array = ProtocolFrames.terminal_output("\n", "simulated-output")
 		app.link.receive_package(str(line[0]), JSON.stringify(line[1]))
+		var sent: int = Time.get_ticks_usec() - sending
+		var output_own: int = budget.close(&"tour.output")
 		_leg["steps"] = int(_leg["steps"]) + 1
 		_step_at = Time.get_ticks_usec()
 		_quiet_run = 0
+		spans.append(PackedInt64Array([Engine.get_process_frames(), selected, moved, sent, route_own, move_own, output_own]))
 		var due: int = began + int((index + 1) * step_s * 1000000.0)
 		while Time.get_ticks_usec() < due:
 			await sample("walk")
-	_leg["walk_s"] = (Time.get_ticks_usec() - began) / 1000000.0
+	if not spans.is_empty():
+		_leg["walk_s"] = (Time.get_ticks_usec() - began) / 1000000.0
 	_leg["rooms"] = visits.size()
-	_leg["settle_s"] = await until_quiet(leg_seconds(leg, "settle_s", 15.0), "walk")
+	_leg["settle_s"] = await until_quiet(leg_seconds(leg, "settle_s", 15.0), "settle")
 	note_not_quiet(str(leg["name"]), "after_walk")
 	if proof and steps > 0 and visits.size() < 2 and failure.is_empty():
 		failure = "the walk never left the start room (%d steps asked)" % steps
 	close_step(false)
 	began = Time.get_ticks_usec()
-	var stay_usec: int = int(leg_seconds(leg, "stay_s", 10.0) * 1000000.0)
+	var stay_usec: int = ceili(leg_seconds(leg, "stay_s", 10.0) * 1000000.0)
 	while Time.get_ticks_usec() - began < stay_usec:
 		await sample("stay")
 	_leg["stay_s"] = (Time.get_ticks_usec() - began) / 1000000.0
@@ -325,7 +357,11 @@ func run_leg(leg: Dictionary, first: bool) -> String:
 		_leg[path] = delays.ms_of(path)
 	_leg["send_late"] = delays.late
 	_leg["heartbeat_gap_worst"] = delays.gap_worst_usec / 1000.0
-	print_leg(str(leg["name"]), start, _leg)
+	for index: int in range(spans.size()):
+		var span: PackedInt64Array = spans[index]
+		print("TOUR_STEP %s leg=%s step=%d frame=%d route_usec=%d move_usec=%d output_usec=%d route_own_usec=%d move_own_usec=%d output_own_usec=%d" % [
+			label, _leg_name, index + 1, span[0], span[1], span[2], span[3], span[4], span[5], span[6]])
+	print_leg(str(leg["name"]), actual, _leg)
 	merge_total(_leg)
 	return failure
 
@@ -339,7 +375,6 @@ func until_quiet(most: float, part: String) -> float:
 	_quiet_reached = quiet >= QUIET_FRAMES
 	return (Time.get_ticks_usec() - began) / 1000000.0
 
-## The step under way ends: its latency where it came to quiet, else it is late (`by_next`: the next step came first).
 func close_step(by_next: bool) -> void:
 	if _step_at < 0:
 		return
@@ -349,8 +384,9 @@ func close_step(by_next: bool) -> void:
 	_step_at = -1
 
 func shortest_way(from: String, to: String) -> PackedStringArray:
-	if not app.catalogue.room_table.has(to):
-		to = app.navigator.resolve_reference(to)
+	to = app.navigator.resolve_reference(route_reference(to))
+	if to.is_empty():
+		return PackedStringArray()
 	var came: Dictionary[String, String] = {from: ""}
 	var queue: Array[String] = [from]
 	var head: int = 0
@@ -386,14 +422,12 @@ func next_room(here: String, visits: Dictionary[String, int]) -> String:
 				best = target
 	return best
 
-## One frame: its time into `part` ("" arriving, "walk", "stay"); long frames by owner; kit.load; the GPU in the stay.
 func sample(part: String) -> void:
 	await process_frame
 	var last: Dictionary = app.window.budget.last_frame
 	var ms: float = int(last.get("frame_usec", 0)) / 1000.0
 	if not part.is_empty():
 		(_leg[part] as Array).append(ms)
-		# PERF.50: how long the frame held the main thread (FrameBudget.held_usec()), where it was measured.
 		var held: int = int(last.get("held_usec", -1))
 		if held >= 0:
 			(_leg["held"] as Array).append(held / 1000.0)
@@ -415,6 +449,8 @@ func sample(part: String) -> void:
 	if not part.is_empty():
 		(_leg["scale"] as Array).append(get_root().scaling_3d_scale)
 	if part == "stay":
+		if last.get("mode", "") == "filling":
+			_leg["stay_filling"] = int(_leg["stay_filling"]) + 1
 		if float(_leg["stay_scale"]) > 0.0 and not is_equal_approx(float(_leg["stay_scale"]), get_root().scaling_3d_scale):
 			_leg["stay_changes"] = int(_leg["stay_changes"]) + 1
 		_leg["stay_scale"] = get_root().scaling_3d_scale
@@ -423,9 +459,9 @@ func sample(part: String) -> void:
 		(_leg["prims"] as Array).append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 
 func merge_total(leg: Dictionary) -> void:
-	for key: String in ["walk", "stay", "held", "send", "show", "gpu", "scale", "draws", "prims", "lat"]:
+	for key: String in ["walk", "settle", "stay", "held", "send", "show", "gpu", "scale", "draws", "prims", "lat"]:
 		(_total[key] as Array).append_array(leg[key])
-	for key: String in ["late", "steps", "over50", "over250", "kit_usec", "rooms", "stay_changes", "send_late"]:
+	for key: String in ["late", "steps", "stay_filling", "over50", "over250", "kit_usec", "rooms", "stay_changes", "send_late"]:
 		_total[key] = int(_total[key]) + int(leg[key])
 	_total["kit_worst"] = maxi(int(_total["kit_worst"]), int(leg["kit_worst"]))
 	_total["heartbeat_gap_worst"] = maxf(float(_total["heartbeat_gap_worst"]), float(leg["heartbeat_gap_worst"]))
@@ -449,6 +485,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		int(copied["meshes"]), int(copied["appends"]), int(copied["append_usec"]) / 1000.0, int(copied["triangles"]),
 		int(copied["triangles_usec"]) / 1000.0])
 	var frames: Array = (s["walk"] as Array).duplicate()
+	frames.append_array(s["settle"])
 	frames.append_array(s["stay"])
 	var proc: Dictionary = proc_numbers()
 	var proc0: Dictionary = s["proc0"]
@@ -459,7 +496,11 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 	for owner: Variant in names.slice(0, 4):
 		owner_words.append("%s:%.0f" % [owner, float(owners[owner])])
 	var place: LandPlace = app.world_terrain.place
-	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_settled=%d %s scale_median=%.2f scale_changes=%d stay_changes=%d %s owners=%s" % [
+	var format: String = "TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f " \
+		+ "walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f " \
+		+ "kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_settled=%d " \
+		+ "%s scale_median=%.2f scale_changes=%d stay_changes=%d %s owners=%s requested=%s local=%s server=%s walk_s=%.6f walk_frames=%d settle_frames=%d stay_s=%.6f stay_frames=%d stay_filling=%d"
+	print(format % [
 		label, name, start, int(s["rooms"]), float(s["arrive_s"]), float(s["settle_s"]), int(s["steps"]), int(s["late"]),
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
 		pct(frames, 0.5), pct(frames, 0.9), pct(frames, 0.99), pct(frames, 1.0), int(s["over50"]), int(s["over250"]),
@@ -469,7 +510,8 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		float(proc["main"]) - float(proc0["main"]), float(proc["workers"]) - float(proc0["workers"]),
 		int(place.settled()) if place != null else -1, held_words(s["held"]), pct(s["scale"], 0.5),
 		scale_changes() - int(s["changes0"]), int(s["stay_changes"]), delay_words(s),
-		",".join(owner_words) if not owner_words.is_empty() else "-"])
+		",".join(owner_words) if not owner_words.is_empty() else "-", s.get("requested", "-"), local_reference(start) if start != "-" else "-", s.get("server", "-"),
+		s["walk_s"], (s["walk"] as Array).size(), (s["settle"] as Array).size(), s["stay_s"], (s["stay"] as Array).size(), s["stay_filling"]])
 	var detail: String = GraphicsSettings.live_land_detail() if place != null else "off"
 	print("TOUR_LAND %s leg=%s detail=%s %s" % [label, name, detail, land_words(s["land0"])])
 	var slow: String = delay_warning(s)
@@ -494,7 +536,6 @@ static func delay_warning(s: Dictionary) -> String:
 		over.append("%d sends left a frame after their input" % int(s["send_late"]))
 	return "" if over.is_empty() else "WARNING delay over 33 ms: " + "; ".join(over)
 
-## The held times' fields of a TOUR line (PERF.50): median, p99, worst, and how many past 15, 33 and 100 ms.
 static func held_words(held: Array) -> String:
 	var counts: PackedStringArray = []
 	for mark: int in HeldMeter.OVER_MS:
@@ -515,7 +556,6 @@ static func pct(values: Array, share: float) -> float:
 static func fps(values: Array, seconds: float) -> float:
 	return values.size() / seconds if seconds > 0.0 else 0.0
 
-## The process's major faults and CPU seconds: the main thread's and all others' (/proc/self/task, 100 ticks a second).
 func proc_numbers() -> Dictionary:
 	var pid: int = OS.get_process_id()
 	var found: Dictionary = {"majflt": 0, "main": 0.0, "workers": 0.0}
@@ -530,7 +570,6 @@ func proc_numbers() -> Dictionary:
 		found["main" if int(tid) == pid else "workers"] = float(found["main" if int(tid) == pid else "workers"]) + seconds
 	return found
 
-## The fields of a /proc stat line after the command's ")" (the state first).
 static func stat_fields(path: String) -> PackedStringArray:
 	var text: String = read_text(path)
 	var close: int = text.rfind(")")
@@ -539,13 +578,11 @@ static func stat_fields(path: String) -> PackedStringArray:
 func swap_mb() -> float:
 	return float(TypedRead.int_of(ProcessMemory.read(), "swap_mb", -1))
 
-## /proc/pressure/io "some" total (usec): the time some task of the machine waited on the disk.
 static func io_total_usec() -> int:
 	var text: String = read_text("/proc/pressure/io")
 	var at: int = text.find("total=")
 	return int(text.substr(at + 6).get_slice("\n", 0)) if at >= 0 else 0
 
-## A /proc or /sys file's text: they say their size is 0, so FileAccess.get_file_as_string() reads nothing.
 static func read_text(path: String) -> String:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -555,9 +592,6 @@ static func read_text(path: String) -> String:
 		lines.append(file.get_line())
 	return "\n".join(lines)
 
-## STAMP: what says whether the machine ran as it should (Fable, 2026-11-21): the hottest temperature sensor (thermal
-## zones and hwmon, by number: their /sys entries are links a directory listing skips), the mean CPU clock, AC power,
-## the load average.
 func stamp(when: String) -> void:
 	var hottest: float = -1.0
 	for index: int in range(32):
