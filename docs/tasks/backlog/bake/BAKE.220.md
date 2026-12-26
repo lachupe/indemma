@@ -38,3 +38,7 @@ Fact and owner: none changes.
 
 Fast: the Python tests of the touched modules, tests/test_code_ran.py, `python3 tools/ruff_check.py check`.
 Deep: `plan.py` and `storage/bake-review-1221/bake-219/coarse.py`, old and new, equal hashes. Then one independent review.
+
+## Note 2026-12-26
+
+perf/bake-220-1226 @ 13b1552f7e delivered to af654083: rented landing gate PASSED in 31s (35/35); combined in-process step 5 side_compose 18.7s -> 9.1s (-51.3%), total 39.5s -> 28.9s, all plan.py & coarse.py hashes equal.
