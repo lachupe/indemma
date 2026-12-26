@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
+owner: "shader cache worker"
 verification: {"measurement": "the first start after the next update holds only for changed and new kinds; its log line gives the count and the seconds"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "the next update's first start on the laptop"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
-stage: "handed-over"
-branch: "fix/shader-release-1226-b"
-worktree: "mume3d-shaderfix-1226"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-shaderfix-1226", "branch": "fix/shader-release-1226-b", "started": "2026-12-26T17:21:29Z"}
+stage: "in-progress"
+branch: "fix/shader-release-1226-c"
+worktree: "perf-shader-cache-writes-1226-d45e63"
+stage_note: "not handed over: the laptop proof is still missing (performance-check-1226/prove-225); no PLEASE LAND before it"
+assignment: {"session": "fe32b205-4b57-4341-aefa-1056c65ffa0d", "name": "shader cache worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-shader-cache-writes-1226-d45e63", "branch": "fix/shader-release-1226-c", "started": "2026-12-26T18:22:30Z"}
 ---
 
 # PERF.226 — An update recompiles only the shaders it changed: the start holds for those kinds alone
