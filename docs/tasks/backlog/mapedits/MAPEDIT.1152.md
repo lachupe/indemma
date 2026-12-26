@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-stage: "in-progress"
-branch: "mapedit/1152-rule-refix-1224"
-worktree: "mume3d-refix-g"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "mapedit/1152-rule-refix-1224", "started": "2026-12-24T18:00:02Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "557ccbd3b8", "verdict": "hold", "remaining": "SW hill shape unchanged", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
