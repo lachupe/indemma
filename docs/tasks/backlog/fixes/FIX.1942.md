@@ -6,8 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"live": "Walking the Blue Mountains halls online with people about, no step freezes"}
 worker_size: "small"
+verification: {"live": "Walking the Blue Mountains halls online with people about, no step freezes"}
+topic_plan: "self"
 fast_check: "crowd_smoke"
 deep_check: "long_frames_probe --live --crowd=4 through the halls"
 ---
