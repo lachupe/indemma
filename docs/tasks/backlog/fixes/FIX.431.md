@@ -11,7 +11,7 @@ branch: "fix/431-mural-count-rule-1226"
 worktree: "mume3d-bf-431"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-431", "branch": "fix/431-mural-count-rule-1226", "started": "2026-12-26T00:12:44Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-431"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "426475a5ea83", "verdict": "hold", "check": ["murals_smoke"], "remaining": "36 more rooms capped at two pictures from the reread's loose word few; pass on only the bake's word rule or the hand flag, and test it.", "source": "storage/topics/bugfixing-1224b/review-independent-431.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "bfb37e5a3a55", "verdict": "land", "check": ["test_props_bake.py", "murals_smoke"], "remaining": "37996 is drawn faint though its words say still readable. The user's new look at 5532.", "source": "storage/topics/bugfixing-1224b/review-independent-431.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.431 — Too many murals at 5532 and 5533: the words say a few, barely visible
@@ -79,4 +79,17 @@ FEAT.221's bake record. 5533 has no reading of its own.
 - remaining: 36 more rooms capped at two pictures from the reread's loose word few; pass on only the bake's word rule or the hand flag, and test it.
 - source: storage/topics/bugfixing-1224b/review-independent-431.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · bfb37e5a3a55 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: bfb37e5a3a55
+- verdict: land
+- check: test_props_bake.py, murals_smoke
+- remaining: 37996 is drawn faint though its words say still readable. The user's new look at 5532.
+- source: storage/topics/bugfixing-1224b/review-independent-431.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
