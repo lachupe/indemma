@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY Stage E"
 verification: {"test": "test_planes_state.py"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "test_planes_state.py"
 deep_check: "Test worker failures with synthetic windows without running a bake"
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
+stage: "in-progress"
+branch: "fix/agy-e-batch"
+worktree: "mume3d-agy-e-batch"
+stage_note: "Verified failure paths, isolated regression work"
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage E", "machine": "archalpha", "worktree": "mume3d-agy-e-batch", "branch": "fix/agy-e-batch", "started": "2026-12-26T09:32:36Z"}
 ---
 
 # FIX.1831 — Surface background plane window worker failures
