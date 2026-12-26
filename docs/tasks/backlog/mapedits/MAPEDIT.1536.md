@@ -158,3 +158,7 @@ On the pictures of the deck with trunk and four boughs: "The platform - i do not
 ## User 2026-12-26, which branch stays
 
 Asked where the one that stays should stand: "I mean the main branch or main piece of the tree in the middle of the room, that one stays and may be bigger fuller and be the ceiling fir the room, if needed - tree goes futher up and covers the sky etc"
+
+## Status 2026-12-26
+
+Fixed on mapedit/1536-deck-1226 @ 2b746d9736, waits for the second review, landing and the bake. The deck has one central tree; trunk and boughs are one whole piece that never opens, the leaves do (user: 'Keep it whole'; 'the trunk of the tree is split in pieces. Fixable?'). Captures of 118067, 109989 and 1379 looked at. Gate: only named_trees_smoke red, on main f1f09e6ed2 too. Open: the tree is squashed on one axis in half-size rooms 2734, 2735, 17171, 17175, 22618, 110296.
