@@ -1480,7 +1480,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
             why.setdefault(key, "gate tower")
     sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); counts["crest_corners"] += sk.meet_runs(sides, geos, pieces); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
     strewn.lay(sys.modules[__name__], world, edges, c.support, [*c.ways.values(), *bridges, *beside], pieces, geos, counts)
-    standing = rim.Standing(sys.modules[__name__], pieces) if opened else None
+    standing = rim.Standing(NONBLOCK_ROLES, pieces) if opened else None
     for key in opened:
         rim.lay_open(sys.modules[__name__], c, key, first[key], standing, given.get(key, ()))
     city_fillers.lay(sys.modules[__name__], world, ground, c.index, counts, pieces, geos)

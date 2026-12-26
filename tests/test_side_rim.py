@@ -239,7 +239,7 @@ class OpenSide(unittest.TestCase):
             (p.x, p.y), p.wr, p.z, p.h = (float(t) for t in g.xy((lo + hi) / 2.0, v)), (hi - lo) / 2.0, top - 3.0, 3.0
             stones.append(p)
         c.pieces["standing"] = stones
-        rim.lay_open(sp, c, e["key"], sp.candidates(c, e["key"]), rim.Standing(sp, c.pieces), ())
+        rim.lay_open(sp, c, e["key"], sp.candidates(c, e["key"]), rim.Standing(sp.NONBLOCK_ROLES, c.pieces), ())
         return c, e["key"], g
 
     def test_it_is_laid_only_where_no_other_course_stands_already(self):

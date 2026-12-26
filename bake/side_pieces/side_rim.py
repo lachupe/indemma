@@ -221,8 +221,8 @@ def open_record(key, kind, length):
 
 
 class Standing:
-    def __init__(self, P, pieces):
-        self.hidden, self.cells = P.NONBLOCK_ROLES, {}
+    def __init__(self, hidden, pieces):
+        self.hidden, self.cells = hidden, {}
         for key, ps in pieces.items():
             self.add(key, ps)
 

@@ -378,10 +378,6 @@ def feature_for(ctx, kinds, side=None):
     return None
 
 
-# FIX.498: a mob (a wolf, a fox, roots that ensnare travellers) is dynamic: the mob layer shows it from the game, the bake draws no look for
-# it, so it is never missing. A props row is a mob where the reading's own life rows (mobs_seen, animals, people) name it, or quote the same
-# words for a row of a living kind (a sleeping fox for the fox; never the burrow beside the rabbit), or its quote opens
-# a mob's room line in the mob database (data/mobs/mobs.json `room`). A name alone is not enough (a mob named "tree" is no tree's proof).
 LIFE_FIELDS = ('mobs_seen', 'animals', 'people')
 MOB_QUOTE_MIN = 10
 LIVING_KINDS = ('animal', 'person')
@@ -393,7 +389,6 @@ def mob_text(s):
 
 
 def life_names(reading):
-    """{name: the quotes} of the rr-6 reading's own life rows (mob_text() each); a row's value is one name or a list of {who}."""
     out = {}
     for f in (reading or {}).get('features') or []:
         if len(f) > 2 and f[0] == 'life' and f[1] in LIFE_FIELDS:
@@ -419,7 +414,6 @@ def mob_line(lines, quote):
 
 
 def is_mob(ctx, row):
-    """Whether an rr-6 props row is a mob (the reading's life rows state it, or it quotes a mob's room line)."""
     life = getattr(ctx, 'life', None) or {}
     if mob_text(row.get('what')) in life:
         return True

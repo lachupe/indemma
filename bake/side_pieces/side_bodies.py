@@ -336,9 +336,6 @@ def lay_palisade(sp, g, rng, e, u0=0.0, u1=None, role="core"):
 
 
 def solid_hedge(sp, world, e, kind, by=""):
-    """Whether side `rec` of edge `e` stands as the solid hedge body: a hedge on a town's edge, or one that either face's own words about
-    this side call great, tall, thick, dense or impassable, unless the sentence naming it speaks of bushes, shrubs or scattered growth. Where an
-    area states a hedge as its town's edge, the statement alone decides: the words add no solid hedge."""
     if kind != "hedgerow":
         return False
     faces = sp.sc.faces_of(world, e) if e else ()

@@ -162,8 +162,6 @@ class MadeUp(unittest.TestCase):
         self.assertEqual(chk.object_row(ctx, {"kind": "barrel", "what": "a barrel", "e": "A barrel stands here"})[1]["state"], "missing")
 
     def test_a_living_thing_the_life_rows_state_is_never_missing(self):
-        """MAPEDIT.679: an animal the reading states as plain text is the mob layer's, however its props row words it; a thing sharing
-        the sentence is not."""
         import room_record_checks as chk
         reading = {"features": [["life", "animals", "brown fox", "stated", "brown fox is sleeping here"],
                                 ["life", "animals", "rabbit", "stated", "a rabbit burrow gapes up blackly"],
