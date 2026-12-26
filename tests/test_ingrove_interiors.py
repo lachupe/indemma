@@ -38,6 +38,7 @@ class IngroveInteriors(unittest.TestCase):
         back = item["off"] * stretch + bounds[1][2]
         self.assertLessEqual(back, plane)
         self.assertGreater(back + bounds[2][2], plane)
+        return design
 
     def test_smithy_models_are_closed_catalogued_and_reproducible(self):
         names = ("vale_bronze_sword_bear", "vale_smith_wall_hooks", "vale_stable_saddle_row", "vale_stable_bucket_row", "vale_stable_door_sign")
@@ -73,7 +74,12 @@ class IngroveInteriors(unittest.TestCase):
         room = edges["frames"]["space:homestead-road"]["rooms"]["9552"]
         width, depth = room[2] * 16, room[3] * 16
         self.assertEqual(room[6], 1.0)
-        self.check_mount(edges, "9552", hooks, room[2])
+        design = self.check_mount(edges, "9552", hooks, room[2])
+        rack, _ = installed(hooks["pieces"][0])
+        centre = (hooks["along"] - 0.5) * depth
+        for glass in design["miniature_ground"]:
+            if glass["part"] == "blind_glass" and glass["key"].startswith(hooks["side"] + "/"):
+                self.assertGreater(abs(glass["origin"][2] - centre), (rack["width"] + glass["size"][0]) / 2)
         for item in (bear, hooks):
             piece, _ = installed(item["pieces"][0])
             scale = item["height"] / piece["height"]
