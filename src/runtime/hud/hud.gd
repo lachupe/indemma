@@ -140,6 +140,8 @@ var reactions: Reactions = ReactionRules.shipped():
 		notices.reactions = value
 		messages.reactions = value
 var game_clock := GameClockLabel.new()
+var map_clock := MapClock.new(game_clock)
+var ping_field := PingField.new()
 var grounds := HudCorners.new()
 var room_height_now: float = 0.0
 var _room_shrink_wait: float = 0.0
@@ -351,8 +353,13 @@ func _ready() -> void:
 	transcript_chip.focus_mode = Control.FOCUS_NONE
 	transcript_chip.visible = false
 	transcript_chip.pressed.connect(func() -> void: set_view_mode("log"))
-	var strip_parts: Array[Control] = [transcript_chip, game_clock, link, menu]
-	top_strip.hold(sound_strip, strip_parts)
+	menu_layer.add_child(transcript_chip)
+	ping_field.bind(link.quality)
+	var linked: Array[Control] = [ping_field, link]
+	top_strip.hold(sound_strip, linked, menu)
+	map_clock.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_corner", 0.0, false, MAP_TOOLS_ALPHA))
+	map_clock.minimum_size_changed.connect(place_clock)
+	top.add_child(map_clock)
 	top_strip.minimum_size_changed.connect(queue_layout)
 	strip.bind(smart)
 	get_viewport().size_changed.connect(func() -> void: layout())
@@ -388,7 +395,7 @@ func attach_capture_mark(mark: Control, rank: TopStrip.Mark) -> void:
 	queue_layout()
 
 func bind_clock(clock: WorldClock) -> void:
-	game_clock.bind(clock)
+	map_clock.bind(clock)
 
 func bind_sound(settings: SoundSettings) -> void:
 	sound_strip.bind(settings)
@@ -479,7 +486,7 @@ func apply_view() -> void:
 	transcript_ground.visible = covered
 	log_layer.layer = base.layer - 1 if covered else base.layer
 	messages.visible = not covered
-	transcript_chip.visible = covered
+	transcript_chip.visible = covered and top_strip.status.visible
 	transcript_chip.text = "Transcript · " + bindings.hint("#cycle view") if not bindings.hint("#cycle view").is_empty() else "Transcript"
 	transcript_chip.tooltip_text = "Back to the Log: " + ("#mode log" if bindings.hint("#cycle view").is_empty() else bindings.hint("#cycle view"))
 	hold_back_actions()
@@ -922,13 +929,14 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 			true, default_map_side / float(Minimap.RADIUS * 2 + 1) * Minimap.LARGE_SCALE)
 	else:
 		minimap.place(map_corner, false)
-	compass.size = Vector2(38.0, 38.0)
-	compass.position = map_corner.position + Vector2(6.0, 6.0)
+	compass.size = Vector2(HudStyle.HIT, HudStyle.HIT)
+	compass.position = map_corner.position + Vector2(2.0, 0.0)
 	compass.visible = minimap.visible and not map_large and map_corner.size.x >= compass.size.x + 12.0
 	compass.queue_redraw()
 	map_tools.visible = map_row.visible
 	map_tools.size = map_tools.get_combined_minimum_size()
 	map_tools.position = Vector2(size.x - EDGE_PAD - map_tools.size.x, map_corner.position.y)
+	place_clock()
 	var strip_top: float = (bars_top if bars.visible else size.y - BOTTOM_INSET) - STRIP_GAP - QuickStrip.HEIGHT
 	strip.place(Rect2(size.x * 0.5 - default_map_side * 0.5, strip_top, default_map_side, QuickStrip.HEIGHT), map_large or covered)
 
@@ -954,6 +962,13 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	laid_out.emit()
 	FrameBudget.end(&"hud.layout")
 
+func place_clock() -> void:
+	map_clock.size = map_clock.get_combined_minimum_size()
+	if map_row.visible:
+		map_clock.position = map_corner.end - map_clock.size - Vector2.ONE * HudStyle.GAP_ROW
+	else:
+		map_clock.position = Vector2(screen.x - EDGE_PAD - map_clock.size.x, top_strip.get_rect().end.y + HudStyle.GAP_ROW)
+
 func place_top_strip(size: Vector2) -> void:
 	var pregame_size: Vector2 = pregame_bar.get_combined_minimum_size()
 	if sound_strip.visible:
@@ -961,11 +976,12 @@ func place_top_strip(size: Vector2) -> void:
 	var inset: float = EDGE_PAD + HudStyle.GAP_ROW
 	pregame_bar.size = pregame_size
 	pregame_bar.position = Vector2(size.x - inset - pregame_size.x, inset)
-	top_strip.left_limit = frame.get_rect().end.x + EDGE_PAD if frame.visible else 0.0
 	if pregame_bar.visible:
 		top_strip.place(pregame_bar.position.x - EDGE_PAD, pregame_bar.position.y, pregame_size.y)
 	else:
 		top_strip.place(size.x - EDGE_PAD, TopStrip.TOP, GAME_TIME_HEIGHT)
+	transcript_chip.size = transcript_chip.get_combined_minimum_size()
+	transcript_chip.position = Vector2(top_strip.position.x - HudStyle.GAP - transcript_chip.size.x, top_strip.position.y)
 	var backing: Rect2 = top_strip.get_rect()
 	if pregame_bar.visible:
 		backing = (backing.merge(pregame_bar.get_rect()) if backing.has_area() else pregame_bar.get_rect()).grow(HudStyle.GAP_ROW)

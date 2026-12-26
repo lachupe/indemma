@@ -19,7 +19,7 @@ var hidden_walls_drawn: PackedStringArray = []
 var outer_walls_missing: PackedStringArray = []
 
 func settle_scene() -> void:
-	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
+	if await settle_window(app.window):
 		return
 	check(false, "The window settled")
 
@@ -111,7 +111,9 @@ func open_stretch(model: AABB, ends: PackedVector3Array) -> float:
 func walls_after(room: String, space: StringName) -> Vector2i:
 	app.navigator.request_room(room, true)
 	await settle_scene()
-	await settle(30)
+	await process_frame
+	if not await await_window(app.window, func() -> bool: return app.window.drawn_whole() and not app.window.sides.building()):
+		check(false, "The walls settled")
 	return inner_walls(space)
 
 func walls_follow(space: StringName, outside: String, inside: String) -> void:
