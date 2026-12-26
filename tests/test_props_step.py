@@ -161,6 +161,20 @@ class Run(unittest.TestCase):
         _, after = self.run_step()
         self.assertIn("well", self.names(after, KEYS[1]))
 
+    def test_a_room_the_cave_shell_draws_gets_no_archway_and_a_built_one_keeps_it(self):
+        text = "A stone archway has been hewn here."
+        rooms = [(i, str(9000 + i), "A Hewn Way", (i, 0, 0), [("area", "Testland"), ("terrain", terrain), ("description", text + "\n")], [])
+                 for i, terrain in ((1, "CAVERN"), (2, "TUNNEL"), (3, "INDOORS"))]
+        path = os.path.join(self.tmp.name, "caves.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        self.seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        self.write_readings([{"key": KEYS[i], "props": [{"kind": kind, "what": "a stone archway", "where": "north", "e": text.rstrip(".")}]}
+                             for i, kind in ((1, "archway"), (2, "archway"), (3, "archway"))])
+        _, after = self.run_step()
+        drawn = {i: any(name.startswith("archway") for name in self.names(after, KEYS[i])) for i in KEYS}
+        self.assertEqual(drawn, {1: False, 2: False, 3: True})
+
     def test_a_hand_entry_reaches_its_room_and_no_other(self):
         _, before = self.run_step()
         self.write_layer("readings.json", {"schema": 3, "world": "mume", "rooms": {KEYS[1]: {"suppress": ["well"]}}})
