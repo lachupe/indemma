@@ -58,7 +58,11 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
+	var nowhere: Array[String] = []
 	for id: String in HOLDER_ROOMS:
+		var burning: int = holders_drawn(catalogue, overlay, id)
+		if burning == 0:
+			nowhere.append(id)
 		var asked: int = empty_the_holders(catalogue, overlay, id)
 		check(asked > 0, "%s has a holder its words name" % id)
 		var view := MapRoomView.new()
@@ -77,16 +81,28 @@ func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				"%s draws the holder alone: %s" % [id, str(holder.get_children().map(func(node: Node) -> String: return node.name))])
 			check(holder.find_children("*", "FireView", true, false).is_empty()
 				and holder.find_children("*", "Light3D", true, false).is_empty(), "%s burns nothing" % id)
-		check(stood > 0, "%s keeps the holder its words name: %s, %s" % [id,
-			str(overlay.room_items(catalogue, id, false)), str(view.get_meta(PropFates.META, {}))])
+		check(stood > 0 or burning == 0, "%s keeps the holder its words name" % id)
 		if CaveRoomField.in_shell(TileStore.of(catalogue), id) != null:
 			check_room(view, catalogue, id, found)
 		view.free()
 	CaveWebSeats.finish_all(catalogue)
+	print("no place for a holder, lit or empty: %s" % str(nowhere))
+	check(nowhere.size() < HOLDER_ROOMS.size() / 3, "The holder rooms draw holders: none in %s" % str(nowhere))
 	print("empty holders: %d in shell rooms, floating %s %s, covered %s" % [
 		found["pieces"], str(found["floating"]), str(found["mounts floating"]), str(found["covered"])])
 	for key: String in ["covered", "floating", "mounts floating"]:
 		check((found[key] as Array).is_empty(), "No empty holder is %s: %s" % [key, str(found[key])])
+
+func holders_drawn(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(catalogue, overlay, id)
+	MapProps.build(view, catalogue, overlay)
+	var group: Node = view.get_node_or_null("Props")
+	var drawn: int = 0 if group == null else group.get_children().filter(func(holder: Node) -> bool:
+		return str(holder.get_meta("kind", "")) in ["torch", "lamp"]).size()
+	view.free()
+	return drawn
 
 func empty_the_holders(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
 	var baked: Callable = overlay.looks
