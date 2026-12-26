@@ -582,6 +582,9 @@ class RoofRooms(unittest.TestCase):
         self.assertEqual(recs[0].get("blocker"), "hedgerow")
         self.assertTrue(all("blocker" not in rec for rec in recs[1:]))
 
+    def test_a_built_place_keeps_its_course_on_a_roof(self):
+        self.assertTrue(all(rec.get("blocker") in sc.BUILT for rec in self.upper(text="You are standing in a walled garden.")))
+
 
 class BuiltPlaces(unittest.TestCase):
     """A built place (a yard, court, garden its words put you in, or one they say something encloses) is closed by ONE built course on every side."""

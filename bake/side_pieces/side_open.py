@@ -61,6 +61,18 @@ def unstated(world, e, named=()):
         and all(open_sky(e, rid) and (e.get("closure_" + face_letter(e, rid)) or {}).get("kind") == "none" for rid, _, _ in fs)
 
 
+def mark_built(rooms, built):
+    for rid in built:
+        if rid in rooms:
+            rooms[rid]["built"] = True
+
+
+def roof_side(world, e, named=()):
+    from bake.side_pieces import side_compose as sc
+    fs = sc.faces_of(world, e)
+    return bool(fs) and no_exit(e) and not named and all(room.get("built") and room.get("deck") and open_sky(e, rid) for rid, room, _ in fs)
+
+
 def stated_open(e):
     """FIX.530: whether a face of closed side `e` says why nothing closes it (the edge bake's closure `open_by`)."""
     return any((e.get(c) or {}).get("open_by") for c in ("closure_a", "closure_b"))

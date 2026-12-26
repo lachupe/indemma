@@ -47,6 +47,7 @@ from bake.shared import edge_way, gate_tower, side_key, walk_opening
 from bake.side_plan import side_hand
 from bake.side_pieces import closer_band
 from bake.side_pieces import crown_cells
+from bake.side_pieces import side_open
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import piece_footing
@@ -2399,6 +2400,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
     world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
+    side_open.mark_built(world["rooms"], {rid for rid, r in (facts or {}).items() if r.get("built")})
     world["plates"], world["slabs"] = sc.load_plates(map_path, world), sk.slab_floors(world_io.surface_of(folder))
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)

@@ -1504,18 +1504,20 @@
   },
   {
    "id": "side.what_stands",
-   "sees": "what stands on each side of a room (ADR 0041); on a side closed by a drop, whether its course stands on the rim at the upper room's floor (its own words or hand line say a standing thing shuts it: bake/side_pieces/side_rim.py wanted(), FIX.1350) or the drop stays bare",
+   "sees": "what stands on each side of a room (ADR 0041); on a side closed by a drop, whether its course stands on the rim at the upper room's floor (its own words or hand line say a standing thing shuts it: bake/side_pieces/side_rim.py wanted(), FIX.1350) or the drop stays bare; a built room on a deck over another room (the room facts' `built`, plan_world's `deck`) is not open country: a closed side of it under the open sky that nothing states gets no natural course, only a built one (bake/side_pieces/side_open.py roof_side(), FIX.1791)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_compose.py",
    "record": "data/world/sides.json",
    "readers": [
     "bake/side_pieces/side_pieces.py",
-    "bake/side_pieces/side_rim.py"
+    "bake/side_pieces/side_rim.py",
+    "bake/side_pieces/side_open.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_side_rim.py"
+    "tests/test_side_rim.py",
+    "tests/test_side_compose.py"
    ],
    "drawn_check": "bake/tools/rim_census.py (over a world folder: the falling closed sides that read closed at eye height over their room's floor)",
    "ticket": "FIX.793 S3 (one stretch owner per side)",
@@ -1824,7 +1826,8 @@
     "bake/side_pieces/side_kits.py",
     "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/side_compose.py",
-    "bake/tools/place_walls_census.py"
+    "bake/tools/place_walls_census.py",
+    "bake/side_pieces/side_open.py"
    ],
    "mirrors": [],
    "forbid": [
