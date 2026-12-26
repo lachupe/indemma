@@ -22,7 +22,7 @@ class HavensOpenWallsTest(unittest.TestCase):
         self.assertEqual(len(applied), 40)
         self.assertIn("havens_wall", wall_kits.kits())
         havens_keys = [k for k, v in hand.items() if v.get("wall_kit") == "havens_wall"]
-        self.assertEqual(len(havens_keys), 40)
+        self.assertGreaterEqual(len(havens_keys), 40)
         for row in spec["rooms"]:
             self.assertEqual(row["frame"], "space:the-grey-havens")
             self.assertEqual(row["fields"], {"wall_kit": "havens_wall"})

@@ -384,6 +384,9 @@
 			"note": "A Cluttered Observatory 1704: \"the ceiling of this room has been ingeniously constructed of glass panes, allowing an unobstructed view of the heavens\"",
 			"roof_state": "unknown"
 		},
+		"mm:1705": {
+			"wall_kit": "havens_wall"
+		},
 		"mm:17262": {
 			"local": {"at": [26.0, -45.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [24.0, -45.0, 0.0]}
 		},
@@ -4451,7 +4454,8 @@
 		},
 		"mume:14431843": {
 			"note": "The portico 101442: an open portico that looks out onto a lawn; no word tells a roof over it, and the ticket says not to darken a room on a guess",
-			"roof_state": "unknown"
+			"roof_state": "unknown",
+			"wall_kit": "havens_house"
 		},
 		"mume:1443634": {
 			"local": {"at": [438.0, -166.0, 1.0], "evidence": "MAPEDIT.848 (the user, 2026-11-15, at On a Flet 17171: \"this room should actually be one storey up, its \\\"on the tree\\\" type\"): On a Flet 17171 (MMapper storey 1, \"this flet could be used as an outpost\", the forest floor not visible from it) stands a whole storey over Path in the Mallorn Forest 16600, the room its way down leads to, as the flets of Caras Galadhon do (FIX.212), not on the storey of the path. Undo: drop this line (spec hand-20261116-flet) (the user, 2026-11-16 (MAPEDIT.848, mapedit batch 1116)) (tools/place_by_hand.py, hand-20261116-flet)", "origin": "hand", "space": "space:path-in-the-mallorn-forest", "was": [437.0, -166.0, 0.0]},
@@ -7986,6 +7990,9 @@
 		},
 		"mume:3840503": {
 			"local": {"at": [455.0, -65.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Rocky Island (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [455.0, -69.0, 0.0]}
+		},
+		"mume:3845053": {
+			"wall_kit": "havens_wall"
 		},
 		"mume:384921": {
 			"local": {"at": [13.0, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad-Gundu 97399 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [17.0, -39.0, -1.0]},
@@ -12680,6 +12687,9 @@
 		},
 		"mume:9914998": {
 			"region": "goblin_caves"
+		},
+		"mume:9923152": {
+			"wall_kit": "havens_wall"
 		},
 		"mume:9927301": {
 			"culture": "orcish",
