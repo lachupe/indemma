@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"scenario": "Each way shows what it leads to: land and sky for a way out into the open, never sky towards an underground room, a stair or dark towards a room storeys above or below"}
 topic_plan: "self"
 fast_check: "way_beyond_smoke once it judges right"
 deep_check: "pictures of one way per group"
+implementers: ["Bugfixing laptop", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+stage: "in-progress"
+branch: "claude/fix-1909-1913-cave-exits-0e0db1"
+worktree: "perf-walk-stalls-1226-6a5891"
+assignment: {"session": "f84ba557-bd72-40c9-9e92-6ef8eaad1623", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/fix-1909-1913-cave-exits-0e0db1", "started": "2026-12-26T18:06:15Z"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
