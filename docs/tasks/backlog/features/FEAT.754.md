@@ -72,3 +72,7 @@ HOLD on 7709c07302: today's map builds (969 of 969 mouths), but an ordinary ceil
 ## Openings hold after any edit (12-26)
 
 feat/cave-openings-754-1226 @ 04e232eb0e: full census of 598 cave frames: holes 0, folds 9 (before 10), gaps 19 (19), 992 mouths with a brow (985), no error; 306 cave tests pass. Independent review running; then the landing gate and hand-over to Bake maintenance.
+
+## Review findings fixed (2026-12-26)
+
+feat/cave-openings-754-1226 @ acc4b208b3, pushed. The entry rule and the ring restriction are gone (no plan needs them); a bare mouth lies at the narrowest line between the room's hollow and the crossing, so 30 of 75 mouths without a brow get one. Sweep of 598 frames at 6 ceilings: 0 stops, no mouth lost its brow; on the map after nb1226 19,782 brows against 19,192. 22 cave test files pass. Open: census on the new map, pictures of the new brows.
