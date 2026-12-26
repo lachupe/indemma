@@ -171,13 +171,13 @@ def build_white_pavilion_roof() -> WatertightMesh:
     return mesh
 
 
-def build_marble_harp() -> WatertightMesh:
+def build_marble_harp(herbs: bool = True) -> WatertightMesh:
     mesh = WatertightMesh()
 
     mesh.add_box(-0.40, 0.0, -0.17, 0.40, 0.14, 0.17, MARBLE_SHADE, MARBLE_MID)
     mesh.add_box(-0.34, 0.14, -0.145, 0.34, 0.26, 0.145, MARBLE_MID, MARBLE_LIT)
 
-    for sx in (-1.0, 1.0):
+    for sx in (-1.0, 1.0) if herbs else ():
         bx0, bx1 = sorted((sx * 0.36, sx * 0.50))
         mesh.add_box(bx0, 0.0, -0.16, bx1, 0.22, 0.16, CLAY_SHADE, SOIL_DARK)
         mesh.add_box(bx0, 0.18, -0.17, bx1, 0.24, 0.17, CLAY_LIT, CLAY_LIT * 1.04)
