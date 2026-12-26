@@ -132,3 +132,7 @@ One part belongs to FEAT.169; see its note of 2026-12-21.
 ## Session 2026-12-23
 
 Part 1 (pits): today's data shows no dry hole in 238's own cell or west of it (proven from height and water data, not seen in a picture); the only one near is the slot at 901's south edge, fixed in claude/mapedit-215-34339c @ d0da6e2630 (MAPEDIT.215, not proven by a bake). Banks at the deck ends still stand about 1.8 over the water. Part 2 (boulders on the road and deck): NOT done, FEAT.169 (not started) owns it; not checked in today's data. Views: iron-bridge-238:238:orbit:270:0.8:26, iron-bridge-238-north:238:orbit:0:0.8:22
+
+## 2026-12-27
+
+Boulders: FEAT.169, closed by the user 2026-12-25. Pits: as MAPEDIT.215. Waits for a picture.
