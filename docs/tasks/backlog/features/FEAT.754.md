@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Orcish caves house kit"
 verification: {"judgement": "an independent review of pictures from the baked world finds no square outline, flat panel or black slit at 116313 west, and an irregular rock edge at one cave to tunnel and one cave to normal room opening"}
 topic_plan: "self"
 fast_check: "tests/test_cave_supports.py, test_cave_throats.py, test_cave_wall_folds.py"
 deep_check: "independent review of pictures from the baked world"
+implementers: ["Orcish caves house kit", "a80945aa-f17b-526d-8a11-8388f20be118"]
+stage: "in-progress"
+branch: "feat/cave-lintels-754-1225"
+worktree: "mume3d-cave-supports"
+stage_note: "Openings, supports and folds are in feat/orc-caves-land-1225 @ 6ca0c4a878, in tonight's package; next the slits and wedges above openings."
+assignment: {"session": "a80945aa-f17b-526d-8a11-8388f20be118", "name": "Orcish caves house kit", "machine": "archalpha", "worktree": "mume3d-cave-supports", "branch": "feat/cave-lintels-754-1225", "started": "2026-12-26T00:16:55Z"}
 ---
 
 # FEAT.754 — Cave openings and transitions look natural: no square holes, cave to tunnel and cave to room
