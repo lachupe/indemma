@@ -25,6 +25,13 @@ class ObservedTransport extends CoreTransport:
 		return weakref(_sync_job)
 
 func run() -> void:
+	check(MmapperProbe.address_of("wss://[::1]:4300/ws?q=1") == ["::1", 4300]
+		and MmapperProbe.address_of("wss://host/ws") == ["host", 443]
+		and MmapperProbe.address_of("localhost:90000") == ["localhost", 4243], "probe uses endpoint authority")
+	check(LinkChoice.mmapper_url_of("::1", 4243) == "ws://[::1]:4243"
+		and LinkChoice.mmapper_url_of("wss://[::1]/ws", 4300) == "wss://[::1]:4300/ws", "secure IPv6 endpoint")
+	check(LinkChoice.of(PackedStringArray(["--mume-port=65536"]), "embedded", false).port == CoreTransport.DEFAULT_PORT,
+		"invalid overrides leave the valid port in place")
 	var worker := LinkThread.new(SessionClock.frozen_at(1.0))
 	worker.start()
 	worker.ask(LinkThread.Ask.HOLD, ["before", ""])

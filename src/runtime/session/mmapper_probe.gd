@@ -30,14 +30,8 @@ func _init() -> void:
 
 ## The host and port of a `ws://host:port` address; MumeLink.DEFAULT_URL's where it names none.
 static func address_of(url: String) -> Array:
-	var rest: String = url.strip_edges()
-	for scheme: String in ["ws://", "wss://"]:
-		if rest.begins_with(scheme):
-			rest = rest.substr(scheme.length())
-	rest = rest.get_slice("/", 0)
-	var where: String = rest.get_slice(":", 0) if not rest.is_empty() else "127.0.0.1"
-	var number: int = int(rest.get_slice(":", 1)) if rest.contains(":") else 4243
-	return [where if not where.is_empty() else "127.0.0.1", number if number > 0 else 4243]
+	var address: Dictionary = LinkChoice.parse_mmapper_url(url)
+	return [address["host"], address["port"]]
 
 ## Looks for MMapper at `url`. probed() follows, later or at once where the connect cannot even start.
 func probe(url: String) -> void:
