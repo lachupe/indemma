@@ -10,7 +10,12 @@ handing over to another session.
 The user, 2026-12-25: "on the laptop my issues were even entering the city the very first time. Everything lagged immensly."
 The topic since then: what the game does on the laptop on entering Bree and standing in it.
 
-## Waiting on the user: one minute in Bree
+## Update after the handover
+
+The laptop session supplied two runs. [Results and next checks](performance-track.md#laptop-measurements-2026-12-26)
+supersede the wait and order below. No manual run is pending.
+
+## Original request for one minute in Bree
 
 The user agreed ("Ok, i will.") to stand still in Bree for about a minute on the laptop. The conditions I asked for: a build
 from current main, by day, no window open, no Claude session working on the laptop. As of this handover they have not said it

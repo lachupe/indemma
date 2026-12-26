@@ -7,7 +7,46 @@ checked: 2026-12-26
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
-Latest handover: [2026-12-26](performance-handover-1226.md). It waits on one laptop log from Bree, which decides between graphics and scripts.
+## Laptop measurements, 2026-12-26
+
+The laptop session supplied both runs requested after the [earlier handover](performance-handover-1226.md).
+No manual run is pending. Evidence in `<storage>/topics/performance-laptop-1226/`, particularly the two
+`tour.txt` and `godot.log` pairs, and the 12-26 rows in `logs/`. Both used 7f443584cd, offline, Forward+,
+laptop preset, uncapped, AC and balanced power, with other applications open and heavy swap use.
+
+| Measure | First run (0113) | Second run (0128) |
+|---|---:|---:|
+| Loading / settled, seconds from start | 479.7 / 742.2 | 24.1 / 296.1 |
+| Tile preparation for 3,095 tiles, seconds | 261.5 | 262.2 |
+| Tile facts elapsed / reported reads, seconds | 88.2 / 13.9 | 89.2 / 13.4 |
+| Game RSS + swap at settled, MiB | 2,544 + 5,885 | 3,019 + 5,361 |
+| Heap return time / net decrease in RSS + swap | 975 ms / 113 MiB | 801 ms / 53 MiB |
+| East of Bree simulated output to display, median / p95 | 128 / 224 ms | 124 / 210 ms |
+
+Stages overlap. Both report zero late model reads. In the second run, game swap rose from 352 MiB at
+models completion to 5,452 MiB at tiles completion. Major faults and main-thread disk waits are real.
+The logs cannot separate swapped pages from file-backed reads. The tour's I/O pressure is machine-wide.
+
+Only the second run reached Bree 117635. About 40 seconds there included arrival. A full minute idle was
+never recorded. The stay ran at 22.4 fps with GPU median 14.66 ms at scale 0.50. Frame median including
+settling was 42.3 ms. All 56 sampled frames between 342 and 349 seconds were still filling. Median work
+was 34.1 ms, including 30.5 ms running. The two script groups in the handover took 0.81 and 0.41 ms
+respectively (median of each frame's summed scopes). These selected frames cannot verify idle savings.
+
+Both walks advanced before quiet on 19 of 20 steps. In the second walk, 13 of 20 step frames had
+`before.other` as the largest entry. The tour counts settle frames in walking fps without their time.
+Both probes finished reporting and then needed termination. The renderer logged 49 and 57 null
+index-array errors respectively. No measured cost is attributed to those errors.
+
+### Next checks
+
+1. Trace the step time inside `before.other` and room filling against output latency (PERF.50, frame budget,
+   and PERF.205, step stalls). Preserve command and transcript priority under ADR 0463.
+2. Separate tile preparation from graphics warm-up (PERF.131, laptop loading). Trace page-ins alongside
+   the loaded-world accounting (PERF.169). Preserve preloading under ADR 0469.
+3. Before any later repeat, ensure the first leg starts at spawn, record actual stay duration and room,
+   and distinguish filling from rest. Check the global stay setting in `tools/perf_tour.gd`.
+   No ticket reopened or closed on this evidence.
 
 ## Order since 2026-12-22
 
