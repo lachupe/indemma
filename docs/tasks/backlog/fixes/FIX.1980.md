@@ -13,28 +13,26 @@ requests: ["MAPEDIT.1354"]
 # FIX.1980 — 27 rooms up a tree cut a hole one room large in the land under them (109989 On a Branch)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found while checking MAPEDIT.1354 (the user of 109989: "no quite on a branch and a cut in half by the platform"): the ground under the platform is a flat dark square.
+Outcome: the land draws under every room up a tree that lays no floor plate; bridges and lifted miniatures stay as they are.
+Depends on: none. Regression of FIX.1367.
+Constraints: one rule for the game and the bake's mirrors; no room list.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: GroundHeight.land_draws() (src/shared/map/height/ground_height.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The land under 109989 On a Branch draws whole, seen from 109989 and from the garden 109990.
+- The land under bridges and under the platforms 118067 and 22494 draws as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 109989, 109990, 118067
+Fast: tests/test_ground_owners.py, plate_cut_smoke, drawn_ground_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause, read from code and data, no probe: a room `aloft` draws no plate (map_terrain.gd), land_draws() is false for it because its cell is not owned, so ground_textures.gd masks the land away. 27 rooms. Notes: <storage>/topics/mapedits-1226/dark-square-1354.md
 
 ## Handoff / resume
 
