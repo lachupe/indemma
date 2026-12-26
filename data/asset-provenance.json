@@ -33496,6 +33496,24 @@
 			]
 		},
 		{
+			"id": "house-parts-bree-walls",
+			"name": "Inside walls of Bree: lime plaster in an oak frame, half wall, wall with a shuttered window, corner pier, square doorway, plank door leaf",
+			"author": "modelled by the project with tools/blender/bree_wall_parts.py (Blender), in the scans of the house kit: worn_mossy_plasterwall, rough_wood and old_planks_02 (Poly Haven, CC0 1.0)",
+			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+			"license": "CC0 1.0",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 420. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them."
+			]
+		},
+		{
 			"id": "house-parts-tharbad-street",
 			"name": "Stone street walls of Tharbad: wall, half wall, wall with a shuttered window, corner post, square gate",
 			"author": "modelled by the project with tools/blender/tharbad_wall_parts.py (Blender), in the stone picture of the house kit's medieval_blocks_03 layer (Poly Haven, CC0 1.0)",

@@ -1,0 +1,14 @@
+{
+	"name": "bree-house-walls",
+	"who": "House kit, 2026-12-26, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:123216",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Timber-framed Cottage, \"Straight beams of cut timber make up the structure of this simple cottage\"; it stood in the mannish kit's stone. Undo: drop this line (spec bree-house-walls)."
+		}
+	]
+}

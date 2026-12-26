@@ -25,6 +25,12 @@
    "shape": "arch",
    "width": 3.0
   },
+  "house_parts/bree/door-leaf": {
+   "depth": 0.09,
+   "height": 2.66,
+   "shape": "square",
+   "width": 0.98
+  },
   "house_parts/bree_line/gate-leaf": {
    "depth": 0.27,
    "height": 4.83,
@@ -212,6 +218,12 @@
    "height": 3.4,
    "shape": "arch",
    "width": 2.7
+  },
+  "house_parts/bree/gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
   },
   "house_parts/bree_line/gate-frame": {
    "depth": 0.42,
