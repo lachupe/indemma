@@ -15178,6 +15178,28 @@
 			"kit": "tharbad-stone-1224",
 			"item": 7,
 			"what": "the gate tower of a city wall in cut stone, 30.8 x 17.5 x 23.9 m, a round-arched passage through it, a timber hut on its deck"
+		},
+		"dunlending_village_small": {
+			"path": "res://assets/house_parts/small_towns/dunlending_village.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/dunlending_village_LOD1.glb",
+				"res://assets/house_parts/small_towns/dunlending_village_LOD2.glb"
+			],
+			"width": 11.4,
+			"depth": 11.4,
+			"height": 3.46,
+			"centre": false,
+			"kit": "small-towns-dunlending-1225",
+			"item": 1,
+			"what": "Dunlending village miniature inside the palisade ring (roundhouse, two smaller huts, hide tent, plank-roofed byre and corral, windowless dog cage, open stone hearth, well and worn earthen yard)",
+			"gem": {
+				"size": [
+					14.4,
+					14.4
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
 		}
 	}
 }

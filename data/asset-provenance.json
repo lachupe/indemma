@@ -33830,6 +33830,23 @@
 			]
 		},
 		{
+			"id": "small-towns-dunlending-1225",
+			"name": "Pre-built Dunlending village miniature icon",
+			"author": "modelled by the project with tools/house_lab/dunlending_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 19500, middle < 4900, far <= 280 tris). Remake: python3 -m tools.house_lab.dunlending_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
