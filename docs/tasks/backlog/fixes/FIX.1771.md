@@ -10,13 +10,13 @@ verification: {"visual": "At 1911 the dirt road shows single puddles with closed
 topic_plan: "self"
 fast_check: "test_land_shader.py"
 deep_check: "shader_compile_smoke"
-review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "0790c25582bc", "verdict": "land", "check": ["shader_compile_smoke"], "remaining": "No test sees the veins; the look is proven by pictures and sampling. Mud, stony and ruined ways are sampled only, not drawn.", "source": "storage/topics/shaders-1221/puddles/review.md", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
-implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
 stage: "handed-over"
 branch: "fix/road-puddles-1226"
 worktree: "mume3d-216-p2"
 stage_note: "At 0790c25582bc4717dbad8bfbff5ff158044570c5: landing gate passed; size 5752/5564/5584 of 6000; pictures of 1911, 5150, 118037, 117097. Puddles are closed and single; on fully soaked dirt about half the water lies in the ruts (chance would be a quarter), half soaked about 36 %. Shader only, no bake."
 assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "fix/road-puddles-1226", "started": "2026-12-26T02:31:44Z"}
+implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
+review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "0790c25582bc", "verdict": "land", "check": ["shader_compile_smoke"], "source": "storage/topics/shaders-1221/puddles/review.md", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
 ---
 
 # FIX.1771 — Puddles on dirt roads are drawn as a net of thin veins (Hobbiton 1911)
@@ -59,5 +59,16 @@ Validation: size 5,752 / 5,564 / 5,584; pictures to come
 - verdict: land
 - check: shader_compile_smoke
 - remaining: No test sees the veins; the look is proven by pictures and sampling. Mud, stony and ruined ways are sampled only, not drawn.
+- source: storage/topics/shaders-1221/puddles/review.md
+- recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
+
+## Independent review 2026-12-26 · 0790c25582bc · independent reviewer (fresh context)
+
+- reviewer: independent reviewer (fresh context)
+- model: opus
+- day: 2026-12-26
+- sha: 0790c25582bc
+- verdict: land
+- check: shader_compile_smoke
 - source: storage/topics/shaders-1221/puddles/review.md
 - recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
