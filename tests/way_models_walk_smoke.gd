@@ -119,6 +119,12 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end, real, along(opening, side) * scale,
 		along(window, side) * scale if window.is_finite() else NAN]
 	print("front: " + line)
+	for pair: Array in WayRecords.sides_of(catalogue, room):
+		var probe: Dictionary = TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))
+		var probed: Dictionary = TypedRead.dict(TypedRead.dict(probe, "faces"), str(pair[1]))
+		if str(probed.get("dir", "")) == way["dir"]:
+			print("front face: %s %s %s drawer=%s kind=%s leaf=%s exit=%s secret=%s window=%s" % [room, pair[0], pair[1], probe.get("drawer"),
+				probe.get("kind"), TypedRead.dict(probe, "leaf").get("kind"), probed.get("exit"), probed.get("secret"), probed.get("window")])
 	if stood == "side":
 		return
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
