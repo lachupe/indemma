@@ -47,6 +47,7 @@ class FortMesh:
 
     def cylinder(self, surf: str, cx: float, cz: float, r: float, y0: float, y1_fn, segs: int, rgb, lod: float) -> None:
         s = self.surfs[surf]
+        top_y = sum(y1_fn(math.tau * i / segs) for i in range(segs)) / segs
         for i in range(segs):
             a0 = math.tau * i / segs
             a1 = math.tau * (i + 1) / segs
@@ -58,7 +59,6 @@ class FortMesh:
             am = 0.5 * (a0 + a1)
             nx, nz = math.cos(am), math.sin(am)
             self.add_quad(surf, (x0, y0, z0), (x0, h0, z0), (x1, h1, z1), (x1, y0, z1), (nx, 0.0, nz), rgb, lod)
-            top_y = 0.5 * (h0 + h1)
             for verts, n in ((((cx, top_y, cz), (x1, h1, z1), (x0, h0, z0)), (0.0, 1.0, 0.0)),
                              (((cx, y0, cz), (x0, y0, z0), (x1, y0, z1)), (0.0, -1.0, 0.0))):
                 base = len(s["pos"])
@@ -70,7 +70,7 @@ class FortMesh:
                 s["idx"].extend([base, base + 1, base + 2])
 
     def stone_blocks_band(self, x0: float, x1: float, z0: float, z1: float, y0: float, y1: float, count: int) -> None:
-        for _ in range(count):
+        for i in range(count):
             bx = self.rng.uniform(x0, x1)
             bz = self.rng.uniform(z0, z1)
             by = self.rng.uniform(y0, y1)
@@ -78,7 +78,7 @@ class FortMesh:
             bh = self.rng.uniform(0.18, 0.34)
             bd = self.rng.uniform(0.24, 0.48)
             rgb = self.rng.choice(RUBBLE_TONES)
-            self.box("body", bx - bw * 0.5, max(0.0, by), bz - bd * 0.5, bx + bw * 0.5, max(0.0, by) + bh, bz + bd * 0.5, rgb, FINE)
+            self.box("body", bx - bw * 0.5, max(0.0, by), bz - bd * 0.5, bx + bw * 0.5, max(0.0, by) + bh, bz + bd * 0.5, rgb, MIDDLE if i % 2 == 0 else FINE)
 
     def write_glb(self, path: Path) -> None:
         buf = bytearray()

@@ -3,10 +3,6 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
-		"mume:12857458": {
-			"sky": "open",
-			"note": "FEAT.633 (2026-12-26): 5632 Top of the Ruined Tower (\"this floor, the third, is the highest floor remaining... during clear days, a keen eye can see for many miles from here\"); open sky."
-		},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
@@ -3390,7 +3386,9 @@
 		},
 		"mume:12857458": {
 			"local": {"at": [319.0, -69.0, 2.0], "evidence": "MAPEDIT.16: the Top of the Ruined Tower (5632) two storeys up, straight over the Crumbling Stairs (5631) its way down leads to; its doorways north onto the Western Battlements (5635) and east onto the Southern Battlements (5633) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -64.0, 1.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
+			"sky": "open",
+			"note": "FEAT.633 (2026-12-26): 5632 Top of the Ruined Tower (\"this floor, the third, is the highest floor remaining... during clear days, a keen eye can see for many miles from here\"); open sky."
 		},
 		"mume:12858561": {
 			"local": {"at": [382.0, -130.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -130.0, 0.0]}
