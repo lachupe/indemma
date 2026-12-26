@@ -8,6 +8,7 @@ import re
 import shutil
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from tests import part_cache_support
@@ -195,6 +196,17 @@ class Cache(Scratch):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.engine_ran(), [])
         self.assertEqual((out / "results.txt").read_text().count("CACHED"), 2)
+
+    def test_room_and_water_settings_change_both_keys(self):
+        def keys():
+            current = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
+            return current.coarse("alpha_smoke"), current.fine_key("alpha_smoke", [])
+
+        before = keys()
+        for name in ("TEST_ROOM_BUDGET_GB", "INDEMMA_ROOM_BUDGET_GB", "MUME_WATER"):
+            with mock.patch.dict(os.environ, {name: "variant"}):
+                for left, right in zip(before, keys()):
+                    self.assertNotEqual(left, right, name)
 
     def test_keys(self):
         keys = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
