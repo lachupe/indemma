@@ -3,6 +3,91 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mm:96165": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["shelf", "table"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["small2_study_bookcase_wine"], "anchor": "floor", "at": [0.0, 6.4], "facing": 0.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 96165 Colourful Study): \"bookshelves filled with multicoloured volumes... converted to a well-stocked wine cabinet.\""},
+				{"prop": "shelf", "pieces": ["small2_study_yarn_cubbies"], "anchor": "floor", "at": [0.0, -6.4], "facing": 180.0, "height": 1.72, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 96165 Colourful Study): \"the opposite wall is comprised of cubby holes for yarns and fabrics of all kinds.\""},
+				{"prop": "table", "pieces": ["small2_study_couch_chess"], "anchor": "floor", "at": [-3.6, 3.6], "facing": 0.0, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 96165 Colourful Study): \"large comfortable couch... partially completed coverlet. a small wooden table by the couch holds a black and white crystal chess set.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Colourful Study (96165) bookcase/wine rack, yarn cubbies, and couch with crystal chess set, clear of E/W exits."
+		},
+		"mm:96166": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["counter", "table"],
+			"hand": [
+				{"prop": "counter", "pieces": ["small2_cozy_cookie_counter"], "anchor": "floor", "at": [0.0, 6.2], "facing": 0.0, "height": 1.48, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 96166 Cozy Kitchen): \"a plate of freshly-baked cookies cools on the counter... several unusual mugs are hanging on wall hooks.\""},
+				{"prop": "table", "pieces": ["small2_cozy_hobbit_table"], "anchor": "floor", "at": [-5.2, 0.0], "facing": 270.0, "height": 1.092, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 96166 Cozy Kitchen): \"the table and chairs are short and round to fit the hobbit physique... larger and more substantial chairs are available for guests.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Cozy Kitchen (96166) cookie counter with hanging mugs and short/tall dining set, clear of east exit 96165."
+		},
+		"mm:96167": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["bed", "flowers"],
+			"hand": [
+				{"prop": "column", "pieces": ["small2_amber_skylight"], "anchor": "ceiling", "drop": 0.0, "at": [0.0, 0.0], "facing": 0.0, "height": 0.16, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 96167 Candlelit Bedroom): \"where a large elegant skylight is fixed in position. the skylight is made from amber glass.\""},
+				{"prop": "bed", "pieces": ["small2_candlelit_quilt_bed"], "anchor": "floor", "at": [0.0, -5.8], "facing": 180.0, "height": 1.1, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 96167 Candlelit Bedroom): \"a large recessed bed... covered with a colorful quilt... on the left nightstand is a fresh bouquet of daisies.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Candlelit Bedroom (96167) overhead amber skylight and quilted bed with daisy nightstand."
+		},
+		"mume:8033898": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "table", "pieces": ["small2_untidy_sink_table"], "anchor": "floor", "at": [0.0, 6.0], "facing": 0.0, "height": 0.986, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 9757 Untidy Kitchen): \"the sink is full of crockery... sacks lying on the ground, and jars standing on the table, together with full and empty pots.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Untidy Kitchen (9757) crockery sink, cluttered jar table, and floor sack on north wall, clear of S/E exits."
+		},
+		"mume:1340670": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["bed", "chest"],
+			"hand": [
+				{"prop": "bed", "pieces": ["small2_simple_plank_bed"], "anchor": "floor", "at": [0.0, 5.6], "facing": 0.0, "height": 0.96, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 9758 Simple Bedroom): \"a few planks, a mattress that is basically a heap of dry straw, and some thick wool blankets make up the double bed... at the foot of the bed... an old chest.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Simple Bedroom (9758) plank double bed, bedside table, and foot chest."
+		},
+		"mume:14806673": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["hay"],
+			"hand": [
+				{"prop": "hay", "pieces": ["small2_shed_straw_hoe"], "anchor": "floor", "at": [0.0, 6.0], "facing": 0.0, "height": 1.36, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 9759 Small Side Shed): \"by the rear wall, there are piles of still fresh and green hay, and a great stack of straw crowned by a large hoe.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Small Side Shed (9759) green hay piles and straw stack crowned by large hoe on north rear wall, clear of E/W exits."
+		},
+		"mume:9994115": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["millstone"],
+			"hand": [
+				{"prop": "millstone", "pieces": ["small2_old_mill_stones_chute"], "anchor": "floor", "at": [5.0, 0.0], "facing": 90.0, "height": 1.9, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 9714 Inside the Old Hobbit Mill): \"the millstones were carved out of very hard stone... a very worn wooden chute deposits the grain between them... collected in sacks.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Inside the Old Hobbit Mill (9714) weathered twin millstones, worn grain chute, and aged sacks (roof gone), clear of west exit 9686."
+		},
+		"mume:16594391": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["watermill"],
+			"hand": [
+				{"prop": "watermill", "pieces": ["small2_old_mill_waterwheel"], "anchor": "floor", "at": [0.0, 5.6], "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 9715 The Wheel Room): \"a big waterwheel occupies most of it; the structure and the paddles are made of wood.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): The Wheel Room (9715) worn wooden-paddled cellar waterwheel on north wall."
+		},
+		"mm:2473": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["watermill"],
+			"hand": [
+				{"prop": "watermill", "pieces": ["small2_sandyman_mill_workings"], "anchor": "floor", "at": [0.0, 6.0], "facing": 0.0, "height": 2.15, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 2, 2473 A Mill): \"to the north there is the machinery working with the waters of the river, milling grain into meal for consumption by the hobbits.\""}
+			],
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): Sandyman's Mill (2473) active north-wall millstones, gear shaft, hopper, and flour sacks aligned with the north river wheel, clear of west exit 2472."
+		},
 		"mume:16542074": {"curated": true, "hand": [{"prop": "wall_painting", "pieces": ["town_blood_streaks"], "anchor": "wall", "side": "north", "along": 0.27, "off": 0.3, "up": 0.8, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (the Black Blood Alley 11515, 2026-12-26); the words: \"the blackened blood streaking across the walls\": dried blood on the wall. Undo: drop this line"}, {"prop": "wall_painting", "pieces": ["town_blood_streaks"], "anchor": "wall", "side": "north", "along": 0.74, "off": 0.3, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (the Black Blood Alley 11515, 2026-12-26); the words: \"the blackened blood streaking across the walls\": dried blood on the wall. Undo: drop this line"}, {"prop": "wall_painting", "pieces": ["town_blood_streaks"], "anchor": "wall", "side": "south", "along": 0.4, "off": 0.3, "up": 0.9, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (the Black Blood Alley 11515, 2026-12-26); the words: \"the blackened blood streaking across the walls\": dried blood on the wall. Undo: drop this line"}], "note": "hand entry, 2026-12-26: a piece for the words. Undo: drop this entry"},
 		"mume:12634163": {"curated": true, "hand": [{"prop": "wall_painting", "pieces": ["town_blood_streaks"], "anchor": "wall", "side": "east", "along": 0.2, "off": 0.3, "up": 0.9, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (the Black Blood Alley 11500, 2026-12-26); the words: \"There are streaks of blood across the walls of the buildings\": dried blood beside the door. Undo: drop this line"}, {"prop": "wall_painting", "pieces": ["town_blood_streaks"], "anchor": "wall", "side": "east", "along": 0.81, "off": 0.3, "up": 0.7, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (the Black Blood Alley 11500, 2026-12-26); the words: \"There are streaks of blood across the walls of the buildings\": dried blood beside the door. Undo: drop this line"}], "note": "hand entry, 2026-12-26: a piece for the words. Undo: drop this entry"},
 		"mume:9636846": {"curated": true, "hand": [{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-5.8, 3.4], "facing": 90.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.633 (Chapman's Lane 11577, 2026-12-26); the words: \"Piles of refuse and rubbish litter the ground\": a pile at the foot of the wall. Undo: drop this line"}, {"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-5.7, -5.7], "facing": 180.0, "height": 1.6, "tint": "none", "evidence": "by hand: FEAT.633 (Chapman's Lane 11577, 2026-12-26); the words: \"Piles of refuse and rubbish litter the ground\": a pile at the foot of the wall. Undo: drop this line"}, {"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [2.6, -6.3], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "by hand: FEAT.633 (Chapman's Lane 11577, 2026-12-26); the words: \"Piles of refuse and rubbish litter the ground\": a pile at the foot of the wall. Undo: drop this line"}], "note": "hand entry, 2026-12-26: a piece for the words. Undo: drop this entry"},

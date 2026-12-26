@@ -3,6 +3,30 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mm:96165": {
+			"house_group": "colourful-study-home",
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"house_model_by_hand": true,
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96165 Colourful Study grouped under colourful-study-home hobbit stone-cottage."
+		},
+		"mm:96166": {
+			"house_group": "colourful-study-home",
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"house_model_by_hand": true,
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96166 Cozy Kitchen (\"short and round to fit the hobbit physique\") grouped under colourful-study-home hobbit stone-cottage."
+		},
+		"mume:8033898": {
+			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "state": "neglected", "how": {"walls": "building", "floor": "building", "roof": "implied", "state": "stated"}, "evidence": "FEAT.633 (Small places Batch 2, 9757 Untidy Kitchen): wooden board farmhouse matching 9758 \"floor, walls and ceiling are all made of well polished, creaking, wooden boards\""},
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9757 Untidy Kitchen keeps existing plain/hut-plank-old exterior and wears timber interior walls."
+		},
+		"mume:1340670": {
+			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "how": {"walls": "stated", "floor": "stated", "roof": "desc"}, "evidence": "FEAT.633 (Small places Batch 2, 9758 Simple Bedroom): \"floor, walls and ceiling are all made of well polished, creaking, wooden boards\""},
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9758 Simple Bedroom keeps existing plain/hut-plank-old exterior and wears timber interior walls."
+		},
+		"mume:14806673": {
+			"materials": {"walls": "timber", "floor": "rushes", "roof": "timber", "how": {"walls": "building", "floor": "stated", "roof": "implied"}, "evidence": "FEAT.633 (Small places Batch 2, 9759 Small Side Shed): wooden shed beside 9757-9758 farmhouse"},
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9759 Small Side Shed keeps existing plain/shed-plank-kept exterior and wears timber interior walls."
+		},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
@@ -935,8 +959,11 @@
 			"local": {"at": [34.0, -84.0, -1.0], "evidence": "FIX.74: Below Decks (95615) straight under The Aftdeck (1840) it is down from, inside the ship (the user, 2026-10-04) (tools/place_by_hand.py, ships)", "origin": "hand", "space": "space:the-white-ship-2", "was": [34.0, -86.0, -1.0]}
 		},
 		"mm:96167": {
-			"note": "Candlelit Bedroom 96167: \"the ceiling above the bed extends up to ground level, where a large elegant skylight is fixed in position\"",
-			"roof_state": "unknown"
+			"house_group": "colourful-study-home",
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"house_model_by_hand": true,
+			"roof_state": "unknown",
+			"note": "Candlelit Bedroom 96167: \"the ceiling above the bed extends up to ground level, where a large elegant skylight is fixed in position\". FEAT.633 (Small places Batch 2, 2026-12-26): grouped under colourful-study-home hobbit stone-cottage, keeping roof_state unknown for amber skylight."
 		},
 		"mm:9709": {
 			"local": {"at": [509.0, -66.5, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the Flowered Gardens 9709 (\"most of the southern area of the farmhouse\") move south of the hall's ground, as wide as the hall, so that the porch side of the hall faces the gardens, their north way meets the porch and their west side meets the garden path 9708 Undo: drop this line (the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)) (tools/place_by_hand.py, beorn-real-size)", "origin": "hand", "space": "space:beorns-farmstead", "was": [509.0, -68.0, 0.0]},
