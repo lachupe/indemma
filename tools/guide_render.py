@@ -112,23 +112,23 @@ def words_and_commands(shots_dir, by_cmd):
 
     src = shot_path(shots_dir, "hud-calm.png") or shot_path(shots_dir, "transcript.png")
     if src:
-        g.pin(s, src, (0, 480, 760, 1080), 370, 38, 520, 410, -0.8, "the Log and command line", 2, true_colour=True)
+        g.pin(s, src, (0, 480, 760, 1080), 370, 38, 520, 410, -0.8, "the Log (filtered) and command line", 2, true_colour=True)
     else:
         g.terminal(s, 420, 80, 460, 390, seed=2)
 
-    g.note(s, (48, 110), "what MUME says,\nline by line", 27, 2.0)
-    g.arrow(s, (268, 162), (436, 272), -20, 3)
+    g.note(s, (36, 76), "Log (default):\nshort filtered lines\n— chat, combat &\nevents, not room spam", 23, 1.5)
+    g.arrow(s, (286, 162), (436, 272), -20, 3)
 
     b_ent = g.key_combo(s, 72, 376, k_enter, size=52, seed=4)
     g.note(s, (76, 444), "to type", 26, -1.5)
     g.arrow(s, (b_ent[2] + 14, 404), (432, 434), 18, 5)
 
-    g.key_combo(s, 960, 170, k_esc, size=52, seed=6, lit=False)
-    g.note(s, (960, 238), "to leave it", 26, 1.5)
+    g.key_combo(s, 946, 98, k_esc, size=50, seed=6, lit=False)
+    g.note(s, (946, 162), "leave command line", 23, 1.2)
 
-    b_view = g.key_combo(s, 960, 366, k_view, size=52, seed=7)
-    g.note(s, (960, 436), "switch between Log\nand full transcript", 25, -1.5)
-    g.arrow(s, (b_view[0] - 12, 396), (898, 340), -18, 8)
+    b_view = g.key_combo(s, 946, 268, k_view, size=50, seed=7)
+    g.note(s, (946, 336), "Full transcript:\nevery room text,\nprompt & MUME line\n(like a classic client)", 23, -1.2)
+    g.arrow(s, (b_view[0] - 12, 298), (898, 340), -18, 8)
     return s
 
 
@@ -210,21 +210,28 @@ def doors(shots_dir, by_cmd):
     k_q6 = g.key_for_command(by_cmd, lambda c: c == "#quick 6", "Alt+6")
     src = shot_path(shots_dir, "bar-fight.png") or shot_path(shots_dir, "bar-door.png")
     if src:
-        g.pin(s, src, (400, 810, 1520, 1080), 170, 56, 940, 226, -0.5, "the quick action bar appears above your twelve slots", 2, true_colour=True)
+        g.pin(s, src, (400, 810, 1520, 1080), 170, 38, 940, 226, -0.5, "contextual quick actions appear above your twelve slots", 2, true_colour=True)
     else:
-        g.slots(s, 360, 260)
+        g.slots(s, 360, 240)
 
-    g.note(s, (66, 376), "near a door:", 24, 1.0)
-    for i, label in enumerate(("Open", "Close", "Lock", "Unlock", "Pick", "Knock")):
-        x0 = 236 + i * 140
-        s.rrect((x0, 366, x0 + 124, 412), 8, fill=g.GOLD, outline=g.INK, width=2.4, seed=20 + i)
-        g.note(s, (x0 + 62, 376), label, 22, 0, anchor="ma")
+    g.note(s, (56, 338), "next to a door:", 23, 0.8)
+    for i, label in enumerate(("Open", "Close", "Call", "Say open", "Lock", "Pick")):
+        x0 = 248 + i * 144
+        s.rrect((x0, 328, x0 + 130, 372), 8, fill=g.GOLD, outline=g.INK, width=2.4, seed=20 + i)
+        g.note(s, (x0 + 65, 337), label, 21, 0, anchor="ma")
 
-    g.note(s, (56, 466), f"keys {k_q1} to {k_q6} run quick buttons", 25, 1.2)
-    g.note(s, (56, 520), "#quick NAME=COMMAND adds one of your own", 23, -0.8, path=g.MONO)
-    g.note(s, (740, 466), "Ctrl + keypad opens that way", 25, -1.2)
-    g.note(s, (740, 516), "Alt + keypad closes it", 25, 1.2)
-    g.arrow(s, (166, 456), (228, 396), -14, 4)
+    g.note(s, (56, 404), "in a fight:", 23, -0.8)
+    for i, label in enumerate(("Rescue friend", "Flee", "Escape")):
+        w = 186 if i == 0 else 130
+        x0 = 248 + (0 if i == 0 else 204 + (i - 1) * 144)
+        s.rrect((x0, 394, x0 + w, 438), 8, fill=g.GOLD, outline=g.INK, width=2.4, seed=30 + i)
+        g.note(s, (x0 + w // 2, 403), label, 21, 0, anchor="ma")
+
+    g.note(s, (56, 480), f"keys {k_q1} to {k_q6} run quick buttons", 24, 1.0)
+    g.note(s, (56, 526), "#quick NAME=COMMAND adds one of your own", 22, -0.6, path=g.MONO)
+    g.note(s, (740, 480), "Ctrl + keypad opens that way", 24, -1.0)
+    g.note(s, (740, 524), "Alt + keypad closes it", 24, 1.0)
+    g.arrow(s, (166, 470), (236, 418), -14, 4)
     return s
 
 

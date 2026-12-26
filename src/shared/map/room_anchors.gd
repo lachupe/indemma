@@ -13,7 +13,10 @@ static func sized(layout: MapLayout, catalogue: MapCatalogue, id: String, ends: 
 		return ends
 	var turned: Dictionary = {}
 	for direction: String in ends:
-		turned[direction] = (ends[direction] as Dictionary).merged({WayShape.BACK: [back.x, back.z]})
+		var end: Dictionary = (ends[direction] as Dictionary).merged({WayShape.BACK: [back.x, back.z]})
+		if end.has(WayRecords.MOUTH_OF_ROUTE):
+			WayRecords.off_the_route(end, direction)
+		turned[direction] = end
 	return turned
 
 static func read_ways(catalogue: MapCatalogue, id: String, asked: Array[String]) -> Dictionary:

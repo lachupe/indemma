@@ -3,6 +3,7 @@
     python3 -m unittest tests.test_side_land
 """
 # reads: world
+import hashlib
 import itertools
 import json
 import math
@@ -519,9 +520,23 @@ class Walked(unittest.TestCase):
     def test_every_baked_flight_has_its_words(self):
         path = os.path.join(ROOT, "data", "world", "side_land.json")
         if not os.path.exists(path):
-            self.skipTest("no side_land.json in data/world")
-        flights = [f for f in json.load(open(path, encoding="utf-8")).get("flights") or [] if not f.get("notch")]
-        self.assertEqual([f["key"] for f in flights if not f.get("words")], [])      # a ratchet at 0: a flight without words for it is a defect
+            manifest_path = os.path.join(ROOT, "data", "world", "manifest.json")
+            if os.path.exists(manifest_path):
+                from tools import preflight
+                with open(manifest_path, encoding="utf-8") as handle:
+                    record = json.load(handle)
+                key = record.get("key")
+                want = ((record.get("outputs") or {}).get("side_land.json") or {}).get("sha256")
+                kept = os.path.join(preflight.sides_store(), key, "side_land.json") if key else ""
+                if kept and os.path.exists(kept) and want:
+                    with open(kept, "rb") as handle:
+                        if hashlib.sha256(handle.read()).hexdigest() == want:
+                            path = kept
+        if not os.path.exists(path):
+            self.skipTest("no side_land.json in data/world or preflight-sides")
+        with open(path, encoding="utf-8") as handle:
+            flights = [f for f in json.load(handle).get("flights") or [] if not f.get("notch")]
+        self.assertEqual([f["key"] for f in flights if not f.get("words")], [])
 
     def test_exempt_ways(self):
         cases = [(self.edge("water>water/water"), self.plates(), "swum"), (self.edge("city>land/level"), self.plates(), "city"),

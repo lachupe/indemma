@@ -682,8 +682,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   (`src/shared/map/room_table.gd`), read through `bake/layout_py/map_catalogue.py`. It reads the seed and `map_lineage.json`.
   Only 9, 10 and 11 read its file, so it wakes no calculation. It is a step of its own for that reason: every other step that
   reads the seed also feeds later steps, and a file written there would tie the two reasons to run together.
-  The head holds the format's number and the seed's hash: the game takes the file only where both match, else it reads the
-  seed's text (an edited checkout, the bake's own Godot steps).
+  The head holds the format's number and no sum of the seed: the game takes the file only where the number is its own and step
+  9's `manifest.json` names the seed it reads and this file ([map seed](map-seed.md)), else it reads the seed's text (an edited
+  checkout, the bake's own Godot steps).
 - **Redo**: whole map after any edit of the seed, of `map_lineage.json` or of `way_shapes.json` (its reader stands in the code
   8m imports), 4.4 s (one run by hand on a busy machine), of which the parse of the seed alone takes 2.0 s. The whole map is
   needed because the answer is one file: rooms share their records, exit sets and names by number, and a new or dropped record

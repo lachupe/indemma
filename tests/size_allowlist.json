@@ -15,7 +15,6 @@
   "bake/water/water_bake.py": 1767,
   "tools/found_gd/layout/space_rules.gd": 1085,
   "bake/planes/planes_region.py": 1353,
-  "src/runtime/rooms/room_bands.gd": 1136,
   "src/shared/map/overlay_schema.gd": 1710,
   "src/runtime/rooms/nature_kit.gd": 1565,
   "src/runtime/rooms/room_doors.gd": 1343,

@@ -1020,7 +1020,7 @@ func look(at: Vector3, camera: Camera3D, on: bool, strength: float = 1.0, low: b
 	var orthographic: float = 1.0 if camera != null and camera.projection == Camera3D.PROJECTION_ORTHOGONAL else 0.0
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("look_at", at)
-		ThirdPersonCamera.cut(each, low)
+		SightCone.Land.cut(each, low)
 		each.set_shader_parameter("cutaway", clampf(strength, 0.0, 1.0) if on else 0.0)
 		each.set_shader_parameter("orthographic", orthographic)
 

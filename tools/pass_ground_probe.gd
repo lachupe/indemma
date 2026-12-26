@@ -473,8 +473,6 @@ static func piece_name(view: MapRoomView, shape: Node) -> String:
 			parts.insert(0, node.get_class())
 		node = node.get_parent()
 	var text: String = "/".join(parts)
-	if shape.has_meta("band"):
-		text += " [band %s%s]" % [str(shape.get_meta("band")), "" if str(shape.get_meta("style", "")).is_empty() else ", drawn as " + str(shape.get_meta("style"))]
 	if shape.has_meta("kind"):
 		text += " [%s]" % str(shape.get_meta("kind"))
 	return text

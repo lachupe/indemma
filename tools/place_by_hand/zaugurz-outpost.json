@@ -1,0 +1,221 @@
+{
+ "name": "zaugurz-outpost",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:8617",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    451.0,
+    -34.75,
+    0
+   ],
+   "size": [
+    2,
+    1.5
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Gathering Hall (8617), its words: \"This large cave seems to have been crafted by the powers of nature, ages ago.\". today x 450 y -35.5 1.5x1 storey 0 floor 0; after x 450 y -35.5 2x1.5 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:103262",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    452.5,
+    -35.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Inside a Cell (103262), moved half a cell east so that its door still meets the larger Gathering Hall. today x 451.5 y -35.5 1x1 storey 0 floor 0; after x 452 y -35.5 1x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:8619",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    451.0,
+    -33.5,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Well Hall (8619), moved half a cell north so that it still meets the larger Gathering Hall. today x 450.5 y -34.5 1x1 storey 0 floor 0; after x 450.5 y -34 1x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:8620",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    450.0,
+    -33.5,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Forge Cave (8620), moved half a cell north with the Well Hall. today x 449.5 y -34.5 1x1 storey 0 floor 0; after x 449.5 y -34 1x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:8621",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    450.0,
+    -32.5,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Partially Caved-in Mine Tunnel (8621), moved half a cell north with the Forge Cave. today x 449.5 y -33.5 1x1 storey 0 floor 0; after x 449.5 y -33 1x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:8618",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    449.0,
+    -34.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Warm Ledge (8618), its words: \"To the south a tunnel slopes sharply downward into the depths of the mountain.\", \"Looking down, one can see a large forge cave below.\". today x 448.5 y -34.5 1x1 storey 0 floor 0; after x 448.5 y -34.5 1x1 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 2.3
+   }
+  },
+  {
+   "room": "map:8605",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    446.75,
+    -38.25,
+    1
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Gate Cave (8605), its words: \"This cavern is wide at the centre but narrows to the east and north\". today x 446.5 y -40 1x2.5 storey 1 floor 0; after x 446 y -39 1.5x1.5 storey 1 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:17927",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    445.5,
+    -38.5,
+    1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Collapsed Inner Cave (17927), moved so that its hidden way still meets the reshaped Gate Cave. today x 445.5 y -40.5 1x1 storey 1 floor 0; after x 445 y -39 1x1 storey 1 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:8608",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    448.3125,
+    -39.3125,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Icy Cave (8608), its words: \"This is a rather small cave, circular in shape and with a diameter slightly less than thirty feet.\". today x 447.5 y -40 1x1 storey 0 floor 2.3; after x 448 y -39.625 0.625x0.625 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:8612",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    448.875,
+    -36.0,
+    0
+   ],
+   "size": [
+    1.25,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Dried-up Underground Stream (8612), its words: \"Small steps have been carved into the western solid rock wall, allowing an easy climb into the extending tunnel.\". today x 448.25 y -36.5 1.25x1 storey 0 floor 0; after x 448.25 y -36.5 1.25x1 storey 0 floor -1.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -1.6
+   }
+  },
+  {
+   "room": "map:8613",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    450.0,
+    -36.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Dark Moist Cave (8613), level with the dried-up stream it opens off through its door. today x 449.5 y -36.5 1x1 storey 0 floor 0; after x 449.5 y -36.5 1x1 storey 0 floor -1.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -1.6
+   }
+  },
+  {
+   "room": "map:8609",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    448.5,
+    -37.125,
+    0
+   ],
+   "size": [
+    1.0,
+    1.25
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Natural Tunnel (8609), level with the dried-up stream it opens into. today x 448 y -37.75 1x1.25 storey 0 floor 0; after x 448 y -37.75 1x1.25 storey 0 floor -1.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -1.6
+   }
+  },
+  {
+   "room": "map:8607",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    448.5,
+    -38.375,
+    0
+   ],
+   "size": [
+    1.0,
+    1.25
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Winding Tunnel (8607), level with the natural tunnel, one stream bed. today x 448 y -39 1x1.25 storey 0 floor 0; after x 448 y -39 1x1.25 storey 0 floor -1.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -1.6
+   }
+  },
+  {
+   "room": "map:8622",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    447.625,
+    -36.0,
+    0
+   ],
+   "size": [
+    1.25,
+    1.0
+   ],
+   "evidence": "FEAT.776 Zaugurz outpost layout (the user, 2026-12-26: \"start work on other orcish places too\"): Steep Tunnel (8622), its words: \"The tunnel rises to the north into what looks like a crossing.\". today x 447 y -36.5 1.25x1 storey 0 floor 0; after x 447 y -36.5 1.25x1 storey 0 floor -0.8 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -0.8
+   }
+  }
+ ],
+ "watch": []
+}

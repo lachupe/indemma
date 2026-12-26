@@ -23,7 +23,6 @@ var cap: MeshInstance3D
 var cap_faded: bool = false
 var _cap_clear_at: int = 0
 const CAP_HOLD_MS: int = 600
-const CAP_MARGIN: float = 1.5
 const STAIR_WAYS: Array[String] = ["stairs", "winding", "slope"]
 const STAIRWELL_ICONS: Array[String] = ["stair", "shaft"]
 const STAIRWELL_ROOM: float = 1.3
@@ -167,6 +166,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
 			icon.position.y = ship_seat(map, id)
+			BuildingFront.record_opening(self, origin)
 			return
 		stand_model(CaveMouth.front_shown(map, record), origin, true)
 		PalisadeRing.stand(self, map, id)
@@ -177,6 +177,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
 	if BuildingFront.in_course(self):
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
+			BuildingFront.record_opening(self, origin)
 			BuildingFront.mark_structure(self)
 		return
 	if not BuildingFront.stand_front(self, shown, origin, ground_too):
@@ -189,6 +190,7 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
 			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
 	ModelFooting.submerge(self, origin)
+	BuildingFront.record_opening(self, origin)
 	BuildingFront.mark_structure(self)
 
 func add_icon(shown: Dictionary) -> void:
@@ -1260,8 +1262,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 	if cap != null:
 		cap.visible = body_room.is_empty()
 		var box: AABB = cap.global_transform * (cap.get_meta("rooms_box", cap.mesh.get_aabb()) as AABB)
-		var blocking: bool = see_through and (box.grow(CAP_MARGIN).has_point(eye)
-			or box.grow(CAP_MARGIN).intersects_segment(eye, focus) != null)
+		var blocking: bool = see_through and SightCone.Model.blocks_box(box, eye, focus)
 		var now: int = Time.get_ticks_msec()
 		if blocking:
 			_cap_clear_at = now + CAP_HOLD_MS

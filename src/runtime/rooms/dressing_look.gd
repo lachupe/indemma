@@ -8,7 +8,7 @@ const PALETTE: int = 2
 static func of(tone: RoomTone, kind: String, from_above: bool, ground_tint: Color) -> Array:
 	var mesh: Mesh = TerrainDressing.mesh_for(kind)
 	var toned: bool = mesh.get_surface_count() > 1 and not kind in TerrainPlacing.GROUND_PIECES
-	var crown: bool = kind.begins_with("tree_")
+	var crown: bool = kind.begins_with("tree_") or mesh.has_meta(Palette.CANOPY_CUTOUT)
 	var shown: Mesh = TerrainDressing.canopy_mesh(tone, mesh, from_above) if crown else TerrainDressing.toned_mesh(tone, mesh) if toned else mesh
 	var material: Material = material_of(tone, kind, mesh, toned, crown, from_above, ground_tint)
 	return [shown, material, DialRanks.palette_drawn(shown, material)]

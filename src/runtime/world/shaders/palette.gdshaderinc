@@ -120,6 +120,9 @@ vec4 surface_weight(int part, int a, int b, float share) {
 #ifdef TUFT_SINK
 #include "res://src/runtime/world/shaders/tuft_sink.gdshaderinc"
 #endif
+#ifdef HELD
+#include "res://src/runtime/world/shaders/rock_held.gdshaderinc"
+#endif
 void vertex() {
 #ifdef TUFT_SINK
 	VERTEX *= tuft_keep(MODEL_MATRIX[3].xyz, INV_VIEW_MATRIX[3].xyz);
@@ -144,6 +147,11 @@ void vertex() {
 	crown_vertex(VERTEX, NORMAL);
 #endif
 	VERTEX = dial_vertex(VERTEX, dial_anchor(MODEL_MATRIX, INSTANCE_CUSTOM), INSTANCE_CUSTOM);
+#ifdef HELD
+	if (held_gone(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+		VERTEX = vec3(0.0);
+	}
+#endif
 }
 
 // A dusting of snow on what stands in a snowy room, and only a little: tree tops, rock tops,
@@ -376,27 +384,7 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 	return albedo * shade * mix(vec3(1.0), cast, fade);
 }
 
-global uniform vec4 sight_line;
-global uniform vec3 sight_figure;
-const float SIGHT_AT_EYE = 0.15;
-const float SIGHT_CORE = 0.75;
-const float SIGHT_SPARE = 0.35;
-
-float sight_amount(vec3 world) {
-	float radius = sight_line.w;
-	vec3 line = sight_figure - sight_line.xyz;
-	float len = length(line);
-	if (radius <= 0.0 || len < 0.001) {
-		return 0.0;
-	}
-	float along = dot(world - sight_line.xyz, line) / len;
-	if (along <= 0.0 || along >= len - SIGHT_SPARE * radius) {
-		return 0.0;
-	}
-	float reach = radius * (SIGHT_AT_EYE + along / len);
-	float off = length(world - (sight_line.xyz + line * (along / len)));
-	return 1.0 - smoothstep(SIGHT_CORE * reach, reach, off);
-}
+#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
 const float LEAF_CELL = 0.3;
 const float LEAF_GROWTH = 2.5;

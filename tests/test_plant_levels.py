@@ -114,10 +114,11 @@ def drawn_points(model, full, step):
     for node in model.doc["nodes"]:
         for primitive in model.doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node else []:
             faces = corners(model, primitive, "POSITION") * node.get("scale", [1, 1, 1]) + node.get("translation", [0, 0, 0])
-            uvs = corners(model, primitive, "TEXCOORD_0")
             whole = names.index(model.doc["materials"][primitive["material"]]["name"])
             material = full.doc["materials"][whole]
-            alpha = np.asarray(full.picture(full.sheet(whole, "color")))[..., 3] / 255.0
+            sheet = full.sheet(whole, "color")
+            alpha = np.ones((1, 1)) if sheet is None else np.asarray(full.picture(sheet))[..., 3] / 255.0
+            uvs = np.zeros_like(faces[..., :2]) if sheet is None else corners(model, primitive, "TEXCOORD_0")
             cutoff = material.get("alphaCutoff", 0.5) if material.get("alphaMode") == "MASK" else 0.0
             parts = np.ceil(np.linalg.norm(faces - np.roll(faces, 1, 1), axis=2).max(1) / step).astype(int).clip(1)
             for count in np.unique(parts):
