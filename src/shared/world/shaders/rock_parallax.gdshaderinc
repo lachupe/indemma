@@ -28,7 +28,6 @@ vec2 rock_parallax_uv(vec3 q, int axis, vec3 side, float tile, vec2 turn, bool t
 	return axis == 1 ? r * (vec2(q.x * side.y, q.z) / tile) + vec2(0.37, 0.11) : r * (vec2(q.x * side.z, -q.y) / tile) + vec2(0.61, 0.23);
 }
 
-// Where between two march samples the ray meets the height: the gap below is negative before the hit and not after it.
 float rock_parallax_hit(float last_t, float t, float last_gap, float gap) {
 	return mix(last_t, t, last_gap / (last_gap - gap));
 }
@@ -42,8 +41,6 @@ struct RockMarch {
 	float lod;
 };
 
-// One march for all three projections: the height is that of the two that weigh most, so nothing jumps where one hands over to the next.
-// The picture's mip is no finer than two march steps apart, or the straight line between two samples misses what lies between.
 RockMarch rock_parallax_march(vec3 p, vec3 n, vec3 to_eye, float tile, float depth, float share, int steps) {
 	vec3 a = pow(abs(n), vec3(4.0));
 	float least = min(a.x, min(a.y, a.z));
@@ -126,8 +123,6 @@ vec3 rock_parallax_layer(vec3 p, vec3 n, vec3 to_eye, sampler2DArray map, float 
 	return p + m.shift;
 }
 
-// The bent normal `bent` of a bump on the surface of normal `surface`, so turned that its mirror of `to_eye` stays above that surface: a grain then
-// faces the lantern at the eye wherever the surface under it does, and no black fleck shows. A normal that already does is left as it is.
 vec3 rock_normal_seen(vec3 bent, vec3 surface, vec3 to_eye) {
 	vec3 mirrored = 2.0 * max(dot(bent, to_eye), 0.0) * bent - to_eye;
 	float under = dot(mirrored, surface);
