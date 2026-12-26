@@ -109,6 +109,30 @@ class UnlitTest(unittest.TestCase):
                      'The fire has died out, though the newts remember how it crackled.', 'The plinth is warm and glows.'):
             self.assertEqual(self.state_of('campfire', 'a ring of flat pebbles', [text]), 'out', text)
 
+    def test_a_camp_fire_named_as_the_thing_standing_there_is_lit(self):
+        for what in ('a campfire', 'campfires', 'a mustering fire', 'a campfire in the middle of the yard',
+                     'a little fire on a mound of pebbles'):
+            self.assertNotIn(self.state_of('campfire', what), self.rules['unlit_states'], what)
+        self.assertNotIn(item_fields({'e': 'A campfire stands by the plinth.'}, 'campfire').get('state'), self.rules['unlit_states'])
+
+    def test_a_camp_fire_named_only_as_a_place_or_a_past_fire_is_cold(self):
+        for what in ('a ring for a campfire', 'pebbles ringing a campfire', 'a campfire site', 'a sooty spot for fires',
+                     'a scorched campfire', 'campfire ashes', 'a campfire, ashes', 'an old campfire', 'a cooking fire circle'):
+            self.assertEqual(self.state_of('campfire', what), 'out', what)
+
+    def test_a_fire_only_laid_or_put_out_is_cold(self):
+        for what in ('a small laid campfire', 'a campfire ready to be lit', 'an extinguished campfire'):
+            self.assertEqual(self.state_of('campfire', what, ['Newts sit around the fire.']), 'out', what)
+        self.assertEqual(self.state_of('campfire', 'a campfire', ['The fire by the plinth has died out.']), 'out')
+
+    def test_smoke_lights_a_place_only_when_it_rises_now(self):
+        for text in ('A newt keeps this ring as a place to build a cooking fire.', 'A hole draws the smoke of any fire up.',
+                     'The stones by the plinth channel the smoke of a fire.'):
+            self.assertEqual(self.state_of('campfire', 'a cooking fire circle', [text]), 'out', text)
+        for text in ('Smoke rises from the fire pit.', 'The air is thick with the smoke of the fire.',
+                     'A plume of grey smoke leaves the fire.'):
+            self.assertNotIn(self.state_of('campfire', 'a ring of flat pebbles', [text]), self.rules['unlit_states'], text)
+
     def test_an_empty_holder_stays_and_burns_nothing(self):
         self.assertIn('empty', self.rules['unlit_states'])
         for what in ('brass sconces with carved statues, empty', 'empty torch holders', 'old empty torch brackets',
