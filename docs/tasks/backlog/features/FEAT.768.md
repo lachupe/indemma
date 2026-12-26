@@ -6,10 +6,12 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "medium"
-topic_plan: "docs/plan/combat-track.md"
 requests: ["FEAT.757"]
+verification: {"scenario": "census before and after over the baked world: nobody off the floor in the 461 rooms, scenery unchanged"}
+topic_plan: "docs/plan/combat-track.md"
+fast_check: "crowd_smoke"
+deep_check: "bridge_deck_crowd_smoke, fight_wells_smoke"
 ---
 
 # FEAT.768 — Every outdoor land room gets a measured floor for people
