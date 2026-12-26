@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from FIX.1768 (storage/topics/bugfixing-1224b/1778-findings.md): 54 of the 64 seams roofed above 4.5 that FIX.1701 closes show the room's smooth wall stone towards the cave. Picture /home/aza/mume/storage/rented/results/fix-1778-walls-to-lower-floor-1226-1226-083740-3024923/seen/e34382_180.png. FIX.1768 gives the 11 seams of halls without a visible ceiling the shell's own rock (CaveLight.lost_face()); the same face would do here. At 34382 that piece is greyer than the rock around it, probably because the shell's vertex colour carries the room's tone and the piece's is white; curing that needs the tone in the shell's frame header (bake/cave_shell/step.py near line 134) and a cave shell bake.
