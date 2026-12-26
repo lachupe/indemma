@@ -5995,7 +5995,7 @@
   },
   {
    "id": "figure.spot",
-   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck), and a keeper at its counter (S6)",
+   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck; in an outdoor room with a measured floor, that floor, fact people.floor), and a keeper at its counter (S6)",
    "stage": "game runtime",
    "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
@@ -6036,6 +6036,44 @@
    "drawn_check": "tests/fight_wells_smoke.gd (each fighter's place, found by RoomOccupantsFight asking RoomOccupantsFloor.clear_floor, lies in no well and inside the play zone); tests/crowd_smoke.gd (standing, in pairs, on the player and mounted, nobody off a deck, a ledge or an L, in a thing or in a doorway); tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
    "ticket": "FIX.806",
    "state": "settled"
+  },
+  {
+   "id": "people.floor",
+   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area within nine tenths of the room's drawn size; scenery keeps the active area",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/people_floor.gd:takes",
+   "record": "data/world/people_floors.json rooms[].zone (bake/people_floor.py, step 5p, from the fine land heights)",
+   "readers": [
+    "src/runtime/world/figure_floor.gd",
+    "src/runtime/rooms/room_area.gd",
+    "src/runtime/world/room_occupants_floor.gd",
+    "src/runtime/world/room_occupants_fight.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "BakeFolder\\.PEOPLE_FLOORS",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/people_floor.gd",
+      "src/shared/map/bake_folder.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.768 (one reader of the record)",
+     "sample": [
+      "var path: String = BakeFolder.PEOPLE_FLOORS"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/crowd_smoke.gd",
+    "tests/test_people_floor.py"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd measured_floors() (standing and fighting, nobody off a measured ledge; few on a flat measured floor stand as without it; many use it before anyone is drawn smaller; a record that misses the stand point is not used; a half-size indoor room keeps people inside)",
+   "ticket": "FEAT.768",
+   "state": "open"
   },
   {
    "id": "sight.in_the_way",
