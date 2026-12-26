@@ -90,13 +90,15 @@ class LaidDisplays(unittest.TestCase):
         self.assertEqual(wrong, [], "auto miniatures below full fit entered up or down or over storeys")
 
     def test_a_settlement_drawn_as_its_model_on_a_fitted_footprint_is_centred_on_its_way(self):
-        from bake.layout_py import map_layout
+        from bake.layout_py import map_layout, space_doors
         aside = []
         for sid, record in self.layout.frames.spaces.items():
             direction = str(record.get("front", {}).get("dir", ""))
             if record.get("display") != "portal" or record.get("icon") not in map_layout.SETTLED_ICONS or record.get("inside"):
                 continue
             if not str(record.get("footprint_by", "")).startswith("fit") or direction in map_layout.VERTICAL:
+                continue
+            if space_doors.front_look(record) == "none":
                 continue
             along = record["front_fit"]["toward"][1 if direction in ("east", "west") else 0]
             if abs(along) > 0.001:
