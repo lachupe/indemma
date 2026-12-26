@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, found under FIX.1748: MAPEDIT.1526 centres the city on the fosse (x 440.5), the road room stands at x 440. Either the city model moves or the gap and the road follow the hand's front (bake). A hand's placement: ask the user before moving it. Pictures: storage/rented/results/fix-1748-house-front-walk-1225-1226-041552-1860983/pics. Seen by the worker, not by me.
