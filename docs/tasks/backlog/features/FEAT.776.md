@@ -77,3 +77,7 @@ feat/orc-round-776-1226 @ 1d25f62609 handed to Bake maintenance on the board: ne
 ## State 2026-12-26 10:05
 
 Waiting on the bake: feat/wall-pieces-on-rock-776-1226 @ da20c549c8 (six orc models, dressing, 8 layouts, firelight, pieces hung on the drawn cave rock, joined with fix/bugfixing-joint-1225j). Merge gate exit 1: ruff fixed after it, cave_faces_wait_smoke green on rerun, way_models_walk_smoke red on three house fronts that Bug fixes expects the bake to clear (FIX.1748). Not landed, on branches: feat/orc-dress-2-776-1226 @ b751b251fb (273 rows in 94 rooms, not seen in the game); feat/orc-layout-2-776-1226 @ be0fa7269e (Warm Ledge 8618, watchtower 15333; Godot layout check timed out, still to run). In work: slave pit 9427 and chasm by 9459, feat/orc-pit-chasm-776-1226. Open: the gap over the forge 8618/8620, which the cave shell must own; pictures of the baked places.
+
+## Slave pit and chasm 2026-12-26
+
+Built on feat/orc-pit-chasm-776-1226 @ 0298e0fcae, pushed, not gated, not reviewed, not baked, not seen in the game. 9427 has a round pit 3 deep before its south wall; 9458 N, 9459 N and 9456 N and E end at a sheer drop. Offline: holes 0, folds 0. To do before landing: rim more broken, the thin dark cracks and stripes in the chasm's walls explained, figures on the pit's steep side, merge with the openings branch (same mesh.py) and holes and folds measured again, independent review.
