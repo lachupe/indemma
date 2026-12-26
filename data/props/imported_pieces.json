@@ -17127,6 +17127,50 @@
 			"item": 10,
 			"what": "shallow octagonal dressed-stone thermal bath basin with warm pale-yellowish sulphur spring water for In the Pool (3915)"
 		},
+		"fornost_briefing_lectern": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/briefing-lectern.glb",
+			"width": 2.52,
+			"depth": 0.68,
+			"height": 1.27,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 13,
+			"what": "spartan oak military briefing lectern and bench for Soldier Quarters Entrance Hall (116181)"
+		},
+		"fornost_writing_desk": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/writing-desk.glb",
+			"width": 1.68,
+			"depth": 1.02,
+			"height": 1.0457,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 14,
+			"what": "sloped scholar writing-table with parchment, inkwell and bench for The Writing Room (3916)"
+		},
+		"fornost_alchemist_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/alchemist-bench.glb",
+			"width": 2.36,
+			"depth": 1.16,
+			"height": 1.414,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 15,
+			"what": "central oak alchemist workbench crowded with colourful flasks, vials and bronze alembic for The Alchemist's Workroom (95679)"
+		},
+		"fornost_library_bookcase": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/library-bookcase.glb",
+			"width": 2.64,
+			"depth": 0.56,
+			"height": 2.62,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 16,
+			"what": "tall five-tier oak library bookcase packed with tomes and scrolls for Among the Bookshelves (17890)"
+		},
 		"fornost_wall_bronze_plaque": {
 			"stand_in": "panel",
 			"path": "res://assets/house_parts/fornost_round2/wall-bronze-plaque.glb",
