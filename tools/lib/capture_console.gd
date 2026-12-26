@@ -629,17 +629,23 @@ func _probe(tag: String) -> void:
 		var seen := node as VisualInstance3D
 		if not seen.is_visible_in_tree():
 			continue
-		var box: AABB = seen.global_transform * seen.get_aabb()
-		var offset: Vector3 = box.get_center() - cam.global_position
-		var depth: float = offset.dot(ahead)
-		if depth < 2.0 or depth > 11.0 or absf(offset.dot(cam.global_transform.basis.x)) > 3.0 or box.size.y < 1.0 or box.size.length() > 30.0:
-			continue
+		var boxes: Array[AABB] = []
 		var mesh: String = ""
-		if seen is MeshInstance3D and (seen as MeshInstance3D).mesh != null:
-			mesh = (seen as MeshInstance3D).mesh.resource_path + "#" + (seen as MeshInstance3D).mesh.resource_name
 		if seen is MultiMeshInstance3D:
-			mesh = (seen as MultiMeshInstance3D).multimesh.mesh.resource_path + "#" + (seen as MultiMeshInstance3D).multimesh.mesh.resource_name
-		print("PROBE ", tag, " d=", snappedf(depth, 0.1), " size=", box.size.snappedf(0.1), " ", str(seen.get_path()).right(150), " mesh=", mesh.right(90))
+			var many: MultiMesh = (seen as MultiMeshInstance3D).multimesh
+			for i: int in many.instance_count:
+				boxes.append(seen.global_transform * many.get_instance_transform(i) * many.mesh.get_aabb())
+			mesh = many.mesh.resource_path + "#" + many.mesh.resource_name
+		else:
+			boxes.append(seen.global_transform * seen.get_aabb())
+			if seen is MeshInstance3D and (seen as MeshInstance3D).mesh != null:
+				mesh = (seen as MeshInstance3D).mesh.resource_path + "#" + (seen as MeshInstance3D).mesh.resource_name
+		for box: AABB in boxes:
+			var offset: Vector3 = box.get_center() - cam.global_position
+			var depth: float = offset.dot(ahead)
+			if depth < 2.0 or depth > 12.0 or absf(offset.dot(cam.global_transform.basis.x)) > 3.0 or box.size.y < 1.0 or box.size.length() > 30.0:
+				continue
+			print("PROBE ", tag, " d=", snappedf(depth, 0.1), " size=", box.size.snappedf(0.1), " ", str(seen.get_path()).right(150), " mesh=", mesh.right(90))
 
 ## A feature of the explorer by its node name (Inventory, TradeWindows), or null.
 func feature(name: String) -> Node:
