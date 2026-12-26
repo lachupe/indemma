@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+Found by the review of FIX.1898 (storage/topics/bugfixing-1224b/review-independent-1898.md). MapLighting reads neither a room's words nor its roof_state; 822 roofed rooms without an open neighbour stand at exposure 0.25. Some rooms are bright today only because the light counts a hidden way beside them, and FIX.1898 ends that: 1763 A Grand Foyer (ample sunlight), 581 Shepherdess' Home (rich light on a sunny day), 9169 Scorched Mansion and 9714 Old Hobbit Mill (roof gone), five more with a holed roof, 12879 a hole in its words. FIX.1898 (ae629d9e90) waits for this ticket and lands with it. Related: FIX.1680 (the game cannot read whether a roof is whole), FIX.1526. The bake should decide 'own daylight' from the reading once; the game only reads it. Count all such rooms first.
