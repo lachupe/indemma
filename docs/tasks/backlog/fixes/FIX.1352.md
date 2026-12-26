@@ -5,15 +5,11 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "116749 east: the leaf opens, and no rock or slab floats"}
 topic_plan: "self"
 fast_check: "a made-up side with a mouth pocket and a door"
 deep_check: "landing gate and the picture or count named in the verification"
-stage: "in-progress"
-branch: "fix/1352-loose-rocks-1225"
-worktree: "mume3d-bf-1352"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1352", "branch": "fix/1352-loose-rocks-1225", "started": "2026-12-25T13:23:36Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d00b5fc5cbc3", "verdict": "land", "check": ["stones_buried_smoke"], "remaining": "bake 8t; the shadow before the gate at 116749; a few casters on the south wall; buried stumps, logs and bushes", "source": "storage/topics/bugfixing-1224b/review-independent-1352.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
