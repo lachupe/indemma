@@ -38,8 +38,6 @@ const KINDS: Dictionary = {
 	# low, wide and soft, so a shaft's floor reads lit under the dark levels over it.
 	# It lights the whole place, not only near the character (`whole_place`): from the rim, 46 units over it, the floor reads lit.
 	"glow": {"energy": 6.0, "color": Color(0.74, 0.88, 1.0), "range": 12.0, "height": 1.2, "inset": 0.0, "attenuation": 0.5, "whole_place": true},
-	# The one great fire of a hall (the Great Red Fire under Goblin-town's dome, FEAT.776): red light over the floor round
-	# it and up the near walls, faint in the dome, near dark at the far corners.
 	"great_fire": {"energy": 8.0, "color": Color(1.0, 0.40, 0.24), "range": 38.0, "height": 3.5, "inset": 8.0, "attenuation": 0.8, "whole_place": true, "past_neighbours": true},
 	# The light of the torches and lamps a hand stood along a room's walls (from_props()): one warm light high over the
 	# middle reaching every wall, so the room is lit by them (FEAT.285, the user 2026-12-01: "its quite dark in blue
