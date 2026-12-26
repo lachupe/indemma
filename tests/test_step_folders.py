@@ -458,6 +458,7 @@ class Runner(StepProject, unittest.TestCase):
         self.assertEqual(codes["a"], 1)
         self.assertIn("one.txt", self.log("a"))
 
+    @unittest.skipIf(os.geteuid() == 0, "NO SANDBOX: running as root bypasses read-only mode bits")
     def test_a_step_cannot_write_into_its_in(self):
         codes = self.run_all(b="echo x > %s/b/in/new.txt && cat %s/b/in/one.txt > %s/b/out/two.txt" % (self.work, self.work, self.work))
         self.assertNotEqual(codes["b"], 0)
@@ -1550,7 +1551,7 @@ class GodotDetection(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(project, ".godot")))
             self.assertFalse(os.path.exists(cache))
 
-    @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+    @unittest.skipIf(step_folders.sandbox_reason(), "NO SANDBOX: " + step_folders.sandbox_reason())
     def test_isolated_binds_gpu_devices_and_slot_folder_when_present(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = os.path.join(tmp, "work")
@@ -1565,7 +1566,7 @@ class GodotDetection(unittest.TestCase):
             if os.path.exists("/dev/dri"):
                 self.assertIn(("--dev-bind", "/dev/dri", "/dev/dri"), pairs)
 
-    @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+    @unittest.skipIf(step_folders.sandbox_reason(), "NO SANDBOX: " + step_folders.sandbox_reason())
     def test_isolated_does_not_create_missing_host_folders(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = os.path.join(tmp, "work")
@@ -1585,7 +1586,7 @@ class GodotDetection(unittest.TestCase):
                 self.assertFalse(os.path.exists(path), path)
 
 
-@unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+@unittest.skipIf(step_folders.sandbox_reason(), "NO SANDBOX: " + step_folders.sandbox_reason())
 class GodotReads(unittest.TestCase):
     """A Godot step (a run.sh command or Code.files naming run.sh) runs under bwrap: its own in/ and declared sources stay reachable,
     sibling checkouts, another step's out/ and data/world release outputs fail loudly, /tmp writes stay off the host, and stray files beside

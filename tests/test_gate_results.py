@@ -285,6 +285,57 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
         self.assertEqual(self.accept(green | {"phase": "before"}, "--phase=before").returncode, 0)
         self.assertEqual(self.accept(green | {"phase": "before", "named": ["a_smoke"]}, "--phase=before").returncode, 1)
 
+    def test_skipped_sandbox_tests_are_partial_and_rejected_for_landing(self):
+        import gate_results as gr
+
+        rec = made_record(status=0, reds=[], shared_reds=[], skipped=["test_step_folders.py", "test_look_ahead.py"],
+                          bake_reds=[], needs_bake="")
+        summary = gr.gate_summary(rec, 12)
+        self.assertIn("PARTIAL in 12 s", summary)
+        self.assertIn("2 not run (test_step_folders.py test_look_ahead.py; must pass on arch)", summary)
+        self.assertNotIn("PASSED", summary)
+        done = self.accept(rec)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("must pass on arch", done.stdout)
+        self.assertIn("test_step_folders.py", done.stdout)
+
+    def test_sandbox_probe_reports_failure_and_timeout_runner_marks_partial_skip(self):
+        from unittest import mock
+
+        from bake import step_folders
+        from tests import python_test_timeout
+
+        step_folders.sandbox_reason.cache_clear()
+        self.addCleanup(step_folders.sandbox_reason.cache_clear)
+        failed = subprocess.CompletedProcess(["bwrap"], 1, stdout="", stderr="bwrap: Creating new namespace failed: Operation not permitted\n")
+        with mock.patch.object(step_folders.shutil, "which", return_value="/usr/bin/bwrap"), \
+                mock.patch.object(step_folders.subprocess, "run", return_value=failed):
+            reason = step_folders.sandbox_reason()
+            self.assertIn("Operation not permitted", reason)
+            self.assertFalse(step_folders.sandbox_available())
+        step_folders.sandbox_reason.cache_clear()
+        with tempfile.TemporaryDirectory() as folder:
+            tdir = os.path.join(folder, "tests")
+            os.makedirs(tdir)
+            mod = os.path.join(tdir, "test_mixed_sandbox.py")
+            with open(mod, "w") as handle:
+                handle.write(
+                    "import unittest\n"
+                    "class Mixed(unittest.TestCase):\n"
+                    "    def test_ok(self):\n"
+                    "        self.assertTrue(True)\n"
+                    "    @unittest.skip('NO SANDBOX: bwrap cannot start namespaces')\n"
+                    "    def test_box(self):\n"
+                    "        pass\n"
+                )
+            old_cwd = os.getcwd()
+            os.chdir(folder)
+            try:
+                code = python_test_timeout.run_tests("test_mixed_sandbox.py", proof=None)
+            finally:
+                os.chdir(old_cwd)
+            self.assertEqual(code, 77)
+
 
 if __name__ == "__main__":
     unittest.main()

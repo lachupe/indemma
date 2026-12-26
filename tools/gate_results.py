@@ -224,6 +224,8 @@ def accepted(record: dict, since: int = 0, phase: str = "", *, handover: bool = 
     if record.get("dirty"):
         return False, ["the gate ran on a dirty tree"]
     reasons = unresolved_reds(record)
+    if record.get("skipped"):
+        reasons.append("tests did not run here (must pass on arch): " + ", ".join(record["skipped"]))
     if record.get("checks_failed"):
         reasons.append("a gate check failed: " + (", ".join(record.get("bad_checks") or []) or "unnamed"))
     if record.get("status") != 0 or reasons:
@@ -245,6 +247,9 @@ def gate_summary(record: dict, wall: int) -> str:
     bake = f", {len(waiting)} waiting for the bake ({' '.join(waiting)})" if waiting else ""
     if waiting or record["needs_bake"]:
         bake += "; needs a bake (the package bakes)"
+    skipped = record.get("skipped") or []
+    if skipped:
+        return f"PARTIAL in {wall} s{bake}, {len(skipped)} not run ({' '.join(skipped)}; must pass on arch)"
     return f"PASSED in {wall} s{bake}"
 
 
@@ -302,7 +307,8 @@ def record_gate(args: argparse.Namespace) -> Path:
     record = {
         "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
         "line": args.line, "dirty": args.dirty, "main": base, "main_known": known, "recorded": int(time.time()),
-        "skipped": sorted(skipped_tests), "reds": reds, "not_run": sorted(name for name, code in verdicts.items() if code == 75), "passed": sorted(passed),
+        "skipped": sorted(skipped_tests), "needs_machine": "arch" if skipped_tests else "",
+        "reds": reds, "not_run": sorted(name for name, code in verdicts.items() if code == 75), "passed": sorted(passed),
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
         "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],

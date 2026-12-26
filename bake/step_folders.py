@@ -33,6 +33,7 @@ import argparse
 import contextlib
 import fcntl
 import fnmatch
+import functools
 import glob
 import hashlib
 import json
@@ -1050,6 +1051,26 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
             for kind in CACHE_KINDS:
                 add(os.path.join(cache_root, kind))
     return seen
+
+
+@functools.lru_cache(maxsize=1)
+def sandbox_reason():
+    bwrap = shutil.which("bwrap")
+    if not bwrap:
+        return "bwrap is not on PATH"
+    tried = subprocess.run(
+        [bwrap, "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/dev/shm",
+         "--", sys.executable, "-c", ""],
+        capture_output=True, text=True,
+    )
+    if tried.returncode:
+        why = " ".join(tried.stderr.split()) or ("exit %d" % tried.returncode)
+        return "bwrap cannot start namespaces: %s" % why
+    return ""
+
+
+def sandbox_available():
+    return not sandbox_reason()
 
 
 def isolated(tag, work, command, code=None, env=None):

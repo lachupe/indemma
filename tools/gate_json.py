@@ -68,13 +68,24 @@ def gate(args) -> dict:
     if found:
         tests = dict(zip(("passed", "total", "cached"), map(int, found.groups())))
     verdict = {0: "PASSED", 5: "NOTREADY", 75: "NOSLOT"}.get(args.status, "FAILED")
+    skipped = []
+    needs_machine = ""
+    try:
+        rec = json.loads((out / "record.json").read_text())
+        skipped = list(rec.get("skipped") or [])
+        needs_machine = str(rec.get("needs_machine") or "")
+    except (OSError, ValueError):
+        pass
+    if args.status == 0 and skipped:
+        verdict = "PARTIAL"
     line = ""
     try:
         line = (out / "gate.line").read_text().strip()
     except OSError:
         pass
     return {"status": args.status, "verdict": verdict, "line": line, "logs": str(out), "wall": args.wall, "kind": args.kind,
-            "changed": args.changed, "tests": tests, "head": head, "dirty": bool(args.dirty), "fingerprint": tree}
+            "changed": args.changed, "tests": tests, "head": head, "dirty": bool(args.dirty), "fingerprint": tree,
+            "skipped": skipped, "needs_machine": needs_machine}
 
 
 def get(args) -> int:

@@ -33,6 +33,8 @@ def run_tests(module, proof=None):
         return 1
     if any(reason.startswith("NO SLOT: ") for _, reason in result.skipped):
         return 75
+    if any(reason.startswith("NO SANDBOX: ") for _, reason in result.skipped):
+        return 77
     if result.skipped and not (result.completed or result.expectedFailures):
         return 77
     if not result.testsRun:

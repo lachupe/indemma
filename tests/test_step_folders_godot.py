@@ -18,7 +18,7 @@ from bake.shared import manifest  # noqa: E402
 from tools.python_test_timeout import NoSlot  # noqa: E402
 
 
-@unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+@unittest.skipIf(step_folders.sandbox_reason(), "NO SANDBOX: " + step_folders.sandbox_reason())
 class ColdGodotUnderBwrap(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
