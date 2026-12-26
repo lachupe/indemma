@@ -543,7 +543,7 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["ambient"] = float(roof["ambient"]) * lerpf(0.8, 1.0, outside)
 			roof["sun_color"] = open_now["sun_color"]
 			roof["tint"] = open_now["tint"]
-			if window_lit:
+			if window_lit and in_instance:
 				var through: float = MOUTH_SHARE * float(hours["daylight"])
 				roof["ambient"] = lerpf(float(roof["ambient"]), maxf(float(open_now["ambient"]), float(roof["ambient"])), through)
 				roof["ambient_color"] = (roof["ambient_color"] as Color).lerp(open_now["ambient_color"] as Color, through)
