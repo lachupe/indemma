@@ -69,11 +69,10 @@ func over(groups: Dictionary) -> Dictionary:
 
 func fill_of(mesh_name: String) -> String:
 	var file := mesh_name.trim_prefix(KIT).get_slice(":", 0)
-	if outer:
-		for kit: String in kits + WallKits.kits().keys():
-			var front := TypedRead.arr(WallKits.row(kit), "front")
-			if not front.is_empty() and names([TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), str(front[0]))], file):
-				return mesh_name
+	for kit: String in kits + WallKits.kits().keys():
+		var front := TypedRead.arr(WallKits.row(kit), "front")
+		if not front.is_empty() and names([TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), str(front[0]))], file):
+			return mesh_name
 	return plain_of(mesh_name)
 
 func plain_of(mesh_name: String) -> String:
