@@ -6,23 +6,26 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "A deliberately wrong neighbour rule in Python makes the package check fail; the real map gives 0 different sides"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "tests/test_baked_layout_pieces.py"
+deep_check: "tools/beside_probe.gd on the newly baked world, run by the package checks"
 ---
 
 # PERF.247 — Check the baked room neighbours against the game's own geometry on every package
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+From the independent review of PERF.232 (ordered room neighbours) at d399e77698, 2026-12-26. The packed game reads neighbours
+computed by `beside` in `bake/layout_py/map_layout.py`. Edited and text-read maps use `MapLayout.beside` in
+`src/shared/map/map_layout.gd`. If the two rules drift, the game changes and no test fails: `baked_layout_smoke` takes its lists
+from GDScript (`tools/lib/baked_fixture.gd`), and only the hand-run `tools/beside_probe.gd` compares both on the real map.
+Depends on PERF.232 being landed and baked.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every package compares the baked neighbours with the game's geometry on the new world, in order, and refuses a difference.
+- A deliberately wrong neighbour rule in Python makes that check fail.
+- The `layout.placement` row of `docs/contracts/facts.json` names the neighbour lists.
 
 ## Validation
 
