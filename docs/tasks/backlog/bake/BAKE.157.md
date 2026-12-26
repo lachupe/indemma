@@ -14,7 +14,7 @@ implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-
 stage: "handed-over"
 branch: "perf/bake-157-1226@d5455aa896"
 worktree: "mume3d-bake-157"
-stage_note: "for the bake after the 10:30 one, together with BAKE.202; reviewed, fixes checked; rented gate red only in test_step_folders (no bwrap there), which passes on arch"
+stage_note: "full landing gate passed on arch; for the bake after nb1226, together with BAKE.202"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-157", "branch": "perf/bake-157-1226@d5455aa896", "started": "2026-12-26T09:27:49Z"}
 ---
 
