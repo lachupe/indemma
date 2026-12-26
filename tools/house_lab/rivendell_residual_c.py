@@ -46,6 +46,8 @@ MAP_BLUE = srgb_hex("#5a889c")
 MAP_INK = srgb_hex("#3f3529")
 GREEN_CLOTH = srgb_hex("#204b34")
 GREEN_BRIGHT = srgb_hex("#2c6345")
+MATTRESS_WOOL = srgb_hex("#d9d2bf")
+IRON_DARK = srgb_hex("#2d3138")
 
 
 def _ring_xz(cx: float, cz: float, rx: float, rz: float, sides: int = 12) -> list[tuple[float, float]]:
@@ -267,6 +269,34 @@ def build_green_highback_chair() -> WatertightMesh:
     return mesh
 
 
+def build_ranger_bed() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        px = sx * 0.54
+        mesh.add_box(px - 0.05, 0.0, 0.98, px + 0.05, 0.88, 1.08, OAK_DARK)
+        mesh.add_box(px - 0.05, 0.0, -1.08, px + 0.05, 0.56, -0.98, OAK_DARK)
+        mesh.add_box(sx * 0.52 - 0.038, 0.22, -0.985, sx * 0.52 + 0.038, 0.38, 0.985, OAK_PALE)
+    mesh.add_box(-0.495, 0.24, 0.99, 0.495, 0.85, 1.07, OAK_POLISH)
+    mesh.add_box(-0.495, 0.18, -1.07, 0.495, 0.53, -0.99, OAK_POLISH)
+    mesh.add_box(-0.49, 0.26, -0.97, 0.49, 0.48, 0.97, MATTRESS_WOOL)
+    mesh.add_box(-0.505, 0.43, -0.95, 0.505, 0.56, 0.44, GREEN_CLOTH)
+    mesh.add_box(-0.495, 0.47, 0.435, 0.495, 0.545, 0.56, CANDLE_WAX)
+    mesh.add_box(-0.36, 0.475, 0.60, 0.36, 0.61, 0.95, CANDLE_WAX)
+    return mesh
+
+
+def build_ranger_foot_chest() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.46, 0.0, -0.25, 0.46, 0.05, 0.25, IRON_DARK)
+    mesh.add_box(-0.45, 0.045, -0.24, 0.45, 0.42, 0.24, OAK_DARK)
+    mesh.add_box(-0.47, 0.415, -0.258, 0.47, 0.532, 0.258, OAK_POLISH)
+    for sx in (-1.0, 1.0):
+        bx = sx * 0.32
+        mesh.add_box(bx - 0.025, 0.055, -0.268, bx + 0.025, 0.54, 0.268, IRON_DARK)
+    mesh.add_box(-0.07, 0.34, 0.236, 0.07, 0.47, 0.272, IRON_DARK)
+    return mesh
+
+
 SPECS: dict[str, list[tuple[str, str, str, object]]] = {
     "C1": [
         ("rivendell_mirror_arcade", "mirror-arcade.glb", "panel", build_mirror_arcade),
@@ -279,6 +309,10 @@ SPECS: dict[str, list[tuple[str, str, str, object]]] = {
         ("rivendell_parchment_flatfile", "parchment-flatfile.glb", "block", build_parchment_flatfile),
         ("rivendell_deeds_map_table", "deeds-map-table.glb", "block", build_deeds_map_table),
         ("rivendell_green_highback_chair", "green-highback-chair.glb", "block", build_green_highback_chair),
+    ],
+    "C3": [
+        ("rivendell_ranger_bed", "ranger-bed.glb", "block", build_ranger_bed),
+        ("rivendell_ranger_foot_chest", "ranger-foot-chest.glb", "block", build_ranger_foot_chest),
     ],
 }
 
