@@ -98,6 +98,7 @@ presentation_smoke fast
 protocol_smoke fast
 link_frame_size_smoke fast
 render_layers_smoke fast
+rock_held_cut_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 room_chars_smoke fast
 creature_entrances_smoke fast
 rooster_death_smoke fast
