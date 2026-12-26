@@ -174,55 +174,55 @@ def build_white_pavilion_roof() -> WatertightMesh:
 def build_marble_harp() -> WatertightMesh:
     mesh = WatertightMesh()
 
-    mesh.add_box(-0.56, 0.0, -0.26, 0.56, 0.14, 0.26, MARBLE_SHADE, MARBLE_MID)
-    mesh.add_box(-0.48, 0.14, -0.22, 0.48, 0.28, 0.22, MARBLE_MID, MARBLE_LIT)
+    mesh.add_box(-0.40, 0.0, -0.22, 0.40, 0.14, 0.22, MARBLE_SHADE, MARBLE_MID)
+    mesh.add_box(-0.34, 0.14, -0.18, 0.34, 0.26, 0.18, MARBLE_MID, MARBLE_LIT)
 
     for sx in (-1.0, 1.0):
-        bx0, bx1 = sorted((sx * 0.48, sx * 0.60))
-        mesh.add_box(bx0, 0.0, -0.24, bx1, 0.22, 0.24, CLAY_SHADE, SOIL_DARK)
-        mesh.add_box(bx0, 0.20, -0.26, bx1, 0.26, 0.26, CLAY_LIT, CLAY_LIT * 1.04)
-        for kz in (-0.12, 0.0, 0.12):
-            mesh.add_octa_cluster(np.array([0.5 * (bx0 + bx1), 0.31, kz]), 0.055, 0.07, 0.06, LEAF_LIT if kz == 0 else LEAF_MID)
+        bx0, bx1 = sorted((sx * 0.36, sx * 0.50))
+        mesh.add_box(bx0, 0.0, -0.20, bx1, 0.22, 0.20, CLAY_SHADE, SOIL_DARK)
+        mesh.add_box(bx0, 0.18, -0.22, bx1, 0.24, 0.22, CLAY_LIT, CLAY_LIT * 1.04)
+        for kz in (-0.11, 0.0, 0.11):
+            mesh.add_octa_cluster(np.array([0.5 * (bx0 + bx1), 0.29, kz]), 0.05, 0.065, 0.05, LEAF_LIT if kz == 0 else LEAF_MID)
 
     sound_pts = [
-        np.array([-0.34, 0.28, 0.0]),
-        np.array([-0.30, 0.85, 0.0]),
-        np.array([-0.24, 1.55, 0.0]),
-        np.array([-0.14, 2.25, 0.0]),
-        np.array([0.02, 2.72, 0.0]),
+        np.array([-0.28, 0.26, 0.0]),
+        np.array([-0.24, 0.76, 0.0]),
+        np.array([-0.19, 1.35, 0.0]),
+        np.array([-0.11, 1.95, 0.0]),
+        np.array([0.02, 2.36, 0.0]),
     ]
-    sound_r = [0.16, 0.135, 0.11, 0.088, 0.07]
+    sound_r = [0.13, 0.11, 0.09, 0.072, 0.058]
     mesh.add_tube(sound_pts, sound_r, 8, lambda _s, _i: MARBLE_LIT, up_hint=np.array([0.0, 0.0, 1.0]))
 
     pillar_pts = [
-        np.array([0.34, 0.28, 0.0]),
-        np.array([0.38, 1.00, 0.0]),
-        np.array([0.42, 1.85, 0.0]),
-        np.array([0.40, 2.55, 0.0]),
-        np.array([0.34, 2.94, 0.0]),
+        np.array([0.28, 0.26, 0.0]),
+        np.array([0.30, 0.90, 0.0]),
+        np.array([0.33, 1.60, 0.0]),
+        np.array([0.32, 2.20, 0.0]),
+        np.array([0.28, 2.54, 0.0]),
     ]
-    pillar_r = [0.095, 0.072, 0.064, 0.072, 0.088]
+    pillar_r = [0.08, 0.062, 0.054, 0.062, 0.072]
     mesh.add_tube(pillar_pts, pillar_r, 8, lambda s, _i: MARBLE_MID if s % 2 == 0 else MARBLE_LIT, up_hint=np.array([0.0, 0.0, 1.0]))
-    mesh.add_octa_cluster(np.array([0.34, 2.96, 0.0]), 0.06, 0.04, 0.06, GOLD_TRIM)
+    mesh.add_octa_cluster(np.array([0.28, 2.56, 0.0]), 0.055, 0.04, 0.055, GOLD_TRIM)
 
     neck_pts = [
-        np.array([-0.02, 2.68, 0.0]),
-        np.array([0.10, 2.58, 0.0]),
-        np.array([0.22, 2.68, 0.0]),
-        np.array([0.34, 2.90, 0.0]),
+        np.array([-0.02, 2.32, 0.0]),
+        np.array([0.10, 2.24, 0.0]),
+        np.array([0.20, 2.32, 0.0]),
+        np.array([0.28, 2.50, 0.0]),
     ]
-    mesh.add_tube(neck_pts, [0.062, 0.056, 0.058, 0.066], 6, lambda _s, _i: MARBLE_LIT, up_hint=np.array([0.0, 0.0, 1.0]))
+    mesh.add_tube(neck_pts, [0.054, 0.048, 0.050, 0.058], 6, lambda _s, _i: MARBLE_LIT, up_hint=np.array([0.0, 0.0, 1.0]))
 
     for k in range(8):
         t = (k + 1) / 9.0
-        bx = -0.26 + 0.56 * t
-        by = 0.34 + 0.32 * (1.0 - t)
-        nx = -0.02 + 0.34 * t
-        ny = 2.68 - 0.10 * math.sin(math.pi * t) + 0.18 * t
-        mesh.add_tube([np.array([bx, by, 0.0]), np.array([nx, ny, 0.0])], [0.008, 0.008], 4, lambda _s, _i: SILVER_BRIGHT, up_hint=np.array([0.0, 0.0, 1.0]))
+        bx = -0.22 + 0.46 * t
+        by = 0.32 + 0.26 * (1.0 - t)
+        nx = -0.02 + 0.28 * t
+        ny = 2.32 - 0.08 * math.sin(math.pi * t) + 0.16 * t
+        mesh.add_tube([np.array([bx, by, 0.0]), np.array([nx, ny, 0.0])], [0.007, 0.007], 4, lambda _s, _i: SILVER_BRIGHT, up_hint=np.array([0.0, 0.0, 1.0]))
 
     for z_sign in (-1.0, 1.0):
-        mesh.add_octa_cluster(np.array([0.0, 0.21, z_sign * 0.23]), 0.08, 0.05, 0.03, GOLD_TRIM)
+        mesh.add_octa_cluster(np.array([0.0, 0.20, z_sign * 0.19]), 0.07, 0.045, 0.025, GOLD_TRIM)
     return mesh
 
 

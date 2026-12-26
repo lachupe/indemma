@@ -118,10 +118,17 @@ class RivendellNorthernOpenTest(unittest.TestCase):
         pbounds = _piece_bounds()
 
         specs = (
-            ("mume:8138978", [1.0, 1.0], 1, ("materials",)),
+            ("mume:8138978", [1.0, 1.0], 1, ("look_sky", "materials")),
             ("mume:9878712", layout["mume:9878712"]["size"]["cells"], 2, ("look_sky",)),
             ("mume:1211593", layout["mume:1211593"]["size"]["cells"], 1, ("add", "look_sky", "curated", "note")),
-            ("mume:243347", layout["mume:243347"]["size"]["cells"], 5, ("add", "look_sky", "curated", "note")),
+            ("mume:243347", layout["mume:243347"]["size"]["cells"], 4, ("add", "look_sky", "curated", "note")),
+        )
+        bridge_walk = imported["br1219_elven_ornate"]["walk"]
+        level_min, level_max = float(bridge_walk["level"][0]), float(bridge_walk["level"][1])
+        walk_half = 0.5 * float(bridge_walk["width"])
+        way_shapes = json.loads((ROOT / "data/props/way_shapes.json").read_text(encoding="utf-8"))
+        deck_width = float(way_shapes["deck_width"]) if "deck_width" in way_shapes else float(
+            next(v["deck_width"] for v in way_shapes.values() if isinstance(v, dict) and "deck_width" in v)
         )
         for room_key, dims, count, required in specs:
             entry = readings[room_key]
@@ -155,10 +162,18 @@ class RivendellNorthernOpenTest(unittest.TestCase):
                     self.assertGreaterEqual(float(-wmax[2]), -half_n, room_key)
                     self.assertLessEqual(float(-wmin[2]), half_n, room_key)
                     if room_key == "mume:1211593":
-                        self.assertTrue(float(-wmin[2]) < -1.50 or float(-wmax[2]) > 1.50)
+                        self.assertGreaterEqual(float(wmin[0]) / float(dims[0]), level_min)
+                        self.assertLessEqual(float(wmax[0]) / float(dims[0]), level_max)
+                        self.assertGreaterEqual(float(-wmax[2]) / float(dims[1]), -walk_half)
+                        self.assertLessEqual(float(-wmin[2]) / float(dims[1]), walk_half)
                     if room_key == "mume:243347":
-                        self.assertTrue(float(wmax[0]) < -2.50 or float(wmin[0]) > 2.50)
-                        self.assertFalse(float(wmin[0]) < 0.0 and float(-wmin[2]) < -4.0)
+                        room_scale = (float(dims[0]) * float(dims[1])) ** 0.5
+                        deck_half_x = 8.0 * float(dims[0])
+                        deck_half_z = 0.5 * deck_width * room_scale
+                        self.assertGreaterEqual(float(wmin[0]), -deck_half_x)
+                        self.assertLessEqual(float(wmax[0]), deck_half_x)
+                        self.assertGreaterEqual(float(wmin[2]), -deck_half_z)
+                        self.assertLessEqual(float(wmax[2]), deck_half_z)
                     if room_key == "mume:9878712":
                         self.assertTrue(float(wmax[0]) < -1.60 or float(wmin[0]) > 1.60)
                         self.assertTrue(float(-wmin[2]) < -1.80 or float(-wmax[2]) > 1.80)
@@ -166,6 +181,7 @@ class RivendellNorthernOpenTest(unittest.TestCase):
 
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(room_boxes, (0.0, 0.0, 0.0)), room_key)
             if room_key == "mume:8138978":
+                self.assertEqual(entry["look_sky"], "open")
                 self.assertEqual(items[0]["prop"], "wall_relief")
                 self.assertEqual(items[0]["pieces"], PAV_KEYS)
                 for x in np.linspace(-2.2, 2.2, 9):
@@ -184,17 +200,20 @@ class RivendellNorthernOpenTest(unittest.TestCase):
                 for east in (-2.5, 2.5):
                     self.assertFalse(rivendell_landmarks.stand_clear_is_free(room_boxes, (east, 0.0, 3.1)))
             elif room_key == "mume:1211593":
-                for east in np.linspace(-3.5, 3.5, 15):
-                    self.assertTrue(rivendell_landmarks.stand_clear_is_free(room_boxes, (float(east), 0.0, 0.0)))
-                self.assertFalse(rivendell_landmarks.stand_clear_is_free(room_boxes, (-1.3, 0.0, -2.6)))
+                for east in np.linspace(-3.8, 3.8, 17):
+                    for north in (-0.60, 0.0, 0.08):
+                        self.assertTrue(rivendell_landmarks.stand_clear_is_free(room_boxes, (float(east), 0.0, -north)), (east, north))
+                self.assertFalse(rivendell_landmarks.stand_clear_is_free(room_boxes, (0.75, 0.0, -0.52)))
             elif room_key == "mume:243347":
-                for north in np.linspace(-10.0, 10.0, 21):
-                    for east in (-2.0, 0.0, 2.0):
-                        self.assertTrue(rivendell_landmarks.stand_clear_is_free(room_boxes, (east, 0.0, -float(north))))
-                hedge_x = 6.2 * float(dims[0])
-                hedge_east_z = -2.5 * float(dims[1])
-                self.assertFalse(rivendell_landmarks.stand_clear_is_free(room_boxes, (hedge_x, 0.0, hedge_east_z)))
-                self.assertFalse(rivendell_landmarks.stand_clear_is_free(room_boxes, (-hedge_x, 0.0, hedge_east_z)))
+                north_count = sum(1 for item in items if float(item["at"][1]) > 0.0)
+                south_count = sum(1 for item in items if float(item["at"][1]) < 0.0)
+                self.assertEqual((north_count, south_count), (2, 2))
+                for east in np.linspace(-3.8, 3.8, 17):
+                    for north in (-1.85, 0.0, 1.85):
+                        self.assertTrue(rivendell_landmarks.stand_clear_is_free(room_boxes, (float(east), 0.0, -north)), (east, north))
+                for east in (-2.1, 2.1):
+                    for north in (-2.58, 2.58):
+                        self.assertFalse(rivendell_landmarks.stand_clear_is_free(room_boxes, (east, 0.0, -north)), (east, north))
 
 
 if __name__ == "__main__":
