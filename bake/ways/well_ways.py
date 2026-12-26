@@ -112,6 +112,19 @@ def well_joiner(up, down):
     return "down" if down_free else ""
 
 
+def lanes(depths, doorways, frame, half_width):
+    half = ws.GRID_SIZE / 2.0
+    for side in range(4):
+        if not doorways[side]:
+            continue
+        normal = rs.NORMALS[side]
+        deep = (depths[side] + WELL_LANE) / 2.0
+        across = F(frame.along(0, deep)) if normal[0] != 0.0 else half_width
+        along = F(frame.along(1, deep)) if normal[1] != 0.0 else half_width
+        middle = (normal[0] * F(frame.along(0, half - deep)), -normal[1] * F(frame.along(1, half - deep)))
+        yield ws.rect_grow_individual((middle[0], middle[1], F(0.0), F(0.0)), across, along, across, along)
+
+
 def well_clear(direction, placed, other_direction, other, depths, doorways, frame=rs.UNIT):
     rect = ws.stairwell_rect(direction, placed, frame=frame)
     other_rect = ws.stairwell_rect(other_direction, other, frame=frame)
@@ -119,18 +132,8 @@ def well_clear(direction, placed, other_direction, other, depths, doorways, fram
         return False
     if any(ws.rect_intersects(rect, seam) for seam in rs.seams(depths, frame)):
         return False
-    half = ws.GRID_SIZE / 2.0
-    for side in range(4):
-        if not doorways[side]:
-            continue
-        normal = rs.NORMALS[side]
-        deep = (depths[side] + WELL_LANE) / 2.0
-        across = F(frame.along(0, deep)) if normal[0] != 0.0 else rs.SIDE_CLEAR
-        along = F(frame.along(1, deep)) if normal[1] != 0.0 else rs.SIDE_CLEAR
-        middle = (normal[0] * F(frame.along(0, half - deep)), -normal[1] * F(frame.along(1, half - deep)))
-        lane = ws.rect_grow_individual((middle[0], middle[1], F(0.0), F(0.0)), across, along, across, along)
-        if ws.rect_intersects(rect, lane):
-            return False
+    if any(ws.rect_intersects(rect, lane) for lane in lanes(depths, doorways, frame, rs.SIDE_CLEAR)):
+        return False
     return not in_approach(direction, placed, other_rect, frame) and not in_approach(other_direction, other, rect, frame)
 
 

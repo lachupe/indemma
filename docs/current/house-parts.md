@@ -454,7 +454,7 @@ the way rows, and its side to the house's key, which the row of such a house in 
 **A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
 no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
 both faces of the way. A way that one side alone hides, or that the words of one room alone name, counts as known once the player was in the room that shows it. Then, and once found, the side
-is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a house that lays a wall there, planned or under a kit roof (`HouseDoor.house_on`): without one, without a course or under
+is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a house that lays a wall there: planned, under a kit roof, or a room inside a house model (`HouseDoor.house_on`): without one, without a course or under
 a made model, or on the far face of a way into another frame, the hole stays and keeps its cover. Props and lamps keep clear of the door in every state, so that nothing shifts when it is found (FIX.1284).
 
 **Under a kit roof.** The walls below an elven roof are the side step's kit pieces, not a plan's. There `ClosedBays` closes the side: the doorway and the half panels beside it go, and

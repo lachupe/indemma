@@ -53,10 +53,11 @@ static func _hold_under(node: Node, holder: Node3D, point: Vector3) -> void:
 	for child: Node in node.get_children():
 		var shape := child as GeometryInstance3D
 		if shape != null:
-			_hold(shape, point - holder.basis * NatureMeshes.relative_transform(shape, holder).origin)
+			var cap: float = SightCone.Cave.RADIUS if MapProps.on_ceiling(holder) else SightCone.Cave.RADIUS_MOST
+			_hold(shape, point - holder.basis * NatureMeshes.relative_transform(shape, holder).origin, cap)
 		_hold_under(child, holder, point)
 
-static func _hold(shape: GeometryInstance3D, offset: Vector3) -> void:
+static func _hold(shape: GeometryInstance3D, offset: Vector3, cap: float) -> void:
 	var piece := shape as MeshInstance3D
 	if shape.material_override != null:
 		shape.material_override = _held_or_kept(shape.material_override)
@@ -65,7 +66,7 @@ static func _hold(shape: GeometryInstance3D, offset: Vector3) -> void:
 			var own: Material = piece.get_active_material(surface)
 			if own != null:
 				piece.set_surface_override_material(surface, _held_or_kept(own))
-	shape.set_instance_shader_parameter(HELD_AT, Vector4(offset.x, offset.y, offset.z, 1.0))
+	shape.set_instance_shader_parameter(HELD_AT, Vector4(offset.x, offset.y, offset.z, cap))
 	shape.set_meta(HELD_AT, true)
 
 static func _held_or_kept(material: Material) -> Material:
@@ -109,6 +110,7 @@ static func _copy(source: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 			values[name] = value
 	return MaterialLibrary.of_shader(shader, values) as ShaderMaterial
 
+## Null stays uncut: see-through, unshaded, cull-front and unrotating billboard surfaces. No hung prop has one (jewel_case and the hearth coals do, both standing).
 static func _from_standard(source: StandardMaterial3D) -> ShaderMaterial:
 	var shader: Shader = null
 	var values: Dictionary = {"albedo": source.albedo_color}

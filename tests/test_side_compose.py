@@ -915,6 +915,23 @@ class FieldRules(unittest.TestCase):
             mounds = {k for k in weights if sc.CATALOGUE[k][0] == "bank" and why.get(k) == "terrain"} if not sc.hill_edge(world, edges[0]) else set()
             self.assertEqual(mounds, set(), terrain)
 
+    def test_a_hollow_tree_asks_for_no_gully(self):
+        """FIX.546 (the user: "green shit as room separator"): "an enormous, hollow tree" is no hollow in the ground, so it lays no mound."""
+        for text in ("An enormous, hollow tree has fallen here.", "A dark hole opens up inside the hollow trunk.", "A rotting hollow-log lies here.",
+                     "Amid the debris lies a hollow, ebony log.", "The trunk is hollow.", "Nor has any trunk become hollow or disfigured.",
+                     "A fallen tree lies here, rotten and hollow inside.", "Weeds with hollow stems grow here.", "Thickets of long, hollow thorns cover the ground.",
+                     "A large trunk has rotted into hollow sections.", "A hollow oaken trunk rests here."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertNotIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
+        for text in ("The trail has found its way into a small grassy hollow.", "Little hollows pockmark the moor to the north.", "A gully runs beside the tree.",
+                     "The old hollow road runs through the grass.", "A deep, hollow way has been carved here.", "The ground descends into a hollow, where some trees grow.",
+                     "The bottom of the hollow are brown forest soil.", "A strange hollow covered with bushes lies west.", "The trees surround a natural hollow.",
+                     "In the centre of the low green hollow stands a single white basin.", "At the bottom of the hollow the air is moist."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
+
     def test_no_mound_without_words_hand_or_step(self):
         """FIX.546 (the user, 2026-11-17, MAPEDIT.902: "The green crap on the ground ... REAL RED FLAG"; decided by Fable, 2026-11-17): no bank,
         ditch or gully (the green mound) from a terrain table, a landform, hill land or a run's pool; only the words, a hand line or the floors

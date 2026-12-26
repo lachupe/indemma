@@ -7,6 +7,8 @@ const ASIDE := Vector3(-8.0, 2.0, 0.0)
 const PAPER := Color(1.0, 0.0, 1.0)
 const SEEN_AT_LEAST: int = 40
 const HELD_ON_THE_LINE: float = 0.75
+const FAR_EYE := Vector3(0.0, 2.6, 40.0)
+const BETWEEN: float = 4.8
 const HUNG: Dictionary = {"place": "wall", "pieces": [{"procedural": "torch"}]}
 const KINDS: Array[String] = ["torch", "lamp", "wall_lantern", "shackles", "vine", "cage", "hanging_roots", "cobweb", "cocoon"]
 const STANDING: Dictionary = {"place": "edge", "pieces": [{"procedural": "lamp"}]}
@@ -58,6 +60,7 @@ func run() -> void:
 	await settle(10)
 	drawn = viewport.get_texture().get_image()
 	check(seen(drawn, camera, cut) >= SEEN_AT_LEAST, "with the cut moved away the torch is drawn again (%d pixels)" % seen(drawn, camera, cut))
+	await ceiling_stays(room, shell, viewport, camera)
 	for other: Node3D in [cut, beside, standing]:
 		other.visible = false
 	shell.regime = ViewRegime.THIRD
@@ -89,6 +92,22 @@ func goes_whole(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, 
 	var left: int = painted(viewport.get_texture().get_image())
 	check(there > 0 and left == 0, "a hung %s %s goes whole with the rock (%d pixels beside the cut, %d in it)" % [kind, when, there, left])
 	holder.free()
+
+func ceiling_stays(room: MapRoomView, shell: CaveShellDraw, viewport: SubViewport, camera: Camera3D) -> void:
+	camera.look_at_from_position(FAR_EYE, FOCUS)
+	var walled: Node3D = prop(room, HUNG, Vector3(-BETWEEN, 0.0, 10.0))
+	var overhead: Node3D = prop(room, HUNG, Vector3(BETWEEN, 0.0, 10.0))
+	overhead.set_meta("anchor", "ceiling")
+	RockHeld.hold(overhead, room)
+	shell.regime = ViewRegime.THIRD
+	shell.clear_to(FOCUS)
+	await settle(10)
+	var drawn: Image = viewport.get_texture().get_image()
+	check(seen(drawn, camera, walled) == 0, "a wall torch inside the walls' wider cut goes (%d pixels)" % seen(drawn, camera, walled))
+	check(seen(drawn, camera, overhead) >= SEEN_AT_LEAST, "a ceiling torch the cave top's cut does not reach stays with its ceiling (%d pixels)" % seen(drawn, camera, overhead))
+	walled.free()
+	overhead.free()
+	camera.look_at_from_position(EYE, FOCUS)
 
 func arrived(kind: String) -> void:
 	for piece: Dictionary in TypedRead.arr_of(PropNames.kind_row(kind).get("pieces", [])):

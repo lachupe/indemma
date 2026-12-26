@@ -47,8 +47,7 @@ export; nothing loads it unless the process starts with `INDEMMA_TRACY=1`. Off, 
 **Zones**: every `FrameBudget` scope (the per-frame owners: `side_draw`, `land`, `surround`, `crowd`, `doors`, ...), the map
 load's stages (`load.map`, `load.overlay`, `load.land`, ... from `LayoutPipeline`, in the game and in the bake's Godot steps,
 and `map_load` around the game's whole loader thread), `terrain.configure`, `terrain.build_rings`, `terrain.update_mask`,
-`terrain.build_mask_base`, `terrain.show_settled`, `terrain.ring0_cut`, the C++ calls `native.band_body` and
-`native.gag_match`, and the edge bake's `bake.edge_table` and `bake.edge_facts`. `StartupMonitor`'s steps show as messages
+`terrain.build_mask_base`, `terrain.show_settled`, `terrain.ring0_cut`, and the edge bake's `bake.edge_table` and `bake.edge_facts`. `StartupMonitor`'s steps show as messages
 on the timeline. A frame mark ends each SceneTree frame. The Python bake stages have no zones (Tracy here is for Godot code;
 their timings are in the bake's own log).
 

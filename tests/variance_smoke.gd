@@ -17,6 +17,7 @@ const EAST: int = 2
 const SOUTH: int = 3
 const OUTLINE_SPREAD: float = 0.4
 const OUTLINE_RANGE: float = 1.6
+const SIDE_REACH_MOST: float = 4.8
 const HEDGE_ROOMS: Array[String] = ["5055", "5056", "5071", "2422", "118801", "105945", "11088", "104653"]
 
 var failed: bool = false
@@ -201,9 +202,6 @@ func check_room_stands_down(id: String, side: int, style: String) -> void:
 	check(view.boundary_styles[side] == style and not view.open_sides[side],
 		"Room %s has a closed %s side with style %s" % [id, Grid.SIDES[side], style])
 	check(SidePieces.drawn_in(catalogue, id, side), "The bake draws %s's %s" % [id, style])
-	var duplicates: Array[Node] = view.find_children("*", "MultiMeshInstance3D", true, false).filter(
-		func(node: Node) -> bool: return node.has_meta("band") and int(node.get_meta("band_side", -1)) == side)
-	check(duplicates.is_empty(), "Room %s leaves its %s to the side drawer" % [id, style])
 	view.free()
 
 func check_bank() -> void:
@@ -240,7 +238,7 @@ func check_bank() -> void:
 	check(tones.size() >= 2, "The bank's rocks are drawn in several tones")
 	check(tops.size() > 1 and tops.max() - tops.min() > 0.6, "The bank has a broken top line")
 	check(rubble > 0, "Broken stone lies around the bank")
-	check(reach <= maxf(BandGrowth.STEEP_REACH, RoomBands.BAND_LINE_MOST) + 0.05, "The bank stays near its edge (%.2f)" % reach)
+	check(reach <= SIDE_REACH_MOST + 0.05, "The bank stays near its edge (%.2f)" % reach)
 	check_rock_grain(stone)
 
 func keep_tone(found: Dictionary[int, bool], mesh: Mesh) -> void:
@@ -328,7 +326,7 @@ func check_hedge_shape(pieces: Array[Dictionary]) -> void:
 	check(tops.max() - tops.min() > 0.6, "The hedge rises and falls")
 	check(tallest > 2.6, "The hedge has tall masses (%.2f)" % tallest)
 	check(sizes.size() >= 3 and tones.size() >= 2, "The hedge varies in shape and tone")
-	check(maxf(inward, outward) <= RoomBands.BAND_LINE_MOST + 0.05, "The hedge stays near its edge")
+	check(maxf(inward, outward) <= SIDE_REACH_MOST + 0.05, "The hedge stays near its edge")
 	check(inward > 1.5 and outward > 1.5, "The hedge extends into both rooms")
 	spans.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
 	var covered: float = rect.position.x * Grid.SIZE + 0.5

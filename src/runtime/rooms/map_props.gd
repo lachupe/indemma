@@ -348,11 +348,18 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			anchor.level = ceiling - extent.size.y * size
 			Placement.place(holder, anchor, Placement.Footing.HANG)
 			holder.set_meta("hung", true)
+			holder.set_meta(ANCHOR_META, "ceiling")
 			holder.set_meta("standing", false)
 			slot["position"] = holder.position
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
 			size = under_eaves(room, holder, size)
 		holder.scale = Vector3.ONE * (1.0 if bool(spec.get("holds", false)) else size)
+		if not fixed:
+			holder = PropSlots.kept_clear(group, spec, appearance, slot, item, room, taken, holder, catalogue, records)
+			if holder == null:
+				fates.erase(str(item["id"]))
+				PropAmounts.unplaced(item, name, unplaced, fates, "no free wall clear of a way")
+				continue
 		if not ceiling_roots and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
 			reach_ceiling(holder, room, catalogue, overlay)
 		if tree:
@@ -448,7 +455,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	mark(holder, kind, name, PropNames.appearance_of(name), -1, item, float(spec["footprint"]), "")
 	holder.set_meta("pinned", true)
 	holder.set_meta("exact", true)
-	holder.set_meta("anchor", str(item["anchor"]))
+	holder.set_meta(ANCHOR_META, str(item["anchor"]))
 	if bool(resolved["hung"]):
 		holder.set_meta("hung", true)
 	if str(item["anchor"]) == "wall" and CaveRoomField.of(room) != null:
@@ -461,6 +468,7 @@ static func fit_exact(holder: Node3D, extent: AABB) -> void:
 			(child as Node3D).position -= Vector3(0.0, extent.position.y, 0.0)
 	holder.set_meta("extent", extent_of(holder))
 
+const ANCHOR_META: String = "anchor"
 const EXACT_PIECE_KEYS: Array[String] = ["dx", "dy", "dz", "yaw", "roll", "height", "width", "stretch", "centred"]
 
 const ROCK_KINDS: Array[String] = ["boulder"]
@@ -622,46 +630,40 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			var rough: bool = room.boundary_styles[side] != "stone" or not room.cave_sides[side].is_empty() or room.cave
 			var wide: bool = side < room.wide_sides.size() and room.wide_sides[side]
 			var longer: float = absf(tangent.dot(grow))
+			var inset: float = PropSlots.ROUGH_INSET if rough else PropSlots.WALL_INSET
+			var keep: float = CaveRoomField.WALL_KEEP
+			if str(spec.get("place", "edge")) != "wall":
+				inset = maxf(inset, radius + 0.3)
+				keep = maxf(keep, radius + 0.3)
 			for offset: float in PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide):
-				var inset: float = PropSlots.ROUGH_INSET if rough else PropSlots.WALL_INSET
-				var keep: float = CaveRoomField.WALL_KEEP
-				if str(spec.get("place", "edge")) != "wall":
-					inset = maxf(inset, radius + 0.3)
-					keep = maxf(keep, radius + 0.3)
 				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, maxf(inset / absf(normal.dot(grow)), 0.0 if rough else backs[side]), {"side": side, "lane_ok": true}, keep)
 				if not slot.is_empty():
 					slots.append(slot)
 		by_side.append(slots)
+	var queue: Array[Dictionary] = PropSlots.in_turn(by_side, maxf(grow.x, grow.z) > 1.0)
 	var stood: int = 0
-	var round: int = 0
-	var rounds: int = 4
-	if maxf(grow.x, grow.z) > 1.0:
-		for slots: Array in by_side:
-			rounds = maxi(rounds, slots.size())
-	while stood < most and round < rounds:
-		for side: int in range(4):
-			if round >= by_side[side].size() or stood >= most:
-				continue
-			var slot: Dictionary = by_side[side][round]
-			if not PropSlots.clear_of_opening(room, [], slot, radius) or PropSlots.way_through(room, side) or PropSlots.in_stairwell(room, slot["position"], radius) \
-					or not unoccupied_by(PropSlots.footprints(spec, slot), taken):
-				continue
-			var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
-			if (mounted(holder) and not walled_slot(room, slot)) or floor_piece_in_air(room, holder, slot, radius):
-				group.remove_child(holder)
+	while stood < most and not queue.is_empty():
+		var slot: Dictionary = queue.pop_front()
+		var holder: Node3D = null
+		if slot.has("refused"):
+			holder = PropSlots.reseat(group, spec, appearance, slot, item, room, taken, records, catalogue)
+		elif PropSlots.clear_of_opening(room, [], slot, radius) and not PropSlots.way_through(room, slot["side"]) and not PropSlots.in_stairwell(room, slot["position"], radius) \
+				and unoccupied_by(PropSlots.footprints(spec, slot), taken):
+			holder = PropSlots.tried(group, spec, appearance, slot, item, room)
+			if holder != null and PropSlots.reaches_way(catalogue, room, holder):
+				queue.append(slot.merged({"refused": true}))
 				holder.free()
 				continue
-			var size: float = under_eaves(room, holder, float(item.get("scale", 1.0)))
-			holder.scale = Vector3.ONE * size
-			if not holder.has_meta("hung"):
-				seat(holder, room)
-			mark(holder, kind, name, appearance, index, item, radius, "walls")
-			taken.append_array(PropSlots.footprints(spec, slot))
-			firm.append_array(PropSlots.footprints(spec, slot))
-			records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"], "place": "arranged",
-				"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
-			stood += 1
-		round += 1
+		if holder == null:
+			continue
+		if not holder.has_meta("hung"):
+			seat(holder, room)
+		mark(holder, kind, name, appearance, index, item, radius, "walls")
+		taken.append_array(PropSlots.footprints(spec, slot))
+		firm.append_array(PropSlots.footprints(spec, slot))
+		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"], "place": "arranged",
+			"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
+		stood += 1
 	if stood > 0:
 		group.set_meta("arranged_" + kind, plan)
 	return stood if stood > 0 else -1
@@ -765,6 +767,9 @@ const MOUNTED_OFF: float = 0.25
 
 static func extent_kept(holder: Node3D) -> AABB:
 	return holder.get_meta("extent", AABB())
+
+static func on_ceiling(holder: Node3D) -> bool:
+	return str(holder.get_meta(ANCHOR_META, "")) == "ceiling"
 
 static func mounted(holder: Node3D) -> bool:
 	var extent: AABB = extent_kept(holder)

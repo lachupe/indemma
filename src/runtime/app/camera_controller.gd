@@ -115,8 +115,6 @@ func land_cut_at_rest() -> bool:
 		return _cut_hold == 0.0 and _cut == 0.0
 	return _cut == 1.0
 
-## Where the land's cut along the line of sight starts for a body with its feet at `feet`: the feet, and in third person
-## the figure's middle (SightCone.MIDDLE), its low line's own start (ThirdPersonCamera.CUT_UNDER).
 func cut_from(feet: Vector3) -> Vector3:
 	return SightCone.figure(feet, view_scale()) if ports.body.rig.third else feet
 
@@ -214,9 +212,7 @@ const HIGH_FRAMING_NAMES: Dictionary[StringName, String] = {
 const HIGH_FRAMING_DEFAULT: StringName = &"classic"
 var high_framing: StringName = HIGH_FRAMING_DEFAULT
 const PRESETS: Dictionary[StringName, Vector2] = {HIGH_VIEW: Vector2(0.8, 21.0), THIRD_PERSON: Vector2(0.27, 36.0)}
-## What stands between the map camera and the figure, left out (the palette shaders' globals; the explorer sends them
-## each frame, SightClear.send()).
-var sight := SightClear.new()
+var sight := SightCone.new()
 ## Each orbit mode's tilt and zoom as the player last left it.
 var _poses: Dictionary[StringName, Vector2] = PRESETS.duplicate()
 var _reset_offer: QuickButtons.Entry
