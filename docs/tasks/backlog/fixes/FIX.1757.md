@@ -15,7 +15,7 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests/test_auto_display.py"
 deep_check: "pictures of 14094 and 117802 from above after the bake"
 implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "Bugfixing laptop"]
-review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "4b7821a74a", "verdict": "land", "check": ["test_auto_display.py"], "remaining": "visible only after a bake (3l, 6e, 6w, 8, 8s): pictures of 14094 and 117802; 117802 facing 270 is the user's call; the GDScript copy of this step in tools/found_gd/layout/layout_placement.gd keeps the old rule; Lorien 21821 north is a hand placement (FIX.1783)", "source": "independent review 2026-12-26, run fix-1757-village-on-road-1226-1226-103752-1429831", "topic": {}, "recorded_by": "02145e90-a40a-4b1b-9bf0-f117c511578b"}
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "36a5b42962", "verdict": "land", "check": ["test_auto_display.py", "auto_display_smoke"], "remaining": "visible only after a bake (3l, 6e, 6w, 8, 8s): pictures of 14094 and 117802; Lorien 21821 north is a hand placement (FIX.1783)", "source": "independent review 2026-12-26; 117802's reason is on the ticket (it is not turned)", "topic": {}, "recorded_by": "02145e90-a40a-4b1b-9bf0-f117c511578b"}
 ---
 
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road
@@ -69,3 +69,15 @@ Lead session, 2026-12-26: checked against e8ef0bcbc4 and tests/test_camp_way.py:
 ## 117802 east, the reason
 
 117802's reason, from the walk smoke of 2026-12-26 (run fix-1757-1792-fronts-1226-1226-103752-1429816: drawn=-6.35 walk=0.00 face=16.00 end=7.40) and the model's own outline: the game takes the middle of a model's FRONT face for its door (PortalIcon.front_door). Tent_Camp_Eregion's one opening is in the middle of its side (+X in the file, about 2 units wide as drawn), which facing 0 turns west. Drawn 16 across, 12.7 deep, its front face is 6.35 north of the way's middle: that is the '6.35 aside'. The '8.6 before' is that face's depth 16 less the walk's end 7.4. The gap itself is at the way's middle (0 aside) on the room's side line, 8, and the walk ends 0.6 short of it: path and gap meet, nothing to move. What is wrong is only where the game thinks this model's door is; the cure, if wanted, is the model's opening side recorded once (data/model_doors.json) and front_door answering it. Not changed.
+
+## Independent review 2026-12-26 · 36a5b42962 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: opus
+- day: 2026-12-26
+- sha: 36a5b42962
+- verdict: land
+- check: test_auto_display.py, auto_display_smoke
+- remaining: visible only after a bake (3l, 6e, 6w, 8, 8s): pictures of 14094 and 117802; Lorien 21821 north is a hand placement (FIX.1783)
+- source: independent review 2026-12-26; 117802's reason is on the ticket (it is not turned)
+- recorded_by: 02145e90-a40a-4b1b-9bf0-f117c511578b
