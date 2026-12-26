@@ -903,6 +903,22 @@ class Footing(unittest.TestCase):
                 mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": name, "description": ""}):
             return plot_house.asked(w, ["1"]).get("footing", "")
 
+    def test_a_hobbit_plot_house_is_allowed_in_the_places_that_have_its_dressing(self):
+        views = {"1": {"exits": {"east": ["2"], "down": ["3"]}}, "2": {}, "3": {"storey": -1, "floor": -4.6}}
+        w = self.world(views, people="hobbit", skies={"2": "open"})
+        w.catalogue.keys = {room: "mume:" + room for room in views}
+        said = {"1": "A House", "2": "A Street", "3": "A Cellar"}
+        with mock.patch("bake.room_rules.room_facts.words.room_words",
+                        side_effect=lambda catalogue, room: {"name": said[room], "description": ""}):
+            self.assertEqual(plot_house.part(w, ["1", "3"]), {})
+            for frame in ("space:the-stoor-village", "space:a-small-mathom-house"):
+                w.layout.frame_of = lambda room, frame=frame: frame
+                made = plot_house.part(w, ["1", "3"])
+                self.assertEqual((made["rooms"], made["over_or_under"], made["people"], made["wall"]),
+                                 (["1"], ["3"], "hobbit", "whitewash"))
+                self.assertEqual(made["storeys"], 1)
+                self.assertTrue(all(roof[0] == "thatch" for roof in plots.roofs_of(made["people"], made["kind"])))
+
     def test_a_whole_or_half_room_is_a_plot_and_a_squeezed_one_is_fitted(self):
         for view, want in (({}, "plot"), ({"size": (0.5, 1.0)}, "plot"), ({"size": (0.4, 1.0)}, ""), ({"size": (0.4, 0.8), "scale": 0.7}, "fitted"), ({"size": (0.5, 1.0), "scale": 0.5}, "fitted")):
             self.assertEqual(self.asked("A Barn", views={"1": {"exits": {"east": ["2"]}, **view}, "2": {}}), want, view)
