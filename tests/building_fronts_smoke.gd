@@ -77,6 +77,9 @@ func off_a_deck(row: Dictionary) -> void:
 	else:
 		check(float(row["top_over_floor"]) >= WAY_TALL - 0.1, "%s: it rises %s over the deck, too low for a way in" % [what, row["top_over_floor"]])
 
+const FLUSH: float = 0.25
+const BARK_ABOVE: float = 0.6
+
 func deck_doorway_rule(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var trunk: String = "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
 	var treehouse: String = "res://assets/props/meshy-houses/Treehouse.glb"
@@ -100,10 +103,9 @@ func deck_doorway_rule(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		root.add_child(made)
 		made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, MapLayout.WORLD)
 		made.follow("")
-		if made.icon != null and not made.icon.pieces.is_empty():
+		if made.icon != null and made.icon.has_meta(BuildingFront.META) and BuildingFront.rise_of(made.icon.get_meta(BuildingFront.META)) < 0.0:
 			checked_aloft += 1
-			var front: Dictionary = BuildingFront.of(catalogue, way)
-			var rise: float = BuildingFront.rise_of(front)
+			var rise: float = BuildingFront.rise_of(made.icon.get_meta(BuildingFront.META))
 			var placed: Transform3D = made.global_transform * made.icon.transform
 			var box: AABB = ModelFooting.bounds(made.icon)
 			var tall: float = box.size.y * made.icon.transform.basis.y.length()
@@ -115,6 +117,8 @@ func deck_doorway_rule(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if door_node != null:
 				var door_foot_y: float = (placed * (door_node.transform * Vector3(0.0, door_node.mesh.get_aabb().position.y, 0.0))).y
 				check(absf(door_foot_y - deck_y) <= 0.1, "%s %s (%s): deck doorway foot %.3f stands at deck %.3f" % [room, way["dir"], id, door_foot_y, deck_y])
+				var proud: float = furthest_before_bark(made.icon, [door_node, dark_node])
+				check(proud <= FLUSH, "%s %s (%s): deck doorway lies in the bark, %.3f before it" % [room, way["dir"], id, proud])
 			var pivot: Vector3 = BuildingFront.door_of(made.icon, box)[0]
 			check(absf((placed * pivot).y - deck_y) <= 0.1, "%s %s (%s): dial pivot %.3f stands at deck %.3f" % [room, way["dir"], id, (placed * pivot).y, deck_y])
 			BuildingFront.mark_structure(made)
@@ -128,6 +132,31 @@ func deck_doorway_rule(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 						check(absf(scaled_y - deck_y) <= 0.1, "%s %s (%s): deck doorway foot %.3f stays at deck %.3f at factor %.1f" % [room, way["dir"], id, scaled_y, deck_y, factor])
 		made.free()
 	check(checked_aloft >= 2, "checked aloft fronts for deck doorway and zoom scaling: %d" % checked_aloft)
+
+func furthest_before_bark(icon: PortalIcon, door: Array) -> float:
+	var shapes: Array[Array] = []
+	for piece: MeshInstance3D in icon.pieces:
+		if not piece in door and not Placement.is_foot(piece):
+			shapes.append([GpuReadback.triangles(piece.mesh), piece.transform])
+	var scale: float = icon.transform.basis.y.length()
+	var start: float = ModelFooting.bounds(icon).position.z - 10.0
+	var worst: float = 0.0
+	for part: MeshInstance3D in door:
+		for vertex: Vector3 in part.mesh.get_faces():
+			var at: Vector3 = part.transform * vertex
+			var nearest: float = INF
+			for step: int in range(4):
+				var from := Vector3(at.x, at.y + step * BARK_ABOVE / 3.0 / scale, start)
+				var z: float = INF
+				for entry: Array in shapes:
+					var xform: Transform3D = entry[1]
+					var into: Transform3D = xform.affine_inverse()
+					var hit: Dictionary = (entry[0] as TriangleMesh).intersect_ray(into * from, (into.basis * Vector3.BACK).normalized())
+					if not hit.is_empty():
+						z = minf(z, (xform * (hit["position"] as Vector3)).z)
+				nearest = minf(nearest, (z - at.z) * scale)
+			worst = maxf(worst, nearest)
+	return worst
 
 func towns_alone(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var buildings := BuildingIndex.new()
