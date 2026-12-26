@@ -5640,6 +5640,26 @@
    "state": "settled"
   },
   {
+   "id": "cover.water_banks",
+   "sees": "which fallen trunks, charred beams and debris lie on the banks of a water room: what its words name (desolation.pieces_of()), written as accents into the room's cell, which holds no ground cover; the cover lays each on dry land, off every way",
+   "stage": "7c",
+   "owner": "bake/surface/cover_stage.py:lay_banks",
+   "record": "cover.bin accent texel",
+   "readers": [
+    "src/runtime/world/cover_plan.gd:plan_cell",
+    "src/runtime/world/cover_settle.gd:off_ways"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_desolation.py",
+    "tests/cover_trunk_way_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_trunk_way_smoke.gd",
+   "ticket": "FIX.1794",
+   "state": "settled"
+  },
+  {
    "id": "cover.kind_budget",
    "sees": "how many of one cover kind's models stand in view: the tier's model_kind times the kind row's kind_budgets, whatever models the row lists, a bunch counting once; a row with `reduced` draws its models from their first lighter level",
    "stage": "game runtime",

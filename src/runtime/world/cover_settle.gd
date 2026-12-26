@@ -12,9 +12,9 @@ const PATH_WAY_OFFSET: float = 16.0
 const PATH_WAY_WIDTH: float = 32.0
 const PATH_WAY_CENTRE: float = 128.0
 const PATH_FAR: float = 1.0 - 0.5 / 255.0
-const RING_COUNT: int = 6
 const RING_SIDES: int = 12
 const RING_STEP_SHARE: float = 0.5
+const DRY_RIM: int = 8
 const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
@@ -312,18 +312,33 @@ func reach_of(piece: String, look: Array, height: float) -> float:
 	return spread[at_look] * float(look[2]) * height
 
 func off_ways(p: Vector2, reach: float, trail: String) -> Vector2:
-	if clear_of_ways(p, reach):
+	if clear_of_ways(p, reach) and dry_round(p, reach):
 		return p
-	for ring: int in range(1, RING_COUNT + 1):
+	var step: float = reach * RING_STEP_SHARE
+	for ring: int in range(1, ceili(Grid.SIZE / maxf(step, 0.1)) + 1):
 		for side: int in range(RING_SIDES):
-			var at: Vector2 = p + Vector2.from_angle(TAU * side / RING_SIDES) * reach * RING_STEP_SHARE * ring
-			if CoverPlan.cell_of(at) != CoverPlan.cell_of(p) or not clear_of_ways(at, reach):
+			var at: Vector2 = p + Vector2.from_angle(TAU * side / RING_SIDES) * step * ring
+			if CoverPlan.cell_of(at) != CoverPlan.cell_of(p) or not clear_of_ways(at, reach) or not dry_round(at, reach):
 				continue
 			if not roofs.is_empty() and roof_share(at, reach, roofs) < 1.0:
 				continue
 			if not is_nan(ground_at(at, PATH_CLEAR, path_distance(at, west, north, paint, paint_origin, trail))):
 				return at
 	return Vector2(NAN, NAN)
+
+func dry_round(p: Vector2, reach: float) -> bool:
+	if not dry_at(p):
+		return false
+	for side: int in range(DRY_RIM):
+		if not dry_at(p + Vector2.from_angle(TAU * side / DRY_RIM) * reach):
+			return false
+	return true
+
+func dry_at(p: Vector2) -> bool:
+	if water_refuses(p, west, north, width, classes):
+		return false
+	var water: float = layout.ground.water_near(p.x, p.y, 0.5)
+	return is_nan(water) or water <= layout.ground.at(p.x, p.y) - WATER_CLEAR
 
 func clear_of_ways(p: Vector2, reach: float) -> bool:
 	for line: WayLine in way_lines:

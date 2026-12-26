@@ -396,6 +396,32 @@ def apply_desolation(records, desol, census, drawn=()):
     census["applied"] = dict(applied)
 
 
+def bank_pieces(shores, desol, drawn=()):
+    """The water rooms' pieces {id: [(accent, size)]}: what their words lay on their banks (desolation.pieces_of()), by apply_desolation()'s rules.
+    A water room holds no cover record, so these are all the cover says of it."""
+    records = {rid: {"base": [], "accents": [], "state": "unknown", "variant": cc.VARIANT_PLAIN} for rid in shores if rid in desol}
+    apply_desolation(records, desol, {}, drawn)
+    named = {rid: {p[0] for p in desol[rid].get("pieces") or ()} for rid in records}
+    laid = {rid: [a for a in rec["accents"] if a[0] in named[rid]] for rid, rec in records.items()}
+    return {rid: accents for rid, accents in laid.items() if accents}
+
+
+def lay_banks(tex, taken, shores, banks):
+    """Writes `banks` (bank_pieces()) into the accent texels of the water rooms' cells; a cell of `taken` (a room's own, {cell: id}) stays that
+    room's. Returns the rooms laid {id: cell}."""
+    rows, cols = tex.shape[0], tex.shape[1] // cc.TEXELS_PER_CELL
+    laid, held = {}, set(taken)
+    for rid in sorted(banks, key=int):
+        cx, cy = cell = tuple(shores[rid]["cell"])
+        if cell in held or not (0 <= cx < cols and 0 <= cy < rows):
+            continue
+        held.add(cell)
+        laid[rid] = cell
+        for slot, (kind, size) in enumerate(banks[rid][:cc.ACCENT_SLOTS]):
+            tex[cy, cc.TEXELS_PER_CELL * cx + 1, slot] = cc.accent_byte(cc.A[kind], cc.S[size], True)
+    return laid
+
+
 def row_step(cell, lines, core, rid):
     """Rule 5: a field's row step (cover_codecs.row_step(); 0..ROW_STEPS-1). `cell` the field's (column, row), `lines` the cells of its
     neighbours across ROW_LINES exits, `core` its core [x0, x1, y0, y1] (fine points), `rid` its id (the hash). Columns run east, rows south,
@@ -707,7 +733,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     desol, desol_census = desolation.record(map_path, say=say)
     stood = props_pieces.load()
     words = desolation.load_words()
-    drawn = {rid for rid in records if trunk_drawn(stood.get(keys.get(int(rid))), words)}
+    drawn = {rid for rid in [*records, *shores] if trunk_drawn(stood.get(keys.get(int(rid))), words)}
     apply_desolation(records, desol, desol_census, drawn)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}
@@ -737,6 +763,9 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     census["soft_edge_cells"] = len(edges)
     census["soft_edge_pairs"] = dict(sorted(pairs.items()))
     tex, owner = cells(placed, records, shape, bloom, sharp=sharp, meta=rooms, regions_out=regions, edges=edges, edge_kinds=edge_kinds)
+    banks = bank_pieces(shores, desol, drawn)
+    bank_cells = lay_banks(tex, owner, shores, banks)
+    census["banks"] = {"rooms": len(banks), "laid": len(bank_cells)}
     T = cc.TEXELS_PER_CELL
     roads, road_census = road_surfaces.run(mm, keys, heights, readings, lambda i: rr.area_of(mm, i), say=say,
                                            desolation={rid: d["state"] for rid, d in desol.items()})
@@ -768,6 +797,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
                                                   "patch": cc.PATCHES[region_of.get(rid, ([], 0))[1]], **({"rows": round(float(np.degrees(cc.row_angle(r["row"]))), 1)}
                                                                           if "row" in r else {}), **({"road": list(roads[rid])} if rid in roads else {})}
                                 for rid, r in sorted(records.items(), key=lambda e: int(e[0]))},
+               "banks": {rid: {"cell": list(cell), "accents": [list(a) for a in banks[rid]]} for rid, cell in sorted(bank_cells.items(), key=lambda e: int(e[0]))},
                "local_growth": {rid: v for rid, v in profiles.items() if rid not in records},
                "roads": {rid: list(v) for rid, v in sorted(roads.items(), key=lambda e: int(e[0])) if rid not in records},
                "census": {k: v for k, v in census.items()}}

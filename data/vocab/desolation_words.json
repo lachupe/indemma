@@ -70,7 +70,7 @@
 		{"accent": "burned_trees", "size": "patches", "states": [], "marks": ["burned"], "lying": false, "words": null, "terrains": ["FOREST", "BRUSH"]},
 		{"accent": "burned_trees", "size": "few", "states": [], "marks": ["burned"], "lying": false, "words": "\\b(?:trees?|trunks?|stumps?|oaks?|pines?|woods?|orchards?|groves?)\\b"},
 		{"accent": "fallen_trees", "size": "few", "states": [], "marks": ["burned"], "own": true, "lying": true, "words": null},
-		{"accent": "fallen_trees", "size": "few", "states": [], "kept": true, "without": ["burned"], "unless": "\\bthis (?:pier|bridge)\\b|\\bbridges the (?:river|stream)\\b|\\binside the\\b[^.!?]{0,40}\\btrunk\\b|\\bexit from (?:a|an|the)\\b", "own": true, "lying": true, "words": null}
+		{"accent": "fallen_trees", "size": "few", "states": [], "kept": true, "without": ["burned"], "unless": "\\bthis (?:pier|bridge)\\b|\\bbridges the (?:river|stream)\\b|\\bnatural bridge\\b|\\binside the\\b[^.!?]{0,40}\\btrunk\\b|\\bexit from (?:a|an|the)\\b", "own": true, "lying": true, "words": null}
 	],
 	"farm_parts": "\\b(?:yard|farmyard|field|fields|pen|pens|barn|byre|stable|stables|orchard|paddock|pasture|garden|farmland)\\b",
 	"built": "\\b(?:planks?|boards?|beams?|roofs?|thatch\\w*|walls?(?! of)|fences?|palisades?|doors?|gates?|houses?|huts?|cabins?|shacks?|bridges?|piers?|jett(?:y|ies)|boats?|wagons?|carts?|furniture|roads?|roadways?|thoroughfares?|buildings?|hovels?|sheds?|barns?|towers?|stairs?|steps|docks?|cottages?|mills?|ships?|hulks?|walkways?|ladders?|trails?|paths?|footpaths?|tracks?|wooden posts?|fortress|hall|village|farmstead|stables?|cities|city|ruined)\\b",
