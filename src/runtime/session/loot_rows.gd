@@ -1,28 +1,6 @@
 class_name LootRows
 extends RefCounted
 
-# The rows of a loot list (FEAT.24): what lies on the ground of the body's room, one row per kind of thing, as the
-# loot dialog (LootDialog) lists them and the ground's markers (GroundItemsView) show the most prominent of them as
-# little pictures. Made from MMapper.Room.Contents only (RoomContents' objects, through GroundItems); nothing here
-# reads MUME's text. A row is a Dictionary:
-#
-#   name       what the row is called: MUME's own name for the thing where the display marked one up, else its line
-#   short      the few words under its picture: the name without its article ("long sword"); for a line MMapper gave
-#              no name for, the word of the item table it was sorted by ("sword", ItemClassifier.matched_word()):
-#              Stub (FEAT.24), until MMapper names every object of a room display; "" where neither says anything
-#   count      how many: MUME's own count of a folded line, and identical things on several lines added up
-#   index      the first of them in MUME's list (`indices` all of them), -1 for a thing named only by the markup
-#   target     what `get` names the first of them by ("sword", "2.sword"): plain_target(), the one rule the room
-#              menu and the thing card follow (LootRows.plain_target()); "" where no word is sure, and then nothing
-#              is sent for it
-#   word       the word a command could name it by where the target is not sure ("sword"), for the command line
-#   herb       true for a herb (the item table's herb kind): it lies in the herb patch, apart from the heap
-#   rank       its prominence (prominence()); lower is more prominent
-#
-# Containers are not rows: the container view draws each as itself, with its own card and verbs (container_view.gd).
-# What a corpse or a container here holds is not rows: it is a tab of the inventory window (FIX.819), whose takes the
-# room menu's builder names (SubjectVerbs.take_from()).
-#
 # Prominence, the user's rule of 2026-10-15 ("the first 5 rows of armour and weapons lists, first 5 slashing, 5
 # concussion weapons etc."), from data/items: Faine's lists (data/items/faine, in his order in faine_order.json, best
 # first in each: a weapon table by relative damage, a body part's armour by absorption, the shields by PB) are the
@@ -85,34 +63,63 @@ func faine_row(key: String) -> int:
 						_rows_by_key[named] = row
 	return int(_rows_by_key.get(key, -1))
 
-## The rows of the room's ground from MMapper.Room.Contents' `objects` (RoomContents.objects, in MUME's order): one
-## per kind of loose thing, containers left out, identical names counted together.
 func from_objects(objects: Array[Dictionary]) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var by_name: Dictionary = {}
 	for index: int in range(objects.size()):
 		var object: Dictionary = objects[index]
-		if object.get("container") == true or is_fixed(object):
-			continue
-		var named: String = GroundItems.shown_name(object)
-		if named.is_empty():
-			continue
-		var count: int = maxi(int(object.get("count", 1)), 1)
-		if by_name.has(named):
-			var same: Dictionary = rows[int(by_name[named])]
-			same["count"] = int(same["count"]) + count
-			(same["indices"] as Array).append(index)
-			continue
-		var given: Variant = object.get("name")
-		var has_name: bool = given is String and not (given as String).strip_edges().is_empty()
-		var row: Dictionary = make_row(named, count, has_name)
-		row["index"] = index
-		row["indices"] = [index]
-		row["line"] = str(object.get("line", ""))
-		row["target"] = plain_target(objects, index, classifier)
-		by_name[named] = rows.size()
-		rows.append(row)
+		if fixed_names().taken_by_get_all(object):
+			add_lying(rows, by_name, objects, index)
+		elif object.get("container") == true:
+			add_held(rows, by_name, objects, index)
 	return rows
+
+func add_lying(rows: Array[Dictionary], by_name: Dictionary, objects: Array[Dictionary], index: int) -> void:
+	var object: Dictionary = objects[index]
+	var named: String = GroundItems.shown_name(object)
+	if named.is_empty():
+		return
+	var count: int = maxi(int(object.get("count", 1)), 1)
+	if by_name.has(named):
+		var same: Dictionary = rows[int(by_name[named])]
+		same["count"] = int(same["count"]) + count
+		(same["indices"] as Array).append(index)
+		return
+	var given: Variant = object.get("name")
+	var has_name: bool = given is String and not (given as String).strip_edges().is_empty()
+	var row: Dictionary = make_row(named, count, has_name)
+	row["index"] = index
+	row["indices"] = [index]
+	row["line"] = str(object.get("line", ""))
+	row["target"] = plain_target(objects, index, classifier)
+	by_name[named] = rows.size()
+	rows.append(row)
+
+func add_held(rows: Array[Dictionary], by_name: Dictionary, objects: Array[Dictionary], index: int) -> void:
+	var holds: Variant = objects[index].get("holds", [])
+	if not holds is Array:
+		return
+	var holder: String = plain_target(objects, index, classifier)
+	var places: Dictionary = {}
+	for held: Variant in holds:
+		if not held is Dictionary or str((held as Dictionary).get("name", "")).strip_edges().is_empty():
+			continue
+		var named: String = str((held as Dictionary)["name"]).strip_edges()
+		var count: int = maxi(int((held as Dictionary).get("count", 1)), 1)
+		var word: String = classifier.keyword(named, count)
+		var place: int = int(places.get(word, 0)) + 1
+		places[word] = place + count - 1
+		var key: String = "%s|%d" % [named, index]
+		if by_name.has(key):
+			rows[int(by_name[key])]["count"] = int(rows[int(by_name[key])]["count"]) + count
+			continue
+		var row: Dictionary = make_row(named, count, true)
+		row["index"] = -1
+		row["indices"] = []
+		row["line"] = str((held as Dictionary).get("text", ""))
+		row["target"] = "" if word.is_empty() or holder.is_empty() else "%s %s" % [ItemClassifier.target(word, place), holder]
+		by_name[key] = rows.size()
+		rows.append(row)
 
 ## Rows from names alone, as the markup named things before MMapper.Room.Contents (GroundItems.items): no index and
 ## no target, since nothing says how MUME counts them.

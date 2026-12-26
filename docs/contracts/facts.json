@@ -6778,6 +6778,41 @@
    "state": "settled"
   },
   {
+   "id": "loot.get_all_takes",
+   "sees": "what the On the ground list names and Grab all counts: everything a `get all` takes in the room (loose things, a carried container lying on the floor, what lies on furniture)",
+   "stage": "6 game",
+   "owner": "src/runtime/session/fixed_objects.gd:taken_by_get_all",
+   "record": "",
+   "readers": [
+    "src/runtime/session/loot_rows.gd",
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/loot_dialog_smoke.gd"
+   ],
+   "drawn_check": "tests/loot_dialog_smoke.gd get_all_takes()",
+   "ticket": "FIX.1966",
+   "state": "settled"
+  },
+  {
+   "id": "container.place",
+   "sees": "where a room's observed container stands: the same spot on every visit, whatever way the player came or looks",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/container_view.gd:placing_order",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/containers_smoke.gd"
+   ],
+   "drawn_check": "tests/containers_smoke.gd spawned_checks()",
+   "ticket": "FIX.1967",
+   "state": "settled"
+  },
+  {
    "id": "placed.word",
    "sees": "the word a thing in a container or a worn thing is named by in a command (\"helm\", \"2.ring\"), and whether there is one: after a put or a wear a word the moved thing shares with another is not sent until that container or the equipment is listed again",
    "stage": "game runtime",

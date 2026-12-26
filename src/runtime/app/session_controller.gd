@@ -62,6 +62,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 	important_log = readers.important_log
 	transcript = readers.transcript
 	stat_request = readers.stat_request
+	teleport_look = readers.teleport_look
 	actions = readers.actions
 	map_match = readers.map_match
 	avatar_state = readers.avatar_state
@@ -90,6 +91,7 @@ var _friends_store: ProfileStore
 var skills: KnownSkills = null
 var flee_marks := FleeMarks.new()
 var stat_request: CharStatRequest = null
+var teleport_look: TeleportLook = null
 var quiet: QuietRead = null
 var transcript: TranscriptFilter = null
 var important_log: ImportantLog = null
@@ -269,6 +271,9 @@ func setup_link() -> void:
 	ports.ui.add_node(stat_request)
 	stat_request.reader = quiet
 	stat_request.listen(ports.session.link_now())
+	ports.ui.add_node(teleport_look)
+	teleport_look.reader = quiet
+	teleport_look.listen(ports.session.link_now())
 	hud.skill_buttons.bind_skills(skills)
 	hud.spell_buttons.bind_skills(skills)
 	hud.extra_buttons.bind_skills(skills)

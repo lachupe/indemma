@@ -30,7 +30,7 @@ const ANSWER_SECONDS: float = 60.0
 const ID_PREFIX: String = "indemma-"
 ## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
 const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
-	AutoCommands.SOURCE_CHARACTER_SHEET]
+	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT]
 ## MMapper's refusal of a quiet command while MUME is not idle.
 const NOT_IDLE: String = "not idle"
 const SETTLE_SECONDS: float = 0.5

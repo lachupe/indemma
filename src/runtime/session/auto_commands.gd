@@ -37,10 +37,11 @@ const SOURCE_SKILLS: String = "skills"
 const SOURCE_LEVEL: String = "level check"
 ## FEAT.24: the quiet look after a take from the ground's loot (GroundLoot), so that the room's list is the server's.
 const SOURCE_LOOT: String = "loot dialog"
+const SOURCE_TELEPORT: String = "teleport"
 ## Every source, in the order the Log & Transcript settings list them (FEAT.36, FEAT.57).
 const SOURCES: PackedStringArray = [SOURCE_COLLECTOR, SOURCE_INVENTORY, SOURCE_SHOP, SOURCE_GUILD, SOURCE_TROPHIES,
 	SOURCE_INN, SOURCE_LOG_OFF, SOURCE_CHARACTER_SELECT, SOURCE_CHARACTER_SHEET, SOURCE_SKILLS, SOURCE_LEVEL,
-	SOURCE_LOOT]
+	SOURCE_LOOT, SOURCE_TELEPORT]
 ## How long the same line from the same source is counted rather than written again, in milliseconds.
 const COALESCE_MS: int = 60000
 ## The Log line's colour: "" for the console's colour of the client's own lines, the palette's `text_dim` when written

@@ -10,6 +10,8 @@ const PATH: String = "res://data/items/room_objects.json"
 const KINDS_PATH: String = "res://data/items/fixtures.json"
 const ITEMS_PATH: String = "res://data/items/items.json"
 const ARTICLES: PackedStringArray = ["a ", "an ", "the ", "some "]
+const CARRIED_CONTAINERS: PackedStringArray = ["backpack", "rucksack", "knapsack", "pack", "sack", "bag", "pouch", "satchel",
+	"haversack", "purse", "wallet", "basket", "quiver"]
 
 var _lines: Dictionary = {}
 var _read: bool = false
@@ -63,6 +65,12 @@ func is_fixed(object: Dictionary) -> bool:
 	if given is String and _known.has(plain_name(given)):
 		return false
 	return is_fixed_name(GroundItems.shown_name(object))
+
+func taken_by_get_all(object: Dictionary) -> bool:
+	if object.get("container") != true:
+		return not is_fixed(object)
+	_load()
+	return str(object.get("keyword", "")) in CARRIED_CONTAINERS and not _lines.has(str(object.get("line", "")).strip_edges())
 
 ## Whether `object` stays AND does nothing: no verb beyond Examine (a tree, snow, a statue). One with verbs -- a notice board to read, a fountain to
 ## drink from, a sarcophagus to open -- stays on the room card, where its card offers them; a container is not fixed at all (is_fixed()).

@@ -55,6 +55,7 @@ static func names_of(rows: Array[Dictionary]) -> PackedStringArray:
 
 func run() -> void:
 	rows_alone()
+	get_all_takes()
 	dialog_alone()
 	await in_the_game()
 	end_test(1 if failed else 0)
@@ -111,6 +112,27 @@ func rows_alone() -> void:
 	check(tiers[0] < tiers[1] and tiers[1] < LootRows.TIER_KNOWN * LootRows.RANK_STEP + 1 and tiers[2] <= LootRows.TIER_KIND * LootRows.RANK_STEP
 		and tiers[3] == LootRows.TIER_OTHER * LootRows.RANK_STEP, "the tiers: a first row, another row, a kind, the rest: %s" % [tiers])
 	check(LootRows.plain_target(lying, 3, loot.classifier) == "3.sword", "the room menu's rule is the same one (LootRows.plain_target())")
+
+func get_all_takes() -> void:
+	var loot := LootRows.new(SessionReaders.new().classifier())
+	var bed: Dictionary = thing(2, "A sturdy bed made from solid oak lies here, covered in warm blankets.", "sturdy bed", 1, "bed")
+	bed["holds"] = [{"name": "well-thumbed book", "count": 1, "text": "well-thumbed book"}]
+	var listed: Array[Dictionary] = typed([thing(0, "A sturdy leather backpack has been left here.", "leather backpack", 1, "backpack"),
+		thing(1, "A brass lantern has been set on the ground.", "lantern"), bed,
+		thing(3, "A sturdy crate made of nailed wooden planks sits on the floor.", "crate", 1, "crate")])
+	var rows: Array[Dictionary] = loot.from_objects(listed)
+	check(names_of(rows) == PackedStringArray(["leather backpack", "lantern", "well-thumbed book"]),
+		"the list names all `get all` takes: the carried bag, the loose thing and what lies on the bed: %s" % [names_of(rows)])
+	check(str(rows[0]["target"]) == "backpack" and str(rows[2]["target"]) == "book bed",
+		"each taken as MUME names it, the book from the bed: %s, %s" % [rows[0]["target"], rows[2]["target"]])
+	var contents := RoomContents.new()
+	contents.classifier = SessionReaders.new().classifier()
+	contents.on_contents({"objects": listed, "entered": true})
+	contents.apply_item_event({"action": "get", "item": "a leather backpack"})
+	contents.apply_item_event({"action": "get", "item": "a lantern"})
+	contents.apply_item_event({"action": "get", "item": "a well-thumbed book", "container": "a sturdy bed"})
+	check(loot.from_objects(contents.objects).is_empty(), "after the gets nothing is listed: %s" % [names_of(loot.from_objects(contents.objects))])
+	contents.free()
 
 ## The dialog alone: rows, takes, Grab all, the card, Close.
 func dialog_alone() -> void:
