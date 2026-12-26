@@ -182,29 +182,115 @@ func kept_clear() -> Array[Rect2]:
 	return []
 
 func _draw() -> void:
+	var kept: Dictionary[StringName, Geometry] = {}
 	for ground: Dictionary in shown:
 		if not (ground["rect"] as Rect2).has_area():
 			continue
-		var across: PackedFloat32Array = grid_lines(ground, Vector2.AXIS_X)
-		var down: PackedFloat32Array = grid_lines(ground, Vector2.AXIS_Y)
-		var wide: int = across.size()
-		var points := PackedVector2Array()
-		var colours := PackedColorArray()
-		for y: float in down:
-			for x: float in across:
-				var at := Vector2(x, y)
-				var shade: Color = shade_at(ground, at)
-				shade.a = minf(shade.a, centre_cap(at))
-				points.append(at - global_position)
-				colours.append(shade)
-		var indices := PackedInt32Array()
-		for row: int in range(down.size() - 1):
-			for column: int in range(wide - 1):
-				var a: int = row * wide + column
-				var b: int = a + 1
-				var d: int = a + wide
-				var c: int = d + 1
-				if colours[a].a > 0.002 or colours[b].a > 0.002 or colours[c].a > 0.002 or colours[d].a > 0.002:
-					indices.append_array([a, b, d, b, c, d])
-		if not indices.is_empty():
-			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points, colours)
+		var made: Geometry = geometry_of(ground)
+		kept[ground["name"]] = made
+		if not made.indices.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), made.indices, made.points, made.colours)
+	_made = kept
+
+## One ground's triangles, kept until something they are made from changes (PERF.249): most steps change one ground, the room's
+## words, and all of them were shaded again, 18 ms of every step on the laptop.
+class Geometry:
+	var made_for: Array = []
+	var indices := PackedInt32Array()
+	var points := PackedVector2Array()
+	var colours := PackedColorArray()
+
+## Ground name -> its triangles as last drawn; a ground no longer shown is let go.
+var _made: Dictionary[StringName, Geometry] = {}
+## How many grounds were shaded anew since the start, for the test.
+var shaded: int = 0
+
+func geometry_of(ground: Dictionary) -> Geometry:
+	var made_for: Array = [screen(), global_position]
+	for part: Dictionary in parts_of(ground):
+		var box: HudFade = part["box"]
+		made_for.append_array([part["rect"], box.colour, box.anchor, box.hold, box.reach])
+	var held: Geometry = _made.get(ground["name"])
+	if held != null and held.made_for == made_for:
+		return held
+	shaded += 1
+	var made: Geometry = shade(ground)
+	made.made_for = made_for
+	return made
+
+## The grid of a ground, each point shaded as shade_at() under centre_cap(). HudFade.colour_at() is one share across times one
+## share down, so each is worked out once for a line of the grid and not for every point.
+func shade(ground: Dictionary) -> Geometry:
+	var made := Geometry.new()
+	var across: PackedFloat32Array = grid_lines(ground, Vector2.AXIS_X)
+	var down: PackedFloat32Array = grid_lines(ground, Vector2.AXIS_Y)
+	var parts: Array[Dictionary] = parts_of(ground)
+	var wide: int = across.size()
+	var clear := Color((parts[0]["box"] as HudFade).colour, 0.0)
+	var alphas := PackedFloat32Array()
+	var points := PackedVector2Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	alphas.resize(wide * down.size())
+	points.resize(alphas.size())
+	colours.resize(alphas.size())
+	colours.fill(clear)
+	for part: Dictionary in parts:
+		var box: HudFade = part["box"]
+		var over_x: PackedFloat32Array = shares(part, across, Vector2.AXIS_X)
+		var over_y: PackedFloat32Array = shares(part, down, Vector2.AXIS_Y)
+		for row: int in down.size():
+			if over_y[row] < 0.0:
+				continue
+			var deep: float = box.colour.a * over_y[row]
+			for column: int in wide:
+				var alpha: float = deep * over_x[column]
+				var index: int = row * wide + column
+				if over_x[column] >= 0.0 and alpha >= alphas[index]:
+					alphas[index] = alpha
+					colours[index] = Color(box.colour, alpha)
+	# The cap is above every alpha outside the middle's own oval.
+	var area: Rect2 = screen()
+	var oval: Vector2 = area.size * CENTRE_AXES * (1.0 + CENTRE_SOFT)
+	var capped: bool = Rect2(area.size * CENTRE - oval, oval * 2.0).intersects(ground["rect"], true)
+	for row: int in down.size():
+		for column: int in wide:
+			var index: int = row * wide + column
+			var at := Vector2(across[column], down[row])
+			points[index] = at - global_position
+			if capped and alphas[index] > HudFade.CENTRE_MOST:
+				alphas[index] = minf(alphas[index], centre_cap(at))
+				colours[index] = Color(colours[index], alphas[index])
+	for row: int in range(down.size() - 1):
+		for column: int in range(wide - 1):
+			var a: int = row * wide + column
+			var d: int = a + wide
+			if alphas[a] > 0.002 or alphas[a + 1] > 0.002 or alphas[d] > 0.002 or alphas[d + 1] > 0.002:
+				indices.append(a)
+				indices.append(a + 1)
+				indices.append(d)
+				indices.append(a + 1)
+				indices.append(d + 1)
+				indices.append(d)
+	made.points = points
+	made.colours = colours
+	made.indices = indices
+	return made
+
+## A part's share of its shade at each of `lines` along `axis` (HudFade.colour_at()), or -1 for a line outside the part.
+static func shares(part: Dictionary, lines: PackedFloat32Array, axis: int) -> PackedFloat32Array:
+	var rect: Rect2 = part["rect"]
+	var box: HudFade = part["box"]
+	var held := PackedFloat32Array()
+	held.resize(lines.size())
+	held.fill(-1.0)
+	if not rect.has_area():
+		return held
+	var within: Rect2 = rect.grow(0.001)
+	var most: float = maxf(box.anchor[axis], 1.0 - box.anchor[axis])
+	for index: int in lines.size():
+		var line: float = lines[index]
+		if line >= within.position[axis] and line < within.end[axis]:
+			var away: float = absf((line - rect.position[axis]) / rect.size[axis] - box.anchor[axis]) / most
+			held[index] = lerpf(box.reach[axis], 1.0, HudFade.falloff(away, box.hold[axis]))
+	return held
