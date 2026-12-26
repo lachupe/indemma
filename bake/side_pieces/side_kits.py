@@ -553,6 +553,13 @@ def lifted_in(lows):
     return -LIFT_IN if lows[0] >= lows[1] else LIFT_IN
 
 
+def stands_on(key, faces):
+    """[whether the wall of side `key` stands on a's floor, on b's] (tiers()' `built`): each face's `built`, and a room's wall with nobody across
+    (`key` "room:dir|") its own room's floor, however high the land outside."""
+    alone = not key.split("|")[-1]
+    return [alone or faces["a"]["built"], faces.get("b", {}).get("built", False)]
+
+
 def tiers(lows, height, built, shared=True, slab=False, under_rock=(False, False)):
     """[(foot, height, lifted)] of a segment whose ground is `lows` (a's side, b's, the line's), by B5's one rule (bake/side_plan/side_stand.py): a drop of
     FACE_STEP or more between the floors is the higher room's wall on its floor (the lower room's side is the face between); a smaller step is one
@@ -887,7 +894,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             if problem:
                 raise ValueError(problem)
     rock = {k: f.get("family") == "natural" for k, f in faces.items()}
-    built = [faces["a"]["built"], faces.get("b", {}).get("built", False)]
+    built = stands_on(g.key, faces)
     two_rooms = bool(g.key.split("|")[-1]) and not rec.get("doorway")
     under_rock = [bool(faces.get(k, {}).get("under_rock")) for k in ("a", "b")]
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
@@ -1232,7 +1239,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         lows = ground_sides(g, stands, u, width / 2.0, rec["faces"])
         near = [(corner[0] + dx * width / 2.0, corner[1] + dy * width / 2.0) for dx in (-1, 0, 1) for dy in (-1, 0, 1)] + [(x, y)]
         lows[2] = min(lows[2], float(min(stands.at([p[0] for p in near], [p[1] for p in near]))))
-        built = [rec["faces"]["a"]["built"], rec["faces"]["b"]["built"]]
+        built = stands_on(key, rec["faces"])
         posts = []
         slab = on_slab(lows, rec["faces"])
         parts = tiers(lows, min(POST_TOP * s, height), built, False, slab)

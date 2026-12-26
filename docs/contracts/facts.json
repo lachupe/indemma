@@ -1796,6 +1796,25 @@
    "state": "settled"
   },
   {
+   "id": "kit.stands_on",
+   "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:stands_on",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_kits.py:modules",
+    "bake/side_pieces/side_kits.py:lay_posts"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py (the pieces laid on made ground)",
+   "ticket": "FIX.1920",
+   "state": "settled"
+  },
+  {
    "id": "kit.course_height",
    "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); across a drop of FACE_STEP or more only a built lower room under the rock has one, and not where the record carries a doorway, FIX.1754) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
    "stage": "3 bake Python",
