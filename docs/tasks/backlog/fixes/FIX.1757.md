@@ -53,3 +53,7 @@ Source: storage/topics/bugfixing-1224b/review-independent-1748.md.
 - remaining: visible only after a bake (3l, 6e, 6w, 8, 8s): pictures of 14094 and 117802; 117802 facing 270 is the user's call; the GDScript copy of this step in tools/found_gd/layout/layout_placement.gd keeps the old rule; Lorien 21821 north is a hand placement (FIX.1783)
 - source: independent review 2026-12-26, run fix-1757-village-on-road-1226-1226-103752-1429831
 - recorded_by: 02145e90-a40a-4b1b-9bf0-f117c511578b
+
+## Note 2026-12-26
+
+Decided by the user, 2026-12-26: "Yes, turn it": the camp in the rolling hills (117802, hand portal mume:14342778 east) turns from facing 0 to face the path that leads to it (270); place and size stay. Built on a branch of its own after 4b7821a74a, same bake.
