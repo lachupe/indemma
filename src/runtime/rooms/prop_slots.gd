@@ -395,6 +395,7 @@ const HANG_GAP: float = 0.05
 const WAY_SLACK: float = 0.3
 const SEAT_STEP: float = 0.4
 const SEAT_APART: float = 1.2
+static var census_mode: int = 2
 const MOUNT_IRON := Color(0.2, 0.23, 0.25)
 
 static func model_hangs(model: String) -> bool:
@@ -434,9 +435,19 @@ static func into_way(room: MapRoomView, seat: Vector3, centre: Vector3, reach: f
 	return absf(centre.dot(Vector3(-normal.z, 0.0, normal.x))) - reach < (WIDE_OPENING_HALF if wide else OPENING_HALF) - WAY_SLACK
 
 static func clear_of_other_ways(room: MapRoomView, slot: Dictionary, radius: float, hung: bool) -> bool:
-	if room == null or not slot.has("off_wall"):
+	if room == null or not slot.has("off_wall") or census_mode == 0:
 		return true
 	var seat: Vector3 = slot["position"]
+	if census_mode == 1:
+		for other: int in range(mini(room.open_sides.size(), room.normals.size())):
+			if other == int(slot.get("side", -1)) or not room.open_sides[other]:
+				continue
+			var normal: Vector3 = room.normals[other]
+			var along: float = absf(seat.dot(Vector3(-normal.z, 0.0, normal.x)))
+			var wide: bool = other < room.wide_sides.size() and room.wide_sides[other]
+			if seat.dot(normal) > along and along - radius < (WIDE_OPENING_HALF if wide else OPENING_HALF):
+				return false
+		return true
 	var drawn: Vector3 = seat
 	if hung:
 		drawn += Vector3(sin(float(slot["yaw"])), 0.0, cos(float(slot["yaw"]))) * (radius + HANG_GAP - float(slot["off_wall"]))
@@ -447,7 +458,7 @@ static func reseated(room: MapRoomView, offsets: Array[float], seat_at: Callable
 	for offset: float in offsets:
 		slots.append(seat_at.call(offset))
 	for i: int in range(slots.size()):
-		if slots[i].is_empty() or clear_of_other_ways(room, slots[i], radius, hung):
+		if census_mode != 2 or slots[i].is_empty() or clear_of_other_ways(room, slots[i], radius, hung):
 			continue
 		for at: float in seats_beside(offsets[i], least):
 			var seat: Dictionary = seat_at.call(at)
