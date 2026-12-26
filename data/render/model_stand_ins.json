@@ -150,6 +150,7 @@
     "res://assets/house_parts/fort/broken-hilltop.glb": ["block",[-4.12,0.0,-3.8732],[8.3605,3.42,7.2232],"474d8a68d5782b45"],
     "res://assets/house_parts/fort/crude-camp.glb": ["block",[-2.65,0.0,-2.5639],[5.3,2.9271,5.3818],"729ceb6030d89838"],
     "res://assets/house_parts/fort/ettenmoors-gate.glb": ["block",[-4.03,0.0,-2.928],[8.06,6.2746,5.8564],"97d13f6e66b628e9"],
+    "res://assets/house_parts/fort/isen-eyot-forts.glb": ["block",[-4.1337,-0.01,-3.1105],[8.7469,3.4225,6.2896],"2c382355b05ea8bf"],
     "res://assets/house_parts/fort/lone-lands-keep.glb": ["tower",[-12.0336,-0.6,-15.5119],[27.0865,10.1549,38.4038],"2abbf8fba41e3869"],
     "res://assets/house_parts/fort/lone-lands-walls.glb": ["wall",[-14.7176,-0.6,-24.9163],[29.5058,9.9272,30.0163],"b54a05a709d7a8e0"],
     "res://assets/house_parts/fort/lone-lands-yard.glb": ["block",[-11.5737,-0.3,-20.2],[22.5737,4.3869,29.6559],"399c0c0adacc782c"],

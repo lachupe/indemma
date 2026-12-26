@@ -13344,9 +13344,10 @@
 		},
 		"space:a-space-in-rohan-1": {
 			"display": "instance",
-			"evidence": "arrow census A006 (2026-10-10): 16 rooms drawn on their own, entered through 6 door(s); the arrows become crossings (cuts) [arrow:A006, instance; removes 6 arrows (18265 west->18816, 18274 east->18815, 18815 west->18274, 18816 east->18265, 18816 north->18273, 18816 south->18275); undo: take the lines tagged arrow:A006 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)",
+			"evidence": "arrow census A006 (2026-10-10): 16 rooms drawn on their own, entered through 6 door(s); the arrows become crossings (cuts) [arrow:A006, instance; removes 6 arrows (18265 west->18816, 18274 east->18815, 18815 west->18274, 18816 east->18265, 18816 north->18273, 18816 south->18275); undo: take the lines tagged arrow:A006 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows) FEAT.633 (House kit, 2026-12-26): icon house, so the way in at the east bank (18265 west) shows the two earth forts on their eyot, built from data/house_kit/forts.json out of the rooms' words (18816: \"upon the eyot, two massive earthen forts stand guard over a wide road that leads between them\"). Read as a fort it was a gate, whose only models are bare arches, and none stood there. Undo: drop icon and this sentence",
 			"family": "space",
 			"front": "mume:16210408 west",
+			"icon": "house",
 			"number": 1319,
 			"origin": "hand",
 			"rooms": ["mume:14912194", "mume:5944299", "mume:12387964", "mume:13905790", "mume:10959264", "mume:12893994", "mume:3295923", "mume:11537028", "mume:4112836", "mume:3738194", "mume:13258609", "mume:2429949", "mume:84400", "mume:3504937", "mume:16271330", "mm:18829"]
