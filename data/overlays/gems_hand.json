@@ -74,7 +74,7 @@
 			"enclosure": {"kind": "palisade", "culture": "dunlending", "run": "urgent_palisade_run_village", "corner": "next_palisade_ring_corner",
 				"gate": "next_dunland_palisade_gate", "gate_side": "north"},
 			"parts": [],
-			"reason": "Pre-built single-draw Dunlending village miniature (dunlending_village_small, tools/house_lab/dunlending_small.py, 3 authored LODs, 1682/684/166 tris) replacing the 9 un-LODed interior parts (41502 tris) inside the existing palisade ring and north gate on (328,-179). In Front of a Palisade (12998): the Dunlending village behind it stays an instance (space:dunlending-hut, the user's 549-551 arrangement inside); its outside is an INSTANCE FRONT in the land socket on the footprint cell south of 12998: one palisade ring with its gate on the way in from 12998, several huts and the pen, composed from existing pieces (no new model, no credits), in place of the one-hut icon (FEAT.276)",
+			"reason": "Pre-built single-draw Dunlending village miniature (dunlending_village_small, tools/house_lab/dunlending_small.py, 3 authored LODs, 1682/684/166 tris) replacing the 9 un-LODed interior parts (41502 tris) inside the existing palisade ring and north gate on (328,-179). In Front of a Palisade (12998): the Dunlending village behind it stays an instance (space:dunlending-hut, the user's 549-551 arrangement inside); its outside is an INSTANCE FRONT in the land socket on the footprint cell south of 12998: one palisade ring with its gate on the way in from 12998, several huts and the pen (previously composed from existing pieces in place of the one-hut icon, FEAT.276)",
 			"author": "the user",
 			"made": "2026-11-15",
 			"request": "FEAT.287"

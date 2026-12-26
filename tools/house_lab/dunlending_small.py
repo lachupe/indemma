@@ -51,14 +51,8 @@ def hash2(x: float, z: float) -> float:
 
 def input_fingerprint() -> str:
     h = hashlib.sha256()
-    h.update(b"dunlending-small-v1\n")
-    for rel in (
-        "data/world/readings/places/dunlending-hut-12370036.json",
-        "data/house_kit/materials.json",
-        "data/vocab/ground_colours.json",
-    ):
-        h.update(rel.encode("utf-8"))
-        h.update((ROOT / rel).read_bytes())
+    h.update(b"dunlending-small-v2\n")
+    h.update(Path(__file__).read_bytes())
     return h.hexdigest()
 
 
@@ -286,6 +280,30 @@ class MeshBuilder:
             self.add_oriented_tri(ring0[i], ring0[k], p0, col * 0.8, -d)
             self.add_oriented_tri(ring1[i], p1, ring1[k], col * 0.9, d)
 
+    def add_sloped_wall(
+        self,
+        x0: float,
+        x1: float,
+        z0: float,
+        z1: float,
+        y_top0: float,
+        y_top1: float,
+        col: np.ndarray,
+    ) -> None:
+        p000 = np.array([x0, 0.0, z0])
+        p100 = np.array([x1, 0.0, z0])
+        p101 = np.array([x1, 0.0, z1])
+        p001 = np.array([x0, 0.0, z1])
+        p010 = np.array([x0, y_top0, z0])
+        p110 = np.array([x1, y_top0, z0])
+        p111 = np.array([x1, y_top1, z1])
+        p011 = np.array([x0, y_top1, z1])
+        self.add_oriented_quad(p011, p111, p110, p010, col * 0.9, np.array([0.0, 1.0, 0.0]))
+        self.add_oriented_quad(p001, p101, p111, p011, col, np.array([0.0, 0.0, 1.0]))
+        self.add_oriented_quad(p100, p000, p010, p110, col * 0.94, np.array([0.0, 0.0, -1.0]))
+        self.add_oriented_quad(p101, p100, p110, p111, col * 0.97, np.array([1.0, 0.0, 0.0]))
+        self.add_oriented_quad(p000, p001, p011, p010, col * 0.92, np.array([-1.0, 0.0, 0.0]))
+
     def tri_count(self) -> int:
         return len(self.indices) // 3
 
@@ -407,12 +425,12 @@ def add_byre_and_corral(b: MeshBuilder, detail: int) -> None:
     x0, x1, z0, z1 = -5.15, -3.15, -4.85, -3.15
     if detail >= 1:
         b.add_box(x0 + 0.05, 0.0, z0 + 0.05, x1 - 0.05, 0.05, z1 - 0.05, PEN_FLOOR, PEN_FLOOR)
-    b.add_box(x0, 0.0, z0, x1, 1.48, z0 + 0.16, TIMBER_WORN, TIMBER_DARK)
-    b.add_box(x0, 0.0, z0 + 0.16, x0 + 0.16, 1.04, z1, TIMBER_WORN * 0.94, TIMBER_DARK)
-    b.add_box(x1 - 0.16, 0.0, z0 + 0.16, x1, 1.04, z1, TIMBER_WORN * 0.96, TIMBER_DARK)
+    b.add_box(x0, 0.0, z0, x1, 1.56, z0 + 0.16, TIMBER_WORN, TIMBER_DARK)
+    b.add_sloped_wall(x0, x0 + 0.16, z0 + 0.16, z1, 1.54, 1.08, TIMBER_WORN * 0.94)
+    b.add_sloped_wall(x1 - 0.16, x1, z0 + 0.16, z1, 1.54, 1.08, TIMBER_WORN * 0.96)
     if detail == 2:
         for px in (x0 + 0.08, 0.5 * (x0 + x1), x1 - 0.08):
-            b.add_box(px - 0.06, 0.0, z1 - 0.16, px + 0.06, 1.04, z1 - 0.04, TIMBER_DARK, TIMBER_DARK)
+            b.add_box(px - 0.06, 0.0, z1 - 0.16, px + 0.06, 1.06, z1 - 0.04, TIMBER_DARK, TIMBER_DARK)
         b.add_box(x0, 0.92, z1 - 0.15, x1, 1.02, z1 - 0.05, TIMBER_DARK, TIMBER_DARK)
     elif detail == 1:
         b.add_box(x0, 0.92, z1 - 0.15, x1, 1.02, z1 - 0.05, TIMBER_DARK, TIMBER_DARK)
@@ -501,16 +519,36 @@ def add_hide_tent(b: MeshBuilder, cx: float, cz: float, yaw: float, detail: int)
             b.add_beam(base_r, apex_r, 0.042, TIMBER_DARK, 4)
     if detail == 2:
         b.add_beam(pt(0.0, ridge_h - 0.02, -hd * 1.05), pt(0.0, ridge_h - 0.02, hd * 1.05), 0.045, TIMBER_DARK, 4)
-        pl0, pl1 = pt(-hw * 0.85, 0.14, 0.10), pt(-hw * 0.25, 1.05, 0.10)
-        pl2, pl3 = pt(-hw * 0.25, 1.05, 0.65), pt(-hw * 0.85, 0.14, 0.65)
-        off = (-ux * ridge_h + uy * hw)
-        off = off / float(np.linalg.norm(off)) * 0.025
-        b.add_oriented_quad(pl0 + off, pl1 + off, pl2 + off, pl3 + off, HIDE_PATCH * 0.88, off)
-        pr0, pr1 = pt(hw * 0.75, 0.25, -0.55), pt(hw * 0.28, 1.00, -0.55)
-        pr2, pr3 = pt(hw * 0.28, 1.00, -0.05), pt(hw * 0.75, 0.25, -0.05)
-        off_r = (ux * ridge_h + uy * hw)
-        off_r = off_r / float(np.linalg.norm(off_r)) * 0.025
-        b.add_oriented_quad(pr0 + off_r, pr3 + off_r, pr2 + off_r, pr1 + off_r, HIDE_PATCH * 0.88, off_r)
+        def slope_l(u: float, v: float) -> np.ndarray:
+            e = pt(-hw, 0.0, v * hd)
+            r = pt(0.0, ridge_h, v * hd * 0.92)
+            return e * (1.0 - u) + r * u
+
+        def slope_r(u: float, v: float) -> np.ndarray:
+            e = pt(hw, 0.0, v * hd)
+            r = pt(0.0, ridge_h, v * hd * 0.92)
+            return e * (1.0 - u) + r * u
+
+        off_l = -ux * ridge_h + uy * hw
+        off_l = off_l / float(np.linalg.norm(off_l)) * 0.010
+        b.add_oriented_quad(
+            slope_l(0.10, 0.08) + off_l,
+            slope_l(0.62, 0.08) + off_l,
+            slope_l(0.62, 0.64) + off_l,
+            slope_l(0.10, 0.64) + off_l,
+            HIDE_PATCH * 0.96,
+            off_l,
+        )
+        off_r = ux * ridge_h + uy * hw
+        off_r = off_r / float(np.linalg.norm(off_r)) * 0.010
+        b.add_oriented_quad(
+            slope_r(0.12, -0.62) + off_r,
+            slope_r(0.12, -0.06) + off_r,
+            slope_r(0.60, -0.06) + off_r,
+            slope_r(0.60, -0.62) + off_r,
+            HIDE_PATCH * 0.96,
+            off_r,
+        )
 
 
 def add_hearth(b: MeshBuilder, cx: float, cz: float, detail: int) -> None:

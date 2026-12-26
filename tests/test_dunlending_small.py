@@ -18,11 +18,11 @@ class DunlendingSmallTests(unittest.TestCase):
 
     def test_glb_invariants(self) -> None:
         limits = (
-            ("dunlending_village.glb", dunlending_small.LOD0_LIMIT),
-            ("dunlending_village_LOD1.glb", dunlending_small.LOD1_LIMIT),
-            ("dunlending_village_LOD2.glb", dunlending_small.LOD2_LIMIT),
+            ("dunlending_village.glb", dunlending_small.LOD0_LIMIT, True),
+            ("dunlending_village_LOD1.glb", dunlending_small.LOD1_LIMIT, True),
+            ("dunlending_village_LOD2.glb", dunlending_small.LOD2_LIMIT, False),
         )
-        for name, limit in limits:
+        for name, limit, strict in limits:
             path = ROOT / "assets/house_parts/small_towns" / name
             self.assertTrue(path.exists(), str(path))
             raw = path.read_bytes()
@@ -33,9 +33,14 @@ class DunlendingSmallTests(unittest.TestCase):
             self.assertAlmostEqual(0.0, float(v_acc["min"][1]), places=4)
             v = np.frombuffer(blob, dtype="<f4", count=v_acc["count"] * 3, offset=j["bufferViews"][0]["byteOffset"]).reshape(-1, 3)
             n = np.frombuffer(blob, dtype="<f4", count=n_acc["count"] * 3, offset=j["bufferViews"][1]["byteOffset"]).reshape(-1, 3)
+            self.assertLessEqual(float(np.max(np.abs(v[:, 0]))), dunlending_small.YARD_HALF + 1e-4, name)
+            self.assertLessEqual(float(np.max(np.abs(v[:, 2]))), dunlending_small.YARD_HALF + 1e-4, name)
             idtype = "<u2" if i_acc["componentType"] == 5123 else "<u4"
             idx = np.frombuffer(blob, dtype=idtype, count=i_acc["count"], offset=j["bufferViews"][3]["byteOffset"]).reshape(-1, 3)
-            self.assertLessEqual(len(idx), limit)
+            if strict:
+                self.assertLess(len(idx), limit)
+            else:
+                self.assertLessEqual(len(idx), limit)
             e1 = v[idx[:, 1]] - v[idx[:, 0]]
             e2 = v[idx[:, 2]] - v[idx[:, 0]]
             cr = np.cross(e1, e2)
@@ -44,6 +49,16 @@ class DunlendingSmallTests(unittest.TestCase):
             navg = n[idx[:, 0]] + n[idx[:, 1]] + n[idx[:, 2]]
             bad = int(np.sum(np.sum(cr * navg, axis=1) <= 0.0))
             self.assertEqual(0, bad, name)
+
+    def test_rebuild_deterministic(self) -> None:
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            self.assertEqual(0, dunlending_small.main(["--out", str(out)]))
+            for name in ("dunlending_village.glb", "dunlending_village_LOD1.glb", "dunlending_village_LOD2.glb"):
+                committed = (ROOT / "assets/house_parts/small_towns" / name).read_bytes()
+                rebuilt = (out / name).read_bytes()
+                self.assertEqual(committed, rebuilt, name)
 
     def test_gem_row(self) -> None:
         gh = json.loads((ROOT / "data/overlays/gems_hand.json").read_text(encoding="utf-8"))
