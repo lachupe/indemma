@@ -10,11 +10,12 @@ verification: {"scenario": "Underground hall closed sides show own wall or rock 
 topic_plan: "self"
 fast_check: "whole-map count test of unbacked underground hall sides"
 deep_check: "eye-level pictures of 116587, 96979, 38534, 5425, 37597"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"]
 stage: "in-progress"
 branch: "fix/1754-rest-1226"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-26T15:40:54Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "1505776fbba3", "verdict": "land", "check": ["face_rows_smoke"], "remaining": "116587 west and 96979 east after the 7s bake; 14 rests() sides.", "source": "storage/topics/bugfixing-1224b/review-independent-33.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1754 — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour
@@ -54,3 +55,15 @@ Source: storage/topics/bugfixing-1224b/1725-findings.md, "Second look".
 ## Seen in the new world
 
 2026-12-26, world of nb1226 (main b067bc51a2), pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/d*.png. NOT cured at three of the five sides. 96979 east: no masonry at all, one bare smooth brown face over the lava, orange strips at the top edge. 38534 west: the masonry course now stands, but flat brown patches come through it (a star shape left of the middle, points at the floor, shapes over the cornice) and a tall brown slab fills the left corner. 116587 west: masonry stands, but a dark brown panel stands beside the stair and an orange strip shows at the right edge. 5425 east and 37597 south look right. Open: why 96979 east got no lower course although the bake half (91e8a7c83b) is in this world; what draws the patches at 38534 and the panel at 116587.
+
+## Independent review 2026-12-26 · 1505776fbba3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 1505776fbba3
+- verdict: land
+- check: face_rows_smoke
+- remaining: 116587 west and 96979 east after the 7s bake; 14 rests() sides.
+- source: storage/topics/bugfixing-1224b/review-independent-33.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
