@@ -57,3 +57,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Look again after the next bake, 2026-12-26
+
+262 south: the surface stage lowers its bank from 46.2 to 38.5 under water at 40.88 on the kept bake. That bake is older than FIX.1789, which raised 87 and 760 to 41.0 and closes the bank south of 262, so check it again on the next one before any work.
