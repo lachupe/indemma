@@ -816,16 +816,31 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	var best: int = int(found[0]["rank"])
 	var choice: Array[Dictionary] = found.filter(func(entry: Dictionary) -> bool: return int(entry["rank"]) == best)
 	shuffle(choice, rng)
-	var side: int = int(choice[0]["side"])
-	var offset: Vector3i = Grid.OFFSETS[side]
-	var out := Vector3(offset.x, 0.0, -offset.y)
-	var along := Vector3(-out.z, 0.0, out.x)
-	var near: float = ActiveArea.WAY_HALF + length * 0.5 + 0.2
-	var reach: float = rng.randf_range(near, maxf(near, half - length * 0.5 - 0.2))
-	var point: Vector3 = out * (half + MOORED_OUT) + along * reach * (1.0 if rng.randf() < 0.5 else -1.0)
-	var yaw: float = facing(along) + (PI if rng.randf() < 0.5 else 0.0)
-	return {"position": Vector3(point.x, float(choice[0]["level"]), point.z), "yaw": yaw, "side": -1,
-		"afloat": str(choice[0]["across"])}
+	var span: float = maxf(length, radius * 2.0)
+	var near: float = ActiveArea.WAY_HALF + span * 0.5 + 0.2
+	var far: float = maxf(near, half - span * 0.5 - 0.2)
+	var first_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
+	for mooring: Dictionary in choice:
+		var side: int = int(mooring["side"])
+		var offset: Vector3i = Grid.OFFSETS[side]
+		var out := Vector3(offset.x, 0.0, -offset.y)
+		var along := Vector3(-out.z, 0.0, out.x)
+		var reach: float = rng.randf_range(near, far)
+		for sign: float in [first_sign, -first_sign]:
+			var point: Vector3 = out * (half + MOORED_OUT) + along * reach * sign
+			var yaw: float = facing(along) + (PI if rng.randf() < 0.5 else 0.0)
+			var candidate := {"position": Vector3(point.x, float(mooring["level"]), point.z), "yaw": yaw, "side": -1,
+				"afloat": str(mooring["across"])}
+			if _water_clear(candidate, spec, taken):
+				return candidate
+	return {}
+
+static func _water_clear(candidate: Dictionary, spec: Dictionary, taken: Array[Vector3]) -> bool:
+	for circle: Vector3 in footprints(spec, candidate):
+		for held: Vector3 in taken:
+			if Vector2(circle.x - held.x, circle.y - held.y).length() < circle.z + held.z:
+				return false
+	return true
 
 const FLOAT_LEVEL_MOST: float = 0.02
 const FLOAT_RIM: Array[Vector2] = [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0.707, 0.707),

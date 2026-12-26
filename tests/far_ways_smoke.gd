@@ -395,6 +395,16 @@ func run() -> void:
 			"A drop into the river keeps its label and target without suspended treads")
 		drop.free()
 		layout.land.under.erase("10")
+		var r30: Dictionary = map.baked_rooms.get("30", {})
+		map.baked_rooms["30"] = r30.merged({"wharf": true, "waterfront": {"water_sides": ["south"]}}, true)
+		var wharf_drop := far_ways().target(window, "30", "south", "10", "south: River below")
+		check(wharf_drop.has_node("Words") and not wharf_drop.has_node("Passage") and wharf_drop.has_meta("extent"),
+			"A drop from a wharf room's own water side paints no falling flight over the planks")
+		wharf_drop.free()
+		if r30.is_empty():
+			map.baked_rooms.erase("30")
+		else:
+			map.baked_rooms["30"] = r30
 
 	app.navigator.confirm_room("10")
 	await settle_scene()

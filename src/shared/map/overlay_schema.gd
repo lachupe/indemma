@@ -72,6 +72,7 @@ const FIELDS: Dictionary = {
 	"sky": "sky",
 	"look_sky": "sky",
 	"building": "flag",
+	"boat_ashore": "flag",
 	"road_style": "road_style",
 	"streets": "streets",
 	"complex": "flag",
