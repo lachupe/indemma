@@ -10,6 +10,10 @@ const INSIDE: float = 1.0
 const HEIGHTS: Array[float] = [1.0, 1.8]
 const ACROSS: Array[float] = [-0.2, 0.0, 0.2]
 const PLAIN_WIDTH: float = 3.0
+const STEP: float = 1.0
+const BELOW: float = 4.0
+const ABOVE: float = 20.0
+const SHOWN: Array[String] = ["11719", "105440", "13340", "13342", "13347", "13345", "13382", "5820", "797", "116587", "38534"]
 const LEVEL: float = 2.0
 const FRAMES_LEAST: int = 6
 const EXCEPTIONS: Dictionary[String, String] = {}
@@ -142,14 +146,25 @@ func stands_beyond(catalogue: MapCatalogue, view: MapRoomView, way: Dictionary, 
 		var ways: BakedEdges = BakedEdges.of(catalogue)
 		centre = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, view.id, view.id, side, window)
 		width = float(window["width"])
+	var held: bool = true
 	for height: float in HEIGHTS:
 		for share: float in ACROSS:
-			var from: Vector3 = view.global_position + normal * (half - INSIDE) + along * (centre + share * width) + Vector3.UP * height
-			if not hits(drawn, from, from + normal * (INSIDE + REACH)):
-				return false
-	return true
+			var wall: Vector3 = view.global_position + normal * half + along * (centre + share * width) + Vector3.UP * height
+			var reach: float = minf(distance(drawn, wall - normal * INSIDE, wall + normal * REACH) - INSIDE, REACH)
+			var gap: float = -1.0
+			var past: float = STEP * 0.5
+			while past < reach and gap < 0.0:
+				var at: Vector3 = wall + normal * past
+				if is_inf(distance(drawn, at, at + Vector3.DOWN * (height + BELOW))) or is_inf(distance(drawn, at, at + Vector3.UP * ABOVE)):
+					gap = past
+				past += STEP
+			if view.id in SHOWN:
+				print("SEEN %s %s height %.1f across %.1f: first hit %.2f past the wall, floor or roof missing at %.2f" % [view.id, Grid.SIDES[side], height, share, reach, gap])
+			held = held and gap < 0.0
+	return held
 
-func hits(drawn: Array, from: Vector3, to: Vector3) -> bool:
+func distance(drawn: Array, from: Vector3, to: Vector3) -> float:
+	var nearest: float = INF
 	for entry: Array in drawn:
 		if not (entry[2] as AABB).intersects_segment(from, to):
 			continue
@@ -157,7 +172,10 @@ func hits(drawn: Array, from: Vector3, to: Vector3) -> bool:
 		var key: int = mesh.get_instance_id()
 		if not _triangles.has(key):
 			_triangles[key] = mesh.generate_triangle_mesh()
+		if _triangles[key] == null:
+			continue
 		var into: Transform3D = entry[1]
-		if _triangles[key] != null and not (_triangles[key] as TriangleMesh).intersect_segment(into * from, into * to).is_empty():
-			return true
-	return false
+		var found: Dictionary = (_triangles[key] as TriangleMesh).intersect_segment(into * from, into * to)
+		if not found.is_empty():
+			nearest = minf(nearest, from.distance_to(into.affine_inverse() * (found["position"] as Vector3)))
+	return nearest
