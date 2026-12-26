@@ -2,11 +2,14 @@
 """PERF.1, the load test tour's results table (docs/perf/tour-results.md).
 
     tools/perf_tour.py extract RUN/godot.log RUN/tour.txt
+    tools/perf_tour.py shaders RUN/godot.log
     tools/perf_tour.py add RUN/tour.txt --commit=SHA --machine=HOST --mode=gpu --preset=laptop --caches=warm --table=PATH
     tools/perf_tour.py proof RUN/tour.txt --mode=gpu --method=forward_plus [--tour=tools/perf_tour.json]
     tools/perf_tour.py compare BEFORE_LABEL AFTER_LABEL [--machine=HOST] [--noise=PCT] [--table=PATH]
 
 extract: the lines of KINDS from a run's godot.log into RUN/tour.txt, the one list of what the table reads.
+shaders: one raw log's play_compile rows by phase of the start (PERF.227), reconciled with TOUR_WARM; exit 1 where the
+evidence is partial. It judges no count: that is proof's.
 add: one row per leg of the run's TOUR lines and its total, appended under the table's header (made where missing).
 proof: the result of tools/perf_tour.sh --every-place (PERF.18): exit 1 on any pipeline of any source compiled in
 play after the warm-up, any kind drawn but not held, an unmeasured run, a start that never ended, a number of finished proof legs other
@@ -374,12 +377,19 @@ def compare(args: argparse.Namespace) -> int:
     return 0
 
 
+def shaders(args: argparse.Namespace) -> int:
+    import perf_tour_shaders
+    return perf_tour_shaders.report(args.log)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     three = sub.add_parser("extract")
     three.add_argument("log")
     three.add_argument("out")
+    five = sub.add_parser("shaders")
+    five.add_argument("log")
     one = sub.add_parser("add")
     one.add_argument("run")
     for name in ["commit", "machine", "mode", "preset", "caches", "method", "display"]:
@@ -397,7 +407,7 @@ def main() -> int:
     two.add_argument("--noise", type=float, default=5.0)
     two.add_argument("--table", default=TABLE)
     args = parser.parse_args()
-    return {"add": add, "compare": compare, "extract": extract, "proof": proof}[args.command](args)
+    return {"add": add, "compare": compare, "extract": extract, "proof": proof, "shaders": shaders}[args.command](args)
 
 
 if __name__ == "__main__":
