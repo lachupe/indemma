@@ -912,7 +912,11 @@ static func build_rib(input: FaceInput, tool: SurfaceTool, side: int, step: Dict
 		var along: float = point.dot(tangent) if at_end else clampf(point.dot(tangent), -half + 0.05, half - 0.05)
 		var across: float = clampf((point - axis).dot(toward), -1.0, CLIFF_REACH.z)
 		return tangent * along + normal * axis.dot(normal) + toward * across
+	var footed: Array[Vector3] = RoomFaces.face_openings(step, normal * half, tangent, "footing", 0.0)
+	var stood: float = footed[0].z if RoomFaces.face_on_wall(footed, clampf(axis.dot(tangent), -half, half)) else -INF
 	var ground := func(point: Vector3) -> float:
+		if stood > -INF:
+			return maxf(RoomFaces.face_ground_near(input, side, step, rise, point, gone), minf(stood, top))
 		if on_seam:
 			var inside := Vector3(clampf(point.x, -half + 0.01, half - 0.01), 0.0, clampf(point.z, -half + 0.01, half - 0.01))
 			return minf(input.floor_at(inside), RoomFaces.face_land(input, point))
