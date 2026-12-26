@@ -8,7 +8,6 @@ renamed_from: ["MAPEDIT.1554"]
 owner: "loot and room data"
 request_id: "0b838dc2f0e835815c12b32848592e81"
 requested_at: "2026-12-26T21:58:27Z"
-implementers: ["f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
 stage: "in-progress"
 branch: "claude/fix-loot-rooms-1543-1548-1554-106ac8"
 worktree: "fix-loot-rooms-1543-1548-1554-106ac8"
@@ -17,6 +16,8 @@ verification: {"scenario": "A teleport with no room text is followed by a quiet 
 topic_plan: "self"
 fast_check: "teleport_look_smoke"
 deep_check: "landing gate"
+implementers: ["f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4997c0b4e4d4", "verdict": "land", "check": ["teleport_look_smoke"], "source": "subagent adb9582ba45e81021 final report, 2026-12-27", "topic": {}, "recorded_by": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0"}
 ---
 
 # FIX.1969 — At this point i was moved to hallf of mandos, but the room name did not arrive. this is a very speci
@@ -137,3 +138,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1554.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-27 · 4997c0b4e4d4 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-opus-5-6
+- day: 2026-12-27
+- sha: 4997c0b4e4d4
+- verdict: land
+- check: teleport_look_smoke
+- source: subagent adb9582ba45e81021 final report, 2026-12-27
+- recorded_by: f2703e80-d10d-4b01-b61e-cb81c4bd91d0
