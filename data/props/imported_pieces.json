@@ -15831,6 +15831,17 @@
 			"kit": "tharbad-details-1226",
 			"item": 2,
 			"what": "weathered stone upper gloomy window seated on the FEAT.692 walked-roof body wall above The Old Tower Street (11542)"
+		},
+		"tharbad_alley_west_gate": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/alley-west-gate.glb",
+			"width": 4.44,
+			"depth": 1.83,
+			"height": 3.75,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 3,
+			"what": "shut square-headed stone-framed double oak and forged-iron gate tied into Block A house wall for The Sharp Knife Alley (11502)"
 		}
 	}
 }

@@ -237,10 +237,62 @@ def build_gloomy_window_upper() -> WatertightMesh:
     return _build_gloomy_window(z_back=-1.25, z_face=-0.82, half_w=0.63, total_h=2.25)
 
 
+def build_alley_west_gate() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-1.55, 0.0, -0.25, 1.55, 0.12, 0.35, STONE_DARK, STONE_LIGHT, STONE_SOOT)
+    for sign in (-1.0, 1.0):
+        px0, px1 = (sign * 1.55, sign * 2.15) if sign > 0 else (sign * 2.15, sign * 1.55)
+        mesh.add_box(px0, 0.0, -1.35, px1, 0.42, 0.47, STONE_DARK, STONE_LIGHT, STONE_SOOT)
+        mesh.add_box(px0, 0.42, -1.35, px1, 3.12, 0.45, STONE, STONE_LIGHT, STONE_DARK)
+        mesh.add_box(px0, 3.12, -1.35, px1, 3.55, 0.45, STONE_DARK, STONE_LIGHT, STONE_SOOT)
+        for row_idx in range(5):
+            ry0 = 0.56 + row_idx * 0.50
+            ry1 = ry0 + 0.30
+            qx0, qx1 = (px0 - 0.02, px1 + 0.02) if row_idx % 2 == 0 else (px0 + 0.02, px1 - 0.02)
+            mesh.add_box(qx0, ry0, 0.39, qx1, ry1, 0.48, STONE_LIGHT if row_idx % 2 == 0 else STONE_DARK)
+    mesh.add_box(-2.22, 3.12, -0.30, 2.22, 3.55, 0.48, STONE_DARK, STONE_LIGHT, STONE_SOOT)
+    mesh.add_box(-2.22, 3.55, -0.30, 2.22, 3.75, 0.48, STONE_LIGHT, STONE_LIGHT, STONE_DARK)
+    mesh.add_box(-1.52, 0.12, -0.12, 1.52, 3.12, 0.08, TIMBER_CHAR)
+    plank_count = 10
+    plank_w = 3.00 / plank_count
+    for i in range(plank_count):
+        x0 = -1.50 + i * plank_w + 0.008
+        x1 = -1.50 + (i + 1) * plank_w - 0.008
+        if abs(0.5 * (x0 + x1)) < 0.14:
+            tone = TIMBER_CHAR
+        elif i % 3 == 0:
+            tone = TIMBER_WORN
+        else:
+            tone = TIMBER_DARK
+        mesh.add_box(x0, 0.13, 0.06, x1, 3.10, 0.15, tone)
+    mesh.add_box(-0.045, 0.12, 0.08, 0.045, 3.12, 0.175, TIMBER_CHAR)
+    for hy in (0.58, 1.62, 2.66):
+        mesh.add_box(-1.52, hy - 0.055, 0.14, -0.18, hy + 0.055, 0.19, IRON)
+        mesh.add_box(0.18, hy - 0.055, 0.14, 1.52, hy + 0.055, 0.19, IRON)
+        for sx in (-1.34, -0.96, -0.58, -0.28, 0.28, 0.58, 0.96, 1.34):
+            mesh.add_box(sx - 0.025, hy - 0.025, 0.18, sx + 0.025, hy + 0.025, 0.21, IRON_RUST)
+    mesh.add_box(-0.68, 1.38, 0.16, 0.68, 1.46, 0.22, IRON_RUST)
+    mesh.add_box(-0.62, 1.31, 0.14, -0.52, 1.53, 0.21, IRON)
+    mesh.add_box(0.52, 1.31, 0.14, 0.62, 1.53, 0.21, IRON)
+    for side_x in (-0.82, 0.82):
+        mesh.add_box(side_x - 0.28, 2.25, 0.08, side_x + 0.28, 2.85, 0.16, GLASS_DEEP)
+        mesh.add_box(side_x - 0.30, 2.23, 0.14, side_x + 0.30, 2.28, 0.20, IRON)
+        mesh.add_box(side_x - 0.30, 2.82, 0.14, side_x + 0.30, 2.87, 0.20, IRON)
+        mesh.add_box(side_x - 0.30, 2.23, 0.14, side_x - 0.25, 2.87, 0.20, IRON)
+        mesh.add_box(side_x + 0.25, 2.23, 0.14, side_x + 0.30, 2.87, 0.20, IRON)
+        for bx in (-0.14, 0.0, 0.14):
+            mesh.add_box(side_x + bx - 0.018, 2.26, 0.15, side_x + bx + 0.018, 2.84, 0.20, IRON_RUST)
+        mesh.add_box(side_x - 0.26, 2.53, 0.15, side_x + 0.26, 2.57, 0.20, IRON)
+    return mesh
+
+
 SPECS: dict[int, list[tuple[str, str, str, object]]] = {
     1: [
         ("tharbad_gloomy_window_lower", "gloomy-window-lower.glb", "wall", build_gloomy_window_lower),
         ("tharbad_gloomy_window_upper", "gloomy-window-upper.glb", "wall", build_gloomy_window_upper),
+    ],
+    2: [
+        ("tharbad_alley_west_gate", "alley-west-gate.glb", "wall", build_alley_west_gate),
     ],
 }
 

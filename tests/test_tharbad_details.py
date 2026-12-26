@@ -15,6 +15,7 @@ ASSETS = ROOT / "assets" / "house_parts" / "tharbad_details"
 PARTS = (
     ("tharbad_gloomy_window_lower", "gloomy-window-lower.glb", "wall", 1),
     ("tharbad_gloomy_window_upper", "gloomy-window-upper.glb", "wall", 1),
+    ("tharbad_alley_west_gate", "alley-west-gate.glb", "wall", 2),
 )
 
 
@@ -116,6 +117,43 @@ class TharbadDetailsTest(unittest.TestCase):
             self.assertGreater(float(hi[2]), 9.0)
         for x in (-7.5, -5.0, -2.5, 0.0, 2.5, 5.0, 7.5):
             for z in (-4.0, -2.0, 0.0, 2.0, 4.0):
+                self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
+
+    def test_11502_west_gate_ties_into_block_a_house_and_clears_alley(self) -> None:
+        key = "mume:2264877"
+        row = self.readings[key]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        sides = _load("data/overlays/sides_hand.json")["lines"]
+        self.assertIn("11502 west", sides["tharbad-house-fills-block-a"]["sides"])
+        plots = _load("data/house_kit/street_plots.json")
+        self.assertEqual(plots["mume:3061762"]["design"], "alley_house")
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            self.assertEqual(item["prop"], "wall_relief")
+        boxes = self._world_boxes(key)
+        self.assertEqual(len(boxes), 1)
+        _name, lo, hi = boxes[0]
+        self.assertLess(float(lo[0]), -9.20)
+        self.assertGreater(float(hi[0]), -8.00)
+        self.assertLess(float(hi[0]), -7.40)
+        self.assertAlmostEqual(float(lo[1]), 0.0, places=4)
+        self.assertLess(float(hi[1]), 4.15)
+        mesh = part_mesh.read(ASSETS / "alley-west-gate.glb")
+        pier_xs = []
+        leaf_xs = []
+        for surface in mesh:
+            for tri in surface["triangles"]:
+                pts = surface["vertices"][tri]
+                if float(pts[:, 2].min()) < -0.50:
+                    pier_xs.extend(float(v) for v in pts[:, 0])
+                if float(pts[:, 1].max()) <= 3.12 and float(pts[:, 1].min()) >= 0.12 and abs(float(pts[:, 0].mean())) < 1.40:
+                    leaf_xs.append(float(pts[:, 2].min()))
+        self.assertTrue(pier_xs)
+        self.assertGreater(min(abs(x) for x in pier_xs), 1.42)
+        self.assertTrue(leaf_xs)
+        self.assertGreater(-8.0 + min(leaf_xs), -8.30)
+        for x in (-4.5, -2.5, 0.0, 2.5, 4.5):
+            for z in (-7.5, -4.0, 0.0, 4.0, 7.5):
                 self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
 
 

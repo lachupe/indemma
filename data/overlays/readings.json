@@ -5053,6 +5053,13 @@
 				{"prop": "wall_relief", "pieces": ["tharbad_gloomy_window_upper"], "anchor": "wall", "side": "south", "along": 0.625, "off": 0.0, "up": 5.35, "facing": 0.0, "height": 2.25, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11542 The Old Tower Street, 2026-12-26): \"To the south you see a strange small house with dark and gloomy windows. They seem to look back at you.\" (upper storey under FEAT.692 walked roof 11582)."}
 			],
 			"note": "FEAT.633 (Tharbad, 2026-12-26): The Old Tower Street (11542) dark and gloomy windows on the strange small house south beneath the FEAT.692 walked roof (11582). Undo: drop this entry"
+		},
+		"mume:2264877": {
+			"curated": true,
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["tharbad_alley_west_gate"], "anchor": "wall", "side": "west", "along": 0.5, "off": 0.0, "up": 0.0, "facing": 0.0, "height": 3.75, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad 11502 The Sharp Knife Alley, 2026-12-26): \"There is a gate to your west and the alley continues north and south.\""}
+			],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Sharp Knife Alley (11502) shut square-headed west gate tied into the Block A house wall. Undo: drop this entry"
 		}
 	},
 	"schema": 2,
