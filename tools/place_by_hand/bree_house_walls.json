@@ -216,7 +216,7 @@
 			"fields": {
 				"wall_kit": "finish_yellow_board"
 			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Bree Official Planning Office, \"all other walls are made from finely cut wooden planks painted brightly yellow\"; the northern wall in grey stone is its neighbour's (117681). Undo: drop this line (spec bree-house-walls)."
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Bree Official Planning Office, \"all other walls are made from finely cut wooden planks painted brightly yellow\"; its northern wall in grey stone is not drawn, it is yellow like the others. Undo: drop this line (spec bree-house-walls)."
 		},
 		{
 			"room": "map:117684",
@@ -400,7 +400,7 @@
 			"fields": {
 				"wall_kit": "finish_stall"
 			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Towering Stable, \"Both west and east, eight foot tall stalls for animals cover the entire side. Above each stall a roof holding food, equipment and tools for the trade is stored\". Undo: drop this line (spec bree-house-walls)."
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Towering Stable, \"Both west and east, eight foot tall stalls for animals cover the entire side. Above each stall a roof holding food, equipment and tools for the trade is stored\"; the stalls stand on all four sides, the twenty foot opening to the south is a common doorway. Undo: drop this line (spec bree-house-walls)."
 		},
 		{
 			"room": "map:117693",
@@ -416,7 +416,7 @@
 			"fields": {
 				"wall_kit": "bree_board_blind"
 			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Woodsman's Roofed Yard, \"a wooden wall with attached metal spikes for climbing\", \"along the eastern wall\"; the spikes are not drawn. Undo: drop this line (spec bree-house-walls)."
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Woodsman's Roofed Yard, \"a wooden roof covered in stone shingles covers the entire training yard\"; its words name no material for the walls, planks are chosen to go with the roof. The spiked climbing wall is gear in the yard and is not drawn. Undo: drop this line (spec bree-house-walls)."
 		},
 		{
 			"room": "map:117706",
