@@ -6,13 +6,11 @@
 		"mm:96165": {
 			"house_group": "colourful-study-home",
 			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96165 Colourful Study grouped under colourful-study-home hobbit stone-cottage."
 		},
 		"mm:96166": {
 			"house_group": "colourful-study-home",
 			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96166 Cozy Kitchen (\"short and round to fit the hobbit physique\") grouped under colourful-study-home hobbit stone-cottage."
 		},
 		"mume:8033898": {
@@ -961,7 +959,6 @@
 		"mm:96167": {
 			"house_group": "colourful-study-home",
 			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"house_model_by_hand": true,
 			"roof_state": "unknown",
 			"note": "Candlelit Bedroom 96167: \"the ceiling above the bed extends up to ground level, where a large elegant skylight is fixed in position\". FEAT.633 (Small places Batch 2, 2026-12-26): grouped under colourful-study-home hobbit stone-cottage, keeping roof_state unknown for amber skylight."
 		},

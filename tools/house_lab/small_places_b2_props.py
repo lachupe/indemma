@@ -184,12 +184,12 @@ def build_untidy_sink_table() -> MeshBuilder:
 
 def build_simple_plank_bed() -> MeshBuilder:
     m = MeshBuilder()
-    _box(m, 0.0, 0.0, -0.88, 1.88, 0.96, 0.08, OAK_DARK)
-    _box(m, 0.0, 0.0, 0.02, 1.84, 0.36, 1.66, PINE)
-    _box(m, 0.0, 0.352, 0.04, 1.72, 0.18, 1.56, STRAW)
-    _box(m, 0.0, 0.526, 0.18, 1.66, 0.07, 1.18, WOOL)
-    _box(m, -1.24, 0.0, -0.46, 0.42, 0.50, 0.42, OAK)
-    _box(m, 0.0, 0.0, 1.26, 1.10, 0.48, 0.48, OAK_DARK)
+    _box(m, 0.0, 0.0, -1.17, 1.88, 0.96, 0.08, OAK_DARK)
+    _box(m, 0.0, 0.0, -0.27, 1.84, 0.36, 1.66, PINE)
+    _box(m, 0.0, 0.352, -0.25, 1.72, 0.18, 1.56, STRAW)
+    _box(m, 0.0, 0.526, -0.11, 1.66, 0.07, 1.18, WOOL)
+    _box(m, -1.24, 0.0, -0.75, 0.42, 0.50, 0.42, OAK)
+    _box(m, 0.0, 0.0, 0.97, 1.10, 0.48, 0.48, OAK_DARK)
     return m
 
 
@@ -219,7 +219,7 @@ def build_old_mill_stones_chute() -> MeshBuilder:
 
 def build_old_mill_waterwheel() -> MeshBuilder:
     m = MeshBuilder()
-    _box(m, 0.0, 0.0, -0.46, 2.60, 2.15, 0.10, STONE_DARK)
+    _box(m, 0.0, 0.0, -0.98, 2.60, 2.15, 0.10, STONE_DARK)
     for sx in (-0.98, 0.98):
         _box(m, sx, 0.0, 0.08, 0.22, 1.38, 0.56, WEATHERED_DARK)
     _box(m, 0.0, 1.08, 0.08, 2.16, 0.20, 0.20, WEATHERED_WOOD)
