@@ -69,7 +69,7 @@ def anchor_val(key: str) -> float:
 
 def input_fingerprint(half: str) -> str:
     h = hashlib.sha256()
-    h.update(f"havens-small-v1|half={half}\n".encode("utf-8"))
+    h.update(f"havens-small-v1|half={half}\n".encode())
     for rel in (
         "data/house_kit/elven_roofs.json",
         "data/house_kit/elven_looks.json",
@@ -330,7 +330,7 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
 
 def load_havens_data(world_dir: Path, half: str) -> dict:
     spec = HALVES[half]
-    edges = json.loads(gzip.open(world_dir / "edges.json.gz", "rt", encoding="utf-8").read())
+    edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
     rows = edges["frames"]["space:the-grey-havens"]["rooms"]
     er = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))
     roofs = er["roofs"]
@@ -404,10 +404,7 @@ def town_to_bed(data: dict, tx: float, tz: float) -> tuple[float, float]:
 def ground_height(data: dict, bx: float, bz: float) -> float:
     tx, tz = bed_to_town(data, bx, bz)
     fl_h, _, water = sample_frame_land(data["fl"], tx, tz)
-    if water != 0:
-        raw = 0.01
-    else:
-        raw = max(0.04, (max(fl_h, 0.0) - data["base_floor"]) * data["scale"] * RISE + LIFT + 0.06)
+    raw = 0.01 if water != 0 else max(0.04, (max(fl_h, 0.0) - data["base_floor"]) * data["scale"] * RISE + LIFT + 0.06)
     edge = max(abs(bx), abs(bz))
     fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, edge)
     return max(0.0, raw * fade)

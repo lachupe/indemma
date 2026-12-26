@@ -298,7 +298,7 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
 
 
 def load_vale_data(world_dir: Path) -> dict:
-    edges = json.loads(gzip.open(world_dir / "edges.json.gz", "rt", encoding="utf-8").read())
+    edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
     rows = edges["frames"]["space:homestead-road"]["rooms"]
     ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
     fl = load_frame_land(world_dir)
