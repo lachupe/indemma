@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No closed water bank stands over ground behind it that lies under its water"}
+topic_plan: "self"
+fast_check: "tests/test_water_bake.py"
+deep_check: "whole-map count of such banks, before and after"
 ---
 
 # FIX.1789 — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level
@@ -21,14 +24,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The step that leaves the ground behind the bank south of 262 under its water level is named.
+- No closed water bank of this kind is left on the map, with a count before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 262
+
+tests/test_water_bake.py
 
 ## Decisions and evidence
 
