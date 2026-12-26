@@ -313,8 +313,9 @@ func walk(engine: SoundEngine, seconds: float, seen: Dictionary) -> Array[Dictio
 	return out
 
 func cave_heard(engine: SoundEngine) -> float:
-	for voice: AudioStreamPlayer in engine.beds.bed.voices:
-		if voice.stream != null and voice.stream.resource_path.get_file() == "cave.ogg":
+	for index: int in engine.beds.bed.voices.size():
+		var voice: AudioStreamPlayer = engine.beds.bed.voices[index]
+		if voice.stream != null and engine.beds.bed.files[index].get_file() == "cave.ogg":
 			return voice.volume_linear
 	return 0.0
 

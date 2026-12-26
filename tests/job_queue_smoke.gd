@@ -256,21 +256,21 @@ func check_first_run_alone() -> void:
 	jobs.drain()
 	check(jobs.pending() == 3 and taken.is_empty(), "drain() starts and waits for held jobs: %d pending" % jobs.pending())
 	check(jobs.poll() == 3 and taken == [40, 42, 44], "and the next poll() takes them up in order: %s" % [taken])
-	# drain(false), leaving the tree (FIX.190): the held jobs are dropped unstarted, the running one waited for.
 	taken.clear()
+	var before_drain := Workers.waited_count()
 	for value: int in [30, 31, 32]:
 		jobs.run(&"s", jobs.stamp(&"s"), probe.left.bind(value), take)
 	probe.open(1)
+	jobs.drain(false)
+	check_eq(Workers.waited_count(), before_drain, "drain(false) releases the running job's wait record even without a poll")
 	jobs.drain(false)
 	check(probe.has(30) and not probe.has(31) and not probe.has(32), "drain(false) starts no held job: only the first ran")
 	jobs.poll()
 	check(taken == [60] and jobs.pending() == 0, "and the next poll() takes up the first's result and drops the rest: %s" % [taken])
 
-## FIX.423: a key's first run in one queue, its task waited for by another queue's drain() (Workers.wait_first); the first
-## queue's poll() must then know the job is done without asking the pool about the freed id. The pool's message cannot be
-## captured, so the record of the wait (Workers.was_waited) and the job's result stand for it.
 func check_first_run_waited_by_other_queue() -> void:
 	taken.clear()
+	var before := Workers.waited_count()
 	var first := JobQueue.new()
 	var second := JobQueue.new()
 	var probe := Probe.new()
@@ -281,8 +281,10 @@ func check_first_run_waited_by_other_queue() -> void:
 		OS.delay_msec(5)
 	probe.open(2)
 	second.drain()
+	check_eq(Workers.waited_count(), before + 1, "only the first queue still needs a wait record")
 	var key: String = Workers.key_of(probe.shared.bind(1))
 	check(Workers.is_warm(key), "the key is warm once the other queue drained it")
 	check(first.poll() == 1 and taken == [2], "the first queue takes its job up after the other waited its task: %s" % [taken])
+	check_eq(Workers.waited_count(), before, "the owner consumes the cross-queue wait record")
 	check(second.poll() == 1 and taken == [2, 4], "and the second its own: %s" % [taken])
 	check(first.pending() == 0 and second.pending() == 0, "nothing is left pending")

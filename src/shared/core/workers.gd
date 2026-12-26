@@ -86,8 +86,8 @@ static func let_go(task: int) -> void:
 static func collect_let_go() -> void:
 	var out: PackedInt64Array = []
 	for task: int in _s.let_go:
-		if WorkerThreadPool.is_task_completed(task):
-			WorkerThreadPool.wait_for_task_completion(task)
+		if Workers.is_done(task):
+			Workers.wait_and_forget(task)
 		else:
 			out.append(task)
 	_s.let_go = out
@@ -100,7 +100,7 @@ static func end_all() -> void:
 	var out: PackedInt64Array = _s.let_go
 	_s.let_go = []
 	for task: int in out:
-		Workers.wait(task)
+		Workers.wait_and_forget(task)
 	var owing: Array[int] = _s.owed.keys()
 	for task: int in owing:
 		Workers.wait(task)
@@ -168,11 +168,18 @@ static func wait(task: int, key: String = "") -> void:
 		_s.waited[task] = true
 	Workers.finished(task, key)
 
+static func wait_and_forget(task: int, key: String = "") -> void:
+	Workers.wait(task, key)
+	Workers.forget(task)
+
 static func is_done(task: int) -> bool:
 	return _s.waited.has(task) or WorkerThreadPool.is_task_completed(task)
 
 static func was_waited(task: int) -> bool:
 	return _s.waited.has(task)
+
+static func waited_count() -> int:
+	return _s.waited.size()
 
 static func forget(task: int) -> void:
 	_s.waited.erase(task)

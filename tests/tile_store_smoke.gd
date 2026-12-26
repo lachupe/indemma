@@ -235,6 +235,14 @@ func check_room_reads(store: TileStore, row: Array, tile: Dictionary) -> void:
 	var short: Array = unpack.call(PackedByteArray(), 0, 3, 3, 0, Vector3i.ZERO, 0, Vector2i.ZERO, Vector2i.ZERO)
 	check(short.is_empty(), "native input bounds are checked before reading")
 
+func inline_shell_reads_are_made_once(file: TileStore) -> void:
+	var fill := RoomFill.new()
+	var task: int = Workers.start(fill.start_shells.bind(file))
+	Workers.wait(task)
+	Workers.forget(task)
+	fill.fill_now()
+	check(fill.ready() and fill.shells_made == 1 and fill.shell_meshes("space:a|0|0,0").size() == 2, "inline shell reads also make the tile's meshes")
+
 func run() -> void:
 	var errors := Errors.new()
 	OS.add_logger(errors)
@@ -263,12 +271,14 @@ func run() -> void:
 	check((meshes[0][0] as ArrayMesh).surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0, "a batch's surfaces go into its mesh")
 	var fill := RoomFill.new()
 	fill.start_shells(file)
+	fill.start_shells(file)
 	fill.fill_now()
 	var ready: Array = fill.shell_meshes("space:a|0|0,0")
 	check(fill.ready() and fill.shells_made == 1 and ready.size() == 2, "the fill makes every shell tile's meshes ahead")
 	if ready.size() == 2:
 		check((ready[0][0] as ArrayMesh).get_surface_count() == (meshes[0][0] as ArrayMesh).get_surface_count() and ready[0][1] == meshes[0][1],
 			"a shell made ahead is the one made when asked")
+	inline_shell_reads_are_made_once(file)
 	var old_path: String = path.get_basename() + "_old.bin"
 	write(old_path, shell_file(batch(3, [0, 1, 2]), fields_of(7, 3, 3), "CSH7"))
 	var said_old: int = errors.reasons.size()

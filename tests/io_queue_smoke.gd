@@ -67,7 +67,66 @@ func write_cache(path: String, size: int, written: int) -> void:
 func text_of(file: String) -> String:
 	return FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else ""
 
+class LeavingQueue extends IoQueue:
+	var target: String
+	var before_join: String
+
+	func begin() -> void:
+		_thread = Thread.new()
+		_thread.start(_drain_and_append)
+
+	func _drain_and_append() -> void:
+		_run()
+		IoQueue.append(target, "last\n")
+		before_join = FileAccess.get_file_as_string(target)
+
+
+func late_append() -> void:
+	var queue := LeavingQueue.new()
+	queue.target = scratch("tail")
+	Engine.set_meta(IoQueue.SHARED, queue)
+	queue.begin()
+	IoQueue.append(queue.target, "first\n")
+	queue.close()
+	check_eq(queue.before_join, "first\nlast\n", "once the writer exits, a submitter writes immediately without racing a second drain")
+	check_eq(text_of(queue.target), queue.before_join, "joining leaves no detached writes")
+	queue.free()
+
+
+func distinct_temporary_files() -> void:
+	var folder: String = test_path("write-race")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path: String = folder.path_join("file")
+	check_eq(AtomicFile.write_text(path + ".tmp", "neighbor"), OK, "another writer owns the neighboring file")
+	var first: String = "rûn".repeat(8192)
+	var second: String = "船".repeat(8192)
+	var gate := Semaphore.new()
+	var a := Thread.new()
+	var b := Thread.new()
+	a.start(write_after.bind(gate, path, first))
+	b.start(write_after.bind(gate, path, second))
+	gate.post()
+	gate.post()
+	check_eq(a.wait_to_finish(), OK, "first writer replaces the target")
+	check_eq(b.wait_to_finish(), OK, "second writer replaces the target")
+	check(text_of(path) in [first, second], "concurrent replacements leave one whole UTF-8 payload")
+	check_eq(text_of(path + ".tmp"), "neighbor", "the neighboring temporary file belongs to neither writer")
+	var blocked: String = folder.path_join("occupied")
+	DirAccess.make_dir_recursive_absolute(blocked)
+	var kept: String = blocked.path_join("kept")
+	check_eq(AtomicFile.write_text(kept, "original"), OK, "make a nonempty directory at the destination")
+	check(AtomicFile.write_text(blocked, "replacement") != OK, "a failed rename reports the failure")
+	check_eq(text_of(kept), "original", "a failed rename preserves the destination")
+	check_eq(DirAccess.get_files_at(folder).size(), 2, "successful and failed replacements clean up their temporary files")
+
+
+static func write_after(gate: Semaphore, path: String, payload: String) -> Error:
+	gate.wait()
+	return AtomicFile.write_text(path, payload)
+
+
 func run() -> void:
+	distinct_temporary_files()
 	check(IoQueue.shared() == null, "no writer before one is installed")
 	var direct: String = scratch("direct")
 	IoQueue.append(direct, "at once\n")
@@ -183,7 +242,6 @@ func run() -> void:
 	saved = JSON.parse_string(text_of(db_file))
 	check(saved is Dictionary and ((saved as Dictionary).get("entries", {}) as Dictionary).has("d"), "a store freed saves what is left")
 
-	# (d) Closing.
 	var last: String = scratch("last")
 	IoQueue.append(last, "waiting\n")
 	queue.close()
@@ -193,6 +251,7 @@ func run() -> void:
 	check(text_of(last) == "waiting\nafter\n", "after closing, a write goes to disk at once")
 	queue.queue_free()
 	await process_frame
+	late_append()
 
 	# (e) Quitting: the close request, then the tree freeing the stores (FIX.190).
 	var quit_writes: Array[String] = []

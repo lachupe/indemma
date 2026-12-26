@@ -345,7 +345,7 @@ func _recover() -> bool:
 	enliven("", clip)
 	var seconds: float = maxf(0.1, view.animator.get_animation(clip).length * EntityView.RECOVER_SHARE / EntityView.RECOVER_SPEED)
 	acting_until = Time.get_ticks_msec() / 1000.0 + seconds
-	view.get_tree().create_timer(seconds).timeout.connect(_finished.bind(token, "recover"))
+	Later.after(view, seconds, _finished.bind(token, "recover"))
 	return true
 
 func _finished(token: int, action: String) -> void:
@@ -416,7 +416,7 @@ func _transit(to: String, route: Array) -> void:
 	enliven("", clip)
 	var seconds: float = maxf(0.05, absf(end - from) / EntityView.TRANSITION_SPEED)
 	acting_until = Time.get_ticks_msec() / 1000.0 + seconds
-	view.get_tree().create_timer(seconds).timeout.connect(_arrived.bind(token, to))
+	Later.after(view, seconds, _arrived.bind(token, to))
 
 func _arrived(token: int, to: String) -> void:
 	if token != _acting_token:

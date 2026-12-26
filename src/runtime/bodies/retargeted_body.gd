@@ -1375,10 +1375,29 @@ func clips() -> PackedStringArray:
 func has_clip(clip: String) -> bool:
 	return player != null and player.has_animation(clip)
 
+static func set_clip_loop(animator: AnimationPlayer, clip: String, loop: bool) -> void:
+	var mode := Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	var animation := animator.get_animation(clip)
+	if animation.loop_mode == mode:
+		return
+	var key: StringName = clip.get_slice("/", 0) if "/" in clip else ""
+	var local_name: StringName = clip.get_file()
+	var library := animator.get_animation_library(key)
+	var own := AnimationLibrary.new()
+	for item: StringName in library.get_animation_list():
+		if item == local_name:
+			var changed := animation.duplicate() as Animation
+			changed.loop_mode = mode
+			own.add_animation(item, changed)
+		else:
+			own.add_animation(item, library.get_animation(item))
+	animator.remove_animation_library(key)
+	animator.add_animation_library(key, own)
+
 func play(clip: String, loop: bool = true) -> void:
 	if not has_clip(clip):
 		return
-	player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	set_clip_loop(player, clip, loop)
 	player.play(clip)
 
 ## Holds a clip at one moment instead of running it, which is how a pose that only exists as

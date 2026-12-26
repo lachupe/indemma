@@ -230,19 +230,29 @@ static func pool(name: String) -> Array[String]:
 	listed.assign(ROCK_POOLS.get(name, []))
 	return present(listed)
 
-static var _present: Dictionary[int, Array] = {}
+class Presence:
+	var mutex := Mutex.new()
+	var by_key: Dictionary[int, Array] = {}
+
+static var _present := Presence.new()
+
 static func present(pieces: Array[String]) -> Array[String]:
 	var key: int = pieces.hash()
-	if _present.has(key):
-		return _present[key]
+	_present.mutex.lock()
+	var cached: Variant = _present.by_key.get(key)
+	_present.mutex.unlock()
+	if cached is Array:
+		return cached
 	var found: Array[String] = []
 	for piece: String in pieces:
 		var path: String = path_of(piece)
 		if not path.is_empty() and ResourceLoader.exists(path):
 			found.append(piece)
 	found.make_read_only()
-	_present[key] = found
-	return found
+	_present.mutex.lock()
+	var kept: Array[String] = _present.by_key.get_or_add(key, found)
+	_present.mutex.unlock()
+	return kept
 
 static func pick(name: String, rng: RandomNumberGenerator, count: int) -> Array[String]:
 	var present: Array[String] = pool(name).duplicate()

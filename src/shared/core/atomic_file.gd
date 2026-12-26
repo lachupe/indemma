@@ -3,7 +3,7 @@ extends RefCounted
 
 
 static func write_text(path: String, text: String) -> Error:
-	var pending: String = path + ".tmp"
+	var pending: String = "%s.%d.%d.tmp" % [path, OS.get_process_id(), Threads.current()]
 	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
@@ -15,10 +15,11 @@ static func write_text(path: String, text: String) -> Error:
 		result = ERR_FILE_CANT_WRITE
 	if result == OK and FileAccess.get_size(pending) != text.to_utf8_buffer().size():
 		result = ERR_FILE_CANT_WRITE
+	if result == OK:
+		result = DirAccess.rename_absolute(pending, path)
 	if result != OK:
 		DirAccess.remove_absolute(pending)
-		return result
-	return DirAccess.rename_absolute(pending, path)
+	return result
 
 
 static func open_part(part: String, from_start: bool = false) -> FileAccess:

@@ -4,6 +4,44 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
+class HeldPreload extends BarrierPreload:
+	func pending(path: String) -> Callable:
+		_reading[path] = true
+		return _took.bind(path, _generation)
+
+	func waiting_for(path: String) -> bool:
+		return _reading.has(path) and not _read.has(path)
+
+	func received(path: String, resource: Resource) -> bool:
+		return not _reading.has(path) and _read.get(path) == resource
+
+	func launch() -> void:
+		var empty: Array[String] = []
+		_task = Workers.start(_run.bind([], {}, {}, {}, empty, empty, null, [], []))
+
+	func finished() -> bool:
+		return WorkerThreadPool.is_task_completed(_task)
+
+	func unpublished() -> bool:
+		return not _result.is_empty()
+
+func cancellation() -> void:
+	var held := HeldPreload.new()
+	var old: Callable = held.pending("one")
+	held.drain()
+	var current: Callable = held.pending("one")
+	old.call(Resource.new())
+	check(held.waiting_for("one"), "an obsolete callback cannot complete a new request for the same path")
+	var latest := Resource.new()
+	current.call(latest)
+	check(held.received("one", latest), "the current callback still arrives")
+	held.launch()
+	while not held.finished():
+		await process_frame
+	check(held.unpublished(), "the worker finished before adoption")
+	held.drain()
+	check(not held.unpublished(), "drain releases the worker result without adoption")
+
 ## A mesh's shape in words, for comparing two makings.
 func shape_of(mesh: Mesh) -> String:
 	if mesh == null:
@@ -40,6 +78,7 @@ func cached_count() -> int:
 	return count
 
 func run() -> void:
+	await cancellation()
 	# One piece made before: the preload keeps it.
 	var first: Mesh = NatureMeshes.mesh("bush")
 	# In a shared Godot (run_all.sh packs tests into one) the tests before this one may have made some of these meshes
@@ -120,6 +159,16 @@ func run() -> void:
 	check_eq(GpuReadback.count()["copies"], copies_before, "claiming preloaded cave wall and gate_open triggers no copies")
 	ahead.poll()
 	check_eq(int(ahead.counters()["made"]), int(counts["made"]), "the preload runs once")
+	var interrupted := BarrierPreload.new()
+	interrupted.enabled = true
+	interrupted.threaded = true
+	interrupted.poll()
+	interrupted.drain()
+	interrupted.drain()
+	check(not interrupted.done and interrupted.adopted == 0, "drain discards unpublished work")
+	interrupted.threaded = false
+	interrupted.poll()
+	check(interrupted.done, "a drained preload can start again")
 	if not failed:
 		print("PASS: barrier preload: every barrier mesh made ahead, the same as made on demand")
 	end_test(1 if failed else 0)

@@ -19,6 +19,7 @@ REAL_FILES = (
     "tools/bake_candidates.py",
     "tools/package_locks.sh",
     "tools/godot_slot.sh",
+    "tools/lib/peak_rss.py",
     "tools/machine.sh",
     "tools/lib/machine.sh",
     "tools/lib/disk_floor.sh",

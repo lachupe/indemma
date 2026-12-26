@@ -9,6 +9,16 @@ const RUN_MOST_MS: int = 30000
 const SLICE_USEC: int = 6000
 const READ_MS: int = 500
 
+class HeldRead:
+	extends TileStore
+	var gate := Semaphore.new()
+	var read_done := Semaphore.new()
+
+	func section(_row: Array) -> PackedByteArray:
+		gate.wait()
+		read_done.post()
+		return PackedByteArray()
+
 var overlay: MapOverlay
 var store: TileStore
 var land_by_cell: Dictionary = {Vector2i(21, 0): 30.0, Vector2i(21, -1): 30.0}
@@ -22,7 +32,12 @@ func run() -> void:
 	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
 	switch_env(PerformanceSwitches.PREPARE_PROPS, "0")
-	store = store_of(corridor())
+	var sample: MapCatalogue = corridor()
+	store = store_of(sample)
+	worker_keeps_main_build_clock(sample)
+	concurrent_kit_presence()
+	closing_joins_tile_and_shell_reads()
+	halting_then_resuming_makes_each_shell_once()
 	a_held_up_batch_does_not_hold_the_step()
 	a_find_while_a_batch_is_out_leaves_nothing_stale()
 	a_find_after_a_batch_is_made_leaves_nothing_stale()
@@ -122,16 +137,104 @@ func prepared_as_on_demand(fill: RoomFill, map: MapCatalogue, when: String, coun
 	if counted:
 		check_eq(fill.closures_produced, produced, "every room %s is answered by what the fill prepared" % when)
 
+func worker_keeps_main_build_clock(map: MapCatalogue) -> void:
+	var reading: MapOverlay = overlay.snapshot()
+	var was_on: bool = BuildClock.on
+	BuildClock.clear()
+	BuildClock.on = true
+	var outer: int = BuildClock.enter()
+	map.exits_of("1")
+	var before: Dictionary[StringName, int] = BuildClock.calls.duplicate()
+	var worker: Thread = Workers.thread(func() -> void:
+		var at: int = BuildClock.now()
+		ShellFacts.of(map, reading, "2", null)
+		BuildClock.lap(&"worker", at))
+	worker.wait_to_finish()
+	check(before.has(&"catalogue.exits_of") and BuildClock.calls == before, "worker facts leave the main thread's nested build counts alone")
+	BuildClock.leave(&"outer", outer)
+	check_eq(BuildClock.calls.get(&"outer"), 1, "the main thread still closes its build")
+	BuildClock.on = was_on
+	BuildClock.clear()
+
+func concurrent_kit_presence() -> void:
+	var pieces: Array[String] = NatureKit.BANK_ROCKS.duplicate()
+	pieces.append_array(NatureKit.FOOT_STONES)
+	var answers: Array[Array] = []
+	answers.resize(8)
+	var group: int = FanOut.start(func(i: int) -> void: answers[i] = NatureKit.present(pieces), answers.size(), "kit presence")
+	var main: Array[String] = NatureKit.present(pieces)
+	FanOut.wait(group)
+	check(main.is_read_only(), "the shared piece list cannot be modified")
+	for answer: Array in answers:
+		check(is_same(main, answer), "workers and the main thread keep one piece list on simultaneous misses")
+
+func closing_joins_tile_and_shell_reads() -> void:
+	stopping_during_reads(true)
+
+func halting_then_resuming_makes_each_shell_once() -> void:
+	stopping_during_reads(false)
+
+func stopping_during_reads(closing: bool) -> void:
+	if not FanOut.may_fan_out():
+		return
+	var map: MapCatalogue = corridor()
+	var tiles := HeldRead.new()
+	tiles.tile_rows.resize(TileStore.TILE_ROW)
+	var caves := HeldRead.new()
+	caves.frames = {"test": {"storeys": {"0": {"0,0": [0, 0, 0]}}}}
+	map.set_meta(RoomTiles.META, tiles)
+	var fill := RoomFill.of(map)
+	var stop := Semaphore.new()
+	var releaser: Thread = Workers.thread(func() -> void:
+		var deadline: int = Time.get_ticks_msec() + HELD_MOST_MS
+		while not stop.try_wait() and Time.get_ticks_msec() < deadline:
+			OS.delay_msec(5)
+		OS.delay_msec(100)
+		var first: HeldRead = tiles if closing else caves
+		var last: HeldRead = caves if closing else tiles
+		first.gate.post()
+		OS.delay_msec(100)
+		last.gate.post())
+	fill.start(map, overlay, "1")
+	fill.start_shells(caves)
+	DiscoveryPolicy.of(map).learn("2", "east")
+	check(not tiles.read_done.try_wait() and not caves.read_done.try_wait(), "starting and discovering leave independent reads in flight")
+	stop.post()
+	if closing:
+		RoomFill.end_on(map)
+	else:
+		RoomFill.halt_on(map)
+	check(tiles.read_done.try_wait(), "the tile read ends before the fill stops")
+	check(caves.read_done.try_wait(), "the shell read ends before the fill stops")
+	releaser.wait_to_finish()
+	if closing:
+		map.set_meta(RoomTiles.META, store)
+		check(RoomFill.of(map) != fill, "the old fill can be ended again when its store is replaced")
+	else:
+		RoomFill.halt_on(map)
+		fill.start(map, overlay, "1")
+		fill.fill_now()
+		check(fill.ready() and fill.shells_made == 1 and not fill.shell_meshes("test|0|0,0").is_empty(), "a resumed fill makes the joined shell once")
+		prepared_as_on_demand(fill, map, "after resuming")
+
 func a_held_up_batch_does_not_hold_the_step() -> void:
 	var map: MapCatalogue = corridor()
 	var fill: RoomFill = started(map)
+	fill.halt_batches()
 	var held: Dictionary = hold_pool()
 	OS.delay_msec(READ_MS)
 	step_once(fill)
 	check(fill.stage != RoomFill.READY, "the fill is not ready while a batch is out")
 	check_eq(fill.progress().y, ROOMS, "the rooms of a batch that is out are still counted")
+	var baked: Callable = overlay.looks
+	var late := Semaphore.new()
+	overlay.looks = func(_id: String) -> Dictionary:
+		late.post()
+		return {}
 	release_pool(held)
 	run_out(fill)
+	overlay.looks = baked
+	check(not late.try_wait(), "queued facts keep the baked look callback that the first room read")
 	check_eq(fill.closures_made, ROOMS, "every room's facts are made once")
 	check_eq(fill.facts_batches, 1, "the one batch is counted for the startup log")
 	check(fill.facts_ms >= 0 and fill.facts_ms <= fill.took_ms, "the startup log gets the time from the first batch to the last")
@@ -314,8 +417,20 @@ func a_find_while_the_faces_task_is_out_makes_the_faces_again() -> void:
 func a_find_after_the_faces_are_made_leaves_no_stale_face() -> void:
 	var map: MapCatalogue = cliff()
 	var before: Dictionary = faces_now(map)
+	var original: MapOverlay = overlay
+	overlay = original.snapshot()
+	var first := Semaphore.new()
+	var changed := Semaphore.new()
+	overlay.look_rule = func(visual: MapOverlay, _map: MapCatalogue, id: String) -> Dictionary:
+		if not Threads.main():
+			if visual.room_entry("1").has("street_floor"):
+				changed.post()
+			else:
+				first.post()
+		return TypedRead.dict_of(visual.looks.call(id)).duplicate(true)
 	var out: Array = faces_out(map)
 	var fill: RoomFill = out[0]
+	overlay.set_room_entry("1", {"street_floor": "cobbles"})
 	release_pool(out[1])
 	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
 	while fill.face_batch != null and not FanOut.finished(fill.face_batch.group) and Time.get_ticks_msec() < deadline:
@@ -326,9 +441,12 @@ func a_find_after_the_faces_are_made_leaves_no_stale_face() -> void:
 		for rows: FaceRows in made.values():
 			old[rows.get_instance_id()] = true
 	check(not old.is_empty(), "the faces are made and not yet taken: %d" % old.size())
+	check(first.try_wait() and not changed.try_wait(), "the first faces use the rule and room data held when queued")
 	find_on_the_cliff(map)
 	check(fill.face_batch == null and not fill.faces_begun, "a secret found drops the faces already made and not taken")
 	faces_done(fill)
+	check(changed.try_wait(), "restarted faces read the updated room entry")
+	overlay = original
 	var stale: int = 0
 	for id: String in fill.kept_faces:
 		for rows: FaceRows in (fill.kept_faces[id] as Dictionary).values():

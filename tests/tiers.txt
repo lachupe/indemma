@@ -911,3 +911,7 @@ core_fault_recovery_smoke fast own
 embedded_connecting_smoke fast own
 websocket_reconnect_smoke fast
 window_guides_smoke fast
+animation_loop_ownership_smoke fast
+audio_loop_ownership_smoke fast
+body_action_lifetime_smoke fast
+saddle_release_smoke fast
