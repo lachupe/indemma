@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- While the figure stands in the room that covers the way, no part of the doorway (arch, frame, leaf) is seen from any camera, faded near wall included, until the way is found.
+- From the other room, where the door is described openly, the door is drawn as before.
+- Every way covered on one face and open on the other is counted and checked by a smoke.
 
 ## Validation
 
