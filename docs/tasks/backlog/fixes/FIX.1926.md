@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause (study of 2026-12-26)
+
+The ice look is chosen but takes the brown rock of its frame (STONE_OWN 0 for ice in cave_shell_top.gdshader), its blue is capped (tone.py TINT_MOST) and ochre streaks lie over it (surface.py). 12 of 27 ice rooms wear another rock's tint. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
