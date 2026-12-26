@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause (study of 2026-12-26)
+
+Rule-placed wall pieces take one depth for all heights (prop_slots.gd wall_slot(), cave_room_field.gd on_wall()); only exact hand rows are measured against the rock (map_props.gd stand_off()). Up to 146 pieces in 113 rooms. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
