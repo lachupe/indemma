@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Release follow-up
+
+Board e88658e21af2 on main b067bc51a2: far_levels_smoke fails five times on Beorn farm. Barn/byre/shed far level 768/540/516 tris over 300, pillar and sleeping platform widths. Restore model fidelity within unchanged limits. No landing before release.
