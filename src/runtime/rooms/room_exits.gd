@@ -186,6 +186,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	marker.set_meta("signs", signs)
 	marker.set_meta("point", point)
 	view.add_child(marker)
+	InsideOnly.blind(marker, HouseDoor.mark_unseen_from(catalogue, view.id, direction), false)
 	var color: Color = mark_color(warning if warning in ["DEATH", "NOT MAPPED"] else manner)
 	var words: PackedStringArray = []
 	if warning == "DEATH":
