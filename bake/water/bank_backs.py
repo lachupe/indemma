@@ -8,7 +8,7 @@ import numpy as np
 
 from bake.shared import exit_rule
 from bake.shared.common import f16_up
-from bake.water import water_ends
+from bake.water import bank_ways, water_ends
 
 AWAY = {"north": (-1, 0), "south": (1, 0), "west": (0, -1), "east": (0, 1)}
 STAND_RIM = 1
@@ -22,7 +22,8 @@ def fall_step():
 
 
 def _crests(shape, box, plates, doc, levels):
-    """(room, side, level, J, I) of each listed closed side: the points just across the water room's plate."""
+    """(room, side, level, J, I, share) of each listed closed side: the points just across the water room's plate, without those on an open way
+    (bank_ways.share() 0)."""
     from bake.water import water_verdict as V
     open_at = {}
     for rid, side, perp in doc.get("open_corners") or []:
@@ -33,8 +34,10 @@ def _crests(shape, box, plates, doc, levels):
         if plate is None or reach is None or not (0 < int(reach) < len(levels)):
             continue
         strip = water_ends.strip_across(shape, box, plate, side, open_at.get((rid, side), ()))
-        if strip is not None:
-            yield rid, side, float(levels[int(reach)]), strip[0], strip[1]
+        if strip is None:
+            continue
+        share = bank_ways.share(strip[1], strip[0], doc.get("open_ways"), box)
+        yield rid, side, float(levels[int(reach)]), strip[0][share > 0], strip[1][share > 0], share[share > 0]
 
 
 def _middles(box, plates, doc, exits):
@@ -74,13 +77,13 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None)
         stand[max(j0 - STAND_RIM, 0):max(j1 + STAND_RIM + 1, 0), max(i0 - STAND_RIM, 0):max(i1 + STAND_RIM + 1, 0)] = True
     middles, fall = _middles(box, plates, doc, exits), fall_step()
     need, bare, stopped = {}, [], {}
-    for rid, side, level, J, I in _crests(land.shape, box, plates, doc, levels):
-        low = level + V.CLOSED_BANK - V.step_of(level + V.CLOSED_BANK)
+    for rid, side, level, J, I, share in _crests(land.shape, box, plates, doc, levels):
+        whole = level + V.CLOSED_BANK - V.step_of(level + V.CLOSED_BANK)
         high = level + V.CLOSED_BANK * (1.0 + W.CLOSED_CREST) + W.water_verdict.step_of(level + V.CLOSED_BANK)
         dj, di = AWAY[side]
         lacking = 0
-        for j0, i0 in zip(J.tolist(), I.tolist()):
-            top = float(land[j0, i0])
+        for j0, i0, part in zip(J.tolist(), I.tolist(), share.tolist()):
+            top, low = float(land[j0, i0]), whole if part >= 1.0 else level
             if not low <= top <= high:
                 continue
             raised = False

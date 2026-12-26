@@ -82,6 +82,7 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
     bank = V.CLOSED_BANK if bank is None else bank
     share = V.CLOSED_SHARE if share is None else share
     out = {"bank": [], "letter": [], "listed": [], "back": []}
+    from bake.water import bank_ways
     rooms = heights.get("rooms") or {}
     open_at = {}
     for rid, side, perp in doc.get("open_corners") or []:
@@ -94,7 +95,8 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
         points = strip_across(land.shape, box, plate, side, open_at.get((rid, side), ()))
         if points is None:
             continue
-        strip = land[points]
+        whole = bank_ways.share(points[1], points[0], doc.get("open_ways"), box) >= 1.0
+        strip = land[points][whole]
         held = float((strip.astype(np.float32) >= level + bank - step_of(level + bank)).mean()) if strip.size else 1.0
         if held < share:
             out["bank"].append((rid, side, held))

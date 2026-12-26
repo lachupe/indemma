@@ -52,6 +52,7 @@ from bake.mountain.field import value_noise as mountain_noise
 from bake.water import water_verdict
 from bake.water import water_ends
 from bake.water import bank_backs
+from bake.water import bank_ways
 from bake.water import fall_beds
 from bake.water import dock_water
 from bake.land import valleys
@@ -582,7 +583,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
     """The closed sides' banks (CLOSED_BANK) over the final grid: `fine` (height, in place), `final` (the water's reach ids by point, in place),
     `doc` (water.json: reaches, rooms), `inputs` (the surface's: map, specs, open_sides, fixed), `plates` (surface.json's: a room's middle `c`),
     `stands` (the dry rooms' stand boxes in points, (i0, i1, j0, j1)), `held` (bool over the grid: waterway.Held's channels, never cut or raised).
-    Returns {"sides", "closed": [(room, side)] (every closed side), "banked": [(room, side)] (those the pass changed), "cut", "raised", "lip"}."""
+    Returns {"sides", "closed": [(room, side)] (every closed side), "open_ways" (bank_ways.open_ways()), "banked": [(room, side)] (those the pass changed), "cut", "raised", "lip"}."""
     rooms_all, traps, bridges = make_rooms(inputs)
     water = {rid: rooms_all[rid] for rid in doc["rooms"] if rid in rooms_all and rooms_all[rid]["terrain"] in WATER_TERRAINS
              and not marsh.is_marshy(rooms_all[rid]) and 0 < doc["rooms"][rid] <= len(doc["reaches"])}
@@ -597,6 +598,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         z["reach"] = reach_of[z["room"]]
         z["bbox"] = OS.side_bbox(z["rect"], z["side"], box, FINE, CLOSED_CUT_OUT + CLOSED_FLAT + CLOSED_FALL + 2.0)
     out = {"sides": len(zones), "open_corners": water_ends.open_corners(zones), "closed": sorted(((z["room"], z["side"]) for z in zones), key=lambda rs: (int(rs[0]), rs[1])),
+           "open_ways": bank_ways.open_ways(zones, inputs["map"]),
            "banked": [], "cut": 0, "raised": 0, "lip": 0}
     if not zones:
         return out
@@ -665,7 +667,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         free = ~wet & ~taken & ~hold
         free_lip = ~wet & ~kept & ~hold
         target = f16_up(level + water_verdict.CLOSED_BANK * (1.0 + CLOSED_CREST * mountain_noise(I / 6.1 + 44.3, J / 6.1 + 2.7).astype(np.float32)) * run)
-        raised = np.where(weight > 0, land + (target - land) * weight, land)
+        raised = np.where(weight > 0, land + (target - land) * weight * bank_ways.share(I, J, out["open_ways"], box), land)
         shallow = (land > level - water_verdict.DROP_MOST) | (out_u < 0.0) | cut
         m = free & shallow & (out_u >= -8.0) & (weight > 0) & (raised > land + 0.05)
         land = np.where(m, f16_up(raised), land)
@@ -678,7 +680,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         final[j0:j1, i0:i1] = lab
         fine[j0:j1, i0:i1] = land
     out["banked"] = sorted(banked, key=lambda rs: (int(rs[0]), rs[1]))
-    out["backs"] = bank_backs.raise_backs(fine, box, plates, dict(doc, closed_sides=out["closed"], open_corners=out["open_corners"]), levels,
+    out["backs"] = bank_backs.raise_backs(fine, box, plates, dict(doc, closed_sides=out["closed"], open_corners=out["open_corners"], open_ways=out["open_ways"]), levels,
                                           stands, bank_backs.exit_sides(inputs["map"]), final > 0, held)
     say("  water: %d closed sides, %d banked, %d water points taken back, %d bank points raised, %d lip points, %d behind the banks" % (
         out["sides"], len(banked), out["cut"], out["raised"], out["lip"], out["backs"]["points"]))

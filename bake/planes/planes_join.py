@@ -199,7 +199,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask)
         doc["checks"]["closed_sides"] = banks["sides"]
         doc["checks"]["closed_sides_banked"] = len(banks["banked"])
-        doc.update(closed_sides=[list(b) for b in banks["closed"]], open_corners=banks["open_corners"])
+        doc.update(closed_sides=[list(b) for b in banks["closed"]], open_corners=banks["open_corners"], open_ways=banks["open_ways"])
         if banks["cut"]:
             count = np.bincount(before[(before > 0) & (final == 0)], minlength=len(doc["reaches"]) + 1)
             for r in doc["reaches"]:
