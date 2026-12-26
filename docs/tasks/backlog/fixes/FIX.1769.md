@@ -5,18 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Cave openings: FIX.1796 + FIX.1769"
+owner: "Bugfixing laptop"
 verification: {"scenario": "Counted over the whole map: the cave shell's rock stands across no doorway of a built room; hall 96469 east reads open"}
 topic_plan: "self"
 fast_check: "test_cave_shell"
 deep_check: "eye-height picture of 96469 east after the bake"
 review: {"reviewer": "indemma-reviewer a5a83d691ba251b06", "model": "opus", "day": "2026-12-26", "sha": "6db5f383fb2c", "verdict": "land", "check": ["test_cave_shell_shipped.py", "test_cave_shell.py"], "source": "storage/bugfix-1226/1769-review.md", "topic": {}, "recorded_by": "97f8905a-8b74-4ed8-ab46-f626f9a9d957"}
-implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop", "Cave openings: FIX.1796 + FIX.1769"]
+implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Cave openings: FIX.1796 + FIX.1769"]
 stage: "handed-over"
-branch: "claude/fix-1796-1769-cave-openings-7ee385@6db5f383fb2c2841262d0d05ea7b8a03afadec47"
-worktree: "me-1466-cottage-d16270"
-stage_note: "reviewed LAND, gate passed; needs the cave shell bake"
-assignment: {"session": "97f8905a-8b74-4ed8-ab46-f626f9a9d957", "name": "Cave openings: FIX.1796 + FIX.1769", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1466-cottage-d16270", "branch": "claude/fix-1796-1769-cave-openings-7ee385@6db5f383fb2c2841262d0d05ea7b8a03afadec47", "started": "2026-12-26T09:52:20Z"}
+branch: "fix/bugfixing-laptop-1226"
+worktree: "mume3d"
+stage_note: "Handed to Bake maintenance for the next bake: fix/bugfixing-laptop-1226 @ a807a710be9a8b9149f504a6cdc4ad3d9f3f6072, landing gate passed."
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:00:55Z"}
 ---
 
 # FIX.1769 — Hall 96469 looking east: a low band of rock stands across the opening to the cave
