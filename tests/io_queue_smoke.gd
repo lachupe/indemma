@@ -58,6 +58,32 @@ func write_cache(path: String, size: int, written: int) -> void:
 func text_of(file: String) -> String:
 	return FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else ""
 
+class LeavingQueue extends IoQueue:
+	var target: String
+	var before_join: String
+
+	func begin() -> void:
+		_thread = Thread.new()
+		_thread.start(_drain_and_append)
+
+	func _drain_and_append() -> void:
+		_run()
+		IoQueue.append(target, "last\n")
+		before_join = FileAccess.get_file_as_string(target)
+
+
+func late_append() -> void:
+	var queue := LeavingQueue.new()
+	queue.target = scratch("tail")
+	Engine.set_meta(IoQueue.SHARED, queue)
+	queue.begin()
+	IoQueue.append(queue.target, "first\n")
+	queue.close()
+	check_eq(queue.before_join, "first\nlast\n", "once the writer exits, a submitter writes immediately without racing a second drain")
+	check_eq(text_of(queue.target), queue.before_join, "joining leaves no detached writes")
+	queue.free()
+
+
 func run() -> void:
 	check(IoQueue.shared() == null, "no writer before one is installed")
 	var direct: String = scratch("direct")
@@ -170,7 +196,6 @@ func run() -> void:
 	saved = JSON.parse_string(text_of(db_file))
 	check(saved is Dictionary and ((saved as Dictionary).get("entries", {}) as Dictionary).has("d"), "a store freed saves what is left")
 
-	# (d) Closing.
 	var last: String = scratch("last")
 	IoQueue.append(last, "waiting\n")
 	queue.close()
@@ -180,6 +205,7 @@ func run() -> void:
 	check(text_of(last) == "waiting\nafter\n", "after closing, a write goes to disk at once")
 	queue.queue_free()
 	await process_frame
+	late_append()
 
 	# (e) Quitting: the close request, then the tree freeing the stores (FIX.190).
 	var quit_writes: Array[String] = []

@@ -45,10 +45,8 @@ static func install(root: Node) -> IoQueue:
 	return queue
 
 static func shared() -> IoQueue:
-	if not Engine.has_meta(SHARED):
-		return null
-	var queue: IoQueue = Engine.get_meta(SHARED)
-	return queue if queue != null and not queue._closed else null
+	var value: Variant = Engine.get_meta(SHARED, false)
+	return value as IoQueue if value is IoQueue else null
 
 static func append(path: String, text: String) -> void:
 	append_bytes(path, text.to_utf8_buffer())
@@ -297,26 +295,23 @@ func flush_and_wait() -> void:
 	settle_path("")
 
 func close() -> void:
-	if _closed:
-		return
-	QuitClock.mark("the writer closes, %s" % ("writes waiting" if pending() else "nothing waiting"))
-	flush_and_wait()
 	_mutex.lock()
+	if _stopping:
+		_mutex.unlock()
+		return
 	_stopping = true
 	var thread: Thread = _thread
+	_closed = thread == null
+	var waiting: bool = not _jobs.is_empty() or _busy
 	_mutex.unlock()
-	_wake.post()
+	QuitClock.mark("the writer closes, %s" % ("writes waiting" if waiting else "nothing waiting"))
 	if thread != null:
+		_wake.post()
 		thread.wait_to_finish()
-	_mutex.lock()
-	_thread = null
-	_closed = true
-	var left: Array[Dictionary] = _jobs
-	_jobs = []
-	_mutex.unlock()
-	for job: Dictionary in left:
-		_do(job)
-	if Engine.has_meta(SHARED) and Engine.get_meta(SHARED) == self:
+		_mutex.lock()
+		_thread = null
+		_mutex.unlock()
+	if shared() == self:
 		Engine.remove_meta(SHARED)
 	QuitClock.mark("the writer closed")
 
@@ -332,10 +327,11 @@ func _run() -> void:
 	while true:
 		_mutex.lock()
 		if _jobs.is_empty():
-			var stop: bool = _stopping
-			_mutex.unlock()
-			if stop:
+			if _stopping:
+				_closed = true
+				_mutex.unlock()
 				return
+			_mutex.unlock()
 			_wake.wait()
 			continue
 		var now: int = Time.get_ticks_msec()
