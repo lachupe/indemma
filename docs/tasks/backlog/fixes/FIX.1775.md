@@ -10,11 +10,12 @@ verification: {"visual": "11597 without spikes after the bake"}
 topic_plan: "self"
 fast_check: "test_water_bake.py"
 deep_check: "test_edges_sides.py"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1770-ground-needles-1226"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1770-ground-needles-1226", "started": "2026-12-26T06:58:30Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "8073cb74a699", "verdict": "hold", "check": ["frame_land_made_up_smoke"], "remaining": "H1 a new tooth at joined corners, H2 earth faces in doorways, facts row", "source": "storage/topics/bugfixing-1224b/review-independent-1770.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1775 — Tharbad's docks (11597): spikes of ground stand up at the water
@@ -62,3 +63,16 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, from the picture straight down (storage/rented/results/fix-1770-ground-needles-1226-1226-081237-2980420/pics/d_top.png): the spikes are not raised ground but flat triangles of colour in the sand, a row of green teeth along the water line and brown shards at the foot of the walls. That they come from a weight stored per grid point is a guess.
+
+## Independent review 2026-12-26 · 8073cb74a699 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 8073cb74a699
+- verdict: hold
+- check: frame_land_made_up_smoke
+- remaining: H1 a new tooth at joined corners, H2 earth faces in doorways, facts row
+- source: storage/topics/bugfixing-1224b/review-independent-1770.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
