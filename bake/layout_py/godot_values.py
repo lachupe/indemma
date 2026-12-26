@@ -76,7 +76,7 @@ class GodotObject:
 
     def __getattr__(self, name):
         try:
-            return object.__getattribute__(self, "props")[name]
+            return self.props[name]
         except KeyError:
             raise AttributeError(name) from None
 

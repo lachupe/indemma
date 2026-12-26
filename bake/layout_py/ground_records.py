@@ -14,7 +14,7 @@ from bake.layout_py import terrain_facts, town_hill
 from bake.layout_py.godot_values import PackedFloat32Array, PackedStringArray
 from bake.room_rules.room_facts import water
 from bake.room_rules.side_records import boundary
-from bake.shared import piece_runner, pool_size
+from bake.shared import piece_runner
 from bake.shared import relief_height as rm
 
 ORDER = ("f", "g", "e", "rl", "hr", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
@@ -225,9 +225,8 @@ class Grounds:
         return self.facts[rid]
 
     def colour(self, rid):
-        if self.blends is not None and rid in self.blends and self.blends[rid] is not None:
-            return self.blends[rid][1]
-        return ground_edges.ground_colour(self.world(), rid)
+        blend = ground_edges.blend_of(self.world(), self.layout, rid, self.blends) if self.blends is not None else None
+        return blend[1] if blend is not None else ground_edges.ground_colour(self.world(), rid)
 
     def kind(self, rid):
         return self.ground(rid)[0]
@@ -253,9 +252,7 @@ class Grounds:
         return ground_edges.ground_rects(self.world(), self.layout, rid, blends=self.blends) or None
 
     def blend(self, rid):
-        if self.blends is not None and rid in self.blends:
-            return self.blends[rid] or None
-        return ground_edges.blend_ground(self.world(), self.layout, rid) or None
+        return ground_edges.blend_of(self.world(), self.layout, rid, self.blends) or None
 
     def around(self, rid):
         around = PackedStringArray(ground_edges.cell_room(self.layout, rid, east, south) for south in (-1, 0, 1) for east in (-1, 0, 1))
@@ -277,18 +274,13 @@ def records(reads, layout, w, laid, grounds=None):
         map_layout.holes(layout, space)
     ground_choice.land_room_ids(layout)
     ids = [str(rid) for rid in layout.rooms]
-    blends = {rid: ground_edges.blend_ground(w, layout, rid) for rid in ids}
-    if len(ids) >= piece_runner.MIN_KEYS and pool_size.workers_for("layout_grounds", len(ids)) > 1:
-        def batch(part):
-            local = Grounds(reads, layout, w, laid, blends=blends)
-            return [(rid, local.record(rid)) for rid in part]
-        by_id = {}
-        for _, chunk in piece_runner.parts("layout_grounds", ids, batch):
-            for rid, rec in chunk:
-                by_id[rid] = rec
-        return {rid: by_id[rid] for rid in ids}
-    grounds = Grounds(reads, layout, w, laid, blends=blends) if grounds is None else grounds.asking(w, laid, blends=blends)
-    return {rid: grounds.record(rid) for rid in ids}
+
+    def batch(part):
+        local = Grounds(reads, layout, w, laid, blends={})
+        return [local.record(rid) for rid in part]
+
+    by_id = {rid: rec for part, recs in piece_runner.parts("layout_grounds", ids, batch) for rid, rec in zip(part, recs, strict=True)}
+    return {rid: by_id[rid] for rid in ids}
 
 
 def way_records(layout, w, grounds):

@@ -147,6 +147,50 @@ class Workers(unittest.TestCase):
             self.assertEqual(store.canon(enc_one), store.canon(enc_four))
             self.assertGreaterEqual(len(one), 12)
 
+    def test_records_match_unshared_grounds_on_hills_borders_and_two_digit_ids(self):
+        from bake.layout import baked_layout
+        from bake.layout_py import map_elevation, storey_rule
+        from bake.layout_rooms import solve
+        from bake.ways import ground_asks
+        from tests import test_layout_layers, test_layout_pieces
+        self.assertEqual(storey_rule._sorted(["10", "2", "1", "20", "3"]), ["1", "2", "3", "10", "20"])
+        with tempfile.TemporaryDirectory() as tmp:
+            small = test_layout_layers.Small(os.path.join(tmp, "world"))
+            many = test_layout_layers.rooms(True)
+            many.update({
+                20: ["120", "Meadow", "Bree", "FIELD", (10, 0, 0), {"east": [21], "up": [24]}, {}, "Open grass."],
+                21: ["121", "Hilltop", "Bree", "ROAD", (11, 0, 0), {"west": [20], "east": [22]}, {}, "A rocky hill road."],
+                22: ["122", "Woods", "Bree", "FOREST", (12, 0, 0), {"west": [21], "north": [23]}, {}, "Dense trees."],
+                23: ["123", "Crag", "Bree", "MOUNTAINS", (12, 1, 0), {"south": [22]}, {}, "Steep mountain rock."],
+                24: ["124", "High Path", "Bree", "HILLS", (10, 0, 1), {"down": [20], "east": [25]}, {}, "A ridge path."],
+                25: ["125", "High Road", "Bree", "ROAD", (11, 0, 1), {"west": [24], "east": [26]}, {}, "A steep mountain road."],
+                26: ["126", "High Woods", "Bree", "FOREST", (12, 0, 1), {"west": [25]}, {}, "High pines."],
+            })
+            test_layout_pieces.write_map(small.map, many)
+            made = solve.lay_out(small.map, {}, {}, solve.PROPS_LAYER, small.project)
+            made.readers.attach(made.world)
+            layout = made.state.layout
+            layout.land.elevation.update({"24": 0.0, "25": 3.0, "26": 1.0})
+            asks = ground_asks.GroundAsks(solve.ways_laid(made))
+            reads, _ = made.views()
+            got = ground_records.records(reads, layout, made.world, asks)
+            direct = {}
+            for rid in layout.rooms:
+                fresh = ground_records.Grounds(reads, layout, made.world, asks)
+                direct[str(rid)] = fresh.record(str(rid))
+            self.assertTrue(any("rf" in rec for rec in got.values()))
+            self.assertTrue(any("cg" in rec for rec in got.values()))
+            self.assertTrue(any("ct" in rec for rec in got.values()))
+            self.assertEqual(got["20"]["cg"][5], ground_edges.ground_cell(ground_edges.blend_ground(made.world, layout, "21")))
+            self.assertNotEqual(got["20"]["cg"][5], got["20"]["cg"][4])
+            for rid in ("24", "25", "26"):
+                self.assertEqual(list(got[rid]["ct"]), list(map_elevation.controls(reads.catalogue, layout, rid)))
+            self.assertNotEqual(list(got["24"]["ct"]), list(got["25"]["ct"]))
+            self.assertEqual(
+                store.canon(baked_layout.Encoder().value(got)),
+                store.canon(baked_layout.Encoder().value(direct)),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

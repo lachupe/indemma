@@ -61,11 +61,11 @@ class SmallStep(unittest.TestCase):
     def run_step(self):
         composed = []
 
-        def extras(map_path, path, ground, overlays, out, table=None):
-            composed.append((ground, (table if table is not None else world_io.edge_table(path))["edges"]))
+        def write_plan(map_path, table, ground, overlays, out):
+            composed.append((ground, table["edges"]))
             return "the plan\nits rows\nits sides"
         with mock.patch.dict(os.environ, {STORE_ENV: self.path}), mock.patch.object(answered_sides.gem_fronts, "hand_fronts", return_value={}), \
-                mock.patch.object(answered_sides.side_compose, "extras", side_effect=extras):
+                mock.patch.object(answered_sides.side_compose, "write_plan", side_effect=write_plan):
             answered_sides.run(self.map, self.out, say=made.QUIET)
         return composed
 

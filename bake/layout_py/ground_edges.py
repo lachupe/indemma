@@ -118,6 +118,14 @@ def blend_ground(w, layout, rid):
     return [kind, ground_colour(w, rid), marshiness(w, layout, rid)]
 
 
+def blend_of(w, layout, rid, blends=None):
+    if blends is None:
+        return blend_ground(w, layout, rid)
+    if rid not in blends:
+        blends[rid] = blend_ground(w, layout, rid)
+    return blends[rid]
+
+
 def ground_cell(ground):
     kind, colour, marsh = ground
     return Color(colour[0], colour[1], colour[2], v32.r(float(kind + 1) + marsh * 0.4))
@@ -311,7 +319,7 @@ def distance_squared(a, b):
 def ground_rects(w, layout, rid, blends=None):
     if not rect_grid(layout, rid):
         return {}
-    own = blends[rid] if blends is not None and rid in blends else blend_ground(w, layout, rid)
+    own = blend_of(w, layout, rid, blends)
     if own is None:
         return {}
     frame = map_layout.frame_of(layout, rid)
@@ -329,7 +337,7 @@ def ground_rects(w, layout, rid, blends=None):
             theirs = map_layout.rect_of(layout, key)
             if not rect_index.rects_overlap(theirs, area):
                 continue
-            ground = blends[key] if blends is not None and key in blends else blend_ground(w, layout, key)
+            ground = blend_of(w, layout, key, blends)
             if ground is None:
                 continue
             found.append((distance_squared(gm.rect_center(theirs), centre), theirs, ground))
@@ -344,7 +352,7 @@ def ground_rects(w, layout, rid, blends=None):
 
 
 def cell_grounds(w, layout, rid, blends=None):
-    own = blends[rid] if blends is not None and rid in blends else blend_ground(w, layout, rid)
+    own = blend_of(w, layout, rid, blends)
     if own is None:
         return []
     frame = map_layout.frame_of(layout, rid)
@@ -364,14 +372,14 @@ def cell_grounds(w, layout, rid, blends=None):
                 if not other:
                     ground = foot_across(w, layout, rid, there) if frame == map_layout.WORLD else None
                 else:
-                    ground = own if other == rid else (blends[other] if blends is not None and other in blends else blend_ground(w, layout, other))
+                    ground = own if other == rid else blend_of(w, layout, other, blends)
             elif not same:
                 other = cell_room(layout, rid, east, south)
                 if not other:
                     ground = foot_across(w, layout, rid, map_layout.around_cell(layout, rid, east, -south)) \
                         if frame == map_layout.WORLD else None
                 else:
-                    ground = blends[other] if blends is not None and other in blends else blend_ground(w, layout, other)
+                    ground = blend_of(w, layout, other, blends)
             if ground is not None and not same and (own[0] in STREET_KINDS or ground[0] in STREET_KINDS) \
                     and not paving_open(w, layout, rid, east, south):
                 ground = None

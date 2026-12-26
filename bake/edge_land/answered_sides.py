@@ -29,7 +29,7 @@ def run(map_path, out, say=print):
         path = os.path.join(out, world_io.EDGES)
         coarse_bodies.write_marked(table, path)
         game_rows.write(path)
-        report = side_compose.extras(map_path, path, ground, hand_layer_files.OVERLAYS, out, table=table)
+        report = side_compose.write_plan(map_path, table, ground, hand_layer_files.OVERLAYS, out)
         with open(path, "rb") as handle:
             world_io.put_files(store, {world_io.EDGES: handle.read()}, "world")
         with store.tx() as tx:
