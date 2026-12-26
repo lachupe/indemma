@@ -48,11 +48,11 @@ Count over the whole map: 49 built rooms have a cave passing over or under them;
 ## Handoff / resume
 
 Updated: 2026-12-26
-Commit: a34254ee7d631afd635aa4144828422e1bc46dac
-Implemented: see Decisions.
-Validation: test_cave_shell.py red before (080b8a30fb), green after; test_cave_shell_shipped.py and test_fact_owners.py green at beafe3433b; landing gate and review on the tip.
-Next action: land, then bake step 7k (checked by 7ky).
-Blockers / unverified: no bake and no pictures yet. The 116613 north side is also named in FIX.1791.
+Commit: 9ed1ac80c1729722b9183ca859ec199e5f533710
+Implemented: see Decisions; also the rock over and under a passing cave keeps out of the built room (`bake/cave_shell/mesh.py` `passed_reach`, review hold on a34254ee7d).
+Validation: cave shell, map and fact owner tests green at cb3a7d4684; landing gate passed on 9ed1ac80c1; review land with remaining.
+Next action: merge, bake 7k then 7ky, pictures of the five rooms.
+Blockers / unverified: acceptance line 3 is not met as worded: walls, floor and rim lean into built rooms at the cave's height (17 found, mostly to 0.24 units, the same before this change), so the ticket stays open although a34254ee7d says `Fixes:`. No bake, no pictures. A house with one cave under and another over it in one storey would still get faces (synthetic case, none on today's map). The 116613 north side is also named in FIX.1791.
 
 ## Note 2026-12-26
 
