@@ -19,16 +19,19 @@ class HavensShacksTest(unittest.TestCase):
 
     def test_hermit_shack_crown_fits_full_size_and_preserves_vertical_exits(self):
         doc = havens_shacks.crowns_table()
-        self.assertEqual(set(doc["crowns"]), {"2124"})
-        shack = havens_shacks.CROWN_SHACKS[0]
-        plan = doc["crowns"]["2124"]
-        self.assertEqual(plan["rooms"], ["2124"])
-        self.assertEqual(plan["size"], [1.0, 1.0])
+        for shack in havens_shacks.CROWN_SHACKS:
+            with self.subTest(shack=shack.name):
+                self.check_crown(shack, doc["crowns"][shack.room])
+
+    def check_crown(self, shack, plan):
+        self.assertEqual(plan["rooms"], [shack.room])
+        self.assertEqual(plan["size"], [shack.width / havens_shacks.CELL, shack.depth / havens_shacks.CELL])
         self.assertEqual(plan["offsets"], [[0, 0]])
         self.assertTrue(plan["old"])
-        for side, frame in plan["frames"]["2124"].items():
+        for side, frame in plan["frames"][shack.room].items():
             self.assertEqual(frame["way"], [], side)
             rows = [plan["miniature_ground"][i] for i in frame["rows"]]
+            self.assertFalse(any(row["part"] in {"door", "door_head", "door_leaf"} for row in rows), side)
             ext = [checks.extents(r) for r in rows]
             high = max(e[4] for e in ext)
             self.assertGreaterEqual(high, shack.wall_top - 0.06)
@@ -43,13 +46,15 @@ class HavensShacksTest(unittest.TestCase):
 
     def test_beach_shack_is_scaled_standalone_roof_only(self):
         doc = havens_shacks.roofs_table()
-        self.assertEqual(set(doc["roofs"]), {"108324"})
-        shack = havens_shacks.ROOF_SHACKS[0]
-        plan = doc["roofs"]["108324"]
-        self.assertEqual(plan["frame"], "")
-        self.assertEqual(plan["size"], [0.5, 1.0])
+        for shack in havens_shacks.ROOF_SHACKS:
+            with self.subTest(shack=shack.name):
+                self.check_roof(shack, doc["roofs"][shack.room])
+
+    def check_roof(self, shack, plan):
+        self.assertEqual(plan["frame"], shack.frame)
+        self.assertEqual(plan["size"], [shack.width / havens_shacks.CELL, shack.depth / havens_shacks.CELL])
         self.assertEqual(plan["beside"], {})
-        self.assertAlmostEqual(plan["tall"], math.sqrt(0.5), places=6)
+        self.assertAlmostEqual(plan["tall"], math.sqrt(math.prod(plan["size"])), places=6)
         self.assertNotIn("miniature_ground", plan)
         self.assertNotIn("frames", plan)
         parts = {r["part"] for r in plan["placements"]}
@@ -62,16 +67,6 @@ class HavensShacksTest(unittest.TestCase):
         world_z = (max(e[5] for e in roof_ext) - min(e[2] for e in roof_ext)) * tall
         self.assertAlmostEqual(world_x, shack.width + 2 * havens_shacks.ROOF_OVER, delta=0.25)
         self.assertAlmostEqual(world_z, shack.depth + 2 * havens_shacks.ROOF_OVER, delta=0.25)
-
-    def test_census_and_runtime_fit_against_baked_world(self):
-        world_dir = ROOT / "data" / "world"
-        if not (world_dir / "rooms.json.gz").is_file():
-            self.skipTest("no baked world in worktree")
-        import house_drawers
-        world = house_drawers.Baked(str(ROOT))
-        by_place = {row["place"]: row for row in house_drawers.roofs(world)}
-        self.assertEqual(by_place["108324"]["drawer"], "kit_crown")
-        self.assertEqual(by_place["2124"]["drawer"], "kit_crown")
 
 
 if __name__ == "__main__":

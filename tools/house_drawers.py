@@ -192,6 +192,11 @@ def roofs(world):
     return found
 
 
+def fitted_plan(world, roof):
+    model = (roof.get("house") or {}).get("model")
+    return bool(model and roof.get("model_over") and model in world.fitted)
+
+
 def split(world, members, roof, people, kit, planned):
     owned = [room for room in members if room in kit]
     rest = [room for room in members if room not in kit]
@@ -199,8 +204,8 @@ def split(world, members, roof, people, kit, planned):
         yield "kit_crown", owned
     if not rest:
         return
-    if model := (roof.get("house") or {}).get("model"):
-        yield ("kit_fitted" if roof.get("model_over") and model in world.fitted else "roof_model"), rest
+    if (roof.get("house") or {}).get("model"):
+        yield ("kit_fitted" if fitted_plan(world, roof) else "roof_model"), rest
     elif roof["smial"]:
         yield "hobbit_hill", rest
     elif not planned.issuperset(rest) and stay_reason(world, "", rest, people):
@@ -263,8 +268,15 @@ def roofed_by_kit(world, record):
     frame = (record.get("drawn") or {}).get("frame")
     rooms = {str(room) for room in record.get("claimed") or []}
     held = [cluster for cluster in world.clusters.values() if drawn(cluster) and rooms & set(cluster["rooms"])]
-    return bool(held) and all(lidded(cluster, world.lids) and rooms.issuperset(cluster["rooms"]) for cluster in held) \
-        and all(world.lids[room]["frame"] == frame for room in rooms & world.lids.keys())
+    for cluster in held:
+        if not rooms.issuperset(cluster["rooms"]):
+            return False
+        if fitted_plan(world, cluster["roof"]):
+            if frame is None or any(world.drawn_in.get(room) != frame for room in cluster["rooms"]):
+                return False
+        elif not lidded(cluster, world.lids):
+            return False
+    return bool(held) and all(world.lids[room]["frame"] == frame for room in rooms & world.lids.keys())
 
 
 def stay_reason(world, icon, rooms, people):

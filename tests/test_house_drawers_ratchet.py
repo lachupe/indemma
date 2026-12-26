@@ -44,6 +44,13 @@ class HouseDrawersRatchet(unittest.TestCase):
         self.assertEqual(self.world.homes, json.loads(json.dumps(made["homes"])), "the legends' homes are older than the map or its looks, run python3 -m tools.house_lab.elven_roofs")
         self.assertEqual(self.world.houses, json.loads(json.dumps(made["houses"])), "the elven houses are older than the ways or the joined rows, run python3 -m tools.house_lab.elven_roofs")
 
+    def test_shack_plans_cover_their_own_drawn_rooms(self):
+        from tools.house_lab import havens_shacks
+        drawn = {room: row["drawer"] for row in house_drawers.roofs(self.world) for room in row["rooms"]}
+        for shack in (*havens_shacks.CROWN_SHACKS, *havens_shacks.ROOF_SHACKS):
+            with self.subTest(shack=shack.name):
+                self.assertEqual(drawn.get(shack.room), "kit_crown")
+
     def test_every_drawn_room_has_one_roof(self):
         covered = [room for row in house_drawers.roofs(self.world) for room in row["rooms"]]
         self.assertEqual(len(covered), len(set(covered)))
@@ -87,6 +94,18 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertFalse(taken({}))
         self.assertFalse(taken({"2": {"frame": "town"}}, dict(house, rooms=["2", "3"], capped=[False, True])))
         self.assertFalse(taken({"2": {"frame": "town"}}, dict(house, capped=[True, True])))
+
+    def test_a_fitted_miniature_stands_only_in_its_drawn_frame(self):
+        plan = "res://data/house_kit/plain/cottage.json"
+        roof = {"house": {"model": plan}, "model_over": True}
+        cluster = {"rooms": ["1", "2"], "cells": [1, 2], "roof": roof}
+        world = type("World", (), {"clusters": {"1": cluster}, "lids": {}, "fitted": {plan}, "drawn_in": {"1": "", "2": ""}})()
+        record = {"claimed": ["1", "2"], "drawn": {"frame": ""}}
+        self.assertTrue(house_drawers.roofed_by_kit(world, record))
+        self.assertFalse(house_drawers.roofed_by_kit(world, dict(record, claimed=["1"])))
+        self.assertFalse(house_drawers.roofed_by_kit(world, dict(record, drawn={"frame": "town"})))
+        world.fitted.clear()
+        self.assertFalse(house_drawers.roofed_by_kit(world, record))
 
     def test_a_covered_cluster_draws_only_by_its_model(self):
         plain = {"cells": [1, 2], "capped": [True, True], "roof": {"house": {}}}

@@ -42,13 +42,13 @@ class Shack:
     ridge_axis: str
     roof_style: str
     finish_colour: str
-    shut_door_side: str = ""
+    shutter_side: str = ""
     frame: str = ""
     tall: float = 1.0
 
 
 CROWN_SHACKS = (
-    Shack("hermit-shack", "2124", "mume:8306002", 16.0, 16.0, 4.15, "x", "weathered_thatch", "4e4236", "west", "space:hermit-s-shack", 1.0),
+    Shack("hermit-shack", "2124", "mume:8306002", 16.0, 16.0, 4.15, "x", "weathered_thatch", "4e4236", "south", "space:hermit-s-shack", 1.0),
 )
 
 ROOF_SHACKS = (
@@ -144,17 +144,7 @@ def _wall(shack: Shack, side: str, rng: random.Random) -> tuple[list[dict], dict
             rows.append(_box(f"{side}/batten/0/{i}", "wall_batten", _spot(shack, side, pos + step * 0.48, shack.wall_top / 2, WALL_PROUD + WALL_THICK / 2 + 0.03),
                              (0.09, h, 0.07), yaw, material="timber", colour=TIMBER_DARK, detail=1))
 
-    if side == shack.shut_door_side:
-        out_p = WALL_PROUD + WALL_THICK / 2 + 0.08
-        for end in (-1, 1):
-            rows.append(_box(f"{side}/shut_jamb/{end}", "door", _spot(shack, side, end * 0.72, 1.15, out_p),
-                             (0.2, 2.3, 0.16), yaw, material="timber", colour=TIMBER_DARK))
-        rows.append(_box(f"{side}/shut_lintel", "door_head", _spot(shack, side, 0.0, 2.38, out_p),
-                         (1.64, 0.22, 0.18), yaw, material="timber", colour=TIMBER_DARK))
-        rows.append(_box(f"{side}/shut_leaf", "door_leaf", _spot(shack, side, 0.0, 1.15, out_p - 0.02),
-                         (1.24, 2.26, 0.1), yaw, material="plank", colour="5a4a3a"))
-
-    if side == "south" and shack.shut_door_side:
+    if side == shack.shutter_side:
         out_p = WALL_PROUD + WALL_THICK / 2 + 0.06
         rows.append(_box(f"{side}/win_frame", "window", _spot(shack, side, 0.0, 2.15, out_p),
                          (1.3, 1.2, 0.12), yaw, material="timber", colour=TIMBER_DARK))
