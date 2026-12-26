@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, seen at eye height on main d8e79d7a0e (picture /home/aza/mume/storage/rented/results/main-1226-024312-726413/pics/e5706_270.png). The boulders cover about half of the opening. The pyramid looks like the one at 111064 west (FIX.1694, picture e111064_270.png): one raised point of ground among lower ones; that they share a cause is a guess. Earlier work on this mouth: FIX.555, FIX.1061.
