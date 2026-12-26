@@ -271,6 +271,30 @@ class ADerivedFact(AnEdit):
         self.assertEqual(only.records, near | on_room(whole, "6"))
         self.assertTrue(record_readers(base, voted) - only.records)
 
+    def test_the_hewn_rooms_of_a_group_vote_apart_from_its_worked_rooms(self):
+        spec = halls(["rough_stone"] * 3 + ["earth", "earth", "rough_stone"])
+        for rid in ("4", "5", "6"):
+            spec[rid]["hand"]["hewn"] = True
+        base, only, whole, _after = self.runs(spec, lambda s: s["5"]["hand"].update(materials={"walls": "rough_stone"}), dict.fromkeys(spec, CAVE))
+        worked, hewn = "wall_vote.worked.0", "wall_vote.worked.1"
+        self.assertEqual([(fact(run, "1", worked)[0], fact(run, "1", hewn)[0]) for run in (base, whole)], [("1", "4"), ("1", "5")])
+        self.assertEqual(said_moved(only), {reads.fact_token("mm:1", hewn)})
+
+    def test_a_vote_moved_by_the_people_of_one_room_of_a_house_wakes_every_edge_that_wears_it(self):
+        spec = linked({str(1 + x): room((x, 0, 0), "INDOORS", name="A Hall", people=people)
+                       for x, people in enumerate(("mannish", "mannish", "elven", "elven", "mannish"))})
+
+        def one_house(inputs):
+            for rid in spec:
+                inputs.layout[rid]["house"] = sorted(spec)
+            return inputs
+        base, only, whole, _after = self.runs(spec, lambda s: s["5"].update(people="elven"), shape=one_house)
+        name = "wall_vote.worked.0"
+        self.assertEqual((fact(base, "1", name)[0], fact(whole, "1", name)[0]), ("1", "3"))
+        wearers = record_readers(base, reads.fact_token("mm:1", name))
+        self.assertTrue(wearers - on_room(base, "5"), "no edge away from room 5 reads the vote: the map tests nothing")
+        self.assertLessEqual(wearers, only.records)
+
     def test_every_fact_decided_again_by_its_name_is_held(self):
         """nb1225 (12-25): under_model was decided again and not held, so the run that woke it found it read and kept by nobody."""
         step = tool.step_of(inputs_of(town()))

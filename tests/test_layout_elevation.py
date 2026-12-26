@@ -5,7 +5,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import layout_land, relief_scale, space_elevation
+from bake.layout_py import ground_choice, layout_land, layout_seat, map_presentation, relief_scale, space_elevation
 from bake.layout_py.godot_values import GodotObject, Vector3i
 
 
@@ -75,6 +75,28 @@ class Solve(unittest.TestCase):
         layout_land.apply_elevation(layout, space_elevation.solve(catalogue, overlay, layout))
         self.assertEqual(sorted(layout.land.hand_stands["1"]), ["climb"])
         self.assertEqual(layout.land.hand_stands["2"], {"elevation": 1.0})
+
+
+class NoRiseOnTheWorldsGround(unittest.TestCase):
+    """The edges step takes a world room of storey 0 that is not realised as never raised (Layout.never_raised) and asks the land
+    for no face there. So no rule of the layout may raise one: not its words, its hand entries, its ridge nor its joined decks."""
+
+    def laid_out(self, frame):
+        rooms = {"1": room("1", 0, "TUNNEL", "A Low Tunnel", {"up": "2", "west": "6"}), "2": room("2", 1, "TUNNEL", "A High Tunnel", {"down": "1", "east": "3"}),
+                 "3": room("3", 2, "TUNNEL", "A High Tunnel", {"west": "2", "east": "4"}), "4": room("4", 3, "TUNNEL", "A Bridge", {"west": "3"}),
+                 "5": room("5", 4, "TUNNEL", "A Shelf", {}), "6": room("6", -1, "TUNNEL", "A Tunnel's End", {"east": "1"})}
+        catalogue, overlay, layout = made(rooms, {"1": {"climb": {"rise": 3.0}}, "5": {"elevation": 2.0}}, bridges=("3", "4"), frame=frame)
+        layout_land.apply_elevation(layout, space_elevation.solve(catalogue, overlay, layout))
+        layout_seat.realise(layout)
+        view = space_elevation.Solver(catalogue, overlay, layout).reads.catalogue
+        return ({rid for rid in rooms if ground_choice.raise_of(layout, rid) != 0.0},
+                {rid for rid in rooms if any(map_presentation.raised_face(view, layout, rid, side) for side in range(4))})
+
+    def test_what_raises_the_rooms_of_a_space_raises_none_on_the_worlds_ground(self):
+        raised, faced = self.laid_out("space:t")
+        self.assertEqual(raised, {"2", "3", "4", "5"}, "words, ridge, decks and hand do not all raise their room in a space: the map tests nothing")
+        self.assertTrue(faced)
+        self.assertEqual(self.laid_out(""), (set(), set()))
 
 
 class Linear(unittest.TestCase):
