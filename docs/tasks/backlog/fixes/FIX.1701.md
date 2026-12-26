@@ -11,12 +11,12 @@ verification: {"visual": "115892 looking north: no black gap at the hall's ceili
 topic_plan: "self"
 fast_check: "ceilings_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225f"
-worktree: "mume3d-bf-1701"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1701", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:31Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "9029b8ee9d93", "verdict": "land", "check": ["ceiling_halls_smoke", "ceilings_smoke"], "remaining": "pictures after the bake; the mesh count at 34285 on the new world", "source": "storage/topics/bugfixing-1224b/review-independent-1701.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225f@cae9b2db95"
+worktree: "mume3d-bf-1776"
+stage_note: "code is in main (cae9b2db95); its pictures after the bake are not looked at yet"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225f@cae9b2db95", "started": "2026-12-26T08:29:43Z"}
 ---
 
 # FIX.1701 — Lake 115892: black gap between ceiling edge and rock wall at the upper right (also on main)
