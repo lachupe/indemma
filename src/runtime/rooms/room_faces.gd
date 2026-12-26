@@ -563,10 +563,16 @@ static func face_lifted(opened: Array[Vector3], along: float, lower: float, uppe
 
 static func face_footed(footed: Array[Vector3], along: float, pair: Vector2) -> Vector2:
 	for wall: Vector3 in footed:
-		if along >= wall.x and along <= wall.y:
+		if face_on_wall([wall] as Array[Vector3], along):
 			var foot: float = minf(wall.z, maxf(pair.x, pair.y))
 			return Vector2(maxf(pair.x, foot), maxf(pair.y, foot))
 	return pair
+
+static func face_on_wall(footed: Array[Vector3], along: float) -> bool:
+	for wall: Vector3 in footed:
+		if along >= wall.x and along <= wall.y:
+			return true
+	return false
 
 static func face_in_opening(opened: Array[Vector3], along: float) -> bool:
 	for opening: Vector3 in opened:
