@@ -282,6 +282,7 @@ func clear_to(focus: Vector3) -> void:
 		if wall != null:
 			wall.set_shader_parameter("cut_focus", focus)
 			wall.set_shader_parameter("cut_radius", radius)
+	RockHeld.cut_to(focus, radius)
 
 static func third_cut(distance: float) -> float:
 	return clampf(distance * THIRD_CUT_SHARE, CUT_RADIUS, CUT_RADIUS_MOST)

@@ -19,6 +19,7 @@ extends RefCounted
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
 const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.gdshader")
 const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_wall_fade.gdshader")
+const HELD_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_held.gdshader")
 const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
 const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan_cut.gdshader")
 const CUT: StringName = &"storey_cut"
@@ -480,7 +481,7 @@ static func opened(material: ShaderMaterial, plate_top: float) -> ShaderMaterial
 	return copy
 
 static func is_palette(shader: Shader) -> bool:
-	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
+	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER, HELD_SHADER]
 
 static func fade_sources() -> Array[String]:
 	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, BOTH_SHADER,

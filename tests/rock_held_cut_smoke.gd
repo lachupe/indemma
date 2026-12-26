@@ -6,6 +6,7 @@ const FOCUS := Vector3(0.0, 2.0, 0.0)
 const PAPER := Color(1.0, 0.0, 1.0)
 const SEEN_AT_LEAST: int = 40
 const HUNG: Dictionary = {"place": "wall", "pieces": [{"procedural": "torch"}]}
+const KINDS: Array[String] = ["torch", "lamp", "wall_lantern", "shackles", "vine", "cage", "hanging_roots", "cobweb", "cocoon"]
 const STANDING: Dictionary = {"place": "edge", "pieces": [{"procedural": "lamp"}]}
 
 var failed: bool = false
@@ -57,6 +58,15 @@ func run() -> void:
 	await settle(10)
 	drawn = viewport.get_texture().get_image()
 	check(seen(drawn, camera, cut) >= SEEN_AT_LEAST, "with no cut the torch is drawn again (%d pixels)" % seen(drawn, camera, cut))
+	shell._regime = ViewRegime.THIRD
+	shell.clear_to(FOCUS)
+	for kind: String in KINDS:
+		var holder := Node3D.new()
+		holder.set_meta("hung", true)
+		room.add_child(holder)
+		MapProps.dress(holder, PropNames.kind_row(kind), "", {"position": Vector3.ZERO, "yaw": 0.0}, room, false)
+		var deaf: PackedStringArray = deaf_to_the_cut(holder, radius)
+		check(deaf.is_empty(), "every material of a hung %s goes with the rock (%s)" % [kind, ", ".join(deaf)])
 	viewport.queue_free()
 	end_test(1 if failed else 0)
 
@@ -66,6 +76,27 @@ func prop(room: MapRoomView, spec: Dictionary, at: Vector3) -> Node3D:
 	room.add_child(holder)
 	MapProps.dress(holder, spec, "", {"position": at, "yaw": 0.0}, room, false)
 	return holder
+
+func deaf_to_the_cut(holder: Node3D, radius: float) -> PackedStringArray:
+	var deaf := PackedStringArray()
+	for node: Node in holder.find_children("*", "GeometryInstance3D", true, false):
+		var shape := node as GeometryInstance3D
+		var materials: Array[Material] = [shape.material_override]
+		var piece := shape as MeshInstance3D
+		if shape.material_override == null and piece != null and piece.mesh != null:
+			materials.clear()
+			for surface: int in range(piece.mesh.get_surface_count()):
+				materials.append(piece.get_active_material(surface))
+		for material: Material in materials:
+			var own := material as ShaderMaterial
+			if own != null and own.shader.resource_path.ends_with("stand_in.gdshader"):
+				continue
+			var reached: Variant = own.get_shader_parameter("cut_radius") if own != null else null
+			if not (reached is float and is_equal_approx(reached, radius)):
+				var standard := material as StandardMaterial3D
+				deaf.append("%s %s" % [shape.name, own.shader.resource_path.get_file() if own != null else (
+					"standard billboard=%d transparency=%d shading=%d" % [standard.billboard_mode, standard.transparency, standard.shading_mode] if standard != null else str(material))])
+	return deaf
 
 func seen(image: Image, camera: Camera3D, holder: Node3D) -> int:
 	var extent: AABB = holder.get_meta("extent")

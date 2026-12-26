@@ -1663,6 +1663,7 @@ func props_piece(view: MapRoomView, stage: StringName) -> void:
 			BridgeArch.settle(view, catalogue)
 			LavaPool.build(view, catalogue, overlay)
 			view.mark_rock()
+			RockHeld.hold_room(view)
 			IceCoat.coat(view, catalogue)
 			if timer != null:
 				timer.lap(RoomPhases.FINISH)

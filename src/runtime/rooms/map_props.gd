@@ -445,6 +445,8 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	holder.set_meta("pinned", true)
 	holder.set_meta("exact", true)
 	holder.set_meta("anchor", str(item["anchor"]))
+	if bool(resolved["hung"]):
+		holder.set_meta("hung", true)
 	return holder
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:
@@ -1063,6 +1065,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	PropLights.attach(holder, laid, extent, room, item_state)
+	RockHeld.hold(holder, room)
 	if not paths.is_empty():
 		var children: Array[int] = []
 		for child: Node in holder.get_children():
@@ -1098,6 +1101,7 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 		if extent.size.y > 0.0:
 			fit_exact(holder, extent)
 			holder.scale *= height / extent.size.y
+	RockHeld.hold(holder, room)
 	var landmark: Array = room.get_meta(DialRanks.LANDMARK, [])
 	if not landmark.is_empty() and (landmark[0] as WeakRef).get_ref() == holder:
 		landmark[3] = holder.find_children("*", "MeshInstance3D", true, false)

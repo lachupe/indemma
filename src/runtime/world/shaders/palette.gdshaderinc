@@ -119,6 +119,9 @@ vec4 surface_weight(int part, int a, int b, float share) {
 #ifdef TUFT_SINK
 #include "res://src/runtime/world/shaders/tuft_sink.gdshaderinc"
 #endif
+#ifdef HELD
+#include "res://src/runtime/world/shaders/rock_held.gdshaderinc"
+#endif
 void vertex() {
 #ifdef TUFT_SINK
 	VERTEX *= tuft_keep(MODEL_MATRIX[3].xyz, INV_VIEW_MATRIX[3].xyz);
@@ -142,6 +145,11 @@ void vertex() {
 	crown_vertex(VERTEX, NORMAL);
 #endif
 	VERTEX = dial_vertex(VERTEX, dial_anchor(MODEL_MATRIX, INSTANCE_CUSTOM), INSTANCE_CUSTOM);
+#ifdef HELD
+	if (held_gone(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+		VERTEX = vec3(0.0);
+	}
+#endif
 }
 
 // A dusting of snow on what stands in a snowy room, and only a little: tree tops, rock tops,
