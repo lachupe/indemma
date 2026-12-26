@@ -178,13 +178,14 @@ func run() -> void:
 	# The player's own typed `exa ranger`: its reply in the Log, and the card, as before.
 	var shown_before: int = count_in(log_tab(), "This ranger looks very hardened")
 	link.sent.clear()
+	var autos_before: int = count_in(log_tab(), "(auto")
 	app.session_controller.run_line("exa ranger")
 	check(link.sent == ["exa ranger"], "a typed examine goes as typed: %s" % [link.sent])
 	await ranger_reply()
 	logged = log_tab()
 	check(count_in(logged, "This ranger looks very hardened") == shown_before + 1 and logged.contains("in an excellent condition"),
 		"the player's own examine shows its reply in the Log")
-	check(count_in(logged, "(auto") == 1, "and writes no (auto) line")
+	check(count_in(logged, "(auto") == autos_before, "and writes no (auto) line")
 	check(popup.up() and popup.title.text.to_lower().contains("hardened ranger"),
 		"and brings up the examine card: %s" % popup.title.text)
 	check(popup.condition_line.text == "The hardened ranger is in an excellent condition.", "with its condition line: %s" % popup.condition_line.text)
