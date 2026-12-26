@@ -625,10 +625,27 @@ static func words_in(node: Node, words: Array[String]) -> void:
 		said = (node as RichTextLabel).get_parsed_text()
 	elif node is Label or node is Button or node is LineEdit:
 		said = str(node.get("text"))
+	elif node is Tree:
+		var tree: Tree = node as Tree
+		tree_words_in(tree.get_root(), tree.columns, words)
 	if not said.strip_edges().is_empty():
 		words.append(said.strip_edges())
 	for child: Node in node.get_children():
 		words_in(child, words)
+
+static func tree_words_in(item: TreeItem, columns: int, words: Array[String]) -> void:
+	if item == null or not item.visible:
+		return
+	for col: int in range(columns):
+		var cell: String = item.get_text(col).strip_edges()
+		if not cell.is_empty():
+			words.append(cell)
+	if item.collapsed:
+		return
+	var child: TreeItem = item.get_first_child()
+	while child != null:
+		tree_words_in(child, columns, words)
+		child = child.get_next()
 
 static func inside(at: Variant, part: String) -> Array:
 	if at is Dictionary:

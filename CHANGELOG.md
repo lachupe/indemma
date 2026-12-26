@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-26 — Skip collapsed TreeItem children in Inspector.words_in.
+
+## 2026-12-26 — Add stand-in play test plans for Trading and News windows.
+
 ## 2026-12-26 — The strip in the upper right corner now shows icons and two steady number fields, explained on hover and click; the clock and the moon moved to the minimap's lower right corner.
 
 ## 2026-12-26 — Changing anti-aliasing no longer makes the next start compile all shaders again, and on OpenGL the game says so before the sun's shadows make the picture stand still.
@@ -293,7 +297,3 @@ A lost armour, shield or sanctuary rings, and the cure spells, silence, colour s
 ## 2026-12-25 — Three halls with an iron throne and two with a marble throne now show them.
 
 ## 2026-12-25 — Tharbad's south gate is a proper gatehouse of the city wall's stone, with two great oak and iron leaves.
-
-## 2026-12-25 — Small stones in the caves now show the rock's grain.
-
-## 2026-12-25 — Small stones in the caves, and those round the opening of a way down, are no longer drawn black.
