@@ -1222,10 +1222,10 @@ class CourseGround(unittest.TestCase):
 
     RISE = 40.0
 
-    def cliffed(self, shelled=None, more=None):
+    def cliffed(self, shelled=None, more=None, rise=RISE):
         course = {"parts": [
             {"kind": "stone", "points": [[-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]], "reason": "quoted"},
-            {"kind": "open", "points": [[-2.5, -2.5], [-2.5, 2.5]], "reason": "quoted", "rise": self.RISE}]}
+            {"kind": "open", "points": [[-2.5, -2.5], [-2.5, 2.5]], "reason": "quoted", "rise": rise}]}
         rows = {"a": row(-1, 0, 0, sky="open", terrain="CITY"), "b": row(1, 1, 0, sky="open", terrain="CITY"),
                 "u": row(-2, 1, 1, floor=0.0, sky="underground", terrain="INDOORS"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
         rows.update(more or {})
@@ -1282,6 +1282,15 @@ class CourseGround(unittest.TestCase):
         self.assertLessEqual(float(land.height[free].max()), 0.0, "the rock lies over the room beyond")
         town = np.ix_((py > -2.0) & (py < 6.0), (px > 0.0) & (px < 3.0))
         self.assertLessEqual(float(land.height[town].max()), 0.0, "the rock lies in the town")
+
+    def test_a_high_cliffs_end_falls_as_a_slope_and_at_most_one_face_never_a_flight_of_steps(self):
+        beyond = {"n": row(-3, 6, 0, sky="open", terrain="CITY")}
+        _rows, land, px, py = self.cliffed({"u"}, beyond, rise=91.0)
+        for x in (-3.0, -2.5):
+            line = land.height[:, int(np.argmin(abs(px - x)))]
+            for flank in (line[(py > 3.0) & (py < 6.0)], line[py < -2.0]):
+                steps = int(np.count_nonzero(np.abs(np.diff(flank)) > fl.grid.UNIT))
+                self.assertLessEqual(steps, 1, "a flight of %d steps at the cliff's end" % steps)
 
     def test_rock_and_shell_cells_inside_the_course_stay_and_an_open_side_keeps_its_cliff(self):
         stone = {"parts": [
