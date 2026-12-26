@@ -31,7 +31,9 @@ def built_doorways(place, storey):
         hidden = [way for way in place.secrets if way[0] == room and way[3] == other]
         f = secrets.field_of(place, room, hidden[0][1], other, main)[0] if hidden else main
         x0, y0, x1, y1 = side
-        along = np.array(ways) / np.hypot(x1 - x0, y1 - y0)
+        length = float(np.hypot(x1 - x0, y1 - y0))
+        _runs, gaps = mesh.jamb_runs(f, side, step, None, ways)
+        along = np.concatenate([np.array(ways)] + [np.linspace(a, b, int((b - a) / 0.25) + 2) for a, b in gaps if b > a]) / length
         px = x0 + (x1 - x0) * along + step[0] * mesh.JAMB_OFF
         py = y0 + (y1 - y0) * along + step[1] * mesh.JAMB_OFF
         yield room, other, f, px, py

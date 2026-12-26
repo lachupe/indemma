@@ -589,30 +589,51 @@ def crowns(place, storey):
     return out
 
 
+JAMB_STEP = 0.1
+JAMB_OFF = 0.02
+WAY_AT = 0.2
 LOFT_DEEP = 2.0
 
 
-def lofts(place, ways):
+def hollows(f, side, step, ways):
+    x0, y0, x1, y1 = side
+    length = float(np.hypot(x1 - x0, y1 - y0))
+    ux, uy = (x1 - x0) / max(length, 1e-9), (y1 - y0) / max(length, 1e-9)
+    t = np.arange(0.0, length + 1e-9, JAMB_STEP)
+    rock = f(x0 + ux * t + step[0] * JAMB_OFF * 2, y0 + uy * t + step[1] * JAMB_OFF * 2) > 0.0
+    holes, start = [], None
+    for i, solid in enumerate(list(rock) + [True]):
+        if not solid and start is None:
+            start = i
+        elif solid and start is not None:
+            holes.append((start, i))
+            start = None
+    return t, holes, [(i, j) for i, j in holes if any(t[i] - WAY_AT <= w <= t[j - 1] + WAY_AT for w in ways)]
+
+
+def lofts(f, ways):
+    place, out = f.place, []
     framed = framed_by_side(place)
-    out = []
     for r, step, _word, other in ways:
         step = (int(step[0]), int(step[1]))
         side = into_built(place, r.id, other, step)
         if side is None:
             continue
+        x0, y0, x1, y1 = side
         built = place.rooms[str(other)]
         window = window_of(framed, r.id, step, built)
         tall = max(r.way_frame.shape(float((window or {}).get("height") or 0.0)), CROWN_LEAST + (0.0 if window else joins.LIP_CROWN))
-        wide = r.way_frame.shape(float(window["width"])) / 2.0 if window else WAY_NARROW * r.size.way + 0.6
-        at_x, at_y = R.side_point(r, step)
-        if side[0] == side[2]:
-            at_x, hx, hy = side[0], 0.0, wide
-        else:
-            at_y, hx, hy = side[1], wide, 0.0
+        length = max(float(np.hypot(x1 - x0, y1 - y0)), 1e-9)
+        ux, uy = (x1 - x0) / length, (y1 - y0) / length
+        t, _holes, crossed = hollows(f, side, inward(place, r.id, side), crossings(place, r.id, str(other), side))
         deep_x, deep_y = -step[0] * LOFT_DEEP, -step[1] * LOFT_DEEP
-        row = ((at_x - hx + min(deep_x, 0.0), at_y - hy + min(deep_y, 0.0), at_x + hx + max(deep_x, 0.0), at_y + hy + max(deep_y, 0.0)), built.floor + tall)
-        if row not in out:
-            out.append(row)
+        for i, j in crossed:
+            lo, hi = float(t[i]) - JAMB_STEP, float(t[j - 1]) + JAMB_STEP
+            ax, ay, bx, by = x0 + ux * lo, y0 + uy * lo, x0 + ux * hi, y0 + uy * hi
+            row = ((min(ax, bx) + min(deep_x, 0.0), min(ay, by) + min(deep_y, 0.0), max(ax, bx) + max(deep_x, 0.0), max(ay, by) + max(deep_y, 0.0)),
+                   built.floor + tall)
+            if row not in out:
+                out.append(row)
     return out
 
 
@@ -906,11 +927,11 @@ class StoreyField:
         self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, d, _w, o in self.cuts if self.beside_shell(r, o, d)]
         self.cut_lines = [line for r, d, _, _ in self.cuts for line in stub_lines(r, d)]
         ways = self.stubs + self.cuts
-        self.lofts = lofts(place, ways)
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
         self.way_ends = [way_end(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
         self.void_ledges = void_ledges(self)
+        self.lofts = lofts(self, ways)
 
     def end(self, r, other, direction):
         return R.end_of(self.place, r.id, other, direction)
