@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Online game performance"
 worker_size: "small"
 verification: {"live": "Walking the Blue Mountains halls online with people about, no step freezes"}
 topic_plan: "self"
 fast_check: "crowd_smoke"
 deep_check: "long_frames_probe --live --crowd=4 through the halls"
+implementers: ["870c8649-0c73-5a63-b5e2-79e2cf91247b", "Online game performance"]
+stage: "in-progress"
+branch: "fix/step-crowd-layout-1226"
+worktree: "mume3d-step-crowd-1226"
+assignment: {"session": "870c8649-0c73-5a63-b5e2-79e2cf91247b", "name": "Online game performance", "machine": "archalpha", "worktree": "mume3d-step-crowd-1226", "branch": "fix/step-crowd-layout-1226", "started": "2026-12-26T19:47:16Z"}
 ---
 
 # FIX.1942 — Every step into a room with people in it freezes the game 1-3 s in the Blue Mountains halls: the crowd is laid out on the last room's floor first
