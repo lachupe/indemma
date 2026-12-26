@@ -376,7 +376,9 @@ def flet_bench() -> WatertightMesh:
     for x in (-half + 0.18, half - 0.18):
         for side in (-1.0, 1.0):
             mesh.add_tube([at(x * 1.06, 0.0, side * 0.17), at(x, high - 0.05, side * 0.1)], [0.026, 0.034], 6, one(PALE_DARK))
-    mesh.add_tube([at(-half + 0.18, 0.17, 0.0), at(0.0, 0.24, 0.0), at(half - 0.18, 0.17, 0.0)], [0.022] * 3, 6, one(PALE_DARK))
+    for x in (-0.59, 0.59):
+        mesh.add_tube([at(x, 0.17, -0.15), at(x, 0.17, 0.15)], [0.024, 0.024], 6, one(PALE_DARK))
+    mesh.add_tube([at(-0.6, 0.17, 0.0), at(0.0, 0.24, 0.0), at(0.6, 0.17, 0.0)], [0.022] * 3, 6, one(PALE_DARK))
     return mesh
 
 
@@ -391,8 +393,8 @@ def council_chair() -> WatertightMesh:
         mesh.add_tube([at(x, seat - 0.04, 0.25), at(x, 0.7, 0.24), at(x, 0.72, -0.26)], [0.028, 0.03, 0.026], 6, one(PALE))
     for k in range(5):
         x = (k - 2) * 0.095
-        mesh.add_box(x - 0.022, seat + 0.02, -0.3, x + 0.022, high - 0.12 - 0.05 * abs(k - 2), -0.275, PALE, PALE)
-    mesh.add_octa_cluster(at(0.0, high - 0.16, -0.27), 0.06, 0.09, 0.02, SILVER_BRIGHT)
+        mesh.add_box(x - 0.022, seat - 0.02, -0.32, x + 0.022, high - 0.03 - 0.075 * abs(k - 2), -0.265, PALE, PALE)
+    mesh.add_octa_cluster(at(0.0, high - 0.16, -0.262), 0.06, 0.09, 0.02, SILVER_BRIGHT)
     return mesh
 
 
@@ -428,15 +430,17 @@ def reading_table() -> WatertightMesh:
     for x in (-half + 0.16, half - 0.16):
         for side in (-1.0, 1.0):
             mesh.add_tube([at(x, 0.0, side * 0.36), at(x, 0.36, side * 0.26), at(x, high - 0.05, side * 0.37)], [0.034, 0.04, 0.034], 6, one(PALE_DARK))
-    mesh.add_box(-half + 0.16, 0.3, -0.025, half - 0.16, 0.37, 0.025, PALE_DARK, PALE)
+    for x in (-half + 0.16, half - 0.16):
+        mesh.add_box(x - 0.03, 0.3, -0.29, x + 0.03, 0.37, 0.29, PALE_DARK, PALE)
+    mesh.add_box(-half + 0.15, 0.31, -0.025, half - 0.15, 0.36, 0.025, PALE_DARK, PALE)
     for x, turn, tone in ((-0.42, 1.0, BOOKS[0]), (0.34, -1.0, BOOKS[2])):
         mesh.add_box(x - 0.24, high, -0.17, x + 0.24, high + 0.015, 0.17, tone, tone)
         for side in (-1.0, 1.0):
             low, top = sorted((x + side * 0.01, x + side * 0.22))
             mesh.add_box(low, high + 0.015, -0.15, top, high + 0.04 + 0.006 * turn * side, 0.15, PARCHMENT, PARCHMENT)
     for k, (tall, tone) in enumerate(((0.07, BOOKS[3]), (0.06, BOOKS[1]), (0.05, BOOKS[4]))):
-        low = high + sum((0.07, 0.06, 0.05)[:k])
-        mesh.add_box(-0.05 + 0.01 * k, low, 0.16 - 0.36, 0.13 - 0.01 * k, low + tall - 0.004, 0.4 - 0.34, tone, tone)
+        low = high - 0.002 + sum((0.07, 0.06, 0.05)[:k])
+        mesh.add_box(-0.05 + 0.01 * k, low, 0.16 - 0.36, 0.13 - 0.01 * k, low + tall + 0.002, 0.4 - 0.34, tone, tone)
     return mesh
 
 
@@ -445,13 +449,13 @@ SPAN = 3.0
 
 def rope_planks() -> WatertightMesh:
     mesh, rng = WatertightMesh(), random.Random("rope-span")
-    wide, count = 1.42, 13
+    wide, count = 1.35, 13
     for k in range(count):
         z = -SPAN / 2 + SPAN * (k + 0.5) / count
         tone = WOOD[k % 3] * rng.uniform(0.93, 1.05)
         slip = rng.uniform(-0.05, 0.05)
         mesh.add_box(-wide + slip, 0.0, z - 0.1, wide + slip, 0.06, z + 0.095, tone * 0.8, tone)
-    for x in (-1.395, 1.395):
+    for x in (-1.325, 1.325):
         mesh.add_tube([at(x, 0.03, -SPAN / 2), at(x, 0.03, SPAN / 2)], [0.03, 0.03], 6, one(CORD))
     return mesh
 
