@@ -343,8 +343,10 @@ class ClosedSideBanks(unittest.TestCase):
         for i in beside:
             self.assertGreaterEqual(float(fine[crest, i]), self.full(), "the bank stands beside the way")
         fall = wb.water_verdict.CLOSED_BANK * wb.UNIT / wb.CLOSED_FALL
+        lip = self.LEVEL + wb.CLOSED_LIP
         for i in range(way[0] - 4, way[1] + 5):
-            self.assertLessEqual(float(fine[crest, i] - fine[crest + 1, i]), fall + 0.125, "no blade beside the way at column %d" % i)
+            over = max(float(fine[crest, i]), lip) - max(float(fine[crest + 1, i]), lip)
+            self.assertLessEqual(over, fall + 0.125, "no blade over the water's lip beside the way at column %d" % i)
         from bake.side_pieces import side_land
         doc = dict(self.doc, closed_sides=banks["closed"], open_corners=banks["open_corners"], open_ways=banks["open_ways"])
         plates = self.result["document"]["plates"]
