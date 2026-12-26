@@ -10,12 +10,13 @@ verification: {"measurement": "Less time preparing the same near inputs with ide
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "tests/test_cover_field.py and tests/test_far_levels.py across natural, crop, mixed, tie and empty cases"
 deep_check: "Compare all shared cover and far-view output bytes on the same inputs. Report step 8f preparation wall time separately from drawing and compression."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Bake", "Performance height reduction", "af654083-97a6-5dbc-ba28-41be259894a9"]
 stage: "in-progress"
 branch: "perf/209-recovery-1226@859e050d67"
 worktree: "mume3d-perf209-recovery"
 stage_note: "Both reviewed at 859e050d67. Two timing-dependent tests corrected. 113 tests passed. Final gate running. Package bake pending."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf209-recovery", "branch": "perf/209-recovery-1226@859e050d67", "started": "2026-12-26T08:40:23Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Bake", "Performance height reduction", "af654083-97a6-5dbc-ba28-41be259894a9"]
+review: {"reviewer": "reviewfinal", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "859e050d671a", "verdict": "land", "check": ["test_cover_field.py", "test_far_levels.py", "test_land_drawn.py"], "measured": "Matched 8f wall 658 to 290 s over 1092 tiles at 410ad502d0. Four identical outputs. Separate new preparation wall time unavailable due to overlap.", "source": "<storage>/topics/performance-laptop-1226/next/review-final.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # BAKE.209 — Far terrain input preparation: compute each sample once and preserve stable cover selection
@@ -65,3 +66,15 @@ Tip 410ad502d0. Same input folder and store copy, all 1,092 tiles redone, one ru
 ## Recovery and ground field check, 2026-12-26
 
 Bake agreed on the board (843dd2c98adf) to Performance handling cancellation atop combined BAKE.209 and BAKE.210. In perf/209-recovery-1226 at 693bd7ccc1 the worker keeps published bytes intact until acceptance. Killing the worker inside compression reproduced a redraw before the fix. Afterward restart skipped the recovered tile and matched the cold output. Parent recovery is timed separately. Up to nine published drawings may retain their bytes. Focused Python suites test_far_levels, test_land_drawn and test_cover_field passed 112 tests with SQLite resource warnings. Independently checked the shared sampler on all 245 shipped step 7c tile inputs against ground_field.bin, identical 35,052,555 bytes. See ~/mume/storage/topics/performance-laptop-1226/next/ on Arch for all7c.py, all7c.txt and repair.md. No package bake or new speed measurement.
+
+## Independent review 2026-12-26 · 859e050d671a · reviewfinal
+
+- reviewer: reviewfinal
+- model: gpt-6.3-astra
+- day: 2026-12-26
+- sha: 859e050d671a
+- verdict: land
+- check: test_cover_field.py, test_far_levels.py, test_land_drawn.py
+- measured: Matched 8f wall 658 to 290 s over 1092 tiles at 410ad502d0. Four identical outputs. Separate new preparation wall time unavailable due to overlap.
+- source: <storage>/topics/performance-laptop-1226/next/review-final.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
