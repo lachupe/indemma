@@ -264,7 +264,7 @@ func _release_layout() -> void:
 		_record("layout meta " + meta)
 
 func _release_cache() -> void:
-	var twins: Array = WorldPack._kept.keys()
+	var twins: PackedStringArray = PackedStringArray(WorldPack._kept.keys())
 	twins.sort()
 	for twin: String in twins:
 		WorldPack._lock.lock()
