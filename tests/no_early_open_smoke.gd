@@ -250,7 +250,7 @@ func check_quit() -> void:
 	var cache: String = folder + "/pipelines.test.cache"
 	var stamp: String = folder + "/stamp.json"
 	var saves: Array[int] = [0]
-	var chunk: Variant = ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)
+	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	var clock := PlantedClock.new()
 	clock.busy = true
 	var warmup: ShaderWarmup = planted(clock)
@@ -258,7 +258,12 @@ func check_quit() -> void:
 	warmup.sentinel_key = "test|device"
 	warmup.pipeline_cache_file = cache
 	warmup.seal.settle_ms = 0
-	var save := func() -> void: FileAccess.open(cache, FileAccess.WRITE).store_string("compiled so far")
+	var save := func() -> void:
+		var data := PackedByteArray()
+		data.resize(PipelineCacheSeal.VULKAN_HEADER_BYTES + 16)
+		data.encode_u32(0, PipelineCacheSeal.VULKAN_MAGIC)
+		data.encode_u32(4, 16)
+		FileAccess.open(cache, FileAccess.WRITE).store_buffer(data)
 	warmup.seal.trigger = func() -> void:
 		saves[0] += 1
 		process_frame.connect(save, CONNECT_ONE_SHOT)
@@ -272,7 +277,7 @@ func check_quit() -> void:
 	check(saves[0] == 1 and frames > 0 and FileAccess.file_exists(cache), "a quit in the pass has the pipeline cache saved once before the game ends")
 	check(warmup.holding_load(), "and opens no world meanwhile")
 	check(not FileAccess.file_exists(stamp), "no stamp: the next start goes on with the pass")
-	check(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING) == chunk, "the cache's chunk is put back")
+	check(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING) == chunk, "the cache's chunk is put back")
 	await let_go(warmup)
 	var idle := ShaderWarmup.new()
 	check(not idle.keeps_compiled(), "a quit with no pass running waits for nothing")
