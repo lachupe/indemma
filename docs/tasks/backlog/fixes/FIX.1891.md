@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "red before the cure, green after"}
+topic_plan: "self"
+fast_check: "rule test of the drawer decision"
+deep_check: "whole-map drawer count and landing gate"
 ---
 
 # FIX.1891 — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)
