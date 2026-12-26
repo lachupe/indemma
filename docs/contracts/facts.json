@@ -11405,14 +11405,15 @@
   },
   {
    "id": "way.window_at",
-   "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), that face keeps the hand's place and the way's other face takes the opening; else the opening is the middle of the stretch two touching rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, across a gap, or apart), the middle of the room's own side, where the side stage draws each room's own opening (tests/test_way_window_gates.py); given as [east, north] from the room's middle, a whole side 16 long whatever the room's size (FIX.1719)",
+   "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), that face keeps the hand's place (said in world units, written in the room's own: divided by the side's length) and the way's other face takes the opening; else the opening is the middle of the stretch two touching rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, across a gap, or apart), the middle of the room's own side, where the side stage draws each room's own opening (tests/test_way_window_gates.py); given as [east, north] from the room's middle, a whole side 16 long whatever the room's size (FIX.1719)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:face_of",
    "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides); a way that touches a cave shell room crosses its side at ONE place, read from these faces by bake/cave_shell/rooms.py:set_crossings (the built room's face where one of the two rooms is built, else, where the two faces of a row stand apart, the face nearer the middle of the side the rooms share; held off the ends of that side), and bake/ways/way_records.py:set_shell_crossings moves the other face's window along its side onto it after the shell step (a reconciliation of two faces of one way, not a second place: gone once face_of() sets both faces of a row at one plan point)",
    "readers": [
     "src/shared/map/rect_index.gd:door_local",
     "src/runtime/houses/street_dressing.gd:lane_bend",
-    "src/runtime/rooms/side_pieces.gd:opened_door"
+    "src/runtime/rooms/side_pieces.gd:opened_door",
+    "src/runtime/rooms/side_pieces.gd:window_spot"
    ],
    "mirrors": [
     {
@@ -11433,10 +11434,10 @@
   },
   {
    "id": "way.drawn_opening",
-   "sees": "the figure walks through the door that is drawn: where a drawer stood an opening away from the side's middle (a house, hut or tower front stood by the bake, a model seated in a knob of rock), the walk out, the arrival and the doorway of a walk between two spaces go to that door; a hidden way tells nothing before it is found",
+   "sees": "the figure walks through the door that is drawn: where a drawer stood an opening away from the side's middle or inside the room (a front stood by the bake or placed by the layout footprint, a model seated in a knob of rock), the walk out, the arrival and the doorway of a walk between two spaces go to that door; a hidden way tells nothing before it is found",
    "stage": "game runtime",
    "owner": "src/runtime/world/model_footing.gd",
-   "record": "the meta `drawn_opening` (ModelFooting.DRAWN_OPENING) {room, side, at: the room's own units} on the drawer's space root, never shipped: written by src/runtime/world/model_footing.gd:stand_back (a model seated in a knob) and src/runtime/world/building_front.gd:keep_opening (a front that stands; no record where its door is in the middle and outside the walk's reach). It holds only while the space is built; else the reader takes way.window_at. The bake form (the bake writes the face's opening from the drawn final place) is not made",
+   "record": "the meta `drawn_opening` (ModelFooting.DRAWN_OPENING) {room, side, at: the room's own units} on the drawer's space root, never shipped: written by src/runtime/world/model_footing.gd:stand_back (a model seated in a knob) and src/runtime/world/building_front.gd:keep_opening (called by stand() for bake-stood fronts and record_opening() for layout-footprint fronts; no record where its door is in the middle and outside the walk's reach, where its place lies outside the room, or for a layout-footprint front with no real door or mouth whose face is not inside the walk's reach and whose face's window.at does not lie at the drawn door (SidePieces.window_spot()): its walk keeps way.window_at; and none where the drawn door lies at or past the side's corner, which is no door to walk beside: the walk keeps the side's own opening, SidePieces.opened_door()). It holds only while the space is built; else the reader takes way.window_at. The bake form (the bake writes the face's opening from the drawn final place) is not made",
    "readers": [
     "src/runtime/app/walker.gd"
    ],
@@ -11446,7 +11447,7 @@
     "tests/way_models_walk_smoke.gd",
     "tests/knob_seat_smoke.gd"
    ],
-   "drawn_check": "tests/way_models_walk_smoke.gd: on every front the bake stands, the walk out ends at the drawn door along the side and not past its wall, and the arrival spot and the point the doorway reads (crossing_door()) lie at it. No such front's walk takes a point from doorways() in that test (it counts them: 0), so on a front the doorway is checked at what it reads, not on a walk",
+   "drawn_check": "tests/way_models_walk_smoke.gd: on every front stood by the bake or placed by the layout footprint, the walk out ends along the side at the drawn door (a bake-stood front, a real door or mouth, or a face inside the walk's reach) or else at its face's baked window.at, or, where the drawn door lies past the side's corner and its face past the side line, at the side's own opening, accepted only where the side draws one there (a gap between its pieces, or a way object's gate) with the figure's width clear, each such front printed by name (front exempt:), never past its wall or outside its room, and the arrival spot and the point the doorway reads (crossing_door()) lie at it. No such front's walk takes a point from doorways() in that test (it counts them: 0), so on a front the doorway is checked at what it reads, not on a walk",
    "ticket": "FIX.1740",
    "state": "settled"
   },
