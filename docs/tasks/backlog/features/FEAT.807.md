@@ -116,6 +116,10 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 - The card and the right-click menu of a person or creature offer Nod; a press sends `nod <target word>` once, and is off where no sure target word exists or the client only observes.
 
+## Validation
+
+- tests/thing_card_smoke.gd: the card lists Nod and its press sends `nod gandalf`.
+
 ## Processing and acceptance
 
 Process with compatible small requests in one batch. Verify the requested result

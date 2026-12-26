@@ -117,6 +117,10 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 - The card says in words that the figure is a friend or not to be angered (and whether by the player's own mark) and what that does, so a press of Mark as friend or Do not anger shows its effect.
 
+## Validation
+
+- tests/thing_card_smoke.gd: after Mark as friend the card says so in words.
+
 ## Processing and acceptance
 
 Process with compatible small requests in one batch. Verify the requested result

@@ -120,6 +120,10 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 - The card and the right-click menu of a creature offer Follow (Stop following for the one followed); not for the player's own followers or mount, nor one fighting the player.
 - When someone beckons the player (MMapper.Room.Social beckon at you) and they are in the room, the strip under the minimap offers 'Follow <name>'; a press sends `follow <target word>` once; the offer goes once the player follows them.
 
+## Validation
+
+- tests/follow_protect_smoke.gd (a creature is offered `follow orc`, the player's own follower is not) and tests/smart_panel_smoke.gd the_beckon() (a beckon offers Follow large; a press sends `follow gandalf`).
+
 ## Processing and acceptance
 
 Process with compatible small requests in one batch. Verify the requested result

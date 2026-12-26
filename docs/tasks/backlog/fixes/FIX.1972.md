@@ -116,6 +116,10 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 - Thurn and Vig are drawn as dwarves.
 - A creature whose database race is a player race and whose name says no race is drawn as that race, not as a townsman.
 
+## Validation
+
+- tests/creatures_smoke.gd: Thurn and Vig are dwarves in the database; a name with no race word takes the database race.
+
 ## Processing and acceptance
 
 Process with compatible small requests in one batch. Verify the requested result
