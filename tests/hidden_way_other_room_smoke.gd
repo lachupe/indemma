@@ -25,9 +25,6 @@ func run() -> void:
 		policy.visit(id)
 	var after := pictures(cases, false)
 	var elsewhere := pictures(cases, true)
-	for i: int in cases.size():
-		if cases[i][0] in ["1590", "1691", "11331"]:
-			print("PROBE %s %s\nPROBE before %s\nPROBE after %s\nPROBE else %s" % [cases[i][0], cases[i][2], str(before[i]), str(after[i]), str(elsewhere[i])])
 	var changed: Array[String] = []
 	var still_closed := 0
 	for i: int in cases.size():
@@ -89,30 +86,22 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 		var named := SideKitDraw.EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			draw.upload(tile)
+			draw.remask([tile])
 			var node: Node3D = draw.built.get(tile)
 			if node == null:
 				continue
-			if room == "1590":
-				print("PROBE tile %s node %s kids %s" % [str(tile), str(node), str(node.get_children().map(func(k: Node) -> String: return "%s/%s/%d" % [k.name, str(k.get("visible")), k.get_child_count()]).filter(func(t: String) -> bool: return "1590" in t))])
 			for holder: Node in node.get_children():
 				if not str(holder.name).begins_with(named) or not (holder as Node3D).visible:
 					continue
 				for child: Node in holder.get_children():
 					var batch := child as MultiMeshInstance3D
 					if batch != null and batch.visible:
-						seen.append([str(batch.name), batch.multimesh.instance_count, hash(batch.multimesh.buffer)])
+						seen.append([str(batch.name) if not str(batch.name).begins_with("@") else "", batch.multimesh.instance_count, hash(batch.multimesh.buffer)])
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction and way.visible:
 			for mesh: Node in way.find_children("*", "GeometryInstance3D", true, false):
 				if (mesh as Node3D).is_visible_in_tree():
 					seen.append(["way", str(mesh.name)])
 	view.free()
-	if room == "1590":
-		for tile: Vector4i in pieces.tiles_of_room(room):
-			var node: Node3D = draw.built.get(tile)
-			if node != null:
-				for holder: Node in node.get_children():
-					if "1590_south" in str(holder.name):
-						print("PROBE holder %s named %s vis %s edge '%s' kids %s seen %d" % [holder.name, SideKitDraw.EDGE_PREFIX + edge.replace(":", "_").replace("|", "__"), str((holder as Node3D).visible), edge, str(holder.get_children().map(func(k: Node) -> String: return "%s %s %s" % [k.name, k.get_class(), str(k.get("visible"))])), seen.size()])
 	seen.sort()
 	return seen
