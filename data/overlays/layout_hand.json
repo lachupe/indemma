@@ -3,6 +3,12 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:100481": {"culture": "hobbit", "note": "FEAT.633 (2026-12-26): Soakedfeet abandoned smial bedroom is a hobbit home."},
+		"mume:14353751": {"culture": "hobbit", "note": "FEAT.633 (2026-12-26): Soakedfeet abandoned smial living room is a hobbit home."},
+		"mume:874714": {"culture": "hobbit", "note": "FEAT.633 (2026-12-26): Soakedfeet abandoned smial entry hall is a hobbit home."},
+		"mume:8532606": {"culture": "hobbit", "note": "FEAT.633 (2026-12-26): Soakedfeet abandoned smial corridor is a hobbit home."},
+		"mume:545907": {"culture": "hobbit", "note": "FEAT.633 (2026-12-26): Soakedfeet abandoned smial closet is a hobbit home."},
+		"mume:14071312": {"culture": "hobbit", "note": "FEAT.633 (2026-12-26): Soakedfeet abandoned smial kitchen is a hobbit home."},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
@@ -2593,7 +2599,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
 		},
 		"mume:11945071": {
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
 			"note": "MAPEDIT.878 (the user, 2026-11-16, at the Village Square of Dwaling 17234: \"again, house 1n sealed with walls, though its a model\"): the Bakery 17239 north of the square is drawn as a Shire hobbit house model (the grey thatched round house, the Smial's own pick) but had no house_model of its own, so the side bake laid a ring of kit walls round the model; given the model as its hand house_model (Hobbit_Small_Hole_A, the look now drawn) it counts as a building model (Settlements.building_model(), EdgeTable.building_models(), bake/side_small.py model_rooms()): no wall or course of its own, its ways the model's doors. Undo: drop this line (tools/place_by_hand.py, hand_20261116_dwaling)"
 		},
 		"mume:11975354": {
@@ -4531,7 +4537,7 @@
 			"local": {"at": [357.0, -32.0, 0.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -21.0, 0.0]}
 		},
 		"mume:14384241": {
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
 			"note": "MAPEDIT.807 (the user: \"make this and all rooms W N E and instance\"; the shots after m1115au: \"a plain green block east of the east room\"): the Waterside Inn (17236, with the Inn's Rooms 17237) is a hobbit house under turf with no model; the Shire's thatched hobbit house stands for the village's only inn. Undo: drop this line (tools/place_by_hand.py, hand_20261116_fix)"
 		},
 		"mume:14384783": {
@@ -13229,7 +13235,7 @@
 			"family": "house",
 			"front": "mume:2325856 north",
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
+			"model": "res://data/house_kit/hobbit/burrow-red.json",
 			"name": "A Comfortable Smial",
 			"number": 1836,
 			"origin": "hand",
@@ -13462,7 +13468,7 @@
 			"display": "instance",
 			"evidence": "MAPEDIT.90 B (the user, of Scary's party field 2545: \"totally broken\"; \"why is there a wall?\"): A Hobbit Hole (2546), north of the Well-tended Field (2545), whose words have \"low hedges which surround some private gardens. Small lanes lead straight through these gardens to bright round doors set in the hillside\"; the hole itself \"extremely comfortable-looking\", its owner \"much wealthier than his neighbours in Scary\": an instance whose way in is the Shire's flowery turf hill with a round door (hobbit_mossy_hole), in its own cell, not a walled stone box (the user, 2026-10-23) (tools/place_by_hand.py, mapedit90)",
 			"front": "mume:6305497 north",
-			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"model": "res://data/house_kit/hobbit/burrow-red.json",
 			"origin": "hand",
 			"portals": {"mume:6305497 north": {"at": [179.0, -69.0], "size": [1.0, 1.0]}}
 		},
@@ -13470,7 +13476,7 @@
 			"display": "instance",
 			"evidence": "TODO FIX.89 (rock caps over places that are no caves; the night run's places2 worker, 2026-10-15): A Hobbit Hole (2625), east of Scary's Well-tended Field (2545) through its door, in the Shire, was a rock cap because its room reads as underground; a hobbit-hole model stands over it instead, its front (the round door) towards 2545, as a miniature's model does (LocalSpaceRoot.build_shell()), off while the body is inside. The user, 2026-10-15: \"Hobbit hole is very special, I think. Make it a hobbit model.\" The room's words: \"You have entered an extremely comfortable-looking hobbit hole. The long hallway leads off into the back\". The model is the Shire's grassy dome with a round door (data/props/hobbit_holes.json, hobbit_dome_hole). Undo: drop this entry. MAPEDIT.90 B (the user, 2026-10-23, of 2625: \"The room to the east may be an instance, if we have to use the house. The house looks ugly and smothered out till unusable. The wall in front of the house and then the house is broken\"): an instance, its way in the same hobbit-hole model standing on the land in its own cell east of 2545 (\"bright round doors set in the hillside\"), not a miniature's walls with the model on a plate.",
 			"front": "mume:6305497 east",
-			"model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
+			"model": "res://data/house_kit/hobbit/burrow-blue.json",
 			"origin": "hand",
 			"portals": {"mume:6305497 east": {"at": [180.0, -70.0], "size": [1.0, 1.0]}}
 		},
@@ -14108,7 +14114,7 @@
 			"display": "instance",
 			"evidence": "MAPEDIT.849 (the user, 2026-11-16, at Abandoned Hobbit Hole 2777: \"This house should not have walls, its a model\"): the Abandoned Hobbit Hole 2777 (\"built by hobbits\", empty and cobweb-covered), entered east from Bridgefields 2775 in the Shire, is drawn as a hobbit-hole model (the modest turf hill with a round door, Hobbit_Small_Hole_A.glb, as the Small Hobbit Holes of MAPEDIT.323), not the rules' walled house; it stands inside 2775 against its east side (the cell east of it, 186,-71, is Bridgefields 108352). Undo: drop this line (spec hand-20261116-abandoned-hobbit-hole) (the user, 2026-11-16 (MAPEDIT.849; batch mapedit-1116)) (tools/place_by_hand.py, hand-20261116-abandoned-hobbit-hole)",
 			"front": "mume:15192847 east",
-			"model": "res://assets/props/meshy-houses/Hobbit_Overgrown.glb",
+			"model": "res://data/house_kit/hobbit/burrow.json",
 			"origin": "hand",
 			"portals": {"mume:15192847 east": {"at": [185.2, -71.0], "size": [0.6, 0.6]}}
 		},
@@ -14539,6 +14545,7 @@
 			"evidence": "Bag End, its Entrance Garden and the gardens either side, behind the door north of the Road around the Hill: its own instance by hand, as the user asked (2026-09-26): \"Start with probably making 2447 and the whole area behind it its own instance. I.e. fron the exit north in the room 2450\"",
 			"front": "mume:5851365 north",
 			"icon": "hut",
+			"model": "res://data/house_kit/hobbit/bag-end.json",
 			"name": "Bag End"
 		},
 		"space:bagshot-row": {
@@ -18115,7 +18122,7 @@
 			"family": "house",
 			"front": "mume:16689405 north",
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"model": "res://data/house_kit/hobbit/burrow-red.json",
 			"name": "In a Small Hobbit Hole",
 			"number": 1835,
 			"origin": "hand",
@@ -18179,7 +18186,7 @@
 		"space:inside-a-dim-hobbit-hole": {
 			"display": "instance",
 			"evidence": "MAPEDIT.960 (the user, 2026-11-17, at Inside a Dim Hobbit Hole 103074: \"make this 3 rooms an instance, this, n, d\"): the rules' three rooms (103074, A Simple Bedroom 103075 north, A Secret Shelter 103076 down from it) drawn as an instance, not a miniature; its way in from An Ant-hill 114594 north as before, and the Shire hobbit-hole model of TODO FIX.89 (the user, 2026-10-15: \"Hobbit hole is very special, I think. Make it a hobbit model.\") kept. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.956, 960, 962, 963; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misc-hills)",
-			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"model": "res://data/house_kit/hobbit/burrow-green.json",
 			"origin": "hand"
 		},
 		"space:inside-a-dobac-hold": {
@@ -21455,7 +21462,7 @@
 			"family": "house",
 			"front": "mume:8135276 north",
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"model": "res://data/house_kit/hobbit/stone-cottage.json",
 			"name": "Tembur's Quality Pet Store",
 			"number": 1834,
 			"origin": "hand",

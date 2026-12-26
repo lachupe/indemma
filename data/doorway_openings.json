@@ -55,6 +55,10 @@
    "shape": "arch",
    "width": 0.82
   },
+  "house_parts/hobbit/burrow-green-leaf": {"depth": 0.3, "height": 1.95, "shape": "arch", "width": 2.0},
+  "house_parts/hobbit/burrow-blue-leaf": {"depth": 0.3, "height": 1.95, "shape": "arch", "width": 2.0},
+  "house_parts/hobbit/burrow-red-leaf": {"depth": 0.3, "height": 1.95, "shape": "arch", "width": 2.0},
+  "house_parts/hobbit/bag-end-leaf": {"depth": 0.3, "height": 1.95, "shape": "arch", "width": 2.0},
   "house_parts/hobbit/burrow-leaf": {
    "depth": 0.3,
    "height": 1.95,

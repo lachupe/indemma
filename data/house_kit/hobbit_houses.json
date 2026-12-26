@@ -152,6 +152,62 @@
       },
       "steps": 1,
       "chimneys": [[2.0, -4.6, 6.0]]
+    },
+    "burrow-green": {
+      "look": "stone",
+      "paint": [0.06, 0.28, 0.1],
+      "bank": {
+        "half": 4.6,
+        "bend": 2.6,
+        "top": 3.05,
+        "foot": 0.75,
+        "front": [["window-round", -3.1, 0.85], ["door-round", -0.6, 0.14], ["window-round", 1.9, 0.85], ["window-small", 3.6, 1.05]],
+        "mound": [13.5, 7.7, 4.7]
+      },
+      "steps": 1,
+      "chimneys": [[-2.2, -4.2, 5.8]]
+    },
+    "burrow-blue": {
+      "look": "stone",
+      "paint": [0.08, 0.18, 0.34],
+      "bank": {
+        "half": 4.3,
+        "bend": 2.5,
+        "top": 2.95,
+        "foot": 0.75,
+        "front": [["window-round", -2.55, 0.85], ["door-round", 0.0, 0.14], ["window-round", 2.55, 0.85]],
+        "mound": [13.2, 7.4, 4.5]
+      },
+      "steps": 1,
+      "chimneys": [[0.0, -5.0, 5.6]]
+    },
+    "burrow-red": {
+      "look": "stone",
+      "paint": [0.38, 0.1, 0.08],
+      "bank": {
+        "half": 4.5,
+        "bend": 2.6,
+        "top": 3.0,
+        "foot": 0.75,
+        "front": [["window-small", -3.5, 1.05], ["window-round", -1.9, 0.85], ["door-round", 0.6, 0.14], ["window-round", 3.1, 0.85]],
+        "mound": [13.4, 7.6, 4.65]
+      },
+      "steps": 1,
+      "chimneys": [[2.6, -4.4, 6.1]]
+    },
+    "bag-end": {
+      "look": "stone",
+      "paint": [0.06, 0.28, 0.1],
+      "bank": {
+        "half": 5.4,
+        "bend": 2.6,
+        "top": 3.2,
+        "foot": 0.8,
+        "front": [["window-round", -4.3, 0.9], ["window-round", -2.3, 0.9], ["door-round", 0.0, 0.14], ["window-round", 2.3, 0.9], ["window-round", 4.3, 0.9]],
+        "mound": [14.2, 7.8, 5.1]
+      },
+      "steps": 1,
+      "chimneys": [[-2.6, -4.6, 6.3], [2.8, -5.0, 6.5]]
     }
   }
 }

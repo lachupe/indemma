@@ -14,7 +14,16 @@ OUT = ROOT / "data" / "house_kit" / "hobbit"
 OUTER = ROOT / "data" / "house_kit" / "outer" / "hobbit.json"
 ROWS = Path(__file__).resolve().with_name("hobbit_rows.json")
 PART = "hobbit/"
-SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0)}
+SPANS = {
+    "great-house": (16.0, 32.0),
+    "stone-hall": (16.0, 8.0),
+    "stone-cottage": (12.0, 9.0),
+    "burrow": (16.0, 28.0),
+    "burrow-green": (16.0, 28.0),
+    "burrow-blue": (16.0, 28.0),
+    "burrow-red": (16.0, 28.0),
+    "bag-end": (16.0, 30.0),
+}
 PANE_BACK = 0.21
 SURFACES = (("body", "wall"), ("trim", "frame"), ("accent", "timber")), (("body", "roof"), ("trim", "comb"), ("accent", ""))
 
