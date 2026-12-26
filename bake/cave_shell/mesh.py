@@ -127,7 +127,7 @@ def vaulted(f, px, py, ce):
 def lofted(f, px, py, ce):
     for (x0, y0, x1, y1), least in getattr(f, "lofts", []):
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
-        ce = np.maximum(ce, np.minimum(least + LINTEL_LAP, headroom(f, px, py)) - past * LOFT_SLOPE)
+        ce = np.maximum(ce, np.minimum(least + LINTEL_LAP, roof_limit(f, px, py)) - past * LOFT_SLOPE)
     return ce
 
 
@@ -162,7 +162,7 @@ def blended(f, px, py):
         return np.stack([fields.running(w * floors) / total, fields.running(w * ceilings) / total])
 
     fl, ce = fields.in_blocks(read, px, py)
-    return fl, np.minimum(ce, headroom(f, px, py))
+    return fl, np.minimum(ce, roof_limit(f, px, py))
 
 
 PARTED = 1.0
@@ -185,7 +185,7 @@ def own_cell(f, x, y):
     return np.argmin(np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy), axis=0)
 
 
-def headroom(f, px, py):
+def roof_limit(f, px, py):
     top = np.full(np.shape(px), np.inf)
     for o in f.place.rooms.values():
         if o.storey > f.storey and not o.shell and o not in f.place.voids:
@@ -507,7 +507,7 @@ def roof_field(f, X, Y, F, base, seed):
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
-    return lofted(f, X, Y, np.minimum(roof, headroom(f, X, Y)))
+    return lofted(f, X, Y, np.minimum(roof, roof_limit(f, X, Y)))
 
 
 def tunnel_section(f, X, Y, F):

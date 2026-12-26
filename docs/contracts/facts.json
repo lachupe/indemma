@@ -2300,7 +2300,7 @@
    "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
    "readers": [
     "bake/cave_shell/mesh.py:under_built",
-    "bake/cave_shell/mesh.py:headroom",
+    "bake/cave_shell/mesh.py:roof_limit",
     "bake/cave_shell/mesh.py:own_height"
    ],
    "mirrors": [],
