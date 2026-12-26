@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "doors_smoke"
 deep_check: "model_door_passage_smoke"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1782-nobake-1226@9bbcf3eaf7606ebb404440f0dc753fda3ff3ef95"
 worktree: "mume3d-bf-1776"
-stage_note: "No bake; to Orga Small for today's release, after nb1226. Reviewed as 41b4364d6c, same game files"
+stage_note: "package nr1614"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/1782-nobake-1226@9bbcf3eaf7606ebb404440f0dc753fda3ff3ef95", "started": "2026-12-26T14:16:29Z"}
 ---
 

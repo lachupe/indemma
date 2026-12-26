@@ -14,10 +14,10 @@ deep_check: "rented.sh gate"
 requests: ["FEAT.796"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "7e10fc3343ff", "verdict": "land", "check": ["startup_monitor_smoke", "startup_in_game_smoke", "loading_panel_let_in_hidden_smoke", "scripts_compile_smoke"], "source": "storage/small-fixes-1225/review-loading-cleanup.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/loading-details-1226@7e10fc3343ffd64091cfabbec3e82de5aba12e3f"
 worktree: "mume3d-loading-cleanup"
-stage_note: "reviewed LAND, 4/4 smokes + gate green on vast-9950x, sent to coordinator"
+stage_note: "package nr1614"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-cleanup", "branch": "fix/loading-details-1226@7e10fc3343ffd64091cfabbec3e82de5aba12e3f", "started": "2026-12-26T11:39:09Z"}
 ---
 
