@@ -36989,6 +36989,23 @@
 			"notes": [
 				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/bree_details.py."
 			]
+		},
+		{
+			"id": "fornost-landmarks-1226",
+			"name": "Fornost landmark structures and pavement crests (F1-F5)",
+			"author": "modelled by the project with tools/house_lab/fornost_landmarks.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fornost_landmarks",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/fornost_landmarks.py for Fornost F1-F5 landmarks (3895, 3916, 3894, 3914, 17857, 17859, 104201-108503, 102579, 102588)."
+			]
 		}
 	],
 	"_staged": {

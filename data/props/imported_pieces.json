@@ -16106,6 +16106,193 @@
 			"kit": "bree-details-1226",
 			"item": 11,
 			"what": "wide three-post oak hitching rail with dug post-holes, rope tethers, and hoofprints for Western Square (117728)"
+		},
+		"fornost_library_portico_steps": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/library-portico-steps.glb",
+			"width": 5.4,
+			"depth": 1.4,
+			"height": 0.2,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 1,
+			"what": "wide two-riser dressed-stone entry steps outside the Great Library on Guild Street (3895)"
+		},
+		"fornost_library_portico_column": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/fornost_landmarks/library-portico-column.glb",
+			"width": 0.84,
+			"depth": 0.84,
+			"height": 4.15,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 2,
+			"what": "massive Dunedain stone portico column flanking the Great Library entrance on Guild Street (3895)"
+		},
+		"fornost_writing_room_bookcase": {
+			"stand_in": "shelf",
+			"path": "res://assets/house_parts/fornost_landmarks/writing-room-bookcase.glb",
+			"width": 2.2,
+			"depth": 0.48,
+			"height": 2.55,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 3,
+			"what": "tall oak bookcase packed with leather volumes against the south wall of The Writing Room (3916)"
+		},
+		"fornost_arnor_square_pedestal": {
+			"stand_in": "statue",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-square-pedestal.glb",
+			"width": 2.4,
+			"depth": 1.5,
+			"height": 1.65,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 4,
+			"what": "massive rectangular pale stone pedestal bearing a bronze plaque in Arnor Square (3894)"
+		},
+		"fornost_ulmo_floor_mosaic": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/ulmo-floor-mosaic.glb",
+			"width": 3.8,
+			"depth": 3.8,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 5,
+			"what": "flat inlaid stone floor mosaic of Ulmo with waves and golden trident in Entrance to the Thermal Baths (3914)"
+		},
+		"fornost_gatehouse_oil_winch": {
+			"stand_in": "table",
+			"path": "res://assets/house_parts/fornost_landmarks/gatehouse-oil-winch.glb",
+			"width": 2.3,
+			"depth": 1.2,
+			"height": 2.05,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 6,
+			"what": "timber trunnion winch rig holding a tilting iron oil cauldron in Above the Gate of Fornost (17857)"
+		},
+		"fornost_gatehouse_murder_grate": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/gatehouse-murder-grate.glb",
+			"width": 2.4,
+			"depth": 1.0,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 7,
+			"what": "flat recessed iron murder-hole grate strip in the floor of Above the Gate of Fornost (17857)"
+		},
+		"fornost_sanctuary_chandelier": {
+			"stand_in": "lamp",
+			"path": "res://assets/house_parts/fornost_landmarks/sanctuary-chandelier.glb",
+			"width": 1.53,
+			"depth": 1.53,
+			"height": 1.15,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 8,
+			"what": "sparkling tiered crystal and gilded-ring chandelier with scented candles for A Dimly-lit Sanctuary (17859)"
+		},
+		"fornost_arnor_crest_eketta": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-eketta.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 9,
+			"what": "inlaid coloured-stone coat-of-arms of House Eketta in the white pavement of Arnor Lane (104201)"
+		},
+		"fornost_arnor_crest_noirins": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-noirins.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 10,
+			"what": "inlaid coloured-stone coat-of-arms of House Noirins in the pavement of Arnor Lane (104206)"
+		},
+		"fornost_arnor_crest_tarma": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-tarma.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 11,
+			"what": "inlaid coloured-stone coat-of-arms of House Tarma in the pavement of The End of Arnor Lane (104207)"
+		},
+		"fornost_arnor_crest_orros": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-orros.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 12,
+			"what": "inlaid coloured-stone coat-of-arms of House Orros in the white pavement of Arnor Lane (104228)"
+		},
+		"fornost_arnor_crest_hyarrs": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-hyarrs.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 13,
+			"what": "inlaid coloured-stone coat-of-arms of House Hyarrs in the white pavement of A Bend in Arnor Lane (108501)"
+		},
+		"fornost_arnor_crest_emeries": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-emeries.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 14,
+			"what": "inlaid coloured-stone coat-of-arms of House Emeries in the roadway of Arnor Lane (108502)"
+		},
+		"fornost_arnor_crest_foros": {
+			"stand_in": "rug",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-foros.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.03,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 15,
+			"what": "shattered inlaid coloured-stone coat-of-arms of House Foros in front of the broken theatre on Arnor Lane (108503)"
+		},
+		"fornost_arcade_materials_stack": {
+			"stand_in": "crate",
+			"path": "res://assets/house_parts/fornost_landmarks/arcade-materials-stack.glb",
+			"width": 1.6,
+			"depth": 1.07,
+			"height": 1.15,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 16,
+			"what": "stacked pale dressed stone blocks, timber beams, and mortar cask for Arcade of Shops (102579)"
+		},
+		"fornost_palace_marble_scaffold": {
+			"stand_in": "crate",
+			"path": "res://assets/house_parts/fornost_landmarks/palace-marble-scaffold.glb",
+			"width": 1.5,
+			"depth": 1.04,
+			"height": 2.45,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 17,
+			"what": "unfinished white marble ashlar blocks and timber builders scaffold for Marble Palace (102588)"
 		}
 	}
 }
