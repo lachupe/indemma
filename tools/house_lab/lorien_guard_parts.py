@@ -68,6 +68,8 @@ def slit(name: str) -> R.Part:
         made.box((x - 0.06, SLIT_LOW - 0.08, BACK - 0.03), (x + 0.06, SLIT_HIGH + 0.08, FACE + 0.03), L.silver(made.rng), R.OUTER, 1.2, 0.01)
     for y in (SLIT_LOW - 0.05, SLIT_HIGH + 0.05):
         made.box((-SLIT_HALF - 0.12, y - 0.05, BACK - 0.04), (SLIT_HALF + 0.12, y + 0.05, FACE + 0.04), L.silver(made.rng), R.OUTER, 1.5, 0.01)
+    for x0, x1 in ((-half, -SLIT_HALF), (SLIT_HALF, half)):
+        made.box((x0, 0.26, BACK + 0.06), (x1, HIGH - 0.26, FACE - 0.06), L.pale(made.rng, 0.7, 0.02), R.BASE, made.rng.uniform(0.0, 8.0), 0.0)
     return made
 
 

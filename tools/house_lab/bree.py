@@ -356,7 +356,7 @@ def _shaded_stone() -> plan.Fixture:
     openings = (
         _w("shaded-g", "east", 8, "door", source="way:mason-road"),
         *(Opening("shaded-g", side, q(at), "window", q(4), f"window:shaded-{side}-{at}", opening=high_window)
-          for side in ("east", "west") for at in (3, 13)),
+          for side in ("east", "west") for at in ("3.3", "12.7")),
     )
     return _fix(
         "shaded-stone",

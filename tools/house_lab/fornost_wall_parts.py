@@ -16,7 +16,7 @@ CORE = DEEP - 0.09
 PLINTH, STRING_LOW, STRING_HIGH = 0.52, 3.3, 3.48
 ROWS = ((0.52, 0.99), (0.99, 1.45), (1.45, 1.92), (1.92, 2.38), (2.38, 2.85), (2.85, 3.3), (3.48, 3.82), (3.82, HIGH))
 BLOCK = 0.98
-PROUD, PLINTH_PROUD, STRING_PROUD = 0.05, 0.085, 0.09
+STONE_PROUD, PLINTH_PROUD, STRING_PROUD = 0.05, 0.085, 0.09
 BEVEL = 0.011
 WINDOW = (-0.45, 0.45, 2.38, 3.3)
 GATE_LONG, GATE_HIGH, GATE_DEEP = 2.2, HIGH, 0.7
@@ -78,7 +78,7 @@ def ashlar(made, put, low, high, hole=None, mended=(), filled=(), gone=(), rows=
                 continue
             fresh = (i, k) in mended
             for x0, x1, v0, v1 in O.cut_round((a, b, y0, y1), hole):
-                lay(made, put, x0, x1, v0, v1, PROUD + (0.012 if fresh else made.rng.uniform(-0.007, 0.004)), new(made.rng) if fresh else None)
+                lay(made, put, x0, x1, v0, v1, STONE_PROUD + (0.012 if fresh else made.rng.uniform(-0.007, 0.004)), new(made.rng) if fresh else None)
 
 
 def rubble(made, put, a, b, y0, y1, light, near, far):
@@ -126,7 +126,7 @@ def window(name):
     for low, high in (((-HALF, 0.0), (x0, HIGH)), ((x1, 0.0), (HALF, HIGH)), ((x0, 0.0), (x1, y0)), ((x0, y1), (x1, HIGH))):
         O.flat_box(made, (*low, -CORE), (*high, 0.0), skip=("under", "west", "east") if low[0] == x0 else ("under",))
     dressed(made, HALF, hole=(x0 - 0.2, x1 + 0.2, y0 - 0.16, y1), mended={(1, 3)})
-    out = -CORE - PROUD - 0.02
+    out = -CORE - STONE_PROUD - 0.02
     tone = old(made.rng)
     made.box((x0 - 0.2, y0 - 0.155, out - 0.03), (x1 + 0.2, y0 + 0.008, -CORE + 0.05), tone, R.BASE, seed_of(made), 0.02, 0.1)
     for way in (-1, 1):
@@ -158,7 +158,7 @@ def broken(name):
         stood.append((high, runs))
         for a, b in runs:
             O.flat_box(made, (a, low, -CORE), (b, high, 0.0), skip=("under",))
-            wide, proud = (1.3, PLINTH_PROUD) if i == 0 else (1.9, STRING_PROUD) if low == STRING_LOW else (BLOCK, PROUD)
+            wide, proud = (1.3, PLINTH_PROUD) if i == 0 else (1.9, STRING_PROUD) if low == STRING_LOW else (BLOCK, STONE_PROUD)
             for x0, x1 in pairwise(R.seams(made.rng, a, b, i, wide, 0.07)):
                 lay(made, put, x0, x1, low, high, proud, bevel=0.03, rough=0.01)
     for _ in range(10):

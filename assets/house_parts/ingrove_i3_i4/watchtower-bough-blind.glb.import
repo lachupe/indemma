@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b650dxvtuydnj"
-path="res://.godot/imported/watchtower-leaf-blind.glb-64878a81c30c3801060bc51e2fcf3398.scn"
+path="res://.godot/imported/watchtower-bough-blind.glb-5dcde7e5aa58d7dd10fee0d2790d1c3a.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/ingrove_i3_i4/watchtower-leaf-blind.glb"
-dest_files=["res://.godot/imported/watchtower-leaf-blind.glb-64878a81c30c3801060bc51e2fcf3398.scn"]
+source_file="res://assets/house_parts/ingrove_i3_i4/watchtower-bough-blind.glb"
+dest_files=["res://.godot/imported/watchtower-bough-blind.glb-5dcde7e5aa58d7dd10fee0d2790d1c3a.scn"]
 
 [params]
 

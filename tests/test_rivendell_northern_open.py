@@ -12,6 +12,7 @@ from unittest.mock import patch
 import numpy as np
 
 from bake.layout_py import overlay_check
+from bake.shared import way_shape
 from tools.house_lab import part_mesh, rivendell_landmarks, rivendell_northern_open
 from tools.meshy_kit import bridge_walk
 
@@ -181,10 +182,7 @@ class RivendellNorthernOpenTest(unittest.TestCase):
         bridge_walk = imported["br1219_elven_ornate"]["walk"]
         level_min, level_max = float(bridge_walk["level"][0]), float(bridge_walk["level"][1])
         walk_half = 0.5 * float(bridge_walk["width"])
-        way_shapes = json.loads((ROOT / "data/props/way_shapes.json").read_text(encoding="utf-8"))
-        deck_width = float(way_shapes["deck_width"]) if "deck_width" in way_shapes else float(
-            next(v["deck_width"] for v in way_shapes.values() if isinstance(v, dict) and "deck_width" in v)
-        )
+        deck_width = way_shape.number("deck_width")
         for room_key, dims, count, required in specs:
             entry = readings[room_key]
             self.assertEqual(overlay_check.patch_error(entry), "", room_key)
