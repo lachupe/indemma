@@ -16044,8 +16044,8 @@
 		"bree_pond_pier": {
 			"stand_in": "block",
 			"path": "res://assets/house_parts/bree_details/pond-pier.glb",
-			"width": 5.3487,
-			"depth": 1.5743,
+			"width": 5.3185,
+			"depth": 1.5716,
 			"height": 1.08,
 			"centre": false,
 			"kit": "bree-details-1226",
@@ -16077,8 +16077,8 @@
 		"bree_road_oak_tree": {
 			"stand_in": "broadleaf",
 			"path": "res://assets/house_parts/bree_details/road-oak-tree.glb",
-			"width": 3.3631,
-			"depth": 3.031,
+			"width": 2.3661,
+			"depth": 2.2124,
 			"height": 6.2,
 			"centre": false,
 			"kit": "bree-details-1226",

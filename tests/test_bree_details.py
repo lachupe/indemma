@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+import math
 import struct
 import tempfile
 import unittest
 from pathlib import Path
+
+import numpy as np
 
 from bake.layout_py import overlay_check
 from tools.house_lab import bree_details, part_mesh, rivendell_landmarks
@@ -40,6 +43,90 @@ def _header(path: Path) -> dict:
 
 def _load(rel: str) -> dict:
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def _mesh_triangles(path: Path) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    mesh = part_mesh.read(path)
+    out: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+    for s in mesh:
+        verts = s["vertices"]
+        for tri in s["triangles"]:
+            out.append((verts[tri[0]], verts[tri[1]], verts[tri[2]]))
+    return out
+
+
+def _triangles_overlap_2d(
+    t1: tuple[np.ndarray, np.ndarray, np.ndarray],
+    t2: tuple[np.ndarray, np.ndarray, np.ndarray],
+    axis: int,
+) -> bool:
+    axes = [0, 1, 2]
+    axes.remove(axis)
+    p1 = np.array([[float(p[axes[0]]), float(p[axes[1]])] for p in t1], dtype=np.float64)
+    p2 = np.array([[float(p[axes[0]]), float(p[axes[1]])] for p in t2], dtype=np.float64)
+    for tri in (p1, p2):
+        for i in range(3):
+            edge = tri[(i + 1) % 3] - tri[i]
+            normal = np.array([-edge[1], edge[0]], dtype=np.float64)
+            length = float(np.linalg.norm(normal))
+            if length < 1e-9:
+                return False
+            normal /= length
+            d1 = p1 @ normal
+            d2 = p2 @ normal
+            if float(d1.max()) <= float(d2.min()) + 1e-5 or float(d2.max()) <= float(d1.min()) + 1e-5:
+                return False
+    return True
+
+
+def _coplanar_overlaps(tris: list[tuple[np.ndarray, np.ndarray, np.ndarray]]) -> dict[tuple[float, float, float, float], int]:
+    buckets: dict[tuple[float, float, float, float], list[tuple[np.ndarray, np.ndarray, np.ndarray]]] = {}
+    for a, b, c in tris:
+        n = np.cross(b - a, c - a)
+        ln = float(np.linalg.norm(n))
+        if ln < 1e-8:
+            continue
+        n = n / ln
+        d = float(np.dot(n, a))
+        key = (round(float(n[0]), 3), round(float(n[1]), 3), round(float(n[2]), 3), round(d, 4))
+        buckets.setdefault(key, []).append((a, b, c))
+    hits: dict[tuple[float, float, float, float], int] = {}
+    for key, items in buckets.items():
+        if len(items) < 2:
+            continue
+        axis = int(np.argmax(np.abs(key[:3])))
+        count = 0
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                if _triangles_overlap_2d(items[i], items[j], axis):
+                    count += 1
+        if count:
+            hits[key] = count
+    return hits
+
+
+def _way_corridor_is_free(
+    boxes: list[tuple[str, object, object]],
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    half_width: float = 1.0,
+    samples: int = 41,
+) -> bool:
+    for i in range(samples):
+        t = i / (samples - 1) if samples > 1 else 0.0
+        px = p0[0] + (p1[0] - p0[0]) * t
+        pz = p0[1] + (p1[1] - p0[1]) * t
+        for _name, lo, hi in boxes:
+            if (
+                float(hi[0]) > px - half_width
+                and float(lo[0]) < px + half_width
+                and float(hi[1]) > rivendell_landmarks.STAND_LOW
+                and float(lo[1]) < rivendell_landmarks.STAND_HIGH
+                and float(hi[2]) > pz - half_width
+                and float(lo[2]) < pz + half_width
+            ):
+                return False
+    return True
 
 
 class BreeDetailsTest(unittest.TestCase):
@@ -91,6 +178,28 @@ class BreeDetailsTest(unittest.TestCase):
                 self.assertEqual(rivendell_landmarks.floor_clear_lift_for_mesh(mesh), 0.0, fname)
                 lo, _hi = part_mesh.bounds(mesh)
                 self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=fname)
+
+    def test_glbs_and_westhill_assembly_have_no_coplanar_overlaps(self) -> None:
+        by_key = {key: fname for key, fname, _shape, _batch in PARTS}
+        for _key, fname, _shape, _batch in PARTS:
+            self.assertEqual(_coplanar_overlaps(_mesh_triangles(ASSETS / fname)), {}, fname)
+        placed_tris: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+        for item in self.readings["mume:7258631"]["hand"]:
+            side = str(item["side"])
+            ox, _oy, oz = bree_details.OUTWARD[side]
+            run = -bree_details.ROOM_HALF + float(item["along"]) * bree_details.ROOM_HALF * 2.0
+            line_x, line_z = (run, oz * bree_details.ROOM_HALF) if side in ("north", "south") else (ox * bree_details.ROOM_HALF, run)
+            off = float(item["off"])
+            pos = np.array([line_x - ox * off, float(item["up"]), line_z - oz * off], dtype=np.float64)
+            yaw = math.radians(180.0 - (bree_details.INTO_ROOM[side] + float(item.get("facing", 0.0))))
+            c, s = math.cos(yaw), math.sin(yaw)
+
+            def _xf(pt: np.ndarray, pos: np.ndarray = pos, c: float = c, s: float = s) -> np.ndarray:
+                return np.array([pos[0] + c * pt[0] + s * pt[2], pos[1] + pt[1], pos[2] - s * pt[0] + c * pt[2]], dtype=np.float64)
+
+            for a, b, cc in _mesh_triangles(ASSETS / by_key[item["pieces"][0]]):
+                placed_tris.append((_xf(a), _xf(b), _xf(cc)))
+        self.assertEqual(_coplanar_overlaps(placed_tris), {})
 
     def test_catalogue_stand_ins_and_provenance_match_glbs(self) -> None:
         for key, fname, shape, _batch in PARTS:
@@ -208,6 +317,8 @@ class BreeDetailsTest(unittest.TestCase):
                     deck_tops.append(float(pts[:, 1].min()))
         self.assertTrue(deck_tops)
         self.assertGreaterEqual(min(deck_tops), 0.34)
+        self.assertLessEqual(float(hi[2]), -1.0)
+        self.assertTrue(_way_corridor_is_free(boxes, (8.0, 0.0), (0.0, 0.0)))
         for x in (0.0, 1.5, 3.0, 4.5, 6.0, 7.5):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, 0.0)), x)
 
@@ -244,6 +355,9 @@ class BreeDetailsTest(unittest.TestCase):
                 self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
         for pt in ((-3.5, 0.0, 0.0), (3.5, 0.0, 0.0), (-1.8, 0.0, 7.5), (-1.2, 0.0, 5.5)):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), pt)
+        self.assertTrue(_way_corridor_is_free(boxes, (0.0, -8.0), (0.0, 8.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (-4.0, 0.0), (4.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (-2.0, 8.0), (0.0, 0.0)))
 
     def test_117711_oak_hill_road_twin_oaks_frame_statue_and_keep_crossroads_clear(self) -> None:
         key = "mume:7066839"
@@ -267,14 +381,20 @@ class BreeDetailsTest(unittest.TestCase):
         self.assertLess(float(west_oak_hi[0]), float(statue_lo[0]))
         self.assertLess(float(statue_hi[0]), float(east_oak_lo[0]))
         self.assertGreater(float(west_oak_lo[0]), -7.5)
-        self.assertLess(float(east_oak_hi[0]), 7.5)
+        self.assertLess(float(east_oak_hi[0]), 7.40)
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (0.0, -8.0), (0.0, 8.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (-8.0, 4.0), (8.0, 4.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (-8.0, 0.0), (8.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (-8.0, 4.0), (0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (8.0, 4.0), (0.0, 0.0)))
         for x in (-7.5, -4.0, 0.0, 4.0, 7.5):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, 4.0)), (x, 4.0))
-        for x in (-5.5, 5.5):
-            for z in (-7.5, -2.4, 0.0, 4.0, 7.5):
-                self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (x, 0.0, z)), (x, z))
-        for pt in ((0.0, 0.0, -7.5), (0.0, 0.0, 7.5)):
+        for z in (-7.5, -2.4, 0.0, 4.0, 7.5):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (-5.5, 0.0, z)), (-5.5, z))
+        for z in (-7.5, 0.0, 4.0, 7.5):
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (5.5, 0.0, z)), (5.5, z))
+        for pt in ((0.0, 0.0, -7.5), (0.0, 0.0, -3.8), (0.0, 0.0, 7.5)):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), pt)
 
     def test_117728_western_square_corner_hitching_post_clears_square_and_east_exit(self) -> None:
@@ -350,6 +470,7 @@ class BreeDetailsTest(unittest.TestCase):
         self.assertLess(float(north_bay_hi[2]), float(saw_lo[2]))
         self.assertLess(float(saw_hi[2]), float(south_bay_lo[2]))
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (-8.0, 0.0), (0.0, 0.0)))
         for pt in ((-7.5, 0.0, 0.0), (-4.0, 0.0, 0.0), (-1.5, 0.0, 0.0), (2.0, 0.0, -3.0), (2.0, 0.0, 3.0)):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), pt)
 

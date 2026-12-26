@@ -206,8 +206,8 @@ def _build_westhill_arch_pier(sign_local_x: float) -> WatertightMesh:
     post_offsets = (-0.26, 0.26)
     for dx in post_offsets:
         px = cx + dx
-        mesh.add_box(px - 0.13, 0.54, -0.16, px + 0.13, 3.28, 0.16, OAK, OAK_WORN, OAK_DARK)
-        mesh.add_box(px - 0.145, 0.54, -0.175, px + 0.145, 0.66, 0.175, OAK_MOSS, OAK_DARK, OAK_DARK)
+        mesh.add_box(px - 0.13, 0.52, -0.16, px + 0.13, 3.28, 0.16, OAK, OAK_WORN, OAK_DARK)
+        mesh.add_box(px - 0.145, 0.56, -0.175, px + 0.145, 0.68, 0.175, OAK_MOSS, OAK_DARK, OAK_DARK)
         _add_strapped_band(mesh, px - 0.15, 0.72, -0.18, px + 0.15, 0.80, 0.18, (px - 0.07, px + 0.07))
         _add_strapped_band(mesh, px - 0.15, 2.98, -0.18, px + 0.15, 3.06, 0.18, (px - 0.07, px + 0.07))
     for ry in (1.25, 2.35, 3.20):
@@ -235,47 +235,48 @@ def build_westhill_arch_beam() -> WatertightMesh:
     mesh = WatertightMesh()
     for sign in (-1.0, 1.0):
         px = sign * 2.55
-        mesh.add_box(px - 0.45, 0.0, -0.45, px + 0.45, 0.24, 0.45, OAK_DARK, OAK_WORN, OAK_DARK)
-        mesh.add_box(px - 0.47, 0.18, -0.47, px + 0.47, 0.27, 0.47, IRON)
-        mesh.add_box(px - 0.24, 0.24, -0.32, px + 0.24, 0.72, 0.32, OAK, OAK_WORN, OAK_DARK)
+        mesh.add_box(px - 0.43, 0.0, -0.43, px + 0.43, 0.26, 0.43, OAK_DARK, OAK_WORN, OAK_DARK)
+        mesh.add_box(px - 0.455, 0.21, -0.455, px + 0.455, 0.29, 0.455, IRON)
+        mesh.add_box(px - 0.24, 0.22, -0.32, px + 0.24, 0.72, 0.32, OAK, OAK_WORN, OAK_DARK)
     n_seg = 12
     span_x = 2.18
     arch_rise = 0.72
-    rib_half = 0.13
-    pts: list[tuple[float, float]] = []
+    outer_pts: list[tuple[float, float]] = []
+    inner_pts: list[tuple[float, float]] = []
+    trim_outer: list[tuple[float, float]] = []
+    trim_inner: list[tuple[float, float]] = []
     for i in range(n_seg + 1):
         t = i / n_seg
         ang = math.pi * (1.0 - t)
-        x = span_x * math.cos(ang)
-        y = max(rib_half, arch_rise * math.sin(ang) + rib_half * 0.2)
-        pts.append((x, y))
-    for i in range(n_seg):
-        x0, y0 = pts[i]
-        x1, y1 = pts[i + 1]
-        _add_angled_beam_xy(mesh, x0, y0, x1, y1, rib_half, -0.28, 0.28, OAK, OAK_DARK)
-        _add_angled_beam_xy(mesh, x0, y0 + 0.05, x1, y1 + 0.05, 0.055, -0.33, 0.33, OAK_WORN, OAK_DARK)
+        ca, sa = math.cos(ang), math.sin(ang)
+        outer_pts.append((span_x * ca, arch_rise * sa + 0.24))
+        inner_pts.append(((span_x - 0.24) * ca, max(0.0, (arch_rise - 0.22) * sa)))
+        trim_outer.append(((span_x + 0.05) * ca, (arch_rise + 0.19) * sa + 0.26))
+        trim_inner.append(((span_x - 0.06) * ca, (arch_rise + 0.05) * sa + 0.18))
+    mesh.add_extruded_xy(outer_pts + list(reversed(inner_pts)), -0.28, 0.28, OAK, OAK_DARK)
+    mesh.add_extruded_xy(trim_outer + list(reversed(trim_inner)), -0.32, 0.32, OAK_WORN, OAK_DARK)
     mesh.add_box(-3.16, 0.68, -0.34, 3.16, 1.02, 0.34, OAK_DARK, OAK_WORN, OAK_DARK)
     mesh.add_box(-3.26, 0.94, -0.42, 3.26, 1.12, 0.42, OAK_WORN, OAK_WORN, OAK_DARK)
     mesh.add_box(-0.16, 1.00, -0.22, 0.16, 1.56, 0.22, OAK, OAK_WORN, OAK_DARK)
     for sign in (-1.0, 1.0):
-        _add_angled_beam_xy(mesh, 0.0, 1.46, sign * 1.38, 1.04, 0.085, -0.17, 0.17, OAK, OAK_DARK)
-        _add_angled_beam_xy(mesh, sign * 1.05, 1.04, sign * 2.15, 1.32, 0.075, -0.16, 0.16, OAK_WORN, OAK_DARK)
+        _add_angled_beam_xy(mesh, sign * 0.08, 1.46, sign * 1.38, 1.04, 0.085, -0.17, 0.17, OAK, OAK_DARK)
+        _add_angled_beam_xy(mesh, sign * 1.05, 1.04, sign * 2.15, 1.32, 0.075, -0.15, 0.15, OAK_WORN, OAK_DARK)
         mesh.add_box(sign * 1.48 - 0.12, 0.96, -0.20, sign * 1.48 + 0.12, 1.34, 0.20, OAK_DARK)
         mesh.add_box(sign * 2.86 - 0.12, 0.66, -0.38, sign * 2.86 + 0.12, 1.08, 0.38, IRON)
     for sign in (-1.0, 1.0):
         _add_angled_beam_xy(mesh, sign * 2.08, 0.08, sign * 2.16, 0.68, 0.10, -0.26, 0.26, OAK_DARK)
     gable_zy = [
-        (-0.72, 1.28),
-        (0.72, 1.28),
-        (0.72, 1.39),
-        (0.0, 1.80),
-        (-0.72, 1.39),
+        (-0.70, 1.28),
+        (0.70, 1.28),
+        (0.70, 1.39),
+        (0.0, 1.78),
+        (-0.70, 1.39),
     ]
-    mesh.add_extruded_zy(gable_zy, -3.38, 3.38, SHINGLE, OAK_DARK)
-    mesh.add_box(-3.36, 1.69, -0.12, 3.36, 1.80, 0.12, OAK_DARK, OAK_WORN, SHINGLE)
+    mesh.add_extruded_zy(gable_zy, -3.35, 3.35, SHINGLE, OAK_DARK)
+    mesh.add_box(-3.34, 1.71, -0.12, 3.34, 1.80, 0.12, OAK_DARK, OAK_WORN, SHINGLE)
     for bx in (-3.38, 3.28):
-        mesh.add_extruded_zy([(-0.72, 1.24), (0.0, 1.72), (0.72, 1.24), (0.72, 1.37), (0.0, 1.80), (-0.72, 1.37)], bx, bx + 0.10, OAK_WORN, OAK_DARK)
-    mesh.add_box(-1.60, 0.72, -0.36, 1.60, 0.98, 0.36, OAK_WORN, OAK_DARK, OAK_DARK)
+        mesh.add_extruded_zy([(-0.72, 1.24), (0.0, 1.72), (0.72, 1.24), (0.72, 1.37), (0.0, 1.79), (-0.72, 1.37)], bx, bx + 0.10, OAK_WORN, OAK_DARK)
+    mesh.add_box(-1.58, 0.72, -0.36, 1.58, 0.98, 0.36, OAK_WORN, OAK_DARK, OAK_DARK)
     return mesh
 
 
@@ -342,7 +343,7 @@ def build_pond_pier() -> WatertightMesh:
         (-2.38, -0.64): 1.08,
         (-2.38, 0.64): 0.96,
         (-0.10, -0.64): 0.98,
-        (1.04, -0.64): 0.92,
+        (1.04, -0.64): 0.95,
     }
     for ix, px in enumerate(pile_xs):
         for iz, pz in enumerate(pile_zs):
@@ -355,7 +356,7 @@ def build_pond_pier() -> WatertightMesh:
                 mesh.add_box(px - w * 0.92, 0.22, pz - w * 0.92, px + w * 0.92, top, pz + w * 0.92, OAK_DARK if iz == 0 else OAK, OAK_WORN, OAK_MOSS)
             if top > 0.85:
                 mesh.add_box(px - 0.125, top - 0.18, pz - 0.125, px + 0.125, top - 0.12, pz + 0.125, ROPE)
-        mesh.add_box(px - 0.09, 0.20, -0.74, px + 0.09, 0.30, 0.74, OAK_DARK, OAK_MOSS, OAK_DARK)
+        mesh.add_box(px - 0.075, 0.20, -0.74, px + 0.075, 0.30, 0.74, OAK_DARK, OAK_MOSS, OAK_DARK)
     for sz in (-0.54, 0.54):
         mesh.add_box(-2.55, 0.28, sz - 0.07, 2.28, 0.37, sz + 0.07, OAK_DARK, OAK_WORN, OAK_MOSS)
     n_planks = 20
@@ -364,18 +365,18 @@ def build_pond_pier() -> WatertightMesh:
     for i in range(n_planks):
         px = x_start + (i + 0.5) * step
         length = 1.48 + ((i * 5) % 4 - 1.5) * 0.04
-        width = step - 0.028
-        y0 = 0.36 + (i % 3 - 1) * 0.008
-        y1 = y0 + 0.068 + (i % 2) * 0.008
-        yaw = ((i * 7) % 5 - 2) * 1.4
+        width = step - 0.044
+        y0 = 0.354 + (i % 5) * 0.003
+        y1 = 0.418 + ((i * 7) % 20) * 0.0014
+        yaw = ((i * 7) % 5 - 2) * 0.5
         cz = ((i * 3) % 3 - 1) * 0.025
         tone = OAK_WORN if i % 4 == 0 else (OAK_MOSS if i % 5 == 2 else OAK)
         _add_oriented_box(mesh, px, cz, y0, y1, width, length, yaw, tone, OAK_WORN if i % 3 == 0 else tone, OAK_DARK)
-    _add_oriented_box(mesh, -0.72, 0.12, 0.425, 0.46, 0.78, 0.24, 14.0, OAK_WORN, OAK_WORN, OAK_DARK)
+    _add_oriented_box(mesh, -0.72, 0.12, 0.448, 0.482, 0.78, 0.24, 14.0, OAK_WORN, OAK_WORN, OAK_DARK)
     _add_angled_beam_xy(mesh, 2.18, 0.39, 2.68, 0.05, 0.05, -0.66, 0.66, OAK_WORN, OAK_DARK)
     mesh.add_box(2.50, 0.0, -0.72, 2.70, 0.12, 0.72, OAK_MOSS, MUD, MUD)
-    mesh.add_box(-0.18, 0.84, -0.74, 1.12, 0.92, -0.58, OAK_WORN, OAK_WORN, OAK_DARK)
-    _add_angled_beam_xy(mesh, -2.38, 0.94, -0.10, 0.88, 0.042, -0.69, -0.60, OAK_DARK, OAK_MOSS)
+    mesh.add_box(-0.02, 0.82, -0.73, 1.08, 0.89, -0.59, OAK_WORN, OAK_WORN, OAK_DARK)
+    _add_angled_beam_xy(mesh, -2.38, 0.94, -0.10, 0.88, 0.042, -0.68, -0.60, OAK_DARK, OAK_MOSS)
     return mesh
 
 
@@ -503,14 +504,14 @@ def build_road_oak_tree() -> WatertightMesh:
         ]
         mesh.add_tube(pts, [rad, rad * 0.78, rad * 0.52], 7, lambda _s, _i: BARK)
     clusters = (
-        ((0.0, 4.45, 0.0), 1.38, 1.05, 1.36, LEAF_MID, 0.15, 0.05),
-        ((0.68, 3.95, 0.52), 1.08, 0.86, 1.04, LEAF_DARK, 0.42, -0.08),
-        ((-0.72, 4.02, 0.48), 1.04, 0.84, 1.02, LEAF_DARK, -0.35, 0.06),
-        ((-0.56, 4.08, -0.68), 1.08, 0.86, 1.04, LEAF_MID, 0.55, 0.07),
-        ((0.64, 3.98, -0.64), 1.06, 0.84, 1.04, LEAF_DARK, -0.52, -0.06),
-        ((0.36, 5.20, 0.30), 0.96, 0.84, 0.92, LEAF_LIGHT, 0.25, 0.08),
-        ((-0.38, 5.18, -0.28), 0.94, 0.82, 0.90, LEAF_LIGHT, -0.30, -0.07),
-        ((0.0, 5.56, 0.04), 0.78, 0.64, 0.76, LEAF_LIGHT, 0.62, 0.0),
+        ((0.0, 4.45, 0.0), 1.14, 1.05, 1.12, LEAF_MID, 0.15, 0.05),
+        ((0.46, 3.95, 0.38), 0.78, 0.86, 0.76, LEAF_DARK, 0.42, -0.08),
+        ((-0.48, 4.02, 0.34), 0.76, 0.84, 0.74, LEAF_DARK, -0.35, 0.06),
+        ((-0.40, 4.08, -0.46), 0.78, 0.86, 0.76, LEAF_MID, 0.55, 0.07),
+        ((0.44, 3.98, -0.44), 0.76, 0.84, 0.74, LEAF_DARK, -0.52, -0.06),
+        ((0.28, 5.20, 0.24), 0.76, 0.84, 0.74, LEAF_LIGHT, 0.25, 0.08),
+        ((-0.28, 5.18, -0.22), 0.74, 0.82, 0.72, LEAF_LIGHT, -0.30, -0.07),
+        ((0.0, 5.56, 0.04), 0.66, 0.64, 0.64, LEAF_LIGHT, 0.62, 0.0),
     )
     for centre, rx, ry, rz, col, yaw, pitch in clusters:
         mesh.add_octa_cluster(np.array(centre, dtype=np.float64), rx, ry, rz, col, yaw=yaw, pitch=pitch)
@@ -589,7 +590,7 @@ def build_hitching_post() -> WatertightMesh:
             for i in range(8)
         ]
         mesh.add_prism(mound_ring, 0.0, 0.12 if idx == 1 else 0.10, EARTH_DUG, GRAVEL, EARTH_DUG)
-        mesh.add_box(px - 0.10, 0.0, -0.10, px + 0.10, top_y - 0.06, 0.10, OAK, OAK_WORN, OAK_MOSS)
+        mesh.add_box(px - 0.10, 0.06, -0.10, px + 0.10, top_y - 0.06, 0.10, OAK, OAK_WORN, OAK_MOSS)
         mesh.add_box(px - 0.085, top_y - 0.06, -0.085, px + 0.085, top_y, 0.085, OAK_WORN, OAK_WORN, OAK_DARK)
         mesh.add_box(px - 0.11, top_y - 0.18, -0.11, px + 0.11, top_y - 0.11, 0.11, IRON)
         ring_pts = [
@@ -694,22 +695,21 @@ def build_training_wooden_horse() -> WatertightMesh:
 
 def build_climbing_wall() -> WatertightMesh:
     mesh = WatertightMesh()
-    mesh.add_box(-1.90, 0.0, -0.60, 1.90, 0.12, 0.48, OAK_DARK, EARTH_DUG, OAK_DARK)
-    mesh.add_box(-1.86, 0.0, 0.14, 1.86, 0.12, 0.62, EARTH_DUG, SAWDUST, EARTH_DUG)
+    mesh.add_box(-1.90, 0.0, -0.60, 1.90, 0.12, 0.17, OAK_DARK, EARTH_DUG, OAK_DARK)
+    mesh.add_box(-1.86, 0.0, 0.17, 1.86, 0.10, 0.62, EARTH_DUG, SAWDUST, EARTH_DUG)
     for px in (-1.74, -0.58, 0.58, 1.74):
-        mesh.add_box(px - 0.10, 0.08, -0.14, px + 0.10, 3.42, 0.04, OAK_DARK, OAK, OAK_DARK)
-        _add_angled_beam_xy(mesh, px, 0.08, px, 3.30, 0.06, -0.54, -0.12, OAK_DARK)
-        butt_zy = [(-0.58, 0.10), (-0.42, 0.10), (-0.06, 2.38), (-0.18, 2.38)]
+        mesh.add_box(px - 0.10, 0.06, -0.14, px + 0.10, 3.42, 0.04, OAK_DARK, OAK, OAK_DARK)
+        butt_zy = [(-0.58, 0.09), (-0.42, 0.09), (-0.06, 2.38), (-0.18, 2.38)]
         mesh.add_extruded_zy(butt_zy, px - 0.075, px + 0.075, OAK, OAK_DARK)
     for ly in (0.72, 1.65, 2.58, 3.30):
-        mesh.add_box(-1.84, ly - 0.07, -0.16, 1.84, ly + 0.07, 0.03, OAK_DARK)
+        mesh.add_box(-1.81, ly - 0.07, -0.16, 1.81, ly + 0.07, 0.03, OAK_DARK)
     n_boards = 12
     board_w = 3.70 / n_boards
     for i in range(n_boards):
         x0 = -1.85 + i * board_w + 0.008
         x1 = -1.85 + (i + 1) * board_w - 0.008
         tone = OAK if i % 3 == 0 else (OAK_WORN if i % 3 == 1 else WOOD_CARVE)
-        mesh.add_box(x0, 0.08, 0.02, x1, 3.38, 0.16, tone, OAK_WORN, OAK_DARK)
+        mesh.add_box(x0, 0.10, 0.02, x1, 3.38, 0.16, tone, OAK_WORN, OAK_DARK)
     mesh.add_box(-1.90, 3.34, -0.18, 1.90, 3.45, 0.24, OAK_DARK, OAK_WORN, OAK_DARK)
     spikes = (
         (-1.48, 0.56), (-0.82, 0.88), (-0.22, 0.58), (0.44, 0.84), (1.08, 0.54), (1.56, 0.92),
@@ -730,7 +730,7 @@ def build_animal_track_plaques() -> WatertightMesh:
         pw, ph = 0.63, 0.78
         y0, y1 = 0.0, 1.75
         cy = 0.88
-        mesh.add_box(cx - pw, y0, -0.06, cx + pw, y1, 0.08, PLAQUE_FACE, OAK_WORN, OAK_DARK)
+        mesh.add_box(cx - pw + 0.04, y0 + 0.04, -0.06, cx + pw - 0.04, y1 - 0.04, 0.08, PLAQUE_FACE, OAK_WORN, OAK_DARK)
         mesh.add_box(cx - pw, y1 - 0.11, -0.04, cx + pw, y1, 0.14, OAK_DARK)
         mesh.add_box(cx - pw, y0, -0.04, cx + pw, y0 + 0.11, 0.14, OAK_DARK)
         mesh.add_box(cx - pw, y0 + 0.11, -0.04, cx - pw + 0.11, y1 - 0.11, 0.14, OAK_DARK)
@@ -766,7 +766,7 @@ def build_water_saw_frame() -> WatertightMesh:
     mesh.add_box(1.18, 0.0, -1.42, 2.70, 0.12, 1.42, STONE_DARK, STONE_MOSS, STONE_DARK)
     mesh.add_box(1.18, 0.12, -1.42, 2.70, 0.42, -1.04, STONE, STONE_LIGHT, STONE_DARK)
     mesh.add_box(1.18, 0.12, 1.04, 2.70, 0.42, 1.42, STONE, STONE_LIGHT, STONE_DARK)
-    mesh.add_box(1.24, 0.12, -1.04, 2.64, 0.24, 1.04, WATER_MILL)
+    mesh.add_box(1.24, 0.12, -1.02, 2.64, 0.24, 1.02, WATER_MILL)
     wx, wy = 1.76, 1.20
     wheel_r = 0.88
     for rz in (-0.54, 0.54):
@@ -808,9 +808,9 @@ def build_water_saw_frame() -> WatertightMesh:
             mesh.add_box(gx - 0.13, 0.0, gz - 0.13, gx + 0.13, 3.38, gz + 0.13, OAK_DARK, OAK, OAK_DARK)
     mesh.add_box(-0.52, 3.24, -1.24, 1.12, 3.55, 1.24, OAK, OAK_WORN, OAK_DARK)
     for gz in (-1.04, 1.04):
-        _add_angled_beam_xy(mesh, -0.36, 2.38, 0.28, 3.28, 0.068, gz - 0.08, gz + 0.08, OAK_WORN)
-        _add_angled_beam_xy(mesh, 0.96, 2.38, 0.32, 3.28, 0.068, gz - 0.08, gz + 0.08, OAK_WORN)
-    _add_angled_beam_xy(mesh, wx, wy, 0.34, 2.48, 0.055, -1.16, -1.04, OAK_WORN)
+        _add_angled_beam_xy(mesh, -0.36, 2.38, 0.20, 3.28, 0.068, gz - 0.08, gz + 0.08, OAK_WORN)
+        _add_angled_beam_xy(mesh, 0.96, 2.38, 0.40, 3.28, 0.068, gz - 0.08, gz + 0.08, OAK_WORN)
+    _add_angled_beam_xy(mesh, wx, wy, 0.34, 2.48, 0.055, -1.15, -1.05, OAK_WORN)
     mesh.add_box(0.24, 2.40, -0.62, 0.44, 2.60, 0.62, OAK_DARK)
     mesh.add_box(0.24, 0.92, -0.62, 0.44, 1.08, 0.62, OAK_DARK)
     mesh.add_box(0.30, 0.95, -0.025, 0.38, 2.55, 0.025, IRON)
@@ -839,7 +839,7 @@ def build_water_saw_frame() -> WatertightMesh:
 
 def build_sawmill_log_bay() -> WatertightMesh:
     mesh = WatertightMesh()
-    mesh.add_box(-5.40, 3.62, -0.28, 5.40, 4.02, 0.28, OAK, OAK_WORN, OAK_DARK)
+    mesh.add_box(-5.36, 3.62, -0.28, 5.36, 3.92, 0.28, OAK, OAK_WORN, OAK_DARK)
     for px in (-4.90, -2.45, 0.0, 2.45, 4.90):
         mesh.add_box(px - 0.34, 0.0, -0.34, px + 0.34, 0.16, 0.34, STONE_DARK, STONE, STONE_DARK)
         col_ring = [(px + 0.24 * math.cos(math.tau * i / 10), 0.24 * math.sin(math.tau * i / 10)) for i in range(10)]
