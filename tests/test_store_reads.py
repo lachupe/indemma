@@ -39,6 +39,17 @@ class Collector(unittest.TestCase):
             tx.put("b", "1", {"x": 2}, "t")
             tx.put("c", "1", {"x": 3}, "u")
 
+    def test_readers_preserve_literal_uri_characters(self):
+        path = os.path.join(self.tmp.name, "pieces #?%20.sqlite")
+        writer = store_mod.Store(path)
+        self.addCleanup(writer.close)
+        with writer.tx() as tx:
+            tx.put("k", "1", {"x": 42}, "source")
+        reader = store_mod.Store(path, create=False)
+        self.addCleanup(reader.close)
+        self.assertEqual(reader.reader().get("k", "1"), {"x": 42})
+        self.assertEqual(store_mod.read_piece(path, "k", "1"), store_mod.canon({"x": 42}))
+
     def test_reads_and_writes_note_their_kinds(self):
         with store_mod.recording() as rec:
             tx = self.store.reader()

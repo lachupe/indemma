@@ -207,10 +207,15 @@ def recording():
         collector.close()
 
 
+def _open_reader(path):
+    uri = "file:%s?mode=ro" % urllib.parse.quote(os.path.abspath(path))
+    return sqlite3.connect(uri, uri=True, isolation_level=None, timeout=BUSY_MS / 1000)
+
+
 def read_piece(path, kind, key):
     """A piece's bytes read on a fresh read-only connection (a forked worker never uses its parent's): None for none."""
     _note("r", kind)
-    db = sqlite3.connect("file:%s?mode=ro" % path, uri=True, timeout=120)
+    db = _open_reader(path)
     try:
         row = db.execute("SELECT value FROM piece WHERE kind=? AND key=? AND hash IS NOT NULL", (kind, key)).fetchone()
         return bytes(row[0]) if row is not None and row[0] is not None else None
@@ -563,8 +568,7 @@ class Store:
         if not create:
             if not os.path.isfile(path):
                 raise NoStore("no piece store at %s: this checkout has not baked" % path)
-            self.db = sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(os.path.abspath(path)), uri=True, isolation_level=None,
-                                      timeout=BUSY_MS / 1000)
+            self.db = _open_reader(path)
             self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
             return
         os.makedirs(folder, exist_ok=True)
