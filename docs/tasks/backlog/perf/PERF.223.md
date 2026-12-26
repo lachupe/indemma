@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Perf B: walk stalls"
+owner: "Walking stalls (PERF.50 / PERF.205)"
 verification: {"measurement": "Laptop drawn walk, 20 steps, probe scopes: far_ways time per step down, and before.other split into before.flush and the rest"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/far_ways_smoke.gd: a rebuild with no changed way keeps the nodes and reads no room again"
 deep_check: "Unchanged laptop tour walk leg before and after, not swapping"
-implementers: ["91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "Perf B: walk stalls"]
-stage: "in-progress"
-branch: "claude/perf-walk-stalls-1226-6a5891"
+implementers: ["91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "Perf B: walk stalls", "Walking stalls (PERF.50 / PERF.205)"]
+stage: "handed-over"
+branch: "claude/perf-walk-stalls-1226-6a5891@b702bc5224"
 worktree: "perf-walk-stalls-1226-6a5891"
-stage_note: "code prepared, no Godot run; Performance reviews first"
-assignment: {"session": "91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "name": "Perf B: walk stalls", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/perf-walk-stalls-1226-6a5891", "started": "2026-12-26T11:18:57Z"}
+stage_note: "ready for coordinator once the gate is green"
+assignment: {"session": "91bb110c-fcef-45a8-9cb3-db0f5e0a5701", "name": "Walking stalls (PERF.50 / PERF.205)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/perf-walk-stalls-1226-6a5891@b702bc5224", "started": "2026-12-26T12:31:46Z"}
 ---
 
 # PERF.223 — An ordinary walking step holds the main thread over 100 ms on the laptop
