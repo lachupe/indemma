@@ -346,6 +346,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			anchor.level = ceiling - extent.size.y * size
 			Placement.place(holder, anchor, Placement.Footing.HANG)
 			holder.set_meta("hung", true)
+			holder.set_meta("anchor", "ceiling")
 			holder.set_meta("standing", false)
 			slot["position"] = holder.position
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
