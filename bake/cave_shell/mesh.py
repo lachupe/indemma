@@ -48,17 +48,17 @@ VOID_NEAR = 3.0      # units from an open shaft over which a wall comes upright 
 OPEN_NEAR = 0.5      # units off a side into a built room a point of the outline counts as on it (fields.openings()): no wall there
 END_NEAR = 1.0       # units off a way out's flat end, or off a side into a built room, over which its wall comes upright
 OPEN_LEVEL = 2.0     # units off a side into a built room over which the cave's ground comes level with the room's floor
-JAMB_STEP = 0.1      # units between the samples along a side into a built room that find where the rock meets it (jambs())
+JAMB_STEP = fields.JAMB_STEP
 CUT_PAST = 0.3
 JAMB_LAP = 0.3       # units a jamb runs on past the rock's edge on the side, behind the wall's cut end, so that no seam shows between them
 JAMB_ALONG = 0.5     # units between a jamb's columns
-JAMB_OFF = 0.02      # units a jamb stands off the side, in the shell's rock
+JAMB_OFF = fields.JAMB_OFF
 JAMB_OVER = 0.05     # units a jamb rises past the rock's cap
 WALL_REACH = 2.0     # units along a side past the rock's edge within which the wall's points by the side carry its jamb on (jamb_runs())
 BUILT_CEILING = 4.5  # units over a built room's floor a jamb rises to: past its kit wall's top and a vault's rise (RoomCeiling RISE), under
                      # the storey above (LEVEL)
 LINTEL_LAP = 0.15    # units a jamb's lintel over a way's hollow reaches down past the cave's roof there, so that no seam shows between them
-WAY_AT = 0.2         # units off a gap's ends along the side a way's crossing may lie and still be that way's hollow (jamb_runs())
+WAY_AT = fields.WAY_AT
 EDGE_IN, EDGE_OUT = 2.5, fields.EDGE_OUT   # units inside and outside the rock's edge over which its top rolls down
 SHELF_HEIGHT, SHELF_DEPTH = 1.9, 0.42   # the ledges of a natural wall: units from one to the next, and how far they stand out
 FLOOR_GRAIN = 0.2      # how rough the ground is, away from where figures walk
@@ -70,11 +70,16 @@ BANK_WANDER = 2.2      # how far its bank wanders in and out
 from bake.shared.grid import LEVEL_HEIGHT as LEVEL  # noqa: E402  (FIX.800: the one home; a storey's step (Grid.LEVEL_HEIGHT))
 
 
+def under(o, storey):
+    """The height over storey `storey`'s base a ceiling may reach under room `o` of a storey above: under its floor."""
+    return (o.storey - storey) * LEVEL + o.floor - (LEVEL - UNDER_ROOM)
+
+
 def under_built(place, r):
     """The highest a ceiling of room `r` may stand under a built room of a storey above it (its kit's floor and walls stay there): under it,
     whatever was told or lost in darkness; None where none stands over it (the Last Bridge Fortress: a tunnel's ceiling two storeys down rose
     through the Granite Chamber 5595, the user, 2026-11-25)."""
-    lows = [UNDER_ROOM if o.storey == r.storey + 1 else (o.storey - r.storey) * LEVEL - 0.3 for o in place.rooms.values()
+    lows = [under(o, r.storey) - r.floor for o in place.rooms.values()
             if o.storey > r.storey and not o.shell and o not in place.voids
             and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) and min(o.south + o.height, r.south + r.height) > max(o.south, r.south)]
     return min(lows) if lows else None
@@ -98,7 +103,7 @@ def own_height(place, r):
     for o in place.rooms.values():
         if o.storey == r.storey + 1 and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) \
                 and min(o.south + o.height, r.south + r.height) > max(o.south, r.south):
-            return min(tall, UNDER_ROOM)
+            return min(tall, under(o, r.storey) - r.floor)
     return tall
 
 
@@ -111,7 +116,7 @@ def unparted(f, px, py):
     """(floor, ceiling) at plan points as the rooms alone have them, no brow parting two ceilings: what the ground, the walls' foot and a
     passage's roof keep to."""
     fl, ce = ramped(f, px, py, *graded(f, px, py, *blended(f, px, py)))
-    return fl, crowned(f, px, py, fl, vaulted(f, px, py, ce))
+    return fl, crowned(f, px, py, fl, lofted(f, px, py, vaulted(f, px, py, ce)))
 
 
 def heights(f, px, py, way=None):
@@ -124,7 +129,7 @@ def heights(f, px, py, way=None):
     fl, ce = blended(f, px, py, way)
     fl, ce = graded(f, px, py, fl, ce)
     fl, ce = ramped(f, px, py, fl, ce)
-    return fl, rounded(f, px, py, fl, crowned(f, px, py, fl, vaulted(f, px, py, ce), way), way)
+    return fl, rounded(f, px, py, fl, crowned(f, px, py, fl, lofted(f, px, py, vaulted(f, px, py, ce)), way), way)
 
 
 def vaulted(f, px, py, ce):
@@ -135,7 +140,15 @@ def vaulted(f, px, py, ce):
     return ce
 
 
+def lofted(f, px, py, ce):
+    for (x0, y0, x1, y1), least in getattr(f, "lofts", []):
+        past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
+        ce = np.maximum(ce, np.minimum(least + LINTEL_LAP, roof_limit(f, px, py)) - past * LOFT_SLOPE)
+    return ce
+
+
 CROWN_ROUND = 0.25
+LOFT_SLOPE = 1.0
 TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 
@@ -209,7 +222,7 @@ def blended(f, px, py, way=None):
 
         over, own, apart = fields.in_blocks(own_roof, *brows.across(brow_cuts(f), px, py, way), way)
         ce = np.where(apart > 0.0, fl + np.maximum(over, np.minimum(ce - fl, own)), ce)
-    return fl, np.minimum(ce, fl + headroom(f, px, py))
+    return fl, np.minimum(ce, roof_limit(f, px, py))
 
 
 def shut_ceilings(f):
@@ -248,13 +261,13 @@ def own_cell(f, x, y):
     return np.argmin(np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy), axis=0)
 
 
-def headroom(f, px, py):
+def roof_limit(f, px, py):
     top = np.full(np.shape(px), np.inf)
     for o in f.place.rooms.values():
         if o.storey > f.storey and not o.shell and o not in f.place.voids:
             (cx, cy), (hx, hy) = o.centre, o.half
-            under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
-            top = np.where(under, np.minimum(top, UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3), top)
+            covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
+            top = np.where(covered, np.minimum(top, under(o, f.storey)), top)
     return top
 
 
@@ -570,7 +583,8 @@ def roof_field(f, X, Y, F, base, seed):
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
-    return np.minimum(roof, blended(f, X, Y)[0] + headroom(f, X, Y))
+    rough = np.minimum(roof, roof_limit(f, X, Y))
+    return np.maximum(rough, np.minimum(lofted(f, X, Y, rough), base))
 
 
 def tunnel_section(f, X, Y, F):
@@ -999,16 +1013,7 @@ def jamb_runs(f, side, step, wall=None, ways=()):
     if not ways:
         return [(0.0, length)], []
     ux, uy = (x1 - x0) / max(length, 1e-9), (y1 - y0) / max(length, 1e-9)
-    t = np.arange(0.0, length + 1e-9, JAMB_STEP)
-    rock = f(x0 + ux * t + step[0] * JAMB_OFF * 2, y0 + uy * t + step[1] * JAMB_OFF * 2) > 0.0
-    holes, start = [], None
-    for i, solid in enumerate(list(rock) + [True]):
-        if not solid and start is None:
-            start = i
-        elif solid and start is not None:
-            holes.append((start, i))
-            start = None
-    crossed = [(i, j) for i, j in holes if any(t[i] - WAY_AT <= w <= t[j - 1] + WAY_AT for w in ways)]
+    t, holes, crossed = fields.hollows(f, side, step, ways)
     kept = crossed or holes
     rock = np.ones(len(t), bool)
     for i, j in kept:
@@ -1121,7 +1126,7 @@ def jambs(f, seed=SEED, wall=None):
             if framed:
                 continue
             foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT
-            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
+            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, built.floor, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
             if made is None:
                 continue
             v, tri = made

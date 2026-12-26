@@ -26,6 +26,7 @@ CARVED = ("slab", "furniture", "cloth")
 GATE_PIECES = "gate"
 LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
 WINDOW_STEP = 0.001
+TOUCHING = 0.001
 MEASURED_LATER = "WayObject; a model whose face has a measured leaf takes it (way_records.set_walls())"
 HAND_ALONG_MOST = 8.0 - 5.5 / 2.0
 
@@ -90,9 +91,15 @@ def covered_on(e, f):
 def hand_along(e, f):
     portal = part(e, "portal")
     front = part(portal, "hand_front")
-    if str(portal.get("face", "")) != f or "along" not in front:
+    if str(portal.get("face", "")) != f or "along" not in front or portal.get("gated", False):
         return None
     return min(max(float(front["along"]), -HAND_ALONG_MOST), HAND_ALONG_MOST)
+
+
+def reaches_over(rect, other, side):
+    k = side % 2
+    past = rect[k] - other[k] if side in (0, 3) else geometry.end(other)[k] - geometry.end(rect)[k]
+    return float(past) > TOUCHING
 
 
 def shared_stretch(step, faces):
@@ -104,7 +111,7 @@ def shared_stretch(step, faces):
     if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
         return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
-    if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)):
+    if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)) or not reaches_over(*rects, side):
         return None
     return side, rects, geometry.overlap_along(*rects, side)
 

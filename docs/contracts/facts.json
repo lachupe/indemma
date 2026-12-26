@@ -284,7 +284,7 @@
   },
   {
    "id": "plant.colour_share",
-   "sees": "how much of its own picture's colour a natural plant keeps, by its kind, with the region's tint taken relative to ordinary country; toy packs, rock and walls keep the palette's muting",
+   "sees": "how much of its own colour a plant keeps, by its kind and the one vegetation share for everything living, with the region's tint taken relative to ordinary country; toy packs, rock and walls keep the palette's muting",
    "stage": "game runtime",
    "owner": "src/runtime/ground/plant_colours.gd:share_of",
    "record": "data/render/plant_colours.json",
@@ -292,13 +292,17 @@
     "src/runtime/ground/palette.gd",
     "src/runtime/rooms/dressing_look.gd",
     "src/runtime/rooms/field_foliage.gd",
+    "src/runtime/rooms/floor_slots.gd",
     "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/portal_icon.gd",
     "src/runtime/rooms/region_tint.gd",
     "src/runtime/rooms/room_hedges.gd",
     "src/runtime/rooms/room_tone.gd",
     "src/runtime/rooms/room_trees.gd",
     "src/runtime/rooms/trunk_outside.gd",
+    "src/runtime/world/bank_mesh.gd",
+    "src/runtime/world/cover_settle.gd",
     "src/runtime/world/gem_stand.gd",
     "src/runtime/world/map_filler.gd",
     "src/runtime/world/side_draw.gd",
@@ -2271,6 +2275,44 @@
    "state": "settled"
   },
   {
+   "id": "cave.doorway_loft",
+   "sees": "a doorway from a built room into a cave is open at the built room's own floor: the cave's roof rises to the door's height there, however far below the cave lies, stopping under a built room of the storey above",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/field.py:lofts",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
+   "readers": [
+    "bake/cave_shell/mesh.py:lofted"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (no shell face stands in a built room's doorway, over drops of 0 to 9 units)",
+   "ticket": "FIX.1769",
+   "state": "settled"
+  },
+  {
+   "id": "cave.under_built",
+   "sees": "a cave's roof stands under the floor of the built room above it, measured from the storeys' base and that room's lift, not from the cave's own floor: a sunk cave under a hall rises to the hall's floor, a raised one stops below it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:under",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
+   "readers": [
+    "bake/cave_shell/mesh.py:under_built",
+    "bake/cave_shell/mesh.py:roof_limit",
+    "bake/cave_shell/mesh.py:own_height"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor)",
+   "ticket": "FIX.1769",
+   "state": "settled"
+  },
+  {
    "id": "cave.opening_crown",
    "sees": "the shape of the rock at a cave's opening: where a side between two rooms the shell draws is open, framed or shut by a leaf, the hollow ends at the opening's own height (its way record's) under a rounded, ragged crown of rock and narrows there to its width, so no square slot runs up to the roof; and the ground of a room lies level up to the rock toward a neighbour with no way between them",
    "stage": "cave shell",
@@ -3009,7 +3051,7 @@
   },
   {
    "id": "land.under_aloft",
-   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck nor a neighbour's wall in words laid into its cells (that side is closed without the land's rise); the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) that stands UNDER_CLEAR (2.0, the clearance a bridge keeps over the land under it) over the highest land under its whole rect and CLIMB_RISE_LEAST (1.2) over the room its ladder comes up from, raised once on the finished surface by bake/land/aloft_deck.py (decks joined by a compass exit rise together by the greatest need, so no step comes between them; from the bottom up, a ladder's foot that is a deck counted where it was raised to; raises only), the land of its cells and the floors at its ladder's foot held through the planes stage as the raise measured them, and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
+   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck nor a neighbour's wall in words laid into its cells (a stated non-walked rise beside a deck cell stands in the neighbour's own cell, capped at blade_census.BLADE_DROP, leaving the deck's cell untouched; a side only partly along a platform gets the capped form as a whole); the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) that stands UNDER_CLEAR (2.0, the clearance a bridge keeps over the land under it) over the highest land under its whole rect and CLIMB_RISE_LEAST (1.2) over the room its ladder comes up from, raised once on the finished surface by bake/land/aloft_deck.py (decks joined by a compass exit rise together by the greatest need, so no step comes between them; from the bottom up, a ladder's foot that is a deck counted where it was raised to; raises only), the land of its cells and the floors at its ladder's foot held through the planes stage as the raise measured them, and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
    "stage": "5 land",
    "owner": "bake/land/aloft_deck.py:raise_decks",
    "record": "data/world/heights.json (`fixed`, kind `aloft`; no `rooms` row; stamped by bake/land/fine_stage.py:fine_stamp at the solver's floor, raised by the owner)",
@@ -3024,6 +3066,8 @@
     "bake/planes/footprint_levels.py",
     "bake/planes/aloft_fronts.py",
     "bake/planes/planes_faces_stage.py",
+    "bake/planes/planes_join.py",
+    "bake/planes/planes_region.py",
     "bake/planes/word_cliffs.py",
     "bake/verification/checks.py",
     "src/shared/map/height/ground_height.gd",
@@ -9016,10 +9060,10 @@
   },
   {
    "id": "render.play_compiles",
-   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours; counted from the first view shown on every start with a RenderingDevice, a skipped warm-up included (nothing explains its compiles), and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
+   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise once the warm-up's pass asks for no more (while it asks, its own; the frames that only close it or reveal the first view ahead are play's; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS, MESH and SPECIALIZATION ones counted; each frame with a rise of any source outside the pass (or any DRAW) is one 'SHADER phase=play_compile' line with room and the arrived pieces' kinds; logged and tallied in play, every source red in the every-place proof, DRAW and SURFACE in the table run; counted from the first view shown on every start with a RenderingDevice, a skipped warm-up included (nothing explains its compiles), and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
    "stage": "game runtime",
    "owner": "src/runtime/render/warm_play_count.gd:escapes_of",
-   "record": "the log's 'compiled in play' lines, FrameBudget tallies play_draw, play_surface, play_canvas, and the tour's TOUR_WARM line",
+   "record": "the log's 'compiled in play' and 'SHADER phase=play_compile' lines, FrameBudget tallies play_draw, play_surface, play_canvas, play_mesh, play_specialization, and the tour's TOUR_WARM line",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "tools/perf_tour.gd",
@@ -16490,7 +16534,7 @@
   },
   {
    "id": "hud.rescue_offers",
-   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
+   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click; suppressed and cleared while session.pk_switch is active, and #rescue worst falls back to bare rescue",
    "stage": "game runtime",
    "owner": "src/runtime/hud/rescue_offers.gd:asked",
    "record": "data/ui/group_calls.json calls[].names",
@@ -16502,10 +16546,33 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/rescue_call_smoke.gd"
+    "tests/rescue_call_smoke.gd",
+    "tests/pk_switch_smoke.gd"
    ],
    "drawn_check": "tests/rescue_call_smoke.gd asking() and hurting() (the labels as the quick action bar stands them, and what a click sends)",
    "ticket": "FEAT.483",
+   "state": "settled"
+  },
+  {
+   "id": "session.pk_switch",
+   "sees": "whether PK mode is active (manual via #pk or the TopStrip PK pill, or automatic during a detected fight with a player from Char.Vitals and Room.Chars); while on, the TopStrip PK pill shows and registered client-computed helpers (Save's pick falling back to bare rescue, heard-call rescue offers, and the TrackPill pursue helper) turn off",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/pk_switch.gd:PkSwitch",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/target_bar.gd",
+    "src/runtime/hud/rescue_offers.gd",
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/hud/pk_pill.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/pk_switch_smoke.gd"
+   ],
+   "drawn_check": "tests/pk_switch_smoke.gd manual_toggle_and_helpers() and player_fight_auto_switch() (PkPill visibility/size/tooltip, Save fallback, heard-call rescue suppression, TrackPill suppression)",
+   "ticket": "FEAT.490",
    "state": "settled"
   },
   {
@@ -17820,7 +17887,7 @@
   },
   {
    "id": "render.global_features",
-   "sees": "which screen-wide pipeline features are on (MSAA, screen-space AA, TAA and motion vectors, the normal-roughness effects, SDFGI, glow, 3D scaling, HDR 2D, debanding, VRS, XR, probes and GI nodes, omni and spot shadows, subsurface scattering, compositor effects) and the engine calls that throw away every pipeline: switched only by their owners (FeatureGroups, FeatureWarm, GraphicsSettings, RenderScale), each switch a FeatureGroups group FeatureWarm compiles before it shows (ADR 0478); a switch elsewhere re-queues or clears every pipeline in play",
+   "sees": "which screen-wide pipeline features are on (MSAA, screen-space AA, TAA and motion vectors, the normal-roughness effects, SDFGI, glow, 3D scaling, HDR 2D, debanding, VRS, XR, probes and GI nodes, omni and spot shadows, subsurface scattering, compositor effects) and the engine calls that throw away every pipeline: switched only by their owners (FeatureGroups, FeatureWarm, GraphicsSettings, RenderScale), each switch a FeatureGroups group FeatureWarm compiles before it shows (ADR 0478), but for two whose switch was measured on Mobile and Forward+ to compile no pipeline of the drawn kinds that a frame waits for (PERF.200, PERF.207; ADR 0478 item 5): AntiAliasing's screen-space AA and debanding, and MapLighting's sun shadow; a switch elsewhere re-queues or clears every pipeline in play",
    "stage": "game runtime",
    "owner": "src/runtime/render/feature_groups.gd",
    "record": "",
@@ -17878,14 +17945,14 @@
       "src/runtime/render/feature_groups.gd",
       "src/runtime/render/feature_warm.gd",
       "src/runtime/render/graphics_settings.gd",
-      "src/runtime/render/render_scale.gd"
+      "src/runtime/render/render_scale.gd",
+      "src/runtime/render/anti_aliasing.gd"
      ],
      "known": [
-      "src/runtime/render/anti_aliasing.gd",
       "src/runtime/render/figure_stage.gd",
       "src/shared/map/land_bind.gd"
      ],
-     "removed_by": "PERF.201 (adviser A7): the figure and land SubViewports take MSAA from the project's anti-aliasing setting through GraphicsSettings, warmed under each value; PERF.207: AntiAliasing's screen-space AA and debanding switch through FeatureGroups, compiled by FeatureWarm before they show"
+     "removed_by": "PERF.201 (adviser A7): the figure and land SubViewports take MSAA from the project's anti-aliasing setting through GraphicsSettings, warmed under each value"
     },
     {
      "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\bProjectSettings\\.set(_setting)?\\(\\s*&?[\"']rendering/)",
@@ -17941,12 +18008,11 @@
       "src/runtime/render/feature_groups.gd",
       "src/runtime/render/feature_warm.gd",
       "src/runtime/render/graphics_settings.gd",
-      "src/runtime/render/render_scale.gd"
-     ],
-     "known": [
+      "src/runtime/render/render_scale.gd",
       "src/runtime/render/map_lighting.gd"
      ],
-     "removed_by": "PERF.200: the sun's shadow switch (MapLighting.set_sun_shadows, live_shadows at start) moves into GraphicsSettings with a FeatureGroups group FeatureWarm compiles"
+     "known": [],
+     "removed_by": "none standing (PERF.200)"
     },
     {
      "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(positional_soft_shadow_filter_set_quality|directional_soft_shadow_filter_set_quality|decals_set_filter|light_projectors_set_filter|lightmaps_set_bicubic_filter|material_set_use_debanding|sub_surface_scattering_set_quality)\\()",
@@ -18911,7 +18977,7 @@
   },
   {
    "id": "fight.side",
-   "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, the known sides (FriendRules.whose) stand and of two of one known side the lower id keeps his and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
+   "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, a blow between two of different known sides (FriendRules.whose) settles it the same way; sides settled so stay while the fight lasts, until two on one side trade blows, somebody turns out to be of another known side or the company joins in, which works them out anew; somebody whose name is lost keeps his last known side for the fight; with neither, the known sides stand; without the company, of two of one known side who hit each other the lower id keeps his side and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
    "stage": "game runtime",
    "owner": "src/runtime/session/friend_rules.gd:whose",
    "record": "RoomOccupantsLine.camps, for the length of the fight",

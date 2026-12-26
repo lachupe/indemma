@@ -150,7 +150,11 @@ tint, exposure, zenith, horizon (`SKIES`).
   relief and the distant map's readable reach.
 - The distant map gets no light. It is darkened through `MapHorizon.set_darkness()` and `set_tint()`.
 - Compatibility builds a program per light and fog combination, so lights are never hidden (`IDLE_ENERGY`) and fog
-  stays on at zero density. Shader warm-up is in the world-streaming doc.
+  stays on at zero density. The lantern's spot light never lights anything; only Compatibility keeps it
+  (`lantern_spot.visible`), since on Forward+ and Mobile every object in its reach would get a "one spot light" shader.
+- Fog with nothing to be seen of it is one kind, depth fog at density 0 (with the enhanced atmosphere's aerial
+  perspective), so a clear sky or a zoom far out does not switch the renderer's fog shader (`apply_fog()`).
+  Shader warm-up is in the world-streaming doc.
 
 **The clock** (`WorldClock`; MUME runs 60 times real time, an hour is about a real minute):
 

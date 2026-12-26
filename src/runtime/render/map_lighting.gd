@@ -208,6 +208,7 @@ func _ready() -> void:
 	lantern_spot.spot_range = LANTERN_RANGE
 	lantern_spot.spot_angle = 70.0
 	lantern_spot.rotation_degrees = Vector3(-90, 0, 0)
+	lantern_spot.visible = RenderPath.method() == "gl_compatibility"
 	add_child(lantern_spot)
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
@@ -217,8 +218,19 @@ func _ready() -> void:
 
 const _WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
+var shadows_compile_in_frame: bool = RenderPath.method() == "gl_compatibility"
+var _sun_shadows_wanted: bool = false
+var sun_shadows_drawn: Dictionary[bool, bool] = {}
+
 func set_sun_shadows(on: bool) -> void:
-	sun.shadow_enabled = on
+	_sun_shadows_wanted = on
+	sun_shadows_drawn[sun.shadow_enabled] = true
+	if shadows_compile_in_frame and is_inside_tree() and not sun_shadows_drawn.has(on):
+		await get_tree().process_frame
+		said.emit("Compiling shaders for the sun's shadows; the picture stands still until they are ready.")
+		await get_tree().process_frame
+		await get_tree().process_frame
+	sun.shadow_enabled = _sun_shadows_wanted
 
 func set_sun_cascades(count: int) -> void:
 	lay_cascades(sun, count)
@@ -1278,6 +1290,14 @@ func apply_outside(shining: float, open_gain: float) -> void:
 		open_fill_light.light_color = open_now["ambient_color"]
 
 func apply_fog() -> void:
+	_lay_fog()
+	if _warm_view != null or environment.fog_density > 0.0 or environment.fog_height_density > 0.0:
+		return
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_density = 0.0
+	environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL if atmosphere_enhanced else 0.0
+
+func _lay_fog() -> void:
 	var mist: float = float(shown.get("mist", 0.0))
 	environment.fog_light_color = shown["fog_color"]
 	environment.fog_sky_affect = 1.0
