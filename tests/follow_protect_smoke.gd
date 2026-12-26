@@ -187,8 +187,9 @@ func unknown() -> void:
 	check(of(boromir, "command") == ["follow boromir", "follow self"], "a player who is not of the group: no Protect: %s" % [of(boromir, "label")])
 	check(of(frames.figure_offers(GANDALF), "command") == ["follow gandalf", "follow self", "protect gandalf"],
 		"a member's figure offers what their frame does")
-	check(frames.figure_offers(ORC).is_empty() and frames.figure_offers(EAGLE).is_empty() and frames.figure_offers(999).is_empty(),
-		"nothing for a creature, a follower or nobody")
+	check(of(frames.figure_offers(ORC), "command") == ["follow orc"] and of(frames.figure_offers(ORC), "label") == ["Follow Orc"],
+		"a creature: Follow by its target word: %s" % [frames.figure_offers(ORC)])
+	check(frames.figure_offers(EAGLE).is_empty() and frames.figure_offers(999).is_empty(), "nothing for the player's own follower or nobody")
 	check(frames.member_offers(M_EAGLE).is_empty() and frames.member_offers(YOU).is_empty() and frames.member_offers(77).is_empty(),
 		"nothing on a follower's line, for the player, or for no member")
 	# The old package: followers alone.
@@ -206,8 +207,8 @@ func unknown() -> void:
 # -- The package's fields -------------------------------------------------------------------------
 
 func fields() -> void:
-	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": ["Budach"], "protect": {"protecting": ["Sam"]}})
-	check(state.bonds_known and state.followed == "Gandalf" and state.players == PackedStringArray(["Budach"])
+	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": ["Budrin"], "protect": {"protecting": ["Sam"]}})
+	check(state.bonds_known and state.followed == "Gandalf" and state.players == PackedStringArray(["Budrin"])
 		and state.protect_known and state.protecting == PackedStringArray(["Sam"]), "the four fields are read: %s %s %s" % [state.followed, state.players, state.protecting])
 	check(group.leader_id() == M_GANDALF, "the one followed leads: %d" % group.leader_id())
 	check(state.follows("*Gandalf*") and not state.follows("Sam") and state.protects("sam") and not state.protects("Gandalf"),
@@ -229,7 +230,7 @@ func fields() -> void:
 	say("Group.Update", {"id": M_SAM, "leader": true})
 	check(group.leader_id() == M_GANDALF, "the package comes before the group's flag")
 	# The player leads.
-	package({"leader": {"you": true}, "players": ["Budach"], "protect": {"protecting": []}})
+	package({"leader": {"you": true}, "players": ["Budrin"], "protect": {"protecting": []}})
 	check(group.leader_id() == YOU and state.followed.is_empty() and state.protecting.is_empty(), "leader.you: the player leads, follows nobody")
 	check(frames.tag_of(M_GANDALF).is_empty() and frames.tag_of(M_SAM).is_empty(), "and no member's frame says leads, following or protected")
 	# Nobody known to lead: the group's flag again.
@@ -315,10 +316,10 @@ func clicks() -> void:
 	check(take(offer(frames.figure_offers(BOROMIR), "follow")).is_empty(), "nor does Follow on somebody else: one wait for following")
 	frames.menu.hide()
 	# A package that says nothing new of following leaves the wait.
-	package({"players": ["Budach"], "protect": {"protecting": []}})
+	package({"players": ["Budrin"], "protect": {"protecting": []}})
 	check(state.waiting(FollowersState.FOLLOW, "Sam"), "a package in which `following` did not change leaves it waiting")
 	# The field changes.
-	package({"following": "Sam", "leader": {"name": "Sam", "you": false}, "players": ["Budach"], "protect": {"protecting": []}})
+	package({"following": "Sam", "leader": {"name": "Sam", "you": false}, "players": ["Budrin"], "protect": {"protecting": []}})
 	check(not state.waiting(FollowersState.FOLLOW, "Sam") and frames.tag_of(M_SAM) == "leads · following",
 		"`following` arriving ends the wait: %s" % frames.tag_of(M_SAM).c_escape())
 	# Stop following, and the five seconds.
@@ -332,7 +333,7 @@ func clicks() -> void:
 	await settle(3)
 	check(not frames.is_processing() or state.next_change_at() == INF, "and the frames have nothing left to wait for")
 	check(take(offer(frames.member_offers(M_SAM), "unfollow")) == ["follow self"], "the entry can be clicked again")
-	package({"players": ["Budach"], "protect": {"protecting": []}})
+	package({"players": ["Budrin"], "protect": {"protecting": []}})
 	check(not state.waiting(FollowersState.UNFOLLOW, "Sam") and frames.tag_of(M_SAM).is_empty() and group.leader_id() == 0,
 		"`following` gone ends that wait, and Sam leads no more")
 	# Protect, its switch, and the figure's entries.
@@ -340,16 +341,16 @@ func clicks() -> void:
 	check(frames.tag_of(M_GANDALF) == "protect…" and state.waiting(FollowersState.PROTECT, "Gandalf") and not state.waiting(FollowersState.PROTECT, "Sam"),
 		"and waits for Gandalf alone: %s" % frames.tag_of(M_GANDALF))
 	check(take(offer(frames.member_offers(M_SAM), "protect")) == ["protect sam"], "Protect Sam goes meanwhile: a wait each")
-	package({"players": ["Budach"], "protect": {"protecting": ["Gandalf"]}})
+	package({"players": ["Budrin"], "protect": {"protecting": ["Gandalf"]}})
 	check(not state.waiting(FollowersState.PROTECT, "Gandalf") and state.waiting(FollowersState.PROTECT, "Sam")
 		and frames.tag_of(M_GANDALF) == "protected" and frames.tag_of(M_SAM) == "protect…", "Gandalf in `protecting` ends his wait, not Sam's")
-	package({"players": ["Budach"], "protect": {"protecting": ["Gandalf", "Sam"]}})
+	package({"players": ["Budrin"], "protect": {"protecting": ["Gandalf", "Sam"]}})
 	check(not state.waiting(FollowersState.PROTECT, "Sam") and frames.tag_of(M_SAM) == "protected", "several can be protected at once")
 	var unprotect: Dictionary = offer(frames.member_offers(M_GANDALF), "unprotect")
 	check(str(unprotect.get("label", "")) == "Stop protecting Gandalf" and take(unprotect) == ["protect gandalf"],
 		"Stop protecting Gandalf sends `protect gandalf` again (MUME's switch)")
 	check(frames.tag_of(M_GANDALF) == "protected", "the frame says protected until MUME says otherwise")
-	package({"players": ["Budach"], "protect": {"protecting": ["Sam"]}})
+	package({"players": ["Budrin"], "protect": {"protecting": ["Sam"]}})
 	check(not state.waiting(FollowersState.UNPROTECT, "Gandalf") and frames.tag_of(M_GANDALF).is_empty(), "and no longer once he is out of `protecting`")
 	# Nothing went: no wait.
 	sending = false
@@ -398,7 +399,7 @@ func fighting() -> void:
 
 func nothing_by_itself() -> void:
 	sent.clear()
-	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": ["Budach"], "protect": {"protecting": ["Sam"]}})
+	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": ["Budrin"], "protect": {"protecting": ["Sam"]}})
 	the_room()
 	the_group()
 	director.targets.select(GANDALF)
@@ -415,7 +416,7 @@ func nothing_by_itself() -> void:
 # -- Forgotten with the link ----------------------------------------------------------------------
 
 func forgotten() -> void:
-	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": ["Budach"], "protect": {"protecting": ["Sam"]}})
+	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": ["Budrin"], "protect": {"protecting": ["Sam"]}})
 	take(offer(frames.member_offers(M_SAM), "follow"))
 	group.clear()
 	check(not state.bonds_known and state.followed.is_empty() and state.leader.is_empty() and state.players.is_empty()

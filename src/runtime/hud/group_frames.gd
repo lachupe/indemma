@@ -1257,11 +1257,19 @@ func figure_offers(occupant: int) -> Array[Dictionary]:
 	if followers == null or targets == null or targets.chars == null or not targets.chars.occupants.has(occupant):
 		return none
 	var mob: Dictionary = targets.chars.occupants[occupant]
-	if not RoomChars.is_player(mob):
-		return none
 	var named: String = str(mob.get("name", ""))
+	if not RoomChars.is_player(mob):
+		return creature_offers(occupant, named)
 	var member: bool = state != null and state.member_called(RoomChars.bare_name(mob)) != 0
 	return followers.bond_offers(named, member, fought(occupant))
+
+func creature_offers(occupant: int, named: String) -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	var word: String = targets.chars.exact_for(occupant)
+	var own: bool = targets.chars.is_own_mount(occupant) or (state != null and state.own_figures(targets.chars).has(occupant))
+	if word.is_empty() or own:
+		return none
+	return followers.creature_offers(named, word, fought(occupant))
 
 func do_offer(offer: Dictionary) -> bool:
 	if offer.is_empty() or not send.is_valid():

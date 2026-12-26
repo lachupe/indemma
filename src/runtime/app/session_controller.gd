@@ -313,6 +313,7 @@ func setup_link() -> void:
 	CombatGroup.bind_group(combat, group)
 	ports.ui.add_node(social_feed)
 	social_feed.listen(ports.session.link_now())
+	social_feed.social_seen.connect(take_beckon)
 	ports.ui.add_node(socials)
 	socials.bind(social_feed, occupants, actor, vitals)
 	socials.view_rect = func() -> Rect2: return hud.free_rect
@@ -587,6 +588,10 @@ func update_side() -> void:
 	if side.is_empty():
 		side = str(_friends_profile.get("side", ""))
 	friends.set_side(side)
+
+func take_beckon(event: Dictionary) -> void:
+	if str(event.get("social", "")) == "beckon" and str(event.get("target", "")) == "you":
+		group.following.beckon(str(event.get("actor", "")))
 
 func warn_typed(text: String) -> void:
 	var words: String = friends.typed_warning(text, room_chars, group, combat.targets.opponent_id())

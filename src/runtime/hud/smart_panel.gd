@@ -174,11 +174,34 @@ func context() -> Dictionary:
 		found["place_verb"] = str(place["label"]).get_slice(" ", 0)
 		found["place_why"] = str(place["command"])
 		found["place_name"] = str(place["id"])
+	var beckoner: int = beckoner_of(chars)
+	if beckoner >= 0:
+		found["beckoned"] = true
+		found["beckon_title"] = RoomChars.title(chars.occupants[beckoner])
+		found["beckon_id"] = beckoner
+		about["beckon"] = target.about(beckoner)
 	var noride: PackedStringArray = model.noride_ways() if model != null else PackedStringArray()
 	if not noride.is_empty():
 		found["noride_ahead"] = true
 		found["noride_dirs"] = ", ".join(noride)
 	return found
+
+func beckoner_of(chars: RoomChars) -> int:
+	if chars == null or group == null or group.following.beckoned_by.is_empty():
+		return -1
+	for id: int in chars.order:
+		if chars.occupants.has(id) and FollowersState.plain(str(chars.occupants[id].get("name", ""))) == FollowersState.plain(group.following.beckoned_by) \
+				and not follow_offer(id).is_empty():
+			return id
+	return -1
+
+func follow_offer(id: int) -> Dictionary:
+	if hud == null or hud.group == null:
+		return {}
+	for offer: Dictionary in hud.group.figure_offers(id):
+		if offer["kind"] == FollowersState.FOLLOW:
+			return offer
+	return {}
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"hud.smart_panel")
@@ -255,6 +278,8 @@ func press(offer: Dictionary) -> bool:
 			went = use_slot()
 		"order.assist":
 			went = orders.press("assist")
+		"follow":
+			went = follow_beckoner()
 		"place":
 			went = doors != null and doors.press_place(0)
 		_:
@@ -269,6 +294,12 @@ func press(offer: Dictionary) -> bool:
 		_ranked = ""
 		refresh()
 	return went
+
+func follow_beckoner() -> bool:
+	var offer: Dictionary = follow_offer(int(context().get("beckon_id", -1)))
+	if offer.is_empty() or not model.press(&"follow", context()["about"].get("beckon", {})):
+		return false
+	return hud.group.do_offer(offer)
 
 func use_slot() -> bool:
 	var slot: Array = fight_slot()

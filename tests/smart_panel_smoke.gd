@@ -115,6 +115,8 @@ func build() -> void:
 	model.report_path = test_path("smart_panel_reports.log")
 	model.load_rules()
 	hud.bind_actions(model, SessionGate.playing_when(func() -> bool: return playing))
+	hud.group.watch(group)
+	hud.group.send = record
 	notice = hud.notice()
 	notice.clock = now
 
@@ -128,6 +130,7 @@ func run() -> void:
 	await settle(2)
 	the_switch()
 	the_flat_state()
+	the_beckon()
 	await the_chain()
 	the_fight_action()
 	the_rescue()
@@ -244,6 +247,22 @@ func the_ranking() -> void:
 		if bool(offer["now"]):
 			rows.append(str(offer["row"]))
 	check("stand" in rows and not "assist" in rows, "an action a checked rule blocks now is not offered: %s" % [rows])
+
+func the_beckon() -> void:
+	say("Group.Set", [TESTER])
+	say("Room.Chars.Set", [{"id": 31, "name": "Gandalf", "type": "npc", "position": "standing"}])
+	clock_now += 2.0
+	sent.clear()
+	group.following.beckon("Gandalf")
+	look()
+	check(not panel.shown_large.is_empty() and str(panel.shown_large["words"]) == "Follow Gandalf",
+		"a beckon offers Follow large: %s" % [panel.shown_large])
+	check(panel.press_large() and sent == ["follow gandalf"], "and a press sends `follow gandalf`: %s" % [sent])
+	say("MMapper.Char.Followers", {"followers": [], "following": "Gandalf"})
+	clock_now += 8.0
+	look()
+	check(panel.offers.all(func(offer: Dictionary) -> bool: return str(offer["do"]) != "follow"), "once followed, no Follow: %s" % [panel.offers])
+	say("Room.Chars.Set", [])
 
 func the_switch() -> void:
 	check(hud.quick_actions_shown() and panel.wanted and strip.visible and not panel.offers.is_empty(), "the quick actions switched on: ranked, and shown in the strip")
