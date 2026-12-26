@@ -163,7 +163,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
 
 
 def floors_beside(ground, rids):
-    """`ground` with `floors` (what side_kits.ground_sides() reads a side's floors on): inside the rectangle of each of the side's own rooms `rids`,
+    """`ground` with `floors` (what side_kits.ground_sides() reads a wall's floors on, not a way's arch's): inside the rectangle of each of the side's own rooms `rids`,
     the higher floor its deck's walls stand on past their own rooms (flat_ground(), DECK_PAST) lowered to that room's own floor, so a room of a
     deck below reads its own floor there (FIX.1754: Moria 96979 east saw no drop and got no course under the higher room's wall), and never the
     floor of a hall under it. `ground` itself, the pieces' footing, is as it was."""

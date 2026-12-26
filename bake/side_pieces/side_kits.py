@@ -482,15 +482,15 @@ def on_slab(lows, faces):
     return any("slab" in faces.get(k, {}) and lows[i] >= max(lows[:2]) for i, k in enumerate("ab"))
 
 
-def ground_sides(g, ground, u, half, faces=None):
+def ground_sides(g, ground, u, half, faces=None, walls=True):
     """[a's floor, b's floor, the lowest ground under it] of a segment at u (half its width along): each room's floor FLOOR_IN beside the line
     (face a's room at v < 0), the lowest ground within ACROSS of the line either side. A face of `faces` with a `slab` has that floor. Read on
-    `ground.floors` where the ground has one (side_frames.floors_beside())."""
+    `ground.floors` where the ground has one (side_frames.floors_beside()), for a wall's modules (`walls`): a way's arch reads `ground`."""
     us = [u + t * 2.0 * half for t in ALONG]
     out = []
     groups = ([-FLOOR_IN], [FLOOR_IN], [s * v for v in ACROSS for s in (-1.0, 1.0)])
     pts = [g.xy(x, v) for across in groups for x in us for v in across]
-    every = getattr(ground, "floors", ground).at([p[0] for p in pts], [p[1] for p in pts])
+    every = (getattr(ground, "floors", ground) if walls else ground).at([p[0] for p in pts], [p[1] for p in pts])
     k = 0
     for across in groups:
         heights = every[k:k + len(us) * len(across)]
@@ -1142,7 +1142,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, course, blind=False):
     name = piece_mesh(way, rec, g.key)
     width, height = bounds(name[4:])[:2]
     k = 0 if chosen_face(rec) == "a" else 1
-    lows = ground_sides(g, ground, g.L / 2.0, width / 2.0, rec.get("faces"))
+    lows = ground_sides(g, ground, g.L / 2.0, width / 2.0, rec.get("faces"), walls=False)
     raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
     deep, shift = fit_of(rec, g.key, name[4:], blind)
     foot = lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2])
