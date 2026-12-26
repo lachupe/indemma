@@ -359,9 +359,14 @@ def trunk(rows: Rows) -> None:
     t = TRUNK
     rng = rows.rng
     reach = t["radius"]
-    sides = 12
-    ring = [(t["z"] + reach * math.cos(math.tau * k / sides), reach + reach * math.sin(math.tau * k / sides)) for k in range(sides)]
-    rows.prism("courtyard/trunk/0", "felled_oak", ring, "x", t["x0"], t["x1"], LOG_MATERIAL, TRUNK_TONE, layer="walls", role="exterior", detail=WHOLE)
+    from tools.house_lab.oak_bark import mapping
+
+    sides = 40
+    turns = [math.tau * k / sides for k in range(sides)]
+    section = [(reach * math.sin(turn), -reach * math.cos(turn)) for turn in turns]
+    ring = [(t["z"] + z, reach + y) for z, y in section]
+    rows.prism("courtyard/trunk/0", "felled_oak", ring, "x", t["x0"], t["x1"], "oak_bark", layer="walls", role="exterior", detail=WHOLE,
+               face_uv=mapping(section, reach))
     wx = (t["x0"] + t["x1"]) / 2 - 0.4
     rows.add("courtyard/trunk/wedge", "axe_hack", "box", (wx, t["radius"] * 2.0, t["z"] + 0.2), (0.9, 0.5, 0.42), 8.0, "plank", "bfa77c", detail=MIDDLE, roll=-22.0)
     rows.add("courtyard/trunk/wedge/cut", "axe_hack", "box", (wx, t["radius"] * 2.0 + 0.08, t["z"] + 0.2), (0.55, 0.2, 0.3), 8.0, "plank", "1f1a14", detail=NEAR, roll=-22.0)
