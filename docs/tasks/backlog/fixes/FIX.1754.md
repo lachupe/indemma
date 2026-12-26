@@ -13,9 +13,9 @@ deep_check: "eye-level pictures of 116587, 96979, 38534, 5425, 37597"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "da8c881b77c5", "verdict": "land", "check": ["test_side_frames.py", "held_floor_land_smoke"], "remaining": "A and B land together; after the bake pictures of the five sides; what draws the orange panel at 116587 west is unknown", "source": "storage/topics/bugfixing-1224b/review-independent-1754.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@8fb36aef92"
+branch: "fix/bugfixing-joint-1225j@c3415e17a2"
 worktree: "mume3d-bf-1754"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1754", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:06:50Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1754", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:15Z"}
 ---
 
 # FIX.1754 — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour
