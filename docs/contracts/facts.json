@@ -494,6 +494,22 @@
    "state": "open"
   },
   {
+   "id": "lava.level",
+   "sees": "at what height the sheet of molten rock lies in a room that is lava: level over the room's floor at its middle, under whatever ground rises out of it (a stair's ramp, a bank), and under a bridge's deck where the bridge spans lava",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/lava_pool.gd:build",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lava_smoke.gd"
+   ],
+   "drawn_check": "tests/lava_smoke.gd: every pool's sheet is level, lies just over the floor at the middle and reaches every side",
+   "ticket": "FIX.1958",
+   "state": "settled"
+  },
+  {
    "id": "room.under_rock",
    "sees": "whether a room or space is under rock (a cap, not a lid)",
    "stage": "2 found layer",
