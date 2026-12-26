@@ -385,6 +385,23 @@ class ClosedSideBanks(unittest.TestCase):
         self.assertAlmostEqual(first, second, delta=0.1)
         self.assertEqual([s[:2] for s in done["steeper"]], [["1", "south"]])
 
+    def test_no_step_over_the_bank_s_height_where_the_middle_is_at_hand(self):
+        from bake.water import bank_backs
+        box = {"west": 0, "east": 3, "south": 0, "north": 3}
+        plates = {"1": {"c": [1, 2]}, "3": {"c": [1, 1]}}
+        doc = {"reaches": [{"id": 1, "level": 30.0}], "rooms": {"1": 1}, "closed_sides": [["1", "south"]]}
+        bank, levels, crest = wb.water_verdict.CLOSED_BANK, wv.reach_levels(doc), 2 * sb.FINE
+        for wide, behind in ((2, 30.4), (2, 29.0), (1, 30.6)):
+            land = np.full((4 * sb.FINE, 4 * sb.FINE), behind, np.float32)
+            land[crest:crest + wide, 8:16] = 30.0 + bank + 0.9
+            core = [[9, 14, crest + 3, 3 * sb.FINE - 2]]
+            bank_backs.raise_backs(land, box, plates, doc, levels, core)
+            column = land[crest:crest + 4, 11].astype(float)
+            self.assertLessEqual(float(np.max(column[:-1] - column[1:])), bank + 0.01, (wide, behind, column))
+            self.assertGreaterEqual(float(column[0]), 30.0 + bank - 0.05, "the bank still closes the side")
+            self.assertEqual(float(column[-1]), float(np.float32(behind)), "the middle keeps its height")
+            self.assertEqual(bank_backs.owed(land, box, plates, doc, levels, core)[0], {})
+
     def test_a_back_that_makes_a_crest_of_another_side_gets_that_back_too(self):
         """FIX.1773: one side's back can raise points of another side's strip to its bank's height: that bank owes its back then."""
         from bake.water import bank_backs
