@@ -1,0 +1,81 @@
+class_name HungOnRock
+extends RefCounted
+
+const SHIFT: StringName = &"rock_shift"
+const COVERED: float = -0.08
+const FLOATING: float = 0.08
+const SUNK: float = 0.02
+const PLATE_OFF: float = 0.02
+const ARM_BACK: float = 0.04
+const ACROSS: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
+const UP: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
+
+static func hang_all(group: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+	for holder: Node in group.get_children():
+		hang(holder as Node3D, room, catalogue)
+
+static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+	var job: CaveWebSeats = CaveWebSeats.of(room)
+	if job == null or holder == null or holder.has_meta("exact"):
+		return
+	var hung: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false).filter(
+		func(node: Node) -> bool: return node.has_meta("hung"))
+	if hung.is_empty():
+		return
+	job.wait_done()
+	var out: Vector3 = holder.basis.z.normalized()
+	var shift: float = _shift(job, holder, hung, out)
+	if shift != 0.0:
+		var reached: bool = PropSlots.reaches_way(catalogue, room, holder)
+		_move(holder, shift)
+		if not reached and PropSlots.reaches_way(catalogue, room, holder):
+			_move(holder, -shift)
+			shift = 0.0
+	holder.set_meta(SHIFT, shift)
+	_mounts(job, holder, out)
+
+static func _shift(job: CaveWebSeats, holder: Node3D, hung: Array[Node], out: Vector3) -> float:
+	var most: float = -INF
+	var covered: bool = false
+	for node: MeshInstance3D in hung:
+		var box: AABB = NatureMeshes.relative_transform(node, holder) * node.mesh.get_aabb()
+		for u: float in ACROSS:
+			for v: float in UP:
+				most = maxf(most, job.proud(holder.transform * (box.position + Vector3(box.size.x * u, box.size.y * v, 0.0)), out))
+		var flames: Array[Node] = node.find_children("*", "FireView", true, false)
+		var head: Vector3 = box.get_center() if flames.is_empty() \
+			else NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
+		covered = covered or job.proud(holder.transform * head, out) > COVERED
+	if most == -INF or not (covered and most > 0.0 or most < -FLOATING):
+		return 0.0
+	return most + SUNK
+
+static func _move(holder: Node3D, shift: float) -> void:
+	var along: float = shift / holder.scale.z
+	for child: Node in holder.get_children():
+		if child is Node3D:
+			(child as Node3D).position.z += along
+	var extent: AABB = holder.get_meta("extent", AABB())
+	extent.position.z += along
+	holder.set_meta("extent", extent)
+
+static func _mounts(job: CaveWebSeats, holder: Node3D, out: Vector3) -> void:
+	var plates: Array[Node] = holder.get_children().filter(
+		func(node: Node) -> bool: return node.name.begins_with("Mount") and not node.name.begins_with("MountArm"))
+	for node: MeshInstance3D in plates:
+		var back: float = job.proud(holder.transform * node.position, out)
+		if back == -INF or absf(back + PLATE_OFF) <= FLOATING:
+			continue
+		var was: float = node.position.z
+		node.position.z += (back + PLATE_OFF) / holder.scale.z
+		for other: Node in holder.get_children():
+			var arm := other as MeshInstance3D
+			if arm == null or not arm.name.begins_with("MountArm") \
+					or not is_equal_approx(arm.position.x, node.position.x) or absf(arm.position.y - node.position.y) > 0.1:
+				continue
+			var size: Vector3 = arm.mesh.get_aabb().size
+			var end: float = arm.position.z + size.z * 0.5
+			var start: float = arm.position.z - size.z * 0.5 + node.position.z - was
+			var reach: float = maxf(end - start, 0.1)
+			arm.mesh = MaterialLibrary.shapes().box(Vector3(size.x, size.y, reach))
+			arm.position.z = end - reach * 0.5
