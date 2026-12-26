@@ -62,3 +62,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from FIX.1764: the web of 107038 (cobweb@east) hangs in an open way, 0.81 m from its middle at walking height, and the cocoon of 106136 (side 1, 3.79 along, 2.04 to 3.54 high) reaches into a wide way. FIX.1764's rule leaves webs out on purpose; the webs' own seat rule (cave_web_seats.gd) should keep them off the walked line unless the words put a web across the way.
+
+## Decisions and evidence
+
+1dee18fbcc seen in pictures by Bugfixing (109697, 112399, 14862, 107038): webs on the rock, ways clear, cocoons full size. Decided: a web with free space behind it hangs free also under an undercut (the seat rule holds, the census follows it); 1449 pieces, 14 fewer than before spread over 13 rooms, none of them filled up with half-metre webs.
