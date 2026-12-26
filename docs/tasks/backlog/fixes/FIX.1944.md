@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "props_smoke"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "fix/two-surface-trees-1226"
+stage: "handed-over"
+branch: "fix/two-surface-trees-1226@6c0de4ec9a"
 worktree: "mume3d-two-surface-trees"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-two-surface-trees", "branch": "fix/two-surface-trees-1226", "started": "2026-12-26T19:47:14Z"}
+stage_note: "Rented landing gate PASSED in 474 s, props_smoke run and green. No bake."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-two-surface-trees", "branch": "fix/two-surface-trees-1226@6c0de4ec9a", "started": "2026-12-26T19:47:22Z"}
 ---
 
 # FIX.1944 — The props test demands one surface of a tree, and the new crowns have two: every landing gate that runs it is red
