@@ -17180,7 +17180,7 @@
   },
   {
    "id": "render.room_windows",
-   "sees": "which inhabited roofed rooms place exterior mullioned windows, and where: only in a side's drawn bake wall that owns its stretch, covers the whole window and is not a model's inside (FIX.1203); they glow warm amber at dusk and night and stay dark reflective glass by day",
+   "sees": "which inhabited roofed rooms place exterior mullioned windows, and where: only in a side's drawn bake wall that owns its stretch, covers the whole window and is not a model's inside (FIX.1203); they glow warm amber at dusk and night and stay dark reflective glass by day; a side with a way takes them only while the way reads as wall (WayObject.reads_as_wall: a hidden way not yet found, FIX.1930)",
    "stage": "runtime: rooms",
    "owner": "src/runtime/rooms/room_windows.gd:slots",
    "record": "RoomWindowFrames, RoomWindowPanes and RoomWindowShutters MultiMeshInstance3D driven by global shader uniform night_glow; placed from RoomBuild.side() (the side's wall layout in side_pieces.bin: stretches, foot, top, outside_model)",
