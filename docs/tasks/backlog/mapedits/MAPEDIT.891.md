@@ -9,12 +9,13 @@ owner: "Open mapedit tickets"
 request_id: "27496b4ca2a9318206e32b9f102715a6"
 requested_at: "2026-11-16T21:18:07Z"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "7a023b8d-2233-4480-8d71-f80cd1c8ef79", "Open mapedit tickets", "mapedit-891"]
 stage: "in-progress"
 branch: "mapedit/891-trunk-inside-1226"
 worktree: "mume3d-trunk-inside-1226"
 stage_note: "the inside of trunk hollows, the shell slice of FEAT.657"
 assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "mapedit/891-trunk-inside-1226", "started": "2026-12-26T09:30:43Z"}
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "7a023b8d-2233-4480-8d71-f80cd1c8ef79", "Open mapedit tickets", "mapedit-891"]
+review: {"reviewer": "trunk-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "0485f18fc282", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "found refresh, bake, pictures 121459 121460 109118 17173 106928", "source": "<storage>/topics/mapedits-1226/review-891.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon
@@ -154,3 +155,15 @@ On main 7f443584cd 121459 is still a yard with field walls, hedges and a gate: n
 ## Decision 2026-12-26
 
 The user, asked what should happen with the hollow trunk one can enter: "Build the inside" (a hollow-wood interior for the room; the ticket stays open until then).
+
+## Independent review 2026-12-26 · 0485f18fc282 · trunk-reviewer-1226
+
+- reviewer: trunk-reviewer-1226
+- model: opus
+- day: 2026-12-26
+- sha: 0485f18fc282
+- verdict: land
+- check: test_trunk_hollow.py
+- remaining: found refresh, bake, pictures 121459 121460 109118 17173 106928
+- source: <storage>/topics/mapedits-1226/review-891.md
+- recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
