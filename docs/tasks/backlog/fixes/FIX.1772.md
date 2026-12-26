@@ -32,6 +32,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - A natural rock bridge is drawn in the land's own rock, not a flat colour.
 - Its ends lie below the lowest bank a deck end may stand beside, so no lip hangs over a bank.
 - No paving or rail is added: the rooms' words say a single slab of granite.
+- Every bridge the catalogue names natural_rock (five) is drawn that way, not as a built deck.
 
 ## Validation
 
