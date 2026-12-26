@@ -63,7 +63,7 @@ ROOM_FIELD_ANSWERS = {
                                                        "sky", "look_sky", "lamp", "environment", "culture", "region", "biome",
                                                        "ground_color", "palette", "saturation", "mist", "particles", "ground_cover",
                                                        "looks_out", "gloom", "eyes", "cobwebs", "curated", "ceiling_rise",
-                                                       "ceiling_hall", "ceiling_unseen", "dome")},
+                                                       "ceiling_hall", "ceiling_unseen", "dome", "daylight")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
     "wall_kit": ("held", "tests/test_wall_wear.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),

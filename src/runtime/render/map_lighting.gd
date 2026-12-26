@@ -395,7 +395,7 @@ func _stand(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool
 	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
-	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id)
+	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id) or own_daylight(wanted, catalogue, overlay, id)
 	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
@@ -442,6 +442,17 @@ static func sees_outside(wanted: String, share: float, looks_out: bool, catalogu
 		if BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
 			return true
 	return false
+
+static func own_daylight(wanted: String, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	if wanted != BakedRooms.ROOFED or catalogue == null or overlay == null or not catalogue.room_table.has(id):
+		return false
+	if catalogue.field(id, "light", "") == "DARK":
+		return false
+	var told: Variant = overlay.resolve(catalogue, id).get("daylight", null)
+	if told is bool:
+		return told
+	var roof: String = BakedRooms.roof_state(catalogue, id)
+	return not roof.is_empty() and roof != BakedRooms.WHOLE
 
 static func open_mouths(catalogue: MapCatalogue, id: String) -> int:
 	if not BakedRooms.flag(catalogue, id, "cave"):
