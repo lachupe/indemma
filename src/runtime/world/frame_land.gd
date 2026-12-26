@@ -754,13 +754,18 @@ static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, 
 				ends.append(y if w != 0 else minf(y, levels[m]))
 			var settled: Array = [ends[1], ends[2]] if w != 0 else levels
 			line.append(ends + settled + settled)
+		var fall: int = maxi(reach, 1)
 		for t: int in range(along):
 			if line[t][0] != 0:
 				continue
-			if t > 0 and line[t - 1][0] != 0:
-				line[t][3] = minf(line[t][3], line[t - 1][2])
-			if t < along - 1 and line[t + 1][0] != 0:
-				line[t][4] = minf(line[t][4], line[t + 1][1])
+			for s: int in range(maxi(t - fall, 0), mini(t + fall + 1, along)):
+				if line[s][0] == 0:
+					continue
+				for m: int in 2:
+					var p: int = t + m
+					var bed_y: float = line[s][1] if p <= s else line[s][2]
+					var share: float = clampf(float(maxi(maxi(s - p, p - s - 1), 0)) / float(fall), 0.0, 1.0)
+					line[t][3 + m] = minf(line[t][3 + m], lerpf(bed_y, side_level(far, side, t + m, along, reach), share))
 		out.append(line)
 	return out
 
