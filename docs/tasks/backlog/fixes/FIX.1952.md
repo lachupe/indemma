@@ -6,8 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "TestAccountLines and full indemma-libs ctest pass"}
 worker_size: "small"
+verification: {"scenario": "TestAccountLines and full indemma-libs ctest pass with 0 failures"}
 topic_plan: "self"
 fast_check: "TestAccountLines"
 deep_check: "ctest in indemma-libs"
