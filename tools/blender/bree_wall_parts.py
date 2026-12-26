@@ -307,12 +307,6 @@ BUILD = {**PLASTERED, **{"board-" + name: (partial(make, planked=True), {**sheet
          "door-leaf": (door_leaf, {"plaster": False, "leaf": True})}
 
 
-def modelled(name, sheet):
-    part = G.Gate(name, sheet, False)
-    BUILD[name][0](part)
-    return part
-
-
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Models Bree's inside walls, lime plaster or planks in an oak frame, in the scans of the house kit (docs/current/house-parts.md) and writes one GLB each; never over an existing file")
@@ -328,7 +322,7 @@ def main():
             raise SystemExit("bree_wall_parts: %s exists, nothing written over it" % os.path.join(args.out, name + ".glb"))
     scans = {"plaster": layer(PLASTER), "wood": layer(WOOD), "boards": layer(BOARDS)}
     with tempfile.TemporaryDirectory() as folder:
-        made = {name: G.write(name, sheet_of(scans, **BUILD[name][1]), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
+        made = {name: G.write(name, sheet_of(scans, **BUILD[name][1]), folder, folder, partial(G.modelled, BUILD, name)) for name in names}
         for name in names:
             shutil.copyfile(os.path.join(folder, name + ".glb"), os.path.join(args.out, name + ".glb"))
     for name, part in made.items():
