@@ -28,6 +28,8 @@ func run() -> void:
 	var through: Array[String] = []
 	var opened_kerbs: Array[String] = []
 	var third_blind := 0
+	var marked: Array[String] = []
+	var third_marked := 0
 	for batch: Array in apart(cases):
 		policy.configure(map, {}, true)
 		for one: Array in batch:
@@ -45,7 +47,11 @@ func run() -> void:
 		var still := behind(batch)
 		var third := behind(batch, THIRD)
 		var kerb_after := kerbs(batch)
+		var marks := markers(batch)
+		third_marked += markers(batch, THIRD).filter(func(shown: Array) -> bool: return not shown.is_empty()).size()
 		for i: int in batch.size():
+			if not marks[i].is_empty():
+				marked.append("%s %s" % [batch[i][0], batch[i][1]])
 			if kerb_after[i] != kerb[i]:
 				opened_kerbs.append("%s %s" % [batch[i][0], batch[i][1]])
 			if third[i].is_empty():
@@ -72,6 +78,9 @@ func run() -> void:
 	check(third_blind < cases.size(), "once shown, a third room sees the way that stepping into the walled room closes")
 	check_eq(opened_kerbs.size(), 0, "the kerb stays whole before a whole wall after a visit next door, %d, first: %s" % [opened_kerbs.size(), str(opened_kerbs.slice(0, 8))])
 	print("hidden_way_other_room_smoke: %d walled sides, %d with nothing drawn from their room, %d changed by a visit next door, %d unchanged from the other room, %d opened once found, %d with the other room's work in the wall" % [cases.size(), bare.size(), changed.size(), still_closed, opened, through.size()])
+	check(third_marked > 0, "a third room sees the neighbour's exit mark")
+	check_eq(marked.size(), 0, "no exit mark of the other room shows in a walled room, %d, first: %s" % [marked.size(), str(marked.slice(0, 8))])
+	print("hidden_way_other_room_smoke: %d walled sides with the other room's exit mark showing, %d seen from a third room" % [marked.size(), third_marked])
 	covered_sides(policy)
 	draw.free()
 	policy.configure(map, {}, false)
@@ -84,7 +93,9 @@ func covered_sides(policy: DiscoveryPolicy) -> void:
 	var changed: Array[String] = []
 	var opened_kerbs: Array[String] = []
 	var through: Array[String] = []
-	var uncovered: Array[String] = []
+	var self_hidden: Array[String] = []
+	var marked: Array[String] = []
+	var third_marked := 0
 	var bare_when_open: Array[String] = []
 	var drawn := 0
 	var other_frame := 0
@@ -101,9 +112,15 @@ func covered_sides(policy: DiscoveryPolicy) -> void:
 		var kerb_after := kerbs(batch)
 		var across := behind(batch)
 		var third := behind(batch, THIRD)
+		var marks := markers(batch)
+		third_marked += markers(batch, THIRD).filter(func(shown: Array) -> bool: return not shown.is_empty()).size()
 		for i: int in batch.size():
 			var one: Array = batch[i]
 			var named := "%s %s" % [one[0], one[1]]
+			if not marks[i].is_empty():
+				marked.append(named)
+			if hidden_from_itself(one):
+				self_hidden.append(named)
 			if after[i] != before[i]:
 				changed.append(named)
 			if kerb_after[i] != kerb[i]:
@@ -118,8 +135,6 @@ func covered_sides(policy: DiscoveryPolicy) -> void:
 			if not WayObject.draws_face(one[6], one[7]):
 				continue
 			own_work += 1
-			if work(one, false, false).is_empty():
-				uncovered.append(named)
 			if work(one, true, true).is_empty():
 				bare_when_open.append(named)
 	check(drawn > 0, "a third room sees the way another room has shown")
@@ -127,9 +142,11 @@ func covered_sides(policy: DiscoveryPolicy) -> void:
 	check_eq(opened_kerbs.size(), 0, "the kerb stays before a covered side after a visit next door, %d, first: %s" % [opened_kerbs.size(), str(opened_kerbs)])
 	check_eq(through.size(), 0, "nothing of an unfound way's other side shows from a room with its own cover, %d, first: %s" % [through.size(), str(through.slice(0, 8))])
 	check(own_work > 0, "covering rooms draw work of their own")
-	check_eq(uncovered.size(), 0, "a covering room draws its cover, %d, first: %s" % [uncovered.size(), str(uncovered.slice(0, 8))])
+	check_eq(self_hidden.size(), 0, "the covering room's own way is never hidden from its own figure, %d, first: %s" % [self_hidden.size(), str(self_hidden.slice(0, 8))])
+	check(third_marked > 0, "a third room sees the neighbour's exit mark")
+	check_eq(marked.size(), 0, "no exit mark of the other room shows in a covering room, %d, first: %s" % [marked.size(), str(marked.slice(0, 8))])
 	check_eq(bare_when_open.size(), 0, "an open way not yet learnt never leaves the covering room a bare doorway, %d, first: %s" % [bare_when_open.size(), str(bare_when_open)])
-	print("hidden_way_other_room_smoke: %d covered sides outside a whole wall, %d changed by a visit next door, %d in another frame, %d with work of their own, %d with the other room's work showing, %d bare when open, %d seen from a third room" % [closing.size(), changed.size(), other_frame, own_work, through.size(), bare_when_open.size(), drawn])
+	print("hidden_way_other_room_smoke: %d covered sides outside a whole wall, %d changed by a visit next door, %d in another frame, %d with work of their own, %d with the other room's work showing, %d bare when open, %d seen from a third room, %d with the other room's exit mark showing (%d from a third room)" % [closing.size(), changed.size(), other_frame, own_work, through.size(), bare_when_open.size(), drawn, marked.size(), third_marked])
 
 func work(one: Array, open: bool, both: bool) -> Array:
 	var views: Array[MapRoomView] = []
@@ -157,6 +174,34 @@ func work(one: Array, open: bool, both: bool) -> Array:
 	for view: MapRoomView in views:
 		view.free()
 	return seen
+
+func hidden_from_itself(one: Array) -> bool:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, one[0])
+	var hidden := false
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == one[1] and way.has_meta(InsideOnly.BLIND):
+			var held: Array = way.get_meta(InsideOnly.BLIND)
+			hidden = hidden or (one[0] in (held[0] as PackedStringArray)) != bool(held[1])
+	view.free()
+	return hidden
+
+func markers(cases: Array, standing: String = "") -> Array:
+	var out: Array = []
+	for one: Array in cases:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, one[3])
+		draw.follow_inside(one[0] if standing.is_empty() else standing)
+		var shown: Array = []
+		for kind: String in ["ExitWarning_", "ExitManner_", "ExitSign_"]:
+			var marker := view.get_node_or_null(kind + str(one[4])) as Node3D
+			if marker != null and marker.visible:
+				shown.append(str(marker.name))
+		view.free()
+		out.append(shown)
+	return out
 
 func faces_told_openly_on_one_side() -> Array:
 	var cases: Array = []
