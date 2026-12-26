@@ -6,11 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "services/requests-worker/test/worker.test.js"}
 worker_size: "medium"
 topic_plan: "self"
-fast_check: "services/requests-worker/test/worker.test.js"
 deep_check: "Exercise failure and recovery in local fixtures and run the combined landing gate"
+verification: {"test": "test_requests_worker.py"}
+fast_check: "test_requests_worker.py"
 ---
 
 # FIX.1885 — Use fixed-length comparison for administrator credentials
