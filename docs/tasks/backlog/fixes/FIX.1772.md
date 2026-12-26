@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A natural rock bridge is drawn in the land's rock and its ends lie below the lowest bank a deck end may have", "visual": "From 8199 the slab over the gorge reads as rock and its west end does not hang over the bank"}
+topic_plan: "self"
+fast_check: "tests/bridge_arch_smoke.gd"
+deep_check: "whole-map count of natural rock decks; one off-screen picture"
 ---
 
 # FIX.1772 — Stone bridge 8088 (A Sloping Bridge) is a bare pale slab with no stones, rail or edge, its west end torn over the bank
@@ -21,14 +24,15 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A natural rock bridge is drawn in the land's own rock, not a flat colour.
+- Its ends lie below the lowest bank a deck end may stand beside, so no lip hangs over a bank.
+- No paving or rail is added: the rooms' words say a single slab of granite.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 8199, 8088, 8087
+
+tests/bridge_arch_smoke.gd
 
 ## Decisions and evidence
 
