@@ -79,8 +79,8 @@ func check_said_built() -> void:
 	check(not said("CAVERN", "Hollow Cave", "The walls are made of huge blocks of stone.", "dressed_stone"),
 		"A cave-type room named cave is rock (the user, 2026-11-26: Name wins; ADR 0136)")
 	check(not MasonryRule.said_built({}, "INDOORS", "Dusty Passage", laid), "A room nothing was read of says nothing")
-	check(MasonryRule.said_built({"building": true}, "TUNNEL", "A Cave", ""), "A room a person calls a building is one, whatever its name and terrain")
-	check(not MasonryRule.said_built({"building": false}, "TUNNEL", "A Cave", ""), "A room a person says is no building is not")
+	check(MasonryRule.said_built({"building": true}, "TUNNEL", "A Cave", ""), "A room its rows call a building is one, whatever its name and terrain")
+	check(not MasonryRule.said_built({"building": false}, "TUNNEL", "A Cave", ""), "A room its rows say is no building is not")
 	for terrain: String in ["TUNNEL", "CAVERN", "INDOORS"]:
 		var got: Dictionary = MasonryRule.drawer({"hewn": false}, terrain, "Dusty Passage", laid, true, true, "", "natural", "", true)
 		check(str(got["drawer"]) == MasonryRule.BUILDER, "A room said to be built is never the shell's: " + terrain)
