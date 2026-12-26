@@ -49,3 +49,7 @@ The prototype ran second on the same field. Repeat in both orders before relying
 ## Handoff / resume
 
 Study only. Replay other shapes, including modified cave openings, before proposing a package.
+
+## Prototype first, 2026-12-26
+
+Reverse order on the same Goblin-town input gave 23.08 CPU s with reuse and 29.60 s for the original, saving 6.52 s compared with 6.45 s saved in the first order. On Moria 0 the pair was 4.41 versus 5.26 s and on Old-mine -1 it was 4.20 versus 4.74 s. All wall, upper wall, rim, foot and head arrays matched shape, dtype and bytes. Evidence in study/rims-reversed.py and study/rims-reversed.log. The proposed change has no production implementation yet.
