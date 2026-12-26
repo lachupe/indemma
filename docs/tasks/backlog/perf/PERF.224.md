@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Zero unowned drawable recipes, zero general pipeline misses or waits during play with trace coverage, separate specialization counts, startup time and peak memory"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "warm_kinds_smoke and census reject the missing second surface layout with and without walk data"
+deep_check: "Serial cold and repeat-start route on Mobile and Forward+, GL first draws separately, settings and shared include change"
 ---
 
 # PERF.224 — Prove warm-up coverage for each drawable surface recipe before play
