@@ -53,3 +53,7 @@ Smears: src/shared/world/shaders/rock_parallax.gdshaderinc, three times: the ble
 ## Flecks fixed, streaks not yet
 
 fix/1923-rock-look-1226 @ 59238d0cb9: the parallax hit is computed right and no normal is turned away from the light. Pictures of six views: black flecks gone in all four caves, outdoor and stone walls unchanged. Left: streaked bands on steep ledges (8610), likely because the projection follows the smoothed normal instead of the true surface; round 2 running. Frame time not measured.
+
+## Streaks fixed
+
+fix/1923-rock-look-1226 @ f32cdb83cf: the streaks came from the depth effect folding where the smoothed normal swings over a narrow ledge; it now fades there, and no projection the true surface stands edge-on to is read. Looked at: six views and three 2x crops. Left: faint seams only at 2x, a few ribs on one ledge. Frame time still not measured (shared machine, readings 0.8 to 3.5 ms). Needs review and the landing gate.
