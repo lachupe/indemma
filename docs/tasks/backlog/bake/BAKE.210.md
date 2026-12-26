@@ -42,3 +42,7 @@ prepared input files uncompressed. Preparation in Python (BAKE.209) and the shad
 ## Handoff / resume
 
 Next action: measure the parts on a saved jobs folder with about 20 near tiles.
+
+## Built 2026-12-26
+
+Branch perf/210-far-draw-1226 @ fffb1f7cca, on top of BAKE.209; quick_gate --landing passed on it (rented machine); in review. Of 532 ms per near tile 423 were the draws and 73 the reduces; no refresh limit or frame cap holds the waits. A pass now skips what it does not show and the next input is read beside the drawing. Matched pair on the whole map: 285.5 to 251.4 s, all files and stored tiles byte equal. The 60 s of the acceptance are not reached: what is left, about 430 ms a tile, is almost all the card shading four or five pictures of 4224 px and reading them back.
