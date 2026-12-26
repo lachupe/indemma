@@ -185,7 +185,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
 | 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints, `side_row`, `exit_door` | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles, `paint.secret` |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, sides | store `way_gate` |
-| 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
+| 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles, `props_room` | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
 | 7y | verify of the land | Python | 53 s | 5's, 7's, 7p's and 7c's files; the hand's places and side lines | verdict pieces |
 | 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7sy | verify of the sides | Python | not timed | 7s's files, 5's and 7c's land, 7's edges | verdict pieces |

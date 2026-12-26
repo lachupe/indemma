@@ -10,7 +10,9 @@
            walking lines, so a way can never be bent into the rock
   reach    a vast place runs on past its rooms into free rock, round every room not of it: seen, never walked
   ribs     touching rooms with no exit keep a rock rib: the last word over the hollow
-  built    the shell stays out of a room whose builder's kit stays, but for the way into it
+  built    the shell stays out of a room whose builder's kit stays, but for the way into it, where that room stands at the cave's height:
+           where a cave room beside it passes wholly over or under it (passes()), the part of its footprint nearer that room than any
+           cave room at its height is the cave's (built_beside()), and the rock there stays under its floor (mesh.roof_limit())
   ends     where a way leaves the shell its wall never stands across it: into a built room beside it the wall is left out along their
            shared side (openings()), and a way out's flat end stands upright (way_ends()). The built room draws no side there (the way's
            edge is the shell's gap), so the shell closes its rock along the rest of that side itself: the wall's cut ends stand upright on
@@ -24,7 +26,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import outline
+from bake.cave_shell import joins, outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell.space import PLAN_MOST
@@ -407,12 +409,16 @@ def inward(place, k, side):
     return (0.0, 1.0 if cy > y0 else -1.0)
 
 
+def end_half(room):
+    return WAY_NARROW * room.size.way + 0.6
+
+
 def way_end(room, direction):
     """The flat end (x0, y0, x1, y1) of a way out of `room`: across its walking line STUB_PAST past the room's side."""
     bx, by = R.side_point(room, direction)
     dx, dy = direction
     ex, ey = bx + dx * STUB_PAST, by + dy * STUB_PAST
-    wide = WAY_NARROW * room.size.way + 0.6
+    wide = end_half(room)
     return (ex - abs(dy) * wide, ey - abs(dx) * wide, ex + abs(dy) * wide, ey + abs(dx) * wide)
 
 
@@ -589,6 +595,54 @@ def crowns(place, storey):
     return out
 
 
+JAMB_STEP = 0.1
+JAMB_OFF = 0.02
+WAY_AT = 0.2
+LOFT_DEEP = 2.0
+
+
+def hollows(f, side, step, ways):
+    x0, y0, x1, y1 = side
+    length = float(np.hypot(x1 - x0, y1 - y0))
+    ux, uy = (x1 - x0) / max(length, 1e-9), (y1 - y0) / max(length, 1e-9)
+    t = np.arange(0.0, length + 1e-9, JAMB_STEP)
+    rock = f(x0 + ux * t + step[0] * JAMB_OFF * 2, y0 + uy * t + step[1] * JAMB_OFF * 2) > 0.0
+    holes, start = [], None
+    for i, solid in enumerate(list(rock) + [True]):
+        if not solid and start is None:
+            start = i
+        elif solid and start is not None:
+            holes.append((start, i))
+            start = None
+    return t, holes, [(i, j) for i, j in holes if any(t[i] - WAY_AT <= w <= t[j - 1] + WAY_AT for w in ways)]
+
+
+def lofts(f, ways):
+    place, out = f.place, []
+    framed = framed_by_side(place)
+    for r, step, _word, other in ways:
+        step = (int(step[0]), int(step[1]))
+        side = into_built(place, r.id, other, step)
+        if side is None:
+            continue
+        x0, y0, x1, y1 = side
+        built = place.rooms[str(other)]
+        window = window_of(framed, r.id, step, built)
+        tall = max(r.way_frame.shape(float((window or {}).get("height") or 0.0)), CROWN_LEAST + (0.0 if window else joins.LIP_CROWN))
+        length = max(float(np.hypot(x1 - x0, y1 - y0)), 1e-9)
+        ux, uy = (x1 - x0) / length, (y1 - y0) / length
+        t, _holes, crossed = hollows(f, side, inward(place, r.id, side), crossings(place, r.id, str(other), side))
+        deep_x, deep_y = -step[0] * LOFT_DEEP, -step[1] * LOFT_DEEP
+        for i, j in crossed:
+            lo, hi = float(t[i]) - JAMB_STEP, float(t[j - 1]) + JAMB_STEP
+            ax, ay, bx, by = x0 + ux * lo, y0 + uy * lo, x0 + ux * hi, y0 + uy * hi
+            row = ((min(ax, bx) + min(deep_x, 0.0), min(ay, by) + min(deep_y, 0.0), max(ax, bx) + max(deep_x, 0.0), max(ay, by) + max(deep_y, 0.0)),
+                   built.floor + tall)
+            if row not in out:
+                out.append(row)
+    return out
+
+
 THROAT_HALF = 1.2
 CUT_KEEP = 1.0
 
@@ -661,6 +715,52 @@ def prepared_side(r, side):
         return (cx - hx * PREPARED_SPAN, y, cx + hx * PREPARED_SPAN, y)
     x = cx + hx if side == "east" else cx - hx
     return (x, cy - hy * PREPARED_SPAN, x, cy + hy * PREPARED_SPAN)
+
+
+BUILT_CEILING = 4.5     # units over a built room's floor its kit wall's top and a vault's rise (RoomCeiling RISE) reach
+
+
+def passes(cave, built):
+    """Whether shell room `cave` runs wholly over or under built room `built`: its floor over that room's kit walls, or a passage of its
+    folk fitting under that room's floor."""
+    from bake.cave_shell import mesh
+    return cave.floor >= built.floor + BUILT_CEILING or cave.floor + mesh.HEIGHT["passage"] * cave.size.height <= built.floor
+
+
+def built_beside(place, storey):
+    """[(built room, the shell rooms beside it at its height, those passing it)] of the built rooms of `storey`. A shell room with a way or
+    a closing side into one is at its height, whatever their floors."""
+    entering = {(str(other), k) for k, other, _side in opening_rows(place, storey)}
+    closing = {str(place.rooms[k].id) for k, _s, _side, _step in place.closings}
+    caves = place.on(storey)
+    out = []
+    for built in place.built_on(storey):
+        beside = [] if built.id in closing else [r for r in caves if touches(r, built)]
+        passing = [r for r in beside if (built.id, r.id) not in entering and passes(r, built)]
+        out.append((built, [r for r in beside if r not in passing], passing))
+    return out
+
+
+def rooms_rect(px, py, rooms):
+    out = np.full(np.shape(px), FAR)
+    for r in rooms:
+        out = np.minimum(out, rounded_rect(px, py, *r.centre, *r.half, 0.01))
+    return out
+
+
+def shut_by(px, py, built, level, passing):
+    """Negative where built room `built` keeps the cave out at plan points: its footprint, but what is nearer a room passing it than a room
+    at its height."""
+    if passing and not level:
+        return np.full(np.shape(px), FAR)
+    d = rounded_rect(px, py, *built.centre, *built.half, 0.01)
+    return np.maximum(d, rooms_rect(px, py, level) - rooms_rect(px, py, passing)) if passing else d
+
+
+def touches(a, b):
+    """Whether two rooms' rectangles overlap or share a side or a corner."""
+    return min(a.west + a.width, b.west + b.width) >= max(a.west, b.west) - R.TOUCH \
+        and min(a.south + a.height, b.south + b.height) >= max(a.south, b.south) - R.TOUCH
 
 
 LEDGE_EPS = MEET_WITHIN * CELL
@@ -805,7 +905,6 @@ class Shapes:
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
         self.over = rects([outline_row(*box) for box in [*f.place.open_over(f.storey), *f.void_ledges]])
-        self.built = rects([(*r.centre, *r.half, 0.01) for r in f.built])
         self.open = rects([(*o.centre, *o.half, OPEN_CORNER) for o in f.open])
         self.neck_sides = segments([side for side, _windows, _half in f.necks])
         self.neck_halves, = columns([half for _side, _windows, half in f.necks], 1)
@@ -851,7 +950,9 @@ class StoreyField:
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}
         self.reaching = any(r.reach for r in self.members)
-        self.built = place.built_on(storey)
+        self.beside_built = built_beside(place, storey)
+        self.built = [b for b, level, passing in self.beside_built if level or not passing]
+        self.passed = [(b, level, passing) for b, level, passing in self.beside_built if passing]
         self.open = place.open_on(storey)
         ids = {r.id for r in self.members}
         self.links = [row for row in place.links if row[0] in ids]
@@ -881,8 +982,11 @@ class StoreyField:
         ways = self.stubs + self.cuts
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
-        self.way_ends = [way_end(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
+        blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
+        self.way_ends = [way_end(r, d) for r, d in blind]
+        self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]
         self.void_ledges = void_ledges(self)
+        self.lofts = lofts(self, ways)
 
     def end(self, r, other, direction):
         return R.end_of(self.place, r.id, other, direction)
@@ -1097,7 +1201,14 @@ class StoreyField:
         d = np.minimum(d, nearest(rect_rows, shapes.collars, x, y))
         d = np.maximum(d, self.necked(x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.kept_collars, x, y))
-        return np.maximum(d, -nearest(rect_rows, shapes.built, x, y))
+        return np.maximum(d, -self.shut(x, y))
+
+    def shut(self, x, y):
+        """Negative where a built room keeps the cave out at plan points (shut_by())."""
+        out = np.full(np.shape(x), FAR)
+        for row in self.beside_built:
+            out = np.minimum(out, shut_by(x, y, *row))
+        return out
 
     def guarded(self):
         """The walking lines a rib or a built room would close: they are kept open whatever stands there, because an exit is always walkable."""

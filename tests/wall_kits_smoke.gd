@@ -436,7 +436,7 @@ func check_cut_rock() -> void:
 		var drawer := SideKitDraw.new()
 		for piece: String in ["wall", "wall_half"]:
 			var baked: Dictionary = {"path": WallKits.path_of(kit, piece)}
-			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == RockMass.SHADER,
+			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == Palette.ROCK_SHADER,
 				"%s's baked side %s is drawn in its stone, not its flat picture" % [kit, piece])
 	var map := MapCatalogue.new()
 	for at: int in range(4):

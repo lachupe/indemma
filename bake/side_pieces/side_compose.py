@@ -46,7 +46,7 @@ from bake.side_pieces.hold_proofs import OPEN_HELD
 from bake.water import fall_cliff as fc
 from bake.rooms import drawn_sides
 from bake.shared import words
-from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, unstated
+from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, roof_side, unstated
 
 WATER_GROUND = vocab.terrain("water")
 
@@ -1039,6 +1039,10 @@ def compose(world, edges):
                     sec.append({"kind": st["kind"], "from": round(pair[0], 2), "to": round(pair[1], 2)})
             sec.sort(key=lambda d: d["from"])
             kind = side_fallen.ruined_kind(sys.modules[__name__], world, e, kind, avail, drop, plate)
+            if kind not in BUILT and not aloft and not rock and e["key"] not in town and roof_side(world, e, named):
+                sides[e["key"]] = {"reason": UNSTATED, "open_by": "deck"}
+                reasons[UNSTATED] += 1
+                continue
             fam, least, land, closing = CATALOGUE[kind]
             rec = {"blocker": kind, "family": fam, "closing": closing, "land": land and not plate, "plate": plate, "by": by,
                    "fallback": bool(back), "run": rid, "i": i, "at": [lo, hi], "forward": bool(forward),
