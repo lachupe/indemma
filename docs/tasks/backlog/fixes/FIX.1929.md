@@ -10,11 +10,12 @@ verification: {"scenario": "the light of the 173 roofed rooms is the same before
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "pictures of 1763 581 9169 9714 by day"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1782-covers-and-panels-1226"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T19:44:01Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "af8832b89150", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Look at 1763 and 581 after the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-32.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1929 — A roofed room's own daylight is never read: rooms with sunlight in their words, or with a roof that is gone or holed, are lit like closed ones
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 Found by the review of FIX.1898 (storage/topics/bugfixing-1224b/review-independent-1898.md). MapLighting reads neither a room's words nor its roof_state; 822 roofed rooms without an open neighbour stand at exposure 0.25. Some rooms are bright today only because the light counts a hidden way beside them, and FIX.1898 ends that: 1763 A Grand Foyer (ample sunlight), 581 Shepherdess' Home (rich light on a sunny day), 9169 Scorched Mansion and 9714 Old Hobbit Mill (roof gone), five more with a holed roof, 12879 a hole in its words. FIX.1898 (ae629d9e90) waits for this ticket and lands with it. Related: FIX.1680 (the game cannot read whether a roof is whole), FIX.1526. The bake should decide 'own daylight' from the reading once; the game only reads it. Count all such rooms first.
+
+## Independent review 2026-12-26 · af8832b89150 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: af8832b89150
+- verdict: land
+- check: lighting_smoke
+- remaining: Look at 1763 and 581 after the bake.
+- source: storage/topics/bugfixing-1224b/review-independent-32.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
