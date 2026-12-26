@@ -13,10 +13,10 @@ fast_check: "Exercise malformed and non-object knowledge with visits and flush"
 deep_check: "Check save on switch, exit and background paths, valid legacy and missing files"
 review: {"reviewer": "Codex AGY second_review", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "1819a9e233ec", "verdict": "land", "check": ["profile_knowledge_invalid_smoke"], "source": "storage/agy-stage-a/second-review.md, following first-review.md. Reviewed changes carried into a39515da54 with equivalent patches and a regenerated tier list. Uncached landing gate passed, storage/agy-stage-a/gate.log.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
 implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage A"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/agy-stage-a@55fdefd318e623a23572766c091e9806b3f9aed3"
 worktree: "mume3d-agy-stage-a"
-stage_note: "Supersedes nq0305 input, repaired runner provenance, 50 preflight checks and refreshed landing gate passed."
+stage_note: "package nq0325"
 assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage A", "machine": "archalpha", "worktree": "mume3d-agy-stage-a", "branch": "fix/agy-stage-a@55fdefd318e623a23572766c091e9806b3f9aed3", "started": "2026-12-26T02:19:31Z"}
 ---
 
