@@ -17,44 +17,32 @@ requests: ["FEAT.796"]
 # FIX.1888 — Start-up bar and details: drop time-left estimates and unify step list in execution order
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-26 (chat, with screenshot): "Mmm, I do not really like the \"time left\" in details and small bar, when loading. It does not work well, so better remove it. In details dialog, the parts \"you can move\" and \"you cannot move\", do they work? Better put them all together, because, see the screenshot - opening view takes the last step?"
+Outcome: remove all `"time left"` / `"estimating…"` / `"~... s"` estimates from `StartupMonitor` and `LoadingPanel`, and merge `StartupDetails` into one chronological step list (`boot..edges`, `models`, `graphics`, `view`, `minimap..horizon`, plus `Renderer` footer).
+Depends on: FEAT.796 (landed `3bce681a567d`).
+Constraints: keep `"part": SETTLING` on `models`/`graphics` and `"part": LOADING` on `boot..edges,view` so `begin("view")`, `headline()`, and `check_real_load()` keep their existing semantics.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: start-up progress display (`StartupMonitor` / `LoadingPanel`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Neither the small loading bar clock nor the Start-up details summary/rows display `"left"`, `"estimating…"`, or `"~... s"` estimates.
+- The Start-up details dialog shows one unified `Steps` list with all 16 non-renderer steps in true execution order (`models` and `graphics` before `view`), with no `"you cannot move"` or `"you can move"` headings.
+- `tests/scripts_compile_smoke.gd`, `tests/startup_monitor_smoke.gd`, `tests/startup_in_game_smoke.gd`, `tests/loading_panel_let_in_hidden_smoke.gd`, and `rented.sh gate` pass on `vast-3990x`.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/scripts_compile_smoke.gd`, `tests/startup_monitor_smoke.gd`, `tests/startup_in_game_smoke.gd`, `tests/loading_panel_let_in_hidden_smoke.gd`, and `rented.sh gate` on `vast-3990x`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Follow-up to FEAT.796 per the user's 2026-12-26 screenshot feedback. `Loading models` and `Compiling shaders` start beside map load and hold `Opening the view` via `view_held`, so splitting `LOADING` vs `SETTLING` in the details dialog placed active blockers inside the "you can move" section.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Validation
-
-tests/scripts_compile_smoke.gd, tests/startup_monitor_smoke.gd, tests/startup_in_game_smoke.gd, tests/loading_panel_let_in_hidden_smoke.gd, rented.sh gate
-
-## User words 2026-12-26
-
-Mmm, I do not really like the "time left" in details and small bar, when loading. It does not work well, so better remove it. In details dialog, the parts "you can move" and "you cannot move", do they work? Better put them all together, because, see the screenshot - opening view takes the last step?
+Updated: 2026-12-26 CET
+Commit: pending (`fix/loading-details-1226`)
+Implemented: in progress (`mume3d-loading-cleanup`)
+Validation: pending remote `vast-3990x` run
+Next action: review, test, gate, and hand over `fix/loading-details-1226`
+Blockers / unverified: none
