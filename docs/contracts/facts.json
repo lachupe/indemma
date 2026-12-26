@@ -16447,10 +16447,10 @@
   },
   {
    "id": "prop.lit",
-   "sees": "whether a prop emits light or fire. Broken or ruined props retain their models without flames, glow or light pools",
+   "sees": "whether a prop emits light or fire. Broken, ruined or put-out props retain their models without flames, glow or light pools; a holder the words call empty stays and draws its plate and arm alone, with no torch, flame or light",
    "stage": "4 game (GDScript)",
    "owner": "src/runtime/rooms/prop_looks.gd:unlit",
-   "record": "data/props/rules.json unlit_states (the states of the bake that put a fire out) and `fire` on a procedural part; the item's baked `state` reaches MapProps.place() through PropLooks.tagged_slot()",
+   "record": "data/props/rules.json unlit_states (the states of the bake that put a fire out) and `fire` on a procedural part; the item's baked `state` reaches MapProps.place() through PropLooks.tagged_slot(). The bake writes `out` on a light or fire the words call out, `out` on a camp fire or fire pit that its words name only as a place or a past fire and that neither they nor its room's text call burning, or that is only laid; one whose words name the fire itself as standing there burns (bake/props/fields.py:put_out; hearths, forges, torches, lamps and braziers stay lit unless called out) and `empty` on a holder the words call empty (bake/props/fields.py:item_fields, bare_holder); MapProps.build() gives an empty one PropLooks.bare_spec() and dress() draws PropSlots.add_bare_holder(). A model whose own mesh shows flame, embers or a lit pane is tagged for the lit states (data/props/rules.json `any` entries' `state`), so an unlit light or fire takes a model without one (PropLooks.matching_models())",
    "readers": [
     "src/runtime/rooms/map_props.gd:dress",
     "src/runtime/rooms/map_props.gd:kit_piece",
@@ -16460,9 +16460,10 @@
    "forbid": [],
    "guards": [
     "tests/test_props_unlit.py",
-    "tests/prop_variants_smoke.gd"
+    "tests/prop_variants_smoke.gd",
+    "tests/hung_rock_smoke.gd"
    ],
-   "drawn_check": "tests/props_unlit_drawn_smoke.gd (a whole hearth and cauldron draw their fire part, a broken or ruined one none; a torch's kit flame likewise)",
+   "drawn_check": "tests/props_unlit_drawn_smoke.gd (a whole hearth and cauldron draw their fire part, a broken or ruined one none; a torch's kit flame likewise; an empty holder draws its bare plate and arm and no torch, flame or light; no unlit light or fire takes a model whose mesh burns)",
    "ticket": "FIX.797 step 6",
    "state": "open"
   },
@@ -16989,6 +16990,42 @@
    ],
    "drawn_check": "tests/lighting_smoke.gd (atmosphere_checks applies Enhanced and Classic to MapLighting.environment and verifies tone mapping, glow, sky ambient, haze and contact shadow overrides)",
    "ticket": "FEAT.609, FEAT.630, FEAT.632",
+   "state": "settled"
+  },
+  {
+   "id": "render.flame_place",
+   "sees": "where on a burning model its flame stands, with its light and orb at it: fractions of the model's box, the middle where the row states none",
+   "stage": "runtime: lighting",
+   "owner": "src/runtime/rooms/map_props.gd:kit_piece",
+   "record": "data/props/imported_pieces.json pieces.*.fire (`x`, `at`, `z`), MapProps.FIRE_PIECES",
+   "readers": [
+    "src/runtime/rooms/prop_lights.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_flames.gd"
+   ],
+   "drawn_check": "tests/props_flames.gd (every burning model's flame on the head its drawn vertices make)",
+   "ticket": "FIX.1784",
+   "state": "settled"
+  },
+  {
+   "id": "prop.material_look",
+   "sees": "which look a baked prop of a stated material draws where its name says none: the kind row's appearance of that material, for a row that opts in (`by_material`: rubble of timber is broken wood)",
+   "stage": "runtime: room build",
+   "owner": "src/runtime/rooms/prop_looks.gd:material_look",
+   "record": "data/props/rules.json kinds.*.by_material and appearances, the baked prop's material",
+   "readers": [
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_rubble.gd"
+   ],
+   "drawn_check": "tests/props_rubble.gd (every timber rubble item of the map is drawn as wood pieces)",
+   "ticket": "FIX.1785",
    "state": "settled"
   },
   {
@@ -19839,6 +19876,26 @@
    ],
    "drawn_check": "tests/rock_held_cut_smoke.gd ceiling_stays() and arrived() (drawn pixels of held props in and beyond the cut)",
    "ticket": "FIX.1708",
+   "state": "settled"
+  },
+  {
+   "id": "props.hung_on_rock",
+   "sees": "how far a torch, lamp, vine or shackles hung on a wall of a cave shell room stands from its planned seat: along its own facing, else the wall's normal, onto the drawn rock when the rock covers it or it floats off it, never into a way",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/hung_on_rock.gd:HungOnRock",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/room_build.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hung_rock_smoke.gd",
+    "tests/props_smoke.gd"
+   ],
+   "drawn_check": "tests/hung_rock_smoke.gd check_room() (every hung piece of the shell rooms against the drawn rock triangles: none covered, none floating, unless a way holds it)",
+   "ticket": "FIX.1790",
    "state": "settled"
   }
  ],

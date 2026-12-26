@@ -159,6 +159,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if spec.is_empty():
 			fates[str(item["id"])] = "no kind spec for %s" % name
 			continue
+		if not seeded and PropLooks.bare(str(item.get("state", ""))):
+			spec = PropLooks.bare_spec()
 		if not seeded:
 			spec = PropSlots.under_roof(spec, room.sky, PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture))
 			spec = stand.spec_of(NatureKit.trial_spec(kind, spec, room.id), item)
@@ -285,6 +287,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var appearance: String = "" if seeded else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 		if not seeded and PropNames.appearance_of(name).is_empty() and spec.get("facets") is Dictionary:
 			appearance = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
+		if not seeded:
+			appearance = PropLooks.material_look(spec, appearance, str(item.get("material", "")))
 		if not seeded and kind in PropLooks.BRIDGE_KINDS:
 			appearance = PropLooks.bridge_look(catalogue, room.id, key, kind, appearance, slot)
 		if bool(spec.get("square", false)) and not item.has("facing") and not fixed and not measured:
@@ -394,6 +398,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		stood.append(PropAmounts.stood(holder, item))
 	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
+	HungOnRock.hang_all(group, room, catalogue)
 	group.set_meta("records", records)
 	group.set_meta("unplaced", unplaced)
 	group.set_meta("shared", shared)
@@ -1011,6 +1016,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		if bool(piece.get("fire", false)) and piece.has("procedural") and PropLooks.unlit(item_state):
 			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
+		if PropLooks.bare(item_state):
+			if piece.has("hang"):
+				PropSlots.add_bare_holder(parent, offset + Vector3(0.0, PropSlots.hang_top(float(piece["hang"])), 0.0), float(slot.get("off_wall", 0.0)))
+				holder.set_meta("hung", true)
+			continue
 		var node: Node3D = null
 		var board: MeshInstance3D = null
 		var turn: float = 0.0
@@ -1113,6 +1123,7 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 		if extent.size.y > 0.0:
 			fit_exact(holder, extent)
 			holder.scale *= height / extent.size.y
+	HungOnRock.hang(holder, room, room.room_build.catalogue if room.room_build != null else null)
 	RockHeld.hold(holder, room)
 	var landmark: Array = room.get_meta(DialRanks.LANDMARK, [])
 	if not landmark.is_empty() and (landmark[0] as WeakRef).get_ref() == holder:
@@ -1211,7 +1222,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		var box: AABB = mesh.get_aabb()
 		var spec: Dictionary = burns
 		var fire: FireView = FireView.make(str(spec["kind"]), box.size.x * float(spec["width"]), box.size.x * float(spec["height"]))
-		fire.position = Vector3(box.get_center().x, box.position.y + box.size.y * float(spec["at"]), box.get_center().z)
+		fire.position = box.position + box.size * Vector3(float(spec.get("x", 0.5)), float(spec["at"]), float(spec.get("z", 0.5)))
 		node.add_child(fire)
 	return node
 

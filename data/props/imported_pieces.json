@@ -2149,7 +2149,8 @@
 				"kind": "torch",
 				"width": 0.75,
 				"height": 1.3,
-				"at": 0.98
+				"at": 0.98,
+				"z": 0.84
 			}
 		},
 		"mapedit_hanged_corpse": {
@@ -11629,7 +11630,9 @@
 				"kind": "torch",
 				"width": 0.75,
 				"height": 1.3,
-				"at": 0.98
+				"at": 0.98,
+				"x": 0.59,
+				"z": 0.79
 			}
 		},
 		"bmh_gem_display_shelf": {

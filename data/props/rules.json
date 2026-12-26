@@ -144,7 +144,7 @@
 		"2026-09-29, the map-variety plan's package 1 (docs/map-variety-plan.md): rubble, stumps, hedges, reeds, bracken and heather, skulls, crystals and tools from the prose; the shops dressed for their trade by name, with a sign carrying the trade's emblem; barracks, training yards, temples, libraries and the guilds given more of their furniture.",
 		"A kind's scatter_max caps how many pieces a reading's amount (few, many, covers; FEAT.126) stands it as; a kind without one stays one piece (src/world/prop_amounts.gd)."
 	],
-	"unlit_states": ["broken", "ruined"],
+	"unlit_states": ["broken", "ruined", "out", "empty"],
 	"limits": {
 		"max_props": 6,
 		"max_same": 2
@@ -957,12 +957,12 @@
 					"piece": "rustic_campfire",
 					"width": 1.1,
 					"any": [
-						"rustic_campfire",
-						"outpost_fire_pit_embers",
-						"outpost_campfire_logs",
-						"outpost_spit_roast_fire",
-						"outpost_fire_pit_embers_b",
-						"outpost_spit_hide_rack_fire"
+						{"piece": "rustic_campfire", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "outpost_fire_pit_embers", "state": ["whole", "worn"]},
+						{"piece": "outpost_campfire_logs", "state": ["whole", "worn"]},
+						{"piece": "outpost_spit_roast_fire", "state": ["whole", "worn"]},
+						{"piece": "outpost_fire_pit_embers_b", "state": ["whole", "worn"]},
+						{"piece": "outpost_spit_hide_rack_fire", "state": ["whole", "worn"]}
 					]
 				}
 			],
@@ -2658,10 +2658,10 @@
 				"brazier": {
 					"piece": "night_brazier",
 					"any": [
-						"night_brazier",
-						"arcane_lantern_hanging_a",
-						"arcane_lantern_hanging_b",
-						"arcane_lantern_hanging_c"
+						{"piece": "night_brazier", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "arcane_lantern_hanging_a", "state": ["whole", "worn"]},
+						{"piece": "arcane_lantern_hanging_b", "state": ["whole", "worn"]},
+						{"piece": "arcane_lantern_hanging_c", "state": ["whole", "worn"]}
 					],
 					"width": 1.1,
 					"hang": 2.8,
@@ -2688,7 +2688,7 @@
 			}
 		},
 		"lamp": {
-			"on_top": {"_comment": "FIX.786: on another thing's top (a baked prop's `on`, MapProps.top_slot()): a lantern standing there, the hung ones' models at a hand's size, no arm, no hang.", "footprint": 0.2, "pieces": [{"piece": "arcane_lantern_hanging_a", "any": ["arcane_lantern_hanging_a", "arcane_lantern_hanging_b", "arcane_lantern_hanging_c", "arcane_lantern_hanging_d", "arcane_lantern_jar_hanging"], "height": 0.45}]},
+			"on_top": {"_comment": "FIX.786: on another thing's top (a baked prop's `on`, MapProps.top_slot()): a lantern standing there, the hung ones' models at a hand's size, no arm, no hang.", "footprint": 0.2, "pieces": [{"piece": "arcane_lantern_hanging_a", "any": [{"piece": "arcane_lantern_hanging_a", "state": ["whole", "worn"]}, {"piece": "arcane_lantern_hanging_b", "state": ["whole", "worn"]}, {"piece": "arcane_lantern_hanging_c", "state": ["whole", "worn"]}, {"piece": "arcane_lantern_hanging_d", "state": ["whole", "worn"]}, {"piece": "arcane_lantern_jar_hanging", "state": ["whole", "worn", "out", "ruined", "broken"]}], "height": 0.45}]},
 			"scatter_max": 4,
 			"arranged": {
 				"_comment": "FIX.119: several the words set along the walls stand as a set (MapProps.arrange_along()): `each` to a walled side, `most` in all; the set is one item of the room.",
@@ -2708,8 +2708,8 @@
 					"piece": "rustic_lamp_post",
 					"height": 2.9,
 					"any": [
-						"rustic_lamp_post",
-						"single_lantern_post"
+						{"piece": "rustic_lamp_post", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "single_lantern_post", "state": ["whole", "worn"]}
 					]
 				}
 			],
@@ -2736,14 +2736,14 @@
 					{
 						"piece": "arcane_lantern_hanging_a",
 						"any": [
-							"arcane_lantern_hanging_a",
-							"arcane_lantern_hanging_b",
-							"arcane_lantern_hanging_c",
-							"arcane_lantern_hanging_d",
-							"arcane_lantern_hanging_e",
-							"arcane_lantern_hanging_f",
-							"arcane_lantern_hanging_g",
-							"arcane_lantern_jar_hanging"
+							{"piece": "arcane_lantern_hanging_a", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_b", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_c", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_d", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_e", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_f", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_hanging_g", "state": ["whole", "worn"]},
+							{"piece": "arcane_lantern_jar_hanging", "state": ["whole", "worn", "out", "ruined", "broken"]}
 						],
 						"height": 0.75,
 						"hang": 2.7,
@@ -2754,8 +2754,9 @@
 					"orcish": {
 						"piece": "dungeon_hanging_lantern_chain_a",
 						"any": [
-							"dungeon_hanging_lantern_chain_a",
-							"dungeon_hanging_lantern_chain_b"
+							{"piece": "dungeon_hanging_lantern_chain_a", "state": ["whole", "worn"]},
+							{"piece": "dungeon_hanging_lantern_chain_b", "state": ["whole", "worn"]},
+							{"piece": "dungeon_hook_chain_a", "state": ["out", "ruined", "broken"]}
 						],
 						"height": 1.1,
 						"hang": 3.0
@@ -2763,8 +2764,9 @@
 					"trollish": {
 						"piece": "dungeon_hanging_lantern_chain_a",
 						"any": [
-							"dungeon_hanging_lantern_chain_a",
-							"dungeon_hanging_lantern_chain_b"
+							{"piece": "dungeon_hanging_lantern_chain_a", "state": ["whole", "worn"]},
+							{"piece": "dungeon_hanging_lantern_chain_b", "state": ["whole", "worn"]},
+							{"piece": "dungeon_hook_chain_a", "state": ["out", "ruined", "broken"]}
 						],
 						"height": 1.1,
 						"hang": 3.0
@@ -5031,6 +5033,17 @@
 			"place": "edge",
 			"footprint": 1.45,
 			"max": 1,
+			"off_stand": true,
+			"by_material": true,
+			"appearances": {
+				"timber": {
+					"_comment": "Rubble the reading calls timber (broken furniture, fallen beams, splintered planks): loose planks and a smashed wooden frame in place of the stones (FIX.1785).",
+					"pieces": [
+						{"piece": "decor_planks_pile", "width": 1.3, "dx": -0.25},
+						{"piece": "rustic_frame_broken", "width": 1.1, "dx": 0.45, "dz": 0.35}
+					]
+				}
+			},
 			"pieces": [
 				{
 					"piece": "ruins1219_rubble_heap",
@@ -5610,7 +5623,7 @@
 			]
 		},
 		"candle_stand": {
-			"on_top": {"_comment": "FIX.786: on another thing's top: a candlestick at a table's size.", "footprint": 0.15, "pieces": [{"piece": "decor_candlestick_brass_tall", "any": ["decor_candlestick_brass_tall", "dungeon_candlestick_tall_a", "dungeon_candlestick_tall_b"], "height": 0.45}]},
+			"on_top": {"_comment": "FIX.786: on another thing's top: a candlestick at a table's size.", "footprint": 0.15, "pieces": [{"piece": "decor_candlestick_brass_tall", "any": [{"piece": "decor_candlestick_brass_tall", "state": ["whole", "worn", "out", "ruined", "broken"]}, {"piece": "dungeon_candlestick_tall_a", "state": ["whole", "worn"]}, {"piece": "dungeon_candlestick_tall_b", "state": ["whole", "worn"]}], "height": 0.45}]},
 			"scatter_max": 6,
 			"_comment": "A tall iron stand of lit candles, for a temple or a clerics' guild. Drawn by the Meshy kit alchemists-works (data/props/meshy_kits/alchemists-works.json): models from the The Alchemist's Works kit in place of the built shape Also the Meshy kit forgotten-temple's (the Forgotten Temple kit)",
 			"place": "wall",
@@ -5620,15 +5633,15 @@
 				{
 					"piece": "alchemy_candelabra_brass",
 					"any": [
-						"alchemy_candelabra_brass",
-						"dungeon_candlestick_tall_a",
-						"dungeon_candelabrum_three",
-						"dungeon_candlestick_tall_b",
-						"arcane_candelabra",
-						"temple_candelabra_double",
-						"temple_candelabra_triple",
-						"decor_candelabra_iron",
-						"decor_candlestick_brass_tall"
+						{"piece": "alchemy_candelabra_brass", "state": ["whole", "worn"]},
+						{"piece": "dungeon_candlestick_tall_a", "state": ["whole", "worn"]},
+						{"piece": "dungeon_candelabrum_three", "state": ["whole", "worn"]},
+						{"piece": "dungeon_candlestick_tall_b", "state": ["whole", "worn"]},
+						{"piece": "arcane_candelabra", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "temple_candelabra_double", "state": ["whole", "worn"]},
+						{"piece": "temple_candelabra_triple", "state": ["whole", "worn"]},
+						{"piece": "decor_candelabra_iron", "state": ["whole", "worn", "out", "ruined", "broken"]},
+						{"piece": "decor_candlestick_brass_tall", "state": ["whole", "worn", "out", "ruined", "broken"]}
 					],
 					"height": 1.6
 				}
