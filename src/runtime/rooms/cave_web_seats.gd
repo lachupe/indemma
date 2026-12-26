@@ -167,9 +167,7 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 				continue
 			position -= out * behind
 			if raised:
-				var side_by: Vector3 = Vector3(out.z, 0.0, -out.x) * radius
-				for at: Vector3 in [position, position - side_by, position + side_by]:
-					position.y = maxf(position.y, job._field.floor_at(at.x, at.z))
+				position.y = maxf(position.y, float(seat["sill"]))
 		if (not raised and PropSlots.across_way(room, position, out, half_of(height) if spans else radius,
 				Vector2(0.0, deep_of(height)) if spans else Vector2(-radius, radius), named)) \
 				or not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
@@ -402,7 +400,17 @@ func _climb(height: float, raised: bool) -> void:
 			exact["behind"] = _behind(exact)
 			exact["crossed"] = crossed
 			exact["top"] = top
+			exact["sill"] = _sill(exact)
 			seats.append(exact)
+
+func _sill(seat: Dictionary) -> float:
+	var out: Vector3 = seat["out"]
+	var at: Vector3 = (seat["position"] as Vector3) - out * float(seat["behind"])
+	var along: Vector3 = Vector3(out.z, 0.0, -out.x) * TAKEN_MOST
+	var high: float = at.y
+	for foot: Vector3 in [at, at - along, at + along]:
+		high = maxf(high, _field.floor_at(foot.x, foot.z))
+	return high
 
 func _behind(seat: Dictionary) -> float:
 	var bearing: int = seat["bearing"]
