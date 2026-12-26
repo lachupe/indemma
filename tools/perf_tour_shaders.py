@@ -27,7 +27,7 @@ def number(fields: dict[str, str], word: str) -> int | None:
     return int(found.group()) if found else None
 
 
-def phase_of(at: int, view: int | None, tail: int | None, start: int | None) -> str:
+def phase_of(at: int, view: int | None, tail: int | None, start: int | None, tail_lost: bool) -> str:
     if view is None:
         return "unknown"
     if at < view:
@@ -36,7 +36,7 @@ def phase_of(at: int, view: int | None, tail: int | None, start: int | None) -> 
         return "settled_tour"
     if tail is not None and at > tail:
         return "tail" if start is not None else "unknown"
-    if start is None and tail is None:
+    if tail_lost or (start is None and tail is None):
         return "unknown"
     return "early_view"
 
@@ -54,6 +54,7 @@ class Trace:
         self.warm = self.boundary("TOUR_WARM", "TOUR_WARM ", True)
         self.rows: list[dict] = []
         self.tail_end = self.boundary("pass_end pass=tail", "SHADER phase=pass_end ", False, " pass=tail ")
+        self.tail_lost = False
         self.check_tail()
         self.ordered = self.check_order()
         self.check_run()
@@ -78,8 +79,11 @@ class Trace:
                 skipped = sum(number(fields, "skipped") or 0 for _, fields in self.shader
                               if fields.get("phase") == "pass_end" and fields.get("pass") == "start")
                 ran = ran or words(line).get("warm_start") == "true" or int(shown[1]) + skipped < int(shown[2])
-        if ran and self.tail is None:
+        self.tail_lost = ran and self.tail is None
+        if self.tail_lost:
             self.gaps.append("missing: no tail line, though the log shows that a tail ran")
+        if self.tail is not None and self.tail_end is None:
+            self.gaps.append("missing: no pass_end pass=tail line, though a tail started")
 
     def check_order(self) -> bool:
         seen = [(name, at) for name, at in (("view_shown", self.view), ("tail", self.tail), ("pass_end pass=tail", self.tail_end),
@@ -114,7 +118,7 @@ class Trace:
             bad = [word for word in ("ms", "frame", *SOURCES) if number(fields, word) is None]
             if bad or " kinds=" not in line:
                 self.gaps.append("malformed: play_compile row at line %d lacks %s" % (at + 1, ",".join(bad) or "kinds"))
-            phase = phase_of(at, self.view, self.tail, self.start) if self.ordered else "unknown"
+            phase = phase_of(at, self.view, self.tail, self.start, self.tail_lost) if self.ordered else "unknown"
             self.rows.append({"at": at, "phase": phase, "fields": fields,
                               "counts": {source: number(fields, source) or 0 for source in SOURCES}})
 
@@ -175,10 +179,10 @@ class Trace:
 
 def totals_words(rows: list[dict]) -> str:
     said = "rows=%d %s" % (len(rows), " ".join("%s=%d" % (source, sum(row["counts"][source] for row in rows)) for source in SOURCES))
-    for word in ("frame", "ms"):
+    for word, name in (("frame", "frames"), ("ms", "ms")):
         values = [value for value in (number(row["fields"], word) for row in rows) if value is not None]
         if values:
-            said += " %ss=%d..%d" % (word, min(values), max(values))
+            said += " %s=%d..%d" % (name, min(values), max(values))
     return said
 
 

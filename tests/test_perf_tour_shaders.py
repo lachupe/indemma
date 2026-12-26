@@ -68,8 +68,9 @@ class PerfTourShaders(unittest.TestCase):
 
     def test_a_late_tail_leaves_the_early_view_until_it_comes(self) -> None:
         lines = shader_log()
-        lines.insert(6, lines.pop(4))
-        said = self.read(lines)[1]
+        lines.insert(5, lines.pop(4))
+        complete, said = self.read(lines)
+        self.assertTrue(complete, said)
         self.assertIn("phase early_view rows=3", said)
         self.assertIn("phase tail rows=0", said)
 
@@ -156,6 +157,17 @@ class PerfTourShaders(unittest.TestCase):
         complete, said = self.read(skipped)
         self.assertTrue(complete, said)
         self.assert_partial(without_tail("SHADER phase=view_shown ms=100 frame=10 pipelines=5", False), "how many kinds")
+
+    def test_a_started_tail_needs_its_end(self) -> None:
+        lines = shader_log()
+        del lines[7]
+        self.assert_partial(lines, "no pass_end pass=tail line")
+
+    def test_rows_that_a_lost_tail_line_could_split_are_unknown(self) -> None:
+        said = self.assert_partial([line for line in shader_log() if "phase=tail" not in line], "no tail line")
+        self.assertIn("phase early_view rows=0", said)
+        self.assertIn("phase unknown rows=3", said)
+        self.assertIn("phase settled_tour rows=1", said)
 
     def test_surface_in_a_settled_draw_row_is_not_suppression(self) -> None:
         lines = shader_log("draw=1 surface=7 canvas=0 mesh=9 specialization=30 running=1")
