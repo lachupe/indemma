@@ -91,7 +91,7 @@
 			"kept": ["numenorean/wall-pilaster", "numenorean/wall-arch-blind"],
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
 			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true},
-			"named_leaves": [{"has": ["burnished black metal"], "file": "../house_parts/town_finish/tharbad-leaf-black-metal", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
+			"named_leaves": [{"has": ["burnished black metal"], "file": "../house_parts/town_finish/tharbad-leaf-black-metal", "size": [0.55, 2.6, 0.12], "pair": true}, {"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
 		},
 		"numenorean-ashlar": {
 			"dir": "numenorean",

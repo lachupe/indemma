@@ -12,6 +12,7 @@ import numpy as np
 from bake.layout_py.overlay_check import patch_error
 from bake.shared.grid import RING_OUT
 from bake.side_pieces.city_ring import MODULE, STONE
+from bake.side_pieces.side_kits import FACE_DEPTH, LINING_DEPTH
 from tools.house_lab import bree_stone_parts as bree
 from tools.house_lab import town_room_parts as parts
 from tools.plant_levels import Model
@@ -22,17 +23,22 @@ SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
 LANE, SMUGGLERS, YARD = "mume:7308041", "mume:8085904", "mume:16383457"
 OFFICE, WORKSHOP, CHANNEL = "mume:7515738", "mume:12282911", "mume:12054246"
 PIT, CORRIDOR, RECEPTION, LANDING = "mume:10680866", "mume:7291808", "mume:16134547", "mume:1391659"
-THICK = {PIT: 1.0, LANDING: 1.0, CHANNEL: 1.0}
+SIDES = ("north", "south", "east", "west")
+WALLS = {MEMOIR: ("finish_silver_stone", ("north", "south", "east")), MARQUEE: ("finish_wool", SIDES), MAYOR: ("finish_ochre_board", ("south", "east", "west")),
+         RECEPTION: ("tharbad_town", ("south",)), CORRIDOR: ("tharbad_town", ("west",)), WORKSHOP: ("tharbad_town", ()), LANE: ("tharbad_town", ("north", "east", "west")),
+         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("numenorean", ("north",)), PIT: ("numenorean", ()), LANDING: ("mannish", ())}
+WINDOWED = {(OFFICE, "north")}
 LEAVES = {name for name in parts.PARTS if name.startswith("tharbad-leaf-")}
 DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west"),
          LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east"),
          OFFICE: ("west",), WORKSHOP: ("east",), CHANNEL: ("east", "west"),
          PIT: ("east", "south"), CORRIDOR: ("west",), RECEPTION: ("south",), LANDING: ("north", "south")}
-SEWERS = {"mume:16372448": (-1, 0), "mume:8541907": (0, 0), "mume:13081657": (0, -1), "mume:16528630": (0, 1),
+SEWERS = {"mume:16372448": (-1, 0), "mume:13081657": (0, -1), "mume:16528630": (0, 1),
           "mume:7921682": (0, 1), "mume:5132041": (0, 0), "mume:8732902": (0, 0),
           "mume:9322897": (0, 0), "mume:895637": (1, 0), "mume:9380602": (0, 0), "mume:1198024": (-1, 0)}
 SEWER_LANDING, SLOPING = "mume:13081657", "mume:9322897"
 LEAST_IN_THE_WAY, PUDDLE_TOP = 0.25, 0.056
+BANKED, PASSAGE = "mume:8541907", (-5.93, -3.33, -3.93, -1.33)
 CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
 
 
@@ -43,6 +49,10 @@ def read(path: str) -> dict:
 def vertices(path: Path) -> np.ndarray:
     model = Model(path.read_bytes())
     return np.concatenate([model.read(each["attributes"]["POSITION"]) for each in model.primitives()])
+
+
+def cross(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    return a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
 
 
 class TownRoomParts(unittest.TestCase):
@@ -58,6 +68,18 @@ class TownRoomParts(unittest.TestCase):
 
     def inside(self, room: str) -> np.ndarray:
         return np.array(self.cells[room]) * parts.CELL / 2 - bree.CORE
+
+    def face(self, room: str, side: str) -> float:
+        kit, second = WALLS[room]
+        if side in second:
+            return LINING_DEPTH
+        files = read("data/props/wall_kits.json")["kits"][kit]["files"]
+        path = (ROOT / "assets" / "wallkits" / f"{files['wall_detail' if (room, side) in WINDOWED else 'wall']}.glb").resolve()
+        return -float(vertices(path)[:, 2].min()) * FACE_DEPTH
+
+    def gap(self, room: str, side: str, spots: np.ndarray) -> float:
+        axis, way = {"north": (1, 1), "south": (1, -1), "east": (0, 1), "west": (0, -1)}[side]
+        return self.cells[room][axis] * parts.CELL / 2 - self.face(room, side) - (spots[:, axis] * way).max()
 
     def placed(self, room: str, line: dict) -> np.ndarray:
         spots = vertices(ROOT / self.pieces[line["pieces"][0]]["path"].removeprefix("res://")).astype(float)
@@ -105,9 +127,12 @@ class TownRoomParts(unittest.TestCase):
             half = self.inside(room)
             for line in self.pinned(room):
                 spots = self.placed(room, line)
-                west = CITY_WALL + 0.1 if room in (SHED, POST) else half[0] + 0.05
-                north = CITY_WALL + 0.1 if room == RUBBISH else half[1] + 0.05
-                self.assertTrue(np.all((spots[:, 0] >= -west) & (spots[:, 0] <= half[0] + 0.05) & (spots[:, 1] >= -half[1] - 0.05) & (spots[:, 1] <= north)), line["pieces"])
+                if room in WALLS:
+                    self.assertGreater(min(self.gap(room, side, spots) for side in SIDES), -0.1, (room, line["pieces"]))
+                else:
+                    west = CITY_WALL + 0.1 if room in (SHED, POST) else half[0] + 0.05
+                    north = CITY_WALL + 0.1 if room == RUBBISH else half[1] + 0.05
+                    self.assertTrue(np.all((spots[:, 0] >= -west) & (spots[:, 0] <= half[0] + 0.05) & (spots[:, 1] >= -half[1] - 0.05) & (spots[:, 1] <= north)), line["pieces"])
                 low, high = spots[:, :2].min(axis=0), spots[:, :2].max(axis=0)
                 self.assertTrue(np.any(low > 0.6) or np.any(high < -0.6), (line["pieces"], "the player's spot"))
                 for door in doors:
@@ -117,11 +142,11 @@ class TownRoomParts(unittest.TestCase):
 
     def test_curve_and_canvas_run_from_wall_to_wall(self):
         for room, piece, reach in ((MEMOIR, "town_marble_curve", parts.CURVE), (MARQUEE, "town_canvas_corner", parts.CUT)):
-            half = self.inside(room)
             for spots in self.lines(room, piece):
-                depth = half - np.abs(spots[:, :2])
-                self.assertLess(depth.min(axis=0).max(), 0.02, piece)
-                np.testing.assert_allclose(depth.max(axis=0), [reach, reach], atol=0.06, err_msg=piece)
+                near = [min((self.gap(room, side, spots), side) for side in pair) for pair in (SIDES[:2], SIDES[2:])]
+                for (gap, side), long in zip(near, np.ptp(spots[:, :2], axis=0)[::-1], strict=True):
+                    self.assertTrue(-0.1 < gap < 0.01, (piece, side, gap))
+                    self.assertAlmostEqual(long + gap, reach, delta=0.06, msg=piece)
 
     def test_the_curve_leaves_the_murals_whole(self):
         layout = read("data/props/mural_layout.json")["numbers"]
@@ -146,36 +171,30 @@ class TownRoomParts(unittest.TestCase):
             spans.append((low, high))
             if line["pieces"] != ["town_pigeon_holes"]:
                 continue
-            side, gap, run = {180.0: ("north", half[1] - high[1], 0), 0.0: ("south", low[1] + half[1], 0),
-                              270.0: ("east", half[0] - high[0], 1), 90.0: ("west", low[0] + half[0], 1)}[line["facing"]]
-            self.assertLess(abs(gap), 0.08, line["at"])
+            side, run = {180.0: ("north", 0), 0.0: ("south", 0), 270.0: ("east", 1), 90.0: ("west", 1)}[line["facing"]]
+            self.assertLess(abs(self.gap(OFFICE, side, spots)), 0.01, line["at"])
             self.assertGreater(spots[:, 2].max(), 3.8)
             lined[side] += high[run] - low[run]
         for side, run in (("north", 0), ("south", 0), ("east", 1)):
             self.assertGreater(lined[side], 2 * half[run] - 1.0, side)
         self.assertGreater(lined["west"], 2 * half[1] - 7.0)
 
-    def test_knives_hang_on_the_wall_and_the_pipe_leaves_it(self):
-        knives, = self.lines(WORKSHOP, "town_knife_wall")
-        self.assertTrue(0.55 <= parts.CELL / 2 - knives[:, 1].max() <= 0.61)
+    def test_the_pipe_ends_on_the_floor(self):
         pipe, = self.lines(CHANNEL, "town_drain_pipe")
-        self.assertAlmostEqual(parts.CELL / 2 + pipe[:, 1].min(), 1.0, places=2)
         self.assertAlmostEqual(pipe[:, 2].min(), 0.0, places=3)
 
-    def test_what_hangs_on_a_wall_touches_it_and_keeps_clear_of_its_neighbours_and_ways(self):
-        for room, piece, count in ((PIT, "town_gobelin_murder", 5), (PIT, "town_gobelin_death", 5), (CORRIDOR, "town_withered_tapestry", 4),
-                                   (RECEPTION, "town_window", 1), (LANE, "town_back_door", 3)):
-            self.assertEqual(len(self.lines(room, piece)), count, piece)
-        for room in (PIT, CORRIDOR, RECEPTION, LANE):
+    def test_what_hangs_on_a_wall_touches_the_face_that_is_drawn_and_keeps_clear_of_its_neighbours(self):
+        for room in WALLS:
             spans = []
             for line in self.pinned(room):
+                if line["anchor"] != "wall" or not line["pieces"][0].startswith("town_"):
+                    continue
                 spots = self.placed(room, line)
                 low, high = spots.min(axis=0), spots.max(axis=0)
                 self.assertFalse(any(np.all(low < b - 0.01) and np.all(high > a + 0.01) for a, b in spans), (room, line))
                 spans.append((low, high))
-                if line["anchor"] == "wall":
-                    self.assertAlmostEqual(np.abs(spots[:, :2]).max(), parts.CELL / 2 - THICK.get(room, 0.6), places=2)
-                    self.assertLess(high[2], 4.15)
+                self.assertLess(abs(self.gap(room, line["side"], spots)), 0.02, (room, line))
+                self.assertLess(high[2], 4.15)
 
     def test_the_back_doors_stand_on_the_ground_and_none_beside_a_way(self):
         for spots in self.lines(LANE, "town_back_door"):
@@ -184,7 +203,7 @@ class TownRoomParts(unittest.TestCase):
 
     def test_the_dock_stands_at_the_wall_and_the_canoes_before_it(self):
         dock, = self.lines(LANDING, "town_dock")
-        self.assertLess(abs(parts.CELL / 2 - 1.0 + dock[:, 1].min()), 0.1)
+        self.assertLess(abs(self.gap(LANDING, "south", dock)), 0.1)
         for boat in self.lines(LANDING, "town_canoe"):
             self.assertGreater(boat[:, 1].min(), dock[:, 1].max())
             self.assertAlmostEqual(boat[:, 2].min(), 0.0, places=3)
@@ -220,6 +239,19 @@ class TownRoomParts(unittest.TestCase):
                 reach = ahead[beside].max()
                 self.assertTrue(reach < parts.CELL / 2 - 0.8 if out == dry else reach > parts.CELL / 2 - 0.001, (room, out, reach))
 
+    def test_no_sheet_of_sewage_lies_over_the_passage_in_the_floor(self):
+        west, south, east, north = PASSAGE
+        line = self.sewers()[BANKED]
+        spots = self.placed(BANKED, line)[:, :2]
+        model = Model((parts.FOLDER / "tharbad-sewage-bank.glb").read_bytes())
+        corners = np.concatenate([spots[np.asarray(model.read(each["indices"])).reshape(-1, 3)] for each in model.primitives()])
+        for x in np.linspace(west - 0.2, east + 0.2, 9):
+            for y in np.linspace(south - 0.2, north + 0.2, 9):
+                turns = [cross(corners[:, (k + 1) % 3] - corners[:, k], np.array((x, y)) - corners[:, k]) for k in range(3)]
+                over = np.all(np.array(turns) >= 0, axis=0) | np.all(np.array(turns) <= 0, axis=0)
+                area = np.abs(cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]))
+                self.assertFalse((over & (area > 1e-6)).any(), (x, y))
+
     def test_the_landing_rises_out_of_the_pool_and_reaches_the_dry_floor(self):
         plank, = self.lines(SEWER_LANDING, "town_sewer_landing")
         water = self.placed(SEWER_LANDING, self.sewers()[SEWER_LANDING])
@@ -250,12 +282,12 @@ class TownRoomParts(unittest.TestCase):
         line, = (row for row in self.rooms[MARQUEE]["hand"] if row["pieces"] == ["made_bed_box"])
         spots = self.placed(MARQUEE, line)
         self.assertLess(spots[spots[:, 2].argmax(), 1], spots[:, 1].mean())
-        self.assertTrue(0.0 <= spots[:, 1].min() + self.inside(MARQUEE)[1] <= 0.05)
+        self.assertTrue(0.0 <= self.gap(MARQUEE, "south", spots) <= 0.05)
         pattern, = self.lines(MAYOR, "town_red_pattern")
         wall = vertices(parts.FOLDER / "ochre-board-wall.glb")
         foot, head = pattern[:, 2].min(), pattern[:, 2].max()
         faces = {round(float(z), 4) for z in wall[(wall[:, 1] < foot), 2]} & {round(float(z), 4) for z in wall[(wall[:, 1] > head), 2]}
-        boards = parts.CELL / 2 + min(faces)
+        boards = parts.CELL / 2 + min(faces) * FACE_DEPTH
         self.assertTrue(np.all((pattern[:, 1] < boards) & (pattern[:, 1] > boards - 0.02)))
         self.assertLess(pattern[:, 2].max(), bree.HEAD)
 

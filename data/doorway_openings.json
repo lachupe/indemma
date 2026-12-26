@@ -113,7 +113,7 @@
    "depth": 0.12,
    "height": 2.6,
    "shape": "square",
-   "width": 1.1
+   "width": 0.55
   },
   "house_parts/town_finish/tharbad-leaf-green": {
    "depth": 0.12,
@@ -412,7 +412,7 @@
    "width": 2.0
   },
   "house_parts/town_finish/red-plaster-gate": {
-   "depth": 1.28,
+   "depth": 1.18,
    "height": 2.7,
    "shape": "square",
    "width": 2.0

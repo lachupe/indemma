@@ -421,21 +421,22 @@ def plain_leaf(name: str) -> Maker:
     return made
 
 
-def leaf(name: str, tone, metal: bool) -> Maker:
+def metal_leaf(name: str) -> Maker:
+    made = Maker(name)
+    half, deep = LEAF_WIDE / 4, LEAF_DEEP / 2
+    made.block((-half, 0.0, -deep + 0.03), (half, LEAF_HIGH, deep - 0.03), BURNISHED, 0.04)
+    for way in (-1, 1):
+        near, far = sorted((way * (deep - 0.032), way * (deep - 0.012)))
+        for foot, head in ((0.14, 0.86), (1.0, 1.72), (1.86, LEAF_HIGH - 0.14)):
+            made.block((-half + 0.07, foot, near), (half - 0.07, head, far), SHEEN, 0.1)
+        near, far = sorted((way * (deep - 0.014), way * deep))
+        made.block((-0.09, 1.3, near), (0.09, 1.36, far), SHEEN)
+    return made
+
+
+def leaf(name: str, tone) -> Maker:
     made = Maker(name)
     half, deep = LEAF_WIDE / 2, LEAF_DEEP / 2
-    if metal:
-        for low, high in ((-half, -0.006), (0.006, half)):
-            made.block((low, 0.0, -deep + 0.03), (high, LEAF_HIGH, deep - 0.03), tone, 0.04)
-            for foot, head in ((0.14, 0.86), (1.0, 1.72), (1.86, LEAF_HIGH - 0.14)):
-                for way in (-1, 1):
-                    near, far = sorted((way * (deep - 0.032), way * (deep - 0.012)))
-                    made.block((low + 0.07, foot, near), (high - 0.07, head, far), SHEEN, 0.1)
-        for way in (-1, 1):
-            near, far = sorted((way * (deep - 0.032), way * deep))
-            for x in (-0.05, 0.05):
-                made.block((x - 0.014, 1.1, near), (x + 0.014, 1.5, far), SHEEN)
-        return made
     for low, high in pairwise(np.linspace(-half, half, 6)):
         made.block((low + 0.003, 0.0, -deep + 0.035), (high - 0.003, LEAF_HIGH, deep - 0.035), tone, 0.16)
     for way in (-1, 1):
@@ -451,7 +452,7 @@ def casement(name: str) -> Maker:
     made = Maker(name)
     half, post = PANE_WIDE / 2, 0.09
     for low, high in ((-half, -half + post), (-post / 2, post / 2), (half - post, half)):
-        made.block((low, 0.06, 0.0), (high, PANE_HIGH, 0.1), OAK)
+        made.block((low, 0.08, 0.0), (high, PANE_HIGH - post, 0.1), OAK)
     made.block((-half, PANE_HIGH - post, 0.0), (half, PANE_HIGH, 0.105), OAK)
     made.block((-half - 0.08, 0.0, 0.0), (half + 0.08, 0.08, 0.2), OAK)
     for left, right in ((-half + post, -post / 2), (post / 2, half - post)):
@@ -632,7 +633,7 @@ def back_door(name: str) -> Maker:
     made = Maker(name)
     half, post = BACK_WIDE / 2, 0.15
     for low, high in ((-half, -half + post), (half - post, half)):
-        made.block((low, 0.0, 0.0), (high, BACK_HIGH, 0.14), OAK)
+        made.block((low, 0.0, 0.0), (high, BACK_HIGH - 0.18, 0.14), OAK)
     made.block((-half - 0.06, BACK_HIGH - 0.18, 0.0), (half + 0.06, BACK_HIGH, 0.16), OAK)
     made.block((-half + post, 0.0, 0.0), (half - post, 0.1, 0.13), STONE)
     for low, high in pairwise(np.linspace(-half + post, half - post, 6)):
@@ -656,8 +657,8 @@ PARTS = {"memoir-marble-curve": marble_curve, "marquee-canvas-corner": canvas_co
          "tharbad-coach-shed": coach_shed, "tharbad-pigeon-holes": pigeon_holes, "tharbad-knife-wall": knife_wall, "tharbad-drain-pipe": drain_pipe, "tharbad-window": casement,
          "tharbad-dock": dock, "tharbad-canoe": canoe, "tharbad-gobelin-murder": murder_gobelin, "tharbad-gobelin-death": death_gobelin,
          "tharbad-tapestry-withered": withered_cloth, "tharbad-back-door": back_door,
-         "tharbad-leaf-black-metal": lambda name: leaf(name, BURNISHED, True), "tharbad-leaf-green": lambda name: leaf(name, GREEN_PAINT, False),
-         "tharbad-leaf-black": lambda name: leaf(name, BLACK_PAINT, False), "tharbad-leaf-red-plaster": plain_leaf}
+         "tharbad-leaf-black-metal": metal_leaf, "tharbad-leaf-green": lambda name: leaf(name, GREEN_PAINT),
+         "tharbad-leaf-black": lambda name: leaf(name, BLACK_PAINT), "tharbad-leaf-red-plaster": plain_leaf}
 
 
 def level(_along: float) -> float:
@@ -715,6 +716,18 @@ def shored(name: str, top, dry: float) -> Maker:
     return made
 
 
+def banked(name: str) -> Maker:
+    made = Maker(name)
+
+    def far(x):
+        if x > -1.0:
+            return FLOOD
+        return 0.3 + wander(x, 0.6) if x < -3.0 else 0.3 + (FLOOD - 0.3) * (x + 3.0) / 2.0
+
+    flooded(made, [*np.linspace(-FLOOD, -3.0, 7), -2.5, -2.0, -1.5, -1.0, *np.linspace(0.5, FLOOD, 6)], lambda x: -FLOOD, far, level, (never, lambda x: x < -1.0))
+    return made
+
+
 def tongue(name: str) -> Maker:
     made = Maker(name)
 
@@ -763,7 +776,7 @@ def sewer_landing(name: str) -> Maker:
 WATERS = {"tharbad-sewage-flood": lambda name: flood(name, level), "tharbad-sewage-flood-deep": lambda name: flood(name, deeper),
           "tharbad-sewage-slope": lambda name: flood(name, falling), "tharbad-sewage-shore": lambda name: shored(name, level, -6.4),
           "tharbad-sewage-shore-deep": lambda name: shored(name, deeper, -6.4), "tharbad-sewage-ledge": lambda name: shored(name, level, -4.0),
-          "tharbad-sewage-tongue": tongue, "tharbad-sewage-stream": sludge_stream, "tharbad-sewage-pool": seeping_pool}
+          "tharbad-sewage-bank": banked, "tharbad-sewage-tongue": tongue, "tharbad-sewage-stream": sludge_stream, "tharbad-sewage-pool": seeping_pool}
 PARTS |= {**WATERS, "tharbad-sewer-landing": sewer_landing}
 
 
