@@ -69,8 +69,9 @@ class _LazyUnavailable:
 
 
 class Catalogue:
+    _lazy = False
+
     def __init__(self, rooms):
-        self._lazy = False
         self.rooms = Tracked(rooms)
         self._room_servers = {i: {"server": r["server_id"]} for i, r in rooms.items()}
         cells = {}
