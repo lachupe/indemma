@@ -6257,7 +6257,8 @@
 		"mume:13605142": {
 			"suppress": ["throne", "standing_stone", "wall_painting"],
 			"hand": [
-				{"prop": "throne:orcish", "pieces": ["night_troll_seat"], "anchor": "floor", "at": [-3.9, 0], "facing": 90.0, "height": 3.0, "tint": "#8e3b30", "evidence": "FEAT.799: Great Hall of the Durghash (38244): \"A large throne cut from a single piece of red-hued granite resides upon an immense black basalt dais, fronting a large Red Eye carved into the west wall.\": the large one-stone throne before the west wall, its stone turned red. Undo: drop this line"}
+				{"prop": "throne:orcish", "pieces": ["night_troll_seat"], "anchor": "floor", "at": [-3.9, 0], "facing": 90.0, "height": 3.0, "tint": "#8e3b30", "evidence": "FEAT.799: Great Hall of the Durghash (38244): \"A large throne cut from a single piece of red-hued granite resides upon an immense black basalt dais, fronting a large Red Eye carved into the west wall.\": the large one-stone throne before the west wall, its stone turned red. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_red-eye-daub"], "anchor": "wall", "side": "west", "along": 0.27, "off": 0.25, "up": 1.4, "facing": 0.0, "height": 2.6, "tint": "none", "evidence": "FEAT.799: Great Hall of the Durghash (38244): \"fronting a large Red Eye carved into the west wall\": the Eye on the wall behind the throne. Undo: drop this line"}
 			]
 		},
 		"mume:3249922": {
@@ -6305,7 +6306,8 @@
 				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "south", "along": 0.25, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: The Forge Door (38173): \"five torches set horizontally in holes cut into the walls\": a torch on the wall. Undo: drop this line"},
 				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "south", "along": 0.75, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: The Forge Door (38173): \"five torches set horizontally in holes cut into the walls\": a torch on the wall. Undo: drop this line"},
 				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.18, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: The Forge Door (38173): \"five torches set horizontally in holes cut into the walls\": a torch on the wall. Undo: drop this line"},
-				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "west", "along": 0.18, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: The Forge Door (38173): \"five torches set horizontally in holes cut into the walls\": a torch on the wall. Undo: drop this line"}
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "west", "along": 0.18, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: The Forge Door (38173): \"five torches set horizontally in holes cut into the walls\": a torch on the wall. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.82, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: The Forge Door (38173): \"five torches set horizontally in holes cut into the walls\": the fifth torch. Undo: drop this line"}
 			]
 		},
 		"mume:10265696": {
@@ -6439,7 +6441,10 @@
 			"hand": [
 				{"prop": "table", "pieces": ["bmh_stone_mushroom_table"], "anchor": "floor", "at": [-1.2, 0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.799: Lurg Leaders' Cave (38136): \"fine stone table of Dwarven make along with a set of carved stone seats, a large pile of animal skins, plenty of choice food and drink, and a cache of choice weapons\": the stone table. Undo: drop this line"},
 				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-2.2, -4.36], "facing": 0.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Lurg Leaders' Cave (38136): \"fine stone table of Dwarven make along with a set of carved stone seats, a large pile of animal skins, plenty of choice food and drink, and a cache of choice weapons\": the pile of skins. Undo: drop this line"},
-				{"prop": "weapon_rack", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [-5.61, 0], "facing": 90.0, "height": 1.7, "tint": "none", "evidence": "FEAT.799: Lurg Leaders' Cave (38136): \"fine stone table of Dwarven make along with a set of carved stone seats, a large pile of animal skins, plenty of choice food and drink, and a cache of choice weapons\": the cache of weapons. Undo: drop this line"}
+				{"prop": "weapon_rack", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [-5.61, 0], "facing": 90.0, "height": 1.7, "tint": "none", "evidence": "FEAT.799: Lurg Leaders' Cave (38136): \"fine stone table of Dwarven make along with a set of carved stone seats, a large pile of animal skins, plenty of choice food and drink, and a cache of choice weapons\": the cache of weapons. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["night_troll_seat"], "anchor": "floor", "at": [-1.2, -1.7], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: Lurg Leaders' Cave (38136): \"along with a set of carved stone seats\": a stone seat at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["night_troll_seat"], "anchor": "floor", "at": [-1.2, 1.7], "facing": 180.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: Lurg Leaders' Cave (38136): \"along with a set of carved stone seats\": a stone seat at the table. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["night_troll_seat"], "anchor": "floor", "at": [-3.1, 0], "facing": 90.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: Lurg Leaders' Cave (38136): \"along with a set of carved stone seats\": a stone seat at the table. Undo: drop this line"}
 			]
 		},
 		"mume:5654118": {
@@ -6458,7 +6463,9 @@
 			"hand": [
 				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-6.06, -1.8], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.799: The Commander's Door (38247): \"two heavy stone benches and a crude metal drum\": one of the heavy benches. Undo: drop this line"},
 				{"prop": "bench", "pieces": ["m1119_dwarven_bench"], "anchor": "floor", "at": [-6.06, 1.8], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.799: The Commander's Door (38247): \"two heavy stone benches and a crude metal drum\": one of the heavy benches. Undo: drop this line"},
-				{"prop": "war_drum", "pieces": ["orc_war_drum"], "anchor": "floor", "at": [-3.8, -4.2], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.799: The Commander's Door (38247): \"two heavy stone benches and a crude metal drum\": the metal drum. Undo: drop this line"}
+				{"prop": "war_drum", "pieces": ["orc_war_drum"], "anchor": "floor", "at": [-3.8, -4.2], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.799: The Commander's Door (38247): \"two heavy stone benches and a crude metal drum\": the metal drum. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "north", "along": 0.25, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: The Commander's Door (38247): \"a pair of torchholders which support slow-burning torches that provide dim light to all corners of the hall\": one of the pair on the north wall. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "north", "along": 0.75, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.799: The Commander's Door (38247): \"a pair of torchholders which support slow-burning torches that provide dim light to all corners of the hall\": one of the pair on the north wall. Undo: drop this line"}
 			]
 		},
 		"mm:38248": {
@@ -6501,7 +6508,8 @@
 				{"prop": "mural", "pieces": ["mural_orc-tall-tally-handprints"], "anchor": "wall", "side": "north", "along": 0.22, "off": 0.25, "up": 0.8, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Large Cavern (38151): \"obscene scrawls, bones, rotted entrails\": scrawls on the wall away from the pit. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-6.85, 4.6], "facing": 40.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Large Cavern (38151): \"obscene scrawls, bones, rotted entrails\": bones on the floor north of the pit. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [5.5, 5.0], "facing": 40.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Large Cavern (38151): \"obscene scrawls, bones, rotted entrails\": bones on the floor north of the pit. Undo: drop this line"},
-				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [6.85, 4.4], "facing": 40.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Large Cavern (38151): \"obscene scrawls, bones, rotted entrails\": bones on the floor north of the pit. Undo: drop this line"}
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [6.85, 4.4], "facing": 40.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Large Cavern (38151): \"obscene scrawls, bones, rotted entrails\": bones on the floor north of the pit. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_red-eye-daub"], "anchor": "wall", "side": "south", "along": 0.3, "off": 0.25, "up": 1.6, "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "FEAT.799: Large Cavern (38151): \"The wall above the pit is stained red, and has a large lidless Eye\": the Eye above the pit. Undo: drop this line"}
 			]
 		},
 		"mume:9222644": {
@@ -6519,8 +6527,9 @@
 			"suppress": ["campfire", "wall_painting"],
 			"hand": [
 				{"prop": "mural", "pieces": ["mural_orc-centre-burning-village"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"crude scenes of orc-dominated slaughter\": the painted slaughter. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_orc-tall-tally-handprints"], "anchor": "wall", "side": "west", "along": 0.3, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"paintings of blood-red eyes\": the red paint. Undo: drop this line"},
-				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-2.0, 1.6], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"wide circle of stones\": the ring of the big fire. Undo: drop this line"}
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-2.0, 1.6], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"wide circle of stones\": the ring of the big fire. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_red-eye-daub"], "anchor": "wall", "side": "west", "along": 0.28, "off": 0.25, "up": 1.4, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"The dark walls are festooned with paintings of blood-red eyes\": a painted eye. Undo: drop this line"},
+				{"prop": "mural", "pieces": ["mural_red-eye-daub"], "anchor": "wall", "side": "west", "along": 0.68, "off": 0.25, "up": 1.4, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"The dark walls are festooned with paintings of blood-red eyes\": a painted eye. Undo: drop this line"}
 			]
 		},
 		"mume:2918650": {
