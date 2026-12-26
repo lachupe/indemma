@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "the next bake that runs 8t takes about a third of 327 s for the room tiles"}
 topic_plan: "self"
 fast_check: "tests/room_tiles_smoke.gd, tests/land_hang_measure_smoke.gd"
 deep_check: "every room, foot and dial equal to before over the whole map (done 2026-12-25); next bake"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/190-room-tiles-1225@8aa3603c73"
+worktree: "mume3d-bake190"
+stage_note: "waits for the coordinator, needs a bake; part 2 follows after BAKE.184"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake190", "branch": "perf/190-room-tiles-1225@8aa3603c73", "started": "2026-12-26T00:17:46Z"}
 ---
 
 # BAKE.190 — Room tiles: one global change makes all 70,810 room families again, 327 of the 1,807 seconds of the bake of 12-25
