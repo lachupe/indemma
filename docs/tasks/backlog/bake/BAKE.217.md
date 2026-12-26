@@ -10,12 +10,13 @@ verification: {"measurement": "Reduce measured edge time on representative input
 topic_plan: "self"
 fast_check: "tests/test_edges_land_if.py, tests/test_edges_per_room.py and tests/test_transform_edge_land.py with growing question sets"
 deep_check: "Measure production question paths after BAKE.150. Compare complete edge records, read tokens, indexes and deletions cold and after a local change."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
 stage: "in-progress"
 branch: "perf/217-1226"
 worktree: "mume3d-perf217-1226"
 stage_note: "User 2026-12-26 \u201cGO with all 3, parallel workers\u201d. Implementation with focused Arch checks, package verification pending."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf217-1226", "branch": "perf/217-1226", "started": "2026-12-26T11:15:22Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+review: {"reviewer": "review217", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "c29fd2658105", "verdict": "land", "check": ["test_edges_land_if.py", "test_edges_per_room.py", "test_transform_edges.py", "test_transform_edge_land.py"], "measured": "1280 post-150 real records 6.611 to 6.322 CPU s. Independent sample of land entries 1.986 to 1.777 CPU s. 6970 pieces and 814 choices matched.", "remaining": "Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks.", "source": "<storage>/topics/performance-laptop-1226/build345/review217.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # BAKE.217 — Measure and remove repeated land alternatives within one edge after BAKE.150
@@ -56,3 +57,16 @@ and `storage/topics/performance-laptop-1226/study345/edge/report.md` on Arch.
 ## Handoff / resume
 
 Study only. Check the first package containing BAKE.150 before deciding on implementation.
+
+## Independent review 2026-12-26 · c29fd2658105 · review217
+
+- reviewer: review217
+- model: gpt-6.3-astra
+- day: 2026-12-26
+- sha: c29fd2658105
+- verdict: land
+- check: test_edges_land_if.py, test_edges_per_room.py, test_transform_edges.py, test_transform_edge_land.py
+- measured: 1280 post-150 real records 6.611 to 6.322 CPU s. Independent sample of land entries 1.986 to 1.777 CPU s. 6970 pieces and 814 choices matched.
+- remaining: Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks.
+- source: <storage>/topics/performance-laptop-1226/build345/review217.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
