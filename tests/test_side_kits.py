@@ -637,11 +637,12 @@ class OnASlab(unittest.TestCase):
     """FIX.1697: a room whose floor is a slab over lower land (a plate with `slab`, bake/sockets/waterway.py) is walled from that floor."""
 
     def walls(self, slabs, ground):
+        """The slabs are set only after the sides are composed: sides.json exists before the side stage reads the surface."""
         rooms, edges = house_map()
         world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
-        world["slabs"] = slabs     # sides.json is composed before the side stage reads the surface's slabs
+        world["slabs"] = slabs
         result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground)
         spans = {}
         for key, ps in result["pieces"].items():
