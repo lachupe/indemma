@@ -20,6 +20,7 @@ const EXCEPTIONS: Dictionary[String, String] = {}
 
 var _triangles: Dictionary = {}
 var _why: String = ""
+var _named: String = ""
 
 func run() -> void:
 	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
@@ -37,6 +38,7 @@ func run() -> void:
 	rooms.sort_custom(func(one: String, two: String) -> bool: return along_the_map(catalogue, one) < along_the_map(catalogue, two))
 	var window := MapWindow.new()
 	window.radius = 1
+	window.roofing.ceilings = true
 	root.add_child(window)
 	window.configure(catalogue, result.overlay, rooms[0])
 	var began: int = Time.get_ticks_msec()
@@ -123,20 +125,20 @@ func geometry(window: MapWindow, here: Vector3) -> Array:
 			for start: int in range(0, shown.size(), stride):
 				var place: Transform3D = BatchPoses.from_rows(shown, start)
 				if absf(place.basis.determinant()) > 0.000001:
-					keep(found, layer.multimesh.mesh, layer.global_transform * place)
+					keep(found, layer.multimesh.mesh, layer.global_transform * place, str(window.get_path_to(layer)))
 	for node: Node in window.find_children("*", "GeometryInstance3D", true, false):
 		var item := node as GeometryInstance3D
 		if held.has(item) or not item.is_visible_in_tree() or not (item is MeshInstance3D or item is MultiMeshInstance3D):
 			continue
 		for part: Array in SightLand.parts_of(item):
-			keep(found, part[0], item.global_transform * (part[1] as Transform3D))
+			keep(found, part[0], item.global_transform * (part[1] as Transform3D), str(window.get_path_to(item)))
 	var near: AABB = AABB(here, Vector3.ZERO).grow(REACH * 3.0)
 	return found.filter(func(entry: Array) -> bool: return near.intersects(entry[2] as AABB))
 
-func keep(found: Array, mesh: Mesh, place: Transform3D) -> void:
+func keep(found: Array, mesh: Mesh, place: Transform3D, named: String) -> void:
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
-	found.append([mesh, place.affine_inverse(), place * mesh.get_aabb().grow(0.01)])
+	found.append([mesh, place.affine_inverse(), place * mesh.get_aabb().grow(0.01), named])
 
 func stands_beyond(catalogue: MapCatalogue, view: MapRoomView, way: Dictionary, drawn: Array) -> bool:
 	var layout: MapLayout = catalogue.layout
@@ -157,6 +159,7 @@ func stands_beyond(catalogue: MapCatalogue, view: MapRoomView, way: Dictionary, 
 		for share: float in ACROSS:
 			var wall: Vector3 = view.global_position + normal * half + along * (centre + share * width) + Vector3.UP * height
 			var reach: float = minf(distance(drawn, wall - normal * INSIDE, wall + normal * REACH) - INSIDE, REACH)
+			var named: String = _named
 			var gap: float = -1.0
 			var past: float = STEP * 0.5
 			while past < reach and gap < 0.0:
@@ -169,12 +172,13 @@ func stands_beyond(catalogue: MapCatalogue, view: MapRoomView, way: Dictionary, 
 						_why = "%s%s at %.1f, hit %.1f" % ["nofloor " if floorless else "", "noroof" if roofless else "", past, reach]
 				past += STEP
 			if view.id in SHOWN:
-				print("SEEN %s %s height %.1f across %.1f: first hit %.2f past the wall, floor or roof missing at %.2f" % [view.id, Grid.SIDES[side], height, share, reach, gap])
+				print("SEEN %s %s height %.1f across %.1f: first hit %.2f past the wall, floor or roof missing at %.2f, hit %s" % [view.id, Grid.SIDES[side], height, share, reach, gap, named])
 			held = held and gap < 0.0
 	return held
 
 func distance(drawn: Array, from: Vector3, to: Vector3) -> float:
 	var nearest: float = INF
+	_named = ""
 	for entry: Array in drawn:
 		if not (entry[2] as AABB).intersects_segment(from, to):
 			continue
@@ -187,5 +191,8 @@ func distance(drawn: Array, from: Vector3, to: Vector3) -> float:
 		var into: Transform3D = entry[1]
 		var found: Dictionary = (_triangles[key] as TriangleMesh).intersect_segment(into * from, into * to)
 		if not found.is_empty():
-			nearest = minf(nearest, from.distance_to(into.affine_inverse() * (found["position"] as Vector3)))
+			var away: float = from.distance_to(into.affine_inverse() * (found["position"] as Vector3))
+			if away < nearest:
+				nearest = away
+				_named = entry[3]
 	return nearest
