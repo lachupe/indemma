@@ -18420,7 +18420,7 @@
   },
   {
    "id": "house.authored_room_crown",
-   "sees": "the fitted Beorn stable and granary stand on their actual room rectangles as one roof and one set of side owners, with the log exterior frames and the upper crown authored as a plan; the granary's west frame has continuous logs until the real covered way is found",
+   "sees": "the fitted Beorn stable and granary stand on their actual room rectangles as one roof and one set of side owners, with the log exterior frames and the upper crown authored as a plan; the granary's west frame carries the short painted shut door and takes its real doorway only when the covered way is found",
    "stage": "authored art and runtime",
    "owner": "tools/house_lab/beorn_outbuildings.py:crown",
    "record": "data/house_kit/beorn_crowns.json crowns; data/house_kit/plot_houses.json own_plans marks the farmstead's two roofed rooms as authored",

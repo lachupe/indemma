@@ -15,11 +15,12 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from tools.house_lab import beorn_outbuildings
 from tools.house_lab.beorn_paint import painted_levels
 from tools.house_lab.log_parts import Shape, unit
 
 FOLDER = ROOT / "assets" / "house_parts" / "beorn_farm"
-NAMES = ('stable', 'barn', 'byre', 'shed', 'granary')
+NAMES = ('barn', 'byre', 'shed')
 NEAR, MIDDLE, FAR = 0, 1, 2
 SUFFIX = ("", "_LOD1", "_LOD2")
 STEP = 0.52
@@ -67,18 +68,14 @@ class Spec:
     roof: str
     door: tuple | None = None
     door_wall: str = "front"
-    raised: float = 0.0
-    ramp: bool = False
     turn: float = 0.0
     over: float = 0.7
 
 
 SPECS = {
-    "stable": Spec("stable", 5.0, 14.0, 5, 45.0, "thatch", (0.0, 3.2, 4), "front"),
     "barn": Spec("barn", 6.4, 7.4, 7, 42.0, "thatch", (0.0, 2.7, 5), "front", over=0.8),
     "byre": Spec("byre", 4.4, 8.0, 5, 45.0, "thatch", (-1.4, 1.4, 4), "side", turn=-90.0),
     "shed": Spec("shed", 3.4, 3.0, 5, 40.0, "boards", (0.0, 1.3, 4), "front", over=0.5),
-    "granary": Spec("granary", 6.0, 6.0, 7, 40.0, "boards", None, "front", raised=1.15, ramp=True, over=0.7),
 }
 
 
@@ -147,7 +144,7 @@ class Yard:
         self.prism([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], tone)
 
     def course_y(self, k: int, shift: float = 0.0) -> float:
-        return self.spec.raised + FIRST + k * STEP + shift
+        return FIRST + k * STEP + shift
 
     def dia_of(self, k: int) -> float:
         return round(0.58 + 0.04 * math.sin(k * 2.3 + len(self.spec.name)), 3) + self.rng.uniform(-0.015, 0.015)
@@ -183,8 +180,6 @@ class Yard:
         self.wall("z", -hw, s.depth, STEP / 2, None, "wall")
         if s.door:
             self.frame(s)
-        if s.raised:
-            self.stilts(s)
         self.floor(s)
         top = self.course_y(s.courses - 1, STEP / 2) + 0.3
         tan = math.tan(math.radians(s.pitch))
@@ -198,8 +193,6 @@ class Yard:
             self.thatch(s, edge, top, tan)
         else:
             self.boards(s, edge, top, tan)
-        if s.ramp:
-            self.ramp(s)
         self.turn(s.turn)
         return self
 
@@ -217,7 +210,7 @@ class Yard:
             a, b = ((off, 0.0, plane), (off, height, plane)) if along == "x" else ((plane, 0.0, off), (plane, height, off))
             self.trunk(a, b, POST, "jamb")
         self.openings.append({"along": along, "plane": plane, "centre": c, "width": w, "height": height})
-        if self.doors and s.name != "stable":
+        if self.doors:
             self.leaves(along, plane, c, w, height, 2 if s.name == "barn" else 1)
 
     def leaves(self, along: str, plane: float, c: float, w: float, height: float, count: int) -> None:
@@ -234,18 +227,9 @@ class Yard:
                 box = ((lo, y, plane + 0.05), (hi, y + 0.14, plane + 0.1)) if along == "x" else ((plane + 0.05, y, lo), (plane + 0.1, y + 0.14, hi))
                 self.slab(*box, linear(LEAF, 0.7))
 
-    def stilts(self, s: Spec) -> None:
-        hw, hd = s.width / 2, s.depth / 2
-        for x in (-hw, hw):
-            for z in (-hd, hd):
-                self.trunk((x, 0.0, z), (x, s.raised - 0.3, z), 0.64, "stilt")
-        for x in (-hw, hw):
-            self.trunk((x, s.raised - 0.3, -hd - OVER), (x, s.raised - 0.3, hd + OVER), 0.6, "sleeper")
-
     def floor(self, s: Spec) -> None:
         hw, hd = s.width / 2 - 0.1, s.depth / 2 - 0.1
-        y = s.raised
-        self.slab((-hw, y + 0.01, -hd), (hw, y + 0.12, hd), linear(FLOOR))
+        self.slab((-hw, 0.01, -hd), (hw, 0.12, hd), linear(FLOOR))
 
     def gable(self, z: float, edge: float, top: float, tan: float) -> None:
         k = self.spec.courses
@@ -342,29 +326,6 @@ class Yard:
                     self.prism([p - n * 0.02 for p in b], [p + n * thick for p in b], tone)
         self.slab((-0.3, ridge_y - 0.02, z0), (0.3, ridge_y + 0.12, z1), linear(STRIPS[1], 0.8))
 
-    def ramp(self, s: Spec) -> None:
-        hw = s.width / 2
-        x = -(hw + 0.3 + 0.9)
-        top_y = s.raised + FIRST + 3 * STEP + 0.4
-        z_top, z_ground = -s.depth / 2 + 0.6, s.depth / 2 + 4.2
-        pts = {1: (x, top_y, z_top), 0: (x, 0.5, z_ground)}
-        for off in (-0.62, 0.62):
-            self.trunk((x + off, pts[0][1] - 0.25, z_ground), (x + off, pts[1][1] - 0.25, z_top), 0.54, "stringer")
-        axis = unit(np.array(pts[1]) - np.array(pts[0]))
-        length = float(np.linalg.norm(np.array(pts[1]) - np.array(pts[0])))
-        count = max(2, round(length / 0.34)) if self.level == NEAR else max(2, round(length / 1.0))
-        for i in range(count):
-            t = (i + 0.5) / count * length
-            c = np.array(pts[0]) + axis * t
-            step = length / count
-            a, b = c - axis * step / 2, c + axis * step / 2
-            low = [(x - 0.9, a[1] + 0.0, a[2]), (x + 0.9, a[1] + 0.0, a[2]), (x + 0.9, b[1], b[2]), (x - 0.9, b[1], b[2])]
-            high = [(p[0], p[1] + 0.14, p[2]) for p in low]
-            self.prism(low, high, linear(("4d4132", "55483a", "493d2f")[i % 3], rng_tone(i)))
-        self.slab((x - 1.0, top_y - 0.1, -s.depth / 2 - 0.1), (x + 1.0, top_y + 0.06, z_top + 0.2), linear("55483a"))
-        for z in (-s.depth / 2 + 0.2, z_top + 0.2):
-            self.trunk((x - 0.85, 0.0, z), (x - 0.85, top_y - 0.1, z), 0.54, "landing-post")
-
     def turn(self, degrees: float) -> None:
         if not degrees:
             return
@@ -381,10 +342,6 @@ class Yard:
     def bounds(self) -> tuple[np.ndarray, np.ndarray]:
         pts = np.array([row[:3] for row in self.shape.rows])
         return pts.min(axis=0), pts.max(axis=0)
-
-
-def rng_tone(i: int) -> float:
-    return 0.9 + 0.1 * ((i * 7) % 5) / 4
 
 
 def build(name: str, level: int, doors: bool = True) -> Yard:
@@ -453,14 +410,22 @@ def farm_scene() -> tuple[dict, list[str]]:
                 x, z = here(key)
                 cells = layout["rooms"][key].get("size", {}).get("cells", [1.0, 1.0])
                 props.append(prop_row(row["pieces"][0], x + row["at"][0] * cells[0], z - row["at"][1] * cells[1], 180.0 - row["facing"]))
-    spots = [here(key) for key in layout["spaces"][FARM_SPACE]["rooms"] if key in layout["rooms"]] + [here("mume:714704")]
+    fitted = {house.key for house in beorn_outbuildings.HOUSES}
+    houses = [{"plan_data": beorn_outbuildings.preview_plan(house), "at": [here(house.key)[0], 0.0, here(house.key)[1]]}
+              for house in beorn_outbuildings.HOUSES]
+    spots = [here(key) for key in layout["spaces"][FARM_SPACE]["rooms"] if key in layout["rooms"] and key not in fitted] + [here("mume:714704")]
     tracks = [(a, b) for a in spots for b in spots if a < b and abs(math.hypot(a[0] - b[0], a[1] - b[1]) - CELL) < 0.5]
+    for house in beorn_outbuildings.HOUSES:
+        if not house.covered:
+            x, z = here(house.key)
+            sign = 1 if house.door_side == "east" else -1
+            tracks.append(((x + sign * house.width/2, z), here(house.neighbour)))
     views = ["plan:0,60,0,0,0,0,90,0", "from-south:6,70,0,2.5,-5,20,6,0", "from-west:-70,-4,0,2.5,0,20,6,0", "from-east:70,-6,0,2.5,0,20,6,0", "track:-30,2,0,2.5,0,20,0,0", "hall-side:0,40,10,3,-4,20,0,0"]
-    return {"origin": [0.0, 0.0], "pieces": [], "props": props, "land": land_of(tracks)}, views
+    return {"origin": [0.0, 0.0], "pieces": [], "houses": houses, "props": props, "land": land_of(tracks)}, views
 
 
 def main() -> None:
-    ask = argparse.ArgumentParser(description="Models the outbuildings of Beorn's farm (stable, barn, byre, shed, granary), each with a near, a middle and a far file (docs/current/house-parts.md)")
+    ask = argparse.ArgumentParser(description="Models the closed scenery of Beorn's farm (barn, byre, shed), each with a near, a middle and a far file (docs/current/house-parts.md)")
     ask.add_argument("--out", default=str(FOLDER))
     ask.add_argument("--levels", help="write the scene tools/house_lab/ring_view.gd draws, every building at its three levels in a row, and print its views")
     ask.add_argument("--farm", help="write the scene of the farm on its true positions and print its views")

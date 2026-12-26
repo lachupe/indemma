@@ -154,8 +154,8 @@ func _beorn_granary() -> void:
 	var found := TypedRead.dict(TypedRead.dict(variant, "frames"), "9704")
 	var opening := TypedRead.arr(TypedRead.dict(found, "west"), "way")
 	var window := {"at": opening.slice(0, 2), "width": opening[2], "height": opening[3]}
-	records.side_rows = {"track|granary": {"faces": {"a": {"room": "9703", "dir": "east", "secret": true, "covered": true},
-		"b": {"room": "9704", "dir": "west", "secret": true, "covered": true, "window": window}}}}
+	records.side_rows = {"track|granary": {"faces": {"a": {"room": "9703", "dir": "east", "exit": true, "secret": true, "covered": true},
+		"b": {"room": "9704", "dir": "west", "exit": true, "secret": true, "covered": true, "window": window}}}}
 	map.set_meta(WayRecords.HELD, records)
 	var knowledge := DiscoveryPolicy.of(map)
 	knowledge.enabled = true
@@ -170,6 +170,10 @@ func _beorn_granary() -> void:
 		var holder := Node3D.new()
 		root.add_child(holder)
 		HouseKitCrown.stand_frame(holder, selected, frame, Vector3.ZERO)
+		HouseWays.hang_front(holder, selected, "9704", Vector3.ZERO)
+		var painted := holder.get_children().any(func(node: Node) -> bool: return str(node.name).begins_with("PaintedDoor"))
+		check(painted != known, "the short painted leaf disappears when the actual granary door is found")
+		check(is_equal_approx(HouseWays.painted_leaf(plan, "9704", Grid.SIDES.find("west")), 1.1), "the short wall carries the short painted door")
 		var centre := TypedRead.num_of(opening[0]) - TypedRead.num(west, "out")
 		var from := Vector3(centre - 0.5, 1.3, 0.0)
 		var to := Vector3(centre + 0.5, 1.3, 0.0)
@@ -181,7 +185,7 @@ func _beorn_granary() -> void:
 				for at: int in range(0, faces.size(), 3):
 					if Geometry3D.segment_intersects_triangle(from, to, mesh.transform * faces[at], mesh.transform * faces[at + 1], mesh.transform * faces[at + 2]) != null:
 						blocked = true
-		check(blocked != known, "the granary façade has continuous logs until the covered way is found")
+		check(blocked != known, "the granary façade is closed with a painted leaf until the covered way is found")
 		holder.free()
 
 

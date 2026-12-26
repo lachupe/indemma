@@ -4,7 +4,9 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from tools.house_lab import beorn_hall as hall
+from bake.edges.plots import NARROW_PAINTED_DOOR, painted_wall
+from bake.edges.plots_beside import open_walls
+from tools.house_lab import beorn_hall as hall, shut_door
 
 ROOT = Path(__file__).resolve().parents[2]
 PATH = ROOT / "data/house_kit/beorn_crowns.json"
@@ -43,12 +45,12 @@ def spot(house: House, side: str, along: float, y: float, proud: float = WALL_PR
     return (fixed, y, along) if along_z else (along, y, fixed)
 
 
-def wall(house: House, side: str, opening: bool) -> tuple[list[dict], dict]:
+def wall(house: House, side: str, opening: bool, door_width: float = DOOR_WIDTH, door_height: float = DOOR_HEIGHT) -> tuple[list[dict], dict]:
     _, along_z = SIDES[side]
     half = (house.depth if along_z else house.width) / 2
     rows = hall.Rows(f"beorn-{house.name}-{side}")
     yaw = 90.0 if along_z else 0.0
-    jamb = DOOR_WIDTH / 2 + THICK / 2
+    jamb = door_width / 2 + THICK / 2
     courses = round(house.wall_top / STEP)
     for i in range(courses):
         y = (i + 0.5) * house.wall_top / courses
@@ -56,21 +58,21 @@ def wall(house: House, side: str, opening: bool) -> tuple[list[dict], dict]:
         low = y - THICK / 2
         end = half + (0.50 if (i % 2 == 0) == along_z else 0.16)
         spans = [(-end, end)]
-        if opening and low < DOOR_HEIGHT:
+        if opening and low < door_height:
             spans = [(-end, -jamb), (jamb, end)]
         for start, finish in spans:
             for k, (a, b) in enumerate(hall.cut(rows.rng, start, finish)):
                 rows.log(f"{side}/course/{i}/{start}/{k}", spot(house, side, (a+b)/2, y), b-a, yaw, THICK)
-        if opening and low < DOOR_HEIGHT < top:
-            rows.add(f"{side}/head/{i}", "door_head", "box", spot(house, side, 0.0, (top+DOOR_HEIGHT)/2),
-                     (2*jamb, top-DOOR_HEIGHT, THICK), yaw, "plank", hall.DARK_LOG)
+        if opening and low < door_height < top:
+            rows.add(f"{side}/head/{i}", "door_head", "box", spot(house, side, 0.0, (top+door_height)/2),
+                     (2*jamb, top-door_height, THICK), yaw, "plank", hall.DARK_LOG)
     if opening:
         for sign in (-1, 1):
-            rows.log(f"{side}/jamb/{sign}", spot(house, side, sign*jamb, DOOR_HEIGHT/2), DOOR_HEIGHT, yaw, THICK, roll=90.0)
-        rows.add(f"{side}/lintel", "door_head", "box", spot(house, side, 0.0, DOOR_HEIGHT+0.12),
+            rows.log(f"{side}/jamb/{sign}", spot(house, side, sign*jamb, door_height/2), door_height, yaw, THICK, roll=90.0)
+        rows.add(f"{side}/lintel", "door_head", "box", spot(house, side, 0.0, door_height+0.12),
                  (2*jamb, 0.24, THICK), yaw, "plank", hall.DARK_LOG)
     face = spot(house, side, 0.0, 0.0, 0.0)
-    return rows.rows, {"way": [face[0], face[2], DOOR_WIDTH, DOOR_HEIGHT] if opening else [], "out": WALL_PROUD}
+    return rows.rows, {"way": [face[0], face[2], door_width, door_height] if opening else [], "out": WALL_PROUD}
 
 
 def roof(house: House) -> list[dict]:
@@ -104,6 +106,19 @@ def roof(house: House) -> list[dict]:
     return rows.rows
 
 
+def painted_side(house: House) -> str:
+    layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))
+    built = {one.key for one in HOUSES}
+    rows = {}
+    for key in layout["spaces"]["space:beorns-farmstead"]["rooms"]:
+        room = layout["rooms"][key]
+        x, y, level = room["local"]["at"]
+        wide, deep = room.get("size", {}).get("cells", [1.0, 1.0])
+        rows[key] = [x-wide/2, y-deep/2, wide, deep, level, 0, 0, 0, "roofed" if key in built else "open", "INDOORS" if key in built else "FIELD"]
+    _key, side = painted_wall(house.key, open_walls(rows, [house.key]))
+    return side
+
+
 def crown(house: House) -> dict:
     ground, sides = [], {}
     for side in SIDES:
@@ -120,7 +135,27 @@ def crown(house: House) -> dict:
         frame["rows"] = list(range(len(rows)))
         result["doors"] = [{"side": house.door_side, "ways": [house.room], "ground": rows,
                             "frames": {house.room: {house.door_side: frame}}, "hung": []}]
+        painted = NARROW_PAINTED_DOOR
+        side = painted_side(house)
+        rows, frame = wall(house, side, True, painted.width, painted.height)
+        frame["rows"] = list(range(len(rows)))
+        frame["way"] = []
+        yaw = {"north": 180.0, "south": 0.0, "west": 270.0, "east": 90.0}[side]
+        lintel = {"origin": spot(house, side, 0.0, painted.height + 0.12, WALL_PROUD + 0.12),
+                  "size": [painted.width, 0.24, THICK], "yaw": yaw}
+        hung = shut_door.rows(lintel)
+        result["painted"] = {"side": side, "ways": [], "front": house.room, "out": WALL_PROUD,
+                             "ground": rows, "frames": {house.room: {side: frame}}, "hung": hung}
     return result
+
+
+def preview_plan(house: House) -> dict:
+    plan = crown(house)
+    if house.covered:
+        painted = plan["painted"]
+        replaced = set(plan["frames"][house.room][painted["side"]]["rows"])
+        plan["miniature_ground"] = [row for at, row in enumerate(plan["miniature_ground"]) if at not in replaced] + painted["ground"] + painted["hung"]
+    return plan
 
 
 def table() -> dict:

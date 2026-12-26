@@ -21,8 +21,8 @@ FARM_SPACE = "space:beorns-farmstead"
 COURTYARD = "mume:714704"
 HALL_GROUND = (508.25, 509.75, -66.0, -64.5)
 CLEAR = 3.0
-CAPS = {"stable": (9000, 1800, 600), "barn": (10000, 2200, 900), "byre": (6600, 1400, 650), "shed": (3600, 950, 600), "granary": (9000, 2200, 900)}
-SQUARE = {"stable": (3.2, 2.0), "barn": (2.7, 2.6), "byre": (1.4, 2.35), "shed": (1.3, 2.0)}
+CAPS = {"barn": (10000, 2200, 900), "byre": (6600, 1400, 650), "shed": (3600, 950, 600)}
+SQUARE = {"barn": (2.7, 2.6), "byre": (1.4, 2.35), "shed": (1.3, 2.0)}
 
 
 def read(path: str) -> dict:
@@ -223,10 +223,6 @@ class BeornFarmParts(unittest.TestCase):
                     self.assertAlmostEqual(float(t["a"][1]), 0.0, places=6)
                     self.assertAlmostEqual(float(t["b"][0] - t["a"][0]) ** 2 + float(t["b"][2] - t["a"][2]) ** 2, 0.0, places=6)
 
-    def test_the_granary_shows_no_opening(self):
-        if "granary" in farm.NAMES:
-            self.assertEqual(farm.build("granary", farm.NEAR).openings, [])
-
     def test_provenance_covers_the_folder(self):
         rows = [row for row in read("data/asset-provenance.json")["packs"] if row.get("imported") == "assets/house_parts/beorn_farm"]
         self.assertEqual(len(rows), 1)
@@ -255,8 +251,10 @@ class BeornFarmParts(unittest.TestCase):
 class BeornFarmPlacement(unittest.TestCase):
     def test_every_part_stands_somewhere_with_the_rooms_words(self):
         stood = {name for _key, name, _row in placements()}
-        self.assertEqual(stood | {house.name for house in fitted.HOUSES}, set(farm.NAMES))
+        self.assertEqual(stood, set(farm.NAMES))
         self.assertFalse(stood & {house.name for house in fitted.HOUSES})
+        for house in fitted.HOUSES:
+            self.assertNotIn(f"vale_beorn_{house.name}", read("data/props/imported_pieces.json")["pieces"])
         for key, _name, row in placements():
             quote = re.search(r'the words: "(.+)"$', row["evidence"])
             self.assertTrue(quote, row["evidence"])
@@ -288,6 +286,8 @@ class BeornFarmPlacement(unittest.TestCase):
         plans = read("data/house_kit/beorn_crowns.json")
         own_plans = read("data/house_kit/plot_houses.json")["own_plans"]
         self.assertIn(FARM_SPACE, own_plans)
+        spec = read("tools/place_by_hand/beorn_outbuildings_fit.json")
+        moves = {move["room"]: move for move in spec["rooms"]}
         self.assertEqual(plans, fitted.table())
         for house in fitted.HOUSES:
             row, neighbour = layer[house.key], layer[house.neighbour]
@@ -295,6 +295,11 @@ class BeornFarmPlacement(unittest.TestCase):
             plan = plans["crowns"][house.room]
             self.assertEqual(plan["rooms"], [house.room])
             self.assertEqual(plan["size"], row["size"]["cells"])
+            self.assertEqual(row["size"]["in"], "local")
+            move = moves[f"map:{house.room}"]
+            self.assertEqual(move["at"], row["local"]["at"])
+            self.assertEqual(move["size"], row["size"]["cells"])
+            self.assertEqual(move["frame"], row["local"]["space"])
             x, y, _ = row["local"]["at"]
             next_x, next_y, _ = neighbour["local"]["at"]
             next_width = neighbour.get("size", {}).get("cells", [1.0, 1.0])[0]
@@ -330,6 +335,13 @@ class BeornFarmPlacement(unittest.TestCase):
                 variant = plan["doors"][0]
                 self.assertEqual(variant["ways"], [house.room])
                 self.assertEqual(variant["side"], side)
+                painted = plan["painted"]
+                self.assertEqual(painted["ways"], [])
+                self.assertEqual(painted["side"], side)
+                self.assertEqual(painted["front"], house.room)
+                self.assertEqual(painted["frames"][house.room][side]["way"], [])
+                leaf, = [row for row in painted["hung"] if row["part"] == "painted_leaf"]
+                self.assertEqual(leaf["size"][:2], [1.1, 2.6])
                 frame = variant["frames"][house.room][side]
                 rows = variant["ground"]
             else:

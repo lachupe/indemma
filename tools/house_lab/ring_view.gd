@@ -267,7 +267,11 @@ func stand_houses(rows: Array) -> void:
 		var row := TypedRead.dict_of(said)
 		var file := TypedRead.text(row, "plan")
 		var key: String = file.get_file().get_basename() if not file.is_empty() else TypedRead.text(row, "crown")
-		var plan: Dictionary = TypedRead.dict_of(JsonFile.fixed(file)).duplicate() if not file.is_empty() else TypedRead.dict(crowns, key).duplicate()
+		var plan := TypedRead.dict(row, "plan_data").duplicate()
+		if not plan.is_empty():
+			key = TypedRead.text(plan, "key")
+		else:
+			plan = TypedRead.dict_of(JsonFile.fixed(file)).duplicate() if not file.is_empty() else TypedRead.dict(crowns, key).duplicate()
 		if plan.is_empty():
 			push_error("ring_view: no house %s" % key)
 			continue
@@ -309,7 +313,8 @@ func stand_props(rows: Array) -> void:
 		var share: float = high / bounds.size.y if high > 0.0 else 1.0
 		var middle := bounds.get_center() if high > 0.0 else Vector3.ZERO
 		var foot: float = bounds.position.y if high > 0.0 else 0.0
-		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at")) * Transform3D(Basis.IDENTITY, -Vector3(middle.x, foot, middle.z))
+		var seat := Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at"))
+		node.transform = seat * Transform3D(Basis.IDENTITY, -Vector3(middle.x, foot, middle.z))
 		stage.add_child(node)
 
 
