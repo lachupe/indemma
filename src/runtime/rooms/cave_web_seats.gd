@@ -4,7 +4,11 @@ extends RefCounted
 const META: StringName = &"web_seats"
 const DESK: StringName = &"web_desk"
 const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP]
-const HALF: float = MapProps.HELD_ENDS
+const FULL: float = RoomObjectView.COBWEB_HEIGHT
+const SEEN_LEAST: float = 1.0
+const BRUSHED: float = PropSlots.BODY_CLEARANCE
+const RUNGS: Array[Vector2] = [Vector2(FULL, 0), Vector2(FULL, 1), Vector2(SEEN_LEAST, 1), Vector2(SEEN_LEAST, 0), Vector2(PropSlots.HUNG_LEAST, 1), Vector2(PropSlots.HUNG_LEAST, 0)]
+const SEEN_RUNGS: int = 4
 const ACROSS: Array[float] = [-1.0, -0.5, 0.0, 0.5, 1.0]
 const BEARINGS: int = 48
 const QUARTER: int = BEARINGS >> 2
@@ -20,7 +24,6 @@ const NEAREST: float = 0.5
 const FARTHEST: float = 10.0
 const IN_ROOM: float = 8.0
 const FOOT_BACK: float = 0.2
-const FOOT_SIDE: float = 0.9
 const FOOT_STEP: float = 0.6
 const FOOT_DEPTH: float = -0.75
 const LOW_BURIED: float = -0.6
@@ -31,6 +34,11 @@ const MOST_TRIES: int = 40
 const TAKEN_MOST: float = 0.6
 const SUNK: float = 0.12
 const STRAND_HEIGHTS: Array[float] = [0.9, 1.3, 1.7, 1.95]
+const HELD_SHARES: Array[float] = [0.25, 0.5, 0.75, 1.0]
+const STRIP: float = 0.2
+const PRESS_STEP: float = 0.05
+const ASKED_FROM: float = 1.5
+const PRESSED_SHOWS: float = BRUSHED * 0.5
 const BOX: float = Grid.SIZE
 const BOX_LOW: float = -2.0
 const BOX_HIGH: float = 9.0
@@ -60,6 +68,9 @@ var group: int = -1
 var unread: bool = false
 var into_room := Transform3D.IDENTITY
 var lift := Vector3.ZERO
+var ways: int = 0
+var halves: int = 0
+var bundle: float = 0.0
 var hung: bool = false
 var rock: Dictionary = {}
 
@@ -75,7 +86,7 @@ var _facing := PackedVector2Array()
 var _slices: Dictionary = {}
 var _bins: Dictionary = {}
 
-static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id: String, hangs: bool = false) -> void:
+static func start(view: MapRoomView, field: CaveRoomField, catalogue: MapCatalogue, id: String, names: Array, hangs: bool = false) -> void:
 	var begun: int = Time.get_ticks_usec()
 	var job := CaveWebSeats.new()
 	view.set_meta(META, job)
@@ -84,16 +95,44 @@ static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id:
 	if field == null or layout == null or not store.frame_of.has(id):
 		return
 	job.place(layout, id)
+	job.ways = ways_of(view.shell_facts.sides)
+	job.halves = named_halves(names)
+	job.bundle = bundle_of(names)
 	job.hung = hangs
 	var desk: Desk = _desk_of(store)
 	var held: CaveWebSeats = desk.made.get(id)
-	if held != null and not held.failed() and (held.hung or not hangs) and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift):
+	if held != null and not held.failed() and (held.hung or not hangs) and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift) \
+			and held.ways == job.ways and held.halves == job.halves and held.bundle == job.bundle:
 		view.set_meta(META, held)
 		_keep_job(desk, id, held)
 		return
 	_keep_job(desk, id, job)
 	job.launch(field, store, layout, id)
 	job.main_usec = Time.get_ticks_usec() - begun
+
+static func named_halves(names: Array) -> int:
+	var found: int = 0
+	for name: Variant in names:
+		if bool(PropNames.kind_row(PropNames.kind_of(str(name))).get("holds", false)):
+			var side: int = Grid.SIDES.find(PropNames.side_of(str(name)))
+			found |= 1 << side if side >= 0 else 0
+	return found
+
+static func bundle_of(names: Array) -> float:
+	var widest: float = 0.0
+	for name: Variant in names:
+		var row: Dictionary = PropNames.kind_row(PropNames.kind_of(str(name)))
+		if bool(row.get("holds", false)) and not bool(row.get("spans", false)):
+			widest = ObjectVariety.COCOON_HALF
+	return widest
+
+static func ways_of(sides: Array) -> int:
+	var found: int = 0
+	for side: int in sides.size():
+		var closed: Dictionary = sides[side]
+		if bool(closed[ShellFacts.OPENED if closed[ShellFacts.SEGMENTED] else ShellFacts.OPENING]):
+			found |= 1 << side
+	return found
 
 static func of(room: Node) -> CaveWebSeats:
 	if room == null or not room.has_meta(META):
@@ -122,27 +161,157 @@ static func why_none(room: Node) -> String:
 		return "the drawn rock could not be read, so no web was measured"
 	return "no drawn rock holds a web here"
 
-static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> Dictionary:
+static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], side: int, toward: String, near: Vector3 = Vector3.INF) -> Dictionary:
 	var job: CaveWebSeats = of(room)
 	if job == null:
 		return {}
 	job.wait_done()
 	var radius: float = minf(float(spec.get("footprint", 0.5)), TAKEN_MOST)
+	var spans: bool = bool(spec.get("spans", false))
 	var area: ActiveArea = RoomArea.dressing_of(room)
-	for seat: Dictionary in job.seats:
+	var wished: int = side if side >= 0 else Grid.SIDES.find(toward)
+	var named: int = wished if spans else side
+	var over_stairs: Dictionary = {}
+	var offers: Array[Dictionary] = job.offered(wished, spans, side)
+	if near.is_finite():
+		offers = offers.filter(func(seat: Dictionary) -> bool: return not bool(seat["raised"]))
+		offers.sort_custom(func(one: Dictionary, other: Dictionary) -> bool: return _nearer(one, other, near))
+	for seat: Dictionary in offers:
 		var position: Vector3 = seat["position"]
 		var out: Vector3 = seat["out"]
-		if not bool(spec.get("spans", false)):
-			var behind: float = seat["behind"]
-			if behind > MIDDLE_GAP:
+		var height: float = seat["height"]
+		var raised: bool = seat["raised"]
+		var whole: bool = not raised and is_equal_approx(height, FULL)
+		var shift: float = 0.0
+		if not spans:
+			shift = seat["behind"]
+			if shift > MIDDLE_GAP:
 				continue
-			position -= out * behind
-		if not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
-				or not PropSlots.unoccupied(position, radius, taken):
+			if not raised:
+				shift = _pressed(_open_normals(room, named), position, out, ObjectVariety.COCOON_HALF, seat["hung"], shift)
+				if is_inf(shift):
+					continue
+			position -= out * shift
+			if raised:
+				position = Vector3(position.x, maxf(position.y, float(seat["sill"])), position.z)
+		if (spans and not raised and _in_a_way(_open_normals(room, named), position, out, half_of(height),
+				Vector2(0.0, deep_of(height)), seat["span"], 0.0)) \
+				or not area.clears_swing(position, radius) or not PropSlots.unoccupied(position, radius, taken):
 			continue
-		return {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
-			"hang_top": 0.0 if bool(spec.get("spans", false)) else EYE}
-	return {}
+		var slot: Dictionary = {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
+			"hang_top": 0.0 if spans else EYE}
+		if not whole:
+			slot["hang_top"] = seat["top"]
+			slot["hang_clear"] = float(seat["top"]) - height
+		if not PropSlots.in_stairwell(room, position, radius):
+			return slot
+		over_stairs = slot if over_stairs.is_empty() else over_stairs
+	return over_stairs
+
+func offered(wished: int, spans: bool, side: int) -> Array[Dictionary]:
+	var tiers: Array[Array] = [[], [], [], []]
+	for seat: Dictionary in seats:
+		var other_half: bool = false
+		var rank: int = 0
+		if wished >= 0:
+			var lean: float = Vector3(seat["position"].x, 0.0, seat["position"].z).normalized().dot(DressingSite.SIDE_NORMALS[wished])
+			other_half = side >= 0 and lean <= 0.0 and not (spans and int(seat["crossed"]) == 1 << wished)
+			rank = 0 if spans and int(seat["crossed"]) == 1 << wished else (1 if lean > 0.6 else (2 if lean > 0.0 else 3))
+		var small: bool = float(seat["height"]) < SEEN_LEAST
+		tiers[(2 if other_half else 0) + int(small)].append([rank, seat])
+	var offered: Array[Dictionary] = []
+	for tier: Array in tiers:
+		for rank: int in range(4):
+			for ranked: Array in tier:
+				if ranked[0] == rank:
+					offered.append(ranked[1])
+	return offered
+
+static func _nearer(one: Dictionary, other: Dictionary, near: Vector3) -> bool:
+	var small: bool = float(one["height"]) < SEEN_LEAST
+	if small != (float(other["height"]) < SEEN_LEAST):
+		return not small
+	var aim := Vector2(near.x, near.z)
+	var first: Vector3 = one["position"]
+	var second: Vector3 = other["position"]
+	return aim.distance_squared_to(Vector2(first.x, first.z)) < aim.distance_squared_to(Vector2(second.x, second.z))
+
+static func _open_normals(room: MapRoomView, named: int) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for side: int in range(mini(room.open_sides.size(), room.normals.size())):
+		if room.open_sides[side] and side != named:
+			found.append(room.normals[side])
+	return found
+
+static func _in_a_way(normals: Array[Vector3], at: Vector3, out: Vector3, half: float, depth: Vector2,
+		backs: PackedFloat32Array, shift: float) -> bool:
+	return normals.any(func(normal: Vector3) -> bool: return _stands_in(normal, at, out, half, depth, backs, shift))
+
+static func _pressed(normals: Array[Vector3], at: Vector3, out: Vector3, half: float, backs: PackedFloat32Array, behind: float) -> float:
+	var deepest: float = 0.0
+	for back: float in backs:
+		deepest = maxf(deepest, back)
+	for step: int in range(roundi(2.0 * ObjectVariety.COCOON_DEEP / PRESS_STEP) + 1):
+		var shift: float = behind + step * PRESS_STEP
+		if step > 0 and deepest + ObjectVariety.COCOON_DEEP - shift < PRESSED_SHOWS:
+			break
+		if not _in_a_way(normals, at - out * shift, out, half, Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP), backs, shift):
+			return shift
+	return INF
+
+static func _stands_in(normal: Vector3, at: Vector3, out: Vector3, half: float, depth: Vector2,
+		backs: PackedFloat32Array, shift: float) -> bool:
+	var along := Vector3(out.z, 0.0, -out.x) * half
+	for index: int in range(ACROSS.size()):
+		var from: float = maxf(depth.x, BRUSHED - backs[index] + shift)
+		if from < depth.y and PropSlots.crosses(normal, at + along * ACROSS[index] * (1.0 - STRIP), out, half * STRIP, Vector2(from, depth.y)):
+			return true
+	return false
+
+func stands_across(normals: Array[Vector3], at: Vector3, out: Vector3, height: float, spans: bool) -> bool:
+	var half: float = half_of(height) if spans else ObjectVariety.COCOON_HALF
+	var depth := Vector2(0.0, deep_of(height)) if spans else Vector2(-ObjectVariety.COCOON_DEEP, ObjectVariety.COCOON_DEEP)
+	return _in_a_way(normals, at, out, half, depth, _gaps_at(at, out, height, half), 0.0)
+
+func shows_at(at: Vector3, out: Vector3, height: float) -> bool:
+	var gaps: PackedFloat32Array = _gaps_at(at, out, height, ObjectVariety.COCOON_HALF)
+	return Array(gaps).max() + ObjectVariety.COCOON_DEEP >= PRESSED_SHOWS
+
+static func rung_of(drawn: float) -> float:
+	var found: float = INF
+	for rung: Vector2 in RUNGS:
+		if rung.x >= drawn - PRESS_STEP:
+			found = minf(found, rung.x)
+	return drawn if is_inf(found) else found
+
+func _gaps_at(at: Vector3, out: Vector3, height: float, half: float) -> PackedFloat32Array:
+	var bearing: int = posmod(roundi(atan2(-out.x, -out.z) / TAU * BEARINGS), BEARINGS)
+	return _gaps(Vector2(at.x, at.z) - _way(bearing) * ASKED_FROM, bearing, at, height, half)
+
+func _backs(seat: Dictionary, half: float) -> PackedFloat32Array:
+	var backs: PackedFloat32Array = _gaps(seat["from"], seat["bearing"], seat["position"], seat["height"], half)
+	for index: int in range(backs.size()):
+		backs[index] = maxf(backs[index], 0.0)
+	return backs
+
+func _gaps(from: Vector2, bearing: int, position: Vector3, height: float, half: float) -> PackedFloat32Array:
+	var way: Vector2 = _way(bearing)
+	var along := Vector2(-way.y, way.x)
+	var reach: float = (Vector2(position.x, position.z) - from).dot(way)
+	var gaps := PackedFloat32Array()
+	for share: float in ACROSS:
+		var gap: float = -INF
+		for down: float in HELD_SHARES:
+			var level: float = position.y + minf(EYE - height * down, PropSlots.HEAD_HEIGHT)
+			gap = maxf(gap, _cast(snappedf(level, EYE_STEP), bearing, from + along * half * share) - reach)
+		gaps.append(gap)
+	return gaps
+
+static func half_of(height: float) -> float:
+	return height * RoomObjectView.COBWEB_ASPECT / 2.0
+
+static func deep_of(height: float) -> float:
+	return MapProps.HELD_DEEP * height / FULL
 
 static func _desk_of(store: TileStore) -> Desk:
 	if not store.has_meta(DESK):
@@ -209,32 +378,32 @@ func _opening(rect: Array) -> PackedVector2Array:
 		corners.append(Vector2(there.x, there.z))
 	return corners
 
-func _in_opening(from: Vector2, way: Vector2, reach: float, hits: Array[float]) -> bool:
+func _in_opening(from: Vector2, way: Vector2, reach: float, hits: Array[float], half: float) -> bool:
 	var along := Vector2(-way.y, way.x)
-	var held := PackedVector2Array([from + way * reach - along * HALF])
+	var held := PackedVector2Array([from + way * reach - along * half])
 	for index: int in range(ACROSS.size()):
-		held.append(from + along * HALF * ACROSS[index] + way * hits[index])
-	held.append(from + way * reach + along * HALF)
+		held.append(from + along * half * ACROSS[index] + way * hits[index])
+	held.append(from + way * reach + along * half)
 	return _openings.any(func(opening: PackedVector2Array) -> bool: return not Geometry2D.intersect_polygons(held, opening).is_empty())
+
+func drawn_rock(store: TileStore, layout: MapLayout, id: String) -> PackedVector3Array:
+	place(layout, id)
+	_store = store
+	_desk = _desk_of(store)
+	_gather(layout, id)
+	_read_rock()
+	_store = null
+	_desk = null
+	_tiles = []
+	return _points
 
 func _run(_index: int) -> void:
 	var begun: int = Time.get_ticks_usec()
-	var low: Vector2 = _low - Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
-	var high: Vector2 = _high + Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
 	var faults: int = _store.faults
-	var above: Array[PackedVector3Array] = []
-	for tile: Array in _tiles:
-		var cells: Dictionary = _soup(tile[0], tile[1])
-		for cell: Vector3i in cells:
-			if (cell.x + 1) * BUCKET < low.x or cell.x * BUCKET > high.x or (cell.y + 1) * BUCKET < low.y or cell.y * BUCKET > high.y:
-				continue
-			if cell.z != CaveShellMeshes.HIGH:
-				_keep_all(cells[cell])
-			elif hung:
-				above.append(cells[cell])
+	var above: Array[PackedVector3Array] = _read_rock()
 	_measure()
 	for world: PackedVector3Array in above:
-		_keep_all(world)
+		keep_rock(world)
 	if hung:
 		_bin_rock()
 	else:
@@ -248,6 +417,21 @@ func _run(_index: int) -> void:
 	_desk = null
 	_tiles = []
 	work_usec = Time.get_ticks_usec() - begun
+
+func _read_rock() -> Array[PackedVector3Array]:
+	var low: Vector2 = _low - Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
+	var high: Vector2 = _high + Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
+	var above: Array[PackedVector3Array] = []
+	for tile: Array in _tiles:
+		var cells: Dictionary = _soup(tile[0], tile[1])
+		for cell: Vector3i in cells:
+			if (cell.x + 1) * BUCKET < low.x or cell.x * BUCKET > high.x or (cell.y + 1) * BUCKET < low.y or cell.y * BUCKET > high.y:
+				continue
+			if cell.z != CaveShellMeshes.HIGH:
+				keep_rock(cells[cell])
+			elif hung:
+				above.append(cells[cell])
+	return above
 
 func _soup(key: String, row: Array) -> Dictionary:
 	_desk.lock.lock()
@@ -309,7 +493,7 @@ static func _bin_batch(store: TileStore, packed: Array, lists: Dictionary) -> vo
 		list.append(b)
 		list.append(c)
 
-func _keep_all(world: PackedVector3Array) -> void:
+func keep_rock(world: PackedVector3Array) -> void:
 	for first: int in range(0, world.size(), 3):
 		_keep(into_room * (world[first] + lift), into_room * (world[first + 1] + lift), into_room * (world[first + 2] + lift))
 
@@ -325,6 +509,57 @@ func _keep(a: Vector3, b: Vector3, c: Vector3) -> void:
 	_facing.append(Vector2(front.x, front.z))
 
 func _measure() -> void:
+	var wanted: int = 0
+	for index: int in range(RUNGS.size()):
+		_climb(RUNGS[index].x, RUNGS[index].y > 0.0)
+		wanted = wanted if wanted > 0 else maxi(seats.size(), 1)
+		if index >= SEEN_RUNGS - 1 and _enough(wanted):
+			break
+	if bundle > 0.0:
+		_seek_bundle(wanted)
+
+func _seek_bundle(wanted: int) -> void:
+	var held: Array[Vector3] = []
+	for seat: Dictionary in seats.filter(_takes_bundle):
+		held.append(seat["position"])
+	for rung: Vector2 in RUNGS:
+		if held.size() >= wanted:
+			return
+		for candidate: Dictionary in _found(rung.x, rung.y > 0.0):
+			if held.size() >= wanted:
+				return
+			var at: Vector3 = candidate["position"]
+			if held.any(func(other: Vector3) -> bool: return Vector2(at.x - other.x, at.z - other.z).length() < APART):
+				continue
+			var exact: Dictionary = _exact(candidate, rung.x, rung.y > 0.0)
+			if not exact.is_empty() and _takes_bundle(exact):
+				seats.append(exact)
+				held.append(exact["position"])
+
+func _enough(wanted: int) -> bool:
+	var clear: int = 0
+	var missing: int = halves
+	for seat: Dictionary in seats:
+		clear += int(int(seat["crossed"]) == 0)
+		for side: int in DressingSite.SIDE_NORMALS.size():
+			if int(seat["crossed"]) == 1 << side or int(seat["crossed"]) == 0 and (seat["position"] as Vector3).dot(DressingSite.SIDE_NORMALS[side]) > 0.0:
+				missing &= ~(1 << side)
+	return clear >= wanted and missing == 0 and (bundle <= 0.0 or seats.any(_takes_bundle))
+
+func _takes_bundle(seat: Dictionary) -> bool:
+	if float(seat["behind"]) > MIDDLE_GAP:
+		return false
+	if seat["raised"]:
+		return true
+	var out: Vector3 = seat["out"]
+	var normals: Array[Vector3] = []
+	for side: int in DressingSite.SIDE_NORMALS.size():
+		if ways & 1 << side:
+			normals.append(DressingSite.SIDE_NORMALS[side])
+	return not is_inf(_pressed(normals, seat["position"], out, bundle, seat["hung"], seat["behind"]))
+
+func _found(height: float, raised: bool) -> Array[Dictionary]:
+	var top: float = _top_of(height, raised)
 	var found: Array[Dictionary] = []
 	for x: float in ORIGINS:
 		for z: float in ORIGINS:
@@ -332,28 +567,54 @@ func _measure() -> void:
 				continue
 			var from := Vector2(x, z)
 			var floor_y: float = _field.floor_at(x, z)
-			var eye: float = snappedf(floor_y + EYE, EYE_STEP)
+			var eye: float = snappedf(floor_y + top, EYE_STEP)
 			for bearing: int in range(BEARINGS):
-				var heights: Array[float] = [eye]
-				var hung: float = _hung(from, bearing, eye)
-				if not is_equal_approx(hung, eye):
-					heights.append(hung)
-				for height: float in heights:
-					var seat: Dictionary = _seat(from, bearing, height, floor_y)
+				var levels: Array[float] = [eye]
+				var under: float = _hung(from, bearing, eye, top, half_of(height))
+				if not is_equal_approx(under, eye):
+					levels.append(under)
+				for level: float in levels:
+					var seat: Dictionary = _seat(from, bearing, level, floor_y, height, raised)
 					if not seat.is_empty():
 						found.append(seat)
 	found.sort_custom(_better)
+	return found
+
+func _exact(candidate: Dictionary, height: float, raised: bool) -> Dictionary:
+	var top: float = _top_of(height, raised)
+	var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + top, candidate["floor"], height, raised)
+	if not exact.is_empty():
+		exact["behind"] = _behind(exact)
+		exact["span"] = _backs(exact, half_of(height))
+		exact["hung"] = _backs(exact, bundle if bundle > 0.0 else TAKEN_MOST)
+		exact["crossed"] = _crossed(exact)
+		exact["top"] = top
+		exact["sill"] = _sill(exact)
+	return exact
+
+static func _top_of(height: float, raised: bool) -> float:
+	return PropSlots.HEAD_HEIGHT + height if raised else EYE
+
+func _climb(height: float, raised: bool) -> void:
 	var tries: int = 0
-	for candidate: Dictionary in found:
-		if seats.size() >= MOST or tries >= MOST_TRIES:
+	for candidate: Dictionary in _found(height, raised):
+		if tries >= MOST_TRIES:
 			break
-		if _crowded(candidate["position"]):
+		if not _wanted(candidate["position"], _crossed(candidate), height, raised):
 			continue
 		tries += 1
-		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + EYE, candidate["floor"])
-		if not exact.is_empty() and not _crowded(exact["position"]):
-			exact["behind"] = _behind(exact)
+		var exact: Dictionary = _exact(candidate, height, raised)
+		if not exact.is_empty() and _wanted(exact["position"], exact["crossed"], height, raised):
 			seats.append(exact)
+
+func _sill(seat: Dictionary) -> float:
+	var out: Vector3 = seat["out"]
+	var at: Vector3 = (seat["position"] as Vector3) - out * float(seat["behind"])
+	var along: Vector3 = Vector3(out.z, 0.0, -out.x) * TAKEN_MOST
+	var high: float = at.y
+	for foot: Vector3 in [at, at - along, at + along]:
+		high = maxf(high, _field.floor_at(foot.x, foot.z))
+	return high
 
 func _behind(seat: Dictionary) -> float:
 	var bearing: int = seat["bearing"]
@@ -364,13 +625,41 @@ func _behind(seat: Dictionary) -> float:
 	var stand: float = INF
 	for strand: Vector2 in ObjectVariety.COCOON_BACK:
 		for up: float in STRAND_HEIGHTS:
-			stand = minf(stand, _cast(position.y + up, bearing, from + along * strand.x) + strand.y)
+			var level: float = position.y + up
+			if seat["raised"]:
+				level = position.y + PropSlots.HEAD_HEIGHT + float(seat["height"]) * up / EYE
+			stand = minf(stand, _cast(level, bearing, from + along * strand.x) + strand.y)
 	return stand + SUNK - (Vector2(position.x, position.z) - from).dot(way)
 
-func _crowded(at: Vector3) -> bool:
+func _crossed(seat: Dictionary) -> int:
+	var found: int = 0
+	if seat["raised"]:
+		return found
+	var height: float = seat["height"]
+	var backs: PackedFloat32Array = seat["span"] if seat.has("span") else _backs(seat, half_of(height))
+	for side: int in DressingSite.SIDE_NORMALS.size():
+		if ways & 1 << side and _stands_in(DressingSite.SIDE_NORMALS[side], seat["position"], seat["out"], half_of(height), Vector2(0.0, deep_of(height)), backs, 0.0):
+			found |= 1 << side
+	return found
+
+func _wanted(at: Vector3, crossed: int, height: float, raised: bool) -> bool:
+	if crossed & (crossed - 1) != 0:
+		return false
+	var alike: int = 0
 	for seat: Dictionary in seats:
+		if int(seat["crossed"]) != crossed or not is_equal_approx(seat["height"], height) or bool(seat["raised"]) != raised:
+			continue
+		alike += 1
 		var other: Vector3 = seat["position"]
 		if Vector2(at.x - other.x, at.z - other.z).length() < APART:
+			return false
+	return alike < (MOST if crossed == 0 else 1) or crossed == 0 and _fills(at)
+
+func _fills(at: Vector3) -> bool:
+	for side: int in DressingSite.SIDE_NORMALS.size():
+		var normal: Vector3 = DressingSite.SIDE_NORMALS[side]
+		if halves & 1 << side and at.dot(normal) > 0.0 \
+				and not seats.any(func(seat: Dictionary) -> bool: return (seat["position"] as Vector3).dot(normal) > 0.0):
 			return true
 	return false
 
@@ -385,27 +674,29 @@ static func _way(bearing: int) -> Vector2:
 	var angle: float = TAU * bearing / BEARINGS
 	return Vector2(sin(angle), cos(angle))
 
-func _across(from: Vector2, bearing: int, height: float) -> Array[float]:
+func _across(from: Vector2, bearing: int, height: float, half: float) -> Array[float]:
 	var way: Vector2 = _way(bearing)
 	var along := Vector2(-way.y, way.x)
 	var hits: Array[float] = []
 	for share: float in ACROSS:
-		hits.append(_cast(height, bearing, from + along * HALF * share))
+		hits.append(_cast(height, bearing, from + along * half * share))
 	return hits
 
-func _hung(from: Vector2, bearing: int, eye: float) -> float:
-	var reach: float = float(_across(from, bearing, eye).min()) - STAND_OFF
+func _hung(from: Vector2, bearing: int, eye: float, top: float, half: float) -> float:
+	var reach: float = float(_across(from, bearing, eye, half).min()) - STAND_OFF
 	if reach < NEAREST or reach >= FARTHEST:
 		return eye
 	var stand: Vector2 = from + _way(bearing) * (reach - FOOT_BACK)
-	return snappedf(_field.floor_at(stand.x, stand.y) + EYE, EYE_STEP)
+	return snappedf(_field.floor_at(stand.x, stand.y) + top, EYE_STEP)
 
-func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionary:
+func _seat(from: Vector2, bearing: int, eye: float, floor_y: float, height: float, raised: bool) -> Dictionary:
 	var way: Vector2 = _way(bearing)
 	var along := Vector2(-way.y, way.x)
-	if _cast(eye, posmod(bearing - QUARTER, BEARINGS), from) < HALF or _cast(eye, posmod(bearing + QUARTER, BEARINGS), from) < HALF:
+	var half: float = half_of(height)
+	var share_of: float = height / FULL
+	if _cast(eye, posmod(bearing - QUARTER, BEARINGS), from) < half or _cast(eye, posmod(bearing + QUARTER, BEARINGS), from) < half:
 		return {}
-	var hits: Array[float] = _across(from, bearing, eye)
+	var hits: Array[float] = _across(from, bearing, eye, half)
 	var reach: float = float(hits.min()) - STAND_OFF
 	if reach < NEAREST or reach >= FARTHEST or hits[0] - reach > END_GAP or hits[ACROSS.size() - 1] - reach > END_GAP:
 		return {}
@@ -413,19 +704,24 @@ func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionar
 	for index: int in range(1, ACROSS.size() - 1):
 		corner = maxf(corner, hits[index] - reach)
 	var seat: Vector2 = from + way * reach
-	if corner > MIDDLE_GAP or seat.length() > IN_ROOM or _in_opening(from, way, reach, hits):
+	if corner > MIDDLE_GAP * share_of or seat.length() > IN_ROOM or _in_opening(from, way, reach, hits, half):
 		return {}
-	for side: float in [-FOOT_SIDE, 0.0, FOOT_SIDE]:
+	for side: float in [-half, 0.0, half]:
 		var foot: Vector2 = seat - way * FOOT_BACK + along * side
 		if absf(_field.floor_at(foot.x, foot.y) - floor_y) > FOOT_STEP or _field.depth_at(foot.x, foot.y) < FOOT_DEPTH:
 			return {}
 	for share: float in ACROSS:
-		var under: float = _cast(eye - LOW_DROP, bearing, from + along * HALF * share) - reach
+		var under: float = _cast(eye - LOW_DROP * share_of, bearing, from + along * half * share) - reach
 		if under < LOW_BURIED or (absf(share) == 1.0 and under > LOW_GAP):
 			return {}
 	var stand: Vector2 = seat - way * FOOT_BACK
-	return {"position": Vector3(seat.x, _field.floor_at(stand.x, stand.y), seat.y), "out": Vector3(-way.x, 0.0, -way.y),
-		"corner": corner, "from": from, "bearing": bearing, "floor": floor_y}
+	var under_stand: float = _field.floor_at(stand.x, stand.y)
+	if raised:
+		for share: float in ACROSS:
+			var foot: Vector2 = stand + along * half * share
+			under_stand = maxf(under_stand, _field.floor_at(foot.x, foot.y))
+	return {"position": Vector3(seat.x, under_stand, seat.y), "out": Vector3(-way.x, 0.0, -way.y),
+		"corner": corner, "from": from, "bearing": bearing, "floor": floor_y, "height": height, "raised": raised}
 
 func _slice(height: float, key: int) -> PackedFloat32Array:
 	if _slices.has(key):
