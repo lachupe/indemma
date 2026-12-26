@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Where it stands
+
+ADR 0504: a hidden way shows nothing until it is found. Of 155 hidden ways up or down in cave passages on the map, 41 now open no rock (bake/cave_shell/ways.py stands_open()); 38 do not stand in their passage without opened rock and 76 have a fixed spot (stays), so the passage still bulges there before the way is found. Their opening belongs in a patch drawn on discovery, as hidden side ways have (bake/cave_shell/secrets.py). Then kept_seats() and approaches() skip every hidden way of a passage.
