@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+From the review of FIX.1893 (review-independent-1893.md, point 3): kit piece mannish/wall, slit at the stepped joints, seen beside ordinary bays too, so it marks no way. Belongs to the house kit.
