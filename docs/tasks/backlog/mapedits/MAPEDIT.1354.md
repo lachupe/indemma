@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1354"
 kind: "mapedit"
-status: "blocked"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
