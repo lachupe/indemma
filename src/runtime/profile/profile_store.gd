@@ -474,7 +474,7 @@ const EDITABLE_FIELDS: PackedStringArray = ["class", "model", "mode", "avatar_id
 const FORMER_CHARACTER: String = "character"
 
 func update_identity(slug: String, fields: Dictionary) -> Dictionary:
-	var profile: Dictionary = load_profile(slug)
+	var profile := TypedRead.dict(_pending, slug).duplicate(true) if _pending.has(slug) else load_profile(slug)
 	if profile.is_empty():
 		return {}
 	for key: String in EDITABLE_FIELDS:
@@ -484,6 +484,7 @@ func update_identity(slug: String, fields: Dictionary) -> Dictionary:
 		DiscoveryOptions.store_in(profile, TypedRead.dict(fields, "discovery"))
 	if save_profile(profile) != OK:
 		return {}
+	_pending.erase(slug)
 	return profile
 
 ## Marks the profile as the one being played now, and the one to offer first next time.
@@ -502,10 +503,14 @@ func delete(slug: String) -> Error:
 	if row(slug).is_empty():
 		error = "No profile called " + slug
 		return ERR_DOES_NOT_EXIST
+	var target: String = ""
 	if persist and DirAccess.dir_exists_absolute(folder(slug)):
 		var bin: String = root.path_join(DELETED_FOLDER)
-		DirAccess.make_dir_recursive_absolute(bin)
-		var target: String = bin.path_join("%s-%d" % [slug, int(Time.get_unix_time_from_system())])
+		var made: Error = DirAccess.make_dir_recursive_absolute(bin)
+		if made != OK:
+			error = "Could not make the folder %s (%s)" % [bin, error_string(made)]
+			return made
+		target = bin.path_join("%s-%d" % [slug, int(Time.get_unix_time_from_system())])
 		var suffix: int = 1
 		while DirAccess.dir_exists_absolute(target):
 			target = bin.path_join("%s-%d-%d" % [slug, int(Time.get_unix_time_from_system()), suffix])
@@ -514,7 +519,7 @@ func delete(slug: String) -> Error:
 		if moved != OK:
 			error = "Could not move %s aside (%s)" % [slug, error_string(moved)]
 			return moved
-	_unsaved.erase(slug)
+	var previous := index.duplicate(true)
 	var rows: Array = index.get("profiles", [])
 	for i: int in range(rows.size() - 1, -1, -1):
 		if rows[i] is Dictionary and str(TypedRead.dict_of(rows[i]).get("slug", "")) == slug:
@@ -523,7 +528,16 @@ func delete(slug: String) -> Error:
 	if str(index.get(last_key(offline), "")) == slug:
 		var remaining: Array[Dictionary] = rows_of(offline)
 		index[last_key(offline)] = str(remaining[0]["slug"]) if not remaining.is_empty() else ""
-	return save_index() if persist else OK
+	var saved: Error = save_index()
+	if saved != OK:
+		index = previous
+		error = "Could not save the profile index (%s)" % error_string(saved)
+		if not target.is_empty() and DirAccess.rename_absolute(target, folder(slug)) != OK:
+			error += ". The profile is still in " + target
+		return saved
+	_pending.erase(slug)
+	_unsaved.erase(slug)
+	return OK
 
 # -- Files ------------------------------------------------------------------------------
 
