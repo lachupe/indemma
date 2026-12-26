@@ -112,21 +112,22 @@ func modes() -> void:
 		"on another card with no flag: the blind hold and the project's chunk")
 	other_card.free()
 	var own: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
-	var warmup := ShaderWarmup.new()
-	warmup.raise_chunk()
+	var chunked := ShaderWarmup.new()
+	chunked.raise_chunk()
 	check(own >= 1.0 and is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), own),
 		"while a start lasts the chunk is the project's, a large one on every adapter (%s)" % own)
-	warmup.restore_chunk()
-	warmup.restore_chunk()
+	chunked.restore_chunk()
+	chunked.restore_chunk()
 	check(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) >= 1000000.0,
 		"once the start has settled the chunk is never reached: play rewrites nothing")
-	warmup.chunk_mb = 16.0
-	warmup.raise_chunk()
+	chunked.chunk_mb = 16.0
+	chunked.raise_chunk()
 	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), 16.0), "a new start saves again, at --pipeline-cache-chunk where it is given")
-	check(str(warmup.graphics_extra().get("warm_flags", "")).ends_with("chunk=16"), "and the log's line names it: %s" % [warmup.graphics_extra()])
-	warmup.restore_chunk()
-	warmup.release_chunk()
+	check(str(chunked.graphics_extra().get("warm_flags", "")).ends_with("chunk=16"), "and the log's line names it: %s" % [chunked.graphics_extra()])
+	chunked.restore_chunk()
+	chunked.release_chunk()
 	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), own), "and leaving puts the project's own back")
+	chunked.free()
 	warmup.free()
 
 func stage() -> void:
