@@ -10,12 +10,13 @@ verification: {"test": "way_models_walk_smoke fails on misaligned footprint fron
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures after bake"
-stage: "in-progress"
-branch: "fix/1748-house-front-walk-1225"
-worktree: "mume3d-bf-1748"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225", "started": "2026-12-26T00:14:09Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "46d841ce1231", "verdict": "land", "check": ["way_models_walk_smoke", "test_edges_sides.py"], "remaining": "bake; then 105226, 8344 and 8020 must be green; look at 87 east", "source": "storage/topics/bugfixing-1224b/review-independent-1748d.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-1748"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:35Z"}
 ---
 
 # FIX.1748 — A house front placed by the room's footprint stands beside or over the end of its walk
