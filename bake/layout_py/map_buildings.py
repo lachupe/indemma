@@ -163,8 +163,8 @@ def roof_facts(w, rooms_of, rooms, cells, around):
             "keeps_inside": keeps_inside(w, own, house), "domes": domes(w, own)}
 
 
-def records(w, layout, rooms):
-    index = MapBuildings(w, layout)
+def records(w, layout, rooms, shelled):
+    index = MapBuildings(w, layout, shelled)
     keys, clusters = {}, {}
     for room in rooms:
         rid = str(room)
@@ -198,8 +198,8 @@ def hole_records(w, layout):
 
 
 class MapBuildings:
-    def __init__(self, w, layout):
-        self.w, self.layout = w, layout
+    def __init__(self, w, layout, shelled):
+        self.w, self.layout, self.shelled = w, layout, shelled
         self.keys, self.buildings, self.rock = {}, {}, {}
         w.sky.forget()
 
@@ -275,7 +275,7 @@ class MapBuildings:
             and rx.rects_overlap(ml.rect_of(layout, room), ml.rect_of(layout, other))
 
     def housed(self, rid):
-        hollowed = (self.w.up_a_tree(rid) and look.hollow_room(self.w, rid)) or presentation.in_trunk_space(self.w, rid)
+        hollowed = (self.w.up_a_tree(rid) and look.hollow_room(self.w, rid)) or rid in self.shelled
         if hollowed and not self.w.resolve(rid).get("building"):
             return False
         if self.encloses(rid):

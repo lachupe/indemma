@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from bake.layout_py import (elevation_read, ground_choice, land_read, layout_land, map_layout as ml, rect_index as rx, space_doors,
                             space_schema, water_flow)
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_views, town_hill
+from bake.layout_py import ground_edges, map_buildings, map_elevation, map_presentation, rule_views, town_hill
 from bake.layout_py.godot_values import GodotObject, Vector3i
 from bake.room_rules.room_facts import layout as room_layout
 from bake.shared import exit_rule, plate_rim
@@ -451,7 +451,7 @@ class Readers:
 
     def attach(self, world):
         self.world = world
-        self.buildings = map_buildings.MapBuildings(world, self.layout)
+        self.buildings = map_buildings.MapBuildings(world, self.layout, map_elevation.shelled(self.view))
 
     def stands(self, rid):
         return self.buildings.stands(rid)

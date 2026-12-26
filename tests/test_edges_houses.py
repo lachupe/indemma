@@ -257,14 +257,14 @@ class AModelThatDoesNotStand(Made):
 
 
 class WhichRoomsStandAsOneBuilding(Made):
-    def index(self, step):
+    def index(self, step, shelled=()):
         rooms = {rid: {**room, "map_position_enu": [at * 5, 0, 0]} for at, (rid, room) in enumerate(step.catalogue.rooms.items())}
         frames = SimpleNamespace(frame_of={}, group_of={}, spaces={})
         rects = SimpleNamespace(sizes={}, centres={}, scales={}, realised={}, authored={})
         layout = SimpleNamespace(rooms=rooms, frames=frames, rects=rects, places=SimpleNamespace(local={}), cells={}, _world_cells={}, props={},
                                  ground=SimpleNamespace(land=SimpleNamespace(source=map_buildings.choice.NONE)), lifted=SimpleNamespace(lifts={}, subs={}),
                                  land=SimpleNamespace(elevation={}))
-        index = map_buildings.MapBuildings(step, layout)
+        index = map_buildings.MapBuildings(step, layout, shelled)
         settings = mock.patch.object(map_buildings.rule_settings, "of", return_value=SimpleNamespace(house_max_rooms=6))
         settings.start()
         self.addCleanup(settings.stop)
@@ -300,15 +300,12 @@ class WhichRoomsStandAsOneBuilding(Made):
                 step.catalogue.rooms["1"]["fields"]["terrain"] = ["TUNNEL"]
                 self.assertEqual(self.index(step).key_of("1"), key)
 
-    def test_the_rooms_of_a_trunk_have_the_wood_over_them_and_no_house_and_a_home_a_person_names_there_has_one(self):
-        inside = "Inside this fallen tree the wood is soft."
-        for said, words, key in (({}, inside, ""), ({}, "A kitchen.", "1"), ({"building": True}, inside, "1")):
-            with self.subTest(said=said, words=words):
-                step = town(2, hand={rid: {"sky": "roofed", **said} for rid in ("1", "2")}, said=dict.fromkeys(("1", "2"), words))
-                for rid in ("1", "2"):
-                    piece(step, rid).update(frame="space:made-up", space="space:made-up")
-                index = self.index(step)
-                self.assertEqual([index.key_of(rid) for rid in ("1", "2")], [key, key])
+    def test_a_room_the_cave_shell_hollows_is_no_building_and_one_a_person_calls_a_building_is(self):
+        for said, shelled, keys in (({}, (), ["1", "1"]), ({}, ("1",), ["", "2"]), ({}, ("1", "2"), ["", ""]), ({"building": True}, ("1", "2"), ["1", "1"])):
+            with self.subTest(said=said, shelled=shelled):
+                step = town(2, hand={rid: {"sky": "roofed", **said} for rid in ("1", "2")})
+                index = self.index(step, shelled)
+                self.assertEqual([index.key_of(rid) for rid in ("1", "2")], keys)
 
     def test_a_cellar_cave_on_the_ground_is_asked_as_before(self):
         step = town(2, hand={"1": {"sky": "underground"}}, names={"1": "A Cave under the House"})

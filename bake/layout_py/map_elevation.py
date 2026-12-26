@@ -78,8 +78,12 @@ def face_step(layout, rid, other):
     return ROCK_FACE if rock else LAND_FACE
 
 
+def shelled(view):
+    return view.state.meta.get("cave_shells", {})
+
+
 def shell_owns(view, rid):
-    return rid in view.state.meta.get("cave_shells", ())
+    return rid in shelled(view)
 
 
 def holds_level(view, layout, rid):
