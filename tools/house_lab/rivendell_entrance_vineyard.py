@@ -15,7 +15,9 @@ from tools.house_lab.rivendell_landmarks import ROOT, WatertightMesh, regular_ri
 
 DEFAULT_OUT_DIR = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
 RAILING_NAME = "vineyard-railing"
-ENTRANCE_NAME = "entrance-archway"
+ENTRANCE_PIER_WEST_NAME = "entrance-archway-pier-west"
+ENTRANCE_PIER_EAST_NAME = "entrance-archway-pier-east"
+ENTRANCE_SPAN_NAME = "entrance-archway-span"
 
 RAILING_LENGTH = 6.40
 VINEYARD_SLOPE = (15.6 - 2.5) / (5.5 * 16.0)
@@ -117,34 +119,38 @@ def _add_silver_plaque(mesh: WatertightMesh, z_face: float, out_sign: float) -> 
         mesh.add_octa_cluster(np.array([sx, 4.80, cz]), 0.12, 0.055, 0.024, GOLD_LIT, yaw=0.3 * (-1 if sx < 0 else 1))
 
 
-def build_entrance_archway() -> WatertightMesh:
+def build_entrance_archway_pier(side: float) -> WatertightMesh:
+    mesh = WatertightMesh()
+    x_in = min(side * ENT_HALF_SPAN, side * ENT_OUTER_X)
+    x_out = max(side * ENT_HALF_SPAN, side * ENT_OUTER_X)
+    x_mid = 0.5 * (x_in + x_out)
+
+    mesh.add_box(min(side * ENT_HALF_SPAN, side * ENT_MAX_X), 0.0, -0.46, max(side * ENT_HALF_SPAN, side * ENT_MAX_X), 0.28, 0.46, STONE_SHADE, STONE_WARM)
+    mesh.add_box(x_in, 0.28, -0.42, x_out, 0.52, 0.42, STONE_WARM, STONE_WHITE)
+    mesh.add_box(x_in + 0.06, 0.52, -0.37, x_out - 0.06, 3.24, 0.37, STONE_WHITE, STONE_WARM)
+    mesh.add_box(x_in, 3.24, -0.42, x_out, 3.44, 0.42, GOLD_MID, GOLD_LIT)
+    mesh.add_box(min(side * ENT_HALF_SPAN, side * ENT_MAX_X), 3.44, -0.46, max(side * ENT_HALF_SPAN, side * ENT_MAX_X), ENT_SPRING_Y, 0.46, STONE_WHITE, STONE_CARVED)
+
+    for col_x in (side * 2.46, side * 3.22):
+        for col_z in (-0.31, 0.31):
+            mesh.add_prism(regular_ring(col_x, col_z, 0.075, 6, math.pi / 6.0), 0.52, 3.16, IVORY, GOLD_LIT)
+            mesh.add_prism(regular_ring(col_x, col_z, 0.105, 6, math.pi / 6.0), 3.16, 3.44, GOLD_MID, STONE_CARVED)
+
+    for z_sign in (-1.0, 1.0):
+        zf = z_sign * 0.37
+        z0 = zf if z_sign > 0 else zf - 0.032
+        z1 = zf + 0.032 if z_sign > 0 else zf
+        mesh.add_box(x_mid - 0.22, 0.72, z0, x_mid + 0.22, 1.56, z1, VERDIGRIS_DARK, VERDIGRIS_LIT)
+        mesh.add_box(x_mid - 0.22, 1.68, z0, x_mid + 0.22, 2.38, z1, BLUE_SILVER, IVORY)
+        mesh.add_box(x_mid - 0.22, 2.50, z0, x_mid + 0.22, 3.06, z1, VERDIGRIS_LIT, GOLD_LIT)
+        for py in (1.14, 2.03, 2.78):
+            mesh.add_octa_cluster(np.array([x_mid, py, zf + z_sign * 0.036]), 0.11, 0.11, 0.025, GOLD_LIT)
+    return mesh
+
+
+def build_entrance_archway_span() -> WatertightMesh:
     mesh = WatertightMesh()
     for side in (-1.0, 1.0):
-        x_in = min(side * ENT_HALF_SPAN, side * ENT_OUTER_X)
-        x_out = max(side * ENT_HALF_SPAN, side * ENT_OUTER_X)
-        x_mid = 0.5 * (x_in + x_out)
-
-        mesh.add_box(min(side * ENT_HALF_SPAN, side * ENT_MAX_X), 0.0, -0.46, max(side * ENT_HALF_SPAN, side * ENT_MAX_X), 0.28, 0.46, STONE_SHADE, STONE_WARM)
-        mesh.add_box(x_in, 0.28, -0.42, x_out, 0.52, 0.42, STONE_WARM, STONE_WHITE)
-        mesh.add_box(x_in + 0.06, 0.52, -0.37, x_out - 0.06, 3.24, 0.37, STONE_WHITE, STONE_WARM)
-        mesh.add_box(x_in, 3.24, -0.42, x_out, 3.44, 0.42, GOLD_MID, GOLD_LIT)
-        mesh.add_box(min(side * ENT_HALF_SPAN, side * ENT_MAX_X), 3.44, -0.46, max(side * ENT_HALF_SPAN, side * ENT_MAX_X), ENT_SPRING_Y, 0.46, STONE_WHITE, STONE_CARVED)
-
-        for col_x in (side * 2.46, side * 3.22):
-            for col_z in (-0.31, 0.31):
-                mesh.add_prism(regular_ring(col_x, col_z, 0.075, 6, math.pi / 6.0), 0.52, 3.16, IVORY, GOLD_LIT)
-                mesh.add_prism(regular_ring(col_x, col_z, 0.105, 6, math.pi / 6.0), 3.16, 3.44, GOLD_MID, STONE_CARVED)
-
-        for z_sign in (-1.0, 1.0):
-            zf = z_sign * 0.37
-            z0 = zf if z_sign > 0 else zf - 0.032
-            z1 = zf + 0.032 if z_sign > 0 else zf
-            mesh.add_box(x_mid - 0.22, 0.72, z0, x_mid + 0.22, 1.56, z1, VERDIGRIS_DARK, VERDIGRIS_LIT)
-            mesh.add_box(x_mid - 0.22, 1.68, z0, x_mid + 0.22, 2.38, z1, BLUE_SILVER, IVORY)
-            mesh.add_box(x_mid - 0.22, 2.50, z0, x_mid + 0.22, 3.06, z1, VERDIGRIS_LIT, GOLD_LIT)
-            for py in (1.14, 2.03, 2.78):
-                mesh.add_octa_cluster(np.array([x_mid, py, zf + z_sign * 0.036]), 0.11, 0.11, 0.025, GOLD_LIT)
-
         mesh.add_box(min(side * 2.86, side * ENT_OUTER_X), ENT_SPRING_Y, -0.37, max(side * 2.86, side * ENT_OUTER_X), 4.78, 0.37, STONE_WHITE, VERDIGRIS_LIT)
         mesh.add_box(min(side * 2.78, side * ENT_MAX_X), 4.78, -0.42, max(side * 2.78, side * ENT_MAX_X), 4.94, 0.42, GOLD_MID, GOLD_LIT)
 
@@ -180,7 +186,9 @@ def build_entrance_archway() -> WatertightMesh:
 def generate(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, dict]:
     return {
         RAILING_NAME: write_glb(out_dir / f"{RAILING_NAME}.glb", build_vineyard_railing(), RAILING_NAME, "indemma-rivendell-entrance-vineyard", roughness=0.82),
-        ENTRANCE_NAME: write_glb(out_dir / f"{ENTRANCE_NAME}.glb", build_entrance_archway(), ENTRANCE_NAME, "indemma-rivendell-entrance-vineyard", roughness=0.58),
+        ENTRANCE_PIER_WEST_NAME: write_glb(out_dir / f"{ENTRANCE_PIER_WEST_NAME}.glb", build_entrance_archway_pier(-1.0), ENTRANCE_PIER_WEST_NAME, "indemma-rivendell-entrance-vineyard", roughness=0.58),
+        ENTRANCE_PIER_EAST_NAME: write_glb(out_dir / f"{ENTRANCE_PIER_EAST_NAME}.glb", build_entrance_archway_pier(1.0), ENTRANCE_PIER_EAST_NAME, "indemma-rivendell-entrance-vineyard", roughness=0.58),
+        ENTRANCE_SPAN_NAME: write_glb(out_dir / f"{ENTRANCE_SPAN_NAME}.glb", build_entrance_archway_span(), ENTRANCE_SPAN_NAME, "indemma-rivendell-entrance-vineyard", roughness=0.58),
     }
 
 

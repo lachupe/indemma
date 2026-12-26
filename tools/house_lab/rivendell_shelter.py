@@ -12,8 +12,14 @@ if not __package__:
 
 from tools.house_lab.rivendell_landmarks import ROOT, WatertightMesh, regular_ring, srgb_hex, write_glb
 
-DEFAULT_OUT = ROOT / "assets" / "house_parts" / "rivendell_landmarks" / "wayside-shelter.glb"
-NAME = "wayside-shelter"
+DEFAULT_OUT_DIR = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
+PLINTH_NAME = "wayside-shelter-plinth"
+BACK_NAME = "wayside-shelter-back"
+COL_OUTER_W_NAME = "wayside-shelter-col-outer-w"
+COL_INNER_W_NAME = "wayside-shelter-col-inner-w"
+COL_INNER_E_NAME = "wayside-shelter-col-inner-e"
+COL_OUTER_E_NAME = "wayside-shelter-col-outer-e"
+ROOF_NAME = "wayside-shelter-roof"
 
 STONE_LIT = srgb_hex("#efe3c4")
 STONE_TRIM = srgb_hex("#dfd3b6")
@@ -25,13 +31,17 @@ PATINA_DARK = srgb_hex("#3f6151")
 WOOD_LIGHT = srgb_hex("#9c7948")
 WOOD_DARK = srgb_hex("#68461e")
 
-FRONT_COLS = (-1.48, -0.56, 0.56, 1.48)
+FRONT_COLS = (-1.48, -0.72, 0.72, 1.48)
 FRONT_Z = 0.46
 BACK_Z = -0.46
 EAVE_Z = 0.68
 ROOF_HALF_X = 1.80
-RIDGE_Y = 3.24
-FINIAL_TOP_Y = 3.35
+COL_TOP_Y = 2.22
+SPANDREL_SPRING_Y = 2.22
+EAVE_Y = 2.72
+CORNICE_TOP_Y = 2.82
+RIDGE_Y = 3.44
+FINIAL_TOP_Y = 3.55
 
 
 def _lancet_curve(x0: float, x1: float, y_spring: float, y_apex: float, steps: int = 7) -> list[tuple[float, float]]:
@@ -70,7 +80,7 @@ def _vault_profile(half_z: float, y_eave: float, y_ridge: float, half_steps: int
     return pts
 
 
-def _add_column(mesh: WatertightMesh, cx: float, cz: float, top_y: float = 1.88) -> None:
+def _add_column(mesh: WatertightMesh, cx: float, cz: float, top_y: float = COL_TOP_Y) -> None:
     mesh.add_prism(regular_ring(cx, cz, 0.115, 8, math.pi / 8.0), 0.16, 0.24, STONE_PLINTH, STONE_TRIM)
     mesh.add_prism(regular_ring(cx, cz, 0.095, 8, math.pi / 8.0), 0.24, 0.30, STONE_TRIM, STONE_LIT)
     mesh.add_prism(regular_ring(cx, cz, 0.072, 8, math.pi / 8.0), 0.30, top_y - 0.16, STONE_LIT, STONE_TRIM)
@@ -143,7 +153,7 @@ def _add_bench(mesh: WatertightMesh) -> None:
 
 
 def _add_vaulted_roof(mesh: WatertightMesh) -> None:
-    outer = _vault_profile(EAVE_Z, 2.46, RIDGE_Y, half_steps=8)
+    outer = _vault_profile(EAVE_Z, EAVE_Y, RIDGE_Y, half_steps=8)
     thick = 0.075
     rings_x = (-ROOF_HALF_X, -0.90, 0.0, 0.90, ROOF_HALF_X)
     n_out = len(outer)
@@ -153,7 +163,7 @@ def _add_vaulted_roof(mesh: WatertightMesh) -> None:
         for k in range(n_out - 1):
             za, ya = outer[k]
             zb, yb = outer[k + 1]
-            t = min(1.0, max(0.0, (0.5 * (ya + yb) - 2.46) / (RIDGE_Y - 2.46)))
+            t = min(1.0, max(0.0, (0.5 * (ya + yb) - EAVE_Y) / (RIDGE_Y - EAVE_Y)))
             shingle = (SHINGLE_EAVE * (1.0 - t) + SHINGLE_TOP * t) * (0.96 if (k + seg) % 2 == 0 else 1.04)
             p_a0 = np.array([xa, ya, za])
             p_a1 = np.array([xa, yb, zb])
@@ -185,9 +195,9 @@ def _add_vaulted_roof(mesh: WatertightMesh) -> None:
     for rx in FRONT_COLS:
         for side in (-1.0, 1.0):
             strut_pts = [
-                np.array([rx, 2.12, side * 0.48]),
-                np.array([rx, 2.30, side * 0.56]),
-                np.array([rx, 2.45, side * 0.64]),
+                np.array([rx, 2.28, side * 0.48]),
+                np.array([rx, 2.48, side * 0.56]),
+                np.array([rx, EAVE_Y - 0.01, side * 0.64]),
             ]
             mesh.add_tube(strut_pts, [0.026, 0.024, 0.022], 6, lambda _s, _i: WOOD_DARK, up_hint=np.array([1.0, 0.0, 0.0]))
     mesh.add_box(-ROOF_HALF_X, RIDGE_Y - 0.03, -0.045, ROOF_HALF_X, RIDGE_Y + 0.045, 0.045, PATINA_DARK, PATINA_LIT)
@@ -201,49 +211,69 @@ def _add_vaulted_roof(mesh: WatertightMesh) -> None:
         mesh.add_loft(tip_rings, lambda _s, _i: PATINA_LIT)
 
 
-def build_shelter() -> WatertightMesh:
+def build_shelter_plinth() -> WatertightMesh:
     mesh = WatertightMesh()
     mesh.add_box(-1.62, 0.0, -0.58, 1.62, 0.08, 0.58, STONE_PLINTH, STONE_TRIM)
     mesh.add_box(-1.56, 0.08, -0.54, 1.56, 0.16, 0.54, STONE_TRIM, STONE_LIT)
+    return mesh
 
+
+def build_shelter_front_column(cx: float) -> WatertightMesh:
+    mesh = WatertightMesh()
+    _add_column(mesh, cx, FRONT_Z, COL_TOP_Y)
+    return mesh
+
+
+def build_shelter_back() -> WatertightMesh:
+    mesh = WatertightMesh()
     for cx in FRONT_COLS:
-        _add_column(mesh, cx, FRONT_Z, 1.88)
-        _add_column(mesh, cx, BACK_Z, 1.88)
-
-    _add_spandrel_xy(mesh, -1.56, -0.56, -1.40, -0.64, 1.86, 2.34, 2.46, FRONT_Z - 0.06, FRONT_Z + 0.06, STONE_LIT, STONE_TRIM)
-    _add_spandrel_xy(mesh, -0.56, 0.56, -0.48, 0.48, 1.86, 2.44, 2.46, FRONT_Z - 0.06, FRONT_Z + 0.06, STONE_LIT, STONE_TRIM)
-    _add_spandrel_xy(mesh, 0.56, 1.56, 0.64, 1.40, 1.86, 2.34, 2.46, FRONT_Z - 0.06, FRONT_Z + 0.06, STONE_LIT, STONE_TRIM)
-    mesh.add_box(-1.62, 2.46, FRONT_Z - 0.08, 1.62, 2.56, FRONT_Z + 0.10, STONE_TRIM, STONE_LIT)
-
-    _add_spandrel_zy(mesh, -0.54, 0.54, -0.36, 0.36, 1.86, 2.34, 2.46, -1.54, -1.42, STONE_LIT, STONE_TRIM)
-    _add_spandrel_zy(mesh, -0.54, 0.54, -0.36, 0.36, 1.86, 2.34, 2.46, 1.42, 1.54, STONE_LIT, STONE_TRIM)
-    mesh.add_box(-1.62, 2.46, -0.56, -1.38, 2.56, 0.56, STONE_TRIM, STONE_LIT)
-    mesh.add_box(1.38, 2.46, -0.56, 1.62, 2.56, 0.56, STONE_TRIM, STONE_LIT)
-
+        _add_column(mesh, cx, BACK_Z, COL_TOP_Y)
     mesh.add_box(-1.54, 0.16, -0.55, 1.54, 1.12, -0.43, STONE_PLINTH, STONE_TRIM)
-    for x0, x1 in ((-1.38, -0.66), (-0.46, 0.46), (0.66, 1.38)):
+    for x0, x1 in ((-1.38, -0.80), (-0.62, 0.62), (0.80, 1.38)):
         mesh.add_box(x0, 0.28, -0.43, x1, 0.98, -0.405, STONE_LIT)
-    mesh.add_box(-1.54, 1.12, -0.55, 1.54, 2.46, -0.49, STONE_TRIM)
-    _add_spandrel_xy(mesh, -1.56, -0.56, -1.40, -0.64, 1.12, 2.28, 2.46, -0.49, -0.43, STONE_LIT, STONE_TRIM)
-    _add_spandrel_xy(mesh, -0.56, 0.56, -0.48, 0.48, 1.12, 2.38, 2.46, -0.49, -0.43, STONE_LIT, STONE_TRIM)
-    _add_spandrel_xy(mesh, 0.56, 1.56, 0.64, 1.40, 1.12, 2.28, 2.46, -0.49, -0.43, STONE_LIT, STONE_TRIM)
-    mesh.add_box(-1.62, 2.46, -0.56, 1.62, 2.56, -0.38, STONE_TRIM, STONE_LIT)
-
+    mesh.add_box(-1.54, 1.12, -0.55, 1.54, EAVE_Y, -0.49, STONE_TRIM)
+    _add_spandrel_xy(mesh, -1.56, -0.72, -1.40, -0.80, 1.12, 2.54, EAVE_Y, -0.49, -0.43, STONE_LIT, STONE_TRIM)
+    _add_spandrel_xy(mesh, -0.72, 0.72, -0.64, 0.64, 1.12, 2.64, EAVE_Y, -0.49, -0.43, STONE_LIT, STONE_TRIM)
+    _add_spandrel_xy(mesh, 0.72, 1.56, 0.80, 1.40, 1.12, 2.54, EAVE_Y, -0.49, -0.43, STONE_LIT, STONE_TRIM)
     _add_bench(mesh)
+    return mesh
+
+
+def build_shelter_roof() -> WatertightMesh:
+    mesh = WatertightMesh()
+    _add_spandrel_xy(mesh, -1.56, -0.72, -1.40, -0.80, SPANDREL_SPRING_Y, 2.62, EAVE_Y, FRONT_Z - 0.06, FRONT_Z + 0.06, STONE_LIT, STONE_TRIM)
+    _add_spandrel_xy(mesh, -0.72, 0.72, -0.64, 0.64, SPANDREL_SPRING_Y, 2.70, EAVE_Y, FRONT_Z - 0.06, FRONT_Z + 0.06, STONE_LIT, STONE_TRIM)
+    _add_spandrel_xy(mesh, 0.72, 1.56, 0.80, 1.40, SPANDREL_SPRING_Y, 2.62, EAVE_Y, FRONT_Z - 0.06, FRONT_Z + 0.06, STONE_LIT, STONE_TRIM)
+    mesh.add_box(-1.62, EAVE_Y, FRONT_Z - 0.08, 1.62, CORNICE_TOP_Y, FRONT_Z + 0.10, STONE_TRIM, STONE_LIT)
+
+    _add_spandrel_zy(mesh, -0.54, 0.54, -0.36, 0.36, SPANDREL_SPRING_Y, 2.62, EAVE_Y, -1.54, -1.42, STONE_LIT, STONE_TRIM)
+    _add_spandrel_zy(mesh, -0.54, 0.54, -0.36, 0.36, SPANDREL_SPRING_Y, 2.62, EAVE_Y, 1.42, 1.54, STONE_LIT, STONE_TRIM)
+    mesh.add_box(-1.62, EAVE_Y, -0.56, -1.38, CORNICE_TOP_Y, 0.56, STONE_TRIM, STONE_LIT)
+    mesh.add_box(1.38, EAVE_Y, -0.56, 1.62, CORNICE_TOP_Y, 0.56, STONE_TRIM, STONE_LIT)
+    mesh.add_box(-1.62, EAVE_Y, -0.56, 1.62, CORNICE_TOP_Y, -0.38, STONE_TRIM, STONE_LIT)
+
     _add_vaulted_roof(mesh)
     return mesh
 
 
-def generate(out_path: Path = DEFAULT_OUT) -> dict:
-    return write_glb(out_path, build_shelter(), NAME, "indemma-rivendell-shelter", roughness=0.88)
+def generate(out_dir: Path = DEFAULT_OUT_DIR) -> dict[str, dict]:
+    return {
+        PLINTH_NAME: write_glb(out_dir / f"{PLINTH_NAME}.glb", build_shelter_plinth(), PLINTH_NAME, "indemma-rivendell-shelter", roughness=0.88),
+        BACK_NAME: write_glb(out_dir / f"{BACK_NAME}.glb", build_shelter_back(), BACK_NAME, "indemma-rivendell-shelter", roughness=0.88),
+        COL_OUTER_W_NAME: write_glb(out_dir / f"{COL_OUTER_W_NAME}.glb", build_shelter_front_column(FRONT_COLS[0]), COL_OUTER_W_NAME, "indemma-rivendell-shelter", roughness=0.88),
+        COL_INNER_W_NAME: write_glb(out_dir / f"{COL_INNER_W_NAME}.glb", build_shelter_front_column(FRONT_COLS[1]), COL_INNER_W_NAME, "indemma-rivendell-shelter", roughness=0.88),
+        COL_INNER_E_NAME: write_glb(out_dir / f"{COL_INNER_E_NAME}.glb", build_shelter_front_column(FRONT_COLS[2]), COL_INNER_E_NAME, "indemma-rivendell-shelter", roughness=0.88),
+        COL_OUTER_E_NAME: write_glb(out_dir / f"{COL_OUTER_E_NAME}.glb", build_shelter_front_column(FRONT_COLS[3]), COL_OUTER_E_NAME, "indemma-rivendell-shelter", roughness=0.88),
+        ROOF_NAME: write_glb(out_dir / f"{ROOF_NAME}.glb", build_shelter_roof(), ROOF_NAME, "indemma-rivendell-shelter", roughness=0.88),
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     args = parser.parse_args(argv)
-    info = generate(args.out)
-    print(f"{args.out}: tris={info['triangles']} min={info['min']} max={info['max']} size={info['size']} sha={info['sha256_16']}")
+    for name, info in generate(args.out_dir).items():
+        print(f"{args.out_dir / (name + '.glb')}: tris={info['triangles']} min={info['min']} max={info['max']} size={info['size']} sha={info['sha256_16']}")
     return 0
 
 

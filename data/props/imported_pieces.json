@@ -15518,38 +15518,247 @@
 			"item": 8,
 			"what": "rough branch post with two rope lashings"
 		},
-		"rivendell_wayside_shelter": {
-			"stand_in": "house",
-			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter.glb",
-			"width": 3.6,
-			"depth": 1.36,
-			"height": 3.35,
+		"rivendell_wayside_shelter_plinth": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-plinth.glb",
+			"width": 3.24,
+			"depth": 1.16,
+			"height": 0.16,
 			"centre": false,
 			"kit": "rivendell-landmarks-1226",
 			"item": 1,
-			"what": "elven wayside shelter with pointed lancet arches, vaulted grey-green shingle roof, and wooden rest bench for Path Bordered by Pine Trees (101333)"
+			"what": "two-step pale stone plinth for Path Bordered by Pine Trees (101333) wayside shelter"
 		},
-		"rivendell_carved_archway": {
-			"stand_in": "arch",
-			"path": "res://assets/house_parts/rivendell_landmarks/carved-archway.glb",
-			"width": 9.6,
-			"depth": 1.0842,
-			"height": 6.2,
+		"rivendell_wayside_shelter_back": {
+			"stand_in": "bench",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-back.glb",
+			"width": 3.21,
+			"depth": 0.645,
+			"height": 2.56,
 			"centre": false,
 			"kit": "rivendell-landmarks-1226",
 			"item": 2,
-			"what": "soaring white stone elven archway with carved floral and leaf reliefs intermingled with climbing vines and blossoms for Graceful Archway (105212)"
+			"what": "rear blind-arcade wind wall, engaged columns, and wooden rest bench for Path Bordered by Pine Trees (101333) wayside shelter"
 		},
-		"rivendell_overgrown_arch_bay": {
-			"stand_in": "arch",
-			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-arch-bay.glb",
-			"width": 8.4,
-			"depth": 1.1694,
-			"height": 3.93,
+		"rivendell_wayside_shelter_col_outer_w": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-col-outer-w.glb",
+			"width": 0.25,
+			"depth": 0.25,
+			"height": 2.06,
 			"centre": false,
 			"kit": "rivendell-landmarks-1226",
 			"item": 3,
-			"what": "carved white stone elven archway bay overgrown with climbing vines, blossoms, and two light-clay hanging flowerpots for An Overgrown Archway (105220)"
+			"what": "outer west octagonal front column for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_col_inner_w": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-col-inner-w.glb",
+			"width": 0.25,
+			"depth": 0.25,
+			"height": 2.06,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 4,
+			"what": "inner west octagonal front column for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_col_inner_e": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-col-inner-e.glb",
+			"width": 0.25,
+			"depth": 0.25,
+			"height": 2.06,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 5,
+			"what": "inner east octagonal front column for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_col_outer_e": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-col-outer-e.glb",
+			"width": 0.25,
+			"depth": 0.25,
+			"height": 2.06,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 6,
+			"what": "outer east octagonal front column for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_roof": {
+			"stand_in": "house",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-roof.glb",
+			"width": 3.6,
+			"depth": 1.36,
+			"height": 1.3358,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 7,
+			"what": "overhead lancet arcade spandrels and vaulted grey-green shingle roof for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_carved_archway_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/carved-archway-pier-west.glb",
+			"width": 1.3,
+			"depth": 1.0826,
+			"height": 3.62,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 8,
+			"what": "west carved white stone pier with climbing vines for Graceful Archway (105212)"
+		},
+		"rivendell_carved_archway_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/carved-archway-pier-east.glb",
+			"width": 1.3,
+			"depth": 1.0584,
+			"height": 3.62,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 9,
+			"what": "east carved white stone pier with climbing vines for Graceful Archway (105212)"
+		},
+		"rivendell_carved_archway_span": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/carved-archway-span.glb",
+			"width": 9.6,
+			"depth": 0.9642,
+			"height": 2.5926,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 10,
+			"what": "overhead carved white stone arch span with haunch vines and finial for Graceful Archway (105212)"
+		},
+		"rivendell_overgrown_arch_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-arch-pier-west.glb",
+			"width": 1.26,
+			"depth": 1.1048,
+			"height": 2.86,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 11,
+			"what": "west vine-draped white stone arch pier for An Overgrown Archway (105220)"
+		},
+		"rivendell_overgrown_arch_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-arch-pier-east.glb",
+			"width": 1.26,
+			"depth": 1.1694,
+			"height": 2.86,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 12,
+			"what": "east vine-draped white stone arch pier for An Overgrown Archway (105220)"
+		},
+		"rivendell_overgrown_arch_span": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-arch-span.glb",
+			"width": 8.4,
+			"depth": 0.927,
+			"height": 1.0815,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 13,
+			"what": "overhead overgrown arch span with hanging light-clay flowerpots for An Overgrown Archway (105220)"
+		},
+		"rivendell_white_pavilion_platform": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-platform.glb",
+			"width": 7.6,
+			"depth": 7.6,
+			"height": 0.14,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 14,
+			"what": "low octagonal white wooden platform for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_corner_ne": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-corner-ne.glb",
+			"width": 0.7093,
+			"depth": 0.72,
+			"height": 2.7592,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 15,
+			"what": "northeast filigree wood corner post cluster with diagonal flowerbox for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_corner_nw": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-corner-nw.glb",
+			"width": 0.7093,
+			"depth": 0.72,
+			"height": 2.7592,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 16,
+			"what": "northwest filigree wood corner post cluster with diagonal flowerbox for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_corner_se": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-corner-se.glb",
+			"width": 0.7093,
+			"depth": 0.72,
+			"height": 2.7592,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 17,
+			"what": "southeast filigree wood corner post cluster with diagonal flowerbox for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_corner_sw": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-corner-sw.glb",
+			"width": 0.7093,
+			"depth": 0.72,
+			"height": 2.7592,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 18,
+			"what": "southwest filigree wood corner post cluster with diagonal flowerbox for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_roof": {
+			"stand_in": "house",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-roof.glb",
+			"width": 7.6,
+			"depth": 7.6,
+			"height": 2.14,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 19,
+			"what": "overhead dark-wood elven pavilion roof with hanging pots and silver wind chime for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_entrance_archway_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/entrance-archway-pier-west.glb",
+			"width": 1.06,
+			"depth": 0.92,
+			"height": 3.62,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 20,
+			"what": "west polychrome painted white-stone entrance arch pier for Entrance to the Last Homely Home (8037)"
+		},
+		"rivendell_entrance_archway_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/entrance-archway-pier-east.glb",
+			"width": 1.06,
+			"depth": 0.92,
+			"height": 3.62,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 21,
+			"what": "east polychrome painted white-stone entrance arch pier for Entrance to the Last Homely Home (8037)"
+		},
+		"rivendell_entrance_archway_span": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/entrance-archway-span.glb",
+			"width": 6.8,
+			"depth": 1.0609,
+			"height": 1.789,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 22,
+			"what": "overhead polychrome painted entrance arch span with gleaming silver star plaque for Entrance to the Last Homely Home (8037)"
 		},
 		"rivendell_overgrown_banister": {
 			"stand_in": "fence",
@@ -15559,19 +15768,8 @@
 			"height": 1.38,
 			"centre": false,
 			"kit": "rivendell-landmarks-1226",
-			"item": 4,
+			"item": 23,
 			"what": "carved white stone banister veiled with blooming vines and fronted by two light-clay flowerboxes for An Overgrown Archway (105220) and The High Garden (105221)"
-		},
-		"rivendell_white_pavilion": {
-			"stand_in": "house",
-			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion.glb",
-			"width": 7.6,
-			"depth": 7.6,
-			"height": 4.6,
-			"centre": false,
-			"kit": "rivendell-landmarks-1226",
-			"item": 5,
-			"what": "open-sided white wooden pavilion with filigree light-brown wood corner posts, diagonal flowerboxes, dark-wood elven roof, hanging pots, and southern silver wind chime for White Platform with a Pavilion (105219)"
 		},
 		"rivendell_marble_harp": {
 			"stand_in": "post",
@@ -15581,7 +15779,7 @@
 			"height": 3.0,
 			"centre": false,
 			"kit": "rivendell-landmarks-1226",
-			"item": 6,
+			"item": 24,
 			"what": "tall white marble ceremonial harp with silver strings and two flanking clay herb boxes for A High, White Bridge (105228)"
 		},
 		"rivendell_bridge_hedge": {
@@ -15592,7 +15790,7 @@
 			"height": 1.24,
 			"centre": false,
 			"kit": "rivendell-landmarks-1226",
-			"item": 7,
+			"item": 25,
 			"what": "dense flowering green hedge run on a low white stone curb for The Curving Bridge (105229)"
 		},
 		"rivendell_vineyard_railing": {
@@ -15603,19 +15801,8 @@
 			"height": 2.0349,
 			"centre": false,
 			"kit": "rivendell-landmarks-1226",
-			"item": 8,
+			"item": 26,
 			"what": "sloped carved-timber and pale-stone safety railing matching the 14.89% vineyard hillside grade for Steep Path through the Vineyards (101335)"
-		},
-		"rivendell_entrance_archway": {
-			"stand_in": "arch",
-			"path": "res://assets/house_parts/rivendell_landmarks/entrance-archway.glb",
-			"width": 6.8,
-			"depth": 1.0609,
-			"height": 5.4,
-			"centre": false,
-			"kit": "rivendell-landmarks-1226",
-			"item": 9,
-			"what": "polychrome painted white-stone entrance archway with a gleaming silver star plaque set above the crown on both faces for Entrance to the Last Homely Home (8037)"
 		}
 	}
 }
