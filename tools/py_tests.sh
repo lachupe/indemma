@@ -58,11 +58,11 @@ if (( ${#modules[@]} )); then
         a=$(date +%s)
         if grep -qx "# runs: godot" "tests/$1"; then
           echo "$1 asked (it runs Godot)" >> "$2/parts.txt"
-          GODOT_SLOT_TIMEOUT="${GODOT_SLOT_TIMEOUT:-$LIMIT}" nice -n "$NICE" python3 -m tools.python_test_timeout "$1" "$LIMIT"
+          GODOT_SLOT_TIMEOUT="${GODOT_SLOT_TIMEOUT:-$LIMIT}" nice -n "$NICE" python3 -m tests.python_test_timeout "$1" "$LIMIT"
         elif [ "$TRACE" = 1 ]; then
           nice -n "$NICE" python3 tools/part_cache.py module "$1" "--limit=$LIMIT" "--said=$2/parts.txt"
         else
-          nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m tools.python_test_timeout --plain "$1"
+          nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m tests.python_test_timeout --plain "$1"
         fi > "$2/$1.log" 2>&1
         c=$?
         [ "$c" = 124 ] && echo "py_tests.sh: $1 timed out after $LIMIT s" >> "$2/$1.log"

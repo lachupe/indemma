@@ -50,7 +50,7 @@ HELD_FOR = timedelta(hours=24)
 HASHED_UP_TO = 16 << 20
 CLOCK_SLACK_NS = 20_000_000
 FRAMING = ("tools/py_tests.sh", "tools/preflight.sh", "tools/part_cache.py", "tools/test_cache.py", "tools/machine.sh",
-           "tools/lib/machine.sh", "tools/python_test_timeout.py")
+           "tools/lib/machine.sh", "tests/python_test_timeout.py")
 RUNS_STRACE = ("test_quick_gate_cache.py", "test_quick_gate_verifier.py")
 SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN", "BAKE_JOBS", "SHAPE_LAND_ONLY")
 SETTINGS_WHOLE = ("PATH", "HOME")
@@ -58,7 +58,7 @@ MOUNTS = "/proc/mounts"
 KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", MOUNTS, "/sys/devices/system/cpu", "/sys/fs/cgroup")
 TRACE = ("%file,clone,clone3,fork,vfork,unshare,setns,kill,pidfd_open,process_vm_readv,fchdir,connect,sendto,sendmsg,"
          "sendmmsg")
-LOAD = ("-m", "tools.python_test_timeout", "--plain")
+LOAD = ("-m", "tests.python_test_timeout", "--plain")
 MODULE_COMMAND = "\0".join(LOAD)
 
 LINE = re.compile(r"^(\d+)\s+(.*)$")

@@ -23,7 +23,7 @@ import part_cache  # noqa: E402
 
 from tests import part_cache_support as support  # noqa: E402
 
-COPIED = ("tools/part_cache.py", "tools/test_cache.py", "tools/py_tests.sh", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
+COPIED = ("tools/part_cache.py", "tools/test_cache.py", "tools/py_tests.sh", "tests/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
           "tools/status_store.py", "tools/status_harnesses.py")
 MODULE = """# reads: {reads}
 import os, unittest

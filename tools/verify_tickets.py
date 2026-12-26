@@ -724,7 +724,7 @@ def run_test(name: str, root: Path = ROOT) -> bool:
     """One test the record names, run on this checkout: a Python module by unittest, a smoke by tests/run_all.sh (no cache,
     the map: its own results line)."""
     if name.endswith(".py"):
-        return subprocess.run([sys.executable, "-m", "tools.python_test_timeout", "--plain", name], cwd=root,
+        return subprocess.run([sys.executable, "-m", "tests.python_test_timeout", "--plain", name], cwd=root,
                               capture_output=True).returncode == 0
     out = Path(subprocess.run([sys.executable, "tools/store_paths.py", "storage"], cwd=root, capture_output=True,
                               text=True).stdout.strip() or "/nonexistent") / "prove" / f"{name}-{int(time.time())}"

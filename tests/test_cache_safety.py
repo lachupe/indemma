@@ -1,4 +1,4 @@
-# guards: tests/test_support.gd tests/run_all.sh tests/shared_split.py tools/test_cache.py tools/py_tests.sh tools/part_cache.py tools/gate_results.py tools/gate_json.py tools/verify_tickets.py tools/python_test_timeout.py
+# guards: tests/test_support.gd tests/run_all.sh tests/shared_split.py tools/test_cache.py tools/py_tests.sh tools/part_cache.py tools/gate_results.py tools/gate_json.py tools/verify_tickets.py tests/python_test_timeout.py tools/python_test_timeout.py
 # preflight: change-only
 import json
 import os
@@ -142,6 +142,23 @@ class TestInputs(unittest.TestCase):
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertNotIn("CACHED", rows["python_unittests"])
 
+    def test_runner_does_not_invalidate_bake_import_data(self):
+        part_cache_support.install(self.tmp / "bin")
+        self.script.write_text("""import unittest
+from bake.shared import code_ran
+
+class TestRecord(unittest.TestCase):
+    def test_unchanged(self):
+        with code_ran.Run("fixture", spooled=False) as run:
+            pass
+        self.assertNotIn(code_ran.CHANGED, run.data_sums().values())
+""")
+        for mode in ("0", "1"):
+            self.env["TEST_RECORD"] = mode
+            self.check_module(0, 0)
+        self.check_module(0, 1)
+        self.assertTrue(verify_tickets.run_test(self.script.name, self.repo))
+
     def test_same_size_edit_with_preserved_mtime_cannot_reuse_stale_bytecode(self):
         part_cache_support.install(self.tmp / "bin")
         self.helper.write_text("valid = 1\n")
@@ -196,7 +213,7 @@ class TestInputs(unittest.TestCase):
 
     def check_module(self, code, held):
         done = self.run_in("tools/py_tests.sh", str(self.tmp / "python"), self.script.name)
-        self.assertEqual(done.returncode, code, done.stdout + done.stderr)
+        self.assertEqual(done.returncode, code, done.stdout + done.stderr + (self.tmp / "python/python.log").read_text())
         self.assertIn(f"{held} held", done.stdout)
         if code:
             self.assertIn("AssertionError", (self.tmp / "python/python.log").read_text())

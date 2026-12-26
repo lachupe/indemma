@@ -62,10 +62,9 @@ class Scratch(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="prechecks-test-"))
         self.repo = self.tmp / "repo"
         for name in ("tools/py_tests.sh", "tools/preflight.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/status_store.py",
-                     "tools/status_harnesses.py", "tools/part_cache.py", "tools/python_test_timeout.py", "tools/test_cache.py"):
+                     "tools/status_harnesses.py", "tools/part_cache.py", "tests/python_test_timeout.py", "tools/test_cache.py"):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REAL / name, self.repo / name)
-        (self.repo / "tests").mkdir()
         (self.repo / "bake").mkdir()
         (self.repo / "data").mkdir()
         for name in ("test_tier", "test_other", "layout", "map", "guards"):
