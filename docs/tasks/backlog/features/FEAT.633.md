@@ -821,3 +821,7 @@ Graphics slice fixed on feat/house-detail-tiers-1225 @ e87673580b, containing fe
 ## House kit integration, 26 Dec
 
 Open. Portal validation on fix/housekit-portals-1226 @ 391a1bf42a passed the landing gate and was accepted for the next package. Farmhouse windows @ a43ddff3ec, Beorn yard and interior @ fd51129679, villages @ 82d28c4b59 and six fort exteriors @ 30eec6afa2 are together on integration/housekit-1226 @ 5a38c63016. Joint fixes and detail tiers merged locally and reviewed through b5ca5d5159. Fort imports, combined gate and bake pending. Last Bridge exterior already on main, scale still needs a useful street view. Rohan earth forts outside this batch.
+
+## Fort and temple coverage, 26 Dec
+
+User asked 'Are all forts done? Last bridge fort? Rohirrim forts? Is evil priest undergone additional review?' No. See storage/topics/feat-633/rohan-1226.md and temple-coverage-1226.md. Last Bridge 22-room exterior is on main, scale unverified. Rohan lacks both island fort exteriors and parapets, brick watchtower has generic plan. Temple code check found model-owned exterior iron door at 103154 east but generic timber on the 103155 west interior face. Trace the shared material selection before fixing, verify both sides, approach slope and interior visually. Only south approach and roofs have recent views.
