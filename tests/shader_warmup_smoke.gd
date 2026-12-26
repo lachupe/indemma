@@ -54,6 +54,7 @@ const PACE: int = 6
 
 var failed: bool = false
 var app: MapExplorer
+var project_chunk: Variant = null
 
 
 class PlantedClock extends WorkerClock:
@@ -79,6 +80,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	project_chunk = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	var drawn: bool = DisplayServer.get_name() != "headless" and "--warm-up=on" in OS.get_cmdline_user_args()
 	var map_path: String = real_map_path() if drawn else ""
 	if drawn and map_path.is_empty():
@@ -1643,14 +1645,13 @@ func modes(list: String) -> void:
 		await process_frame
 	check(plain.stage == ShaderWarmup.Stage.OFF and plain.summary().contains("pass=plain"), "the plain pass is over: %s" % plain.summary())
 	# The pipeline cache's chunk: the flag's for the start, the project's own after it.
-	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	plain.chunk_mb = 64.0
 	plain.raise_chunk()
 	var raised: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
 	plain.restore_chunk()
 	plain.release_chunk()
-	check(is_equal_approx(raised, 64.0) and ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING) == chunk,
-		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back on leaving" % str(chunk))
+	check(is_equal_approx(raised, 64.0) and ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING) == project_chunk,
+		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back on leaving" % str(project_chunk))
 	plain.queue_free()
 	camera.queue_free()
 	other.queue_free()
