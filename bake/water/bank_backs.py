@@ -118,7 +118,7 @@ def owed(land, box, plates, doc, levels, cores, exits=None, wet=None, keep=None)
                     path.append((j, i))
                 step = fall
                 if middle is not None:
-                    step = max(fall, (top - middle) / (len(path) + 1))
+                    step = fall
                     if step > fall + TOUCH:
                         stopped[(rid, side)] = max(stopped.get((rid, side), 0.0), step)
                     step = min(step, V.CLOSED_BANK)
