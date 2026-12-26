@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no whole ceiling under a roof that is gone, counted over all rooms, and 9714 and 9169 by picture"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures of 9714 and 9169"
 ---
 
 # FIX.1947 — Inside a ruin whose roof is gone a whole plank ceiling is drawn (9714, 9169)
