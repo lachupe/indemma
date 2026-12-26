@@ -6,9 +6,6 @@ const OVERHANG: float = 4.0
 const MOST_TILES: int = 16
 const HELD: StringName = &"drawn_faces"
 
-## The work a worker thread must do before `view`'s room may lay its props: the triangles of every tile a cast from one of its
-## hung pieces can reach and nobody holds yet. An invalid Callable when the room hangs nothing on the drawn rock or they are all
-## held. The view keeps what is held (meta HELD), so no cast of its own unpacks a tile again.
 static func wanted(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Callable:
 	var field: CaveRoomField = CaveRoomField.of(view)
 	if field == null or not field.rock.is_valid() or overlay == null or not hangs(catalogue, overlay, view.id):

@@ -292,7 +292,6 @@ func held_faces(key: String) -> TriangleMesh:
 	_faces_lock.unlock()
 	return held
 
-## Every tile's triangles let go, as in a fresh run; a test starts its measure from here.
 func forget_faces() -> void:
 	_faces_lock.lock()
 	_faces.clear()
