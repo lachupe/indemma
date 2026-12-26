@@ -65,8 +65,13 @@ static func holds(catalogue: MapCatalogue, id: String) -> bool:
 	var held: BakedRooms = of(catalogue)
 	return held != null and held.rows != null and held.rows.has(TABLE, id)
 
+static var trial_rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/orc_trial_rows.json"))
+
 func look(id: String) -> Dictionary:
-	return TypedRead.dict_of(rows.value(TABLE, id, "look")) if rows != null else {}
+	var found: Dictionary = TypedRead.dict_of(rows.value(TABLE, id, "look")).duplicate(true) if rows != null else {}
+	if trial_rows.has(id):
+		found.merge(trial_rows[id] as Dictionary, true)
+	return found
 
 static func looks(catalogue: MapCatalogue) -> Callable:
 	var held: BakedRooms = of(catalogue)
