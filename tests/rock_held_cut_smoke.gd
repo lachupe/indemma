@@ -15,7 +15,7 @@ func run() -> void:
 		skip("SKIPPED, not checked: the cut is made by shaders, which draw only with a rendering device (%s)" % DisplayServer.get_name())
 		return
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(640, 360)
+	viewport.size = Vector2i(1280, 720)
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
@@ -28,6 +28,7 @@ func run() -> void:
 	var camera := Camera3D.new()
 	viewport.add_child(camera)
 	camera.look_at_from_position(EYE, FOCUS)
+	camera.fov = 40.0
 	camera.current = true
 	var shell := CaveShellDraw.new()
 	viewport.add_child(shell)
