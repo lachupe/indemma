@@ -96,6 +96,19 @@ class Rule(unittest.TestCase):
         gem_fronts.apply(edges, {})
         self.assertEqual(edges, held)
 
+    def test_an_own_copy_leaves_the_given_edges_as_they_were(self):
+        fronts = self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away"})])
+        given = table()
+        given[0].update(doorway_a=dict(DOORWAY))
+        held = copy.deepcopy(given)
+        edges = gem_fronts.own(given)
+        self.assertEqual(edges, held)
+        self.assertTrue(gem_fronts.apply(edges, fronts))
+        edges[-1]["coarse"] = "ridge:1"
+        self.assertEqual(given, held)
+        gem_fronts.apply(edges, {})
+        self.assertEqual(given, held)
+
     def test_refused_gem_keeps_old_pieces(self):
         edges = table()
         self.assertEqual(gem_fronts.apply(edges, self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away", "mume:99": "away"})])), {})
