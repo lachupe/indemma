@@ -81,8 +81,8 @@ KEY_VERSION = "3"
 DEPS_VERSION = "2"
 GLOBAL_DIRS = ("native", "services")
 KEY_DIRS = ("src", "scenes", "data", "assets", "bake", "tools", "tests", *GLOBAL_DIRS)
-RUN_SETTINGS = ("TEST_ROOM_BUDGET_GB", "INDEMMA_ROOM_BUDGET_GB", "MUME_WATER",
-                "INDEMMA_FAST_ROOMS", "INDEMMA_NATIVE_BANDS", "INDEMMA_PLAN_WORKERS")
+RUN_DEFAULTS = {"TEST_ROOM_BUDGET_GB": "2", "INDEMMA_ROOM_BUDGET_GB": "", "MUME_WATER": "",
+                "INDEMMA_FAST_ROOMS": "", "INDEMMA_NATIVE_BANDS": "", "INDEMMA_PLAN_WORKERS": ""}
 NATIVE_OVERRIDES = ("INDEMMA_NATIVE_LIBRARY", "INDEMMA_CORE_LIBRARY", "INDEMMA_NATIVE_CORE_LIBRARY")
 KEY_FILES = ("project.godot", "run.sh", "map.conf", "export_presets.cfg")
 # Only a test's own line of these counts.
@@ -165,7 +165,7 @@ def file_digest(path: Path) -> str:
 
 
 def native_artifacts(root: Path) -> list[str]:
-    parts = [f"{name} {os.environ.get(name, '')}" for name in RUN_SETTINGS]
+    parts = [f"{name} {os.environ.get(name) or default}" for name, default in RUN_DEFAULTS.items()]
     for folder in ("native/bin", "native/tracy/bin"):
         try:
             files = sorted((root / folder).iterdir())

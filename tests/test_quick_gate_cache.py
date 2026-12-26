@@ -197,6 +197,21 @@ class Cache(Scratch):
         self.assertEqual(self.engine_ran(), [])
         self.assertEqual((out / "results.txt").read_text().count("CACHED"), 2)
 
+    def test_direct_and_runner_default_room_budgets_share_both_keys(self):
+        def keys():
+            current = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
+            return current.coarse("alpha_smoke"), current.fine_key("alpha_smoke", [])
+
+        with mock.patch.dict(os.environ):
+            os.environ.pop("TEST_ROOM_BUDGET_GB", None)
+            direct = keys()
+            for value in ("", "2"):
+                os.environ["TEST_ROOM_BUDGET_GB"] = value
+                self.assertEqual(keys(), direct)
+            os.environ["TEST_ROOM_BUDGET_GB"] = "3"
+            for left, right in zip(direct, keys()):
+                self.assertNotEqual(left, right)
+
     def test_room_and_water_settings_change_both_keys(self):
         def keys():
             current = test_cache.Keys(self.repo, str(self.tmp / "map.xml"))
