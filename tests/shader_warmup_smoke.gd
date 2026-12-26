@@ -973,6 +973,7 @@ func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: in
 
 func batch_timed_out(make: Callable, stamp: String) -> void:
 	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
 	var skew: Array[int] = [0]
 	var clock := PlantedClock.new()
 	var stuck: ShaderWarmup = make.call()
