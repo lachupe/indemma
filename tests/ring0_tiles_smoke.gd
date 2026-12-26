@@ -135,12 +135,58 @@ func worker() -> void:
 	tiles._jobs.poll()
 	check(tiles.received.is_empty() and tiles.meshes.is_empty(), "a second shift rejects old worker results")
 	tiles.build_step(-1, lane)
-	ground.land.cuts = null
-	tiles.use_ground(ground, Vector2(0, 16))
+	check(tiles._jobs.pending() > 0, "the current ground has outstanding work")
+	var replacement := fixture()
+	replacement.land.cuts.set_pixel(130, 130, Color8(3, 0, 0))
+	tiles.use_ground(replacement, Vector2(0, 16))
+	tiles._jobs.drain()
+	tiles._jobs.poll()
+	check(tiles.received.is_empty() and tiles.meshes.is_empty(), "replacing the ground rejects old worker results")
+	tiles.build_step(-1, lane)
+	check(tiles._jobs.pending() > 0, "replacement cuts request topology")
+	replacement.land.cuts = null
+	tiles.use_ground(replacement, Vector2(0, 16))
 	tiles._jobs.drain()
 	tiles.build_step(-1, lane)
 	check(tiles.received.is_empty() and tiles.complete() and tiles.meshes.values().count(tiles.lattice_mesh) == requested, "disabling cuts discards outstanding topology")
+	walk(tiles, lane)
 	tiles.free()
+
+func walk(tiles: ObservedTiles, lane: GroundJobs) -> void:
+	var ground := fixture()
+	var reach: int = Ring0TilesScript.TILES / 2 + 1
+	var departing := Vector2i(-reach, 0)
+	var arriving := Vector2i(reach + 1, 0)
+	var step := Vector2i(1, 0)
+	ground.land.cuts = Image.create_empty(288, 256, false, Image.FORMAT_R8)
+	for at: Vector2i in [departing, Vector2i.ZERO, arriving]:
+		var centre: Vector2 = Ring0TilesScript.square_centre(at)
+		var point := Vector2i(ground.quad_index(centre.x, centre.y))
+		ground.land.cuts.set_pixel(point.x, point.y, Color8(3, 0, 0))
+	tiles.use_ground(ground)
+	tiles.build_step(-1, lane)
+	check(tiles._pending.has(departing) and tiles._pending.has(Vector2i.ZERO), "departing and overlapping tiles are pending before a step")
+	var before: float = tiles.built_ms
+	var started: int = Time.get_ticks_usec()
+	tiles.show_square(step)
+	check(not tiles._wanted.has(Vector2i.ZERO), "the overlap reuses work already requested")
+	while tiles.build_step(-1, lane):
+		tiles._jobs.drain()
+	var elapsed: int = Time.get_ticks_usec() - started
+	print("Adaptive pending step, build main %.2f ms, drained wall with window move %.2f ms" % [tiles.built_ms - before, elapsed / 1000.0])
+	check(tiles.complete() and tiles._pending.is_empty(), "walking resolves the new window")
+	check(tiles.received.has(departing) and not tiles.meshes.has(departing), "a departed worker result is never uploaded")
+	check(tiles.received.has(Vector2i.ZERO) and tiles.received.has(arriving), "the overlap and new column both receive geometry")
+	for j: int in range(-reach, reach + 1):
+		for i: int in range(-reach, reach + 1):
+			var at := Vector2i(i, j) + step
+			var cut: PackedByteArray = Ring0TilesScript.tile_cuts(ground, at)
+			if Ring0TilesScript.any_own_cut(cut):
+				check(tiles.meshes.has(at) and tiles.meshes[at] != tiles.lattice_mesh and tiles.received.get(at) == Ring0TilesScript.tile_arrays(cut), "walk preserves refined geometry at %s" % at)
+			else:
+				check(tiles.meshes.get(at) == tiles.lattice_mesh, "walk preserves plain geometry at %s" % at)
+			if tiles.shown.has(at):
+				check(tiles.shown[at].mesh == tiles.meshes.get(at), "walk displays the resolved mesh at %s" % at)
 
 func field(gx: int, gy: int, seed: int) -> bool:
 	var a: float = sin(gx * 0.37 + seed * 1.7) + sin(gy * 0.29 - seed) + sin((gx + gy) * 0.11 + seed * 0.5)
