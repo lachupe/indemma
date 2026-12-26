@@ -57,10 +57,11 @@ func check_item_cards_and_hover() -> void:
 		{"loot": {"name": "some white, egg-shaped berries"}})
 	check(loot_hover.contains("herb: baneberries"), "world hover names noted herb on the ground: %s" % loot_hover)
 	var room_contents: Node = RoomContentsScript.new()
-	room_contents.objects = [
+	var room_objects: Array[Dictionary] = [
 		{"line": "A dark green, foul-smelling shrub grows to about a foot in height.", "name": "a dark green shrub", "count": 1},
 		{"line": "A rigid metal key lies here.", "name": "a rigid metal key", "count": 1},
 	]
+	room_contents.objects = room_objects
 	var cview: Node = ContainerViewScript.new()
 	cview.contents = room_contents
 	var card := ThingCard.new()
