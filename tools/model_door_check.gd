@@ -177,23 +177,21 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	var view: MapRoomView = app.window.view_of(room)
 	if view == null or not is_instance_valid(view):
 		return {"drawn": false}
-	var beyond_face: Dictionary = other_face(room, row)
-	var beyond: String = str(beyond_face.get("room", ""))
-	var into_miniature: bool = entering_miniature(app.catalogue.layout, room, beyond)
-	var far_view: MapRoomView = app.window.view_of(beyond) if into_miniature else null
-	var use_far: bool = far_view != null and is_instance_valid(far_view)
-	var at: Transform3D = flipped_window(window_at(far_view, beyond_face)) if use_far else window_at(view, face)
-	var shown_face: Dictionary = beyond_face if use_far else face
-	var window: Dictionary = shown_face.get("window", {}) if shown_face.get("window") is Dictionary else {}
+	var stand := WayObject.new()
+	stand.transform = WayObject.window_transform(face)
+	stand.stand_on(Placement.view_ground(view))
+	var at: Transform3D = view.global_transform * stand.transform
+	stand.free()
+	var window: Dictionary = face.get("window", {}) if face.get("window") is Dictionary else {}
 	var opening: Dictionary = row.get("opening", {}) if row.get("opening") is Dictionary else {}
-	var body: float = PlayScale.figure(app.window, beyond if use_far else room)
+	var body: float = PlayScale.figure(app.window, room)
 	var meshes: Array[GeometryInstance3D] = drawn_meshes()
 	var clear: int = 0
 	var rays: int = 0
 	var walk: bool = true
 	var stoppers: Array[String] = []
 	var passage: Array[Dictionary] = passage_rays(at, float(opening.get("width", window.get("width", DEFAULT_WIDTH))),
-		float(window.get("depth", 0.6)), body, entered_beyond(room, beyond))
+		float(window.get("depth", 0.6)), body, entered_beyond(room, other_room(room, row)))
 	for ray: Dictionary in passage:
 		var hit: String = first_hit(meshes, ray["from"], ray["to"], float(ray["height"]))
 		rays += 1
@@ -215,31 +213,13 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	return {"drawn": true, "walk": walk, "open": "%d/%d" % [clear, rays], "stoppers": stoppers, "leaves": leaves.size(), "moved": moved,
 		"at": [snappedf(at.origin.x, 0.01), snappedf(at.origin.y, 0.01), snappedf(at.origin.z, 0.01)], "body": snappedf(body, 0.001)}
 
-static func other_face(room: String, row: Dictionary) -> Dictionary:
+static func other_room(room: String, row: Dictionary) -> String:
 	var faces: Dictionary = row.get("faces", {}) if row.get("faces") is Dictionary else {}
 	for f: Variant in faces:
-		var entry: Dictionary = faces[f] as Dictionary
-		if str(entry.get("room", "")) != room:
-			return entry
-	return {}
-
-static func entering_miniature(layout: MapLayout, room: String, beyond: String) -> bool:
-	if beyond.is_empty() or not layout.room_table.has(room) or not layout.room_table.has(beyond):
-		return false
-	var own: StringName = layout.space_of(room)
-	var there: StringName = layout.space_of(beyond)
-	return there != own and layout.miniature_space(there) and StringName(str(layout.space(there).get("parent", MapLayout.WORLD))) == own
-
-static func window_at(view: MapRoomView, face: Dictionary) -> Transform3D:
-	var stand := WayObject.new()
-	stand.transform = WayObject.window_transform(face)
-	stand.stand_on(Placement.view_ground(view))
-	var at: Transform3D = view.global_transform * stand.transform
-	stand.free()
-	return at
-
-static func flipped_window(at: Transform3D) -> Transform3D:
-	return Transform3D(Basis(-at.basis.x, at.basis.y, -at.basis.z), at.origin)
+		var beyond: String = str((faces[f] as Dictionary).get("room", ""))
+		if beyond != room:
+			return beyond
+	return ""
 
 static func puts_away(roof: MapRoof, room: String, beyond: String) -> bool:
 	return roof.has_meta("turf_model") and not roof.keeps_inside and not beyond.is_empty() and roof.holds(beyond) and not roof.holds(room)
