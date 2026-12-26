@@ -404,6 +404,8 @@ static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: 
 	var side: int = int(slot.get("side", -1))
 	if side < 0:
 		return true
+	if slot.has("off_wall") and not clear_of_other_ways(room, slot, radius):
+		return false
 	var normal: Vector3 = room.normals[side] if room != null and side < room.normals.size() else Vector3.ZERO
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var facts := RoomBuild.side(room, side)
@@ -412,6 +414,18 @@ static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: 
 		return RoomBuild.wall_run(facts, along - radius, along + radius)
 	var wide: bool = room != null and side < room.wide_sides.size() and room.wide_sides[side]
 	return beside_opening(sides, slot, normal, radius, WIDE_OPENING_HALF if wide else OPENING_HALF)
+
+static func clear_of_other_ways(room: MapRoomView, slot: Dictionary, radius: float) -> bool:
+	var at: Vector3 = slot["position"]
+	for other: int in range(mini(room.open_sides.size(), room.normals.size())):
+		if other == int(slot["side"]) or not room.open_sides[other]:
+			continue
+		var normal: Vector3 = room.normals[other]
+		var along: float = absf(at.dot(Vector3(-normal.z, 0.0, normal.x)))
+		var wide: bool = other < room.wide_sides.size() and room.wide_sides[other]
+		if at.dot(normal) > along and along - radius < (WIDE_OPENING_HALF if wide else OPENING_HALF):
+			return false
+	return true
 
 static func add_mount(parent: Node3D, mount: String, top: Vector3) -> void:
 	if not mount in ["plate", "arm"]:
