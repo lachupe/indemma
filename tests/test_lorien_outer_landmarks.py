@@ -20,30 +20,40 @@ class LorienOuterLandmarksTest(unittest.TestCase):
         keys = _room_keys({"111169"})
         aloft = json.loads((ROOT / "data/props/aloft_tree.json").read_text(encoding="utf-8"))
         self.assertIn("the Lorien Surroundings", aloft["kept_areas"])
-        stand_row = aloft["kept_stands"].get(keys["111169"])
-        self.assertEqual(stand_row, {"piece": "flet-tarp-shelter", "walkable": True})
-        stand = stand_row["piece"]
+        stand_pieces = aloft["kept_stands"].get(keys["111169"])
+        expected = ["flet-tarp-shelter", "flet-tarp-wall-north", "flet-tarp-wall-east", "flet-tarp-post"]
+        self.assertEqual(stand_pieces, expected)
         flets = json.loads((ROOT / "data/house_kit/mallorn_frames.json").read_text(encoding="utf-8"))["flets"]
         self.assertNotIn("111169", flets)
 
-        path = ROOT / "assets/house_parts/lorien" / f"{stand}.glb"
-        self.assertIn(stand, lorien_parts.PARTS)
-        self.assertTrue(path.is_file(), path)
-        parts = part_mesh.read(path)
-        low, high = part_mesh.bounds(parts)
-        verts = np.concatenate([p["vertices"] for p in parts])
-        self.assertLessEqual(float(np.max(np.abs(verts[:, 0]) + np.abs(verts[:, 2]))), 12.8)
-        self.assertAlmostEqual(low[1], 0.0, places=2)
-        self.assertGreater(low[0], -0.2)
-        self.assertLess(high[0], 6.5)
-        self.assertGreater(low[2], -6.5)
-        self.assertLess(high[2], 5.5)
-        self.assertGreater(high[1], 3.0)
+        all_verts = []
+        boxes = {}
+        for stand in stand_pieces:
+            path = ROOT / "assets/house_parts/lorien" / f"{stand}.glb"
+            self.assertIn(stand, lorien_parts.PARTS)
+            self.assertTrue(path.is_file(), path)
+            parts = part_mesh.read(path)
+            low, high = part_mesh.bounds(parts)
+            boxes[stand] = (low, high)
+            verts = np.concatenate([p["vertices"] for p in parts])
+            all_verts.append(verts)
+            self.assertLessEqual(float(np.max(np.abs(verts[:, 0]) + np.abs(verts[:, 2]))), 12.8, stand)
+
+        verts = np.concatenate(all_verts)
+        self.assertGreater(boxes["flet-tarp-shelter"][0][1], 1.5)
+        self.assertGreater(boxes["flet-tarp-shelter"][1][1], 3.0)
+        for wall in ("flet-tarp-wall-north", "flet-tarp-wall-east", "flet-tarp-post"):
+            low, high = boxes[wall]
+            self.assertAlmostEqual(low[1], 0.0, places=2, msg=wall)
+            self.assertGreater(high[1], 2.5, wall)
+            blocks_interior = not (high[0] < 1.0 or low[0] > 5.0 or high[2] < -5.0 or low[2] > 4.0)
+            self.assertFalse(blocks_interior, (wall, low, high))
+
         trunk_dist = float(np.min(np.hypot(verts[:, 0] + 2.2, verts[:, 2] + 2.2)))
         self.assertGreater(trunk_dist, 1.8)
-
-        overlaps_ladder = not (high[0] < -7.95 or low[0] > -6.45 or high[2] < -7.9 or low[2] > -6.1)
-        self.assertFalse(overlaps_ladder, (low, high))
+        low_all, high_all = verts.min(0), verts.max(0)
+        overlaps_ladder = not (high_all[0] < -7.95 or low_all[0] > -6.45 or high_all[2] < -7.9 or low_all[2] > -6.1)
+        self.assertFalse(overlaps_ladder, (low_all, high_all))
 
     def test_21932_thatched_workshop_interior_props_clear_south_door(self):
         keys = _room_keys({"21932"})
