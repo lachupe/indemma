@@ -198,6 +198,9 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 	var tally := {}
 	var open: Array[String] = []
 	var closed: int = 0
+	var modelled: Array[String] = []
+	var bared: Array[String] = []
+	var own_walls := {}
 	for key: String in records.side_rows:
 		var row: Dictionary = records.side_rows[key]
 		for f: String in TypedRead.dict(row, "faces"):
@@ -221,6 +224,15 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 				print("  stays: %s %s %s %s spans=%s roofed=%s shellgap=%s" % [key, f, catalogue.layout.space_of(room), cover, spans,
 						pieces.covered_rooms(catalogue, edge), SidePieces.shell_drawn(catalogue, room, side)])
 			tally[kind] = TypedRead.int_val(tally.get(kind, 0)) + 1
+			var by_model: bool = TypedRead.text(row, "drawer").begins_with("model:") and not in_old_wall(catalogue, row, room)
+			if by_model and laid and cover == "kit":
+				modelled.append("%s %s" % [key, f])
+				if walled:
+					bared.append("%s %s" % [key, f])
+				continue
+			if walled and laid and not in_old_wall(catalogue, row, room):
+				var walls := "%s %s" % [TypedRead.text(row, "drawer"), TypedRead.dict(row, "faces").values().map(func(one: Dictionary) -> String: return TypedRead.text(one, "wall").get_slice(":", 0))]
+				own_walls[walls] = TypedRead.int_val(own_walls.get(walls, 0)) + 1
 			if laid and cover in ["kit", "course"]:
 				closed += 1
 				if not walled:
@@ -231,8 +243,25 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 	for line: String in open:
 		print("  shows: " + line)
 	check(open.is_empty(), "before it is found no doorway stands round our own cover of a hidden way: %d do, e.g. %s" % [open.size(), open.slice(0, 8)])
+	for walls: String in own_walls:
+		print("way_object_rows_smoke: %d walled for our own cover alone, %s" % [own_walls[walls], walls])
+	print("way_object_rows_smoke: %d hidden faces where a model draws the door behind our own cover, %d left with nothing in front of it" % [modelled.size(), bared.size()])
+	for line: String in modelled:
+		print("  modelled: " + line)
+	check(not modelled.is_empty(), "the map has hidden ways whose door a model draws behind our own cover")
+	check(bared.is_empty(), "before it is found our own cover stays in front of a door a model draws: %d bared, e.g. %s" % [bared.size(), bared.slice(0, 8)])
 	var south := TypedRead.dict(records.side_rows, "34334:south|38129:north")
 	check(not south.is_empty() and HouseDoor.walled_up(catalogue, south, "34334"), "34334 south: before it is found the whole wall stands")
+
+func in_old_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+	var layout := catalogue.layout
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		var id := TypedRead.text(face, "room")
+		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
+		if layout.frame_of(id) == layout.frame_of(room) and (HouseDoor.house_on(layout, id) or HouseDoor.rock_wall_on(catalogue, id, side)) \
+				and HouseDoor.wall_laid(catalogue, TypedRead.text(row, "key"), id, side):
+			return true
+	return false
 
 func owners_seen(catalogue: MapCatalogue, row: Dictionary, f: String) -> Array[String]:
 	var out: Array[String] = []
