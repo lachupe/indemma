@@ -14,9 +14,9 @@ func run() -> void:
 	var map: MapCatalogue = loaded.catalogue
 	var ground: GroundHeight = map.layout.ground
 	ground.floor_levels = {}
-	print("  %s as the bake emits it without the rule: floor %s" % [NAMED, floor_range(map, loaded.overlay, NAMED)])
+	print("  %s as the bake emits it without the rule: highest floor at each side %s" % [NAMED, side_heights(map, loaded.overlay, NAMED)])
 	var levels: Dictionary[String, PackedFloat32Array] = RoomEmit.level_floors(map)
-	print("  %s as the bake emits it with the rule: floor %s, %d rooms' floors are levelled" % [NAMED, floor_range(map, loaded.overlay, NAMED), levels.size()])
+	print("  %s as the bake emits it with the rule: highest floor at each side %s; %d rooms' floors are levelled" % [NAMED, side_heights(map, loaded.overlay, NAMED), levels.size()])
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, loaded.overlay, "117616")
@@ -69,14 +69,17 @@ func drawn_floor(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
 			meshes.append(batch["arrays"])
 	return meshes
 
-func floor_range(map: MapCatalogue, overlay: MapOverlay, id: String) -> String:
-	var low: float = INF
-	var high: float = -INF
-	for arrays: Array in drawn_floor(map, overlay, id):
-		for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
-			low = minf(low, vertex.y)
-			high = maxf(high, vertex.y)
-	return "%.2f..%.2f" % [low, high]
+func side_heights(map: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var meshes: Array = drawn_floor(map, overlay, id)
+	var found: PackedStringArray = []
+	for side: int in range(4):
+		var most: float = -INF
+		for along: float in ALONG:
+			var height: float = height_in(meshes, beside(side, along))
+			if not is_nan(height):
+				most = maxf(most, height)
+		found.append("%s %.2f" % [Grid.SIDES[side], most])
+	return ", ".join(found)
 
 func height_in(meshes: Array, at: Vector2) -> float:
 	var found: float = NAN
