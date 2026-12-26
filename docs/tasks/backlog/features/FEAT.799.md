@@ -49,3 +49,7 @@ Next action: proofread the first package
 ## Work
 
 26 December: study proofread; stronghold package started on feat/orc-moria-799-1226.
+
+## Durghash stronghold dressed (12-26)
+
+feat/orc-moria-799-1226 @ f7b4987f3c3f79219e43f63f49759004f76b5074: 34 rooms, about 157 hand rows, proofread; not baked or seen yet. No model for: red granite throne with black dais, wall spikes of the battle pit, black Red Eye curtain. Next: Durghash garrison and prison (37084-37101), then Burzruth-Moragog and the kitchen, Black Chasm, barracks, militia.
