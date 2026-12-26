@@ -316,7 +316,7 @@ static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dict
 		var side: int = int(slot["side"])
 		if sides[side]["kind"] == "stone" and Grid.SIZE / 2 - (slot["position"] as Vector3).dot(room.normals[side]) < room_backs(room, spec)[side] - 0.001:
 			return false
-		if way_through(room, side) or not clear_of_opening(room, sides, slot, radius, PropPlan.hangs(spec)):
+		if way_through(room, side) or not clear_of_opening(room, sides, slot, radius, hangs(spec)):
 			return false
 	if saved.has("area") and saved["area"] != area_key(RoomArea.dressing_of(room)):
 		return false
@@ -364,7 +364,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	for candidate: Dictionary in candidates:
 		if unchecked and not NamedTrees.stands_clear(RoomArea.dressing_of(room), sides, candidate["position"], radius):
 			continue
-		if place == "wall" and not clear_of_opening(room, sides, candidate, radius, PropPlan.hangs(spec)):
+		if place == "wall" and not clear_of_opening(room, sides, candidate, radius, hangs(spec)):
 			continue
 		if not deck.is_empty() and over_air(room, deck, candidate, radius, place):
 			continue
