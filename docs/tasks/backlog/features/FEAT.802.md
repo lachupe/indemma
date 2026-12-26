@@ -16,36 +16,40 @@ deep_check: "rented.sh gate"
 # FEAT.802 — MUME character-creation wizard driven by interactive create dialog
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-26 (chat, with full powwow character-creation transcript):
+> "And there is your log of char creation dialog.
+> If we do the wizard, i think this needs to be secured with the text input and mume output subwindow. Consider it at least"
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: Build an interactive MUME character-creation wizard driven by MUME's live `create` dialog (reference log saved in `indemma-knowledge/studies/char-creation-2026-12-26/README.md` and `mume-create-dialog.txt`), backed by an embedded MUME output and text input subwindow so unexpected prompts, taken-name retries, stat edits, and errors can always be read and answered safely.
+Depends on: `FIX.1952` (so characters created with MUME's accented name suggestions parse in `AccountLines`).
+Constraints:
+- Current `AccountScreen.create_character()` (`src/runtime/hud/account_screen.gd:991-998`) prompts for a name first and sends legacy `create <name>` instead of bare `create` (MUME 2026 `create` takes no argument and asks for the name at the end).
+- `AccountScreen` also does not re-send `list` when returning to `Account>` after creation (`ask_list()` skips when `list_sent` is true or `chars` is non-empty).
+- Include the text input and MUME output subwindow inside/beside the wizard (per the user's requirement) so no prompt can trap the player.
+
+Fact and owner: `AccountScreen` character creation (`src/runtime/hud/account_screen.gd`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pressing `Create character…` sends bare `create` (no legacy name argument) and drives or displays MUME's 12-step creation sequence (allegiance, race, subrace + confirm, hometown, sex, alignment, archetype + trait, stats review/edit, physique roll, text encoding, name with accented suggestions + taken-name error, final confirmation).
+- The wizard keeps a live MUME output and text input subwindow reachable throughout creation as a fallback for any prompt, error, or stat edit.
+- After creation returns to `Account>`, `AccountScreen` refreshes `list` so the newly created character (level `00`, logon `new`, area `nowhere`) appears automatically.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check: `account_screen_smoke` (extended with bare `create`, interactive fallback subwindow, and post-creation `list` refresh).
+- Deep check: `rented.sh gate`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Sanitized MUME IX 2026 creation transcript and step summary: `indemma-knowledge/studies/char-creation-2026-12-26/README.md` and `mume-create-dialog.txt`.
+- Existing `AccountScreen` defect notes: `src/runtime/hud/account_screen.gd:991-998` sends `create <name>` and never re-requests `list` after creation finishes.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26 CET
+Commit: not started
+Implemented: ticket filed and transcript archived in `indemma-knowledge`
+Validation: pending
+Next action: design and implement the bare-`create` wizard with embedded MUME output/input subwindow and post-creation `list` refresh
+Blockers / unverified: none

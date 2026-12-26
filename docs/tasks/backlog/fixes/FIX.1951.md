@@ -17,36 +17,32 @@ requests: ["FEAT.731"]
 # FIX.1951 — InventoryWindow leaves stale Offer/Sell action buttons after selling and leaving a shop
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Coordinator reply `7e68cd4ba845` (2026-12-26) following `FEAT.731` landing (`7f21d64c93`): "Please file a ticket for the inventory bug you found (stale Offer/Sell buttons after selling and leaving a shop, inventory_window.gd) if none exists."
+Outcome: Ensure `InventoryWindow.refresh_action_bar()` (`src/runtime/hud/inventory_window.gd:1022-1023,1333`) clears stale `Offer`/`Sell` shop and inn action buttons after selling items and leaving a shop/inn.
+Depends on: none (surfaced during `FEAT.731` pre-Godot review `storage/small-fixes-1225/review-731-pre.md`).
+Constraints: Keep shop/inn buttons active while actually trading in a shop or at an innkeeper; only clear stale buttons when the trade context ends.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `InventoryWindow` action bar (`src/runtime/hud/inventory_window.gd`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After selling an item in a shop and leaving the shop (or leaving an inn after an offer), `InventoryWindow`'s action bar no longer shows stale `Offer` or `Sell` buttons.
+- While in a shop or inn, `Sell` and `Offer` continue to appear and function normally.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check: `inventory_window_smoke` (extended to cover selling and leaving a shop/inn).
+- Deep check: `rented.sh gate`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Pre-Godot review of `FEAT.731` (`storage/small-fixes-1225/review-731-pre.md`) found `InventoryWindow.refresh_action_bar()` leaves stale `Offer`/`Sell` buttons visible after selling and leaving a shop (`src/runtime/hud/inventory_window.gd:1022-1023,1333`), which can even intercept `InnDialog`'s `Offer` lookup.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26 CET
+Commit: not started
+Implemented: ticket filed only
+Validation: pending
+Next action: fix `refresh_action_bar()` in `src/runtime/hud/inventory_window.gd` and cover leaving a shop/inn in `inventory_window_smoke`
+Blockers / unverified: none
