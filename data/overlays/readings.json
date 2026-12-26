@@ -1423,8 +1423,7 @@
 		"mume:15066602": {
 			"curated": true,
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Aboard a Large Fishing Boat (1725), aboard by its name; the way north is the gangway to the Fish Quay (1724)",
-			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["east", "south", "west"]}
-,
+			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["east", "south", "west"]},
 			"hand": [
 				{"prop": "column", "pieces": ["havens_fishing_boat_masts"], "anchor": "floor", "at": [0.0, 2.4], "facing": 0.0, "height": 7.1, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1725 Aboard a Large Fishing Boat): \"There are four masts reaching up into the sky. The sails attached to them flutter rapidly in the wind here. You can also see many large fishing nets hanging here drying.\""}
 			]
@@ -2737,8 +2736,7 @@
 		"mume:14084621": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Sailmaker's Workshop (1656, grey-havens), a building: proofreading class A1 (I1), \"are made here\"; roofed and indoors."
-,
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Sailmaker's Workshop (1656, grey-havens), a building: proofreading class A1 (I1), \"are made here\"; roofed and indoors.",
 			"hand": [
 				{"prop": "workbench", "pieces": ["havens_sailmaker_bench"], "anchor": "floor", "at": [2.4, 0.0], "facing": 90.0, "height": 2.12, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1656 Sailmaker's Workshop): \"The finest sails on this side of the ocean are made here. They are white as snow\"."},
 				{"prop": "workbench", "pieces": ["havens_sailmaker_bench"], "anchor": "floor", "at": [-0.8, -5.2], "facing": 0.0, "height": 2.12, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1656 Sailmaker's Workshop): north sail-cutting table and rolled snow-white canvas bolts."}
@@ -3239,8 +3237,7 @@
 		"mume:3128013": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hunter's Guild (1689, grey-havens), a building: proofreading class A1 (I1), \"airy comfortable house\"; roofed and indoors."
-,
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hunter's Guild (1689, grey-havens), a building: proofreading class A1 (I1), \"airy comfortable house\"; roofed and indoors.",
 			"hand": [
 				{"prop": "column", "pieces": ["havens_hunters_guild_truss"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 5.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1689 Hunter's Guild): \"Solid wooden beams criss-cross the angled ceiling... wooden columns support the roof. During the day, light streams through the many round skylights.\""}
 			]
@@ -3661,11 +3658,10 @@
 		"mume:7693954": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Spicy Swordfish House (1701, grey-havens), a building: proofreading class A1 (I1), \"as you enter the old\"; roofed and indoors."
-,
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Spicy Swordfish House (1701, grey-havens), a building: proofreading class A1 (I1), \"as you enter the old\"; roofed and indoors.",
 			"hand": [
-				{"prop": "shelf", "pieces": ["havens_swordfish_trophies"], "anchor": "floor", "at": [-2.8, -6.9], "facing": 0.0, "height": 2.68, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1701 The Spicy Swordfish House): \"numerous fishing items hung on the walls including anchors, nets and stuffed fish... duck-calling instruments\"."},
-				{"prop": "shelf", "pieces": ["havens_swordfish_trophies"], "anchor": "floor", "at": [2.8, -6.9], "facing": 0.0, "height": 2.68, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1701 The Spicy Swordfish House): matching north-wall maritime trophy board."}
+				{"prop": "shelf", "pieces": ["havens_swordfish_trophies"], "anchor": "floor", "at": [-2.8, 6.9], "facing": 0.0, "height": 2.68, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1701 The Spicy Swordfish House): \"numerous fishing items hung on the walls including anchors, nets and stuffed fish... duck-calling instruments\"."},
+				{"prop": "shelf", "pieces": ["havens_swordfish_trophies"], "anchor": "floor", "at": [2.8, 6.9], "facing": 0.0, "height": 2.68, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1701 The Spicy Swordfish House): matching north-wall maritime trophy board."}
 			]
 		},
 		"mume:7698161": {
@@ -5557,7 +5553,7 @@
 			"curated": true,
 			"suppress": ["boat"],
 			"hand": [
-				{"prop": "barricade", "pieces": ["havens_ship_ribcage"], "anchor": "floor", "at": [-0.8, -3.2], "facing": 0.0, "height": 2.5932, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1667 Shipyard): \"Half-built ships rest here like the ribcage of a dead animal... building the hull of the famous elven ships.\""}
+				{"prop": "barricade", "pieces": ["havens_ship_ribcage"], "anchor": "floor", "at": [-0.8, 3.2], "facing": 0.0, "height": 2.5932, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H3, 1667 Shipyard): \"Half-built ships rest here like the ribcage of a dead animal... building the hull of the famous elven ships.\""}
 			],
 			"note": "Harlond H3: Shipyard (1667) half-built Elven ship ribcage hull on cradles replacing tiny generic sailboat."
 		}

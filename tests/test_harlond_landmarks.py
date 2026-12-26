@@ -293,8 +293,11 @@ class HarlondLandmarksTest(unittest.TestCase):
                 x, y = item["at"]
                 self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
                 self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
-                if rid == "1725":
+                if rid in {"1725", "1667", "1701"}:
                     self.assertGreater(y - d_rot * 0.5, 1.0, item)
+                if rid == "1701":
+                    self.assertGreater(math.cos(yaw), 0.0, item)
+                    self.assertLess(y * 0.5 + d_rot * 0.5, CELL_UNITS * 0.25, item)
 
 
 if __name__ == "__main__":
