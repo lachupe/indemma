@@ -61,12 +61,6 @@ static func for_item(item: Dictionary, classifier: ItemClassifier, stats: ItemSt
 			picture = classifier.item_texture(item_name, str(kind.get("icon", "")))
 	return build(item, kind, slot_words, known_stats, examined, picture, own)
 
-## Builds the card for `item` (name, count, condition, flags, and label when worn); `info` is
-## the classifier's answer for it, and `slot_words` the words for the slot it goes to, if any.
-## `stats` is what ItemStats.find() has for it and `examined` its ItemDatabase entry; either may
-## be empty, and then its block is not there. `own` is what examining this very row said (FEAT.56): {copies (ItemExamine.known()),
-## count, asking, where ("" or "container"), bonus (Callable: upgrades -> per cent)}; empty for an item not examined on
-## pointing.
 static func build(item: Dictionary, info: Dictionary, slot_words: String, stats: Dictionary = {},
 		examined: Dictionary = {}, item_picture: Texture2D = null, own: Dictionary = {}) -> PanelContainer:
 	var card := PanelContainer.new()
@@ -85,6 +79,7 @@ static func build(item: Dictionary, info: Dictionary, slot_words: String, stats:
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.custom_minimum_size.x = WIDTH - 14.0
 	column.add_child(name_label)
+	add_note(column, ItemNotes.entry_for(str(item.get("name", ""))))
 	var condition: Variant = item.get("condition")
 	if condition != null and not str(condition).is_empty():
 		var said: String = str(condition)
@@ -181,7 +176,14 @@ static func upgrade_words(copy: Dictionary, bonus: Callable, lead: String = "") 
 		text += " · pick +%d%%" % int(bonus.call(by.size()))
 	return wrapped(text, HudStyle.SMALL_SIZE, HudStyle.ink(null, MAGIC) if not by.is_empty() else &"text")
 
-## The item's picture, where one is known and in this build, centred over the card's lines.
+static func add_note(column: VBoxContainer, note: Dictionary) -> void:
+	var text: String = TypedRead.text(note, "note")
+	if text.is_empty():
+		return
+	var label := wrapped(text, HudStyle.SMALL_SIZE, &"accent")
+	label.name = "ItemNote"
+	column.add_child(label)
+
 static func add_picture(column: VBoxContainer, stats: Dictionary, texture: Texture2D = null) -> void:
 	if texture == null:
 		var path: String = ItemStats.picture_of(stats)

@@ -24,16 +24,14 @@ FRONTING = ("instance_front", "miniature")      # the gem kinds that are a space
 
 
 def fronts_of(rows):
-    """{space: (gem id, {room ids})} of resolved gem rows (socket_bed.resolve()'s, or surface.json `sockets` rows) that are a space's
-    outside: a row with a `space` and a kind of FRONTING."""
     out = {}
     for row in rows or ():
         space = row.get("space")
         if space and row.get("gem") in FRONTING:
-            for one in [space] + list(row.get("also") or ()):      # (`also`: the other spaces the one model is the outside of)
+            for one in [space] + list(row.get("also") or ()):
                 rooms = {str(r) for r in (row.get("rooms") or {})}
                 rooms.update(waterway.portals(row.get("waterway")))
-                out[str(one)] = (str(row.get("id", "")), rooms)
+                out.setdefault(str(one), []).append((str(row.get("id", "")), rooms))
     return out
 
 
@@ -47,14 +45,17 @@ def hand_fronts(map_path, gems_path=None, pieces=None):
 
 
 def fronted(e, fronts):
-    """The gem id fronting edge `e`'s way in (its portal's space has a gem row and one of its faces is a room of that row), else ""."""
     p = e.get("portal")
     if not isinstance(p, dict) or not p.get("space"):
         return ""
-    hit = fronts.get(str(p["space"]))
-    if hit is None or not ({str(e.get("a", "")), str(e.get("b", ""))} & hit[1]):
+    hits = fronts.get(str(p["space"]))
+    if not hits:
         return ""
-    return hit[0]
+    faces = {str(e.get("a", "")), str(e.get("b", ""))}
+    for gem_id, rooms in hits:
+        if faces & rooms:
+            return gem_id
+    return ""
 
 
 def restore(edges, keep=None):
@@ -120,16 +121,17 @@ def fitted(edges, surface):
 
 
 def mark_doors(doors, fronts):
-    """The portals' doors (bake/edges/door_sites.py doors_of()) whose way is drawn by a gem (fronted(): its space a gem row's, its room one of the
-    row's) get `gem` (in place): past the side line the land is the gem's bed, so the door's threshold stops at the line (doors.threshold())
-    and the way climbs from it to the gem's door on the bed (landing s1122h, 2026-11-22: 3373, 87 and 15759's thresholds reached 5 units
-    into their beds, held 0.5 to 2.0 over the rooms' floors, and the verify failed them). Returns how many."""
     n = 0
     for d in doors or ():
-        hit = fronts.get(str(d.get("space", "")))
-        if hit is not None and str(d.get("room", "")) in hit[1]:
-            d["gem"] = hit[0]
-            n += 1
+        hits = fronts.get(str(d.get("space", "")))
+        if not hits:
+            continue
+        room = str(d.get("room", ""))
+        for gem_id, rooms in hits:
+            if room in rooms:
+                d["gem"] = gem_id
+                n += 1
+                break
     return n
 
 
