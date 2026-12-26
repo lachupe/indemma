@@ -44,6 +44,7 @@ const GROUPS: Dictionary[String, String] = {
 	"blow": "sounds of blows", "you": "your own voice", "mob": "creatures' cries", "skill": "sounds of skills",
 	"cast": "sounds of casting", "spell": "sounds of spells", "step": "steps", "ui": "buttons and windows",
 	"item": "things you handle", "door": "the doors of your room", "sky": "thunder", "body": "falling bodies",
+	"combat": "fleeing and charm attempts", "room": "danger in your room", "session": "your session with MUME",
 }
 
 class Answer:

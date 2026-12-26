@@ -9,6 +9,8 @@ const SHOWN: Dictionary[String, String] = {
 	"call.flee.leader": "banner", "call.flee.member": "line", "call.rescue.leader": "banner", "call.rescue.member": "line",
 	"call.disengage.leader": "banner", "call.disengage.member": "line", "call.go.leader": "banner", "call.go.member": "line",
 	"call.wait.leader": "banner", "call.wait.member": "line", "call.ride.leader": "banner", "call.ride.member": "line",
+	"combat.flee.escaped": "float", "combat.flee.attempt": "float", "combat.charm.attempt": "float", "room.ambush": "float",
+	"session.void": "toast", "session.rent_confiscated": "toast",
 }
 const TOLD: Dictionary[String, Array] = {
 	"fight.flee.failed": ["", "#e0876a"], "fight.engaged": ["", "#e0876a"], "fight.death.you": ["", "#e0876a"],
@@ -20,7 +22,7 @@ const TOLD: Dictionary[String, Array] = {
 	"map.unplaced": ["", "#c4a000"], "link.old": ["", "#c4a000"], "link.away": ["", "#888a85"],
 }
 const NEVER_RAISED: Array[String] = ["death lost", "experience got", "achievement lost", "secret lost"]
-const ALERTED: Array[String] = ["moment.death.got", "moment.level.lost"]
+const ALERTED: Array[String] = ["moment.death.got", "moment.level.lost", "room.ambush", "combat.charm.attempt", "session.void", "session.rent_confiscated"]
 
 var failed: bool = false
 var notes: Array[String] = []

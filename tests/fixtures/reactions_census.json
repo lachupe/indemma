@@ -277,31 +277,31 @@
    "lost": "change"
   },
   "poison": {
-   "got": "toast",
+   "got": "change",
    "refreshed": "none",
    "partly_cured": "none",
    "lost": "change"
   },
   "blindness": {
-   "got": "toast",
+   "got": "change",
    "refreshed": "none",
    "partly_cured": "none",
    "lost": "change"
   },
   "sleep": {
-   "got": "toast",
+   "got": "change",
    "refreshed": "none",
    "partly_cured": "none",
    "lost": "change"
   },
   "paralysis": {
-   "got": "toast",
+   "got": "change",
    "refreshed": "none",
    "partly_cured": "none",
    "lost": "change"
   },
   "entangled": {
-   "got": "toast",
+   "got": "change",
    "refreshed": "none",
    "partly_cured": "none",
    "lost": "change"
@@ -325,7 +325,7 @@
    "lost": "change"
   },
   "bleeding": {
-   "got": "toast",
+   "got": "change",
    "refreshed": "none",
    "partly_cured": "none",
    "lost": "change"
