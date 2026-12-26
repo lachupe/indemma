@@ -973,7 +973,7 @@ def past_the_rim(levels, ring, reach, source):
         here = (ring == k) & (ring > reach)
         if not here.any():
             continue
-        inner = [np.where((r == k - 1) & (s == source), v, -np.inf) for v, r, s in zip(beside(levels, np.inf), beside(ring, -9), beside(source, -9))]
+        inner = [np.where((r == k - 1) & (s == source), v, -np.inf) for v, r, s in zip(beside(levels, np.inf), beside(ring, -9), beside(source, -9), strict=True)]
         rim = np.maximum.reduce(inner)
         out = here & np.isfinite(rim)
         levels[out] = rim[out]
