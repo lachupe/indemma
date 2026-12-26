@@ -12,12 +12,13 @@ verification: {"test": "posture controls run stand, rest, sleep and wake"}
 topic_plan: "self"
 fast_check: "tests/posture_controls_smoke.gd"
 deep_check: "none: HUD only"
-stage: "in-progress"
-branch: "claude/feat-riding-posture-1551-1553-94ad54"
-worktree: "feat-riding-posture-1551-1553-94ad54"
-assignment: {"session": "bd34376f-9138-4d59-857f-67178cc28fe1", "name": "riding and posture", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-riding-posture-1551-1553-94ad54", "branch": "claude/feat-riding-posture-1551-1553-94ad54", "started": "2026-12-26T22:55:05Z"}
-implementers: ["bd34376f-9138-4d59-857f-67178cc28fe1", "riding and posture"]
 review: {"reviewer": "Opus subagent (indemma-reviewer)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4f5011bc0bbc", "verdict": "land", "check": ["posture_controls_smoke"], "source": "subagent report, riding and posture session, 2026-12-27: LAND holds at 4f5011bc0b", "topic": {}, "recorded_by": "bd34376f-9138-4d59-857f-67178cc28fe1"}
+implementers: ["bd34376f-9138-4d59-857f-67178cc28fe1", "riding and posture"]
+stage: "handed-over"
+branch: "claude/feat-riding-posture-1551-1553-94ad54@4f5011bc0b"
+worktree: "feat-riding-posture-1551-1553-94ad54"
+stage_note: "ready for coordinator"
+assignment: {"session": "bd34376f-9138-4d59-857f-67178cc28fe1", "name": "riding and posture", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-riding-posture-1551-1553-94ad54", "branch": "claude/feat-riding-posture-1551-1553-94ad54@4f5011bc0b", "started": "2026-12-26T23:13:44Z"}
 ---
 
 # FEAT.803 — Mmm, we need controlls for stand, rest, sleep
