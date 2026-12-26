@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no lava point above its room's lava level, counted over all lava rooms, and 116587 and 96690 by picture"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures of 116587, 96690, 116597"
 ---
 
 # FIX.1958 — Moria: the lava climbs the stairs of a lava room and shows between the steps (116587, 96690, 116597)
