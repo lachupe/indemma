@@ -10,12 +10,13 @@ verification: {"test": "way_models_walk_smoke no longer lists 8020 or 105226 as 
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures of 8020 and 105226 after bake"
-stage: "in-progress"
-branch: "fix/1748-house-front-walk-1225"
-worktree: "mume3d-bf-1748"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225", "started": "2026-12-26T00:14:17Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "71e682b28a9b", "verdict": "land", "check": ["test_hillside.py"], "remaining": "bake, then the doors of 8020 and 105226 north in pictures", "source": "storage/topics/bugfixing-1224b/review-independent-1748c.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1748"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-1748"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:37Z"}
 ---
 
 # FIX.1749 — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way
