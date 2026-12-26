@@ -12,11 +12,12 @@ verification: {"scenario": "The list opened by the Night, Weather and Ground but
 topic_plan: "self"
 fast_check: "tests/offline_world_smoke.gd"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
-implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
 stage: "in-progress"
 branch: "claude/feat-hud-keymap-1540-8b0e1c"
 worktree: "feat-hud-keymap-1540-8b0e1c"
 assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["offline_world_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
 ---
 
 # FIX.1961 — the drop down for night button appears on the left side of the screen
@@ -133,3 +134,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1540.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-27 · 172ea4715d · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-opus-5-6
+- day: 2026-12-27
+- sha: 172ea4715d
+- verdict: land
+- check: offline_world_smoke
+- source: review subagent's second verdict at 172ea4715d, hud-keymap session
+- recorded_by: 914414a1-5de1-4a72-a820-940c596eb156
