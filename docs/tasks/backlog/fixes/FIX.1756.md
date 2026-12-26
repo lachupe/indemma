@@ -87,3 +87,7 @@ Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics
 ## Note 2026-12-26
 
 26 Dec, gate --landing on dcb0c00f18 itself: red only in way_models_walk_smoke and python test_step_folders, both red on the base; run fix-1756-doorway-part-1226-1226-143807-2584006.
+
+## Note 2026-12-26
+
+26 Dec: this ticket's finished part is merged in fix/bugfixing-laptop-1226d @ 14946d5e74810aee0706fcd5e777e9e8ba2e6358, handed to Bake maintenance for the next bake. The ticket stays open for the rest. Its first working branches were deleted after the merge.
