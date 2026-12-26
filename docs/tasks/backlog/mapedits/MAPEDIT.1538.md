@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Each of the three Moria ways shows an open doorway from both sides, with no wall or floor edge standing in it"}
+topic_plan: "self"
+fast_check: "tests/test_specs_apply.py"
+deep_check: "capture of 37927, 37926, 37905, 37906, 37201, 37255 after a bake"
 ---
 
 # MAPEDIT.1538 — Three Moria ways whose passage is blocked by the corridor lying between their doorways: 37926/37927, 37905/37906, 37201/37255
