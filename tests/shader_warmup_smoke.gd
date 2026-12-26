@@ -449,7 +449,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	print(ShaderWarmup.pace_words("warm tail", tail_pace))
 	warm.queue_free()
 	await two_starts(make, stamp, text, files, wanted)
-	await quit_saves(make, stamp, cache, saves)
+	await quit_saves(make, stamp, saves)
 	await updated_shader(make, list, stamp, edited, wanted)
 	await late_and_lost_saves(make, stamp, cache)
 	await quit_gives_up(make, stamp, cache)
@@ -667,7 +667,7 @@ func updated_shader(make: Callable, list: String, stamp: String, edited: Diction
 	edited.clear()
 	ShaderWarmup.write_stamp(stamp, "test|device", before)
 
-func quit_saves(make: Callable, stamp: String, cache: String, saves: Array[int]) -> void:
+func quit_saves(make: Callable, stamp: String, saves: Array[int]) -> void:
 	for grown: bool in [false, true]:
 		ShaderWarmup.remove_stamp(stamp, "test|device")
 		DirAccess.remove_absolute(WarmNote.path_of(stamp))
@@ -1109,6 +1109,7 @@ func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: in
 
 func batch_timed_out(make: Callable, stamp: String) -> void:
 	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
 	var skew: Array[int] = [0]
 	var clock := PlantedClock.new()
 	var stuck: ShaderWarmup = make.call()
@@ -1598,9 +1599,13 @@ func modes(list: String) -> void:
 	left.free()
 	check(other.cull_mask == 0xFFFFF & ~8 and other.far == 600.0, "a warm-up that leaves the tree while it holds gives the camera its own back")
 	# The plain pass: no view of its own, a kind every second frame in the main view, no hold.
+	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	var plain: ShaderWarmup = made(list)
 	plain.pass_mode = ShaderWarmup.Pass.PLAIN
 	plain.hold = ShaderWarmup.Hold.NONE
+	plain.chunk_mb = 64.0
+	plain.raise_chunk()
+	var raised: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
 	plain.begin(true)
 	var wanted: int = plain.total
 	var most_in_frame: int = 0
@@ -1641,13 +1646,6 @@ func modes(list: String) -> void:
 	for index: int in range(8):
 		await process_frame
 	check(plain.stage == ShaderWarmup.Stage.OFF and plain.summary().contains("pass=plain"), "the plain pass is over: %s" % plain.summary())
-	# The pipeline cache's chunk: the flag's for the start, the project's own after it.
-	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
-	plain.chunk_mb = 64.0
-	plain.raise_chunk()
-	var raised: float = float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
-	plain.restore_chunk()
-	plain.release_chunk()
 	check(is_equal_approx(raised, 64.0) and ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING) == chunk,
 		"--pipeline-cache-chunk: the chunk is the flag's for the start and the project's own (%s) is put back on leaving" % str(chunk))
 	plain.queue_free()

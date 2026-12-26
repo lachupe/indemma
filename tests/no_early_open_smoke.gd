@@ -266,7 +266,7 @@ func check_quit() -> void:
 		FileAccess.open(cache, FileAccess.WRITE).store_buffer(data)
 	warmup.seal.trigger = func() -> void:
 		saves[0] += 1
-		process_frame.connect(save, CONNECT_ONE_SHOT)
+		Workers.let_go(Workers.start(save, null, true, "a fake engine save"))
 	for frame: int in range(8):
 		await process_frame
 	check(warmup.holding_load(), "the pass still runs")
