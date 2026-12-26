@@ -6,31 +6,30 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
-topic_plan: "docs/plan/combat-track.md"
 requests: ["FIX.1728"]
+verification: {"scenario": "crowd_smoke sides_change_with_the_fight: names learned and lost turn nobody"}
+topic_plan: "docs/plan/combat-track.md"
+fast_check: "crowd_smoke"
+deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke"
 ---
 
 # FIX.1762 — A name learned late in a fight must not make a charmed creature change sides
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: findings N6 and N7 of the independent review of FIX.1728, 2026-12-25 (no user request); the user, 2026-12-26, when offered this work: "Otherwise - go on".
+Outcome: sides already settled in a fight are worked out anew for a changed known side only when it differs from the side the person stands on and from the one known before. A name lost, or one that fits, changes nothing. Not covered: a charmed creature whose own side becomes known for the first time after the player has left off.
+Depends on: FIX.1728.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: fight.side, src/runtime/session/friend_rules.gd:whose
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A friend's troll fights an orc, the player has hit the orc and left off: the orc's name is learned, lost and learned again, the troll's name is lost and comes back: both keep their sides each time.
+- Two orcs on an ally who also hit each other: the lower id stands opposite, the other on the flank.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+crowd_smoke, `sides_change_with_the_fight()`.
 
 ## Decisions and evidence
 
