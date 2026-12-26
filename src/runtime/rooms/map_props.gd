@@ -434,7 +434,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	holder.set_meta("pinned", true)
 	holder.set_meta("exact", true)
 	holder.set_meta("anchor", str(item["anchor"]))
-	PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group)
+	PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group, float(item.get("facing", 0.0)))
 	return holder
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:

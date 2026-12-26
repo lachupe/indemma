@@ -66,6 +66,7 @@ var _fields_lock := Mutex.new()
 var _fields: Dictionary[String, Dictionary] = {}
 var _tiles_lock := Mutex.new()
 var _tiles: Dictionary[String, Dictionary] = {}
+var drawn_faces: Dictionary[String, TriangleMesh] = {}
 var _tile_order: PackedStringArray = []
 
 static func of(catalogue: Object) -> TileStore:

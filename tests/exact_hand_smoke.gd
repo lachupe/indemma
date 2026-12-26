@@ -137,7 +137,52 @@ func check_on_the_rock() -> void:
 	line["off"] = 6.0
 	check_eq(PropAnchor.resolve(line, view), PropAnchor.resolve(line), "a wall item that hangs in the open hollow stays where its line says")
 	check_floor_pieces(view)
+	check_hung_pieces(view)
 	view.free()
+
+func leaning_wall(low: float, high: float) -> TriangleMesh:
+	var arrays: Array
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-4.0, 0.0, low), Vector3(4.0, 0.0, low), Vector3(4.0, 4.0, high), Vector3(-4.0, 4.0, high)])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	return GpuReadback.triangles_of([arrays] as Array[Array])
+
+func hung_box(group: Node3D, up: float) -> Node3D:
+	var holder := Node3D.new()
+	group.add_child(holder)
+	holder.position = Vector3(0.0, up, -4.7)
+	var block := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(1.0, 1.0, 0.4)
+	block.mesh = box
+	block.position = Vector3(0.0, 0.5, 0.0)
+	holder.add_child(block)
+	return holder
+
+func check_hung_pieces(view: MapRoomView) -> void:
+	var group := Node3D.new()
+	view.add_child(group)
+	CaveRoomField.attach(view, round_cave(5.0))
+	var field: CaveRoomField = CaveRoomField.of(view)
+	var bare: Node3D = hung_box(group, 1.0)
+	PropAnchor.meet_the_rock(bare, "wall", view, group)
+	check(is_equal_approx(bare.position.z, -4.7), "a hung piece of a room whose drawn rock is not held stays at its seat: %s" % [bare.position])
+	for wall: Vector2 in [Vector2(-5.0, -3.5), Vector2(-3.5, -5.0), Vector2(-5.5, -5.5)]:
+		var faces: TriangleMesh = leaning_wall(wall.x, wall.y)
+		field.rock = func(from: Vector3, to: Vector3) -> Variant: return faces.intersect_segment(from, to).get("position")
+		for up: float in [0.5, 2.5]:
+			var holder: Node3D = hung_box(group, up)
+			PropAnchor.meet_the_rock(holder, "wall", view, group)
+			var front: float = lerpf(wall.x, wall.y, (up + 0.5) / 4.0)
+			var expected: float = maxf(front, -4.9) + 0.2
+			check(absf(holder.position.z - expected) < 0.01, "a hung piece is seated on the drawn wall at its own height, wall %s up %s: %s not %s" % [wall, up, holder.position.z, expected])
+			check(is_equal_approx(holder.position.y, up) and is_equal_approx(holder.position.x, 0.0), "it comes out from the wall, never along it: %s" % [holder.position])
+		var art := Node3D.new()
+		group.add_child(art)
+		art.position = Vector3(0.0, 1.0, -4.7)
+		var placed: Transform3D = art.transform * (CaveWallArt.shell_pose(art, Vector3.ZERO, Vector2.ONE) as Transform3D)
+		var proud: float = lerpf(wall.x, wall.y, 1.0 / 4.0)
+		check(absf(placed.origin.z - maxf(proud, -4.8) + CaveWallArt.REACH * 0.5) < 0.11, "a wall picture is thrown from in front of the drawn wall into it, wall %s: %s" % [wall, placed.origin])
 
 func check_floor_pieces(view: MapRoomView) -> void:
 	var group := Node3D.new()

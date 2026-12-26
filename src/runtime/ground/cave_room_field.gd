@@ -10,6 +10,10 @@ const FLOOR_STEPS: float = 64.0
 const PIECE: int = 10
 const WALL_REACH: float = 14.0
 const WALL_STEP: float = 0.2
+const LOOK_LEAST: float = 1.0
+const LOOK_MOST: float = 4.0
+const FACE_WIDE: Array[float] = [-0.35, 0.0, 0.35]
+const FACE_HIGH: Array[float] = [-0.3, 0.0, 0.3]
 
 var columns: int = 0
 var rows: int = 0
@@ -19,6 +23,8 @@ var stretch := Vector2.ONE
 var depths := PackedByteArray()
 var floors := PackedByteArray()
 var pieces := PackedByteArray()
+var rock := Callable()
+var to_rock := Transform3D.IDENTITY
 
 func _cell(x: float, z: float) -> Vector4:
 	var u: float = clampf((x * stretch.x - west) / STEP, 0.0, float(columns - 1))
@@ -58,6 +64,32 @@ func against_wall(start: Vector3, way: Vector3, keep: float, reach: float = WALL
 			break
 		run += WALL_STEP
 	return best
+
+func proud_of(back: Vector3, toward: Vector3) -> float:
+	if not rock.is_valid():
+		return 0.0
+	var far: float = LOOK_LEAST
+	var deepest: float = -INF
+	for step: int in range(roundi(LOOK_MOST / WALL_STEP) + 1):
+		var at: Vector3 = back + toward * (step * WALL_STEP)
+		var depth: float = depth_at(at.x, at.z)
+		if depth > deepest + 0.01:
+			deepest = depth
+			far = maxf(step * WALL_STEP, LOOK_LEAST)
+	var met: Variant = rock.call(to_rock * (back + toward * far), to_rock * back)
+	if met == null:
+		return 0.0
+	var point: Vector3 = met
+	return maxf((to_rock.affine_inverse() * point - back).dot(toward), 0.0)
+
+func stand_off(middle: Vector3, toward: Vector3, wide: float, high: float) -> float:
+	var tangent := Vector3(toward.z, 0.0, -toward.x)
+	var found := PackedFloat32Array()
+	for across: float in FACE_WIDE:
+		for up: float in FACE_HIGH:
+			found.append(proud_of(middle + tangent * (across * wide) + Vector3.UP * (up * high), toward))
+	found.sort()
+	return found[found.size() >> 1]
 
 func least_depth(at: Vector3, feet: PackedVector2Array) -> float:
 	var least: float = INF
