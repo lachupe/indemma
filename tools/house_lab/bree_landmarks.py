@@ -35,6 +35,7 @@ COAL = "242224"
 PARCHMENT = "d8c9a3"
 MAP_GREEN = "5e7a52"
 GRIME_WOOD = "3b332b"
+WATER_GREY = "58899c"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -110,6 +111,14 @@ def highbluff_dais() -> MeshBuilder:
     )
     for x0, y0, z0, x1, y1, z1, col in blocks:
         _box(mesh, x0, y0, z0, x1, y1, z1, col)
+    _cylinder(mesh, (0.0, 0.28, 0.0), (0.0, 0.44, 0.0), 1.38, 1.32, STONE_B, 10)
+    _cylinder(mesh, (0.0, 0.44, 0.0), (0.0, 0.96, 0.0), 1.24, 1.28, STONE_A, 10)
+    _cylinder(mesh, (0.0, 0.94, 0.0), (0.0, 1.04, 0.0), 1.34, 1.34, STONE_C, 10)
+    _cylinder(mesh, (0.0, 0.96, 0.0), (0.0, 1.08, 0.0), 1.12, 1.12, WATER_GREY, 10)
+    _cylinder(mesh, (0.0, 1.06, 0.0), (0.0, 1.62, 0.0), 0.32, 0.24, STONE_A, 10)
+    _cylinder(mesh, (0.0, 1.62, 0.0), (0.0, 1.78, 0.0), 0.56, 0.62, STONE_C, 10)
+    _cylinder(mesh, (0.0, 1.76, 0.0), (0.0, 1.82, 0.0), 0.48, 0.48, WATER_GREY, 10)
+    _cylinder(mesh, (0.0, 1.80, 0.0), (0.0, 2.08, 0.0), 0.14, 0.06, STONE_B, 8)
     return mesh
 
 
@@ -265,16 +274,16 @@ def white_timber_wall_cross() -> MeshBuilder:
 
 def white_timber_ceiling() -> MeshBuilder:
     mesh = MeshBuilder()
-    for cz in (-4.4, 4.4):
-        _box(mesh, -4.52, 0.0, cz - 0.12, 4.52, 0.20, cz + 0.12, WHITE_PAINT)
+    for cz in (0.2, 3.2):
+        _box(mesh, -9.28, 0.0, cz - 0.12, 9.28, 0.20, cz + 0.12, WHITE_PAINT)
     for cx in (-4.4, 4.4):
-        _box(mesh, cx - 0.10, 0.02, -4.28, cx + 0.10, 0.22, 4.28, WHITE_PAINT)
-    _box(mesh, -4.30, 0.06, -0.09, 4.30, 0.26, 0.09, WHITE_PAINT)
-    _box(mesh, -0.08, 0.08, -4.30, 0.08, 0.28, 4.30, WHITE_PAINT)
-    _cylinder(mesh, (-4.35, 0.24, -4.35), (4.35, 0.24, 4.35), 0.085, 0.085, WHITE_PAINT, 6)
-    _cylinder(mesh, (-4.35, 0.28, 4.35), (4.35, 0.28, -4.35), 0.075, 0.075, WHITE_PAINT, 6)
-    for a, b in (((0.0, 0.20, -4.32), (4.32, 0.20, 0.0)), ((4.32, 0.22, 0.0), (0.0, 0.22, 4.32)),
-                 ((0.0, 0.20, 4.32), (-4.32, 0.20, 0.0)), ((-4.32, 0.22, 0.0), (0.0, 0.22, -4.32))):
+        _box(mesh, cx - 0.10, 0.02, -3.14, cx + 0.10, 0.22, 3.14, WHITE_PAINT)
+    _box(mesh, -4.56, 0.0, -3.32, 4.56, 0.20, -3.08, WHITE_PAINT)
+    _box(mesh, -0.08, 0.06, -3.14, 0.08, 0.26, 3.14, WHITE_PAINT)
+    _cylinder(mesh, (-4.35, 0.24, -3.15), (4.35, 0.24, 3.15), 0.085, 0.085, WHITE_PAINT, 6)
+    _cylinder(mesh, (-4.35, 0.28, 3.15), (4.35, 0.28, -3.15), 0.075, 0.075, WHITE_PAINT, 6)
+    for a, b in (((0.0, 0.20, -3.10), (4.32, 0.20, 0.0)), ((4.32, 0.22, 0.0), (0.0, 0.22, 3.10)),
+                 ((0.0, 0.20, 3.10), (-4.32, 0.20, 0.0)), ((-4.32, 0.22, 0.0), (0.0, 0.22, -3.10))):
         _cylinder(mesh, a, b, 0.072, 0.072, WHITE_PAINT, 6)
     return mesh
 
