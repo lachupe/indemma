@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 REAL = Path(__file__).resolve().parents[1]
-TOOLS = ("text_check.py", "lint_baseline.py", "ruff_check.py", "gdlint_check.py", "uid_check.py", "tiers.py", "facts.py")
+TOOLS = ("text_check.py", "architecture_scan.py", "lint_baseline.py", "ruff_check.py", "gdlint_check.py", "uid_check.py", "tiers.py", "facts.py")
 RUFF = """#!{python}
 import json, sys
 hits = []
@@ -159,6 +159,19 @@ class TextCheck(unittest.TestCase):
     def test_upward_edge(self):
         self.script("src/core/base.gd", "class_name Base\nvar top: Top\n")
         self.assert_fault("FAULT architecture: src/core/base.gd:2: upward_edge 1, allowed 0: core names Top")
+
+    def test_smoke_and_local_check_share_new_receivers_and_multiline_loads(self):
+        self.script("src/core/base.gd", """class_name Base
+var top = load(
+    'res://src/app/top.gd')
+func run(): Other._secret()
+""")
+        self.assert_fault("base.gd:3: upward_edge", "base.gd:4: new private_reach: Other._secret")
+        result = subprocess.run([sys.executable, "tools/architecture_scan.py", str(self.repo), '{"dynamic":{}}'],
+                                cwd=self.repo, env=self.env, check=True, capture_output=True, text=True)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["references"]["res://src/core/base.gd"], [["res://src/app/top.gd", "top.gd", 3]])
+        self.assertEqual(report["extra"], ["src/core/base.gd:4: new private_reach: Other._secret"])
 
     def test_file_without_layer(self):
         self.script("src/odd/thing.gd", "pass\n")

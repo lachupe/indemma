@@ -195,22 +195,20 @@ var layer_of: Dictionary[String, String] = {}
 var upward_report: Dictionary[String, PackedStringArray] = {}
 var unmapped: PackedStringArray = []
 var where: Dictionary = {}
-var code_comment_rx: RegEx = RegEx.create_from_string("(\"(?:[^\"\\\\]|\\\\.)*\")|#.*$")
-var code_string_rx: RegEx = RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"")
-var code_word_rx: RegEx = RegEx.create_from_string("\\w+")
-var code_preload_rx: RegEx = RegEx.create_from_string("preload\\(\"(res://[^\"]+\\.gd)\"\\)")
+var references: Dictionary = {}
 
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	var counts: Dictionary = count_all()
+	if counts.is_empty():
+		end_test(1)
+		return
 	check_bake_read()
 	check_map_bake_read()
 	check_typing()
 	var layers_read: bool = count_upward(counts)
 	count_forwarders(counts)
-	count_mume_text(counts)
-	check_split_words()
 	count_split(counts)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument == "--freeze" or argument.begins_with("--freeze="):
@@ -276,6 +274,16 @@ const TYPING_WARNINGS: Array[String] = ["untyped_declaration", "unsafe_property_
 	"unsafe_cast", "unsafe_call_argument"]
 const TYPING_ROOTS: Array[String] = ["res://src", "res://bake", "res://tools", "res://tests", "res://scenes", "res://data"]
 
+func scan_sources(settings: Dictionary) -> Dictionary:
+	var output: Array = []
+	var tool: String = ProjectSettings.globalize_path("res://tools/architecture_scan.py")
+	var status: int = OS.execute("python3", ["-B", tool, ProjectSettings.globalize_path("res://"), JSON.stringify(settings)], output, true)
+	var report: Variant = JSON.parse_string(str(output[0])) if status == 0 and not output.is_empty() else null
+	if not report is Dictionary:
+		check(false, "architecture scanner failed: %s" % str(output))
+		return {}
+	return report
+
 func check_typing() -> void:
 	var ceilings: Dictionary = (read_allowlist().get("typing", {}) as Dictionary)
 	check(not ceilings.is_empty(), "the allowlist holds the typing ceilings (\"typing\")")
@@ -284,12 +292,9 @@ func check_typing() -> void:
 		check(level == 2, "project.godot holds %s at Error (2), not %d" % [warning, level])
 	var rules: Dictionary = ProjectSettings.get_setting("debug/gdscript/warnings/directory_rules", {})
 	var settings := {"rules": rules, "ceilings": ceilings, "roots": TYPING_ROOTS, "warnings": TYPING_WARNINGS}
-	var output: Array = []
-	var tool: String = ProjectSettings.globalize_path("res://tools/architecture_scan.py")
-	var status: int = OS.execute("python3", ["-B", tool, ProjectSettings.globalize_path("res://"), JSON.stringify(settings)], output, true)
-	var report: Variant = JSON.parse_string(str(output[0])) if status == 0 and not output.is_empty() else null
-	if not report is Dictionary or not report.has("problems"):
-		check(false, "typing scanner failed: %s" % str(output))
+	var report := scan_sources(settings)
+	if not report.has("problems"):
+		check(false, "typing scanner returned no results")
 		return
 	var problems: PackedStringArray = PackedStringArray(report["problems"])
 	check(problems.is_empty(), "typing ceilings and suppression reasons: " + "\n".join(problems))
@@ -358,112 +363,17 @@ func kinds() -> Array[String]:
 	all.append(SPLIT)
 	return all
 
-func code_of(line: String) -> String:
-	var code := ""
-	var at := 0
-	for found: RegExMatch in code_comment_rx.search_all(line):
-		code += line.substr(at, found.get_start() - at) + found.get_string(1)
-		at = found.get_end()
-	return code + line.substr(at)
-
-func code_names(line: String) -> PackedStringArray:
-	var code: String = code_of(line)
-	var names: PackedStringArray = []
-	for found: RegExMatch in code_preload_rx.search_all(code):
-		names.append(found.get_string(1))
-	for found: RegExMatch in code_word_rx.search_all(code_string_rx.sub(code, "", true)):
-		names.append(found.get_string())
-	return names
-
-func check_split_words() -> void:
-	check(code_names("var rule: SkyRule = SkyRule.of(map)").has("SkyRule"), "split_edge counts a class named in code")
-	check(code_names('const Rule = preload("res://tools/found_gd/rooms/sky_rule.gd")').has("res://tools/found_gd/rooms/sky_rule.gd"), "split_edge counts a preload")
-	for line: String in ['add(found, "Sky", word, "SkyRule")', "# SkyRule decides it", 'holder.name = "SkyRule"  # SkyRule']:
-		check(not code_names(line).has("SkyRule"), "split_edge leaves %s alone" % line)
-
 func count_split(counts: Dictionary) -> void:
 	counts[SPLIT] = {}
-	var class_rx := RegEx.create_from_string("(?m)^class_name\\s+(\\w+)")
-	var owner_of: Dictionary[String, String] = {}
-	var all: PackedStringArray = scripts()
-	for path: String in all:
-		var named: RegExMatch = class_rx.search(FileAccess.get_file_as_string(path))
-		if named != null:
-			owner_of[named.get_string(1)] = path
-	for path: String in all:
-		var owners: Array[String] = []
+	for path: String in references:
 		for side: Array in SPLIT_SIDES:
-			if path.begins_with(str(side[0])):
-				owners.append(str(side[1]))
-		if owners.is_empty():
-			continue
-		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
-		for index: int in range(lines.size()):
-			for name: String in code_names(lines[index]):
-				var owner: String = name if name.begins_with("res://") else owner_of.get(name, "")
-				if owner.is_empty() or owner == path or not owners.any(func(side: String) -> bool: return owner.begins_with(side)):
-					continue
-				counts[SPLIT][path] = int(counts[SPLIT].get(path, 0)) + 1
-				note_where(SPLIT, path, index + 1, "%s (%s)  |  %s" % [name, owner.trim_prefix("res://"), lines[index].strip_edges()])
-
-const MUME_TEXT_HANDLERS: Array[String] = ["output_received", "heard", "hear_text",
-	"on_terminal_output", "on_output", "take_line", "match_line"]
-const MUME_TEXT_READS: String = "\\.(?:contains|begins_with|ends_with|match|matchn)\\(|\\bRegEx\\."
-
-func count_mume_text(counts: Dictionary) -> void:
-	counts[MUME_TEXT] = {}
-	var head := RegEx.create_from_string("^(\\s*)(?:static\\s+)?func\\s+(\\w+)\\s*\\(")
-	var registered := RegEx.create_from_string("\\bon_terminal\\(\\s*(?:\\w+\\.)?(\\w+)\\s*\\)")
-	var reads := RegEx.create_from_string(MUME_TEXT_READS)
-	for path: String in scripts():
-		if not path.begins_with("res://src/"):
-			continue
-		var text: String = FileAccess.get_file_as_string(path)
-		var lines: PackedStringArray = text.split("\n")
-		var spans: Dictionary[String, Array] = {}
-		var open_name: String = ""
-		var open_at: int = 0
-		var open_indent: int = 0
-		for index: int in range(lines.size() + 1):
-			var line: String = lines[index] if index < lines.size() else ""
-			var trimmed: String = line.strip_edges()
-			var found: RegExMatch = head.search(line) if index < lines.size() else null
-			var indent: int = line.length() - line.lstrip(" \t").length()
-			if not open_name.is_empty() and (index == lines.size() or (not trimmed.is_empty() and not trimmed.begins_with("#") and indent <= open_indent)):
-				spans[open_name] = [open_at, index]
-				open_name = ""
-			if found != null:
-				open_name = found.get_string(2)
-				open_at = index
-				open_indent = found.get_string(1).length()
-		var roots: Array[String] = []
-		for name: String in MUME_TEXT_HANDLERS:
-			if spans.has(name):
-				roots.append(name)
-		for found: RegExMatch in registered.search_all(text):
-			if spans.has(found.get_string(1)) and not found.get_string(1) in roots:
-				roots.append(found.get_string(1))
-		var reach: Dictionary[String, bool] = {}
-		var queue: Array[String] = roots.duplicate()
-		while not queue.is_empty():
-			var name: String = queue.pop_back()
-			if reach.has(name):
+			if not path.begins_with(str(side[0])):
 				continue
-			reach[name] = true
-			var span: Array = spans[name]
-			for index: int in range(int(span[0]) + 1, int(span[1])):
-				if lines[index].strip_edges().begins_with("#"):
-					continue
-				for other: String in spans:
-					if not reach.has(other) and lines[index].contains(other + "("):
-						queue.append(other)
-		for name: String in reach:
-			var span: Array = spans[name]
-			for index: int in range(int(span[0]), int(span[1])):
-				if lines[index].strip_edges().begins_with("#") or reads.search(lines[index]) == null:
-					continue
-				counts[MUME_TEXT][path] = int(counts[MUME_TEXT].get(path, 0)) + 1
-				note_where(MUME_TEXT, path, index + 1, lines[index])
+			for edge: Array in references[path]:
+				var owner: String = edge[0]
+				if owner.begins_with(str(side[1])):
+					counts[SPLIT][path] = int(counts[SPLIT].get(path, 0)) + 1
+					note_where(SPLIT, path, int(edge[2]), "%s (%s)" % [edge[1], owner.trim_prefix("res://")])
 
 func count_forwarders(counts: Dictionary) -> void:
 	counts[FORWARDER] = {}
@@ -503,46 +413,25 @@ func count_forwarders(counts: Dictionary) -> void:
 				note_where(FORWARDER, path, index, lines[index - 1])
 
 func count_all() -> Dictionary:
-	var patterns: Dictionary[String, RegEx] = {}
-	var in_text: Dictionary[String, RegEx] = {}
 	var counts: Dictionary = {}
-	for kind: String in KINDS:
-		var pattern: String = bake_read_pattern() if kind == "bake_read" else map_bake_read_pattern() if kind == "map_bake_read" else KINDS[kind]
-		patterns[kind] = RegEx.create_from_string(pattern)
-		in_text[kind] = RegEx.create_from_string("(?m)" + pattern)
+	for kind: String in kinds():
 		counts[kind] = {}
-	for path: String in scripts() + family_files():
-		var text: String = FileAccess.get_file_as_string(path)
-		var lines: PackedStringArray = []
-		for kind: String in kinds_of(path):
-			if in_text[kind].search(text) == null:
-				continue
-			if lines.is_empty():
-				lines = text.split("\n")
-			for index: int in range(lines.size()):
-				var hits := patterns[kind].search_all(lines[index]).size()
-				if hits > 0 and not lines[index].strip_edges().begins_with("#"):
-					counts[kind][path] = int(counts[kind].get(path, 0)) + hits
-					note_where(kind, path, index + 1, lines[index])
+	var dynamic := {"bake_read": bake_read_pattern(), "map_bake_read": map_bake_read_pattern()}
+	var report: Dictionary = scan_sources({"dynamic": dynamic})
+	if not report.has("hits"):
+		check(false, "architecture scanner returned no counts")
+		return {}
+	references = report["references"]
+	var extra := PackedStringArray(report["extra"])
+	check(extra.is_empty(), "no new private receivers or terminal readers against origin/main: " + "\n".join(extra))
+	for kind: String in report["hits"]:
+		for path: String in report["hits"][kind]:
+			var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
+			var numbers: Array = report["hits"][kind][path]
+			counts[kind][path] = numbers.size()
+			for number: Variant in numbers:
+				note_where(kind, path, int(number), lines[int(number) - 1])
 	return counts
-
-static func kinds_of(path: String) -> PackedStringArray:
-	var found_gd: bool = path.begins_with("res://tools/found_gd/")
-	var script: bool = path.ends_with(".gd")
-	var every: bool = path.begins_with("res://src/") or (path.begins_with("res://tools/") and not found_gd and script)
-	var begins: Callable = func(dir: String) -> bool: return path.begins_with(dir)
-	var counted: PackedStringArray = []
-	for kind: String in KINDS:
-		if not every and kind != "space_family" and not (script and (kind == REACH \
-				or (kind in TEST_KINDS and path.begins_with("res://tests/")) \
-				or (kind == "map_bake_read" and (path.begins_with("res://bake/") or found_gd)))):
-			continue
-		if OWNERS.get(kind, "") == path or (OWNER_DIRS.get(kind, []) as Array).any(begins):
-			continue
-		if COUNTED_DIRS.has(kind) and not (COUNTED_DIRS[kind] as Array).any(begins):
-			continue
-		counted.append(kind)
-	return counted
 
 static func bake_read_pattern(world: Variant = null) -> String:
 	if world == null:
@@ -597,16 +486,9 @@ func count_upward(counts: Dictionary) -> bool:
 			globs.append(parts)
 		else:
 			exact["res://" + parts[0]] = parts[1]
-	var sources: Dictionary[String, String] = {}
-	var owner_of: Dictionary[String, String] = {}
-	var class_rx := RegEx.create_from_string("(?m)^class_name\\s+(\\w+)")
 	for path: String in scripts():
 		if not path.begins_with("res://src/"):
 			continue
-		sources[path] = FileAccess.get_file_as_string(path)
-		var named := class_rx.search(sources[path])
-		if named != null:
-			owner_of[named.get_string(1)] = path
 		var layer: String = exact.get(path, "")
 		if layer.is_empty():
 			for glob: PackedStringArray in globs:
@@ -624,30 +506,13 @@ func count_upward(counts: Dictionary) -> bool:
 				if steps.size() > 1 and glob[0] == folder_glob:
 					directory_layer = glob[1]
 			if directory_layer != layer: counts[MISFILED][path] = 1
-	var comment_rx := RegEx.create_from_string("(?m)(\"(?:[^\"\\\\]|\\\\.)*\")|#.*$")
-	var string_rx := RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"")
-	var preload_rx := RegEx.create_from_string("preload\\(\"(res://[^\"]+\\.gd)\"\\)")
-	var word_rx := RegEx.create_from_string("\\w+")
-	for path: String in sources:
-		if not layer_of.has(path):
-			continue
+	for path: String in layer_of:
 		var rank := LAYERS.find(layer_of[path])
-		var text := sources[path]
-		var code := ""
-		var at := 0
-		for found: RegExMatch in comment_rx.search_all(text):
-			code += text.substr(at, found.get_start() - at) + found.get_string(1)
-			at = found.get_end()
-		code += text.substr(at)
 		var targets: Dictionary[String, String] = {}
-		for found: RegExMatch in preload_rx.search_all(code):
-			targets[found.get_string(1)] = found.get_string(1).get_file()
-		var words: Dictionary[String, bool] = {}
-		for found: RegExMatch in word_rx.search_all(string_rx.sub(code, "", true)):
-			words[found.get_string()] = true
-		for name: String in owner_of:
-			if words.has(name):
-				targets[owner_of[name]] = name
+		var rows: Dictionary[String, int] = {}
+		for edge: Array in references.get(path, []):
+			targets[edge[0]] = edge[1]
+			rows[edge[0]] = int(edge[2])
 		var names: PackedStringArray = []
 		for target: String in targets:
 			if target == path or not layer_of.has(target):
@@ -658,15 +523,9 @@ func count_upward(counts: Dictionary) -> bool:
 			continue
 		names.sort()
 		counts[UPWARD][path] = names.size()
-		var source_lines: PackedStringArray = text.split("\n")
 		for target: String in targets:
-			if target == path or not layer_of.has(target) or LAYERS.find(layer_of[target]) <= rank:
-				continue
-			var word_at := RegEx.create_from_string("\\b%s\\b" % targets[target].replace(".", "\\."))
-			for index: int in range(source_lines.size()):
-				if not source_lines[index].strip_edges().begins_with("#") and word_at.search(source_lines[index]) != null:
-					note_where(UPWARD, path, index + 1, "%s (%s)  |  %s" % [targets[target], layer_of[target], source_lines[index].strip_edges()])
-					break
+			if layer_of.has(target) and LAYERS.find(layer_of[target]) > rank:
+				note_where(UPWARD, path, rows[target], "%s (%s)" % [targets[target], layer_of[target]])
 		if not upward_report.has(layer_of[path]):
 			upward_report[layer_of[path]] = PackedStringArray()
 		upward_report[layer_of[path]].append("%s: %s" % [path.trim_prefix("res://"), ", ".join(names)])
@@ -684,21 +543,6 @@ func scripts() -> PackedStringArray:
 		for name: String in DirAccess.get_files_at(directory):
 			if name.ends_with(".gd"):
 				found.append(directory.path_join(name))
-	found.sort()
-	return found
-
-func family_files() -> PackedStringArray:
-	var found: PackedStringArray = []
-	for root: Array in FAMILY_ROOTS:
-		var pending: Array[String] = [str(root[0])]
-		while not pending.is_empty():
-			var directory: String = pending.pop_back()
-			for name: String in DirAccess.get_directories_at(directory):
-				pending.append(directory.path_join(name))
-			for name: String in DirAccess.get_files_at(directory):
-				var path: String = directory.path_join(name)
-				if (root[1] as Array).any(func(ending: String) -> bool: return name.ends_with(ending)) and not path.begins_with(FAMILY_SKIPPED):
-					found.append(path)
 	found.sort()
 	return found
 

@@ -5,7 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.architecture_scan import Source, typing_report
+from tools.architecture_scan import Source, additional_hits, mume_reads, pattern_hits, typing_report
+from tools.text_check import Rules
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,3 +64,85 @@ print('@warning_ignore("unsafe_cast")')
             self.assertEqual(report["ignores"], 3)
             self.assertEqual(len(report["problems"]), 2)
             self.assertIn("example.gd:6", report["problems"][0])
+
+
+class ArchitectureReads(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rules = Rules((ROOT / "tests/architecture_smoke.gd").read_text())
+        cls.patterns = {kind: re.compile(rules.kinds[kind], re.M) for kind in
+                        ("file_write", "json_read", "protocol", "hud_colour_literal", "private_reach", "thread_new")}
+
+    def test_logical_calls_leave_comments_and_quoted_code_alone(self):
+        sample = """var file = FileAccess.open(
+    path, # Thread.new()
+    FileAccess.WRITE)
+var value = JSON.parse_string(
+    FileAccess.get_file_as_string(path))
+var example = 'Thread.new() # FileAccess.open(path, FileAccess.WRITE)'
+var text = '''a
+Thread.new()
+'''
+var channel = 'Room.Info'  # "Room.Info"
+var tint = "#FFFFFF" # #FFFFFF
+"""
+        self.assertEqual(pattern_hits(Source(sample), self.patterns),
+                         {"file_write": [1], "json_read": [4], "protocol": [10], "hud_colour_literal": [11]})
+
+    def test_both_quote_styles_literal_paths_and_code_names(self):
+        sample = """var a = preload(
+    'res://src/a.gd')
+var b = load ("../b.gd")
+var c: Top
+var d = ResourceLoader.load("res://src/d.gd")
+var e = "Top" # load('res://src/fake.gd')
+var f = 'preload("res://src/hidden.gd")'
+"""
+        self.assertEqual(list(Source(sample).references({"Top": "src/top.gd"}, "src/core/example.gd")),
+                         [("src/top.gd", "Top", 4), ("src/a.gd", "a.gd", 2), ("src/b.gd", "b.gd", 3), ("src/d.gd", "d.gd", 5)])
+
+    def test_new_static_indexed_typed_and_chained_receivers_are_separate_from_existing_limits(self):
+        sample = """class_name Owned
+func run():
+    Owned._ok()
+    self._ok()
+    super._ok()
+    Other._static()
+    (thing as Other)._typed()
+    items[i]._field
+    owner.child._member()
+    get_child()._private()
+    Other._static()
+    print("Other._fake()")
+"""
+        source = Source(sample)
+        self.assertEqual(pattern_hits(source, self.patterns)["private_reach"], [9])
+        hits = additional_hits("src/a.gd", source, lambda: "Other._static()")
+        self.assertEqual([line for line, _ in hits["private_reach"]], [7, 8, 10, 11])
+        self.assertFalse(any(additional_hits("src/a.gd", source, lambda: sample).values()))
+
+    def test_same_method_names_in_separate_classes_have_separate_call_graphs(self):
+        sample = """class A:
+    func on_output(text):
+        self.read(text)
+    func read(text):
+        if text.contains("foo"): return
+class B:
+    func read(text):
+        if text.ends_with("bar"): return
+    func other(): pass
+"""
+        self.assertEqual(mume_reads(Source(sample)), [5])
+
+    def test_registered_signal_callable_and_inline_handlers(self):
+        sample = """func setup():
+    router.on_terminal(
+        self.consume.bind(1))
+    link.terminal_output.connect(Callable(self, 'other'))
+    router.on_terminal(func(text): text.contains('x'))
+    # router.on_terminal(ignore)
+func consume(text): text.match('yes')
+func other(text): text.begins_with('more')
+func ignore(text): text.contains('no')
+"""
+        self.assertEqual(mume_reads(Source(sample)), [5, 7, 8])

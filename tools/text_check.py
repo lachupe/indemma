@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import architecture_scan  # noqa: E402
 import lint_baseline  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,10 +36,6 @@ ALLOWLIST = "tests/architecture_allowlist.json"
 REGISTRY = "docs/contracts/facts.json"
 MACHINE_PATH = re.compile(r"/(home|tmp)/")
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)")
-CODE_OR_COMMENT = re.compile(r'("(?:[^"\\]|\\.)*")|#.*$', re.M)
-STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
-PRELOAD = re.compile(r'preload\("(res://[^"]+\.gd)"\)')
-CLASS_NAME = re.compile(r"^class_name\s+(\w+)", re.M)
 
 
 @dataclass
@@ -286,7 +283,8 @@ class Rules:
         found_gd = res.startswith("res://tools/found_gd/")
         every = res.startswith("res://src/") or (res.startswith("res://tools/") and not found_gd and script)
         if not every and kind != "space_family" and not (script and (
-                kind == "private_reach" or (kind in self.test_kinds and res.startswith("res://tests/")))):
+                kind == "private_reach" or (kind == "map_bake_read" and (res.startswith("res://bake/") or found_gd))
+                or (kind in self.test_kinds and res.startswith("res://tests/")))):
             return False
         if self.owners.get(kind) == res or res.startswith(tuple(self.owner_dirs.get(kind, []))):
             return False
@@ -318,22 +316,23 @@ class Architecture:
             if not pattern:
                 continue
             try:
-                patterns[kind] = re.compile(pattern)
+                patterns[kind] = re.compile(pattern, re.M)
             except re.error:
                 self.rules.uncounted.append(kind)
         for rel in self.now.of(".gd", ".py"):
             if not self.rules.scanned(rel):
                 continue
-            lines = read(rel).split("\n")
-            for kind, pattern in patterns.items():
-                if not self.rules.applies(kind, rel):
-                    continue
-                hits, count = [], 0
-                for number, line in enumerate(lines, 1):
-                    found = 0 if line.strip().startswith("#") else sum(1 for _ in pattern.finditer(line))
-                    if found:
-                        count += found
-                        hits.append((number, line))
+            source = architecture_scan.Source(read(rel))
+            lines = source.text.split("\n")
+            found = architecture_scan.pattern_hits(source, {k: pat for k, pat in patterns.items() if self.rules.applies(k, rel)})
+            if rel.startswith("src/") and rel.endswith(".gd"):
+                found["mume_text"] = architecture_scan.mume_reads(source, extra=False)
+            if rel.endswith(".gd"):
+                for kind, changes in architecture_scan.additional_hits(rel, source, lambda rel=rel: self.now.before(rel)).items():
+                    self.result.faults.extend(f"{rel}:{at}: new {kind}: {name}" for at, name in changes)
+            for kind, numbers in found.items():
+                count = len(numbers)
+                hits = [(number, lines[number - 1]) for number in dict.fromkeys(numbers)]
                 self.over(kind, rel, count, hits)
                 if kind == "static_var" and count and f"res://{rel}" not in self.reasons:
                     self.result.faults.append(f"{rel}:{hits[0][0]}: static_var without a reason under reasons.static_var in {ALLOWLIST}")
@@ -354,10 +353,10 @@ class Architecture:
 
     def layers(self) -> None:
         exact, globs = self.layer_map()
-        sources = {rel: read(rel) for rel in git("ls-files", "-co", "--exclude-standard", "--", "src/*.gd").split("\n")
+        sources = {rel: architecture_scan.Source(read(rel)) for rel in git("ls-files", "-co", "--exclude-standard", "--", "src/*.gd").split("\n")
                    if rel and (ROOT / rel).is_file()}
         layer = {rel: exact.get(rel) or next((to for glob, to in globs if fnmatch.fnmatchcase(rel, glob)), "") for rel in sources}
-        owner = {m[1]: rel for rel, text in sources.items() if (m := CLASS_NAME.search(text))}
+        owner = {source.named: rel for rel, source in sources.items() if source.named}
         all_changed = LAYER_MAP in self.now.files
         rank = self.rules.layers.index
         for rel, text in sorted(sources.items()):
@@ -371,19 +370,11 @@ class Architecture:
                 folder = f"src/{steps[0]}/*" if len(steps) < 3 or steps[0] not in ("shared", "runtime", "bake") else f"src/{steps[0]}/{steps[1]}/*"
                 if len(steps) > 1 and dict(globs).get(folder, "") != mine:
                     self.over("misfiled", rel, 1, [(1, f"layer {mine}, its folder says another")])
-            code = CODE_OR_COMMENT.sub(lambda m: m[1] or "", text)
-            words = set(re.findall(r"\w+", STRING.sub("", code)))
-            targets = {path[6:]: path.rsplit("/", 1)[1] for path in PRELOAD.findall(code)}
-            targets.update({owner[name]: name for name in owner if name in words})
-            up = {t: n for t, n in targets.items() if t != rel and layer.get(t) and rank(layer[t]) > rank(mine)}
+            up = {target: (name, number) for target, name, number in text.references(owner, rel)
+                  if target != rel and layer.get(target) and rank(layer[target]) > rank(mine)}
             if not up or not (all_changed or rel in self.now.files or any(t in self.now.files for t in up)):
                 continue
-            hits = []
-            for target, name in sorted(up.items()):
-                word = re.compile(rf"\b{re.escape(name)}\b")
-                at = next((n for n, line in enumerate(text.split("\n"), 1)
-                           if not line.strip().startswith("#") and word.search(line)), 1)
-                hits.append((at, f"{mine} names {name} of the higher layer {layer[target]}"))
+            hits = [(number, f"{mine} names {name} of the higher layer {layer[target]}") for target, (name, number) in sorted(up.items())]
             most = int(self.limits.get("upward_edge", {}).get(f"res://{rel}", 0))
             if len(up) > most:
                 self.result.faults += [f"{rel}:{n}: upward_edge {len(up)}, allowed {most}: {said}" for n, said in hits]
