@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the whole-map count of open strips is 0 or named"}
 topic_plan: "self"
 fast_check: "the closed-side count of FIX.1778"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1791-open-strips-1226"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1791-open-strips-1226", "started": "2026-12-26T12:28:53Z"}
 ---
 
 # FIX.1791 — Closed sides with an open strip that FIX.1778 leaves: under two one-way exit doors, on the higher side of four caves, and 15 sides above ground
