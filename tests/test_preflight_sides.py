@@ -166,13 +166,15 @@ class KeptWorld(unittest.TestCase):
         from bake.side_pieces import side_frames, side_pieces
         missing_store = os.path.join(self.tmp, "missing-store", "pieces.sqlite")
         fake_shell = {"rooms": ["1"], "frames": ["f1"]}
+        facts = {"1": {"watery": False, "sky": "underground"}}
+        self.put(self.world, "rooms.json.gz", gzip.compress(json.dumps({"rooms": facts}).encode()))
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": missing_store}), \
                 mock.patch.object(shell_members, "shell_record", return_value=fake_shell) as record, \
                 mock.patch.object(side_pieces, "stage", return_value=({"failures": {}}, {}, "ok")) as stage, \
                 mock.patch.object(side_frames, "failures", return_value=[]):
             failures, frame_bad, text = preflight.side_rules("map.xml", self.world)
         record.assert_called_once_with(os.path.join(self.world, "edges.json.gz"), "map.xml")
-        self.assertEqual(stage.call_args[0][3], fake_shell)
+        self.assertEqual((stage.call_args[0][3], stage.call_args[1]["facts"]), (fake_shell, facts))
         self.assertEqual((failures, frame_bad, text), ({}, 0, "ok"))
 
     def test_a_check_only_output_the_kept_world_lacks_is_no_layout_change(self):

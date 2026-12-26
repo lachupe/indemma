@@ -59,14 +59,16 @@ func walled(map: MapCatalogue, ids: Array[String], framed: Array[String] = []) -
 	var flags: Array[int] = []
 	var walls: Array[int] = []
 	var tile_edge_ids: Array[int] = []
+	var shell: Array[int] = []
 	for i: int in range(edges_keys.size()):
 		flags.append(3)
 		walls.append(-1)
+		shell.append(0)
 		tile_edge_ids.append(i)
 	var header: Dictionary = {
 		"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": ["kit:wallkits/mannish/wall"], "roles": ["kit_wall"],
 		"edges": edges_keys, "arches": arches_keys, "entrances": entrances_map,
-		"side_index": {"flags": flags, "role_flags": [1], "tile_edges": [tile_edge_ids], "walls": walls},
+		"side_index": {"flags": flags, "shell": shell, "role_flags": [1], "tile_edges": [tile_edge_ids], "walls": walls},
 		"count": 0, "tiles": [[0, 0, 0, 0]],
 	}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()

@@ -66,6 +66,7 @@ INPUTS = {
     keyed_table.RULES: "read",
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
     "data/props/aloft_tree.json": "read",
+    "data/house_kit/mallorn_frames.json": "planes",
     "data/props/side_families.json": "planes",             # FIX.963: bake/side_pieces/side_variants.py, a side piece's model by its family (side_pieces.after_planes)
     "data/props/mouth_frames.json": "planes",              # bake/planes/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/bridges.json": "fine_field",
@@ -85,7 +86,10 @@ INPUTS = {
     "data/house_kit/house_types.json": "planes",
     "data/house_kit/plain_houses.json": "planes",
     "data/house_kit/plot_houses.json": "planes",
+    "data/house_kit/outer/forts.json": "planes",
+    "data/house_kit/roof_walks.json": "fine_field",
     "data/house_kit/street_widths.json": "planes",
+    "data/house_kit/outer_crowns.json": "read",
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
     "data/tree_heights.json": "read",

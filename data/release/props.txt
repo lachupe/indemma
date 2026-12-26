@@ -1726,6 +1726,10 @@ meshy-orcish/Cage_Iron_Bars.glb
 meshy-orcish/Cage_Iron_Bars_Image_0.jpg
 meshy-orcish/Cauldron_Black.glb
 meshy-orcish/Cauldron_Black_Image_0.jpg
+meshy-orcish/Cave_Support_Beam.glb
+meshy-orcish/Cave_Support_Beam_Image_0.jpg
+meshy-orcish/Cave_Support_Post.glb
+meshy-orcish/Cave_Support_Post_Image_0.jpg
 meshy-orcish/Firepit_Skulls.glb
 meshy-orcish/Firepit_Skulls_Image_0.jpg
 meshy-orcish/Fur_Heap.glb
