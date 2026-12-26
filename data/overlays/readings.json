@@ -2276,7 +2276,33 @@
 		"mume:12282911": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Humble Workshop (11580, tharbad), a building: proofreading class A1 (I1), \"a small, dimly lit room\"; roofed and indoors."
+			"suppress": ["guild_banner"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Humble Workshop (11580, tharbad), a building: proofreading class A1 (I1), \"a small, dimly lit room\"; roofed and indoors. FEAT.633 (2026-12-26): dimly lit workshop with knives, mannequin and dress, suppress stray scout guild_banner."
+		},
+		"mume:2476211": {
+			"curated": true,
+			"suppress": ["anvil"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Armoury (11497) is a showroom with armours on the wall behind the counter, no forge; suppress stray armour-shop anvil. Undo: drop this entry"
+		},
+		"mume:7993036": {
+			"curated": true,
+			"suppress": ["ruins"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Black Moon Street (11524): \"South of here you see some burned down ruins\" refers to the ruins south of the alley, none in the street. Undo: drop this entry"
+		},
+		"mume:6157068": {
+			"curated": true,
+			"suppress": ["cage", "counter"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Stable (11534) is a big stable with many small stalls and hay; suppress stray pet-shop cage and counter. Undo: drop this entry"
+		},
+		"mume:6493003": {
+			"curated": true,
+			"suppress": ["anvil"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): The Weapon Shop (11556): \"The room is completely empty. All you see is a big counter to the east\"; suppress stray weapon-shop anvil. Undo: drop this entry"
+		},
+		"mume:16134547": {
+			"curated": true,
+			"suppress": ["ale_barrels"],
+			"note": "FEAT.633 (Tharbad, 2026-12-26): Tharbad's Reception (11559) is an upstairs reception desk room; suppress stray rent ale_barrels. Undo: drop this entry"
 		},
 		"mume:12294030": {
 			"environment": "interior",
