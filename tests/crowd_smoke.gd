@@ -737,6 +737,8 @@ func measured_floors() -> void:
 	await measured_ledge(view, place)
 	await measured_flat(view, place)
 	await half_size_room(view)
+	await stretched_ledge(view, "a half-size land room", Vector2(0.5, 0.5), Vector2(1.5, 3.6))
+	await stretched_ledge(view, "an oblong land room", Vector2(1.0, 0.5), Vector2(6.0, 1.5))
 	view.queue_free()
 	await process_frame
 
@@ -796,6 +798,28 @@ func half_size_room(view: MapRoomView) -> void:
 	check(today.takes(Vector3(0.0, 0.0, 7.5)) and not FigureFloor.allows(view, view.to_global(Vector3(0.0, 0.0, 7.5)), 0.3, none, none,
 		view.global_transform.affine_inverse()), "the way out is no floor for people past nine tenths")
 	await close(occupants)
+	view.scale = Vector3.ONE
+
+func stretched_ledge(view: MapRoomView, label: String, stretch: Vector2, ledge: Vector2) -> void:
+	view.scale = Vector3(stretch.x, 1.0, stretch.y)
+	var place := Place.new(Floor.new(label, Grid.SIZE * stretch.x, Grid.SIZE * stretch.y))
+	var record: Dictionary = {"zone": square(ledge.x / stretch.x, ledge.y / stretch.y)}
+	for count: int in [2, 8]:
+		for act: String in ["standing", "pairs", "on the player"]:
+			var where: String = "%s, %d %s" % [label, count, act]
+			var occupants: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, []), record, place, people(count, act))
+			check(occupants.overflow_count() == 0, "%s: everyone has a place, %d have none" % [where, occupants.overflow_count()])
+			var points: Array[Vector3] = points_of(occupants)
+			points.append_array(occupants.fight_points().values())
+			var off: Array[Vector3] = points.filter(func(at: Vector3) -> bool:
+				return absf(at.x) > ledge.x + EPSILON or absf(at.z) > ledge.y + EPSILON)
+			check(off.is_empty(), "%s: nobody is off the ledge: %s" % [where, off])
+			await close(occupants)
+	var long: Vector3 = Vector3(ledge.x, 0.0, 0.0) if ledge.x > ledge.y else Vector3(0.0, 0.0, ledge.y)
+	var none: Array[Vector3] = []
+	var inward: Transform3D = view.global_transform.affine_inverse()
+	check(FigureFloor.allows(view, long * 0.9, 0.3, none, none, inward), "%s: the floor reaches to the ledge's end" % label)
+	check(not FigureFloor.allows(view, long * 1.1, 0.3, none, none, inward), "%s: and ends there" % label)
 	view.scale = Vector3.ONE
 
 func what_lies_there() -> void:
