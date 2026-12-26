@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "ceiling_halls_smoke"}
+topic_plan: "self"
+fast_check: "ceiling_halls_smoke"
+deep_check: "ceilings_smoke"
 ---
 
 # FIX.1802 — A smooth pale panel stands above the doorway at 54 seams between a cave and a masonry room, seen from the cave
