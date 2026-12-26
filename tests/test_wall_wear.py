@@ -156,6 +156,15 @@ class OrcsBuildNoMensWalls(unittest.TestCase):
         self.assertEqual({kit for kit, _, _ in got.values()}, {look.under_roof(look.INDOOR_KIT)})
 
 
+class SaidStoneStays(unittest.TestCase):
+    def test_dressed_stone_in_a_rooms_own_words_is_not_outvoted_by_timber_neighbours(self):
+        stone = {"materials": {"walls": "dressed_stone", "how": {"walls": "stated"}}}
+        got = orcs({"1": timber(), "2": timber(), "3": stone, "4": {}}, spaces={"space:camp": ("1", "2", "3", "4")},
+                   skies=dict.fromkeys("1234", "roofed"))
+        self.assertEqual(got["3"], (look.under_roof(look.INDOOR_KIT), "", "3"))
+        self.assertEqual(got["4"][1:], ("timber", "1"))
+
+
 class OneSpaceOneWear(unittest.TestCase):
     def test_the_rooms_of_a_space_outside_its_buildings_wear_one_kit(self):
         w = World({"1": timber(), "2": {}, "3": stone(), "4": stone(), "5": timber()},

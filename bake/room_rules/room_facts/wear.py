@@ -204,6 +204,8 @@ def in_group(w, rid, patch, family):
     if source is None or source == rid or mine["hand"]:
         return mine
     theirs = own(w, source, w.resolve(source), family)
+    if own_walls(patch) == "dressed_stone" and theirs["look"] and not mine["look"]:
+        return mine
     kit = open_kit(theirs["kit"])
     return dict(mine, kit=look.under_roof(kit) if mine["roofed"] else kit, look=theirs["look"], walls=theirs["walls"],
                 default=False, fallback=theirs["fallback"], **{"from": source})
