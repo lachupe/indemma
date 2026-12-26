@@ -89,6 +89,13 @@ class Foot(unittest.TestCase):
         self.assertEqual(rows["1"]["down"][wh.ws.FOOT_BY], wh.BY_LAND)
         self.assertEqual(rows["1"]["down"][wh.ws.FLOOR_RISE], 0.8)
 
+    def test_a_way_up_stands_on_its_rooms_lowest_drawn_floor(self):
+        layout = laid({"1": {"cell": (0, 0, 0), "relief": lifted(-1.8)}})
+        for way in ("stairs", "winding", "slope", "climb", "tree", "ladder"):
+            rows = heights(layout, {"1": {"up": record("up", (0.0, 0.0), way=way)}}, {})
+            self.assertEqual(rows["1"]["up"][wh.ws.FOOT_BY], wh.BY_LAND, way)
+            self.assertEqual(rows["1"]["up"][wh.ws.FLOOR_RISE], -1.8, way)
+
     def test_a_room_without_relief_keeps_its_plane(self):
         layout = laid({"1": {"cell": (0, 0, 1)}})
         rows = heights(layout, {"1": {"down": record("down", (0.0, 0.0))}}, {})

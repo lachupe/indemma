@@ -844,5 +844,16 @@ class StairsBesideAPassage(unittest.TestCase):
         self.assertRegex(lines[0], "^room 1: its way down .* room 1 climbs")
 
 
+class Builder(unittest.TestCase):
+    def test_a_hillside_way_is_built_from_its_lower_end_whichever_room_that_is(self):
+        exits = {"1": {"down": ["2"]}, "2": {"up": ["1"]}}
+        for floors, lower in (({"1": 1.0, "2": 0.0}, "2"), ({"1": 0.0, "2": 1.0}, "1")):
+            laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 1, 0)}})
+            with mock.patch.object(laid, "side_on_slope", return_value=1), \
+                    mock.patch.object(laid, "floor_at", side_effect=lambda rid, x, y, floors=floors: floors[rid]):
+                way = ground_plan.plan(ways_of(laid, exits), "1", "2")
+            self.assertEqual((way["chosen_by"], way["builder"]), ("hillside", lower))
+
+
 if __name__ == "__main__":
     unittest.main()
