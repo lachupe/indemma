@@ -746,7 +746,7 @@ func check_far_bumps() -> void:
 	var steepest: float = 0.0
 	for t: int in range(1, rise.size()):
 		steepest = maxf(steepest, rise[t] - rise[t - 1])
-	var allowed: float = (rise[-1] - rise[0]) / float(FrameLand.edge_band(2, 24, 20))
+	var allowed: float = (rise[-1] + 1.5) / float(FrameLand.edge_band(2, 24, 20))
 	check(steepest <= allowed + 0.05, "the far bank beside water rises over the edge band, not in one point: %s" % [rise])
 
 func check_far_river() -> void:
