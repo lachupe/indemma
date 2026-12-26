@@ -3,8 +3,8 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.house_lab.havens_small import MeshBuilder, srgb_hex, write_glb
 from tools.house_lab.havens_quays import box, cylinder
+from tools.house_lab.havens_small import MeshBuilder, srgb_hex, write_glb
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "assets/house_parts/tharbad_river"
@@ -71,7 +71,7 @@ def pipe(mesh, x, height):
     def point(ray, r, z):
         return np.array([x + ray[0] * r, height + ray[1] * r, z])
 
-    for a, b in zip(rings, rings[1:] + rings[:1]):
+    for a, b in zip(rings, rings[1:] + rings[:1], strict=True):
         outer = [point(a, radius, rear), point(b, radius, rear), point(b, radius, mouth), point(a, radius, mouth)]
         inner = [point(a, inside, mouth), point(b, inside, mouth), point(b, inside, rear), point(a, inside, rear)]
         mesh.add_fan(outer[::-1], srgb_hex(IRON))

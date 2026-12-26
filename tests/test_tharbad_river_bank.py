@@ -14,8 +14,9 @@ from bake.side_pieces import frame_land, side_frames, side_pieces, side_variants
 from bake.side_plan import side_hand
 from bake.sockets import socket_bed
 from tests import way_windows  # noqa: F401
-from tests.test_havens_quays import _read_single_mesh, _component_signed_volumes
-from tools.house_lab import part_mesh, tharbad_river_bank as bank
+from tests.test_havens_quays import _component_signed_volumes, _read_single_mesh
+from tools.house_lab import part_mesh
+from tools.house_lab import tharbad_river_bank as bank
 
 ROOT = Path(__file__).resolve().parents[1]
 IDS = {"mume:16410503": "11592", "mume:3212914": "11593", "mume:7099477": "11594"}
