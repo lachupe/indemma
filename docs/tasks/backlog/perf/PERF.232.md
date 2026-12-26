@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "All four ordered lists per laid-out room match geometry including multiple neighbours and edits. Measure time, retained memory and packed size against existing beside."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare direct seed identity, hill override, multi-neighbour sides, empty and asymmetric sides and changed layouts."
 deep_check: "Full-world ordered parity against MapLayout._beside_body and replay layout.beside during walking and startup."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/adjacent-1226"
+worktree: "mume3d-adjacent-1226"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-adjacent-1226", "branch": "perf/adjacent-1226", "started": "2026-12-26T16:37:32Z"}
 ---
 
 # PERF.232 — Keep ordered direct room neighbours by side in the baked layout
