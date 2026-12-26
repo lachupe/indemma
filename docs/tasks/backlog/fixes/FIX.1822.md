@@ -53,3 +53,7 @@ AGY remaining audit checked against 1806083aea. See storage/agy-stage-e/comms.md
 - check: test_requests_worker.py
 - source: Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.
 - recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
+
+## Production rollout 2026-12-26
+
+2026-12-26 user approved migration and deployment. Applied D1 0004 and deployed uploads version 1cdf8610-68db-44b0-82b2-04428f422642 from 29505615b4 to 100% of traffic. Verified backup integrity, health, authenticated export, identical bytes for all three existing pictures, zero missing keys and no pending migrations. All 28 local Worker tests passed. No synthetic production writes.
