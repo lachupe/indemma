@@ -10,38 +10,29 @@ verification: {}
 ---
 
 # PERF.229 — Reduce repeated quiet waits on cold and changed shader batches without early release
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 2026-12-26 · “Ok, go ahead. Write down exact implementation details. Spread the tickets amongst claude sessions. You control, they implement”. Shader lead controls integration. Intended session · Performance Claude after incremental stamps. Queued pending preceding evidence and file ownership.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Depends on: PERF.226, PERF.228
+
+**3. Remove repeated cold waits without releasing cold work early.** PERF.159 covers the Mobile error regression. Use a separate follow-up for wait scheduling after PERF.226 and the first-frame trace. One measurement and one implementation session. On one update 293 of 380.7 s were counted as quiet and 33 s as marker time. These are upper bounds for investigation. In shader_warmup.gd:1525–1560 classify each wait by target and mode. compile_wait.gd:87–109,147 and worker_clock.gd:58–97 use different rules for cold and trusted work. Cold resets the 1.5 s quiet interval on repeated rounds and can observe unrelated workers.
+
+- Group only independent submissions within the measured memory budget. Keep dependency barriers before binding, required first draw, heavy groups and final release. Replace repeated quiet checks only where readiness of the exact required general pipelines can be demonstrated. A pool marker, a fixed delay or a zero counter is insufficient. Preserve timeout, interrupted start, GL plain pass, land rounds and the no-early-open tests. Do not copy the warm shortcut into cold work.
+- Compare cold and single-include updates, total and per-barrier wait, first playable frame, errors and later misses. Reject any new blocking wait, renderer error, memory regression or hidden early release. Changing 0478's cold barrier rule needs its decision recorded with evidence.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Reduce quiet and total held time against the same cold input with zero new misses, premature releases, invalid stamps or renderer errors. Report peak memory and first-frame cost.
+- Preserve the launcher, connection and graphics rules in ADRs 0478, 0536 and 0539. Missing measurements stay unknown.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast check · shader_warmup_smoke, no_early_open_smoke, worker clock fixtures with unrelated long jobs and late compiler jobs
+
+Deep check · Compare matched cold and changed-include starts, count each barrier and the first visible and playable waits. Include PERF.159 Mobile error checks.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+[Shader implementation order](../../../plan/shader-track.md#implementation-order--2026-12-26). Performance board 36b7e34ddc42 and 95b681834b07. These are implementation instructions and baselines, not a result.
