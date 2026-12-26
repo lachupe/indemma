@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1553"]
-owner: "unassigned"
+owner: "riding and posture"
 request_id: "7d9c3d417fa503d72592d4f067c26cda"
 requested_at: "2026-12-26T21:56:25Z"
 verification: {"test": "a click on riding runs dismount"}
 topic_plan: "self"
 fast_check: "tests/posture_controls_smoke.gd"
 deep_check: "none: HUD only"
+implementers: ["bd34376f-9138-4d59-857f-67178cc28fe1", "riding and posture"]
+stage: "in-progress"
+branch: "claude/feat-riding-posture-1551-1553-94ad54"
+worktree: "feat-riding-posture-1551-1553-94ad54"
+assignment: {"session": "bd34376f-9138-4d59-857f-67178cc28fe1", "name": "riding and posture", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-riding-posture-1551-1553-94ad54", "branch": "claude/feat-riding-posture-1551-1553-94ad54", "started": "2026-12-26T22:55:05Z"}
 ---
 
 # FEAT.804 — clicking on ride should dismount. for example right click dismounts

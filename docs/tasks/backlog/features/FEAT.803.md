@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1551"]
-owner: "unassigned"
+owner: "riding and posture"
 request_id: "4a1b4b625013c9805a0d76da505a45ec"
 requested_at: "2026-12-26T21:54:36Z"
 verification: {"test": "posture controls run stand, rest, sleep and wake"}
 topic_plan: "self"
 fast_check: "tests/posture_controls_smoke.gd"
 deep_check: "none: HUD only"
+implementers: ["bd34376f-9138-4d59-857f-67178cc28fe1", "riding and posture"]
+stage: "in-progress"
+branch: "claude/feat-riding-posture-1551-1553-94ad54"
+worktree: "feat-riding-posture-1551-1553-94ad54"
+assignment: {"session": "bd34376f-9138-4d59-857f-67178cc28fe1", "name": "riding and posture", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-riding-posture-1551-1553-94ad54", "branch": "claude/feat-riding-posture-1551-1553-94ad54", "started": "2026-12-26T22:55:05Z"}
 ---
 
 # FEAT.803 — Mmm, we need controlls for stand, rest, sleep

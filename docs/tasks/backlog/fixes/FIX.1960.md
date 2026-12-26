@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1552"]
-owner: "unassigned"
+owner: "riding and posture"
 request_id: "36199b8d34623ed1fdfcadd938419fcb"
 requested_at: "2026-12-26T21:55:14Z"
 verification: {"test": "ridden by Gandalf and you seats both"}
 topic_plan: "self"
 fast_check: "tests/riding_smoke.gd"
 deep_check: "live ride behind, by the user"
+implementers: ["bd34376f-9138-4d59-857f-67178cc28fe1", "riding and posture"]
+stage: "in-progress"
+branch: "claude/feat-riding-posture-1551-1553-94ad54"
+worktree: "feat-riding-posture-1551-1553-94ad54"
+assignment: {"session": "bd34376f-9138-4d59-857f-67178cc28fe1", "name": "riding and posture", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-riding-posture-1551-1553-94ad54", "branch": "claude/feat-riding-posture-1551-1553-94ad54", "started": "2026-12-26T22:55:05Z"}
 ---
 
 # FIX.1960 — backriding is not shown
