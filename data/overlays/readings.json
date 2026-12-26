@@ -3926,6 +3926,8 @@
 			]
 		},
 		"mume:15869779": {
+			"suppress": ["torch"],
+			"note": "FEAT.776: At a Checkpoint (9420): the smoking torches of its words hang by hand on the east wall; the reading's torch of the same words came out beside the west way. Undo: drop these two lines",
 			"hand": [
 				{"prop": "barricade", "pieces": ["orc_barricade"], "anchor": "floor", "at": [6.3, 4.4], "facing": 270.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: At a Checkpoint (9420): \"A series of iron rings are embedded in the wall here, presumably to chain slaves until overseers from deeper in the mines need them.\": a barricade drawn up at the side of the checkpoint, dressing, not named. Undo: drop this line"},
 				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [6.6, -4.2], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: At a Checkpoint (9420): \"A series of iron rings are embedded in the wall here, presumably to chain slaves until overseers from deeper in the mines need them.\": the checkpoint's weapon rack, dressing, not named. Undo: drop this line"},
