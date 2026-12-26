@@ -5,19 +5,20 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1559"]
-owner: "hud-keymap"
+owner: "HUD: night dropdown, keymap, look key, room info"
 request_id: "eb7cf3850554f4cd12c7c5cc8760f0f1"
 requested_at: "2026-12-26T22:23:29Z"
-stage: "in-progress"
-branch: "claude/feat-hud-keymap-1540-8b0e1c"
-worktree: "feat-hud-keymap-1540-8b0e1c"
-assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
 verification: {"scenario": "Drawn, Missing and Read lines under Exits show only with Room props info on; off by default, kept per character"}
 topic_plan: "self"
 fast_check: "tests/room_notes_smoke.gd"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
-implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["room_notes_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "HUD: night dropdown, keymap, look key, room info", "hud-keymap"]
+stage: "handed-over"
+branch: "claude/feat-hud-keymap-1540-8b0e1c@172ea4715d"
+worktree: "feat-hud-keymap-1540-8b0e1c"
+stage_note: "ready for coordinator"
+assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "HUD: night dropdown, keymap, look key, room info", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c@172ea4715d", "started": "2026-12-26T23:09:25Z"}
 ---
 
 # FEAT.805 — The stuff below exits, print it only if "room props info" is enabled in room info settings above, di

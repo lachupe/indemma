@@ -5,19 +5,20 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1558"]
-owner: "hud-keymap"
+owner: "HUD: night dropdown, keymap, look key, room info"
 request_id: "cc6e22ef062b6f5321a0c26030e39502"
 requested_at: "2026-12-26T22:33:37Z"
 verification: {"scenario": "A keymap key that opens a prompt shows what is asked, never ask"}
 topic_plan: "self"
 fast_check: "tests/keymap smoke"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
-stage: "in-progress"
-branch: "claude/feat-hud-keymap-1540-8b0e1c"
-worktree: "feat-hud-keymap-1540-8b0e1c"
-assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
-implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["keymap_overlay_smoke", "client_bindings_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "HUD: night dropdown, keymap, look key, room info", "hud-keymap"]
+stage: "handed-over"
+branch: "claude/feat-hud-keymap-1540-8b0e1c@172ea4715d"
+worktree: "feat-hud-keymap-1540-8b0e1c"
+stage_note: "ready for coordinator"
+assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "HUD: night dropdown, keymap, look key, room info", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c@172ea4715d", "started": "2026-12-26T23:09:25Z"}
 ---
 
 # FIX.1962 — in keymap, do not show "ask" for prompting commands, put the actual meaning behind

@@ -5,19 +5,20 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1560"]
-owner: "hud-keymap"
+owner: "HUD: night dropdown, keymap, look key, room info"
 request_id: "9e6e25b17fd037c3183826e141d61bfa"
 requested_at: "2026-12-26T22:36:23Z"
 verification: {"scenario": "F sends look, Space flees, L is free; guide and keymap agree; a player's binding wins"}
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd and tests/test_guide_keys.py"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
-stage: "in-progress"
-branch: "claude/feat-hud-keymap-1540-8b0e1c"
-worktree: "feat-hud-keymap-1540-8b0e1c"
-assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "hud-keymap", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c", "started": "2026-12-26T22:56:32Z"}
-implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "hud-keymap"]
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["test_default_bindings.py", "test_guide_keys.py", "last_teller_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
+implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "HUD: night dropdown, keymap, look key, room info", "hud-keymap"]
+stage: "handed-over"
+branch: "claude/feat-hud-keymap-1540-8b0e1c@172ea4715d"
+worktree: "feat-hud-keymap-1540-8b0e1c"
+stage_note: "ready for coordinator"
+assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "HUD: night dropdown, keymap, look key, room info", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c@172ea4715d", "started": "2026-12-26T23:09:27Z"}
 ---
 
 # FEAT.806 — We have to move L look to a different button closer to wasd, so F is the only one we can take instea
