@@ -1,0 +1,218 @@
+from __future__ import annotations
+
+import json
+import struct
+from itertools import pairwise
+from math import cos, pi, sin
+from pathlib import Path
+
+import numpy as np
+
+from tools.house_lab.havens_small import MeshBuilder, srgb_hex
+
+ROOT = Path(__file__).resolve().parents[2]
+FOLDER = ROOT / "assets/house_parts/fornost_round2"
+
+STONE = "98948c"
+STONE_DARK = "747068"
+STONE_LIGHT = "b4b0a6"
+MOSS = "586e46"
+WOOD = "6e4e34"
+WOOD_DARK = "483220"
+RED_SIGN = "a82220"
+GOLD = "d8ae42"
+CANOPY_RED = "9e2a28"
+CANOPY_GOLD = "cfa03a"
+IRON = "3a4046"
+SAND = "bfa97c"
+
+
+def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
+    paint = srgb_hex(colour)
+    p = [
+        np.array([x0, y0, z0]), np.array([x1, y0, z0]), np.array([x1, y1, z0]), np.array([x0, y1, z0]),
+        np.array([x0, y0, z1]), np.array([x1, y0, z1]), np.array([x1, y1, z1]), np.array([x0, y1, z1]),
+    ]
+    for face in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (3, 7, 6, 2), (0, 4, 7, 3), (1, 2, 6, 5)):
+        mesh.add_fan([p[i] for i in face], paint)
+
+
+def _cylinder(mesh: MeshBuilder, a: tuple[float, float, float], b: tuple[float, float, float], r0: float, r1: float, colour: str, sides: int = 10) -> None:
+    pa, pb = np.array(a, float), np.array(b, float)
+    axis = pb - pa
+    axis = axis / np.linalg.norm(axis)
+    u = np.cross(axis, [1.0, 0.0, 0.0] if abs(axis[0]) < 0.9 else [0.0, 1.0, 0.0])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    ring = [cos(i * 2.0 * pi / sides) * u + sin(i * 2.0 * pi / sides) * v for i in range(sides)]
+    paint = srgb_hex(colour)
+    for p, q in pairwise([*ring, ring[0]]):
+        mesh.add_fan([pa + r0 * p, pa + r0 * q, pb + r1 * q, pb + r1 * p], paint)
+    mesh.add_fan([pa + r0 * p for p in reversed(ring)], paint)
+    mesh.add_fan([pb + r1 * p for p in ring], paint)
+
+
+def jesters_stage() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.70, 0.0, -1.45, 1.70, 0.28, 1.45, WOOD_DARK)
+    _box(mesh, -1.66, 0.28, -1.41, 1.66, 0.34, 1.41, WOOD)
+    for px in (-1.52, 1.52):
+        _cylinder(mesh, (px, 0.32, 1.26), (px, 3.16, 1.26), 0.085, 0.075, WOOD_DARK, 8)
+        _cylinder(mesh, (px, 0.32, -1.26), (px, 3.16, -1.26), 0.085, 0.075, WOOD_DARK, 8)
+    _cylinder(mesh, (-1.05, 0.34, 0.55), (-1.05, 0.72, 0.55), 0.24, 0.24, CANOPY_RED, 10)
+    _cylinder(mesh, (-1.05, 0.72, 0.55), (-1.05, 0.76, 0.55), 0.22, 0.22, SAND, 10)
+    return mesh
+
+
+def jesters_canopy() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -2.50, 0.0, -2.20, 2.50, 0.14, 2.20, WOOD_DARK)
+    stripes = (-2.1, -1.4, -0.7, 0.0, 0.7, 1.4, 2.1)
+    for idx, sx in enumerate(stripes):
+        col = CANOPY_RED if idx % 2 == 0 else CANOPY_GOLD
+        _box(mesh, sx - 0.34, 0.14, -2.14, sx + 0.34, 0.34, 2.14, col)
+    _box(mesh, -1.85, 0.34, -1.45, 1.85, 0.58, 1.45, CANOPY_RED)
+    _box(mesh, -1.15, 0.58, -0.75, 1.15, 0.80, 0.75, CANOPY_GOLD)
+    _cylinder(mesh, (0.0, 0.78, 0.0), (0.0, 1.02, 0.0), 0.06, 0.02, GOLD, 8)
+    return mesh
+
+
+def old_gateway_pier() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -0.64, 0.0, -0.64, 0.64, 0.32, 0.64, STONE_DARK)
+    _box(mesh, -0.54, 0.32, -0.54, 0.54, 2.95, 0.54, STONE)
+    _box(mesh, -0.60, 2.95, -0.60, 0.60, 3.60, 0.60, STONE_LIGHT)
+    _box(mesh, -0.58, 1.45, 0.50, 0.18, 1.92, 0.58, MOSS)
+    _box(mesh, 0.12, 2.15, -0.58, 0.56, 2.68, -0.50, MOSS)
+    return mesh
+
+
+def old_gateway_lintel() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -0.58, 0.0, -4.18, 0.58, 0.62, 4.18, STONE)
+    _box(mesh, -0.64, 0.62, -4.22, 0.64, 0.84, 4.22, STONE_DARK)
+    for cz, h in ((-3.50, 0.36), (-1.95, 0.28), (-0.45, 0.20), (1.35, 0.34), (3.10, 0.38)):
+        _box(mesh, -0.52, 0.84, cz - 0.52, 0.52, 0.84 + h, cz + 0.52, STONE_LIGHT)
+    return mesh
+
+
+def crown_inn_sign() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -0.26, 0.0, -0.26, 0.26, 0.26, 0.26, STONE_DARK)
+    _cylinder(mesh, (0.0, 0.24, 0.0), (0.0, 3.62, 0.0), 0.065, 0.055, IRON, 8)
+    _cylinder(mesh, (0.0, 3.36, 0.0), (1.68, 3.36, 0.0), 0.042, 0.036, IRON, 8)
+    _cylinder(mesh, (0.0, 2.68, 0.0), (0.76, 3.36, 0.0), 0.030, 0.030, IRON, 8)
+    for hx in (0.48, 1.44):
+        _cylinder(mesh, (hx, 2.94, 0.0), (hx, 3.36, 0.0), 0.022, 0.022, IRON, 6)
+    _box(mesh, 0.30, 1.98, -0.05, 1.62, 2.96, 0.05, IRON)
+    _box(mesh, 0.36, 2.04, -0.065, 1.56, 2.90, 0.065, RED_SIGN)
+    for sign in (-1.0, 1.0):
+        z0 = sign * 0.065
+        z1 = sign * 0.105
+        za, zb = (z0, z1) if z0 < z1 else (z1, z0)
+        _box(mesh, 0.64, 2.26, za, 1.28, 2.42, zb, GOLD)
+        for px in (0.72, 0.96, 1.20):
+            _box(mesh, px - 0.07, 2.42, za, px + 0.07, 2.68, zb, GOLD)
+    return mesh
+
+
+def fighting_pit() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.09, 0.0), 2.04, 2.04, SAND, 8)
+    pts = [(2.18 * cos(i * pi / 4.0), 2.18 * sin(i * pi / 4.0)) for i in range(8)]
+    for x, z in pts:
+        _cylinder(mesh, (x, 0.0, z), (x, 0.84, z), 0.08, 0.072, WOOD_DARK, 6)
+    for idx in range(8):
+        x0, z0 = pts[idx]
+        x1, z1 = pts[(idx + 1) % 8]
+        r_rail = 0.050 if idx % 2 == 0 else 0.042
+        dy = 0.0 if idx % 2 == 0 else 0.016
+        _cylinder(mesh, (x0, 0.68 + dy, z0), (x1, 0.68 + dy, z1), r_rail, r_rail, WOOD, 6)
+        _cylinder(mesh, (x0, 0.34 + dy, z0), (x1, 0.34 + dy, z1), r_rail, r_rail, WOOD_DARK, 6)
+    return mesh
+
+
+PARTS = {
+    "jesters-stage": jesters_stage,
+    "jesters-canopy": jesters_canopy,
+    "old-gateway-pier": old_gateway_pier,
+    "old-gateway-lintel": old_gateway_lintel,
+    "crown-inn-sign": crown_inn_sign,
+    "fighting-pit": fighting_pit,
+}
+
+
+def _write_uv_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
+    pos = np.asarray(builder.verts, dtype="<f4")
+    nor = np.asarray(builder.norms, dtype="<f4")
+    col = np.asarray(builder.cols, dtype="<f4")
+    idx = np.asarray(builder.indices, dtype="<u4")
+    uv = np.zeros((len(pos), 2), dtype="<f4")
+    low, high = pos.min(axis=0), pos.max(axis=0)
+    span = np.maximum(high - low, 1e-4)
+    abs_n = np.abs(nor)
+    top_mask = (abs_n[:, 1] >= abs_n[:, 0]) & (abs_n[:, 1] >= abs_n[:, 2])
+    x_mask = (~top_mask) & (abs_n[:, 0] >= abs_n[:, 2])
+    z_mask = (~top_mask) & (~x_mask)
+    uv[top_mask, 0] = (pos[top_mask, 0] - low[0]) / span[0]
+    uv[top_mask, 1] = (pos[top_mask, 2] - low[2]) / span[2]
+    uv[x_mask, 0] = (pos[x_mask, 2] - low[2]) / span[2]
+    uv[x_mask, 1] = (pos[x_mask, 1] - low[1]) / span[1]
+    uv[z_mask, 0] = (pos[z_mask, 0] - low[0]) / span[0]
+    uv[z_mask, 1] = (pos[z_mask, 1] - low[1]) / span[1]
+
+    chunks = [pos.tobytes(), nor.tobytes(), col.tobytes(), uv.tobytes(), idx.tobytes()]
+    offsets, total = [], 0
+    for chunk in chunks:
+        offsets.append(total)
+        total += len(chunk)
+    blob = b"".join(chunks)
+    if total % 4:
+        blob += b"\x00" * (4 - total % 4)
+
+    doc = {
+        "asset": {"version": "2.0", "generator": "indemma-fornost-round2", "extras": extras},
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"mesh": 0, "name": path.stem}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, "TEXCOORD_0": 3},
+                                    "indices": 4, "material": 0}]}],
+        "materials": [{"name": "Fornost round-2 landmarks",
+                       "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": 0.90}}],
+        "buffers": [{"byteLength": len(blob)}],
+        "bufferViews": [
+            {"buffer": 0, "byteOffset": offsets[0], "byteLength": len(chunks[0]), "target": 34962},
+            {"buffer": 0, "byteOffset": offsets[1], "byteLength": len(chunks[1]), "target": 34962},
+            {"buffer": 0, "byteOffset": offsets[2], "byteLength": len(chunks[2]), "target": 34962},
+            {"buffer": 0, "byteOffset": offsets[3], "byteLength": len(chunks[3]), "target": 34962},
+            {"buffer": 0, "byteOffset": offsets[4], "byteLength": len(chunks[4]), "target": 34963},
+        ],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3",
+             "min": low.tolist(), "max": high.tolist()},
+            {"bufferView": 1, "componentType": 5126, "count": len(nor), "type": "VEC3"},
+            {"bufferView": 2, "componentType": 5126, "count": len(col), "type": "VEC4"},
+            {"bufferView": 3, "componentType": 5126, "count": len(uv), "type": "VEC2"},
+            {"bufferView": 4, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
+        ],
+    }
+    raw_json = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    if len(raw_json) % 4:
+        raw_json += b" " * (4 - len(raw_json) % 4)
+    header = struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(raw_json) + 8 + len(blob))
+    body = struct.pack("<II", len(raw_json), 0x4E4F534A) + raw_json + struct.pack("<II", len(blob), 0x004E4942) + blob
+    path.write_bytes(header + body)
+    return {"tris": len(idx) // 3, "min": low.tolist(), "max": high.tolist()}
+
+
+def write_all(folder: Path = FOLDER) -> dict:
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for name, builder in PARTS.items():
+        out[name] = _write_uv_glb(folder / f"{name}.glb", builder(), {"part": name})
+    return out
+
+
+if __name__ == "__main__":
+    print(write_all())

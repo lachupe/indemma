@@ -16682,6 +16682,72 @@
 			"kit": "forlond-details-1226",
 			"item": 15,
 			"what": "braced A-frame display rack with three hanging canvas sails, coiled hemp rope, and leaning fishing poles for Fishermen's Supply Shop (1730)"
+		},
+		"fornost_jesters_stage": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/jesters-stage.glb",
+			"width": 3.4,
+			"depth": 2.9,
+			"height": 3.16,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 1,
+			"what": "low timber street-performer stage with canopy posts and drum for Jester's Corner (3874)"
+		},
+		"fornost_jesters_canopy": {
+			"stand_in": "tent",
+			"path": "res://assets/house_parts/fornost_round2/jesters-canopy.glb",
+			"width": 5.0,
+			"depth": 4.4,
+			"height": 1.02,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 2,
+			"what": "high overhead red-and-gold striped street canopy sheltering Jester's Corner (3874)"
+		},
+		"fornost_old_gateway_pier": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/fornost_round2/old-gateway-pier.glb",
+			"width": 1.28,
+			"depth": 1.28,
+			"height": 3.6,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 3,
+			"what": "crumbling moss-grown Arnorian dressed-stone gateway pier for At an Old Gateway (3877)"
+		},
+		"fornost_old_gateway_lintel": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/fornost_round2/old-gateway-lintel.glb",
+			"width": 1.28,
+			"depth": 8.44,
+			"height": 1.22,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 4,
+			"what": "high overhead crumbling stone gateway arch lintel spanning At an Old Gateway (3877)"
+		},
+		"fornost_crown_inn_sign": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/fornost_round2/crown-inn-sign.glb",
+			"width": 1.94,
+			"depth": 0.52,
+			"height": 3.62,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 5,
+			"what": "tall wrought-iron signpost with big red board and golden crown emblem on both faces for Market Square (119803)"
+		},
+		"fornost_fighting_pit": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/fighting-pit.glb",
+			"width": 4.4986,
+			"depth": 4.52,
+			"height": 0.84,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 6,
+			"what": "low octagonal timber-rail and packed-sand fighting pit for Cockfighting Grounds (3930)"
 		}
 	}
 }
