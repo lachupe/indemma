@@ -628,6 +628,27 @@ class FarLevels(unittest.TestCase):
                 fl.draw_rows(interrupted, feed, lambda line: None)
         self.assertEqual(kept, [b"x"] * 12)
 
+    def test_a_worker_dying_inside_compression_leaves_the_drawing_for_restart(self):
+        entered = multiprocessing.get_context("fork").Event()
+        compress = fl.TileFiles.compressed
+
+        def interrupted(files, raw):
+            if fl.piece_runner.in_worker():
+                entered.set()
+                os._exit(3)
+            return compress(files, raw)
+
+        said = []
+        with mock.patch.object(fl.TileFiles, "compressed", interrupted), self.assertRaisesRegex(RuntimeError, "stopped after 1"):
+            built(self.base_world.reads(), Drawer(most=1), store=self.store, say=said.append)
+        self.assertTrue(entered.is_set())
+        rest = Drawer()
+        blobs = built(self.base_world.reads(), rest, store=self.store, say=lambda line: None)
+        self.assertEqual(rest.calls, [self.base_keys[1:]])
+        self.assertEqual(blobs, self.base_blobs)
+        self.assertTrue(any("0 tiles compressed by the workers" in line for line in said))
+        self.assertTrue(any("recovered and kept by the parent: 1 in" in line for line in said))
+
     def test_a_stopped_drawing_leaves_no_worker(self):
         def stops(feed):
             feed.give()

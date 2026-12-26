@@ -47,7 +47,7 @@ class Drawer:
         self.calls.append([row.key for row in feed.rows])
         for at, row in enumerate(feed.rows[:self.most]):
             given_to(feed, row)
-            given = zlib.decompress(fl.consumed(feed.cover(row)))
+            given = zlib.decompress(fl.scratch_bytes(feed.cover(row)))
             fl.publish(feed.drawn(row), self.picture(row, given))
             if at % fl.AHEAD == fl.AHEAD - 1 and self.drew == feed.driver:
                 feed.take()

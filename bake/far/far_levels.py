@@ -260,12 +260,9 @@ def publish(path, data):
     os.replace(path + ".part", path)
 
 
-def consumed(path):
+def scratch_bytes(path):
     with open(path, "r+b") as handle:
-        data = handle.read()
-        handle.seek(0)
-        handle.truncate()
-    return data
+        return handle.read()
 
 
 def timed(call):
@@ -279,7 +276,8 @@ class Feed:
         self.folder, self.rows, self.driver, self.files = folder, rows, driver, dict(files or {})
         self.left = list(rows)
         self.at = {row.name: n for n, row in enumerate(rows)}
-        self.spent = {"given": 0.0, "made": 0.0}
+        self.spent = {"given": 0.0, "made": 0.0, "recovery": 0.0}
+        self.recovered = self.prepared = 0
         self.spoiled = []
         self.tasks = None
         self.giving, self.making, self.given = {}, {}, set()
@@ -304,6 +302,8 @@ class Feed:
     def answered(self, what, asked, name):
         value, seconds = self.tasks.value(asked.pop(name))
         self.spent[what] += seconds
+        if what == "given":
+            self.prepared += 1
         return value
 
     def give(self):
@@ -319,7 +319,7 @@ class Feed:
             self.given.add(row.name)
 
     def reduced(self, row):
-        raw = consumed(self.drawn(row))
+        raw = scratch_bytes(self.drawn(row))
         return row.made(raw) if len(raw) == row.size else None
 
     def take(self):
@@ -358,9 +358,13 @@ class Feed:
         self.close()
         self.making.clear()
         self.giving.clear()
+        before = len(self.left)
+        started = time.monotonic()
         for row in list(self.left):
             if os.path.exists(self.drawn(row)) and os.path.getsize(self.drawn(row)) == row.size:
                 self.kept(row, self.reduced(row))
+        self.recovered = before - len(self.left)
+        self.spent["recovery"] = time.monotonic() - started
 
     def close(self):
         if self.tasks is not None:
@@ -695,9 +699,8 @@ def draw_step(reads, keys, draw, folder, store=None, say=print, plan_only=False,
 
 
 def draw_rows(draw, feed, say):
-    started = time.monotonic()
     try:
-        drew, failure = draw(feed)
+        (drew, failure), elapsed = timed(lambda: draw(feed))
         if drew == feed.driver:
             died = feed.finish()
             failure = failure or died
@@ -705,9 +708,11 @@ def draw_rows(draw, feed, say):
         feed.close()
     count = len(feed.rows)
     done = count - len(feed.left)
-    say("  far levels: Godot and the card drew %d of %d tiles in %.1f s on %s" % (done, count, time.monotonic() - started, drew or "no driver"))
-    say("  far levels: %d near inputs worked out by the workers in %.1f s of theirs" % (len(feed.given), feed.spent["given"]))
-    say("  far levels: %d tiles compressed by the workers in %.1f s of theirs" % (done, feed.spent["made"]))
+    say("  far levels: Godot and the card drew %d of %d tiles in %.1f s on %s" % (done, count, elapsed, drew or "no driver"))
+    say("  far levels: %d near inputs worked out by the workers in %.1f s of theirs" % (feed.prepared, feed.spent["given"]))
+    say("  far levels: %d tiles compressed by the workers in %.1f s of theirs" % (done - feed.recovered, feed.spent["made"]))
+    if feed.recovered:
+        say("  far levels: drawn tiles recovered and kept by the parent: %d in %.1f s" % (feed.recovered, feed.spent["recovery"]))
     if drew != feed.driver:
         failure = "it drew on %s, the run was planned on %s, so none of its tiles is kept" % (drew or "no driver", feed.driver)
     if failure or feed.left:
