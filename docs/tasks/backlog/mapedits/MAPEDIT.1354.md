@@ -149,3 +149,7 @@ With mapedit/1536-deck-1226 the platform is a ragged deck with a branch rail and
 ## Status 2026-12-26
 
 NOT fixed yet, partly improved on mapedit/1536-deck-1226 @ 2b746d9736 (MAPEDIT.1536, waits for the bake): the room is a railed deck with one whole tree through its boards and stands clear of the ground, seen in a capture of that branch. Still wrong in the same picture: the deck's back edge cuts into the old hollow trunk north of it, and the ground under the deck (garden 109990) shows as a dark square. Look again after the bake.
+
+## Picture 2026-12-27
+
+Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>/ticket-shots/mapedits-1227/: branch.png: NOT fixed: the garden 109990 under the platform is a flat dark rectangle one room large; cause being looked for (<storage>/topics/mapedits-1226/dark-square-1354.md). The deck itself is whole and the tree stands through it; its back edge still meets the hollow trunk (109988).
