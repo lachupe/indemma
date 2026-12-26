@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## What is seen
+
+Split from FIX.1894 (two-frame model ways without a listed leaf, data/model_doors.json). Static door, same shut and open: 10 buildings. Painted or half-open door that looks open when shut: 7642 1358 112849 11446 1191 17903. Pictures shut/open: storage/topics/bugfixing-1224b/t1894/. The final room and model list comes from FIX.1894's worker in storage/topics/bugfixing-1224b/1782-findings.md; 118836 is being rechecked. Model work, not a client fix; look for an existing model with a real leaf first.
