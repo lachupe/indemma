@@ -16,8 +16,8 @@ WELL_BELOW = fields.LINTEL_IN
 
 class Cut(NamedTuple):
     """One mouth with a brow: its room and the room across (-1: none on the storey) by their place among the storey's, the way's step out of
-    the room, its crossing, how far into the room the mouth lies, its two ends along the side, its frame's crown (fields.crowns()) or None, and
-    how far over the rooms' blended ceilings the roof stands at the crossing with no brow."""
+    the room, its crossing, how far into the room the mouth lies, its two ends along the side, its frame's crown (fields.crowns()) or None,
+    and how far over the rooms' blended ceilings the roof stands at the crossing with no brow."""
     room: int
     other: int
     step: tuple
@@ -49,7 +49,8 @@ class Laid(NamedTuple):
 def cuts(f, tall, crossing):
     """[Cut] of the storey, `tall` its rooms' heights, `crossing` (the height a way has at its crossing with no brow, Cut.lift): each open
     level way's mouth whose passage is more than WELL_BELOW lower than the room and which stands on the field's plan with its crossing. A
-    framed one's mouth is its band's face, a bare one's where the room's own hollow begins; a hidden way is closed rock and has none, nor has a mouth no rock closes on both sides."""
+    framed one's mouth is its band's face, a bare one's where the room's own hollow begins; a hidden way is closed rock and has none, nor
+    has a mouth no rock closes on both sides."""
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]

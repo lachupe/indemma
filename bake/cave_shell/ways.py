@@ -504,9 +504,9 @@ RIMMED = {"down": ("floor", "walls"), "up": ("ceiling", "dark", "walls", "walls_
 
 
 def lined(parts, cut, whole, rects, direction):
-    """`parts` (`cut` from `whole` over the openings `rects`, cut_shafts(), and other ways' linings with it) with each opening's lining (lining()) on the edge its cut opened
-    (rim_loops() in RIMMED[direction]): a way down's added to the walls, a way up's to walls_high, as the wall above the rock's top; their far
-    ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES)."""
+    """`parts` (`cut` from `whole` over the openings `rects`, cut_shafts(), and other ways' linings with it) with each opening's lining
+    (lining()) on the edge its cut opened (rim_loops() in RIMMED[direction]): a way down's added to the walls, a way up's to walls_high, as
+    the wall above the rock's top; their far ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES)."""
     from bake.cave_shell import mesh, packing
     out = dict(parts)
     for i, loops in sorted(rim_loops(whole, cut, RIMMED[direction], rects).items()):

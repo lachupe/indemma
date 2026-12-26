@@ -1,11 +1,12 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh  # noqa: E402
+from bake.cave_shell import brows, mesh  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
@@ -39,8 +40,8 @@ def wall_from(parts, x, line, height, reach=6.0):
 
 class Brows(unittest.TestCase):
     def test_the_rooms_wall_goes_on_over_a_lower_passage(self):
-        for said, f, parts, x, line in openings():
-            start = float(np.subtract(*mesh.unparted(f, np.array([x]), np.array([line]))[::-1])[0])
+        for said, _f, parts, x, line in openings():
+            start = overhead(parts, x, line)
             self.assertLess(start, HIGH - 2.0, said)
             for off in (-0.6, 0.0, 0.6):
                 for height in start + (HIGH - start) * np.array([0.4, 0.6, 0.8]):
@@ -56,6 +57,32 @@ class Brows(unittest.TestCase):
         for said, f, parts, _x, _line in openings():
             loose, folded = mesh.loose_edges(f, parts)
             self.assertEqual((len(loose), len(folded)), (0, 0), said)
+
+    def test_a_passage_is_as_high_as_with_no_brow_over_it(self):
+        for said, f, parts, x, line in openings():
+            with mock.patch.object(brows, "cuts", lambda *_: []):
+                plain = mesh.build(StoreyField(f.place, 0))
+            lowest = [min(overhead(each, x, line + d) for d in np.arange(-3.0, 3.1, 0.5)) for each in (parts, plain)]
+            self.assertGreater(lowest[0], lowest[1] - 0.1, said)
+
+    def test_the_floor_under_a_brow_lies_where_it_lies_without_one(self):
+        for said, f, parts, _x, _line in openings():
+            with mock.patch.object(brows, "cuts", lambda *_: []):
+                plain = mesh.build(StoreyField(f.place, 0))
+            self.assertTrue(np.array_equal(np.unique(parts["floor"][0], axis=0), np.unique(plain["floor"][0], axis=0)), said)
+
+    def test_a_window_past_a_passage_is_built(self):
+        for x, y in SPOTS:
+            p = place([room(1, x, y, ceiling=HIGH), room(2, x, y + 1, ceiling=LOW)], [("1", "2")])
+            high = p.rooms["1"]
+            line = high.centre[1] + high.half[1]
+            for end in np.arange(-9.0, 3.1, 0.5):
+                box = (high.centre[0] - 8.0, line - 18.0, high.centre[0] + 8.0, line + end)
+                f = StoreyField(p, 0, window=box)
+                loose, folded = mesh.loose_edges(f, mesh.build(f))
+                xs, ys = f.grid()
+                inside = [(px, py) for px, py in loose[:, [0, 2]] * (1.0, -1.0) if xs[1] < px < xs[-2] and ys[1] < py < ys[-2]] if len(loose) else []
+                self.assertEqual((inside, len(folded)), ([], 0), "%s: window's end %s" % ((x, y), end))
 
 
 if __name__ == "__main__":
