@@ -88,3 +88,7 @@ Next action: after land/housekit-next-1225 is on main, merge main, picture 11009
 ## Note 2026-12-25
 
 Farm roofs compared from outside in daylight (#hour 13) on main @ 2c724ad95f vs feat/thatch-roofs-767-1224 @ 1ea7f90b8e from yards 11008 (farm 11009) and 2390 (farm 2389): visually identical (mean pixel diff 0.16-0.37/255 across the whole frame, no courses on home_thatch). Gate PASSED in 58 s (4/4 Godot smokes, 18/18 Python modules, 0 cached).
+
+## Graphics combined integration, 2026-12-26
+
+The approved straw and comb rows from 1ea7f90b8e and house detail both touched the same material fields. Combined on feat/house-detail-tiers-1225 @ 176d56adf0 with the 0.8 course height and the High eave moss. Fresh independent checks batchcheck and batchfinal both LAND, naming house_roof_detail_smoke and graphics_settings_smoke. Await the combined gate.
