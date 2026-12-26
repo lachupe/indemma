@@ -5,17 +5,12 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "fixer-935"
+owner: "unassigned"
 landed: "41cb230cd3 2026-12-19"
 requests: []
 dropped_requests: ["FIX.922"]
 review: {"reviewer": "reviewer-935-416d7d00", "model": "Gemini", "day": "2026-12-25", "sha": "07d892bd87", "verdict": "land", "check": ["model_door_passage_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.935.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["fixer-935"]
-stage: "handed-over"
-branch: "fix/935-space-across-way-1225@07d892bd87"
-worktree: "mume3d-bf-935"
-stage_note: "ready for coordinator; runtime/tool code only"
-assignment: {"session": "fixer-935", "name": "fixer-935", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/935-space-across-way-1225@07d892bd87", "started": "2026-12-25T23:00:00Z"}
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
