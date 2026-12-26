@@ -265,7 +265,7 @@ func picture(room: String, direction: String, edge: String, standing: String, wh
 			draw.remask([tile])
 			for node: Node in (draw.built[tile] as Node).find_children("*", "MultiMeshInstance3D", true, false):
 				var batch := node as MultiMeshInstance3D
-				if batch.is_visible_in_tree():
+				if shown_under(batch, draw.built[tile]):
 					seen.append(["tile", str(batch.name) if not str(batch.name).begins_with("@") else "", batch.multimesh.instance_count, hash(batch.multimesh.buffer)])
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction and way.visible:
@@ -282,6 +282,13 @@ func picture(room: String, direction: String, edge: String, standing: String, wh
 	view.free()
 	seen.sort()
 	return seen
+
+func shown_under(node: Node, top: Node) -> bool:
+	while node != top:
+		if not (node as Node3D).visible:
+			return false
+		node = node.get_parent()
+	return true
 
 func behind(cases: Array, standing: String = "") -> Array:
 	if draw == null:
