@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Every replay interval attributed once, signed graphics versus tiles finish difference reported, replay shorter with no room, first-frame, peak-memory or coverage regression."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke and deterministic simulated frame, contention and timeout traces"
+deep_check: "Match initial caches, room and tile settings on repeated Mobile starts. Report exclusive stage times and time to usable ring zero."
 ---
 
 # PERF.230 — Account for and shorten cached shader replay without delaying nearby rooms
