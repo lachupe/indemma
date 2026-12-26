@@ -55,3 +55,7 @@ Implemented: nothing yet
 Validation: none
 Next action: after BAKE.103 has landed
 Blockers / unverified: that swing and name are not read is by reading only
+
+## Note 2026-12-27
+
+Performance, 2026-12-27, checked by Bake in step6w.log and step8s.log of 20261226-151032-world: 6w and 8s laid the whole map out (59.7 and 43.0 s of CPU) to decide 5 of 30,057 rooms; the way ends are per room (BAKE.183), the layout before them is not. First prove which land and exit fields the layout reads, then skip it when none changed. Gains only on small edits: the other recent runs decided every room for changed code.
