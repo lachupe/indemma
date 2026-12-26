@@ -56,7 +56,8 @@
 		"../house_parts/lorien/guard-wall-slit": 1.0,
 		"../house_parts/tharbad/street-wall-window": 1.0,
 		"../house_parts/bree/wall-window": 1.0,
-		"../house_parts/fornost/wall-window": 1.0},
+		"../house_parts/fornost/wall-window": 1.0,
+		"../house_parts/bree/board-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,
@@ -111,6 +112,28 @@
 			"even": true,
 			"leaf": "base",
 			"files": {"wall": "../house_parts/bree/wall", "wall_half": "../house_parts/bree/wall-half", "wall_detail": "../house_parts/bree/wall", "corner": "../house_parts/bree/corner", "gate": "../house_parts/bree/gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"bree_board": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall-window", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/board-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"bree_board_blind": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/board-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
