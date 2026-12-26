@@ -10,6 +10,7 @@ import time
 import zlib
 from collections.abc import Callable
 from concurrent.futures import FIRST_COMPLETED, wait
+from concurrent.futures.process import BrokenProcessPool
 from contextlib import closing, nullcontext
 from dataclasses import dataclass
 
@@ -338,12 +339,28 @@ class Feed:
         os.remove(self.cover(row))
 
     def finish(self):
-        self.take()
-        while self.making:
-            wait(self.making.values(), return_when=FIRST_COMPLETED)
+        try:
             self.take()
-        for name in [name for name, future in self.giving.items() if future.done()]:
-            self.answered("given", self.giving, name)
+            while self.making:
+                wait(self.making.values(), return_when=FIRST_COMPLETED)
+                self.take()
+            for name in [name for name, future in self.giving.items() if future.done()]:
+                self.answered("given", self.giving, name)
+        except BrokenProcessPool:
+            self.finish_alone()
+            return "a worker died"
+        return ""
+
+    def finish_alone(self):
+        made = [name for name, future in self.making.items() if future.done() and future.exception() is None]
+        for name in made:
+            self.kept(self.rows[self.at[name]], self.answered("made", self.making, name))
+        self.close()
+        self.making.clear()
+        self.giving.clear()
+        for row in list(self.left):
+            if os.path.exists(self.drawn(row)) and os.path.getsize(self.drawn(row)) == row.size:
+                self.kept(row, self.reduced(row))
 
     def close(self):
         if self.tasks is not None:
@@ -682,7 +699,8 @@ def draw_rows(draw, feed, say):
     try:
         drew, failure = draw(feed)
         if drew == feed.driver:
-            feed.finish()
+            died = feed.finish()
+            failure = failure or died
     finally:
         feed.close()
     count = len(feed.rows)

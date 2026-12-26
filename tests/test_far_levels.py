@@ -611,6 +611,23 @@ class FarLevels(unittest.TestCase):
         with self.assertRaises(BrokenProcessPool):
             self.drawn_with(lambda n: os._exit(3), draws)
 
+    def test_workers_that_die_with_an_interrupted_drawing_lose_no_drawn_tile(self):
+        kept = []
+
+        def interrupted(feed):
+            for row in feed.rows[:12]:
+                given_to(feed, row)
+                fl.publish(feed.drawn(row), b"x")
+            for worker in multiprocessing.active_children():
+                worker.kill()
+                worker.join()
+            return feed.driver, "interrupted"
+        with tempfile.TemporaryDirectory() as folder, workers(3):
+            feed = fl.Feed(folder, [fl.Row(n, "row_%d" % n, {}, 1, lambda: b"given", lambda raw: raw, kept.append) for n in range(40)], "test driver")
+            with self.assertRaisesRegex(RuntimeError, r"interrupted.* a rerun draws the 28 left"):
+                fl.draw_rows(interrupted, feed, lambda line: None)
+        self.assertEqual(kept, [b"x"] * 12)
+
     def test_a_stopped_drawing_leaves_no_worker(self):
         def stops(feed):
             feed.give()
