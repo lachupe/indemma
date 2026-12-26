@@ -38,8 +38,10 @@ func run() -> void:
 		var found := pictures(batch, false)
 		for i: int in batch.size():
 			if before[i].size() == 1:
+				print("PROBE unseen %s %s %s" % [batch[i][0], batch[i][1], batch[i][2]])
 				unseen += 1
 			if after[i] != before[i]:
+				print("PROBE %s %s gone %s new %s" % [batch[i][0], batch[i][2], str(before[i].filter(func(x: Variant) -> bool: return not x in after[i])), str(after[i].filter(func(x: Variant) -> bool: return not x in before[i]))])
 				changed.append("%s %s" % [batch[i][0], batch[i][1]])
 			if elsewhere[i] == before[i]:
 				still_closed += 1
