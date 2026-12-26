@@ -36,6 +36,16 @@ MEETS = 0.05
 UNTOUCHED = ("space:bree", "space:moria")
 
 
+SIDE_OUT = {"north": (1, 1.0), "south": (1, -1.0), "east": (0, 1.0), "west": (0, -1.0)}
+
+
+def against_side(room_at, room_cells, side, at, cells):
+    axis, out = SIDE_OUT[side]
+    along = 1 - axis
+    reach = [(room_cells[k] + cells[k]) / 2.0 for k in (0, 1)]
+    return abs(out * (at[axis] - room_at[axis]) - reach[axis]) <= 0.01 and abs(at[along] - room_at[along]) < reach[along]
+
+
 def statement(**more):
     return dict({"storey": 0, "area": [-0.5, -0.5, 3.5, 6.5], "lines": [{"x": 0.0, "points": [[0.5, 0.0], [5.5, 10.0]]}],
                  "rooms": ["lane", "top"], "ramps": {"arch": [[0.5, 4.6], [3.5, 9.2]]}, "over": ["loft"], "evidence": "a made-up slope"}, **more)
@@ -304,7 +314,18 @@ class Shipped(unittest.TestCase):
                 front = self.layer["rooms"].get(way.rsplit(" ", 1)[0], {}).get("local", {})
                 if front.get("space") in hillside_spaces:
                     self.assertEqual(said.get("look"), "door", "%s in %s dropped look=door" % (key, front.get("space")))
-                    self.assertNotIn("at", said, "%s in %s states an off-side portal spot" % (key, front.get("space")))
+                    side = way.rsplit(" ", 1)[1]
+                    if "at" in said and side in SIDE_OUT:
+                        cells = self.layer["rooms"][way.rsplit(" ", 1)[0]].get("size", {}).get("cells", [1.0, 1.0])
+                        self.assertTrue(against_side(front["at"], cells, side, said["at"], said.get("size", [1.0, 1.0])),
+                                        "%s in %s states a portal spot off the %s side of its front room" % (key, front.get("space"), side))
+
+    def test_a_stated_spot_off_its_rooms_side_is_told_from_one_against_it(self):
+        room, cells = [0.0, 0.0, 0.0], [2.0, 1.0]
+        for side, at in (("south", [0.5, -1.0]), ("north", [0.0, 1.0]), ("east", [1.5, 0.0]), ("west", [-1.5, 0.0])):
+            self.assertTrue(against_side(room, cells, side, at, [1.0, 1.0]), side)
+        for side, at in (("north", [0.0, 0.0]), ("north", [1.0, -1.0]), ("south", [3.0, -1.0]), ("east", [2.5, 0.0])):
+            self.assertFalse(against_side(room, cells, side, at, [1.0, 1.0]), (side, at))
 
 
 if __name__ == "__main__":
