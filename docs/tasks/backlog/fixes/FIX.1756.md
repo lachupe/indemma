@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "face_opening_smoke"}
+topic_plan: "self"
+fast_check: "face_opening_smoke"
+deep_check: "face_opening_smoke"
 ---
 
 # FIX.1756 — A doorway underground opens onto nothing: 116587 north and 38534 south show a black gap
