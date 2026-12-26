@@ -81,6 +81,35 @@ class HarlondCivicTest(unittest.TestCase):
                     self.assertGreaterEqual(float(bmin[2]), -half_y + 0.05, (rk, item, bmin, bmax))
                     self.assertLessEqual(float(bmax[2]), half_y - 0.05, (rk, item, bmin, bmax))
                 boxes.extend(item_boxes)
+                piece = item["pieces"][0]
+                if piece in ("harlond_marble_bar", "harlond_rope_coils", "harlond_deeds_map_board"):
+                    import math
+
+                    glb_name = piece.removeprefix("harlond_").replace("_", "-") + ".glb"
+                    verts = part_mesh.read(harlond_civic.FOLDER / glb_name)[0]["vertices"]
+                    yaw = math.radians(180.0 - float(item["facing"]))
+                    c, s = math.cos(yaw), math.sin(yaw)
+                    wx = c * verts[:, 0] + s * verts[:, 2]
+                    wz = -s * verts[:, 0] + c * verts[:, 2]
+                    ax, ay = item["at"]
+                    if piece == "harlond_marble_bar":
+                        rail_z = float(wz[(verts[:, 1] > 0.16) & (verts[:, 1] < 0.28)].mean())
+                        self.assertGreater(rail_z, 0.0, item)
+                    elif piece == "harlond_rope_coils":
+                        rack_mask = verts[:, 1] > 0.9
+                        if ax < -5.0:
+                            self.assertLess(float(wx[rack_mask].mean()), -0.2, item)
+                        elif ay < -5.0:
+                            self.assertGreater(float(wz[rack_mask].mean()), 0.2, item)
+                    elif piece == "harlond_deeds_map_board":
+                        back_x = float(s * verts[:, 2].max())
+                        back_z = float(c * verts[:, 2].max())
+                        if ax > 5.0:
+                            self.assertGreater(back_x, 0.05, item)
+                        elif ay > 5.0:
+                            self.assertLess(back_z, -0.05, item)
+                        elif ay < -5.0:
+                            self.assertGreater(back_z, 0.05, item)
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), (rk, boxes))
             for ex in exits:
                 limit = half_x if ex in ("east", "west") else half_y
