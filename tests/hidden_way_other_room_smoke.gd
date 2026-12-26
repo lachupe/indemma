@@ -103,6 +103,9 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 		var named := SideKitDraw.EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			draw.upload(tile)
+			var node: Node3D = draw.built.get(tile)
+			if node == null:
+				continue
 			draw.remask([tile])
 			for holder: Node in node.get_children():
 				if not str(holder.name).begins_with(named) or not (holder as Node3D).visible:
