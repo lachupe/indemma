@@ -736,7 +736,7 @@ func side_rock_obstacles() -> void:
 	var header: Dictionary = {
 		"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": meshes, "roles": ["core"],
 		"edges": ["0:east|"], "frames": [""], "tile": SidePieces.TILE,
-		"side_index": {"flags": [SidePieces.CLOSED], "role_flags": [0], "tile_edges": [[0]], "walls": [-1], "layouts": [], "shapes": []},
+		"side_index": {"flags": [SidePieces.CLOSED], "shell": [0], "role_flags": [0], "tile_edges": [[0]], "walls": [-1], "layouts": [], "shapes": []},
 		"count": 6, "tiles": [[0, 0, 0, 6]],
 	}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
