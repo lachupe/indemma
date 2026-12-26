@@ -5,8 +5,8 @@ const MapSource = preload("res://tests/map_source.gd")
 const OFF: float = 0.5
 const BEFORE_THE_HOUSE: Array[String] = ["16946:east", "116167:south", "98918:north", "10341:west", "117421:east", "117664:east", "17760:north",
 	"2356:north", "2427:east", "2432:north", "2432:west", "2433:south", "2463:east", "2476:south", "2479:east", "2482:east"]
-const SIZED: Array[String] = ["101335:north", "101335:south", "101329:north", "8030:east", "105212:north", "110813:south",
-	"97326:west", "111185:north", "117674:south"]
+const SIZED: Array[String] = ["110813:south", "117674:south", "8490:north", "98914:south"]
+const UNITS: String = "res://tests/fixtures/parity/house_units.json"
 
 var failed: bool = false
 var app: MapExplorer
@@ -28,6 +28,7 @@ func run() -> void:
 		await process_frame
 	stands_before("2224", "south")
 	stands_before("104542", "west")
+	units_rows()
 	for face: String in SIZED:
 		drawn_where_it_stands(face.get_slice(":", 0), face.get_slice(":", 1))
 	every_face()
@@ -65,6 +66,19 @@ func drawn_where_it_stands(id: String, direction: String) -> void:
 	var reach: float = SpaceRead.front_reach(app.catalogue.layout, id, side)
 	check(absf(reach - near) <= OFF, "%s:%s: the house stands %.2f out in the room's own units, not %.2f" % [id, direction, near, reach])
 	check(past_front(id, side) <= OFF, "%s:%s: the walk out goes %.2f past the house's front" % [id, direction, past_front(id, side)])
+
+func units_rows() -> void:
+	var rows: Array = (JSON.parse_string(FileAccess.get_file_as_string(UNITS)) as Dictionary)["rows"]
+	check(not rows.is_empty(), "the house units' parity rows are read")
+	for row: Dictionary in rows:
+		var scale: float = row["scale"]
+		var into := Transform3D(Basis.from_scale(Vector3.ONE * scale), Vector3(row["move"][0], 0.0, row["move"][1]))
+		var found: Dictionary = SpaceRead.in_room_units(into, pair(row["centre"]), pair(row["own"]), pair(row["at"]), pair(row["size"]))
+		check((found["at"] as Vector2).distance_to(pair(row["want_at"])) < 0.001 and (found["size"] as Vector2).distance_to(pair(row["want_size"])) < 0.001,
+			"%s: %s %s, not %s %s" % [row["name"], found["at"], found["size"], row["want_at"], row["want_size"]])
+
+func pair(told: Array) -> Vector2:
+	return Vector2(told[0], told[1])
 
 func stands_before(id: String, direction: String) -> void:
 	var side: int = Grid.SIDES.find(direction)
