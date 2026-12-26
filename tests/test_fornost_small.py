@@ -28,6 +28,17 @@ def geometry(path: Path) -> tuple[dict, np.ndarray, np.ndarray, np.ndarray]:
 
 
 class FornostSmallTests(unittest.TestCase):
+    def test_planned_designs_require_the_same_plots_and_anchors(self):
+        rooms = {"10": [], "11": [], "12": []}
+        old = [{"rooms": ["10", "11"], "design": "old"}, {"rooms": ["99"], "design": "other"}]
+        new = [{"rooms": ["10", "11"], "design": "measured"}]
+        self.assertEqual(f.with_planned_designs(old, new, rooms), new)
+        self.assertEqual(old[0]["design"], "old")
+        for changed in ([], new + new, [{"rooms": ["11", "10"], "design": "moved"}],
+                        [{"rooms": ["10", "12"], "design": "different"}]):
+            with self.assertRaises(ValueError):
+                f.with_planned_designs(old, changed, rooms)
+
     def test_assets_match_sources_and_fit_the_bed(self):
         self.assertEqual(0, f.main(["--check"]))
         parts = json.loads(f.PIECES.read_text())["pieces"]

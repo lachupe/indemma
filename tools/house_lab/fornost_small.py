@@ -82,7 +82,20 @@ def room_side(row: list, side: str) -> tuple[float, float]:
     return x + dx * row[2] / 2, y + dy * row[3] / 2
 
 
-def load_town(world: Path) -> dict:
+def with_planned_designs(rows: list[dict], planned: list[dict], rooms: dict) -> list[dict]:
+    """Only substitute a design for the same ordered set of rooms, including the anchor."""
+    def town_plots(items):
+        return [r for r in items if r["rooms"][0] in rooms]
+
+    current = town_plots(rows)
+    future = town_plots(planned)
+    designs = {tuple(r["rooms"]): r["design"] for r in future}
+    if len(designs) != len(future) or len(current) != len(future) or set(designs) != {tuple(r["rooms"]) for r in current}:
+        raise ValueError("Fornost plots changed room membership or anchor. A new world is needed.")
+    return [dict(row, design=designs[tuple(row["rooms"])]) for row in current]
+
+
+def load_town(world: Path, *, planned: bool = False) -> dict:
     edges = load(world / "edges.json.gz")
     rooms = edges["frames"][SPACE]["rooms"]
     courses = ring_course.read(str(LAYOUT_FILE.parent))[SPACE]
@@ -92,7 +105,13 @@ def load_town(world: Path) -> dict:
             raise ValueError(f"Crown {anchor} reaches outside {SPACE}")
         plans.append((anchor, crown["rooms"], crown))
     designs = []
-    for row in edges["plots"]:
+    rows = edges["plots"]
+    if planned:
+        from tools.house_lab import laid_town, plot_houses
+        if world.resolve() != laid_town.WORLD.resolve():
+            raise ValueError("Plan from the current checkout's world only")
+        rows = with_planned_designs(rows, plot_houses.planned()[0], rooms)
+    for row in rows:
         if row["rooms"][0] not in rooms:
             continue
         design = row["design"]
@@ -401,9 +420,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--world", type=Path)
     parser.add_argument("--out", type=Path, default=ASSETS)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--planned", action="store_true", help="use measured plot designs before the next bake")
     args = parser.parse_args(argv)
     suffixes = ("", "_LOD1", "_LOD2")
-    town = load_town(args.world or ROOT / "data/world") if args.world or not args.check else None
+    town = load_town(args.world or ROOT / "data/world", planned=args.planned) if args.world or args.planned or not args.check else None
     if args.check:
         for suffix, limit in zip(suffixes, LIMITS, strict=True):
             asset = document(args.out / f"fornost{suffix}.glb")
