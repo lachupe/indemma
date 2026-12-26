@@ -127,7 +127,7 @@ class Scratch(unittest.TestCase):
         profile = self.tmp / "bin"
         self.engine_log = self.tmp / "engine.log"
         self.env = status_store.scratch_env({k: v for k, v in os.environ.items()
-                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_", "TEST_RECORD"))}, self.tmp)
+                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_", "TEST_RECORD", "WORKTREE_READY_SKIP"))}, self.tmp)
         self.env.update(
             PATH=f"{profile}:{self.env['PATH']}", GODOT_BIN=str(engine), ENGINE_LOG=str(self.engine_log),
             MUME_MAP=str(self.tmp / "map.xml"), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), INDEMMA_TEST_DATA=str(self.tmp / "user"), TMPDIR=str(self.tmp),
