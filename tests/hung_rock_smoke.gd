@@ -81,8 +81,8 @@ func check_room(view: MapRoomView, catalogue: MapCatalogue, id: String, found: D
 			var needs: Array[float] = []
 			for way: Vector3 in ways:
 				var back: float = -INF
-				for u: float in [0.1, 0.5, 0.9]:
-					for v: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
+				for u: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
+					for v: float in [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]:
 						var at: Vector3 = holder.transform * Vector3(local.position.x + local.size.x * u, local.position.y + local.size.y * v, local.position.z)
 						back = maxf(back, proud(rock, at, way))
 				needs.append(back)

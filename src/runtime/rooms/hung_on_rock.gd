@@ -6,6 +6,7 @@ const COVERED: float = -0.08
 const FLOATING: float = 0.08
 const SUNK: float = 0.02
 const PLATE_OFF: float = 0.02
+const STEPS: int = 3
 const ACROSS: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
 const UP: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
 
@@ -37,14 +38,21 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 	var moved := Vector3.ZERO
 	for part: Array[Node] in _parts(holder, hung):
 		for way: Vector3 in ways:
-			var by: Vector3 = way * _shift(job, holder, part, way)
+			var extent: AABB = holder.get_meta("extent", AABB())
+			var by := Vector3.ZERO
+			for step: int in range(STEPS):
+				var next: Vector3 = way * _shift(job, holder, part, way)
+				if next.is_zero_approx():
+					break
+				_move(holder, part, next)
+				by += next
 			if by.is_zero_approx():
 				break
-			_move(holder, part, by)
 			if reached or not PropSlots.reaches_way(catalogue, room, holder):
 				moved = by if by.length() > moved.length() else moved
 				break
 			_move(holder, part, -by)
+			holder.set_meta("extent", extent)
 	holder.set_meta(SHIFT, moved)
 	_mounts(job, holder, out)
 
