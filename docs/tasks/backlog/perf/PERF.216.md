@@ -1,7 +1,7 @@
 ---
 id: "PERF.216"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "perf"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "proof216/size_drawn.py"
 deep_check: "one drawing run on the rented machine"
 landed: "ba8245b462e0 2026-12-26"
 implementers: ["fbdd83b1-4529-51e6-b165-46e239402316"]
-review: {"reviewer": "independent reviewer aa11abc9b993b8f6e (read only)", "day": "2026-12-25", "sha": "263fdf463c", "verdict": "land", "check": ["land_place_smoke", "shader_compile_smoke", "test_land_place.py"], "measured": "82,241 instructions before; 5,905 (Mobile), 5,720 (lit, Mobile), 5,662 (Compatibility) on main ca7a9daceb, tools/land_shader_size.py --gate, limit 6,000", "remaining": "Commits after the reviewed one were not reviewed: the store pin, the memo and data-file declaration of step 8n, the tier of warm_kinds_smoke. Old land_place.bin still lies in checkouts.", "source": "<storage>/topics/shaders-1221/land-painter/land-2-review.md", "landed": "ba8245b462e0 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Commits after the reviewed one were not reviewed: the store pin, the memo and data-file declaration of step 8n, the tier of warm_kinds_smoke. Old land_place.bin still lies in checkouts.; a review of what landed (5 commit(s) with changes after the judged 263fdf463c) \u00b7 planned: measurement \u00b7 proof216/size_drawn.py newnear unlit Mobile at most 6000"
+review: {"reviewer": "independent reviewer a2d67d27d47d424d3 (read only)", "day": "2026-12-26", "sha": "ba8245b462e0", "verdict": "land", "check": ["land_place_smoke", "shader_compile_smoke", "test_land_place.py", "test_land_place_step.py"], "measured": "82,241 instructions before; 5,905 (Mobile), 5,720 (lit, Mobile), 5,662 (Compatibility) on main ca7a9daceb, tools/land_shader_size.py --gate, limit 6,000", "source": "<storage>/topics/shaders-1221/land-painter/land-2-review-late.md", "landed": "ba8245b462e0 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
+closed: "2026-12-26"
 ---
 
 # PERF.216 — The land painter is the biggest shader left: prepare its patterns offline
@@ -85,4 +84,15 @@ On four side-by-side pictures of the real game (Bree crossroads, Swanfleet, a Mi
 - measured: 82,241 instructions before; 5,905 (Mobile), 5,720 (lit, Mobile), 5,662 (Compatibility) on main ca7a9daceb, tools/land_shader_size.py --gate, limit 6,000
 - remaining: Commits after the reviewed one were not reviewed: the store pin, the memo and data-file declaration of step 8n, the tier of warm_kinds_smoke. Old land_place.bin still lies in checkouts.
 - source: <storage>/topics/shaders-1221/land-painter/land-2-review.md
+- recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
+
+## Independent review 2026-12-26 · ba8245b462e0 · independent reviewer a2d67d27d47d424d3 (read only)
+
+- reviewer: independent reviewer a2d67d27d47d424d3 (read only)
+- day: 2026-12-26
+- sha: ba8245b462e0
+- verdict: land
+- check: land_place_smoke, shader_compile_smoke, test_land_place.py, test_land_place_step.py
+- measured: 82,241 instructions before; 5,905 (Mobile), 5,720 (lit, Mobile), 5,662 (Compatibility) on main ca7a9daceb, tools/land_shader_size.py --gate, limit 6,000
+- source: <storage>/topics/shaders-1221/land-painter/land-2-review-late.md
 - recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
