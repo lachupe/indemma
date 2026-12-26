@@ -257,6 +257,63 @@ func check_open_corners() -> void:
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
 
+func strip_file() -> PackedByteArray:
+	var frames: Dictionary = {"f": {"west": 0, "north": 0, "wide": 2, "deep": 1, "offset": 0, "count": 18, "base": -4.0, "storeys": [0, 0], "bodies": []}}
+	var head: PackedByteArray = JSON.stringify({"schema": FrameLandFile.SCHEMA, "per": 3, "level_height": 4.6, "families": ["rock"], "frames": frames}).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("FLND".to_ascii_buffer())
+	var size := PackedByteArray()
+	size.resize(4)
+	size.encode_u32(0, head.size())
+	raw.append_array(size)
+	raw.append_array(head)
+	var heights := PackedByteArray()
+	heights.resize(36)
+	var kinds := PackedByteArray()
+	for row: int in range(3):
+		for column: int in range(6):
+			var open: bool = column in [2, 3]
+			heights.encode_s16(2 * (row * 6 + column), -50 - 100 * row if open else 0)
+			kinds.append(FrameLand.OPEN if open else (FrameLand.ROOM if column < 2 else FrameLand.ROCK))
+	raw.append_array(heights)
+	raw.append_array(kinds)
+	var none := PackedByteArray()
+	none.resize(18 * 3)
+	raw.append_array(none)
+	return raw
+
+func check_ground_under_walls() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(strip_file()), "the strip file decodes (%s)" % land.reason)
+	var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0)["ground"]
+	var verts: PackedVector3Array = ground[0]
+	var norms: PackedVector3Array = ground[1]
+	var entry: Dictionary = land.entry(&"f")
+	var room_side: float = FrameLand.window_x(entry, 3, Vector3i.ZERO, 2)
+	var rock_side: float = FrameLand.window_x(entry, 3, Vector3i.ZERO, 4)
+	var plate: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	for line: int in [1, 2]:
+		var z: float = FrameLand.window_z(entry, 3, Vector3i.ZERO, line)
+		var across: float = -float(line)
+		var seen: Dictionary = {}
+		var teeth: int = 0
+		var foot: float = INF
+		for start: int in range(0, verts.size(), 3):
+			var middle: float = (verts[start].x + verts[start + 1].x + verts[start + 2].x) / 3.0
+			var flat: bool = absf(norms[start].y) > 0.5
+			for i: int in range(start, start + 3):
+				if not is_equal_approx(verts[i].z, z):
+					continue
+				if flat and middle > room_side and middle < rock_side:
+					seen[snappedf(verts[i].y, 0.01)] = true
+				elif not flat and absf(norms[start].z) > 0.5 and middle > room_side and middle < rock_side:
+					teeth += 1
+				elif not flat and is_equal_approx(verts[i].x, room_side):
+					foot = minf(foot, verts[i].y)
+		check_eq(seen.keys(), [across], "The ground beside a wall lies as the open ground beside it, to the wall")
+		check_eq(teeth, 0, "No wedge stands or falls along a wall")
+		check(is_equal_approx(foot, across), "The step down from a room's floor reaches the ground (%s, floor %s)" % [foot, plate])
+
 func check_socket() -> void:
 	var plots := PackedByteArray([FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROOM, FrameLand.OPEN])
 	var heights := PackedFloat32Array([-2.0, 6.0, -0.5, 3.0])
@@ -358,6 +415,7 @@ func run() -> void:
 	check_dry_profile()
 	check_socket()
 	check_open_corners()
+	check_ground_under_walls()
 	check_plot_datum()
 	check_dry_shore()
 	check_step_seam()
