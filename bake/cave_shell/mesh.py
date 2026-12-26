@@ -136,7 +136,7 @@ def crowned(f, px, py, fl, ce, way):
     (brow_cuts()) the crown runs on through the whole passage (`way`) and the room in front of it keeps its own ceiling. A passage's roof is
     round from wall to wall at its mouth, springing no lower than its walls do at an opening without a brow (arch_push()); a bare neck's
     flattens into the farther room's by its crossing."""
-    found = brow_cuts(f)
+    found, ce = brow_cuts(f), np.array(ce, float)
     room = fields.in_blocks(lambda x, y: own_cell(f, x, y), px, py) if any(cut.crown for cut in found) else None
     for (x0, y0, x1, y1), height in getattr(f, "crowns", []):
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
@@ -150,11 +150,13 @@ def crowned(f, px, py, fl, ce, way):
         ce = np.minimum(ce, fl + height - round_ + past * fields.CROWN_SLOPE)
     for k, cut in enumerate(found):
         mine = way == k
-        d, along = cut.seen(px, py)
-        off = np.minimum(np.abs(along - (cut.lo + cut.hi) / 2.0) / ((cut.hi - cut.lo) / 2.0), 1.0)
-        tall = ce - fl
-        rise = np.clip(tall - fields.CROWN_LEAST * 0.85, 0.0, tall * ARCH_SPRING) * (1.0 if cut.crown else np.clip(d / cut.deep, 0.0, 1.0))
-        ce = np.where(mine, ce - rise * (1.0 - np.sqrt(1.0 - off ** 2)), ce)
+        if not mine.any():
+            continue
+        d, along = cut.seen(px[mine], py[mine])
+        off = np.abs(along) / (np.abs(along) + np.maximum(-f.distance(px[mine], py[mine], False), brows.SCAN * 1e-3))
+        tall = ce[mine] - fl[mine]
+        rise = np.clip(tall - fields.CROWN_LEAST * 0.85, 0.0, tall * ARCH_SPRING) * (1.0 if cut.crown else np.clip(d / (cut.deep + brows.SCAN), 0.0, 1.0))
+        ce[mine] = ce[mine] - rise * (1.0 - np.sqrt(1.0 - off ** 2))
     return ce
 
 
