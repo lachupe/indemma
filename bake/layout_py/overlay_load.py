@@ -41,7 +41,7 @@ def shipped(props_path=""):
 
 def space_keys(entry, translate):
     """OverlayKeys.space_keys(): a copy of a space's entry with each room key it holds passed through `translate`."""
-    result = copy.deepcopy(entry)
+    result = room_overlay._clone(entry)
     for field in ("rooms", "add", "remove", "house_join"):
         if isinstance(result.get(field), list):
             result[field] = [str(translate(key)) if isinstance(key, str) else key for key in result[field]]
@@ -260,7 +260,7 @@ def load_files(catalogue, project, props=None, props_path="", layers=None):
         layer(merged, candidate)
         loaded.append(path)
     revalidate(merged, catalogue, warnings)
-    return make_overlay(merged, base=copy.deepcopy(merged), warnings=warnings, unplaced=unplaced, sources=loaded,
+    return make_overlay(merged, warnings=warnings, unplaced=unplaced, sources=loaded,
                         found=found,
                         provenance_index=index_of, provenance_paths=paths, found_stamps=stamps)
 

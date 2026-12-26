@@ -56,16 +56,49 @@ def _views(seed):
     rooms = []
     for r in seed.rooms:
         text = {}
-        for tag, value in r.fields():
-            text.setdefault(tag, value)
-        x, y, z = r.coord()
-        exits = tuple(MapExit(e.dir, tuple(e.to), tuple(exit_rule.without_door(doors, r.id, e.dir, list(e.flags))), tuple(e.door_flags),
-                              e.door_name) for e in r.exits)
+        rid_str = ""
+        name = ""
+        coord = None
+        loadflags = []
+        mobflags = []
+        raw_exits = []
+        for tag, value in r.items:
+            if tag == "id":
+                rid_str = value
+            elif tag == "name":
+                name = value
+            elif tag == "coord":
+                coord = value
+            elif tag == "exit":
+                raw_exits.append(value)
+            elif tag == "loadflag":
+                loadflags.append(value)
+                text.setdefault(tag, value)
+            elif tag == "mobflag":
+                mobflags.append(value)
+                text.setdefault(tag, value)
+            elif tag != "fingerprint":
+                text.setdefault(tag, value)
+        rid = int(rid_str)
+        x, y, z = (int(n) for n in coord.split(" "))
+        exits = []
+        for e in raw_exits:
+            to, flags, door_flags, door_name = [], [], [], None
+            for t, v in e.items:
+                if t == "to":
+                    to.append(v)
+                elif t == "exitflag":
+                    flags.append(v)
+                elif t == "doorflag":
+                    door_flags.append(v)
+                elif t == "doorname" and door_name is None:
+                    door_name = v
+            exits.append(MapExit(e.dir, tuple(to), tuple(exit_rule.without_door(doors, rid, e.dir, flags)), tuple(door_flags), door_name))
         rooms.append(MapRoom(
-            str(r.id), r.first("name", ""), r.server, text.get("terrain", ""), x, y, z, text.get("area", ""),
+            rid_str, name, r.server, text.get("terrain", ""), x, y, z, text.get("area", ""),
             text.get("description", ""), text.get("contents", ""), text.get("note", ""), text.get("light", ""),
             text.get("align", ""), text.get("portable", ""), text.get("ridable", ""), text.get("sundeath", ""),
-            tuple(r.all("loadflag")), tuple(r.all("mobflag")), exits))
+            tuple(loadflags), tuple(mobflags), tuple(exits)))
     return MapRooms(rooms)
 
 

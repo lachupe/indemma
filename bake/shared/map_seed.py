@@ -118,7 +118,7 @@ def _line(out, indent, tag, value):
 
 
 def _check_tag(tag):
-    if not tag or not all(c.isalnum() or c == "_" for c in tag):
+    if not tag or not tag.replace("_", "").isalnum():
         raise SeedError("not a tag: %r" % tag)
 
 
@@ -157,19 +157,34 @@ def _split(line):
 
 
 def _item(lines, at, indent, where):
-    if at >= len(lines):
+    n = len(lines)
+    if at >= n:
         return None, at
     line = lines[at]
-    if not line.startswith(indent) or line == "" or line[len(indent):].startswith((" ", "|")):
+    ilen = len(indent)
+    if ilen:
+        if not line.startswith(indent):
+            return None, at
+        body = line[ilen:]
+    else:
+        body = line
+    if not body or body[0] == " " or body[0] == "|":
         return None, at
-    tag, value = _split(line[len(indent):])
-    _check_tag(tag)
+    sp = body.find(" ")
+    if sp < 0:
+        tag, value = body, ""
+    else:
+        tag, value = body[:sp], body[sp + 1:]
+        if not value:
+            raise SeedError("a space with no value: %r" % body)
+    if not tag or not tag.replace("_", "").isalnum():
+        raise SeedError("not a tag: %r" % tag)
     at += 1
-    if at < len(lines) and lines[at].startswith("|"):
+    if at < n and lines[at].startswith("|"):
         if value:
             raise SeedError("%s: %r has a value and | lines" % (where, tag))
         parts = []
-        while at < len(lines) and lines[at].startswith("|"):
+        while at < n and lines[at].startswith("|"):
             parts.append(lines[at][1:])
             at += 1
         if len(parts) < 2:

@@ -13,7 +13,7 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_views, town_hill
 from bake.layout_py.godot_values import GodotObject, Vector3i
 from bake.room_rules.room_facts import layout as room_layout
-from bake.shared import exit_rule, piece_runner, plate_rim
+from bake.shared import exit_rule, piece_runner, store as store_mod, plate_rim
 from bake.ways import kinds, plate_fit
 from bake.shared import vec32 as v32
 from bake.shared import grid
@@ -370,7 +370,7 @@ class Emit:
                 view[name] = self.field(rid, name)
         return view
 
-    def rooms(self, only=None):
+    def rooms(self, only=None, *, encoded=False):
         layout = self.layout
         ml.build_incoming(layout)
         flows = water_flow.field(self.catalogue, layout)
@@ -381,14 +381,10 @@ class Emit:
             frame = ml.frame_of(layout, rid)
             if frame != ml.WORLD:
                 view["grounds_differ"] = self.field(rid, "grounds_differ")
-            return rid, godot_json(view), frame
+            data = godot_json(view)
+            return rid, store_mod.Encoded(store_mod.canon(data)) if encoded else data, frame
 
-        if len(ids) >= piece_runner.MIN_KEYS:
-            for rid in ids:
-                self.readers.key_of(rid)
-            batches = [made for _, made in piece_runner.parts("layout_rooms", ids, lambda part: [emit_one(rid) for rid in part])]
-        else:
-            batches = [[emit_one(rid) for rid in ids]]
+        batches = [made for _, made in piece_runner.parts("layout_rooms", ids, lambda part: [emit_one(rid) for rid in part])]
         rooms, spaces = {}, {}
         for batch in batches:
             for rid, view, frame in batch:

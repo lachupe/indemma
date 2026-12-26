@@ -12,6 +12,7 @@ import time
 from bake.layout_py import godot_math as gm
 from bake.layout_py import layout_placement, layout_seat, overlay_load, space_doors, storeys
 from bake.layout_py import map_layout as ml
+from bake.shared import piece_runner
 
 VERTICAL = ("up", "down")
 
@@ -45,7 +46,12 @@ def vertical_ways(ways, sid):
 
 
 def resolve_vertical(ways, seating):
-    return {sid: vertical_ways(ways, sid) for sid in seating}
+    by_sid = {
+        sid: val
+        for _, chunk in piece_runner.parts("layout_rooms", seating, lambda part: [(sid, vertical_ways(ways, sid)) for sid in part])
+        for sid, val in chunk
+    }
+    return {sid: by_sid[sid] for sid in seating}
 
 
 def seat_vertical(layout, ways):

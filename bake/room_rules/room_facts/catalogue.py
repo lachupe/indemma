@@ -35,6 +35,29 @@ def room_of(room, doors):
             "coord": room.coord(), "key": room.key}
 
 
+class _LazyRooms(dict):
+    def __init__(self, raw, doors):
+        super().__init__()
+        self._raw = raw
+        self._doors = doors
+
+    def __contains__(self, key):
+        return key in self._raw
+
+    def __missing__(self, key):
+        room = self._raw.get(key)
+        if room is None:
+            raise KeyError(key)
+        built = room_of(room, self._doors)
+        self[key] = built
+        return built
+
+    def get(self, key, default=None):
+        if key not in self._raw:
+            return default
+        return self[key]
+
+
 class Catalogue:
     def __init__(self, rooms):
         self.rooms = Tracked(rooms)
@@ -54,6 +77,21 @@ class Catalogue:
         seed = map_seed.read_cached(folder)
         doors = exit_rule.seed_doors(seed.rooms)
         return cls({str(r.id): room_of(r, doors) for r in sorted(seed.rooms, key=lambda r: r.id)})
+
+    @classmethod
+    def lazy(cls, folder):
+        seed = map_seed.read_cached(folder)
+        doors = exit_rule.seed_doors(seed.rooms)
+        obj = cls.__new__(cls)
+        obj.rooms = _LazyRooms({str(r.id): r for r in seed.rooms}, doors)
+        obj._room_servers = {}
+        obj.cells = {}
+        obj.keys = {}
+        obj.ids = {}
+        obj._streets = None
+        obj._resolvers = {}
+        obj.discovery = None
+        return obj
 
     def field(self, rid, key, fallback=""):
         return str(self.rooms[rid]["fields"].get(key, [fallback])[0])

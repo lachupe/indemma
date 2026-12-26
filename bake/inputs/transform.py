@@ -38,7 +38,7 @@ from typing import Callable, NamedTuple
 
 from bake.inputs import ingest as ingest_mod, input_view
 from bake.shared import code_ran, piece_runner
-from bake.shared.store import Store, store_path
+from bake.shared.store import Encoded, Store, store_path
 
 PER_CALL = "per call"
 WHOLE_MAP = "whole map"
@@ -106,16 +106,28 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
             if isinstance(produced, Delta):
                 produced, old = produced
             else:
-                old = {piece for call in calls for piece in tx.made(T.NAME, call)}
+                if len(calls) > 256:
+                    old = {(kind, key) for call, kind, key in tx.db.execute("SELECT call, kind, key FROM made WHERE step=?", (T.NAME,))
+                           if call in calls}
+                else:
+                    old = {piece for call in calls for piece in tx.made(T.NAME, call)}
                 if calls and T.REACH == WHOLE_MAP:
                     old.update((kind, key) for kind in getattr(T, "KINDS", ()) for key in tx.keys(kind))
             if calls:
                 old.update((kind, key) for kind in getattr(T, "RETIRED", ()) for key in tx.keys(kind))
             tracked = getattr(T, "field_outputs", ())
+            if len(produced) > 256:
+                tx.warm_hashes({kind for kind, _ in produced})
+            made_rows = []
             for (kind, key), value in sorted(produced.items()):
-                tx.put(kind, key, value, T.NAME, fields=kind in tracked)
+                if type(value) is Encoded:
+                    tx.put_bytes(kind, key, value.data, T.NAME, fields=kind in tracked)
+                else:
+                    tx.put(kind, key, value, T.NAME, fields=kind in tracked)
                 for call in T.makers(kind, key, value):
-                    tx.db.execute("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", (T.NAME, call, kind, key))
+                    made_rows.append((T.NAME, call, kind, key))
+            if made_rows:
+                tx.db.executemany("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", made_rows)
             for kind, key in sorted(old - set(produced)):
                 tx.remove(kind, key, T.NAME, fields=kind in tracked)
                 tx.unmake(T.NAME, kind, key)

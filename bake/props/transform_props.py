@@ -72,11 +72,7 @@ def makers(kind, key, value):
 
 
 def entries_of(tx, prefixes):
-    out = {}
-    for piece in tx.keys("entry"):
-        if piece.startswith(prefixes):
-            out[piece] = tx.get("entry", piece)
-    return out
+    return tx.all_prefixed("entry", prefixes)
 
 
 def stamped(mm, keys, skies):
@@ -126,25 +122,25 @@ def compute(calls, tx, got):
     full = REPORT_KEY in calls
     mm, keys, contexts, previous, totals = whole(tx, got) if full else local(tx, calls)
     if full:
-        readings = tx.all("reading")
-        people = tx.all("people")
+        readings = tx.all_bytes("reading")
+        people = {key: str(v or "") for key, v in tx.field("people", "people").items()}
         hand = decide.hand_rooms(entries_of(tx, HAND_ROOMS))
     else:
         readings = {key: row for key in calls if (row := tx.get("reading", key)) is not None}
-        people = {key: tx.get("people", key) or {} for key in calls}
+        people = {key: str((tx.get("people", key) or {}).get("people", "")) for key in calls}
         hand = decide.hand_rooms({prefix + key: tx.get("entry", prefix + key) for prefix in HAND_ROOMS for key in calls})
     areas = {context["area"] for context in contexts.values()}
     entries = {area: tx.get("entry", REGIONS + area) for area in areas}
     regions = {context["id"]: str(entries[context["area"]].get("region", "")) for key, context in contexts.items()
                if key in readings and isinstance(entries[context["area"]], dict)}
     baker = decide.Baker(mm, keys, readings, registry.load(), keyed_table.load(decide.RULES), hand, regions, registry.flag_sets(),
-                         amounts.load_rr7(), contents.load_contents(), {key: str(v.get("people", "")) for key, v in people.items()})
+                         amounts.load_rr7(), contents.load_contents(), people)
     if not full:
         baker.cells = prop_queue.Cells(tx)
         return prop_queue.produce(baker, contexts, totals, previous)
     from bake.room_rules.room_facts.catalogue import Catalogue
     return prop_queue.produce(baker, contexts, totals, previous,
-                              catalogue=Catalogue.read(RUN["map"]), book=word_rules.rules(), pooled=True)
+                              catalogue=Catalogue.lazy(RUN["map"]), book=word_rules.rules(), pooled=True)
 
 
 def export(tx, got, say=print):

@@ -89,7 +89,9 @@ class Ingested:
 
     @cached_property
     def keys(self):
-        from bake.shared import keys
+        from bake.shared import keys, map_seed
+        if map_seed.is_seed(self.map_path):
+            return {r.id: r.key for r in map_seed.read_cached(self.map_path).rooms}
         return keys.overlay_keys(self.mm_rr)
 
     @cached_property
