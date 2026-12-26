@@ -395,16 +395,18 @@ func run() -> void:
 			"A drop into the river keeps its label and target without suspended treads")
 		drop.free()
 		layout.land.under.erase("10")
-		var r30: Dictionary = map.baked_rooms.get("30", {})
-		map.baked_rooms["30"] = r30.merged({"wharf": true, "waterfront": {"water_sides": ["south"]}}, true)
+		var prev_baked: BakedRooms = BakedRooms.of(map)
+		var wharf_bytes: PackedByteArray = var_to_bytes({"wharf": true, "waterfront": {"water_sides": ["south"]}})
+		var wharf_rows := WorldRows.new()
+		wharf_rows.fill({"head": {}, "defaults": {}, "tables": {"rooms": {
+			"index": {"30": 0}, "starts": PackedInt64Array([0, wharf_bytes.size()]),
+			"bytes": wharf_bytes, "defaults": "", "nested": {}, "packed": ""}}})
+		BakedRooms.install(map, wharf_rows)
 		var wharf_drop := far_ways().target(window, "30", "south", "10", "south: River below")
 		check(wharf_drop.has_node("Words") and not wharf_drop.has_node("Passage") and wharf_drop.has_meta("extent"),
 			"A drop from a wharf room's own water side paints no falling flight over the planks")
 		wharf_drop.free()
-		if r30.is_empty():
-			map.baked_rooms.erase("30")
-		else:
-			map.baked_rooms["30"] = r30
+		BakedRooms.hold(map, prev_baked)
 
 	app.navigator.confirm_room("10")
 	await settle_scene()

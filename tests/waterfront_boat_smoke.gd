@@ -9,31 +9,48 @@ func _initialize() -> void:
 	call_deferred("run")
 
 
-func _make_room(id: String, name: String, terrain: String, cell: Vector3i, exits: Dictionary) -> Dictionary:
-	return {"id": id, "name": name, "terrain": terrain, "x": cell.x, "y": cell.y, "z": cell.z, "exits": exits}
+func _add_room(map: MapCatalogue, id: String, name: String, terrain: String, cell: Vector3i, exits: Dictionary) -> void:
+	var built: Dictionary = {}
+	for direction: String in exits:
+		built[direction] = {"flags": ["EXIT"], "outgoing": exits[direction], "door_name": "", "door_flags": [], "fields": {}}
+	map.index_room({"room_id": id, "server_id": "", "name": name, "attributes": {},
+		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": built})
+
+
+func _baked_rows(records: Dictionary) -> WorldRows:
+	var index: Dictionary = {}
+	var starts := PackedInt64Array()
+	var bytes := PackedByteArray()
+	var i: int = 0
+	for id: String in records:
+		index[id] = i
+		starts.append(bytes.size())
+		bytes.append_array(var_to_bytes(records[id]))
+		i += 1
+	starts.append(bytes.size())
+	var rows := WorldRows.new()
+	rows.fill({"head": {}, "defaults": {}, "tables": {"rooms": {
+		"index": index, "starts": starts, "bytes": bytes, "defaults": "", "nested": {}, "packed": ""}}})
+	return rows
 
 
 func run() -> void:
 	var catalogue := MapCatalogue.new()
-	var rooms: Dictionary = {
-		"10": _make_room("10", "Wooden Wharf", "CITY", Vector3i(0, 0, 0), {"south": ["20"], "east": ["30"]}),
-		"20": _make_room("20", "The River", "WATER", Vector3i(0, -1, 0), {"north": ["10"]}),
-		"30": _make_room("30", "Dry Quay", "CITY", Vector3i(1, 0, 0), {"west": ["10"]}),
-	}
-	catalogue.load_from_records(rooms)
-	catalogue.baked_rooms["10"] = {
-		"wharf": true,
-		"waterfront": {"kind": "dock", "deck": "planks", "water_sides": ["south"]},
-	}
-	catalogue.baked_rooms["30"] = {
-		"waterfront": {"kind": "quay", "deck": "stone", "water_sides": []},
-	}
+	_add_room(catalogue, "10", "Wooden Wharf", "CITY", Vector3i(0, 0, 0), {"south": ["20"], "east": ["30"]})
+	_add_room(catalogue, "20", "The River", "WATER", Vector3i(0, -1, 0), {"north": ["10"]})
+	_add_room(catalogue, "30", "Dry Quay", "CITY", Vector3i(1, 0, 0), {"west": ["10"]})
+	var wharf_front: Dictionary = {"kind": "dock", "deck": "planks", "water_sides": ["south"]}
+	var dry_front: Dictionary = {"kind": "quay", "deck": "stone", "water_sides": []}
+	BakedRooms.install(catalogue, _baked_rows({
+		"10": {"wharf": true, "waterfront": wharf_front},
+		"30": {"waterfront": dry_front},
+	}))
 	var spec: Dictionary = {"place": "edge", "footprint": 0.5, "length": 3.0}
 	var vessel_spec: Dictionary = {"place": "water", "footprint": 1.26, "length": 6.5}
 
 	var wharf_view := MapRoomView.new()
 	wharf_view.id = "10"
-	wharf_view.deck_front = catalogue.baked_rooms["10"]["waterfront"]
+	wharf_view.deck_front = wharf_front
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
@@ -62,7 +79,7 @@ func run() -> void:
 
 	var dry_view := MapRoomView.new()
 	dry_view.id = "30"
-	dry_view.deck_front = catalogue.baked_rooms["30"]["waterfront"]
+	dry_view.deck_front = dry_front
 	var no_mooring: Dictionary = PropSlots.water_slot(dry_view, catalogue, spec, [], rng)
 	check(no_mooring.is_empty(), "A waterfront room with no adjacent water has no mooring, so caller falls back to land")
 
