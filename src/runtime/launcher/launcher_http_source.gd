@@ -57,37 +57,88 @@ func describe() -> String:
 	return base_url
 
 
-## [scheme, host, port, path and query] of an http(s) URL; empty when it is none.
+static func _decimal(text: String) -> int:
+	if text.is_empty() or not text.is_valid_int() or text[0] in ["+", "-"]:
+		return -1
+	var digits: String = text.lstrip("0")
+	if digits.length() > 19 or (digits.length() == 19 and digits > "9223372036854775807"):
+		return -1
+	return 0 if digits.is_empty() else digits.to_int()
+
+
 static func split_url(url: String) -> PackedStringArray:
 	var scheme: String = url.get_slice("://", 0)
 	if not "://" in url or scheme not in ["http", "https"]:
 		return PackedStringArray()
-	var rest: String = url.substr(scheme.length() + 3)
-	var slash: int = rest.find("/")
-	var host: String = rest if slash < 0 else rest.substr(0, slash)
-	var path: String = "/" if slash < 0 else rest.substr(slash)
+	var rest: String = url.substr(scheme.length() + 3).get_slice("#", 0)
+	var authority: String = rest.get_slice("/", 0).get_slice("?", 0)
+	var path: String = rest.substr(authority.length())
+	if not path.begins_with("/"):
+		path = "/" + path
 	var port: String = "443" if scheme == "https" else "80"
-	if ":" in host:
-		port = host.get_slice(":", 1)
-		host = host.get_slice(":", 0)
-	if host.is_empty() or not port.is_valid_int():
+	var host: String = authority
+	if authority.begins_with("["):
+		var close: int = authority.find("]")
+		if close < 0:
+			return PackedStringArray()
+		host = authority.substr(1, close - 1)
+		if not ":" in host or not host.is_valid_ip_address():
+			return PackedStringArray()
+		var suffix: String = authority.substr(close + 1)
+		if not suffix.is_empty():
+			if not suffix.begins_with(":"):
+				return PackedStringArray()
+			port = suffix.substr(1)
+	elif ":" in authority:
+		host = authority.get_slice(":", 0)
+		port = authority.substr(host.length() + 1)
+	var number: int = _decimal(port)
+	if host.is_empty() or "@" in host or " " in host or "[" in host or "]" in host or number < 1 or number > 65535:
 		return PackedStringArray()
-	return PackedStringArray([scheme, host, port, path])
+	return PackedStringArray([scheme, host, str(number), path])
 
 
-## Where a redirect points: its Location, made whole when it is a path on the same host.
 static func redirect_target(location: String, from: String) -> String:
 	if location.begins_with("http://") or location.begins_with("https://"):
 		return location
 	var parts: PackedStringArray = split_url(from)
 	if parts.is_empty() or not location.begins_with("/"):
 		return ""
-	return "%s://%s:%s%s" % [parts[0], parts[1], parts[2], location]
+	if location.begins_with("//"):
+		return parts[0] + ":" + location
+	var host: String = "[" + parts[1] + "]" if ":" in parts[1] else parts[1]
+	return "%s://%s:%s%s" % [parts[0], host, parts[2], location]
 
 
-## A redirect never goes from https down to http.
 static func redirect_allowed(from: String, to: String) -> bool:
-	return not (from.begins_with("https://") and to.begins_with("http://"))
+	return not split_url(to).is_empty() and not (from.begins_with("https://") and to.begins_with("http://"))
+
+
+static func _header(client: HTTPClient, field: String) -> String:
+	var headers: Dictionary = client.get_response_headers_as_dictionary()
+	var value: String = ""
+	for key: String in headers:
+		if key.to_lower() == field:
+			if not value.is_empty():
+				return ""
+			value = str(headers[key]).strip_edges()
+	return value
+
+
+static func _range_size(header: String, offset: int) -> int:
+	var words: PackedStringArray = header.split(" ", false)
+	if offset <= 0 or words.size() != 2 or words[0].to_lower() != "bytes":
+		return -1
+	var parts: PackedStringArray = words[1].split("/")
+	if parts.size() != 2:
+		return -1
+	var span: PackedStringArray = parts[0].split("-")
+	if span.size() != 2 or _decimal(span[0]) != offset:
+		return -1
+	var last: int = _decimal(span[1])
+	if last < offset or (parts[1] != "*" and _decimal(parts[1]) <= last):
+		return -1
+	return last - offset + 1
 
 
 func _url_of(remote: String) -> String:
@@ -138,34 +189,40 @@ func _request(url: String, part: String, answer_within: int) -> Error:
 			return _fail(into, ERR_CONNECTION_ERROR, "no answer from " + parts[1])
 		var code: int = client.get_response_code()
 		if code in [301, 302, 303, 307, 308]:
-			var said: Dictionary = client.get_response_headers_as_dictionary()
-			var next: String = redirect_target(str(said.get("Location", said.get("location", ""))), current)
+			var next: String = redirect_target(_header(client, "location"), current)
 			client.close()
 			if not redirect_allowed(current, next):
+				if split_url(next).is_empty():
+					return _fail(into, ERR_INVALID_PARAMETER, "missing or invalid redirect Location")
 				return _fail(into, ERR_UNAUTHORIZED, "a redirect from https to http refused: " + next)
 			current = next
 			continue
-		if code == 416 and into != null:
+		if code == 416 and offset > 0:
 			client.close()
 			return _close(into, OK)
-		if code == 200 and offset > 0 and into != null:
+		var span: int = -1
+		if code == 206:
+			span = _range_size(_header(client, "content-range"), offset)
+			var named: int = client.get_response_body_length()
+			if span < 0 or (named >= 0 and named != span):
+				client.close()
+				return _fail(into, ERR_INVALID_DATA, "unexpected Content-Range for offset %d" % offset)
+		elif code == 200 and offset > 0 and into != null:
 			into.close()
 			into = AtomicFile.open_part(part, true)
 			if into == null:
 				client.close()
 				return _fail(null, ERR_FILE_CANT_WRITE, "the part %s cannot be written" % part)
-		elif code != 200 and code != 206:
+		elif code != 200:
 			client.close()
 			return _fail(into, ERR_FILE_NOT_FOUND if code == 404 else ERR_QUERY_FAILED, "HTTP %d" % code)
-		err = await _read_body(client, into, deadline if into == null else 0)
+		err = await _read_body(client, into, deadline if into == null else 0, span)
 		client.close()
 		return _close(into, err)
 	return _fail(into, ERR_LINK_FAILED, "too many redirects")
 
 
-## Reads the body into the part (or _body). OK only when it came whole: every byte the server named, or a chunked
-## body to its end; an early close is ERR_CONNECTION_ERROR (the part kept), a write that fails ERR_FILE_CANT_WRITE.
-func _read_body(client: HTTPClient, into: FileAccess, deadline: int = 0) -> Error:
+func _read_body(client: HTTPClient, into: FileAccess, deadline: int, span: int) -> Error:
 	var named: int = client.get_response_body_length()
 	if into == null and named > _cap:
 		last_why = "a body of %d bytes, over %d" % [named, _cap]
@@ -186,6 +243,9 @@ func _read_body(client: HTTPClient, into: FileAccess, deadline: int = 0) -> Erro
 			continue
 		heard = Time.get_ticks_msec()
 		got += chunk.size()
+		if span >= 0 and got > span:
+			last_why = "the response exceeds its Content-Range"
+			return ERR_INVALID_DATA
 		if into != null:
 			if not into.store_buffer(chunk) or into.get_error() != OK:
 				var why: Error = into.get_error() if into.get_error() != OK else ERR_FILE_CANT_WRITE
@@ -204,6 +264,9 @@ func _read_body(client: HTTPClient, into: FileAccess, deadline: int = 0) -> Erro
 		whole = status == HTTPClient.STATUS_CONNECTED
 	else:
 		whole = status == HTTPClient.STATUS_CONNECTED or status == HTTPClient.STATUS_DISCONNECTED
+	if span >= 0 and got != span:
+		whole = false
+		named = span
 	if not whole:
 		last_why = "the connection closed after %d of %s bytes" % [got, str(named) if named >= 0 else "?"]
 	return OK if whole else ERR_CONNECTION_ERROR

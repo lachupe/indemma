@@ -80,18 +80,26 @@ class LocalServer:
 		if kind == "down":
 			_send(peer, "503 Service Unavailable", [], "down".to_utf8_buffer())
 			return
+		if kind == "no-location":
+			_send(peer, "302 Found", [], PackedByteArray())
+			return
 		if kind == "hop":
 			var left: int = pieces[1].to_int()
 			var rest: String = "/".join(pieces.slice(2))
 			var location: String = "/hop/%d/%s" % [left - 1, rest] if left > 0 else "/" + rest
-			_send(peer, "302 Found", ["Location: " + location], PackedByteArray())
+			_send(peer, "302 Found", ["lOCaTIOn: " + location], PackedByteArray())
 			return
 		var name: String = pieces[pieces.size() - 1]
 		if not files.has(name):
 			_send(peer, "404 Not Found", [], "not here".to_utf8_buffer())
 			return
 		var body: PackedByteArray = files[name]
-		if kind == "break":
+		if kind == "partial":
+			var headers: Array[String] = []
+			if pieces[1] != "missing":
+				headers.append("cOntENT-rAngE: bytes " + pieces[1] + "/" + pieces[2])
+			_send(peer, "206 Partial Content", headers, body.slice(maxi(from, 0)))
+		elif kind == "break":
 			var cut: int = pieces[1].to_int()
 			_send(peer, "200 OK", [], body, cut)
 		elif kind == "norange" or from < 0:
@@ -99,7 +107,7 @@ class LocalServer:
 		elif from >= body.size():
 			_send(peer, "416 Range Not Satisfiable", ["Content-Range: bytes */%d" % body.size()], PackedByteArray())
 		else:
-			_send(peer, "206 Partial Content", ["Content-Range: bytes %d-%d/%d" % [from, body.size() - 1, body.size()]],
+			_send(peer, "206 Partial Content", ["ContEnt-RanGe: bytes %d-%d/%d" % [from, body.size() - 1, body.size()]],
 				body.slice(from))
 
 	## Sends an answer naming the body's whole length; `cut` bytes of it only when cut >= 0.
@@ -111,7 +119,21 @@ class LocalServer:
 		peer.put_data(body if cut < 0 else body.slice(0, cut))
 
 
+func endpoint_checks() -> void:
+	check_eq(LauncherHttpSource.split_url("http://[::1]:8080/releases"), PackedStringArray(["http", "::1", "8080", "/releases"]), "IPv6 endpoint with a port")
+	check_eq(LauncherHttpSource.split_url("https://[2001:db8::1]?v=1"), PackedStringArray(["https", "2001:db8::1", "443", "/?v=1"]), "IPv6 default port and query")
+	check_eq(LauncherHttpSource.redirect_target("/next", "https://[::1]:123/files"), "https://[::1]:123/next", "an IPv6 redirect retains its authority")
+	check_eq(LauncherHttpSource.redirect_target("//cdn.test/new", "https://origin.test/path"), "https://cdn.test/new", "a network path inherits HTTPS")
+	check(not LauncherHttpSource.redirect_allowed("https://origin.test/path", ""), "empty Location refused")
+	check(not LauncherHttpSource.redirect_allowed("https://origin.test/path", "http://[::1]/file"), "IPv6 cannot downgrade HTTPS")
+	for authority: String in ["host:0", "host:65536", "host:-3", "host:+80", "host:80:81", "host:", "[::1", "[::1]extra", "[]", "[bad]:443", "::1", "[::1]:0", "host:18446744073709551617"]:
+		check(LauncherHttpSource.split_url("https://" + authority + "/file").is_empty(), "invalid endpoint refused: " + authority)
+	for port: String in ["1", "65535"]:
+		check(not LauncherHttpSource.split_url("http://host:" + port).is_empty(), "valid port " + port)
+
+
 func run() -> void:
+	endpoint_checks()
 	var server := LocalServer.new()
 	var body := PackedByteArray()
 	for index: int in 5000:
@@ -125,6 +147,14 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var part: String = folder.path_join("pack.bin.part")
 
+	DirAccess.remove_absolute(part)
+	var unsolicited: LauncherHttpSource = source(address + "/partial/0-4999/5000")
+	check_eq(await unsolicited.fetch("pack.bin", part), ERR_INVALID_DATA, "a fresh request must receive a whole response")
+	check_eq(LauncherInstaller.file_size(part), 0, "an unsolicited range writes nothing")
+	var partial_manifest: LauncherSource.Reply = await source(address + "/partial/0-12/13").read("manifest.json")
+	check_eq(partial_manifest.found, LauncherSource.Found.FAILED, "no partial response accepted as a manifest")
+	var no_location: LauncherSource.Reply = await source(address + "/no-location").read("manifest.json")
+	check(no_location.found == LauncherSource.Found.FAILED and "Location" in no_location.why, "missing redirect address reported directly")
 	check_eq(await source(address + "/files").fetch("pack.bin", part), OK, "a whole file comes")
 	check_eq(FileAccess.get_file_as_bytes(part), body, "byte for byte")
 
@@ -132,7 +162,11 @@ func run() -> void:
 	var broken: Error = await source(address + "/break/1200").fetch("pack.bin", part)
 	check(broken != OK, "a close mid-body is a broken download, not a whole one (%s)" % error_string(broken))
 	check_eq(LauncherInstaller.file_size(part), 1200, "what came is kept")
-	check_eq(await source(address + "/files").fetch("pack.bin", part), OK, "the next fetch resumes it")
+	for reply: String in ["missing", "0-3799/5000", "1201-5000/5001", "1200-1199/5000", "1200-4999/4999", "1200-4998/5000", "1200-4999/bad"]:
+		var resume: LauncherHttpSource = source(address + "/partial/" + reply)
+		check_eq(await resume.fetch("pack.bin", part), ERR_INVALID_DATA, "invalid response refused: " + reply)
+		check(FileAccess.get_file_as_bytes(part) == body.slice(0, 1200), "the good prefix survives " + reply)
+	check_eq(await source(address + "/hop/0/files").fetch("pack.bin", part), OK, "the next fetch resumes through a redirect")
 	check(server.seen[server.seen.size() - 1] == "/files/pack.bin 1200", "with a Range from where it broke: %s"
 		% server.seen[server.seen.size() - 1])
 	check_eq(FileAccess.get_file_as_bytes(part), body, "and the file is whole")
