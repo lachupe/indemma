@@ -87,12 +87,19 @@ def covered_on(e, f):
     return bool(part(e, "discovery").get("covered_" + f, secret_on(e, f)))
 
 
-def hand_along(e, f):
+def side_length(layout, rid, direction):
+    if not layout.of(rid):
+        return 1.0
+    start, end = geometry.side_span(geometry.piece_rect(layout, rid), SIDES.index(direction))
+    return float(end - start)
+
+
+def hand_along(e, f, length=1.0):
     portal = part(e, "portal")
     front = part(portal, "hand_front")
     if str(portal.get("face", "")) != f or "along" not in front:
         return None
-    return min(max(float(front["along"]), -HAND_ALONG_MOST), HAND_ALONG_MOST)
+    return min(max(float(front["along"]) / length, -HAND_ALONG_MOST), HAND_ALONG_MOST)
 
 
 def shared_stretch(step, faces):
@@ -140,7 +147,7 @@ def centre_windows(step, edge, faces, placed):
 def face_of(step, e, f, rid, door, size, scale):
     direction = str(e["dir_" + f])
     east, south = (float(n) * float(geometry.GRID_SIZE) * 0.5 for n in geometry.NORMALS[SIDES.index(direction)])
-    along = hand_along(e, f)
+    along = hand_along(e, f, side_length(step.layout, rid, direction))
     if along is not None:
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
