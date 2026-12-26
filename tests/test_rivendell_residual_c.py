@@ -1,0 +1,180 @@
+from __future__ import annotations
+
+import json
+import re
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+from bake.layout_py import overlay_check
+from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _way_corridor_is_free
+from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_residual_c
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets" / "house_parts" / "rivendell_residual_c"
+
+PARTS = (
+    ("rivendell_mirror_arcade", "mirror-arcade.glb", "panel", "C1"),
+    ("rivendell_victory_painting", "victory-painting.glb", "panel", "C1"),
+    ("rivendell_grand_chandelier", "grand-chandelier.glb", "item", "C1"),
+)
+
+
+def _header(path: Path) -> dict:
+    raw = path.read_bytes()
+    size = struct.unpack_from("<I", raw, 12)[0]
+    return json.loads(raw[20:20 + size])
+
+
+def _load(rel: str) -> dict:
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def _stand_in_shapes() -> set[str]:
+    text = (ROOT / "src" / "runtime" / "render" / "stand_ins.gd").read_text(encoding="utf-8")
+    match = re.search(r"const SHAPES: Dictionary\[String, String\] = \{(.*?)\n\}", text, re.S)
+    assert match is not None
+    return set(re.findall(r'"([^"]+)":\s*"[^"]+"', match.group(1)))
+
+
+class RivendellResidualCTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.readings = _load("data/overlays/readings.json")["rooms"]
+        cls.rules_kinds = _load("data/props/rules.json")["kinds"]
+        cls.imported = _load("data/props/imported_pieces.json")["pieces"]
+        cls.stand_ins = _load("data/render/model_stand_ins.json")["models"]
+        cls.provenance = _load("data/asset-provenance.json")["packs"]
+        cls.bounds = {key: part_mesh.bounds(part_mesh.read(ASSETS / fname)) for key, fname, _shape, _batch in PARTS}
+
+    def _world_boxes(
+        self,
+        room_key: str,
+        dims: list[float] | None = None,
+        room_scale: float | None = 1.0,
+    ) -> list[tuple[str, object, object]]:
+        use_dims = [1.0, 1.0] if dims is None else dims
+        boxes = []
+        for item in self.readings[room_key]["hand"]:
+            holder_y = (
+                4.15 - float(item["drop"]) - float(item["height"])
+                if item.get("anchor") == "ceiling"
+                else 0.0
+            )
+            boxes.extend(
+                bree_details.room_item_world_aabbs(
+                    item,
+                    use_dims,
+                    self.bounds,
+                    self.rules_kinds,
+                    self.imported,
+                    room_scale=room_scale,
+                    holder_y=holder_y,
+                )
+            )
+        return boxes
+
+    def _assert_no_pair_overlap(self, boxes: list[tuple[str, object, object]], label: str) -> None:
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                self.assertFalse(_boxes_overlap_3d(boxes[i], boxes[j]), f"{label}: {boxes[i][0]} overlaps {boxes[j][0]}")
+
+    def test_glbs_are_deterministic_watertight_single_node_without_coplanar_overlaps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            rivendell_residual_c.generate(out_dir)
+            for _key, fname, _shape, _batch in PARTS:
+                path = ASSETS / fname
+                self.assertEqual((out_dir / fname).read_bytes(), path.read_bytes(), fname)
+                mesh = part_mesh.read(path)
+                doc = _header(path)
+                self.assertEqual((len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"])), (1, 1, 1), fname)
+                attrs = doc["meshes"][0]["primitives"][0]["attributes"]
+                self.assertIn("TEXCOORD_0", attrs, fname)
+                self.assertIn("COLOR_0", attrs, fname)
+                self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), fname)
+                self.assertEqual(rivendell_landmarks.floor_clear_lift_for_mesh(mesh), 0.0, fname)
+                lo, _hi = part_mesh.bounds(mesh)
+                self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=fname)
+                self.assertEqual(_coplanar_overlaps(_mesh_triangles(path)), {}, fname)
+
+    def test_catalogue_stand_ins_and_provenance_match_glbs(self) -> None:
+        valid_shapes = _stand_in_shapes()
+        for key, fname, shape, _batch in PARTS:
+            path = ASSETS / fname
+            res_path = f"res://assets/house_parts/rivendell_residual_c/{fname}"
+            lo, hi = part_mesh.bounds(part_mesh.read(path))
+            size = hi - lo
+            row = self.imported[key]
+            self.assertIn(shape, valid_shapes, key)
+            self.assertIn(row["stand_in"], valid_shapes, key)
+            self.assertEqual(row["stand_in"], shape, key)
+            self.assertEqual(row["path"], res_path)
+            self.assertFalse(row["centre"])
+            self.assertAlmostEqual(row["width"], float(size[0]), delta=0.001)
+            self.assertAlmostEqual(row["height"], float(size[1]), delta=0.001)
+            self.assertAlmostEqual(row["depth"], float(size[2]), delta=0.001)
+            self.assertEqual(self.stand_ins[res_path], rivendell_landmarks.model_stand_in_row(path, shape))
+        matching = [p for p in self.provenance if p.get("imported") == "assets/house_parts/rivendell_residual_c"]
+        self.assertEqual(len(matching), 1)
+
+    def test_c1_hall_of_mirrors(self) -> None:
+        row = self.readings["mume:4170222"]
+        self.assertEqual(overlay_check.patch_error(row), "")
+        self.assertTrue(row["curated"])
+        self.assertEqual(row["environment"], "interior")
+        self.assertEqual(row["suppress"], ["column", "lamp"])
+        self.assertEqual(len(row["hand"]), 13)
+        for item in row["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        boxes = self._world_boxes("mume:4170222")
+        self._assert_no_pair_overlap(boxes, "105082")
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes, (8.0, 0.0), (0.0, 0.0)))
+
+        window_centers = {
+            "north": (-6.0, -2.0, 2.0, 6.0),
+            "south": (-6.0, -2.0, 2.0, 6.0),
+            "west": (-6.0, -2.0, 2.0, 6.0),
+            "east": (-6.0, 6.0),
+        }
+        for item in row["hand"]:
+            bname, lo, hi = bree_details.room_item_world_aabbs(
+                item,
+                [1.0, 1.0],
+                self.bounds,
+                self.rules_kinds,
+                self.imported,
+                room_scale=1.0,
+                holder_y=4.15 - float(item["drop"]) - float(item["height"]) if item["anchor"] == "ceiling" else 0.0,
+            )[0]
+            if item["anchor"] == "ceiling":
+                self.assertGreaterEqual(float(lo[1]), 2.60, bname)
+                self.assertLessEqual(float(hi[1]), 4.15, bname)
+                continue
+            self.assertLess(float(hi[1]), 4.15, bname)
+            side = item["side"]
+            if side == "north":
+                self.assertGreater(float(lo[2]), -8.0, bname)
+                self.assertLess(float(lo[2]), -7.86, bname)
+                span = (float(lo[0]), float(hi[0]))
+            elif side == "south":
+                self.assertLess(float(hi[2]), 8.0, bname)
+                self.assertGreater(float(hi[2]), 7.86, bname)
+                span = (float(lo[0]), float(hi[0]))
+            elif side == "west":
+                self.assertGreater(float(lo[0]), -8.0, bname)
+                self.assertLess(float(lo[0]), -7.86, bname)
+                span = (float(lo[2]), float(hi[2]))
+            else:
+                self.assertLess(float(hi[0]), 8.0, bname)
+                self.assertGreater(float(hi[0]), 7.86, bname)
+                span = (float(lo[2]), float(hi[2]))
+                self.assertFalse(min(span[1], 2.20) > max(span[0], -2.20), f"105082 gate overlap: {span}")
+            for wc in window_centers[side]:
+                self.assertFalse(min(span[1], wc + 1.02) > max(span[0], wc - 1.02), f"105082 {side} window {wc} overlap: {span}")
+
+
+if __name__ == "__main__":
+    unittest.main()
