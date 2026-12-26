@@ -99,9 +99,12 @@ func _raise_target(by_pick: bool) -> void:
 		raised.emit(EventNames.TARGET, {"word": _target_word, "name": targets.title_of(_target_id)})
 
 func on_line(verdict: Dictionary) -> void:
-	var kind: String = TypedRead.text(verdict, "kind_id")
-	if kind.is_empty() or not engine.wants_event(kind):
-		return
+	for key: String in ["kind_id", "class_id"]:
+		var kind: String = TypedRead.text(verdict, key)
+		if not kind.is_empty() and engine.wants_event(kind):
+			raise_line(kind, verdict)
+
+func raise_line(kind: String, verdict: Dictionary) -> void:
 	var line: String = TypedRead.text(verdict, "cleaned")
 	var parts: Dictionary = GroupCalls.split_line(line)
 	var who: String = TypedRead.text(parts, "who")

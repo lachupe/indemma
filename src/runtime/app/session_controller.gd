@@ -866,6 +866,7 @@ func place_line(kind: String, verdict: Dictionary) -> void:
 	if zone in [Reactions.LOG, Reactions.TRANSCRIPT] or (zone == Reactions.COMMS and kind in CommsFeed.KINDS) \
 			or (zone == Reactions.FLOAT and kind in [LastTeller.DIRECT, LastTeller.GROUP]):
 		return
+	verdict["placed"] = true
 	hud.reaction_places.show(zone, TypedRead.text(verdict, "cleaned"),
 		Reactions.hex(TypedRead.text(TypedRead.dict(verdict, "mark"), "colour")))
 
@@ -1091,7 +1092,8 @@ func note_group_tell_sent(text: String) -> void:
 			"source": "group_tell", "tags": ["comm", "comm.gtell"]})
 
 func on_log_line(entry: Dictionary) -> void:
-	if str(entry.get("route", "log")) != "screen" or is_moved(TypedRead.dict(entry, "fate")):
+	var fate: Dictionary = TypedRead.dict(entry, "fate")
+	if str(entry.get("route", "log")) != "screen" or is_moved(fate) or TypedRead.flag(fate, "placed"):
 		return
 	var text: String = str(entry.get("text", entry.get("plain", "")))
 	if text.strip_edges().is_empty():

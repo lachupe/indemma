@@ -13,6 +13,8 @@ var save_rules: Callable
 var sample: String = ""
 var ansi: String = ""
 var given: Dictionary = {}
+var tags: PackedStringArray = []
+var about: String = ""
 var editing: Dictionary = {}
 var saving: bool = false
 var _attempt: int = 0
@@ -102,6 +104,8 @@ func open_for(entry_or_text: Variant, gag: bool = false) -> void:
 	sample = fates.clean(plain) if fates != null else plain.strip_edges()
 	ansi = str(entry.get("text", ""))
 	given = {}
+	tags = PackedStringArray(TypedRead.arr_of(entry.get("tags", [])))
+	about = TypedRead.text(entry, "about")
 	if entry.has("priority"):
 		given = {"level": int(entry.get("ranked", entry["priority"])), "route": str(entry.get("route", "log")), "rule": str(entry.get("rule", "")), "kind": str(entry.get("kind", ""))}
 	line_label.text = sample
@@ -112,7 +116,7 @@ func open_for(entry_or_text: Variant, gag: bool = false) -> void:
 	colour_button.select(0)
 	bold_box.set_pressed_no_signal(false)
 	attention_button.select(0)
-	var shown: Dictionary = fates.explain_line(sample, ansi, false, given) if fates != null else {}
+	var shown: Dictionary = fates.explain_line(sample, ansi, false, given, tags, about) if fates != null else {}
 	winner_label.text = winner_words(shown)
 	show_error("")
 	if saving:

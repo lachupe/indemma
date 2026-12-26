@@ -119,7 +119,7 @@ func set_rows(specs: Array) -> PackedStringArray:
 	return problems
 
 func evaluate_line(plain: String, ansi: String = "", own: bool = false, given: Dictionary = {}, tags: PackedStringArray = [],
-		want_fate: bool = true, want_actions: bool = true) -> Dictionary:
+		want_fate: bool = true, want_actions: bool = true, about: String = "") -> Dictionary:
 	if engine == null:
 		return {}
 	var input: Dictionary = {"plain": plain, "ansi": ansi, "own": own, "want_fate": want_fate, "want_actions": want_actions}
@@ -127,9 +127,12 @@ func evaluate_line(plain: String, ansi: String = "", own: bool = false, given: D
 		input["given"] = given
 	if not tags.is_empty():
 		input["tags"] = tags
+	if not about.is_empty():
+		input["about"] = about
 	return engine.call(&"evaluate", input)
 
-func explain_line(plain: String, ansi: String = "", own: bool = false, given: Dictionary = {}, tags: PackedStringArray = []) -> Dictionary:
+func explain_line(plain: String, ansi: String = "", own: bool = false, given: Dictionary = {}, tags: PackedStringArray = [],
+		about: String = "") -> Dictionary:
 	if engine == null:
 		return {}
 	var input: Dictionary = {"plain": plain, "ansi": ansi, "own": own}
@@ -137,6 +140,8 @@ func explain_line(plain: String, ansi: String = "", own: bool = false, given: Di
 		input["given"] = given
 	if not tags.is_empty():
 		input["tags"] = tags
+	if not about.is_empty():
+		input["about"] = about
 	return engine.call(&"explain", input)
 
 func hits(rule_key: String) -> int:

@@ -1858,7 +1858,8 @@ func fate_of_entry(entry: Dictionary) -> Dictionary:
 	var own: bool = bool(entry.get("local", false)) or "echo" in entry.get("tags", [])
 	var plain: String = str(entry.get("plain", AnsiText.strip(str(entry.get("text", "")))))
 	var given: Dictionary = {"level": int(entry.get("priority", 2)), "route": str(entry.get("route", "log")), "rule": TypedRead.text(entry, "rule"), "kind": TypedRead.text(entry, "kind")}
-	var fate: Dictionary = fates.evaluate_line(plain, str(entry.get("text", "")), own, given, PackedStringArray(), true, false)
+	var fate: Dictionary = fates.evaluate_line(plain, str(entry.get("text", "")), own, given,
+		PackedStringArray(TypedRead.arr_of(entry.get("tags", []))), true, false, TypedRead.text(entry, "about"))
 	if not fate.is_empty():
 		fate["style"] = fates.style_of(fate, str(entry.get("text", "")), plain)
 	return fate

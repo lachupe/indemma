@@ -251,10 +251,14 @@ func run() -> void:
 	link.feed([ProtocolFrames.comm_group("\u001b[32;1mThorin\u001b[0;32m", "works")])
 	link.feed([["MMapper.Log.Line", line(5, "Thorin tells the group 'works'", 10, "screen", ["comm", "comm.gtell"])]])
 	link.feed([["MMapper.Log.Line", line(6, "The ground shakes.", 10, "screen", ["room"])]])
+	var ambush: Dictionary = line(7, "A shadow leaps at you from hiding!", 10, "screen", ["room"])
+	ambush["kind"] = "room.ambush"
+	link.feed([["MMapper.Log.Line", ambush]])
 	await settle(1)
 	var floated: PackedStringArray = app.hud.messages.lines()
 	check(floated.count("Thorin tells the group 'works'") == 1, "a group tell that comes as markup, package and Log line floats once: %s" % [floated])
 	check(floated.count("The ground shakes.") == 1, "another line routed to the screen floats over the world: %s" % [floated])
+	check(floated.count("A shadow leaps at you from hiding!") == 1, "a screen-routed line whose kind also floats shows once: %s" % [floated])
 	check(not "\n".join(floated).contains("You tell the group"), "the player's own group tell does not float: %s" % [floated])
 	var log_matches: int = 0
 	for log_line: String in console.lines_of("log"):

@@ -92,6 +92,7 @@ Dictionary fate_of(const mumeproto::LineFate &fate) {
 	Dictionary out;
 	out["cleaned"] = gd(fate.cleaned);
 	out["kind_id"] = gd(fate.kindId);
+	out["class_id"] = gd(fate.classId);
 	out["level"] = fate.level;
 	out["route"] = gd(logRouteName(fate.route));
 	out["zone"] = gd(fate.zone);

@@ -35,6 +35,7 @@ func run() -> void:
 	gags()
 	marks()
 	own_lines()
+	class_of_a_finer_kind()
 	actions_fan_out()
 	explain()
 	await log_feed()
@@ -167,6 +168,19 @@ func actions_fan_out() -> void:
 	sent.clear()
 	made.hear_output("HP:Fine> Kili tells you 'x'", true)
 	check(sent.is_empty(), "the prompt is not heard: %s" % [sent])
+
+func class_of_a_finer_kind() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#level combat.flee.you=9")
+	var fled: Dictionary = entry("You flee head over heels.")
+	fled["tags"] = ["combat", "combat.flee"]
+	fled["kind"] = "combat.flee.escaped"
+	fled["about"] = "you"
+	var fate: Dictionary = made.fate_of_entry(fled)
+	check(fate["kind_id"] == "combat.flee.escaped" and fate["class_id"] == "combat.flee.you" and int(fate["level"]) == 9,
+		"a rule saved for combat.flee.you still ranks the finer kind: %s" % [fate])
+	fled["about"] = "other"
+	check(level_of(made, fled) != 9, "and only for a line about the player")
 
 func explain() -> void:
 	var made: CommandEngine = engine()
