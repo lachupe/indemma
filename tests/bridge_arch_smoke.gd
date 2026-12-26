@@ -41,7 +41,7 @@ func natural_checks() -> void:
 		if piece.mesh is BoxMesh:
 			boxes += 1
 		var material := piece.material_override as ShaderMaterial
-		if material != null and material.shader == RockMass.SHADER:
+		if material != null and material.shader == Palette.ROCK_SHADER:
 			rock += 1
 		if piece.mesh is ArrayMesh:
 			for surface: int in range(piece.mesh.get_surface_count()):
@@ -136,7 +136,7 @@ func turfed_checks() -> void:
 		var material := (found as MeshInstance3D).material_override as ShaderMaterial
 		if material != null:
 			shaders.append(material.shader)
-	check(shaders.count(Palette.SHADER) == 1 and shaders.count(RockMass.SHADER) == 1,
+	check(shaders.count(Palette.SHADER) == 1 and shaders.count(Palette.ROCK_SHADER) == 1,
 		"A turfed natural bridge is turf over the land's rock: %s" % [shaders])
 	deck.free()
 

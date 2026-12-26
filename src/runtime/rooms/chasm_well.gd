@@ -41,8 +41,8 @@ static func cave_rock(view: MapRoomView, catalogue: MapCatalogue) -> Material:
 	for side: int in range(4):
 		for other: Variant in catalogue.layout.beside(view.id, side):
 			if shells.owns(str(other)):
-				return RockMass.shared_material(Color.html(shells.rock_of[str(other)]))
-	return RockMass.shared_material(Palette.COUNTRY * RockMass.ROCK_TONE)
+				return LandRock.shared(Color.html(shells.rock_of[str(other)]))
+	return LandRock.country()
 
 static func joins_chasm(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	return catalogue.layout.beside(id, side).any(func(other: Variant) -> bool: return BridgeCatalogue.over_chasm(catalogue, str(other)))

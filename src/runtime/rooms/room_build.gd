@@ -33,7 +33,7 @@ func shell_door(id: String, side: int) -> String:
 
 ## The cave's own rock for a rock door in room `id`, so that the boulder is a piece of its wall.
 func shell_rock(id: String) -> Material:
-	return RockMass.shared_material(Color.html(TileStore.of(catalogue).rock_of[id]))
+	return LandRock.shared(Color.html(TileStore.of(catalogue).rock_of[id]))
 
 ## The opening a rock door fills in room `id`'s shell: half its width, its top, half its depth.
 func shell_door_clear(id: String, side: int) -> Vector3:

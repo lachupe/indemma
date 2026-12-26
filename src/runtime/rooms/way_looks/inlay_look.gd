@@ -35,8 +35,6 @@ const TOP_SEEK: float = 8.0
 const INTO_CLIFF: float = 1.0
 ## The grid the face is built on, in units.
 const CELL: float = 0.5
-## The face's colours (sRGB): mountain granite in its flat (MAPEDIT.148: "grey mountain rock granite"), and at its rim the land's
-## rock as RockMass draws it (Palette.COUNTRY * RockMass.ROCK_TONE), so that its edge goes over into the rock round it.
 const GRANITE := Color(0.72, 0.72, 0.7)
 ## A rockdoor's face is the cliff's own rock, a little lighter (RIM towards GRANITE), and stands this far round its opening
 ## (sides and above) before it falls back: a door in the mountain, not a face running up the cliff.
@@ -100,8 +98,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 	if not is_nan(set_back) and set_back > INTO_CLIFF:
 		turn = turn * Transform3D(Basis(), Vector3(0.0, 0.0, -room_way * (set_back - INTO_CLIFF)))
 		ground = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
-	var stone: Material = RockMass.shared_material(GRANITE)
-	var rock: Material = RockMass.shared_material(Color.WHITE)
+	var stone: Material = LandRock.shared(GRANITE)
+	var rock: Material = LandRock.shared(Color.WHITE)
 	var foot: float = ground - SLAB_SINK
 	var bottom: float = ground - 0.1
 	var face := MeshInstance3D.new()
@@ -154,7 +152,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var opening: Vector2 = opening_of(Vector2.ONE, 1.0, true)
 	var face := MeshInstance3D.new()
 	face.mesh = face_of(func(_x: float, _z: float) -> float: return 0.0, opening, 1.0, true)
-	face.material_override = RockMass.shared_material(Color.WHITE)
+	face.material_override = LandRock.shared(Color.WHITE)
 	var hole := BoxMesh.new()
 	hole.size = Vector3(opening.x, opening.y, RECESS)
 	var dark := MeshInstance3D.new()
@@ -164,7 +162,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	slab.size = Vector3(opening.x / 2.0, opening.y, LEAF_THICK)
 	var leaf := MeshInstance3D.new()
 	leaf.mesh = slab
-	leaf.material_override = RockMass.shared_material(GRANITE)
+	leaf.material_override = LandRock.shared(GRANITE)
 	var lines := MeshInstance3D.new()
 	lines.mesh = stroke_mesh(split_strokes(strokes())[0], 1.0)
 	lines.material_override = MaterialLibrary.shaded(LINE_SHADER)

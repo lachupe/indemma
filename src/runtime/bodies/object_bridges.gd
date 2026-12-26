@@ -387,11 +387,8 @@ const NATURAL_SINK: float = 2.6
 const NATURAL_STEPS: int = 36
 const NATURAL_ACROSS: int = 8
 
-static func natural_stone() -> Material:
-	return RockMass.shared_material(Palette.COUNTRY * RockMass.ROCK_TONE)
-
 static func build_bridge_natural(view: RoomObjectView, turfed: bool = false) -> void:
-	var rock: Material = natural_stone()
+	var rock: Material = LandRock.country()
 	var top_rock: Material = Palette.shade(null, Color("535c43"), Palette.SATURATION, 0.0, Palette.DETAIL_NONE) if turfed else rock
 	var half_deck: float = WayShape.deck_width() / 2.0
 	var reach: float = DECK_LENGTH / 2.0 + NATURAL_REACH

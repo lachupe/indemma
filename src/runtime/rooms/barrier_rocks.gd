@@ -60,9 +60,8 @@ static func aspect(variant: int) -> float:
 	var box: AABB = mesh(variant).get_aabb()
 	return maxf(box.size.x, box.size.z) / maxf(box.size.y, 0.001)
 
-## The one material every barrier rock is drawn in: RockMass.shared_material() of BASE (the land's rock picture where installed).
 static func material() -> ShaderMaterial:
-	return RockMass.shared_material(BASE)
+	return LandRock.shared(BASE)
 
 ## The rocks of a side, from one end to the other: [{"along", "in" (from the cell line, into the room), "tall", "width", "yaw",
 ## "variant", "role" ("main", "side", "back", "foot", "slope")}]. `seed` the edge's; `opening` keeps the middle `gap` clear (EXIT_HALF; HIDDEN_HALF at a hidden door);
