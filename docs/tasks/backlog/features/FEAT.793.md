@@ -10,12 +10,13 @@ verification: {"scenario": "Neutral world, vegetation at 92 percent of neutral a
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "plant_colour_smoke"
 deep_check: "graphics_settings_smoke"
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
 stage: "handed-over"
 branch: "feat/graphics-colour-793"
 worktree: "mume3d-graphics793"
 stage_note: "Neutral world and living vegetation share. Tests and independent reviews pending. Mixed terrain atlas stays unchanged."
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-graphics793", "branch": "feat/graphics-colour-793", "started": "2026-12-26T00:09:43Z"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
+review: {"reviewer": "colourfinal", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "0e05dad312", "verdict": "land", "check": ["plant_colour_smoke", "graphics_settings_smoke", "test_plant_colours.py"], "remaining": "Mixed terrain textures intentionally excluded. No new visual capture.", "source": "Graphics chat, independent colourfinal agent review 2026-12-26", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.793 — Neutral world saturation and quieter vegetation with house paint preserved
@@ -40,3 +41,15 @@ Check graphics_settings_smoke, plant_colour_smoke, tests/test_plant_colours.py a
 ## Decisions and evidence
 
 B and C refer to the saturation comparison, separate from the house detail tiers. The user wants real house colours. This change leaves house material inputs intact.
+
+## Independent review 2026-12-26 · 0e05dad312 · colourfinal
+
+- reviewer: colourfinal
+- model: gpt-6.3-astra high
+- day: 2026-12-26
+- sha: 0e05dad312
+- verdict: land
+- check: plant_colour_smoke, graphics_settings_smoke, test_plant_colours.py
+- remaining: Mixed terrain textures intentionally excluded. No new visual capture.
+- source: Graphics chat, independent colourfinal agent review 2026-12-26
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
