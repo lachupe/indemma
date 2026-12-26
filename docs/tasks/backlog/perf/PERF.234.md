@@ -15,36 +15,24 @@ deep_check: "ordered near and far queries on the full map, including local frame
 # PERF.234 — Visit only the perimeter of each RectIndex.near_point ring
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-26, after the spatial study, “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+RectIndex.near_point rejects interiors after walking every square. At radius 15 it visits 6,545 coordinate pairs per storey for 1,089 probes. Try the centre once, then the top row, left and right ends of intermediate rows, then the bottom row. A reusable offset sequence is an alternative. Keep existing cell spans and exact intersection checks.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Return identical ordered, deduplicated room IDs across frames, levels and stacked cells. MapWindow limits select the same prefix and ExitLines samples remain identical. No per-room radius tables.
+- Reduce traversal CPU while preserving probe order. Record loop visits, probes, query time and walking frame tails.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check with exit_lines_smoke and a reference square traversal comparing actual room lists for radius zero, negative positions, overlaps, empty cells and clipped windows.
+- Deeper check with ordered near and far queries on the full map, including local frames, changed cells and truncated windows during walking.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[Performance spatial audit](../../../plan/performance-track.md#spatial-indexing-audit-2026-12-26) at b067bc51a2. This is a proposal. Measure the baseline before changing data structures. Keep the simpler path if the benefit does not cover its costs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.
