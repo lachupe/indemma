@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "whole-map count before and after, red test first", "visual": "the capture rooms look right"}
+topic_plan: "self"
+fast_check: "the named tests"
+deep_check: "landing gate"
 ---
 
 # FIX.1893 — An unfound hidden way in a house or behind a leaf cover still shows a door
