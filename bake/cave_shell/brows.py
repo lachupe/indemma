@@ -4,12 +4,11 @@ low one, read off the field's heights: which mouths have a brow (cuts()), which 
 line of the roof's mesh the brow stands on (laid()) and the seam between two columns of the wall that count their rows apart (seam())."""
 from __future__ import annotations
 
-import heapq
 from typing import NamedTuple
 
 import numpy as np
 
-from bake.cave_shell import field as fields, rooms
+from bake.cave_shell import field as fields, outline, rooms
 
 SCAN = 0.05
 WELL_BELOW = fields.LINTEL_IN
@@ -123,76 +122,68 @@ def edges_of(tri):
     return e, np.tile(np.arange(len(tri)), 3)
 
 
-def path(pts, edges, start, end, inner):
-    """The points of the shortest way along `edges` from `start` to `end` over `inner` points alone, held to the straight line between
-    them, never two sides of one triangle in a row (on the line that triangle had no width); None where there is none."""
-    a, b = pts[start], pts[end]
-    span = np.maximum(np.hypot(*(b - a)), 1e-9)
-    side = (b - a) / span
-    off = np.abs((pts[:, 0] - a[0]) * side[1] - (pts[:, 1] - a[1]) * side[0])
-    near = {}
-    for u, v in edges:
-        if all(p in (start, end) or inner[p] for p in (u, v)) and not {u, v} == {start, end}:
-            size = float(np.hypot(*(pts[u] - pts[v]))) * (1.0 + float(off[u] + off[v]) / 2.0)
-            near.setdefault(int(u), []).append((int(v), size))
-            near.setdefault(int(v), []).append((int(u), size))
-    best, before, todo = {start: 0.0}, {}, [(0.0, start)]
-    while todo:
-        far, u = heapq.heappop(todo)
-        if u == end:
-            break
-        if far > best[u]:
-            continue
-        for v, size in near.get(u, []):
-            if far + size < best.get(v, np.inf):
-                best[v], before[v] = far + size, u
-                heapq.heappush(todo, (far + size, v))
-    if end not in before:
+def crossed(a, b, p, q):
+    """Which of the edges `p` to `q` [(x, y)] the straight line from `a` to `b` meets between its ends, an edge's own ends counted in."""
+    def side(u, v, w):
+        return (v[..., 0] - u[..., 0]) * (w[..., 1] - u[..., 1]) - (v[..., 1] - u[..., 1]) * (w[..., 0] - u[..., 0])
+    return (side(a, b, p) * side(a, b, q) <= 0.0) & (side(p, q, a) * side(p, q, b) <= 0.0)
+
+
+def ends_of(cut, pts, rings):
+    """The outline's points nearest a cut's two ends with nothing but hollow on the straight line between them; None where there are none."""
+    fore = np.concatenate(rings)
+    after = np.concatenate([np.roll(ring, -1) for ring in rings])
+    reach = max(cut.hi - cut.lo, rooms.CELL / 4)
+    d, along = cut.seen(pts[fore, 0], pts[fore, 1])
+    near = (np.abs(d - cut.deep) < reach) & (along > cut.lo - reach) & (along < cut.hi + reach)
+    fore, after, d, along = fore[near], after[near], d[near], along[near]
+    low, high = np.flatnonzero(along < 0.0), np.flatnonzero(along > 0.0)
+    if not len(low) or not len(high):
         return None
-    out = [end]
-    while out[-1] != start:
-        out.append(before[out[-1]])
-    out = out[::-1]
-    i = 0
-    while i < len(out) - 2:
-        beside = {v for v, _size in near[out[i]]}
-        last = max(k for k in range(i + 1, len(out)) if out[k] in beside)
-        out[i + 1:last] = []
-        i += 1
-    return np.array(out)
+    far = np.hypot(d[low] - cut.deep, along[low] - cut.lo)[:, None] + np.hypot(d[high] - cut.deep, along[high] - cut.hi)[None, :]
+    for pick in np.argsort(far, axis=None, kind="stable"):
+        i, j = np.unravel_index(pick, far.shape)
+        start, end = int(fore[low[i]]), int(fore[high[j]])
+        others = ~np.isin(fore, (start, end)) & ~np.isin(after, (start, end))
+        if not crossed(pts[start], pts[end], pts[fore[others]], pts[after[others]]).any():
+            return start, end
+    return None
 
 
 def laid(found, pts, tri, rings):
-    """([Laid], the cut each plan point's roof belongs to the passage of, -1 for none) of the storey's cuts on its plan mesh, `rings` the
-    outline's loops: a brow runs along the mesh's own edges between the outline's points nearest the mouth's two ends."""
-    way = passage_at(found, pts[:, 0], pts[:, 1])
-    line = np.unique(np.concatenate(rings)) if len(rings) else np.zeros(0, np.int64)
-    inner = np.ones(len(pts), bool)
-    inner[line] = False
-    out, taken = [], set()
-    centre = pts[tri].mean(axis=1) if len(tri) else np.zeros((0, 2))
+    """([Laid], the cut each plan point's roof belongs to the passage of, -1 for none, points, triangles, the triangle each was cut from):
+    the storey's cuts on its plan mesh, `rings` the outline's loops. A brow runs straight between the outline's points nearest the mouth's
+    two ends, and the triangles it crosses are cut along it (outline.slit())."""
+    chains, from_ = [], np.arange(len(tri))
+    fixed = np.zeros(len(pts), bool)
+    fixed[np.concatenate(rings) if len(rings) else []] = True
     for k, cut in enumerate(found):
+        ends = ends_of(cut, pts, rings) if len(rings) else None
+        if ends is None or any(np.isin(ends, chain).any() for _k, chain in chains):
+            continue
+        pts, tri, parents, chain = outline.slit(pts, tri, *ends, fixed)
+        from_ = from_[parents]
+        fixed = np.concatenate([fixed, np.zeros(len(pts) - len(fixed), bool)])
+        fixed[chain] = True
+        chains.append((k, chain))
+    way = passage_at(found, pts[:, 0], pts[:, 1])
+    out = []
+    centre = pts[tri].mean(axis=1) if len(tri) else np.zeros((0, 2))
+    for k, chain in chains:
+        cut = found[k]
         d, along = cut.seen(centre[:, 0], centre[:, 1])
         near = np.flatnonzero((d > -rooms.CELL / 4) & (d < cut.deep + 3.0) & (along > cut.lo - 3.0) & (along < cut.hi + 3.0))
-        if not len(near) or not len(line):
-            continue
-        ends = [cut.at(cut.deep, at) for at in (cut.lo, cut.hi)]
-        start, end = (int(line[np.argmin(np.hypot(pts[line, 0] - x, pts[line, 1] - y))]) for x, y in ends)
         edges, owner = edges_of(tri[near])
-        chain = path(pts, np.unique(edges, axis=0), start, end, inner) if start != end else None
-        if chain is None or len(chain) < 3 or taken & set(chain.tolist()):
-            continue
         behind = flooded(pts, tri[near], edges, owner, chain)
         if behind is None:
             continue
-        taken |= set(chain.tolist())
         mine = near[behind[(d[near][behind] >= 0.0) | (cut.other < 0) | np.isin(tri[near[behind]], chain).any(axis=1)]]
         points = np.unique(tri[mine])
         way[way == k] = -1
         way[points[(cut.seen(pts[points, 0], pts[points, 1])[0] >= 0.0) | (cut.other < 0)]] = k
         way[chain] = -1
         out.append(Laid(k, chain, mine))
-    return out, way
+    return out, way, pts, tri, from_
 
 
 def flooded(pts, tri, edges, owner, chain):

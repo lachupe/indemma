@@ -199,3 +199,45 @@ def split_one(corners, middles):
     if count == 1:
         return [(a, ab, c), (ab, b, c)]
     return [(ab, b, bc), (a, ab, bc), (a, bc, c)]
+
+
+def slit(pts, tri, start, end, fixed):
+    """cells()' mesh cut along the straight line between its points `start` and `end`: (points, triangles, the triangle each was cut from,
+    the line's points in order). A point the line passes within CLAMP of an edge's length moves onto it, unless `fixed`; any other edge it
+    crosses gets a point there."""
+    a = pts[start]
+    size = float(np.hypot(*(pts[end] - a)))
+    way = (pts[end] - a) / size
+    along = (pts - a) @ way
+    off = (pts[:, 1] - a[1]) * way[0] - (pts[:, 0] - a[0]) * way[1]
+    off[np.abs(off) < 1e-9 * size] = 0.0
+    off[[start, end]] = 0.0
+    edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
+    edges, back = np.unique(edges, axis=0, return_inverse=True)
+
+    def crossing():
+        u, v = off[edges[:, 0]], off[edges[:, 1]]
+        over = u * v < 0.0
+        t = u / np.where(over, u - v, 1.0)
+        at = along[edges[:, 0]] + t * (along[edges[:, 1]] - along[edges[:, 0]])
+        return over & (at > 0.0) & (at < size), t, at
+
+    cut, t, _at = crossing()
+    close = np.concatenate([edges[cut & (t < CLAMP), 0], edges[cut & (t > 1.0 - CLAMP), 1]])
+    off[close[~fixed[close]]] = 0.0
+    pts = pts.copy()
+    onto = np.flatnonzero((off == 0.0) & (along > 0.0) & (along < size) & ~fixed)
+    pts[onto] = a + along[onto][:, None] * way
+    cut, _t, at = crossing()
+    number = np.full(len(edges), -1, np.int64)
+    number[cut] = len(pts) + np.arange(int(cut.sum()))
+    sides = number[back.reshape(-1)].reshape(3, -1).T
+    whole = (sides < 0).all(axis=1)
+    out, parents = [tri[whole]], [np.flatnonzero(whole)]
+    for k in np.flatnonzero(~whole):
+        made = split_one(tri[k].tolist(), sides[k].tolist())
+        out.append(np.array(made, np.int64))
+        parents.append(np.full(len(made), k))
+    ids = np.concatenate([[start, end], onto, number[cut]])
+    places = np.concatenate([[0.0, size], along[onto], at[cut]])
+    return np.concatenate([pts, a + at[cut][:, None] * way]), np.concatenate(out), np.concatenate(parents), ids[np.argsort(places)]
