@@ -110,8 +110,9 @@ func one_storey_land_lies_under_a_hidden_floor() -> void:
 	var none: Array[Dictionary] = []
 	check(land_levels(land, hut, none).all(func(level: float) -> bool: return is_nan(level)), "Rock leaves the cell with no land")
 
-func walls_at(land: FrameLandFile, hole: Dictionary, x: float, z: float, y: float) -> bool:
+func walls_at(land: FrameLandFile, hole: Dictionary, x: float, z: float, y: float, others: Array[Dictionary] = []) -> bool:
 	var holes: Array[Dictionary] = [hole]
+	holes.append_array(others)
 	var ground: Array = FrameLand.make(land, &"space:yard", Vector3i.ZERO, [Color.WHITE], 0, FrameLand.floors_of(holes))["ground"]
 	var points: PackedVector3Array = ground[0]
 	var normals: PackedVector3Array = ground[1]
@@ -144,6 +145,9 @@ func cut_land_stands_behind_an_underground_side() -> void:
 		land.body[64 + k] = FrameLandFile.OPEN
 		land.body.encode_s8(160 + k, 0)
 	check(walls_at(land, deep, room.end.x, 1.7, -2.1), "Land that is not cut away keeps its height beside the room")
+	var higher: Dictionary = {"rect": Rect2(room.end.x, room.position.y, 8.0, 8.0), "floor": -1.6, "sky": BakedRooms.UNDERGROUND}
+	check(not walls_at(land, deep, room.end.x, 1.7, -3.1, [higher]), "No step up to a higher room's floor stands on the underground room's side")
+	check(walls_at(land, deep, room.end.x + 4.0, 1.7, -3.1, [higher]), "The step up to the higher floor stands one point behind the side")
 
 func write_inputs(folder: String, value: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
