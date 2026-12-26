@@ -60,3 +60,7 @@ entrance_position_smoke: undrawn but worded 3902 west model, 3933 east. The ring
 ## Look 2026-12-26 after nb2256
 
 112226 west and 119310 north looked good on main after the nb2256 landing (ca7a9daceb). No independent review or named check run yet, so it stays needs-verification.
+
+## Note 2026-12-26
+
+entrance_position_smoke and cave_mouths_smoke pass on main f330f17c58 (rented, results main-1226-094013-38170, not cached). Still to do: a look at 112226 west and 119310 north from outside, taken in one round with FIX.1693 and FIX.1694 after the next bake.
