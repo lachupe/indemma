@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "an independent review of pictures from the baked world finds no square outline, flat panel or black slit at 116313 west, and an irregular rock edge at one cave to tunnel and one cave to normal room opening"}
+topic_plan: "self"
+fast_check: "tests/test_cave_supports.py, test_cave_throats.py, test_cave_wall_folds.py"
+deep_check: "independent review of pictures from the baked world"
 ---
 
 # FEAT.754 — Cave openings and transitions look natural: no square holes, cave to tunnel and cave to room
