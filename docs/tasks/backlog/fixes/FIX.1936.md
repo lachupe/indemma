@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found
+
+26 Dec with FIX.1930. Pictures: storage/topics/bugfixing-1224b/seen-1930/unfound-found.jpg, left column (not found). 1590 south: a = 1583 north secret without a cover, b = 1590 south secret with a cover. 1691 north likewise with 1631 south. 415 ways in one frame have a cover on one face and none on the other (upper bound, counted in ways.json.gz of the old world; not all have a wall that fades). ADR 0504.
