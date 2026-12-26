@@ -307,6 +307,17 @@ void fragment() {
 	if (land_left_out(uv, CAMERA_POSITION_WORLD, CAMERA_DIRECTION_WORLD, FRAGCOORD.xy, cut_rim)) {
 		discard;
 	}
+#ifdef LAND_TONE
+	bool coloured = bake_pass == TONE_PASS_TONE || bake_pass == TONE_PASS_OWNER;
+	bool painted = coloured || bake_pass == TONE_PASS_FACTS;
+	bool grounded = painted || bake_pass == TONE_PASS_TOLD_A;
+	bool rocks = grounded || bake_pass == TONE_PASS_CRAG;
+#else
+	const bool coloured = true;
+	const bool painted = true;
+	const bool grounded = true;
+	const bool rocks = true;
+#endif
 	vec3 normal = normalize(slope_normal);
 	float steep = 1.0 - normal.y;
 	vec2 class_wander = (vec2(texture(noise_map, world_xz / 47.0 + vec2(0.13, 0.71)).r, texture(noise_map, world_xz / 47.0 + vec2(0.67, 0.29)).r) - 0.5) * 14.0
@@ -339,7 +350,7 @@ void fragment() {
 	face_share = max(face_share, abrupt_rock);
 	bool mountain_on = false;
 #ifdef MOUNTAIN_SURFACE
-	mountain_on = mountain_surface_on;
+	mountain_on = mountain_surface_on && rocks;
 #endif
 	float stone_grain = texture(noise_map, world_xz / 17.0 + vec2(0.0, h * 0.02)).b;
 	float mountain = 0.0;
@@ -355,8 +366,11 @@ void fragment() {
 		ground_shown = 1.0 - smoothstep(0.9, 1.0, max(mp.rock, face_share));
 	}
 #endif
-	GroundPoint gp = ground_point(world_xz, ground_dx, ground_dy, color, wood_share, cover,
-		length(normal.xz) / max(normal.y, 0.001), marsh_share, shore_share, crowns, ground_shown, near, far);
+	GroundPoint gp = gs_plain(color, ground_dx, ground_dy);
+	if (grounded) {
+		gp = ground_point(world_xz, ground_dx, ground_dy, color, wood_share, cover,
+			length(normal.xz) / max(normal.y, 0.001), marsh_share, shore_share, crowns, ground_shown, near, far);
+	}
 	if (gp.on) {
 		color = gp.grass;
 		wood = gp.wood_floor;
@@ -379,7 +393,7 @@ void fragment() {
 	float rocky = 0.0;
 	vec3 crag = vec3(0.0);
 	float snowy = 0.0;
-	if (!mountain_on) {
+	if (!mountain_on && rocks) {
 		color = mix(color, scree_ground(stone_grain), alpine * 0.7 * (1.0 - mountain));
 		rocky = max(smoothstep(0.3, 0.55, steep), alpine * smoothstep(0.12, 0.32, steep));
 		vec3 stone = soft_face(mountain_rock(world_xz, h, stone_grain), world_xz, h, 1.0);
@@ -426,7 +440,7 @@ void fragment() {
 	vec3 drawn_facing = cross(dFdx(world_at), dFdy(world_at));
 	float drawn_steep = 1.0 - abs(drawn_facing.y) / max(length(drawn_facing), 1e-7);
 	float sheer = smoothstep(0.35, 0.6, max(steep, drawn_steep));
-	if (rooms_drawn) {
+	if (rooms_drawn && grounded) {
 		float cell_pixel = PIXEL_WIDTH(world_xz) / 16.0;
 		float room_texel = max(length(ground_dx), length(ground_dy));
 		vec2 bend = (vec2(texture(noise_map, world_xz / 131.0).r, texture(noise_map, world_xz / 131.0 + vec2(0.43, 0.29)).r) - 0.5) * 0.7
@@ -528,15 +542,17 @@ void fragment() {
 	float sand_patches = mix(0.45, 0.9, smoothstep(0.35, 0.65, near.b * 0.7 + crowns * 0.3));
 	float shore_sand = sand_patches * mix(shore_share, coast * room_open, room_share);
 	color = mix(color, gp.sand, shore_sand * (1.0 - sea));
-	float mottle = mix(0.92, 1.06, texture(noise_map, world_xz / 23.0 + vec2(0.0, land_clock * 0.01)).r);
-	vec2 sea_wave = sea_waves(world_xz, land_clock, SEA_STRONG);
-	vec3 waves = mix(srgb_in(deep_sea_color) * mottle * sea_wave.x, SEA_CAP, sea_wave.y);
-	if (ocean < 0.999) {
-		vec2 lake_wave = sea_waves(world_xz, land_clock, SEA_CALM);
-		waves = mix(mix(srgb_in(water_color) * mottle * lake_wave.x, SEA_CAP, lake_wave.y), waves, ocean);
+	if (coloured) {
+		float mottle = mix(0.92, 1.06, texture(noise_map, world_xz / 23.0 + vec2(0.0, land_clock * 0.01)).r);
+		vec2 sea_wave = sea_waves(world_xz, land_clock, SEA_STRONG);
+		vec3 waves = mix(srgb_in(deep_sea_color) * mottle * sea_wave.x, SEA_CAP, sea_wave.y);
+		if (ocean < 0.999) {
+			vec2 lake_wave = sea_waves(world_xz, land_clock, SEA_CALM);
+			waves = mix(mix(srgb_in(water_color) * mottle * lake_wave.x, SEA_CAP, lake_wave.y), waves, ocean);
+		}
+		color = mix(color, srgb_in(river_color), river);
+		color = mix(color, waves, sea);
 	}
-	color = mix(color, srgb_in(river_color), river);
-	color = mix(color, waves, sea);
 	float sea_kind = smoothstep(LAND_READ_SEA, LAND_READ_SEA_FULL, kind.b) * (1.0 - room_share);
 	float surf_near = 1.0 - smoothstep(0.25, 0.6, PIXEL_WIDTH(world_xz));
 	if (water_detail > 0.5 && sea_kind > 0.001 && sea_kind < 0.999 && surf_near > 0.0) {

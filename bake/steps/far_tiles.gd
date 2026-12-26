@@ -25,7 +25,15 @@ class Near extends RefCounted:
 	var paint: Image
 	var levels: Image
 
+class Given extends RefCounted:
+	var name: String = ""
+	var task: int = -1
+	var layers: Array[Image] = []
+	var near := Near.new()
+	var refused: String = ""
+
 var held: Array = []
+var ahead: Given
 var surface := WorldSurfaceScript.new()
 var far_rig: Rig
 var place_rig: Rig
@@ -73,13 +81,19 @@ func run() -> void:
 		return
 	var started: int = Time.get_ticks_msec()
 	var kind: String = ""
-	for row: Dictionary in rows:
+	for at: int in range(rows.size()):
+		var row: Dictionary = rows[at]
 		if kind_of(row) != kind:
 			kind = kind_of(row)
 			set_globals(LandTable.FAR_GLOBALS)
 			if kind != FAR:
 				set_globals(LandTable.PLACE_GLOBALS)
-		if not await turn(jobs, row) or not await draw_row(jobs, row):
+		var ready: bool = await turn(jobs, row)
+		var given: Given = given_of(jobs, row) if ready else null
+		if at + 1 < rows.size() and given != null:
+			read_ahead(jobs, rows[at + 1])
+		if given == null or not await draw_row(jobs, row, given):
+			finish_reading()
 			done(1)
 			return
 	print("far_tiles: %d tiles in %.1f s on %s" % [rows.size(), float(Time.get_ticks_msec() - started) / 1000.0, driver])
@@ -302,20 +316,16 @@ func make_reducers(count: int) -> void:
 func texture_of(rig: Rig, index_of: Dictionary[String, int], name: String) -> Texture2D:
 	return rig.viewports[index_of[name]].get_texture()
 
-func draw_place(jobs: String, row: Dictionary) -> bool:
+func draw_place(jobs: String, row: Dictionary, given: Given) -> bool:
 	var started: int = Time.get_ticks_msec()
 	var texel: float = num(row, "texel")
-	var units_row: Array = list_of(row, "units")
-	var units: Vector2 = Vector2(float(units_row[0]), float(units_row[1]))
+	var units: Vector2 = vector_of(row, "units")
 	var corner: Vector2 = corner_of(row)
-	var field_pixels: Vector2i = Vector2i(units / texel)
-	var near := Near.new()
-	var field: Texture2DArray = given_of(jobs, row, maxi(field_pixels.x, field_pixels.y), near)
-	if field == null or not show_classes(jobs, row):
+	if not show_classes(jobs, row):
 		return false
 	var rig: Rig = place_rig
-	Painter.field(rig.materials, field, texel, corner)
-	bind_near(rig.materials, near, row)
+	Painter.field(rig.materials, field_of(given), texel, corner)
+	bind_near(rig.materials, given.near, row)
 	if plane == null or plane.size != units or plane_texel != texel:
 		plane = Painter.quad(units, texel)
 		plane_texel = texel
@@ -422,20 +432,15 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 			print("far_tiles_pass: %s %s seq_ms=%.1f pixels=%d" % [row["name"], draw_names[at], float(Time.get_ticks_usec() - begun) / 1000.0, shown_picture.get_width() * shown_picture.get_height()])
 	return renamed
 
-func draw_row(jobs: String, row: Dictionary) -> bool:
+func draw_row(jobs: String, row: Dictionary, given: Given) -> bool:
 	if kind_of(row) != FAR:
-		return await draw_place(jobs, row)
+		return await draw_place(jobs, row, given)
 	var rig: Rig = far_rig
 	var texel: float = num(row, "texel")
 	var pixels: Vector2i = pixels_of(row)
 	var corner: Vector2 = corner_of(row)
 	var units: Vector2 = Vector2(pixels) * texel
-	var side: int = maxi(pixels.x, pixels.y)
-	var near := Near.new()
-	var field: Texture2DArray = given_of(jobs, row, side, near)
-	if field == null:
-		return false
-	Painter.field(rig.materials, field, texel, corner)
+	Painter.field(rig.materials, field_of(given), texel, corner)
 	if plane == null or plane.size != units or plane_texel != texel:
 		plane = Painter.quad(units, texel)
 		plane_texel = texel
@@ -455,7 +460,40 @@ func draw_row(jobs: String, row: Dictionary) -> bool:
 	out.close()
 	return DirAccess.rename_absolute(path + ".part", path) == OK
 
-func given_of(jobs: String, row: Dictionary, side: int, near: Near) -> Texture2DArray:
+static func side_of(row: Dictionary) -> int:
+	var pixels: Vector2i = pixels_of(row) if kind_of(row) == FAR else Vector2i(vector_of(row, "units") / num(row, "texel"))
+	return maxi(pixels.x, pixels.y)
+
+func read_ahead(jobs: String, row: Dictionary) -> void:
+	if not FileAccess.file_exists(jobs.path_join("cover_%s.bin" % row["name"])):
+		return
+	ahead = Given.new()
+	ahead.name = row["name"]
+	ahead.task = WorkerThreadPool.add_task(read_given.bind(jobs, row, ahead))
+
+func finish_reading() -> void:
+	if ahead != null:
+		WorkerThreadPool.wait_for_task_completion(ahead.task)
+
+func given_of(jobs: String, row: Dictionary) -> Given:
+	finish_reading()
+	var given: Given = ahead
+	ahead = null
+	if given == null or given.name != row["name"]:
+		given = Given.new()
+		read_given(jobs, row, given)
+	if given.refused.is_empty():
+		return given
+	push_error("far_tiles: %s" % given.refused)
+	return null
+
+static func field_of(given: Given) -> Texture2DArray:
+	var field := Texture2DArray.new()
+	field.create_from_images(given.layers)
+	return field
+
+static func read_given(jobs: String, row: Dictionary, given: Given) -> void:
+	var side: int = side_of(row)
 	var points: int = int(PackedFloat32Array(list_of(row, "window"))[2]) * NEAR_POINTS if row.has("window") else 0
 	var pictures: int = CoverCodecs.FIELD_NEAR_PICTURES if points > 0 else CoverCodecs.FIELD_PICTURES
 	var picture_size: int = side * side * 4
@@ -463,12 +501,12 @@ func given_of(jobs: String, row: Dictionary, side: int, near: Near) -> Texture2D
 	var name: String = "cover_%s.bin" % row["name"]
 	var raw: PackedByteArray = BakeFolder.inflate(jobs.path_join(name), size)
 	if raw.is_empty():
-		push_error("far_tiles: %s does not inflate to %d bytes" % [name, size])
-		return null
-	var layers: Array[Image] = []
+		given.refused = "%s does not inflate to %d bytes" % [name, size]
+		return
 	for picture: int in range(pictures):
-		layers.append(Image.create_from_data(side, side, false, Image.FORMAT_RGBA8, raw.slice(picture * picture_size, (picture + 1) * picture_size)))
+		given.layers.append(Image.create_from_data(side, side, false, Image.FORMAT_RGBA8, raw.slice(picture * picture_size, (picture + 1) * picture_size)))
 	if points > 0:
+		var near: Near = given.near
 		var heights_at: int = picture_size * pictures
 		var cuts_at: int = heights_at + points * points * 2
 		var paint_at: int = cuts_at + points * points
@@ -478,9 +516,6 @@ func given_of(jobs: String, row: Dictionary, side: int, near: Near) -> Texture2D
 		near.cuts.convert(near.heights.get_format())
 		near.paint = Image.create_from_data(points * 2, points, false, Image.FORMAT_RGBA8, raw.slice(paint_at, levels_at))
 		near.levels = Image.create_from_data(points, points, false, Image.FORMAT_RF, raw.slice(levels_at))
-	var field := Texture2DArray.new()
-	field.create_from_images(layers)
-	return field
 
 func bind_near(materials: Array[ShaderMaterial], near: Near, row: Dictionary) -> void:
 	var window := PackedFloat32Array(list_of(row, "window"))
