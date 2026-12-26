@@ -10,6 +10,25 @@ by a hash of the room's key and the flag, so the choice is stable per room.
 """
 import collections
 import hashlib
+import re
+
+ARMOUR_SHOP_FLAG = 'mob:ARMOUR_SHOP'
+ARMOUR_SHOP_GEAR = frozenset(('shield', 'anvil'))
+NON_ARMOUR_SHOP = re.compile(
+    r'\b(?:tailors?|clothes|clothing|garments?|clothier|haberdasher|draper|general\s+(?:store|shop)|basic\s+necessities)\b',
+    re.IGNORECASE,
+)
+ARMOUR_OR_SMITHY = re.compile(
+    r'\b(?:armour(?:y|er|ers)?|armor(?:y|er|ers)?|smithy|smith|blacksmith|forge|anvil|shield|mail|plate|helm|helmet|weapons?)\b',
+    re.IGNORECASE,
+)
+
+
+def _armour_shop_skips_gear(flag, room):
+    if flag != ARMOUR_SHOP_FLAG:
+        return False
+    text = '%s %s' % (room.get('name', ''), room.get('desc', '') or room.get('description', ''))
+    return bool(NON_ARMOUR_SHOP.search(text)) and not ARMOUR_OR_SMITHY.search(text)
 
 
 def set_kinds(spec, roofed, key, flag):
@@ -47,9 +66,12 @@ def room_sets(sets, room, key, have, place, suppress, owned, roofed):
         if hit:
             skipped[(flag, 'the room already has %s' % hit[0])] += 1
             continue
+        skip_gear = _armour_shop_skips_gear(flag, room)
         for name in set_kinds(spec, roofed, key, flag):
             kind, _, look = name.partition(':')
-            if kind in have:
+            if skip_gear and kind in ARMOUR_SHOP_GEAR:
+                skipped[(flag, 'shop words name clothes or general goods, not armour')] += 1
+            elif kind in have:
                 skipped[(flag, 'the room already has the kind')] += 1
             elif kind in suppress:
                 skipped[(flag, 'a hand layer suppresses the kind')] += 1

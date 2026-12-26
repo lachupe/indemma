@@ -663,7 +663,8 @@ GLASS_FAR = (0.1, 0.13, 0.17)
 def openings_of(spec):
     """Every opening of a house: its name, its foot on the outside of the wall, the way it looks."""
     if "bank" in spec:
-        return [(name, (at, sill, 0.0), 0.0) for name, at, sill in spec["bank"]["front"]]
+        z = float(spec["bank"].get("z", 0.0))
+        return [(name, (at, sill, z), 0.0) for name, at, sill in spec["bank"]["front"]]
     found = []
     for block in spec["blocks"]:
         a, b = block["half"]
@@ -818,7 +819,8 @@ def grown(solid, block):
 def walls_of(table, house, level):
     spec, openings, made = table["houses"][house], table["openings"], []
     if "bank" in spec:
-        made.append(Bank(table, spec["bank"] if level != FAR else {**spec["bank"], "front": []}, level).build())
+        z = float(spec["bank"].get("z", 0.0))
+        made += moved([Bank(table, spec["bank"] if level != FAR else {**spec["bank"], "front": []}, level).build()], (0.0, z))
     for block in spec.get("blocks", []):
         body = Walls(table, block, level == FAR, {NEAR: 6, MIDDLE: 3, FAR: 3}[level]).build()
         made += moved([body, *(feet(block, level) if level != FAR else [])], block["at"])
@@ -838,7 +840,8 @@ def roof_of(table, house, level):
     spec, made = table["houses"][house], []
     turf = table["looks"][spec["look"]]["roof"][0] == "turf"
     if "bank" in spec:
-        made += Bank(table, {**spec["bank"], "front": []}, level).brow(level)
+        z = float(spec["bank"].get("z", 0.0))
+        made += moved(Bank(table, {**spec["bank"], "front": []}, level).brow(level), (0.0, z))
     for block in spec.get("blocks", []):
         body = loaf(block, table["openings"], turf, level)
         extra = [] if level == FAR else [comb(block, level)] if not turf else grown(body, block) if level == NEAR else []

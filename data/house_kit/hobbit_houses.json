@@ -152,6 +152,29 @@
       },
       "steps": 1,
       "chimneys": [[2.0, -4.6, 6.0]]
+    },
+    "great-burrow": {
+      "look": "stone",
+      "paint": [0.06, 0.28, 0.1],
+      "bank": {
+        "z": 13.5,
+        "half": 11.8,
+        "bend": 3.4,
+        "top": 3.6,
+        "foot": 0.9,
+        "front": [
+          ["window-round", -10.8, 0.95],
+          ["door-round", -8.0, 0.14],
+          ["window-round", -5.2, 0.95],
+          ["window-round", 1.8, 0.95],
+          ["window-round", 5.2, 0.95],
+          ["window-round", 8.6, 0.95],
+          ["window-round", 10.8, 0.95]
+        ],
+        "mound": [27.5, 15.2, 5.8]
+      },
+      "steps": 1,
+      "chimneys": [[-8.0, -5.5, 7.0], [8.5, 5.5, 7.2]]
     }
   }
 }

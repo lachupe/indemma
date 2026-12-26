@@ -115,7 +115,7 @@ def people_word(word, doc=None):
     return "" if str(word or "").strip().lower() == NATURAL else folk_of(word, doc)
 
 
-def decide(said, region="", doc=None, home=False):
+def decide(said, region="", doc=None, home=False, inherited_region=False):
     """(people, source) of a room from `said`: [(source, word)] in the chain's order (hand first). The first word that names a row wins;
     NATURAL ends the chain at "". A hobbit outside the Shire (`region` not SHIRE) is Men's unless the hand said it or the place is named
     a hobbit's home (`home`: its own name, or the name of a site row it belongs to, says "hobbit hole" or "smial", bake/shared/words.py home_named; ADR 0422). Pure."""
@@ -131,6 +131,8 @@ def decide(said, region="", doc=None, home=False):
         if people == "hobbit" and region not in SHIRE and source not in HAND and not home:
             return "mannish", source
         if region in SHIRE and people != "hobbit" and source not in HAND:
+            if inherited_region and people != "mannish":
+                return people, source
             return "hobbit", source
         return people, source
     if region in SHIRE:
@@ -254,6 +256,38 @@ def unseated(docs, keys, space_rooms=None):
     return out
 
 
+def _empty_area_shire(mm, area_region):
+    adj = {i: set() for i in mm}
+    for i, room in mm.items():
+        for targets in (room.get("exs") or {}).values():
+            for t in targets or ():
+                if t in mm:
+                    adj[i].add(t)
+                    adj[t].add(i)
+    seen, out = set(), {}
+    for start, room in mm.items():
+        if start in seen or str(room.get("area") or ""):
+            continue
+        comp, border, queue = [], set(), [start]
+        seen.add(start)
+        while queue:
+            cur = queue.pop()
+            comp.append(cur)
+            for nb in adj[cur]:
+                nb_area = str(mm[nb].get("area") or "")
+                if not nb_area:
+                    if nb not in seen:
+                        seen.add(nb)
+                        queue.append(nb)
+                else:
+                    border.add(area_region.get(nb_area, ""))
+        if border and all(reg in SHIRE for reg in border):
+            reg = next(iter(border)) if len(border) == 1 else SHIRE[0]
+            for i in comp:
+                out[i] = reg
+    return out
+
+
 def _legend_fronts(docs):
     spaces = (docs.get(INPUTS[0]) or {}).get("spaces") or {}
     out = {}
@@ -298,12 +332,13 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
                     site_home[key] = site_home.get(key) or home_named(name)
     hand_rooms = rooms_of(INPUTS[0])
     area_region = regions_mod.region_of_areas(regions_doc)
+    empty_shire = _empty_area_shire(mm, area_region)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
     out, ids, census, by, silent, key_region = {}, {}, {}, {}, [], {}
     for i, room in mm.items():
         key = keys.get(i)
         area = str(room.get("area") or "")
-        region = area_region.get(area, "")
+        region = area_region.get(area, "") if area else empty_shire.get(i, "")
         key_region[key] = region
         said = [("hand", _culture(hand_rooms.get(key))),
                 ("room reading", _culture(rooms_of("data/overlays/readings_materials.json").get(key))
@@ -314,7 +349,9 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
                 ("spread", _culture(rooms_of("data/overlays/place_culture.json").get(key))),
                 ("area", _culture(areas.get(area))),
                 ("region", _culture(regs.get(region)))]
-        people, source = decide(said, region, home=home_named(room.get("name")) or site_home.get(key, False))
+        inherited_region = not area and bool(empty_shire.get(i))
+        people, source = decide(said, region, home=home_named(room.get("name")) or site_home.get(key, False),
+                                inherited_region=inherited_region)
         if people:
             out[key] = people
             ids[str(i)] = people

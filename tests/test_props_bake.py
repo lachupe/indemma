@@ -1393,3 +1393,31 @@ class WallArt(unittest.TestCase):
         )
         item = entry['baked_props'][0]
         self.assertEqual(item.get('amount'), 'many')
+
+
+class ArmourShopFlag(unittest.TestCase):
+    def test_clothes_or_general_shop_gets_no_anvil_or_shield_from_armour_shop_flag(self):
+        tailor, _, _ = bake(
+            desc='Bolts of fine cloth and garments hang neatly on racks.',
+            terrain='INDOORS',
+            room={'name': 'Village Tailor Shop', 'mob': ['ARMOUR_SHOP']},
+        )
+        self.assertNotIn('anvil', names(tailor))
+        self.assertNotIn('shield', names(tailor))
+        self.assertIn('counter', names(tailor))
+        general, _, _ = bake(
+            desc='A homey shop that supplies the village with the basic necessities of life.',
+            terrain='INDOORS',
+            room={'name': 'The Shop', 'mob': ['ARMOUR_SHOP']},
+        )
+        self.assertNotIn('anvil', names(general))
+        self.assertNotIn('shield', names(general))
+
+    def test_true_armoury_keeps_shield_and_anvil_from_armour_shop_flag(self):
+        armoury, _, _ = bake(
+            desc='Fine hauberks and helms are displayed along the walls.',
+            terrain='INDOORS',
+            room={'name': 'Fine Armour Shop', 'mob': ['ARMOUR_SHOP']},
+        )
+        self.assertIn('shield', names(armoury))
+        self.assertIn('anvil', names(armoury))

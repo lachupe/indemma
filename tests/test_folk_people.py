@@ -166,6 +166,33 @@ class Owner(unittest.TestCase):
         self.assertEqual(got["by"]["mume:4"], "legend front")
         self.assertNotIn("5", got["ids"])
 
+    def test_an_empty_area_component_inherits_shire_only_when_every_named_border_is_shire(self):
+        mm = {
+            1: dict(room("the Shire", "1"), exs={"south": [2]}),
+            2: dict(room("", "2"), exs={"north": [1], "south": [3], "east": [7]}),
+            3: dict(room("", "3"), exs={"north": [2]}),
+            7: dict(room("", "7"), exs={"west": [2]}),
+            4: dict(room("the Shire", "4"), exs={"east": [5]}),
+            5: dict(room("", "5"), exs={"west": [4], "east": [6]}),
+            6: dict(room("Bree", "6"), exs={"west": [5]}),
+        }
+        docs = {
+            "data/overlays/readings_instances.json": {
+                "rows": {
+                    "space:church": reading("temple", "mannish", ["mume:2", "mume:3"]),
+                    "space:border": reading("house", "mannish", ["mume:5"]),
+                }
+            },
+            "data/overlays/readings_materials.json": {
+                "rooms": {"mume:7": {"materials": {"culture": "elven"}}}
+            },
+        }
+        got = people(mm, docs)
+        self.assertEqual(got["ids"]["2"], "hobbit")
+        self.assertEqual(got["ids"]["3"], "hobbit")
+        self.assertEqual(got["ids"]["7"], "elven")
+        self.assertEqual(got["ids"]["5"], "mannish")
+
     def test_a_hand_line_no_room_takes_is_reported_never_dropped_silently(self):
         mm = {1: room("", "1")}
         docs = {"data/overlays/instances_hand.json": {"spaces": {"space:nowhere": {"type": "house", "culture": "dwarven"}}},
