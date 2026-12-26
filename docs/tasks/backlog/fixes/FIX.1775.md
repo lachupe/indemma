@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, seen by a worker on FIX.1683's pictures; details and pictures at the end of storage/topics/bugfixing-1224b/1683-findings.md. I have not looked at it myself. Compare FIX.1770 and FIX.1694 (single raised points of ground).
+
+## Decisions and evidence
+
+2026-12-26, Bugfixing, from the picture straight down (storage/rented/results/fix-1770-ground-needles-1226-1226-081237-2980420/pics/d_top.png): the spikes are not raised ground but flat triangles of colour in the sand, a row of green teeth along the water line and brown shards at the foot of the walls. That they come from a weight stored per grid point is a guess.
