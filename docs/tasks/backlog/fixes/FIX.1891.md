@@ -10,12 +10,13 @@ verification: {"test": "red before the cure, green after"}
 topic_plan: "self"
 fast_check: "rule test of the drawer decision"
 deep_check: "whole-map drawer count and landing gate"
-implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop", "Built rooms drawn as rock caves (FIX.1891)", "a7167d8f-3256-4d8f-98ce-735de6ba0083"]
 stage: "handed-over"
 branch: "fix/built-rooms-not-caves-1226@b94a929ca6fe412ee8527408053ca40cb72393ef"
 worktree: "eloquent-montalcini-c31023"
 stage_note: "ready for coordinator"
 assignment: {"session": "a7167d8f-3256-4d8f-98ce-735de6ba0083", "name": "Built rooms drawn as rock caves (FIX.1891)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "eloquent-montalcini-c31023", "branch": "fix/built-rooms-not-caves-1226@b94a929ca6fe412ee8527408053ca40cb72393ef", "started": "2026-12-26T13:32:32Z"}
+implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop", "Built rooms drawn as rock caves (FIX.1891)", "a7167d8f-3256-4d8f-98ce-735de6ba0083"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-26", "sha": "b94a929ca6fe", "verdict": "land", "check": ["masonry_rule_smoke", "test_room_facts.py"], "source": "local_ccdd342d-22b7-4ab8-91c4-f83b9eff8b1e/review-fix1891.md in the side-session notes", "topic": {}, "recorded_by": "a7167d8f-3256-4d8f-98ce-735de6ba0083"}
 ---
 
 # FIX.1891 — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)
@@ -69,3 +70,14 @@ Words read. 11674 (jagged walls, shards of rock) and 37787 (rough-hewn walls, ja
 ## Hand-over 2026-12-26
 
 Commit: fix/built-rooms-not-caves-1226 @ b94a929ca6fe412ee8527408053ca40cb72393ef. Landing gate green on the rented machine; dry found run: main 0 differences, branch 3. Pictures of 11674, 11675, 37787 on main (<storage>/topics/built-rooms-1226/sheet.png) show rough rock, as their words say. Next: the package's found refresh and bake, then pictures of 112597, 120746 and 17176. Left: 17176's walls are read living_rock from the word Den though its text says mill walls, so its builder draws natural rock faces. readings_places_smoke (7973) and buildings_smoke (107263) are red the same way on main.
+
+## Independent review 2026-12-26 · b94a929ca6fe · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-26
+- sha: b94a929ca6fe
+- verdict: land
+- check: masonry_rule_smoke, test_room_facts.py
+- source: local_ccdd342d-22b7-4ab8-91c4-f83b9eff8b1e/review-fix1891.md in the side-session notes
+- recorded_by: a7167d8f-3256-4d8f-98ce-735de6ba0083
