@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Reduce quiet and total held time against the same cold input with zero new misses, premature releases, invalid stamps or renderer errors. Report peak memory and first-frame cost."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke, no_early_open_smoke, worker clock fixtures with unrelated long jobs and late compiler jobs"
+deep_check: "Compare matched cold and changed-include starts, count each barrier and the first visible and playable waits. Include PERF.159 Mobile error checks."
 ---
 
 # PERF.229 — Reduce repeated quiet waits on cold and changed shader batches without early release
