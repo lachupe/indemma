@@ -142,13 +142,13 @@ ICE_THERE = (
     r"|stalactites|stalagmites)\b))")
 ICE_HERE = re.compile(
     r"\b(?:ground|floors?|rocks?|rockfaces?|stones?|walls?|slopes?|ledges?|ridge|cleft|gorge|cavern|cave|chamber|room|tunnel|alcove|cliffs?"
-    r"|faces?|boulders?|ceiling|edges|sides|path|trail|pit|crawlspace|landscape|world|everything|surrounding|peak|bridge|portion)\b"
-    r"|\b(?:on|inside|in|across) (?:a|the|this) glacier\b")
+    r"|faces?|boulders?|ceiling|edges|sides|path|trail|pit|crawlspace|landscape|world|everything|surrounding|peak|bridge|portion|here|footprints)\b"
+    r"|\b(?:on|off|inside|in|across) (?:the surface of )?(?:a|the|this) glacier\b")
 ICE_AWAY = re.compile(
     r"\b(?:peaks(?! of\b)|mountain tops|overlooks?|looms?|peaked|afar|far to|far distant|below you|further down|in the distance|view to"
     r"|looks? (?:[a-z]+ )?like|sounds? like|like an? (?:[a-z-]+ ){0,2}glacier|resembl\w*|as though|expecting"
     r"|ravages|toll|eroded|shattering|shattered by|pried|sculpted|melting of|once housed|formed these|carved by|built up by|originating"
-    r"|sheltered|hidden from|lead you|will take you|past glacier|gone glacier|withdrawn|retreat\w*)\b"
+    r"|sheltered|hidden from|lead you|take you to|ignoring|not to mention|let alone|past glacier|gone glacier|withdrawn|retreat\w*)\b"
     r"|\bglaciers?\b.*\bago\b|\bago\b.*\b(?:glaciers?|ice slide)\b")
 WORD_KINDS = [
     ("crevice", r"crevices?|chasms?|ravines?|fissures?|gorges?|canyons?|crevasses?"),

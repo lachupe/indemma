@@ -26,6 +26,7 @@ NO_ICE = (
     "Far down the valley the glacier's retreat left the rocks bare.",
     "The floor is strikingly devoid of ice.",
     "It almost sounds like someone singing but it is ice in the voice.",
+    "The face to the east is far too sheer to climb, even ignoring the added difficulty of snow and ice.",
 )
 ICE = (
     "The cleft to the east is coated in ice.",
@@ -37,6 +38,7 @@ ICE = (
     "A frozen waterfall hangs on the eastern side.",
     "A massive glacier lies to the east.",
     "You are standing on a glacier.",
+    "You are standing on the glacier and look for routes that will take you across it.",
     "The world is encased in a permanent blanket of snow and ice.",
     "The rocks are covered in a thin casing of ice.",
     "This ice-covered ledge is buffeted by high winds.",
