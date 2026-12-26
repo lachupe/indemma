@@ -113,3 +113,7 @@ Branch feat/orc-walls-776-1226, pushed, not baked, no Godot smoke yet. Orc rooms
 ## Outposts, troll caves, narrow ways (2026-12-26 evening)
 
 feat/orc-shape-776-1226 @ 56cd43beade8, pushed: sizes and places of 15 outposts, holds and troll caves (29 rooms with the user's own words kept whole; Luminous Cave 118907 4x4 cells), the wall rules and main b067bc51a2 merged in; 1,804 tests, one failure mended after. feat/cave-narrow-ways-776-1226 @ a3521a1e18, pushed: narrow ways 4 to 5 wide (238 rooms), a passage with a stair keeps its width (666), rooms named as places are chambers (154, after a found refresh). Folds 14 over the limit 9 on the new map: job 42 joins all cave work on feat/orc-caves-776-1226 and mends them. First pictures after nb1226 found FIX.1923 to FIX.1928.
+
+## Orc camps: walls and scale
+
+feat/orc-shape-776-1226 @ 781fa1802e: palisade round the big camp and its barracks with one south gate (bree-west timber stands in), barracks 2x1 and 2x2, Small Ledge 0.5x0.5, burnt outpost cliffs and a path climbing 2 to 8. Checked: no two rooms overlap, no way but the south gate crosses the line on the ground floor, no cliff on an exit. Not baked or seen. Open: 111713's two levels, step 111718-111544.
