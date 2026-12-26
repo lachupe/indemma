@@ -118,3 +118,7 @@ The user on the pictures: "Looks better, implement like that, we will test" (the
 - check: crowd_smoke, bridge_deck_crowd_smoke, fight_wells_smoke, combat_smoke
 - source: storage/topics/crowd-review-1224/review-756-final.md
 - recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
+
+## The user's answers 2026-12-26
+
+One man forward where nobody on a side is being hit: "keep it for now". The look in a real fight: "we will try", no verdict yet.
