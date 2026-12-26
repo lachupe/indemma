@@ -12,23 +12,31 @@ verification: {}
 # FIX.1934 — Guide: make palette selector choice obvious with prompt text and selected option row below
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-26) on the `choose_your_look` palette selector page in the guide:
+> "The palette selector - does it work? is it clear that selection is desired?"
+> "it should just be more obvious, as text and selected option below etc"
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome:
+- Stop skipping `preview_setting` in `GuidePageView._fill_setting()` so the `Palette` label and toggle buttons appear in the bottom setting row during walk/menu mode (staying in sync with clicking the `PaletteCard` previews above, while still hidden in `SLIDES` mode where `where` is non-empty).
+- Make `choose_your_look` headline and footer explicitly invite picking a palette (`"Choose your window palette"`, `"Click a palette card above — or pick one below — to apply it right away. You can change it any time in Settings › Interface & HUD."`).
+- Slightly strengthen the selected `PaletteCard` outline and checkmark badge (`3 px` outline, `9.5` radius badge).
+- Extend `tests/guide_smoke.gd` to assert the setting row buttons appear and stay in sync with the preview cards.
+Depends on: FIX.1889 (landed on main).
+Constraints: Keep `SLIDES` mode free of interactive setting buttons; no comments in code.
+
+Fact and owner: `src/runtime/hud/guide/guide_page_view.gd`, `src/runtime/hud/palette_card.gd`, `data/guide/pages.json`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On `choose_your_look` during walk or `Game › Guide…`, the headline/footer clearly prompt picking a palette, the active `PaletteCard` is boldly outlined with a checkmark, and the `Palette` label + toggle buttons appear in the setting row below in sync with the cards.
+- In `SLIDES` mode, no interactive setting buttons appear (only `"Change it in Settings › Interface & HUD › Palette"`).
+- `tests/guide_smoke.gd`, `tests/test_guide_keys.py`, and `rented.sh gate --landing --add-test=guide_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/guide_smoke.gd`
+- `tests/test_guide_keys.py`
+- `rented.sh gate fix/guide-palette-selector-1226 --landing --add-test=guide_smoke.gd`
 
 ## Decisions and evidence
 
