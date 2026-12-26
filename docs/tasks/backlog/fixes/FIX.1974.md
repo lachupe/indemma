@@ -10,6 +10,7 @@ verification: {"scenario": "Temple pictures correspond to known rooms and no unk
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "wave5_ux_smoke room art selection, fallback and lightbox"
 deep_check: "Compare all temple art with the room text and test discovery for hidden entrances"
+track: "House kit track"
 ---
 
 # FIX.1974 — Match East Temple room artwork to verified rooms and preserve discovery
