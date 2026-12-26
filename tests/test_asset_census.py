@@ -42,6 +42,15 @@ class ScratchTree(unittest.TestCase):
         rows, _notes = ac.census_of(self.root, PACKS, tracked=self.tracked)
         return {rel: row["status"] for rel, row in rows.items()}, rows
 
+    def test_a_door_measurement_does_not_ship_its_model(self):
+        self.put("src/a.gd", 'const DOORS: String = "res://data/model_doors.json"\n', True)
+        self.put("data/model_doors.json", '{"models": {"p/measured_model": {}}}', True)
+        self.put("assets/p/measured_model.glb", b"glTF")
+        self.assertEqual(self.census()[0]["assets/p/measured_model.glb"], "unreferenced")
+        self.put("data/placed.json", '{"model": "p/measured_model"}', True)
+        self.put("src/b.gd", 'const PLACED: String = "res://data/placed.json"\n', True)
+        self.assertEqual(self.census()[0]["assets/p/measured_model.glb"], "used")
+
     def test_a_table_left_unread_names_nothing(self):
         self.put("src/a.gd", 'const DOORS: String = "res://data/doors.json"\n', True)
         self.put("data/doors.json", '{"models": {"p/listed_model": {}}}', True)
