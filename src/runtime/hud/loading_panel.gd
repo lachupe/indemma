@@ -20,60 +20,41 @@ extends PanelContainer
 # step and its state, the running step's reason, × to close. It hangs under the line (top_level), so it shows only while
 # the line does. The line is on the HUD's popup layer (Hud.add_overlay()); only Details and the window take the pointer.
 
-## How long the one line saying the start is over stays, in seconds; longer where the load failed.
 const LINGER: float = 4.0
 const LINGER_FAILED: float = 10.0
-## The space between the line and the screen's edges.
 const MARGIN: float = 12.0
-const DETAILS_WIDTH: float = 520.0
+const DETAILS_WIDTH: float = 420.0
 var _active_row_box: StyleBoxFlat
 var _idle_row_box: StyleBoxEmpty
-## The line's height (guide 8.7).
 const LINE: float = 28.0
-## The most the line is wide in play.
 const IN_PLAY_WIDTH: float = 560.0
-## A step running this long gains "· first start only" on the line (L2).
 const SLOW_STEP_MS: int = 20000
-## How often the seconds are brought up to date.
 const TICK: float = 0.25
-## The title's widest words, for its fixed width (guide 5.6: nothing on the line changes width while it shows).
 const TITLES: PackedStringArray = ["Starting Indemma · 100 %", "Loading the map · 100 %", "Settling · 100 % · you can move",
 	"Preparing the view · 100 %", "The map did not load"]
-## Where the steps are read from (bind()).
 var monitor: StartupMonitor
-## The HUD's map gate (set by MapExplorer): its `in_game` is the one fact that a character is in; in play the line is the slim one at the
-## top, before it the line runs along the bottom edge.
 var gate: MapGate
-## How long the last line stays after the run settled; a test shortens it.
 var linger: float = LINGER
 var row := HBoxContainer.new()
 var title := HudStyle.text("", HudStyle.TITLE_SIZE, &"title")
-## The bar for the whole start (StartupMonitor.progress_of()), never going back.
 var bar := Meter.new(&"accent")
-## The step being waited on, and how far it has got.
 var line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
-## The seconds since the start.
 var clock := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var details_button := Button.new()
 var let_in_button := Button.new()
 var let_in_offered: Callable
 var let_in: Callable
-## The Details window (L3): the steps, and why the running one takes a while.
 var details := PanelContainer.new()
-## The Details window's size while open: the largest its contents have asked for since it opened (place()).
 var _details_size := Vector2.ZERO
-## Why the step being waited on takes a while, once it does: in Details only (L2).
+var summary := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+var renderer_footer := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var why := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var headings: Dictionary[String, Label] = {}
-## By step id: {"row": the step's VBoxContainer, "name", "state", "explain": its labels}.
 var rows: Dictionary[String, Dictionary] = {}
 var _tick: float = 0.0
-## Seconds since the run was seen settled, or -1 while it is not.
 var _since_settled: float = -1.0
-## The most the bar has shown in this run, which it never goes back from, and the run it belongs to.
 var _shown: float = 0.0
 var _shown_run: String = ""
-## The title's fixed width (fix_title_width()).
 var _title_width: float = 0.0
 
 func _init() -> void:
@@ -140,6 +121,8 @@ func build_details() -> void:
 	details.add_child(column)
 	column.add_child(HudStyle.window_head(HudStyle.text("Start-up"), toggle_details))
 	var wrap: float = DETAILS_WIDTH - 2.0 * HudStyle.WINDOW_MARGIN - 14.0
+	summary.name = "Summary"
+	column.add_child(summary)
 	why.name = "Why"
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.custom_minimum_size.x = wrap
@@ -155,41 +138,50 @@ func build_details() -> void:
 		steps.add_child(heading)
 		steps.add_child(HudStyle.rule())
 		for stage: Dictionary in StartupMonitor.STAGES:
-			if stage["part"] == part:
+			if stage["part"] == part and str(stage["id"]) != StartupMonitor.RENDERER:
 				add_row(steps, stage, wrap)
+	renderer_footer.name = "RendererFooter"
+	renderer_footer.visible = false
+	column.add_child(renderer_footer)
 	add_child(details)
 	HudStyle.window_type(details)
 
 func add_row(steps: VBoxContainer, stage: Dictionary, wrap: float) -> void:
 	var frame := PanelContainer.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_PASS
 	frame.add_theme_stylebox_override("panel", _idle_row_box)
 	var step_row := VBoxContainer.new()
+	step_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	step_row.add_theme_constant_override("separation", 0)
 	var name_line := HBoxContainer.new()
+	name_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_line.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+	var mark := HudStyle.text("○", HudStyle.SMALL_SIZE, &"text_dim")
+	mark.custom_minimum_size.x = 14.0
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var step := HudStyle.text(str(stage["name"]), HudStyle.SMALL_SIZE, &"text")
+	step.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	step.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var short := HudStyle.text(str(stage.get("short", "")), HudStyle.TINY_SIZE, &"text_dim")
-	short.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	short.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	short.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	short.clip_text = true
-	short.tooltip_text = str(stage.get("short", ""))
-	var state := HudStyle.text("...", HudStyle.SMALL_SIZE, &"text_dim")
+	step.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var state := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	state.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	state.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var explain := HudStyle.text(str(stage["explain"]), HudStyle.TINY_SIZE, &"text_dim")
 	explain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	explain.custom_minimum_size.x = wrap
 	explain.visible = false
+	explain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_line.add_child(mark)
 	name_line.add_child(step)
-	name_line.add_child(short)
 	name_line.add_child(state)
 	step_row.add_child(name_line)
 	step_row.add_child(explain)
 	frame.add_child(step_row)
 	steps.add_child(frame)
-	rows[str(stage["id"])] = {"frame": frame, "row": step_row, "name": step, "short": short, "state": state, "explain": explain}
+	rows[str(stage["id"])] = {"frame": frame, "row": step_row, "mark": mark, "name": step, "state": state, "explain": explain}
 
 ## Reads its steps from `source`, from now on.
 func bind(source: StartupMonitor) -> void:
@@ -270,9 +262,13 @@ func refresh() -> void:
 	var loaded: bool = bool(shot["loaded"])
 	var error: String = str(shot["error"])
 	var seconds: float = float(shot["elapsed_ms"]) / 1000.0
+	var remaining: int = StartupMonitor.remaining_ms(shot)
 	_shown = maxf(_shown, StartupMonitor.progress_of(shot))
 	bar.set_value(_shown * 100.0, 100.0)
-	clock.text = "%d s" % floori(seconds)
+	if not settled and remaining >= 0:
+		clock.text = "%d s · %s" % [floori(seconds), StartupMonitor.format_remaining(remaining)]
+	else:
+		clock.text = "%d s" % floori(seconds)
 	var booted: bool = str(shot["stages"][0]["state"]) == "done"
 	if settled:
 		if _since_settled < 0.0:
@@ -280,14 +276,17 @@ func refresh() -> void:
 		if not error.is_empty():
 			title.text = "The map did not load"
 			line.text = error
+			summary.text = error
 			HudStyle.tint(line, &"danger")
 		else:
 			title.text = "Ready"
 			line.text = "Ready in %.1f s" % seconds
+			summary.text = line.text
 		why.visible = false
 	else:
 		_since_settled = -1.0
 		HudStyle.tint(line, &"text_dim")
+		summary.text = "%d s elapsed · %s" % [floori(seconds), StartupMonitor.format_remaining(remaining)]
 		var percent: int = int(floor(_shown * 100.0))
 		if loaded and TypedRead.flag(shot, "world_held", false):
 			title.text = "Preparing the view · %d %%" % percent
@@ -304,25 +303,74 @@ func refresh() -> void:
 		why.visible = not why.text.is_empty()
 	line.tooltip_text = line.text
 	for step: Dictionary in shot["stages"]:
-		var parts: Dictionary = rows.get(str(step["id"]), {})
+		var step_id: String = str(step["id"])
+		if step_id == StartupMonitor.RENDERER:
+			var label: String = str(step.get("label", ""))
+			renderer_footer.text = "Renderer: %s" % label if not label.is_empty() else ""
+			renderer_footer.tooltip_text = StartupMonitor.explanation(step)
+			renderer_footer.visible = not label.is_empty()
+			continue
+		var parts: Dictionary = rows.get(step_id, {})
 		if parts.is_empty():
 			continue
 		var state: String = str(step["state"])
 		var running: bool = state == "running"
 		var frame: PanelContainer = parts["frame"]
 		frame.add_theme_stylebox_override("panel", _active_row_box if running else _idle_row_box)
+		var short_text: String = str(step.get("short", ""))
+		var full_explain: String = StartupMonitor.explanation(step)
+		frame.tooltip_text = "%s — %s" % [short_text, full_explain] if not short_text.is_empty() else full_explain
+		var mark_label: Label = parts["mark"]
+		mark_label.text = status_mark(state)
+		HudStyle.tint(mark_label, &"title" if running else &"danger" if state == "failed" else &"text_dim")
+		mark_label.modulate.a = 0.55 if state == "skipped" else 1.0
 		var status: Label = parts["state"]
-		status.text = "..." if state == "waiting" else StartupMonitor.describe(step)
+		status.text = row_state_text(step)
 		HudStyle.tint(status, &"title" if running else &"danger" if state == "failed" else &"text_dim")
-		HudStyle.tint(parts["name"] as Label, &"title" if running else &"text_dim" if state in ["done", "skipped"] else &"text")
-		HudStyle.tint(parts["short"] as Label, &"text" if running else &"text_dim")
+		HudStyle.tint(parts["name"] as Label, &"title" if running else &"danger" if state == "failed" else &"text_dim" if state in ["done", "skipped"] else &"text")
 		var explain: Label = parts["explain"]
-		explain.text = StartupMonitor.explanation(step)
-		explain.visible = state in ["running", "skipped", "failed"]
+		explain.text = full_explain
+		explain.visible = state == "failed"
 	visible = not gone()
-	# Ticking while it is up (the clock, the linger after the run settled); asleep once gone (_process()).
 	set_process(visible)
 	place()
+
+static func status_mark(state: String) -> String:
+	match state:
+		"done":
+			return "✓"
+		"running":
+			return "▶"
+		"skipped":
+			return "–"
+		"failed":
+			return "!"
+	return "○"
+
+static func row_state_text(step: Dictionary) -> String:
+	var state: String = str(step.get("state", "waiting"))
+	match state:
+		"done":
+			return "%.1f s" % (TypedRead.num(step, "elapsed_ms", TypedRead.num(step, "ms")) / 1000.0)
+		"skipped":
+			return "skipped"
+		"failed":
+			return "failed"
+		"waiting":
+			var typical: int = TypedRead.int_of(step, "typical_ms", 0)
+			if typical >= 1000:
+				return "~%d s" % int(round(float(typical) / 1000.0))
+			return ""
+	var done: int = TypedRead.int_of(step, "done", 0)
+	var total: int = TypedRead.int_of(step, "total", 0)
+	var elapsed: int = TypedRead.int_of(step, "elapsed_ms", 0)
+	if total > 0:
+		var text: String = "%s / %s" % [StartupMonitor.grouped(done), StartupMonitor.grouped(total)]
+		if done > 0 and total > done and elapsed >= 500:
+			var left_ms: int = int(round(float(elapsed) * float(total - done) / float(done)))
+			text += " · ~%d s" % maxi(1, int(ceil(float(left_ms) / 1000.0)))
+		return text
+	return "%.1f s" % (float(elapsed) / 1000.0)
 
 static func bar_words(shot: Dictionary, id: String) -> String:
 	for step: Dictionary in shot.get("stages", []):

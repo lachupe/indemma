@@ -435,7 +435,8 @@ func check_panel() -> void:
 	root.add_child(panel)
 	panel.bind(monitor)
 	check(not panel.visible, "the panel is hidden before any run")
-	check(panel.rows.size() == StartupMonitor.STAGES.size(), "a row per step in the details")
+	check(panel.rows.size() == StartupMonitor.STAGES.size() - 1 and not panel.rows.has(StartupMonitor.RENDERER),
+		"a row per step except renderer, which sits in the footer")
 	monitor.start_run("x.xml")
 	monitor.begin("map")
 	monitor.poll()
@@ -443,7 +444,8 @@ func check_panel() -> void:
 	var screen: Vector2 = root.get_visible_rect().size
 	check(panel.visible and panel.title.text.contains("%") and panel.line.text.begins_with("Reading the map"),
 		"shown once a run starts, its title and the step on the line: %s / %s" % [panel.title.text, panel.line.text])
-	check(panel.clock.text.ends_with(" s") and not panel.details.visible, "the clock, and the details closed")
+	check(panel.clock.text.contains(" s") and panel.clock.text.contains("left") and not panel.details.visible,
+		"the clock shows elapsed and remaining, and the details start closed: %s" % panel.clock.text)
 	check(panel.size.y <= LoadingPanel.LINE + 1.0 and absf(panel.size.x - (screen.x - 2.0 * LoadingPanel.MARGIN)) <= 1.0,
 		"one line across the bottom, full width less its margins: %s in %s" % [str(panel.size), str(screen)])
 	check(absf(panel.get_rect().end.y - (screen.y - LoadingPanel.MARGIN)) <= 1.0
@@ -457,19 +459,30 @@ func check_panel() -> void:
 	panel.toggle_details()
 	await process_frame
 	check(panel.details.visible and (panel.rows["map"]["row"] as Control).is_visible_in_tree()
-		and (panel.rows["map"]["explain"] as Label).visible and not (panel.rows["rooms"]["explain"] as Label).visible,
-		"the details list every step, the running one explained")
+		and not (panel.rows["map"]["explain"] as Label).visible and not (panel.rows["rooms"]["explain"] as Label).visible
+		and (panel.rows["map"]["frame"] as Control).tooltip_text.contains("MMapper"),
+		"compact rows hide inline prose and keep full explanation in tooltips")
 	var map_frame: PanelContainer = panel.rows["map"]["frame"]
 	var rooms_frame: PanelContainer = panel.rows["rooms"]["frame"]
 	check(map_frame.get_theme_stylebox("panel") is StyleBoxFlat and rooms_frame.get_theme_stylebox("panel") is StyleBoxEmpty,
 		"the running step is highlighted while upcoming steps are not")
-	var map_short: Label = panel.rows["map"]["short"]
-	var rooms_short: Label = panel.rows["rooms"]["short"]
-	check(map_short.visible and not map_short.text.is_empty() and rooms_short.visible and not rooms_short.text.is_empty(),
-		"each step shows its short description and hint inline")
-	check(map_short.get_theme_font_size("font_size") < (panel.rows["map"]["name"] as Label).get_theme_font_size("font_size"),
-		"the inline description uses a smaller font than the step name")
-	check((panel.rows["rooms"]["state"] as Label).text == "...", "upcoming steps below show ellipsis")
+	check((panel.rows["boot"]["mark"] as Label).text == "✓" and (panel.rows["map"]["mark"] as Label).text == "▶"
+		and (panel.rows["rooms"]["mark"] as Label).text == "○",
+		"status marks show done, running and waiting")
+	check(not panel.rows["map"].has("short") and (panel.rows["rooms"]["state"] as Label).text == "~3 s",
+		"no inline short clutter; waiting row shows typical estimate: %s" % (panel.rows["rooms"]["state"] as Label).text)
+	var eta_shot: Dictionary = {"settled": false, "stages": [
+		{"id": "map", "state": "running", "done": 50, "total": 100, "elapsed_ms": 2000, "typical_ms": 1000},
+		{"id": "rooms", "state": "waiting", "typical_ms": 3000},
+		{"id": "renderer", "state": "done", "typical_ms": 9999},
+	]}
+	check(StartupMonitor.remaining_ms(eta_shot) == 5000 and StartupMonitor.format_remaining(5000) == "~5 s left",
+		"remaining_ms extrapolates running rate + waiting typical and skips renderer: %d" % StartupMonitor.remaining_ms(eta_shot))
+	var cold_shot: Dictionary = {"settled": false, "stages": [
+		{"id": "graphics", "state": "running", "done": 0, "total": 100, "elapsed_ms": 1000, "typical_ms": 1000},
+	]}
+	check(StartupMonitor.remaining_ms(cold_shot) == -1 and StartupMonitor.format_remaining(-1) == "estimating…",
+		"cold shader compilation with done == 0 returns estimating")
 	var opened: Rect2 = panel.details.get_global_rect()
 	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
 		"as a window of their own above the line, the line still one line: %s" % str(opened))

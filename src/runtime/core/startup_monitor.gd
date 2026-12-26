@@ -29,11 +29,11 @@ const STAGES: Array[Dictionary] = [
 	{"id": "layout", "name": "Reading the layout", "part": LOADING, "unit": "spaces",
 		"short": "Baked room positions",
 		"explain": "Where every room and space stands, as the bake laid them out."},
-	{"id": "ground", "name": "Working out the roads of the ground", "part": LOADING, "unit": "roads",
+	{"id": "ground", "name": "Road crossings", "part": LOADING, "unit": "roads",
 		"short": "Ground road crossings · once per load",
 		"explain": "Where each road of the world's ground floor crosses into the room beside it, for the land to draw:"
 			+ " worked out here once, not on the first step out."},
-	{"id": "edges", "name": "Reading the sides of the rooms", "part": LOADING,
+	{"id": "edges", "name": "Walls & doors", "part": LOADING,
 		"short": "Baked wall and door table",
 		"explain": "The bake's table of every room's sides (walls, doors, openings), read here so that the first room"
 			+ " built does not stop the screen to read it."},
@@ -46,10 +46,10 @@ const STAGES: Array[Dictionary] = [
 	{"id": "minimap", "name": "Preparing the minimap", "part": SETTLING, "unit": "rooms",
 		"short": "Room colours, roads and exits",
 		"explain": "Prepare the rooms this character can see and draw the starting area before play."},
-	{"id": "rooms", "name": "Building the rooms around you", "part": SETTLING, "unit": "rooms",
+	{"id": "rooms", "name": "Nearby rooms", "part": SETTLING, "unit": "rooms",
 		"short": "Detailed nearby rooms · you can move",
 		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
-	{"id": "tiles", "name": "Filling the rooms' tiles", "part": SETTLING, "unit": "floors",
+	{"id": "tiles", "name": "Room floors", "part": SETTLING, "unit": "floors",
 		"short": "Room floor meshes · background threads",
 		"explain": "Every room tile of the bake read into memory on worker threads, nearest you first, and every room's"
 			+ " floor made from it once and kept, so that no step or relocation reads or builds them while you play."},
@@ -61,7 +61,7 @@ const STAGES: Array[Dictionary] = [
 	{"id": "distant", "name": "Drawing the distant map", "part": SETTLING, "unit": "rooms",
 		"short": "Flat level overview · built in slices",
 		"explain": "The flat map of the whole level, out to the edge: thousands of rooms, made a slice a frame."},
-	{"id": "mask", "name": "Preparing the land's mask", "part": SETTLING, "unit": "roads",
+	{"id": "mask", "name": "Land cutouts", "part": SETTLING, "unit": "roads",
 		"short": "Land-to-room cutouts · background",
 		"explain": "Where the land gives way to the rooms, worked out ahead so the first step out finds it ready."},
 	{"id": "graphics", "name": "Compiling shaders", "part": SETTLING, "unit": "shaders",
@@ -565,6 +565,42 @@ static func grouped(value: int) -> String:
 		out = "," + digits.right(3) + out
 		digits = digits.left(digits.length() - 3)
 	return ("-" if value < 0 else "") + digits + out
+
+static func remaining_ms(shot: Dictionary) -> int:
+	if TypedRead.flag(shot, "settled", false):
+		return 0
+	var total_left: int = 0
+	for row: Dictionary in shot.get("stages", []):
+		var id: String = str(row.get("id", ""))
+		if id == RENDERER:
+			continue
+		var state: String = str(row.get("state", "waiting"))
+		if state in ["done", "skipped", "failed"]:
+			continue
+		var typical: int = maxi(0, TypedRead.int_of(row, "typical_ms", TypedRead.int_of(DEFAULT_MS, id, 0)))
+		if state == "running":
+			var done: int = TypedRead.int_of(row, "done", 0)
+			var total: int = TypedRead.int_of(row, "total", 0)
+			var elapsed: int = TypedRead.int_of(row, "elapsed_ms", 0)
+			if id == "graphics" and done == 0 and (total > 0 or TypedRead.flag(row, "cold_frames", false) or elapsed >= SLOW_MS):
+				return -1
+			if done > 0 and total > done and elapsed >= 500:
+				total_left += int(round(float(elapsed) * float(total - done) / float(done)))
+			elif typical > 0:
+				total_left += maxi(0, typical - elapsed)
+		else:
+			total_left += typical
+	return total_left
+
+static func format_remaining(ms: int) -> String:
+	if ms < 0:
+		return "estimating…"
+	if ms < 1000:
+		return "< 1 s left"
+	var seconds: int = int(ceil(float(ms) / 1000.0))
+	if seconds < 60:
+		return "~%d s left" % seconds
+	return "~%dm %ds left" % [seconds / 60, seconds % 60]
 
 static func progress_of(shot: Dictionary) -> float:
 	if TypedRead.flag(shot, "settled", false):
