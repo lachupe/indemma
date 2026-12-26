@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the whole-map count of buildings on a gate or wall is 0 or named"}
+topic_plan: "self"
+fast_check: "the named tests"
+deep_check: "landing gate"
 ---
 
 # FIX.1774 — Tharbad: a hut stands on top of the north gate, and a dark zigzag trench runs beside it
