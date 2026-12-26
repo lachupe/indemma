@@ -11,12 +11,13 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "core_fault_recovery_smoke"
 deep_check: "core_guard_smoke and offline connection checks"
-implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage B"]
 stage: "in-progress"
 branch: "fix/agy-stage-b"
 worktree: "mume3d-agy-stage-b"
 stage_note: "Offline tests reproduced both defects at 0229d54f3f"
 assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage B", "machine": "archalpha", "worktree": "mume3d-agy-stage-b", "branch": "fix/agy-stage-b", "started": "2026-12-26T02:16:09Z"}
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage B"]
+review: {"reviewer": "Codex second_b", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "328570f46f83", "verdict": "land", "check": ["core_fault_recovery_smoke"], "source": "storage/agy-stage-b/second-b.md after review-b.md, offline reproduction at 0229d54f3f in storage/agy-stage-b/repro", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
 ---
 
 # FIX.1766 — Stop embedded writes after a core fault and report the first cause once
@@ -42,3 +43,14 @@ tests/core_fault_recovery_smoke.gd and tests/core_guard_smoke.gd
 ## Decisions and evidence
 
 A command between simulated faults reached the stream. The second fault replaced the first close reason and both were logged. No concurrent ownership or destructor failure reproduced. Offline baseline at 0229d54f3f, storage/agy-stage-b/repro/core_fault_recovery_smoke.log.
+
+## Independent review 2026-12-26 · 328570f46f83 · Codex second_b
+
+- reviewer: Codex second_b
+- model: gpt-6.3-astra high
+- day: 2026-12-26
+- sha: 328570f46f83
+- verdict: land
+- check: core_fault_recovery_smoke
+- source: storage/agy-stage-b/second-b.md after review-b.md, offline reproduction at 0229d54f3f in storage/agy-stage-b/repro
+- recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
