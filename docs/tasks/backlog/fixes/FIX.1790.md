@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, proven in FIX.1784 (storage/topics/bugfixing-1224b/1784-findings.md): a ray from the game camera hits the cave shell's inside at 2.707 m, the flame is at 2.745 m; with the depth test off the flame shows on its head. MapProps.seat returns early for WALL/HANG. How many torches are covered is not counted.
