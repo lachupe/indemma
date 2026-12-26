@@ -11,6 +11,7 @@ landed: "ba8245b462e0 2026-12-26"
 review: {"reviewer": "independent reviewer a2d67d27d47d424d3 (read only)", "day": "2026-12-26", "sha": "ba8245b462e0", "verdict": "land", "check": ["test_road_surfaces.py", "test_land_tiles_set.py"], "source": "<storage>/topics/shaders-1221/land-painter/land-2-review-late.md", "landed": "ba8245b462e0 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.584 --session=NAME)"
+implementers: ["fbdd83b1-4529-51e6-b165-46e239402316"]
 ---
 
 # FIX.584 — A dark smear along the Greenway just north of Bree 117098
