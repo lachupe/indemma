@@ -17,7 +17,7 @@ if not __package__:
 from tools.house_lab.log_parts import Shape, unit
 
 FOLDER = ROOT / "assets" / "house_parts" / "beorn_farm"
-NAMES = ('stable', 'barn', 'byre', 'shed')
+NAMES = ('stable', 'barn', 'byre', 'shed', 'granary')
 NEAR, MIDDLE, FAR = 0, 1, 2
 SUFFIX = ("", "_LOD1", "_LOD2")
 STEP = 0.52
