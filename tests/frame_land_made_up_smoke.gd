@@ -445,12 +445,12 @@ func check_ground_along_water() -> void:
 			for start: int in range(0, verts.size(), 3):
 				var middle: Vector3 = (verts[start] + verts[start + 1] + verts[start + 2]) / 3.0
 				if absf(norms[start].y) > 0.5:
-					if middle.z > 0.0:
+					if middle.z > 0.0 and middle.z < 4.0 and middle.x > -3.0 and middle.x < 19.0:
 						for i: int in range(start, start + 3):
 							bed[snappedf(verts[i].y, 0.01)] = true
 				elif absf(norms[start].x) > 0.5 and bank.has_point(Vector2(middle.x, middle.z)):
 					wedges += 1
-				elif absf(norms[start].z) > 0.5 and is_zero_approx(middle.z):
+				elif absf(norms[start].z) > 0.5 and is_zero_approx(middle.z) and middle.x > -4.0 and middle.x < 20.0:
 					wall.append(start)
 					for i: int in range(start, start + 3):
 						foot = minf(foot, verts[i].y)
