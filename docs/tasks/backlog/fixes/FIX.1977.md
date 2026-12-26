@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "75feaebab40a", "verdict": "hold", "check": ["test_side_kits.py"], "remaining": "the 47 ways: tiers() still lays one module there; 117690 north", "source": "storage/topics/bugfixing-1224b/review-independent-41.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1977 — A lower wall under a higher floor stops at one module height and leaves a gap on taller drops
@@ -51,3 +52,16 @@ Where the floors of two rooms on a shared side stand far apart, the lower wall c
 ## First part, 2026-12-27
 
 Stacked lower courses are built with FIX.1908 on fix/1907-walls-and-doors-1226 @ 75feaebab4 (in review): keys whose lower course ends below the upper foot fall from 106 to 47 by the worker's offline count. Left: the 47 (most 0.09-0.2 apart; 60192|60196 12.4, not diagnosed) and 117690 north. Source: storage/topics/bugfixing-1224b/1908-findings.md.
+
+## Independent review 2026-12-27 · 75feaebab40a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 75feaebab40a
+- verdict: hold
+- check: test_side_kits.py
+- remaining: the 47 ways: tiers() still lays one module there; 117690 north
+- source: storage/topics/bugfixing-1224b/review-independent-41.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
