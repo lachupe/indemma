@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "5706:270 without spikes after the bake"}
+topic_plan: "self"
+fast_check: "test_water_bake.py"
+deep_check: "test_edges_sides.py"
 ---
 
 # FIX.1770 — Forest under the Ridge 5706 looking west: two tall boulders stand in the cave mouth and a sharp pyramid of ground stands beside it
