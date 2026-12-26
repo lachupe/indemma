@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"scenario": "each closed water side over an empty cell has its ground at or over the water, or a reason from the words"}
 topic_plan: "self"
 fast_check: "python3 tests/test_empty_banks.py"
 deep_check: "python3 tools/low_banks.py on the next kept bake"
+implementers: ["Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"]
+stage: "in-progress"
+branch: "claude/fix-1895-1890-water-course-fa5a6d"
+worktree: "perf-outdoor-shaders-1226-8df02f"
+assignment: {"session": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-outdoor-shaders-1226-8df02f", "branch": "claude/fix-1895-1890-water-course-fa5a6d", "started": "2026-12-26T18:06:53Z"}
 ---
 
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)
