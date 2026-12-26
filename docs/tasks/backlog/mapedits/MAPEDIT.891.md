@@ -5,11 +5,16 @@ status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Open mapedit tickets"
 request_id: "27496b4ca2a9318206e32b9f102715a6"
 requested_at: "2026-11-16T21:18:07Z"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["7a023b8d-2233-4480-8d71-f80cd1c8ef79", "mapedit-891"]
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "7a023b8d-2233-4480-8d71-f80cd1c8ef79", "Open mapedit tickets", "mapedit-891"]
+stage: "in-progress"
+branch: "mapedit/891-trunk-inside-1226"
+worktree: "mume3d-trunk-inside-1226"
+stage_note: "the inside of trunk hollows, the shell slice of FEAT.657"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "mapedit/891-trunk-inside-1226", "started": "2026-12-26T09:30:43Z"}
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon
