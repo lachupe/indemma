@@ -579,7 +579,7 @@ def _near_segments(I, J, segments, reach):
     return near
 
 
-def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, held=None):
+def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, held=None, cuts=None):
     """The closed sides' banks (CLOSED_BANK) over the final grid: `fine` (height, in place), `final` (the water's reach ids by point, in place),
     `doc` (water.json: reaches, rooms), `inputs` (the surface's: map, specs, open_sides, fixed), `plates` (surface.json's: a room's middle `c`),
     `stands` (the dry rooms' stand boxes in points, (i0, i1, j0, j1)), `held` (bool over the grid: waterway.Held's channels, never cut or raised).
@@ -681,7 +681,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         fine[j0:j1, i0:i1] = land
     out["banked"] = sorted(banked, key=lambda rs: (int(rs[0]), rs[1]))
     out["backs"] = bank_backs.raise_backs(fine, box, plates, dict(doc, closed_sides=out["closed"], open_corners=out["open_corners"], open_ways=out["open_ways"]), levels,
-                                          stands, bank_backs.exit_sides(inputs["map"]), final > 0, held)
+                                          stands, bank_backs.exit_sides(inputs["map"]), final > 0, held, cuts)
     say("  water: %d closed sides, %d banked, %d water points taken back, %d bank points raised, %d lip points, %d behind the banks" % (
         out["sides"], len(banked), out["cut"], out["raised"], out["lip"], out["backs"]["points"]))
     return out

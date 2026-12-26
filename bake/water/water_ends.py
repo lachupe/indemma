@@ -72,7 +72,7 @@ def open_end_facts(rooms, traps, bridges, inputs):
             "hand": [rv["points"] for rv in inputs.get("rivers") or [] if rv.get("points")]}
 
 
-def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None, exits=None, wet=None, keep=None):
+def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None, exits=None, wet=None, keep=None, cuts=None):
     """R6: {"bank": [(room, side, share)], "letter": [(room, side)], "listed": [(room, side)], "back": [(room, side, points)]}: closed sides
     whose bank has no back behind it (bank_backs.owed()), and closed sides whose land (the strip of points
     just across the room's rect, the neighbour's edge) stands `bank` over the water along `share` of the side, whose letter in heights.json
@@ -109,7 +109,7 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
                 out["listed"].append((rid, side))
     from bake.water import bank_backs
     cores = [r["core"] for rid, r in rooms.items() if r.get("core") and rid not in (doc.get("rooms") or {})]
-    out["back"] = bank_backs.owed(land, box, plates, doc, levels, cores, exits, wet, keep)[1]
+    out["back"] = bank_backs.owed(land, box, plates, doc, levels, cores, exits, wet, keep, cuts)[1]
     return out
 
 
