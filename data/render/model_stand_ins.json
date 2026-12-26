@@ -447,7 +447,7 @@
     "res://assets/house_parts/town_finish/marquee-canvas-corner.glb": ["panel",[-3.5355,0.0,-1.7678],[7.0711,4.138,3.5955],"a40eba2ded2c25be"],
     "res://assets/house_parts/town_finish/marquee-hammock-stand.glb": ["block",[-1.045,0.0,-1.645],[2.09,1.75,3.29],"b5ee9915fcac9571"],
     "res://assets/house_parts/town_finish/mayor-red-pattern.glb": ["panel",[-7.0,0.0,0.0],[14.0,1.5,0.006],"0cac00aa9b290c7c"],
-    "res://assets/house_parts/town_finish/memoir-marble-curve.glb": ["block",[-1.1314,0.0,-0.5657],[2.2627,4.15,1.1703],"fa947c2264a61d56"],
+    "res://assets/house_parts/town_finish/memoir-marble-curve.glb": ["block",[-0.9192,0.0,-0.4596],[1.8385,4.15,0.9581],"329d56e6594e36d8"],
     "res://assets/house_parts/town_finish/ochre-board-corner.glb": ["block",[-0.69,0.0,-0.69],[1.38,4.162,1.38],"cb0a38eff7fc910f"],
     "res://assets/house_parts/town_finish/ochre-board-gate.glb": ["block",[-2.1,0.0,-0.64],[4.2,4.15,1.28],"d5f62ec130eb2006"],
     "res://assets/house_parts/town_finish/ochre-board-wall-half.glb": ["wall",[-1.0,0.0,-0.6],[2.0,4.15,0.6],"b85e6859378cabcb"],

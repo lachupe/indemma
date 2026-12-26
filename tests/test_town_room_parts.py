@@ -73,10 +73,11 @@ class TownRoomParts(unittest.TestCase):
                 self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (parts.FOLDER / f"{name}.glb").read_bytes(), name)
 
     def test_rows_hold_the_measures_and_lines_are_ones_the_game_reads(self):
-        for key, row in self.pieces.items():
-            if row.get("kit") == "town-rooms-1226":
-                spots = vertices(ROOT / row["path"].removeprefix("res://"))
-                np.testing.assert_allclose(np.ptp(spots, axis=0), [row["width"], row["height"], row["depth"]], atol=0.001, err_msg=key)
+        own = {key: row for key, row in self.pieces.items() if row.get("kit") == "town-rooms-1226"}
+        self.assertEqual({Path(row["path"]).stem for row in own.values()}, set(parts.PARTS))
+        for key, row in own.items():
+            spots = vertices(ROOT / row["path"].removeprefix("res://"))
+            np.testing.assert_allclose(np.ptp(spots, axis=0), [row["width"], row["height"], row["depth"]], atol=0.001, err_msg=key)
         for room in DOORS:
             self.assertEqual(patch_error(self.rooms[room]), "")
 
@@ -87,6 +88,8 @@ class TownRoomParts(unittest.TestCase):
                 spots = self.placed(room, line)
                 west = CITY_WALL + 0.1 if room in (SHED, POST) else half[0] + 0.05
                 self.assertTrue(np.all((spots[:, 0] >= -west) & (spots[:, 0] <= half[0] + 0.05) & (np.abs(spots[:, 1]) <= half[1] + 0.05)), line["pieces"])
+                low, high = spots[:, :2].min(axis=0), spots[:, :2].max(axis=0)
+                self.assertTrue(np.any(low > 0.6) or np.any(high < -0.6), (line["pieces"], "the player's spot"))
                 for door in doors:
                     across, out = {"north": (0, 1), "south": (0, -1), "east": (1, 1)}[door]
                     lane = (np.abs(spots[:, across]) < 1.5) & (spots[:, 1 - across] * out > 1.0)
@@ -117,8 +120,12 @@ class TownRoomParts(unittest.TestCase):
         line, = (row for row in self.rooms[MARQUEE]["hand"] if row["pieces"] == ["made_bed_box"])
         spots = self.placed(MARQUEE, line)
         self.assertLess(spots[spots[:, 2].argmax(), 1], spots[:, 1].mean())
+        self.assertTrue(0.0 <= spots[:, 1].min() + self.inside(MARQUEE)[1] <= 0.05)
         pattern, = self.lines(MAYOR, "town_red_pattern")
-        boards = parts.CELL / 2 - bree.CORE - 0.034
+        wall = vertices(parts.FOLDER / "ochre-board-wall.glb")
+        foot, head = pattern[:, 2].min(), pattern[:, 2].max()
+        faces = {round(float(z), 4) for z in wall[(wall[:, 1] < foot), 2]} & {round(float(z), 4) for z in wall[(wall[:, 1] > head), 2]}
+        boards = parts.CELL / 2 + min(faces)
         self.assertTrue(np.all((pattern[:, 1] < boards) & (pattern[:, 1] > boards - 0.02)))
         self.assertLess(pattern[:, 2].max(), bree.HEAD)
 
