@@ -146,7 +146,7 @@ class TharbadDetailsTest(unittest.TestCase):
                 pts = surface["vertices"][tri]
                 if float(pts[:, 2].min()) < -0.50:
                     pier_xs.extend(float(v) for v in pts[:, 0])
-                if float(pts[:, 1].max()) <= 3.12 and float(pts[:, 1].min()) >= 0.12 and abs(float(pts[:, 0].mean())) < 1.40:
+                if 0.12 <= float(pts[:, 1].min()) < 3.11 and 0.15 < float(pts[:, 1].max()) <= 3.12 and abs(float(pts[:, 0].mean())) < 1.40:
                     leaf_xs.append(float(pts[:, 2].min()))
         self.assertTrue(pier_xs)
         self.assertGreater(min(abs(x) for x in pier_xs), 1.42)
