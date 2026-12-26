@@ -50,6 +50,9 @@ static func lost_toned() -> StandardMaterial3D:
 	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG
 		| MaterialLibrary.VERTEX_COLOURS)
 
+static func lost_face() -> StandardMaterial3D:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.NO_FOG | MaterialLibrary.VERTEX_COLOURS)
+
 static func lost_tone(lift: float) -> Color:
 	return UNSEEN.lerp(BACKDROP, clampf(lift, 0.0, 1.0))
 
