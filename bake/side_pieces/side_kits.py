@@ -542,11 +542,11 @@ def under_lifted(ps):
     ids of those left no taller than TIER_SINK: the lifted course alone walls the slot."""
     feet = {}
     for p in ps:
-        if p.role in TILED and p.lift > 0.0 and p.held_up != STACKED:
+        if p.role in TILED and p.lift > 0.0 and getattr(p, "held_up", False) != STACKED:
             feet[round(p.u, 3)] = min(feet.get(round(p.u, 3), p.z), p.z)
     gone = set()
     for p in ps:
-        top = feet.get(round(p.u, 3)) if p.role in TILED and (p.lift <= 0.0 or p.held_up == STACKED) else None
+        top = feet.get(round(p.u, 3)) if p.role in TILED and (p.lift <= 0.0 or getattr(p, "held_up", False) == STACKED) else None
         if top is not None and p.z + p.h > top + TIER_SINK:
             p.h = top + TIER_SINK - p.z
             if p.h <= TIER_SINK:
