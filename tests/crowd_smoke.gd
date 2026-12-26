@@ -1550,6 +1550,47 @@ func sides_change_with_the_fight(place: Place, from_eyes: bool) -> void:
 	check(line.camp_of(151) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(251) == RoomOccupantsLine.Camp.OURS,
 		"%s: they change sides at once: %d, %d" % [fight.where, line.camp_of(151), line.camp_of(251)])
 	await close(fight.occupants)
+	for owner: Array in [[], [person(151, "a ranger", 251)]]:
+		var whose: Dictionary[int, FriendRules.Whose] = {}
+		fight = await sided_fight(place, from_eyes, owner + [person(250, "a cave troll", 251), person(251, "an orc", 250)],
+			"names are lost and come back%s" % (", the owner fights too" if not owner.is_empty() else ""))
+		line = fight.occupants.line
+		line.sides = func(id: int) -> FriendRules.Whose: return whose[id] if whose.has(id) else side_of(id)
+		line.struck(fight.occupants, 251, YOU)
+		var rename: Callable = func(id: int, name: String, side: FriendRules.Whose) -> void:
+			whose[id] = side
+			fight.occupants.chars.apply_update({"id": id, "name": name})
+			fight.wait(1000)
+			check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
+				"%s: %d is now %s, the troll and the orc keep their sides: %d, %d" % [fight.where, id, name, line.camp_of(250), line.camp_of(251)])
+		rename.call(251, "someone", FriendRules.Whose.NOBODYS)
+		line.struck(fight.occupants, 251, 250)
+		rename.call(251, "an orc", FriendRules.Whose.ENEMYS)
+		rename.call(251, "someone", FriendRules.Whose.NOBODYS)
+		rename.call(250, "someone", FriendRules.Whose.NOBODYS)
+		rename.call(250, "a cave troll", FriendRules.Whose.ENEMYS)
+		rename.call(251, "an orc", FriendRules.Whose.ENEMYS)
+		await close(fight.occupants)
+	var marked: Dictionary[int, FriendRules.Whose] = {301: FriendRules.Whose.OURS}
+	fight = await sided_fight(place, from_eyes, [person(301, "a grey wolf", 302), person(302, "a brown bear", 301)], "a mark is set and taken back, the player looks on")
+	line = fight.occupants.line
+	line.sides = func(id: int) -> FriendRules.Whose: return marked[id] if marked.has(id) else side_of(id)
+	for word: Array in [[FriendRules.Whose.OURS, FriendRules.Whose.NOBODYS], [FriendRules.Whose.NOBODYS, FriendRules.Whose.OURS]]:
+		marked[301] = word[0]
+		marked[302] = word[1]
+		line.forget_sides()
+		fight.wait(0)
+		var friend: int = 301 if word[0] == FriendRules.Whose.OURS else 302
+		check(line.camp_of(friend) == RoomOccupantsLine.Camp.OURS and line.camp_of(603 - friend) == RoomOccupantsLine.Camp.THEIRS,
+			"%s: %d is the friend, the other stands opposite: %d, %d" % [fight.where, friend, line.camp_of(301), line.camp_of(302)])
+	await close(fight.occupants)
+	fight = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(251, "an orc", 252), person(252, "an orc", 151)],
+		"two orcs on an ally hit each other, the player looks on")
+	line = fight.occupants.line
+	line.struck(fight.occupants, 151, 251)
+	check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(252) == RoomOccupantsLine.Camp.THIRD,
+		"%s: the lower id stays opposite, the other goes to the flank: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(251), line.camp_of(252)])
+	await close(fight.occupants)
 
 func strangers_and_the_company(place: Place, from_eyes: bool) -> void:
 	for wolf_first: bool in [true, false]:

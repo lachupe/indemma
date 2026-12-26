@@ -29,6 +29,7 @@ var _fighting: bool = false
 var _due: int = 0
 var _aimed_until: Dictionary[int, int] = {}
 var _whose: Dictionary[int, FriendRules.Whose] = {}
+var _last_known: Dictionary[int, FriendRules.Whose] = {}
 var _settled: Dictionary[int, Camp] = {}
 var _settled_known: Dictionary[int, Camp] = {}
 var _riders: Dictionary[int, int] = {}
@@ -50,6 +51,10 @@ func now() -> int:
 
 func forget_sides() -> void:
 	_whose.clear()
+	_last_known.clear()
+
+func names_changed() -> void:
+	_whose.clear()
 
 func clear() -> void:
 	end()
@@ -70,6 +75,7 @@ func end() -> void:
 	_taken_part.clear()
 	_settled.clear()
 	_settled_known.clear()
+	_last_known.clear()
 	aims.clear()
 	knots = {}
 	_aimed_until.clear()
@@ -157,6 +163,9 @@ func bodies(occ: RoomOccupants) -> Dictionary[int, bool]:
 			camps.erase(unit)
 			_settled.erase(unit)
 			_settled_known.erase(unit)
+	for id: int in _last_known.keys():
+		if not id in occ.chars.order:
+			_last_known.erase(id)
 	return living
 
 func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array[Vector2i]:
@@ -263,6 +272,10 @@ func known(occ: RoomOccupants, unit: int) -> Camp:
 	var id: int = _riders.get(unit, unit)
 	if not _whose.has(id):
 		_whose[id] = sides.call(id)
+		if _whose[id] == FriendRules.Whose.NOBODYS:
+			_whose[id] = _last_known.get(id, FriendRules.Whose.NOBODYS)
+	if _whose[id] != FriendRules.Whose.NOBODYS:
+		_last_known[id] = _whose[id]
 	match _whose[id]:
 		FriendRules.Whose.OURS:
 			return Camp.OURS
@@ -359,7 +372,7 @@ func still_settled(occ: RoomOccupants, group: Array[int], links: Dictionary[int,
 		if not _settled.has(unit):
 			continue
 		found[unit] = _settled[unit]
-		learned = learned or _settled_known[unit] != known(occ, unit)
+		learned = learned or known(occ, unit) not in [_settled[unit], _settled_known[unit]]
 		var near: Array[int] = links[unit]
 		turned = turned or (_settled[unit] != Camp.THIRD and near.any(func(other: int) -> bool: return _settled.get(other, Camp.NONE) == _settled[unit]))
 	if not turned and not learned:
