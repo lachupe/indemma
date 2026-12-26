@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 
 FIX.1782 cured 215 faces with a kit doorway round our own cover. Left: 14 faces where a model draws a door behind our cover (2546, 11009 seen); 37 indoor faces in roofed or model houses (11311 S, 11316 N, 12874 W), where taking the doorway away bared the model at 13226 and 17292 (tried in b78dd0b698, reverted in 0657846a95); 3856 E with no wall span; 32 leaf covers; 223 "shell" kit wall faces not looked at (101304 W); hidden sides of house walls where the model's own door shows (11394, 11331, 101109). Likely one cause: the model draws its own door whatever the player knows.
 Findings: storage/topics/bugfixing-1224b/1782-findings.md.
+
+## Decisions and evidence
+
+First to cure, because they give the way away today (from FIX.1782): the 14 hidden faces whose door a model draws: 11008 N|11009 S, 11964 W|17795 E, 12400 S|12495 N, 14881 E|15006 W, 1647 N|1648 S (seen: a carved arch round a plain fill), 17242 S|17246 N, 2262 S|2263 N, 2426 N|2430 S, 2545 E|2625 W, 2545 N|2546 S, 2775 E|2777 W, 3130 N|3131 S, 4641 N|4668 S, 9686 E|9714 W. Our cover, the arch and the model's door have to go together until the way is found.
