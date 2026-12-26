@@ -866,14 +866,6 @@
 			"note": "A Quaint Living Room 98948: \"large plates of glass mix in with the wooden ceiling allowing rays of sun to warm the room\"",
 			"roof_state": "unknown"
 		},
-		"mm:97416": {
-			"note": "Small, Cramped Library 97416: \"a small windowed hole in the ceiling\"",
-			"roof_state": "unknown"
-		},
-		"mm:98948": {
-			"note": "A Quaint Living Room 98948: \"large plates of glass mix in with the wooden ceiling allowing rays of sun to warm the room\"",
-			"roof_state": "unknown"
-		},
 		"mume:10005063": {
 			"elevation": 2.3,
 			"local": {"at": [109.0, -206.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (112.5, -192.5) at -9.2 to (109, -206) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:16286]", "origin": "reading", "space": "space:moria", "was": [112.5, -192.5, -2.0]},

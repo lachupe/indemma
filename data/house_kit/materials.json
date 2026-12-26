@@ -68,7 +68,6 @@
     "glass": {"colour": "3a4a58", "rough": 0.08, "metal": 0.2},
     "lead": {"colour": "707880", "rough": 0.6, "metal": 0.3},
     "paint": {"colour": "c8a040", "rough": 0.7, "metal": 0.0},
-    "brass": {"colour": "b08d3c", "rough": 0.38, "metal": 0.75},
     "wrought_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.9, "tint": "4d4843", "rough": 0.62, "bump": 0.7, "coat": 0.0},
     "mallorn_wood": {"layer": "rough_wood", "metres": 1.6, "tint": "f8efda", "gain": 1.12, "rough": 0.72, "bump": 0.3, "coat": 0.8},
     "mallorn_bark": {"layer": "rough_wood", "metres": 3.0, "tint": "c6c8c2", "gain": 1.05, "rough": 0.85, "bump": 0.9, "coat": 0.85},
