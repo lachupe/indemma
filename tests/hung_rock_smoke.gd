@@ -77,7 +77,8 @@ func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				"%s draws the holder alone: %s" % [id, str(holder.get_children().map(func(node: Node) -> String: return node.name))])
 			check(holder.find_children("*", "FireView", true, false).is_empty()
 				and holder.find_children("*", "Light3D", true, false).is_empty(), "%s burns nothing" % id)
-		check(stood > 0, "%s keeps the holder its words name" % id)
+		check(stood > 0, "%s keeps the holder its words name: %s, %s" % [id,
+			str(overlay.room_items(catalogue, id, false)), str(view.get_meta(PropFates.META, {}))])
 		if CaveRoomField.in_shell(TileStore.of(catalogue), id) != null:
 			check_room(view, catalogue, id, found)
 		view.free()
