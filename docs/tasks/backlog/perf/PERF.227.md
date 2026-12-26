@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "All five source totals reconcile with raw rows, zero misclassified early surface requests and incomplete traces never pass"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "tests/test_perf_tour.py"
+deep_check: "Reconcile the two archived cold and warm Forward+ logs, no new game run"
 ---
 
 # PERF.227 — Separate first-view, loading and playable pipeline requests in tour evidence
