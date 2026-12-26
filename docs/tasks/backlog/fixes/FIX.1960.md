@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1552"]
 owner: "unassigned"
 request_id: "36199b8d34623ed1fdfcadd938419fcb"
 requested_at: "2026-12-26T21:55:14Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"test": "ridden by Gandalf and you seats both"}
+topic_plan: "self"
+fast_check: "tests/riding_smoke.gd"
+deep_check: "live ride behind, by the user"
 ---
 
 # FIX.1960 — backriding is not shown
