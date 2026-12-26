@@ -2275,6 +2275,24 @@
    "state": "settled"
   },
   {
+   "id": "cave.doorway_loft",
+   "sees": "a doorway from a built room into a cave is open at the built room's own floor: the cave's roof rises to the door's height there, however far below the cave lies, stopping under a built room of the storey above",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/field.py:lofts",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
+   "readers": [
+    "bake/cave_shell/mesh.py:lofted"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (no shell face stands in a built room's doorway, over drops of 0 to 9 units)",
+   "ticket": "FIX.1769",
+   "state": "settled"
+  },
+  {
    "id": "cave.opening_crown",
    "sees": "the shape of the rock at a cave's opening: where a side between two rooms the shell draws is open, framed or shut by a leaf, the hollow ends at the opening's own height (its way record's) under a rounded, ragged crown of rock and narrows there to its width, so no square slot runs up to the roof; and the ground of a room lies level up to the rock toward a neighbour with no way between them",
    "stage": "cave shell",

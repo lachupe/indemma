@@ -108,7 +108,7 @@ def heights(f, px, py):
     fl, ce = blended(f, px, py)
     fl, ce = graded(f, px, py, fl, ce)
     fl, ce = ramped(f, px, py, fl, ce)
-    return fl, crowned(f, px, py, fl, vaulted(f, px, py, ce))
+    return fl, lofted(f, px, py, crowned(f, px, py, fl, vaulted(f, px, py, ce)))
 
 
 def vaulted(f, px, py, ce):
@@ -119,7 +119,15 @@ def vaulted(f, px, py, ce):
     return ce
 
 
+def lofted(f, px, py, ce):
+    for (x0, y0, x1, y1), least in getattr(f, "lofts", []):
+        past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
+        ce = np.maximum(ce, np.minimum(least + LINTEL_LAP, headroom(f, px, py)) - past * LOFT_SLOPE)
+    return ce
+
+
 CROWN_ROUND = 0.25
+LOFT_SLOPE = 1.0
 TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 
@@ -494,7 +502,7 @@ def roof_field(f, X, Y, F, base, seed):
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
-    return np.minimum(roof, blended(f, X, Y)[0] + headroom(f, X, Y))
+    return lofted(f, X, Y, np.minimum(roof, blended(f, X, Y)[0] + headroom(f, X, Y)))
 
 
 def tunnel_section(f, X, Y, F):

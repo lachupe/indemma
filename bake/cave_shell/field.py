@@ -589,6 +589,28 @@ def crowns(place, storey):
     return out
 
 
+LOFT_DEEP = 2.0
+
+
+def lofts(place, ways):
+    framed = framed_by_side(place)
+    out = []
+    for r, step, _word, other in ways:
+        step = (int(step[0]), int(step[1]))
+        side = into_built(place, r.id, other, step)
+        if side is None:
+            continue
+        x0, y0, x1, y1 = side
+        built = place.rooms[str(other)]
+        window = window_of(framed, r.id, step, built)
+        tall = max(r.way_frame.shape(float((window or {}).get("height") or 0.0)), CROWN_LEAST)
+        deep_x, deep_y = -step[0] * LOFT_DEEP, -step[1] * LOFT_DEEP
+        row = ((min(x0, x1, x0 + deep_x), min(y0, y1, y0 + deep_y), max(x0, x1, x1 + deep_x), max(y0, y1, y1 + deep_y)), built.floor + tall)
+        if row not in out:
+            out.append(row)
+    return out
+
+
 THROAT_HALF = 1.2
 CUT_KEEP = 1.0
 
@@ -879,6 +901,7 @@ class StoreyField:
         self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, d, _w, o in self.cuts if self.beside_shell(r, o, d)]
         self.cut_lines = [line for r, d, _, _ in self.cuts for line in stub_lines(r, d)]
         ways = self.stubs + self.cuts
+        self.lofts = lofts(place, ways)
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
         self.way_ends = [way_end(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
