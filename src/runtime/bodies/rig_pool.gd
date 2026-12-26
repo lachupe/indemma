@@ -194,7 +194,7 @@ static func reset(body: Node3D, pristine: Pristine) -> void:
 		var player: AnimationPlayer = entry[0]
 		player.stop()
 		player.clear_queue()
-		var libraries: Dictionary = entry[3]
+		var libraries: Dictionary[StringName, AnimationLibrary] = entry[3]
 		for key: StringName in libraries:
 			if player.has_animation_library(key):
 				if player.get_animation_library(key) == libraries[key]:
