@@ -6,43 +6,44 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "small"
+verification: {"measurement": "laptop tiles elapsed_ms lower than 252 s at the same settings, with fill_facts_wait_smoke green"}
+topic_plan: "self"
+fast_check: "fill_facts_wait_smoke"
+deep_check: "laptop cold and warm start, startup.jsonl tiles row"
 ---
 
 # PERF.222 — Loading: the walls' facts are made beside the fill's other stages, not after them
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25 (Performance session): "Why filling room tiles takes so long during loading? How may this be improved?"
+Outcome: the walls' facts batches run while the fill makes floors, looks, pieces and props, so their span overlaps the rest of the `tiles` stage. Excluded: batch size, worker count, frame budget, what is drawn, how a fact is made (baked facts are BAKE.207).
+Depends on: none
+Constraints: ADR 0469 (everything ready before Play); ADR 0464 (who owns the wall facts); FIX.1609 (a step never waits for the workers).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `room_shell.facts`, unchanged (ShellFacts); only when it is made.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A batch of facts is out from the first slice of MAKING, while pieces, looks and props are still to make.
+- Every drawn room's facts are made at Loading and equal the ones made on demand, also after a new knowledge setting in the middle of the fill.
+- No step waits for the workers.
+- Measured on the laptop: `tiles` elapsed_ms and facts_ms from startup.jsonl, against 251.6 / 261.9 s and 88 / 89 s at 7f443584cd.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `fill_facts_wait_smoke`. Deeper: the laptop's cold and warm start, then `facts_ms`, `elapsed_ms`, `slices`, `kit_waits`, `main_usec_by_stage`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Before: `close_some` was the last stage of `RoomFill.step`, reached only after looks, pieces and props. One step a frame; frames 140 to 200 ms on the laptop, the fill's own main-thread work 84 to 87 s of 252 to 262 s.
+- Notes: `storage/topics/performance-check-1226/tiles-worker.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Commit: see branch
+Implemented: in progress
+Validation: none
+Next action: Performance session reviews, then runs the smoke
+Blockers / unverified: no Godot run yet
