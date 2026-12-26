@@ -22,7 +22,8 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
                 (MapPresentation.built_room(): a cave is one), the lower drawn down to the drop, on the higher floor where neither is built
                 (RoomSides.stand_in_tiers(), FIX.103); the room's face between the floors stays the room's (RoomFaces), but a built
                 room under the rock, or beside a higher room with no wall of its own, has a course on its own floor too (tiers()'
-                `fronted`), and a room's wall with nobody across is on its own room's floor (stands_on())
+                `fronted`), an open room's under a higher house one the whole drop up (`housed`), and a room's wall with nobody
+                across is on its own room's floor (stands_on())
   the file      a module is a side_pieces.bin record: mesh "kit:<file>" (":m" its mirrored copy; <file> under assets/, "cavekit/template-wall",
                 "wallkits/dwarven/wall", or "look/<look>/<piece>" for a wall look WallPieces builds), role kit_wall, kit_seam or kit_post, w
                 the footprint along the side (the module's width times its stretch), h its height in units, rgb the look (r << 8 | g, an index
@@ -392,6 +393,8 @@ def record(world, e):
                     "built": bool(f.get("built")), "kit": kit, "bare": False, "cause": str(f.get("cause", "cave")),
                     "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or ""),
                     "family": str(f.get("family") or ""), "pack": str(f.get("pack") or "")}
+        if f.get("roofed"):
+            faces[k]["roofed"] = True
         if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
             faces[k]["inner"] = True
         for name in ("across", "battlement", "art"):
@@ -563,7 +566,7 @@ def stands_on(key, faces):
     return [alone or faces["a"]["built"], faces.get("b", {}).get("built", False)]
 
 
-def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False)):
+def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), housed=(False, False)):
     """[(foot, height, lifted)] of a segment whose ground is `lows` (a's side, b's, the line's), by B5's one rule (bake/side_plan/side_stand.py): a drop of
     FACE_STEP or more between the floors is the higher room's wall on its floor (the lower room's side is the face between); a smaller step is one
     wall stretched from the lowest ground, at most STRETCH_MOST (it reaches both floors), else a course of each room's own on its floor. Floors that
@@ -573,12 +576,15 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False)):
     rose a full height beside the lifted course, two slabs in one slot). `slab`: the higher floor is a slab (on_slab()), so past STRETCH_MOST a
     course under it always carries the wall down to the land. `fronted`: the bank beside (a's, b's) room is no face to show it -- it lies under the
     rock (FIX.1754), or the room across has no wall of its own, its face the plain outer one (FIX.1920): across a drop of FACE_STEP or more that
-    room, if lower and built, has a course on its own floor too."""
+    room, if lower and built, has a course on its own floor too. `housed`: the room across (a's, b's) is a house over an open one (FIX.1907): no
+    land bank stands under its floor, so the lower built course carries the wall the whole drop up to it."""
     lo, hi, low = lows[2], max(lows[:2]), min(lows[:2])
     rise = hi - lo
     if shared and hi - low >= sstand.FACE_STEP:
         upper = (hi - TIER_SINK, height + TIER_SINK, True)
         lower = 0 if lows[0] < lows[1] else 1
+        if built[lower] and housed[lower]:
+            return [(lo, hi - lo, False), upper]
         return [(lo, min(height, hi - lo), False), upper] if built[lower] and fronted[lower] else [upper]
     if (rise + height) / height <= STRETCH_MOST:
         return [(lo, height + rise, False)]
@@ -901,6 +907,8 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     built = stands_on(g.key, faces)
     two_rooms = bool(g.key.split("|")[-1]) and not rec.get("doorway")
     fronted = [bool(faces.get(k, {}).get("under_rock") or faces.get(o, {}).get("outer")) for k, o in (("a", "b"), ("b", "a"))]
+    housed = [bool(faces.get(o, {}).get("roofed") and not faces[o].get("under_rock") and not faces.get(k, {}).get("roofed"))
+              for k, o in (("a", "b"), ("b", "a"))]
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
     face_yaw = math.atan2(g.nx, -g.ny)
     out, tiered = [], False
@@ -937,7 +945,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             own = chosen[own_at]
         k, face, rng, module, file = own
         natural, plain = rock[face] and not hewn, pack_height(faces[face]["family"])
-        tiered = tiered or len(tiers(lows, plain, built, two_rooms, slab, fronted)) != 1 or tiers(lows, 4.0, built, two_rooms, slab)[0][2]
+        tiered = tiered or len(tiers(lows, plain, built, two_rooms, slab, fronted, housed)) != 1 or tiers(lows, 4.0, built, two_rooms, slab)[0][2]
         lining = lined(chosen, own, faces)
         width, height = bounds(file)[:2]
         fit = along / (SEGMENT if slot == WALL else GAP_STEP)
@@ -946,7 +954,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
         lean = rng.uniform(-0.025, 0.025) if natural else 0.0
         shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
-        parts = tiers(lows, height * rise, built, two_rooms, slab, fronted)
+        parts = tiers(lows, height * rise, built, two_rooms, slab, fronted, housed)
         for foot, tall, lifted in parts:
             tall = max(tall, plain * rise + TIER_SINK) if lifted else tall
             footed = slab and lifted and len(parts) > 1
