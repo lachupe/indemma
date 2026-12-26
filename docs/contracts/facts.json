@@ -514,7 +514,7 @@
   },
   {
    "id": "room.visible_window",
-   "sees": "whether a player sees a window onto the open in a wall of this room: a building plan's or house kit's glazing, or a RoomWindows window; never a window into another room, never read from the ways a player has found",
+   "sees": "whether a player sees a window onto the open in a wall of this room: a building plan's glazing or a kit wall's window piece (a RoomWindows window, drawn on the outer face alone, is none); never a window into another room, never read from the ways a player has found",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_glazing.gd:seen",
    "record": "",
@@ -527,7 +527,7 @@
     "tests/lighting_smoke.gd",
     "tests/room_windows_smoke.gd"
    ],
-   "drawn_check": "tests/room_windows_smoke.gd: the light reads the window each wall draws",
+   "drawn_check": "tests/room_windows_smoke.gd: a house-part bay window counts and an outer-face window lights nothing",
    "ticket": "FIX.1949",
    "state": "settled"
   },

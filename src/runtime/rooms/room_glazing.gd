@@ -6,8 +6,7 @@ static func seen(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bo
 		return false
 	var walls: Array[Dictionary] = RoomBuild.new(catalogue, overlay).bake_sides(id)
 	for side: int in range(walls.size()):
-		if not faces_room(catalogue, id, side) and (in_house_wall(catalogue, id, side, walls[side])
-				or RoomWindows.drawn_on(catalogue, id, side, walls[side])):
+		if not faces_room(catalogue, id, side) and in_house_wall(catalogue, id, side, walls[side]):
 			return true
 	return false
 
