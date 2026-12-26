@@ -2864,6 +2864,54 @@
 			"item": 19,
 			"what": "an orcish war gong of riveted iron and bronze plates on two chains in a charred log frame, a horned skull on the beam"
 		},
+		"orc_alarm_bell": {
+			"path": "res://assets/props/meshy-orcish/Alarm_Bell.glb",
+			"width": 0.9492,
+			"depth": 0.8052,
+			"height": 0.917,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 26,
+			"what": "a large alarm bell hung in an A-frame of rough timbers"
+		},
+		"orc_anvil_stump": {
+			"path": "res://assets/props/meshy-orcish/Anvil_Stump.glb",
+			"width": 0.9131,
+			"depth": 0.7368,
+			"height": 0.9526,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 25,
+			"what": "an orcish anvil on a hooped tree stump, tongs and a hammer by it"
+		},
+		"orc_forge_bellows": {
+			"path": "res://assets/props/meshy-orcish/Forge_Bellows.glb",
+			"width": 0.9521,
+			"depth": 0.8159,
+			"height": 0.4922,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 24,
+			"what": "an orcish forge: a hearth of rough boulders with a bed of ash and live embers right of the middle, a leather bellows on an iron-bound box at the back left, a stone hood, logs at its foot; unlit, the game burns it",
+			"fire": {
+				"kind": "campfire",
+				"width": 0.3,
+				"height": 0.3,
+				"at": 0.41,
+				"across": 0.146,
+				"along": -0.02
+			}
+		},
+		"orc_torment_rack": {
+			"path": "res://assets/props/meshy-orcish/Torment_Rack.glb",
+			"width": 0.9546,
+			"depth": 0.3628,
+			"height": 0.3691,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 27,
+			"what": "an orcish torture rack: a low plank bed with rollers and straps, a crank wheel at one end (the file front); the long side runs in depth"
+		},
 		"outpost_banner_skull": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb",
 			"width": 0.1665,

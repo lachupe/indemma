@@ -1714,8 +1714,12 @@ meshy-openings/Rockface_Doorway_Hewn.glb
 meshy-openings/Rockface_Doorway_Hewn_Image_0.jpg
 meshy-openings/Root_Arch.glb
 meshy-openings/Root_Arch_Image_0.jpg
+meshy-orcish/Alarm_Bell.glb
+meshy-orcish/Alarm_Bell_Image_0.jpg
 meshy-orcish/Altar_Black.glb
 meshy-orcish/Altar_Black_Image_0.jpg
+meshy-orcish/Anvil_Stump.glb
+meshy-orcish/Anvil_Stump_Image_0.jpg
 meshy-orcish/Banner_Red_Eye.glb
 meshy-orcish/Banner_Red_Eye_Image_0.jpg
 meshy-orcish/Barricade_Stakes.glb
@@ -1734,6 +1738,8 @@ meshy-orcish/Cave_Support_Post.glb
 meshy-orcish/Cave_Support_Post_Image_0.jpg
 meshy-orcish/Firepit_Skulls.glb
 meshy-orcish/Firepit_Skulls_Image_0.jpg
+meshy-orcish/Forge_Bellows.glb
+meshy-orcish/Forge_Bellows_Image_0.jpg
 meshy-orcish/Fur_Heap.glb
 meshy-orcish/Fur_Heap_Image_0.jpg
 meshy-orcish/Hide_Partition.glb
@@ -1752,6 +1758,8 @@ meshy-orcish/Stool_Crude.glb
 meshy-orcish/Stool_Crude_Image_0.jpg
 meshy-orcish/Table_Rickety.glb
 meshy-orcish/Table_Rickety_Image_0.jpg
+meshy-orcish/Torment_Rack.glb
+meshy-orcish/Torment_Rack_Image_0.jpg
 meshy-orcish/Trophy_Rack.glb
 meshy-orcish/Trophy_Rack_Image_0.jpg
 meshy-orcish/War_Drum.glb
