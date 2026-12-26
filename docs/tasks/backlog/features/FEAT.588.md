@@ -7,10 +7,10 @@ area: "feature"
 renamed_from: []
 owner: "Log Analysis"
 implementers: ["Log Analysis", "log-analysis"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/588-entry4-tells-fight-gauge-1226@61ef05864f"
 worktree: "mume3d"
-stage_note: "Items 1-4 complete (#tells/#fight/#gauge); merged origin/main 26a9f90f36; quick_gate --landing 10/10 + 19/19 Python + handover_check ok; Fixes: FEAT.588; supersedes b5b1269649."
+stage_note: "package nr2010"
 assignment: {"session": "log-analysis", "name": "Log Analysis", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/588-entry4-tells-fight-gauge-1226@61ef05864f", "started": "2026-12-26T18:51:23Z"}
 ---
 
