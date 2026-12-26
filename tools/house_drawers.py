@@ -89,7 +89,12 @@ class Baked:
         self.drawn_in = objects[str(value["layout/rects"]["@"])]["realised"]
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
-        self.room_crowns = {key: plan for name in ("beorn", "stone") for key, plan in self.read(os.path.join(kit, name + "_crowns.json"))["crowns"].items()}
+        self.room_crowns = self.read(os.path.join(kit, "beorn_crowns.json"))["crowns"]
+        for key, plan in self.read(os.path.join(kit, "stone_crowns.json"))["crowns"].items():
+            row = edges["frames"].get(plan["frame"], {}).get("rooms", {}).get(key)
+            if row and row[2:4] == plan["size"] and row[6] == plan["tall"] and plan["placements"] and any(
+                    cluster["rooms"] == [key] and drawn(cluster) for cluster in self.clusters.values()):
+                self.room_crowns[key] = plan
         self.outer = outer_rows(kit)
         self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
