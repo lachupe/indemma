@@ -65,11 +65,8 @@ def clone(value):
     return value if t in _PLAIN else copy.deepcopy(value)
 
 
-_clone = clone
-
-
 def room_from_v3(entry):
-    out = _clone(entry)
+    out = clone(entry)
     position = out.get("position")
     if isinstance(position, dict):
         frame = str(position.pop("frame", ""))
@@ -138,7 +135,7 @@ def bind_rooms(candidate, catalogue, own=False):
 
     bound, ranks = {}, {}
     for key, value in (candidate.get("rooms") or {}).items():
-        entry = _clone(value)
+        entry = clone(value)
         server = keys.server_id_of(key)
         if server:
             rid = catalogue.room_of_key(key)
@@ -177,11 +174,11 @@ def lay_room_over(under, patch):
 
 
 def merge_patch(target, patch):
-    over = _clone(patch)
+    over = clone(patch)
     for field in KEYED_FIELDS:
         if field not in over or not target.get(field):
             continue
-        merged = _clone(target[field])
+        merged = clone(target[field])
         for key, said in (over[field] or {}).items():
             if field == "portals" and isinstance(said, dict) and isinstance(merged.get(key), dict):
                 merged[key].update(said)
@@ -196,7 +193,7 @@ def layer(target, addition, groups=GROUPS):
         section = target[group]
         for key, value in (addition.get(group) or {}).items():
             if key not in section:
-                section[key] = _clone(value)
+                section[key] = clone(value)
                 continue
             existing = section[key]
             patch = lay_room_over(existing, value) if group == "rooms" else value
