@@ -215,6 +215,51 @@ class RivendellR9Test(unittest.TestCase):
             for a, b in pairwise(ys):
                 self.assertGreater(b - a - row["depth"], 5.0)
 
+    def test_single_cell_subcell_roofs_not_double_shifted_and_multi_cell_centred(self):
+        src = (ROOT / "src/runtime/houses/house_kit_roofs.gd").read_text(encoding="utf-8")
+        self.assertIn("roof.cells.size() > 1 and roof.covered_cells.size() == roof.cells.size()", src)
+        self.assertIn("boxed.get_center() - Vector2(float(anchor.x), float(anchor.y))", src)
+        roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
+
+        def world_centre(cells, drawn_pos, drawn_size, tall=1.0):
+            bx0 = min(c[0] - 0.5 for c in cells)
+            by0 = min(c[1] - 0.5 for c in cells)
+            bx1 = max(c[0] + 0.5 for c in cells)
+            by1 = max(c[1] + 0.5 for c in cells)
+            bw, bh = bx1 - bx0, by1 - by0
+            ax, ay = cells[0]
+            sx, sy = drawn_size[0] / bw, drawn_size[1] / bh
+            moved_x = drawn_pos[0] + (ax - bx0) * sx - ax
+            moved_y = drawn_pos[1] + (ay - by0) * sy - ay
+            lid_x = (ax + moved_x) * 16.0
+            lid_z = -(ay + moved_y) * 16.0
+            if len(cells) > 1:
+                dx = (bx0 + bw * 0.5) - ax
+                dy = (by0 + bh * 0.5) - ay
+                shift_x = dx * sx / tall * 16.0
+                shift_z = -dy * sy / tall * 16.0
+                meas_x, meas_z = tall * bw / drawn_size[0], tall * bh / drawn_size[1]
+            else:
+                shift_x, shift_z = 0.0, 0.0
+                meas_x, meas_z = tall / drawn_size[0], tall / drawn_size[1]
+            return lid_x + shift_x * meas_x * sx, lid_z + shift_z * meas_z * sy
+
+        for rid in ("1621", "1633", "1638", "1692", "1693", "1701", "1702", "1776", "1777", "18862", "104483", "111187"):
+            self.assertIn(rid, roofs, rid)
+            sx, sy = roofs[rid]["size"]
+            wx, wz = world_centre([(10, -5)], (10.0 - sx * 0.5 + 0.25, -5.0 - sy * 0.5 - 0.25), (sx, sy))
+            self.assertAlmostEqual(wx, (10.0 + 0.25) * 16.0, places=5, msg=rid)
+            self.assertAlmostEqual(wz, -(-5.0 - 0.25) * 16.0, places=5, msg=rid)
+
+        cells_8058 = [(390, -28), (391, -28), (390, -27), (391, -27)]
+        wx, wz = world_centre(cells_8058, (389.5, -28.5), (2.0, 2.0))
+        self.assertAlmostEqual(wx, 390.5 * 16.0, places=5)
+        self.assertAlmostEqual(wz, 27.5 * 16.0, places=5)
+
+        wx2, wz2 = world_centre([(0, 0), (1, 0)], (-0.25, -0.5), (1.5, 1.0))
+        self.assertAlmostEqual(wx2, 0.5 * 16.0, places=5)
+        self.assertAlmostEqual(wz2, 0.0, places=5)
+
 
 if __name__ == "__main__":
     unittest.main()

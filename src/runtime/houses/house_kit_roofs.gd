@@ -214,6 +214,20 @@ static func shift_of(roof: MapRoof, room: String, step: Vector3i, tall: float) -
 	return Vector3.UP * (SpaceRead.floor_in_frame(layout, room, frame) - SpaceRead.floor_in_frame(layout, roof.anchor_id, frame)) / tall
 
 
+static func single_multi_cell(roof: MapRoof) -> bool:
+	return roof.cells.size() > 1 and roof.covered_cells.size() == roof.cells.size() \
+			and roof.rooms.all(func(r: String) -> bool: return r == roof.anchor_id)
+
+
+static func boxed_rect(roof: MapRoof) -> Rect2:
+	var boxed := Rect2()
+	for i: int in roof.cells.size():
+		var c: Vector3i = roof.cells[i]
+		var sq := Rect2(Vector2(float(c.x) - 0.5, float(c.y) - 0.5), Vector2.ONE)
+		boxed = sq if i == 0 else boxed.merge(sq)
+	return boxed
+
+
 static func over(roof: MapRoof) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
 	if roof.map_catalogue == null or roof.map_catalogue.layout == null:
@@ -225,14 +239,19 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 		return targets
 	var layout := roof.map_catalogue.layout
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
-	if not roof.covered_cells.is_empty() and roof.rooms.all(func(r: String) -> bool: return r == roof.anchor_id):
+	if single_multi_cell(roof):
 		var plan := standalone_plan(roof.anchor_id) if standalone else known_plan(roof.map_catalogue, roof.anchor_id)
 		if not fits(layout, roof.anchor_id, plan):
 			return []
-		var delta := layout.centre_of(roof.anchor_id) - Vector2(float(anchor.x), float(anchor.y))
-		var shift := Vector3(delta.x * Grid.SIZE, 0.0, -delta.y * Grid.SIZE) if is_equal_approx(tall_of(plan), 1.0) else Vector3.ZERO
-		targets.append({"crown": plan, "shift": shift})
-		return targets
+		if not (plan.has("tall") and one_column(roof, roof.anchor_id)):
+			var boxed := boxed_rect(roof)
+			var span := span_of(plan)
+			var stretch := Vector2(span.x / boxed.size.x, span.y / boxed.size.y) if boxed.has_area() else Vector2.ONE
+			var delta := boxed.get_center() - Vector2(float(anchor.x), float(anchor.y))
+			var tall := tall_of(plan)
+			var shift := Vector3(delta.x * stretch.x / tall, 0.0, -delta.y * stretch.y / tall) * Grid.SIZE
+			targets.append({"crown": plan, "shift": shift})
+			return targets
 	for cell: Vector3i in roof.covered_cells:
 		var room := roof.rooms[roof.cells.find(cell)]
 		var plan := standalone_plan(room) if standalone else known_plan(roof.map_catalogue, room)
@@ -254,23 +273,14 @@ static func block_of(targets: Array[Dictionary], anchor: String) -> String:
 	return TypedRead.text(TypedRead.dict(targets[0], "crown"), "block", anchor) if not targets.is_empty() else anchor
 
 
-static func boxed_span(roof: MapRoof) -> Vector2:
-	if roof.cells.is_empty():
-		return Vector2.ONE
-	var boxed := Rect2()
-	for i: int in roof.cells.size():
-		var c: Vector3i = roof.cells[i]
-		var sq := Rect2(Vector2(float(c.x) - 0.5, float(c.y) - 0.5), Vector2.ONE)
-		boxed = sq if i == 0 else boxed.merge(sq)
-	return boxed.size if boxed.has_area() else Vector2.ONE
-
-
 static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
 	if targets.is_empty():
 		return
 	var plan := TypedRead.dict(targets[0], "crown")
 	var span := span_of(plan)
-	var boxed := boxed_span(roof) if roof.rooms.all(func(r: String) -> bool: return r == roof.anchor_id) else Vector2.ONE
+	var boxed := boxed_rect(roof).size if single_multi_cell(roof) else Vector2.ONE
+	if boxed.x <= 0.0 or boxed.y <= 0.0:
+		boxed = Vector2.ONE
 	roof.keeps_inside = roof.keeps_inside or TypedRead.flag(plan, "clear_ceiling")
 	roof.own_tall = tall_of(plan)
 	roof.own_measure = Vector3(roof.own_tall * boxed.x / span.x, 1.0, roof.own_tall * boxed.y / span.y)
