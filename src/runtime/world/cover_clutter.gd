@@ -348,6 +348,20 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 			out.append(PiecePlacer.clear_of(roof_area(floor_rect), rooms[id]))
 	return out
 
+func way_lines_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[CoverSettle.WayLine]:
+	var out: Array[CoverSettle.WayLine] = []
+	var rooms: Dictionary = rooms_near(window, chunk, size)
+	for id: String in rooms:
+		var view: MapRoomView = window.views.get(id) as MapRoomView
+		if view == null:
+			continue
+		var area: ActiveArea = RoomArea.of(view)
+		var middle: Vector2 = rooms[id]
+		for way: PackedVector3Array in area.ways:
+			out.append(CoverSettle.WayLine.new(middle + Vector2(way[0].x, way[0].z), middle + Vector2(way[1].x, way[1].z),
+				ActiveArea.WAY_HALF * area.play_scale))
+	return out
+
 func floor_under(catalogue: MapCatalogue, id: String) -> Rect2:
 	if catalogue == null:
 		return Rect2()
@@ -493,6 +507,8 @@ func settle_of(window: MapWindow, chunk: Vector2i) -> CoverSettle:
 		Vector3(corner.position.x - _origin.x * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, corner.position.y + _origin.y * Grid.SIZE),
 		DistanceDial.on(dial_of(window)), look_table(), known)
 	settle.roofs = roofs_of(window, chunk, size)
+	if layer != "grass":
+		settle.way_lines = way_lines_of(window, chunk, size)
 	return settle
 
 func _renew_chunk(chunk: Vector2i, id: int) -> void:

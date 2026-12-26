@@ -34,8 +34,29 @@ func run() -> void:
 	check(across.is_empty(), "no lying trunk reaches across the painted path: %d of %d do: %s"
 		% [across.size(), stood, ", ".join(across.slice(0, 8))])
 	check(stood == rows, "a trunk near a path lies beside it and is not lost: %d of %d stand" % [stood, rows])
+	check_walked_line(settle)
 	print("Cover trunk way smoke: %d checks" % checks_run)
 	end_test(0)
+
+func check_walked_line(settle: CoverSettle) -> void:
+	var from := Vector2(-2.0, 0.0)
+	var to := Vector2(-8.0, 0.0)
+	var half: float = ActiveArea.WAY_HALF
+	settle.way_lines = [CoverSettle.WayLine.new(from, to, half)]
+	var across: int = 0
+	var stood: int = 0
+	for i: int in range(9):
+		for j: int in range(7):
+			var made: Array = settle.settle_row(trunk_at(Vector2(i - 7.0, j - 3.0), (i * 7 + j) * 0.9, ValueHash.cell(i, j, 5)))
+			if made.is_empty():
+				continue
+			stood += 1
+			for at: Vector2 in ground_points(made):
+				if Geometry2D.get_closest_point_to_segment(at, from, to).distance_to(at) < half - TOLERANCE:
+					across += 1
+					break
+	check(across == 0, "no lying trunk reaches across a walked line: %d of %d do" % [across, stood])
+	check(stood == 63, "a trunk near a walked line lies beside it: %d of 63 stand" % stood)
 
 func settle_on_path() -> CoverSettle:
 	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
