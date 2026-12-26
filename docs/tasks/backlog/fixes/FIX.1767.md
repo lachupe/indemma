@@ -13,9 +13,9 @@ deep_check: "instance_cache_smoke"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "f7f3b51ea64d", "verdict": "land", "check": ["pk_switch_smoke", "instance_cache_smoke"], "remaining": "the joint branch's landing gate", "source": "storage/topics/bugfixing-1224b/review-independent-1767.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@8fb36aef92"
+branch: "fix/bugfixing-joint-1225j@c3415e17a2"
 worktree: "mume3d-bf-808"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:06:53Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:19Z"}
 ---
 
 # FIX.1767 — The PK switch and its callbacks hold each other alive, so the session's readers leak at exit
