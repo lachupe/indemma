@@ -456,6 +456,8 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	await let_in_during_save(make, stamp, cache, saves)
 	await capped_tail(make, stamp, files)
 	await seal_facts(cache)
+	await slow_save_in_pass(make, stamp, cache)
+	await slow_save_past_ten(make, stamp, cache)
 	warm_up_off()
 	await cut_short(make, stamp, files)
 	note_of_saves(folder)
@@ -810,6 +812,65 @@ func queued_write(cache: String, bytes: int, delay_ms: int) -> int:
 		if bytes > 0:
 			whole_cache(cache, bytes), null, true, "a fake engine save")
 
+func slow_save_in_pass(make: Callable, stamp: String, cache: String) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	var note: String = WarmNote.path_of(stamp)
+	DirAccess.remove_absolute(note)
+	whole_cache(cache, 1)
+	var cut: ShaderWarmup = make.call()
+	var asks: Array[int] = [0]
+	var once := func() -> void:
+		asks[0] += 1
+		if asks[0] == 1:
+			queued_write(cache, 50, 300)
+	cut.seal.trigger = once
+	cut.begin(true)
+	await verdict(cut)
+	var frames: int = 0
+	while WarmNote.read(note).is_empty() and cut.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	frames = 0
+	while cut.keeps_compiled() and frames < 6000:
+		await process_frame
+		frames += 1
+	check(asks[0] == 1 and not TypedRead.strings(WarmNote.read(note), "sealed").is_empty(),
+		"a quit in the pass whose save takes time asks once and notes its kinds as saved (%d asks)" % asks[0])
+	cut.queue_free()
+	await process_frame
+
+func slow_save_past_ten(make: Callable, stamp: String, cache: String) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	whole_cache(cache, 1)
+	var slow: ShaderWarmup = make.call()
+	var skew: Array[int] = [0]
+	slow.clock_ms = func() -> int: return Time.get_ticks_msec() + skew[0]
+	slow.seal.in_flight_ms = 600000
+	slow.seal.trigger = func() -> void: queued_write(cache, 60, 500)
+	slow.begin(true)
+	await verdict(slow)
+	var frames: int = 0
+	while slow.stage != ShaderWarmup.Stage.SAVE and frames < 4000:
+		await process_frame
+		frames += 1
+	slow.let_in()
+	await process_frame
+	slow.view_opening(root)
+	while slow.progress()["active"] and frames < 6000:
+		await process_frame
+		frames += 1
+	check(slow.keeps_compiled(), "the quit asks for the save the stamp waits for")
+	await process_frame
+	await process_frame
+	skew[0] = 11000
+	while slow.keeps_compiled() and frames < 20000:
+		await process_frame
+		frames += 1
+	check(ShaderWarmup.read_stamps(stamp).has("test|device"), "a save that ends after ten seconds is counted as saved, with its stamp")
+	slow.queue_free()
+	await process_frame
+
 func seal_facts(cache: String) -> void:
 	var numbered: bool = false
 	for attempt: int in range(5):
@@ -820,6 +881,12 @@ func seal_facts(cache: String) -> void:
 	var asks: Array[int] = [0]
 	var tasks: Array[int] = []
 	var cases: Dictionary[String, Callable] = {
+		"skipped": func() -> void:
+			asks[0] += 1
+			if asks[0] == 2:
+				tasks.append(queued_write(cache, 33, 10)),
+		"longer": func() -> void: asks[0] += 1,
+		"damaged": func() -> void: asks[0] += 1,
 		"nothing": func() -> void: asks[0] += 1,
 		"late": func() -> void: tasks.append(queued_write(cache, 30, 300)),
 		"failed": func() -> void: tasks.append(queued_write(cache, 0, 10)),
@@ -833,8 +900,14 @@ func seal_facts(cache: String) -> void:
 		"invalid": func() -> bool: return false,
 		"running": func() -> void: pass}
 	for name: String in cases:
-		ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, 64.0 if name == "running" else PipelineCacheSeal.NEVER_MB)
+		ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, 64.0 if name in ["running", "skipped"] else PipelineCacheSeal.NEVER_MB)
 		whole_cache(cache, 8)
+		if name == "longer":
+			var grown := FileAccess.get_file_as_bytes(cache)
+			grown.append(0)
+			bytes_to(cache, grown)
+		elif name == "damaged":
+			bytes_to(cache, "x".repeat(64).to_utf8_buffer())
 		asks[0] = 0
 		var seal := PipelineCacheSeal.new()
 		seal.trigger = cases[name]
@@ -843,6 +916,8 @@ func seal_facts(cache: String) -> void:
 		seal.quiet_ms = 600000 if name in ["nothing", "late", "failed", "within"] else 1500
 		seal.proves = true
 		seal.begin(cache)
+		if name == "skipped":
+			tasks.append(queued_write(cache, 32, 200))
 		var frames: int = 0
 		while not seal.tick() and frames < 3:
 			await process_frame
@@ -853,6 +928,12 @@ func seal_facts(cache: String) -> void:
 			frames += 1
 		var size: int = PipelineCacheSeal.VULKAN_HEADER_BYTES
 		match name:
+			"skipped":
+				check(not at_once and asks[0] == 2 and seal.bytes == size + 33, "an ask skipped by a running save is made again, and its own save confirms")
+			"longer":
+				check(seal.sealed() and seal.bytes == size + 9, "a file longer than its header says is a written one")
+			"damaged":
+				check(seal.sealed() and seal.bytes == -1, "a damaged header confirms nothing")
 			"nothing":
 				check(at_once and seal.bytes == size + 8 and asks[0] == 1, "an ask that queued no save ends at once: cache hits only")
 			"late":
