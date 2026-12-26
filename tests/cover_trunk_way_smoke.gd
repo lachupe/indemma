@@ -14,6 +14,8 @@ const TOLERANCE: float = 0.05
 const WATER_EDGE: float = -2.0
 const WATER_LEVEL: float = 1.5
 const GAP_X: float = -12.0
+const CLIFF_X: float = -10.0
+const CLIFF_HEIGHT: float = 6.0
 
 var meshes: Dictionary[String, PackedVector3Array] = {}
 
@@ -45,6 +47,7 @@ func run() -> void:
 	check_water_edge(settle_on_path(true, false, true))
 	check_every_piece(settle_on_path(false, true))
 	check_narrow_gap(settle_on_path())
+	check_steep_point(settle_on_path(false, false, false, true))
 	check_second_route(settle_on_path(false, true))
 	print("Cover trunk way smoke: %d checks" % checks_run)
 	end_test(0)
@@ -107,8 +110,10 @@ func check_narrow_gap(settle: CoverSettle) -> void:
 	var wide: float = settle.reach_of("fallen_tree", look, float(largest[3]))
 	var narrow: float = settle.reach_of("fallen_tree", look, CoverPlan.height_of("fallen_tree", 0.0))
 	var room: float = (wide + narrow) * 0.5 + ActiveArea.WAY_HALF
-	for side: float in [-room, room]:
-		settle.way_lines.append(CoverSettle.WayLine.new(Vector2(GAP_X + side, -8.0), Vector2(GAP_X + side, 8.0), ActiveArea.WAY_HALF))
+	for k: int in range(10):
+		for side: float in [-1.0, 1.0]:
+			var x: float = GAP_X + side * (room + k * ActiveArea.WAY_HALF * 2.0)
+			settle.way_lines.append(CoverSettle.WayLine.new(Vector2(x, -12.0), Vector2(x, 12.0), ActiveArea.WAY_HALF))
 	var stood: int = 0
 	for j: int in range(5):
 		var made: Array = settle.settle_row(trunk_at(Vector2(GAP_X, j - 2.0), 0.0, 1.0))
@@ -118,6 +123,13 @@ func check_narrow_gap(settle: CoverSettle) -> void:
 		for at: Vector2 in ground_points(made):
 			check(absf(at.x - GAP_X) <= room - ActiveArea.WAY_HALF + TOLERANCE, "a trunk in a narrow gap keeps off both ways")
 	check(stood == 5, "a trunk too long for the gap lies in it at a smaller size: %d of 5 stand" % stood)
+
+func check_steep_point(settle: CoverSettle) -> void:
+	var stood: int = 0
+	for j: int in range(5):
+		if not settle.settle_row(trunk_at(Vector2(CLIFF_X, j - 2.0), j * 0.9, 0.3)).is_empty():
+			stood += 1
+	check(stood == 5, "a trunk planned on ground too steep lies beside it: %d of 5 stand" % stood)
 
 func check_every_piece(settle: CoverSettle) -> void:
 	var kinds: int = 0
@@ -144,7 +156,7 @@ func check_every_piece(settle: CoverSettle) -> void:
 		check(across == 0, "no %s reaches across a way at its largest: %d of %d do" % [piece, across, stood])
 	check(kinds > 0, "the counted pieces are read")
 
-func settle_on_path(flooded: bool = false, second: bool = false, classed: bool = false) -> CoverSettle:
+func settle_on_path(flooded: bool = false, second: bool = false, classed: bool = false, cliff: bool = false) -> CoverSettle:
 	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
 	surface.west = WEST
 	surface.south = NORTH - CELLS + 1
@@ -155,6 +167,10 @@ func settle_on_path(flooded: bool = false, second: bool = false, classed: bool =
 	var per: int = WorldSurfaceScript.FINE_PER_CELL
 	surface.fine = Image.create_empty(CELLS * per, CELLS * per, false, Image.FORMAT_RH)
 	surface.fine.fill(Color(1.0, 0.0, 0.0))
+	if cliff:
+		for u: int in range(CELLS * per):
+			if ((u + 0.5) / per + WEST - 0.5) * Grid.SIZE > CLIFF_X:
+				surface.fine.fill_rect(Rect2i(u, 0, 1, CELLS * per), Color(CLIFF_HEIGHT, 0.0, 0.0))
 	BakedFixture.whole_land(surface)
 	if classed:
 		surface.classes = Image.create_empty(CELLS * 2, CELLS * 2, false, Image.FORMAT_RGBA8)
