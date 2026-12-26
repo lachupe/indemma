@@ -27,27 +27,33 @@ func run() -> void:
 	var asked: Dictionary = openings(catalogue, tally)
 	var bare: Array[String] = []
 	var looked: int = 0
-	for id: String in asked:
-		var window := MapWindow.new()
-		window.radius = 1
-		root.add_child(window)
-		window.configure(catalogue, result.overlay, id)
+	var rooms: Array = asked.keys()
+	rooms.sort_custom(func(one: String, two: String) -> bool: return along_the_map(catalogue, one) < along_the_map(catalogue, two))
+	var window := MapWindow.new()
+	window.radius = 1
+	root.add_child(window)
+	window.configure(catalogue, result.overlay, rooms[0])
+	var began: int = Time.get_ticks_msec()
+	for id: String in rooms:
+		window.refresh(id)
 		window.build_all_pending()
 		window.update_boundaries()
 		for frame: int in FRAMES_LEAST:
 			await process_frame
 		await await_frames_until(func() -> bool: return window.sides.fill().stage == SideFill.IDLE, 60.0)
 		var view: MapRoomView = window.views.get(id)
-		var drawn: Array = geometry(window) if view != null else []
+		var drawn: Array = geometry(window, view.global_position) if view != null else []
 		for way: Dictionary in asked[id]:
 			looked += 1
 			if view == null or not stands_beyond(catalogue, view, way, drawn):
 				var side: int = way["side"]
-				bare.append("%s %s>%s %s" % [id, Grid.SIDES[side], way["far"], SidePieces.drawer_of(catalogue, id, side)])
-		window.free()
+				var entry: String = "%s %s>%s %s" % [id, Grid.SIDES[side], way["far"], SidePieces.drawer_of(catalogue, id, side)]
+				bare.append(entry)
+				print("BARE %s" % entry)
+		if looked % 25 == 0:
+			print("LOOKED %d in %d s" % [looked, (Time.get_ticks_msec() - began) / 1000])
+	window.free()
 	print("underground ways: %s, looked beyond with rays: %d, with nothing beyond: %d" % [tally, looked, bare.size()])
-	for entry: String in bare:
-		print("BARE %s" % entry)
 	var unnamed: Array[String] = []
 	for entry: String in bare:
 		if not EXCEPTIONS.has(entry.get_slice(">", 0)):
@@ -80,7 +86,11 @@ func openings(catalogue: MapCatalogue, tally: Dictionary[String, int]) -> Dictio
 			(found.get_or_add(id, []) as Array).append({"side": side, "far": far, "window": TypedRead.dict(face, "window")})
 	return found
 
-func geometry(window: MapWindow) -> Array:
+func along_the_map(catalogue: MapCatalogue, id: String) -> String:
+	var at: Vector2 = catalogue.layout.rect_of(id).get_center()
+	return "%s|%06d|%06d" % [catalogue.layout.frame_of(id), int(at.x / 8.0) + 100000, int(at.y) + 100000]
+
+func geometry(window: MapWindow, here: Vector3) -> Array:
 	var found: Array = []
 	var held: Dictionary = {}
 	for tile: Vector4i in window.sides.built:
@@ -105,7 +115,8 @@ func geometry(window: MapWindow) -> Array:
 			continue
 		for part: Array in SightLand.parts_of(item):
 			keep(found, part[0], item.global_transform * (part[1] as Transform3D))
-	return found
+	var near: AABB = AABB(here, Vector3.ZERO).grow(REACH * 3.0)
+	return found.filter(func(entry: Array) -> bool: return near.intersects(entry[2] as AABB))
 
 func keep(found: Array, mesh: Mesh, place: Transform3D) -> void:
 	if mesh == null or mesh.get_surface_count() == 0:
@@ -139,7 +150,7 @@ func hits(drawn: Array, from: Vector3, to: Vector3) -> bool:
 		var mesh: Mesh = entry[0]
 		var key: int = mesh.get_instance_id()
 		if not _triangles.has(key):
-			_triangles[key] = GpuReadback.triangles(mesh)
+			_triangles[key] = mesh.generate_triangle_mesh()
 		var into: Transform3D = entry[1]
 		if _triangles[key] != null and not (_triangles[key] as TriangleMesh).intersect_segment(into * from, into * to).is_empty():
 			return true
