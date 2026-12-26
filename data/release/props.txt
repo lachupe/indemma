@@ -4,6 +4,31 @@
 # drawn. tools/asset_census.py check fails on a used file missing here.
 ambientcg-planks/weathered_deck_planks_albedo.jpg
 ambientcg-planks/weathered_deck_planks_normal.jpg
+leaf-crowns/Orchard_Apple_Tree_A.res
+leaf-crowns/Orchard_Apple_Tree_B.res
+leaf-crowns/Orchard_Apple_Tree_C.res
+leaf-crowns/Tree_Ancient_Giant.res
+leaf-crowns/Tree_Ash.res
+leaf-crowns/Tree_Beech.res
+leaf-crowns/Tree_Birch.res
+leaf-crowns/Tree_Broad_Oak.res
+leaf-crowns/Tree_Elm.res
+leaf-crowns/Tree_Fir.res
+leaf-crowns/Tree_Holly.res
+leaf-crowns/Tree_Mirkwood_Oak.res
+leaf-crowns/Tree_Pine.res
+leaf-crowns/Tree_Slender_Poplar.res
+leaf-crowns/Tree_Willow.res
+leaf-crowns/Tree_Yew.res
+leaf-crowns/Tree_Young_Broadleaf.res
+leaf-crowns/Tree_Young_Fir.res
+leaf-crowns/apple.png
+leaf-crowns/broadleaf.png
+leaf-crowns/holly.png
+leaf-crowns/light_broadleaf.png
+leaf-crowns/needles.png
+leaf-crowns/oak.png
+leaf-crowns/willow.png
 meshy-alchemists-works/Alchemy_Bench_Laboratory.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)

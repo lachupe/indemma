@@ -46,7 +46,7 @@ props pack and add the runtime folder to the release set.
 
 ```bash
 tools/store.sh push --only=props -m "Update tree crown levels and private build inputs"
-python3 tools/assets.py add assets/props/leaf-crowns
+python3 tools/assets.py add assets/props/leaf-crowns/*.{res,png}
 python3 tools/asset_census.py check
 tools/store.sh provenance
 git diff -- data/store.json data/release/props.txt data/asset-provenance.json

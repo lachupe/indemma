@@ -36344,6 +36344,151 @@
 					"sha256": "c3e7ada8569edef137b070d928cb0863217d37f5e501a992b2df9021a20baae0"
 				}
 			]
+		},
+		{
+			"id": "leaf-crowns",
+			"name": "Indemma leaf crowns",
+			"author": "Indemma, derived from the user's Meshy tree kits",
+			"license": "Original procedural atlases. Tree geometry derives from paid Meshy outputs, user checks licence before publication.",
+			"redistribution_allowed": false,
+			"attribution_required": false,
+			"imported_formats": [
+				"res",
+				"png"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Built by tools/leaf_crowns.py and tools/build_leaf_crowns.gd from authored crown pairs.",
+				"Original source and distance levels in data/props/imported_pieces.json. Existing GLBs and bark sheets retained."
+			],
+			"imported": "assets/props/leaf-crowns",
+			"files": [
+				{
+					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_A.res",
+					"bytes": 746201,
+					"sha256": "84af255249486ab8cb97dec061141f3287d60be3f8342c502e9eb698af99970e"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_B.res",
+					"bytes": 867205,
+					"sha256": "2adf30d213582306eee66f6c644b7a4c5529f051c26ae946f416cbea44b7188e"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Orchard_Apple_Tree_C.res",
+					"bytes": 723925,
+					"sha256": "b874e64767621c12270c6e93fc4708b525c5e3cdd555b29702e1224d0a34f2aa"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Ancient_Giant.res",
+					"bytes": 1789359,
+					"sha256": "b640d2d1337fdeb9c0abe681563ac69e4c84445e9fe965bd6abb8d46fc4ed421"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Ash.res",
+					"bytes": 1109097,
+					"sha256": "dae47d34e91ccbc1b02d8e949b7ba87239251651574ce670a2a0a9ebd5416503"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Beech.res",
+					"bytes": 1375769,
+					"sha256": "66af72ca64c13121941e560955b9af13658aa7f0afca16ccc0e84c01c77ff59b"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Birch.res",
+					"bytes": 1391831,
+					"sha256": "0a97a07b95c9ad61f4a41156f18b86c877be69a295a6e520573a5719cb3e3fac"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Broad_Oak.res",
+					"bytes": 1625815,
+					"sha256": "76010bfe706f3d07b13a8f09ffb7b7d86a80c67b66fd8702b63170c949e3251e"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Elm.res",
+					"bytes": 1477045,
+					"sha256": "bb3417d3fc0fe0f9e12d1e5a5044fff146c47b0a872d13388325959743d9c44a"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Fir.res",
+					"bytes": 1318523,
+					"sha256": "446787756abf288164c9050f2c9c5e3ec3dde59fec076ffd0cb331a4f7add44c"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Holly.res",
+					"bytes": 1280645,
+					"sha256": "2c96432a82bc9a50d68e534724ef112c85d7387027b7a29e74cd0de291f746be"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Mirkwood_Oak.res",
+					"bytes": 1523347,
+					"sha256": "5269d0c23cad401387b07a540689e31dce60ceba2258f6cdb88ef63e78c609da"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Pine.res",
+					"bytes": 1457177,
+					"sha256": "7e1575725448f0e9c7a00bc3811553ee8c0a8ed5c619b4516fb8160131e2d462"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Slender_Poplar.res",
+					"bytes": 1468441,
+					"sha256": "02a80e9c058b9fc2c3c933ee521fbd694d71e18304837c3054f1f8427ae8b871"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Willow.res",
+					"bytes": 1768152,
+					"sha256": "55c5af0f1502bba58ca423978b1a5165d1431dcdac91f2fe1bfae2617e24ae8c"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Yew.res",
+					"bytes": 1244305,
+					"sha256": "4c69e042968a3c53d821d3ce7c20eaa142570e20fe82be4f95f55f082b11debd"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Young_Broadleaf.res",
+					"bytes": 958615,
+					"sha256": "6975ec2609e697705b99da18ebaf994bb4cc362f8693758fb352f28c6562472b"
+				},
+				{
+					"path": "assets/props/leaf-crowns/Tree_Young_Fir.res",
+					"bytes": 1059381,
+					"sha256": "b80e0c7ba6316b088a4050e32337a0cde99e3bbd3b904e7d93dce1a6973e1eeb"
+				},
+				{
+					"path": "assets/props/leaf-crowns/apple.png",
+					"bytes": 671282,
+					"sha256": "5cf1ee214e134f39108652ef4adbdd1e545efa33fb48cf1be8ab79698d612dbc"
+				},
+				{
+					"path": "assets/props/leaf-crowns/broadleaf.png",
+					"bytes": 848900,
+					"sha256": "6bbcafdae8ca177a19f9d68d19d3a87ed91e0f9e021ac6f7ed49e81a649a0fdb"
+				},
+				{
+					"path": "assets/props/leaf-crowns/holly.png",
+					"bytes": 285596,
+					"sha256": "19a930edabdfb9cced44ae1d6efa98ee5c6b9242131a95f4ae60ca48c0ed62bb"
+				},
+				{
+					"path": "assets/props/leaf-crowns/light_broadleaf.png",
+					"bytes": 1006482,
+					"sha256": "918a8f66534724802590a1ca56b52482086894daf45b1537d8f74cc2a3ae0caa"
+				},
+				{
+					"path": "assets/props/leaf-crowns/needles.png",
+					"bytes": 1196720,
+					"sha256": "766dd3a6a1202dc47c9a6b71d14b0e4fa864509d906d9d04ea8cec6238572637"
+				},
+				{
+					"path": "assets/props/leaf-crowns/oak.png",
+					"bytes": 882147,
+					"sha256": "5a1450c672f0235af12ad108ee319bb3f6b3df4565f0c2b8426c06d6f2a13288"
+				},
+				{
+					"path": "assets/props/leaf-crowns/willow.png",
+					"bytes": 1040089,
+					"sha256": "aefc2ddf9bf5f2e1649be246e9cea1764832bbb1c204efa6c4907412ed6abe50"
+				}
+			]
 		}
 	],
 	"_staged": {
