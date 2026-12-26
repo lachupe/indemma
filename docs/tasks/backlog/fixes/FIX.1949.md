@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- By day a roofed room with a visible window and silent words has soft daylight, weaker than a room whose words call it sunlit; at night the window gives none.
+- DARK rooms stay dark; words that call a room dim or dark win over the window.
+- Only windows the player sees count, and no unfound hidden way lights a room or changes its light (ADR 0504).
+- Counted over all roofed rooms with a window, before and after.
 
 ## Validation
 
