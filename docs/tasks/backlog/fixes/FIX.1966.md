@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1543"]
-owner: "unassigned"
+owner: "loot and room data"
 request_id: "ffd8dfdea0ce1dde1eac91bcb884b663"
 requested_at: "2026-12-26T21:40:19Z"
 verification: {"scenario": "The On the ground list names all a get all takes"}
 topic_plan: "self"
 fast_check: "loot_dialog_smoke"
 deep_check: "landing gate"
+implementers: ["f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
+stage: "in-progress"
+branch: "claude/fix-loot-rooms-1543-1548-1554-106ac8"
+worktree: "fix-loot-rooms-1543-1548-1554-106ac8"
+assignment: {"session": "local_loot", "name": "loot and room data", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-loot-rooms-1543-1548-1554-106ac8", "branch": "claude/fix-loot-rooms-1543-1548-1554-106ac8", "started": "2026-12-26T22:56:56Z"}
 ---
 
 # FIX.1966 — clicked get all, while seeing just lantern, looted map too
