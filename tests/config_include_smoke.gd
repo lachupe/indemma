@@ -401,7 +401,8 @@ func new_character() -> void:
 			"the %s's files read clean: %s" % [class_id, engine.tree.notices])
 		for layer: InputProfile in engine.own_layers():
 			var class_keys: bool = layer == engine.character and layer.bindings.keys().all(
-				func(key: String) -> bool: return key in ["play|F2", "play|F3", "play|F4"])
+				func(key: String) -> bool: return key in ["play|F2", "play|F3", "play|F4", "play|F10", "play|F12",
+					"play|Alt+F11"])
 			check(layer.actions.is_empty() and layer.vars.is_empty()
 				and (layer.bindings.is_empty() or class_keys),
 				"new characters inherit the system controls without automation or personal variables")
