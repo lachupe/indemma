@@ -14,6 +14,7 @@ sys.path.insert(0, ROOT)
 from bake import needs
 from bake.inputs import folk
 from bake import bake_inputs  # noqa: E402
+from bake.room_rules.room_facts.people import KIT_CULTURES  # noqa: E402
 
 REGIONS = {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},
            "regions": {"bree": {"culture": "mannish"}}}
@@ -69,6 +70,13 @@ class Owner(unittest.TestCase):
         docs = {"data/overlays/readings_instances.json": {"rows": {"space:inn": reading("inn", "dwarven", ["mume:1", "mume:2"])}},
                 "data/overlays/readings_materials.json": {"rooms": {"mume:1": {"materials": {"culture": "elven"}}}}}
         self.assertEqual(people(mm, docs)["ids"], {"1": "elven", "2": "dwarven", "3": "mannish"})
+
+    def test_a_hand_culture_row_in_the_room_readings_makes_an_orc_room_and_its_furniture_orcish(self):
+        mm = {1: room("Bree", "1"), 2: room("Bree", "2")}
+        docs = {"data/overlays/readings.json": {"rooms": {"mume:1": {"culture": "orcish", "note": "an orc crouches here"}}}}
+        made = people(mm, docs)
+        self.assertEqual(made["ids"], {"1": "orc", "2": "mannish"})
+        self.assertEqual(KIT_CULTURES[made["ids"]["1"]], "orcish")
 
     def test_a_room_or_site_named_a_hobbit_hole_is_the_hobbits_outside_the_shire(self):
         mm = {1: dict(room("Bree", "1"), name="Inside a Dim Hobbit Hole"), 2: dict(room("Bree", "2"), name="A Simple Bedroom"),

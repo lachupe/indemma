@@ -196,3 +196,11 @@ night_glow={
 "type": "float",
 "value": 0.0
 }
+held_cut_focus={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+held_cut_radius={
+"type": "float",
+"value": 0.0
+}

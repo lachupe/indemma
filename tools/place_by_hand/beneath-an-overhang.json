@@ -1,0 +1,21 @@
+{
+ "name": "beneath-an-overhang",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:107801",
+   "frame": "space:beneath-an-overhang",
+   "at": [
+    546.5,
+    -75.0,
+    0
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "FEAT.776 Beneath an Overhang layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Large Grotto (107801), its words: \"A wide, high cavity has formed beneath the hills here.\". today x 545.5 y -75.5 1x1 storey 0 floor 0; after x 545.5 y -75.5 2x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ],
+ "watch": []
+}

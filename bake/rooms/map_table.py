@@ -1,10 +1,10 @@
 """map.var, the map seed as the game's packed room table (step 8m, PERF.168): the columns RoomTable.pack() names
-(src/shared/map/room_table.gd), with the hash of the seed it was made of in its head, so a checkout whose seed was edited reads the text."""
+(src/shared/map/room_table.gd). Its head holds no sum of the seed: the game takes it where the release's manifest.json names the seed it
+reads (arg:map) and records this file."""
 from __future__ import annotations
 
 import argparse
 import array
-import hashlib
 import os
 import sys
 
@@ -28,19 +28,6 @@ class Shared:
             self.numbers[key] = len(self.items)
             self.items.append(item)
         return self.numbers[key]
-
-
-def seed_hash(folder):
-    hashing = hashlib.sha256()
-    names = [map_catalogue.MAP_FILE]
-    if os.path.isfile(os.path.join(folder, map_catalogue.MARKERS_FILE)):
-        names.append(map_catalogue.MARKERS_FILE)
-    rooms = os.path.join(folder, map_catalogue.ROOMS_FOLDER)
-    names += [map_catalogue.ROOMS_FOLDER + "/" + name for name in sorted(os.listdir(rooms)) if name.endswith(".txt")]
-    for name in names:
-        with open(os.path.join(folder, name), "rb") as handle:
-            map_catalogue._hash_file(hashing, name, handle.read())
-    return hashing.hexdigest()
 
 
 def frozen(fields):
@@ -102,12 +89,9 @@ def marker_of(marker):
 
 
 def table_of(folder, project):
-    seed = seed_hash(folder)
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(folder)
-    if seed_hash(folder) != seed:
-        raise RuntimeError("%s changed while it was read: run step 8m again" % folder)
-    return {"format": FORMAT, "version": VERSION, "seed": seed, "map_version": catalogue.xml_version,
+    return {"format": FORMAT, "version": VERSION, "map_version": catalogue.xml_version,
             "markers": [marker_of(marker) for marker in catalogue.markers]}, packed(catalogue.rooms)
 
 
