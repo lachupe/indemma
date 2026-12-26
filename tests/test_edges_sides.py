@@ -7,7 +7,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.room_rules import wall_kits
+from bake.room_rules import model_doors, wall_kits
 from bake.inputs import folk  # noqa: E402
 from bake.edges import doorway_openings, way_opening, way_sides  # noqa: E402
 from tests.test_door_local_parity import world_of  # noqa: E402
@@ -687,6 +687,15 @@ class TheOneDrawer(MadeUpSides):
 
     def test_a_door_into_another_frame_is_the_models(self):
         self.assertEqual(self.shuts(frame="space:inn")["drawer"], "model:space:inn")
+
+    def test_a_boulder_on_a_model_that_carries_none_is_bare_on_its_outer_face(self):
+        self.step.catalogue.exits_of("1")["east"]["flags"].append("DOOR")
+        self.step.layout.frame_of = lambda rid: "space:inn" if rid == "2" else ""
+        portal = {"model": "m.glb", "piece": "house", "space": "space:inn"}
+        for leaf, own, bare in (("boulder", False, [True, False]), ("boulder", True, [False, False]), ("plank", False, [False, False])):
+            with mock.patch.object(model_doors, "own_leaf", lambda file, face, own=own: own):
+                made = self.row(way_kind="door", door=door(leaf=leaf), portal=portal)
+            self.assertEqual((made["drawer"], [bool(made["faces"][f].get("bare")) for f in ("a", "b")]), ("model:space:inn", bare), (leaf, own))
 
     def test_a_portals_model_draws_it_unless_its_piece_is_an_opening_set_into_the_land(self):
         self.assertEqual(self.row(portal={"model": "m.glb", "piece": "house", "space": "space:inn"})["drawer"], "model:space:inn")

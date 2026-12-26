@@ -137,6 +137,7 @@ func run() -> void:
 	check_half_covered_door()
 	check_hand_open_face()
 	check_model_keeps_cover()
+	check_bare_model_face()
 	check_kit_fronts()
 	check_ring_covers()
 	check_own_bay()
@@ -824,6 +825,17 @@ func check_model_keeps_cover() -> void:
 	var standing: Dictionary = house_way("model:space:hut", "kit", "a")
 	standing["faces"]["a"].merge({"secret": true, "covered": true, "cover": {"of": "leaf"}}, true)
 	check(WayObject.make(standing, "a") == null, "a house that stands in place before the find keeps its own front")
+
+func check_bare_model_face() -> void:
+	var row: Dictionary = house_way("model:space:hut", "kit", "a")
+	row["leaf"]["kind"] = "boulder"
+	row["faces"]["a"]["frame"] = "world"
+	row["faces"]["b"]["frame"] = "space:hut"
+	check(WayObject.seats(row) == ["b"], "a model that carries the way's leaf: none is hung outside")
+	row["faces"]["a"]["bare"] = true
+	check(WayObject.seats(row) == ["a", "b"] and WayObject.make(row, "a") != null,
+			"a model that carries no leaf: WayObject hangs it outside too (%s)" % [WayObject.seats(row)])
+	check(WayObject.filling(row, "a", false, true) == WayObject.LEAF, "found and shut, it looks shut from outside")
 
 func check_hidden_house(said: String, row: Dictionary) -> void:
 	var holder: Node3D = course_holder()
