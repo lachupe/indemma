@@ -14,25 +14,71 @@
 			"room": "map:22043",
 			"frame": "space:peleryn-of-the-guards",
 			"fields": {
-				"wall_kit": "lorien_guard"
+				"wall_kit": "lorien_guard",
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "lorien_screen",
+						"evidence": "FEAT.633 (22043 On a High Platform): \"On the outside it is walled to shield the elves, and there are small apertures to allow free line of sight.\" Outward south face uses carved mallorn archer-slit screen."
+					},
+					"east": {
+						"kind": "railing",
+						"make": "lorien_screen",
+						"evidence": "FEAT.633 (22043 On a High Platform): \"On the outside it is walled to shield the elves, and there are small apertures to allow free line of sight.\" Outward east flank uses carved mallorn archer-slit screen."
+					},
+					"north": {
+						"kind": "railing",
+						"make": "lorien_rail",
+						"evidence": "FEAT.633 (22043 On a High Platform): inward north face overlooking Caras Galadhon uses low carved mallorn rail while west stays open to Above the Gate (22044)."
+					}
+				}
 			},
-			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Lorien guard platforms & watchtower): Peleryn of the Guards platforms and tower wear the mallorn-timber lorien_guard wall kit instead of legacy kit:look/timber. Undo: drop this line (spec lorien-guard-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Lorien guard platforms & watchtower): Peleryn of the Guards platforms and tower wear the mallorn-timber lorien_guard wall kit with directional archer-slit screens outward and low rail inward. Undo: drop this line (spec lorien-guard-walls)."
 		},
 		{
 			"room": "map:22044",
 			"frame": "space:peleryn-of-the-guards",
 			"fields": {
-				"wall_kit": "lorien_guard"
+				"wall_kit": "lorien_guard",
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "lorien_rail",
+						"evidence": "FEAT.633 (22044 Above the Gate): \"Above the wall, a large platform lies nested in the greenery... Directly below you, spanning the shadowed fosse, lies a sparkling stone bridge\". Low mallorn rail keeps the bridge and fosse in view."
+					},
+					"north": {
+						"kind": "railing",
+						"make": "lorien_rail",
+						"evidence": "FEAT.633 (22044 Above the Gate): inward north rim uses low mallorn rail while east (22043) and west (22045) stay open."
+					}
+				}
 			},
-			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Lorien guard platforms & watchtower): Peleryn of the Guards platforms and tower wear the mallorn-timber lorien_guard wall kit instead of legacy kit:look/timber. Undo: drop this line (spec lorien-guard-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Lorien guard platforms & watchtower): Above the Gate uses low mallorn rails north and south so the bridge and fosse remain visible below. Undo: drop this line (spec lorien-guard-walls)."
 		},
 		{
 			"room": "map:22045",
 			"frame": "space:peleryn-of-the-guards",
 			"fields": {
-				"wall_kit": "lorien_guard"
+				"wall_kit": "lorien_guard",
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "lorien_screen",
+						"evidence": "FEAT.633 (22045 On a High Platform): \"surrounded by finely made ornamented walls built to shield the archers, both from view and from any incoming fire.\" Outward south face uses carved mallorn archer-slit screen."
+					},
+					"west": {
+						"kind": "railing",
+						"make": "lorien_screen",
+						"evidence": "FEAT.633 (22045 On a High Platform): \"Looking away from the high platform, slightly to the southwest you can make out several details in the surrounding woods\". Outward west face uses carved mallorn archer-slit screen."
+					},
+					"north": {
+						"kind": "railing",
+						"make": "lorien_rail",
+						"evidence": "FEAT.633 (22045 On a High Platform): inward north face overlooking Caras Galadhon uses low carved mallorn rail while east stays open to Above the Gate (22044)."
+					}
+				}
 			},
-			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Lorien guard platforms & watchtower): Peleryn of the Guards platforms and tower wear the mallorn-timber lorien_guard wall kit instead of legacy kit:look/timber. Undo: drop this line (spec lorien-guard-walls)."
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Lorien guard platforms & watchtower): Peleryn of the Guards platforms and tower wear the mallorn-timber lorien_guard wall kit with directional archer-slit screens outward and low rail inward. Undo: drop this line (spec lorien-guard-walls)."
 		},
 		{
 			"room": "map:22046",

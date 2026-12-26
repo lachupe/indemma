@@ -1,7 +1,10 @@
 [
 "rooms map:21957 wall_kit",
+"rooms map:22043 side_kinds",
 "rooms map:22043 wall_kit",
+"rooms map:22044 side_kinds",
 "rooms map:22044 wall_kit",
+"rooms map:22045 side_kinds",
 "rooms map:22045 wall_kit",
 "rooms map:22046 wall_kit"
 ]

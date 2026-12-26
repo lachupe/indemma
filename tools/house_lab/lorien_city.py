@@ -38,6 +38,9 @@ SCREEN_OPENING = {"width": 4.4, "height": 3.0, "shape": "open"}
 GATE_WAY = "21954:east|21955:west"
 LAID = {"21954": "stretches across the deep, shadowed fosse in a graceful arch ... no pillars ... The low railings are meticulously carved", "21955": "In the deep lane formed between the green walls, the Great Gates of Caras Galadhon are set"}
 STANDS = {"22021": "hall-celeborn"}
+CHIMES = {"22015": "west"}
+DRAPES = {"22017": True}
+DIVIDERS = {"22035": True}
 TREES = (((422.5, -142.5), 1.0, 200.0, True), ((423.5, -143.5), 1.0, 75.0, False), ((423.5, -139.5), 0.95, 310.0, False),
          ((421.5, -139.5), 0.95, 20.0, False), ((425.5, -139.5), 0.95, 140.0, False), ((426.5, -143.5), 0.95, 260.0, False))
 ROAD = (25.0, 29.0)
@@ -486,7 +489,11 @@ def frames_table(ground, rooms):
             here = np.array(cell) - np.array(centre)
             corners = [[east, south] for east in (-1, 1) for south in (-1, 1) for tree in TREES if np.allclose(here + (east / 2, -south / 2), np.array(tree[0]) - np.array(CENTRE))]
             rail, said = FLETS[row["id"]]
-            flets[row["id"]] = {"frame": name, "rail": rail, "said": said, "trunk": corners[0] if corners else [], **({"stands": STANDS[row["id"]]} if row["id"] in STANDS else {})}
+            flets[row["id"]] = {"frame": name, "rail": rail, "said": said, "trunk": corners[0] if corners else [],
+                                **({"stands": STANDS[row["id"]]} if row["id"] in STANDS else {}),
+                                **({"chimes": CHIMES[row["id"]]} if row["id"] in CHIMES else {}),
+                                **({"drapes": DRAPES[row["id"]]} if row["id"] in DRAPES else {}),
+                                **({"dividers": DIVIDERS[row["id"]]} if row["id"] in DIVIDERS else {})}
     return {"_what": "The frames that Caras Galadhon is drawn round and the flets its rooms stand on (FEAT.751), written by tools/house_lab/lorien_city.py. said: the words of the room that give or refuse a rail. laid: rooms whose floor, walls and rails are parts of the city, by their words. gates: how a way's own door hangs in a gate of the city. clear: the ground of a room that the gate's lane keeps free.",
             "screen_opening": SCREEN_OPENING, "laid": LAID, "gates": {GATE_WAY: gate_seat()}, "walks": walks(), "clear": clear(), "frames": frames, "flets": {key: flets[key] for key in sorted(flets)}}
 

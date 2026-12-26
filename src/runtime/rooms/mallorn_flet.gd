@@ -6,8 +6,16 @@ const DECK: String = "flet-deck"
 const LOW: String = "low"
 const CHAIN: String = "chain"
 const SCREEN: String = "screen"
+const CHIME: String = "flet-chime"
+const DRAPE: String = "flet-drape"
 const PIECES: Dictionary[String, String] = {LOW: "flet-rail", CHAIN: "flet-chain", SCREEN: "screen-open"}
 const LONG: Dictionary[String, float] = {LOW: 2.0, CHAIN: 2.0, SCREEN: 5.0}
+const CHIME_Y: float = 2.85
+const CHIME_ALONG: Array[float] = [-3.2, 0.0, 3.2]
+const DRAPE_Y: float = 2.75
+const DRAPE_ALONG: Array[float] = [-3.4, 0.0, 3.4]
+const DIVIDER_SCALE: Vector3 = Vector3(0.75, 0.75, 1.0)
+const DIVIDERS: Array[Array] = [[Vector2(-2.2, 0.0), 0.0], [Vector2(1.5, 2.6), PI * 0.5]]
 
 static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3Array]) -> void:
 	var deck := TreeDeck.piece(DECK, TreeDeck.deck_mesh(FOLDER + DECK, holes), Vector3.UP * TreeDeck.TOP)
@@ -29,11 +37,73 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 		if hall != null:
 			hall.name = "Hall"
 			view.add_child(hall)
+	var open := TreeDeck.open_sides(view)
 	var rail := TypedRead.text(row, "rail")
 	if not rail.is_empty():
 		var gap: float = TypedRead.num(MallornFrames.screen_opening(), "width") * 0.5 if rail == SCREEN else TreeDeck.GAP
-		var lines := TreeDeck.runs(TreeDeck.open_sides(view), MallornFrames.pair(corner) if not corner.is_empty() else Vector2.ZERO, gap)
+		var lines := TreeDeck.runs(open, MallornFrames.pair(corner) if not corner.is_empty() else Vector2.ZERO, gap)
 		TreeDeck.build_rails(view, FOLDER + PIECES[rail], LONG[rail], FOLDER + "flet-rail-post" if rail == LOW else "", rail == CHAIN, lines)
+	var chimes_side := TypedRead.text(row, "chimes")
+	if not chimes_side.is_empty():
+		build_chimes(view, chimes_side)
+	if TypedRead.flag(row, "drapes"):
+		build_drapes(view, open)
+	if TypedRead.flag(row, "dividers"):
+		build_dividers(view)
+
+
+static func build_chimes(view: MapRoomView, side_name: String) -> void:
+	var side_idx: int = ["west", "north", "east", "south"].find(side_name)
+	if side_idx < 0:
+		return
+	var mesh := TreeDeck.mesh_of(FOLDER + CHIME)
+	if mesh == null:
+		return
+	var ahead := TreeDeck.AHEAD[side_idx]
+	var along := Vector2(-ahead.y, ahead.x)
+	for i: int in CHIME_ALONG.size():
+		var spot := ahead * TreeDeck.RAIL_AT + along * CHIME_ALONG[i]
+		var node := TreeDeck.piece(CHIME, mesh, Vector3(spot.x, TreeDeck.TOP + CHIME_Y, spot.y))
+		if node != null:
+			node.name = "Chime%d" % i
+			view.add_child(node)
+
+
+static func build_drapes(view: MapRoomView, open: Array[bool]) -> void:
+	var mesh := TreeDeck.mesh_of(FOLDER + DRAPE)
+	if mesh == null:
+		return
+	var idx: int = 0
+	for side: int in 4:
+		if open[side]:
+			continue
+		var ahead := TreeDeck.AHEAD[side]
+		var along := Vector2(-ahead.y, ahead.x)
+		var yaw: float = atan2(-ahead.x, -ahead.y)
+		for offset: float in DRAPE_ALONG:
+			var spot := ahead * TreeDeck.RAIL_AT + along * offset
+			var node := TreeDeck.piece(DRAPE, mesh, Vector3(spot.x, TreeDeck.TOP + DRAPE_Y, spot.y))
+			if node != null:
+				node.name = "Drape%d" % idx
+				node.rotation.y = yaw
+				view.add_child(node)
+				idx += 1
+
+
+static func build_dividers(view: MapRoomView) -> void:
+	var mesh := TreeDeck.mesh_of(FOLDER + PIECES[SCREEN])
+	if mesh == null:
+		return
+	for i: int in DIVIDERS.size():
+		var spec: Array = DIVIDERS[i]
+		var at: Vector2 = spec[0]
+		var yaw: float = float(spec[1])
+		var node := TreeDeck.piece(PIECES[SCREEN], mesh, Vector3(at.x, TreeDeck.TOP, at.y))
+		if node != null:
+			node.name = "Divider%d" % i
+			node.rotation.y = yaw
+			node.scale = DIVIDER_SCALE
+			view.add_child(node)
 
 
 static func arms_turn(toward: Vector2) -> float:

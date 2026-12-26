@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -97,6 +99,99 @@ PARTS = {
     "guard-corner": corner,
     "guard-gate": gate,
 }
+
+
+def tower_roof_crown() -> dict:
+    placements = [
+        {
+            "key": "eave/bed",
+            "part": "roof_plane",
+            "shape": "box",
+            "role": "cutaway",
+            "layer": "roof",
+            "material": "carved_wood",
+            "colour": "e4dfd2",
+            "origin": [0.0, 4.35, 0.0],
+            "size": [16.8, 0.4, 16.8],
+            "yaw": 0.0,
+            "pitch": 0.0,
+        },
+    ]
+    tiers = [
+        (4.55, 5.75, 8.6, 6.9),
+        (5.75, 6.95, 6.9, 4.9),
+        (6.95, 8.05, 4.9, 2.7),
+        (8.05, 8.95, 2.7, 0.7),
+    ]
+    sides = 8
+    for idx, (y0, y1, r0, r1) in enumerate(tiers):
+        ym = round((y0 + y1) / 2.0, 4)
+        dy = round((y1 - y0) / 2.0, 4)
+        for k in range(sides):
+            a0 = math.tau * k / sides
+            a1 = math.tau * (k + 1) / sides
+            pts = [
+                [round(r0 * math.cos(a0), 4), -dy, round(r0 * math.sin(a0), 4)],
+                [round(r0 * math.cos(a1), 4), -dy, round(r0 * math.sin(a1), 4)],
+                [round(r1 * math.cos(a1), 4), dy, round(r1 * math.sin(a1), 4)],
+                [round(r1 * math.cos(a0), 4), dy, round(r1 * math.sin(a0), 4)],
+                [round((r0 - 0.25) * math.cos(a0), 4), -dy, round((r0 - 0.25) * math.sin(a0), 4)],
+                [round((r0 - 0.25) * math.cos(a1), 4), -dy, round((r0 - 0.25) * math.sin(a1), 4)],
+                [round(max(0.2, r1 - 0.25) * math.cos(a1), 4), dy, round(max(0.2, r1 - 0.25) * math.sin(a1), 4)],
+                [round(max(0.2, r1 - 0.25) * math.cos(a0), 4), dy, round(max(0.2, r1 - 0.25) * math.sin(a0), 4)],
+            ]
+            xs = [p[0] for p in pts]
+            zs = [p[2] for p in pts]
+            placements.append({
+                "key": "dome/tier-%d-%d" % (idx, k),
+                "part": "roof_plane",
+                "shape": "hull",
+                "role": "cutaway",
+                "layer": "roof",
+                "material": "shingle",
+                "colour": "d8dde2",
+                "origin": [0.0, ym, 0.0],
+                "size": [round(max(xs) - min(xs), 4), round(y1 - y0, 4), round(max(zs) - min(zs), 4)],
+                "yaw": 0.0,
+                "pitch": 0.0,
+                "points": pts,
+                "faces": [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
+            })
+    placements.append({
+        "key": "spire/finial",
+        "part": "spire",
+        "shape": "box",
+        "role": "cutaway",
+        "layer": "roof",
+        "material": "carved_wood",
+        "colour": "e6eaee",
+        "origin": [0.0, 9.6, 0.0],
+        "size": [0.42, 1.3, 0.42],
+        "yaw": 0.0,
+        "pitch": 0.0,
+    })
+    return {
+        "key": "lorien-gate-tower",
+        "family": "elven",
+        "rooms": ["22046"],
+        "size": [1, 1],
+        "wall_top": HIGH,
+        "frame": "space:lorien",
+        "tall": 1.0,
+        "placements": placements,
+    }
+
+
+def write_tower_crown(path: Path) -> None:
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["crowns"]["22046"] = tower_roof_crown()
+    lines = ['{"schema":"%s","crowns":{' % doc["schema"]]
+    keys = list(doc["crowns"])
+    for i, key in enumerate(keys):
+        comma = "," if i + 1 < len(keys) else ""
+        lines.append('"%s":%s%s' % (key, json.dumps(doc["crowns"][key], separators=(",", ":")), comma))
+    lines.append("}}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:

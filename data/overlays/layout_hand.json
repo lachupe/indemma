@@ -2286,6 +2286,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
 		},
 		"mume:11674173": {
+			"side_kinds": {"north": {"evidence": "FEAT.633 (22044 Above the Gate): inward north rim uses low mallorn rail while east (22043) and west (22045) stay open.", "kind": "railing", "make": "lorien_rail"}, "south": {"evidence": "FEAT.633 (22044 Above the Gate): \"Above the wall, a large platform lies nested in the greenery... Directly below you, spanning the shadowed fosse, lies a sparkling stone bridge\". Low mallorn rail keeps the bridge and fosse in view.", "kind": "railing", "make": "lorien_rail"}},
 			"wall_kit": "lorien_guard"
 		},
 		"mume:11678579": {
@@ -8925,6 +8926,7 @@
 			"local": {"at": [446.0, -90.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Tunnel Junction (9315), its words: \"The ceiling vaults to twice its normal height here as if to somehow indicate the importance of this junction.\". today x 445.5 y -90.5 1x1 storey 0 floor 0; after x 445.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [446.0, -90.0, 0.0]}
 		},
 		"mume:4910039": {
+			"side_kinds": {"east": {"evidence": "FEAT.633 (22043 On a High Platform): \"On the outside it is walled to shield the elves, and there are small apertures to allow free line of sight.\" Outward east flank uses carved mallorn archer-slit screen.", "kind": "railing", "make": "lorien_screen"}, "north": {"evidence": "FEAT.633 (22043 On a High Platform): inward north face overlooking Caras Galadhon uses low carved mallorn rail while west stays open to Above the Gate (22044).", "kind": "railing", "make": "lorien_rail"}, "south": {"evidence": "FEAT.633 (22043 On a High Platform): \"On the outside it is walled to shield the elves, and there are small apertures to allow free line of sight.\" Outward south face uses carved mallorn archer-slit screen.", "kind": "railing", "make": "lorien_screen"}},
 			"wall_kit": "lorien_guard"
 		},
 		"mume:4911354": {
@@ -10409,6 +10411,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:6757524": {
+			"side_kinds": {"north": {"evidence": "FEAT.633 (22045 On a High Platform): inward north face overlooking Caras Galadhon uses low carved mallorn rail while east stays open to Above the Gate (22044).", "kind": "railing", "make": "lorien_rail"}, "south": {"evidence": "FEAT.633 (22045 On a High Platform): \"surrounded by finely made ornamented walls built to shield the archers, both from view and from any incoming fire.\" Outward south face uses carved mallorn archer-slit screen.", "kind": "railing", "make": "lorien_screen"}, "west": {"evidence": "FEAT.633 (22045 On a High Platform): \"Looking away from the high platform, slightly to the southwest you can make out several details in the surrounding woods\". Outward west face uses carved mallorn archer-slit screen.", "kind": "railing", "make": "lorien_screen"}},
 			"wall_kit": "lorien_guard"
 		},
 		"mume:6769187": {
