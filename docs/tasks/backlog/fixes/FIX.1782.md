@@ -10,10 +10,10 @@ verification: {"visual": "34334:south:unfound at eye height"}
 topic_plan: "self"
 fast_check: "doors_smoke"
 deep_check: "model_door_passage_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "7e2b29d0da19 2026-12-26"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1782 — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away
