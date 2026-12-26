@@ -6992,7 +6992,8 @@
    "record": "",
    "readers": [
     "bake/props/word_rules.py:derive",
-    "bake/props/decide.py:quote_denies"
+    "bake/props/decide.py:quote_denies",
+    "bake/side_pieces/side_compose.py:ice_said"
    ],
    "mirrors": [],
    "forbid": [],
