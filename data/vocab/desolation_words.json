@@ -66,7 +66,7 @@
 		{"accent": "charred_beams", "size": "patches", "states": ["ruined", "razed"], "marks": ["burned"], "words": null},
 		{"accent": "debris", "size": "patches", "states": ["ruined", "razed"], "marks": [],
 			"words": "\\b(?:house|farmhouse|home|homestead|hut|cottage|hovel|cabin|dwelling|shack|farm|farmstead|barn|byre|stable|boards?|planks?|beams?|timbers?|debris|furniture)s?\\b"},
-		{"accent": "burned_trees", "size": "patches", "states": [], "marks": ["burned"], "words": null, "terrains": ["FOREST", "BRUSH"]},
+		{"accent": "burned_trees", "size": "patches", "states": [], "marks": ["burned"], "lying": false, "words": null, "terrains": ["FOREST", "BRUSH"]},
 		{"accent": "burned_trees", "size": "few", "states": [], "marks": ["burned"], "lying": false, "words": "\\b(?:trees?|trunks?|stumps?|oaks?|pines?|woods?|orchards?|groves?)\\b"},
 		{"accent": "fallen_trees", "size": "few", "states": [], "marks": ["burned"], "own": true, "lying": true, "words": null}
 	],
