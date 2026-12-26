@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "way_models_walk_smoke"
 deep_check: "test_way_window_gates.py"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225k@f66f798a0d"
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95"
 worktree: "mume3d-bf-1776"
-stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@f66f798a0d", "started": "2026-12-26T08:30:15Z"}
+stage_note: "No bake; to Orga Small for today's release, after nb1226; way_models_walk_smoke must be green on nb1226's bake first"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95", "started": "2026-12-26T13:06:14Z"}
 ---
 
 # FIX.1776 — At 13 house fronts whose door stands to one side the figure walks to the side's middle, up to 5 m beside the door
