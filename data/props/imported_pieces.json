@@ -17457,6 +17457,83 @@
 			"kit": "forlond-civic-1226",
 			"item": 14,
 			"what": "wall-mounted display rack of bows, longswords and ornate shields for Commander's Office (1735)"
+		},
+		"harlond_marble_bar": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/marble-bar.glb",
+			"width": 4.6,
+			"depth": 1.055,
+			"height": 1.35,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 1,
+			"what": "veined white-marble bar counter with brass footrail and bottles for Lighthouse Pub (1706)"
+		},
+		"harlond_pub_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/pub-table.glb",
+			"width": 1.56,
+			"depth": 1.88,
+			"height": 0.956,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 2,
+			"what": "comfortable wooden pub table with four stools and tankards for Lighthouse Pub (1706)"
+		},
+		"harlond_watch_stand": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/watch-stand.glb",
+			"width": 1.69,
+			"depth": 0.64,
+			"height": 1.33,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 3,
+			"what": "low elven guard watch stand with quiver, watch stool and lantern crate for Observation Post (1709)"
+		},
+		"harlond_rope_loom": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/rope-loom.glb",
+			"width": 3.76,
+			"depth": 1.12,
+			"height": 1.78,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 4,
+			"what": "heavy timber ship-rigging rope-making frame and winding drum for Ropeworks (1673)"
+		},
+		"harlond_rope_coils": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/rope-coils.glb",
+			"width": 2.4,
+			"depth": 1.12,
+			"height": 1.22,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 5,
+			"what": "stacked coils of tarred hemp, coarse rigging and pale elven rope for Ropeworks (1673)"
+		},
+		"harlond_deeds_map_board": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_civic/deeds-map-board.glb",
+			"width": 2.72,
+			"depth": 0.282,
+			"height": 2.2,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 6,
+			"what": "framed city division map board with dotted property grid for Deeds and Apportions (18862)"
+		},
+		"harlond_deeds_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/deeds-table.glb",
+			"width": 2.34,
+			"depth": 3.68,
+			"height": 1.14,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 7,
+			"what": "ornate carved oak table covered in deed papers surrounded by six carved chairs for Deeds and Apportions (18862)"
 		}
 	}
 }

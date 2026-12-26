@@ -2128,6 +2128,12 @@
 		"mm:1706": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["counter", "table"],
+			"hand": [
+				{"prop": "bread_shelf", "pieces": ["harlond_marble_bar"], "anchor": "floor", "at": [0.0, 6.2], "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1706 Lighthouse Pub): \"comfortably furnitured with wooden tables and an impressive marble bar.\""},
+				{"prop": "bread_shelf", "pieces": ["harlond_pub_table"], "anchor": "floor", "at": [-4.2, -3.4], "facing": 0.0, "height": 0.956, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1706 Lighthouse Pub): south-west wooden pub table with four stools."},
+				{"prop": "bread_shelf", "pieces": ["harlond_pub_table"], "anchor": "floor", "at": [4.2, -3.4], "facing": 0.0, "height": 0.956, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1706 Lighthouse Pub): south-east wooden pub table with four stools."}
+			],
 			"note": "town words: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Lighthouse Pub (1706, grey-havens), a building: the bar buried under the lighthouse, below sea level (FOOD_SHOP; added 2026-10-15); roofed and indoors."
 		},
 		"mume:6656530": {
@@ -2756,6 +2762,10 @@
 		"mume:13511193": {
 			"environment": "interior",
 			"curated": true,
+			"hand": [
+				{"prop": "shelf", "pieces": ["harlond_watch_stand"], "anchor": "floor", "at": [-5.6, 6.2], "facing": 180.0, "height": 1.33, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1709 Observation Post): \"narrow slits in the wall allow the elven guards to see... it is very crowded in here\" — low watch stand keeping arrow-slit sightlines open."},
+				{"prop": "shelf", "pieces": ["harlond_watch_stand"], "anchor": "floor", "at": [5.6, -6.2], "facing": 0.0, "height": 1.33, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1709 Observation Post): south-east watch gear stand keeping centre and down stair clear."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Observation Post (1709, grey-havens), a building: proofreading class A1 (I1), \"small enclosed room has been\"; roofed and indoors."
 		},
 		"mume:13554064": {
@@ -2925,6 +2935,12 @@
 		"mume:14664883": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["rope"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["harlond_rope_loom"], "anchor": "floor", "at": [-1.8, 5.8], "facing": 0.0, "height": 1.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1673 Ropeworks): \"also, the heavy, coarse ropes used for ships' rigging are woven here.\""},
+				{"prop": "shelf", "pieces": ["harlond_rope_coils"], "anchor": "floor", "at": [-6.2, -2.6], "facing": 270.0, "height": 1.22, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1673 Ropeworks): \"from common tarred hemp-rope to soft elven ropes\"."},
+				{"prop": "shelf", "pieces": ["harlond_rope_coils"], "anchor": "floor", "at": [-1.8, -6.2], "facing": 180.0, "height": 1.22, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 1673 Ropeworks): south rope coil rack keeping east exit 1668 clear."}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Ropeworks (1673, grey-havens), a building: proofreading class A1 (I1), \"ropes are made here\"; roofed and indoors."
 		},
 		"mume:14697314": {
@@ -4004,6 +4020,14 @@
 		"mume:9025062": {
 			"environment": "interior",
 			"curated": true,
+			"suppress": ["wall_painting", "table", "chair"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "floor", "at": [6.8, 3.8], "facing": 90.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): \"large maps, showing the city divided by many dotted lines, cover the walls.\""},
+				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "floor", "at": [6.8, -3.8], "facing": 90.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): south-east city division map board."},
+				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "floor", "at": [0.0, 7.25], "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): north-wall city division map board."},
+				{"prop": "shelf", "pieces": ["harlond_deeds_map_board"], "anchor": "floor", "at": [0.0, -7.25], "facing": 180.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): south-wall city division map board."},
+				{"prop": "bread_shelf", "pieces": ["harlond_deeds_table"], "anchor": "floor", "at": [0.8, -2.6], "facing": 0.0, "height": 1.14, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H1, 18862 Deeds and Apportions): \"a large ornate table, almost filling this small office completely, stands in the centre of the room surrounded by half a dozen equally ornate wood-carved chairs. most of the table's top is obscured by papers.\""}
+			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Deeds and Apportions (18862, grey-havens), a building: proofreading class A1 (I1), \"this small office completely\"; roofed and indoors."
 		},
 		"mume:9046332": {
