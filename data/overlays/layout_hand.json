@@ -3,145 +3,6 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
-		"mm:96165": {
-			"house_group": "colourful-study-home",
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96165 Colourful Study grouped with 96166 under hobbit great-house (32x16, front east)."
-		},
-		"mm:96166": {
-			"house_group": "colourful-study-home",
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 96166 Cozy Kitchen (\"short and round to fit the hobbit physique\") grouped with 96165 under hobbit great-house (32x16, front east)."
-		},
-		"mume:8033898": {
-			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "state": "neglected", "how": {"walls": "building", "floor": "building", "roof": "implied", "state": "stated"}, "evidence": "FEAT.633 (Small places Batch 2, 9757 Untidy Kitchen): wooden board farmhouse matching 9758 \"floor, walls and ceiling are all made of well polished, creaking, wooden boards\""},
-			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9757 Untidy Kitchen keeps existing plain/hut-plank-old exterior and wears timber interior walls."
-		},
-		"mume:1340670": {
-			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "how": {"walls": "stated", "floor": "stated", "roof": "desc"}, "evidence": "FEAT.633 (Small places Batch 2, 9758 Simple Bedroom): \"floor, walls and ceiling are all made of well polished, creaking, wooden boards\""},
-			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9758 Simple Bedroom keeps existing plain/hut-plank-old exterior and wears timber interior walls."
-		},
-		"mume:14806673": {
-			"materials": {"walls": "timber", "floor": "rushes", "roof": "timber", "how": {"walls": "building", "floor": "stated", "roof": "implied"}, "evidence": "FEAT.633 (Small places Batch 2, 9759 Small Side Shed): wooden shed beside 9757-9758 farmhouse"},
-			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9759 Small Side Shed keeps existing plain/shed-plank-kept exterior and wears timber interior walls."
-		},
-		"mm:17713": {
-			"house_group": "church-of-stock",
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17713 Inside the Church of Stock: \"this small cozy church offers a quiet place for the local hobbits\"."
-		},
-		"mm:2176": {
-			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 2176 A Small Farmhouse has a plank floor; hobbit house, not a burrow."
-		},
-		"mume:10545844": {
-			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17711 Shirriffs' Office in Stock: \"a small building which apparently is some kind of office for the shirriffs\"."
-		},
-		"mume:14260689": {
-			"culture": "hobbit",
-			"house_group": "brandy-hall",
-			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
-		},
-		"mume:6819468": {
-			"culture": "hobbit",
-			"house_group": "brandy-hall",
-			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
-		},
-		"mume:887852": {
-			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17710 The Shop in Stock: \"a nice and homey shop that supplies the people of stock\"."
-		},
-		"mume:8925077": {
-			"house_model": "res://data/house_kit/plain/farmhouse-plank-old-0.0.front.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26; MAPEDIT.1454, FIX.1194): 118157 Blue Trout Inn: \"made entirely out of wood and logs... windows appear to be a little more than aged\"; aged plank farmhouse kit with pitched roof (log houses are plot-only)."
-		},
-		"mume:9742238": {
-			"culture": "hobbit",
-			"house_group": "brandy-hall",
-			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill.",
-			"materials": {"culture": "hobbit", "tone": "green", "evidence": "FEAT.633 (3139 Inside Brandy Hall): \"a large plaque is placed on one of the green walls\"", "how": {"culture": "stated"}}
-		},
-		"mume:10018496": {
-			"note": "FEAT.633 (Trapper's Lodge 9577, 2026-12-26): large run-down wooden shack with a single squarish hole window. Undo: drop wall_kit.",
-			"wall_kit": "finish_gapped_board"
-		},
-		"mm:9579": {
-			"note": "FEAT.633 (Trapper's Stash 9579, 2026-12-26): windowless timber crawlspace under a run-down shack floor. Undo: drop wall_kit.",
-			"wall_kit": "finish_gapped_board"
-		},
-		"mume:953": {
-			"note": "FEAT.633 (Old Mountain Hut 8558, 2026-12-26): \"The hut has no windows or other exits except from the broken door\"; neighbor 8557 names rotten murky walls. Undo: drop wall_kit.",
-			"wall_kit": "finish_gapped_board"
-		},
-		"mume:1598381": {
-			"note": "FEAT.633 (Ruined Farm Stables 119166, 2026-12-26): spartan wooden stable walls matching timber reading. Undo: drop wall_kit.",
-			"wall_kit": "finish_stall"
-		},
-		"mume:418930": {
-			"note": "FEAT.633 (Ruined Barn 119167, 2026-12-26): \"a big, abandoned barn made of medium-sized timbers\" with decaying wooden walls. Undo: drop wall_kit.",
-			"wall_kit": "finish_gapped_board"
-		},
-		"mume:115051": {
-			"masonry": "natural",
-			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
-		},
-		"mume:11541253": {
-			"note": "FEAT.633 (Tharbad 11620, 2026-12-26): 'The walls are made of old bricks, crumbling in places, and slick with a blanket of green-brown moss'. Undo: drop wall_kit.",
-			"wall_kit": "finish_mossy_brick"
-		},
-		"mume:1198024": {
-			"note": "FEAT.633 (Tharbad 11698, 2026-12-26): 'The dark side of this cylinder loom up', the same rusted tube. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube"
-		},
-		"mume:12088402": {
-			"note": "FEAT.633 (Tharbad 11677, 2026-12-26): 'The walls of the tube are all rusted'. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube"
-		},
-		"mume:12571888": {
-			"masonry": "natural",
-			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The cavern widens out a bit here\". Undo: drop `masonry` and this note."
-		},
-		"mume:12946876": {
-			"note": "FEAT.633 (Tharbad 11617, 2026-12-26): 'curved walls', 'slimy mould grows everywhere'. Undo: drop wall_kit.",
-			"wall_kit": "finish_mould"
-		},
-		"mume:12949829": {
-			"note": "FEAT.633 (Tharbad 11678, 2026-12-26): 'bits of the sewer walls and ceiling flake off', in the rusted tube of 11677 and 11679. Undo: drop wall_kit.",
-			"wall_kit": "finish_rust_tube"
-		},
-		"mume:13357194": {
-			"note": "FEAT.633 (Tharbad 11618, 2026-12-26): 'Its smooth, curved walls are almost covered by a thick coating of green-grey mould'. By side, for a room's kit is its whole group's (11606 is cut rock). Undo: drop wall_kits_by_side.",
-			"wall_kits_by_side": {"north": "finish_mould", "east": "finish_mould", "south": "finish_mould", "west": "finish_mould"}
-		},
-		"mume:13511193": {"wall_kit": "havens_guard", "note": "FEAT.633: enclosed Observation Post 1709, \"Narrow slits in the wall allow the elven guards to see\"."},
-		"mume:1891063": {
-			"culture": "mannish",
-			"note": "FEAT.633 (Road-to-Havens farmhouse 1361, 2026-12-26): mannish farmhouse living room whose contents name an elven farmer. Undo: drop culture."
-		},
-		"mume:12812909": {
-			"note": "FEAT.633 (Road-to-Havens farmhouse 1388, 2026-12-26): \"There are no windows in this room, nor is there a light source\". Undo: drop wall_kit.",
-			"wall_kit": "bree_board_blind"
-		},
-		"mume:6230369": {
-			"note": "FEAT.633 (Road-to-Havens farmhouse 1385, 2026-12-26): interior hallway with no windows named. Undo: drop wall_kit.",
-			"wall_kit": "bree_board_blind"
-		},
-		"mm:1386": {
-			"note": "FEAT.633 (Road-to-Havens farmhouse 1386, 2026-12-26): cold sunken storage room with no windows named. Undo: drop wall_kit.",
-			"wall_kit": "bree_board_blind"
-		},
-		"mume:2154865": {
-			"note": "FEAT.633 (Rohan Watchtower 96168, 2026-12-26): \"This brick building is of fairly crude design\" — crude brick walls with no ground-floor windows named. Undo: drop wall_kit.",
-			"wall_kit": "finish_old_brick"
-		},
-		"mume:12564833": {
-			"note": "FEAT.633 (Rohan Watchtower top floor 96169, 2026-12-26): brick watchtower walls without cottage windows so hand arrow slits frame the valley lookout. Undo: drop wall_kit.",
-			"wall_kit": "finish_old_brick"
-		},
 		"mm:100782": {
 			"position": {"at": [208.0, -85.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -114.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -322,6 +183,15 @@
 		},
 		"mm:11588": {
 			"local": {"at": [217.0, -187.0, 3.0], "evidence": "FEAT.692: Off the Tower-roof 11588 (north of the Tower-Roof 11586) moves with it, so the way north still meets. Takes the place of MAPEDIT.567. Undo: drop this line (the user, 2026-12-21 (FEAT.692)) (tools/place_by_hand.py, hand-20261224-tharbad-roof-walk)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -182.0, 1.0]}
+		},
+		"mm:11605": {
+			"wall_kit": "tharbad_town"
+		},
+		"mm:116183": {
+			"wall_kit": "old_stone_blind"
+		},
+		"mm:116184": {
+			"wall_kit": "old_stone_blind"
 		},
 		"mm:116555": {
 			"local": {"at": [242.0, -187.5, -1.0], "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): Between Two Hulls runs one cell further south, out from under The Captain's Cabin 116553, so that the shaft has a free cell over it; its north side still meets In the Hold of an Ancient Wreck 116554. D read as the room its exit down leads to, Between Two Hulls 116555 (the lead's reading, not the user's). Undo: drop this line (the user, 2026-11-19 (MAPEDIT.1102, 1103)) (tools/place_by_hand.py, mapedit-20261221-tree-village)", "origin": "hand", "space": "space:the-river-bottom", "was": [242.0, -187.0, -1.0]},
@@ -528,6 +398,10 @@
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The murals continue depicting battles and other occasions from the distant past\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
+		"mm:1386": {
+			"note": "FEAT.633 (Road-to-Havens farmhouse 1386, 2026-12-26): cold sunken storage room with no windows named. Undo: drop wall_kit.",
+			"wall_kit": "bree_board_blind"
+		},
 		"mm:15008": {
 			"position": {"at": [347.0, -152.0, 1.0], "evidence": "MAPEDIT.556 (the user, 2026-11-09: \"... and then west of it\"): Path Along a Ridge 15008 west of 15009 on the ridge's storey, a storey over the hills. Undo: drop this line (spec hand-20261110-rocks-b4) (the user, 2026-11-09 (mapedit requests 553, 555, 556; batch B4 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-rocks-b4)", "origin": "hand", "was": [347.0, -151.0, 0.0]}
 		},
@@ -552,10 +426,6 @@
 		"mm:1705": {
 			"side_kinds": {"north": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "east": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "south": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "west": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}},
 			"wall_kit": "havens_wall"
-		},
-		"mm:17836": {
-			"wall_kit": "havens_lantern",
-			"note": "FEAT.633 (Forlond N2, 17836 The Crystal Chamber): \"Thick crystal walls surround the chamber, leaving your eyes to wander across the vast ocean to the west and back to the towers and other buildings of Grey Havens to the east\"; open lantern bays preserve the ocean and town panorama without changing elven_roofs.json."
 		},
 		"mm:17262": {
 			"local": {"at": [26.0, -45.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [24.0, -45.0, 0.0]}
@@ -596,11 +466,16 @@
 			"position": {"at": [193.0, -87.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [170.0, -114.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
-		"mm:17714": {
-			"note": "The Priest's Sleeping Chamber 17714: \"a small stained glass skylight lets in a bit of sunlight during the day\". FEAT.633 (2026-12-26): grouped with 17713 under church-of-stock hobbit great-house (16x32, front north), keeping roof_state unknown for the skylight.",
-			"roof_state": "unknown",
+		"mm:17713": {
 			"house_group": "church-of-stock",
-			"house_model": "res://data/house_kit/hobbit/great-house.json"
+			"house_model": "res://data/house_kit/hobbit/great-house.json",
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 17713 Inside the Church of Stock: \"this small cozy church offers a quiet place for the local hobbits\"."
+		},
+		"mm:17714": {
+			"house_group": "church-of-stock",
+			"house_model": "res://data/house_kit/hobbit/great-house.json",
+			"note": "The Priest's Sleeping Chamber 17714: \"a small stained glass skylight lets in a bit of sunlight during the day\". FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; 2026-12-26): grouped with 17713 under church-of-stock hobbit great-house (16x32, front north), keeping roof_state unknown for the skylight.",
+			"roof_state": "unknown"
 		},
 		"mm:1776": {
 			"local": {"at": [21, -77.25, 0.0], "evidence": "FIX.59: A Luxurious Pipeweed Lounge, north of A Grand Foyer (1763), keeps the south half of its cell; Armazac's Home takes the north half (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [21.0, -77.0, 0.0]},
@@ -614,6 +489,10 @@
 		"mm:17814": {
 			"masonry": "hewn",
 			"note": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
+		},
+		"mm:17836": {
+			"wall_kit": "havens_lantern",
+			"note": "FEAT.633 (Forlond N2, 17836 The Crystal Chamber): \"Thick crystal walls surround the chamber, leaving your eyes to wander across the vast ocean to the west and back to the towers and other buildings of Grey Havens to the east\"; open lantern bays preserve the ocean and town panorama without changing elven_roofs.json."
 		},
 		"mm:17840": {
 			"local": {"at": [189.0, -140.0, -3.0], "evidence": "MAPEDIT.340 (the user, 2026-11-07, \"at least up to this room, everything is an instance\"): a room of the one instance (the Pillar Room, the Noble Rooms, the Sacrificial Hall, the Wightlord's Chamber, the Treasure Chambers and the Underground Beach stand on the deepest storey, beyond the Catacombs' pillar halls, in their world order). Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [190.0, -140.0, -3.0]}
@@ -657,6 +536,10 @@
 		"mm:19": {
 			"local": {"at": [32.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Khazad-Baruk 19 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [30.0, -38.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mm:2176": {
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 2176 A Small Farmhouse has a plank floor; hobbit house, not a burrow."
 		},
 		"mm:2473": {
 			"local": {"at": [164.0, -59.0, 0.0], "space": "space:a-mill-yard", "was": [165.0, -61.0, 0.0]}
@@ -1042,6 +925,20 @@
 		"mm:95615": {
 			"local": {"at": [34.0, -84.0, -1.0], "evidence": "FIX.74: Below Decks (95615) straight under The Aftdeck (1840) it is down from, inside the ship (the user, 2026-10-04) (tools/place_by_hand.py, ships)", "origin": "hand", "space": "space:the-white-ship-2", "was": [34.0, -86.0, -1.0]}
 		},
+		"mm:9579": {
+			"note": "FEAT.633 (Trapper's Stash 9579, 2026-12-26): windowless timber crawlspace under a run-down shack floor. Undo: drop wall_kit.",
+			"wall_kit": "finish_gapped_board"
+		},
+		"mm:96165": {
+			"house_group": "colourful-study-home",
+			"house_model": "res://data/house_kit/hobbit/great-house.json",
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 2, 2026-12-26): 96165 Colourful Study grouped with 96166 under hobbit great-house (32x16, front east)."
+		},
+		"mm:96166": {
+			"house_group": "colourful-study-home",
+			"house_model": "res://data/house_kit/hobbit/great-house.json",
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 2, 2026-12-26): 96166 Cozy Kitchen (\"short and round to fit the hobbit physique\") grouped with 96165 under hobbit great-house (32x16, front east)."
+		},
 		"mm:96167": {
 			"note": "Candlelit Bedroom 96167: \"the ceiling above the bed extends up to ground level, where a large elegant skylight is fixed in position\"",
 			"roof_state": "unknown"
@@ -1075,6 +972,10 @@
 		},
 		"mume:10015999": {
 			"local": {"at": [354.0, -19.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -7.0, -4.0]}
+		},
+		"mume:10018496": {
+			"note": "FEAT.633 (Trapper's Lodge 9577, 2026-12-26): large run-down wooden shack with a single squarish hole window. Undo: drop wall_kit.",
+			"wall_kit": "finish_gapped_board"
 		},
 		"mume:10019152": {
 			"wall_kit": "lorien_guard"
@@ -1510,6 +1411,10 @@
 		"mume:10541577": {
 			"elevation": 0.0,
 			"local": {"at": [353.0, -190.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: A Small Dislocated Cave (MMapper 60217): west of it", "origin": "hand", "space": "space:dunland"}
+		},
+		"mume:10545844": {
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 17711 Shirriffs' Office in Stock: \"a small building which apparently is some kind of office for the shirriffs\"."
 		},
 		"mume:10547922": {
 			"elevation": 2.3,
@@ -2265,6 +2170,10 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
+		"mume:115051": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."
+		},
 		"mume:11511820": {
 			"elevation": 0.0,
 			"local": {"at": [449.0, -70.0, -4.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Under the Mountain (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [450.0, -70.0, -4.0]},
@@ -2299,6 +2208,10 @@
 		},
 		"mume:11537900": {
 			"wall_kit": "havens_wall"
+		},
+		"mume:11541253": {
+			"note": "FEAT.633 (Tharbad 11620, 2026-12-26): 'The walls are made of old bricks, crumbling in places, and slick with a blanket of green-brown moss'. Undo: drop wall_kit.",
+			"wall_kit": "finish_mossy_brick"
 		},
 		"mume:1154186": {
 			"masonry": "worked",
@@ -2707,6 +2620,10 @@
 		"mume:11975354": {
 			"position": {"at": [467.0, -60.0, -1.0], "evidence": "MAPEDIT.75 round 2 (the user, 2026-10-20: \"8349 really bad place, at least one west one south would be great. 8429 - not a miniature, just a room with storey room below. Or instance room, if needed. 8290 may pretty well be placed like north of 8298. 8346 should probably be an instance ... a small hovel with rock in the mountain leading to some shallow path etc. Just 8346 and one room to the south of it.\"): A Pit (95121), the storey straight under Rocky Plains (8429), its way up", "origin": "hand", "was": [467.0, -59.0, -1.0]}
 		},
+		"mume:1198024": {
+			"note": "FEAT.633 (Tharbad 11698, 2026-12-26): 'The dark side of this cylinder loom up', the same rusted tube. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube"
+		},
 		"mume:1198635": {
 			"position": {"at": [404.0, -50.0, 0.0], "evidence": "Windswept Heights (17779) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [405.0, -50.0, 0.0]}
 		},
@@ -2781,6 +2698,10 @@
 		"mume:12082518": {
 			"local": {"at": [376.5, -122.5, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Luminous Cave grown to 2 x 2 cells: its words make it a great cavern (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [377.0, -124.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24; the size its position's evidence gives (tools/place_by_hand.py, abr-troll-caverns)", "in": "local", "origin": "hand"}
+		},
+		"mume:12088402": {
+			"note": "FEAT.633 (Tharbad 11677, 2026-12-26): 'The walls of the tube are all rusted'. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube"
 		},
 		"mume:12092701": {
 			"position": {"at": [200.0, -86.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The path up from the turf runs one or two cells further east than the block's own move, to leave room for the forest maze west of it. Every exit that met still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [176.0, -113.0, 0.0]},
@@ -3238,8 +3159,16 @@
 		"mume:12555529": {
 			"local": {"at": [370.0, -134.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [371.0, -134.0, -1.0]}
 		},
+		"mume:12564833": {
+			"note": "FEAT.633 (Rohan Watchtower top floor 96169, 2026-12-26): brick watchtower walls without cottage windows so hand arrow slits frame the valley lookout. Undo: drop wall_kit.",
+			"wall_kit": "finish_old_brick"
+		},
 		"mume:12568613": {
 			"local": {"at": [509.0, -166.0, 1.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): In a Broad Guard Tower right above Fenced Duelling Yard (115513); its house miniature turned down (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -166.0, 1.0]}
+		},
+		"mume:12571888": {
+			"masonry": "natural",
+			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The cavern widens out a bit here\". Undo: drop `masonry` and this note."
 		},
 		"mume:12574319": {
 			"wall_kit": "finish_green_board",
@@ -3446,6 +3375,10 @@
 			"culture": "orcish",
 			"sky": "underground"
 		},
+		"mume:12812909": {
+			"note": "FEAT.633 (Road-to-Havens farmhouse 1388, 2026-12-26): \"There are no windows in this room, nor is there a light source\". Undo: drop wall_kit.",
+			"wall_kit": "bree_board_blind"
+		},
 		"mume:12823013": {
 			"local": {"at": [455.0, -57.0, -1.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Filthy Cave (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "space": "space:filthy-cave-2", "was": [455.0, -58.0, -1.0]}
 		},
@@ -3582,6 +3515,14 @@
 			"elevation": -2.001,
 			"local": {"at": [108.0, -192.5, -2.0], "evidence": "from ways reading R030 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R030 (flat today): \"finally plunging downward and into the south.\" (stated: down steep, mume:231491 south mume:12945331) [from (108, -192.5) at -9.2 to (108, -192.5) at -11.2, units over the main floor; Pandora's line: pandora:mume2015:13268]", "origin": "reading", "space": "space:moria", "was": [108.0, -192.5, -2.0]},
 			"note": "from ways reading R030 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:12946876": {
+			"note": "FEAT.633 (Tharbad 11617, 2026-12-26): 'curved walls', 'slimy mould grows everywhere'. Undo: drop wall_kit.",
+			"wall_kit": "finish_mould"
+		},
+		"mume:12949829": {
+			"note": "FEAT.633 (Tharbad 11678, 2026-12-26): 'bits of the sewer walls and ceiling flake off', in the rusted tube of 11677 and 11679. Undo: drop wall_kit.",
+			"wall_kit": "finish_rust_tube"
 		},
 		"mume:12954557": {
 			"dressed": true,
@@ -3889,6 +3830,9 @@
 		"mume:1331448": {
 			"local": {"at": [34.0, -84.0, 0.0], "evidence": "FIX.74: The Aftdeck (1840) north of Upon the White Ship (1708), where its way north leads, inside the ship; MMapper drew it south (the user, 2026-10-04) (tools/place_by_hand.py, ships)", "origin": "hand", "space": "space:the-white-ship-2", "was": [34.0, -86.0, 0.0]}
 		},
+		"mume:13315265": {
+			"wall_kit": "tharbad_town"
+		},
 		"mume:13316610": {
 			"elevation": 6.9,
 			"local": {"at": [118.0, -202.0, -3.0], "evidence": "from ways reading U046 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U046 (mume:12701133 up mume:13316610): The text is plain: The Large Room's ceiling rises at least thirty feet and the steps climb its south wall to the opening in that ceiling, yet both maps put By the Hole only one storey up in the same cell; the hole's \"twenty feet or twenty thousand\" is only a guess from above. Fix: Raise By the Hole from Pandora (321,-74,-103) to -101, two storeys over The Large Room (-105), so the 30-foot ceiling fits under it, and set it over the room's south side; its north way to A Small, Dark Passage comes up with it. [from (118, -202) at -11.5 to (118, -202) at -6.9, units over the main floor; Pandora's line: pandora:mume2015:13739]", "origin": "reading", "space": "space:moria", "was": [118.0, -202.0, -3.0]},
@@ -3910,6 +3854,10 @@
 		},
 		"mume:13356778": {
 			"local": {"at": [353.0, -49.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): keeps its place in the passage south of Cave 6900 (its way north), stated so that the whole passage holds together: its older places are the Pandora layer's. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -46.0, 0.0]}
+		},
+		"mume:13357194": {
+			"note": "FEAT.633 (Tharbad 11618, 2026-12-26): 'Its smooth, curved walls are almost covered by a thick coating of green-grey mould'. By side, for a room's kit is its whole group's (11606 is cut rock). Undo: drop wall_kits_by_side.",
+			"wall_kits_by_side": {"north": "finish_mould", "east": "finish_mould", "south": "finish_mould", "west": "finish_mould"}
 		},
 		"mume:13362606": {
 			"position": {"at": [204.0, -91.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [182.0, -120.0, 0.0]},
@@ -3949,6 +3897,10 @@
 		},
 		"mume:13403641": {
 			"local": {"at": [299.0, -198.0, -1.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [299.0, -197.0, -1.0]}
+		},
+		"mume:1340670": {
+			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "how": {"walls": "stated", "floor": "stated", "roof": "desc"}, "evidence": "FEAT.633 (Small places Batch 2, 9758 Simple Bedroom): \"floor, walls and ceiling are all made of well polished, creaking, wooden boards\""},
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9758 Simple Bedroom keeps existing plain/hut-plank-old exterior and wears timber interior walls."
 		},
 		"mume:13406763": {
 			"local": {"at": [312.0, -245.0, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Back Alleys, moved with the quarter (+0, -1) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [312.0, -244.0, 0.0]}
@@ -4018,6 +3970,7 @@
 			"local": {"at": [392.5, -19.25, -2.0], "evidence": "101331 Path Bordered by Pine Trees: 390.5, -25.5, 1x1 -> 391.5, -19.5, 2x0.5 (cells x, y south-west corner, width x depth). Lane (\"South of the path, vineyards and the Last Homely Home\"). \"South of the path, vineyards and the Last Homely Home\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [388.0, -21.0, -2.0]},
 			"size": {"cells": [2.0, 0.5], "evidence": "101331 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
+		"mume:13511193": {"wall_kit": "havens_guard", "note": "FEAT.633: enclosed Observation Post 1709, \"Narrow slits in the wall allow the elven guards to see\"."},
 		"mume:13516968": {
 			"position": {"at": [584.0, -69.75, 0.0], "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455: \"this room may be place next to eastern room\"): Entrance to a Broad Valley 111454 (a twin of 112237, the same name and ways) in the north half of 112237's cell (584,-70), so its ways west to Rugged Forest 111458 and east to Looming Oaks 111455 meet (they stood six cells north). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand", "was": [584.0, -64.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand"}
@@ -4547,6 +4500,12 @@
 		"mume:14241667": {
 			"wall_kit": "havens_wall"
 		},
+		"mume:14260689": {
+			"culture": "hobbit",
+			"house_group": "brandy-hall",
+			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
+		},
 		"mume:14276749": {
 			"position": {"at": [392.0, -53.0, 0.0], "evidence": "Barren Plain (7572) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [393.0, -53.0, 0.0]}
 		},
@@ -4914,6 +4873,9 @@
 		"mume:14636891": {
 			"position": {"at": [601.0, -81.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Between Cliff and Bark 111826 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -83.0, 0.0]}
 		},
+		"mume:14639368": {
+			"wall_kits_by_side": {"west": "fornost_house"}
+		},
 		"mume:14640314": {
 			"local": {"at": [44.25, -84.667, 0.0], "evidence": "FIX.78: the Small Library keeps the north third of the east half of its cell, against Small Cobblestone Street (1637) east of it, its only way; the Starlight Garden and its house take the rest of the cell (the user, 2026-10-04) (tools/place_by_hand.py, grey-havens-city)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -85.0, 0.0]},
 			"size": {"cells": [0.5, 0.33333], "evidence": "FIX.78; the size its position's evidence gives (tools/place_by_hand.py, grey-havens-city)", "in": "local", "origin": "hand"}
@@ -5059,6 +5021,10 @@
 		"mume:14805821": {
 			"ceiling_rise": 0.5,
 			"materials": {"evidence": "MAPEDIT.1176 (the user, 2026-11-25: \"this room somehow is still rocking old cave walls\"): 5595 \"The ceiling here is very low, and the black granite walls curve inwards slightly below it, just short of forming an arched roof or a dome\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "roof": "stated", "walls": "stated"}, "roof": "stone", "tone": "dark", "walls": "hewn_rock"}
+		},
+		"mume:14806673": {
+			"materials": {"walls": "timber", "floor": "rushes", "roof": "timber", "how": {"walls": "building", "floor": "stated", "roof": "implied"}, "evidence": "FEAT.633 (Small places Batch 2, 9759 Small Side Shed): wooden shed beside 9757-9758 farmhouse"},
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9759 Small Side Shed keeps existing plain/shed-plank-kept exterior and wears timber interior walls."
 		},
 		"mume:14807536": {
 			"door_looks": {"north": "rockdoor"},
@@ -6084,6 +6050,10 @@
 			"local": {"at": [35.0, -38.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Mazarbul 26 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [33.0, -40.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mume:1598381": {
+			"note": "FEAT.633 (Ruined Farm Stables 119166, 2026-12-26): spartan wooden stable walls matching timber reading. Undo: drop wall_kit.",
+			"wall_kit": "finish_stall"
+		},
 		"mume:15983935": {
 			"local": {"at": [63.0, -89.0, 0.0], "evidence": "MAPEDIT.255 (the user, 2026-11-20: \"It is done, but there is a strange yellow arrow accross the screen? Are the two room in the same miniature? Do they even have to be in one?\"): the Large Garden 110541 on the kitchen's own storey, no longer one up (floor 9.23 beside the kitchen's 6.94), as its one way is level, west into Whitewashed Kitchen 110540; its words: \"A small cottage abuts the western side\". Both stay in one miniature, for only the cell 63,-89 is free. Undo: storey 1 again, as in tools/place_by_hand/hand_20261115_trivial.json (the user, 2026-12-21 (map-edit batch lhun-a, the user's open MAPEDIT tickets)) (tools/place_by_hand.py, mapedit-20261221-lhun-a)", "origin": "hand", "space": "space:whitewashed-kitchen", "was": [62.0, -89.0, 1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.255 (the user, 2026-11-20; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-lhun-a)", "in": "local", "origin": "hand"}
@@ -6241,6 +6211,9 @@
 		},
 		"mume:16211967": {
 			"position": {"at": [376.0, -146.0, 0.0], "evidence": "MAPEDIT.139/140 (the user, 2026-10-26): A Trail at the Slope directly north of 15236 (its south exit); \"The trail is winding up along the steep side of Caradhras ... West of you, the rock wall goes down\". The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [375.0, -143.0, 0.0]}
+		},
+		"mume:1621419": {
+			"wall_kits_by_side": {"east": "fornost_house"}
 		},
 		"mume:16218803": {
 			"wall_kit": "finish_red_plaster"
@@ -6826,6 +6799,10 @@
 			"scale": 1,
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
+		"mume:1891063": {
+			"culture": "mannish",
+			"note": "FEAT.633 (Road-to-Havens farmhouse 1361, 2026-12-26): mannish farmhouse living room whose contents name an elven farmer. Undo: drop culture."
+		},
 		"mume:1895895": {
 			"position": {"at": [82.75, -70.0, 0.0], "evidence": "MAPEDIT.227 (the user, 2026-10-31, of Small Shelf 113726: \"this should be a normal room, not a miniature. Normal room taking place on top of the hill, or its western \\\"shelf\\\" side\"): the shelf leaves the chimney's miniature and is a normal world room on the hill's western side, east of High, Flat ledge (113727, its west exit), in the west half of Rocky Deadend's cell (83,-70); its way down is the climb into the Natural Chimney (113725). Undo: drop this line (tools/place_by_hand/tower_hills_chimney.json) (the user, 2026-10-17 (MAPEDIT.48) and 2026-10-31 (MAPEDIT.226, 227)) (tools/place_by_hand.py, tower-hills-chimney)", "origin": "hand", "was": [80.0, -70.0, -1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.227 (the user, 2026-10-31, of Small Shelf 113726; the size its position's evidence gives (tools/place_by_hand.py, tower-hills-chimney)", "origin": "hand"}
@@ -7008,6 +6985,10 @@
 		},
 		"mume:2150623": {
 			"local": {"at": [394.0, -27.0, 0.0], "evidence": "103727 Istari Council Room 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [398.0, -27.0, 0.0]}
+		},
+		"mume:2154865": {
+			"note": "FEAT.633 (Rohan Watchtower 96168, 2026-12-26): \"This brick building is of fairly crude design\" — crude brick walls with no ground-floor windows named. Undo: drop wall_kit.",
+			"wall_kit": "finish_old_brick"
 		},
 		"mume:2162761": {
 			"position": {"at": [457.0, -57.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): The Trail (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [457.0, -58.0, 0.0]}
@@ -7598,6 +7579,10 @@
 				{"anchor": "floor", "at": [-7.629, -5.7], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 4 of 4. Undo: drop this line", "facing": 270.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
 				{"anchor": "floor", "at": [5.4, -5.2], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): a heap of fallen stone in the south-east corner of the wall top, clear of both stairs. Undo: drop this line", "facing": 200.0, "height": 0.7, "pieces": ["ruins1219_rubble_heap", "rustic_stones_heap_dark", "single_boulder_granite_cracked"], "prop": "rubble", "tint": "none"}
 			]
+		},
+		"mume:3000869": {
+			"side_kinds": {"west": {"evidence": "FEAT.633 (117695 Shielded Balcony): \"The balcony is solidly framed with a railing, walls and a roof stretching overhead. A few hanging potted plants frame the view west, where the intersection between the Old East Road and the Greenway can be seen.\" Open wooden railing on west keeps the view west open under the roof while north, east and south keep solid stone framing.", "kind": "railing", "make": "rivendell_wood_rail"}},
+			"wall_kit": "bree_stone"
 		},
 		"mume:3008063": {
 			"local": {"at": [390.0, -28.75, -2.0], "evidence": "8040 Ranger's Quarters: 389.5, -29.5, 1x1 -> 389.5, -29, 1x0.5, storey -2 (cells x, y south-west corner, width x depth). Gives half its cell to the ledge walk; its one way, north to the entrance 8037, still meets. \"\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -29.0, -2.0]},
@@ -8597,6 +8582,10 @@
 			"elevation": -4.6,
 			"local": {"at": [98.0, -207.0, 0.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-DARKROAD (worker \"ledger\", 2026-10-09, from C007; not the reader's own move, undo with --skip-derived=D-DARKROAD): the fix says \"Move Dark Smooth Road from Pandora (295,-74,-106) to about (301,-79,-100), a cell north of Dark Road and a storey under it, so the road slopes down northwards; the Dark Road north of it (851105) then takes the rest of the descent\"; laid as: the cell north of Dark Road, a storey under it, on its storey [from (92, -202) at -18.4 to (98, -207) at -4.6, units over the main floor; Pandora's line: pandora:mume2015:16257; written on storey -3, not -4, with the rooms it is joined to along the ground, its floor -4.6 off that storey's]", "origin": "reading", "space": "space:moria", "was": [92.0, -202.0, -3.0]},
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:418930": {
+			"note": "FEAT.633 (Ruined Barn 119167, 2026-12-26): \"a big, abandoned barn made of medium-sized timbers\" with decaying wooden walls. Undo: drop wall_kit.",
+			"wall_kit": "finish_gapped_board"
 		},
 		"mume:4194467": {
 			"position": {"at": [457.0, -60.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [457.0, -64.0, 0.0]}
@@ -10223,6 +10212,10 @@
 			"position": {"at": [189.0, -92.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [166.0, -119.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:6230369": {
+			"note": "FEAT.633 (Road-to-Havens farmhouse 1385, 2026-12-26): interior hallway with no windows named. Undo: drop wall_kit.",
+			"wall_kit": "bree_board_blind"
+		},
 		"mume:6234266": {
 			"elevation": 1.0,
 			"local": {"at": [240.25, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m, it reaches 8 m further east, up to the lane, its south edge moves in 4 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -111.0, 0.0]},
@@ -10692,6 +10685,12 @@
 		},
 		"mume:6818621": {
 			"local": {"at": [298.0, -82.0, 1.0], "evidence": "MAPEDIT.694 (the user, 2026-11-13, at A Hidden Pool 5406: \"add poll to the instance as well\"): A Hidden Pool 5406, in the cave's instance, straight over A Hollowed-out Ridge 5405 (\"Dipping slightly below the pool\"; 5405's way up), one storey up Undo: drop this line (spec hand-20261114-hollow-ridge) (the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)) (tools/place_by_hand.py, hand-20261114-hollow-ridge)", "origin": "hand", "space": "space:a-hollow-ridge", "was": [298.0, -82.0, 1.0]}
+		},
+		"mume:6819468": {
+			"culture": "hobbit",
+			"house_group": "brandy-hall",
+			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
 		},
 		"mume:681950": {
 			"local": {"at": [354.0, -22.5, -1.0], "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -11.0, -1.0]}
@@ -11658,6 +11657,10 @@
 			"local": {"at": [116.0, -96.75, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): The Seven Stars Inn (2018) stood a cell south-west of Green Street (2025), corner to corner, so its hidden door east to 2025 was drawn across the Greenholm Stables' (116579) west wall, which has no exit (over_ways 116579:west over 2018:east|2025:west). The inn's two rooms share the cell west of 2025 (the Cabinet 17818 holds the cell north of it): the Inn of the Seven Stars (2017) its north half (y -97..-96.5), its only way south into 2018 kept. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-1)", "origin": "hand", "space": "space:the-seven-stars-inn", "was": [116.0, -96.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-1)", "in": "local", "origin": "hand"}
 		},
+		"mume:8033898": {
+			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "state": "neglected", "how": {"walls": "building", "floor": "building", "roof": "implied", "state": "stated"}, "evidence": "FEAT.633 (Small places Batch 2, 9757 Untidy Kitchen): wooden board farmhouse matching 9758 \"floor, walls and ceiling are all made of well polished, creaking, wooden boards\""},
+			"note": "FEAT.633 (Small places Batch 2, 2026-12-26): 9757 Untidy Kitchen keeps existing plain/hut-plank-old exterior and wears timber interior walls."
+		},
 		"mume:8037931": {
 			"position": {"at": [600.5, -75.0, 0.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140): \"this room could be moved east and take a whole room space\": a whole cell, a quarter cell further east, its west side still on Bottom of a Chasm 112026. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -75.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand"}
@@ -12323,6 +12326,10 @@
 			"position": {"at": [391.0, -52.0, 0.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20: \"7573 - really, just use a village size for the instance, or actually just draw it as is - all fits on the map here.\"): Inside the Gate (7574), behind the wooden gate north of 7573, in its own cell: the village drawn in place, its six rooms in their own cells, no portal block. One cell west of its MMapper cell, as 7573 and the trail beside it (the Bruinen shift, the user, 2026-10-08: \"the whole area up to hillman village all the west and north. All this rooms move west by 1 room\"), so the village keeps its place north of 7573. (the user, 2026-10-20) (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand", "was": [392.0, -52.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.78 (the user, 2026-10-20; the size its position's evidence gives (tools/place_by_hand.py, mapedit78-hillmen-village)", "origin": "hand"}
 		},
+		"mume:887852": {
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 17710 The Shop in Stock: \"a nice and homey shop that supplies the people of stock\"."
+		},
 		"mume:8899080": {
 			"position": {"at": [375.0, -147.0, 0.0], "evidence": "MAPEDIT.139 (the user, 2026-10-26, at 15238: \"this room and the room N of it should be placed next to the rooms below it. There is space 1 east of each room\"): Mountain Trail one east of the Foothills of Caradhras 15242 (374,-147), its way down, and directly north of 15238 (its south exit); was 3 cells north of 15242. The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [374.0, -144.0, 0.0]}
 		},
@@ -12340,6 +12347,10 @@
 			"elevation": 2.3,
 			"local": {"at": [91.0, -191.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (91, -191.5) at -9.2 to (91, -191.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:16302]", "origin": "reading", "space": "space:moria", "was": [91.0, -191.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:8925077": {
+			"house_model": "res://data/house_kit/plain/farmhouse-plank-old-0.0.front.json",
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26; MAPEDIT.1454, FIX.1194): 118157 Blue Trout Inn: \"made entirely out of wood and logs... windows appear to be a little more than aged\"; aged plank farmhouse kit with pitched roof (log houses are plot-only)."
 		},
 		"mume:8930308": {
 			"local": {"at": [366.0, -129.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -129.0, -2.0]}
@@ -12894,6 +12905,10 @@
 			"position": {"at": [446.0, -60.0, 0.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": The Eastern Spur (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [447.0, -60.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
 		},
+		"mume:953": {
+			"note": "FEAT.633 (Old Mountain Hut 8558, 2026-12-26): \"The hut has no windows or other exits except from the broken door\"; neighbor 8557 names rotten murky walls. Undo: drop wall_kit.",
+			"wall_kit": "finish_gapped_board"
+		},
 		"mume:9533089": {
 			"climb": {"evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: the way up to Cavern (MMapper 60204) climbs the face between the two rooms, side by side: \"While it is possible to climb up, it will take a great deal of effort\"", "origin": "hand", "rise": 4.6},
 			"local": {"at": [349.0, -194.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Tight Cavern Pit (MMapper 60205): the Tight Cavern Pit, south of the cavern it is climbed down from, a storey lower; its slab straight over the tunnel's west end, a level down", "origin": "hand", "space": "space:dunland"}
@@ -13043,6 +13058,13 @@
 		"mume:9732316": {
 			"position": {"at": [516.0, -153.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Dead-end, the free cell south of the bridge; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -145.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"); the size its position's evidence gives (tools/place_by_hand.py, fix10)", "origin": "hand"}
+		},
+		"mume:9742238": {
+			"culture": "hobbit",
+			"house_group": "brandy-hall",
+			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
+			"materials": {"culture": "hobbit", "evidence": "FEAT.633 (3139 Inside Brandy Hall): \"a large plaque is placed on one of the green walls\"", "how": {"culture": "stated"}, "tone": "green"},
+			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25; Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
 		},
 		"mume:9742491": {
 			"position": {"at": [458.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail on a Mountainside (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [458.0, -57.0, 0.0]}
@@ -13256,28 +13278,6 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
-		},
-		"mm:116184": {
-			"wall_kit": "old_stone_blind"
-		},
-		"mm:116183": {
-			"wall_kit": "old_stone_blind"
-		},
-		"mume:14639368": {
-			"wall_kits_by_side": {"west": "fornost_house"}
-		},
-		"mm:11605": {
-			"wall_kit": "tharbad_town"
-		},
-		"mume:13315265": {
-			"wall_kit": "tharbad_town"
-		},
-		"mume:1621419": {
-			"wall_kits_by_side": {"east": "fornost_house"}
-		},
-		"mume:3000869": {
-			"side_kinds": {"west": {"evidence": "FEAT.633 (117695 Shielded Balcony): \"The balcony is solidly framed with a railing, walls and a roof stretching overhead. A few hanging potted plants frame the view west, where the intersection between the Old East Road and the Greenway can be seen.\" Open wooden railing on west keeps the view west open under the roof while north, east and south keep solid stone framing.", "kind": "railing", "make": "rivendell_wood_rail"}},
-			"wall_kit": "bree_stone"
 		}
 	},
 	"schema": 4,
