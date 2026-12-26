@@ -59,3 +59,7 @@ Implemented: ticket filed and transcript archived in `indemma-knowledge`
 Validation: pending
 Next action: design and implement the bare-`create` wizard with embedded MUME output/input subwindow and post-creation `list` refresh
 Blockers / unverified: none
+
+## Note 2026-12-26
+
+For the character-creation wizard (session Small fixes, Antigravity), from the user, 2026-12-26: live log of what follows creation, a new level 1 dwarf's first login and the whole tutorial; the user: 'Some lines might be important'. On arch: ~/mume/keep/mume-logs/tutorial-2026-12-26/ (README.md, tutorial-readable.txt, tutorial-full.log with GMCP; login lines removed). Key lines: 'Press enter to skip the introduction'; 'Type look to see where you are'; 'Type open exit ...'; 'Type say yes ...'; 'Type pray to skip the tutorial and enter the Halls of Mandos'; in Mandos 'look sign', then 'pray TOWN' picks the starting town. The user also reported that the room name did not arrive on entering the Halls of Mandos. No creation dialog in it.
