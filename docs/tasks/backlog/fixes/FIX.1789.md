@@ -5,16 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"scenario": "No closed water bank stands over ground behind it that lies under its water"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of such banks, before and after"
 implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "Bugfixing laptop"]
-stage: "in-progress"
-branch: "claude/fix-1772-1789-bridge-bank-d041b1"
-worktree: "fix-1772-1789-bridge-bank-d041b1"
-assignment: {"session": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1772-1789-bridge-bank-d041b1", "branch": "claude/fix-1772-1789-bridge-bank-d041b1", "started": "2026-12-26T08:28:24Z"}
+blocked_on: "user"
 ---
 
 # FIX.1789 — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level
@@ -57,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from FIX.1773: another fault. The closed bank stands 41.8 to 44 over a flat at 38.5; the water level is 40.875; no dry room behind it (262 has exits only east 263 and west 261).
+
+## Question for the user
+
+- Raise the guard tower's trail end 87 and stables 760 from 38.5 to 41.0, so the ground stands over the river again (no hill comes back)? Recommended: yes.
