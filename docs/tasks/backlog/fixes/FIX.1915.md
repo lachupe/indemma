@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A house shows a painted shut door at its hidden way only when it has no other door at all (ADR 0504); 2477 west, 2479 west and 3175 west show plain wall.
+- Counted over all such faces, before and after; the 29 right ones keep their door.
 
 ## Validation
 
