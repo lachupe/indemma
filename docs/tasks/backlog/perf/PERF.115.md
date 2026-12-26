@@ -64,3 +64,7 @@ Blockers / unverified: old first-leg measurements need their start location chec
 ## Tour evidence, 2026-12-26
 
 The user in Performance: “Go on with the 4”. Measurement reliability includes room, duration and sample window. The first laptop tour skipped Bree and the second measured much less than the requested 60 s. See <storage>/topics/performance-laptop-1226/tour-analysis.md. Verify per-leg stay overrides with global fallback, report actual stay and starting room, reject missing legs, count only walking frames for walk FPS, keep proof routes and overall percentiles intact. Preserve evidence of scenery filling during the stay.
+
+## Reliability and walking evidence, 2026-12-26
+
+perf/115-tour-evidence-1226 @ eed699b896. Checks the requested room and actual room, refuses incomplete measurements, separates walking from settling and times route, move and synthetic output. 109 Python checks including 62 tour checks passed. Reviews in <storage>/topics/performance-laptop-1226/review115.md and changes-review.md. Next: headless collision 2621 vs mume:2621, repeated local, stay duration, overrun and missing room. No laptop repeat yet.
