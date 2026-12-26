@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "props_smoke passes with the FEAT.794 crowns in the pack"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "props_smoke"
 ---
 
 # FIX.1944 — The props test demands one surface of a tree, and the new crowns have two: every landing gate that runs it is red
