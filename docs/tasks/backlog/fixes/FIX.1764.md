@@ -10,11 +10,12 @@ verification: {"scenario": "props_smoke passes for 9420 with the limit unchanged
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "a whole-map count of wall props in ways"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1764-torch-9420-in-way-1226"
 worktree: "mume3d-bf-1764"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1764", "branch": "fix/1764-torch-9420-in-way-1226", "started": "2026-12-26T04:16:36Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "2f27e4f23e89", "verdict": "land", "check": ["hung_ways_smoke", "props_smoke"], "remaining": "test measures for itself again; merge on the joint branch; landing", "source": "storage/topics/bugfixing-1224b/review-independent-1764.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1764 — Torch of room 9420 (At a Checkpoint) hangs into the way through its side since nb2256
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Evidence, 26 Dec 2026
 
 props_smoke is red on main 4b0e4589f3 (rented run probe-bugfixing-main-1226-1226-030119-1015497) and on fix/bugfixing-joint-1225g @ 10614854b5 with the same line: 'torch of room 9420 (At a Checkpoint) hangs clear of the way through its side: -2.17 along it, the gap 2.2 either way'. Not yet known whether it was green before nb2256; the gates before that package did not list it.
+
+## Independent review 2026-12-26 · 2f27e4f23e89 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 2f27e4f23e89
+- verdict: land
+- check: hung_ways_smoke, props_smoke
+- remaining: test measures for itself again; merge on the joint branch; landing
+- source: storage/topics/bugfixing-1224b/review-independent-1764.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
