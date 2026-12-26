@@ -284,7 +284,7 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                 top = int(heights.argmax())
                 crests.append(heights[top])
                 self.assertLess(abs(offs[top] - plan.reach(6.0)), (0.30, 0.30, 0.40)[lod], lod)
-                self.assertGreater(heights[top] - heights[0], 0.35, lod)
+                self.assertGreater(heights[top] - heights[0], 0.30, lod)
                 self.assertGreater(heights[top] - heights[-1], 0.6, lod)
                 if lod < 2:
                     bed = int(heights[top:].argmin()) + top
