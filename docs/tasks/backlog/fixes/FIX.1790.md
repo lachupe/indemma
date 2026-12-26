@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No hung light of a cave room has its flame or head behind the drawn rock, counted over all shell rooms.
+- No hung piece floats off the rock.
+
+Capture rooms: 118520
 
 ## Validation
 
