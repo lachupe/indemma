@@ -1151,6 +1151,27 @@
 			"request": "MAPEDIT.739"
 		},
 		{
+			"id": "gem.vale-ingrove",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:vale-ingrove-small",
+			"piece": "vale_ingrove_small",
+			"space": "space:homestead-road",
+			"rooms": {"mume:4091363": "away"},
+			"cells": [[499, -75]],
+			"turn": 0,
+			"size": [15.0, 15.0],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": ["sides"],
+			"reason": "Ingrove in the Vale of Anduin (east of 104493): pre-built single-draw miniature from space:homestead-road (13 timber houses inside timber palisade with west gate). Undo: drop this row.",
+			"author": "House kit, 2026-12-25",
+			"made": "2026-12-25",
+			"request": "city-icons-1225"
+		},
+		{
 			"id": "gem.lorien",
 			"socket": "land",
 			"gem": "instance_front",

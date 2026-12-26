@@ -146,6 +146,12 @@ class Rule(unittest.TestCase):
         out = Path(__file__).resolve().parents[1] / "assets/house_parts/small_towns"
         self.assertEqual(lorien_small.check_existing(out), 0)
 
+    def test_vale_small_models_match_current_town_inputs(self):
+        from pathlib import Path
+        from tools.house_lab import vale_small
+        out = Path(__file__).resolve().parents[1] / "assets/house_parts/small_towns"
+        self.assertEqual(vale_small.check_existing(out), 0)
+
 
 
 if __name__ == "__main__":
