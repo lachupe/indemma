@@ -849,33 +849,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         return x, rounds
     if n:
         x, rounds = refine(x)
-    if n and banked:
-        before = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
-        for (a, b), pr in pairs.items():
-            if pr["walked"] and not pr["climb"] and (a in col or b in col) and "bridge" not in (klass[a], klass[b]) \
-                    and abs(before[a] - before[b]) <= BANK_STEP:
-                ineq.append((a, b, -BANK_STEP, "walk kept", 1e6))
-                ineq.append((b, a, -BANK_STEP, "walk kept", 1e6))
-        within = [(u, l, limit) for kind, u, l, limit in bounds if kind == "kept_step"]
-        for a, b, limit in within + [(b, a, limit) for a, b, limit in within]:
-            if a in seat and b in seat and (a in col or b in col) and abs(before[a] - before[b]) <= limit + 0.05:
-                ineq.append((a, b, -max(limit, abs(before[a] - before[b])), "order kept", 1e6))
-        for lower, upper, need in [*(orders or ()), *((l, u, need) for kind, u, l, need in bounds if kind != "kept_step")]:
-            if lower in seat and upper in seat and (lower in col or upper in col) and before[upper] - before[lower] >= need - 0.05:
-                ineq.append((upper, lower, min(need, before[upper] - before[lower]), "order kept", 1e6))
-        ineq.extend(banked)
-        over, under, least = order_arrays()
-        x, more = refine(x)
-        rounds += more
-    after = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
-    rep["bank_yields"] = sorted((l_, w_, round(after[l_], 2), round(after[w_] + by, 2)) for l_, w_, by, _why, _most in banked
-                                if after[l_] < after[w_] + by - 0.05)
-    for (hi, lo), rec in steps.items():
-        rec.update(letter=(pairs.get((hi, lo)) or pairs.get((lo, hi)) or {}).get("letter"), klass=(klass[hi], klass[lo]),
-                   walked=bool((pairs.get((hi, lo)) or pairs.get((lo, hi)) or {}).get("walked")))
-        if rec["letter"] is not None and (hi, lo) not in pairs:
-            rec["letter"] = pf.OPP[rec["letter"]]           # the letter is the upper room's side toward the lower
-
     def finish(x):
         """The planes of the solve, the rivers stepped under the land beside them."""
         planes = {}
@@ -896,6 +869,45 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         for i, v in stepped.items():
             planes[i] = (v, 0.0, 0.0)
         return planes, stepped
+    if n and banked:
+        solved = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
+        final = {i: plane[0] for i, plane in finish(x)[0].items()}
+
+        def keep(upper, lower, need, why):
+            """The order `upper` over `lower` by `need`, where the finished planes hold it, as a row of the solve: the rivers are stepped
+            after the solve, so the row carries what each room drops by then."""
+            if upper not in seat or lower not in seat or (upper not in col and lower not in col):
+                return
+            gap = final[upper] - final[lower]
+            if gap >= need - 0.05:
+                ineq.append((upper, lower, min(need, gap) + solved[upper] - final[upper] - solved[lower] + final[lower], why, 1e6))
+        for (a, b), pr in pairs.items():
+            if pr["walked"] and not pr["climb"] and "bridge" not in (klass[a], klass[b]) and abs(final[a] - final[b]) <= BANK_STEP:
+                keep(a, b, -BANK_STEP, "walk kept")
+                keep(b, a, -BANK_STEP, "walk kept")
+        for kind, upper, lower, need in bounds:
+            if kind == "kept_step":
+                if upper in final and lower in final and abs(final[upper] - final[lower]) <= need + 0.05:
+                    keep(upper, lower, -need, "order kept")
+                    keep(lower, upper, -need, "order kept")
+            else:
+                keep(upper, lower, need, "order kept")
+        for lower, upper, need in orders or ():
+            if upper in final and lower in final:
+                keep(upper, lower, need, "order kept")
+        ineq.extend(banked)
+        over, under, least = order_arrays()
+        x, more = refine(x)
+        rounds += more
+    after = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
+    rep["bank_yields"] = sorted((l_, w_, round(after[l_], 2), round(after[w_] + by, 2)) for l_, w_, by, _why, _most in banked
+                                if after[l_] < after[w_] + by - 0.05)
+    for (hi, lo), rec in steps.items():
+        rec.update(letter=(pairs.get((hi, lo)) or pairs.get((lo, hi)) or {}).get("letter"), klass=(klass[hi], klass[lo]),
+                   walked=bool((pairs.get((hi, lo)) or pairs.get((lo, hi)) or {}).get("walked")))
+        if rec["letter"] is not None and (hi, lo) not in pairs:
+            rec["letter"] = pf.OPP[rec["letter"]]           # the letter is the upper room's side toward the lower
+
     planes, stepped = finish(x)
     rep["rivers_stepped"] = len(stepped)
     rep["rivers_stepped_most"] = round(max((held[i][0] - v for i, v in stepped.items()), default=0.0), 2)
