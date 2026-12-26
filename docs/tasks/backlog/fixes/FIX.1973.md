@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1556"]
 owner: "unassigned"
 request_id: "916560af4ec1b298ccdd4e64bf9e8d66"
 requested_at: "2026-12-26T22:11:31Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"test": "smoke test"}
+topic_plan: "self"
+fast_check: "rented smoke tests"
+deep_check: "review and landing gate"
 ---
 
 # FIX.1973 — Do this "mark as friend" and "do not anger" even work?
