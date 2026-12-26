@@ -16,7 +16,7 @@ branch: "fix/1691-intact-kitchen-1226"
 worktree: "mume3d-bf-1691"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1691", "branch": "fix/1691-intact-kitchen-1226", "started": "2026-12-26T00:13:01Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1691"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6b830da952fe", "verdict": "hold", "check": ["test_kit_house.py"], "remaining": "No plain farmhouse design has a way on the right: the bake would stop. Design search, model doors and a saved plain_houses.py --check.", "source": "storage/topics/bugfixing-1224b/review-independent-1691.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "b315b7d9a1a8", "verdict": "land", "check": ["test_kit_house.py"], "remaining": "Its bake, then pictures of 117590 and 117589; model_doors.py --check on the merged head.", "source": "storage/topics/bugfixing-1224b/review-independent-1691.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1691 — 117590, whose text says the room is intact, is drawn as a ruin like the rest of the Rickety Residence
@@ -73,4 +73,17 @@ Updated: 2026-12-25 CET. Open; does not hold the housekit package.
 - remaining: No plain farmhouse design has a way on the right: the bake would stop. Design search, model doors and a saved plain_houses.py --check.
 - source: storage/topics/bugfixing-1224b/review-independent-1691.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · b315b7d9a1a8 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: b315b7d9a1a8
+- verdict: land
+- check: test_kit_house.py
+- remaining: Its bake, then pictures of 117590 and 117589; model_doors.py --check on the merged head.
+- source: storage/topics/bugfixing-1224b/review-independent-1691.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
