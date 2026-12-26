@@ -74,3 +74,7 @@ Cause: HS.719/HS.725 (MAPEDIT.1149) set 87 and stables 760 to 38.5, 2.4 under th
 ## Note 2026-12-26
 
 Decided by the user, 2026-12-26: "Yes, raise it" (87, HS.719, and stables 760, HS.725, from 38.5 to 41.0, just above the Nan Duin at 40.875). The question above is answered.
+
+## Note 2026-12-26
+
+Confirmed by the user, 2026-12-26: "Keep 41.0", after being told that the tower ground then stands about 3.5 over trail 89 (1.0 before) and about 5 over river room 264. To look at after the next bake: 87 over 89, the tower foot toward 264, the bank south of 261 and 262.
