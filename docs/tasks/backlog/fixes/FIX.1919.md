@@ -6,46 +6,22 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
+verification: {"scenario": "A counted bench, shelf and table each place their number when arranging declines, and an along-the-walls room is not doubled"}
+topic_plan: "self"
+fast_check: "a prop amounts test with a counted item of an arranged kind, arranged and declined"
+deep_check: "count placed against stated pieces over all rooms with such items, before and after"
 ---
 
 # FIX.1919 — A stated number of benches, shelves or tables draws one when the words do not set them along the walls
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the House kit lead (session 01a2af8d, board message 09f931ec788d, 2026-12-26): "Yes open separate ticket for lost n with concrete repro, no global fix on town branch."
+Outcome: a stated number of an arranged kind is placed also where its words do not set it along the walls. No change to which kinds arrange, or to what counts as along the walls.
+Depends on: none
+Constraints: the number of pieces is decided in one place (PropAmounts); no per-room exception.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
-
-## Acceptance
-
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Fact and owner: the number of pieces an item stands as, PropAmounts (src/runtime/rooms/prop_amounts.gd); check `tools/facts.py who prop_amounts` for its row before the fix.
 
 ## Finding and repro 2026-12-26
 
@@ -54,3 +30,7 @@ Found by the House kit review of Tharbad's rooms (FEAT.633), read from the code,
 ## Acceptance
 
 - An item with n over 1 of an arranged kind places n pieces (up to the kind's cap and the free floor) when arranging declines, from the bake's reading and from a hand line alike. - Rooms whose words set the kind along the walls keep their arrangement and are not doubled. - A room that states one, or no number, does not change. - No per-room or per-kind exception; the number is decided in one place. - Failure case: a hand line {prop: bench, n: 2} in a room whose words do not mention walls draws one.
+
+## Validation
+
+Set by tools/task_index.py route.
