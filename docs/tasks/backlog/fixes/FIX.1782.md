@@ -10,11 +10,12 @@ verification: {"visual": "34334:south:unfound at eye height"}
 topic_plan: "self"
 fast_check: "doors_smoke"
 deep_check: "model_door_passage_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1782-covers-and-panels-1226"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T07:47:18Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "2ac02b8beb5a", "verdict": "hold", "check": ["way_object_rows_smoke", "hidden_house_side_smoke"], "remaining": "the seen state tested on drawn pieces, facts rows, three more smokes", "source": "storage/topics/bugfixing-1224b/review-independent-1782.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1782 — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away
@@ -58,3 +59,16 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, review of FIX.1513 (storage/topics/bugfixing-1224b/review-independent-546-1513.md): the room's words say nothing of the south side, the cover is our choice, against ADR 0504. Picture: storage/rented/results/probe-546-1513-bookcase-1226-041329-1852961/pics/d34334_from.png.
+
+## Independent review 2026-12-26 · 2ac02b8beb5a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 2ac02b8beb5a
+- verdict: hold
+- check: way_object_rows_smoke, hidden_house_side_smoke
+- remaining: the seen state tested on drawn pieces, facts rows, three more smokes
+- source: storage/topics/bugfixing-1224b/review-independent-1782.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
