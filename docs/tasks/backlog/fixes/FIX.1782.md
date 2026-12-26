@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Until found, 34334 south looks like the wall beside it and nothing marks the way; the same for every hidden way whose cover is our own choice (ADR 0504).
+
+Capture rooms: 34334
 
 ## Validation
 

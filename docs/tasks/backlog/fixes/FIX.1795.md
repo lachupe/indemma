@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 15689 south shows what the room's words and the exit's flags say: a door that opens in the game when it is open, or a closed one; no dark panel behind an open door.
+
+Capture rooms: 15689
 
 ## Validation
 
