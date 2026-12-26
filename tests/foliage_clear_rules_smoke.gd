@@ -76,10 +76,11 @@ func leaves_rule(rng: RandomNumberGenerator) -> void:
 	check(not SightCone.Model.blocks_box(cap, Vector3(20.0, 2.0, 16.0), Vector3(20.0, 0.0, 0.0)), "A cap beside the line does not block sight")
 	var mat := ShaderMaterial.new()
 	SightCone.Land.cut(mat, true)
-	check(is_equal_approx(float(mat.get_shader_parameter("cut_under")), SightCone.Land.UNDER_LOW), "Land cut low sets UNDER_LOW")
+	check((mat.get_shader_parameter("cut_width") as Vector3).is_equal_approx(Vector3(SightCone.Land.RADIUS, SightCone.Land.WIDENS, SightCone.Land.PARALLEL_TIMES)), "Land cut sends its width")
+	check(is_equal_approx(float(mat.get_shader_parameter("cut_under")), SightCone.Land.DEPTH_LOW), "Land cut low sets DEPTH_LOW")
 	check((mat.get_shader_parameter("cut_away") as Vector2).is_equal_approx(Vector2(SightCone.Land.FROM_LOW, SightCone.Land.FULL_LOW)), "Land cut low sets FROM_LOW and FULL_LOW")
 	SightCone.Land.cut(mat, false)
-	check(is_equal_approx(float(mat.get_shader_parameter("cut_under")), SightCone.Land.UNDER_HIGH), "Land cut high sets UNDER_HIGH")
+	check(is_equal_approx(float(mat.get_shader_parameter("cut_under")), SightCone.Land.DEPTH_HIGH), "Land cut high sets DEPTH_HIGH")
 	check((mat.get_shader_parameter("cut_away") as Vector2).is_equal_approx(Vector2(SightCone.Land.FROM_HIGH, SightCone.Land.FULL_HIGH)), "Land cut high sets FROM_HIGH and FULL_HIGH")
 
 func model_aim() -> void:

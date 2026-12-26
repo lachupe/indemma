@@ -5949,7 +5949,7 @@
   },
   {
    "id": "sight.in_the_way",
-   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0; its width is land_vertex.gdshaderinc's CUT_RADIUS / CUT_WIDENS), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2)",
+   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); an opened house's own shell is cut on the same line in a shape of its own (house_blocking in house_cutaway.gdshaderinc: 1.32 wide, 1.08 tall, dithered from 0.90 to 1.20 of the radius)",
    "stage": "game runtime",
    "owner": "src/runtime/ground/sight_cone.gd",
    "record": "",
@@ -5966,9 +5966,28 @@
     "src/runtime/world/cave_shell_draw.gd",
     "src/runtime/world/shaders/sight_cone.gdshaderinc",
     "src/runtime/world/shaders/palette.gdshaderinc",
-    "src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+    "src/runtime/houses/shaders/house_cutaway.gdshaderinc",
+    "src/runtime/world/shaders/land_vertex.gdshaderinc",
+    "src/runtime/world/shaders/land_shell.gdshaderinc",
+    "bake/land_painter/land_vertex.gdshaderinc"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "src/runtime/world/shaders/sight_cone.gdshaderinc",
+     "of": "src/runtime/ground/sight_cone.gd",
+     "parity": "tests/test_sight_parity.py"
+    },
+    {
+     "file": "src/runtime/world/shaders/land_vertex.gdshaderinc:cut_width",
+     "of": "src/runtime/ground/sight_cone.gd",
+     "parity": "tests/test_sight_parity.py"
+    },
+    {
+     "file": "bake/land_painter/land_vertex.gdshaderinc:CUT_RADIUS",
+     "of": "src/runtime/ground/sight_cone.gd",
+     "parity": "tests/test_sight_parity.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "const (AT_EYE|BODY_MID|MIDDLE)\\s*:\\s*float",
@@ -6023,6 +6042,75 @@
       "float sight_amount(vec3 world) {"
      ],
      "removed_by": "FIX.808 (one sight_cone.gdshaderinc)"
+    },
+    {
+     "pattern": "\\b(sight_line|foliage_line)\\b",
+     "allow": [
+      "src/runtime/ground/sight_cone.gd",
+      "src/runtime/world/shaders/sight_cone.gdshaderinc",
+      "src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+     ],
+     "known": [],
+     "sample": [
+      "float t = dot(world - foliage_line.xyz, ray);",
+      "vec3 eye = sight_line.xyz;"
+     ],
+     "removed_by": "FIX.808 (read the cone's line and reach from SightCone and sight_cone.gdshaderinc; a new difference is a named class in SightCone)"
+    },
+    {
+     "pattern": "\\b(SIGHT_)?AT_EYE\\s*\\+",
+     "allow": [
+      "src/runtime/ground/sight_cone.gd",
+      "src/runtime/world/shaders/sight_cone.gdshaderinc",
+      "src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+     ],
+     "known": [],
+     "sample": [
+      "float reach = radius * (SIGHT_AT_EYE + along / len);",
+      "var reach: float = width * (AT_EYE + share)"
+     ],
+     "removed_by": "FIX.808 (read the cone's line and reach from SightCone and sight_cone.gdshaderinc; a new difference is a named class in SightCone)"
+    },
+    {
+     "pattern": "const (float )?[A-Z0-9_]*(AT_EYE|CAP_MARGIN|SCREEN_SHARE|PLANE_SLOP|THIRD_SHARE|RADIUS_MOST)\\b\\s*(:\\s*float\\s*)?:?=",
+     "allow": [
+      "src/runtime/ground/sight_cone.gd",
+      "src/runtime/world/shaders/sight_cone.gdshaderinc"
+     ],
+     "known": [],
+     "sample": [
+      "const WALL_SCREEN_SHARE: float = 0.055",
+      "const float EYE_AT_EYE = 0.15;",
+      "const CAP_MARGIN := 1.5"
+     ],
+     "removed_by": "FIX.808 (read the cone's line and reach from SightCone and sight_cone.gdshaderinc; a new difference is a named class in SightCone)"
+    },
+    {
+     "pattern": "const (float )?((SIGHT|CONE|FOLIAGE|SEE_THROUGH|WALL_FADE|CAVE_CUT)_[A-Z0-9_]*(RADIUS|WIDTH|CORE|SPARE|KNEE|MARGIN|SHARE)|CUT_(RADIUS|WIDENS))\\b",
+     "allow": [
+      "src/runtime/world/shaders/sight_cone.gdshaderinc",
+      "bake/land_painter/land_vertex.gdshaderinc"
+     ],
+     "known": [],
+     "sample": [
+      "const CONE_RADIUS: float = 6.0",
+      "const float CUT_RADIUS = 4.0;",
+      "const float CAVE_CUT_SPARE = 0.35;"
+     ],
+     "removed_by": "FIX.808 (read the cone's line and reach from SightCone and sight_cone.gdshaderinc; a new difference is a named class in SightCone)"
+    },
+    {
+     "pattern": "(const float|uniform \\w+) (cut_width|cut_under|cut_away)\\b",
+     "allow": [
+      "src/runtime/world/shaders/land_vertex.gdshaderinc",
+      "bake/land_painter/land_vertex.gdshaderinc"
+     ],
+     "known": [],
+     "sample": [
+      "uniform vec3 cut_width = vec3(4.0);",
+      "uniform float cut_under = 1.6;"
+     ],
+     "removed_by": "FIX.808 (read the cone's line and reach from SightCone and sight_cone.gdshaderinc; a new difference is a named class in SightCone)"
     }
    ],
    "guards": [
@@ -6031,7 +6119,8 @@
     "tests/wall_fade_cone_smoke.gd",
     "tests/closer_sight_smoke.gd",
     "tests/tile_store_smoke.gd",
-    "tests/named_house_lid_smoke.gd"
+    "tests/named_house_lid_smoke.gd",
+    "tests/test_sight_parity.py"
    ],
    "drawn_check": "tests/wall_fade_cone_smoke.gd (drawn Chamber rooms and SideKitDraw tiles fade only the wall between camera and figure and keep side/behind walls solid); tests/closer_sight_smoke.gd (drawn SideDraw canopy meshes wear the closing-leaf opacity rule); tests/named_house_lid_smoke.gd (_a_house_round_the_figure_opens_only_towards_the_eye())",
    "ticket": "FIX.808",

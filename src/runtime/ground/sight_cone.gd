@@ -76,15 +76,19 @@ class Wall:
 		return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
 
 class Land:
-	const UNDER_LOW: float = 0.3
+	const RADIUS: float = 4.0
+	const WIDENS: float = 0.06
+	const PARALLEL_TIMES: float = 2.0
+	const DEPTH_LOW: float = 0.3
 	const FROM_LOW: float = 1.0
 	const FULL_LOW: float = 2.5
-	const UNDER_HIGH: float = 1.6
+	const DEPTH_HIGH: float = 1.6
 	const FROM_HIGH: float = 4.0
 	const FULL_HIGH: float = 10.0
 
 	static func cut(material: ShaderMaterial, low: bool) -> void:
-		material.set_shader_parameter("cut_under", UNDER_LOW if low else UNDER_HIGH)
+		material.set_shader_parameter("cut_width", Vector3(RADIUS, WIDENS, PARALLEL_TIMES))
+		material.set_shader_parameter("cut_under", DEPTH_LOW if low else DEPTH_HIGH)
 		material.set_shader_parameter("cut_away", Vector2(FROM_LOW, FULL_LOW) if low else Vector2(FROM_HIGH, FULL_HIGH))
 
 class Cave:
