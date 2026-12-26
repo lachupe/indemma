@@ -162,7 +162,10 @@ static func snapshot(body: Node3D, path: String) -> Pristine:
 				mesh.transparency, overrides])
 		var player := node as AnimationPlayer
 		if player != null:
-			pristine.players.append([player, player.speed_scale, player.active])
+			var libraries: Dictionary[StringName, AnimationLibrary] = {}
+			for key: StringName in player.get_animation_library_list():
+				libraries[key] = player.get_animation_library(key)
+			pristine.players.append([player, player.speed_scale, player.active, libraries])
 		var modifier := node as SkeletonModifier3D
 		if modifier != null:
 			pristine.modifiers.append([modifier, modifier.active, modifier.influence])
@@ -191,6 +194,13 @@ static func reset(body: Node3D, pristine: Pristine) -> void:
 		var player: AnimationPlayer = entry[0]
 		player.stop()
 		player.clear_queue()
+		var libraries: Dictionary = entry[3]
+		for key: StringName in libraries:
+			if player.has_animation_library(key):
+				if player.get_animation_library(key) == libraries[key]:
+					continue
+				player.remove_animation_library(key)
+			player.add_animation_library(key, libraries[key])
 		player.speed_scale = entry[1]
 		player.active = entry[2]
 	for entry: Array in pristine.modifiers:

@@ -93,7 +93,7 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 				"look", "bind", "push"]:
 			var clip: String = str(view.clips.get(pose, ""))
 			if not clip.is_empty() and not "laytoidle" in clip.to_lower():
-				view.animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+				RetargetedBody.set_clip_loop(view.animator, clip, true)
 		view.actions.play("idle")
 	add_life(view)
 	view.stylised = true
@@ -312,7 +312,7 @@ static func override_clips(view: EntityView, overrides: Dictionary) -> void:
 		else:
 			view.clips[name] = clip
 			if name != "die" and not name in ["sleep", "bashed", "down"]:
-				view.animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+				RetargetedBody.set_clip_loop(view.animator, clip, true)
 			if name == "die":
 				view.action_clips["die"] = clip
 	view.actions.resume()
