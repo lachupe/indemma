@@ -167,11 +167,23 @@ var top = load(
 func run(): Other._secret()
 """)
         self.assert_fault("base.gd:3: upward_edge", "base.gd:4: new private_reach: Other._secret")
-        result = subprocess.run([sys.executable, "tools/architecture_scan.py", str(self.repo), '{"dynamic":{}}'],
-                                cwd=self.repo, env=self.env, check=True, capture_output=True, text=True)
-        report = json.loads(result.stdout)
+        report = self.scan({"dynamic": {"bake_read": r'\bload\(\s*"res://src/app/(?:top|other)\.gd"\s*\)'}})
+        self.assertEqual(report["hits"]["bake_read"]["res://src/core/base.gd"], [2])
         self.assertEqual(report["references"]["res://src/core/base.gd"], [["res://src/app/top.gd", "top.gd", 3]])
         self.assertEqual(report["extra"], ["src/core/base.gd:4: new private_reach: Other._secret"])
+
+    def scan(self, settings):
+        encoded = json.dumps(settings, ensure_ascii=False).encode().hex()
+        command = f'"$1" "-B" "tools/architecture_scan.py" "." "{encoded}"'
+        result = subprocess.run(["sh", "-c", command, "scan", sys.executable],
+                                cwd=self.repo, env=self.env, check=True, capture_output=True, text=True)
+        return json.loads(result.stdout)
+
+    def test_typing_settings_survive_shell(self):
+        report = self.scan({"rules": {"res://src/é (old)/": 0}, "roots": ["res://src"],
+                            "warnings": ["unsafe_call_argument"],
+                            "ceilings": {"directory_rules_excluded": 1, "unsafe_warning_ignores": 0}})
+        self.assertEqual(report, {"excluded": 1, "ignores": 0, "problems": []})
 
     def test_file_without_layer(self):
         self.script("src/odd/thing.gd", "pass\n")

@@ -296,6 +296,6 @@ def architecture(root, settings):
 
 
 if __name__ == "__main__":
-    config = json.loads(sys.argv[2])
+    config = json.loads(bytes.fromhex(sys.argv[2]))
     scan = architecture if "dynamic" in config else typing_report
     print(json.dumps(scan(Path(sys.argv[1]), config)))

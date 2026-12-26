@@ -277,7 +277,8 @@ const TYPING_ROOTS: Array[String] = ["res://src", "res://bake", "res://tools", "
 func scan_sources(settings: Dictionary) -> Dictionary:
 	var output: Array = []
 	var tool: String = ProjectSettings.globalize_path("res://tools/architecture_scan.py")
-	var status: int = OS.execute("python3", ["-B", tool, ProjectSettings.globalize_path("res://"), JSON.stringify(settings)], output, true)
+	var encoded: String = JSON.stringify(settings).to_utf8_buffer().hex_encode()
+	var status: int = OS.execute("python3", ["-B", tool, ProjectSettings.globalize_path("res://"), encoded], output, true)
 	var report: Variant = JSON.parse_string(str(output[0])) if status == 0 and not output.is_empty() else null
 	if not report is Dictionary:
 		check(false, "architecture scanner failed: %s" % str(output))
