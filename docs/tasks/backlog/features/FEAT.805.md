@@ -1,31 +1,31 @@
 ---
-id: "MAPEDIT.1560"
-kind: "mapedit"
+id: "FEAT.805"
+kind: "feature"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1559"]
 owner: "unassigned"
-request_id: "9e6e25b17fd037c3183826e141d61bfa"
-requested_at: "2026-12-26T22:36:23Z"
+request_id: "eb7cf3850554f4cd12c7c5cc8760f0f1"
+requested_at: "2026-12-26T22:23:29Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1560 — We have to move L look to a different button closer to wasd, so F is the only one we can take instea
+# FEAT.805 — The stuff below exits, print it only if "room props info" is enabled in room info settings above, di
 
 ## Request and captured context
 
 ```json
 {
   "context": {
-    "current_room": "25",
+    "current_room": "18880",
     "overlay_path": "data/world_overlay.json",
     "selected_space": "",
     "selection": "viewed",
-    "viewed_room": "25"
+    "viewed_room": "18880"
   },
-  "created_at": "2026-12-26T22:36:23Z",
-  "description": "We have to move L look to a different button closer to wasd, so F is the only one we can take instead of L. So flee is on the spacebar.",
+  "created_at": "2026-12-26T22:23:29Z",
+  "description": "The stuff below exits, print it only if \"room props info\" is enabled in room info settings above, disable per default",
   "kind": "change",
   "map": {
     "name": "map",
@@ -33,28 +33,28 @@ verification: {"visual": "Check every requested change in the reported room and 
     "source": "map"
   },
   "picture": {
-    "bytes": 117878,
+    "bytes": 141838,
     "camera": {
       "fov_degrees": 40,
       "heading_degrees": 0,
       "looking_down_degrees": 45.8,
       "position": [
-        128,
+        141,
         14.82,
-        77.11
+        115.11
       ]
     },
     "format": "webp",
     "height": 1163,
     "width": 1920
   },
-  "request_id": "9e6e25b17fd037c3183826e141d61bfa",
+  "request_id": "eb7cf3850554f4cd12c7c5cc8760f0f1",
   "rooms": [
     {
       "authored": {
         "centre": [
-          34,
-          -38.5
+          35,
+          -40.5
         ],
         "frame": "space:the-dwarven-halls-of-the-blue-mountains",
         "size": [
@@ -66,19 +66,19 @@ verification: {"visual": "Check every requested change in the reported room and 
       "display": {
         "frame": "space:the-dwarven-halls-of-the-blue-mountains",
         "position": [
-          34,
-          -39,
+          35,
+          -41,
           -3
         ]
       },
-      "key": "mume:10701253",
-      "map_id": "25",
+      "key": "mume:1736322",
+      "map_id": "18880",
       "mmapper_cell": [
-        32,
-        -36,
+        33,
+        -37,
         0
       ],
-      "name": "Felak Mahal"
+      "name": "Deeds and Digging Office"
     }
   ],
   "schema_version": 1
