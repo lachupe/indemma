@@ -248,6 +248,18 @@
 			"shapes": [
 				{"file": "white-tower", "kind": "white_tower", "plinth": [{"at": [0.0, 0.0], "across": 7.9, "material": "white_stone", "colour": "e8e6e0"}], "across": 7.8, "high": 13.2, "door": {"wide": 1.45, "tall": 2.45, "leaf": true}}
 			]
+		},
+		"space:guardpost-along-the-wall": {
+			"rooms": ["18534", "18547", "18548"],
+			"old": false,
+			"from": [
+				"18525: on the outcrop from one such height lies the ring of isengard, a vast fortress. a small house of stone stands against the wall",
+				"18534: the guardpost consists of a square room ... the house is built of stone and lies directly to the large wall surrounding isengard",
+				"18548: set in stone, with large window frames in all direction, this watchtower has been built on top of the guardhouse"
+			],
+			"shapes": [
+				{"file": "isengard-guardtower", "kind": "isengard_guardtower", "plinth": [{"box": [-2.75, 2.75, -2.75, 2.75], "material": "dark_slate", "colour": "3e434c"}], "across": 4.5, "high": 11.6, "light": {"wide": 1.75, "tall": 1.5, "sill": 8.72}, "lights": [0.0]}
+			]
 		}
 	}
 }

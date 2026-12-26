@@ -16492,10 +16492,9 @@
 			"state": "rejected"
 		},
 		"space:guardpost-along-the-wall": {
-			"evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): one west of Before the Gates of Isengard 18516 is Bushy and Rocky Plains 18525, and north of it the front door of the Guardpost along the Wall 18534; there stands the installed intact Numenorean watch tower, about 5.4 across and 14 high, a stand-in until FEAT.72 has Isengard's own. Undo: drop this line (spec mapedit-20261221-models-ui) (the user, 2026-12-21 (mapedit batch 1221, wave 2, models and UI)) (tools/place_by_hand.py, mapedit-20261221-models-ui)",
+			"evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): one west of Before the Gates of Isengard 18516 is Bushy and Rocky Plains 18525, and north of it stands the Guardpost along the Wall 18534. FEAT.633 (2026-12-26): drawn by the house kit as isengard-guardtower.glb (square smooth dark stone Isengard guardhouse + watchtower, 5.52 x 11.6 m, plain masonry front, 4 large cardinal top window frames per 18548) in data/house_kit/forts.json. Undo: put back model res://assets/props/meshy-p1/Tower_Intact.glb and drop its place from forts.json",
 			"front": "mume:734416 north",
 			"into": "mume:12463269",
-			"model": "res://assets/props/meshy-p1/Tower_Intact.glb",
 			"origin": "hand",
 			"portals": {"mume:2836638 south": {"evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): the guardpost is one tower, drawn at 18525 north; its back door from Mountainside 18826 stays a plain way. Undo: drop this line (spec mapedit-20261221-models-ui)", "look": "none"}, "mume:734416 north": {"size": [0.35, 0.35]}}
 		},

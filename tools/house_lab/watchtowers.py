@@ -272,10 +272,118 @@ def build_white_tower() -> TowerMesh:
     return m
 
 
+def build_isengard_guardtower() -> TowerMesh:
+    """Isengard Guardtower (space:guardpost-along-the-wall, 18525/18534/18547/18548):
+    Square smooth dark stone guardhouse + watchtower (5.4 x 11.6 x 5.4 m), plain masonry
+    front (18525 north exit is hidden), 4 large cardinal window frames at top (18548),
+    severe angular Isengard piers and stepped corner crown."""
+    m = TowerMesh(seed=18534)
+    dark_stone = (0.36, 0.38, 0.42)
+    dark_smooth = (0.42, 0.44, 0.48)
+    trim_stone = (0.48, 0.50, 0.54)
+    deep_recess = (0.16, 0.17, 0.20)
+    iron_dark = (0.24, 0.25, 0.28)
+
+    # Lower square guardhouse base (18525: "a small house of stone stands against the wall";
+    # 18534/18547: square room, smooth bare stone walls; plain masonry front — no door!)
+    m.box("body", -2.70, 0.0, -2.70, 2.70, 0.85, 2.70, dark_stone, CORE)
+    m.box("body", -2.58, 0.85, -2.58, 2.58, 4.15, 2.58, dark_smooth, CORE)
+    # Sharp angular Isengard corner buttress piers on lower guardhouse
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x0, x1 = (2.15, 2.72) if sx > 0 else (-2.72, -2.15)
+            z0, z1 = (2.15, 2.72) if sz > 0 else (-2.72, -2.15)
+            m.box("trim", x0, 0.0, z0, x1, 4.35, z1, trim_stone, CORE)
+    # Crisp lower cornice band (y = 4.15..4.45)
+    m.box("trim", -2.76, 4.15, -2.76, 2.76, 4.45, 2.76, trim_stone, MIDDLE)
+
+    # Upper square watchtower shaft rising above the guardhouse (y = 4.45..8.15, 4.4 x 4.4 m)
+    m.box("body", -2.20, 4.45, -2.20, 2.20, 8.15, 2.20, dark_smooth, CORE)
+    # Vertical angular corner pilasters on the tower shaft
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x0, x1 = (1.82, 2.34) if sx > 0 else (-2.34, -1.82)
+            z0, z1 = (1.82, 2.34) if sz > 0 else (-2.34, -1.82)
+            m.box("trim", x0, 4.45, z0, x1, 10.95, z1, trim_stone, MIDDLE)
+    # Mid-shaft string course (y = 7.95..8.22)
+    m.box("trim", -2.40, 7.95, -2.40, 2.40, 8.22, 2.40, trim_stone, MIDDLE)
+
+    # Top watchtower lookout storey (y = 8.22..10.75) with 4 LARGE cardinal window frames (18548)
+    # Four solid corner piers + dark recessed core behind the 4 large window frames
+    m.box("body", -2.25, 8.22, -2.25, 2.25, 8.65, 2.25, dark_stone, CORE)   # sill wall
+    m.box("body", -2.25, 10.30, -2.25, 2.25, 10.75, 2.25, dark_stone, CORE)  # lintel wall
+    m.box("body", -1.90, 8.65, -1.90, 1.90, 10.30, 1.90, deep_recess, CORE)  # inner recessed core
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x0, x1 = (0.95, 2.25) if sx > 0 else (-2.25, -0.95)
+            z0, z1 = (0.95, 2.25) if sz > 0 else (-2.25, -0.95)
+            m.box("body", x0, 8.65, z0, x1, 10.30, z1, dark_smooth, CORE)
+
+    # Window frames, sills, lintels, mullions & iron transoms on all 4 cardinal sides (MIDDLE / FINE)
+    # South (-Z) and North (+Z) faces
+    for sz in (-1, 1):
+        zf0, zf1 = (-2.36, -2.12) if sz < 0 else (2.12, 2.36)
+        m.box("trim", -1.10, 8.55, zf0, 1.10, 8.72, zf1, trim_stone, MIDDLE)     # sill
+        m.box("trim", -1.10, 10.22, zf0, 1.10, 10.42, zf1, trim_stone, MIDDLE)   # lintel
+        m.box("trim", -1.08, 8.72, zf0, -0.90, 10.22, zf1, trim_stone, FINE)     # west jamb
+        m.box("trim", 0.90, 8.72, zf0, 1.08, 10.22, zf1, trim_stone, FINE)       # east jamb
+        m.box("accent", -0.07, 8.72, zf0, 0.07, 10.22, zf1, iron_dark, FINE)     # central mullion
+        m.box("accent", -0.90, 9.42, zf0, 0.90, 9.52, zf1, iron_dark, FINE)      # horizontal transom
+    # West (-X) and East (+X) faces
+    for sx in (-1, 1):
+        xf0, xf1 = (-2.36, -2.12) if sx < 0 else (2.12, 2.36)
+        m.box("trim", xf0, 8.55, -1.10, xf1, 8.72, 1.10, trim_stone, MIDDLE)
+        m.box("trim", xf0, 10.22, -1.10, xf1, 10.42, 1.10, trim_stone, MIDDLE)
+        m.box("trim", xf0, 8.72, -1.08, xf1, 10.22, -0.90, trim_stone, FINE)
+        m.box("trim", xf0, 8.72, 0.90, xf1, 10.22, 1.08, trim_stone, FINE)
+        m.box("accent", xf0, 8.72, -0.07, xf1, 10.22, 0.07, iron_dark, FINE)
+        m.box("accent", xf0, 9.42, -0.90, xf1, 9.52, 0.90, iron_dark, FINE)
+
+    # Severe Isengard horned / stepped dark-stone parapet crown (y = 10.75..11.60)
+    m.box("trim", -2.42, 10.75, -2.42, 2.42, 11.02, 2.42, trim_stone, CORE)
+    # 4 sharp corner pinnacles rising to 11.60 m (unmistakable Isengard silhouette)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x0, x1 = (1.55, 2.42) if sx > 0 else (-2.42, -1.55)
+            z0, z1 = (1.55, 2.42) if sz > 0 else (-2.42, -1.55)
+            m.box("body", x0, 11.02, z0, x1, 11.40, z1, dark_stone, MIDDLE)
+            ix0, ix1 = (1.78, 2.38) if sx > 0 else (-2.38, -1.78)
+            iz0, iz1 = (1.78, 2.38) if sz > 0 else (-2.38, -1.78)
+            m.box("trim", ix0, 11.40, iz0, ix1, 11.60, iz1, trim_stone, FINE)
+    # Central battlements on each of the 4 sides
+    for s in (-1, 1):
+        z0, z1 = (-2.42, -1.96) if s < 0 else (1.96, 2.42)
+        m.box("body", -0.58, 11.02, z0, 0.58, 11.34, z1, dark_stone, MIDDLE)
+        x0, x1 = (-2.42, -1.96) if s < 0 else (1.96, 2.42)
+        m.box("body", x0, 11.02, -0.58, x1, 11.34, 0.58, dark_stone, MIDDLE)
+
+    # Clean horizontal ashlar relief courses & iron tie-bands (FINE LOD)
+    for y_band in (2.25, 6.10):
+        m.box("accent", -2.62 if y_band < 4 else -2.26, y_band, -2.62 if y_band < 4 else -2.26,
+              2.62 if y_band < 4 else 2.26, y_band + 0.12, 2.62 if y_band < 4 else 2.26, iron_dark, FINE)
+    # Narrow defensive slits on mid-shaft sides (FINE)
+    for sy in (5.35, 6.75):
+        for s in (-1, 1):
+            zf0, zf1 = (-2.26, -2.16) if s < 0 else (2.16, 2.26)
+            m.box("accent", -0.10, sy, zf0, 0.10, sy + 0.72, zf1, deep_recess, FINE)
+            xf0, xf1 = (-2.26, -2.16) if s < 0 else (2.16, 2.26)
+            m.box("accent", xf0, sy, -0.10, xf1, sy + 0.72, 0.10, deep_recess, FINE)
+    # Crisp dark-stone quoin courses along the lower corners (FINE)
+    for qy in (1.1, 1.9, 2.7, 3.5):
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                x0, x1 = (2.25, 2.75) if sx > 0 else (-2.75, -2.25)
+                z0, z1 = (2.25, 2.75) if sz > 0 else (-2.75, -2.25)
+                m.box("trim", x0, qy, z0, x1, qy + 0.34, z1, trim_stone, FINE)
+
+    return m
+
+
 def main() -> int:
-    wt = FORT_DIR / "white-tower.glb"
-    build_white_tower().write_glb(wt)
-    print(f"wrote {wt}")
+    for name, fn in (("white-tower.glb", build_white_tower), ("isengard-guardtower.glb", build_isengard_guardtower)):
+        out = FORT_DIR / name
+        fn().write_glb(out)
+        print(f"wrote {out}")
     return 0
 
 
