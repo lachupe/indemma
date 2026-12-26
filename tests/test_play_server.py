@@ -403,6 +403,25 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(one.stop)
         return one
 
+    async def test_disappearing_process_group_finishes_one_stop(self):
+        for count in (1, 2):
+            one = await self.run_server(f"gone{count}", "stand-in", small_world())
+            one.process = mock.Mock(pid=1234, returncode=None)
+            one.process.wait = mock.AsyncMock(side_effect=[TimeoutError()] * count + [0])
+            with mock.patch.object(os, "killpg", side_effect=ProcessLookupError) as send:
+                await asyncio.gather(one.stop(), one.stop())
+            self.assertEqual(send.call_count, count)
+            self.assertTrue(one.stopped.is_set())
+            self.assertFalse(os.path.exists(server.socket_path(one.name)))
+
+    async def test_failed_cleanup_still_wakes_serve(self):
+        one = await self.run_server("cleanup", "stand-in", small_world())
+        with mock.patch.object(one.upstream, "close", side_effect=OSError("close failed")):
+            with self.assertRaisesRegex(OSError, "close failed"):
+                await one.stop()
+        self.assertTrue(one.stopped.is_set())
+        self.assertFalse(os.path.exists(server.socket_path(one.name)))
+
     async def test_the_stand_in_plays_a_whole_session(self):
         one = await self.run_server("a", "stand-in", small_world())
         client = await (await Client(one.game_port).open()).log_in()
