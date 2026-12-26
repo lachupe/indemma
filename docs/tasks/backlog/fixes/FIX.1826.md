@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Once the hidden way is found, nothing stands in the drawn opening or on the walk through it; the barrier beside it stays.
+- Before it is found nothing changes: no gap, no thinner barrier (ADR 0504).
+
+Capture rooms: 5706 5705 110050 110597 6773 8498 8544 8565
 
 ## Validation
 
@@ -45,3 +47,8 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-26 (FIX.1770)
+
+FIX.1770's rule (bake/side_pieces/mouth_opening.py) leaves hidden mouths out on purpose. Rock then still stands in the opening after the way is found: 5706 W (seen from 5705 E, 6 of 24 pieces), 6326 N at 110050 S (3 of 38), 110553 E at 110597 W (1 of 8), 6777 W at 6773 S, 8565 S at 8498 W and at 8544 W / 8565 E. Counted over the 33 sides the first cure touched, not over all sides: count the whole map first (also 116879 S and 116934 E).
+Findings: storage/topics/bugfixing-1224b/1770-findings.md.
