@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Orcish caves house kit"
 verification: {"judgement": "an independent review reads each dressed room against its words and matched pictures show throne, forge, barracks and pit"}
 topic_plan: "self"
 fast_check: "tests/test_overlay_check.py"
 deep_check: "independent review and pictures after the bake"
+implementers: ["Orcish caves house kit", "a80945aa-f17b-526d-8a11-8388f20be118"]
+stage: "in-progress"
+branch: "feat/orc-moria-799-1226"
+worktree: "mume3d-orc-moria"
+assignment: {"session": "a80945aa-f17b-526d-8a11-8388f20be118", "name": "Orcish caves house kit", "machine": "archalpha", "worktree": "mume3d-orc-moria", "branch": "feat/orc-moria-799-1226", "started": "2026-12-26T12:49:43Z"}
 ---
 
 # FEAT.799 — Moria's orc quarters are dressed as their words say: Durghash stronghold, prison, Burzruth, Uruk-Moragog, Black Chasm
