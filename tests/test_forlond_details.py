@@ -365,6 +365,9 @@ class ForlondDetailsTest(unittest.TestCase):
             self.assertLess(abs(float(hi[0])), 7.0, name)
             self.assertLess(abs(float(lo[2])), 7.0, name)
             self.assertLess(abs(float(hi[2])), 7.0, name)
+        case_verts = np.vstack([s["vertices"] for s in part_mesh.read(ASSETS / "glass-map-case.glb")])
+        obscuring = case_verts[(case_verts[:, 1] > 0.89) & (np.abs(case_verts[:, 0]) < 0.88) & (np.abs(case_verts[:, 2]) < 0.44)]
+        self.assertEqual(len(obscuring), 0, "glass-map-case top aperture obscured")
 
         boxes_inn = all_boxes["mume:6921107"]
         self.assertEqual(len(boxes_inn), 2)
