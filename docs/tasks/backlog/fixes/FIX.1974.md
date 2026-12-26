@@ -12,36 +12,25 @@ verification: {}
 # FIX.1974 — Match East Temple room artwork to verified rooms and preserve discovery
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 26 December 2026, House Kit: “Also align with everyone to do looksmaxing image creation for more clues and ideas how ti improve the area. And the store the images and show them in or near the zone info button.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The FEAT.633 independent review found a pre-existing mismatch in the East Temple entries in `data/places/room_art.json`. Check the pictures, captions and both room indexes against the map and original study before reusing them. Keep the new Place card work separate.
+
+ADRs 0374, 0381, 0504. PlaceArt.for_room selects room art. Keep the existing model.preload_list owner in model_preload.gd.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Room 5616 is a passage and 5617 is a study. Neither displays a different location. Check the link to 5704 and all other temple assignments against the words and connectivity.
+- Only a supported picture appears for each known room. Where none fits, the normal region fallback still works. A picture or caption never discloses an unknown way.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Check both room keys, preview and lightbox through wave5_ux_smoke and compare the selected images with their source descriptions. Exercise discovery on a known and an unknown way.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+See `storage/topics/feat-633/review-place-card-1226.md`, finding 1, and `data/map/rooms/005.txt`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+26 December 2026. Confirmed mismatches on main 7f21d64c93. Reconcile catalogue entries against the original study. No correction or gameplay verification yet.
