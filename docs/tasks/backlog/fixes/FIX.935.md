@@ -10,11 +10,11 @@ landed: "41cb230cd3 2026-12-19"
 requests: []
 dropped_requests: ["FIX.922"]
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
 worktree: "mume3d-bf-1776"
-stage_note: "package nr1614"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-nobake-1226b@190a8eb4f87bbface7eb3b9baa008b3cdab56b95", "started": "2026-12-26T13:06:20Z"}
+stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:30:25Z"}
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
