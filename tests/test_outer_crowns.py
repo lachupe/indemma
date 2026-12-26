@@ -201,7 +201,7 @@ class OuterCrownsTest(unittest.TestCase):
         for space in outer.HOMES:
             held = spaces[space]
             look = held["look"]
-            made = homes.laid(homes.Look(**{key: tuple(value) if isinstance(value, list) else value for key, value in look.items() if key != "seed"}), look["seed"], held["door_side"])
+            made = homes.laid(homes.Look.from_saved(look), look["seed"], held["door_side"])
             self.assertEqual(json.loads(json.dumps(made["placements"])), held["placements"])
 
     def test_the_stored_homes_fit_the_way_they_stand_at(self):
@@ -227,7 +227,7 @@ class OuterCrownsTest(unittest.TestCase):
         for space, held in spaces.items():
             self.assertIn(space, all_rows)
             look = held["look"]
-            made = homes.laid(homes.Look(**{key: tuple(value) if isinstance(value, list) else value for key, value in look.items() if key != "seed"}), look["seed"], held["door_side"])
+            made = homes.laid(homes.Look.from_saved(look), look["seed"], held["door_side"])
             if held["leaf_kind"] == "none":
                 self.assertNotIn("way", held)
                 self.assertFalse(any(p["part"] == "door_leaf" for p in held["placements"]))
@@ -261,7 +261,7 @@ class OuterCrownsTest(unittest.TestCase):
             fit = record["front_fit"]
             door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
             site = home_site.Site(space, door, face["dir"], record["land"])
-            look = homes.Look(**{k: tuple(v) if isinstance(v, list) else v for k, v in held["look"].items() if k != "seed"})
+            look = homes.Look.from_saved(held["look"])
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
             self.assertEqual(home_site.problem(site, look, near), "", space)
 
