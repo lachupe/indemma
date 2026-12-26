@@ -29,6 +29,23 @@ func stand_shell() -> Node:
 	shell.attach([bare, bare], str(PLACE) + "|0|0,0")
 	return shell.get_node_or_null("Shell_0")
 
+func shell_takes_paint() -> bool:
+	var rock := ArrayMesh.new()
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.UP, Vector3.RIGHT])
+	rock.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var one: Array = [rock, PackedInt32Array([0])]
+	var shell := CaveShellDraw.new()
+	root.add_child(shell)
+	shell.follow(TileStore.new(), str(PLACE), [0], Vector3i.ZERO, Vector3.ZERO, null)
+	shell.attach([one, one], str(PLACE) + "|0|0,0")
+	var parts: Array[Node] = shell.find_children("*", "MeshInstance3D", true, false)
+	var painted: bool = parts.size() == 2 and parts.all(func(part: Node) -> bool:
+		return (part as MeshInstance3D).layers & RenderLayers.PAINTED_ROCK_LAYER != 0 and (part as MeshInstance3D).layers & 1 != 0)
+	shell.queue_free()
+	return painted
+
 func gone(node: Variant) -> bool:
 	return not is_instance_valid(node) or (node as Node).is_queued_for_deletion()
 
@@ -44,6 +61,7 @@ func evict(storey: int) -> void:
 	await step()
 
 func run() -> void:
+	check(shell_takes_paint(), "the cave rock is on the layer a painting colours, beside its own")
 	window = MapWindow.new()
 	draw = SideDraw.new()
 	draw.pieces = SidePieces.new()

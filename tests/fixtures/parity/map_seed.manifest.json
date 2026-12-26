@@ -1,0 +1,12 @@
+{
+ "code": {},
+ "inputs": {
+  "arg:map": "a95b86fa685ac76e3d2a1e59e3fba6bad176ec9aa2eeb095af3b6cc321cec24e"
+ },
+ "outputs": {
+  "map.var": {
+   "bytes": 1050,
+   "sha256": "d1210c812e26ce984277f04259ca257b23a5625982d9423988840a5d8e737483"
+  }
+ }
+}

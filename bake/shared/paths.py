@@ -66,7 +66,7 @@ def beside_checkout():
     return os.path.dirname(os.path.dirname(common)) if common else os.path.dirname(ROOT)
 
 
-MACHINE_KEYS = ('GODOT_SLOTS', 'GATE_JOBS', 'STAGGER', 'NICE', 'SCRATCH', 'BAKE_WORKERS', 'BAKE_JOBS')
+MACHINE_KEYS = ('GODOT_SLOTS', 'GATE_JOBS', 'STAGGER', 'NICE', 'SCRATCH', 'BAKE_WORKERS', 'BAKE_JOBS', 'BAKE_STEPS')
 
 
 def common_dir():
@@ -86,7 +86,7 @@ def machine_settings():
     as tools/machine.sh --export prints them: the one parser and the one set of defaults are in tools/lib/machine.sh
     (AGT.7), shell tools source it, this reads its output. Asked once per environment seen; {} where bash cannot run it."""
     names = ('MUME_MACHINE_CONF', 'TMPDIR', 'GODOT_SLOTS', 'GATE_JOBS', 'STAGGER', 'PYTHON_JOBS', 'NICE', 'SCRATCH',
-             'BAKE_WORKERS', 'BAKE_JOBS', 'DEV_MODE', 'GODOT_BIN',
+             'BAKE_WORKERS', 'BAKE_JOBS', 'BAKE_STEPS', 'DEV_MODE', 'GODOT_BIN',
              'SCREEN', 'CAPTURES', 'FAR_TILES', 'ROLE', 'TEST_HOST')
     key = tuple(os.environ.get(name) for name in names)
     if key not in _machine_cache:
@@ -299,7 +299,7 @@ def read_json(path, missing_ok=False, default=None):
 def write_json(path, data, sort_keys=False):
     """Writes `data` as JSON (indent 1, non-ASCII kept, a trailing newline) through a temporary file and an atomic
     replace, so a stopped run never leaves half a file."""
-    temporary = path + '.tmp'
+    temporary = '%s.%d.tmp' % (path, os.getpid())
     with open(temporary, 'w', encoding='utf-8') as handle:
         json.dump(data, handle, ensure_ascii=False, indent=1, sort_keys=sort_keys)
         handle.write('\n')

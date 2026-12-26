@@ -125,19 +125,29 @@ func doors_of(id: String) -> Dictionary:
 			result[direction] = stair_point(id, direction)
 	return result
 
-func knob_mouth(id: String, side: int) -> Vector3:
+func drawn_opening(id: String, side: int) -> Vector3:
+	if WayRecords.side_concealed(ports.map.catalogue(), id, Grid.SIDES[side]):
+		return Vector3.INF
 	for space: LocalSpaceRoot in ports.map.window().local_spaces.space_roots.values():
-		var mouth: Dictionary = space.get_meta(ModelFooting.KNOB_MOUTH, {})
+		var mouth: Dictionary = space.get_meta(ModelFooting.DRAWN_OPENING, {})
 		if not mouth.is_empty() and mouth["room"] == id and mouth["side"] == side:
 			var at: Vector3 = mouth["at"]
 			return at
 	return Vector3.INF
 
+func crossing_door(id: String, side: int) -> Vector3:
+	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side)
+	var stood: Vector3 = drawn_opening(id, side)
+	if stood == Vector3.INF:
+		return door
+	var normal: Vector3 = RectIndex.side_normal(side)
+	return stood + normal * (door - stood).dot(normal)
+
 func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
-	var stood: Vector3 = knob_mouth(id, side)
+	var stood: Vector3 = drawn_opening(id, side)
 	if stood != Vector3.INF:
 		return stood
-	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
+	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
 		else RectIndex.side_normal(side) * Grid.SIZE * 0.5
 	var middle: Vector3 = WayObject.middle_of(view, side) if view != null else Vector3.INF
 	if middle != Vector3.INF:
@@ -496,8 +506,8 @@ func doorways(from: String, to: String, way: String, start: Vector3, goal: Vecto
 	if layout.space_of(from) == layout.space_of(to):
 		return doors
 	var arrive: int = (side + 2) % 4
-	var leave: Vector3 = ports.map.window().in_room(from, RectIndex.door_local(layout, from, side))
-	var enter: Vector3 = ports.map.window().in_room(to, RectIndex.door_local(layout, to, arrive))
+	var leave: Vector3 = ports.map.window().in_room(from, crossing_door(from, side))
+	var enter: Vector3 = ports.map.window().in_room(to, crossing_door(to, arrive))
 	if RectIndex.flat(enter - leave, false).length() < DOORS_IN_LINE:
 		return doors
 	var out: Vector3 = RectIndex.flat(ports.map.window().placement(from).basis * RectIndex.side_normal(side))
@@ -705,7 +715,7 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
 		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "player")
 	var from_side: int = Grid.SIDES.find(came_from)
-	var mouth: Vector3 = knob_mouth(id, from_side) if from_side >= 0 else Vector3.INF
+	var mouth: Vector3 = drawn_opening(id, from_side) if from_side >= 0 else Vector3.INF
 	if mouth != Vector3.INF:
 		return ports.map.window().in_room(id, mouth - RectIndex.side_normal(from_side) * PLAYER_INSET * 0.6)
 	if from_side >= 0 and ports.map.catalogue() != null:

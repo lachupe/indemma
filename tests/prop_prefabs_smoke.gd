@@ -9,6 +9,7 @@ func run() -> void:
 	check_named_models()
 	check_glows()
 	check_tints()
+	check_models_arriving()
 	PropPrefabs.choose(false)
 	end_test(0)
 
@@ -216,6 +217,23 @@ func check_tints() -> void:
 	var kept := instance_from_id(worn[0]) as StandardMaterial3D
 	check(kept != null and kept.albedo_color.is_equal_approx(ObjectVariety.ORE_TONES["copper"]), "which outlives them and has the tint")
 	check(errors.count == 0, "a tinted prop never drawn goes without an error: %d" % errors.count)
+
+func check_models_arriving() -> void:
+	PropPrefabs.choose(true)
+	var waiting := BoxMesh.new()
+	waiting.set_meta(KitLoad.STAND_IN, "res://assets/props/waiting.glb")
+	var real := SphereMesh.new()
+	for kind: String in ["cobweb", "cocoon"]:
+		var early := RoomObjectView.new()
+		early.model = waiting
+		PropPrefabs.build(early, kind, "arriving")
+		for turn: int in 2:
+			var late := RoomObjectView.new()
+			late.model = real
+			PropPrefabs.build(late, kind, "arriving")
+			check(triangles(late) > triangles(early), "a %s built before its model arrived leaves the one built after it drawn (%d triangles)" % [kind, triangles(late)])
+			late.free()
+		early.free()
 
 func check_glows() -> void:
 	var fires: Array[FireView] = [FireView.new(), FireView.new()]

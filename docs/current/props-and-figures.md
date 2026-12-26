@@ -222,6 +222,11 @@ ways. `FigureFloor.in_middle()` stays today's area, on that floor, and
 first; the rest of a measured floor is taken at full size and spacing only when they do not all fit there, before anyone
 stands closer or smaller. A fight may use the whole measured floor from the start.
 
+The heap comes to be known after the people: MUME's position of a room comes first, its `MMapper.Room.Contents` later.
+The first listing since the room was entered lays the heap under the crowd as if it had lain there all along, so whoever
+stood on its place stands clear of it at once; a thing that comes to lie there later (`MMapper.Char.Item`, a later look)
+makes them walk aside (`RoomOccupants.take_listing()`, fact `crowd.listing`). The player's figure is never moved.
+
 Everyone fits on the floor (FEAT.757, fact `crowd.spacing`): `RoomOccupantsCrowd.lay_out()` lays the whole room, those
 fighting, the group and the riders with the rest, at a level, and takes the first level at which everyone has a legal
 place of their own. Level 0 is full size and spacing, so a room with few people is never touched. The first `TIGHT_LEVEL`
