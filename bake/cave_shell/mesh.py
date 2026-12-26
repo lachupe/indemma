@@ -123,7 +123,7 @@ def heights(f, px, py, way=None):
     fl, ce = blended(f, px, py, way)
     fl, ce = graded(f, px, py, fl, ce)
     fl, ce = ramped(f, px, py, fl, ce)
-    return fl, crowned(f, px, py, fl, rounded(f, px, py, fl, vaulted(f, px, py, ce), way), way)
+    return fl, rounded(f, px, py, fl, crowned(f, px, py, fl, vaulted(f, px, py, ce), way), way)
 
 
 def vaulted(f, px, py, ce):
