@@ -14,10 +14,9 @@ deep_check: "rented picture of 93651 from user camera"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "3c50e5ac8308", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "Needs its bake (5, 7, 7s and followers), then pictures of 93651.", "source": "storage/topics/bugfixing-1224b/review-independent-1697.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1697"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@9d3116e874"
+branch: "fix/bugfixing-joint-1225i@8fb36aef92"
 worktree: "mume3d-bf-1697"
-stage_note: "In the joint branch; with Bake maintenance for landing and bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1697", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:09Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1697", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:06:42Z"}
 ---
 
 # FIX.1697 — Sentry house 93651: the south wall's west bay has a short foot and water shows under it
