@@ -408,5 +408,28 @@ class EachRoomKeepsItsRoof(unittest.TestCase):
         self.assertEqual((got["1"][0], got["3"][0]), ("elven", "elven_house"))
 
 
+class UndergroundWaterIsAHollow(unittest.TestCase):
+    def world(self, words, sky="underground", hand=None, terrain="WATER"):
+        w = World({"1": {}}, terrains={"1": terrain}, skies={"1": sky}, words={"1": words}, hand=hand)
+        w.catalogue.name = lambda rid: "A Dark Pool"
+        return w
+
+    def test_water_under_the_ground_that_no_words_call_built_is_natural_rock(self):
+        for terrain in look.WATER_TERRAINS:
+            w = self.world("Black water fills the darkness.", terrain=terrain)
+            self.assertTrue(look.hollow_room(w, "1"), terrain)
+            self.assertEqual(wear.family_of(w, "1", w.resolve("1")), "natural", terrain)
+
+    def test_water_its_words_call_built_is_not_a_hollow(self):
+        for words in ("An old cistern of the city.", "The water laps at a flight of stairs.", "The hull of a sunken ship lies here."):
+            self.assertFalse(look.hollow_room(self.world(words), "1"), words)
+
+    def test_water_a_hand_calls_worked_is_not_a_hollow(self):
+        self.assertFalse(look.hollow_room(self.world("Black water.", hand={"1": {"masonry": "worked"}}), "1"))
+
+    def test_water_under_the_sky_is_not_a_hollow(self):
+        self.assertFalse(look.hollow_room(self.world("Black water.", sky="open"), "1"))
+
+
 if __name__ == "__main__":
     unittest.main()

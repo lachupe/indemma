@@ -2,14 +2,30 @@ class_name CaveRule
 extends RefCounted
 
 
+const WATER_TERRAINS: Array[String] = ["WATER", "UNDERWATER", "SHALLOW", "RAPIDS"]
+
 static func applies_to(terrain: String) -> bool:
 	return terrain in ["TUNNEL", "CAVERN"]
 
 static func hollow(terrain: String, sky: String, up_a_tree: bool) -> bool:
 	return applies_to(terrain) and (up_a_tree or sky != SkyRule.ROOFED)
 
+static func said_built_water(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var entry: Variant = overlay.data["rooms"].get(id)
+	if entry is Dictionary and str((entry as Dictionary).get("masonry", "")) == "worked":
+		return true
+	var said: String = catalogue.room_table.name_of(id) + ". " + catalogue.field(id, "description", "").replace("\n", " ")
+	return WordLists.rx("cave_rule.BUILT_WATER").search(said) != null
+
+static func water_hollow(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
+	if catalogue.field(id, "terrain", "") not in WATER_TERRAINS:
+		return false
+	return SkyRule.on(catalogue, overlay, layout).look_sky(id) == SkyRule.UNDERGROUND and not said_built_water(catalogue, overlay, id)
+
 static func hollow_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
 	var terrain: String = catalogue.field(id, "terrain", "")
+	if terrain in WATER_TERRAINS:
+		return water_hollow(catalogue, overlay, id, layout)
 	if not applies_to(terrain) or not cellar_house(catalogue, overlay, id).is_empty():
 		return false
 	return hollow(terrain, SkyRule.on(catalogue, overlay, layout).look_sky(id), RoomFacts.up_a_tree(catalogue, overlay, id))
