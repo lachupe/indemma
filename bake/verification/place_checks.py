@@ -180,13 +180,114 @@ def slope_faults(lines, rooms, plates, fine):
     return out
 
 
-def standing_house_faults(houses, plates, pads, ways, ends, rows):
+def multi_room_house_faults(house_records, frames, ways):
+    from bake.room_rules import model_doors
+    out, seen_rooms = [], set()
+    ways_by_room = {}
+    for key, way in sorted((ways or {}).items()):
+        for r in set(key.replace("|", ":").split(":")):
+            ways_by_room.setdefault(r, []).append((key, way))
+    for house in house_records or ():
+        members = [str(r) for r in (house.get("rooms") or ())]
+        file = str(house.get("model") or "")
+        info = model_doors.standing_house(file)
+        if len(members) <= 1 or not info:
+            continue
+        anchor = members[0]
+        if len(set(members)) != len(members):
+            out.append((anchor, "duplicate room in multi-room house %s" % file))
+            continue
+        dups = [r for r in members if r in seen_rooms]
+        if dups:
+            out.append((dups[0], "room appears in more than one multi-room house"))
+            continue
+        seen_rooms.update(members)
+        if not frames:
+            out.append((anchor, "no frame table for multi-room house %s" % file))
+            continue
+        rows = next((frame["rooms"] for frame in frames.values() if all(r in frame.get("rooms", {}) for r in members)), None)
+        if rows is None:
+            out.append((anchor, "multi-room house rooms %s lie in no single frame" % ", ".join(members)))
+            continue
+        storeys = {rows[r][4] for r in members}
+        if len(storeys) != 1:
+            out.append((anchor, "multi-room house spans multiple storeys %s" % sorted(storeys)))
+            continue
+        rects = [(rows[r][0] * CELL_UNITS, rows[r][1] * CELL_UNITS,
+                  (rows[r][0] + rows[r][2]) * CELL_UNITS, (rows[r][1] + rows[r][3]) * CELL_UNITS) for r in members]
+        overlapped = False
+        for i in range(len(rects)):
+            for j in range(i + 1, len(rects)):
+                ox = min(rects[i][2], rects[j][2]) - max(rects[i][0], rects[j][0])
+                oy = min(rects[i][3], rects[j][3]) - max(rects[i][1], rects[j][1])
+                if ox > 1e-4 and oy > 1e-4:
+                    overlapped = True
+                    out.append((anchor, "multi-room house rooms %s and %s overlap" % (members[i], members[j])))
+                    break
+            if overlapped:
+                break
+        if overlapped:
+            continue
+        uw = max(r[2] for r in rects) - min(r[0] for r in rects)
+        ud = max(r[3] for r in rects) - min(r[1] for r in rects)
+        sum_area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
+        if abs(sum_area - uw * ud) > 1e-2:
+            out.append((anchor, "multi-room house union %.2f by %.2f has gaps (sum area %.2f)" % (uw, ud, sum_area)))
+            continue
+        front = house.get("front") or {}
+        front_room, front_dir, front_to = str(front.get("room", "")), str(front.get("dir", "")), str(front.get("to", ""))
+        if front_room not in members or front_dir not in model_doors.SIDES or front_to in members:
+            out.append((anchor, "multi-room house has invalid outside front %s" % front))
+            continue
+        size = info["size"]
+        facing_ns = front_dir in ("north", "south")
+        across, deep = (uw, ud) if facing_ns else (ud, uw)
+        if abs(across - size[0]) > SIZE_OFF or abs(deep - size[2]) > SIZE_OFF:
+            out.append((anchor, "multi-room union %.2f by %.2f does not match model %.2f by %.2f at full scale" % (across, deep, size[0], size[2])))
+            continue
+        member_set = set(members)
+        doorways = set(model_doors.doorways(file))
+        outward_fronts = []
+        seen_ways = set()
+        for r in members:
+            for key, way in ways_by_room.get(r, ()):
+                if key in seen_ways:
+                    continue
+                seen_ways.add(key)
+                faces = list((way.get("faces") or {}).values())
+                rooms_in_way = {str(f.get("room", "")) for f in faces if f}
+                if rooms_in_way <= member_set:
+                    for f in faces:
+                        model = (f or {}).get("model") or {}
+                        if model.get("file") == file and model.get("face") != "inside":
+                            out.append((r, "%s: internal way classified as %s instead of inside" % (key, model.get("face"))))
+                else:
+                    for f in faces:
+                        if not f or str(f.get("room", "")) not in member_set:
+                            continue
+                        side = str(f.get("dir", ""))
+                        if side not in model_doors.SIDES:
+                            continue
+                        if str(f.get("far", "")) not in member_set:
+                            outward_fronts.append((str(f["room"]), side))
+                            if model_doors.model_face(front_dir, side) not in doorways:
+                                out.append((str(f["room"]), "%s: outward way on %s not offered by %s" % (key, side, file)))
+        if outward_fronts and (front_room, front_dir) not in outward_fronts:
+            out.append((anchor, "front %s:%s not present among outward ways %s" % (front_room, front_dir, outward_fronts)))
+        if len(set(outward_fronts)) > len(doorways):
+            out.append((anchor, "multi-room house has %d outward fronts for %d doorways" % (len(set(outward_fronts)), len(doorways))))
+    return out
+
+
+def standing_house_faults(houses, plates, pads, ways, ends, rows, house_records=(), frames=None):
     """[(room, why)] of the houses with a doorway of their own (`houses` {room id: model file}): a way through it has another opening than its
     door, or, of a scene that stands at its own size (a kit house is fitted to its room), the room's rectangle is not the model's plan or the
     plan fills more than PLOT_SHARE of its cell; the land is levelled under it across a place's river (`pads`: surface.json `house_pads.list`), or a way down opens over that river (`rows`)."""
     from bake.room_rules import model_doors
     from bake.room_rules.side_records import kit_house
-    out = []
+    out = multi_room_house_faults(house_records, frames, ways)
+    grouped_rooms = {str(r) for h in (house_records or ()) if len(h.get("rooms") or ()) > 1 and model_doors.standing_house(h.get("model"))
+                     for r in h["rooms"]}
     rivers = [r for r in rows if r.get("waterway") and r.get("drawn")]
     pads_by_room = {}
     for pad in pads:
@@ -200,7 +301,7 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
     for rid, file in sorted(houses.items()):
         size, plate = model_doors.standing_house(file)["size"], plates.get(rid) or {}
         plan = plate.get("part") or [0.0, 0.0]
-        own_size = not file.startswith(kit_house.FOLDER)
+        own_size = not file.startswith(kit_house.FOLDER) and rid not in grouped_rooms
         if own_size and max(abs(a - b) for a, b in zip(sorted(plan), sorted((size[0], size[2])), strict=True)) > SIZE_OFF:
             out.append((rid, "plan %s, model %s by %s" % (plan, size[0], size[2])))
         if own_size and plan[0] * plan[1] > PLOT_SHARE * CELL_UNITS * CELL_UNITS:
@@ -379,7 +480,7 @@ def verify_standing_houses(folder, expect):
     houses = {k: r["house_model"] for k, r in rooms.items() if model_doors.standing_house(r.get("house_model"))}
     ways = folder.ways() if hasattr(folder, "ways") else way_records.read(way_records.path_in(folder))
     table = _read(folder, "edges.json.gz")
-    faults = plot_faults(table["plots"], table["frames"], list(ways["sides"]["rows"].values()), table["houses"]) + standing_house_faults(houses, surface["plates"], (surface.get("house_pads") or {}).get("list") or (), ways["sides"]["rows"], ways["ends"], rows)
+    faults = plot_faults(table["plots"], table["frames"], list(ways["sides"]["rows"].values()), table["houses"]) + standing_house_faults(houses, surface["plates"], (surface.get("house_pads") or {}).get("list") or (), ways["sides"]["rows"], ways["ends"], rows, table["houses"], table["frames"])
     expect(not faults, "a standing house has its model's plan, door, floor and a dry way down: %d faults %s" % (len(faults), faults[:4]), "standing_houses", len(faults))
     faults = way_floor_faults(rooms, _read(folder, "room_floors.json"))
     expect(not faults, "a way under a roof takes the floor that is laid: %d faults %s" % (len(faults), faults[:4]), "way_floors", len(faults))

@@ -21,6 +21,14 @@ def house_model(value, room, pad, plate):
     return _seated(pad)
 
 
+def house_group(value, room, pad, plate):
+    if not room.get("house_model"):
+        return "moved", "no model stands for house_group %s" % value
+    if pad and len(pad.get("rooms") or ()) < 2:
+        return "moved", "house_group %s did not join multiple rooms" % value
+    return _seated(pad)
+
+
 def house_in_place(value, room, pad, plate):
     if not room.get("house_model"):
         return "moved", "no model stands in place of the icon"
@@ -66,7 +74,7 @@ def complex_(value, room, pad, plate):
     return "moved", "the complex is read from the room's area line alone"
 
 
-FIELDS = {"house_model": house_model, "house_in_place": house_in_place, "house_inside": house_inside, "building": building,
+FIELDS = {"house_model": house_model, "house_group": house_group, "house_in_place": house_in_place, "house_inside": house_inside, "building": building,
           "built_floor": built_floor, "elven_roof": elven_roof, "complex": complex_}
 
 
