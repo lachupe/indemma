@@ -84,7 +84,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0206 — The Fable adviser role of ADR 0160 stands; an older "no Fable" note is void](0206-the-fable-adviser-role-of-adr-0160-stands.md) · accepted · process, agents
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted, revised in part by 0539 · start-up, release, ui, launcher
 - [0472 — Bake results live in one local piece store; a kept result is keyed by everything it read, and each kind has one writer](0472-bake-results-live-in-one-local-piece-store-a-kept-result-is-keyed-by-e.md) · accepted · bake, architecture, store, release
-- [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted, revised in part by 0527, 0536 and 0539 · start-up, render, shaders, perf, graphics
+- [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted, revised in part by 0527, 0536, 0539 and 0561 · start-up, render, shaders, perf, graphics
+- [0561 — An update holds only for the shader kinds whose inputs changed or were never compiled here](0561-an-update-holds-only-for-the-shader-kinds-whose-inputs-changed-or-were.md) · accepted · start-up, render, shaders, perf
 - [0536 — The shader warm-up always runs before play; only the launcher turns it off](0536-the-shader-warm-up-always-runs-before-play-only-the-launcher-turns-it.md) · accepted · start-up, render, shaders, graphics
 - [0527 — Volumetric sky clouds are retired; the sky draws one flat cloud layer](0527-volumetric-sky-clouds-are-retired-the-sky-draws-one-flat-cloud-layer.md) · accepted · render, shaders, sky, graphics, perf
 - [0469 — Models, rooms and the minimap are ready before Play, and stay in memory](0469-models-rooms-and-the-minimap-are-ready-before-play-and-stay-in-memory.md) · accepted · memory, perf, streaming, start-up, hud
@@ -396,7 +397,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0255, 0471, 0487, 0529
 - **palette**: 0489
 - **pandora**: 0005, 0471
-- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555
+- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555, 0561
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498, 0542
 - **privacy**: 0250, 0296, 0438
@@ -409,7 +410,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
 - **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537, 0555
-- **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539
+- **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539, 0561
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552
 - **repositories**: 0470, 0514
 - **requests**: 0438
@@ -423,7 +424,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **security**: 0468
 - **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519, 0533
 - **settings**: 0372, 0393, 0489, 0491, 0554
-- **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539, 0553
+- **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539, 0553, 0561
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531
 - **sight**: 0311
@@ -435,7 +436,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **special-places**: 0083, 0093, 0103, 0129, 0171, 0484, 0496, 0505
 - **spending**: 0484, 0485
 - **stabilize**: 0417
-- **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486, 0536, 0539
+- **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486, 0536, 0539, 0561
 - **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
 - **streaming**: 0428, 0463, 0469, 0476, 0532
 - **studies**: 0204

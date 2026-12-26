@@ -1,5 +1,5 @@
 # 0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp
-Status: accepted, revised in part by 0527, 0536 and 0539
+Status: accepted, revised in part by 0527, 0536, 0539 and 0561
 Date: 2026-12-21   Decided by: the user (source decisions 2026-12-04 to 2026-12-17); the feature table by its session, from the user's words
 Tags: start-up, render, shaders, perf, graphics   Tickets: FEAT.422, FIX.821, PERF.18, PERF.126, PERF.132, PERF.133
 
@@ -47,6 +47,7 @@ Note: Accepted (merges six accepted decisions; no new rule).
 8. A start is proven warm when every field matches, no fewer shader cache files, the pipeline cache still there (`warm_by()`, the
    one owner). It holds neither the load nor the first view: every kind goes to the tail and the world is built at once. The tail
    runs only on such a start or through the let-in path, with no time cap of its own (0419).
+   After an update, items 7 to 9 are revised by 0561.
 9. A tail that compiles a shader from source deletes the stamp, and the next start holds again. Cold means no stamp for the device
    or a grown shader cache, never a time.
 10. A warm pass moves on from a batch once every worker thread has broken off once since the batch's marker
