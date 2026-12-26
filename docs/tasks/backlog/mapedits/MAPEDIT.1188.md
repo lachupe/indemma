@@ -97,3 +97,7 @@ Waits on FIX.1569 (the hand state of a room does not reach the ground cover). FI
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1601 (hand-given materials are lost). data row applied (state abandoned) but cover.json 5765 still weeds "patches", variant 0, basis neighbour; 5766 has whole/3. FIX.1348 named by the ticket does not exist
+
+## 2026-12-27
+
+Landed as FIX.1569 (694ad32b46); FIX.1601 superseded by it. Waits for a picture of 5765.
