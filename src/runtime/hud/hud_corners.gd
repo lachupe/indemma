@@ -182,6 +182,11 @@ func kept_clear() -> Array[Rect2]:
 	return []
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.hud_corners")
+	draw_timed()
+	FrameBudget.end(&"draw.hud_corners")
+
+func draw_timed() -> void:
 	for ground: Dictionary in shown:
 		if not (ground["rect"] as Rect2).has_area():
 			continue

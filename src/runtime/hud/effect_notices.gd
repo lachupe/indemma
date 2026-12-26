@@ -298,6 +298,11 @@ func kept_clear() -> Array[Rect2]:
 	return rows
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.effect_notices")
+	draw_timed()
+	FrameBudget.end(&"draw.effect_notices")
+
+func draw_timed() -> void:
 	var font: Font = get_theme_default_font()
 	for index: int in range(lines.size() - 1, -1, -1):
 		var line: Dictionary = lines[index]

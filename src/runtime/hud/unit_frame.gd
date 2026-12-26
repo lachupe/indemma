@@ -384,6 +384,11 @@ func level_fits() -> bool:
 	return needed <= portrait.size.x
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.unit_frame")
+	draw_timed()
+	FrameBudget.end(&"draw.unit_frame")
+
+func draw_timed() -> void:
 	if hero:
 		draw_hero()
 		return

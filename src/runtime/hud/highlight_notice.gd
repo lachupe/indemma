@@ -109,6 +109,11 @@ func kept_clear() -> Array[Rect2]:
 	return rows
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.highlight_notice")
+	draw_timed()
+	FrameBudget.end(&"draw.highlight_notice")
+
+func draw_timed() -> void:
 	var base_font: Font = get_theme_default_font()
 	var type: int = HudStyle.TITLE_SIZE
 	var y: float = 0.0

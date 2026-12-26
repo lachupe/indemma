@@ -527,6 +527,11 @@ func texts() -> PackedStringArray:
 	return said
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.key_hints")
+	draw_timed()
+	FrameBudget.end(&"draw.key_hints")
+
+func draw_timed() -> void:
 	var font: Font = get_theme_default_font()
 	var drawn: Array[Bubble] = standing().filter(func(bubble: Bubble) -> bool:
 		return is_instance_valid(bubble.control) and bubble.control.is_visible_in_tree())

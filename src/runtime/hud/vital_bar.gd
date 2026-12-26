@@ -312,6 +312,11 @@ func fill_colour() -> Color:
 	return HudStyle.ink(self, fill_token) if not fill_token.is_empty() else fill
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.vital_bar")
+	draw_timed()
+	FrameBudget.end(&"draw.vital_bar")
+
+func draw_timed() -> void:
 	var area := Rect2(Vector2.ZERO, size)
 	_trough.bg_color = DYING_TROUGH if dying else HudStyle.ink(self, &"bar_back")
 	draw_style_box(_trough, area)

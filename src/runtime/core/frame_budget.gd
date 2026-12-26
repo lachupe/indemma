@@ -94,6 +94,10 @@ var _flush_began: int = 0
 var _attributed_flush: int = 0
 var tallies: Dictionary[StringName, int] = {}
 var _attributed_nodes: int = 0
+var _deferred_ended: int = 0
+var _attributed_deferred: int = 0
+var _chained_ended: int = 0
+var _attributed_chained: int = 0
 var _nodes_at_start: int = 0
 var _memory_at_start: int = 0
 var _told_second: int = -1
@@ -343,6 +347,20 @@ func mark_nodes_end() -> void:
 	_now_lock.lock()
 	_nodes_ended = Time.get_ticks_usec()
 	_attributed_nodes = attributed
+	_now_lock.unlock()
+	mark_deferred_end.call_deferred()
+
+func mark_deferred_end() -> void:
+	_now_lock.lock()
+	_deferred_ended = Time.get_ticks_usec()
+	_attributed_deferred = attributed
+	_now_lock.unlock()
+	mark_chained_end.call_deferred()
+
+func mark_chained_end() -> void:
+	_now_lock.lock()
+	_chained_ended = Time.get_ticks_usec()
+	_attributed_chained = attributed
 	_now_lock.unlock()
 
 func noted() -> Dictionary:
@@ -747,6 +765,10 @@ func phases(frame_usec: int, work_usec: int) -> Dictionary:
 			result["before.flush"] = maxi(0, _nodes_began - _flush_began - (_attributed_before - _attributed_flush))
 		result["nodes.other"] = maxi(0, nodes - (_attributed_nodes - _attributed_before))
 		result["after.other"] = maxi(0, after - (attributed - _attributed_nodes))
+		if _deferred_ended >= _nodes_ended and _chained_ended >= _deferred_ended:
+			result["after.deferred"] = maxi(0, _deferred_ended - _nodes_ended - (_attributed_deferred - _attributed_nodes))
+			result["after.chained"] = maxi(0, _chained_ended - _deferred_ended - (_attributed_chained - _attributed_deferred))
+			result["after.engine"] = maxi(0, after - (_chained_ended - _nodes_ended) - (attributed - _attributed_chained))
 	else:
 		result["other"] = maxi(0, work - attributed)
 	if work_usec >= 0:

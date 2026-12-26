@@ -388,6 +388,11 @@ func cut(words: String, room: float) -> String:
 	return fit_words(words, room, font(), font_size)
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.room_list")
+	draw_timed()
+	FrameBudget.end(&"draw.room_list")
+
+func draw_timed() -> void:
 	var face: Font = font()
 	var type: int = font_size
 	var line: float = line_height()

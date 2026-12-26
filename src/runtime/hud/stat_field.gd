@@ -105,6 +105,11 @@ func _notification(what: int) -> void:
 		card.hide()
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.stat_field")
+	draw_timed()
+	FrameBudget.end(&"draw.stat_field")
+
+func draw_timed() -> void:
 	var font: Font = get_theme_font(&"font", &"Label")
 	var ascent: float = font.get_ascent(HudStyle.TINY_SIZE)
 	var lead: float = (LINE - ascent - font.get_descent(HudStyle.TINY_SIZE)) * 0.5

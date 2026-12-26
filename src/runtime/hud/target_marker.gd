@@ -160,6 +160,11 @@ func kept_clear() -> Array[Rect2]:
 	return []
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.target_marker")
+	draw_timed()
+	FrameBudget.end(&"draw.target_marker")
+
+func draw_timed() -> void:
 	var font: Font = get_theme_default_font()
 	var y: float = font.get_ascent(HudStyle.BODY_SIZE)
 	for index: int in range(title_lines.size()):

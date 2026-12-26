@@ -68,6 +68,11 @@ func queue_refresh() -> void:
 		refresh.call_deferred()
 
 func refresh() -> void:
+	FrameBudget.begin(&"hud.group_window")
+	refresh_now()
+	FrameBudget.end(&"hud.group_window")
+
+func refresh_now() -> void:
 	_queued = false
 	if view == null:
 		return

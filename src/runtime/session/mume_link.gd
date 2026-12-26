@@ -238,8 +238,12 @@ func receive(frame: String) -> void:
 
 func receive_package(package: String, body: String) -> void:
 	DelayMeter.note_package_begins()
+	FrameBudget.begin(&"link.decode", package)
 	var kept: bool = decoder.decode(package, body)
+	FrameBudget.end(&"link.decode")
+	FrameBudget.begin(&"link.judged", package)
 	package_judged.emit(package, body, "" if kept else decoder.last_drop)
+	FrameBudget.end(&"link.judged")
 	if kept:
 		dispatch(package, decoder.payload)
 	package_read.emit(package)

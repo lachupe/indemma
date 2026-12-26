@@ -126,6 +126,11 @@ class CachedView extends Control:
 		resized.connect(queue_redraw)
 
 	func _draw() -> void:
+		FrameBudget.begin(&"draw.minimap_parts")
+		draw_timed()
+		FrameBudget.end(&"draw.minimap_parts")
+
+	func draw_timed() -> void:
 		if texture == null or size.x <= 0.0 or size.y <= 0.0:
 			return
 		if fade <= 0.5:
@@ -165,6 +170,11 @@ class TilePart extends Node2D:
 	var step: float
 
 	func _draw() -> void:
+		FrameBudget.begin(&"draw.minimap_parts")
+		draw_timed()
+		FrameBudget.end(&"draw.minimap_parts")
+
+	func draw_timed() -> void:
 		map.draw_tile(self, place, lines, step)
 		map.mark_stale()
 
@@ -175,6 +185,11 @@ class Marks extends Control:
 		set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	func _draw() -> void:
+		FrameBudget.begin(&"draw.minimap_parts")
+		draw_timed()
+		FrameBudget.end(&"draw.minimap_parts")
+
+	func draw_timed() -> void:
 		var map := get_parent() as Minimap
 		if map != null:
 			map.draw_marks(self)
@@ -614,6 +629,11 @@ class CompassIndicator extends Control:
 			accept_event()
 
 	func _draw() -> void:
+		FrameBudget.begin(&"draw.minimap_parts")
+		draw_timed()
+		FrameBudget.end(&"draw.minimap_parts")
+
+	func draw_timed() -> void:
 		if map != null:
 			map.draw_compass_dial(self, get_theme_font("font", "Label"), hovered)
 
@@ -1163,6 +1183,11 @@ func drawn(cell: Vector3i) -> String:
 
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.minimap")
+	draw_timed()
+	FrameBudget.end(&"draw.minimap")
+
+func draw_timed() -> void:
 	if large:
 		draw_rect(Rect2(Vector2.ZERO, size), ink(&"map_ground"))
 

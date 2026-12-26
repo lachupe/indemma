@@ -713,6 +713,18 @@ func check_attribution() -> void:
 		and int(deferred_phases.get("after", 0)) >= 30000
 		and int(deferred_phases.get("after.other", 0)) < int(deferred_phases.get("after", 0)) - 20000,
 		"LayoutOnce attributes deferred work and reduces after.other: %s (%s)" % [deferred_phases, deferred_noted])
+	check(deferred_phases.has("after.deferred") and deferred_phases.has("after.chained") and deferred_phases.has("after.engine")
+		and absi(int(deferred_phases["after.deferred"]) + int(deferred_phases["after.chained"]) + int(deferred_phases["after.engine"])
+			- int(deferred_phases["after.other"])) < 1000,
+		"after.other is split into deferred, chained and engine work: %s" % [deferred_phases])
+	var named_router := PackageRouter.new()
+	named_router.on("Room.Info", func(_package: String, _payload: Variant) -> void: OS.delay_usec(2000))
+	named_router.on_position(func(_payload: Dictionary) -> void: OS.delay_usec(2000))
+	named_router.route("Room.Info", {})
+	named_router._position({})
+	check(int(marked.noted().get(&"link.read.frame_budget_smoke", 0)) >= 2000
+		and int(marked.noted().get(&"link.position_changed.frame_budget_smoke", 0)) >= 2000,
+		"packages and positions are timed by reader: %s" % [marked.noted()])
 	check(not deferred_top.is_empty() and str(deferred_top[0][0]) == "hud.layout",
 		"the deferred frame names hud.layout as its top owner: %s" % [deferred_top])
 	trigger.queue_free()

@@ -128,7 +128,10 @@ func route(package: String, payload: Variant) -> void:
 	_routing += 1
 	for handler: Callable in handlers:
 		if handler.is_valid():
+			var owner: StringName = timer_name(&"read", handler)
+			FrameBudget.begin(owner, package)
 			handler.call(package, payload)
+			FrameBudget.end(owner)
 		else:
 			freed = true
 	_routing -= 1
@@ -137,6 +140,12 @@ func route(package: String, payload: Variant) -> void:
 			if not (_entries[index]["handler"] as Callable).is_valid():
 				_entries.remove_at(index)
 		_routes.clear()
+
+static func timer_name(kind: StringName, handler: Callable) -> StringName:
+	var reader: Object = handler.get_object()
+	var script: Script = reader.get_script() if reader != null else null
+	var name: String = script.resource_path.get_file().get_basename() if script != null else ""
+	return StringName("link.%s.%s" % [kind, name if not name.is_empty() else "unnamed"])
 
 func _entry(handler: Callable) -> Dictionary:
 	for entry: Dictionary in _entries:
@@ -195,7 +204,10 @@ func _relay(event: StringName, arguments: Array) -> void:
 	for handler: Callable in handlers.duplicate():
 		if handler.is_valid():
 			observe(handler)
+			var owner: StringName = timer_name(event, handler)
+			FrameBudget.begin(owner)
 			handler.callv(arguments)
+			FrameBudget.end(owner)
 		else:
 			freed = true
 	if freed:

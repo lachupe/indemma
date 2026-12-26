@@ -130,6 +130,11 @@ func target() -> Dictionary:
 	return {"role": role, "slot": slot, "place": place, "index": index, "tab": tab}
 
 func _draw() -> void:
+	FrameBudget.begin(&"draw.item_slot")
+	draw_timed()
+	FrameBudget.end(&"draw.item_slot")
+
+func draw_timed() -> void:
 	var box := Rect2(Vector2.ZERO, size)
 	draw_rect(box, HudStyle.ink(self, &"surface_dense"))
 	var selected: bool = window != null and window.selected_source.get("role") == role and window.selected_source.get("index") == index and window.selected_source.get("tab", "") == tab and not item.is_empty()
