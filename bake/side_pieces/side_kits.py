@@ -340,7 +340,7 @@ def decide(world, e):
         return None
     on_land = e.get("a") in rooms and (not e.get("b") or e["b"] in rooms)
     named = named_way(world, e)
-    if not named and not any(f.get("low") for f in faces if f) and all(f.get("cause", "cave") == "stone" for f in faces + [across_of(world, e)] if f) and grounded(world, e) and not (on_land and way_in(world, e)):
+    if not named and not any(f.get("low") for f in faces if f) and not any(f.get("look") == "earth" for f in faces if f) and all(f.get("cause", "cave") == "stone" for f in faces + [across_of(world, e)] if f) and grounded(world, e) and not (on_land and way_in(world, e)):
         return "field" if on_land and all(faces) else None
     if world.get("open_world") and not named and not model_inside(world, e):
         return None
