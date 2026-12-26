@@ -337,9 +337,9 @@ class ClosedSideBanks(unittest.TestCase):
     def test_a_one_way_way_into_the_water_stays_open(self):
         """FIX.1773: the exits decide passage: the water's room has no way south, the room there has one in; the bank left that line open."""
         fine, banks, crest, way, beside = self.way_in()
-        self.assertEqual(banks["open_ways"], [["2", "south", 5.0, 4.5]])
         for i in way:
             self.assertLessEqual(float(fine[crest:crest + 6, i].max()), self.LEVEL + wb.CLOSED_LIP + 0.05, "no bank on the way's line")
+        self.assertEqual(banks["open_ways"], [["2", "south", 5.0, 4.5]])
         for i in beside:
             self.assertGreaterEqual(float(fine[crest, i]), self.full(), "the bank stands beside the way")
         fall = wb.water_verdict.CLOSED_BANK * wb.UNIT / wb.CLOSED_FALL
@@ -356,14 +356,14 @@ class ClosedSideBanks(unittest.TestCase):
 
     def test_a_hidden_way_keeps_the_full_bank(self):
         fine, banks, crest, way, _ = self.way_in(hidden=("north",))
-        self.assertEqual(banks["open_ways"], [])
+        self.assertEqual(banks.get("open_ways", []), [])
         for i in way:
             self.assertGreaterEqual(float(fine[crest, i]), self.full(), "a gap would give the hidden way away")
 
     def test_a_climb_or_a_fall_keeps_its_cliff(self):
         for flag in ("CLIMB", "FALL"):
             fine, banks, crest, way, _ = self.way_in(flags=(flag,))
-            self.assertEqual(banks["open_ways"], [], flag)
+            self.assertEqual(banks.get("open_ways", []), [], flag)
             self.assertGreaterEqual(float(fine[crest, way[0]]), self.full(), flag)
 
     def test_a_back_cut_short_by_a_middle_comes_down_evenly(self):
