@@ -8,7 +8,14 @@ Remove a name from the lists below when it is gone; never add one.
 """
 import ast
 import os
+import signal
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from bake.planes import planes_faces_stage as stage
+from bake.shared import pool_size
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "..", "bake", "planes", "planes_faces.py")
@@ -88,6 +95,63 @@ class PlanesState(unittest.TestCase):
 
     def test_every_call_passes_what_the_function_needs(self):
         self.assertEqual(short_calls(), [], "planes_faces functions called without their arguments (the keep, the context)")
+
+
+class WindowsAhead(unittest.TestCase):
+    def launch(self, build, jobs=1):
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        tiles = [((k, k + 1, 0, 1), 1) for k in range(2)]
+        with patch.object(stage, "build_window", build), patch.object(stage.sb, "window_state", lambda value: value):
+            ahead = stage.WindowsAhead(None, tiles, jobs, str(self.folder), None, skip={0} if jobs == 1 else ())
+        self.addCleanup(self.stop, ahead)
+        ahead.launcher.join(10)
+        self.assertFalse(ahead.launcher.is_alive())
+        return ahead
+
+    @staticmethod
+    def stop(ahead):
+        if ahead.launcher.is_alive():
+            ahead.close(False)
+
+    def test_worker_trace_and_tile_reach_the_caller(self):
+        def fail(*args):
+            raise ValueError("invalid constraints")
+
+        ahead = self.launch(fail)
+        with self.assertRaisesRegex(RuntimeError, "(?s)window 1.*ValueError: invalid constraints"):
+            ahead.close(True)
+
+    def test_abrupt_exit_is_not_a_cache_miss(self):
+        ahead = self.launch(lambda *args: os._exit(17))
+        with self.assertRaisesRegex(RuntimeError, "window 1.*exit 17"):
+            ahead.close(True)
+
+    def test_first_error_stops_a_blocked_sibling(self):
+        def build(inputs, cells, whole):
+            if cells[0] == 0:
+                signal.pause()
+            raise ValueError("other window")
+
+        ahead = self.launch(build, jobs=2)
+        with self.assertRaisesRegex(RuntimeError, "(?s)window 1.*other window"):
+            ahead.close(True)
+
+    def test_launcher_failure_is_reported(self):
+        with patch.object(pool_size, "note_swapped", side_effect=OSError("bad launcher")):
+            ahead = self.launch(lambda *args: 1)
+        with self.assertRaisesRegex(RuntimeError, "(?s)launcher.*bad launcher"):
+            ahead.close(True)
+
+    def test_cancel_does_not_replace_a_tile_error(self):
+        ahead = self.launch(lambda *args: os._exit(17))
+        self.assertEqual(ahead.close(False), 0)
+
+    def test_success_and_an_unprepared_window(self):
+        with patch.object(pool_size, "worker_peak_mb", return_value=33):
+            ahead = self.launch(lambda *args: 42)
+        self.assertFalse(ahead.take(0))
+        self.assertTrue((self.folder / "window-001.pkl").is_file())
+        self.assertEqual(ahead.close(True), 33)
 
 
 if __name__ == "__main__":

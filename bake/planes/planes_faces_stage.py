@@ -30,6 +30,7 @@ import pickle
 import signal
 import sys
 import time
+import traceback
 import zlib
 
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
@@ -116,6 +117,7 @@ WINDOWS_STEP = "planes_windows"
 PEAK_FILE = "window-%03d.mb"
 STARTED_FILE = "window-%03d.started"
 ENDED_FILE = "windows.ended"
+WINDOW_ERRORS = "windows.error"
 
 
 def bake_jobs():
@@ -260,7 +262,6 @@ class TilesRun:
         except TileReadError:
             raise
         except Exception as e:
-            import traceback
             return "failed", repr(e), traceback.format_exc()[-1500:]
         self.ground.paste(k, block)
         return "laid", timing, *made
@@ -320,12 +321,11 @@ class WindowsAhead:
 
     def __init__(self, inputs, tiles, jobs, folder, whole, skip=()):
         import multiprocessing
-        global _AHEAD
         self.inputs, self.tiles, self.folder, self.whole = inputs, tiles, folder, whole
-        _AHEAD = (inputs, tiles, folder, whole, set(skip), os.getpid())
+        args = (jobs, inputs, tiles, folder, whole, set(skip), os.getpid())
         sys.stdout.flush()
         sys.stderr.flush()
-        self.launcher = multiprocessing.get_context("fork").Process(target=_windows_ahead, args=(jobs,), daemon=True)
+        self.launcher = multiprocessing.get_context("fork").Process(target=_windows_ahead, args=args, daemon=True)
         self.launcher.start()
 
     def take(self, k):
@@ -342,11 +342,23 @@ class WindowsAhead:
     def close(self, wait):
         """The launcher's end: after the tiles it starts no window more and is waited for, when the tiles failed it is killed. Returns the
         most private memory one of its processes took (MB; 0: none was made)."""
-        if wait:
+        try:
+            if not wait:
+                return 0
             _mark(self.folder, ENDED_FILE)
-        else:
-            self.launcher.kill()
-        self.launcher.join()
+            self.launcher.join()
+        finally:
+            if self.launcher.is_alive():
+                self.launcher.kill()
+                self.launcher.join()
+        if self.launcher.exitcode:
+            reason = "window launcher exit %d" % self.launcher.exitcode
+            try:
+                with open(os.path.join(self.folder, WINDOW_ERRORS), encoding="utf-8") as handle:
+                    reason += "\n" + handle.read()
+            except FileNotFoundError:
+                pass
+            raise RuntimeError(reason)
         peaks = [0]
         for k in range(len(self.tiles)):
             path = os.path.join(self.folder, PEAK_FILE % k)
@@ -356,52 +368,83 @@ class WindowsAhead:
         return max(peaks)
 
 
-_AHEAD = None
-
-
 def _mark(folder, name):
     with open(os.path.join(folder, name), "w", encoding="ascii"):
         pass
 
 
-def _windows_ahead(jobs):
-    """The launcher: tile k's window built in a process of its own, forked from this one (untouched), `jobs` at a time, in the tiles' order. A tile
-    that started without its window makes it itself, so none is made for it here; none is started once the tiles are done."""
+def _window_failure(folder, context):
+    detail = "%s\n%s" % (context, traceback.format_exc())
+    try:
+        with open(os.path.join(folder, WINDOW_ERRORS), "a", encoding="utf-8") as handle:
+            handle.write(detail)
+    except OSError:
+        print(detail, file=sys.stderr, flush=True)
+
+
+def _make_window(k, inputs, cells, folder, whole):
     from bake.shared import pool_size
-    inputs, tiles, folder, whole, skip, parent = _AHEAD
-    die_with_parent(signal.SIGKILL, parent)
-    launcher = os.getpid()
-    pool_size.note_swapped()
-    alive = 0
-    for k in range(len(tiles)):
-        if k in skip:
-            continue
-        if alive >= jobs:
-            os.wait()
-            alive -= 1
-        if os.path.exists(os.path.join(folder, ENDED_FILE)):
-            break
-        if os.path.exists(os.path.join(folder, STARTED_FILE % k)):
-            continue
-        if os.fork() == 0:
-            code = 1
-            try:
-                die_with_parent(signal.SIGKILL, launcher)
-                C = build_window(inputs, tiles[k][0], whole)
-                path = os.path.join(folder, "window-%03d.pkl" % k)
-                with open(path + ".part", "wb") as handle:
-                    pickle.dump(sb.window_state(C), handle, protocol=pickle.HIGHEST_PROTOCOL)
-                code_ran.settle()
-                os.replace(path + ".part", path)
-                with open(os.path.join(folder, PEAK_FILE % k), "w", encoding="ascii") as handle:
-                    handle.write("%d" % pool_size.worker_peak_mb())
-                code = 0
-            finally:
-                os._exit(code)
-        alive += 1
-    while alive:
-        os.wait()
-        alive -= 1
+    context = build_window(inputs, cells, whole)
+    path = os.path.join(folder, "window-%03d.pkl" % k)
+    with open(path + ".part", "wb") as handle:
+        pickle.dump(sb.window_state(context), handle, protocol=pickle.HIGHEST_PROTOCOL)
+    try:
+        code_ran.settle()
+    except OSError:
+        print("window %d left to the tile because its code could not be recorded" % k, file=sys.stderr)
+        traceback.print_exc()
+        sys.stderr.flush()
+        os.remove(path + ".part")
+        return
+    os.replace(path + ".part", path)
+    with open(os.path.join(folder, PEAK_FILE % k), "w", encoding="ascii") as handle:
+        handle.write("%d" % pool_size.worker_peak_mb())
+
+
+def _windows_ahead(jobs, inputs, tiles, folder, whole, skip, parent):
+    from bake.shared import pool_size
+    alive = {}
+
+    def reap():
+        pid, status = os.wait()
+        k = alive.pop(pid)
+        code = os.waitstatus_to_exitcode(status)
+        if code:
+            raise RuntimeError("window %d worker %d exit %d" % (k, pid, code))
+
+    try:
+        die_with_parent(signal.SIGKILL, parent)
+        launcher = os.getpid()
+        pool_size.note_swapped()
+        for k in range(len(tiles)):
+            if k in skip:
+                continue
+            if len(alive) >= jobs:
+                reap()
+            if os.path.exists(os.path.join(folder, ENDED_FILE)):
+                break
+            if os.path.exists(os.path.join(folder, STARTED_FILE % k)):
+                continue
+            pid = os.fork()
+            if pid == 0:
+                code = 1
+                try:
+                    die_with_parent(signal.SIGKILL, launcher)
+                    _make_window(k, inputs, tiles[k][0], folder, whole)
+                    code = 0
+                except BaseException:
+                    _window_failure(folder, "window %d worker %d" % (k, os.getpid()))
+                finally:
+                    os._exit(code)
+            alive[pid] = k
+        while alive:
+            reap()
+    except BaseException:
+        _window_failure(folder, "window launcher")
+        for pid in alive:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+        raise SystemExit(1) from None
 
 
 def write_sea_mask(world, cspec):
@@ -682,16 +725,17 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         from bake.shared import pool_size
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, windows))
         parse_ahead()
-        gc.freeze()
-        window_peak = 0
         with pool_size.promised(TILES_STEP, jobs, beside={WINDOWS_STEP: windows}):
-            ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse) if windows else None
-            ended = False
+            gc.freeze()
             try:
-                clock = made.run(jobs)
-                ended = True
+                ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse) if windows else None
+                ended = False
+                try:
+                    clock = made.run(jobs)
+                    ended = True
+                finally:
+                    window_peak = ahead.close(ended) if ahead is not None else 0
             finally:
-                window_peak = ahead.close(ended) if ahead is not None else 0
                 gc.unfreeze()
         pool_size.note_peak(TILES_STEP, clock["peak_mb"])
         if windows:
