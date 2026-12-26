@@ -40,8 +40,9 @@ func walk_to(engine: SoundEngine, contexts: Contexts, id: String) -> void:
 		engine.music.tick(6.0)
 
 func voice_of(engine: SoundEngine, key: String) -> AudioStreamPlayer:
-	for voice: AudioStreamPlayer in engine.music.track.voices:
-		if voice.stream != null and voice.stream.resource_path.get_file() == key + ".mp3":
+	for index: int in engine.music.track.voices.size():
+		var voice: AudioStreamPlayer = engine.music.track.voices[index]
+		if voice.stream != null and engine.music.track.files[index].get_file() == key + ".mp3":
 			return voice
 	return null
 
@@ -56,6 +57,10 @@ func check_drawn(map: MapCatalogue) -> void:
 	check(shire != null and shire.bus == SoundMix.MUSIC and is_equal_approx(shire.volume_linear, 1.0),
 		"the body's area's track is on the Music bus at full after the fade")
 	check(shire != null and (shire.stream as AudioStreamMP3).loop, "the track loops")
+	if shire != null and shire.stream is AudioStreamMP3:
+		var track := shire.stream as AudioStreamMP3
+		var once := SoundEngine.for_playback(track, false) as AudioStreamMP3
+		check(not once.loop and track.loop and once.get_length() == track.get_length(), "MP3 loop is local to the playing track")
 	contexts.body_view.view("2")
 	contexts.body_view.set_peeking(true)
 	engine.music.tick(6.0)

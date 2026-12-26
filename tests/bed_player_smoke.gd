@@ -116,8 +116,9 @@ func walk_to(engine: SoundEngine, id: String) -> void:
 		return engine.beds.bed.settled(), 30.0, "the bed's load")
 
 func voice_of(layer: LoopVoices, file: String) -> AudioStreamPlayer:
-	for voice: AudioStreamPlayer in layer.voices:
-		if voice.stream != null and voice.stream.resource_path.get_file() == file:
+	for index: int in layer.voices.size():
+		var voice: AudioStreamPlayer = layer.voices[index]
+		if voice.stream != null and layer.files[index].get_file() == file:
 			return voice
 	return null
 

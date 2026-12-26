@@ -29,9 +29,7 @@ func run() -> void:
 	var once := SoundEngine.for_playback(loop, false) as AudioStreamWAV
 	check(once.loop_mode == AudioStreamWAV.LOOP_DISABLED and loop.loop_mode == AudioStreamWAV.LOOP_FORWARD, "one-shot leaves a loop intact")
 	var ogg := AudioStreamOggVorbis.new()
-	var mp3 := AudioStreamMP3.new()
 	check((SoundEngine.for_playback(ogg, true) as AudioStreamOggVorbis).loop and not ogg.loop, "Ogg loop is local")
-	check((SoundEngine.for_playback(mp3, true) as AudioStreamMP3).loop and not mp3.loop, "MP3 loop is local")
 	points.free()
 	engine.free()
 	print("audio_loop_ownership_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
