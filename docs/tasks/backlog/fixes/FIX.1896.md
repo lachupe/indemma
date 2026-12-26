@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the whole-map count of house ways without a front is 0 or named"}
 topic_plan: "self"
 fast_check: "house_door_point_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1774-bree-fronts-gate-hut-1226"
+worktree: "mume3d-bf-935"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1774-bree-fronts-gate-hut-1226", "started": "2026-12-26T12:29:05Z"}
 ---
 
 # FIX.1896 — Ten house fronts in Bree are missing: the house's frame and its space disagree
