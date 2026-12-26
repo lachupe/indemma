@@ -1542,7 +1542,7 @@ def brick_watchtower(part, spec):
     reach, eave, floor = tower["across"] / 2, high + tower["eave"], high + tower["floor"]
     shaft = sides_of(middle - reach, middle + reach, -reach, reach)
     foot = high - 0.1
-    for name, frame in shaft.items():
+    for frame in shaft.values():
         slab(part, frame, (0.05, frame.long - 0.05), (foot, floor), (-0.14, 0.0), "accent", CORE, ((0.3, 0.28, 0.26), (0.36, 0.34, 0.32)))
         boarded(part, frame, foot, floor, (), OLD_WOOD)
         stages = [high + 1.15, (high + 1.15 + floor) / 2, floor - 0.12]
@@ -1559,7 +1559,7 @@ def brick_watchtower(part, spec):
 
     wide = reach + tower["jetty"]
     part.box((middle - wide - 0.06, floor - 0.12, -wide - 0.06), (middle + wide + 0.06, floor + 0.1, wide + 0.06), "accent", CORE, (0.52, 0.48, 0.44))
-    for name, frame in sides_of(middle - wide, middle + wide, -wide, wide).items():
+    for frame in sides_of(middle - wide, middle + wide, -wide, wide).values():
         for i in range(5):
             s = frame.long * (i + 0.5) / 5
             slab(part, frame, (s - 0.09, s + 0.09), (floor - 0.32, floor - 0.1), (-tower["jetty"] - 0.05, 0.14), "accent", MIDDLE, ((0.4, 0.37, 0.34), (0.56, 0.52, 0.48)))
