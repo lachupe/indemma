@@ -31,7 +31,7 @@ const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 
 ## A link that says it is attached, drives or only observes, and records what would have been sent.
 const MARKS: PackedStringArray = ["Mark as friend", "Do not anger", "(Clear mark)"]
-const CREATURE: PackedStringArray = ["Examine", "Ask", "Say", "Group"]
+const CREATURE: PackedStringArray = ["Examine", "Ask", "Say", "Group", "Track"]
 ## The rooms' people.
 const ARMOURY: Array = [{"id": 11, "name": "a plump potter", "type": "npc"}, {"id": 12, "name": "a stray dog", "type": "npc"},
 	{"id": 13, "name": "an elven tailor", "type": "npc"}]

@@ -1,1 +1,3 @@
-{}
+{
+  "MMapper.Char.Track": "FEAT.486: implemented in indemma-libs feat/486-track-core-1226, awaiting MMapper bump and protocol_vocab.json sync"
+}

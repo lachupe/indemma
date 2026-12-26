@@ -19611,6 +19611,27 @@
    "drawn_check": "tests/item_notes_smoke.gd (builds an ItemTooltip for a noted key and a noted herb and checks the note is on the card; checks ThingCard.lines() and WorldHover.describe() name noted room objects and ground loot)",
    "ticket": "FEAT.587",
    "state": "settled"
+  },
+  {
+   "id": "track.trail",
+   "sees": "active hunting trail, room track listings, followed rooms history, and end reason shown on the minimap, large map, 3D floor footprints, track pill, and track window",
+   "stage": "client",
+   "owner": "src/runtime/session/track_state.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/minimap.gd:draw_track_marks",
+    "src/runtime/world/track_marks.gd:refresh",
+    "src/runtime/hud/text_dialogs.gd:_sync_track_pill",
+    "src/runtime/hud/skill_intel_window.gd:_rebuild_tracks"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/track_state_smoke.gd"
+   ],
+   "drawn_check": "tests/track_state_smoke.gd (decodes all 5 MMapper.Char.Track kinds through ProtocolDecoder into TrackState, checks Minimap.track_marks_for active/followed/room/vertical marks, checks 3D TrackMarks solid/hollow/bloody/vertical spawns, checks TrackPill text and manual-only sends with PK suppression)",
+   "ticket": "FEAT.486",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

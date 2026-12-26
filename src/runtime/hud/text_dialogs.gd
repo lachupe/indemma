@@ -27,10 +27,15 @@ func _ready() -> void:
 	var text_reader: TextReaderState = readers.text_reader
 	var comms_feed: CommsFeed = readers.comms_feed
 	var intel_state: SkillIntelState = readers.skill_intel
+	var track_state: TrackState = readers.track
 
 	track_pill.pursue_requested.connect(func() -> void: _send("pursue"))
 	track_pill.tracks_requested.connect(func() -> void: open_intel("track"))
 	track_pill.dismissed.connect(func() -> void:
+		if track_state != null and track_state.tracking:
+			_send("track")
+		elif track_state != null:
+			track_state.dismiss_notice()
 		if intel_state != null:
 			intel_state.stop_hunting())
 
@@ -100,6 +105,13 @@ func _ready() -> void:
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
 			_hunting_active = active
 			_hunting_info = info
+			_sync_track_pill(readers.pk_switch, hud))
+	if track_state != null:
+		track_state.trail_changed.connect(func(_active: bool, info: Dictionary) -> void:
+			var shown: Dictionary = info.duplicate()
+			shown["pursue_key"] = "U"
+			_hunting_active = track_state.pill_visible()
+			_hunting_info = shown
 			_sync_track_pill(readers.pk_switch, hud))
 	if readers.pk_switch != null:
 		readers.pk_switch.register(&"pursue_helper", func(_on: bool) -> void:
@@ -178,6 +190,8 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	var text_reader: TextReaderState = readers.text_reader if readers != null else null
 	var intel_state: SkillIntelState = readers.skill_intel if readers != null else null
 	skill_intel.bind(intel_state)
+	if readers != null and readers.track != null:
+		skill_intel.bind_track(readers.track)
 	skill_intel.command_requested.connect(_send)
 	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 		if text_reader != null:

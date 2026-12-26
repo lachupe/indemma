@@ -9,6 +9,7 @@ var status_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
 var pursue_button := Button.new()
 var tracks_button := Button.new()
 var dismiss_button := Button.new()
+var _bloody: bool = false
 
 func _init() -> void:
 	name = "TrackPill"
@@ -47,29 +48,48 @@ func _init() -> void:
 func show_hunting(active: bool, info: Dictionary) -> void:
 	visible = active
 	if not active:
+		_bloody = false
 		return
 	var target: String = str(info.get("target", "quarry"))
 	var dir: String = str(info.get("direction", ""))
-	var lost: bool = bool(info.get("lost", false))
-	var arrived: bool = bool(info.get("arrived", false))
+	var end_reason: String = str(info.get("end_reason", ""))
+	var lost: bool = bool(info.get("lost", false)) or end_reason == "lost"
+	var arrived: bool = bool(info.get("arrived", false)) or end_reason == "found"
+	var bloody: bool = bool(info.get("bloody", false))
+	var pursue_key: String = str(info.get("pursue_key", "U"))
+	var bloody_tag: String = " (bloody)" if bloody else ""
+	_bloody = bloody and not arrived and not lost and end_reason.is_empty()
+	HudStyle.tint(status_label, &"danger" if _bloody else &"title")
 	if arrived:
-		status_label.text = "Quarry here: %s" % target
+		status_label.text = "Found: %s" % target
 		pursue_button.disabled = true
 		pursue_button.tooltip_text = "Quarry is in this room"
 	elif lost:
 		status_label.text = "Lost trail: %s" % target
 		pursue_button.disabled = true
 		pursue_button.tooltip_text = "Trail lost — scan room tracks again"
+	elif end_reason == "cannot":
+		status_label.text = "Cannot track here"
+		pursue_button.disabled = true
+		pursue_button.tooltip_text = "Tracking cannot be used here"
+	elif end_reason == "stopped":
+		status_label.text = "Stopped tracking"
+		pursue_button.disabled = true
+		pursue_button.tooltip_text = "Tracking stopped"
+	elif end_reason == "no-trail":
+		status_label.text = "No active trail"
+		pursue_button.disabled = true
+		pursue_button.tooltip_text = "No trail to follow"
 	elif not dir.is_empty():
-		status_label.text = "Tracking %s → %s" % [target, dir]
+		status_label.text = "Tracking %s%s → %s · %s: Pursue" % [target, bloody_tag, dir, pursue_key]
 		pursue_button.disabled = false
-		pursue_button.tooltip_text = "Pursue quarry " + dir
+		pursue_button.tooltip_text = "Pursue quarry %s (%s)" % [dir, pursue_key]
 	else:
-		status_label.text = "Tracking %s" % target
+		status_label.text = "Tracking %s%s" % [target, bloody_tag]
 		pursue_button.disabled = false
 		pursue_button.tooltip_text = "Follow trail toward quarry"
 	reset_size()
 
 func repaint() -> void:
 	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
-	HudStyle.tint(status_label, &"title")
+	HudStyle.tint(status_label, &"danger" if _bloody else &"title")

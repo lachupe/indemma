@@ -89,6 +89,7 @@ var friends := FriendRules.new()
 var _friends_store: ProfileStore
 var skills: KnownSkills = null
 var flee_marks := FleeMarks.new()
+var track_marks := TrackMarks.new()
 var stat_request: CharStatRequest = null
 var quiet: QuietRead = null
 var transcript: TranscriptFilter = null
@@ -209,6 +210,10 @@ func setup_link() -> void:
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
 		important_log.held_for_info = readers.skill_intel.holds
+	if readers.track != null:
+		ports.ui.add_node(readers.track)
+		readers.track.listen(ports.session.link_now())
+		readers.track.changed.connect(feed_minimap_tracks)
 	ports.ui.add_node(transcript)
 	transcript.send_package = sink.send_package
 	transcript.write = func(text: String, color: String) -> void: console.write_to("info", text, color)
@@ -266,6 +271,16 @@ func setup_link() -> void:
 			var moves: float = CharVitals.number(vitals.vitals.get("mp"), -1.0)
 			var most: float = CharVitals.number(vitals.vitals.get("maxmp"), -1.0)
 			return moves >= 0.0 and most > 0.0 and moves < most * FleeMarks.FEW_MOVES)
+	ports.ui.add_node(track_marks)
+	track_marks.bind(readers.track,
+		func() -> String: return ports.body_view.body_room,
+		func(id: String) -> MapRoomView: return ports.map.window().view_of(id),
+		func(id: String) -> Vector3: return ports.map.window().center(id),
+		occupants.way_point)
+	hud.info.track_requested.connect(func() -> void:
+		if actions == null or actions.press(&"track"):
+			sink.send("track"))
+	sync_track_affordance()
 	ports.ui.add_node(stat_request)
 	stat_request.reader = quiet
 	stat_request.listen(ports.session.link_now())
@@ -751,6 +766,15 @@ const MEMBER_MAP_FIELDS: PackedStringArray = ["mapid", "label", "name", "type"]
 func feed_minimap() -> void:
 	hud.minimap.show_group(hud.group.view.map_marks(), group.following.own_room())
 
+func feed_minimap_tracks() -> void:
+	if hud == null or hud.minimap == null:
+		return
+	hud.minimap.show_tracks(readers.track.map_snapshot() if readers != null and readers.track != null else {})
+
+func sync_track_affordance() -> void:
+	if hud != null and hud.info != null:
+		hud.info.set_can_track(sink.driving() and ports.session.game_away().is_empty())
+
 func on_member_updated(id: int, member: Dictionary, changed: PackedStringArray) -> void:
 	if "name" in changed or "type" in changed:
 		note_group_player(member)
@@ -1134,6 +1158,7 @@ func on_link_state(state: String) -> void:
 		if not ports.session.game_away().is_empty():
 			ports.session.set_game_away("")
 			show_body()
+	sync_track_affordance()
 
 func forget_features() -> void:
 	tell_receipts.forget()
@@ -1171,6 +1196,7 @@ func on_session_state(payload: Dictionary) -> void:
 		leave_game(game)
 	elif game == "playing" or (upstream == "connected" and ports.session.game_away() == "gone"):
 		return_to_game()
+	sync_track_affordance()
 
 func leave_game(why: String) -> void:
 	if ports.session.game_away() == why:
@@ -1194,6 +1220,7 @@ func leave_game(why: String) -> void:
 	var words: Array = AwayWords.of(why)
 	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
 	ports.ui.tell(str(words[0]) + ".")
+	sync_track_affordance()
 
 func return_to_game() -> void:
 	if ports.session.game_away().is_empty():
@@ -1204,6 +1231,7 @@ func return_to_game() -> void:
 	if from_void and not ports.session.last_position().is_empty() and ports.map.catalogue() != null and not ports.map.loading():
 		apply_remote_position()
 	ports.ui.update_room_details()
+	sync_track_affordance()
 
 func show_body() -> void:
 	actor.visible = not ports.body_view.body_room.is_empty()
@@ -1307,6 +1335,8 @@ func apply_remote_position() -> bool:
 			ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
 		else:
 			ports.ui.tell("Position tracked by MMapper (no room id)." if how == MapMatch.TRACKED else "Live position from MMapper.")
+	if readers != null and readers.track != null:
+		readers.track.note_room(id)
 	if stood and how == MapMatch.CONFIRMED:
 		discovery.note_visit(id, id)
 	return true

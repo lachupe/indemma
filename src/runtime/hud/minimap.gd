@@ -77,6 +77,7 @@ var group_members: Array[Dictionary] = []
 var group_own: int = 0
 var group_place: Callable
 var group_changes: int = 0
+var track_data: Dictionary = {}
 var _cells: Dictionary[String, Dictionary] = {}
 var _tiles: Dictionary[Vector3i, Array] = {}
 var _behind: Dictionary[Vector3i, Array] = {}
@@ -1265,6 +1266,7 @@ func draw_marks(canvas: CanvasItem) -> void:
 			canvas.draw_string(font, baseline, entry["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, letter, name_ink(style))
 		draw_map_marks(canvas, font, labels)
 		draw_group(canvas, font, type, marks, labels)
+		draw_track_marks(canvas)
 		if not _hovered_room.is_empty() and _hovered_room != body:
 			var hover_box: Rect2 = square(_hovered_room)
 			if hover_box.has_area():
@@ -1310,6 +1312,22 @@ func show_group(members: Array[Dictionary], own: int = 0) -> bool:
 	group_changes += 1
 	_marks.queue_redraw()
 	return true
+
+func show_tracks(data: Dictionary) -> bool:
+	if data == track_data:
+		return false
+	track_data = data.duplicate(true)
+	_marks.queue_redraw()
+	return true
+
+static func track_marks_for(data: Dictionary, view: Dictionary, cell_of: Callable, room_shown: Callable) -> Dictionary:
+	return MinimapTracks.marks_for(data, view, cell_of, room_shown)
+
+func draw_track_marks(canvas: CanvasItem) -> void:
+	if track_data.is_empty() or not in_sight():
+		return
+	var view: Dictionary = {"size": size, "step": cell_size(), "middle": focus(), "level": source.cell(centre).z}
+	MinimapTracks.draw(canvas, track_marks_for(track_data, view, source.cell, shows))
 
 func place_of(mapid: int) -> Dictionary:
 	if source == null:

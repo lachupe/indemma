@@ -65,6 +65,8 @@ const ITEMS: Array = [LIST, {}, ITEM, 0]
 ## A thing on the ground of a room (MMapper.Room.Contents).
 const ROOM_OBJECT: Dictionary = {"index": WHOLE, "count": WHOLE, "container": FLAG, "name": TEXT, "line": TEXT,
 	"keyword": TEXT, "items": ITEMS, "holds": ITEMS}
+const TRACK_ENTRY: Dictionary = {"who": TEXT, "enemy": FLAG, "count": WHOLE, "quality": SHORT, "bloody": FLAG,
+	"dir": SHORT, "from": FLAG, "age": TEXT}
 
 ## Package -> the shape of its body (FIX.839: every field a reader casts or walks is named here, so a wrong type is
 ## dropped, or a null taken out, at the edge and never meets int(), float(), bool() or a loop in a reader). A shape is
@@ -116,6 +118,8 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_CHAR_SCORE: {"complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
 	Protocol.MMAPPER_CHAR_SKILLS: {"complete": FLAG, "rows": [LIST, {}, {"trained": FLAG}, 0]},
 	Protocol.MMAPPER_CHAR_STAT: {"complete": BOOL, "gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
+	Protocol.MMAPPER_CHAR_TRACK: {"kind": SHORT, "tracks": [LIST, {}, TRACK_ENTRY, 0], "who": TEXT, "enemy": FLAG,
+		"quality": SHORT, "bloody": FLAG, "dir": SHORT, "from": FLAG, "age": TEXT, "pursued": FLAG, "why": SHORT},
 	Protocol.MMAPPER_CHAR_TROPHIES: {"complete": FLAG, "paged": FLAG, "rows": [LIST, {}, {"player": FLAG}, 0]},
 	Protocol.MMAPPER_CHAR_WIMPY: {"wimpy": NUMBER},
 	Protocol.MMAPPER_COMBAT_EVENT: {"actor": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,

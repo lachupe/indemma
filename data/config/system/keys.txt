@@ -64,6 +64,8 @@
 #bind L=look
 #bind C=score
 #bind Z=#peek exits
+#bind U=pursue
+#bind Alt+U=track
 # Doors: Ctrl with a keypad direction opens, Alt closes, Shift sets $door, by the door's word ($map.door.DIR: the
 # map's name by the Discovery setting, else `exit`; `open $map.door.north north` sends `open gate north`). Keypad 5:
 # Ctrl opens $door, Alt closes $door, Shift resets $door to exit. Slots 5-8 (F5-F8) default to open, close, unlock and lock $door.

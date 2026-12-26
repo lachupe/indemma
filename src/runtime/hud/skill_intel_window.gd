@@ -49,6 +49,7 @@ var custom_down := Button.new()
 
 var tab_buttons: Dictionary = {}
 var state: SkillIntelState = null
+var track_state: TrackState = null
 var active_tab: String = "track"
 var wanted: bool = false
 var covered: bool = false
@@ -295,6 +296,18 @@ func bind(source: SkillIntelState) -> void:
 	state.cleared.connect(refresh_all)
 	refresh_all()
 
+func bind_track(source: TrackState) -> void:
+	if track_state != null and track_state.changed.is_connected(_refresh_track):
+		track_state.changed.disconnect(_refresh_track)
+	track_state = source
+	if track_state != null:
+		track_state.changed.connect(_refresh_track)
+	_refresh_track()
+
+func _refresh_track() -> void:
+	_rebuild_tracks()
+	_sync_pursue()
+
 func open(tab: String = "") -> void:
 	if not tab.is_empty() and tab in TABS:
 		show_tab(tab)
@@ -371,6 +384,43 @@ func _rebuild_tracks() -> void:
 			continue
 		track_rows_box.remove_child(child)
 		child.queue_free()
+	if track_state != null and track_state.room_tracks_room == track_state.current_room and not track_state.room_tracks.is_empty():
+		track_empty.visible = false
+		for row: Dictionary in track_state.room_tracks:
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+			var who: String = str(row.get("who", ""))
+			var dir: String = str(row.get("dir", ""))
+			var is_from: bool = bool(row.get("from", false))
+			var bloody: bool = bool(row.get("bloody", false))
+			var qual: String = str(row.get("quality", ""))
+			var age: String = str(row.get("age", ""))
+			var count: int = int(row.get("count", 0))
+			var parts: PackedStringArray = []
+			if bloody:
+				parts.append("[bloody]")
+			if count > 0:
+				parts.append("%d×" % count)
+			parts.append(who + (" (enemy)" if bool(row.get("enemy", false)) else ""))
+			if not qual.is_empty():
+				parts.append(qual)
+			if not dir.is_empty():
+				parts.append(("← %s" if is_from else "→ %s") % dir)
+			if not age.is_empty():
+				parts.append("(%s)" % age)
+			var lbl := HudStyle.text(" ".join(parts), HudStyle.SMALL_SIZE, &"danger" if bloody else &"title")
+			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			lbl.clip_text = true
+			line.add_child(lbl)
+			var kw: String = _track_keyword_for(who)
+			var btn := Button.new()
+			HudStyle.window_button(btn, "Track")
+			btn.disabled = kw.is_empty()
+			btn.tooltip_text = "No trackable keyword" if kw.is_empty() else "Track " + kw
+			btn.pressed.connect(_track_keyword.bind(kw))
+			line.add_child(btn)
+			track_rows_box.add_child(line)
+		return
 	var rows: Array[Dictionary] = state.room_tracks if state != null else []
 	track_empty.visible = rows.is_empty()
 	for row: Dictionary in rows:
@@ -396,8 +446,15 @@ func _rebuild_tracks() -> void:
 		line.add_child(btn)
 		track_rows_box.add_child(line)
 
+static func _track_keyword_for(who: String) -> String:
+	var cleaned: String = who.strip_edges().trim_prefix("*").trim_suffix("*").strip_edges()
+	if cleaned.is_empty():
+		return ""
+	var parts: PackedStringArray = cleaned.split(" ", false)
+	return SubjectVerbs.track_target(parts[-1]) if not parts.is_empty() else ""
+
 func _sync_pursue() -> void:
-	var active: bool = state != null and bool(state.hunting.get("active", false))
+	var active: bool = (track_state != null and track_state.tracking) or (state != null and bool(state.hunting.get("active", false)))
 	pursue_button.disabled = not active
 	pursue_button.tooltip_text = "Follow active trail toward target" if active else "Pick a target track first to begin hunting"
 
