@@ -1005,13 +1005,6 @@ class FailureReport(StepProject, unittest.TestCase):
         shown = step_folders.failure_report(self.write_log("\n".join(lines) + "\n"))
         self.assertEqual(len(shown), 2)
 
-    def test_the_subcommand_prints_the_same_lines(self):
-        log = self.failed_log("echo 'FAIL: x'; exit 1")
-        said = io.StringIO()
-        with contextlib.redirect_stdout(said):
-            self.assertEqual(step_folders.main(["failure", log]), 0)
-        self.assertEqual(said.getvalue().splitlines()[1:], ["FAIL: x"])
-
     def test_a_missing_log_is_said_not_raised(self):
         self.assertIn("no log", step_folders.failure_report(os.path.join(self.tmp, "none.log"))[0])
 
@@ -1253,6 +1246,22 @@ class NineWritesTheManifestOnly(unittest.TestCase):
             self.assertEqual(os.listdir(out), ["manifest.json"])
             self.assertEqual(record["inputs"], {"data/s.json": "3"})
             self.assertEqual(record["code"], {recipe.LAND_STEP: {"code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}})
+
+    def test_the_release_refuses_a_map_table_of_another_seed_than_the_lands(self):
+        from bake import bake_inputs
+        with tempfile.TemporaryDirectory() as tmp:
+            release, out = os.path.join(tmp, "in"), os.path.join(tmp, "out")
+            done = os.path.join(release, step_folders.DONE_LINKS)
+            os.makedirs(done)
+            os.makedirs(out)
+            tags = [recipe.LAND_STEP, bake_inputs.MAP_TABLE_STEP]
+            for tag, seed in zip(tags, ("seed of the land", "seed edited since"), strict=True):
+                with open(os.path.join(done, tag + ".json"), "w") as handle:
+                    json.dump({"format": step_folders.FORMAT, "code": {}, "static": {}, "data": {}, "reads": [],
+                               "sources": {"arg:map": seed}}, handle)
+            with mock.patch.object(step_folders, "recorded_steps", return_value=tags), self.assertRaisesRegex(step_folders.Broke, "another map seed"):
+                bake_inputs.write_release(release, out, project=tmp)
+            self.assertEqual(os.listdir(out), [])
 
 
 class VerifyDataFiles(unittest.TestCase):

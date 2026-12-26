@@ -17,6 +17,8 @@ func check_masks() -> void:
 	check(RenderLayers.ROCK_LAYER == 1 << 10 and RenderLayers.OUTSIDE_LAYER == 1 << 11
 		and RenderLayers.EVERY_LAYER == (1 << 20) - 1 and RenderLayers.LAMP_GROUP == &"map_room_lamps",
 		"RenderLayers keeps the values MapLighting had")
+	check(RenderLayers.PAINTED_ROCK_LAYER & (RenderLayers.EVERY_LAYER | RenderLayers.UNDRAWN_LAYER) == 0,
+		"the painted rock's layer is no layer a room, a piece of furniture or the sun's mask uses")
 
 func check_set_rock() -> void:
 	var root := Node3D.new()

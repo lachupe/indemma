@@ -121,6 +121,8 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
             entry.update(terrain=house_pads.land_terrain(i, rooms), house_floor=True)
         if room.get("built_floor"):
             entry["built_floor"] = True
+        if room.get("hidden"):
+            entry["hidden"] = list(room["hidden"])
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
         if room.get("dry_ground"):

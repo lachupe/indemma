@@ -61,7 +61,7 @@ func judge(layout: MapLayout, made: LocalSpaceRoot, key: String, room: String, s
 	var air: float = base - ModelFooting.ground_under(layout, box, to_world, Vector3i.ZERO).x
 	check(air < 0.1, "%s: no air under it, found %.2f" % [key, air])
 	check(icon.find_children("*", "", true, false).all(func(node: Node) -> bool: return not Placement.is_foot(node)), key + ": no foot of rock")
-	var mouth: Dictionary = made.get_meta(&"knob_mouth", {})
+	var mouth: Dictionary = made.get_meta(ModelFooting.DRAWN_OPENING, {})
 	check(not mouth.is_empty() and mouth["room"] == room and mouth["side"] == side, key + ": the walker is told its mouth")
 	if not mouth.is_empty():
 		var at: Vector3 = mouth["at"]

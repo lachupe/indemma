@@ -185,7 +185,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
 | 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints, `side_row`, `exit_door` | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles, `paint.secret` |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, sides | store `way_gate` |
-| 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
+| 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles, `props_room` | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
 | 7y | verify of the land | Python | 53 s | 5's, 7's, 7p's and 7c's files; the hand's places and side lines | verdict pieces |
 | 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7sy | verify of the sides | Python | not timed | 7s's files, 5's and 7c's land, 7's edges | verdict pieces |
@@ -682,8 +682,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   (`src/shared/map/room_table.gd`), read through `bake/layout_py/map_catalogue.py`. It reads the seed and `map_lineage.json`.
   Only 9, 10 and 11 read its file, so it wakes no calculation. It is a step of its own for that reason: every other step that
   reads the seed also feeds later steps, and a file written there would tie the two reasons to run together.
-  The head holds the format's number and the seed's hash: the game takes the file only where both match, else it reads the
-  seed's text (an edited checkout, the bake's own Godot steps).
+  The head holds the format's number and no sum of the seed: the game takes the file only where the number is its own and step
+  9's `manifest.json` names the seed it reads and this file ([map seed](map-seed.md)), else it reads the seed's text (an edited
+  checkout, the bake's own Godot steps).
 - **Redo**: whole map after any edit of the seed, of `map_lineage.json` or of `way_shapes.json` (its reader stands in the code
   8m imports), 4.4 s (one run by hand on a busy machine), of which the parse of the seed alone takes 2.0 s. The whole map is
   needed because the answer is one file: rooms share their records, exit sets and names by number, and a new or dropped record

@@ -1,0 +1,6 @@
+{"rows": [
+ {"name": "a one cell room in the world", "scale": 1.0, "move": [0.0, 0.0], "centre": [3.0, 4.0], "own": [1.0, 1.0], "at": [3.0, 4.5], "size": [0.5, 0.375], "want_at": [0.0, 8.0], "want_size": [8.0, 6.0]},
+ {"name": "a room six cells long", "scale": 1.0, "move": [0.0, 0.0], "centre": [10.0, 2.0], "own": [1.0, 6.0], "at": [10.0, 2.375], "size": [0.5, 0.75], "want_at": [0.0, 1.0], "want_size": [8.0, 2.0]},
+ {"name": "a room half a cell deep", "scale": 1.0, "move": [0.0, 0.0], "centre": [0.0, 0.0], "own": [1.0, 0.5], "at": [0.0, -0.5], "size": [1.0, 0.5], "want_at": [0.0, -16.0], "want_size": [16.0, 16.0]},
+ {"name": "a house of a miniature, asked from a sized room outside it", "scale": 0.25, "move": [80.0, -32.0], "centre": [6.0, 2.0], "own": [2.0, 2.0], "at": [8.0, 4.0], "size": [4.0, 2.0], "want_at": [8.0, 8.0], "want_size": [8.0, 4.0]}
+]}
