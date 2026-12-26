@@ -64,3 +64,7 @@ Found 2026-12-26 by the laptop session on FIX.1789, from the kept bake (no fault
 ## Correction 2026-12-26
 
 The whole-map count behind this ticket is not settled (centre-line scan 18 sides, strip scan 38). FIX.1845 writes the rule and the new count first; take the list of this group from there.
+
+## Readings 2026-12-26
+
+The three examples read on the kept bake and the room words. 71268 and 8777 stand two cells apart with an empty cell between: an empty-cell bank, not this group. 708 and 693 stand two cells apart and room 706 holds between them: no fault at 693; the real case there is the diagonal room 707, 1.5 under 708. 110809's words say a steep-sided gorge and 110790 behind it stands at the water's level: no fault. The group is taken from tools/low_banks.py.
