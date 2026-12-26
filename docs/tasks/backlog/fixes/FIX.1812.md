@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY Stage C"
 verification: {"test": "barrier_preload_smoke"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "barrier_preload_smoke"
 deep_check: "isolated preload cancellation and existing mesh parity checks"
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage C"]
+stage: "in-progress"
+branch: "fix/agy-stage-c"
+worktree: "mume3d-agy-stage-c"
+stage_note: "Verified ownership paths, isolated regression work"
+assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage C", "machine": "archalpha", "worktree": "mume3d-agy-stage-c", "branch": "fix/agy-stage-c", "started": "2026-12-26T08:15:45Z"}
 ---
 
 # FIX.1812 — Synchronize barrier preload cancellation and discard late results
