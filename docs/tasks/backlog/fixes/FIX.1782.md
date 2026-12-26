@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "34334:south:unfound at eye height"}
 topic_plan: "self"
 fast_check: "doors_smoke"
 deep_check: "model_door_passage_smoke"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1782-covers-and-panels-1226"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T07:47:18Z"}
 ---
 
 # FIX.1782 — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away
